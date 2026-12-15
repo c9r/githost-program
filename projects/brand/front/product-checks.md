@@ -49,6 +49,16 @@
 9. **A hook that should react to a decision never ran.** It was registered, and I changed decisions in the browser twice with it in place. No run was recorded after more than a minute each time. I don't know why, and haven't tried it with a `git push`.
 10. **A decision made in the browser a minute earlier** says it was "pushed before githost kept a record of who pushed it". It does name who decided.
 
+11. **Changing an answer already given is silent.** The first answer reached the agent that asked. When ines changed an answer she had already given, the same agent wasn't told by the question itself within 70 s, either time I tried. The second time, its own watch on the folder told it.
+12. **An open question stays open until it's answered.** If the guess was right, she still has to click to clear it from Home.
+
+## What a clone holds
+
+Looked at in my own clone of `ines/relay`, after the trial.
+
+- **In it:** the plans, the statuses, AGENTS.md, the roles, issues opened in the browser and their comments, the questions and their answers (each answer a commit by ines), and the code.
+- **Not in it:** the numbered issue an agent or person opens through MCP `open_issue` (#3) with its comments, and what was written on pull requests #5, #6 and #7. Only a merged pull request's number and title survive, in its merge commit.
+
 ## The late change: an agent guesses, and the person comes back wanting it the other way
 
 A trial for brand-lead, in a form design-head can build a seed from. I was ines in the browser, and the agents through git and MCP.
