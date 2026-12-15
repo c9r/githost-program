@@ -168,6 +168,16 @@ One header carries everything a callee checks:
   burst of git requests (info/refs, ls-refs, fetch) costs one auth call, and revoking a token takes
   effect everywhere within 60 s. Callers cache their own service claims per (callee, purpose, seal)
   the same way. plat-record measures the Ed25519 sign and verify cost per edge.
+- **A seal says who; never what they may do.** The 60 s of a cached seal is acceptable only for
+  *identity*: a revoked token, a signed-out session or a deleted credential still works for up to 60 s.
+  *Authority* is never in a seal and never cached: membership, team roles, collaborator grants, base
+  roles, visibility and repository policy are read from the Tenant's and the Repo's own rows on every
+  call. So removing a person from an org or a repository takes effect on the next request, whatever
+  seal they hold. A seal carries only the principal's id and kind, the credential's scopes (a token's
+  own ceiling, which can only narrow what the rows allow) and site-admin. Putting membership, roles or
+  grants into a seal, or caching a Domain's verdict at a front, would turn the 60 s revocation window
+  into a 60 s window for removed members, which is the bug this design exists to rule out. Any change
+  to what a seal carries is the claims section's owner's decision, recorded here with its reason.
 - **Anonymous requests make no auth call.** The front signs `anonymous`, the Domain applies the
   visibility rules, and the front sheds strangers with its rate limiter before any call.
 
