@@ -35,3 +35,11 @@
 ## Bounds
 
 Each push adds at most 2 subrequests: register or judge before commit, react after. A push that changes `.githost/` and is also judged needs both register and judge; main judged by the stored registration, then registered the new one. Each is one call to the leaf, whatever the number of hooks.
+
+## Bounds to carry from the start (platform-lead, 2026-12-15)
+
+From main's 32 s deletion push:
+- Main's hooks diff (pushhooks.rs `changes`) kept walking unmatched deletions past its 1,000-path cap. The port's judging, proposal (2), stops at the cap however the paths change.
+- A `content: true` hook never reads a deletion's content.
+
+plat-mainfix is fixing both on main. Read that fix before writing (2).
