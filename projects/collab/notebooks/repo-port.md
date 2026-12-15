@@ -403,3 +403,12 @@ This plan is from a map of the old gateway: `repo/record.ts` is 4.2k lines, and 
 **Dropping:** the legacy `/record/*` aliases (slated for removal in v0.9.0) and `viewing` presence (the Inbox's).
 
 **Total about $65–70**, against my $69 headroom, with watches (about $10) still after it. My recommendation is to fund R1 and R2 now, and R3 when POST /commits lands, since it can't start before that.
+
+## Saved views and board fields (design-head, 2026-12-15)
+
+For GitHub Projects' table, roadmap and saved views (design-head's plan, projects/design/projects-views/PLAN.md on project/design):
+- A view is a URL query. Save commits it to `<issues folder>/views.yaml` (an ordered list = tabs: {name, layout, query, fields, group, sort}), through the board's commit path, credited to whoever saved it, with `base` so a concurrent save gets a 409. Unsaved changes stay URL-only.
+- Column color, description and limit go in schema.yaml.
+- New default-schema keys, likely `start` beside `due` and a number key for sums. The names are lead's call (planning has no lead), and collab serves them once named.
+- The record aspect's board read serves views.yaml and the new keys, read beside schema.yaml. They arrive with the port, not on the old Repo.
+- The filter box's query language (`is:open assignee:@me label:bug has:due`) is collab's to parse for the issue list and the board, following search's qualifiers wherever they overlap.
