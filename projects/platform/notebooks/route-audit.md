@@ -15,18 +15,55 @@ API_ROUTES' method and path. Wildcard routes match by prefix. This is rough: a d
 a route in prose matches too, and `<agent>`-style placeholders aren't normalized. Each row needs a
 look before anyone acts on it. The script is below so anyone can rerun it.
 
-## Result: 71 documented routes not in API_ROUTES
+## Result, checked against the dispatch (17:55 UTC)
 
-By doc: v3.md 21, push.md 10, runners.md 8, mcp.md 6, record.md 5, auth.md 5, overlaps.md 4,
-billing.md 3, accounts.md 3, rate-limits.md 2, code.md 2, pulls.md 1.
+API_ROUTES turned out not to be a complete measure: it's the subrequest-bound registry, and
+apps/api/src/service.ts dispatches by hand. So each route was then checked against service.ts's
+dispatch: routeApi → routeV3 (the top level, lines 322–486), then the repository tail dispatch
+(486–787), routePulls and routeIssues. I spot-checked GET /api/v3/user by hand: the `user` branch
+at line 402 takes only PATCH, and routeApi's GET `user` (line 1453) only `user/decisions`.
 
-Not among the 71, because docs/api/ci.md writes them differently, but missing just the same
-(found from tests/backup's calls):
-- `GET …/actions/runs`, `GET …/actions/runs/:id`, `GET …/actions/runs/:id/jobs`
-- `GET …/actions/workflows`
-- `GET …/commits/:ref/status`, `GET …/commits/:ref/statuses`
+**Of 76 documented routes (67 distinct from docs/api, plus 9 from ci.md and statuses), one is served
+(`GET /users/:agent/reach`).** The rest:
 
-The 71:
+- **405, the path exists but not the method:**
+  - `GET /user` (gh's first call, `gh auth status`)
+  - `GET /user/agents`
+  - `PATCH /orgs/:org`
+  - `DELETE /orgs/:org/members/:u`
+  - `PUT /orgs/:org/memberships/:u`
+  - `DELETE /orgs/:org/teams/:t/memberships/:u`
+  - `POST /orgs/:org/teams` (the non-v3 `/api/orgs/:org/teams` takes POST)
+- **404, the viewer's own (`/user/…`):**
+  - agents/:a (DELETE, PATCH, restore)
+  - memberships/orgs[/:org] (GET, PATCH, DELETE)
+  - mutes, notices, plan, watches, marks/:id
+  - push and push/devices (all of them)
+  - tokens (GET, POST, DELETE)
+  - sessions/:id/usage
+- **404, an account's (`/users/:u/…`):**
+  - budget (GET, POST), retire, adopt, messages, tokens
+  - sessions (GET, POST), sessions/:id/transcript
+  - repository_invitations
+- **404, notifications:** all of `/notifications*` (list, mark read, count, threads,
+  subscription, deliveries ack).
+- **404, an organization's:** invitations, plan, agents/:a (PATCH), teams/:t/repos (the list).
+- **404, the rest:**
+  - admin users/:u/notification-stats
+  - search/index/:r, search/reindex
+- **404, a repository's (`repos/:o/:r/…`):**
+  - invitations, overlaps, notifications (PUT), watches
+  - pulls/:n/view
+  - actions/runs: the list, a run, its jobs, rerun, rerun-failed-jobs, cancel
+  - actions/workflows
+- **Misrouted:** `GET commits/:ref/status`, `commits/:ref/statuses` and `commits/:ref/pulls` reach
+  CodeOps.getCommit (service.ts 600–609) with ref `"<sha>/status"` and the like, so they 404 from
+  the commit read.
+
+The web's Actions pages call actions/runs (apps/web/src/lib/api.ts 1235–1282), so they can't work
+on the system as it stands.
+
+## The first pass's list (API_ROUTES only; superseded by the dispatch check above)
 
 ```
 v3.md            DELETE /api/v3/orgs/X/invitations/X
