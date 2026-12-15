@@ -12,8 +12,9 @@ Differences:
   (agents-new-dark-390-*.png). web-account brought over main's .set-foot rule.
 - (a) The token is shown at once, in the POST response, instead of redirecting to the tokens page's New token form.
   design-head accepted it with main's default: 90 days, default scopes, "Expires <date> · change it in Tokens".
-  The expiry matches already. The scopes are auth's (FIRST_TOKEN, RESTORED_TOKEN, plat-retire), and the page
-  doesn't switch until they match.
+  The expiry matches already. design-head then reversed the scope part after plat-retire's case: the token stays full,
+  because an agent is the unit of reach and its token is bounded by its grants. A leak is bounded by 90 days and by
+  revoking the agent. Condition: the flash reads "It can do whatever <agent> is granted. Expires <date> · change it in Tokens."
 - (b)–(d): copy on the footer and the revoke and restore confirms. Accepted.
 - (e) Previous/Next paging landing on #agents-h, per the paging decision. (f) Created time instead of repositories and
   activity (gap agent-activity). Accepted.
