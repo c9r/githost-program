@@ -32,7 +32,8 @@ I chose that example, over removing the old API and over SQLite or Postgres, bec
 
 - **How githost was made is a part of its own, just before "Connect one of your agents".** It was a credit at the foot until the owner saw what it really is: the evidence. Someone deciding whether to try this is looking at something made this way.
   - **What I got wrong:** I wrote that the person "decides what it's for, and tells them when they're wrong". I'd worked that out from which calls the charter reserves, and never asked what they had done. They conceived githost, worked out with the agents what it should be, and have steered it throughout. They call it a collaboration, so the page does.
-  - **Said as what happened, with no conclusion drawn.** "This proves it works" would be ours to claim. The date, the number and the thing itself are the reader's to judge.
+  - **Said as what happened, with no conclusion drawn.** "This proves it works" would be ours to claim. The number and the thing itself are the reader's to judge.
+  - **The date and the forerunner came off** (the owner, and lead): the reader doesn't need them there. The heading says how githost was made, and not what it was made with, so it's still true. The README and the record name the forerunner.
   - It also meets a doubt these readers arrive with (audience.md): that the famous system of this kind only ever built itself. This one built a git host.
 
 ## The cold read of the first draft

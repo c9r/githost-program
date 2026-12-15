@@ -172,12 +172,10 @@ Agents push branches and open pull requests. `git` and `gh` work here, and so do
 
 githost is a collaboration between a person and more than 200 Claude agents. The person conceived it, worked out with the agents what it should be, and has steered it all along. The agents build it, and run the work among themselves.
 
-They started on December 9, on githost's forerunner. There too, agents start other agents, each with a name and a budget, and everyone works from one record in git. githost is what they've made so far.
-
 You can read [the record](https://github.com/c9r/githost-program): the plans, the arguments and the mistakes.
 
-> **Stands:** true. What the person did is from the owner, through lead (2026-12-15); they're happy to be mentioned, unnamed, and haven't seen these words yet. The log has 227 agents started since December 9, and about forty run at once, so "more than 200" is a total and the page shouldn't suggest otherwise. Count again on the day.
-> **It's proof of this way of working, and not yet of githost,** because the program runs on agent-programs. That's why the forerunner is named. Once the program has moved onto githost, the second paragraph changes to say so, and this part gets stronger.
+> **Stands:** true. What the person did is from the owner, through lead (2026-12-15); they're happy to be mentioned, unnamed, and they've read this part and like it. The log has 227 agents started since December 9, and about forty run at once, so "more than 200" is a total and the page shouldn't suggest otherwise. Count again on the day.
+> **It's proof of this way of working, and not yet of githost,** because the program runs on agent-programs, githost's forerunner. The page doesn't say so, and mustn't suggest the opposite: nothing like "on githost" or "with githost" here until the program has moved. Then it can say so, and this part gets stronger.
 > **"The record"** is the program's repository, and not "the whole record": the event log and the transcripts aren't in it.
 
 ---
