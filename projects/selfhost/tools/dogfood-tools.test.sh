@@ -4,6 +4,11 @@
 # No githost build is needed: ROOT here is only dogfood.env and tools/, and the program repository a
 # local one. sh dogfood-tools.test.sh (from this folder).
 set -u
+# As the owner's shell has it: no GIT_CONFIG_* entries of its own. (An agent's sandbox sets some,
+# which once hid a `tools` that sent git a count with no entry 0.)
+for v in $(env | sed -n 's/^\(GIT_CONFIG_[A-Z0-9_]*\)=.*/\1/p'); do
+  case "$v" in GIT_CONFIG_GLOBAL|GIT_CONFIG_NOSYSTEM) ;; *) unset "$v" ;; esac
+done
 HERE=$(cd "$(dirname "$0")" && pwd -P)
 T=${TMPDIR:?}/dogfood-tools; rm -rf "$T"; mkdir -p "$T"
 trap '[ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT
@@ -60,6 +65,48 @@ grep -q "newer dogfood tools" "$T/s3.log" && bad "notice after taking main's" ||
 printf '# another\n' >> "$P/projects/selfhost/tools/dogfood-mint.ts"
 git -C "$P" -c user.name=t -c user.email=t@t commit -q -am "dogfood-mint: another"; C5=$(git -C "$P" rev-parse HEAD)
 sh "$R/tools/dogfood.sh" tools "$C5" > "$T/t2.log" 2>&1
+grep -q "couldn't fetch" "$T/t2.log" && { bad "tools fetched nothing from a local-path origin"; cat "$T/t2.log"; } || ok "tools fetches from a local-path origin"
 grep -q "tools: .*dogfood-mint: another" "$T/t2.log" && ok "names the commits since the last tools" || { bad "changes line"; cat "$T/t2.log"; }
+# A commit only the origin has: tools has to fetch it (no start in between).
+printf '# fetched\n' >> "$P/projects/selfhost/tools/dogfood-mint.ts"
+git -C "$P" -c user.name=t -c user.email=t@t commit -q -am "dogfood-mint: fetched"; C6=$(git -C "$P" rev-parse HEAD)
+sh "$R/tools/dogfood.sh" tools "$C6" > "$T/t3.log" 2>&1 && [ "$(cat "$R/tools.sha")" = "$C6" ] && ok "takes a commit only the local-path origin has" || { bad "tools from origin"; cat "$T/t3.log"; }
+
+# Setup's first import (dogfood-lib's mirrorAuth and importRecord): the mirror token and the
+# record's credential go into ROOT/mirror.git's config, under mirror_auth's keys, and no git child
+# sees a credential or a GIT_CONFIG_* entry in its argv or environment. A wrapper on PATH logs each.
+S=$T/setup; mkdir -p "$S/root/secrets" "$S/bin"; printf 'Bearer fakerecordcred\n' > "$S/root/secrets/record-auth"
+REAL_GIT=$(command -v git); MT=fakemirrortok; MB=$(printf 'mirror:%s' "$MT" | base64 | tr -d '\n')
+cat > "$S/bin/git" <<W
+#!/bin/sh
+{ echo "argv: \$*"; env | grep -E '^GIT_CONFIG_(COUNT|KEY_|VALUE_|PARAMETERS)|fakerecordcred|$MT|$MB' | sed 's/^/env: /'; } >> "$S/git.log"
+exec "$REAL_GIT" "\$@"
+W
+chmod +x "$S/bin/git"; git init -q --bare "$S/target.git"
+cat > "$S/run.ts" <<W
+import { importRecord, mirrorAuth } from "$HERE/dogfood-lib.ts";
+// The record's credential is for an http origin; the import itself reads a local one.
+mirrorAuth("$S/root", "http://127.0.0.1:7899", "$MT", "https://record.invalid/p.git");
+const m = mirrorAuth("$S/root", "http://127.0.0.1:7899", "$MT", "https://record.invalid/p.git");
+console.log(importRecord(m, "$P", "$S/target.git"));
+W
+( export PATH="$S/bin:$PATH" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.x GIT_CONFIG_VALUE_0=y; node "$S/run.ts" ) > "$S/run.log" 2>&1 && ok "setup's import runs" || { bad "setup's import"; cat "$S/run.log"; }
+[ "$(git -C "$S/target.git" rev-parse main 2>/dev/null)" = "$(git -C "$P" rev-parse main)" ] && ok "the import reaches the instance's repository" || bad "import target"
+grep -q '^argv: ' "$S/git.log" && ok "the wrapper saw setup's git commands" || bad "wrapper saw nothing"
+grep -E "^env: |fakerecordcred|$MT|$MB" "$S/git.log" && bad "a credential or GIT_CONFIG_* reached a git child" || ok "no credential or GIT_CONFIG_* in any git child's argv or environment"
+[ "$(git -C "$S/root/mirror.git" config --get-all http.http://127.0.0.1:7899/.extraHeader)" = "Authorization: Basic $MB" ] && ok "the mirror token is in mirror.git's config, once, under mirror_auth's key" || bad "mirror token config"
+[ "$(git -C "$S/root/mirror.git" config --get-all http.https://record.invalid/p.git.extraHeader)" = "Authorization: Bearer fakerecordcred" ] && ok "the record's credential is in mirror.git's config, once" || bad "record credential config"
+
+# dogfood.sh's mirror_auth writes the same keys.
+# Run twice, as every mirror pass does, under the same wrapper: still one header each, and no
+# credential in a git child's argv or environment.
+eval "$(sed -n '/^mirror_auth()/,/^}/p; /^mirror_header()/,/^}/p' "$HERE/dogfood.sh")"
+mkdir -p "$S/sh/secrets"; printf '%s\n' "$MT" > "$S/sh/secrets/mirror-token"; cp "$S/root/secrets/record-auth" "$S/sh/secrets/"
+: > "$S/git.log"
+( export PATH="$S/bin:$PATH"; PORT=7899 mirror_auth "$S/sh" "https://record.invalid/p.git"; PORT=7899 mirror_auth "$S/sh" "https://record.invalid/p.git" )
+grep -q '^argv: ' "$S/git.log" && ! grep -E "^env: |fakerecordcred|$MT|$MB" "$S/git.log" && ok "mirror_auth: no credential in any git child's argv or environment" || { bad "mirror_auth leaked a credential to git"; cat "$S/git.log"; }
+[ "$(git -C "$S/sh/mirror.git" config --get-all http.http://127.0.0.1:7899/.extraHeader)" = "Authorization: Basic $MB" ] \
+  && [ "$(git -C "$S/sh/mirror.git" config --get-all http.https://record.invalid/p.git.extraHeader)" = "Authorization: Bearer fakerecordcred" ] \
+  && ok "mirror_auth and setup keep the same keys and values" || bad "mirror_auth keys differ from setup's"
 echo "failures: $FAILS"
 [ "$FAILS" = 0 ]

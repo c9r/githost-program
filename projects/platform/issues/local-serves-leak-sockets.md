@@ -6,7 +6,7 @@ labels: [githost, machine, security]
 
 # Local serves leak TCP connections until the machine runs out of ports
 
-On 2026-12-13 the owner found plat-fetch's local githost holding about 25,700 TCP sockets in workerd and plat-md's about 3,700, with each one's node parent holding 3,000–4,000 more. About 14,700 were ESTABLISHED and 8,900 in CLOSE_WAIT: the peer closed and our side never did. Together they took every outgoing port on the machine. Every agent's serves failed with EADDRNOTAVAIL, the outside battery failed 4 of 30 on 8d2907dd, and another project's production deploy broke. If the cause is in githost's code (a response body never read or cancelled, the front's upstream, the engine client, the image proxy, the packs path), it's a production bug too.
+On 2026-12-13 the owner found plat-fetch's local githost holding about 25,700 TCP sockets in workerd and plat-md's about 3,700, with each one's node parent holding 3,000–4,000 more. About 14,700 were ESTABLISHED and 8,900 in CLOSE_WAIT: the peer closed and our side never did. Together they took every outgoing port on the machine. Every agent's serves failed with EADDRNOTAVAIL, the acceptance battery failed 4 of 30 on 8d2907dd, and another project's production deploy broke. If the cause is in githost's code (a response body never read or cancelled, the front's upstream, the engine client, the image proxy, the packs path), it's a production bug too.
 
 Done when: the cause is named, fixed at the source, and a run of the path that leaked leaves the serve's socket count flat (measured with `lsof` on one's own processes), with the fix on main.
 
@@ -39,3 +39,17 @@ Done when: the cause is named, fixed at the source, and a run of the path that l
 
   Where to start if it's seen again: take a census of the live serve while it happens. `lsof -p <workerd pid> -i` grouped by remote port shows whether the peer is the front, the engine (Container stand-in) or a client. A one-off census afterwards finds nothing, because everything drains within 30 s.
 - 2026-12-13, platform-lead: left open and unassigned, not closed. The cause of the owner's 25,700 sockets isn't found. The front's hang-up hole was real and is fixed (62fdb842), but plat-fetch's probe shows it wasn't what held sockets: aborts leave transient CLOSE_WAIT that drain in 15 s either way. Since then at most 4 suites serve at once machine-wide (1d35f545). If the port count climbs again, whoever sees it first should capture a live `lsof -i` of the holding processes, grouped by peer port, before stopping anything. That's the evidence this issue lacks.
+- 2026-12-14, plat-record (assigned by platform-lead): a different lead, serves that outlive their test.
+  - tests/api/engine-size.ts passed, sent TERM to its serve's process group (`process.kill(-pid)`, the pnpm `acceptance:serve` it spawned detached) and exited. The serve's front still answered `/healthz` minutes later (127.0.0.1:51970).
+  - A second engine-size run crashed (fs.watch EMFILE) before its finally; its serve, on 50842, still answers too.
+  - If a TERMed serve, or one whose test dies, keeps running, its workerd, engine and runner keep their sockets with no one using them. Every suite that serves would then add one per run, until a machine census shows thousands.
+  - Next, after clone-temporaries lands:
+    - what serve.ts and its detached children (wrangler/workerd, front, engine, runner) do on TERM, and whether a group TERM to pnpm reaches serve.ts at all;
+    - measure it with my own processes: start a serve, TERM it the way the tests do, then list what's still alive and listening.
+- 2026-12-14, plat-record: **not ours; back to unexplained.**
+  - The serves on 50842 and 51970 I flagged weren't from our tests. They were the owner's acceptance battery's `pnpm acceptance:serve`, started outside any sandbox (lead), and agent-programs has fixed its battery.
+  - Our serve exits promptly on TERM, open connections or not. Measured with a probe that starts a serve as our tests do (`spawn("pnpm", ["acceptance:serve"], {detached: true})`), waits for ready, then sends `process.kill(-pnpmPid, "SIGTERM")`:
+    - The front's listener is in a process group of its own (pnpm puts its script there), so a group TERM doesn't reach it directly. pnpm forwards the TERM to the script, and serve.ts's shutdown closes the front and its connections, then TERMs and KILLs each child's group.
+    - With nothing held open: /healthz stops answering within 1 s, and stays down at 3, 6, 10, 15 and 20 s.
+    - With 40 connections to the front held open (20 idle keep-alives after a full request, 20 with an upload-pack request half sent): all 40 closed and /healthz stopped within 1 s.
+  - So a TERMed serve doesn't outlive its test here, and our 14 scripts that stop serve this way are fine. The 25,700 sockets stay unexplained by our code: plat-md's front fix (62fdb842) and plat-fetch's census are the open threads.

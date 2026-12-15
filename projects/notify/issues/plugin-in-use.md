@@ -31,7 +31,7 @@ notify-lead has seen it.
 
 **Before:** githost main has notify/record-reasons (issue files ring their people: dogfood's
 record is issue files) and notify/fine-grained-inbox (a worker's token may ack). Then a release
-tag past both, which only the outside battery makes.
+tag past both, which only the acceptance battery makes.
 
 1. **The instance (the owner, in their terminal; it runs unsandboxed):** upgrade dogfood to that
    release, `sh ROOT/tools/dogfood.sh start ROOT <tag> <full sha>`. It serves
@@ -56,3 +56,13 @@ tag past both, which only the outside battery makes.
    githost/program, or an issue file assigning it, pushed to 7711 and mirrored). Within its settle
    (5 to 60 s) and the next point the session can take a message, it sees one line naming the
    issue, "assigned to you", and the issue's page. notify-lead reads it in that agent's transcript.
+- 2026-12-14, notify-lead: lead has taken the owner's part to the owner's side (dogfood upgraded
+  to v0.7.20, the `githost` MCP server in notify-core's session, the marketplace, the enabled
+  plugin and the allowlist). Lead then mints the two tokens and gives a slot for notify-core.
+- 2026-12-14, notify-lead: the owner's side is done, with one deliberate change. The platform
+  loads the plugin from the dogfood release folder (v0.7.20), not the marketplace on 7711, since
+  any agent can push to githost.git and the plugin runs as the owner outside the sandbox. So step 4
+  isn't needed, and the plugin moves with dogfood releases. An agent gets the `githost` MCP server
+  and the plugin at its next session start once its folder holds .githost/token. Tokens: the
+  owner's side enrolls notify-core and notify-lead directly. Then lead frees a slot and
+  notify-core is resumed for the check.

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-record]
 labels: [git, containers, disk]
 ---
@@ -27,3 +27,12 @@ Done when: N concurrent engine-served clones of a repository at its class's byte
     - clippy is unchanged at 32;
     - engine-size unit tests pass (12).
   - **Left:** tests/api/engine-size.ts, which adds four concurrent shallow clones while watching the engine's data dir, with the push as the watch's control. Its runs so far died with the port outage. Then: core, forks and code shards, rebase, land, send selfhost-lead and platform-lead the SHA.
+- 2026-12-14, plat-record: **done**, landed on githost main at 12f06d0c (three commits ending there).
+  - Clones and archives the engine serves stream to R2 in 64 MiB parts (`Upload`, on main's per-request egress token), so no temporary sits on disk however many run at once.
+  - The byte limits rise to basic 1.6 GB, standard-1 3.5, standard-2 6.5 and standard-3 10. standard-4 holds the peak to about 15 GB.
+  - engine-size.ts, ARCHITECTURE.md, deploy.md (including the empty repository's class) and the CHANGELOG say so.
+  - Also landed: tests/api/engine-size.ts and repack-cap.ts stop a serve that never gets ready (as reclaim.ts does), and engine-size's disk check polls instead of fs.watch, which ran out of descriptors.
+  - Checks:
+    - engine tests pass (137, with Upload's protocol, and zip and tar.gz read back whole);
+    - engine-size passes 3/3, including four concurrent shallow clones with nothing written to the engine's tmp/, against the poll's control;
+    - API core, forks and code pass 57, with one load timeout in reclaim's frozen-pack rewrite (it passes 5/5 alone, in 1.4 s).

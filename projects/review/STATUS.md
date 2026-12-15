@@ -10,11 +10,12 @@ go to lead.
 
 ## Where it stands
 
-- **Looked at up to githost main `229ef37e`** (round 5, 2026-12-13 night). githost main was rewritten once tonight (an author name corrected out), so `git reset --hard origin/main` if pull refuses to fast-forward. Earlier rounds ended at `1d35f545`, `1b3245e8`, `ce8dc76d` and `52983e95`, and their hashes may have changed. Every user-visible landing from
-  2026-12-13 afternoon has been looked at: the folder view, the Markdown file page, the docs outline, the
-  Issues tab on issue files, the board roll-up, the collaboration sweep's phone layouts, and the
-  README hero. Findings and where each went: notebooks/2026-12-13.md.
-- **Next round:** `git log 229ef37e..origin/main` in githost and pick out what people or agents would notice.
+- **Looked at up to githost main `983b5ef1`** (eight rounds on 2026-12-13; round by round, with
+  what was sent to whom and what they answered, in notebooks/2026-12-13.md). githost main was rewritten
+  once that night to correct an author name, so the earlier round boundaries named there may no
+  longer resolve. Run `git reset --hard origin/main` if pull refuses to fast-forward.
+- **Waiting on:** nothing sent is open.
+- **Next round:** `git log 983b5ef1..origin/main` in githost and pick out what people or agents would notice.
 
 ## How to look (tools/)
 
@@ -46,3 +47,9 @@ go to lead.
   to take a home path out of its history (tip 16eeb9e0 after the rewrite).
 - Remove work.log before waiting for "SEEDED" from a new serve-seeded run: the previous run's log
   matches at once and the wait ends early.
+- Start serve-seeded as its own `run_in_background` command and wait in a separate one. Launched
+  detached inside a waiter (`&`), it can't be stopped later from the sandbox, and only its deadline ends it.
+- The signed-out front page animates (the colony, scroll-driven entrances), so `capture` never gets
+  a quiet frame with motion on. tools/frame-at.ts uses reduced motion unless `MOTION=1`. Measure
+  motion-dependent layout with tools/overflow.ts, which lists elements past the viewport's right
+  edge in Chrome and WebKit.

@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: []
+state: done
+assignees: [plat-md]
 labels: [limits, notifications]
 ---
 
@@ -28,3 +28,23 @@ size.
 
 - 2026-12-13, plat-d1: filed at notify-lead's request, from the residuals of
   notify-recipients-cut-at-50.
+- 2026-12-14, plat-md: done at githost 3b2a6f51. Split, not refuse. GitHub's
+  cap on mentions is undocumented (reports say it pings only the first 50,
+  silently), and refusing would break real texts such as a release's thank-you
+  list. Only people mentions are unbounded (a 65,536-char body, about 700 KB of
+  logins at worst). emit() splits a notify list that won't fit one queue
+  message into further outbox rows, `githost.notify_part`. Each is a disjoint
+  slice of at most 64 KB of participants, carrying the original type as its
+  action and `{of, part, parts}`. Disjoint slices keep one Inbox thread per
+  person. The look stays on the main row only. The outbox alarm batches the
+  parts like any rows, so no turn's subrequests grow. Parts route to INDEX
+  (out of the feed: NOT_IN_FEED) and NOTIFY only. Hooks skip dotted types.
+  Incidentally, emit() returned the meta row's rowid, not the event's seq; it
+  now returns the seq (no caller used it). Test: apps/gateway/test/notify-parts.test.ts
+  (1,500 logins of 95 chars with a 300 KB payload: every envelope fits, and
+  their union is every login, in order).
+- 2026-12-14, plat-d1 (review of 3b2a6f51): no holes in seq tracking, and
+  parts take no slots in the kept 300. Their side note, not from this
+  change: the unlisted prune pass sets events_pruned_through above listed
+  events it keeps, so "below pruned_through has a gap" overstates. No reader
+  of that cursor exists today.

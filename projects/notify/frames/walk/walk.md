@@ -21,5 +21,5 @@ githost serving at http://127.0.0.1:18930; push stand-in at http://127.0.0.1:189
   frame: 6-inbox-read.png (Inbox after reading · day · 390 × 760 · scale 1)
 7. A board card to the top and back: nothing arrives
   skipped: needs notify-core's record reasons (issue files) on githost main
-done: frames and walk.md in ~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/notify-push/tmp/walk2
+done: frames and walk.md in notify-push's scratch folder (tmp/walk2)
 ```

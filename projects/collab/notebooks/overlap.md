@@ -140,7 +140,7 @@ Current: githost `collab/overlap` f16b1aaf (rebased on main 122bc21d, after Tena
 
 ### 2026-12-12, landed
 Current: **landed on githost main as bc7de27e** (d9704bef..bc7de27e, under my own lock, released). V3 overlap and watches are on main.
-- gate:quick passed all 13 suites, the outside battery included, across two runs: f16b1aaf (on main 122bc21d) and ab8f034c (web, ui and selfhost, on main 76ef8a9c). After rebasing onto queue-polish (d9704bef), tsc, web and ui passed on bc7de27e.
+- gate:quick passed all 13 suites, the acceptance battery included, across two runs: f16b1aaf (on main 122bc21d) and ab8f034c (web, ui and selfhost, on main 76ef8a9c). After rebasing onto queue-polish (d9704bef), tsc, web and ui passed on bc7de27e.
 - web found one real problem. The two new /-/ui MergeBox specimens repeated the "Ready to merge" landmark (axe landmark-unique). Specimen.astro now adds the specimen's title to the `aria-labelledby` of a scoped specimen, so repeated components stay distinct landmarks.
 - The queue-polish rebase conflicted only in MergeBox. The overlap row sits under "On this head", after "No conflicts". PR #11 has no queue entry, so its frame is unchanged.
 - Open questions for whoever's next:

@@ -95,7 +95,7 @@ Study: `study24.ts`. `src/boards9.ts` renders D9. `src/motion.ts clear-hero|clea
 
 ## Round 7: by day, lit
 
-*lr-room, 2026-12-12.* The owner found D7 too far toward a cartoon: the glow matters. Day should still have its own, more approachable mood, but not at the cost of the luminescence. They noted that D6's daylight drawing kept more of the glow.
+*lr-room, 2026-12-12.* The owner found D7 too far toward a cartoon: the glow matters. Day should still have its own, more approachable mood, but not at the cost of the luminescence. (The owner's words: "Light mode is too cartoonish now. The glow is important.", #119281. That D6's daylight drawing kept more of the glow was brand's and lead's note, #119279 and #119283, not the owner's.)
 
 | Board or file | What it shows |
 |---|---|

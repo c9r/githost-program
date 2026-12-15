@@ -10,7 +10,7 @@ Lead asked for githost's path from the repository to a staging instance at a git
 - *workers.dev and preview URLs* are off in both rendered Workers (render.ts), the same as VizMode.
 - *env.production inheritance* (a binding missing from production) can't happen here: the rendered config is flat, made from the production template, and the gate's dry run puts it through `wrangler deploy --dry-run`.
 - *Routes that miss a query string* don't apply. githost serves the whole host as one custom domain and has no route patterns.
-- *A smoke test after deploy:* githost has a stronger one. The battery runs against the deployed URL with the acceptance token (`BATTERY_URL`), and the outside battery takes the same URL and token.
+- *A smoke test after deploy:* githost has a stronger one. The battery runs against the deployed URL with the acceptance token (`BATTERY_URL`), and the acceptance battery takes the same URL and token.
 - *A rehearsal:* `--dry-run` runs every step against a recording stand-in, keeps its pretend account between runs, and runs in the gate on every change.
 - *Order:* the gateway is deployed without the web binding, then web, then the gateway again. That is built in, as VizMode's ordering is.
 

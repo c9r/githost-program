@@ -36,7 +36,7 @@ githost-product's five failure modes are a hypothesis from this program's own li
 
 ## Never
 
-- "Fleets" and "mission control" imagery in the pictures. The owner chose "fleets" for the line; the copy under it stays human-scale and plain (landscape.md lists fleet, factory, swarm and command center as the category's clichés).
+- "Fleets" and "mission control" imagery in the pictures. The owner chose "fleets" for the line (#98784); the copy under it stays human-scale and plain (landscape.md lists fleet, factory, swarm and command center as the category's clichés).
 - That githost runs, schedules or orchestrates agents today (V8).
 - That githost decides, scores or tunes anything. People set the policy, and githost keeps the record.
-- Competing on GitHub parity. It's table stakes, per the owner. Migration is a footnote.
+- Competing on GitHub parity. It's table stakes, per the owner (#98784). Migration is a footnote.

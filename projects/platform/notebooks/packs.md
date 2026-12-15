@@ -52,3 +52,26 @@ One mechanism, the scan-driven rewrite, for every pack, frozen or not. Merges ar
 ### Forks (fork-pack-survival.md)
 
 tests/api/forks-gc.ts already did what that issue asks: a parent repacks with a fork listing one of its packs, the clock moves past the grace, the parent's collection runs, and the fork clones whole with `fsck --strict` (streamed from R2). It runs in test:api's "forks" part. The rewrite takes the same path: the old pack goes to `pack_garbage`, and `collectPacks` releases it through the network ledger, which deletes only what no fork holds. reclaim.ts's third case checks that end to end: after the parent's rewrite and collection, the pack is still in R2 and the fork clones whole.
+
+## The partial cache: design (2026-12-14, plat-pack, before building)
+
+The goal (engine-partial-cache.md): serve fetches, clones and repacks for a repository whose packs exceed the container's disk, evicting by use, and state per class the size at which that starts. code's PLAN.md, "Deferred: the partial engine cache", is the source: keep every `.idx` and the recent packs on disk, and read cold packs' objects from R2 with ranged gets, one per run of objects.
+
+Why not whole packs on demand: a shallow clone of a big tip, or an incremental fetch whose tree diff reaches old blobs, needs a few objects from every pack. Whole-pack granularity would need the whole repository on disk for exactly the requests that matter, so ranges it is.
+
+**Mechanism**
+- **Every `.idx` stays on disk** (about 3% of pack bytes). It says which pack holds an object and at what offset, and the next entry's offset gives its compressed length.
+- **A cold pack is a sparse file** of its full size, with its header and trailer filled. A per-pack chunk map (64 KiB chunks) records which ranges are present. gix opens and mmaps it as any pack.
+- **Reads go through a wrapper odb** implementing `gix_pack::Find` (what `count`, `iter_from_counts` and every code read take). Before delegating, it makes sure the entry's bytes are present, along with its delta chain: it parses the entry header, follows an OFS base by offset, and follows a REF base by the indexes. Missing runs of chunks are fetched with one ranged get each (`/internal/packs/<key>` with `Range`, one R2 get, fixed per call), written in place, and marked.
+- **Eviction by use:** an LRU over chunks, kept under the configured budget (`GITHOST_CACHE_BYTES`; by default the class's disk less a merge, a reserve and the indexes). Space is freed by punching holes (macOS `F_PUNCHHOLE`, Linux `fallocate(PUNCH_HOLE)`). Eviction runs between requests under a per-repository write lock, so no in-flight read ever sees a hole. A single request may go over the budget while it runs; it is brought back under after.
+- **Full clones without the disk:** when a clone wants everything and the stored packs don't overlap (which the reclaim settles), the engine sends their concatenation. Each pack's entries are copied raw from R2 to the outgoing fetch pack (OFS distances stay valid within each pack), with one header and one trailer. That's R2 → engine → R2 with nothing on disk, which takes the biggest request out of the cache's way. It needs plat-record's streamed multipart fetch pack (engine-clone-temporaries.md).
+- **Repack:** its merged packs (≤ R_max) are made whole first, pinned for the call, and its output streams into the indexer as now. So the floor is still R_max of inputs plus R_max of output, which each class's disk already holds.
+- **Reclaim scan and rewrite:** the walk reads every commit and tree. Through the wrapper that's ranges of commits and trees only, never blob contents. The rewrite copies one pack, made whole and pinned.
+
+**Measuring "needs it at":** a tool that grows a repository through pushes, then runs a push, a repack, an engine clone, an incremental fetch and a shallow clone, sampling the engine's data directory (st_blocks) for the peak. It fits peak = P + M + C + reserve against plat-record's arithmetic, then states per class the P at which the full cache no longer fits. The test runs the engine with `GITHOST_CACHE_BYTES` at a few MB under a repository several times larger: clone (concatenated and engine-walked), incremental fetch, shallow clone and repack all answer correctly (fsck), while the cache's disk stays under its budget between requests.
+
+**Order:** after the rewrite lands, after plat-fetch's fetch work (it touches write_pack and upload_pack), and after plat-record's streamed fetch packs.
+
+Settled with platform-lead while building (2026-12-14):
+- **Ranged gets per request:** coalesce missing runs across small gaps (fetch the gap too when it's under a tolerance), and fetch up to a small number of runs in parallel. Measure a cold shallow clone on the grown repository.
+- **One request past the disk:** the budget is soft between requests, but the disk is hard. A request first evicts unpinned chunks of other packs within itself. If its own pinned need would still pass the disk less a reserve, it's refused cleanly with a message naming the size, never ENOSPC halfway.

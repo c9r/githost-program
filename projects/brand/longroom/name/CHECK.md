@@ -88,7 +88,7 @@ Handles: GitHub `longroom`, `long-room`, `thelongroom` are taken by inactive use
 - **Spoken ambiguity** ("long groom", "long rum").
 
 **For:**
-- The meaning is right and unforced: an assembly room where people meet, plan and decide, with library, counting-house and meeting-room echoes, and "room" for room to grow. It fits the owner's "never servitude, room, openness, trust."
+- The meaning is right and unforced: an assembly room where people meet, plan and decide, with library, counting-house and meeting-room echoes, and "room" for room to grow. It fits what we took from the owner: never servitude (the owner read "work you hand off is still yours" as "never forget you are a slave now", #79890), room, openness, trust. (Those four words are the brief's summary, not a quotation.)
 - It is a noun you can own, create and pluralize. Dropbox and Basecamp use this pattern.
 - No package-name collisions, and a free .ai (probably).
 - Warmth and a history that can be told as a story, not a literal theme.

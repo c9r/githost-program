@@ -8,7 +8,7 @@ const mark=(st,c)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100
 const L=mk(VF),Ls=mk(VF,5.5),P=mk(PAIR);
 W('mark.svg',mark(L,[INK,CLAY]));W('mark-on-ink.svg',mark(L,[PAPERINK,CLAYD]));W('mark-on-clay.svg',mark(L,[INK,SAND]));W('mark-mono.svg',mark(L,['currentColor','currentColor']));
 W('mark-small.svg',mark(Ls,[INK,CLAY]));W('mark-small-on-ink.svg',mark(Ls,[PAPERINK,CLAYD]));W('mark-pair.svg',mark(P,[INK,CLAY]));
-// lockups (baseline, crown at ascender, 3/4-stone gap). Clay dot on paper and ink. No clay-ground lockup: clay ground exists only at icon scale (app icon, favicon); the owner, "Why are there still oceans of clay?"
+// lockups (baseline, crown at ascender, 3/4-stone gap). Clay dot on paper and ink. No clay-ground lockup: clay ground exists only at icon scale (app icon, favicon); the owner, "Why are there still oceans of clay?" (#84173)
 const G={paper:{ink:INK,stones:[INK,CLAY],tittle:CLAY},ink:{ink:PAPERINK,stones:[PAPERINK,CLAYD],tittle:CLAYD},mono:{ink:'currentColor',stones:['currentColor','currentColor'],tittle:'currentColor'}};
 for(const [g,x] of Object.entries(G))W(`lockup-${g}.svg`,strip(lockupB('host',{h:100,gapStone:.75,...x})));
 // lockup-small: for a mark drawn 18-20px tall (product header). The stones' gap is opened to 6.5 (of the 100-unit mark) so it stays >= 1.9px at 18px. Default size: mark 20px tall; the big lockup's 2.6 closes below 1px there.

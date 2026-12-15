@@ -154,3 +154,18 @@ Landed on githost main as 259c0103. The owner's first real deploy (staging.githo
   - signin.md: one GitHub OAuth app per instance, since an OAuth App has one callback URL.
   - index.md corrections from platform-lead: the staging section now names one D1 database (`-accounts`; `-index` went at v0.2.0). "Eleven queues" is confirmed against the template (11). Idle times are 2 min for the engine (ENGINE_IDLE_MS) and 5 for the runner (RUNNER_IDLE_MS), not 10. VAPID_KEYS is added to the secrets line.
 - **The machine:** the first suite run failed 16 checks on EADDRNOTAVAIL connecting to the stand-in registry on 127.0.0.1. That was the platform's connection leak exhausting ports; IPv6 loopback still worked. The rerun was clean.
+
+## 2026-12-13, selfhost-lead: the gate runs what a change can reach
+
+Lead asked for this because the machine sat at a load of 300–450, much of it from suites that the change being tested couldn't affect. Until now, `node scripts/gate.ts` and the merge queue's gate ran every suite. Now each changed file maps to the suites it can make fail (scripts/gate-reach.ts, first matching rule), and the gate runs their union. tsc, fmt, lint and the preflight scans run for every change.
+
+The design choices:
+- A file no rule names reaches every suite. A new directory costs time until it gets a rule, but never a missed failure.
+- The shared machinery reaches everything: package.json, the lockfile, build, serve, serve-slots, the bin cache, env, the gate itself, and tests/port.ts.
+- The gateway reaches every served suite. The crates reach those plus cargo.
+- apps/web reaches unit, web, ui, signin and selfhost.
+- docs/ reaches web and ui, because the web UI renders it.
+- Each suite's own tests reach that suite only. Prose and CI files reach nothing beyond the always-run checks.
+- ui keeps its own narrower skip, so a gateway change still skips it unless --all. --all also overrides that skip.
+
+Checked by tests/build/gate-reach.test.ts (7/7), and by a real gate run on a stylesheet-only edit. Its first line read "1 changed file(s) reach unit, web, ui, signin, selfhost", and paths, plugin, cargo, api, battery, upgrade, gh, billing and serve were skipped. I landed it on githost main at 095ce282 without a full gate: the change is in the gate's choice of suites, and that choice is what those two checks cover. platform-lead was asked to pass --all in the nightly run.

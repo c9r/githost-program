@@ -15,7 +15,15 @@ U=http://127.0.0.1:$PORT
 ok() { echo "ok   $*"; }; bad() { echo "FAIL $*"; FAILS=$((${FAILS:-0}+1)); }
 J() { node "$TOOLS/json-field.ts" "$@"; }
 rm -rf "$T"; mkdir -p "$T" "$A/lead" "$A/w1/program"
-trap '[ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT   # the instance goes when the result is in (KEEP=1 keeps it)
+# Stops whatever this test started, however it ends: dogfood.sh's group, then every serve group
+# its logs name (dogfood.sh starts githost in a group of its own, so killing dogfood.sh's group
+# alone would leave the serve holding ports).
+serve_groups() { sed -n 's/^dogfood: serve pid \([0-9][0-9]*\)$/\1/p' "$T"/*.log 2>/dev/null | sort -u; }
+reap() {
+  [ -z "${PG:-}" ] || { kill -INT -"$PG" 2>/dev/null; sleep 5; kill -KILL -"$PG" 2>/dev/null; }
+  for g in $(serve_groups); do kill -KILL -"$g" 2>/dev/null; done
+}
+trap 'reap; [ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT   # the instance goes when the result is in (KEEP=1 keeps it)
 git clone -q --bare http://127.0.0.1:7711/git/program.git "$T/record.git" || { echo "can't copy the record from 7711"; exit 1; }
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
@@ -31,6 +39,8 @@ ctrl_c() { # LOG
   while kill -0 "$PG" 2>/dev/null; do [ $(( $(date +%s) - t0 )) -lt 60 ] || { bad "still running 60 s after Ctrl-C"; return; }; sleep 1; done
   sleep 2
   kill -0 -"$PG" 2>/dev/null && bad "processes left after Ctrl-C" || ok "Ctrl-C: stopped, nothing left ($(( $(date +%s) - t0 )) s)"
+  sg=$(sed -n 's/^dogfood: serve pid \([0-9][0-9]*\)$/\1/p' "$1" | tail -1)
+  [ -n "$sg" ] && ! kill -0 -"$sg" 2>/dev/null && ok "Ctrl-C: nothing left in the serve's own group" || bad "the serve's group (${sg:-no serve pid in the log}) outlived dogfood"
 }
 adm() { curl -s -H "authorization: Bearer $(cat "$R/secrets/acceptance-token")" "$@"; }
 as() { tok=$1; shift; curl -s -H "authorization: Bearer $tok" "$@"; }

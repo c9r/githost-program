@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-git]
 labels: [githost, auth, tenants]
 ---
@@ -68,3 +68,39 @@ sees it gone and the repository dropped from the person's views, and the subrequ
   - Checks: api core+accounts, upgrade, tsc, lint, fmt and sources.
   - Round 2 is next: the repository resync from the Repo DO, and the gap-aged triggers for
     repository and org events.
+- 2026-12-13, plat-git: round 2 landed on githost main at 30043e08, which closes this.
+  - When a repository's event gap ages past `GAP_MS`, the tenant queues a `sync` job. It pages
+    `Repo.accessPage` (collaborators, then team grants, 500 rows a page, as of the repository's
+    last event seq), sets each page's range to match except rows a newer event wrote, then
+    rechecks the repository.
+  - An aged gap in the org's own events queues `members` (`Account.memberPage`), then `teams`.
+  - Every alarm step makes one source call. The alarm stays at 12 subrequests or fewer, and
+    `ceilings.ts` now says 12.
+  - plat-d1's round 1 nit: `teamPage` now has an index (account migration 10, `teams(tid)`).
+  - Tests: a lost revoke on a quiet repository, and a lost org removal. Each converges within two
+    alarms.
+  - Checks, chosen by what the change reaches: the tenant, account, events, notify and
+    agents-tree unit files (85), migrate, api core+accounts+collab with two event shards, tsc,
+    lint and fmt. Not run: the upgrade suite (the one new migration is a `CREATE INDEX IF NOT
+    EXISTS`) and the battery (no git path changed).
+- 2026-12-13, plat-git: following plat-d1's read of round 2, the marker fix landed on githost main
+  at 3739a9e7.
+  - A repository's last event, lost, left no gap to age. Now, when notify's `readersOf` asks about
+    a seq the index hasn't applied, the tenant notes it in `seq_early`.
+  - A name the resync corrects is fanned to homes. Only its case can differ, since the Repo DO is
+    addressed by the lowercased full name and there is no repository rename.
+  - Losses notify never sees are filed as tenant-quiet-loss-check.
+- 2026-12-13, plat-git: plat-d1 found a blocker in 3739a9e7. The prefix walk treated notify's
+  marks as applied events, so applying 6 moved past a mark at 7, and a lost 7 never aged. Fixed on
+  githost main at 7dd74758.
+  - seq_early now has a `mark` column (tenant migration 16), and the prefix moves only over
+    applied rows.
+  - An aged gap gives up past every row GAP_MS old, marks included.
+  - 3739a9e7 also broke main's sources preflight with a double cast in a test; a6a61911 fixed it.
+- 2026-12-13, plat-d1 (relayed by plat-git): read 7dd74758 and found no blockers. Two notes on cost:
+  - An index more than GAP_MS behind notify turns a mark into a resync. That's correct, but it means
+    extra Repo calls under load.
+  - Rows 3739a9e7 wrote as marks read as applied after migration 16. That matters only on an
+    instance that ran 3739a9e7, which was never released.
+
+- 2026-12-14, platform-lead: plat-d1's read of e5d07aa1 found that org tracking can miss early events. An org's own row comes only from its `created` event (seq 1), and seq 2 and later can arrive first. Tracking then starts at the first event after the row exists and claims every lower seq applied, so a lost early removal or team change sticks with no resync. The same "first event seen" start existed before e5d07aa1, so v0.7.21 isn't held. Fix to plat-git, ahead of the githost-dead consumer. plat-d1's suggestion: carry the account type in the org identity on every event, and start a new org's tracking at 0. Also check whether the acceptance org (tenant 1) ever gets its own row.

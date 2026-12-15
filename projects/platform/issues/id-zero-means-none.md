@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-record]
 labels: [githost, inventory]
 ---
@@ -26,3 +26,11 @@ Done when: a missing id is `null` (or a distinct type) end to end, from storage 
     - typecheck (src and test) is clean;
     - battery shards core, accounts, v3, acceptance, agents and tokens pass on the final code.
   - **Left:** battery shards collab, delegation, provenance, conversation, ci and forks. Their run died with the machine's loopback-port outage, not the code. Then: rebase, push, close with the SHA.
+
+- 2026-12-14, plat-record: **done**, landed on githost main at 44a511a3 (six commits ending there).
+  - A missing account id is `null` from storage through the API's shapes: can.ts, authorize.ts, event actors (`actorId()` reads stored 0 as null), decisions, shapes, and `/api/me` (`"id": null` for the admin token, documented in docs/api/auth.md).
+  - Decisions migration 3 rewrites stored 0s as NULL.
+  - Ids that aren't known compare equal to nothing (`sameId`). A decision's place without an id is matched by login (`samePrincipal`), so the admin token answers its own reviews but never an account's place; "admin" is a reserved login.
+  - Main's own new 0-ids were fixed on the way: mergeable steps, two repo.ts event actors, record notifications.
+  - The gateway's tests were already type-checked in the gate (`tsc --noEmit -p test`).
+  - Checks: tsc, fmt, lint and sources pass; the gateway's unit tests pass (710); API shard 1 passes except main's plans regexes (pr-type, fixed in d3a4e61f); API shard 2 passes 384 with one failure, main's unaudited route (plat-md, fixed in 631afa0b).

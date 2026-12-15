@@ -14,9 +14,9 @@
 
 ## Why version 1 failed, so we don't repeat it
 
-The owner read "work you hand off is still yours" as: *"never forget you are a slave now. Serf."* That was right. Read from the agent's side, it's a sentence about possession. And version 1's idea, "every change ends at a person", has the same flaw, more politely: it describes a chain of command that always ends in a human to blame. Each was true of the data model and wrong as a spirit. Both cast githost as the place where people keep agents in check.
+The owner read "work you hand off is still yours" as: *"never forget you are a slave now. Serf."* (#79890, transcribed there as "Surf") That was right. Read from the agent's side, it's a sentence about possession. And version 1's idea, "every change ends at a person", has the same flaw, more politely: it describes a chain of command that always ends in a human to blame. Each was true of the data model and wrong as a spirit. Both cast githost as the place where people keep agents in check.
 
-The owner's githost is the other way round. It's a place where trying is safe, so autonomy can be real. People and agents work side by side in the open, and they come to trust each other because the record shows what each has done. Attribution stays in the product, `builder-7 for ines`, but it reads as **credit and context**, not as a chain of custody.
+The owner's githost is the other way round (the owner's side, #73391: "people can give agents real autonomy"; as lead relayed it to brand, #117890). It's a place where trying is safe, so autonomy can be real. People and agents work side by side in the open, and they come to trust each other because the record shows what each has done. Attribution stays in the product, `builder-7 for ines`, but it reads as **credit and context**, not as a chain of custody.
 
 **The test for every line from now on:** read it as the person, then read it as the agent. If either side hears suspicion, ownership, a leash or a warden, it fails.
 

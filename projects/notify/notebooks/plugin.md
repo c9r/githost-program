@@ -8,22 +8,21 @@ superseded but kept for its reasoning (project/platform, `notebooks/plugin.md`).
 
 ## Where it stands
 
-- **Part 1 (delivery) is on githost main at 7e4d3d2f** (2026-12-13): `plugins/githost/`,
-  `.claude-plugin/marketplace.json` (githost's repository is the marketplace), the `plugin` gate
-  suite, a CHANGELOG line. Inert until the server answers. Checked: gate tsc, fmt, lint, plugin,
-  paths green on 7e4d3d2f. The docs page (`docs/using/claude-code-plugin.md`) waits on branch
-  `notify/plugin` until `take_delivery` is on main (so the docs wouldn't describe a tool githost didn't
-  have yet).
-- **In use** needs the dogfood setup (a githost the agents reach, a `githost` MCP server per
-  agent, the plugin enabled in the platform's sessions): notify-lead asks lead once the server
-  half lands.
-- **The server side is notify-core's** and not built yet (slots first, then decisions, then the
-  long-poll). The wire below is agreed with notify-core (2026-12-13). Until it lands the plugin is
-  tested against `plugins/githost/test/stub.ts`, which implements the wire as agreed.
-- **Not yet seen in a real session.** No `claude` CLI is reachable from this sandbox, so
-  `claude plugin validate`/`test` haven't run. The module type-checks against Claude Code
-  2.1.346's own declarations (the engine's `$` is assignable to the plugin's `Host`, its `on` to
-  the plugin's `On`).
+*2026-12-14, notify-plugin.*
+
+- **Part 1 (delivery) is on githost main**, with the server half (notify-core's `take_delivery`,
+  `ack_delivery`), the API part `plugin` against the real wire, and the docs page
+  (`docs/using/claude-code-plugin.md`). Later fixes: a refused ack tried five times then left to
+  the lease; issue files by path; every reason shown.
+- **Part 2 (the goal) is on main at f53e5202:** a session a runner started keeps its goal in the
+  system prompt and hears a goal set later once, before any delivery (below).
+- **Open:** a `goal` delivery line so a *running* session hears a new goal promptly (asked of
+  notify-core, with notify-lead); `goal_version` on sessions (asked of runner-server); messages
+  and metering are designed only (V9 has no endpoint yet).
+- **In use** waits on the dogfood setup (`issues/plugin-in-use.md`): a release, minted tokens, the
+  platform's MCP config and settings, which are lead's and the owner's.
+- **Not yet seen in a real session.** No `claude` CLI is reachable from this sandbox. The module
+  type-checks against Claude Code 2.1.346's own declarations.
 
 ## The wire (agreed with notify-core, 2026-12-13)
 
@@ -90,10 +89,49 @@ exact text, flattening, unknown shapes.
 - **A long tool call delays delivery.** "The next point the plugin can deliver" is after it.
   That's the engine's, and it's what the thesis asks.
 
-## Part 2: goals, messages, metering (designed; goes with V8a)
+## Part 2: what a session starts with (on main at f53e5202, 2026-12-14)
 
-When githost starts the sessions (V8a), program-mod's job moves here. Two mods in one session are
-fine until then: each delivers different things and labels its own.
+githostd starts an agent on a runner with `claude --bg "<prompt>"`, and the prompt already says
+who the agent is, its goal (`repo#n`), and who started it with their words. So the plugin doesn't
+repeat the start. What it adds:
+
+- **The goal stays in context.** A `prompt.compose` section (`scope: 'session'`, id
+  `githost:goal`): `githost: your goal is <ref>, set by <by>. Read it at <url>; what's settled for
+  you arrives as messages from githost's plugin.` The compose section survives compaction, and the
+  first prompt doesn't.
+- **A goal set after the start is heard once, before anything else.** runner-server's
+  `PATCH …/sessions/:id {goal, message?}` (on main 2026-12-14; `goal: null` clears it) records
+  `goal_set_at`/`_by`, which equal `started_at`/`_by` at the start. When they differ, the plugin
+  submits `githost goal <session>@<goal_set_at>: your goal is now <ref>, set by <by>. Read: <url>`
+  with the setter's message quoted (`> `), or `…: your session's goal was cleared by <by>`.
+  **goal_set_at is in whole seconds**, so a goal corrected in the start's own second looks
+  unchanged, and two changes in one second share a mark. Asked runner-server for `goal_version`
+  (0 at start, +1 per PATCH); the plugin already prefers it where present (mark
+  `githost goal <session>#<version>`, changed when > 0), and the API check waits a second only
+  where the session doesn't carry it. It checks at `session.start` (a wake or resume: runner-lead
+  asked that a woken session hear its new goal before the deliveries that waited) and again
+  before every delivery (a goal changed while the session runs). The mark in the transcript keeps
+  a restart from saying it twice. If the session drops the goal message, every delivery waits
+  until a turn ends, so nothing passes the goal.
+- **A hidden MCP tool `session`** (`apps/gateway/src/mcp/tools.ts`): `GET /api/v3/user`, then
+  `GET /api/v3/users/<login>/sessions?per_page=1`, then the goal's conversation for its title and
+  page. Answers `{session: null}` without a live session (the newest row is live when the
+  top-level `session` names it). Ceiling 7 subrequests. Until session tokens land, "my session"
+  is the agent's newest live one; once they do, the token names it (runner-server).
+- **A running session's nudge** for a changed goal: a delivery line with reason `goal` (any
+  settled line will do: the plugin re-reads the session before each delivery). Asked notify-core
+  2026-12-14; it wasn't running, so it's with notify-lead. Until then a running session hears
+  its new goal at its next delivery, or its next wake.
+
+Tested: 23 plugin tests (a change counted by `goal_version` in the start's own second; the goal's text and quoting; a woken session hears its new goal before
+the delivery that waited, and a restart doesn't repeat it; the start goal says nothing; a goal
+changed while running comes before the next delivery; a dropped goal holds every delivery), and
+the API part `plugin` against a real runner session (goal, title, starter, message; nothing
+submitted at the start; the compose section; a real PATCH said once as the session wakes, not
+again on restart; a cleared goal said with who cleared it). Gate tsc, fmt, lint, plugin, paths
+and API parts plugin and mcp green.
+
+## Later parts: messages, metering (designed)
 
 - **Messages** are delivery lines too: reason `message`, subject `{type: "message", from}`, its
   text inline (≤ 2 KB, else a pointer to the conversation) under `Message from <from>:`. A
@@ -157,3 +195,33 @@ fine until then: each delivers different things and labels its own.
   githost's word instead of dropped (03184436). Found live: fine-grained tokens (dogfood-mint's)
   could take but not ack; notify-core's own-inbox opt-in fixes it (notify/fine-grained-inbox).
   The dogfood setup, step by step, is in issues/plugin-in-use.md.
+- 2026-12-14: part 2 (the goal) on main at f53e5202: MCP `session`, the compose section, a new
+  goal said once before any delivery. Found goal_set_at's whole seconds hide a same-second
+  change; asked runner-server for `goal_version`, which the plugin already prefers. Made two
+  fixed-sleep plugin tests wait on the condition (one failed 4 in 48 under parallel load).
+
+## With runner (notify-lead and runner-lead, 2026-12-14)
+
+runner (runner-lead) makes githost start, sleep and wake its program's agent sessions (V8a). What
+was agreed for the plugin (runner's side: projects/runner/notebooks/design.md on project/runner):
+
+- **Credentials:** the plugin keeps holding none. A githost-started session's `githost` MCP server
+  gets its bearer from Claude Code's headersHelper, which asks the local runner for a short-lived
+  session token. The plugin is unchanged; only the MCP config the runner writes differs.
+- **Waking:** at settle, if an agent has a delivery ready, no live long-poll waiter in its Inbox
+  and no take in about the last two waits, the Inbox sends one "has a delivery waiting" message
+  for that agent onto a queue, at most once until it next takes. That's one more subrequest on
+  the alarm's ceiling. The Inbox doesn't know whether a session is asleep: runner's consumer decides
+  whether and how to wake it, so waking policy lives in one place. The woken session's first
+  long-poll takes the delivery as usual.
+- **Part 2 (goals, messages, metering):** notify builds it, landing with runner's first
+  githost-started session; notify-plugin resumes when runner's session start has a concrete shape.
+
+## For notify-plugin on resume: the goal line (notify-lead, 2026-12-14)
+
+notify-core landed the goal line (githost main 02a18eba, 961a5eee): a PATCH that sets or clears a
+live session's goal puts one line, reason `goal`, subject type `session` with repo "", in the
+agent's channel, settled 5 s; acking it reads it; the agent setting its own goal gets none.
+Shape in docs/api/mcp.md. The plugin re-reads its session on any line, so nothing should need
+changing; check the line's label reads well when you're back. notify-core also fixed
+tests/api/plugin.ts to expect the `#n` label now that runner sends goal_version.

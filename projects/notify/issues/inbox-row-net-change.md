@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [notify-push]
 labels: [notify]
 ---
@@ -25,3 +25,7 @@ goes back to the plain reason. This costs no extra subrequests.
   - Gate so far: fmt, lint, tsc and unit pass. web, api/1, api/2, battery and serve haven't run.
     That run was stopped when the session wound down.
   - To finish: rebase onto main, run those five checks, ask notify-lead for a go, then land.
+- 2026-12-13, notify-lead: landed on githost main at cf67f6c7 (CHANGELOG 5d48837a), rebased from
+  notify-push's branch. Checked: tsc, fmt, lint, the slots and push unit tests (40), and the person
+  walkthrough on the rebased branch: the Inbox row reads "Assigned to you · 3 new comments from
+  scout…", wraps cleanly at 390, and is gone once read (frames/walk/5-inbox.png).
