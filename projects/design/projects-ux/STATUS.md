@@ -21,6 +21,14 @@
 alignment, ruled by design-head. design-system's trailRule holds it since b0bdf26b2; heads over text keep the
 symmetric inset.
 
+**Landed:** two fixes after the roadmap merge, at githost 68c4d51e2 (signed by design-head).
+- In lanes, Done takes a full column like the others. A 7.5rem rail had left the other four at about 266px and wrapped
+  Done's + and … under its name. Five columns of 14rem now fit 1440 in every lane shape, and the cells line up.
+- The roadmap's third layout widened Board | Table | Roadmap, so on a phone with Filter's count New issue wrapped.
+  Display is its icon there now (named for screen readers); Filter and New issue keep their words.
+- Kept: "Part of <goal>" wraps on narrow cards rather than ellipsizing, since the goal's name is the useful part.
+- Frames: githost `frames/projects-ux`, under `projects-ux/regress/`, on the seeded demo (`pnpm demo:seed`).
+
 **Landed:** the phone toolbar, at githost cf4fff255 (signed by design-head).
 - On a phone, Mine, Assignee, Label and Project fold into one Filter menu that counts what's set. The row is Filter,
   Display, Board | Table, New issue. To fit 358px, Board | Table shows icons only (names kept for screen readers) and
