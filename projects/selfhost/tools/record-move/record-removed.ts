@@ -8,7 +8,10 @@
 // OWNER_TOKEN, then tries every way a visitor has, every 5 s for MINUTES (default 5). WAYS names how each
 // round removes it, default `one,one`: `one` (DELETE …/archived-refs?archive=NAME, a repository's admin),
 // `all` (the same with ?all=1) or `site` (a site administrator's POST /api/admin/repos/:repo/kept/expire). Ways in: git by SHA, the API's commit and file,
-// the web page, and the list of kept tips. Against a local rehearsal only.
+// the web page, the list of kept tips, and once, before and after, a whole plain clone.
+// On githost.ai it runs as githost/mirror (GITHOST_MIRROR_TOKEN in githost.ai-mirror.env), an admin of both
+// repositories, never with the owner's token, and only the way `one`: `all` and `site` would take every
+// kept tip there. Each round's scratch branch, `removed-…`, holds made-up text and is deleted at the end.
 // Node built-ins only. sh-sysdog, 2026-12-15.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -21,11 +24,17 @@ if (baseArg === undefined || repo === undefined || workArg === undefined) {
   process.exit(2);
 }
 const base = baseArg.replace(/\/+$/, "");
-if (!["127.0.0.1", "localhost"].includes(new URL(base).hostname)) throw new Error(`refusing ${base}: a local rehearsal only`);
+const local = ["127.0.0.1", "localhost"].includes(new URL(base).hostname);
+if (!local && base !== "https://githost.ai") throw new Error(`refusing ${base}: githost.ai or an instance on this machine`);
+const rounds = (waysArg ?? "one,one").split(",");
+if (!local && rounds.some((w) => w !== "one")) throw new Error("on githost.ai, only `one`: the others take every kept tip");
+const api = local ? base : base.replace("://", "://api.");
 const work = resolve(workArg);
 const secrets = process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets");
-const owner = readFileSync(join(secrets, "githost.ai-owner.env"), "utf8").split("\n").find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim() ?? "";
-// The owner's git credential, in the secrets folder and gone at the end: never argv or the environment.
+const [file, key] = local ? ["githost.ai-owner.env", "OWNER_TOKEN="] : ["githost.ai-mirror.env", "GITHOST_MIRROR_TOKEN="];
+const admin = readFileSync(join(secrets, file), "utf8").split("\n").find((l) => l.startsWith(key))?.slice(key.length).trim() ?? "";
+if (admin === "") throw new Error(`no ${key.slice(0, -1)} in ${file}`);
+// Its git credential, in the secrets folder and gone at the end: never argv or the environment.
 const cfg = join(secrets, "record-removed.gitconfig");
 const url = `${base}/${repo}.git`;
 /** A fetch of a commit that's gone can be left without an end, so git gets this long. */
@@ -44,7 +53,7 @@ const must = (r: { code: number; out: string }): string => {
   return r.out;
 };
 const get = async (path: string): Promise<{ status: number; text: string }> => {
-  const r = await fetch(`${base}${path}`, { redirect: "manual" });
+  const r = await fetch(`${path.startsWith("/api/") ? api : base}${path}`, { redirect: "manual" });
   return { status: r.status, text: await r.text() };
 };
 
@@ -85,8 +94,8 @@ rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
 let bad = 0;
 try {
-  writeFileSync(cfg, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`x:${owner}`).toString("base64")}\n`, { mode: 0o600 });
-  for (const [i, by] of (waysArg ?? "one,one").split(",").entries()) {
+  writeFileSync(cfg, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`x:${admin}`).toString("base64")}\n`, { mode: 0o600 });
+  for (const [i, by] of rounds.entries()) {
     const round = `${String(i + 1)}-${by}`;
     const secret = `made-up-secret-${round}-${Date.now().toString(36)}`;
     const branch = `removed-${round}-${Date.now().toString(36)}`;
@@ -102,14 +111,14 @@ try {
     must(git(cfg, "-C", c, "push", "-q", "-f", url, `HEAD:refs/heads/${branch}`));
     console.log(`${round}: rewritten away; a visitor still has: ${(await ways(sha, secret)).join(", ") || "nothing"}`);
     if (i === 0) console.log(`${round}: a plain clone, before: ${carries(sha) ? "holds it" : "doesn't hold it"}`);
-    const auth = { authorization: `Bearer ${owner}` };
-    const list = (await (await fetch(`${base}/api/v3/repos/${repo}/archived-refs?ref=refs/heads/${branch}`, { headers: auth })).json()) as { name: string; sha: string }[];
+    const auth = { authorization: `Bearer ${admin}` };
+    const list = (await (await fetch(`${api}/api/v3/repos/${repo}/archived-refs?ref=refs/heads/${branch}`, { headers: auth })).json()) as { name: string; sha: string }[];
     const name = list.find((k) => k.sha === sha)?.name;
     if (name === undefined) throw new Error(`no kept tip at ${sha}`);
     const r =
       by === "site"
-        ? await fetch(`${base}/api/admin/repos/${encodeURIComponent(repo)}/kept/expire`, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: "{}" })
-        : await fetch(`${base}/api/v3/repos/${repo}/archived-refs?${by === "all" ? "all=1" : `archive=${encodeURIComponent(name)}`}`, { method: "DELETE", headers: auth });
+        ? await fetch(`${api}/api/admin/repos/${encodeURIComponent(repo)}/kept/expire`, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: "{}" })
+        : await fetch(`${api}/api/v3/repos/${repo}/archived-refs?${by === "all" ? "all=1" : `archive=${encodeURIComponent(name)}`}`, { method: "DELETE", headers: auth });
     console.log(`${round}: removed: ${String(r.status)} ${(await r.text()).slice(0, 200)}`);
     const t0 = Date.now();
     let last = "";
@@ -138,7 +147,9 @@ try {
     rmSync(main, { recursive: true, force: true });
     must(git("/dev/null", "clone", "-q", "--bare", "--filter=blob:none", url, main));
     console.log(`     a clone still works: ${must(git("/dev/null", "-C", main, "rev-list", "--count", "HEAD"))} commits`);
-    const state = await fetch(`${base}/api/admin/repos/${encodeURIComponent(repo)}/reclaim`, { headers: { authorization: `Bearer ${owner}` } });
+    if (git(cfg, "-C", c, "push", "-q", url, `:refs/heads/${branch}`).code !== 0) console.log(`     ${branch} is still there: delete it`);
+    if (!local) continue;
+    const state = await fetch(`${api}/api/admin/repos/${encodeURIComponent(repo)}/reclaim`, { headers: { authorization: `Bearer ${admin}` } });
     console.log(`     reclaim: ${String(state.status)} ${(await state.text()).slice(0, 500)}`);
   }
 } finally {
