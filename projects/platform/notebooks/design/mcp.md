@@ -232,11 +232,12 @@ sources check ([]), mcp's 38 tests and lib's 116 Node and 10 workerd tests are a
 - **Inbox accepts only a bare `principal`.** mcp sends S(mcp, inbox) on the seal. Inbox needs
   `service(FRONTS, "inbox")` the way reads has it. Until then the contract replay asserts mcp's claim,
   not the fixture's caller. (plat-git)
-- **A connector seal is valid only at mcp.** mcp can't tell that from a seal alone, because the
-  connector kind doesn't say where it was minted. TODO: auth seals connectors as kind `connector`, and
-  repo refuses a connector principal unless the service claim's iss is mcp. mcp refuses nothing extra
-  today. (plat-retire, plat-actors)
-- **The connector token's resource** must be mcp's own host's `/mcp` after the split. (plat-retire)
+- **A connector seal is valid only at mcp.** Settled (plat-record, 2026-12-15): auth verifies a
+  ghu_ token only when mcp asks for it, judged by the iss of mcp's own service claim. The seal carries
+  mcp's usual aud. Still open: repo refusing a bare connector principal, one not inside mcp's claim.
+  (plat-actors)
+- **The connector token's resource:** settled. auth and mcp both read MCP_ORIGIN, which an instance
+  sets from mcp's host, and check:workers holds them equal.
 - **Supervisor tools** need `auth` in the seal's aud and an auth client. (plat-retire)
 - **The switch to rest's composition**, per tool, as each area lands. (plat-fetch)
 
@@ -284,3 +285,46 @@ sources check ([]), mcp's 38 tests and lib's 116 Node and 10 workerd tests are a
 - **Held back:** merge_pull_request and cancel_merge wait for the merge path. Repo has auto-merge
   only, and nothing merges yet. `session` waits for Account GET /session (runner-server). budget,
   fund and the agents tools wait on plat-retire adding service(FRONTS, …) to those Account routes.
+
+## Status: connectors and merging (plat-record, 2026-12-15)
+
+- **Connectors work end to end at the seal** (merged: connector-via-1).
+  - A ghu_ token used to be limited to aud exactly ["mcp"]. lib's openClaims checks a nested seal's
+    aud at `self`, so repo refused every connector call from mcp.
+  - Now who may verify the token is the limit. The service scope passes the front's iss from its
+    opened claim, and the connector verifies only via mcp, with an aud that names mcp.
+  - The resource `<MCP_ORIGIN>/mcp` has one definition in auth (connector-ops mcpResource). In an
+    instance, config/worker-config.ts sets MCP_ORIGIN from mcp's host for every Worker that
+    declares it, and refuses an instance var for it.
+- **Proposed: connector-via-2.** The service scope calls the Account at POST /verify/front, which
+  takes only auth's own service claim. A Worker bound to AccountDomain can no longer set `via` at the
+  raw /verify. plat-retire suggested it.
+- **Proposed: mcp-merge-2,** the merge tools.
+  - merge_pull_request: `now` is MergePath with the reviewed sha. A gate refusal reads the merge box
+    once more for each blocker and its hint (bound 3). `auto` arms auto-merge, which enters the base's
+    queue itself when there is one. `queue` enqueues with sha as expectedHead, and refuses method and
+    commit fields.
+  - cancel_merge: disarms auto-merge, or `from: queue` dequeues.
+  - The auto-merge and queue routes now accept S(FRONTS, collab), approved by plat-actors and
+    collab-port.
+  - A first cut said githost had no queue. collab-port/8 had just added one, and platform-lead
+    caught it.
+- **Waiting:** team mentions. collab-kit passes `@<owner>/<slug>` candidates as `teams` once plat-md's
+  rest-teams-1 and team-mentions-1 merge. repo's client body types need a `teams` field for that.
+- **Next:** the supervisor tools on auth's clients. The session, transcript, budget and agents routes
+  accept S(FRONTS, purpose). POST /retire takes a bare principal only, so retire_agent waits.
+- **Supervisor tools, proposed** (mcp-supervise-1, stacked on mcp-merge-2): agents, agent,
+  start_agent, set_goal, stop_agent, renew_agent, transcript, budget, fund. Each tool reads the
+  directory once for the report, then calls the report's own Account with S(mcp, session), budget or
+  agents. auth's start and fund fixtures replay through start_agent and fund. Waiting: start_agent's
+  `grant` and retire_agent (POST /retire takes a bare principal only).
+- **First assembly run, by hand on serve:system** (acceptance agent and repo, JSON-RPC to /mcp through
+  the router):
+  - Work: whoami, open_issue, issues, notifications.
+  - Found and fixed (inbox-fts-1): keepInvolved's `DELETE … RETURNING` on FTS5 broke every Inbox
+    delivery. Merged with tests/system/mcp.test.ts, which fails without it. vitest's workerd
+    reproduces it too: every Inbox test sent `involved: null`. plat-git's inbox-involved-test-1
+    covers it.
+  - Open: `repos` gets 404 because repo doesn't dispatch /reads/* yet. `agents` gets 403 for an
+    agent caller because auth's listAgents ignores `creator` (sent to plat-retire).
+  - Next: make the run a test under tests/system.
