@@ -79,3 +79,54 @@ All paths are in githost's apps/gateway/src.
 - **Purge** (a site admin or repo admin, recorded), and the purge pass at 90 days, both run today's wipe tail: deleteAll, sweeps and pack releases, then Registry.deleteRepo. plat-pack keeps the packs in R2 until then.
 - **Create over a tombstone** answers 409 with `restorable_until`. Registry.createRepo already refuses a taken name, so it needs only the tombstone's date, which is one DO read on the refusal path.
 - **Copy:** settings/index.astro:62 and :146, and docs/api/repositories.md:57. design-head reviews the wording first.
+
+## Deleted repositories in Repo (plat-actors, 2026-12-14)
+
+The earlier sections describe the gateway. Deleted-repository restore is built only in Repo, and
+ships with the switch (platform-lead). The gateway gets no restore, and nothing on main claims one.
+Repo's kept tips are on proposal branch plat-actors/repo-kept-tips: kept_tips, GET /refs/kept, and
+POST /refs/kept/:seq/restore.
+
+The plan for Repo (apps/repo/src/repo). Directory work is plat-fetch's (packages/directory), and the
+copy is design-head's.
+
+- **States.** `live | deleted | deleting`. `deleted` lasts RESTORE_WINDOW_DAYS. Every route answers
+  404 in it, except restore and purge. `deleting` is today's purge tail, which can't be undone.
+- **DELETE /.** One transaction does the following:
+  - sets the state to `deleted`, with the time and who;
+  - writes the `repo.deleted` event;
+  - writes the job row;
+  - enqueues `repo/delete`.
+
+  The window's parts are:
+  - the directory row goes to `deleted` (name held, `at` = deletion time, which the sweep skips);
+  - the stream drains;
+  - the Tenant uncounts (repos -1);
+  - the Tenant unlists the repository.
+
+  The saga then schedules `repo/purge` for deletion + window. It doesn't release the name or the
+  packs, and doesn't wipe.
+- **POST /restore** (the owner, or an admin through the Tenant's role, via can() with `deleted`
+  allowed). 409 until the window's parts are done.
+  1. Reserve at the payer (repos +1). A refusal is 403 over-limit, and nothing changes.
+  2. One transaction sets the state back to `live`, writes `repo.restored` (the stream turns it into
+     `repo/created`, so the Tenant lists it again with no change on its side), and enqueues
+     `repo/restore`.
+  3. `repo/restore` moves the directory row from `deleted` back to `ready`, then settles the
+     reservation.
+
+  The scheduled purge finds the repository live and does nothing.
+- **Purge** (`POST /purge`): the repository's admin, or api's `purge` service seal (a site admin;
+  api checks who). It's recorded as `repo.purged` on the stream before the wipe. Expiry at the end of
+  the window runs the same purge. Purge runs today's tail:
+  1. release the directory row (the name is free);
+  2. the packs (plat-pack's);
+  3. the wipe.
+- **Directory (plat-fetch).** What Repo needs:
+  - `markDeleted` (ready to deleted);
+  - `restoreRepo` (deleted to ready);
+  - `releaseRepo` taking deleted rows;
+  - the sweep leaving deleted rows alone;
+  - the create's name conflict saying `restorable_until` when the row is deleted;
+  - the deleted-repositories list, an owner's deleted rows, newest first, paged. The directory
+    answers it with no Repo call per row.
