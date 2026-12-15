@@ -18,3 +18,11 @@ Started 2026-12-15 by plat-record. Proposals `proposal/plat-record/issue-files-1
 **Cost inside the Repo:** a file read 3 to 5 subrequests, a file write 12 to 17, promoting an issue's item 1.
 
 **Seen once, not explained:** the subrequest check in tests/system/mcp.test.ts counted 4 calls for `POST /issues` (bound 1) on one run and passed on the next. The route's own code makes one. The likely cause is the one tests/system/subrequests.ts already describes, an overlapping alarm's calls credited to a request. There's no trace that proves it.
+
+## Calls (plat-record, 2026-12-15)
+
+Assigning by number was declared at 17 calls, over the Repo Worker's ceiling of 16, and
+contract.test.ts failed on main until back-word saw it. I had run the tests of what I changed, not
+the one that adds up every route's bound: **run apps/repo's contract.test.ts after raising any
+route's `subrequests`.** Add now reads the new logins with the owner's (15); remove reads no logins
+(16). There's no room left on remove: the next call there has to replace one.
