@@ -5,6 +5,20 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, afternoon): main at 08ea097df, project/platform at c14593d12.**
+- **githost.ai** runs f8a93232a (battery 51/51, contract held both ways). 08ea097df, the anonymous git limits on namespace 1002, is deploying. The slow client numbers on that deploy were sh-cfdeploy's link: receive-pack wall time is in line with before. The logs show three real pushes that waited 15–64 s on a freshly started engine; plat-mainfix has the traces.
+- **The over-send fix:** the engine took the union over a merge's parents, so pushes re-sent merged branches. It lands on main first with a served `git fsck --connectivity-only` test, then becomes v0.10.10 (v0.10.9 is held) (plat-mainfix).
+- **Landed on the system:**
+  - E-97/98: native SHA-1 and 300 s of CPU on the stream Workers, bound by counting (plat-pack/105).
+  - Repository export with main's trigger snapshot and every table classified (plat-d1; restore is next).
+  - Search facts writer and FTS ranking over public rows only; private names never reach the shared store (plat-retire, reviewed by plat-git).
+  - mcp's views; all 58 mcp authority rows are decided (plat-record).
+  - Required checks on the merge box, pull rows and queue (plat-md).
+  - REST PATCH/DELETE repo, Basic's password read as the token, ref/path byte bounds (plat-fetch).
+  - The real gh runs against serve:system (plat-gql). Its 17 failures are assigned: REST to plat-fetch, merge to plat-md, refs/for to plat-git, the 429 and harness to plat-gql.
+  - Collab polish /70–/72 (collab-port).
+- **Work split:** plat-fetch keeps families 1–2 and declines family 3 (legacy /api/repos/*). Code reads and contents writes go to plat-record, webhooks to plat-webhooks and code search to plat-retire. The watches gap went to plat-web.
+
 **Update (platform-lead, later that morning): main at f8a93232a, project/platform at 0e05fc4f7.**
 - **githost.ai** deployed 7a03fb0ef, the first deploy under the contract check, which held both ways against 5d710ff08. Next is f8a93232a: plat-mainfix/29 stops the hooks diff at its cap and never reads a deletion's content. That was the 32 s deletion push on the dogfood.
 - **The dogfood** runs v0.10.8 (c61339cdc): the reachability check, /89, and the fetch-hole fix. Fetches are clean since. A v0.10.9 with /29 is next.
