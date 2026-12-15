@@ -101,7 +101,9 @@ const ARGS = process.argv.slice(2),
   INBOX = ARGS.includes("--inbox"),
   RUNNERS = ARGS.includes("--runners"),
   ORG = RUNNERS || ARGS.includes("--org"),
-  AGENTS = ARGS.includes("--agents");
+  AGENTS = ARGS.includes("--agents"),
+  TOKENS = ARGS.includes("--tokens"),
+  WATCHING = ARGS.includes("--watching");
 const BASE = process.env.BASE ?? "",
   ADMIN = process.env.ACCEPTANCE_TOKEN ?? "",
   WORK = ARGS.find((a) => !a.startsWith("--")) ?? "";
@@ -439,6 +441,27 @@ if (AGENTS) {
   await clock(20);
   await api("DELETE", "/api/v3/user/agents/old-bot", undefined, ada.token);
 }
+// --tokens: web-account's /settings/tokens seed. ada's own token from /api/principals stands in for
+// "laptop (full)": the API mints only fine-grained ones. ci reads atlas's contents; old-laptop is
+// revoked; builder-1 has deploy.
+if (TOKENS) {
+  await clock(26);
+  await api("POST", "/api/v3/user/tokens", { name: "ci", permissions: { contents: "read" }, repositories: ["acceptance/atlas"] }, ada.token);
+  const old = await api<{ id: string | number }>("POST", "/api/v3/user/tokens", { name: "old-laptop", permissions: { contents: "write" }, repositories: "all" }, ada.token);
+  await api("DELETE", `/api/v3/user/tokens/${old.id}`, undefined, ada.token);
+  await api("POST", "/api/v3/users/builder-1/tokens", { name: "deploy", permissions: { contents: "write" }, repositories: ["acceptance/atlas"] }, ada.token);
+}
+// --watching: web-account's /settings/watching seed: atlas's src/ on main, Everything, and a watch in a
+// repository that's since been deleted.
+if (WATCHING) {
+  await clock(25);
+  const W = "/api/v3/repos/acceptance/atlas/watches";
+  await api("PUT", `${W}/src`, { paths: ["src/"], ref: "main" }, ada.token);
+  await api("PUT", `${W}/everything`, { paths: ["**"] }, ada.token);
+  await api("POST", "/api/repos", { name: "gone", writers: ["ada"] });
+  await api("PUT", "/api/v3/repos/acceptance/gone/watches/docs", { paths: ["docs/"] }, ada.token);
+  await api("DELETE", "/api/v3/repos/acceptance/gone", undefined, ada.token);
+}
 await clock(null);
 // --org: hopper's invitation, on the real clock: an invitation lasts 7 days (repo/access.ts
 // INVITATION_TTL_MS) and lists only until then, so one dated by the fixture's clock (2026-12-09)
@@ -458,6 +481,7 @@ writeFileSync(
       human: ada.name,
       token: ada.token,
       agents: [{ name: builder.name, token: builder.token }],
+      logins: { builder: builder.name },
       ...(grace !== undefined
         ? { others: [grace, ...(hopper !== undefined ? [hopper] : [])].map((o) => ({ name: o.name, token: o.token })) }
         : {}),

@@ -1,0 +1,11 @@
+[
+ { "id": "agents-create", "path": "/settings/agents?new=1", "as": "ada", "steps": [
+   { "fill": ["#agent-login", "scribe"] }, { "click": "button[name=action][value=create]" } ] },
+ { "id": "agents-new", "path": "/settings/agents?new=1", "as": "ada" },
+ { "id": "watching", "path": "/settings/watching", "as": "ada" },
+ { "id": "watching-unwatch", "path": "/settings/watching", "as": "ada", "steps": [
+   { "click": "button[name=action][value=unwatch]" } ] },
+ { "id": "tokens", "path": "/settings/tokens", "as": "ada" },
+ { "id": "tokens-agent", "path": "/settings/tokens?for={logins.builder}", "as": "ada" },
+ { "id": "tokens-new", "path": "/settings/tokens?new=1", "as": "ada" }
+]
