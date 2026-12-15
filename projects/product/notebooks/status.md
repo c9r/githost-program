@@ -73,6 +73,17 @@ Whoever can read that repository's issues, as with a comment there. rev-authorit
 
 **Next:** each belief shown with what someone answered about it, from back-word's `AnswersClient.about`. It can't tell a confirmation from a correction, so the tools will show the sentence and not label it.
 
+## Still to do, in order
+
+*back-status, 2026-12-15, agreed with product-head.*
+
+1. The takeover trial: does a fresh agent notice an earlier agent's guess?
+2. Each answer shown under its belief in `issue` and `pull_request`, once back-word's branch is merged.
+3. **Back up an owner's statuses. This has to be done before we tell anyone outside to rely on statuses.** A repository's export carries only those that named one of its issues. The originals, and all that named no issue, are in the owner's Tenant, which `scripts/backup.ts` doesn't export. Include any answers back-word keeps at the agent's home, so there's one backup of both.
+4. `remove_status` says where a removed belief is still quoted.
+
+**After a restore** a status has a new number, from 2^40 up by its row, because its old one could be given out by the home it has there. So an answer that cites the old number isn't shown beside it. A new table in the Repo must be listed in `export-tables.ts`, or every export fails: I missed that, and back-word found it.
+
 ## Not tested
 
 - The subrequest count on the running system. Each route declares its own, and the tool tests count each tool's calls against its bound.
