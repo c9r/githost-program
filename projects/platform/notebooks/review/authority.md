@@ -93,3 +93,6 @@ Every check `main` makes on its request paths is named, with where the system ma
   - The review's findings come first, with their outcomes.
 - **Missing rows by owner:** plat-retire 46, collab-port 70, plat-git 25, plat-web 9, plat-actors 6, plat-fetch 2; apps/api 51 and apps/mcp 17, routed through platform-lead. Owners close their own rows in their fix proposals.
 - **What didn't work:** the scaffold's `gaps.test.ts` landed unformatted, because dependencies aren't installed in this clone. `oxfmt@0.82.0` is now installed in `$TMPDIR/oxfmt`, and parity-2 formats the file.
+- parity-2 is merged. platform-lead routed apps/api's rows to plat-fetch, apps/mcp's to plat-record, and A-243 to plat-retire. The owner fields are set in proposal/rev-authority/parity-3 (`ef1ac6a16`).
+- collab-lead declined A-31 (collab-port (9)), on condition that the record API honors path grants as a push does. collab-port is verifying this; if it doesn't hold, A-31 stays blocking.
+- A2b (A-4): fixed on proposal/plat-retire/auth-member-left-1 (`9c31138f0`).
