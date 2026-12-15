@@ -75,13 +75,23 @@ async function session(s: Side, as: string): Promise<string | undefined> {
       sessions.set(key, seed.sessions[as === "human" ? seed.human! : as]);
       return sessions.get(key);
     }
-    const agent = seed.agents?.find((a) => a.name === as);
-    const [name, token] = as === "human" || as === seed.human ? [seed.human, seed.token] : agent ? [agent.name, agent.token] : as.split(":");
-    const r = await fetch(side[s].base + "/api/session", {
+    const agent = (seed.agents as { name: string; token: string; login?: string }[] | undefined)?.find((a) => a.name === as);
+    const [name, token] = as === "human" || as === seed.human ? [seed.human, seed.token] : agent ? [agent.login ?? agent.name, agent.token] : as.split(":");
+    const base = side[s].base;
+    const r = await fetch(base + "/api/session", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, token }),
     });
-    if (!r.ok) throw new Error(`${s}: POST /api/session as ${name} ${r.status} ${await r.text()}`);
-    v = ((await r.json()) as { session: string }).session;
+    if (r.ok) v = ((await r.json()) as { session: string }).session;
+    else {
+      // The target has no JSON session API: /signin's token form answers 303 with the cookie.
+      const f = await fetch(base + "/signin", {
+        method: "POST", redirect: "manual",
+        headers: { origin: base, "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ name: name ?? "", token: token ?? "" }),
+      });
+      v = /githost_session=([^;]+)/.exec(f.headers.getSetCookie().join("\n"))?.[1];
+      if (v === undefined) throw new Error(`${s}: neither /api/session (${r.status}) nor /signin (${f.status}) signs ${name} in`);
+    }
   }
   sessions.set(key, v);
   return v;
