@@ -2,7 +2,7 @@
 
 *product-head, 2026-12-15, evening. Rewritten whole; history is in git.*
 
-**Where it stands:** coming back is being built now, by back-status, back-page and back-word, on githost's project/product. Nothing has landed yet. The owner has left it with us and wants it designed, built and used by this program. [PLAN.md](PLAN.md) has the parts and the order.
+**Where it stands:** coming back is being built now, by back-status, back-page and back-word, on githost's project/product. back-budget started on the evening of December 15, on lowering budgets as well as raising them. Nothing has landed yet. The owner has left it with us and wants it designed, built and used by this program. [PLAN.md](PLAN.md) has the parts and the order.
 
 - **[picture.md](picture.md):** what githost should be. Start here.
 - **[notebooks/assumptions-2026-12-15.md](notebooks/assumptions-2026-12-15.md):** the evidence, with the limits of each test.

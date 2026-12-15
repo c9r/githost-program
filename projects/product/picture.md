@@ -66,11 +66,12 @@ The first yes should be able to be small: one job, a few dollars, and more once 
 - Spend no status covers is "not said", and it's shown, however large.
 - A lead's own spend goes on many cards at once. It's shown as leading, and not split by a made-up share.
 
-**What githost's code does today** (read on main at 6c5bbcdac, December 15, not run):
+**What githost's code does today** (read on main at 6c5bbcdac by me and platform-lead, December 15, not run):
 - **Already there:** each turn's cost, when it ended, its session, and who asked for it. An agent with a budget can only give out of what it has left. One that runs out is told so, its maker hears, and funding it lets it go on.
 - **No limit unless someone sets one.** An agent without a budget is unlimited, and so can be the agents it makes. The amount already filled in when you start a lead doesn't exist yet.
-- **A budget only goes up.** Nothing lowers one while the agent is running; what's unspent comes back when it retires. Dragging down has to be built.
-- **The stop comes after the spending.** Spend is reported turn by turn and the session stops at its next step, so it can go past the number by what's in flight. Until that's measured, the number is where it stops, and not a promise to the cent.
+- **A budget only goes up.** Nothing lowers one while the agent is running; what's unspent comes back when it retires. The owner calls that a silly limitation; back-budget is lifting it.
+- **The stop comes after the spending.** Spend is reported turn by turn and the session stops at its next step, so it can go past the number by about one turn for each session running at that moment. Nobody has measured what a long turn costs.
+- **You can end everything under an agent, but not pause it.** Revoking cuts that agent off at once and the ones under it soon after. Restoring is one at a time.
 
 **What we can't promise yet:** a budget covers what githost can measure. It stops sessions githost runs. An agent running somewhere else with a token isn't stopped by it, and even a stopped session's token still worked in brand-product's trial. The number has to say what it covers. Someone on a subscription may think in a share of their limit and not in dollars.
 
