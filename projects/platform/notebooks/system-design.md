@@ -336,7 +336,7 @@ Domain the page shows", is declared per page, like a route's bound.
 
 | Request | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|---|
-| `GET /signin` | router → web | the sign-in page, listing providers from auth `/signin-info` (a service route) | 1; ≤ 2 | S(web, sign-in) |
+| `GET /signin` | router → web | the sign-in page, listing providers from auth's sign-in info service route (outside the routed prefixes) | 1; ≤ 2 | S(web, sign-in) |
 | `POST /signin/github` | auth (by route) | reads the join policy, seals the flow state (`AUTH_SEAL_KEYS`) into a cookie, redirects to the provider | 1 | none: auth's own seal |
 | `GET /signin/github/callback` | auth (by route) | the provider's token exchange and user fetch (2, external); D1 `signin` resolve; AccountDomain `/sessions/open` | 4 (5 with the first-administrator claim) | the flow state from auth's own seal |
 | first sign-in only | auth | the join form, then `POST /signin/join`: D1 `directory` claim, AccountDomain create (which constructs its Tenant, auth → repo), the identity in `signin`, the session | 4 | S(auth, account) to the Tenant |
