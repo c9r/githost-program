@@ -89,13 +89,17 @@ function square(m: Move, mode: Mode, px: number) {
   const XH = (w.xh * 73.9) / w.ink; // the word's x-height, in the lockup's units (the ascender is 73.9)
   const d = w.d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_m: string, x: string, y: string) => `${x} ${+(+y - w.baseline).toFixed(2)}`);
   const DESC = Math.max(...[...d.matchAll(/-?\d+(?:\.\d+)?[ ](-?\d+(?:\.\d+)?)/g)].map((q) => +q[1]!)); // the g's descender
-  const lock = (m: Move, mode: Mode) => {
+  type Place = "cap" | "desc" | "base";
+  const lock = (m: Move, mode: Mode, place: Place = LETTER_G.has(m) ? "desc" : "cap") => {
     const g = gApart(m, mode, 96, { free: true, id: `lk${m}${mode[0]}` });
     const vb = /viewBox="([^"]+)"/.exec(g)![1]!.split(" ").map(Number) as [number, number, number, number];
     const [ix0, iy0, ix1, iy1] = bodyInk(m);
     // a capital G is set as the master sets it (overshooting the ascender like the o); a lowercase g as the word's own g
     // is: from the x-height (overshooting as the o does) down to the g's descender
-    const [top, bottom] = LETTER_G.has(m) ? [-XH - OVER, DESC] : [-ASC - OVER, OVER];
+    // or, sitting on the baseline: the same height (x-height plus descender), its foot on the line, so it rises past
+    // the x-height to about the ascender
+    const [top, bottom] =
+      place === "desc" ? [-XH - OVER, DESC] : place === "base" ? [-XH - DESC - OVER, OVER] : [-ASC - OVER, OVER];
     const u = (bottom - top) / (iy1 - iy0);
     const gy = top - (iy0 - vb[1]) * u,
       x = -(ix0 - vb[0]) * u;
@@ -108,10 +112,14 @@ function square(m: Move, mode: Mode, px: number) {
     };
   };
   let b = "";
-  for (const m of MOVES) {
-    b += `<div style="padding:6px 18px 2px;font:600 14px system-ui;color:#333">${MOVE_NAMES[m]}</div><div style="display:flex;gap:2px">`;
+  const rows: [Move, Place][] = MOVES.flatMap((m): [Move, Place][] =>
+    LETTER_G.has(m) && m !== "turn" ? [[m, "desc"], [m, "base"]] : [[m, LETTER_G.has(m) ? "desc" : "cap"]],
+  );
+  for (const [m, place] of rows) {
+    const where = place === "desc" ? " · descending below the baseline, like the word's g" : place === "base" ? " · sitting on the baseline" : "";
+    b += `<div style="padding:6px 18px 2px;font:600 14px system-ui;color:#333">${MOVE_NAMES[m]}${where}</div><div style="display:flex;gap:2px">`;
     for (const mode of ["day", "night"] as const) {
-      const L = lock(m, mode);
+      const L = lock(m, mode, place);
       const bg = mode === "day" ? "#fff" : "#0b0f14",
         nav = mode === "day" ? "#4a5560" : "#a9b3bc";
       b += `<div style="background:${bg};padding:16px 24px;flex:1;display:flex;gap:60px;align-items:center"><div>${L(46)}</div><div style="display:flex;align-items:center;gap:26px;font:400 14px RHT;color:${nav}">${L(20)}<span style="margin-left:10px">Home</span><span>Projects</span><span>Docs</span></div></div>`;

@@ -113,3 +113,10 @@ Boards (`G=1 NM=… node g-sheet.ts <dir>`):
 - **Hang** is still the one that works everywhere: in the lockup it's a G beside "githost" as today's is (which the owner accepts), and beside Google's G it reads as a creature hanging, not as their logo.
 
 **Recommendation: land hang** (it's ready on the branch, hung above its center of mass so it hangs rather than tilting). If the owner loves g2, it can only be the mark where the mark stands alone (the app icon, the favicon, the consent screen, avatars), with the header carrying the word alone and no mark beside it. That's a real option, but it's a different identity system, and it's the owner's call.
+
+**The g's two placements in the lockup** (the owner: a lowercase g is expected to descend, and one sitting on the baseline will probably look weirder still; drawn so it's judged rather than assumed). `gs4-lockup-githost-2x.webp` now shows g2 and g3 both ways, at 46 and 20px, day and night. Descending, the g is set from the x-height down to the word's own descender. On the baseline it's the same height with its foot on the line, so it rises to about the ascender.
+- **g2, descending:** "ggithost". It doubles the word's g, as before.
+- **g2, on the baseline:** it reads as a **9**: "9githost". A g's bowl over a tail, standing on the line, is a 9. The weirdest of all, as the owner expected.
+- **g3, either way:** an 8 or an ampersand at 20px.
+
+**So no g beats hang.** g2 is the strongest mark against Google where the mark stands alone, and the weakest beside the word, whichever way it's set. Hang is landed on githost main (f02a7256f).
