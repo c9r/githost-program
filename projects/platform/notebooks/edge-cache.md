@@ -121,34 +121,37 @@ called by the gateway's routes. Built that way, two Workers would purge, and a p
 
 So the beacon is the one thing purged, and web's pages are gated by it rather than purged.
 
-**The beacon (repo Worker).**
-- `Beacon` is a second WorkerEntrypoint on repo, with Workers Caching enabled
-  (`exports.worker({cache: {enabled: true}})`). RepoService stays the uncached default.
-- `GET /-/vis/<owner>/<name>` (lowercased) answers `{"public": bool, "repoId": n}`, with
-  `Cache-Control: public, max-age=60` and `Cache-Tag: repo:<id>`.
-  - A miss makes two calls: the directory D1 name lookup, then RepoDomain's own read of its live
-    row. The beacon never reads the facts D1: it lags, and the beacon is a gate.
-  - A missing repository answers 404 `no-store`, so no "missing" is ever kept and a repository
-    created later needs no purge.
-- It's keyed by name because every caller holds a name, not an id. Tagged by id, so one purge
-  clears every name it was cached under.
-- Callers bind the `Beacon` entrypoint directly (a service binding naming the entrypoint), so a hit
-  runs no repo code and reaches no DO.
+**The beacon (repo Worker). Built: proposal/plat-record/edge-cache-1.**
+- `Beacon` (apps/repo/src/repo/beacon.ts) is a second WorkerEntrypoint on repo, with Workers Caching
+  enabled. config/workers.ts declares `cached: ["Beacon"]`, which worker-config turns into
+  `exports.worker({cache: {enabled: true}})`. RepoService stays the uncached default.
+- Callers use their existing RepoService binding: `GET /-/vis/<owner>/<name>`. RepoService forwards
+  it to `ctx.exports.Beacon`, so a hit runs no Beacon code and reaches no DO.
+- Only "public" is kept (platform-lead): `{"public": true, "repoId": n}`, with
+  `Cache-Control: public, max-age=60` and `Cache-Tag: repo:<id>`. Anything else answers
+  `{"public": false}` with `no-store`: private, missing, deleting, or a lookup that fails. So a
+  repository made public needs no purge, and a repository created later needs none either.
+- A miss reads the directory D1's name lookup, then RepoDomain's anonymous `GET /` (not-found for a
+  private or deleting repository). It never reads the facts D1, which lags: the beacon is a gate.
+- It's keyed by lowercased name because every caller holds a name, and tagged by id, so one purge
+  clears every name it was kept under.
 
 **The purge (RepoDomain only).**
-- When a transaction changes what a stranger may read, it enqueues `repo/beacon-purge` on the
-  repository's own actor queue, in the same transaction. Those changes are:
-  - visibility;
-  - the name;
-  - the owner (transfer);
-  - delete and restore.
+- `repo/beacon-purge` goes on the repository's own actor queue, in the transaction of the one
+  change that has to reach every tier: a public repository made not public (editRepo), or
+  deleted (removeRepo).
+- A rename or a transfer needs none. The old name only redirects to the same public repository,
+  and a redirect is never kept.
 - The drain calls `ctx.exports.Beacon.purge(repoId)`, which runs `cache.purge({tags: ["repo:<id>"]})`
-  inside Beacon, where its scope lies. On `success: false` (rate-limited), the message retries with
-  the queue's backoff.
-- The beacon's 60 s max-age is the backstop if every retry fails. It also bounds the DO load: one
-  read per repository a minute per cache tier.
-- The queue, not an inline call, because the purge must survive a rate limit and an eviction, and
-  the request shouldn't wait on it.
+  inside Beacon, where its scope lies.
+- On `success: false` (rate-limited), the message reschedules itself with doubling backoff from
+  2 s. It stops once the next try would land past 60 s since the change: by then the max-age has
+  expired every kept answer.
+- **The backstop is the max-age (platform-lead).** Purges are rate-limited at 5 a minute per
+  account. A burst of visibility changes across tenants queues behind that limit, and a delayed
+  purge means a stale "public" for under a minute. A private repository is never served as public
+  after that.
+- Locally, where Workers Caching doesn't run, `ctx.cache` is absent and the purge answers true.
 
 **web's stranger pages.**
 - web splits:
@@ -167,19 +170,23 @@ So the beacon is the one thing purged, and web's pages are gated by it rather th
   page TTL governs freshness only, and stays 5 s.
 - Profiles keep today's named Cache API copy for 5 s: no repository gates them, and a profile
   shows only what was public at render.
-- A hit costs the charge, the beacon and the forward: 3 web subrequests (2 today), counted in
-  budget.ts. No DO in any of them.
+- A hit costs the charge, the beacon (through RepoService) and the forward: 3 web subrequests
+  (2 today), counted in budget.ts. No DO in any of them.
 - No purge route on web, and nothing for the gateway to call.
 - No Astro route cache either: the middleware sets the two headers itself, which keeps the rule in
   one place and testable.
 
-**The header view (RepoDomain's publish aspect).**
+**The header view (RepoDomain's publish aspect; plat-md's to build, after (2)).**
 - `repo/<id>/header` in KV `reads`: name, description, visibility, default branch, and open issue
   and pull counts. Each value carries the DO's `seq`, with a 1 h expiry.
 - Published from the actor queue on change, at most once a second per key and at most 8 puts a
   drain.
 - Read by a public repository's pages and API reads after the beacon says public. A request whose
   bookmark is ahead of the value's seq reads the DO. `viewerCan` always comes from the gate.
+- KV holds facts, never permission, and is read only behind a "public" beacon. So it needn't purge
+  with the beacon.
+- A signed-in viewer's permission still needs RepoDomain's view, and strangers' pages are mostly
+  served whole from (2)'s page cache. So measure DO reads per view with (2) on before building it.
 
 **Order:**
 1. The beacon and RepoDomain's purge, in repo.
@@ -187,9 +194,9 @@ So the beacon is the one thing purged, and web's pages are gated by it rather th
 3. The header view.
 
 Each lands with its three-part tests:
-- the beacon's tag and headers;
-- every stranger-visible change enqueues one purge of exactly `repo:<id>`, and a refused purge
-  retries;
+- the beacon's tag and headers (apps/repo/test/beacon.test.ts);
+- going private and a public repository's delete each purge `repo:<id>` once, nothing else purges,
+  and a refused purge retries until the max-age has run out (repo-domain.test.ts);
 - only clean signed-out GETs whose beacon says public reach `Pages`, and a private repository
   never does.
 
