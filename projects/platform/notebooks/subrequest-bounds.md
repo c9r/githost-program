@@ -96,3 +96,32 @@ each route to its own bound.
 - Routes that no system test reaches. The unreached list says which.
 - Coverage grows as the system suites and the battery grow; sys-battery can run the battery against
   a counting serve.
+
+## plat-limits2, 2026-12-15, later: rebased on project/platform, first real counts
+
+**Rebased onto project/platform's tip.** It now has no-router-4 and -5 and RepoService's export fix.
+Three things the tip brought:
+- **repo has its first queue() handler** (githost-pack-jobs, plat-pack). Its resources now build
+  consumers from src/routes.ts CONSUMERS, as auth's do (batch 10 × 1), and QUEUES no longer marks
+  pack-jobs unconsumed.
+- **packs/jobs.ts** (the claim its table names) joins CONFIG_SAFE.
+- **plat-pack's fix** for the health poll, cherry-picked: 10 tries with doubling waits, about the same
+  32 s. A Container call goes from 304 to 14, and the engine's worst route (archive) from 1219 to 59.
+
+**The derived limits** (bound → production `limits.subrequests`): web 16 → 20, api 8 → 10, mcp 12 → 15,
+git 6 → 8, auth 12 → 15, repo 12 → 15, hooks 1 → 3, engine 59 → 74.
+
+**The count's first real run** (tests/system/git.test.ts, counted):
+- It follows the whole push and clone path: web's entry (1), git (2–3), RepoService and RepoDomain
+  (`/git/receive` 4, `/git/refs` 2), EngineDomain (`/receive-pack` 1 with the native stand-in),
+  EngineEgress's R2 put (1), and Repo's alarm (2 of 12).
+- Every invocation was within its bound.
+- **It found one table gap:** the egress key has slashes of its own (`r1/<id>.pack`), so
+  `/internal/:space/:key` never matched. The egress table is now one `/internal/*` route per method,
+  bound 1, since each request makes one R2 call whatever its path.
+- 346 routes weren't reached in the git test, and 360 in the mcp test. Coverage grows as the system
+  suites and the battery run counted.
+
+**Not mine, seen on the way:**
+- tests/system/mcp.test.ts expects agent `acceptance/w1`, but auth now makes acceptance agents under
+  the holder `acceptance-agents`. Its count check passes.
