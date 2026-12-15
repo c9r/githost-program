@@ -12,3 +12,5 @@ attention, never danger.
 | Page | Porter | Port SHA | Main SHA | Verdict | Asked for | Sheet |
 |---|---|---|---|---|---|---|
 | /settings/profile | web-account | 1e597d6da | e1f3f72bd | same (signed by port-review); persistence and ui:rule to redo on serve:system | none | sheets/settings-profile/ |
+| Branches | plat-web | project/platform 3dac8f240 | e1f3f72bd | regressions asked: repo header, Deleted branches | 3 fixes | sheets/branches/ |
+| /pulls, /issues, /issues/5 | web-collab | 4e955e7d5 | e1f3f72bd | regressions asked; agent naming to design-head | 3 fixes | sheets/collab/ |
