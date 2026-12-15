@@ -122,6 +122,12 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   when the last area ports. config/cf-build.ts: Astro builds in development mode locally, telemetry off;
   web's config is local unless the build names an instance (Astro hands every build and sync
   `production`).
+- plat-web/21 (5135bb799, proposed): the sign-in area on auth. /signin served (identify on the sign-in
+  pages, token form over auth's POST /sessions, lib/services/token-signin.ts); auth's redirect
+  pages move to /join, /join/refused, /join/claim (two-step claim, "Claim as X") and /join/link;
+  sign-out posts to auth's /signin/out. routes.test holds auth's PUBLIC_ROUTES redirects to served
+  web pages; it moved auth's claim landing to /settings/instance/sign-in?claimed=1 (plat-retire
+  agreed). The setup's claim link is /join/claim?code=.
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
@@ -188,7 +194,144 @@ What a pending page waits on before it ports, and who owns the missing reads:
 - account settings: plat-retire; repo settings: plat-actors.
 - sign-in pages (/signin, claim, username, signout, link): auth takes its own paths by route (the
   sign-in map above); web's pages carry sh-signin's changes when they port.
-- CI, decisions, record: asking platform-lead for an owner.
+- CI: plat-actors (after the deleted-repository window and the merge path). Decisions, record,
+  projects, board: collab-port (collab-lead's order: decisions, then record and projects, then
+  watches).
+- OAuth consent (/connect) and Settings → Connections: auth-oauth-1 is in (plat-retire's routes:
+  GET /service/oauth/request?req= with S(web, "consent") → {clientId, clientName, redirectUri,
+  scopes, resource} or 410 expired, shown as "this request expired, start again from your
+  client"; POST /service/oauth/consent {request, approve} → {location}, a 303; /connect?error=
+  invalid_client|invalid_request said plainly; GET /service/connections and DELETE
+  /service/connections/:id with S(web, "connections")). clientName is a stranger's text: render
+  as text, with the client's host and the redirect's origin beside it.
+
+
+## Missing reads by owner (2026-12-15, plat-web)
+
+Sources: apps/web/src/lib/api.ts, lib/collab.ts and the lib adapters calling `api.v3`/`v3read`/`v3send` (orgs, users, access, agents, tokens, sessions, protection), checked against what exists in the target: apps/repo route tables and `*-client.ts`, apps/auth routes.ts and clients, @githost/rest, @githost/directory/read. Pages are from the pending list in lib/pending-pages.ts. The /signin, /join and /signout pages (signIn, signOut, me) are left out because plat-web is porting them in the working tree right now.
+
+### collab-port / plat-actors (issues, pulls, merge box, files changed, reviews)
+- `assignees` (GET /api/repos/:r/assignees?q) → assignable-users list: login, id, type, kind; `q` narrowing; 100 a page. No route in issues-routes. pages: /[owner]/[repo]/issues, /[owner]/[repo]/issues/new. Status: missing
+- `triageLists` (GET /api/repos/:r/issues/:n/lists) → the sidebar's labels, milestones and assignees, with the current picks, in one call. pages: /[owner]/[repo]/issues/[n], /[owner]/[repo]/pull/[n]. Status: partial (issues-client listLabels/pickLabels/listMilestones exist; no assignees list, no one-call bundle)
+- `milestones` (GET /api/repos/:r/milestones?state&q) → a picker narrowed by `q`. pages: /[owner]/[repo]/issues, /[owner]/[repo]/issues/new. Status: partial (listMilestones has state and cursor but no `q`)
+- `pullCommits` (GET /api/repos/:r/pulls/:n/commits?page) → a pull's commits, oldest first, paged (100), each with author and committer. pages: /[owner]/[repo]/pull/[n]/commits. Status: missing (no route in pulls-routes)
+- `pullFiles` (GET /api/repos/:r/pulls/:n/files) → the files changed, with patch, status and counts; 100 a page; highlighted (`hl`). pages: /[owner]/[repo]/pull/[n]/files. Status: missing
+- `mergePull` (PUT /api/repos/:r/pulls/:n/merge) → merge now: method, sha guard, title and message; answers merged sha or failure. pages: /[owner]/[repo]/pull/[n], /pull/[n]/files. Status: missing (merge-routes has only GET merge box and PUT/DELETE auto-merge)
+- `enqueue` (PUT /api/repos/:r/pulls/:n/queue) → add to the merge queue with an expected head. pages: /[owner]/[repo]/pull/[n], /pull/[n]/files (via collab-forms). Status: missing
+- `dequeue` (DELETE /api/repos/:r/pulls/:n/queue \| /auto-merge) → leave the queue or turn off auto-merge. pages: same as enqueue. Status: partial (merge-client disableAutoMerge covers auto-merge; the queue removal is missing)
+- `mergeQueue` (GET /api/repos/:r/merge-queue?branch) → a branch's queue: entries, their groups and checks state. pages: /[owner]/[repo]/queue/[...branch]. Status: missing
+- `applySuggestions` (POST /api/repos/:r/pulls/:n/suggestions) → commit suggested changes by comment id, as the caller. pages: /[owner]/[repo]/pull/[n], /pull/[n]/files. Status: missing
+- code reads join `pullsForHeads` (lib/code/reads.ts CodeJoins) → the open pulls from up to a page of branch heads in one call. pages: /[owner]/[repo]/branches. Status: partial (pulls-client listPulls takes a single `head_ref`)
+
+### collab-port (decisions, record, board)
+- `record` (GET /api/repos/:r/record?project) → the record summary: projects, STATUS, open issues and decisions; 404 without `.githost/`. pages: /[owner]/[repo], /issues/[...path], /issues/new, /projects, /projects/[...path], /projects/[...path]/board. Status: missing
+- `conversations` (GET /api/repos/:r/conversations?state&label&assignee&author&milestone&cursor) → issue files plus database issues together, with both state counts and a cursor. pages: /[owner]/[repo]/issues. Status: missing
+- `fileConversation` (GET /api/repos/:r/conversations/file:<path>) → an issue file's conversation, entries and viewer's rights. pages: /[owner]/[repo]/issues/[...path]. Status: missing
+- `commentOnFile` (POST …/conversations/file:<path>/entries) → comment committed as the caller. pages: /[owner]/[repo]/issues/[...path]. Status: missing
+- `changeComment` on `file:<path>` (PATCH/DELETE …/conversations/:subject/entries/:entry) → edit or delete a file comment (a commit). pages: /[owner]/[repo]/issues/[...path]. Status: missing (the `issue:<n>` half exists, see Covered)
+- `setFileState` (PATCH …/conversations/file:<path>) → close or reopen an issue file. pages: /[owner]/[repo]/issues/[...path]. Status: missing
+- `promote` (POST …/conversations/file:<path>/promote) → a checklist item made a child issue file. pages: /[owner]/[repo]/issues/[...path]. Status: missing
+- `openIssue` (POST /api/repos/:r/conversations) → an issue file in the project's folder where `issues:` is set, else a database issue; answers subject, commit and `similar`. pages: /[owner]/[repo]/issues/new. Status: partial (issues-client open covers the database case; the issue-file path and `similar` are missing)
+- `newProject` (POST /api/repos/:r/projects) → `<parent>/<slug>/STATUS.md` in one commit. pages: /[owner]/[repo]/projects. Status: missing
+- `board` (GET /api/repos/:r/record/board?project&due) → columns and cards. pages: /[owner]/[repo], /projects/[...path], /projects/[...path]/board. Status: missing
+- `addColumn` / `renameColumn` (POST/PATCH …/record/board/columns[/:from]) → a schema commit (rename moves up to 50 issues). pages: /[owner]/[repo]/projects/[...path]/board. Status: missing
+- `decision` (GET /api/repos/:r/decisions/<path>) → one decision file with the viewer's actions. pages: /[owner]/[repo]/decisions/[...path]. Status: missing
+- `decisionsOn` (GET /api/v3/repos/:o/:r/decisions?state=open&for=@me&subject=n) → the open review or merge decision on a pull held by the viewer. pages: /[owner]/[repo]/pull/[n]. Status: missing
+- `delegateDecision` / `answerDecision` (POST /api/v3/repos/:o/:r/decisions/:id) → delegate, or approve or give feedback (approve on a merge decision turns on auto-merge). pages: /[owner]/[repo]/pull/[n], /pull/[n]/files. Status: missing
+- `askDecision` (POST /api/v3/repos/:o/:r/decisions) → ask someone to decide a merge. pages: /[owner]/[repo]/pull/[n], /pull/[n]/files. Status: missing
+- `decisionsAsked` (GET /api/user/decisions?state=open) → decisions asked of the viewer across repos: repo, path, title, for, asked_by, options, recommend. pages: /. Status: partial (Inbox listInboxDecisions exists, but nothing feeds it until the record exists: it's fed by POST /feed from Repo's record; web joins repo names through the directory)
+
+### plat-actors (CI, repo settings, create/delete, releases, protection)
+- `ci.workflows` (GET /api/v3/repos/:o/:r/actions/workflows) → workflows, 100 a page, total_count. pages: /[owner]/[repo]/actions. Status: missing (apps/repo/src/ci/ci.ts has types only, no routes or client)
+- `ci.runs` (GET …/actions/runs or …/workflows/:id/runs; actor, branch, status, event, page) → runs and total_count. pages: /[owner]/[repo]/actions. Status: missing
+- `ci.run` (GET …/actions/runs/:id) → one run, including head_sha. pages: /[owner]/[repo]/actions/runs/[id], /actions/jobs/[id], /[owner]/[repo]/runs/[id] (via v3). Status: missing
+- `ci.jobs` (GET …/actions/runs/:id[/attempts/:a]/jobs) → jobs with steps, 100 a page. pages: /[owner]/[repo]/actions/runs/[id]. Status: missing
+- `ci.job` (GET …/actions/jobs/:id) → one job. pages: /[owner]/[repo]/actions/jobs/[id]. Status: missing
+- `ci.log` (GET …/actions/jobs/:id/logs, text) → the whole log, or the first live page and whether it's complete. pages: /[owner]/[repo]/actions/jobs/[id]. Status: missing
+- `ci.live` (GET …/actions/jobs/:id/logs/live?after) → the next live log page. pages: /[owner]/[repo]/actions/jobs/[id]. Status: missing
+- `ci.rerun` / `ci.rerunFailed` / `ci.cancel` / `ci.approve` (POST …/actions/runs/:id/{rerun,rerun-failed-jobs,cancel,approve}) → run controls. pages: /[owner]/[repo]/actions/runs/[id]. Status: missing
+- `ci.checkRuns` / `ci.checkRunsPage` (GET …/commits/:ref/check-runs?sort=state&page) → check runs, latest per name, failing first, 100 a page. pages: /[owner]/[repo]/pull/[n], /commit/[oid]; also `jobNames` with filter=latest on /settings/branches/[...pattern]. Status: missing
+- `ci.checkAnnotations` (GET …/commits/:sha/check-annotations) → annotations by path and line, the first 100, plus `dropped`. pages: /[owner]/[repo]/pull/[n]/files. Status: missing
+- `ci.commitStates` (GET …/actions/commit-states?sha=a,b,…) → rolled-up check state for up to 100 commits. pages: /[owner]/[repo]/commits, /commit/[oid], /pull/[n]. Status: missing
+- `ci.status` (GET …/commits/:ref/status) → combined commit status. pages: /[owner]/[repo]/commit/[oid], /pull/[n]. Status: missing
+- `releases` (GET /api/v3/repos/:o/:r/releases, html+json) → releases newest first, drafts for writers, `body_html`, paged. pages: /[owner]/[repo]/releases. Status: missing (releases.ts has types only)
+- `releaseByTag` (GET …/releases/tags/:tag, html+json) → one release, drafts for writers. pages: /[owner]/[repo]/releases/tag/[...tag]. Status: missing
+- code reads join `releasesForTags` (lib/code/reads.ts CodeJoins) → releases of a page of tags in one call: tag, id, name, prerelease. pages: /[owner]/[repo]/tags. Status: missing
+- `readRule` / `writeRule` (GET/PUT /api/v3/repos/:o/:r/branches/:pattern/protection) → read and write a branch protection rule. pages: /[owner]/[repo]/settings/branches/[...pattern]. Status: missing (protection.ts and protection-sql.ts exist; no route or client)
+- `createRepo` (POST /api/v3/user/repos \| /orgs/:o/repos) → create a repository. pages: /new. Status: partial (RepoService POST /repos route accepts web `create`; no client function)
+- `deleteRepo` (DELETE /api/repos/:r) → 204; 422 for acceptance; 503 with Retry-After. pages: /[owner]/[repo]/settings. Status: partial (Repo DELETE / route exists; no client function)
+- `setVisibility` / `setAbout` (PATCH /api/v3/repos/:o/:r) → visibility, description, homepage, topics. pages: /[owner]/[repo]/settings. Status: partial (Repo PATCH / route exists; no client function)
+
+### plat-pack (code reads)
+Shared blocker: web's lib/code/reads.ts already implements every read below against `@githost/repo/packs` CodeClient (RepoService POST /code/:action). But RepoService (apps/repo/src/service.ts) only routes `git` and `repos`, there's no `/code` in SERVICE_ROUTES, and nothing implements CodeClient except a test fake.
+- `commits` (GET /api/repos/:r/commits?ref&limit&after) → engine `log`. pages: /[owner]/[repo]/commits, /tree, /releases/tag/[...tag]. Status: partial (no /code route)
+- `history` (GET /api/repos/:r/commits?path&cursor, Link next) → engine `history`. pages: /[owner]/[repo]/blob, /commits, /tree. Status: partial (no /code route)
+- `commit` (GET /api/repos/:r/commits/:oid?hl) → engine `commit`, diff included. pages: /[owner]/[repo]/commit/[oid]. Status: partial (no /code route)
+- `tree` (GET /api/repos/:r/tree?ref&path&limit) → engine `tree`. pages: /[owner]/[repo]/tree. Status: partial (no /code route)
+- `readme` (GET /api/repos/:r/readme?ref&path) → engine `readme`; null when there's none. pages: /[owner]/[repo], /blob, /tree, /decisions/[...path], /projects/[...path]/board. Status: partial (no /code route)
+- `blob` (GET /api/repos/:r/blob?ref&path) → stream `blob`. pages: /[owner]/[repo]/blob, /blame, /decisions/[...path], /projects/[...path]/board. Status: partial (no /code route)
+- `highlight` (GET /api/repos/:r/highlight?ref&path) → engine `highlight`. pages: /[owner]/[repo]/blob, /blame. Status: partial (no /code route)
+- `compare` (GET /api/repos/:r/compare?base&head&page&hl) → engine `compare`. pages: /[owner]/[repo]/compare. Status: partial (no /code route)
+- `blame` (GET /api/repos/:r/blame?ref&path&ranges) → engine `blame`, plus directory people. pages: /[owner]/[repo]/blame. Status: partial (no /code route)
+- `branches` (GET /api/repos/:r/branches?page&per_page) → engine `branches`, plus the pulls and people joins. pages: /[owner]/[repo]/branches. Status: partial (no /code route; pullsForHeads is collab's, above)
+- `tags` (GET /api/repos/:r/tags?page&per_page) → engine `tags`, plus releasesForTags. pages: /[owner]/[repo]/tags. Status: partial (no /code route; releases are plat-actors', above)
+- raw and archive (gateway raw and archive downloads) → streams `blob` and `archive`. pages: the blob page's raw and download links. Status: partial (no /code route)
+- `searchCode` (GET /api/v3/search/code, text-match) → code search with text matches, paged. pages: /[owner]/[repo]/search. Status: missing
+- `commitFiles` (POST /api/v3/repos/:o/:r/files) → a commit as the caller from {path, content, base} edits; 409 on a stale base; answers commit sha and new blobs. pages: /[owner]/[repo]/decisions/[...path], /projects/[...path]/board. Status: missing (git receive/commit only accepts the `git` service's `push`). Owner unclear: it's a code write the record pages use, so it may be collab-port's.
+
+### plat-git (feed, activity, runners, budget, Tenant/Inbox, repo log)
+- `log` (GET /api/repos/:r/log?limit&before) → the push log: LogEntry (agent, ref, old/new, at). pages: /[owner]/[repo], /log, /pulls, /tree. Status: partial (Repo GET /log route exists; no client function)
+- `events` (GET /api/events?after&limit&last&before&repo&types) → the dashboard feed: forward and newest-before paging, one-repo filter, type filter. pages: /, /activity, /agents, /repos. Status: partial (reads-client `events` does cursor, limit and wait only: no repo or type filter, no newest-before; Repo GET /events has no client)
+- `activity` (GET /api/agents/:name/activity?after&last&before&limit) → one agent's events across the tenants it acts in. pages: /agents/[...name], /agents/[...name]/sessions/[id]. Status: partial (tenant-client feedEvents takes `actorId` per Tenant; no merge across tenants, no newest-before)
+- `reviewIndex` (GET /api/pulls?state&order&limit&after&repo) → pulls across readable repos; order recent or waiting; one-repo filter. pages: /, /pulls. Status: partial (reads-client `reviews` has filter, state and cursor; no `order=waiting`, and the merged read has no repoId (tenantReviews does))
+- `watches` (GET /api/v3/repos/:o/:r/watches) → the viewer's watches in one repository. pages: /[owner]/[repo], /blob, /tree, /projects/[...path], /watch. Status: partial (inbox listInboxWatches pages through all of them with no repo filter)
+
+### plat-retire (auth)
+- `agents` (GET /api/agents?org; also /api/v3/user/agents and /orgs/:o/agents with session and budget) → principals with kind, createdAt, revoked, admin, repos/reposCount/reposMore, and each agent's live session and budget. pages: /agents. Status: partial (agents-client listAgents gives names; the per-agent repos need a Tenant reach join, and session and budget mean one getSession and getBudget per agent)
+- `agent` (GET /api/agents/:name) → one Principal with its repos. pages: /agents/[...name]. Status: partial (resolveAgent and getAccount exist; repos grants missing)
+- `rotateToken` (POST /api/principals/:name/token) → a new token for the principal; the old one and every session end. pages: /agents/[...name]. Status: partial? (credential-client rotateToken works by tokenId; I found no principal-wide rotate)
+- `revokeToken` (DELETE /api/principals/:name/token) → no token works for the principal any more; history stays. pages: /agents/[...name]. Status: partial? (agents-client revokeAccount revokes the account and the agents it made, which is wider than revoking tokens; I found no tokens-only revoke)
+
+### plat-fetch (rest and directory shapes)
+- `repos` (GET /api/repos) → the viewer's repos with role, defaultBranch, createdAt, updatedAt, lastPush {agent, ref, at}, refs count and openReviews. pages: /, /repos, /search. Status: partial (reads-client `repos` gives RepoEntry: name, owner, visibility, createdAt, role; the rest is missing)
+- `repo` (GET /api/repos/:r) → RepoDetail: permissions, role, visibility, protected, grants, record presence, plan_warnings. pages: every /[owner]/[repo]/… pending page. Status: partial (rest getRepo gives the GitHub shape plus protected patterns; grants, record flag and plan_warnings are missing; rest's RepoPort waits on a Repo client file)
+- `searchRepos` (GET /api/v3/search/repositories?q&sort&page) → repos with total_count, paged. pages: /search. Status: partial (reads-client `search` takes q, cursor and limit: no sort, no total, no page numbers)
+- `searchIssues` (GET /api/v3/search/issues?q&sort&page) → issues and pulls across readable repos, or in one repo. pages: /search, /[owner]/[repo]/search. Status: missing
+- `searchCommits` (GET /api/v3/search/commits?q) → commit search in a repo. pages: /[owner]/[repo]/search. Status: missing
+
+### Covered: web's to wire
+- `signInInfo`, `identities`, `unlinkIdentity`, `signInSettings`, `setJoinPolicy`, `setInstanceName`, `invite`, `uninvite` (/api/signin, /api/me/identities, /api/admin/…) → auth service-client getSignInInfo, listIdentities, unlinkIdentity, getSignInSettings, setSignInPolicy, setInstanceName, createInvite, deleteInvite; pages: /-/front, /settings/sign-in, /settings/instance/sign-in. Status: exists
+- `oauthRequest` / `oauthConsent` (/api/oauth/request, /api/oauth/consent) → service-client getOAuthRequest, consentOAuth; pages: /oauth/consent. Status: exists
+- `connections` / `revokeConnection` (/api/user/connections) → service-client listConnections, disconnect; pages: /settings/connections. Status: exists
+- `billing.view` / `checkout` / `portal`, plus v3 /user/plan and /orgs/:o/plan → plan-client getBilling, startCheckout, openBillingPortal, getPlanUsage; pages: /settings/billing, /orgs/[org]/settings. Status: exists
+- v3 GET and PATCH /user (profile) → account-client getAccount, updateProfile; pages: /settings/profile. Status: exists
+- tokens (v3 /user/tokens, /users/:agent/tokens: list, create, revoke) → credential-client listTokens, createToken, revokeToken; pages: /settings/tokens, /agents/[...name]. Status: exists
+- agents admin (v3 /user/agents, /orgs/:o/agents: list, create, revoke, restore) → agents-client listAgents, createAgent, revokeAccount, restoreAgent; pages: /settings/agents, /orgs/[org]/agents. Status: exists
+- sessions (v3 /users/:agent/sessions: list, start, goal, renew, stop, wake) → session-client listSessions, getSession, startSession (renew is `fresh`), setSessionGoal, stopSession, wakeSession; pages: /agents/[...name], /agents/[...name]/sessions/[id]. Status: exists
+- `v3text` transcript (/users/:agent/sessions/:id/transcript) → session-client getTranscript; pages: /agents/[...name]/sessions/[id]. Status: exists
+- budget (v3 /users/:agent/budget GET and POST) → budget-client getBudget, fundBudget; pages: /agents/[...name]. Status: exists
+- runners (v3 /user/runners, /orgs/:o/runners: list, get, register, capacity, remove) → runner-client listRunners, getRunner, registerRunner, setRunnerCapacity, removeRunner; pages: /settings/runners[/[id]], /orgs/[org]/settings/runners[/[id]], /agents/[...name]. Status: exists
+- `notifications.list` / `thread` / `read` / `done` / `readAll` / `mute` (/api/v3/notifications…, /repos/:o/:r/notifications) → @githost/rest listNotifications, repoNotifications, getThread, markThreadRead, markThreadDone, markAllRead, markRepoRead, setThreadSubscription; pages: /notifications, /notifications/[id]. Status: exists
+- `notifications.notices` and a notice thread (/api/v3/user/notices) → plan-client listNotices, getNotice; pages: /notifications, /notifications/[id]. Status: exists
+- `notifications.message` (POST /api/v3/users/:login/messages) → inbox-client message; pages: /notifications/[id]. Status: exists
+- `mark`, `pushInfo`, `pushDevices`, `addPushDevice`, `updatePushDevice`, `removePushDevice`, `testPushDevice` → already in web's lib/inbox/push.ts (inbox-client); pages: /seen, /settings/notifications, /settings/notifications/renew. Status: exists
+- `myWatches` (/api/v3/user/watches), `putWatch` / `unwatch` (…/watches/:id) → rest listWatches; inbox-client putWatch, deleteWatch; pages: /settings/watching, /settings/notifications, /[owner]/[repo]/watch. Status: exists
+- `mutes` / `unmute` (/api/v3/user/mutes) → rest listMutes, deleteMute; pages: /settings/notifications. Status: exists
+- orgs reads (v3 /orgs/:o, /orgs/:o/members, /orgs/:o/teams; `myOrgs` /api/me/orgs) → rest getOrg, orgMembers, orgTeams, userOrgs; pages: /[org], /orgs, /orgs/[org]/*, /new, /[owner]/[repo]/settings/access. Status: exists
+- users reads (v3 /users/:login, /users or /orgs/:x/repos) → rest getUser, userRepos, orgRepos, accountRepos; pages: /[org], /agents/[...name]. Status: exists
+- org admin writes (base role, memberships, teams, team members, team repo grants; v3 /orgs/:o/…) → tenant-client putBase, putMember, createInvitation, deleteMember, createTeam, deleteTeam, teamMembers, putTeamMember, deleteTeamMember, putTeamGrant; pages: /orgs/[org]/settings, /orgs/[org]/teams. Status: exists
+- org and repo invitations (v3 /orgs/:o/invitations, /repos/:o/:r/invitations, /user/memberships/orgs, /user/repository_invitations) → tenant-client invitations, deleteInvitation, receivedInvitations, acceptInvitation; pages: /orgs/[org]/settings, /orgs/[org]/invitation, /[owner]/[repo]/invitations, /[owner]/[repo]/settings/access. Status: exists (invitations has no repo filter; web narrows them itself)
+- `people` and collaborators (v3 /repos/:o/:r/collaborators?affiliation=all\|direct; PUT/DELETE …/:login) → tenant-client people (`via`), putAccess, deleteAccess; pages: /[owner]/[repo]/people, /settings/access. Status: exists
+- repo teams (v3 /repos/:o/:r/teams; PUT/DELETE /orgs/:o/teams/:t/repos/…) → tenant-client repoTeams, putTeamGrant, deleteTeamGrant; pages: /[owner]/[repo]/settings/access. Status: exists
+- `loadAbout` (v3 GET /repos/:o/:r) → rest getRepo; pages: /[owner]/[repo]/settings. Status: exists
+- `refs` (GET /api/repos/:r/refs) → refs-client list; pages: /[owner]/[repo], /blame, /blob, /commits, /compare, /pulls, /settings, /tree. Status: exists
+- `commitPulls` (GET /api/v3/repos/:o/:r/commits/:oid/pulls) → pulls-client commitPulls; pages: /[owner]/[repo]/commit/[oid]. Status: exists
+- `pulls`, `pull`, `pullPage` (+ merge box), `createPull`, `setDraft` → pulls-client list, get, page, open, edit; merge-client readMergeBox; pages: /[owner]/[repo], /pulls, /compare, /tree, /pull/[n], /pull/[n]/commits, /pull/[n]/files. Status: exists
+- reviews: `submitReview`, `startPending`, `addPendingComment`, `submitPending`, `deletePending`, `editReview`, `reviewComments`, `reviewComment`, `replyReviewComment`, `editReviewComment`, `deleteReviewComment` → pulls-client submitReview (no event starts a pending one), addPendingComment, submitPending, discardPending, editReview, listLineComments, commentOnLine (inReplyTo), editLineComment, deleteLineComment; pages: /[owner]/[repo]/pull/[n], /pull/[n]/files. Status: exists
+- `mergeWhenReady` (PUT …/pulls/:n/auto-merge) → merge-client enableAutoMerge; pages: /pull/[n], /pull/[n]/files. Status: exists
+- `issuePage`, `issueComment`, `updateIssue`, `createIssue`, `labels`, `react`, `changeComment` on `issue:<n>` → issues-client page, commentOn, edit (plus label and assign), open, listLabels/pickLabels, react (pulls-client reactOnLine for review comments), editComment, deleteComment; pages: /[owner]/[repo]/issues, /issues/[n], /issues/new, /pull/[n], /pull/[n]/files. Status: exists
+
+No page calls these, so drop them rather than port them: `issues`, `issue`, `issueComments`, `issueEvents`, `pullReviews`, `updatePull` (only `setDraft` is used), `decisionsForMe`, `unreadCount`, `anonymousPageView`.
 
 ## Open questions (sent 2026-12-14)
 
