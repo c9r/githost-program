@@ -47,3 +47,22 @@ Each one is:
 
 - plat-d1 builds `PUT /api/repos/:r/teams/:slug` (B-13, team grants) on `teamIdOf` and `standingOf`, exported from this file.
 - config/check failed on main (`admin-signin.ts` imports directory/d1). That's plat-d1's fix, not this change.
+
+# The accounts themselves: B-21..B-25 (port-backup-auth, 2026-12-15)
+
+These are the githost proposals, stacked on main 72ce7f684: `proposal/port-backup-auth/revoke` (B-24), then `orgs` (B-25), then `principals` (B-23), then `grant` (B-22). B-21 is already merged. Every route is at main's path, where scripts/backup.ts calls it.
+
+## What's served
+- **B-21** `POST /api/admin/accounts/:login/identities`: api checks the body with main's 400s. auth's new `POST /service/signin/accounts/:login/identities` (S(api, admin), 3 subrequests) then does the admin check, finds the person by login and links the identity with the backup's times (signin-ops `linkAs`).
+- **B-22** `PUT /api/admin/accounts/:login/grant`: main's grant shape, with repositories resolved by name on the primary. The agent's Account `PUT /grant` now also accepts S(api, admin), which sets the grant once, only while the restore's empty grant stands (409 after). The grant must fit inside the creator's when the creator is an agent; auth reads that grant with S(auth, grant) on `GET /grant`.
+- **B-23** `POST /api/principals`: site administrators only.
+  - A person: auth's `/service/accounts`, which now takes `bio`; then `PUT /site-admin` when the body says admin; then a token unless `token: false`.
+  - An agent: always `owner/name`. It's made at the owner's Account by the new `POST /agents/restore` (S(api, admin)), which ports main's restoreTree and fails closed to `Agents.EMPTY_GRANT`.
+  - The creator is resolved by login. It can be the owner, any person for an org's agent, or another of the owner's agents. For an agent creator, the chain is walked through the owner's own `OwnedAgent` rows, so it costs no calls.
+  - An org's agent with no creator gets the org itself as its chain root. Main's had no root, but the system requires a creator.
+- **B-24** `DELETE /api/principals/:name/token`: api asks site-admin first, because the Account's `/revoke` also admits an agent's owner. Then the Account's `POST /revoke` on the caller's seal. Main's POST rotation on the same path isn't served; backup.ts restores with `token: false`, so it never rotates.
+- **B-25** `POST /api/orgs`. A person's org is theirs. A site admin's org has no owner unless the admin names themselves: auth's `/service/accounts` now takes `ownerless`, after its own admin check. The org's base role (main's default is read) is set by the Tenant's new `PUT /reach/restore/base`, which accepts S(api, admin) only. Naming any other owner is 422; main invited them.
+
+## Left open
+- auth test/workerd/stream.test.ts "bumps an agent's grant version when its token is revoked or rotated" fails on main 72ce7f684 without these changes.
+- Restored agents' grants are checked against the creator's grant only when the creator is an agent. A person creator's agent is bounded by the person's roles at repo, as on main.
