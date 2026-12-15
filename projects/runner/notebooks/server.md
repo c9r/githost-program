@@ -635,3 +635,25 @@ correction); the goal's repository only gives the title, and a goal elsewhere is
 No migration work (the owner, 2026-12-15, via runner-lead): githost.ai is redeployed fresh at the
 switch, so nothing upgrades gateway data into the Domain. The cutover blockers are behavior parity
 and stand. transcript/0002-merge folds into the Domain's 0001 with my next landing there.
+
+## Reach and the wake on the Domain (2026-12-15 night, runner-server)
+
+- **Reach** (`proposal/runner-server/reach-domain`, 881f8a235, plat-git approved the Tenant side).
+  It has three parts:
+  - auth's `GET /session/reach` (0 calls; it judges `manage` from the seal);
+  - api's `/api/v3/users/:agent/reach` (CALLER_CALLS + 5);
+  - Tenant's `POST /reach/roles`, which now accepts S(api, reach) and shows the viewer only what
+    GitHub's collaborator-permission rule allows (their own role where they read, anyone's where
+    they write).
+
+  `/reach/roles` ignores chains and grants. So api takes the agent's role as the lowest over the
+  agent and its chain, and doesn't apply its grant (a hint; the wake check enforces).
+  **Open (plat-git's nit):** an agent viewer whose grant narrows it to read still counts as a
+  writer in `rolesSeen`. Judge the viewer by `ReachOps.role` with the seal's chain and home first.
+  That's next, in a small proposal of its own.
+- **Wake trust:** `GET /reach/role` accepts S(auth, wake), but only for the agent the claim acts
+  for. The Domain's wake message is gaining `repo` (`proposal/runner-server/wake-repo`, a helper),
+  so auth trusts a writer only where the agent writes too, as main's c50a0f034 does.
+- **/code for auth** (platform-lead): S(auth, session) in CODE_READ, scoped to the agent's goal and
+  program repositories, and RepoService bound in auth. That serves guide text and `transcripts:`
+  retention (a helper, on blockers).
