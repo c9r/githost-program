@@ -22,7 +22,7 @@ key only.*
 |---|---|---|---|
 | **git** (surface) | `GitService` (WorkerEntrypoint) | its own Ed25519 service key | Translates smart HTTP v0/v1/v2 onto RepoDomain and the engine: pkt-lines, capabilities, side-band framing, report-status. No storage binding. |
 | **repo** (RepoService) | `RepoDomain`, with the pack aspect described here | `REPO_SIGNING_KEY` (Ed25519), which issues pack grants | The Repo DO decides which packs are live, who may read them and when each goes. Everything below takes its authority from a grant the Repo DO issues. |
-| **engine** | `EngineDomain` (DO plus Container), `EngineService` (WorkerEntrypoint), `EngineEgress` (WorkerEntrypoint) | the `packs` R2 binding; `ENGINE_SIGNING_KEY` (Ed25519) for its job reports | Lead's item 2: the engine, its Container, egress and the `/internal` handlers in one Worker. Every byte of a pack is read and written here and nowhere else, so R2's `packs/` has one writer. Untrusted packs are parsed in the Container, which holds no secret. Container image deploys don't redeploy repo. |
+| **engine** | `EngineDomain` (DO plus Container), `EngineService` (WorkerEntrypoint), `EngineEgress` (WorkerEntrypoint) | the `packs` R2 binding, the `githost-pack-jobs` producer, and its service key | Lead's item 2: the engine, its Container, egress and the `/internal` handlers in one Worker. Every byte of a pack is read and written here and nowhere else, so R2's `packs/` has one writer. Untrusted packs are parsed in the Container, which holds no secret. Container image deploys don't redeploy repo. |
 
 Bindings, a DAG:
 - git, api, mcp and web → repo (RepoDomain, cross-script, and RepoService), never engine;
@@ -94,7 +94,7 @@ invocation makes.
 | `POST /git/receive` (streamed body) | Authorize, forward the body to EngineDomain receive-pack, check ref names and kinds, then CAS and insert the pack in one `transactionSync`. Returns report-status data. | git, for a principal (write; path grants) | ≤ 3: engine 1, Account admission 1 with plans, the Loader for push hooks (plat-md's count) |
 | `POST /packs/grant` `{purpose, read?}` | A `code` grant for engine code reads (tree, blob, blame, diff, archive, search). | api, mcp, web, ci, for a principal (read) | 0 |
 | `POST /packs/imports` and `…/:id/complete` | Start an import upload (EngineService) and finish it: the engine import, then CAS. | api, for a principal (write) | 1; ≤ 3 |
-| `POST /packs/jobs/:job_id` `{result}` | A Container job's report, delivered by repo's `githost-pack-jobs` consumer. It records the result in the job row and enqueues `packs/swap`. | engine (`ENGINE_SIGNING_KEY`), naming this repo and job | 0 |
+| `POST /packs/jobs/:job_id` `{result}` | A Container job's report, delivered by repo's `githost-pack-jobs` consumer. It records the result in the job row and enqueues `packs/swap`. | repo's own queue consumer (the binding authenticates it); the `job_id` rechecked against `pack_jobs` | 0 |
 
 Typed client (`packs-client.ts`): `refs`, `fetchPlan`, `receive`, `grant`, `importStart`,
 `importComplete`, `jobReport`. Callers are git (the first three), api and mcp (`grant`, imports), web
@@ -142,7 +142,7 @@ These check the grant themselves (issuer repo, purpose, expiry) before passing i
 
    At most one pack job runs per repository: a second start finds a running row and returns.
 2. The Container does the work and reports `{job_id, result}` to `http://jobs.internal`. EngineEgress
-   verifies the job's grant, signs the report with `ENGINE_SIGNING_KEY` and sends it to `githost-pack-jobs`.
+   verifies the job's grant and sends the report, unsigned, to `githost-pack-jobs`.
 3. repo's consumer calls `POST /packs/jobs/:job_id` (idempotent on the job's state), which enqueues
    `packs/swap`.
 4. `packs/swap` **holds the queue, briefly:** one `transactionSync` and no await inside it. It
@@ -305,9 +305,9 @@ refills dominated, and those are whole packs, over KV's value size anyway.
 
 - git: `GIT_SIGNING_KEY` (Ed25519 private: service claims to repo and engine).
 - repo: `REPO_SIGNING_KEY` (Ed25519 private: pack grants).
-- engine: `ENGINE_SIGNING_KEY` (Ed25519 private: job reports).
+- engine: its service key only (`SERVICE_KEYS`); job reports go unsigned by queue.
 - The Container: none.
-- Public keys (`repo`, `engine`, `git`, `auth`) are plain vars, by issuer name.
+- Public keys (`repo`, `git`, `auth`) are plain vars, by issuer name.
 
 ## Moves
 
