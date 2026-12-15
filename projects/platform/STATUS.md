@@ -29,7 +29,17 @@ battery and acceptance:serve pass.
   through RepoService `/code/:action`.
 - **web:** imports nothing from the gateway; `/-/img/` with signing at serve time; identity through
   auth (not wired until the transport switch); reserved names and sign-in codes from auth's lists.
-- **On gateway main:** the claims seal (9231b0ed2, plat-record).
+- **On gateway main:** the claims seal (9231b0ed2, plat-record); the logging audit (ebeb4079b), the
+  githostd ended-branch collision that lost a session's work (8e14de0ba) and the reclaim cache fix
+  (b9b09d91f), all plat-pack's.
+
+**Undo (lead's requirement, ahead of the port):** "every change can be undone" ships when two things are
+on main, with docs saying how a person restores each: kept git tips, archived under `refs/archive/` in the
+existing refs table on every non-fast-forward update and deletion, with the rewrite treating them as
+roots and a 90-day retention pass (plat-pack, plat-actors); and an owner's restore of a deleted repository
+within 90 days (plat-actors), in the existing schema. One window everywhere, `RESTORE_WINDOW_DAYS = 90`.
+collab's and ci's kept versions use plat-record's "Versions" convention (design/lib.md) and come with the
+port. design-head owns the restore UI, on main against the gateway's routes.
 
 **In flight:** lib-2 (plat-record: Ed25519 claims, grant version, the shared shims), the bodies (auth,
 Tenant, Repo's can() narrowing and commits), `@githost/rest` and the directory read (plat-fetch), git
