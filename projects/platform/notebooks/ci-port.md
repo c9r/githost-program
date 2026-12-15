@@ -28,3 +28,32 @@ which calls MergeOps.checksChanged.
 **Next, after the merge path:**
 - runs, workflows, dispatch and the runner side;
 - web's CI reads (platform-lead's order).
+
+## Commit states, check order and runs reads (2026-12-15, plat-actors)
+
+**ci-states-1:**
+- `GET /ci/states?oids=` (1 to 100) gives each commit's rolled-up state: the lowest rank over its newest checks and statuses, two index seeks per commit.
+- `order=state` on the checks list puts failing first. It's one range of `ci_check_latest_rank`, with a cursor of the form `rank:name`.
+- The list routes read `cursor`. They read `after` before, so the client's page 2 repeated page 1.
+
+**ci-runs-1, stacked on ci-states-1:**
+- Migration ci 2 adds `ci_workflows` and `ci_runs`.
+- A job is a `ci_checks` row of kind `job`, placed by `insertCheck`'s `job` (run, suite, attempt, key, needs).
+- Check reads join the run and the workflow to fill `workflowName` and `runEvent`.
+- Reads (`actions:read`): workflows, runs (filtered), one run, a run's jobs by attempt, and one job at `/ci/jobs/:id`. An app's check run is 404 there.
+- **Why the runs list pages by a window:**
+  - GitHub's filters combine freely (workflow, branch, event, status, head).
+  - An index per combination is too many, and filtering one index's walk is unbounded when few rows match.
+  - So the first filter walks its index (forced with INDEXED BY), and the others filter at most `RUN_WINDOW` (1000) entries of it.
+  - A page can come back short with `next` set to the last run walked.
+  - Callers (web's actions page) must follow `next` rather than treat a short page as the end.
+- No route makes a run yet. The fixtures seed through `CiRunsSql` the way the trigger will.
+
+**Next, in order:**
+1. The trigger: a push or pull event reads the workflows at the head (engine), then registers them and makes the runs and jobs.
+2. `ci_dispatches` and `ci/dispatch` to the engine's Runner, with Tenant admission.
+3. Run control: approve, cancel, rerun, rerun-failed.
+4. The runner's side (`/ci/jobs/:id/report`, logs), then logs in R2 with the stored-log read.
+5. Artifacts and caches, then variables and secrets.
+
+The live tail is the runner's, so its shape waits on plat-pack's Runner.
