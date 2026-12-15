@@ -67,7 +67,7 @@ The model is in projects/product/VISION.md.
 Tags are made by lead, on commits whose gate passed (the acceptance battery is one integration suite among the others, not a separate sign-off). githost's CHANGELOG.md is the
 operator's view of each one, and each heading names its tag's commit.
 
-**Mirroring is the owner's side, not lead's** (owner, 2026-12-15). A loop outside every session pushes githost's main and its release tags to GitHub (c9r/githost), and both repositories to githost.ai, every 10 minutes. Lead doesn't run a mirror loop or push to GitHub. A tag reaches GitHub, and so the owner's dogfood, within about 10 minutes of being pushed to origin.
+**Mirroring is agent-programs' job, not lead's** (the owner's side, 2026-12-15). A loop outside every session pushes githost's main and its release tags to GitHub (c9r/githost), and both repositories to githost.ai, every 10 minutes. Lead doesn't run a mirror loop or push to GitHub. A tag reaches GitHub, and so the owner's dogfood, within about 10 minutes of being pushed to origin.
 
 ## How work lands
 LANDING.md covers the lock, the gate and a row per landing. Each project works on its own branch
