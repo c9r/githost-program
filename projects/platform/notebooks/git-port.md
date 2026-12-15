@@ -17,8 +17,10 @@ Branch `proposal/plat-d1/git-1` on githost, on project/platform with lib-2. Not 
   - the AnonLimiter binding.
 - **After that:** the route table with bounds (plat-md derives the subrequest limit from it), contract
   tests replaying auth's fixtures, and assembly with repo.
-- **Open:** job tokens (`ghs_`, repo's) presented to git. lib's `on` takes a principal seal, so how git
-  passes a job's claim to repo needs plat-record's and plat-git's answer.
+- **Job tokens** (`ghs_`, repo's; settled with plat-record): repo mints them with aud
+  `["git", "api", "repo"]`. git opens one itself with lib (`self: "git"`), so a forged or expired token
+  costs one verify and an IP charge, never a call. git then passes it nested in `on` of its service
+  claim, and repo checks its repoId and permissions. This needs lib-3.
 
 ## What git is
 
