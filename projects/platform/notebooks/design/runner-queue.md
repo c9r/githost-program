@@ -74,8 +74,10 @@ stale one as done. That's the same rule the wake consumer's `at` already follows
 longer holds rows behind a failing one, because nothing fails per row on this side.
 
 **The consumer, in auth** (`session/moved`): must not be lost, with retries and a dead-letter
-queue. Per message, one Account call, then a direct call to that agent's Inbox `asleep` for a move
-to asleep (auth → repo). That's ≤ 2 subrequests a message, and batch size 8, so ≤ 16 an invocation.
+queue. Per message, one call: the agent's Account `POST /session/moved`. A move to asleep is told to
+the agent's Inbox (`POST /asleep`, auth → repo) by Account, in its own invocation, which bounds that
+route at 1. So the consumer makes 1 subrequest a message at batch size 10, ≤ 10 an invocation
+(apps/auth/src/routes.ts, CONSUMERS; resources.ts reads the batch from there; plat-retire).
 An Account that's gone (404) is acked: the agent was deleted, and there's nothing to show.
 
 ## Storage and its single writer
