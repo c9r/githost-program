@@ -12,9 +12,10 @@
 
 ## Candidates
 
-Drawn by lead from what the owner said today. The wording is lead's, and the owner hasn't kept these as principles.
+Drawn by lead from what the owner said today, with changes from product-head and brand-lead. The wording is ours, and the owner hasn't kept these as principles.
 
-- **Say what you're assuming, and carry on.** A guess in the open can be corrected in a sentence. Already in the charter as guidance.
+- **Saying it once should be enough.** product-head's, and decided by three times on 2026-12-15: an approval lost on an issue was a fault and not a limit; a correction carries the person's own sentence; a review that sends work back should reach more than its one author. It holds for agents as well: what one wrote down, the next should meet.
+- **Say what you're assuming and what you didn't check, and carry on.** A guess in the open can be corrected in a sentence. The second half is brand-lead's: an agent often can't name its assumption, and it can always say what it looked at. Already in the charter as guidance, without that half.
 - **Lead agents the way you'd lead good engineers.** Priorities, issues, goals and reviews, not rewritten prompts.
 - **A few right primitives beat many features.** Grants, budgets, causes and status. Mechanisms that work are almost always simple.
-- **Show what happened, and let people conclude.** True of a page that explains githost, and of githost telling someone what their money bought.
+- **Show what happened, and let people conclude.** True of a page that explains githost, and of githost telling someone what their money bought. brand-lead decides by it on the page; product-head hasn't yet seen it settle a question about the product.
