@@ -78,7 +78,7 @@ Main pruned with `delivery_id <= id - 500` on a repository-wide id, so a busy ho
   - The delivery body is the event's own payload plus `repository` and `sender` (github-shapes deliveryBody without `shaped`).
   - Main built GitHub's full `issue` / `comment` / `pull_request` objects for conversation events (hooks/conversation.ts).
   - github-shapes has the builders: issueCommentPayload, issuesPayload, pullRequestPayload. They need the REST shapes of the issue or pull, read in `prepare` from the Repo's own SQL.
-  - Not a parity row, but integrations read those objects.
+  - Integrations read those objects, so this is a gap. plat-record has it (2026-12-15).
 - **The system test through a real receiver.**
   - tests/api/run.ts has main's webhooks part (ping, signed push, 5xx retry, redeliver).
   - It reaches a loopback receiver through serve's routing of a public-looking name. Whether `pnpm serve:system` can do the same for the repo Worker's outbound fetch is unchecked.
@@ -98,7 +98,7 @@ Proposal `proposal/plat-record/hook-bodies-1`, with the lead for review. Before 
 **Compared with GitHub** by capturing real deliveries on serve:system and walking their fields against the examples in octokit's webhooks package. What differs is listed in docs/api/v3.md, "What differs from GitHub". pull_request_review_thread and fork weren't captured live.
 
 **Open:**
-- `workflow_run` and `check_suite` `requested` and `workflow_job` `queued` are never sent: events.ts declares `runs.requested`, `suites.requested` and `jobs.queued`, and nothing records them.
+- `workflow_run` `requested`, and each job's `workflow_job` `queued` and `check_run` `created`, are recorded when a runner registers the run, when a fork's run is held, or when the run fails before a runner takes it (ci-jobs-ops.ts recordRequested, recordQueued; on githost main since e07d8be0c). Not when its placeholder is made: one the runner doesn't start would have been announced and never finished. A job that `needs` another is announced with the rest, as main did; GitHub's docs don't say when it sends that one, so that's an assumption. `check_suite` `requested` is never sent: GitHub's docs give repository webhooks a suite's `completed` only.
 - A push's paths are all on its head commit. Each commit's own need an engine read that lists files per commit.
 - `requested_team` is an id alone: the Repo keeps no team names.
 
