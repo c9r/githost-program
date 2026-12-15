@@ -130,3 +130,23 @@ copy is design-head's.
   - the create's name conflict saying `restorable_until` when the row is deleted;
   - the deleted-repositories list, an owner's deleted rows, newest first, paged. The directory
     answers it with no Repo call per row.
+
+### Built (plat-actors, 2026-12-14)
+
+On project/platform: Repo's kept tips, the directory's `deleted` state (packages/directory, put
+into 0001 itself, since nothing is deployed), and the routes' collab accepts. Proposed:
+plat-actors/repo-deleted-1, the window in Repo. The proposal differs from the plan above in a few
+places:
+- **The Tenant isn't told `repo/removed` at delete.** A new `repo/deleted` drops only the listing
+  row, so a restore finds collaborators, team grants, invitations, reviews and feed where they were.
+  `repo/removed` comes at the purge.
+  - The Tenant has no reads of reviews or feed yet. When one lands, it should join the listing so a
+    deleted repository's rows stay hidden.
+- **A restore re-lists the repository through `repo/created` with `createdAt`.** The Tenant takes
+  that over the event's time, so a restored repository sorts and counts as itself.
+- **The uncount's settle id carries the deletion's start time.** A second delete after a restore
+  then settles again.
+- **What's left:**
+  - the fronts' deleted-repositories list, gated to the owner or an organization admin;
+  - the packs release at purge, which is plat-pack's;
+  - the copy, which is design-head's.
