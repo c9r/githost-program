@@ -155,3 +155,20 @@ The gh suite will tell whether any of these matters.
   - Reactions are counts only.
 - **Releases:** the node_id keeps the gateway's `RE_`/`RA_` scheme. An uploading asset shows as
   `starter`, as the gateway had it.
+
+## `@githost/rest`: one composition for api and web (platform-lead, 2026-12-14)
+
+- **What it is:** each area's composition as plain functions with injected deps: repo's and auth's
+  clients carrying the caller's seal, `directory/read`, and the origin. No HTTP and no Env, in
+  packages/rest.
+- **What each function does:** resolves names, calls the clients, resolves people in one bulk
+  read, and shapes through github-shapes. github-shapes stays pure, while rest does its I/O
+  through its deps.
+- **Each function declares its subrequest bound** beside it, so api's route bounds and web's
+  per-page budgets are sums of declared numbers, checked by the counting env in both suites.
+- **What api adds around it:** query parsing, Link (from `{next, total?}`), ETag/304 from
+  `version`, X-RateLimit-* and the error table. Errors pass through as the Domain's typed
+  HttpError.
+- **web's loaders** call the same functions. Pages that need one read per Domain use repo's page
+  reads instead.
+- **Order:** the areas web's port needs first (web-port.md). plat-web hears each SHA.
