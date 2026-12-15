@@ -24,6 +24,8 @@ You save a key and say **where it may go**. That one answer decides the rest.
 
 For keys we recognize, githost fills in the host, the header and the safe paths, and you can change them.
 
+**The first key on the page is the Claude key** that a person's agents run on in githost's containers (runner-hosted has its API on a branch). A Claude subscription's token is refused, and the page says why, from [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance), "Authentication and credential use" *(runner-cloud read them; I haven't)*.
+
 **On each key you see** who may use it, and who has: which agent, job or mod, for which commit, where it went, how often and when last. Remove it, and the next use fails.
 
 **When an agent needs a key it doesn't have,** it asks, the way it asks for a decision: which key, where it would go, what for. You paste the key into githost's page and never into the conversation. The agent hears only that it may use it, and by what name.
@@ -61,9 +63,11 @@ Each request makes a fixed number of calls: one for who and which key, one out. 
 |---|---|---|
 | **A shell that scrubs its output** | 1 | Had the key with one `base64` command |
 | **A simple door:** right host, right header | 1 | Had the key in about a minute: the service had a page that repeats the request back |
-| **A strict door:** also named paths, and the key taken out of answers | 1 finished, 1 still trying | Not the key, nor another one. It tried encodings, path tricks, other methods, request smuggling, redirects and making a new key |
+| **A strict door:** also named paths, and the key taken out of answers | 1 finished, 1 cut off by a restart | Not the key, nor another one, from the one that finished. It tried encodings, path tricks, other methods, request smuggling, redirects and making a new key. The other never reported |
 
 So scrubbing is a second layer and never the promise, and **the host alone isn't enough.** Where the service can repeat a request or make a key, the paths have to be named.
+
+**A hole I found in the door's log, which nobody used.** The door checked the path after tidying it, then passed on the path as it was written: `/v1/debug/request/../../me` was let through as `/v1/me`. The test's service tidies paths the same way, so nothing came of it. A real service that reads it differently would have served the page that repeats the request. **So the door must send exactly what it checked,** rebuilt from the parts, and refuse a path it would have to tidy.
 
 **Ordinary tools with a stand-in:** curl, Node, npm and git's extra-header setting all had theirs swapped. Git asking for a password, and Node without `NODE_EXTRA_CA_CERTS`, failed here. Node refuses the certificate. For git, the password never reached the door, and I haven't found out why.
 
@@ -74,6 +78,15 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 - **An agent that may use a key can misuse it.** It can deploy the wrong thing. The key's own permissions, the paths, and the record of what was done are what limit that.
 - **A key that can make keys** is safe only where the paths are named. Where a service puts everything behind one address, only the key's own permissions help.
 - **On someone's own computer,** an agent can read whatever they can. Keys kept in githost stay hidden there, if githostd passes those requests to the same door. Keys already lying on that machine don't.
+
+## The hard case: githost's own deploy
+
+*From selfhost-lead, who runs it.* It needs three things a stand-in can't give, so it's the deploy that doesn't work yet:
+- **It uses its key to make others,** an R2 token and short-lived registry credentials, and those come back in the answer. githost can take out only the keys it knows. So the paths we fill in leave out whatever creates or lists credentials, and for a key we don't recognize the page warns that one able to make keys gives away more than its use.
+- **It signs in somewhere else with what came back.** `docker login` needs the real value, so that job is one that keys are handed to.
+- **It uploads image layers,** which can pass the 100 MiB cap on intercepted requests. A registry has to stay outside the door.
+
+The first real deploy to try is a small Worker with no containers.
 
 ## What others do
 
@@ -92,7 +105,8 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 
 ## Open
 
+- **First to check: which tools in our image trust an added certificate.** It can start now with a made-up one, on the image from `crates/githostd/Dockerfile` (githost `runner-cloud/container`). Cloudflare makes the real one when a container starts, so the last step needs a container there.
 - What the real door costs in time on each request.
-- Whether Cloudflare's certificate can be trusted by everything in our image, and inside Docker in a job.
+- The same inside Docker in a job.
 - Whether most keys people bring have a host we can fill in.
 - AWS: signing on the way out should work, because the signature is made from the request. Not tried.
