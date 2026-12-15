@@ -19,6 +19,10 @@ acceptance interface doesn't change.*
      claims itself.
   5. **Shape:** `@githost/github-shapes` maps the Domain's named types to v3 JSON, and api adds
      Link, ETag/304 from the type's version, and the X-RateLimit-* headers.
+- **The shed (platform-lead, 2026-12-14):** a request whose credential hasn't been verified yet
+  counts against the per-IP AnonLimiter. Only a credential that verifies earns its own bucket, and a
+  refused one is charged to the IP. So random passwords can't buy fresh buckets, or an auth
+  /verify each. The shed tests include the random-credential case.
 - **Errors:** a Domain's `HttpError` `type` maps to GitHub's error body and status in one table in
   api. A Domain never builds GitHub JSON.
 - **GraphQL** stays in api. Its dispatcher calls api's own REST handlers in-process, as today, so it
