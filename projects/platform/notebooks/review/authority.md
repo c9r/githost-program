@@ -194,3 +194,7 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
     - Parity: A-51 is now different, by platform-lead's decision. A new UI test makes 70 raw requests with no 429, and fails when raw is charged as a page view.
   - **admin-label-1.** Site administrators aren't admins on every repository (platform-lead's decision on plat-pack's finding), so /agents no longer tells everyone they "Can read and change every repository".
   - **The review of other admin paths:** api's admin routes and the legacy accounts routes all check siteAdmin and then act on S(api, admin), so none relied on the blanket rule. plat-d1's export route is still to read.
+- **plat-d1's admin-export-2 (`2c621a51f`, on rewritten main 95316fa14): read by rev-authority; sound, no findings.**
+  - S(api, admin) is minted only after auth confirms a person on their own full credential is a site administrator. The Repo takes it only on the export and restore services.
+  - Every Domain export or restore op calls ExportOps.admin(), which refuses an admin claim that isn't acting "for" (403). A restore records the administrator as its actor.
+  - repo export.test 8/8; api export.test and routes.test 375/375.
