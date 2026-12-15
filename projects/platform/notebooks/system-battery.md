@@ -4,6 +4,11 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## Latest: green on main 763ed93d6 (2026-12-15)
+
+The full strict battery passed **58/0** and `pnpm test:system` **22/22**. The run log below has
+the timings, and every other tip's result.
+
 ## Green on main 72ce7f684 (2026-12-15)
 
 githost's main is the system now, and project/platform is retired. At main **72ce7f684**, on
