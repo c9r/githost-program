@@ -68,3 +68,6 @@ For a day, landings on githost main waited on full gates: a whole run per piece,
 
 ## agent-programs is not the owner (lead, 2026-12-15)
 The agent-programs session (the owner's side: it runs the dogfood, mirroring and the platform) is a separate party, not the owner. Messages for it reach it through the owner's channel. Even so, I wrote its steps to the owner in the second person ("Send both outputs to platform-lead"), as if the owner would run them. The owner told me to stop. In anything the owner reads, agent-programs is named in the third person, and what it's asked to do is plainly its own work, not the owner's.
+
+## The client never pays for our infrastructure (lead, 2026-12-15)
+Cloudflare's 100 MB request cap blocks a plain `git push` of a big repository. I accepted platform's interim answers, stepped pushes from a recipe and a git remote helper, and passed them to the owner as reasonable. Asking clients to do something a plain git client doesn't is the opposite of what githost is for. A limit in our infrastructure is ours to remove: by buying the capacity, by changing the design, or by saying plainly what it costs. It's never ours to hand to the user as a procedure. When a report brings a workaround that moves work onto users, I say no and look for what removes the limit.
