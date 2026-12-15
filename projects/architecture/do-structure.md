@@ -688,6 +688,7 @@ The owner raised this as something to weigh. KV facts, from Cloudflare's docs to
 | Permissions, visibility, membership, seals | **DO or D1** (already) | The removed-collaborator and private-cache bugs show what a stale verdict costs. Never KV. |
 | Packs and their indexes (`packs/<repo>/<id>.pack`, and the engine's index files) | **R2**, cached on the engine's disk. Nothing of a pack goes in KV (lead). | Immutable, but often over 25 MiB, and read with ranges (`packstore.ts` `readPack`). KV can do neither. The engine's warm disk is the cache. |
 | Rendered or derived content (rendered Markdown, highlighted blobs, diff and blame pages for a commit) | **KV, keyed by content hash plus renderer version,** or the Cache API per location | The key names its input, so a stale entry is impossible and a miss just recomputes. Small, read-heavy, write-once: KV's design point. Visibility is checked before the cache read, never stored in it. |
+| Images and similar assets: avatars, the image proxy's fetched images, critter art | **KV**, in web's `assets` namespace (the owner) | Small, read-heavy, written rarely, served whole: KV's design point. Key them by content hash (an avatar's URL names its hash), so a new image is a new key and the 60 s cacheTtl never shows a stale one. A proxied image is keyed by its source URL's hash plus a fetch date, and expires with `expirationTtl`. Only public images go here. Anything visibility-gated is checked before the read, as for rendered output. |
 | Search segments | **R2** | Read by the engine, like packs. |
 | Archives (`tmp/archive-*`), temporary fetch packs | **R2** (already) | Large and streamed, with lifecycle expiry. |
 | CI live logs | **R2** | Readers expect the latest part, so they need R2's consistency. |
@@ -695,8 +696,9 @@ The owner raised this as something to weigh. KV facts, from Cloudflare's docs to
 
 **The rule for the design:**
 - anything a ref update, a permission or a visibility decision reads stays in the DO or D1;
-- KV only for small rendered output keyed by content hash plus renderer version, if anywhere: a miss
-  recomputes (lead: nothing of a pack goes in KV);
+- KV for images and similar assets (avatars, the image proxy's cache, critter art), and for small
+  rendered output keyed by content hash plus renderer version: a miss recomputes or refetches, and a
+  miss never means absence (the owner; lead: nothing of a pack goes in KV);
 - everything large or ranged stays in R2.
 
 **One measurement before any KV front ships:** count R2 reads per clone, per page and per fetch on
