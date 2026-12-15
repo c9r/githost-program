@@ -26,6 +26,9 @@ attention, never danger.
 | pull/3 (Conversation, Files, Commits), queue, decision | web-collab | e48797c8f (/4) | cd3b3cf4a | both engines; fixes asked: diff syntax highlighting missing, agent full name in sentences; decision option bodies to check | web-collab: 1–3 | sheets/collab4/ |
 | Home, Activity, Actions list/run/job | web-home | c68136a19 (/6) | cd3b3cf4a | both engines: Home, Activity, Actions list signed (naming with agentShown); run page held on ci-control, job page on ci-logs (design-head) | agentShown | sheets/home6/ |
 | tokens (warning), org settings (plan, billing), invitation, notifications, billing, /new | web-account | 5020bddd6 (/7) | cd3b3cf4a | both engines; tokens, notifications, billing, /new signed by eye (main serves without billing); asked: "renews June 27, 58970", agent invitations offering Accept, full names in sentences; (a)–(d) yes by design-head | web-account: 1–3 | sheets/settings-agents/ |
+| same, recheck | web-account | 2c205eb04 (/7) | cd3b3cf4a | both engines, signed: renews January 1, 2027; agent invitation is an attention flash with Decline only; "builder-1" in sentences | none | $TMPDIR run only |
+| Home decision cards (ask, merge) | web-home | 06598d238 (/8) | cd3b3cf4a | both engines; layout right; asked: "ada/builder-1 for ada" head and "Asked by ada/builder-1" should be bare builder-1; no `question` line (title carries it); review and run kinds not rendered by the stand-in, asked for a seed | web-home: naming, kinds | $TMPDIR run only |
+
 ## design-head's decisions on ported pages
 - 2026-12-15, agent names: "builder-1 for ada" wherever "for <owner>" follows; "ada/builder-1" only where the name
   stands alone (mentions, assignee chips). Told web-collab, web-home, web-account.
