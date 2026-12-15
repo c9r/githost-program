@@ -35,7 +35,7 @@ system suites don't pass there yet (sys-battery). On this machine, each turn now
 **The old gateway is leaving main** (plat-d1). `pnpm acceptance:serve` starts the new system now. Still on the old one:
 `test:api`, `test:ui` with its screenshots, and githostd's end-to-end test (back-budget, from the code), so
 a pass there may say nothing about what's deployed. **Prove things on
-`pnpm serve:system`.** First that command stops misleading; then the suites move, and `apps/gateway` goes.
+`pnpm serve:system`.** Next the suites move, and `apps/gateway` goes.
 
 ## What comes next, in order
 
