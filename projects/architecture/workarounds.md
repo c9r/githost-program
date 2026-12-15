@@ -487,7 +487,7 @@ below is a case where a sleep or retry makes a test pass over behavior a user or
 | `decisions-feed.ts:217` (60 s poll after a 204) | An ex-collaborator can still see a private repository's decision titles, for a window the code claims doesn't exist ("decided now"). | One read after the 204 must be empty; fix whatever makes it not. **Fixed** on githost main 4e6543140 (collab-honest-tests). The cause was wider: `hideRemoved` skipped same-tenant homes, and the repository's tenant learned of a removal only from the queued event, so a revoked author could also push new commits into a fork's pull request. Now the owner's tenant revokes at the removal's seq within the removing request, and the test reads once. DELETE ceilings for collaborators and org members are up by 1. |
 | `reclaim.ts:447` (retry) | After a history rewrite, an object rewritten away (possibly a secret) can still be served from the engine's cache. | The cache forgets as part of the swap. **Fixed** on githost main b9b09d91f (plat-pack): forget runs right after the swap, before any request sees the new list, and the engine tombstones the key. The test reads once. A failed forget is retried once within the turn (131b2688b). What's left (two failed forgets while the engine still serves) ends at the next turn, and closes fully with the target's forget-in-grants. |
 | `collab.ts:3380` (4 s, then a negative check) | Revocation's effect is never positively confirmed. | Assert the revocation, then wait on a positive event. |
-| `witnessed.ts:458` (1 s, then "not merged") | The check that a spoofed report can't land a merge-queue group proves absence by sleeping. A slow lander passes falsely. | Assert the entry's held or blocked state. |
+| `witnessed.ts:458` (1 s, then "not merged") | The check that a spoofed report can't land a merge-queue group proves absence by sleeping. A slow lander passes falsely. | Assert the entry's held or blocked state. **Fixed** in f62188e5a (collab-honest-tests): the first read checks it. |
 | `billing/run.ts:1155,1242` (300 ms) | The out-of-order and forged-subscription guards pass falsely if the apply is slow. | Wait on the event's recorded outcome. |
 | `conversations.ts:1650` (retries the merge PUT until 200) | Likely the host's own "Fixes #n" close commit racing the merge. If so, that is a production 409 clients get. | Find the 409's source; merge once. |
 | `v3.ts:1689` (retries DELETE past 503) | Deleting a just-active repository fails for ordinary GitHub clients, which don't retry. | Tombstone, and drain the outbox afterward. |
@@ -500,11 +500,11 @@ below is a case where a sleep or retry makes a test pass over behavior a user or
 
 **The rest of B: absence proved by sleeping.** A fixed sleep, then "nothing happened":
 - `ci.ts:4726,4870`;
-- `queue.ts:368,577`;
-- `protection.ts:1426`;
+- `queue.ts:368,577`: **fixed** in f62188e5a (collab-honest-tests): the decision is made in the transaction that records the check, so the first read is authoritative;
+- `protection.ts:1426`: **fixed** in f62188e5a (collab-honest-tests): the decision is made in the transaction that records the check, so the first read is authoritative;
 - `pushhooks.ts:732,1163`;
 - `forks.ts:315` (never confirms the repack ran): **fixed** in b9b09d91f, which waits on the fork's repack;
-- `conversation.ts:244`;
+- `conversation.ts:244`: **fixed** in f62188e5a;
 - `plans.ts:930,990`;
 - `billing/run.ts:879,974,980,1208`.
 
