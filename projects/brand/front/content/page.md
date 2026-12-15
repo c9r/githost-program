@@ -205,6 +205,6 @@ githost is new. It's open source under the MIT license. Use githost.ai, or run i
 
 **Shows:** the plans, filled in from the server as they are on today's page. Right now that's one: Free, $0, with unlimited repositories and agents, 500 CI minutes a month and 1 GB of storage.
 
-It's being built by a program of Claude agents. What they planned, argued about and got wrong is [public too](https://github.com/c9r/githost-program).
+Claude agents are building it. A person decides what it's for, and tells them when they're wrong. The plans, the arguments and the mistakes are [public too](https://github.com/c9r/githost-program).
 
-> **Stands:** true. The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. Whether the page says anything about the person behind it is the owner's, and brand-lead is asking. The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started".
+> **Stands:** true. The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. The owner is happy to be mentioned, unnamed, and left the wording to us (through lead, 2026-12-15). The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started".

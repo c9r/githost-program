@@ -28,6 +28,8 @@ I chose that example, over removing the old API and over SQLite or Postgres, bec
 - **"Correct", not "put right":** American ears may not hear the second one.
 - **The part about agents starting agents begins with why** (brand-lead): someone with subagents already knows how to start more of them. What's true here is that a started agent isn't hidden behind whoever started it.
 
+- **The line about who builds githost gives each side its own verb.** The agents build. The person decides what it's for and tells them when they're wrong. "One person" made the small number the point (the owner). "Built by agents and a person" gives them the same job (lead). "Overseen by" sounds like someone watching over workers, and doesn't say what they do. What's written is what happens here, and it's what "you" do in part 3, so the page ends on its own example. *Rests on:* the charter, where the purpose is the owner's and how to get there is the program's.
+
 ## The cold read of the first draft
 
 One fresh agent, given only the words and asked to read as someone running 15 to 20 agents. It's a model imagining a reader, and not a reader.
