@@ -116,7 +116,7 @@ const RESTS: [string, string, string, string][] = [
   ["ines/planner", "A smaller server", "Booked for Monday", "Keeping the bigger one until March. That’s $38 a month."],
   ["rhea/site", "The page for new customers", "Already live, built on the new API", ""],
 ];
-const rests = (said: boolean) => `<div class="rests"><p class="rests-h">${said ? "What each is changing" : "What rests on it"}</p><ul>${RESTS.map(([l, what, state, reply], i) => `<li style="--i:${i}">${mark(l, 28)}<div><p class="rest-t">${what}</p><p class="${said ? "rest-r" : "rest-s"}">${said ? reply === "" ? `<span class="quiet-r">${short(l)} has heard, and hasn’t answered yet.</span>` : `<b>${short(l)}</b> ${reply}` : `${short(l)} · ${state}`}</p></div></li>`).join("")}</ul></div>`;
+const rests = (said: boolean) => `<div class="rests"><p class="rests-h">${said ? "What each is changing" : "What rests on it, as far as builder-7 knows"}</p><ul>${RESTS.map(([l, what, state, reply], i) => `<li style="--i:${i}">${mark(l, 28)}<div><p class="rest-t">${what}</p><p class="${said ? "rest-r" : "rest-s"}">${said ? reply === "" ? `<span class="quiet-r">${short(l)} has heard, and hasn’t answered yet.</span>` : `<b>${short(l)}</b> ${reply}` : `${short(l)} · ${state}`}</p></div></li>`).join("")}</ul></div>`;
 const main1 = (said: boolean) => `<article class="sheet lead${said ? " said" : ""}" id="one">
 ${says("ines/builder-7", said ? `<p><s>Nobody outside uses the old API</s>, so I’m removing it on Monday.</p>` : `<p>${guess("Nobody outside uses the old API")}, so I’m removing it on Monday.</p>`, '<p class="meta">I looked through our own code. Nobody has checked outside it.</p>', "big")}
 ${said ? says("ines", "<p>Tidewater’s dispatch app still calls it. I promised them until March.</p>", "", "big you") : ""}
@@ -127,7 +127,7 @@ const small = (l: string, words: string, rest: string) => `<article class="row">
 const asked = (what: string, stands: string, who: string) => `<div class="asked"><p class="rest-t">${what}</p><p class="rest-s">${stands}</p><span class="on">${mark(who, 24)}<span>${short(who)}</span></span></div>`;
 const catchUp = (said: boolean) => `
 <header class="top"><h1>Since Tuesday evening</h1>
-<p class="lede">You put Kyoto first, and it’s done. Three are on your list, and one has taken up something else.</p></header>
+<p class="lede">You put Kyoto first, and it’s done. One agent has taken up something that isn’t on your list.</p></header>
 <section><h2>What you asked for</h2><div class="sheet rows">
 ${asked("Pins land a street off in Kyoto", "Done on Wednesday", "ines/builder-4")}
 ${asked("Search a whole list of addresses at once", "Live", "ines/builder-9")}
