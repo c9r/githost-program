@@ -5,7 +5,7 @@
 **Goal, new today:** an agent writes a workflow in a file, and githost starts an agent when something happens, such as an issue changing.
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
-**Now:** designed in notebooks/workflows.md. hooks-build is building it. Nothing is landed yet.
+**Now:** designed in notebooks/workflows.md. hooks-build is building it. Nothing is landed yet. Starting agents waits for back-budget's stop to be on main and seen working.
 
 **Order:** build and land; someone who didn't build it attacks it; an agent with only the docs writes one; then githost.ai, with a real session on a real runner.
 

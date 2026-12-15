@@ -53,6 +53,15 @@ That's the shape to aim for, not a spec: ten lines, and nothing in them to expla
   it. A workflow is no safer than the budget is.
 - **Hooks run on githost.ai.** The binding is there (sh-cfdeploy, December 15, on the previous system). Not tried on the new one.
 
+## Needs from others, December 15
+
+- **Starting agents waits to land on main until a budget stops a running session** (product-head). githost.ai deploys from main, and until
+  then nothing ends two agents handing work back and forth. back-budget is building the stop. Issue events with notify and comment can land first.
+- **hooks-build adds the check on starting** an agent whose budget is spent, by hand too. Telling a working agent about an event mustn't
+  buy it a turn either.
+- **Whoever merges the file sees what it will start before they merge it** (product-head).
+- **back-page reads the recorded cause,** for lines like "started when ines labeled #12".
+
 ## What it won't do, to be said plainly
 
 - **githost starts the session, and a machine you registered runs it** (docs/api/runners.md), on your Claude login. No webhook and no
