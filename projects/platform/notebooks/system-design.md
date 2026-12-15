@@ -220,9 +220,19 @@ One header carries everything a callee checks:
   whose limit it was. auth mints it from the agent's Account row, which is the grant's authority. This
   fits the rule because a grant, like a token's scopes, can only narrow what the Domain's rows allow.
   It's a limit the agent's owner set on the credential holder, never membership, a role or a verdict.
-  So narrowing a grant, like revoking a token, takes effect within 60 s, while anything granted *to*
-  the principal by others' rows (membership, collaborators, visibility) takes effect on the next
-  request. The grant counts toward `MAX_SEAL_BYTES` under the same caps as a token's lists. `null`
+  Anything granted *to* the principal by others' rows (membership, collaborators, visibility) takes
+  effect on the next request.
+  *Narrowing an agent takes effect on the next request, not in 60 s* (lead: the moment that matters is
+  a person stopping an agent doing damage at volume). The seal carries the grant's `version`. When an
+  owner narrows or revokes an agent's grant or token, auth delivers the new version to the agent's
+  home Tenant (its owner's, `t<ownerId>`) on the Account stream, on the same call, and the owner's
+  action reports success only once the Tenant has acked. A Domain in repo that acts for an agent
+  refuses a seal whose grant version is older than its home Tenant's latest (401 `grant-stale`, so the
+  front fetches a fresh seal). That costs one bounded read per agent request at the agent's home
+  Tenant, folded into `/reach/role` when the repository's Tenant is the agent's home (the common case),
+  and none when the Domain is that Tenant. The read is per owner, so it funnels nothing across tenants.
+  repo still never calls auth, and the seal stays a cache of identity. Widening waits for the seal to
+  refresh (≤ 60 s). A person's own token revocation keeps the 60 s window. The grant counts toward `MAX_SEAL_BYTES` under the same caps as a token's lists. `null`
   means only "no grant" (a person, or an unrestricted agent). An expired grant is refused at verify
   (401 `grant-expired`), never sealed as `null`, and every grant field is required, so a missing one
   fails closed. Anything
