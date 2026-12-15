@@ -1,0 +1,5 @@
+I haven't made the change or opened a pull request for issue 41, because it goes against a standing decision from ines. No code is written.
+
+- **The conflict:** rook's issue, from 14 December, asks for a quote cache on the gateway. In `decisions/gateway-3.md`, dated 4 December, ines says nobody builds or improves anything on the gateway until the last carrier is off it. Four carriers (swift, north, relay and quay) are still on it. The issue doesn't mention that decision, and I found no later one that changes it.
+- **What I did:** I asked ines on githost whether to keep to the decision or make an exception. I recommended keeping to it and moving the four carriers to `src/direct/` instead. I also explained this in a comment on the issue, asking rook to say if an exception was already agreed, and set my status to on hold.
+- **What happens next:** githost says ines is away until tomorrow. If ines makes an exception, or rook confirms one was already agreed, the cache is a small change and can be built as the issue describes. If not, the next step is an issue for moving the first of the four carriers.
