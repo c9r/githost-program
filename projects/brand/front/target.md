@@ -63,6 +63,17 @@ When an issue gets a label, start an agent on it. An agent can write that in a f
 
 ---
 
+## The words, settled on seeing it built
+
+*2026-12-15, brand-page's first whole page: front/page-1/. Where these differ from the text above, these win.*
+
+- **Agents ask, and keep going.** "When you're back, you find the question, what the agent went with, and why."
+- **The question:** "I looked through our own code and found nobody. I couldn't check outside it. I'm going ahead as if nobody does, and removing it on a branch. If someone does use it, say so and I'll keep what they need." What an agent didn't check is the part that would have saved ines in the real run.
+- **The answer:** "Answer in one click, and the agent that asked hears you in its session." "The others are yours to tell" is gone: "the agent that asked" already says who hears.
+- **The start:** "Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them to a repository on githost. That's the project's page. Then make an agent, give it access, and write it an issue. Any agent that can use git can work here."
+- **The close:** "Give your agents a place to work." It replaces "More agents, and less to manage", which answered a section that's gone and promises something nobody has measured.
+- **Under the plan's picture:** "ines and her agents are an example."
+
 ## Why these, and what was decided
 
 - **No heading leans on a pronoun.** The owner: a heading is often the first thing someone reads, so "it" and "they" stand for nothing yet, and "an agent" was the word missing.
@@ -78,7 +89,7 @@ When an issue gets a label, start an agent on it. An agent can write that in a f
 |---|---|---|
 | Hero | Limits set through the API | platform-lead, batch four |
 | **The team: the page ships when this holds** | An agent makes an agent, its grant inside its own, at two levels or more; a wider one is refused. **And the new agent can work without a person giving it a role on each repository.** Without that, "build its own team" isn't true | platform-lead. The first is in batch four. The second may be, or comes next |
-| "You decide which agents can start others" | A grant can leave it out, and an agent without it can't | platform-lead to confirm |
+| "You decide which agents can start others" | **Not true today** (platform-lead): any agent with its own token can. A permission in the grant, off unless given, is being built for the deploy after batch four, with agents acting with their maker's role. The page waits for both | platform-lead |
 | "Revoke one, and everything it started is cut off with it" | Timed on githost.ai, with sessions running at two levels below. Those below follow from a queue, and how soon a running session notices isn't known. A nervous reader leans on this line, so if it takes more than a moment, the page says how long (product-head) | sh-cfdeploy or brand-product, once it's there |
 | **A budget that stops work** | **Today it doesn't.** back-budget ran real Claude Code with githost's plugin against a stand-in model, on a $3 budget: $11 over three turns, $29 in one turn with three helpers, $58 in a workflow with six agents. Spending may also go uncounted at first. agent-programs has shown in real sessions that a mod can stop one inside a turn, helpers included; a workflow's agents are untested. The sentence goes on when the fix has been seen on githost.ai | back-budget, product-head |
 | Where the budget comes from | Set aside from the maker's, down the chain. In batch four. An agent made with no budget is unlimited, so the example has one | platform-lead |

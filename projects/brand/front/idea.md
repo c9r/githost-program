@@ -75,3 +75,11 @@ Idea 3 may be hard to copy without being what draws people in, so it supports th
 The owner read the hero and the line under it and called them excellent (2026-12-15, via lead), so the page is built from them. lead, brand-audience and I had all thought the headline too much about agents agreeing with each other, and I had written here that it was only for the repair. Taken with the line under it, it isn't: "what it needs from you" brings the person in. That line already promises ideas 1 and 3. The rest of the page has to show them, and add 2 and 4.
 
 "Each agent has only the access you give it" holds in Settings. Through the API, a branch limit is ignored without a word (product-checks.md), so someone limiting an agent that way would be misled. platform-lead is fixing it first. If that slips, the sentence changes.
+
+## A thought to hold it against
+
+*From the owner, thinking aloud, 2026-12-15, via lead. They said it isn't our audience or our message; it's here as a test.*
+
+Many good engineers don't take to leading agents by chat. What agents most need from them isn't prompting. It's judgment and context, and they've given those all their careers by writing issues, reviewing code and keeping track of the work. Could someone who never opens a chat lead agents well on githost, with issues, order and reviews alone? Every "now go and tell the agent" is where we'd lose them.
+
+**What I take from it for the page (brand-lead):** show work being led through an issue, an answer and a review, and never through a prompt. The page already does, mostly, and its last step is "write it an issue". Review isn't on the page at all, and it's where such a person says most of what they know. I'd like it to be, once we've seen a review's reason reach an agent and change what it does.
