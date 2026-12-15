@@ -1,0 +1,114 @@
+# The api Worker: port plan (plat-fetch, 2026-12-14)
+
+*system-design.md wins over this page. Goal (platform-lead): apps/api on githost's
+`project/platform`, with REST v3, GraphQL, githost's own `/api/*` and `/acceptance/*` mapped onto
+repo's and auth's typed clients. GitHub's shapes, pagination and headers live only in api (and in
+`@githost/github-shapes`). The directory and facts are read through the read-only module, and the
+acceptance interface doesn't change.*
+
+## What api is
+
+- **Stateless:** it defines no DO, and it binds auth, repo, D1 `directory` and `facts` (read
+  module only), and the rate limiter. Its secrets are its own service-claim key and
+  `ACCEPTANCE_TOKEN`.
+- **A request:**
+  1. **Shed:** the rate limiter.
+  2. **Credential to seal:** auth's verify client, one call, which gives a principal seal.
+  3. **Resolve names to ids:** `directory/read`, one D1 query.
+  4. **Call the Domains:** repo's or auth's typed client, with the seal, and the Domain checks the
+     claims itself.
+  5. **Shape:** `@githost/github-shapes` maps the Domain's named types to v3 JSON, and api adds
+     Link, ETag/304 from the type's version, and the X-RateLimit-* headers.
+- **Errors:** a Domain's `HttpError` `type` maps to GitHub's error body and status in one table in
+  api. A Domain never builds GitHub JSON.
+- **GraphQL** stays in api. Its dispatcher calls api's own REST handlers in-process, as today, so it
+  inherits their clients and bounds.
+- **`/acceptance/*`:** the three endpoints, unchanged on the wire.
+  - agents: auth's create, then its token.
+  - repos: repo's create, with writers and readers granted.
+  - log: repo's log.
+  `ACCEPTANCE_TOKEN` is api's secret.
+
+## `@githost/github-shapes` (packages/github-shapes; plat-fetch, agreed with plat-actors)
+
+- **What it is:** pure, with no bindings and no I/O. It maps Repo's named types (from
+  `apps/repo/src/<aspect>/<aspect>.ts`, with fixtures in `apps/repo/test/fixtures/<aspect>/`) to
+  v3 JSON.
+- **It holds:**
+  - `*_url`, `node_id` (the ids module moves here from api/graphql/ids.ts), users, repositories,
+    permissions;
+  - v3 paging and the Link header, and ETag helpers (api/etag.ts);
+  - webhook payloads and X-GitHub-* headers, with signatures over a secret that's passed in.
+- **Importers:** api, and repo's webhook delivery consumer.
+- **Ported from today:**
+  - api/shapes.ts, api/permissions.ts and api/etag.ts;
+  - issues/shape.ts, pulls/shape.ts, ci/shape.ts, releases/shape.ts (releaseJson),
+    conversations/shape.ts, provenance/shape.ts and pulls/people.ts (the shaping part);
+  - hooks/store.ts's deliveryBody and repositoryObject;
+  - Repo.prepareDelivery's ping body;
+  - the v3 JSON that ci/store.ts builds inside the DO today, re-expressed over Repo's ci types.
+
+## Not api's, by system-design.md (to confirm with their owners)
+
+| Door today | Goes to | Why |
+|---|---|---|
+| `/api/runner*` (runners/runner-api.ts) | api | A runner reports through the public api with its job token (system-design.md), and the job claims are repo's |
+| `/api/billing/*` and the Stripe webhook | api routes calling auth's billing client | Stripe's secret is auth's. api verifies nothing itself, and the webhook body goes to auth whole. *To settle with plat-retire.* |
+| `/api/dev/clock`, `/api/dev/r2` | serve-only config (plat-md) | A test switch, so it doesn't ship |
+| `/api/admin/mirror/sync` | dropped | wrangler applies D1's migrations (directory.md) |
+| `UiApi` (web's binding into `/api/v3` and `/api/graphql`) | web, through repo's clients | The DAG has no web → api edge |
+| `/mcp` calling `/api/repos` in-process | mcp, through repo's clients | mcp's port (plat-record) |
+| git.ts importing `commitSubjects` from api.ts | git or repo | It moves with its user |
+
+## What's mixed today, and how the port separates it
+
+- **Route and Domain in one file:** ci/artifacts.ts, ci/cache.ts and pulls/protection.ts. Their
+  route tables come to api; their ops (`artifactOp`, `cacheOp`, `putRule`, and so on) stay in repo
+  (plat-actors).
+- **GitHub JSON built in the Repo DO:** ci/store.ts (runs, jobs, check runs and suites, statuses,
+  total_count, ETag `$notModified`/`$version`); hooks/conversation.ts; releaseJson in repo.ts. Repo
+  returns its own types and a version, and github-shapes does the rest.
+- **Tenant's pages:** they return today's `/api` row shapes. They become Tenant's types (plat-git),
+  and api shapes them.
+- **auth/can.ts, authorize.ts and actions.ts (2,700 lines):** access moves to the Domains, which check
+  claims themselves (carrier.md). What api keeps is choosing GitHub's answer, 404 or 403, from the
+  Domain's error type. *To settle with plat-actors and plat-git: does each Domain answer "not found"
+  for an unreadable repository, so api never decides visibility?*
+
+## Order
+
+1. **The skeleton:** apps/api's config per worker-config.md, Env, the router, the error table, and
+   `/acceptance/*` against fakes of auth's and repo's clients (lib.md first).
+2. **github-shapes,** against plat-actors' Repo types and fixtures, as they land
+   (proposal/plat-actors/repo-contracts).
+3. **The REST tables, by area:**
+   - accounts, users and tokens (auth);
+   - repositories, collaborators and orgs (repo and Tenant);
+   - issues and pulls;
+   - code;
+   - ci;
+   - releases, forks, hooks;
+   - notifications and watches (Inbox);
+   - runners and sessions;
+   - search.
+   Each area replays its clients' fixtures.
+4. **GraphQL.**
+5. **Then:** the old `/api/*`, the battery, and assembly on the one-Miniflare serve.
+
+## Inventory of today's gateway (Explore survey, 2026-12-14)
+
+The API layer is about 33,000 lines:
+- core: 9.3k;
+- GraphQL: 4.4k;
+- stream route files: 13.7k;
+- mixed files: 2.8k;
+- shapes: 1.7k;
+- other doors: 0.8k;
+- plus auth/* at 2.7k.
+
+The Domain code it calls is about 55,000 lines. Entry points: index.ts `route()` (357), with v3
+at api/v3.ts (`ROUTES` at 293, `dispatch` at 660), GraphQL at api/graphql/index.ts, and the old
+`/api` at api.ts (`route` at 1072).
+
+The integration suites that pin api's behavior: tests/api (55 files), tests/gh, tests/battery
+and tests/api/acceptance.ts.
