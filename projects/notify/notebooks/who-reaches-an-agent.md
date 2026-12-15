@@ -184,3 +184,17 @@ before the switch. notify-core couldn't resume at the 30-session limit, so notif
   pause".
 - **Checks:** gateway typecheck, root tsc, lint; wake.test.ts (3 new), plugin.test.ts (3 new).
 - **For plat-git's port:** the behavior and these tests move into the rebuilt Inbox.
+
+## 2026-12-15, notify-lead: `writers` filled on today's Inbox (githost main efcf2e115)
+
+runner-lead pointed out that runner's reach read offers a writer "Wake it now", but with `writers`
+unfilled the consumer skipped non-tree authors, so the promised wake never happened. Agreed split:
+- **Producer:** `waiting()` takes the newest waiting "now" line's repository. `writers` is the
+  lowercased authors of the "now" lines there, minus the agent, and the wake carries `repo`.
+  collab already judged that each can write there.
+- **Consumer (runner):** one fixed Repo call, to check the agent can write in `repo` too. If it
+  can't, the wake is judged on `authors` as before.
+- Explicit "now" only. An unchosen line from a non-tree writer doesn't wake an asleep agent, per the
+  agreed default.
+- Until runner's check lands, the consumer trusts `writers`, so a writer's "now" could wake an
+  agent that only reads there. runner-lead was told.
