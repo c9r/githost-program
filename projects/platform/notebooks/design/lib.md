@@ -706,3 +706,14 @@ mechanism is the Repo delete saga's (tombstone, 204, drain after `RESTORE_WINDOW
     - from auth's ring, refused;
     - expired;
     - a mismatched repoId.
+
+**Versions: guidance from collab's port** (collab-port, 2026-12-14; projects/collab/notebooks/repo-port.md
+"Destructive writes"):
+- **A delete with unbounded dependents** can't be one prior row: a label on N issues, a milestone, or a
+  comment with its reactions. It becomes a tombstone (`deleted_at`) plus a version row recording the
+  delete. The aspect's own alarm purges tombstones past RESTORE_WINDOW_MS a page at a time, beside
+  sweepVersions. A restore clears the tombstone, and every relation comes back with it.
+- **thing_id names a field family**, such as `issue/12/labels` or `review/40`. A restore then sets back one
+  thing and doesn't revert unrelated later edits.
+- **`actor` is the account id only.** The event log keeps whom an agent acted for, so the versions table
+  doesn't repeat it.
