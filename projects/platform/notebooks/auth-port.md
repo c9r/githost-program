@@ -329,3 +329,8 @@ rev-authority's review found the authority gaps below; each fix landed through p
 - **Next:**
   - adopt (PUT /creator, the tree/reparent saga), if platform-lead agrees;
   - then the search facts writer.
+- **Adopt (auth-adopt-1, sent to platform-lead):**
+  - PUT /creator, main's adopt: the person owner or an org owner, on a full credential, adopts for themself. A retired agent gets 409.
+  - The child is recorded at the adopter first. Then the agent's creator and chain move in one transaction, and the old creator drops it as a best effort. The old creator's cascade is refused from then on. Bound 3.
+  - Its descendants' chains aren't rewritten, as with retire's hand-back.
+  - With this, every plat-retire parity row is same, different or declined, and anchored (parity-4).
