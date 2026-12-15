@@ -38,6 +38,16 @@ can't start a branch that way (plat-fetch is building all of them).
   may reach other sites on the operator's own domain past Cloudflare's protection (plat-webhooks; read
   from the code and Cloudflare's docs, not tried).
 
+**Missing for someone arriving from GitHub,** beyond CI, in rev-engine's order (the whole list is in
+`notebooks/review/engine.md`, "Where it stops because the first pass did"). Nobody decided on these; the
+first pass stopped.
+- Being built: branches and commits over REST (plat-fetch); changing a pull request's base, then bringing
+  one up to date with it (plat-gql).
+- Next for someone: commenting on a line from MCP (plat-record); moving a repository to another owner
+  (plat-retire, a plan first).
+- Waiting on product-head's order: SSH and deploy keys, LFS, signed commits, organization-wide secrets and
+  webhooks, rulesets, discussions and the like.
+
 **Being looked into:** a first push to a new repository refused with "missing object", seen once
 (projects-ux saw it, plat-pack has it).
 
