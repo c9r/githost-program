@@ -76,3 +76,32 @@ Superseded by this: the GHCR and staging notes above. Production githost.ai is d
 - Deploys wait for CI's images. A local image build happens only if CI is broken, and I ask first.
 - On a failure, rerun only the failing case. Run the full suite once, before landing.
 - No exploratory builds the change doesn't need.
+
+### 2026-12-15, sh-cfdeploy: R2 lifecycle, and push timings after a deploy
+
+**The question.** agent-programs found the dogfood's R2 stand-in holding 23 GB against about 2.3 GB of live data. The causes were fetch packs under tmp/ never deleted, and 11.6 GB of multipart uploads nobody finished. Does githost.ai leak the same way?
+
+**What githost.ai had:**
+- `pnpm selfhost` had always set expire-fetch-tmp (tmp/, 1 day) and expire-ci-live (ci/live/, 7 days), and both were on githost-packs. So tmp/ wasn't leaking there.
+- Unfinished uploads were left to R2's default rule, which aborts them after 7 days. The deploy only added a rule of its own if the default was gone.
+
+**What landed** (githost main 2cb5f1d53):
+- scripts/selfhost/lifecycle.ts holds all three of githost's rules. The new one is abort-multipart: every prefix, 2 days.
+- Every deploy puts all three back, so a redeploy restores one that was removed or changed.
+- R2's default rule stays. R2 applies the earliest matching rule, so the 2-day one is what acts.
+- `pnpm selfhost:check` reads the rules with cf and fails if one isn't in force. A rule that acts as soon or sooner counts.
+- Why 2 days: the slowest real uploads are client-driven (imports, and release assets over 100 MB), sent part by part over a slow link, and a client may pause overnight. R2 can also act up to a day late. One day would be cutting it close; 7 days leaves a week of billed parts.
+- The comment in imports.ts was wrong: it said the tmp/ rule cleans up unfinished uploads, but an object-expiry rule never aborts an upload. Corrected.
+
+**Deployed** at df60b9a4f. The deploy created abort-multipart, and the check passed with all three rules. The platform's restart cut that deploy's battery short; it was rerun on its own afterwards.
+
+**Push timings** (lead asked whether the slower pushes were a regression):
+
+| | small push | 90 MB push |
+|---|---|---|
+| Earlier deploys | 1.7–2.4 s | 45 s |
+| d8431d415, first checks after the deploy | 15.8 s | 71.7 s |
+| df60b9a4f, first checks after the deploy | 5.4 s | 52.5 s |
+| df60b9a4f, warm | 1.6 s, 3.7 s | 47.9 s, 45.7 s |
+
+These were a cold start after the deploy, not a regression. The 90 MB time includes this machine's upload while it's under load, so it varies by about ±10 s.
