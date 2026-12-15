@@ -35,6 +35,7 @@ attention, never danger.
 | pull/3 merge box overlaps (named, "Someone", "and others") | web-collab | 0839a155d (/6) | cd3b3cf4a | both engines, signed; nit: "1 later reply … See them" should be "See it" | web-collab: nit | $TMPDIR run only |
 | job raw log link; run 13 Approve (fork) | web-home | 5f96b1361 (/12, /11) | cd3b3cf4a | both engines; raw log link signed (matches main); Approve asked: "not yet approved" badge danger → attention, "someone who can approves", "Started/Took" on an unstarted run, "runner is reading the workflow" while waiting (judged by eye, main has no fork run) | web-home: 1–4 | $TMPDIR run only |
 | restore pages (own, org, confirm) | web-account | d6341a438 (/8) | cd3b3cf4a | frames to design-head (sheets/restore/); accepted without "by" until gap deleted-by; Confirm copy accepted; mid-delete as "Being deleted…" if knowable, else attention flash (/9 does the flash; list can't know in advance) | recheck /9 | sheets/restore/ |
+| /8's pages and restore, recheck | web-account | c3b752c49 (/9) | cd3b3cf4a | both engines, signed: /8's points 1–5 fixed, restore dates in full, 409 an attention flash (drop "Not yet.", design-head); /repos held on row-facts-1; suggested: lead with the owner cap as attention when it leaves no access | web-account: "Not yet." | $TMPDIR run only |
 
 ## design-head's decisions on ported pages
 - 2026-12-15, agent names: "builder-1 for ada" wherever "for <owner>" follows; "ada/builder-1" only where the name
