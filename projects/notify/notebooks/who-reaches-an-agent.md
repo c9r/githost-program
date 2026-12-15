@@ -112,3 +112,15 @@ whose agent", project/runner):
 - **Open for the frames:** the writer's default (notify-lead leans "send", with "now" a
   deliberate act; the headline promises "mid-task", so frames show both), what a stopped agent
   shows, and how the owner sees that someone else woke their agent.
+
+## The UX draft (design-head, project/design cc11c323, reach-agent/DESIGN.md)
+
+notify-lead's answers (2026-12-15):
+- "Interrupt now" is today's behavior (the plugin's `wait: false`); "at its next pause" is new
+  (`wait: true`). A comment settles about 5 s first.
+- Compose reads one record per agent from runner (state, goal, owner, `may_now` for the viewer).
+- `reach: {"<login>": "now"|"send"}` on REST and MCP comments, defaulting by role.
+- A wake from outside the tree goes in the session's acts, not the owner's
+  inbox: the owner can't act on it now.
+- Teams: send only.
+- The agent's line names the choice ("asked you to look now" or "sent for your next pause").
