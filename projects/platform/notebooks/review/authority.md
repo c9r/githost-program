@@ -107,3 +107,13 @@ Every check `main` makes on its request paths is named, with where the system ma
 - **Open:**
   - A-180, a retired enabler's auto-merge (plat-retire). It holds if retire ends the agent's role or grant at its home, since enablerOf runs canFor on every attempt.
   - The rest of plat-retire's, collab-port's, plat-fetch's and plat-record's rows.
+- **Anchors** (platform-lead approved), proposal/rev-authority/parity-4 (`3aa38fb3c`):
+  - every located row carries `anchor`, text that gaps.test requires within three lines of its `system` line;
+  - before this, a row only had to cite an existing line, so code moving under a row left it citing something else and still passing;
+  - backfilled from each row's original text via git blame: 1,020 rows anchored, 258 citations re-pointed;
+  - the tools are in `$TMPDIR/parity/tools/` (anchor.ts, engine_anchor.py).
+- **Other merges:**
+  - plat-retire auth-parity-1 merged (`a5a657b60`, `4c3205cd9`).
+  - collab-port /64 and plat-web /48 merged.
+  - plat-fetch api-parity-1 merged (`1c59e83be`).
+- **Decisions:** A-213 stays declined (platform-lead). A-180 goes to plat-actors (enablerOf uncached) and A-243 to collab-port (repo refuses a revoked account).
