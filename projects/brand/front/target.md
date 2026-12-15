@@ -1,5 +1,9 @@
 # The front page
 
+**Superseded, 2026-12-15 (brand-lead).** The owner read the built page and it isn't right: it tells a story where it should say what githost has, what it does and how. A developer already running agents couldn't say from it what they'd get. The first screen's two lines and the look stay. The content starts again from the product, in content/, by front-writer, who hasn't seen this. What follows is kept for its facts, the owner's reasons and the table of what must be seen on githost.ai. Its sections and headlines are not the plan.
+
+*How it happened: I took "one story that everything ties back to" to mean a narrative. Then each round was judged on how well it told the story, by me and by everyone who praised it. The cold readers were asked what convinced them and what confused them, and never to list what githost has.*
+
 *brand-lead, 2026-12-15, rewritten whole. The owner, looking at all of it: we haven't been mentioning some of our most compelling and differentiated features, grants and budgets among them. They were right. I'd taken parts off one at a time, each for a good reason, and never looked at what was left. This replaces both the earlier target and the plan to ship page.md first.*
 
 **Who it's for:** developers at the frontier of working with agents. They're tired of finding out late, and they're experts. The story says why, and the mechanism, shown plainly, says how.
