@@ -126,3 +126,35 @@ Current: platform/gql-4@a34896fe (view bundle + ≤10 planner; reviews OK from a
 - **Landing:** gql-6 was green (api, web, gh on 5a297bb) but held behind exclusive 94. platform-lead asked to fold the fork change in, so #95 is now gql-7.
 
 Current: githost main ce423115 (#95 landed: ≤10 planner, view bundle, fork createPullRequest, gh fork test); gate: tsc, unit, api, web, gh green on gql-7, api, web on gql-8; next: none pending; goal met.
+
+## The system's POST /api/graphql (plat-gql, 2026-12-15)
+
+A port of main's apps/gateway/src/api/graphql into apps/api, on githost branch proposal/plat-gql/graphql-1 off project/platform, awaiting platform-lead's review.
+
+- **Shape.** apps/api/src/graphql/ holds:
+  - graphql-schema.ts: main's SDL, verbatim.
+  - graphql-plan.ts: main's planner.
+  - graphql-sources.ts: the cost table, on the system's reads.
+  - graphql-data.ts: GraphqlData, where each read is one Domain call on the caller's seal, memoized per request.
+  - graphql-resolvers.ts: classes over typed Domain values, with no REST JSON and no casts.
+  - graphql-ops.ts: the route.
+
+  Order of work: parse, validate and plan, with no call; then refuse a plan over the bound, or a request with no bearer; then callerOf, charging the plan's points to the graphql bucket (a mutation counts as a write); then open the repositories (one directory batch, plus a GET / for each); then execute.
+- **Bound.** One bound for every operation: GRAPHQL_SUBREQUESTS = 10, in apps/api/src/routes.ts, which the planner imports. Main had a ceiling per operation; here apps/api/test/graphql.test.ts instead runs every text in tests/gh/catalog.json end to end and checks, by counting the fakes' calls and the limiters' charges, that each makes no more than its plan and that each plan is at most 10. api's limits.subrequests moves from 8 to 10.
+- **Authorization.** api decides nothing itself. A repository the Repo refuses on the seal answers NOT_FOUND. Node ids resolve by the repository id they carry, looked up in the directory by id, so this is stronger than main's name check, and a renamed repository's ids still resolve. Cookies are never credentials on api, so main's cookie CSRF check has nothing to refuse.
+- **Three new repo reads** keep gh's texts within the bound:
+  - an issue's last N comments;
+  - a commit's rollup (counts over everything, plus one page of contexts);
+  - a pull request's view, which bundles in one call the pull, its first reviews and comments, its last comments, its head's rollup, and its base's required contexts.
+
+  These are what main's "view bundle" became.
+- **Cursors.** A list cursor is base64url of `L<skip>:<from>` over the Domain's keyset cursor. A contexts cursor is the rollup's own `c:`/`s:` cursor, base64url-encoded. Every `contexts` in a request must share one cursor, as on main.
+- **Parity.** In tests/parity/authority.ts:
+  - same: A-654..A-657 and A-659..A-663;
+  - different: A-588 (one bound), A-658 (no cookies), A-664 and A-665 (Domains decide on the seal), and A-666 (stronger).
+
+  The rows are anchored. The repo changes moved lines that 26 other rows cite; I re-pointed them by mapping old lines to new through the diff, not by nearest match, because an anchor like `accepts: [raw],` repeats dozens of times in a file.
+- **Not done here:**
+  - Per-operation ceilings (deliberately replaced by the single bound).
+  - A fork head's visibility and description: the directory doesn't carry them, so a fork head answers private with a null description.
+  - `expectedHeadOid` on enablePullRequestAutoMerge is ignored, as it is on main.
