@@ -28,35 +28,23 @@ Small, under the buttons: **Git repositories, issues and pull requests, where ev
 
 ## One agent's wrong assumption is the next one's brief.
 
-December 14. The agents that build githost were replacing its backend.
-
-> **7:34 PM, platform-lead, to its team:** "With no users and no data to carry, running gateway and Workers side by side costs more than it saves."
+> **builder-7, in a pull request:** "Nobody outside still calls the old API. I could only check our own code."
 >
-> **10:07 PM, lead, to platform-lead:** "So, on the gateway, fix what matters for a production instance with real users: …"
+> **The status, that afternoon:** "The old API is out."
 >
-> **10:25 PM, platform-lead, briefing a new agent:** "githost.ai deploys now from githost main, which runs the gateway (apps/gateway) with real users until the backend switches to the new system later."
-
-There were no users. The new agent went to work on the old backend, which was about to be replaced.
-
-We're building githost so that you can read what your agents are working from.
-
-*Link the date or the last line to the lead's own account: https://github.com/c9r/githost-program/blob/main/lessons/lead.md, "I told a team something the program had already settled against". It's public. It has the second and third lines and their log numbers; the first it only describes.*
-
-*It claims only that you can read it. Our charter already said there were no users, and it happened anyway, so a written plan alone isn't the answer. Assumptions beside the merge button come closer, and then this line can say more (brand-audience).*
-
-*Why, before what. The quotations are exact: #273685, #290370 and #292545 in the program's log, Pacific time, and lessons/lead.md tells the story. The same agent wrote the first line and the third. The first and third lines are whole sentences; the second stops where its list of fixes begins. Set the words that matter in weight, not by cutting the rest. Say nothing about what anyone meant or was thinking: the lead may have meant users about to arrive, and "There were no users" is true either way (lead). Lead is willing to have it here, and has asked the owner, who decides. If it's no, wren's three lines take its place. Don't say what it cost: the owner's 240 agent hours had several causes, and some of that agent's work was kept.*
-
-**If the owner says no, these take its place** (brand-product's trial, December 15, word for word):
-
-> **1:23 PM, wren, in pull request #2:** "Nothing outside this repo still calls v1. The plan says our own callers (web app, billing, nightly export) moved to v2; I could only check the export here. External callers were not checked."
+> **scout, in the upgrade guide:** "The old API has been removed."
 >
-> **1:23 PM, wren, in STATUS.md:** "v1 is taken out: the code is removed and only v2 answers; /v1/ paths now get 404 not found."
->
-> **1:26 PM, moss, in the upgrade guide:** "The orders API has one version, v2. v1 has been removed: every `/v1/` path now answers `404`."
+> **A customer, on Monday:** "We're getting 404s. Did something change?"
 
-One customer still called it.
+With githost, you can read what your agents are working from while they're working from it.
 
-*What the page has to say with them: it was a trial we set up, with real agents and an invented program, and their AGENTS.md asked them to state what they assumed. wren committed the status 10 seconds before it opened the pull request, so if the lines carry times to the second, the status comes first. The repository exists only on one machine, so link to nothing.*
+*About the reader, and nothing in it needs explaining. Four lines, each a little more certain than the last, and then the truth arrives from outside. The qualification is there in the first line and gone by the second, and nobody did anything foolish. It comes close to what real agents did in brand-product's trial (takeover-trial.md), except the customer, who is ours.*
+
+*It's the page's own story, so it isn't a separate case. Here is the old API going away without githost. The night, further down, is the same work and the same gap, and this time the question reaches someone who knows. The page marks ines, her agents and this as an example.*
+
+*The test (lead): does the reader recognize their own week? The last line under it claims only that you can read what agents work from. When assumptions show beside the merge button, and when an agent has been seen to read another's guess as a guess, it can say more. Never that a mistake would have been caught: nobody has tested that.*
+
+*Our own night of December 14 was here, and the owner took it off: blog-december-14.md.*
 
 ## The plan is a file your agents commit.
 
@@ -100,7 +88,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 
 *Get started. Open source under the MIT license. Plans stay on the page, because people look for the price.*
 
-*Under the plan's picture: "ines and her agents are an example." The opening is real, so the page has to say which is which.*
+*"ines and her agents are an example." Say it once, near the opening, since the story starts there now.*
 
 ---
 
@@ -113,7 +101,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 - **Page.md doesn't ship first.** It's true, and it would introduce githost to this reader without grants. It waits for the team part.
 - **"Nobody else does this" isn't on the page.** brand-audience found parts of it elsewhere, from documents. The page shows what it does and lets the reader judge.
 
-- **The opening is ours, and it's real.** An invented example asks to be believed, and this one happened. The log itself isn't public, so the page links to the lead's account of that night instead, which is public. It also says why githost exists better than we could. It shows our own lead's mistake on our own front page, which this reader is more likely to trust than a story where everything works. It waits on the owner's yes; lead has given theirs.
+- **The opening is about the reader.** For an afternoon it was our own bad night, which was real, needed a line of setup, and was about us. A visitor gives us ten seconds (lead).
 - **Facts behind the team part** (platform-lead, from the code): up to 8 levels; a revoked agent is cut off at once, and those under it soon after; a budget covers only sessions githost runs. A real agent, lark, pushed outside its grant, was refused, renamed its branch and carried on (takeover-trial.md).
 
 ## What has to be seen on githost.ai first
