@@ -14,7 +14,12 @@ plat-pack for the system, plat-mainfix for the engine on main.
   engine-domain.ts (whole).
 - crates/engine/src/main.rs: handle and routing, staging and its sweep, markers, Upload,
   InUse/retire/unmark/listed_index, ensure_packs, receive, import, repack, store_counts,
-  drop_merged. reclaim.rs (whole).
+  drop_merged. reclaim.rs, cut.rs, forks.rs (whole); code.rs's dispatch and merge check.
+- apps/repo/src: packs/collect-ops.ts and packs-actor.ts (purge, release), network-sql.ts,
+  forks-ops.ts (borrow), git/git-receive.ts applyReceive. On main: apps/gateway/src/repo.ts
+  repack and reclaim (for E1).
+- Not read closely: engine-client.ts, uploads.ts, engine-size.ts, write_pack and write_counts,
+  search.rs, record.rs.
 - apps/repo/src/packs: reclaim-ops.ts, jobs-ops.ts, packs-sql.ts (jobs, garbage, live, collect,
   forget), plan.ts (reclaimPick).
 
@@ -111,5 +116,12 @@ Sent to plat-pack. Outcome: pending.
   - Every grant carries `forget` until the engine echoes it.
   - The tombstone is written before the try-lock, so a racing fill retires its own copy.
   - The stranger-read cache's epoch is bumped at the swap.
+- **cut.rs**:
+  - The proof by place is inductive and sound: parents are processed first, and a tree that is
+    walked once proves its outside entries for every place it appears.
+  - A tag of a tree, or any entry it can't place, gives no cut.
+- **code.rs merge**: it writes only when `write` equals the repository and the key sits under it.
+  EngineDomain sets `write` only on a push grant, and a read's egress token has `p` false, so
+  egress refuses a lasting write anyway.
 - **Retire and unmark** under requests in flight: hidden index, deferred delete, `unmarked` kept
   for `listed_index`, and a retired index put back when a marker names the pack again.
