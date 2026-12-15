@@ -205,3 +205,9 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - **Suggested:** auth takes the session's raw token for a person's full token, and refuses a session that a token opened; the same for rotate.
   - **Cross-site:** no hole found by reading (Astro checkOrigin, SameSite=Lax, X-Frame-Options DENY, no cookie read in api).
   - The api route answers expires_at null for a token that ends in 90 days.
+- **Minting, rotation and "agents: write" (rev-authority, before plat-retire builds it):** notes sent to plat-retire, platform-lead and plat-web. Open until plat-retire's change lands.
+  - **Proven on main:** a full token makes another, rotates itself, and signs in to make one (each 201). Tests: proposal/rev-authority/mint-tests-1 @ `d44afeb61`; 3 of 4 fail until it's fixed. They use real credentials through POST /verify.
+  - **Session rule, revised:** auth's seal names the credential it came from (a sign-in, or a token's id), instead of passing the raw session token around as I first suggested.
+  - **A full token making an agent: recommended allowed, recorded and undoable.** Refusing creation wouldn't close it, since a full token can also restore an agent or add an org owner. An agent is named, listed and revocable; a second full token is the person. Each agent and agent token records the token that made it, and revoking a token offers to revoke those agents.
+  - **Traps named:** excessOf reads a null current grant as no excess; add the permission route by route, not by loosening requireFullCredential; replacing a token ends sessions; a revoke cascades even to a child outside the token's grant.
+  - **Widening a grant:** no security reason found against it. It needs a version check, never by the agent itself, a null grant only by a full credential, and narrowing should reach the agents below.
