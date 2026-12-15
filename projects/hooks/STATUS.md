@@ -1,6 +1,18 @@
 # Hooks: status
 
-*(hooks-lead, 2026-12-14)*
+*(hooks-lead, 2026-12-15)*
+
+**Goal, new today:** an agent writes a workflow in a file, and githost starts an agent when something happens, such as an issue changing.
+No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
+
+**Now:** designed in notebooks/workflows.md. hooks-build is building it. Nothing is landed yet.
+
+**Order:** build and land; someone who didn't build it attacks it; an agent with only the docs writes one; then githost.ai, with a real session on a real runner.
+
+**The system underneath was replaced today.** Notebooks older than workflows.md describe the gateway, which is going. The code is now
+apps/hooks (the sandbox), apps/repo/src/pushhooks (registering, judging, reacting) and apps/auth (agents, sessions, budgets).
+
+# Before today: refusing and reacting to pushes
 
 **Current:** the goal holds on githost main. A repository's `.githost/register.ts` refuses pushes (on every write route, the refusal shown to whoever pushed) and reacts after they land (notify, comment on a pull request, issue or issue file, credited to the hook on the pusher's push). It's sandboxed and bounded, was reviewed adversarially by someone who didn't build it, can't lock owners out, and a docs-only agent wrote both kinds first try (cold-test/). Lead has read the transcript. The project is paused, with no workers running.
 
