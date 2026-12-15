@@ -98,9 +98,13 @@ grep -E "^env: |fakerecordcred|$MT|$MB" "$S/git.log" && bad "a credential or GIT
 [ "$(git -C "$S/root/mirror.git" config --get-all http.https://record.invalid/p.git.extraHeader)" = "Authorization: Bearer fakerecordcred" ] && ok "the record's credential is in mirror.git's config, once" || bad "record credential config"
 
 # dogfood.sh's mirror_auth writes the same keys.
-eval "$(sed -n '/^mirror_auth()/,/^}/p' "$HERE/dogfood.sh")"
+# Run twice, as every mirror pass does, under the same wrapper: still one header each, and no
+# credential in a git child's argv or environment.
+eval "$(sed -n '/^mirror_auth()/,/^}/p; /^mirror_header()/,/^}/p' "$HERE/dogfood.sh")"
 mkdir -p "$S/sh/secrets"; printf '%s\n' "$MT" > "$S/sh/secrets/mirror-token"; cp "$S/root/secrets/record-auth" "$S/sh/secrets/"
-( PORT=7899 mirror_auth "$S/sh" "https://record.invalid/p.git" )
+: > "$S/git.log"
+( export PATH="$S/bin:$PATH"; PORT=7899 mirror_auth "$S/sh" "https://record.invalid/p.git"; PORT=7899 mirror_auth "$S/sh" "https://record.invalid/p.git" )
+grep -q '^argv: ' "$S/git.log" && ! grep -E "^env: |fakerecordcred|$MT|$MB" "$S/git.log" && ok "mirror_auth: no credential in any git child's argv or environment" || { bad "mirror_auth leaked a credential to git"; cat "$S/git.log"; }
 [ "$(git -C "$S/sh/mirror.git" config --get-all http.http://127.0.0.1:7899/.extraHeader)" = "Authorization: Basic $MB" ] \
   && [ "$(git -C "$S/sh/mirror.git" config --get-all http.https://record.invalid/p.git.extraHeader)" = "Authorization: Bearer fakerecordcred" ] \
   && ok "mirror_auth and setup keep the same keys and values" || bad "mirror_auth keys differ from setup's"

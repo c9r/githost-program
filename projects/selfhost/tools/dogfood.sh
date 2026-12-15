@@ -121,12 +121,17 @@ mirror_auth() { # ROOT ORIGIN: the mirror's credentials, kept in ROOT/mirror.git
   # the owner can read: githost's mirror token for this instance, and the record's credential when the
   # origin is http(s) and ROOT/secrets/record-auth has one. Every git command run in the mirror uses them.
   M="$1/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
-  git -C "$M" config "http.http://127.0.0.1:$PORT/.extraHeader" \
+  mirror_header "$M" "http://127.0.0.1:$PORT/" \
     "Authorization: Basic $(printf 'mirror:%s' "$(cat "$1/secrets/mirror-token")" | base64 | tr -d '\n')"
   case "$2" in http://*|https://*) ;; *) return 0 ;; esac
   [ -s "$1/secrets/record-auth" ] || return 0
   a=$(head -1 "$1/secrets/record-auth"); case "$a" in Authorization:*) a=${a#Authorization:}; a=${a# } ;; esac
-  git -C "$M" config "http.$2.extraHeader" "Authorization: $a"
+  mirror_header "$M" "$2" "Authorization: $a"
+}
+mirror_header() { # REPO URL HEADER: http.URL.extraHeader in REPO's config, written to the file, so the
+  # header is never in a git command's argv (printf is the shell's own; sed reads it on stdin).
+  git -C "$1" config --remove-section "http.$2" 2>/dev/null || true
+  printf '[http "%s"]\n\textraHeader = "%s"\n' "$2" "$(printf '%s' "$3" | sed 's/\\/\\\\/g; s/"/\\"/g')" >> "$1/config"
 }
 
 # The tools ROOT runs, and where they live in the program repository.
