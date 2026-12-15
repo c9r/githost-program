@@ -20,7 +20,7 @@ the sandbox. These tools are in `projects/selfhost/tools/record-move/`, with `gi
     agent. Any other token is replaced, whether it's dead, belongs to another agent or the owner, or
     sits behind a symlink.
   - An agent that already exists gets its token replaced (`POST /api/v3/agents/githost/<name>/token`),
-    which ends its old tokens and sessions and keeps its role, grant and the agents it made.
+    which ends its old tokens (a session a githost runner already opened lasts up to an hour) and keeps its role, grant and the agents it made.
   - `NAME... --end` is for an agent the harness stopped. It replaces the token and discards the new
     one unseen, so the agent can be enrolled again under its name. A revoke also ends the agents it
     made, and only an org owner can undo it: keep that for a leak or a permanent end.
@@ -221,3 +221,44 @@ unfinished folder.
 
 `watches` and `budget` (an agent's own) worked with a token limited as above and with a full one.
 `watch` and `unwatch` with the fix were tried only with an agent's full token.
+
+## Server-side commits on a repository with hooks; every MCP tool, live (sh-sysdog, 2026-12-15)
+
+On githost main, every commit made through MCP, the API or the web to a repository with push hooks
+was refused ("the hooks couldn't read this change (unknown action)"). The record has hooks, so
+`commit_files` and `ask_decision` failed on it. The engine's `/code` route didn't serve
+`push-hooks`; `proposal/sh-sysdog/3` on githost adds it. Checked live with the fix:
+
+- `commit_files`, `ask_decision`, `decide` and `record_reported_decision` work on the record's copy.
+  A home path in an MCP commit is refused by the record's own `noHomePaths`.
+- On a scratch repository: a merge and an MCP commit that a hook forbids are refused, a `pushed` hook
+  with `paths` runs on the pushes that match, and `PUT contents` under `.githost/` on main works.
+- `pull_request` works live (it was only covered by a test before).
+
+`record-tools.ts AGENTS_DIR AGENT OTHER` calls every MCP tool the server lists for an agent, on a
+local rehearsal only (it refuses any other address). All work except these, which still need a call
+that succeeds: `start_agent`, `agent`, `set_goal`, `fund`, `budget` on a report, `transcript`,
+`renew_agent`, `stop_agent` and `retire_agent`, because an agent gets 403 making the agent they act
+on; `report_usage`, and `whoami` with a goal, because both need a session a runner started.
+
+## Held connections: the test for githost.ai (sh-sysdog, 2026-12-15)
+
+`connections.ts BASE_URL API_URL WORK` holds N pushes mid-pack (plat-actors' steps) and times small
+operations meanwhile, then pushes 25 at once, on a private scratch repository it makes and always
+deletes. git never holds the credential: a loopback proxy adds it. Run locally, where nothing
+enforces the six-connection limit, so this shows that the test works, not what the limit does:
+
+| pushes held | ls-remote | small clone | small push |
+|---|---|---|---|
+| none | 0.09 s | 0.34 s | 0.23 s |
+| 4 | 0.19 s | 0.30 s | 0.28 s |
+| 5 | 0.10 s | 1.48 s | 0.28 s |
+| 6 | 0.21 s | 6.17 s | 0.36 s |
+| 7 | 0.43 s | 0.68 s | 0.84 s |
+| 8 | 0.18 s | 0.61 s | 0.25 s |
+
+25 pushes at once: 20 small, median 3.14 s; 5 of 8 MiB, median 62.9 s; no failures and no 429s. One
+small push beside them took 34.8 s. One run, on a machine other agents were using.
+
+The TLS half of the proxy isn't rehearsed yet. On githost.ai, the engine's Container log says whether
+a held push got that far: a `receive … start` line with no `done` or `failed` (plat-actors).

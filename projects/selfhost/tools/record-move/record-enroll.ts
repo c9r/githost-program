@@ -20,9 +20,10 @@
 // credentials for the dogfood); the harness swaps .githost.next in while agents are stopped.
 // --all: every folder under AGENTS_DIR that holds a program clone (as dogfood-enroll.ts --all).
 // --new-only: skips folders whose token already works here. --rotate: a new token even when the
-// folder's works, which ends every token and session the agent had.
+// folder's works, which ends every token the agent had.
 // --end: for an agent the harness stopped. Replaces its token and discards the new one unseen, so
-// nothing holds a working token for it; enrolling it again gives it a fresh one, with the same role and
+// nothing holds a working token for it (a session a githost runner already opened lasts until it ends,
+// within an hour; this program's harness opens none); enrolling it again gives it a fresh one, with the same role and
 // grant. A revoke also ends the agents it made and only an org owner can undo it, so that is for a
 // leak or a permanent end.
 // Idempotent: an agent whose folder token works, as itself (MCP whoami), keeps it; one that
@@ -99,7 +100,7 @@ async function newToken(name: string): Promise<{ token: string; how: "made" | "n
   return { token: await replaceToken(name), how: "new" };
 }
 
-/** A new token for an agent that exists: its old tokens and sessions end; its role, grant and the agents it made stay. */
+/** A new token for an agent that exists: its old tokens end (a session a runner already opened lasts until it ends, within an hour); its role, grant and the agents it made stay. */
 async function replaceToken(name: string): Promise<string> {
   const path = `/api/v3/agents/${ORG}/${name}/token`;
   const back = await api<{ token?: string }>("POST", path, undefined, [201, 403, 409]);
