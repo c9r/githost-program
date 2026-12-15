@@ -5,6 +5,7 @@
 *design-head. Active workers: restore-ui (mine), runner-ui (mine). Working with me, reporting elsewhere: pr-type, design-system. Retired, and resumable: front-a, front-b, sweep-repo, ui-webkit, ui-primitives, lists-paging, web-deps. Everything under History is design-director's record, kept as history, not as rules.*
 
 **Evening, latest first:**
+- The owner on the front page: it "generally looks really strong". Credit to front-a (the colony clear of the headline), front-b (the idea-first direction) and brand-lead (the words). front-a and front-b are retired, so this note is where they'll find it.
 - The owner caught "Out of budget" sitting low beside the session page's h1. Measured, its words were on the h1's baseline. The 32px box hung 11px under it. A state is now 24px, seated in the h1's line (15a0716f8). There's a seat rule in ui:rule, scoped by design-system to labels beside headings (2f295032f) after my first cut failed 44 row labels on main. See review/baseline/ for the variants.
 - pr-type: Start a project on the Projects page (65c11ad1c, b7511e4fc, b259e3b72), the board's progress track (an outline, readable in dark), and the issue file's history between comments, with one person's quick moves collapsed (74924ccd4..d80d1a6af). collab-honest-tests is rendering file comments' markdown (they show raw asterisks today).
 - runner-ui: the out-of-budget points and watch-transcript's waits (589513985). Next: a seeded resume, and frames of it.
