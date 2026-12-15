@@ -48,7 +48,7 @@ VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier
 
 **githost project/product is at 4597bb72f,** with exports and restores carrying statuses. It isn't on main yet. It waits for org-agents-members-1 and the two migrations, then our tests again on the merge.
 
-**On githost main:** the budget stop. It has been seen stopping a real session on a served githost, not yet on githost.ai. A second raise didn't reach the agent; the fix is read and waits for its served run (proposal/back-budget/5).
+**On githost main:** the budget stop. **Nobody has yet seen it stop a session on the system that's deployed.** The served run that stopped one used the old gateway by mistake (back-budget found this and said so). What's shown: the plugin, githostd and the real Claude Code do their part, and auth's tests pass. In that run a second raise didn't reach the agent. The new code makes the same comparison, so the fix is written for it, and waits for a run on `serve:system` (proposal/back-budget/5).
 
 **In test runs:** the Agents page and the merge block (back-page), answering an assumption (back-word), githostd refusing a budgeted agent without the plugin (back-budget, being fixed).
 
