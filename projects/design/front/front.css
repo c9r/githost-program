@@ -67,3 +67,4 @@ mark{background:color-mix(in oklab,#ff9a17 38%,transparent);color:inherit;border
 
 .key{display:flex;align-items:center;margin-top:1.25rem;font-size:var(--text-meta);color:var(--fg-muted)}.key i{width:1.25rem;height:4px;border-radius:2px;margin-right:.5rem;background:color-mix(in oklab,var(--fg-muted) 75%,var(--bg-canvas))}.key i+i,.key i:last-of-type{margin-left:1.25rem;background:color-mix(in oklab,var(--fg-muted) 30%,var(--bg-canvas))}
 .cap{margin-top:2rem}.cap .n{font-size:var(--text-sm)}
+@media (max-width:40rem){.three{padding-bottom:15rem}}
