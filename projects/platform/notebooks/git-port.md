@@ -267,3 +267,33 @@ What stood between serve:system and the battery's git cases, in the order it sho
   a wrong token and the outsider are refused: 5/5.
 - **Not yet seen:** one uninterrupted full battery run. Platform restarts cut four runs, each in "many pushes".
   Every other phase passed. sys-battery's run on the tip settles it.
+
+### refs/for: a push opens or updates a pull request (plat-git, 2026-12-15)
+
+Main's agents review by `git push origin HEAD:refs/for/<branch>[%topic=t]`; the system refused it
+(REVIEWS_NOT_YET) until pulls were served. Ported, not declined (proposal/plat-git/refs-for-1).
+
+- **The shape.** A proposal is a pull with `head_ref` '' and a non-null `topic` (pulls migration 0009).
+  '' is never a branch, so no branch push moves it. A later push by the same author to the same base
+  and topic moves the newest open one (main's match), against the base's tip now. Each ref runs in its
+  own savepoint inside the push's transaction, so one refused refuses only its ref. More than 20
+  refs/for refs refuses the whole push before any check, as main did.
+- **Titles cost no call.** Main made a fifth call (`commits`) for subjects. Here the engine's receive
+  answers each commit tip's subject (`TipInfo.subject`), so the title is `-o title=`, else the
+  subject, else "Pull request for <base>".
+- **Where the code is.** `PullsOps.openProposal` sits beside `openPull` and shares `insertOpened`.
+  The match and update are in `git/git-propose.ts`, because merge-queue-ops imports pulls-ops and the
+  update goes through `MergeQueueOps.headMoved`.
+- **Fetching it.** `refs/pull/<n>/head` is advertised for every pull whose head is here, as main and
+  GitHub do, and pushing `refs/pull/*` is refused, so a stored ref can't shadow one. A fork's pull
+  isn't advertised: its objects are the fork's.
+- **Reachability.** Reclaim is the only step that drops objects, and its roots are every pull's
+  head_oid, open or closed. reclaim.test's all-aspects test now holds a proposal. Repack, collect, the
+  pack-orphan sweep and export don't walk objects.
+- **CI and hooks.** CI runs off pulls.opened and pulls.synchronized, as for a branch pull. Push hooks
+  don't run on refs/for, as in main, which judged branch updates only.
+- **Not done, on purpose.** Review suggestions on a proposal are refused (422): it has no branch to
+  commit to (A-447, different). A commit onto a branchless head is its own piece of work, if anyone
+  needs it. Provenance records no commits for a proposal-only push.
+- **The pusher's lines.** One `remote:` line per pull, with its URL. The report's new `links` are
+  rendered by apps/git with the site, as `link` is.
