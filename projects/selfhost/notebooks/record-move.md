@@ -72,7 +72,7 @@ sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harne
 Fill in:
 - `AGENTS`: the run's agents folder.
 - `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
-- `T`: the full program commit of these tools, taken from project/selfhost after the history rewrite.
+- `T`: the full program commit of these tools: `58da4b3a9e053e3e4c3e4ba7af37559d885c5dcc` (project/selfhost, on the rewritten history; it sends the credential with every request).
 - `DEPLOY`: the githost main commit githost.ai runs.
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
