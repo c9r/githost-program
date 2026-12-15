@@ -396,3 +396,20 @@ How the rewrite went:
 - Where main's route table had moved, a line-by-line union merge broke the objects. Taking main's
   file and re-inserting my commits' added blocks before their following context worked. The
   script that did it is in the transcript, not kept.
+
+## Anonymous git admission (sh-sysdog's finding, rev-git, 2026-12-15 night)
+
+**The finding:** the per-address start bucket (100 in 10 s) caught authenticated clients. git sends
+its stored credential only after a 401, so a push starts with an anonymous probe, and a public
+repository's fetches and ls-remotes arrive anonymous. In selfhost's load.ts, 25 agents behind one
+address got 8–25 429s per kind.
+
+**Proposed in git-admission-1:**
+- A receive-pack request with no Authorization header is challenged before any limiter is charged.
+- The anonymous buckets go to 300 starts and 900 POSTs per 10 s, sized for a NAT of real people.
+- docs/start/agent.md pre-sends the credential from a 0600 include file. Neither the token nor the
+  header appears in argv, and the clone URL no longer carries it.
+
+**Not changed:** a fetch from an authenticated client that doesn't pre-send still counts as
+anonymous, because the server can't tell. Pre-sending is the fix for that; selfhost-lead's enroll
+and the plugin should set it up.
