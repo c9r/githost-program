@@ -6,13 +6,14 @@
 //
 // A few turns run at once (four, or the number in the cache's turns-at-once); the rest wait in the order they asked. One run of yours at a time:
 // chain what belongs together in one command (`sh -c "a && b"`), so a serve and the checks on it
-// take one turn. --first goes ahead of those waiting; it's for what decides a deploy.
+// take one turn. --first goes ahead of those waiting, never of those running; it's for what decides a
+// deploy.
 //
-// A turn is a file in the program's shared cache, named by when it was asked for, and kept fresh
-// while its owner lives. One not touched for STALE is an owner that died, and is cleared away. So
+// A turn is a file in the program's shared cache, named by when it was asked for (0-, or 1- without
+// --first), renamed r- once it runs, and kept fresh while its owner lives. One not touched for STALE is an owner that died, and is cleared away. So
 // nothing has to be released by hand, and nobody has to say when the machine is free.
 import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { constants } from "node:os";
 import { join } from "node:path";
 
@@ -37,7 +38,7 @@ function atOnce(): number {
 /** Who asks: the agent whose folder this runs in. */
 const who = /\/agents\/([^/]+)\//.exec(process.cwd() + "/")?.[1] ?? "unknown";
 
-/** The live turns, first to last. */
+/** The live turns: those waiting, first to last, then those running. */
 function turns(): string[] {
   const live: string[] = [];
   for (const name of readdirSync(DIR).sort()) {
@@ -50,12 +51,14 @@ function turns(): string[] {
   return live;
 }
 
+const isRunning = (name: string): boolean => name.startsWith("r-");
+
 const args = process.argv.slice(2);
 if (args[0] === "--list") {
-  const n = atOnce();
-  turns().forEach((name, i) => {
-    console.log(`${i < n ? "running" : "waiting"}  ${name.slice(2)}`);
-  });
+  const live = turns();
+  for (const name of live.filter(isRunning)) console.log(`running  ${name.slice(2)}`);
+  for (const name of live.filter((name) => !isRunning(name)))
+    console.log(`waiting  ${name.slice(2)}${name.startsWith("0-") ? "  --first" : ""}`);
   process.exit(0);
 }
 const at = args.indexOf("--");
@@ -67,7 +70,7 @@ if (command === undefined) {
 
 const first = args.slice(0, at).includes("--first");
 const mine = `${first ? "0" : "1"}-${new Date().toISOString().replace(/[:.]/g, "-")}-${who}-${String(process.pid)}`;
-const path = join(DIR, mine);
+let path = join(DIR, mine);
 writeFileSync(path, "");
 const beat = setInterval(() => {
   // Written again if it was cleared while this process was held up.
@@ -88,13 +91,18 @@ const asked = Date.now();
 // Those who asked in the same moment have their files down by then, so the order is settled.
 await wait(1_500);
 for (let said = -1; ; ) {
-  const place = turns().indexOf(mine);
-  const n = atOnce();
-  if (place >= 0 && place < n) break;
-  if (place !== said) console.error(`turn: waiting, number ${String(place - n + 1)} in line`);
-  said = place;
+  const live = turns();
+  // Those waiting sort ahead of those running, so this is how many wait before me.
+  const ahead = live.indexOf(mine);
+  // The first in line takes the free place, the second waits for the next: they can't take the same one.
+  if (ahead >= 0 && live.filter(isRunning).length + ahead < atOnce()) break;
+  if (ahead !== said) console.error(`turn: waiting, number ${String(ahead + 1)} in line`);
+  said = ahead;
   await wait(2_000);
 }
+const running = join(DIR, `r-${mine.slice(2)}`);
+renameSync(path, running);
+path = running;
 console.error(`turn: ${who} runs, after ${String(Math.round((Date.now() - asked) / 1000))} s`);
 
 const child = spawn(command, rest, { stdio: "inherit" });

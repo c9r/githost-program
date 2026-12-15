@@ -487,8 +487,14 @@ Not checked against GitHub itself: what it answers to a sync of a branch the for
 - *Docs quoting what isn't printed:* troubleshooting.md, overlaps.md, notifications.md and billing.md's upload holds now say what the code has.
 - *gh, CI, rate limits, connections:* pages corrected against the code. Two claims there are real gaps, not wording, and are with their owners:
   - a person's connection lacks `record`, `decision`, `search` and `decide`: rev-engine is building it (platform-lead's assignment, plat-record says), so connect.md keeps promising them. A-673's "same" isn't true until that lands.
-  - the CI runner's container has open internet (apps/engine/src/runner-domain.ts:197), where ci.md says main's reached only the gateway: sent to plat-pack and platform-lead, unanswered. Read from the code, not tried on a deployed instance.
+  - the CI runner's container has open internet (apps/engine/src/runner-domain.ts:197), where ci.md says main's reached only the gateway: sent to plat-pack and platform-lead. **Outcome: open is right and ci.md was wrong.** A job has the internet as on GitHub, and only `gateway.internal` is intercepted (platform-lead, 2026-12-15; plat-pack/131). I had reported it from what ci.md said, without asking whether ci.md was what the owner wanted.
 
 A name that's gone from the code isn't a behavior that's gone. Search for what it did as well as what it was called.
 
 Parity rows that were simply stale (the code had moved on): G-207, G-230, G-270, G-276, G-318, G-323, G-443, G-476. A row's reason goes out of date silently, because the check only holds its anchor, so a claim of "not yet" is worth reading again whenever its area lands something.
+
+## plat-pack/128, `/adopt` by range (rev-git, 2026-12-15, read at 62c6c6b3b)
+
+- No caller can bring over what they couldn't read: only the queue calls it, for a pull's recorded head.
+- **`headMissing` answers `objects: 0`, which forks-adopt.ts `adoptStep` takes as nothing to adopt,** so it would go on to release the packs that hold the head. Sent to plat-pack; unanswered.
+- **Already on main: a deleted private fork of a fork is never adopted.** `keptBy` lists the packs it borrows from its parent, and adopt refuses keys outside the source's prefix (403 each try). Sent to plat-pack; unanswered.
