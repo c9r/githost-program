@@ -221,3 +221,6 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - listing the agents a token made needs the person's own full credential.
 - **plat-web's shape for proposal/plat-web/60: agreed, code not up yet.** POST /tokens/full takes the session's raw text and needs a live session that no token opened; POST /tokens refuses full: true on any seal; a person's full token can't be rotated, while an agent's stays replaceable. mint-tests-1 has to be adapted to the new route before it's run against it.
 - **POST /api/principals, kind "user" (legacy-accounts-ops.ts:343):** makes the account, then 403s on its first token. port-backup-auth has the fix.
+- **Decided (platform-lead, 2026-12-15):** a person's personal tokens, fine-grained included, are made only from a session that person signed in to. A token, a session opened by a token, or a connector gets 403, which points to Settings → Tokens. plat-retire builds it in landing 1, with the docs and tests. Open until that lands.
+  - **Why not tie tokens to their maker:** more to build and explain, and GitHub has no API for making personal tokens.
+  - **Trap sent to plat-retire:** a connector comes from no personal token, so a field where null means "signed in" could let it through. The field should name the kind of credential, with a test for each kind.
