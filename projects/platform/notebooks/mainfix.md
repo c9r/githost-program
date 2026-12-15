@@ -85,3 +85,27 @@ is deleted even if it's still in use, so the next restore misses.
 **Proposals:** /15 (main), /16 (RepoSide's missing RefList import; root tsc only), and /17
 (project/platform: the gateway owner cherry-picked, plus the engine's owner). Not run:
 tests/selfhost, engine-domain.test (it needs cargo), serve:system's subrequest recording.
+
+## Engine disk leftovers, and v0.10.6 (plat-mainfix, 2026-12-15)
+
+**What leaked.** At 03:06, the dogfood's R2 held tmp/ fetch packs. They came from an engine
+older than the streamed fetch (v0.10.3 and before); v0.10.4 and later write none. The engine's
+disk was at 6.9 GB against 1.25 GB of live packs: 68 `*.idx.retired` among 77 packs.
+
+**Why.** A retired pack's deletion waits in memory (`InUse.doomed`) for the requests that could
+still see it, so an engine that restarts first leaves the pack behind for good.
+
+**The fix (/18, main ffd8fdcc8).** The first time a process uses a repository, the engine, under
+the in-use lock, deletes:
+- `*.idx.retired` files and their packs;
+- pack files no marker names, if they are an hour old or more.
+
+It never deletes a name that a marker, or this process's doomed or unmarked lists, still hold. At
+startup it also deletes `<data>/tmp` entries an hour old or more.
+
+**v0.10.6** is release/v0.10.6-sweep (d3cbd7ca2): 2333758b1 plus /18 only.
+- The multipart owner stays out: it needs a DO migration, and v0.10.x patch releases carry none.
+- Aborting uploads by listing them isn't possible from a Worker, because the R2 binding can't
+  list multipart uploads.
+
+**Lesson.** Never run `cargo fmt` here: it reformats the whole crate.
