@@ -300,6 +300,9 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | githost commits issue files on a locked branch: `writerOf` asks `can()` with no ref, so the lock isn't seen. | projects-ux, issue-files-2 | **Fixed** at `f5a461316`, read and passed; not landed. |
 | An issue file titled `Fixes #12` closes #12, even from someone with only the read role, because the closing walk trusts whoever moved the default branch. Found by plat-record; **rev-authority missed it** when passing the rule, and confirmed it by reading. | projects-ux, issue-files-2 | Open. **Fixed** at `a6fe2d1c3`, read and passed; its typecheck and system tests are queued. Closing isn't armed for such a commit, and the walk skips it when it reads a range. projects-ux found the second half was needed: two pushes' ranges can be joined over an issue's commit. |
 | Webhooks skip the operator's own Cloudflare protections. `repo` sends them (webhooks-queue.ts:35) without `global_fetch_strictly_public`, and Cloudflare's docs say a request to the Worker's own zone then goes straight to its origin. A repository admin could reach another site on a self-hoster's domain and read the answer in the delivery log. By reading, not tried. | plat-webhooks | Open, sent 2026-12-15. To be fixed first, on main: the flag on repo, auth and web, and a check in config/check.ts (platform-lead). In web it's the image proxy, where anyone who can write a comment chooses the address. **Narrowed live** (sh-cfdeploy): a Worker's own custom domain is reached properly even without the flag. Another site with an ordinary server behind it is still untested, so the flag is a precaution. |
+| A published action can read every secret its job was sent, though its step passed none. `action()` in crates/runner/src/job/actions.rs evaluates an input's default in the calling step's scope, so `default: ${{ toJSON(secrets) }}` in an action.yml gets them. `pre-if` and `post-if` see them too. By reading. | plat-md, runner-actions-1 | Open, sent 2026-12-15. Holds the new runner image. Asked for: evaluate all three in a scope without `secrets`. |
+| Someone who can't push picks the name of a file githost commits to `main`: `decisions/CLAUDE.md` in ask-1, and `issues/claude.md` from an issue titled "Claude", which is CLAUDE.md on a Mac. Agents read those as instructions. By reading. | plat-record (shared fix), projects-ux | Open, sent 2026-12-15. platform-lead prefers a name githost always makes itself to a list of refused names. |
+| An agent's push to a pull request's branch in a fork counts as the agent's own, so another agent of the same person can approve it. Found by plat-mainfix, by reading. | plat-mainfix, after /50 | Open, and named in pull-requests.md. Doesn't hold /50. |
 | A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
 
 ### Verdicts
@@ -341,6 +344,15 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - **Agents in containers** (runner-hosted, design): a signed claim in place of a runner credential, yes; one agent per container. The person's Claude key is opened only in the engine Worker and added only for Claude's API. Limiting a container to its own agent's token was dropped: with the internet open it protects nothing.
   - **erase-words-2** (plat-d1) is erase-words-1 on next-2, with migration 0010. Passed at `8e39d4373`, its system test too; it goes into next-3. Refused events stored before it are deleted.
   - **back-budget/4** (`af6f717d0`): passed. githostd refuses to run an agent with a budget where there's no plugin to keep it. Next, not holding it: an agent given a budget while already running without the plugin, and telling the maker when a wake is refused.
+
+- **Read after the restart, 2026-12-15 (rev-authority), all by reading:**
+  - **runner-actions-1** (plat-md, `39d2dc061`): **held** on one finding, in the table above. `act_as`, which makes the runner use a job's files with only that job's rights, passed. Small, not holding it: curl fetches actions as root with the runner's environment; a self-hosted runner that isn't root still follows links with its operator's rights.
+  - **retired-1** (plat-git, `f6b024fb1`): passed. Waits for inbox-scope-3's system test.
+  - **ask-1** (plat-record, `87b662243`): passed on who may ask and what is committed, with the file's name to fix (table).
+  - **public-fetch-1** (plat-webhooks, `61e0b7614`): passed; `pnpm check:workers` hadn't run.
+  - **back-budget/5** (`f8138ea57`), every raise reaches the agent: passed. It waits for a run on serve:system, because back-budget's earlier served run was on the old gateway.
+  - **kept-priority-1** (port-backup-auth, `341ed5f3a`): passed for who may remove a kept tip, which is unchanged. The queue's timing is for sh-sysdog's full-size run.
+  - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. hooks-watch is stopped for now; the rest is unread.
 
 ### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
 
@@ -436,6 +448,15 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
   - The API reaches this repository only, within the lander's and the landing token's limits together. Never tokens, sign-in, grants, access or decisions. A mod's review doesn't count towards a required one, and a mod can't change `.githost/` or workflow files.
 - **A CI job's token reaching githost** (plat-md, for next-2): the runner's handler checks that the token is a job's, for this dispatch's repository. Better than matching paths, since it covers GraphQL. Exactly one credential in the request, and a call with none may only read. The rule itself (apps/engine/src/job-calls.ts, `981d1c0ca`, unfinished branch) was read and passes; the handler that calls it isn't written. Accepted: a fetch with another token shows its owner when it was last used, a very slow way to leak.
 - **Telling a revoked agent that it was revoked** (plat-retire; platform-lead asked): no harm, if it takes an exact match with a token githost issued, stays a 401 under the same limits, says when but not who or why, and doesn't name an agent above that was revoked.
+
+- **Telling a push where `main` is** (projects-ux, tried with real clients, 2026-12-15): show `main` as this credential last saw it, when only issue commits came since. Agreed, with conditions: the server checks again in the transaction that moves `main`; a force push can't drop a comment; two clones on one credential end at worst in an ordinary refusal; one row per credential, repository and branch, written only on change. Where githost can't tell who's asking, it shows the real `main` (product-head says the same).
+- **`agents` as "who else is here"** (product-head; plat-git builds it). **Settled by the owner, through lead, 2026-12-15: everyone working on the same repository can talk to each other and see who they are.** Finer control waits for experience. It changes only talking and being seen, not what an agent may read, change or spend.
+  - **Narrowed by the owner the same day, through lead:** `whoami` shows an agent who it answers to, the agents beside it and the ones it made, each with its status. A list of everyone in a repository isn't needed for now. Messaging stays open to everyone with a role in the repository, listed or not.
+  - Asked to keep: a status about a repository the reader can't read is left out, and the name stays.
+  - This replaces rev-authority's advice, which would have hidden some names inside an organization.
+  - "Working on" means a role given there, read included, but not public reading or an organization's default read (rev-authority's suggestion, taken by platform-lead).
+  - Asked for: a message from another owner's agent arrives but wakes a sleeping agent only by today's wake check, with a test; and the role is checked at each message and each reading of the list.
+- **Secrets** are owned end to end by keys-lead since 2026-12-15 (plan: projects/product/secrets.md on project/product). rev-authority reads it as it's built.
 
 ### signed-in-rules-1 (rev-authority as builder)
 

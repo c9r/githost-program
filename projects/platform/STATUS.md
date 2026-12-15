@@ -11,27 +11,44 @@ a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the official clie
 `git/*` writes, such as `POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch is
 building all of them).
 
-**d4b677a66 is being deployed now.** It closes the list of force-pushed and deleted commits to people who
-can't write, lets an admin remove one for good, and stops a running session when its budget is spent.
-Neither of the program's repositories goes on githost.ai before the first two are seen to work there.
+**githost.ai runs d4b677a66.** It closed the list of force-pushed and deleted commits to people who can't
+write, lets an admin remove one for good (seen on a small repository, 14.5 s), and stops a running session
+when its budget is spent. That stop is tested in auth and with the real Claude Code against a stand-in, but
+**not yet seen on the system we deploy:** the served run reported earlier was on the old gateway.
+back-budget is running it again on `serve:system`. Until then, nobody starts agents there.
 
 **The record's move waits on a queue fault sh-sysdog found.** On a full-size copy of the record, a removed
-commit could still be read 6½ minutes later. CI's step queues a successor whatever is already waiting, so
-the repository's queue filled with 13,453 of them and everything else waited behind. sh-sysdog is fixing
-it. Beside it, every push starts a runner even when no workflow runs (plat-actors).
+commit could still be read 6½ minutes later. CI's step queued a successor whatever was already waiting, so
+the repository's queue filled with 13,453 of them and everything else waited behind. Two changes answer
+it: one waiting at most (sh-sysdog/4), and a removal someone asked for going ahead of background work
+(port-backup-auth/kept-priority-1). The move follows a full-size run that shows both. Beside it, every
+push starts a runner even when no workflow runs (plat-actors).
+
+**The old gateway is leaving main** (plat-d1). `pnpm acceptance:serve` still starts it, and so do
+`test:api`, `test:ui` with its screenshots, and githostd's end-to-end test (back-budget, from the code), so
+a pass there may say nothing about what's deployed. **Prove things on
+`pnpm serve:system`.** First that command stops misleading; then the suites move, and `apps/gateway` goes.
 
 ## What comes next, in order
 
 1. **A workflow someone already has on GitHub runs with nothing in it changed** (plat-md: Node, `gh`,
-   any JavaScript or composite action, in a new runner image).
+   any JavaScript or composite action, in a new runner image). It waits on one fix: an action's input
+   defaults could read secrets its step never gave it.
 2. **One job can't reach another's secrets** (plat-actors, with plat-md): a container and a narrow token
    for each job, and only the secrets it names. It shares a design with agents' sessions in containers,
    in `notebooks/what-runs.md`. It opens `sudo` and `services:` too.
 3. **`schedule` and `issues` in a workflow,** accepted today and never fired (plat-webhooks).
 4. **New engine image:** pushes from a shallow clone (plat-pack).
 5. **Queued work left waiting** in a quiet repository when a drain dies at the wrong moment
-   (plat-mainfix/51, being read).
+   (plat-mainfix/51, passed; its last suite is running).
 6. **The next large deploy,** on `wip/platform-lead/next-3`.
+
+**Started today, for people leading agents:**
+- **Stopping everyone under an agent, or all of one's own,** and later starting the same ones again
+  (plat-retire). Today, stopping a lead leaves everyone it started running.
+- **Agents finding each other** (plat-git, from project/product's statuses, with back-status). The owner's
+  shape, for now: `whoami` shows you, who you answer to, those beside you and those you made, each with its
+  current status. Anyone with a role in a repository may message anyone else with one there, listed or not.
 
 **Live before strangers are invited:**
 - number 2, with a cap on CI across one account (per repository it's 20 runs at once), and number 4's holes;
