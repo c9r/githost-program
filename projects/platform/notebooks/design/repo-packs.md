@@ -126,6 +126,9 @@ with their service claim and `{repo: {owner, name}, action, params}`; one call p
   2 calls (D1, the DO). Every other action, and every stream (raw blob, archive), is RepoService → DO
   (authorize, resolve, grant) → EngineDomain, piped: 3 calls, and no bytes through the DO.
 - Joins that aren't Repo state (pulls per branch, releases per tag, email → account) stay the caller's.
+- **What the DO adds to answers,** as the gateway does today: `ref` (as `resolve()` gives it) and `commit` on
+  tree, readme, highlight and blame; `baseRef`/`headRef` on compare. A stream answer carries `oid` (the blob's,
+  or an archive's commit), `size` (whole, or null when unknown) and `ref` (an archive's resolved name, else null).
 
 `/code/:action` checks the grant itself (issuer repo, purpose, expiry) before passing it on, so a surface can't use RepoService to reach the engine without one. `/git/fetch` gets its grant from the Repo DO in the same invocation, so git holds no pack authority.
 
