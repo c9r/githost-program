@@ -346,10 +346,11 @@ Domain the page shows", is declared per page, like a route's bound.
 - **The redirect URIs are fixed:** `https://githost.ai/signin/{github,google}/callback` in production,
   and `http://localhost:7800/signin/{github,google}/callback` for the dev clients. The owner registers
   them. GitHub allows one callback per OAuth app, so dev has its own apps.
-- **Provider credentials match VizMode:** `GITHUB_CLIENT_ID`/`_SECRET` and `GOOGLE_CLIENT_ID`/`_SECRET`
-  are all Worker secrets, set from the secrets folder's dev and prod env files. The `AUTH_…_CLIENT_ID`
-  var through githost.config.jsonc goes, unless plat-d1 finds a reason that holds and writes it in
-  secrets.md.
+- **Provider credentials match VizMode:** nothing about an OAuth client is committed (the owner's
+  ruling). `GITHUB_CLIENT_ID`/`_SECRET`, `GOOGLE_CLIENT_ID`/`_SECRET` and the OIDC equivalents are all
+  Worker secrets, per environment, set from the secrets folder's dev and prod env files and declared
+  required, so a deploy without them is refused. The `AUTH_…_CLIENT_ID` var goes from
+  githost.config.jsonc, the render step and docs/selfhost/signin.md.
 - **The session cookie is opaque.** It's `gs_<accountId>_<secret>`, so `/sessions/resolve` goes
   straight to one Account, which compares the hash. No front ever holds anything that can make a seal.
 
