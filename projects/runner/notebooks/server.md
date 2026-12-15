@@ -615,3 +615,23 @@ before plat-retire's switch:
 
 Fixed: plat-retire's blocker, where a session's `a` token could mint a lasting personal token
 (44050d636, requireNotSession).
+
+## The reach read (2026-12-15, runner-server, githost main b0d200ff2)
+
+`GET /api/v3/users/<agent>/reach?repo=` on the gateway (runners/reach-routes.ts), for reach-ui's
+comment box. The viewer and the agent are judged on `?repo=`, where the comment is (runner-lead's
+correction); the goal's repository only gives the title, and a goal elsewhere isn't named.
+`judge()` is pure and unit-tested; state order is exhausted > stopped > asleep > elsewhere > working.
+
+- The agent's own role comes from `authorizeAs`, which needs the agent's **id** as well as its login:
+  with `id: null` it judges the agent anonymous, and no teammate could ever reach it now. The route
+  test caught it; `reachOf()` returns the id.
+- Subrequests: ceiling 7 (tests/api/budget.ts); the worst case (a writer viewer, the goal here)
+  measured 6 with authentication, pinned exactly in apps/gateway/test/reach.test.ts.
+- Landing it also fixed main's account-key by-login count for tenant.ts (3 → 4, from a team
+  mention's org read in 39f004ba9).
+- Still to do: the Domain's version (an Account read with 0 subrequests, and api's route).
+
+No migration work (the owner, 2026-12-15, via runner-lead): githost.ai is redeployed fresh at the
+switch, so nothing upgrades gateway data into the Domain. The cutover blockers are behavior parity
+and stand. transcript/0002-merge folds into the Domain's 0001 with my next landing there.
