@@ -53,6 +53,12 @@ program's claims instead (carrier.md, "Signing and claims"):
   - `keys`: the live packs, oldest first;
   - `forget`: packs a rewrite replaced whose engine copies aren't yet confirmed gone (below);
   - `for`: the principal the call serves.
+- **The wire (plat-record, 2026-12-14):** a claims v2 seal of its own kind, held to `iss: "repo"` by the
+  verifier's table: `sub = {kind: "packs", purpose: "fetch" | "push" | "code" | "job", for: number | null,
+  repo, write: string | null, digest}`, `aud: ["engine"]`, signed with repo's `SERVICE_KEYS` ring. The
+  lists (`read`, `keys`, `forget`) travel in the body; the claim carries `digest`, a b64url SHA-256 of
+  them, so the seal's size is fixed. The verifier caps the kind at 6 h; the engine also refuses a non-job
+  purpose expiring more than 10 minutes out.
 - **The Repo DO is the only issuer.** It issues one only after it has authorized the principal for the
   purpose, in the same request.
 - **Who verifies:**
