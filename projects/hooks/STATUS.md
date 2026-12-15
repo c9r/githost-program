@@ -10,7 +10,7 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 - hooks-build/3 (issue events, notify and comment; 9363541f5) is approved by hooks-lead and rev-authority. The engine's and repository's whole suites are queued again after the restart.
 - hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 70dd40b01) is approved by hooks-lead and rev-authority. It waits on the whole suite and a system test.
 - Next: every event a webhook gets, then issues that are files.
-- hooks-watch is **stopped** (December 15), to free a session place for keys-lead. "Tell me once when this finishes" is written and pushed (proposal/hooks-watch/1) and mostly untested: next is installing, type check, tests, then review. notebooks/watch.md has where it stands. Resume it when a place frees up.
+- hooks-watch is running again. "Tell me once when this finishes" is written and pushed (proposal/hooks-watch/1) and mostly untested: next is installing, type check, tests, then review. notebooks/watch.md has where it stands.
 - Starting agents: the budget stop is on main (d4b677a66). What else it waits for is in workflows.md, "Needs from others".
 - Calls to other services are designed and reviewed, and not built (notebooks/calls-out.md).
 
