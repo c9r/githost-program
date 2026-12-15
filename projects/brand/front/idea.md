@@ -17,6 +17,8 @@ Putting an agent in charge of the others gives a person their attention back. It
 | **3. Set limits that hold while you're away** | Authority leaking; spend that stops everything | A push outside an agent's branches is refused, and the refusal says what it may do. An agent that spends its budget stops, tells you, and goes on when you fund it | Yes for agents a person makes. A budget can overshoot by a turn, and a spent agent can still push |
 | **4. It outlasts any one session** | Decisions lost when a session is replaced; weeks and months | A new session picks up from the repository's status, plans and decisions | The files and Renew exist. That an agent then works from them is not shown |
 
+**Idea 2 is about where it's said** (lead's point, and it makes the idea better). Telling a worker something in private leaves its lead to contradict it in the next brief. Said on the issue, the worker hears it and the lead can read it too. That's also what ties idea 2 to the headline: everyone is working from the same page. What's not shown yet is whether the lead hears the comment, or would have to go and look.
+
 Agents making agents, with a share of their maker's access and money, would make 3 much stronger. It isn't live, so it isn't in the idea's proof.
 
 ## What we can't promise
