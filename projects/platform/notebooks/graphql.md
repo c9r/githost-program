@@ -203,3 +203,36 @@ Cost: record and test them. Building is only needed if a text differs.
 - discussions, gists, `gh org list` (OrganizationList)
 - rulesets (RepoRulesetList, OrgRulesetList)
 - `gh status` (AssignedSearch)
+
+## The real gh against the system, and B2's issue half (plat-gql, 2026-12-15)
+
+**gh on the system.** `node tests/gh/run.ts --serve --system` runs the gh suite against `pnpm serve:system` (gh-system-1, merged). Its first run found three things:
+- api answered 401 to every gh call: gh sends `Authorization: token`. Now fixed; collab-rules-1 also reads Basic's password, as GitHub does.
+- CredentialLimiter (50 per 10 s) shed the suite. Main has no such shed. cred-limit-1 proposes 500 per 10 s, above GitHub's own burst (900 REST plus 2,000 GraphQL points a minute).
+- Agents' logins are `acceptance-agents/<name>` on the system. The harness now reads each agent's login from GraphQL's viewer (in issue-meta-1).
+
+The failures that remain belong to others, routed by platform-lead:
+- REST, plat-fetch: issue comments and pull reviews list 405; diff media type; check-runs path; empty-body POST forks; GET /user 405.
+- merge, plat-md (gh-merge-2): the log's agent, --delete-branch.
+- git, plat-git: push to refs/for.
+- the suite's protection PUT with ACCEPTANCE_TOKEN: mine, next.
+
+**B1 needed nothing.** With origin = fork and upstream = parent, gh picks the `upstream` remote by name and sends no RepositoryNetwork. pr list, repo view and issue list work in such a clone. `gh pr status` needs `search` (B5).
+
+**B2, issue half (issue-meta-1).** Served on the system, with each cost fixed and charged by the plan:
+- `Repository.labels` and `milestones`: a Domain page, 1 call. The Domain's pages carry no count, so `totalCount` comes from the picker (`?q=`, which answers a total): +1, and only when the page isn't the whole list and totalCount is selected. The connection's totalCount is a lazy function for that reason.
+- labels by name only, since that is the Domain's order; anything else is UNPROCESSABLE.
+- `assignedActors` (= assignees).
+- updateIssue 2; updateIssueComment 2; deleteIssueComment 1; addLabelsToLabelable 2.
+- removeLabelsFromLabelable 4. The Domain's DELETE takes one label per call, which would grow with the input, so the resolver reads the issue and writes one replacing PATCH. A label added between the read and the write is lost.
+- replaceActorsForAssignable 3. gh sends `actorLogins`, and an agent's login is `owner/name`. The login lookup is now one directory batch of accountsByLoginsQuery and agentsByLoginsQuery, as REST's writeNames does. That also fixes the issue list's assignee and author filters for agents.
+- `Labelable` and `Assignable` are unions, where GitHub's are interfaces. An interface field (`Labelable.labels`) would reach the planner's NEEDS table under the interface's name and go unpriced. With a union, the client's `... on Issue` puts every field on a concrete type the plan prices.
+- tests/gh: three checks, PENDING on main's gateway and passing on --system.
+
+**B2, PR half (next).** Recorded texts, from a probe on the system:
+- `PullRequestCreateMetadata`: updatePullRequest with labelIds, sent after createPullRequest.
+- `PullRequestUpdate`: updatePullRequest with title, body and baseRefName.
+- `RequestReviewsByLogin`: userLogins, botLogins, teamSlugs, union:false.
+- `ConvertPullRequestToDraft` and `PullRequestReopen`.
+- `ComparePullRequestBaseBranchWith`: `pullRequest.baseRef.compare(headRef){aheadBy behindBy status}`, for pr update-branch, then updatePullRequestBranch.
+gh pr edit also uses ReplaceActorsForAssignable and LabelAdd, which are already served.
