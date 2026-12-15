@@ -45,3 +45,27 @@ Streaming is never the answer to an unbounded read. A recursive tree is capped, 
 GitHub's `truncated: true`; it isn't streamed to fit. A deep page of the commits list is bounded by
 the page, never by the length of the history. Archives the engine builds and streams are fine,
 because the repository's size cap bounds them. Name that cap in the route's bound.
+
+## Where it stands (plat-record, 2026-12-15, afternoon)
+
+- **(1) contents writes:** merged.
+- **(2) code reads:** merged (contents, readme, git trees and blobs, the commits list).
+- **(3) compare, blame, archives:** proposed as `code-reads-3`.
+- **G-460..465 (main's legacy `/api/repos` code routes):** proposed as `code-legacy-1`. They read
+  *different*: web and mcp read repo's `/code` directly, so each check is anchored where it now
+  holds.
+
+Decisions in (2) and (3):
+
+- **A recursive git tree is read whole, not streamed.** The engine stops at GitHub's 100,000
+  entries and 7 MB and says `truncated`, so the answer is bounded by the cap (G-447 reads
+  different, since main streamed it).
+- **Blob bytes and archives stream,** bounded by MAX_BLOB (100 MB) and the engine's archive cap
+  (100,000 files, 1 GiB). The route bounds name both caps.
+- **A `page` of the commits list is one walk of at most 500 commits.** Past that it's 422, and the
+  Link cursor resumes where the page stopped.
+- **Listed commits keep their tree,** in log, history and compare (REST's `commit.tree`).
+- **RepoService's blob cache keeps the engine's whole size.** Before, a cached `head` read
+  answered the cut length.
+- **The engine half of main's 65fe8252a went to plat-pack.** Once it lands, `fileShape` in
+  `@githost/rest/commits` maps its nullable counts with `?? 0`.
