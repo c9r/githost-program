@@ -16,3 +16,4 @@ attention, never danger.
 | /pulls, /issues, /issues/5 | web-collab | 4e04f0ec3 | e1f3f72bd | same (signed) after fixes; hint waits on the platform sync (main's c8cb59b1c); agent naming with design-head | done | sheets/collab/ |
 | /orgs, teams, runners (lists, pages, register) | web-account | d028c9ae4 | e1f3f72bd | same (signed); runner pages at 390 wait on the platform sync (main's 4dcf4caf9) | none | sheets/account-orgs-runners/ |
 | /orgs/acceptance/people | web-account | d028c9ae4 | e1f3f72bd | order by login coming in web-account/4 | sort | sheets/account-orgs-runners/ |
+| front, /notifications, /notifications/[id] | web-home | ac427affa | e1f3f72bd | same; 3 intended changes to design-head (recommend accept); unread count asked | 1 question | sheets/home/ |
