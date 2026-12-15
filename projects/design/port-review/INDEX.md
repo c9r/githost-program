@@ -1,0 +1,13 @@
+# Port review
+
+port-review compares each web page ported to the new system against today's `main`, for design-head.
+Per page: Chrome (screencast frames) and WebKit, light 1440 and dark 390, every state the porter lists,
+pixel diff then eye, `pnpm ui:rule` on the port. Sheets in `sheets/`.
+
+Already decided (not relitigated): raw/archive under /<owner>/<repo>/; /join, /join/claim, /join/refused,
+/connect replace old sign-in paths; cursor lists use the commit log's Previous/Next; branch picker says
+"The first 100 branches · View all branches" when capped; an expected stop waiting on someone is
+attention, never danger.
+
+| Page | Porter | Port SHA | Main SHA | Verdict | Asked for | Sheet |
+|---|---|---|---|---|---|---|
