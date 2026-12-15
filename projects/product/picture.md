@@ -114,6 +114,15 @@ Progress beside it says what neither does alone: 80% spent and 20% done (lead). 
 
 **Spending can be something you got something for, and not only something to watch** (the owner, thinking aloud; for later). "This issue cost $12, and here's the page it made", with the picture before and after. Whoever pays may never open a pull request, and we hadn't thought of them until now.
 
+**It's what gets the second yes** (lead). A grant and a budget get the first. The second often comes from someone who wasn't there, and the engineer needs something to put in front of them. The owner says the importance of this can't be overstated: the return is there, and it's hard to show.
+
+I think it's hard for three reasons, and we can help with two:
+- **The link isn't recorded.** Nobody can say which money went on what. Statuses and causes can fix that.
+- **Nobody wrote down what was wanted.** A result only looks like a return beside what it was for. githost has that: the issue, its place in the order and the reason given. So show three things together: what you asked for, what it cost, and what you have now.
+- **People differ on what it was worth.** That's theirs to judge. We show plainly what was made and never invent a number for hours saved (lead).
+
+**This program is the honest first case** (lead): a large spend, a full log, and an owner who knows what they got and what was wasted. If we can't show that one well, we don't have it yet.
+
 It should come from what's already there, as a reading of one finished piece of work: its cost, why it was done, and what it left. What would keep it true:
 - **An answer counts as bought.** So does ruling something out. If only commits count, we'd teach people that finding out isn't worth paying for (lead). The issue's own closing words can say what was learned, so this needs somebody to have written them.
 - **It describes the work and never ranks the agents** (lead).
