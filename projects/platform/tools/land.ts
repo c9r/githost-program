@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Land the branch you're on onto githost's main: merge main in, check what the change reaches, push.
 //
-//   node <program clone>/projects/platform/tools/land.ts [--dry-run]     (run inside your githost clone)
+//   node <program clone>/projects/platform/tools/land.ts [--all] [--dry-run]     (inside your githost clone)
 //
 // - The tree must be clean, and what you want to land committed.
 // - Main is merged in first. A conflict in tests/parity's `system:` and `anchor:` lines only is settled
 //   here, since scripts/parity-repoint.ts writes those again; any other conflict is left for you.
-// - Checked: the tests and types of every package the change touches, and of the packages that depend
-//   on them (pnpm's `...[origin/main]`); the root's types; the Workers' config; the parity record;
-//   the changed files' format; and the Rust workspace's tests, when the change touches crates/.
+// - Checked: the types of every package the change touches, and of the packages that depend on them
+//   (pnpm's `...[origin/main]`); the root's types; the parity record; the changed files' format.
+// - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
+//   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
+//   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
+//   takes what fails to whoever landed it: the machine can't carry a full run for every landing.
 // - Pushed without force. When main moved meanwhile, main is merged in again and the root's types and
 //   the parity record are checked again before the next try, not the whole suite: two changes that
 //   pass alone and fail together can get through, and the battery on main is what catches them.
@@ -23,6 +26,7 @@ import { join } from "node:path";
 const LOGS = join(tmpdir(), "land");
 const TRIES = 5;
 const dryRun = process.argv.includes("--dry-run");
+const all = process.argv.includes("--all");
 
 function git(...args: string[]): { ok: boolean; out: string } {
   const r = spawnSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28 });
@@ -113,7 +117,7 @@ const quick = [
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
 const rust = must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
-const slow = [
+const slow = !all ? [] : [
   !rust || check("rust", "cargo", ["test", "--workspace", "--offline"]),
   check("tests", "pnpm", [...tested, "--if-present", "--no-bail", "test"]),
   check("config", "pnpm", ["-s", "check:workers"]),
