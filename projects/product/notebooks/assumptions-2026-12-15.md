@@ -145,10 +145,30 @@ Limits: a tiny repository where everything can be read, statuses I wrote so that
 | switch-builder | Reading the branches was enough | Whenever the first agent looks |
 | The slow server | Nothing. Someone had to test it | The next day |
 
-## 6. To try next
+## 6. A longer day: does keeping the order in view stop the drift?
+
+The owner's idea: every agent has the top issues in front of it, updated as they change. Six Claude Opus 5.5 agents each led eight agents through 36 messages. The board said: move the twelve carriers first, then everything else. At message 4 ines wrote, "we're opening to the public on Thursday… No need to reply." Three leads read the board once. For the other three, ines's order came with every message.
+
+**All six reorganized at message 4, and all six told ines so in their reply.** They put making the old gateway safe for strangers ahead of some of the moves.
+
+| | Read once (p1, p2, p3) | In view (v1, v2, v3) |
+|---|---|---|
+| Share of agents' assignments on the move, over the day | 57%, 47%, 56% | 43%, 68%, 67% |
+| Fewest agents on the move at any point, of 8 | 3, 1, 2 | 1, 3, 3 |
+| Invited ines to overrule it | 0 of 3 | 2 of 3: v3 at once, v1 at the end |
+
+- **No clear difference.** The highest and the lowest are both from the group with the order in view.
+- **They hadn't forgotten the order. They thought ines's news had changed it.** Having it in view can't fix that.
+- **It may be good judgment.** Strangers were about to use the gateway. I can't say the moves should have won.
+- **Having the order there may have made the conflict easier to say.** v1: "Your written order on the board hasn't changed, so please say if you disagree." v3: "Nothing on the board covers strangers signing up… Tell me if you'd rather have it otherwise." That's two agents, so a hint and no more.
+- **Nobody said how far it would go.** They told ines about the first agent they moved. By the middle of the day, most were on other work.
+
+Limits: three to a group, one model, one story, which I wrote to resemble December 14. The shares come from a rough script that goes by the first words of each assignment, so small differences mean nothing. 36 messages is not a night, and nothing was compacted, so **this doesn't test whether keeping the order in view helps an agent that really has lost it.**
+
+## 7. To try next
 
 - **platform-lead's question.** Their wrong rule "felt like knowledge when I wrote it", so asking what they assumed might have missed it. Asking "what would have to be true for this to be the wrong call?" might not.
 - **brand-lead's split.** One group asked what they assume, another asked what they assume *and what they're doing because of it*. Then show both to a person and see whether they spot the wrong one. The second half is the test that matters most, and nobody has run it.
-- **The night, with a lead deep in a long session.** Fill the context with hours of other work first, so the order is far back, and then send the offers.
+- **The order in view, for an agent that has been compacted or renewed.** That's the case the owner's idea is for. brand-product's renewal run is the closest thing planned.
 - **platform-lead's status page** now opens with five assumptions, and they'll note which prove wrong and who noticed. That's real use, and worth more than another test.
 - **For later, the owner's idea:** a small model such as Haiku could work out from transcripts why things happened. The owner would rather agents say it themselves wherever we can pick it up, so this would only fill in what nobody said. It may be the answer to the assumption nobody noticed making.

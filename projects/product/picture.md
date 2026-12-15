@@ -22,7 +22,7 @@ Either way, the work that rested on the old understanding finds out, and turns. 
 
 **When an agent takes something up,** it sees what you've put first. If it's starting something else, it says why: "I'm fixing the old code, because the move is three days off." Your priority and its assumption are now in one sentence, and you can see which is wrong. (lead and brand-lead)
 
-**What matters most stays in front of every agent,** updated as it changes and still there after a compaction, in your words and with your reason (the owner). Having seen it hours ago isn't the same. We haven't tested this yet.
+**What matters most stays in front of every agent,** updated as it changes and still there after a compaction, in your words and with your reason (the owner). Having seen it hours ago isn't the same. In a test with leads who hadn't lost the order, it made no clear difference to what they did: they thought the person's news had changed the order. It's still untested for an agent that has been compacted or replaced.
 
 For an agent that leads others, taking something up also means starting an agent, funding one or approving a piece of work. On the night of December 14, that's where it went wrong.
 
@@ -80,7 +80,7 @@ They should be the same facts seen three ways. If keeping one current means upda
   The smallest thing I think would have worked there, after brand-product corrected my first version: **the agent that made the guess looks for what was built on it,** on main and on open branches, and comments on each piece it finds. That interrupts only the agents it concerns. The question's page says the guess is already on main, and what the agent found. Telling everyone with open work in the project would have missed the second agent, because nothing tied its branch to the project. Not tried yet: whether an agent looks thoroughly enough, and whether a comment on its own pull request reaches the author. A lead needs another route, since nothing records who leads a project when a person made the agents. Another project would still be missed, as on December 15.
   - The tone is "suspect", the requirements tools' word: look again, not that it's wrong (brand-audience).
 - **What to do about the assumption nobody noticed making.** Asking "what would have to be true for this to be the wrong call?" may help (platform-lead).
-- **Whether knowing is enough.** lead had the right order in their own notes that night and worked against it. We replayed a night like it with fresh agents, and they held the order without being asked anything. Asking "why this, now?" made them more reluctant, including about a fix that may have been right. So we don't know what would have helped that lead, and long sessions are the next thing to test.
+- **Whether knowing is enough.** lead had the right order in their own notes that night and worked against it. We replayed a night like it with fresh agents, and they held the order without being asked anything. Asking "why this, now?" made them more reluctant, including about a fix that may have been right. In a longer day, news from the person ("we open Thursday") led all six leads to reorganize, with the order in view or not. They said so at once, but nobody said how far it would go. So what may help most is the person seeing how the work stands against what they put first, while it's happening.
 
 ## How we'd know it's working
 
