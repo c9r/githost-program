@@ -267,3 +267,12 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   removal codes. Agent names (platform-lead): directory `agents` display index, written by auth only.
 - 2026-12-15: for ids elsewhere in web (timelines, reviewers, assignees), plat-fetch's
   `namedByIds(r, ids)` gives {accounts, agents} in one batch (display only).
+- 2026-12-15, auth's sign-in redirects (plat-retire, auth-signin-2): /signin/* is auth's in production,
+  so at the switch web's /signin/username → /join (?provider&login&as[&error=invalid|taken|busy], form
+  POSTs login to /signin/join), /signin/refused → /join/refused (?reason&provider&as), /signin/claim →
+  /join/claim (POST /signin/claim with code; ?error=code|claimed|session|busy). /signin?error=<code>;
+  /settings/sign-in?linked=<p> or ?error=linked|linked_other|linked_full|session. Provider buttons
+  POST /signin/<provider> with next (intent=link for linking); sign-out POST /signin/out with next.
+  Keep the default Referrer-Policy (cross-site POSTs are refused). Cookie githost_session /
+  __Host-githost_session. Checked: web's sentences cover every code; refused reasons match. Asked for
+  an exported const list of refusal reasons to test the refused page against.
