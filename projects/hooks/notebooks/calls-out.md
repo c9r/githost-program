@@ -46,3 +46,16 @@ So that's what should work: `fetch`, with its answer, and nothing new to learn.
   - **The Worker that holds the door needs `global_fetch_strictly_public`** (rev-authority, December 15, found in webhooks by reading). Without it, a request to a host on the Worker's own zone goes straight to that zone's
     origin, past the Workers and protections in front of it, and the address still looks public to webhooks-target.ts. With a mod it would be worse than with a webhook, since anyone who can push could do it. Only a deployed
     instance with a second hostname on the zone can show it, so test it there before the door opens.
+
+## rev-authority's review (December 15, against Cloudflare's docs; nothing run). Agreed, and part of the design
+
+- **One door is fine if it picks one of two paths by exact host, and they share nothing after that.**
+  - *To githost:* by service binding, as whoever landed the mod, only on the mod's own repository, with the lander's role checked on each call. Any `Authorization` or identity header the mod set is dropped.
+  - *Anywhere else:* nothing of githost's goes along but the line saying who's calling.
+  - This corrects "never a binding" above: the door holds one, to the public API's Worker, and the mod can't name it.
+- **Rebuild each request from its URL, method, headers and body.** The mod's own `Request` can carry Cloudflare's `cf` options, some of which change where it goes.
+- **Refuse `connect()` and WebSocket upgrades outright.** Cloudflare sends `connect()` through the door too.
+- **Limit the answer's size** as well as the request's, and always `redirect: "manual"`.
+- **Which run is calling (3 above):** load a fresh sandbox for each run of a mod that calls out, and keep the warm one for the rest. An id handed to the code could be kept and used by a later run. What a fresh one costs is unmeasured.
+- **Retries (1 above):** agreed. A run that has made a call that isn't a read isn't repeated by githost.
+- What a mod causes through the API starts no other mod, until workflows.md's "Where we depart" closes that.
