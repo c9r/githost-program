@@ -134,3 +134,8 @@ Every check `main` makes on its request paths is named, with where the system ma
 - **collab-port /69 (`620eab1f1`), the pull state rules:** read by rev-authority. A-395, A-396 (the reopen checks now sit in applyIssueEdit, so every route shares them), A-436 and A-494 are same. A-448 is declined: applying a suggestion needs push rights on the head, so a lock doesn't make it looser than pushing.
   - **A-435 is same.** I first held it, reading that PATCH's base passed its oid to tipOf. It doesn't: the edit path (pulls-ops.ts:460–465) calls tipOf without the oid, so a missing branch gets 422, and pulls.test covers it. collab-port showed this, and the finding is withdrawn. The doc-comment nit is fixed at `dc2d5dc3a`, which is ready to merge.
   - A pre-existing collab-http fixture failure on f50a597a8 ("a conclusion completes it") was passed to platform-lead; it isn't in this area.
+- **collab-port /70 (`bf39846aa`), collab's authority holes:** read by rev-authority; ready to merge.
+  - **A-425 same:** dismissing a review asks can(pulls:review) on the base ref, as main does.
+  - **A-441 same:** can()'s new `pushes` is contents:write without a ref, as main's reachAsk asks it. An Acting built outside actingOf leaves `pushes` absent, which counts as true. Each such builder was checked: pusherOf and closing by commit come from a push, and the fork path has role null. None fails open.
+  - **A-388 and A-457 declined:** on GitHub's fine-grained permissions, Pull requests permission covers the issues endpoints on a pull's number. checks:read still gates the rollup.
+  - This leaves A-545 (waiting on hook registration) as collab's last authority hole.
