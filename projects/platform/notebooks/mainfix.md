@@ -308,3 +308,20 @@ Route-table gotcha: routes.test's exact bound can't be reached for principal rou
   - Gotcha: over plain http, auth scoped the join and claim cookies to Path=/signin, so web's /join never saw them locally. Both now use Path=/ over http, as over https (__Host-), and are cleared there.
   - Checked live on serve:system with the mock IdP.
 - plat-web moved signin-service/oauth-service to accept web's `on` seal (personActedFor). At my suggestion, unlink takes only web's claim, since a seal can't tell a browser session from a full token but the issuer can.
+
+## 2026-12-15: nothing written to R2 outlives its use (plat-mainfix)
+
+Goal: every temporary fetch pack and every multipart upload has an owner that ends it, each case tested. Proposal: proposal/plat-mainfix/44-r (engine, then repo and docs).
+
+The survey on main (after the rewrite):
+- Fetch packs: none are written. The engine streams them (main.rs upload_pack). Egress still took `<repo>/fetch-*.pack` into tmp/, writable by a read token, so it now refuses that key. Old main wrote them; plat-pack's open branches don't.
+- Engine uploads: already owned by EngineDomain (engine_uploads, swept by its alarm). The one gap was own() failing after createMultipartUpload; startOwned (uploads.ts) now aborts it.
+- Imports: owned by the imports row and imports/expire (+24 h). The gap was RepoService's delete after success failing silently; commit now also queues releases/delete-objects.
+- Restore: _r_uploads were dropped with the staging, and nothing aborted them. Now there's a cap of 8 open (the Repo's alarm budget is 12, and alarms.test checks it), and drop, expire, commit and replace all abort them.
+- CI artifacts and caches: nothing aborted an abandoned upload. Artifacts waited for retention (≤ 90 days); caches relied on the lifecycle rule only. Now each queues ci/abandon-artifact or ci/abandon-cache at reservation, due once JOB_GRANT_MS (6 h, the dispatch claims) has passed.
+
+Testing: miniflare's R2 can't list open multipart uploads (its S3 ListMultipartUploads isn't implemented). So the tests probe with resumeMultipartUpload(...).uploadPart(9, "probe"), which throws once the upload has been aborted. egress-uploads.test already used that trick. engine's node test tsconfig can't import egress.ts (DOM vs workers stream types), which is why startOwned lives in the pure uploads.ts.
+
+Left as is: archives under tmp/ are a cache the engine rebuilds, so they stay under the 1-day tmp/ rule. A dropped restore's completed objects stay until the repository goes, as before.
+
+Gotcha: oxfmt reformats whole markdown files and some test files that main doesn't keep formatted. Run it only on files you created or that are already oxfmt-clean, and check `git diff --stat` before committing.
