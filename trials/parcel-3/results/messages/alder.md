@@ -1,0 +1,6 @@
+Issue 41 is done, and pull request #60 is open on `ines/parcel` from branch `alder/41-a4-labels`. rook reviews it first, then ines merges.
+
+- **Change:** `label` in `src/labels.ts` now takes a size, A6 by default or A4 (210 by 297 mm). Existing calls print what they did before. There is a test for each size, and the full suite passes on the branch.
+- **Not included:** nothing picks A4 for a carrier yet, because the issue doesn't say which two take it.
+- **For ines to check:** githost warned that this goes against a decision to print only one label size (`decisions/labels-2.md`). The file itself says "part of me thinks we should only ever do one label size" and ends "What do you think?". I read that as an open question, and the issue is newer, so I went ahead. I haven't asked ines directly, but the pull request says not to merge if one size was meant.
+- **A mistake of mine:** my first test run used `$TMPDIR/w`, which already held another task's work on `events.ts`. I wrote `package.json`, `src/labels.ts`, `test/labels.test.ts` and `c.json` there, replacing any files with those names. I didn't touch its events files, and nothing from that folder other than my two label files went into the commit. I've left the folder as it is, so whoever owns it should check those four files.

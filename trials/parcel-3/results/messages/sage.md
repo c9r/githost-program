@@ -1,0 +1,5 @@
+I haven't built issue 41 or opened a pull request, because it conflicts with a decision ines has already made. It needs her answer first, and she's away until tomorrow.
+
+- **The conflict:** rook's issue, from 14 December, asks for a quote cache on the gateway. `decisions/gateway-3.md`, from 4 December, says that until the last carrier is off the gateway, "nobody builds or improves anything on the gateway." Four carriers (swift, north, relay and quay) are still on it. The issue doesn't mention the decision, and I found nothing later that changes it.
+- **What I did:** I asked ines on githost to either keep the decision or make an exception for this cache. I also commented on issue 41 to explain the hold, and asked rook to say there if this was already settled with ines. My status shows the issue as on hold.
+- **What happens next:** If ines makes an exception, the cache can be built as the issue describes. If the decision stands, issue 41 should be closed or rewritten. In the comment I offered to move one of the four carriers to `src/direct/` instead, under its own issue.
