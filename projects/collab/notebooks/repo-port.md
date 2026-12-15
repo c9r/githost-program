@@ -253,3 +253,26 @@ Settled with platform-lead, 2026-12-14:
     - a restore calling QueueOps.restored.
   - **Routes:** PUT and DELETE /pulls/:n/queue (expected_head_sha, jump) and GET /merge-queue?branch=. Pulls.Val's `queue` gets filled. Auto-merge enters the queue as its enabler when the base has a queue.
 - **Stage 4, the queue** (about $20): entries, groups, builds, landing, jump and stall.
+- **Stage 5, decisions: design (collab-port, 2026-12-15).** This is the delegation table, ported from the gateway's repo/decisions.ts and canDecide in auth/can.ts. Decision *files* (`for:` in the record, GET /decisions/<path>, the Inbox's asked-of-you list) are the record aspect's, not this one's.
+  - **What a decision is:** a question put to an account about a subject. The kinds are review, merge, run_approval and ask. The holder can approve, give feedback or delegate it, in at most 3 hops with no cycles. Anyone who delegated it can take it back. The result is attributed to whoever decides, under the chain.
+  - **Tables (migrations/decisions):**
+    - `decisions`: id, kind, subject, ref, title, question, state (open, approved, feedback, taken_back), asked_by, asked_of, holder, author (an account id and owner id each), decided_by and its owner, decided_at, note, counts, head (a merge decision's approved head), created_at, updated_at.
+    - `decision_hops`: decision, seq, from, to, note, at.
+    - `decisions_versions`: a take back, a reopen on push, a hand-off, and hops dropped past a take back each keep the prior row and hops (the audit above), through plat-record's Versions helper as pulls does.
+  - **Principals are account ids only.** The gateway's logins, its "id 0 means not known yet" and the pinning on first act all go. A route takes account ids, and web resolves logins to ids, as it already must for everything else.
+  - **canDecide is ported as a pure function** in decisions-rules.ts. The author rule covers the author, an agent the author owns (ownerId), and an agent whose chain holds the author (can()'s subject.chain). Delegation never raises a role: a review approval without write is recorded but doesn't count, and a merge or run approval without write is refused.
+  - **Effects, in the act's transaction:**
+    - review decided → PullsOps.submitReview as the decider, marked with the delegators. Approved counts as APPROVE, or COMMENT when it doesn't count. Feedback is REQUEST_CHANGES with write, else COMMENT.
+    - review delegated or taken back → the requested reviewer is swapped.
+    - merge approved, when it counts → auto-merge on as the decider, for the approved head. merge/auto merges only while `mergeDecisionHolds`.
+    - run_approval → approved through ci's own route (plat-actors'). This aspect gives ci askRunApproval and approveRun to call in its transaction.
+  - **Hooks from pulls and issues, called from their routes' transactions:**
+    - a reviewer requested → a review decision is asked;
+    - a reviewer removed → that reviewer's decisions are taken back;
+    - a review submitted directly → the reviewer's open review decision is settled by it;
+    - a pull or issue closed → every open decision on it is withdrawn;
+    - a new head → an approved merge decision opens again.
+  - **The verdict keeps its reviewer's chain** (a new pulls migration), so the gate applies the author rule by chain, which covers approvals given under delegation. Issues.Acting gains `chain` from can().
+  - **Routes:** GET /decisions (state, for, kind, subject, page), GET /decisions/:id (each with the caller's `viewer`: approve, feedback, delegate with suggestions, take_back), POST /decisions (ask: kind ask or merge), POST /decisions/:id (an act). Suggestions take no subrequest: the asker and the pull's requested reviewers.
+  - **Bounds:** 50 open per subject, a note of at most 2,000 characters, 3 hops, and pages of at most 100.
+  - **Cost:** about $20.
