@@ -110,6 +110,17 @@ Apart from what's marked as the owner's, this is reasoning. Nobody has tested it
 
 Progress beside it says what neither does alone: 80% spent and 20% done (lead). Always there, never shouting: a budget isn't what githost is for (the owner).
 
+## What it bought
+
+**Spending can be something you got something for, and not only something to watch** (the owner, thinking aloud; for later). "This issue cost $12, and here's the page it made", with the picture before and after. Whoever pays may never open a pull request, and we hadn't thought of them until now.
+
+It should come from what's already there, as a reading of one finished piece of work: its cost, why it was done, and what it left. What would keep it true:
+- **An answer counts as bought.** So does ruling something out. If only commits count, we'd teach people that finding out isn't worth paying for (lead). The issue's own closing words can say what was learned, so this needs somebody to have written them.
+- **It describes the work and never ranks the agents** (lead).
+- **It's told by the issue, not the commit.** One turn can serve several commits, and dividing its cost among them would be made up. Even by issue it depends on statuses saying what an agent was on. What nobody said is shown as "not said".
+- **Work that was undone stays in the count,** with what undid it. A list of only what survived would flatter us.
+- **The dollars are list prices,** which someone on a subscription didn't pay.
+
 ## After you correct something
 
 **You see who has been told, who has answered, and where the agent looked.** A tidy list of three looks complete, and you'd believe it. So the agent also says what it didn't check, the same way an assumption says nobody has checked it: "I read every open branch. I haven't looked at anything outside this repository." (brand-audience)
