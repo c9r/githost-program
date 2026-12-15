@@ -1,0 +1,32 @@
+# A state beside its h1 (design-head, 2026-12-14; githost main 15a0716f8)
+
+The owner saw "Out of budget" sit low beside the session page's h1 (frames-5,
+session-out-of-budget light 1440).
+
+**What was measured.** In the owner's frame, the label's words and the h1's sit on the same pixel
+row (ink bottoms both at y=296). The words were on the baseline. The box wasn't: a 32px pill beside
+a 24px h1 reached 11px under the h1's baseline and only 4px over its caps, so the whole label read
+as sitting low. Lead's guess was that the pill's baseline came from its icon. It didn't, because
+`.state` already aligned its items by baseline.
+
+**The fix, in components.css only.** A state is 24px (2px padding above and below, so the box is
+centered on its words), and its box spans the h1's line from cap height to descenders. Every label
+and state is `vertical-align: baseline` with its icon or swatch centered. No page overrides
+either, and none did before.
+
+`state-beside-h1.png` (WebKit, 2x): A is the old 32px, B the new 24px, and C and D were also tried
+(a 14px icon, a 26px box). In all four the words are on the h1's baseline (0px in Chrome, 0.2px in
+WebKit). B's box top is within 0.2px of the h1's cap height, and its bottom 7px under the baseline,
+at the h1's descenders. `issue-*.png`: an issue's 24px Open in its meta row.
+
+**How it's caught next time.** `seatRule` in tests/ui/rule.ts, run by `pnpm ui:rule` on every
+page in both engines: a label or state that shares a baseline with larger words (an h1 or a repo
+name) must keep its box between their cap height and their descenders, within 2px. The old pill
+fails it by 5px over and 7px under, and the self-test plants it. On the real pages (/-/ui, a repo
+Overview, an issue, its Projects, at 1440 and 390, in Chrome and WebKit), baselineRule, seatRule
+and overflow all pass. The closest call is a repository's "Private" beside its name, 1.7px under
+the slash's descenders, where GitHub's "Public" sits the same way.
+
+The full `ui:rule` gate couldn't seed at a load of 160 to 220 (the seed's fetch timed out), so its
+whole page set hasn't run on this change yet. The pages above were checked by a script of my own
+that runs the same rule functions.
