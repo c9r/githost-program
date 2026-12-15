@@ -70,5 +70,6 @@ plat-fetch's github-shapes (githost `proposal/plat-fetch/github-shapes`) found g
 plat-web ports web onto the new Workers; its call map is projects/platform/notebooks/web-port.md, "Call map", on project/platform. From collab:
 - one read per page for the issue page, the pull page and the triage lists (today apps/web/src/lib/collab.ts issuePage, pullPage and triageLists make several calls each);
 - the merge queue: enqueue, dequeue, list, merge when ready;
+- a commit's pulls for the commit page (today GET /v3/repos/:o/:r/commits/:oid/pulls; pulls aspect, per plat-pack);
 - record, conversations, board and a repository's decisions (apps/web/src/lib/api.ts, `record` through `askDecision`).
 Settle each page read's shape with plat-web as the aspect's routes are designed. Pages render server-side and need no public API of their own (lead's model: a page's bounded read is internal).
