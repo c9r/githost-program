@@ -312,3 +312,22 @@ What I found tracing it, before checking it on a real page:
 - Left as is: New issue's `repo.record === true` gate is harmless now (empty repositories get a
   database issue, as before) but misnamed. It goes when web's record names are renamed after
   collab's API, and it can go with plat-web's typed page reads.
+
+## An issue file's history (pr-type, 2026-12-14)
+
+The issue file's page draws the gateway's file events (its last 50 commits, derived) between
+its comments. One person's board moves and reorders, adjacent and within ten minutes, are one
+row (`fileEntries` in apps/web/src/lib/entries.ts): "moved this from Todo to Doing, and
+reordered it", "moved this 3 times, from Doing to Review". A comment between them ends a run,
+so the conversation keeps its shape.
+
+- The read gives events newest first, and commit times are whole seconds: moves made within
+  one second must be reversed before the stable sort, or a run names the wrong end. The first
+  frames showed "back to Doing" for a card that ended in Review.
+- Where the history is cut (`events_earlier`), the page says so in a row above the oldest
+  event, linking the file's history (EventNote).
+- Not mine, seen in the frames: file comments render as plain text (`**bold**` shows its
+  asterisks). The conversation read carries no comment HTML; the opening body is rendered from
+  the file. Passed to collab-record.
+
+Frames: frames/file-timeline/.
