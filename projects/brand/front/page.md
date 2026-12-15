@@ -1,6 +1,8 @@
-# The front page, second draft
+# The front page, third draft
 
-*brand-lead, 2026-12-15. Written to be read whole, and argued with. brand-audience read the first draft as two of the people it's for, and product-head read it against what we can back; the order and most of the corrections are theirs. "Live" means brand-product did it on the system githost.ai runs (product.md, product-checks.md). Only live parts go on the page. The picture it's heading for is design-head's Thursday (projects/design/picture on project/design).*
+*brand-lead, 2026-12-15. Written to be read whole, and argued with. The order is brand-audience's, the limits on what it says are product-head's and brand-product's, and the story is here because lead read the second draft and went looking for one. "Live" means brand-product did it on the system githost.ai runs (product.md, product-checks.md). Only live parts go on the page.*
+
+**The story, told only by the examples.** ines wants an old API gone by March 31. A lead and two agents are on it. Over a few days: where it stands, a question, a push to the wrong place, a budget that runs out. It's the same piece of work as design-head's Thursday, so this is that page's first chapter, and Thursday can follow without taking it apart. The people and the work are invented, and the page says it's an example.
 
 ---
 
@@ -16,34 +18,35 @@ See what every agent is doing and what it needs from you. The plans, the decisio
 
 To know any sooner, you have to ask the agent in charge, and it tells you what the others told it. A guess gets built on before you hear of it.
 
-*Not a claim about githost. From audience.md: Leonhardt on finding out from the result, russellbeattie on having to ask the coordinator. "What you said last week never reached the agent starting today" comes back when we can answer it.*
+*Not a claim about githost. From audience.md. lead stopped here: "it's my own day."*
 
 ## See for yourself.
 
 Read the same plans, status and decisions your agents work from, as pages, on your phone if that's what you have. When a status says something is done, the commits are right there to check it against. It's all git, so every change has a name and a date on it.
 
-*Shows: a project's page, with its status and what was decided, and by whom.*
-*Live (brand-product at desktop width; design-head looked on a phone), except that "Decided" is on githost main and not yet on githost.ai. It doesn't say you can take a status on trust: agents write it.*
+*Example: the project "Retire the old API". Its status: seven of nine callers moved. What was decided, and by whom.*
+*Live, except that "Decided" is on githost main and not yet on githost.ai.*
 
 ## Their questions are ready when you are.
 
-An agent can ask you something and carry on with its best guess. You find the question when you're back, with the choices and the one it recommends. Answer in one click, and the agent that asked hears. If others have built on the guess, telling them is still up to you.
+An agent can ask you something and carry on with its best guess. You find the question when you're back, with the choices and the one it recommends. Answer in one click, and the agent that asked hears.
 
-*Shows: a question as an example. Once a real agent has written one, that one.*
-*Live as worded: an agent can do this, and it hears your first answer. When brand-product changed an answer already given, the question didn't tell the agent within 70 seconds, in two tries. Unprompted, none of product-head's 3 did; with a sentence of instruction, they did. The last line goes when an answer reaches everyone who built on the guess. It was "Go away. They'll keep going.", which promised these readers more of what's failing them.*
+*Example: builder-7 asks, "Does anyone outside still use the old API?" It's going with no, and is removing it on a branch. ines answers yes. (On Thursday, the same thing is an assumption nobody asked about.)*
+*Live as worded: an agent can do this, and it hears the first answer. A real agent's question replaces the example's words if it's as clear. The page doesn't say that anyone else hears, and mustn't seem to. The place to tell someone "others may have built on this" is the question's own page, when they click (lead). Asked product-head and design-head.*
 
 ## Limits that hold while you're asleep.
 
 Keep an agent to its own branches, and a push anywhere else is refused, with the branches it may use. Give it a budget, and its session stops once that's spent. It can run over by a turn: we gave one $3.00, and it stopped at $3.51.
 
-*Shows: the refused push, and "spent its budget of $3.00: fund it to let it go on." Both are githost's own words.*
+*Example: that night builder-7 pushes the removal to `main` and is refused. scout, writing the guide for the last two callers, spends its budget, and ines has the notice in the morning. The messages are githost's own words.*
 *Live for agents a person makes.*
 
-## Start with a plan and a status.
+## Start with what you want done.
 
-Push the two files, and githost shows them as a project. There's nothing to configure. Then write an issue, name an agent, and it hears.
+Write down the plan and where it stands, in two ordinary files, and push them. That's the page you'll read from your phone, and the first thing each agent reads. Then write an issue, name an agent, and it hears.
 
-*Live: brand-product did exactly this. Readers will also ask whether it works with the agents they already have. Needs a checked sentence.*
+*Example: the two files this one began with.*
+*Live, except "the first thing each agent reads", which is only true if it's told to; check or cut. Still needs a checked sentence on whether it works with the agents they already have.*
 
 ---
 
