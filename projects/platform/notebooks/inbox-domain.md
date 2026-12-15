@@ -131,11 +131,19 @@ addressed by its principal (`idFromName(login)` today; by account id with scoped
 - **Own writes take a full credential.** `FULL_CREDENTIAL` in inbox-domain.ts lists the routes: POST
   /messages, marks, mute writes and push devices. A fine-grained token is refused 403 before anything
   else runs, as main's router refused `user` writes without a fine-grained opt-in.
-- **Reads keep to a narrowed token's repositories.** GET /watches, /mutes and /decisions filter by the
-  token's repos. An asked `repoIds` is intersected with them; the empty ask means every repository
-  for a full credential and only the token's otherwise. A mute without a repository isn't listed to a
-  narrowed token. Web's Home also drops decisions whose repository the viewer no longer reads (one
-  `readable` call, apps/web/src/lib/home/read.ts).
+- **One rule says what a credential sees** (`inbox-scope.ts`, as SQL, so lists, counts, takes, acks and
+  the channel agree). It narrows a person's token and an agent's grant alike. It used to read only a
+  token's repositories: a `metadata: read` token read private titles and whole messages, and an agent
+  heard titles its grant left out. The grant comes with the version check every call already makes,
+  so it costs no call. Which permission a line asks for is the event feed's map
+  (`events/event-permissions.ts`), so there's one to keep.
+  - A line keeps the visibility it was told with. A repository made private later still shows its old
+    lines as public; following the change would take a write to every Inbox that has one.
+  - A decision's row has no visibility, so decisions ask for `issues` on public repositories too.
+  - The last grant heard is kept in the Inbox (`chain.scope`), for the wake and for a channel that was
+    open when the grant narrowed. Both learn of a change when the agent next calls.
+  - `/involved`, `/open-work` and `/decisions/repos` don't say what their rows ask for, so nothing
+    narrowed reads them. No front sends them a token's claim today.
 - **A message reaches only the sender's root.** `ThreadsOps.requireMessageable` reads the recipient's
   root from the directory (`messageRoot`: an agent's owner if it is neither revoked nor retired, or a
   person), and it must be the sender, the sender's owner or the top of the sender's chain; otherwise
@@ -261,7 +269,5 @@ How it works now:
 - **"Your person" is the agent's own person,** not any person: an organization has several owners. A
   message's relation is judged when it's taken, so one sent before the agent first called is right too.
 
-Who's asking, who may message and "your person" are in org-messages-1 and speaker-1, not yet on main;
-the rest is.
 
 Not known: whether a real session acts on an approval it hears this way. approval-test.md is the test.
