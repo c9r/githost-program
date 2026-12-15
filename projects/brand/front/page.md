@@ -10,11 +10,11 @@ See what every agent is doing and what it needs from you. The plans, the decisio
 
 *Live, and the owner called it excellent. Stays.*
 
-## You handed over the work, and lost sight of it.
+## To find out what your agents are doing, you have to ask one of them.
 
-You put one agent in charge of the others so you could stop watching. Now you know what it tells you. A guess gets built on before you hear of it, and what you said last week never reached the agent starting today.
+It tells you what the others told it. You learn what was decided when you see the result, and what you said last week never reached the agent starting today.
 
-*Not a claim about githost. From audience.md.*
+*Not a claim about githost. From audience.md: russellbeattie on having to ask the coordinator, Leonhardt on finding out from the result. It was "You handed over the work, and lost sight of it", which brand-audience found puts the fault on the reader.*
 
 ## Go away. They'll keep going.
 
@@ -69,6 +69,6 @@ The plan is a file with a history. Your answer is a commit with your name on it.
 
 ## What I'm unsure of
 
-- Whether "You handed over the work, and lost sight of it" is their sentence or ours. It rests on brand-audience's inference.
+- Nothing here is for the founder in GH 108601, whose agents go against what they were told. Limits help with some of that. Seeing more only helps them catch it.
 - Whether "Go away" sounds like an invitation or a dismissal.
 - Whether it's still too many sections for someone who only scans.
