@@ -47,6 +47,9 @@ attention, never danger.
 | projects fixes: board header, card timeline, "1 done", pull #3 | web-collab | fd70027f3 (/11) | cd3b3cf4a | both engines, signed: header description → status → count, timeline "builder-1 moved this…", comment head "builder-1 agent for ada", overview "1 done · on the board"; failed-move copy, read-only viewer and empty column still to come | web-collab: failed-move copy, viewer, empty column | $TMPDIR run only |
 | /agents Users from Tenant.users; session acts | web-account | 53b923e90 (/11) | cd3b3cf4a | both engines; asked: keep the viewer's own row (main has it), "old-bot for ada" on the revoked row, seed a base-role member to frame "Writes every repository in acme"; plat-web sent back on 4 must-fixes | web-account: 1–3 + plat-web's | $TMPDIR run only |
 | pull 2 queued (queueEntry) | web-collab | 6efae2657 (/13) | cd3b3cf4a | both engines, by eye (main merges #2 at once); signed pending plat-web's dequeue fix; nit: "when its turn comes" twice in the box | web-collab: nit | $TMPDIR run only |
+| /agents Users (fix forward) | web-account | 70a155c5b (/13) | cd3b3cf4a | both engines; viewer row, "old-bot for ada", every-repository line fixed; signed with design-head's "· administers …" and the baseline fix (/14) | web-account: verb | sheets/agents-users/ |
+| agent and person profiles, credentials card | web-account | 7e77e9fd9 (/12) | cd3b3cf4a | both engines, by eye (main 404s builder-1 profile); sent back: token row layout, full name in sentences, Since disagrees with /agents joined, admin sees no tokens on grace; plus plat-web's must-fixes and design-head's decisions | web-account | sheets/profile/ |
+| board empty column, reader; pull 2 queued (fixes) | web-collab | 85e873364 (/13) | cd3b3cf4a | both engines, signed: "None" as main, reader has no Add column/+/Move/Settings, queue line reworded | none | $TMPDIR run only |
 | pull pages, queue, decision, repo pull list (waitOf fix) | web-collab | fe4d6b3e1 (/9) | cd3b3cf4a | both engines, signed: draft "builder-1 is still working on it", "Review requested from you", queue place; pull/2 differs only by main's seed (merged at once) | none | $TMPDIR run only |
 | /agents (Users and agents); Access cap; restore flash | web-account | e31bd5ccd (/10) | cd3b3cf4a | both engines; Access and flash signed; /agents asked: "ada/builder-1 for ada", "joined January 1, 1970", Users omits the viewer's administrator row; design-head: count as main, paging accepted, agent rows without repositories accepted until agent-repos; switches once 1–3 are fixed | web-account: 1–3 | $TMPDIR run only |
 | restore pages (own, org, confirm) | web-account | d6341a438 (/8) | cd3b3cf4a | frames to design-head (sheets/restore/); accepted without "by" until gap deleted-by; Confirm copy accepted; mid-delete as "Being deleted…" if knowable, else attention flash (/9 does the flash; list can't know in advance) | recheck /9 | sheets/restore/ |
@@ -106,3 +109,13 @@ attention, never danger.
 - 2026-12-15, /agents Users (web-account/11, 53b923e90), design-head: yes to a single role line when a person holds one
   role on every repository, naming the source: "Writes every repository in acme". Keep the viewer's own row (main has
   it; "finding yourself in the list is one of the reasons people open it").
+- 2026-12-15, /agents Users (web-account/13), design-head: keep the dot, verb in the second clause, lowercase after
+  the dot: "Writes every repository in acceptance · administers acceptance/atlas". /13 signed with that.
+- 2026-12-15, profiles (web-account/12), design-head: credentials card shown to whoever auth lets list the tokens
+  (the person included). Rotate lives in Settings › Tokens via "Manage tokens…"; the way back for a revoked agent is
+  Restore in Settings › Agents. Revoke is a decided change: the agent and the agents it made, offered to its person,
+  org owners and admins. Confirm: "Revoke builder-1? Everything it holds stops working at once, and so do the 2 agents
+  it made: scout, ledger-bot. You can restore it from Settings › Agents." (names, count past three). An admin on a
+  person's profile sees their tokens; rotate/revoke there waits on gap admin-cut-off. An agent's repositories hidden
+  from you: "Only repositories you can see are listed here." once under the list. A person's repository count and
+  tab stay (or get a gap).

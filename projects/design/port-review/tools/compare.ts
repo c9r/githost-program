@@ -81,7 +81,9 @@ async function session(s: Side, as: string): Promise<string | undefined> {
   const key = `${s}:${as}`;
   if (sessions.has(key)) return sessions.get(key);
   let v: string | undefined;
-  if (as !== "anon") {
+  // "cookie:<value>" sets that session cookie as is: a stand-in's fixed session (e.g. its AGENT_SESSION) that no sign-in mints.
+  if (as.startsWith("cookie:")) v = as.slice("cookie:".length);
+  else if (as !== "anon") {
     const seed = side[s].seed as { human?: string; token?: string; agents?: { name: string; token: string }[]; sessions?: Record<string, string> };
     if (seed.sessions?.[as === "human" ? seed.human ?? "" : as] !== undefined) {
       sessions.set(key, seed.sessions[as === "human" ? seed.human! : as]);
