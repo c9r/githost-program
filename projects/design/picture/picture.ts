@@ -295,7 +295,7 @@ ${says("ines/builder-7", "<p>I need a Cloudflare key to put the maps site live.<
 ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example_not_a_real_key">', 'Make one at Cloudflare that can only <a href="#">edit Workers and Pages</a>. Paste it here and never to the agent.')}
 <p class="acts"><button class="btn primary">Let builder-7 use it</button><button class="btn">Not this</button></p>
 <p class="meta">builder-7 hears that it may, and the name to use it by. It never gets the key.</p>
-<div class="k-pass"><p class="plain">planner started builder-7, and may start others that need this too.</p><p class="acts"><button class="btn">Let planner decide for its agents from now on</button></p><p class="meta">builder-7 and planner could then use it, and planner chooses who else. Take it from planner, and they all lose it.</p></div></form></section>
+<div class="k-pass"><p class="plain">planner started builder-7, and may start others that need this too.</p><p class="acts"><button class="btn">Let planner decide for its agents from now on</button></p><p class="meta">builder-7 and planner could then use it, and planner chooses who else. Take it from planner, and everyone who got it through planner loses it too.</p></div></form></section>
 <section><h2>You save one</h2><form class="sheet lead" onsubmit="return false">
 ${kfield("Name", '<input value="CLOUDFLARE_API_TOKEN">', "What programs look for.")}
 ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example_not_a_real_key">')}
