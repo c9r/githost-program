@@ -255,3 +255,16 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - **Still open, on plat-retire's landing 1:** unlinking, approving a connected app, and an administrator's sign-in links. Its seal field says how a session was opened, so each is one check there. Sign-in links also need a page first: today they're made only through the API, and a person can't easily use their session there.
   - tests/signin/run.ts links GitHub from a token sign-in in two places, which this rule refuses. The suite uses the old site's addresses and an administrator ACCEPTANCE_TOKEN, so it looks unported (by reading); not changed.
 - **plat-retire/create-grant-1 (`7e30ae904`): read by rev-authority, passed (2026-12-15).** Waiting to merge. It closes the retried-creation finding: the stored grant is compared before any token, 422 when it differs. A grant is honored on both creation routes; any field that would be ignored is 422. Ran auth agents, tree and accounts 38/38, api principals and routes 452/452.
+- **What a leaked full token leaves behind (rev-authority, 2026-12-15):** asked for by platform-lead. The apps case was run; the rest is by reading, unless noted above.
+  - **The same kind: a new way to be the person.** Each needs a session they signed in to.
+    - Full token: closed by plat-web/60. Linked identity: closed by link-signed-in-1. Fine-grained token: plat-retire's landing 1.
+    - **Connected app: open, confirmed in workerd** on link-signed-in-1's tip. A token-opened session approves an app (200). The token is revoked (401, and its session 401). The app's access token still verifies (200) and its refresh still works (200). It acts as the person at mcp only. Waits for landing 1's seal field.
+    - Unlinking an identity, and an administrator's sign-in link: open, also on landing 1.
+  - **Not the same kind: something of its own, named, listed and removable.** A full token may do these by design, and a review after a leak has to look for them.
+    - agents it made or restored, and their tokens;
+    - runners it registered, whose credential receives the owner's agents' session tokens;
+    - people given access: organization owners and members, collaborators, invitations;
+    - webhooks, push hooks, and CI workflows and secrets;
+    - from a site administrator's token: another administrator, invitations and the join policy, and an identity restored from a backup.
+  - Githost has no recovery email or similar setting that I found.
+  - **Gap:** landing 1 lists only the agents a token made. Runners have the same need, since they hold credentials.
