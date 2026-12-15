@@ -170,3 +170,12 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - The code conflicts in api and in repo's tenant-client were additive.
   - One real clash: the fake Tenant built for A-384 (mona is acceptance's only member) answered `members/which` ahead of main's org-people fake (hubot is the member), and 5 of main's tests failed. That fake is now opt-in (`orgReads`), used by org-reads.test alone.
   - **Lesson:** a shared test world shouldn't hold one test's facts at the front of its dispatch.
+- **A-615 broke git on main, and is relanded (rev-authority, 2026-12-15):**
+  - sys-battery and plat-retire found it independently: every credentialed git request after the first got 401 (main fed6af0e2).
+  - **Cause:** git verified with aud ["repo"], so its cached seal wasn't addressed to auth. Auth's `/service/rate/charge` opens that seal, refused it with 401, and git read the 401 as a revoked credential.
+  - The unit tests missed it. git's fake auth never opened the seal, and auth's charge fixtures minted seals addressed to auth.
+  - platform-lead reverted it (82fe6ec3d).
+  - **Relanded:** proposal/rev-authority/git-charge-2 @ `89c59f3e3`. git now asks for ["repo","auth"], as api does.
+  - **New guard:** auth's workerd credential.test verifies as git, then charges on that real seal. Addressed to auth, the charge is 200; addressed to repo alone, it's 401.
+  - tests/system/git.test.ts and cache.test.ts pass 10/10 against the real auth.
+  - **Lesson:** a change that crosses two Workers through a seal needs a test that carries one real seal from the first Worker into the second. Fixtures on each side, each minting its own seal, can't see the join.
