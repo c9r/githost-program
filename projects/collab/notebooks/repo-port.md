@@ -184,4 +184,8 @@ Settled with platform-lead, 2026-12-14:
     - the directory: `@githost/directory/read` accountsByLoginsQuery plus agentsByLoginsQuery in one batch (plat-fetch);
     - tenant.teamIds (plat-git, pending).
   - Until those ports land, owner sets are stored as text, and merges stay refused (fail closed) while a rule requires code owners. Resolved ids are keyed by (base tip, CODEOWNERS blob oid).
+- **plat-actors approved ports.engine and ports.tenant.teamIds on /3** (2026-12-14). Rules for the receivers:
+  - The engine fails two ways: a refusal is a value to record and show, and a transient failure is a throw the queue retries.
+  - While the engine stub is in place, merge/compute's retries record nothing. No pull reads as mergeable or has resolved owners, and the UI shows "checking…" or "pending".
+  - If a CODEOWNERS file names more than 100 distinct team slugs, don't resolve them in chunks. Mark the rules "code owners can't be resolved" and fail closed.
 - **Stage 4, the queue** (about $20): entries, groups, builds, landing, jump and stall.
