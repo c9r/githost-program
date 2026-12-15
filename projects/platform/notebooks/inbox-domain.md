@@ -126,6 +126,23 @@ deploy after its last caller moves (carrier.md).
 The construction guard and the claims credential are the edge's (plat-d1, plat-record). The Inbox is
 addressed by its principal (`idFromName(login)` today; by account id with scoped agents).
 
+## Authority at the edge (plat-git, 2026-12-15; parity rows A-253 to A-642)
+
+- **Own writes take a full credential.** `FULL_CREDENTIAL` in inbox-domain.ts lists the routes: POST
+  /messages, marks, mute writes and push devices. A fine-grained token is refused 403 before anything
+  else runs, as main's router refused `user` writes without a fine-grained opt-in.
+- **Reads keep to a narrowed token's repositories.** GET /watches, /mutes and /decisions filter by the
+  token's repos. An asked `repoIds` is intersected with them; the empty ask means every repository
+  for a full credential and only the token's otherwise. A mute without a repository isn't listed to a
+  narrowed token. Web's Home also drops decisions whose repository the viewer no longer reads (one
+  `readable` call, apps/web/src/lib/home/read.ts).
+- **A message reaches only the sender's root.** `ThreadsOps.requireMessageable` reads the recipient's
+  root from the directory (`messageRoot`: an agent's owner if it is neither revoked nor retired, or a
+  person), and it must be the sender, the sender's owner or the top of the sender's chain; otherwise
+  404. The Inbox's own chain table is never filled (nothing calls PUT /chain), so the directory is the
+  one source. This is stricter than main in one case: a person can't message an organization's agent
+  they made, since that agent's root is the organization (A-257, recorded as different).
+
 ## Invariants pinned only by unit tests (notify-lead)
 
 Each is ported with its test, against the new aspects:
