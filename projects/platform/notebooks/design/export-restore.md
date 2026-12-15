@@ -75,13 +75,15 @@ The cost is a repository that can't take writes during its own backup. For the s
 - Pages stage into `restore_<table>` tables.
 - The commit saga then remaps ids, moves staged rows into the live tables, rebuilds the pack index state and search, writes the visibility and default branch through the usual facts so the Tenant and directory agree, and appends one `repo.restored` event.
 
-**7. Format.** The system's export is format 2. If the switch moves main's repositories onto the system with backup.ts, restore must also read main's format 1, mapping main's tables onto the system's. See open question 1.
+**7. Format.** The system's export is format 2. No data moves at the switch, so restore doesn't read main's format 1.
 
-## Open questions for platform-lead
+## Decided (platform-lead, 2026-12-15)
 
-1. **Does the switch move data with backup.ts?** If so, a format-1 adapter (main's tables onto the system's) is part of this work and the larger part of it. If the switch moves data some other way, format 2 is enough.
-2. **Freeze or shadow copy (point 2).** I recommend the freeze. It's simpler and consistent, and it's the operator's choice when to run it.
-3. **Paths.** Keep main's `/api/repos/:r/export|restore` so backup.ts barely changes (my recommendation), or move under `/api/v3/repos/:owner/:repo/…` and change backup.ts.
+1. **No data moves at the switch**: githost.ai is redeployed fresh. So format 2 only, and no format-1 adapter.
+2. **Freeze**, as recommended in point 2.
+3. **Keep main's paths** (`/api/repos/:r/export|restore`), so backup.ts barely changes.
+
+plat-d1 will likely build it, since it rides on the imports multipart path they wrote.
 
 ## Size
 
@@ -92,4 +94,3 @@ The cost is a repository that can't take writes during its own backup. For the s
   - api's routes;
   - backup.ts's calls moved to the system's create, members and teams routes (B-11, B-12, B-27, B-28).
   - About two to three pieces of a worker's time, landing in that order: export (B-1..B-5), then restore (B-6..B-10), then backup.ts end to end against `serve:system`.
-- **The format-1 adapter, if needed:** another piece, about as large as restore.
