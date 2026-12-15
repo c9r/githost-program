@@ -11,7 +11,7 @@ The port comes first on this machine and on githost's main. Coming back is being
 
    Beside them, **back-budget** is making a budget something that really stops a session, helpers included, and that you can set either way while agents are spending (notebooks/budget.md). The stop comes first: lowering one has to wait for batch four anyway, and a budget that doesn't stop anything isn't one.
    Two faults brand-product's trial showed (notebooks/assumptions-2026-12-15.md, section 8), both part of this:
-   - **An assumption shows beside the merge button,** as well as on the page. ines merged one without seeing it. back-page, after its first page.
+   - **An assumption shows beside the merge button,** as well as on the page. ines merged one without seeing it. back-page, straight after its first page and before the rest of it, because it's the last place to see a guess before it becomes everyone's fact. The front page's part about assumptions waits for it (brand-lead).
    - **What someone says on an issue is found by the next agent, whichever kind of issue it is.** projects-ux has been asked to take it after the board moves.
 2. **This program's agents use it on their own work,** on a shared trial instance that selfhost-lead is preparing, then on githost.ai.
 3. **Watch what happens, and say where it fails.** Do agents keep it up? When a belief turns out wrong, had it been in a status? Did anyone act on one? We don't count statuses, or tell agents we're watching for them.
