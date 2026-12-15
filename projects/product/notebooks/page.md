@@ -43,3 +43,13 @@ At most 9: the repository (2), then the board, record, pull requests and statuse
 - Statuses: back-status is building them. Until then the page shows what's first, who's assigned and what's ready.
 - Answering an assumption: back-word. One sentence to one POST, and one lookup for the whole page.
 - "Since you were last caught up", and the first line on Home.
+
+## First look (2026-12-15)
+
+Screenshots are in [page/](page/): `none` is the demo seed as it is, with no statuses. `many` is 30 **invented** statuses, fed from a local file that isn't in the code. `noboard` is a repository with no ranked cards. They were taken just before the headings became "What comes first" and "Under way".
+
+What looking at it changed:
+- **Thirty agents made the page too long and buried "Ready for you".** Each list now shows its newest few and folds the rest, with names.
+- **The count covers the reader's own agents and the repository owner's.** In a shared repository a teammate's agents aren't in it, so the line says "your three agents" when that's who was counted. It's honest, and it's still a gap: the seed's ledger-bot belongs to pat, so ines sees it assigned and never hears from it. Statuses that name an issue being readable like a comment on it (product-head's direction to back-status) would close it.
+- **What nobody checked keeps full ink.** The dotted line marks only the first sentence, the belief. The rest is how the agent knows, and it's never cut or dimmed (brand-lead, from the takeover trial).
+- **The page measured 9 web subrequests on the seed,** the shell's included.
