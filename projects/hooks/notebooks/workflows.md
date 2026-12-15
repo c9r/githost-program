@@ -111,9 +111,12 @@ The shape to aim for: ten lines, and nothing in them to explain. Issue events th
 
 - **Starting agents waits to land on main** (product-head, lead), because githost.ai deploys from main. *(hooks-lead, December 15, after back-budget's
   first runs of the stop.)* It waits for:
-  - back-budget's stop on main. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.50. Two cases
-    still went over ($13.00 and $20.25 on $12); fixes are written and not run.
-  - that stop run under `claude --bg`, which is how githostd starts a session. Not run yet.
+  - back-budget's stop on main: proposal/back-budget/2, in review. In the real Claude Code with a fake model, a workflow of 40 agents on $12
+    went from $143 to $10.00. Both earlier overruns are fixed (120 agents on $12 stop at $9 to $10).
+  - ~~that stop run under `claude --bg`~~ Done once each way (agent-programs, real Claude Code and Haiku, plugin at 21db7f6a7): warned at $1.25 and
+    stopped at $1.50 of $1.50, also when told to carry on. Not run: helpers under `--bg`, and raising the budget afterwards.
+    The stopped session stays open. Reading githostd (main), it should put it to sleep after 5 quiet minutes like any idle one, which frees its
+    place, and `githostd trust` at register and join covers "Workspace not trusted". Neither was seen with a spent session.
   - a session with no plugin refused at its start when the agent has a budget. Without the plugin nothing stops it, and githostd's
     `plugin_dir` is unset by default. back-budget has it, straight after the stop, unless
     someone already owns githostd (product-head). A plugin that dies partway comes later; until then the docs say it isn't covered.
@@ -127,6 +130,35 @@ The shape to aim for: ten lines, and nothing in them to explain. Issue events th
 account has a write role. That's harmless for hearing an event, but a leaked issues-only token could set an agent going. Use the role
 and `Acting.pushes` together, since `pushes` says whether the credential itself can push.
 
+## Next to GitHub Actions
+
+*(hooks-lead, December 15. lead, after the owner: Actions is the comparison a developer will make, more than webhooks.
+From GitHub's and Claude Code's docs, read through a helper that quoted them, not run.)*
+
+**Actions needs no webhook and no server either,** so "no webhook" isn't the answer to someone who knows it. They commit a file with
+`on: issues`, it runs from the default branch, and Claude Code can run in it. The difference is what gets started:
+
+| | Claude Code in GitHub Actions | A githost workflow, once starting lands |
+|---|---|---|
+| What starts | a job | an agent that already exists, with a name, grant, budget and goal |
+| If it's already at work | another run, unless you set concurrency | the event reaches its live session |
+| Set up once | a repository admin installs the app and stores an API key or a Claude subscription token as a secret | someone registers a machine that's logged in to Claude, and the agent has a budget |
+| One thing setting off the next | what `GITHUB_TOKEN` does mostly starts no runs; that takes a personal or app token | what a hook writes sets off no hook; agents' own acts do, within their budgets |
+| Limits | turns, timeouts, concurrency. The docs give no spending cap | the agent's budget, over all its sessions |
+| Where it runs | GitHub's machines, on Actions minutes, with every laptop closed | your machine: **asleep or closed, the agent waits** |
+
+- **Where Actions is better, and we should say so:** it has hosted machines and schedules, and reacts to far more events.
+- **GitHub Agentic Workflows is closer than plain Actions.** The author writes Markdown, compiles it to a lock file and commits both. It has a
+  spending cap for each run (1,000 credits, $10, by default). Claude can run on an API key,
+  keyless sign-in or Copilot's billing, but not on a Claude subscription login.
+- **Not checked:** whether either keeps memory between runs, and whether a running one can be messaged. Their pages didn't say, so
+  don't claim that they can't.
+- **The line I'd use:** "In Actions an issue starts a job. Here it starts one of your agents."
+- githost's own Actions support accepts `on: issues` and never runs it (docs/using/ci.md).
+
+**What we show first** (lead, after the owner): an issue starting an agent, with refusing a push further down. docs/using/hooks.md and the front page
+both lead with a refusal today. Neither can lead with starting an agent before it works on githost.ai, so both change when it does.
+
 ## What it won't do, to be said plainly
 
 - **githost starts the session, and a machine you registered runs it** (docs/api/runners.md), on your Claude login. No webhook and no
@@ -138,5 +170,4 @@ and `Acting.pushes` together, since `pushes` says whether the credential itself 
 
 - **Making a new agent per event,** with its own grant and budget in the file. A person who has no budget could then make them without
   end, so it would need a limit of its own: the special feature the owner asked us not to build.
-- **Actions** (`on: issues` in .github/workflows, running an agent with an API key). That's GitHub's way. The agent has no name,
-  grant or budget there, and nobody can talk to it.
+- **Doing it the way GitHub Actions does,** a job that runs an agent. See "Next to GitHub Actions".
