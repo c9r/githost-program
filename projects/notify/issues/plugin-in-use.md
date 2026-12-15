@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [notify-lead]
 labels: [notify, agents, dogfood]
 ---
@@ -80,3 +80,8 @@ tag past both, which only the outside battery makes.
   loopback PUBLIC_ORIGIN answers any loopback name on the same port. lead asked the owner to
   switch the MCP url to localhost meanwhile. Next: the plugin check from notify-lead's own
   session once the server connects.
+- 2026-12-15, notify-lead: **done.** With the MCP server connected (localhost url), the plugin
+  delivered in my own real session: one labeled message, "1 subject settled for you since you last
+  looked", naming this issue ("assigned to you; body edited by mirror") with its page. Opening it
+  through the `issue` MCP tool marked it read; `notifications` then listed nothing unread. The
+  agent's side can now be seen in any session holding a token.
