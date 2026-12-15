@@ -72,7 +72,9 @@ async function api<T>(method: string, path: string, body?: unknown, ok: number[]
 async function setup(): Promise<void> {
   // The caller (the owner's token) becomes the org's first owner.
   if ((await api("GET", `/api/v3/orgs/${ORG}`, undefined, [200, 404])).status === 404) {
-    await api("POST", "/api/v3/admin/organizations", { login: ORG });
+    // A fine-grained token can't make an organization (403), and the site makes no other kind.
+    if ((await api("POST", "/api/v3/admin/organizations", { login: ORG }, [200, 201, 403])).status === 403)
+      throw new Error(`OWNER_TOKEN is fine-grained, so the owner makes the org: ${HOST}/organizations/new, login ${ORG}; then run setup again`);
     say(`org ${ORG}: made, the owner its first owner`);
   } else say(`org ${ORG}: exists`);
   for (const r of REPOS) {
@@ -86,11 +88,19 @@ async function setup(): Promise<void> {
     if (v3.private !== r.private) throw new Error(`${ORG}/${r.name} isn't ${visibility}`);
   }
   // A fresh token each setup: made with the agent, or a revoke and restore when it exists.
-  const made = await api<{ login: string; token?: string }>("POST", `/api/v3/orgs/${ORG}/agents`, { name: "mirror", display_name: "Mirror of the local primaries" }, [201, 409, 422]);
+  const made = await api<{ login: string; token?: string }>("POST", `/api/v3/orgs/${ORG}/agents`, { name: "mirror", display_name: "Mirror of the local primaries" }, [201, 403, 409, 422]);
   let login: string;
   let token: string | undefined;
   if (made.status === 201) ({ login, token } = made.json);
-  else {
+  else if (made.status === 403) {
+    // A fine-grained OWNER_TOKEN can't make or restore an agent: the owner made it on the org's
+    // Agents page and saved its token in githost.ai-mirror.env. Use it once it proves to be the agent's.
+    login = `${ORG}/mirror`;
+    token = envValue(join(SECRETS, "githost.ai-mirror.env"), "GITHOST_MIRROR_TOKEN");
+    const r = await fetch(`${API}/api/me`, { headers: { authorization: `Bearer ${token ?? ""}` } });
+    const me = r.ok ? ((await r.json()) as { login?: string }).login : undefined;
+    if (me !== login) throw new Error(`OWNER_TOKEN is fine-grained, so the owner makes the agent: ${HOST}/orgs/${ORG}/agents?new=1, name mirror, its token saved as GITHOST_MIRROR_TOKEN in githost.ai-mirror.env; then run setup again`);
+  } else {
     await api("POST", `/api/v3/agents/${ORG}/mirror/revoke`);
     ({ login, token } = (await api<{ login: string; token?: string }>("POST", `/api/v3/agents/${ORG}/mirror/restore`)).json);
   }
