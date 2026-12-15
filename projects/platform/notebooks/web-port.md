@@ -566,6 +566,18 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
     It reads right, with two orphaned doc comments. plat-git agents-everyone-2 was also merged before
     review. Its admin agents list shows bare names, where main showed joined, "In N repositories" and
     revoked. platform-lead asked plat-git to fill them in or narrow admin-principals back (-3/-4).
+  - /42 merged (673d95ed0) with port-review's nit: the ref log's Who column and the restore confirm
+    read "builder-1" (Who saidFor), as main. organizations/new was ported by someone else
+    (2c8d8381c), so PENDING_PAGES holds only /compare, which waits for main's compare (65fe8252a,
+    one diff budget and compare's states) to be synced into project/platform.
+  - /46 merged (abd2bf107), rev-authority W1: readRepo answered an old name's redirect before repo
+    was asked, so a stranger to a renamed private repository learned its new name. Repo answers
+    first now, as REST's getRepo does. The stand-in directory has old-atlas (301 for ada) and
+    hopper/secret-diary (404 for ada and signed-out). Any new name-to-something answer must ask the
+    resource's owner before it says anything about the name.
+  - Reviews: web-account/16 and /17 (org description in the profile card; the mark tops out with the
+    name on phones), plat-git agent-facts-1 (agents' joined and revoked in the directory;
+    admin-principals narrowed to the counts). All approved.
   - The "axe" sweep's failures are mostly pages that fail to render, not axe findings: its h1 check
     reports "Page not found" or "Something went wrong". Branches and Tags were the stand-in missing
     /refs/kept, fixed by plat-actors' stand-in-kept-1. Read the sweep's h1 lines before chasing axe.
