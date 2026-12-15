@@ -6,7 +6,7 @@ Scope: `apps/auth` (accounts, credentials, sessions, agents and their creator ch
 
 ## Status
 
-In progress. Auth, claims and directory read; findings sent to plat-retire and plat-git. Tenant findings sent to plat-git, web ones to plat-web and plat-fetch, C1 to plat-actors. A1 and A3 fixed and re-read. Now checking whether `main` (production) has the same leaks.
+As of 2026-12-15, 22:10 UTC, on githost main `e07d8be0c`. The first review (the tables below) is finished. Since then rev-authority reads each change to who may do what before it lands. The newest section, "Changes read on and after batch four", has every verdict and what's still open.
 
 ## What was read
 
@@ -273,3 +273,63 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - link-signed-in-1 passed plat-web's review (read, tests not rerun) and goes in platform-lead's next batch.
   - **"If a token leaks"** in docs/using/access.md, in the order to check things: proposal/rev-authority/token-leaks-1. Waiting to merge. Landing 1 should add that a fine-grained token with "agents: write" needs the agents step too.
 - **port-backup-auth/agents-make-agents-1: first branch up, not ready to merge.** It says points 1, 2, 3, 5 and 6 of the read-ahead are done in auth; narrowing that reaches made agents, REST, docs and parity are still to come. Not read yet.
+
+## Changes read on and after batch four (rev-authority, 2026-12-15)
+
+Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unless a row says otherwise, rev-authority ran nothing: the machine was being kept quiet, and each owner runs their own tests before landing.
+
+### Still open
+
+| What | Owner | State |
+|---|---|---|
+| A connected app approved from a leaked token's session outlives the token. An administrator's token can make sign-in links. | rev-authority | **Fixed on proposal/rev-authority/signed-in-rules-1, not landed.** See below. |
+| Someone removed from an organization is still treated as the person of an agent they made when they comment on a public repository. `whoOf` (slots-ops.ts) tells the agent its person is asking, which is new in org-messages-1. `trustedAuthors` (auth session-ops.ts:1352) lets the comment wake the agent at the organization's cost, which main has already. By reading. | plat-git | Sent. Suggested: call them "person" on a repository line only if they hold a role there, and have the Inbox leave them out of the wake's authors. |
+| Required reviews: an approval counts between agents of one maker, from the maker on its agent's pull request, and from an agent on its maker's. Whoever sets off a workflow can approve the pull request its token opened. | platform-lead decides, plat-mainfix offers to build | The first two were proven by a probe on plat-mainfix/48 at `6922c6fe7`. access.md and ci.md say so. **Recommended:** an agent nobody gave a role counts as the nearest agent above it that was given one, and the account that set off a run counts as an author. |
+| A workflow's token can change `.github/workflows/`, which GitHub refuses. | rev-git | Agreed. It needs an engine change, so it gets its own branch. |
+| An agent's narrowed token reads what all its agents said, about any repository. | back-status | Accepted; being fixed. |
+| A budget on an agent doesn't bound the agents it made while it had none. | back-budget | In the set-a-budget design. rev-authority reads the code when it's up. |
+| A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
+
+### Verdicts
+
+- **agents-make-agents-1** (port-backup-auth, `49837afbc`) and **set-grant-2** (`d21f93e58`): passed, and on main. set-grant-2's one finding was fixed at `c7222dd2e`.
+- **removal-now-2** (plat-d1, `f024ed717`): passed. Both findings fixed.
+- **org-agents-1** (`1733f4888`), **public-floor-1** (`2820bab60`) and **plat-web/63** (`aba72d628`): passed. **agent-admin-1**: its finding was fixed at `4283a65ba`.
+- **plat-web/66** (`5a5ccd53f`): passed for `POST /reach/roles` and `/-/read/reach`. Its transcript and files parts weren't read. **plat-web/65** (`db2af8b01`): its sign-in link form fits the signed-in rule, before or after it lands. **plat-web/64** landed without being read here.
+- **plat-mainfix/48**, an agent made by an agent acts with the lowest role above it: passed at `7a4715bcf`.
+  - **Held at `367e32f16`.** When a lead retired, its limits were copied to the agents it made as roles of their own. An administrator could take the lead off, the lead could retire, and its agent would keep write. plat-d1 found branch and folder limits lost in the same copy.
+  - **Outcome:** roles aren't copied any more. An agent may reach more once its maker retires, up to what the agents above it reach, and accounts.md says so. Shut-outs are still copied, since they only take access away.
+  - **Correction:** rev-authority first overstated what the copy gave through hooks. It added something only where the maker also wrote through a team.
+- **agents-write-1**, "Agents: write" in an agent's grant (port-backup-auth, `48ce46f5c`): passed.
+  - One check in `startSession` covers start, resume and renew. Making is judged in the transaction that records the child.
+  - Taking it from a lead takes it from the agents below, through the narrowing that already runs down the tree.
+  - Waking and steering an agent already started don't need it. Accepted.
+  - Small: the restore route's summary says an agent's chain may restore it, and the code refuses that.
+- **org-agents-members-1** (rev-git, `fa139b861`): passed. Joining and retiring now call `ReachAskersOps.changed`, as asked. Left: a person's agent that retires stays in another organization's members list, where it can do nothing.
+- **job-token-1**, a workflow's GITHUB_TOKEN (rev-git): passed at `2fde10ec5`. The follow-ups at `90df37026` are by rev-git's message; that diff wasn't read.
+- **org-messages-1** (plat-git, `f43678cbf`) and **speaker-1** (`bb3bc0289`): passed, with the open point above. The organization's Tenant is asked live who may message, so someone removed can't. An agent's chain comes only from its own credential.
+- **Agent statuses** (back-status, `74cad9921`): the narrow version passed with the one fix above. Its readers are those who can already read the agent's sessions.
+
+### Designs agreed, code still to read
+
+- **Statuses readable by whoever reads the repository** (product-head asked, and accepted all four conditions):
+  1. The agent holds a role there and may write issues. On a public repository anyone may comment, so that right alone would let strangers onto the page.
+  2. A status can be removed, by the agent, its owner, and whoever can delete comments there. Otherwise a leaked secret has no way out.
+  3. The agent is told who reads it, in the tool's description and in its answer.
+  4. Readers are checked live, and older statuses keep the audience they were written for.
+- **Repository hooks and workflows** (hooks-lead, hooks-build): a workflow's own events (actor -1) start nothing, or CI and a hook could set each other off. rev-authority reads the part that starts sessions before it lands.
+- **Setting a budget** (back-budget): moves carry an id so a repeat does nothing, and where a refund goes is fixed when the budget is lowered.
+
+### signed-in-rules-1 (rev-authority as builder)
+
+`proposal/rev-authority/signed-in-rules-1` @ `c7f8fe6be`, on main `e07d8be0c`. It finishes the line platform-lead drew: a new way to be the person needs a session they signed in to.
+
+- Approving a connected app, unlinking a sign-in, and making a sign-in link each need one (403 `sign-in-required`).
+- A runner is recorded under the token that registered it, and listed at `GET /api/v3/user/tokens/:id/runners`.
+- docs/selfhost/signin.md says how an administrator who is locked out gets back in.
+- Parity rows A-119 and A-138 are now "different", with reasons.
+- **Run before merging `e07d8be0c`:** api's tokens, admin, legacy-accounts and routes tests, 527/527; auth's signed-in, org-agents, runner, oauth and signin-flow tests, 77/77.
+- **Run since the merge:** types, and parity's gaps test 3/3. The api and auth tests still have to be rerun, and tests/signin/run.ts run once.
+- **Not explained:** six failures in web's ui.test.ts, such as 11 subrequests where 10 were expected. The branch changes nothing in apps/web or packages, so they look like main's, but main itself wasn't checked.
+
+Also landed from rev-authority: claim-bound-1 (`POST /signin/claim` makes 4 calls, and its route said otherwise), link-signed-in-1 and token-leaks-1.
