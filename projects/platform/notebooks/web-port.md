@@ -234,3 +234,9 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   record, base role, team member counts, userOrgs role, agent tree, totals. Cursor-only paging
   replaces numbered pages on org lists, which design-head has been asked about before anything
   moves. Web's own to-dos: the renamed repo 301 on every repo page; role_name to web's role words.
+- 2026-12-15, design-head on cursor paging: the org repositories, people, teams and your-orgs lists
+  use the commit log's Previous/Next pair (lib/paging.ts Paged). The header count shows where rest
+  gives a cheap total, with no number otherwise (never a guess or a page count). Previous is hidden on
+  the first page and Next on the last, not disabled. Both keep the list's filters and search in the
+  URL. Load more is only for one-way timelines and feeds. The role label mapping is approved. Ask for
+  review when the first of the four moves (both engines, both widths).
