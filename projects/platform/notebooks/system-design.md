@@ -91,13 +91,192 @@ on-behalf-of rule; design/secrets.md).
 
 ## Paths, claims and the DAG
 
-*architect writes this section: every Worker-to-Worker and Worker-to-DO path, with the claims and issuers it
-accepts, the route-evolution rules (carrier.md), and the contract tests.*
+*architect, 2026-12-14. From the route, secret and shape inventories (program project/architecture,
+`inventory-split.md` and `inventory-shapes.md`), the DAG above, plat-record's lib.md and plat-pack's
+repo-packs.md.*
+
+### Every edge
+
+A **call** is a Service binding to the callee's WorkerEntrypoint, or a cross-script DO binding. Both
+are HTTP through typed clients (backend-client), never RPC. A **queue** is how a message goes against
+the DAG.
+
+| From → to | Carrier | What crosses | The callee accepts |
+|---|---|---|---|
+| router → web, git | call (service) | the public request, unchanged | nothing to check: router holds no key and adds nothing; web and git authenticate the request themselves |
+| web, api, mcp, git → auth | call (AuthService) | `POST /credentials/verify` (a token, Basic or OAuth bearer, giving a principal seal), `POST /sessions/resolve` (an opaque cookie, giving a seal), `/sessions/open\|end`; web also forwards `/signin/*` and `/oauth/*` through its checked route table | a service claim from that front, with purpose `verify`, `session`, `signin` or `oauth`. For `verify` and `resolve`, the credential is the authority |
+| web, api, mcp → AccountDomain | call (DO) | profile, tokens, sessions list, billing, agents | a service claim from that front, `on` a principal seal whose subject may act on this Account |
+| git → RepoService | call (service) | `/git/refs`, `/git/fetch` (streams the answer back), `/git/receive/start` (streams the pack in), `/git/receive/commit` | a service claim from git only, `on` a seal or `anonymous`. RepoService resolves `owner/repo` in D1 (directory.md) |
+| api, web, mcp → RepoDomain, TenantDomain, InboxDomain | call (DO), after their own D1 resolve | reads and writes; code reads through `/code/*`, which repo answers through the engine | a service claim from that front, `on` a seal or `anonymous`. Each Domain checks the seal's authority from its own rows |
+| auth → TenantDomain | call (DO) | the Account stream (deliver, with "resend from N" in the answer), construct, usage reads, listing repos for deletion | a service claim from auth, purpose `account`, `for` the account id |
+| auth → RepoDomain | call (DO) | `transfer` (retire's hand-back), if plat-retire doesn't keep the message | a service claim from auth, purpose `account` |
+| repo → EngineService, EngineDomain | call | streamed fetches, receive-pack, code reads, jobs | a **pack grant** from repo (repo-packs.md): purpose, prefixes, keys, `for`. Grant keys travel in the JSON body or as a manifest reference, never in a header (platform-lead's #5) |
+| engine Container → EngineEgress | Container outbound, intercepted | R2 reads and writes for one job or call | the pack grant the Container was handed, sent back. The Container holds nothing of its own |
+| runner → api (public) | HTTPS | job status, logs, artifacts, caches, checkout | the job token, a claim from repo with kind `job`. api verifies it with repo's public key, and the RepoDomain endpoint refuses a token whose job has ended |
+| repo → auth | **queue** `githost-account-notes`, consumed in auth | RunnerQueue's session/moved, Inbox's wake, and any settle left over | the binding: only repo produces to it (root check) |
+| engine → repo | **queue** `githost-pack-jobs`, consumed in repo | finished job reports | the binding, plus `ENGINE` service claims verified at `/packs/jobs/:id` |
+| any Worker → itself (consumer, alarm → its own DOs) | call (DO) | background work | a service claim from that Worker, `for` the principal the work is for, whose authority the Domain checks *now* (the pushed consumer acts as the pusher, and is refused if write was revoked since) |
+| web → itself, `/-/img/` | none | image-proxy URLs | web's own MAC key. web signs at render and verifies at fetch |
+
+**Bytes never pass through a DO.** A clone's pack streams engine → RepoService → git, and a push's pack
+streams git → RepoService → EngineDomain. RepoService is a stateless isolate per request that pipes
+the body, so the single-threaded Repo DO handles only plans, grants and the commit's transaction. That
+settles plat-pack's question 2 without a measurement: the body doesn't go through the DO. The price is
+one more pipe hop than if git bound engine directly. If measuring a streamed clone shows the pipe
+costs, the edge git → engine can be added without a cycle, because engine binds nothing. It starts
+without that edge, to keep git's bindings to repo alone.
+
+### Claims on a call
+
+One header carries everything a callee checks:
+`Authorization: Bearer v2.<service claim>` (lib.md's format).
+- **The service claim** is signed by the calling Worker's own Ed25519 key. It carries:
+  - `iss`: the calling Worker;
+  - `aud`: the callee Worker;
+  - `purpose`;
+  - `exp`: 60 s;
+  - `rid`;
+  - and exactly one of:
+    - `on`: the principal seal, verbatim;
+    - `anonymous`;
+    - `for`: a principal id, for background work.
+- **The principal seal** inside `on` is auth's (`iss: auth`, 60 s). The callee verifies both
+  signatures: the outer one against the issuers it accepts for this route, the inner one against auth.
+  Nesting binds the seal to the caller and the purpose, so a seal lifted from one call can't be
+  replayed by another Worker or for another purpose. It's also one header, which is what
+  `getAuthClaims` reads. *plat-record: this is `on` in the service claim, beside lib.md's `for`.*
+- **Who may issue which kind** is one table in lib's verifier:
+  - principal: auth only;
+  - job: repo only;
+  - runner (a registered runner's credential): auth only;
+  - service: any Worker;
+  - pack grant: repo only;
+  - pack-job report: engine only.
+- **Each route declares what it accepts:** `accept: { iss: [...], purpose }`, beside its subrequest
+  bound in the same exported route table. The root check reads every Worker's table and the DAG, and
+  fails in two cases:
+  - a route accepts an issuer that can't reach it (dead authority);
+  - a client calls a route that doesn't accept its Worker.
+- **Fronts cache seals per isolate,** keyed by sha256 of the credential, until 10 s before `exp`. So a
+  burst of git requests (info/refs, ls-refs, fetch) costs one auth call, and revoking a token takes
+  effect everywhere within 60 s. Callers cache their own service claims per (callee, purpose, seal)
+  the same way. plat-record measures the Ed25519 sign and verify cost per edge.
+- **Anonymous requests make no auth call.** The front signs `anonymous`, the Domain applies the
+  visibility rules, and the front sheds strangers with its rate limiter before any call.
+
+### Depth and subrequests, by construction
+
+- **A request's chain is at most four Worker invocations** (router → front → RepoService → engine),
+  against Cloudflare's 32.
+- **Every route's subrequests are a fixed number**, declared in its route table entry. Production's
+  `limits.subrequests` for each Worker is its worst route plus a margin, not Cloudflare's default of
+  10,000. A route that loops on data is refused at its limit rather than billed.
+- **This is how a violation is caught locally,** where workerd enforces nothing: each route's tests
+  run with a counting env whose bindings fail the test past the route's declared bound, and the root
+  check asserts the declared bounds against the limits.
+- **Per call, not per request:** a DO's own invocation has its own count, and so does each
+  EngineEgress call a Container makes. The Flows below count each invocation separately.
+- **At most 6 simultaneous outgoing connections per invocation** (Workers limits). EngineService reads
+  a streamed clone's ≤ 8 packs one after another, never all at once.
+
+### How a route changes shape (carrier.md, restated as rules)
+
+1. **Add fields only, and only optional ones.** A reader ignores fields it doesn't know.
+2. **Removing a field takes two deploys:** first stop reading it everywhere, then stop sending it.
+3. **A breaking change is a new route beside the old one.** The old route goes once no client of the
+   previous release calls it.
+4. **Enums are open.** A reader maps an unknown value to its "other" case and never throws on it.
+5. **An unreadable request gets 400 with a typed error body,** never a guess.
+6. **A queue consumer accepts every message shape still within the queue's retention and retry
+   window.**
+7. **Each client keeps request and response fixtures per route.** The callee's suite replays them, and
+   CI also replays the previous release's fixtures against the new callee, so a rolling deploy (caller
+   and callee on different versions) is tested before it happens.
+
+Deploys go leaves first (engine, repo, auth, the fronts, the router), so a callee is always at least as
+new as its callers. Rules 1–6 cover the reverse case a rollback creates.
 
 ## Flows
 
-*architect writes this section: clone, push, an API call, an MCP tool call, a page, and sign-in, each end to
-end with its hops, claims and subrequests.*
+*Each invocation counts its own subrequests. "≤" marks a cache that can save the call. "seal" is
+auth's principal seal. S(x, p) is a service claim from Worker x with purpose p.*
+
+### Clone (an agent, protocol v2, on githost.ai)
+
+| Request | Invocation | Calls | Subrequests | Claims |
+|---|---|---|---|---|
+| `GET /o/r.git/info/refs?service=git-upload-pack` | router | git | 1 | none |
+| | git | auth `/credentials/verify` (≤, isolate cache), RepoService `/git/refs` | ≤ 2 | S(git, verify); S(git, fetch) on seal |
+| | RepoService | D1 resolve, RepoDomain `/git/refs` | 2 | same claim, passed on |
+| `POST git-upload-pack` (ls-refs) | same shape | | git ≤ 2, repo 2 | |
+| `POST git-upload-pack` (fetch) | git | auth (cached), RepoService `/git/fetch` | ≤ 2 | S(git, fetch) on seal |
+| | RepoService | D1, RepoDomain `/git/fetch` (plan and grant), then EngineService stream or EngineDomain fetch, piped back | 3 | repo's pack grant, purpose fetch, `for` the agent |
+| | EngineService (stream plan) | ≤ 8 ranged R2 gets, one after another | ≤ 8 | grant checked |
+| | EngineDomain (engine plan) | its Container; the Container's egress reads are separate EngineEgress invocations, ≤ 2 each | 1 | grant checked, then sent back |
+
+An anonymous clone of a public repository is the same, with no auth call and `anonymous` in place of
+the seal. The router and git shed it first.
+
+### Push
+
+| Request | Invocation | Calls | Subrequests | Claims |
+|---|---|---|---|---|
+| `GET …/info/refs?service=git-receive-pack` | router, git, RepoService | as for a clone; RepoDomain prewarms the engine at most once a minute | 1; ≤ 2; 2 (+ DO: ≤ 1) | S(git, push) on seal |
+| `POST git-receive-pack` | git | auth (cached); RepoService `/git/receive/start` (pack streamed in); HookLoader (≤ 2, when the repo has push hooks); RepoService `/git/receive/commit` | ≤ 5 | S(git, push) on seal; the `receive` handle passed back |
+| | RepoService (start) | D1; RepoDomain `/git/receive/start` (authorize; Tenant `/usage/reserve`; issue the push grant); EngineDomain receive-pack with the body piped | 3 | push grant from repo, `write` its one prefix |
+| | RepoDomain (start) | the payer's TenantDomain `/usage/reserve` | 1 | S(repo, usage) for the pusher |
+| | EngineDomain | Container parses and indexes the pack and writes it to R2 through EngineEgress (one put, or one part per egress call) | 1 | grant |
+| | RepoService (commit) | RepoDomain `/git/receive/commit`: ref CAS and pack insert in one `transactionSync`, then events | 1 | the `receive` handle: a claim from repo, aud repo, naming the pack key, the reservation and the commands, so git can carry it but not forge it |
+| | RepoDomain (commit) | events queue send | 1 | |
+
+If a hook refuses, or a CAS fails, commit records the pack as garbage and releases the reservation.
+Report-status says why. Notifications, CI triggers, webhooks and search indexing follow on the events
+queue, each in its own consumer invocation with a bounded count.
+
+### An API call (`GET /repos/o/r/pulls/12` on the API host)
+
+| Invocation | Calls | Subrequests | Claims |
+|---|---|---|---|
+| api | rate limiter; auth `/credentials/verify` (≤); D1 resolve; RepoDomain `/pulls/12` | ≤ 4 | S(api, read) on seal |
+| RepoDomain | KV `rendered`, one bulk get of the body's content-hash keys; on a miss, an engine render and a KV put | ≤ 3 | pack grant (code) for the render |
+
+api maps the Domain's values to v3 JSON and Link headers. Nothing of v3 is in the Domain
+(inventory-shapes.md #1–#8).
+
+### An MCP tool call (`tools/call`, on the MCP host)
+
+| Invocation | Calls | Subrequests | Claims |
+|---|---|---|---|
+| mcp | SessionDomain (≤); auth `/credentials/verify` for the OAuth bearer (≤); D1 resolve; the tool's declared Domain calls | ≤ 2 + 1 + the tool's bound (each tool declares one, ≤ 4 today) | S(mcp, purpose of the tool) on seal |
+| each Domain | as for the API | its route's bound | |
+
+mcp calls the Domains' typed clients, never api's routes (inventory-shapes.md #4). Its 54 tools'
+in-process calls to `/api/v3` and `/api` become client calls, each counted.
+
+### A page (`/o/r/pull/12` on githost.ai)
+
+| Invocation | Calls | Subrequests | Claims |
+|---|---|---|---|
+| router | web | 1 | none |
+| web | rate limiter; for a stranger, the Cache API (a hit ends here); auth `/sessions/resolve` for the cookie (≤); D1 resolve; one composite read per Domain on the page (RepoDomain for the pull, InboxDomain for the header count) | ≤ 6 | S(web, read) on seal, or `anonymous` |
+| each Domain | its read route's bound | fixed | |
+
+Images on the page are their own requests (avatars, critter art, proxied images):
+router → web → KV `assets` (1), served with immutable cache headers. The page budget, "one call per
+Domain the page shows", is declared per page, like a route's bound.
+
+### Sign-in (GitHub as provider)
+
+| Request | Invocation | Calls | Subrequests | Claims |
+|---|---|---|---|---|
+| `GET /signin/github` | router → web → auth | auth seals the flow state (`AUTH_SEAL_KEYS`) and redirects to the provider | 1; 1; 0 | S(web, signin) |
+| `GET /signin/github/callback` | router → web → auth | the provider's token exchange and user fetch (2, external); D1 `signin` resolve; AccountDomain `/sessions/open` | 1; 1; 4 | S(web, signin); the flow state from auth's own seal |
+| first sign-in only | auth | the `join` page, then D1 `directory` create and AccountDomain create, which constructs its Tenant (auth → repo) | ≤ 3 + Account 1 | S(auth, account) |
+
+- **The session cookie is opaque.** It's `gs_<accountId>_<secret>`, so `/sessions/resolve` goes
+  straight to one Account, which compares the hash.
+- **web passes auth's `Set-Cookie` through unread.** No front ever holds the secret half, and only
+  auth can make a seal from it.
 
 ## The port
 
