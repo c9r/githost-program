@@ -240,3 +240,10 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   the first page and Next on the last, not disabled. Both keep the list's filters and search in the
   URL. Load more is only for one-way timelines and feeds. The role label mapping is approved. Ask for
   review when the first of the four moves (both engines, both widths).
+- 2026-12-15, plat-fetch on rest's gaps: base role, members_count, the role filter, and created_at,
+  role_name and permissions on list items are in rest-inbox (proposed). Waiting on Domains:
+  protected_refs, the empty repo's null default_branch, list descriptions and times with sort
+  (Tenant facts), userOrgs role, totals (members and teams only; repo lists get none, so their
+  headers show no number), the agent tree. **Web composes, over the clients, around rest's
+  getRepo:** grants[] or "hidden", plan_warnings, plan_page and `record`; the dashboard's last push,
+  ref count and open reviews; the repositories shared with an agent.
