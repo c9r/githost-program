@@ -78,8 +78,15 @@ The shape to aim for: ten lines, and nothing in them to explain. Only the spent-
 
 ## Needs from others, December 15
 
-- **Starting agents waits to land on main until a budget stops a running session** (product-head). githost.ai deploys from main, and until
-  then nothing ends two agents handing work back and forth. back-budget is building the stop. Issue events with notify and comment can land first.
+- **Starting agents waits to land on main** (product-head, lead), because githost.ai deploys from main. *(hooks-lead, December 15, after back-budget's
+  first runs of the stop.)* It waits for:
+  - back-budget's stop on main. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.50. Two cases
+    still went over ($13.00 and $20.25 on $12); fixes are written and not run.
+  - that stop run under `claude --bg`, which is how githostd starts a session. Not run yet.
+  - a session with no plugin refused at its start when the agent has a budget. Without the plugin nothing stops it, and githostd's
+    `plugin_dir` is unset by default. Proposed to back-budget; nobody has taken it yet.
+  - The stop keeps an honest agent inside its budget. It doesn't hold one that sets out to get round it, and it's close, not exact.
+- Issue events with notify and comment can land before any of that, and so can the check on starting.
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
 - **back-page reads the recorded cause,** for lines like "started when ines labeled #12".
 
