@@ -351,9 +351,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 
 - **Correction:** rev-authority agreed with closing it because ci.md promised it, and didn't ask what people would lose. lead did: an ordinary GitHub workflow can't install a package without the internet.
 - **Decided (platform-lead): open, with only `gateway.internal` intercepted.** rev-authority found no harm it allows that GitHub doesn't already live with. A job can send out what its own workflow was given.
-- **What protects the rest:** the container has no bindings; each job runs as its own user, apart from the runner's secret and the dispatch's token; a fork's pull request gets no secrets and waits for approval; 20 runs at once per repository (ci-dispatch-ops.ts:39). No cap per account was found; platform-lead wants one before sign-up opens.
+- **What protects the rest:** the container has no bindings; a fork's pull request gets no secrets and waits for approval; 20 runs at once per repository (ci-dispatch-ops.ts:39). No cap per account was found; platform-lead wants one before sign-up opens.
 - **Opening needs `GITHOST_RUNNER_NETWORK=1` too.** Where bubblewrap starts, a job has no network without it (main.rs:105, exec.rs:262).
 - **Only a live job can show:** that it can't read the runner's secret or the dispatch's token, and that 169.254.169.254 and private addresses don't answer. If one does, go back to closed: Cloudflare can deny an address range only for HTTP.
+- **Correction: separate users protect nothing in production.** rev-authority had named them as a protection. Cloudflare's docs say every process in a deployed container has root's capabilities, whatever its user (found by plat-pack). plat-md found by reading that the runner, as root, follows links in directories the job owns, so a job can probably become root anyway.
+- **The footing until one container per job is live (rev-authority's advice):** any job can read every secret of its repository. No real secrets in CI on githost.ai, ours included, and one container per job before strangers. A fork's job still gets no secrets, and the server picks the cache it writes (ci-caches-ops.ts `scopes`).
+- **plat-pack/131** (`ca8087ab6`), the open network: passed, to deploy after 130 without waiting for the live capabilities check.
+- **Jobs and agents' sessions get one shared design** (plat-md and runner-cloud, what-runs.md), read by rev-authority before it's built. Agreed so far: the engine signs a one-minute claim as each call passes, so the container never holds it.
 - **Before a job can be root (`sudo`):** one container per job, and a token for that job alone. Today registering a run with the dispatch's token answers with all the repository's secrets (ci-http.ts:402), and the token speaks for every job in the dispatch.
 
 ### Designs agreed, code still to read
