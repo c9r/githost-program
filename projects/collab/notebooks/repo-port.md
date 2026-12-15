@@ -80,11 +80,21 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - Full suite: 639 passed.
   - **R2, in review:** `proposal/collab-port/10` @ 35ba64659. Issue files notify (bbc2e66f3's rule): new @mentions only (an edit tells only whom it adds), with code spans skipped; new assignees; a new comment's issue's assignees and filer; a close or reopen's assignees and filer. It never tells the actor. A bare @name is the owner's agent of that name first. There's one record.file_changed event per issue file, and notify delivers it as a File subject. Cost 3. Full suite: 640 passed. plat-md has approved the notify shape.
   - **Teams (plat-md, 2026-12-15):** fold them into `tell` as team_mention, after everyone the file names directly, and keep the whole list within TELL_MAX (members past the cap aren't told). Ask nothing when ownerId ≠ tenantId. A failed expansion gives [] and is logged. This waits on proposal/plat-md/team-mentions-4 (expandTeams) being merged.
+  - **Board group and decision files, in review:** `proposal/collab-port/11` @ 526950f1e.
+    - GET /record/board: the issue schema's state values as columns, using the nearest schema file up the project tree.
+    - GET /record/similar.
+    - Decision files tell whom `for:` newly names, and the asker when the file is decided or gets feedback. This uses Inbox notifications instead of main's separate record_feed stream.
+    - Full suite: 642 passed.
+  - **Owed before cutover (collab-lead, 2026-12-15):**
+    - **goal_closed:** tell each assignee's confirmer (assigned_by, else the filer, else the parent's first assignee, never the assignee). For now a close tells the assignees and the filer as state_change. assigned_by needs main's soloPusher over the ref log.
+    - **`next`:** tell a column's new and old top card's assignees.
   - **Not done yet:**
-    - the board, issue schema, value counts, rename detection and similar issues (the rest of plat-web's record reads);
-    - the decision-file feed to Inboxes;
-    - `next` (a column's top card) and goal_closed's confirmer rule (state_change tells assignees and filer for now);
-    - R3's writes. **watches:** tell collab-lead before starting.
+    - value counts (GET /issues/counts);
+    - rename detection, so a renamed file keeps its number;
+    - per-project schemas on a board (cards below the page read by the page's schema);
+    - the board's assignee activity, children and last comment;
+    - team mentions (waiting on team-mentions-4);
+    - R3's writes, which are now unblocked: POST /commits is on project/platform (c55aa8b2e). **watches:** tell collab-lead before starting.
 - **web's reads from collab (plat-web, 2026-12-15), in the pull page's order:**
   - decisionsOn and answer: done in /7.
   - pullFiles and pullCommits, which need the engine.
