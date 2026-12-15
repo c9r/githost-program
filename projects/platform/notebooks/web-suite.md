@@ -69,4 +69,27 @@ Run 4 had no 429s. What fails now is the system's, each with an owner (list belo
 
 ## scripts/serve.ts
 
-It goes last. About 30 suites and scripts still start it. plat-pack has moved tests/backup; the rest are mine once the web suite lands.
+It goes last, with `acceptance:serve`; `apps/gateway` follows in a change of its own, once nothing starts or imports it. Where each starter stands (plat-webhooks, 2026-12-15):
+
+| starter | on the system |
+| --- | --- |
+| tests/web | run 5: 98 of 141 |
+| tests/signin | 38 checks pass, 2 skipped with the test that holds them named |
+| tests/billing | 28 of 28. Paying is on the pages only (platform-lead), so the JSON billing routes aren't ported |
+| scripts/stripe-check.ts | ported and typechecked; it needs a real Stripe test key, so it hasn't run |
+| tests/gh | api, repo, issue and pr ported; what fails is below |
+| tests/backup | moved (plat-pack) |
+| tests/api run, limits, fetch, plans | plat-fetch |
+| tests/ui, scripts/ui-shots.ts, tests/runner/githostd.ts, tests/serve | still to move |
+| tests/api orphans, repack-cap, reclaim, forks-gc, engine-size, settle | retired with serve.ts; the parity notebook will say which system test holds each behavior, or that none does |
+
+**The gh suite's failures are the system's:**
+- An agent creating a private repository gets 404 and can't read it, though it's created (rev-git).
+- An agent's `--auto` into a merge queue enters the queue, then never lands. The group is built in 37 ms, but no CI is dispatched for it: `dispatchFor` (apps/repo/src/ci/ci-dispatch-ops.ts) skips `gh-readonly-queue/*`, and nothing makes a `merge_group` dispatch. Any queue waiting on githost's own CI stalls until its check timeout (plat-gql).
+
+**To see why a live `serve:system` is stuck,** read the object's own SQLite, read-only: `$TMPDIR/githost-system-*/workers/do/githost-repo-RepoDomain/*.sqlite`. `merge_queue_entries`, `ci_dispatches`, `ci_runs` and `actor_queue` showed in one query what the log didn't.
+
+**Seeding traps:**
+- The acceptance interface's bulk grants don't tell an agent's home Tenant, so an acceptance agent's `GET /user/repos` is empty though it can open the repository. List with a person who owns them.
+- A site administrator who creates an organization naming no owner gets one without owners.
+- A session opened with a token can't link a provider (rev-authority's link-signed-in-1). Sign the person in through an identity of their own first.
