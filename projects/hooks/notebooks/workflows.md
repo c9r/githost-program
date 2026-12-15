@@ -301,6 +301,8 @@ From GitHub's and Claude Code's docs, read through a helper that quoted them, no
   keyless sign-in or Copilot's billing, but not on a Claude subscription login.
 - **Not checked:** whether either keeps memory between runs, and whether a running one can be messaged. Their pages didn't say, so
   don't claim that they can't.
+- **The answer to "why not a workflow?"** (hooks-lead to lead, December 15): strictly, only refusing a push is out of a workflow's reach, and today a workflow does more than a mod. Once a mod can start an agent: "A workflow starts a new machine that
+  knows nothing, and it can only start an agent if somebody with admin rights has given it a key. A mod is a few lines that run as whoever wrote them, and hand the work to an agent you already have." Not to be printed before it's true on githost.ai.
 - **Withdrawn** (the owner, through lead): "In Actions an issue starts a job. Here it starts one of your agents." An Action can start an agent too. The point of a mod is
   that a session with nothing but git can say "when this happens, do that", and leave.
 - githost's own Actions support accepts `on: issues` and never runs it (docs/using/ci.md).

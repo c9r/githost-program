@@ -14,16 +14,17 @@ The reasons and the details are in notebooks/workflows.md. Where the work stands
 1. **Issues' events, with notify and comment.** hooks-build/3.
 2. **The admin gate comes out.** If you may push a file to a branch, you may push this one. `pushed` acts as whoever landed it in the same change, or any writer's code would speak as the next admin who pushes.
 3. **Every event a webhook gets,** from the same list, so neither falls behind.
-4. **Issues that are files** raise the same events as the rest.
-5. **A branch's own copy** is live for what happens on that branch.
-6. **githost's API as whoever landed the mod:** label, close, assign, request a review, merge, start a build. One of those calls **starts or wakes an agent,** which is the goal's main case. It waits on the conditions in workflows.md, "Needs from others".
+4. **githost's API as whoever landed the mod:** label, close, assign, request a review, merge, start a build. One of those calls **starts or wakes an agent,** which is the goal's main case, and the only honest answer to "why not a GitHub
+   workflow?" It waits on the conditions in workflows.md, "Needs from others". One is ours: a limit over a person's whole tree.
+5. **Issues that are files** raise the same events as the rest.
+6. **A branch's own copy** is live for what happens on that branch.
 7. **Calls to other services,** through one door githost holds (notebooks/calls-out.md), with secrets as product-head settles them.
-8. **A mod hears what another mod did,** within a small limit. It goes with 6.
+8. **A mod hears what another mod did,** within a small limit. It goes with 4.
 9. A new agent for each event; a schedule; more than one file, and imports.
 
 Beside these, hooks-watch is building **"tell me once when this finishes",** which needs no code at all.
 
-6 may move ahead of 4 and 5 if what starting an agent waits for is ready first, since it's what the goal is about.
+*(December 15: 4 moved ahead of 5 and 6, since it's what the goal is about.)*
 
 ## How we'll know
 
