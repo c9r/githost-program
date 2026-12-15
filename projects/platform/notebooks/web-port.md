@@ -54,6 +54,36 @@ of what design-head reviews, except where a URL a browser follows has to move (b
    (plat-git's edge-cache plan).
 7. **Assembly** on the one-Miniflare serve with repo and auth, then design-head's review page by page.
 
+## Decisions so far
+
+- **Shapes:** one shared package of pure shapers, `@githost/github-shapes` (plat-fetch), imported by api,
+  web and repo's webhook consumer. Web keeps its page types; where v3 has no shape (record, decisions,
+  conversations, CI internals) web renders the Domain's own types (platform-lead).
+- **Browser endpoints:** islands read under `/-/read/…`; downloads at GitHub's page paths, next to the
+  page they come from (`/<o>/<r>/raw/…`, `/<o>/<r>/archive/<ref>.zip`, `/<o>/<r>/actions/jobs/<id>/logs`,
+  `/<o>/<r>/actions/runs/<id>/logs.zip`), plain links that work without JS (design-head). Nothing on
+  the page host reaches api, locally or deployed (plat-md).
+- **Image proxy:** web serves `/-/img/<kid>.<exp>.<mac>/<url>`; markers `/-/img/-/<b64url>` are signed
+  at serve time by whoever serves HTML (web, api, mcp hold IMAGE_PROXY_KEYS; only web verifies).
+  sign.ts moves to `@githost/lib/image-proxy`, target.ts to `@githost/lib/public-address` (plat-record,
+  with its four review points: CryptoKey from workers-types, no `as` on parsed JSON, console.error once
+  for a malformed ring; extensions stay `.ts`).
+- **Identity:** verify at the cookie's Account (`verifiable()` picks it), aud `["repo","auth"]`, page
+  view charged on the `web` bucket; verify's `viewer.siteAdmin` is display-only (platform-lead).
+  Cookies that don't verify are charged to the address (AnonLimiter); an address over its limit is
+  refused without asking auth for the period (isolate memory).
+- **Sign-in routing:** auth takes its own sign-in and OAuth paths by route; web's forward table is gone
+  (platform-lead, after VizMode). Recommended to plat-retire: auth's routes stay credential endpoints
+  that redirect to web's pages.
+- **Config:** web moves onto `workerConfig("web", …)` in the commit that switches its transport, not
+  before (platform-lead, selfhost-lead).
+
+## Landed
+
+- plat-web/1 (6e0a52b6 merge): web imports nothing from the gateway's source.
+- plat-web/2 (1c8c06d4 merge): image proxy and marker signing in web; web's UI tests on one Miniflare.
+- plat-web/3 (8f637dcc8, proposed): auth client, identity and the cookie shed, not yet wired.
+
 ## Open questions (sent 2026-12-14)
 
 - **Shapes** (platform-lead, plat-fetch, plat-git, plat-actors): repo answers its Domains' own shapes;
@@ -70,3 +100,7 @@ of what design-head reviews, except where a URL a browser follows has to move (b
 ## Log
 
 - 2026-12-14: inventory done; plan above. Starting piece 1 and 2, which need no contract.
+- 2026-12-15: pieces 1-3. The cf move had left web's UI tests on wrangler dev, which web no longer
+  installs; they now run the Build Output in one Miniflare (scripts/workers.ts). Next: the transport,
+  area by area, against repo's contract (apps/repo/src/{repo,refs,ci,releases,webhooks,tenant,inbox})
+  with fake Workers in web's tests.
