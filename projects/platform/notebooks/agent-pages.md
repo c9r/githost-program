@@ -139,13 +139,44 @@ caller name a chain. agent-chain-1 closes the hole:
 - repoGone re-sends each grantee's standing after the repository's rows go, so a purged
   repository's last grant unsources its holder at their home.
 
+### The administrators' agents list, and agents' facts in the directory (plat-git, 2026-12-15)
+
+- **Every agent, a page at a time.** The directory's `agentsPage` lists agents by `owner/name`: the
+  owners in login order, each owner's agents by its `(owner_id, name_lc)` index. It's one query
+  with no sort (checked with EXPLAIN QUERY PLAN), keyed by the last row's `owner/name` lowered.
+  Retired agents are left out, as Settings › Agents leaves them. A site administrator's /agents
+  reads it in the same directory batch as the people, so the page is 1 call.
+- **When an agent joined and whether it's revoked.** These are directory columns (migration
+  0007-agent-facts). putAgent stamps `created_at` at creation, and a rename keeps it. Revocation
+  rides the mark auth already sends the owner's Account on every revoke, restore and retire
+  (PUT /agents/listed): `markAgent` writes the whole mark, ordered by the mark's time through
+  `mark_at`, so a late older mark is a no-op and a retry writes the same. Still 1 subrequest. A
+  revoked agent isn't assignable.
+- **What went wrong on the way.** Marking a retired agent as `revoked` was wrong twice over:
+  retirement can't be undone, and a revoked agent that isn't retired read as live. Carrying the
+  real flag fixed both. Adding `created_at` to agent rows also broke packages/rest's naming batch,
+  which told repositories from agents by that column; it now uses `login_v`. Rows told apart by
+  their columns are fragile, so check every reader when a shared row type grows a column.
+
+### A person's public grants elsewhere (person-repos-2, plat-git, 2026-12-15)
+
+- A `granted` views item carries `public`, and the home keeps it in received_grants (views 0007).
+  A `repo/visibility` at the granting Tenant re-sends `granted` for each of that repository's
+  direct grants: one outbox item each, in ingest's transaction.
+- GET /views/repos shows a person's grants elsewhere to anyone signed in when they're public,
+  and all of them only to the person and their agents. Web still re-checks each row against
+  what its viewer reads.
+- **Decided:** a private collaboration elsewhere stays hidden from others, even from someone who
+  reads that repository, as on GitHub. Showing it would mean reading every granting Tenant for
+  each viewer, which isn't bounded.
+
 ## Not done
 
 - **No backfill.** There are no deployed users, and serves start fresh.
 - **A deeper creator chain:** (b)'s roles and the people list's `limited_by` rank only the agent's
   owner. GET /reach/role still applies every link.
-- **person-repos:** designed and sent to platform-lead. received_grants already holds people's
-  direct grants elsewhere. Repositories through org membership would need a fan-out, so they're
-  left to the org's page. The viewer filter can't be applied to grants at other Tenants from the
-  home: the proposal shows those only to the person and their agents, with visibility carried in
-  `granted` as a possible follow-up.
+- **Repositories through org membership** on a person's tab would need a fan-out, so they're left
+  to the org's page.
+- **An agent's repository count on the administrators' list** (gap admin-principals, narrowed to
+  that): an agent's reach is its home's. One call per agent isn't bounded, and the directory
+  doesn't hold it.
