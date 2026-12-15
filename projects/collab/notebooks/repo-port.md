@@ -4,8 +4,8 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
 
 ## Where each aspect stands (collab-port keeps this current)
 
-- **issues:** types, migration, -sql.ts and -ops.ts in progress (stage 1). Routes, messages and client wait on the shell.
-- **pulls:** types, migration, -sql.ts and -ops.ts in progress (stage 1). Same.
+- **issues:** types, migration, -sql.ts, -ops.ts and tests proposed on githost `proposal/collab-port/1` (2026-12-14), for plat-actors' review. Routes, messages and client wait on the shell.
+- **pulls:** the same, in the same proposal. The merge gate, auto-merge and the queue are the merge aspect's (next stage); `recordMerged` is pulls' half of a merge.
 - **merge, queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
 
 ## Destructive writes in the old aspects (collab-port, 2026-12-14)
@@ -47,7 +47,7 @@ Every write in apps/gateway's issues, pulls, conversations, repo/record*, decisi
 
 **watches and overlap:** a person's watch deleted (`watches`, `watch_globs`) is a setting; the port keeps the prior row as a version. Overlap's deletes are derived state, recomputed from pushes.
 
-**Who may restore** (each aspect's own policy): whoever may make the change may restore its prior version (the comment's author or a maintainer for a comment, triage for labels and assignees, the reviewer for their own pending review, maintain for a dismissal).
+**Who may restore** (each aspect's own policy, as built in stage 1): whoever may make the change may restore its prior version (the comment's author or a maintainer for a comment, triage for labels and assignees, the reviewer for their own pending review, write for a dismissal, as dismissing needs).
 
 ## What we start from
 
@@ -128,3 +128,26 @@ githost's line "every change can be undone, so agents act without asking" is a r
 Settled with platform-lead, 2026-12-14:
 - **Window:** 90 days everywhere, `RESTORE_WINDOW_DAYS` from @githost/lib. Kept rows count in the payer's usage.
 - **Shape:** each aspect keeps its own versions table, in its own migrations: append-only rows of {thing id, version, prior value, actor, reason, at, keptUntil}. A restore writes a new version and never rewrites history. A lib helper (plat-record's, designed with collab's port worker and plat-actors) does the bounded, alarm-driven retention sweep and the restore bookkeeping. It's a convention and one helper, not a framework. plat-record's proposal: design/lib.md "Versions" on project/platform (`<aspect>_versions {thing_id, version, prior, bytes, actor, reason, at, kept_until}`; recordVersion in the change's transaction, listVersions, readVersion, sweepVersions). The port worker reads it before designing tables and tells plat-record if it doesn't fit.
+
+## Stage 1 decisions (collab-port, 2026-12-14)
+
+- **The issues aspect owns the number sequence** (`issue_numbers`, AUTOINCREMENT, kind issue/pull/file, and an issue file's path). Every pull request is an issue row (its issue part), and every number names something the issues aspect can show, so the owner of the issue rows owns the counter. Pulls and conversations call `IssuesSql.allocateNumber` in their own transaction. Within one Domain that's a direct import of the layer file, as backend-aspect allows; no client is needed.
+- **Ops take the route's can() answer** (`Issues.Acting`: actor, role, relation) instead of calling can() themselves. This departs from backend-ops. can() is async, and awaiting it inside an op would split the check from the transaction. The route calls can() once with the token action (issues:write, pulls:review, …), and the op decides the per-field rules from the role, inside one `transactionSync`. Mentions also arrive resolved to account ids, because logins resolve through the directory.
+- **Tombstones, not versions, for deletes with unbounded dependents:** labels, milestones and comments. The tombstone has a version row recording the delete, and `purgeTombstones` is a bounded page per alarm. Agreed with plat-record, who is adding it to lib.md as guidance.
+- **thing_id per field family:** `issue/<n>/{title,body,state,lock,labels,assignees,milestone}`, `comment/<id>`, `label/<id>`, `milestone/<n>`, `review/<id>`, `review-comment/<id>`, `thread/<rootId>`, `pending/<id>`, `pull/<n>/{base,draft,reviewers}`. A restore goes through the same rules as the change it undoes.
+- **Pending reviews keep their own tables** (the gateway's reason: nothing else can read a draft). Ids come from `pull_sequences`, shared with submitted reviews and comments, so ids survive submission, as on GitHub.
+- **Review comments have their own id space** apart from issue comments, as on GitHub. The gateway shared one table.
+- **Behavior changes from the gateway, on purpose:**
+  - A locked conversation takes comments from write access up. The gateway refused everyone; GitHub allows collaborators.
+  - A pull whose only review was dismissed reads reviewState `none`.
+  - A review of an older head never decides the current one.
+- **Turn-taking (waiting-on)** reads review comments, reviews and pushes from pulls, and issue comments through IssuesSql. Neither aspect reads the other's tables.
+- **Open with plat-actors:**
+  - How a version's `bytes` reach the payer's usage. Ops call recordVersion but have no usage hand-off yet.
+  - Who calls sweepVersions and purgeTombstones from the alarm.
+  - The `label` and `milestone` subject kinds added to Events.
+
+## Next (stage 2, proposed)
+
+- Routes, messages and the typed client for issues and pulls, once plat-actors settles routes. Each page read is shaped with plat-web: issue, pull and triage lists, each one read.
+- The merge aspect: the gate (protection, code owners, required checks), mergeability kept current, merge, auto-merge, and the merge queue.
