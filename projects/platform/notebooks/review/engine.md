@@ -611,5 +611,6 @@ does hold a caller's role for reads, for up to a minute, and the Tenant tells it
 changes (apps/repo/src/repo/can.ts, REACH_TTL_MS); writes always ask. And system-design.md says a fetch's
 pack is stored before it's sent; the engine now streams it (apps/engine/src/packstore.ts, validPackKey).
 
-sh-sysdog/4: passed by reading. platform-lead asked sh-sysdog to add the delete of waiting `ci/dispatch`
-messages, and gave plat-actors the step that can make 13 calls and declares 9.
+sh-sysdog/4: passed by reading, again at e7480efcc, which replaces the waiting `ci/dispatch` message instead of
+adding one beside it. One that threw stays for its backoff, so the bound is one waiting and one failed. Without
+that, the full-size copy took 6.5 minutes to drain 13,453 messages (sh-sysdog). platform-lead gave plat-actors the step that can make 13 calls and declares 9.
