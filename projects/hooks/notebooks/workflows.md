@@ -122,6 +122,11 @@ The shape to aim for: ten lines, and nothing in them to explain. Issue events th
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
 - **back-page reads the recorded cause,** for lines like "started when ines labeled #12".
 
+**Who counts as a writer, before a hook can start an agent** (rev-authority, reading hooks-build/3; hooks-lead agrees, December 15).
+`writer` on an event is the role alone. A token or an agent's grant limited to `issues: write` therefore counts as a writer when its
+account has a write role. That's harmless for hearing an event, but a leaked issues-only token could set an agent going. Use the role
+and `Acting.pushes` together, since `pushes` says whether the credential itself can push.
+
 ## What it won't do, to be said plainly
 
 - **githost starts the session, and a machine you registered runs it** (docs/api/runners.md), on your Claude login. No webhook and no

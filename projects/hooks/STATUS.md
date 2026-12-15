@@ -5,7 +5,7 @@
 **Goal, new today:** an agent writes a workflow in a file, and githost starts an agent when something happens, such as an issue changing.
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
-**Now:** designed in notebooks/workflows.md. hooks-build is building it. The spent-budget check is ready to land. Hooks that notify and comment when an issue changes are written and being tested. Nothing is landed yet. Starting agents waits for back-budget's stop to be on main and seen working.
+**Now:** designed in notebooks/workflows.md. hooks-build is building it. The spent-budget check (proposal/hooks-build/2) is approved and with platform-lead for the next deploy. Hooks that notify and comment when an issue changes (proposal/hooks-build/3, at 8d07bf369) have passed my read and rev-authority's, and wait on the engine's and repository's whole suites. Next is the same events from issue files. Nothing is landed yet. Starting agents waits for back-budget's stop to be on main and seen working.
 
 **Order:** build and land; someone who didn't build it attacks it; an agent with only the docs writes one; then githost.ai, with a real session on a real runner.
 
