@@ -133,3 +133,15 @@ needed one.
 `/reads/reviews?repoId=` no longer reads the reader's own sources. It reads the repository's own Tenant, which costs 2 calls: the directory's `repo_tenants` row, then the Tenant's `/feed/pull`. It reads on the reader's seal, or on an anonymous claim for a stranger, so the Tenant ranks whoever reads. Before this, a reader who reached a repository only because it was public got a false empty, because the merged read never had that Tenant among their sources. The answer's cursor is the merged reads' own (`c1.`), with one source. The issue-search-reach gap is gone.
 
 What didn't hold: web's mock review entries didn't carry the Listed fields that the qualifier phases added. Search then read `createdAt` from an entry that lacked it, and /search?type=issues returned a 500. The mock now fills those fields by default. When an entry type grows, update the mock in the same change.
+
+## Code and commit search on the port (plat-retire, 2026-12-15)
+
+- **`GET /api/v3/search/code`** is `packages/rest/src/search.ts`. It reads each repo: (at most 5) once, through repo's code read `search` on the caller's claim, and merges the results by score. text_matches come with the text-match media type. With several repositories, each is asked for the merged page's end, so only the first 100 merged results are served (422 past that); main asked the engine once over every segment. Each named repository is charged against the caller's core rate, as main did. A repository the caller can't read is GitHub's 422 for someone signed in, and 404 for a stranger. Rows G-440, G-444 and G-468..G-471 read same.
+- **Index status (G-441) and reindex (G-442) are declined.** GitHub serves neither; both were main's additions. The search answer says when an index is behind (`incomplete_results`, `unindexed`), and the index follows pushes on its own.
+- **Commit search** keeps the default branch's history in the Repo's search aspect (search 0002: `commit_index`, `commits_fts` over messages, `commit_walk`). It follows main's walk (`addCommitPage`):
+  - `packs/commits` reads one engine `log` page of 500 from the frontier, with the indexed tip hidden;
+  - the next frontier is the old one plus the new commits' parents, less everything indexed;
+  - a push walks only its new commits;
+  - a failed step keeps its place and is retried after 5 minutes.
+- **Messages and signatures are stored, unlike main.** Main kept a contentless FTS and read display data from git with one engine call a page. Storing them makes a result page a single SQL read with no call, at the cost of about 1 KB a commit in the Repo's storage.
+- **The `searchCommits` code action** parses GitHub's qualifiers in `search/commits-query.ts`: author/committer name and email, `author:` and `committer:` (name or email), dates with > >= < <= and a..b, merge:, hash:, parent: and tree:. It sorts by score or by a date. rest and api serve `/search/commits` with the same repo: scoping as code search, and the repository's Commits search page reads the action directly. That closed the `code-search` gap.

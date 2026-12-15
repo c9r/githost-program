@@ -202,3 +202,12 @@ On `proposal/plat-retire/search-leaf-1`.
 - **The exact name** follows the Tenant tiers' rule (the lowercased name equals the query's words), so both sides agree on what's exact.
 - **The tree** is `POST /rank/search` in repo's service scope, on repo's anonymous `rank` seal, since stores hold public rows only. A node takes a store range: ≤ 8 stores, one batch each, else ≤ 8 children over `ports.self`. A failed store or child is left out and the answer marked incomplete. The split is untested until a second store binding exists.
 - **Step 3** calls `searchFacts` (the root) from `/reads/search` with `rank=bm25`, merges the reader's private rows, and rescores them with the same statistics.
+
+## Step 3, the reads and the page: as built (plat-retire, 2026-12-15)
+
+Merged with `search-rank-1`.
+
+- **`/reads/search?rank=bm25[&sort=updated]`** makes one RankClient call, in parallel with the reader's own merged page (at most 100 non-public matches). It scores both sides with the tree's summed statistics. Where a row is on both sides, the reader's entry wins. Pages are offsets (`r<n>`). The total is the facts' count plus the reader's non-public matches, capped. The route is bounded at 5 subrequests.
+- **Rows carry their entry.** Facts 0004 adds `entry`: owner, parent, updated, last push, refs and open pulls. It's kept only while the row is public, like the description, so a ranked row renders with no further read. Tenant-facts 0002 restarts the backfill to fill it in.
+- **The restart needs a wake.** Restarting a backfill from SQL queued nothing, so an idle Tenant never wrote its entries (plat-git's must-fix). `FactsOps.resume` now queues the write from `TenantDomain.initContext` when a store is set and a backfill is pending. A test migrates a Tenant that had already written and lets it wake with no event; its rows get their entries.
+- **web**'s search sends `rank=bm25`, and `sort:updated` in the query maps to `sort=updated`. The `search-ranking` gap is closed.
