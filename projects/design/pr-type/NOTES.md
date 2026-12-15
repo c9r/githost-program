@@ -296,3 +296,19 @@ workers/runtime-apis/rpc, durable-objects/best-practices (rules, stubs, automati
   budget.ts stays the local check.
 - RPC cancellation: when the caller's context ends, the callee's RPC context is canceled too. A
   page read has nothing to keep past the response, so this needs no handling.
+
+## New issue with no issues folder (pr-type, 2026-12-14)
+
+What I found tracing it, before checking it on a real page:
+- `repo.record` (RepoDetail) is the engine's `githost` flag in record_summary, and since projects
+  are found by convention it's true for every repository that has a branch. It no longer means
+  ".githost/ exists". New issue still gates on it, which now only skips an empty repository's read.
+- The engine's summary has `issues: null` when the repository holds no project. So New issue
+  offers a database issue there, and an issue file wherever there's a project. That's the
+  model: an issue file lives in a project's issues/.
+- Filing into a project with no issues/ folder yet works: POST …/conversations writes the file and
+  the folder comes with it in the same commit. A web check proves it on the page: start a project,
+  then file an issue into it. That landed with the Start a project follow-up.
+- Left as is: New issue's `repo.record === true` gate is harmless now (empty repositories get a
+  database issue, as before) but misnamed. It goes when web's record names are renamed after
+  collab's API, and it can go with plat-web's typed page reads.
