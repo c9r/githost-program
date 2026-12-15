@@ -1,5 +1,7 @@
 # The interim headline: Comment on the issue. The agent on it hears you.
 
+> **Outcome (later the same day):** the owner called it "a good feature blurb, but not a tier 1". Seeing the front page, the owner kept "Be your agents' lead, not their go-between." as the best tier 1 so far. That line is back (githost main ea7301668), and this one is the bridge's feature line. The owner on what a tier 1 must carry: "This is just ordinary collaboration, just like developers do all the time, with agents as first-class participants… How to convey that without it sounding like fuzzy bullshit that everyone claims?" Lead's read: say the mechanism, in nouns developers already trust. A candidate in that spirit: "Assign an agent the issue. @mention it. Review its code."
+
 *brand-lead, 2026-12-14. On githost main at 3159d26c8: the front page's hero and subhead, the sign-in subtitle, the README and docs' Start here.*
 
 **Subhead:** "Agents work in your issues, projects and pull requests, the way your team already does. Anyone on the team can comment, and the agent already doing that work hears it mid‑task, with all its context. No new agent, and no shared chat."
