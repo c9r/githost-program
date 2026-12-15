@@ -2,6 +2,53 @@
 
 collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-plan.md, "Decision", on project/platform): githost's Durable Objects are written fresh in the owner's Domain shape, beside the old classes, and cut over one at a time. Repo goes last. The projects that own Repo's aspects port their own aspects; plat-actors owns the Repo Domain's shell and contracts (settled below). The old Repo takes only safety patches. collab-record's every-repository change is the last new collab change on it (lead, 2026-12-14).
 
+## Where each aspect stands (collab-port keeps this current)
+
+- **issues:** types, migration, -sql.ts and -ops.ts in progress (stage 1). Routes, messages and client wait on the shell.
+- **pulls:** types, migration, -sql.ts and -ops.ts in progress (stage 1). Same.
+- **merge, queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
+
+## Destructive writes in the old aspects (collab-port, 2026-12-14)
+
+Every write in apps/gateway's issues, pulls, conversations, repo/record*, decisions, watches and overlap that destroys history, and how the port keeps it. "Version" means a row in the aspect's `<aspect>_versions` table (plat-record's helper, design/lib.md "Versions"), written in the change's transaction. "Tombstone" means the row stays with `deleted_at` set, and the aspect's own alarm purges it after `RESTORE_WINDOW_MS`, a bounded page at a time.
+
+**issues** (old issues/store.ts):
+| Write | Old behavior | Port |
+|---|---|---|
+| Comment edit (`editComment`, issue and review comments alike) | body overwritten; the event payload had `changes.body.from` | version `comment/<id>`, prior body |
+| Comment delete (`deleteComment`) | row and its reactions deleted | tombstone on the comment; reactions stay; version records the delete |
+| Issue title/body edit (`updateIssue`) | overwritten; `renamed` kept only the title | versions `issue/<n>/title`, `issue/<n>/body` |
+| Label removed from an issue, assignee removed | relation deleted; timeline `unlabeled`/`unassigned` | version `issue/<n>/labels` (prior label ids), `issue/<n>/assignees` (prior account ids), plus the timeline as before |
+| Milestone set or cleared on an issue | overwritten; timeline keeps it | version `issue/<n>/milestone` |
+| State close/reopen, state reason, lock | overwritten; timeline keeps each | version `issue/<n>/state` (state, reason, closed_at, closed_by), `issue/<n>/lock` |
+| Label edit (`saveLabel`: rename, color, description) | overwritten | version `label/<id>` |
+| Label delete (`deleteLabel`) | label and every issue_labels row deleted (unbounded) | tombstone the label; issue_labels rows stay, reads skip tombstoned labels; restore puts it back on every issue at once |
+| Milestone edit / delete (`deleteMilestone`) | overwritten / deleted, and every issue's milestone set NULL (unbounded) | version `milestone/<n>`; delete is a tombstone, issues keep the number, reads skip it |
+| Reaction removed (`unreact`) | row deleted | not versioned: a person's own toggle, set back by reacting again; the event log keeps it |
+
+**pulls** (old pulls/store.ts, pending.ts, threads.ts):
+| Write | Old behavior | Port |
+|---|---|---|
+| Review body edit (`editReview`) | overwritten | version `review/<id>`, prior {state, body} |
+| Review dismissal (`dismissReview`) | state set DISMISSED | version `review/<id>`; restoring brings the verdict back and recomputes the review state |
+| Stale approvals dismissed on push (`newRevision`, unless protection keeps them) | state set DISMISSED, no actor | version per dismissed review, actor NULL, reason "stale" (bounded by the pull's approvals) |
+| Requested reviewer removed (`requestReviewers`, `swapReviewer`, on submit) | relation deleted; timeline `review_request_removed` | version `pull/<n>/reviewers` |
+| Base changed (`updatePull`) | `target` overwritten; event kept `changes.base.ref.from` | version `pull/<n>/base` |
+| Draft toggled | overwritten; timeline keeps it | version `pull/<n>/draft` |
+| Pending review discarded (`deletePending`), pending comment edited/deleted | rows deleted / body overwritten; never visible to others | version `pending/<id>`, prior is the review and its comments (a person's own draft, restorable by them only) |
+| Thread resolved/unresolved (`resolveThread`) | resolved_by overwritten or cleared | version `thread/<rootId>` |
+| Head moves (`newRevision`) | revisions keep every head | already kept; nothing to add |
+
+**merge and queue** (pulls/automerge.ts, queue.ts): auto-merge disabled (the {by, method, title, message} cleared), dequeue (the queue entry deleted). Both are settings that are set back by enabling or enqueuing again; the port keeps the prior value in a version so the page can offer it (`pull/<n>/automerge`). Queue entries' state moves are the queue's working state, not history.
+
+**decisions** (repo/decisions.ts): take back (state to taken_back), reopen on push (decided_by and counts cleared), hand-off (holder and note overwritten), hops truncated past a hand-back. Each keeps its prior row in `decisions_versions` when that aspect is ported.
+
+**conversations, record and projects** (repo/record*.ts): the record tables are an index rebuilt from git; issue files and their comments are commits, kept by git's kept tips. Nothing to version. `decision_for` and `record_feed` deletes are index upkeep.
+
+**watches and overlap:** a person's watch deleted (`watches`, `watch_globs`) is a setting; the port keeps the prior row as a version. Overlap's deletes are derived state, recomputed from pushes.
+
+**Who may restore** (each aspect's own policy): whoever may make the change may restore its prior version (the comment's author or a maintainer for a comment, triage for labels and assignees, the reviewer for their own pending review, maintain for a dismissal).
+
 ## What we start from
 
 - **The patterns:** the owner's backend skills (CHARTER.md, "The backend's patterns"; `.claude/plugins/backend/skills/` in githost). Each worker reads the skills themselves before writing: backend-aspect, backend-sql, backend-routing, backend-client, backend-actor, backend-types, backend-ops. A departure is written down with a reason that beats the skill's.
