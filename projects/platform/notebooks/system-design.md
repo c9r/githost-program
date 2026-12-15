@@ -11,8 +11,7 @@ gateway in parallel, and switched in one go when unit, the battery and acceptanc
 
 | Worker | Public | Defines | Holds (secrets) | Binds |
 |---|---|---|---|---|
-| **router** | githost.ai's mixed host: pages and git | nothing | nothing | web, git; locally only, auth for auth's prefixes (the one serve on :7800, as for api and mcp); the rate limiter |
-| **web** | pages (the sign-in page `/signin`, privacy and terms included), `/-/img/` | nothing | its service key; the image-proxy MAC key | auth, repo (services and DOs); D1 `directory` and `facts` (read); KV `assets`; the rate limiter |
+| **web** | githost.ai's custom domain (and `www`'s, redirected): pages (the sign-in page `/signin`, privacy and terms included), `/-/img/`; git-shaped paths handed to git by its entry's dispatch | nothing | its service key; the image-proxy MAC key | auth, repo (services and DOs), git (service); D1 `directory` and `facts` (read); KV `assets`; the rate limiter |
 | **api** | REST (`/api/v3`, `/api/graphql`, `/api/*`) and `/acceptance/*` | nothing | its service key; the acceptance token | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **mcp** | the MCP endpoint | `SessionDomain` (MCP sessions) | its service key | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | auth (`/service/credentials/verify` only), repo |
@@ -21,9 +20,9 @@ gateway in parallel, and switched in one go when unit, the battery and acceptanc
 | **engine** | none | `EngineDomain`, `RunnerDomain`, their Containers and egress | its service key | R2 (packs, archives) |
 | **hooks** | none | nothing | nothing | HookLoader (when `hooks`), nothing else |
 
-**The DAG.** router → {web, git}; {web, api, mcp, git} → {auth, repo}; auth → repo; repo → {engine, hooks}. auth binds
+**The DAG.** web → git; {web, api, mcp, git} → {auth, repo}; auth → repo; repo → {engine, hooks}. auth binds
 nothing that binds it back, repo never calls auth, and engine and hooks call nothing in the platform. Deploys run
-from the leaves (engine and hooks, repo, auth, then the fronts, then the router), so there is no staged first deploy.
+from the leaves (engine and hooks, repo, auth, git, then web, api and mcp), so there is no staged first deploy.
 The root binding check asserts this graph and that every DO class has one defining Worker.
 
 **Why each line is where it is.**
@@ -73,13 +72,35 @@ The root binding check asserts this graph and that every DO class has one defini
     `/signin/join` and `/signin/claim`. auth serves only the authorization server's metadata;
     `oauth-protected-resource` is served by mcp and api on their hosts (plat-retire, auth-7).
   - **auth sheds for itself:** credential and IP limiting, including the random-credential rule.
-  - **One list, two uses:** the production route patterns and the local router's table come from one
+  - **One list, two uses:** the production route patterns and the local front's table come from one
     exported list, so production and the local serve (http://localhost:7800) can't drift.
-  - **`www` redirects to the apex in the router, in code and tested, not in the dashboard.** This is our
-    one departure from VizMode, which does it in its auth Worker. On our apex the router holds the
-    custom domain, so it takes `www`'s too, and auth keeps only credential paths.
-- **router** exists only because githost.ai serves pages and git on one host with infix git paths. In
-  production api and mcp have their own hostnames. Each public Worker sheds load for itself.
+  - **`www` redirects to the apex in web's entry, in code and tested, not in the dashboard.** This is our
+    one departure from VizMode, which does it in its auth Worker. On our apex web holds the custom
+    domain, so it takes `www`'s too, and auth keeps only credential paths.
+- **No router Worker (owner via lead; platform-lead decided where the dispatch goes).** Routing is a
+  plain dispatch function in the receiving Worker's entry (backend-service: the WorkerEntrypoint's
+  fetch, a switch on the path), not a Worker. A Worker is drawn around the Domains and state it owns,
+  and a router owns none, while it costs an invocation, a subrequest, latency on every request, and a
+  shared point of failure.
+  - **What routes can't do, and what the dispatch does instead:** zone routes only end a path in a
+    wildcard, so they can't split `/<owner>/<repo>` (a page) from `/<owner>/<repo>.git/info/refs` and
+    `…/git-upload-pack`/`git-receive-pack` (git). That one split is a case in web's entry dispatch.
+    Everything else needs no code: api and mcp have their own hostnames, auth's credential paths are
+    zone routes on the apex, and `www` is a case in the same entry.
+  - **web receives the apex, not git.** Page views are people waiting on first byte, and they're most
+    of the apex's requests, so they go straight to their Worker. A git request is a transfer that runs
+    for seconds, and one same-colo service hop in front of it doesn't show. web's isolates stay warm
+    from page traffic, and the dispatch runs before Astro handles anything, passing the request and
+    its body through as they are (one service call). git keeps its own hostname-free entry for that
+    call. web → git adds no cycle: git binds only auth and repo.
+  - **Each public Worker sheds for itself,** at its own entry: the credential shed (rate-limit-binding.md)
+    becomes a library function web, git, api and mcp each call once, so a request handed from web to
+    git is shed by git alone, the Worker that serves it.
+  - **Locally,** acceptance:serve has one host and port, so the serve runs a development-only front
+    that does what production's routes and hostnames do: auth's apex patterns to auth, `/api/*` and
+    `/acceptance/*` to api, `/mcp` to mcp, from the same list config/workers.ts exports for the
+    production routes. It isn't a Worker and isn't deployed, so no shipped code carries local-only
+    bindings.
 
 ## Domains, by Worker
 
@@ -134,14 +155,14 @@ the DAG.
 
 | From → to | Carrier | What crosses | The callee accepts |
 |---|---|---|---|
-| router → web, git | call (service) | the public request, unchanged | nothing to check: router holds no key and adds nothing; web and git authenticate the request themselves |
+| web → git | call (service) | a git-shaped request on the apex, unchanged, from web's entry dispatch before Astro | nothing to check: web adds nothing; git authenticates the request itself |
 | web, api, mcp, git → auth | call (AuthService) | `POST /service/credentials/verify` `{credential, aud, rid, meter}`: any raw credential (a Basic password, a bearer, a session cookie's token) to a principal seal, plus `viewer` for a session. auth routes by the token's account tail, 1 subrequest. Refusals: 401 `bad_credentials` for all, 401 `grant-expired`, 429 when the meter refuses. Also the `/service/` routes for sign-in settings, invites and identities | a service claim from that front, with purpose `verify`, `admin` or `identities`. For `verify`, the credential is the authority |
 | web → AccountDomain | call (DO) | sign-out: `DELETE /sessions/current` with the raw session token | the session token itself |
 | web, api, mcp → AccountDomain | call (DO) | profile, tokens, sessions list, billing, agents | a service claim from that front, `on` a principal seal whose subject may act on this Account |
 | git → RepoService | call (service) | `/git/refs`, `/git/fetch` (streams the answer back), `/git/receive` (streams the pack in, returns report-status) | a service claim from git only, `on` a seal or `anonymous`. RepoService resolves `owner/repo` in D1 (directory.md) |
 | api, web, mcp → RepoDomain, TenantDomain, InboxDomain | call (DO), after their own D1 resolve | reads and writes; code reads through `/code/*`, which repo answers through the engine | a service claim from that front, `on` a seal or `anonymous`. Each Domain checks the seal's authority from its own rows |
-| internet → auth (production) | Cloudflare route on the apex, outranking the router's custom domain | `/signin/*` (provider start and callback, join, claim, sign-out), `/oauth/*`, `/billing/webhook`, `/.well-known/oauth-authorization-server*` | no claim: these take a credential, a provider's code, a sealed flow state or Stripe's signature, which auth checks itself |
-| router → auth (local only) | call (service) | the same prefixes, from the one serve on :7800 | the same as the route; the router's table and the route patterns are one list |
+| internet → auth (production) | Cloudflare route on the apex, outranking web's custom domain | `/signin/*` (provider start and callback, join, claim, sign-out), `/oauth/*`, `/billing/webhook`, `/.well-known/oauth-authorization-server*` | no claim: these take a credential, a provider's code, a sealed flow state or Stripe's signature, which auth checks itself |
+| local front → auth, api, mcp (development only) | the serve's own front, not a Worker | the same prefixes and hosts, from the one serve on :7800 | the same as production; the front's table and the route patterns are one list |
 | auth → TenantDomain | call (DO) | the Account stream (deliver, with "resend from N" in the answer), construct, usage reads, listing repos for deletion | a service claim from auth, purpose `replication`, `for` the account id |
 | auth → RepoDomain, TenantDomain (admin) | call (DO) | a site admin's action on repo's state, after auth's admin route has checked the admin's Account row (`siteAdmin`) | a service claim from auth only, purpose `admin`, `for` the admin. repo checks `for` itself and accepts purpose `admin` from no other issuer |
 | auth → RepoDomain | call (DO) | `transfer` (retire's hand-back), if plat-retire doesn't keep the message | a service claim from auth, purpose `replication` |
@@ -272,7 +293,7 @@ One header carries everything a callee checks:
 
 ### Depth and subrequests, by construction
 
-- **A request's chain is at most four Worker invocations** (router → front → RepoService → engine or hooks),
+- **A request's chain is at most four Worker invocations** (web → git → RepoService → engine or hooks, on the apex's git paths),
   against Cloudflare's 32.
 - **Every route's subrequests are a fixed number**, declared in its route table entry. Production's
   `limits.subrequests` for each Worker is its worst route plus a margin, not Cloudflare's default of
@@ -299,7 +320,7 @@ One header carries everything a callee checks:
    CI also replays the previous release's fixtures against the new callee, so a rolling deploy (caller
    and callee on different versions) is tested before it happens.
 
-Deploys go leaves first (engine, repo, auth, the fronts, the router), so a callee is always at least as
+Deploys go leaves first (engine, repo, auth, git, then web, api and mcp), so a callee is always at least as
 new as its callers. Rules 1–6 cover the reverse case a rollback creates.
 
 ## Flows
@@ -311,7 +332,7 @@ auth's principal seal. S(x, p) is a service claim from Worker x with purpose p.*
 
 | Request | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|---|
-| `GET /o/r.git/info/refs?service=git-upload-pack` | router | git | 1 | none |
+| `GET /o/r.git/info/refs?service=git-upload-pack` | web (entry dispatch) | git | 1 | none |
 | | git | auth `/service/credentials/verify` (≤, isolate cache), RepoService `/git/refs` | ≤ 2 | S(git, verify); S(git, fetch) on seal |
 | | RepoService | D1 resolve, RepoDomain `/git/refs` | 2 | same claim, passed on |
 | `POST git-upload-pack` (ls-refs) | same shape | | git ≤ 2, repo 2 | |
@@ -321,13 +342,13 @@ auth's principal seal. S(x, p) is a service claim from Worker x with purpose p.*
 | | EngineDomain (engine plan) | its Container; the Container's egress reads are separate EngineEgress invocations, ≤ 2 each | 1 | grant checked, then sent back |
 
 An anonymous clone of a public repository is the same, with no auth call and `anonymous` in place of
-the seal. The router and git shed it first.
+the seal. git sheds it first.
 
 ### Push
 
 | Request | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|---|
-| `GET …/info/refs?service=git-receive-pack` | router, git, RepoService | as for a clone; RepoDomain prewarms the engine at most once a minute | 1; ≤ 2; 2 (+ DO: ≤ 1) | S(git, push) on seal |
+| `GET …/info/refs?service=git-receive-pack` | web (dispatch), git, RepoService | as for a clone; RepoDomain prewarms the engine at most once a minute | 1; ≤ 2; 2 (+ DO: ≤ 1) | S(git, push) on seal |
 | `POST git-receive-pack` | git | auth (cached); RepoService `/git/receive` (pack streamed in, report-status streamed back) | ≤ 2 | S(git, push) on seal |
 | | RepoService | D1 resolve; RepoDomain `/git/receive/start` (authorize; Tenant `/usage/reserve`; record the receive and issue the push grant); EngineDomain receive-pack with the body piped; hooks `/push` (when the repo has push hooks); RepoDomain `/git/receive/commit` | ≤ 5 | push grant from repo, `write` its one prefix |
 | | RepoDomain (start) | the payer's TenantDomain `/usage/reserve` | 1 | S(repo, usage) for the pusher |
@@ -373,24 +394,23 @@ calls to `/api/v3` (26 tools) and web's `/api` (28 tools) become client calls, e
 
 | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|
-| router | web | 1 | none |
 | web | rate limiter; for a stranger, the Cache API (a hit ends here); auth `/service/credentials/verify` for the cookie's token (≤); D1 resolve; one composite read per Domain on the page (RepoDomain for the pull, InboxDomain for the header count) | ≤ 6 | S(web, read) on seal, or `anonymous` |
 | each Domain | its read route's bound | fixed | |
 
 Images on the page are their own requests (avatars, critter art, proxied images):
-router → web → KV `assets` (1), served with immutable cache headers. The page budget, "one call per
+web → KV `assets` (1), served with immutable cache headers. The page budget, "one call per
 Domain the page shows", is declared per page, like a route's bound.
 
 ### Sign-in (GitHub as provider)
 
 | Request | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|---|
-| `GET /signin` | router → web | the sign-in page, listing providers from auth's sign-in info service route (outside the routed prefixes) | 1; ≤ 2 | S(web, sign-in) |
+| `GET /signin` | web | the sign-in page, listing providers from auth's sign-in info service route (outside the routed prefixes) | ≤ 2 | S(web, sign-in) |
 | `POST /signin/github` | auth (by route) | reads the join policy, seals the flow state (`AUTH_SEAL_KEYS`) into a cookie, redirects to the provider | 1 | none: auth's own seal |
 | `GET /signin/github/callback` | auth (by route) | the provider's token exchange and user fetch (2, external); D1 `signin` resolve; AccountDomain `/sessions/open` | 4 (5 with the first-administrator claim) | the flow state from auth's own seal |
 | first sign-in only | web's `/join` page → auth | web's join form posts to `POST /signin/join`: D1 `directory` claim, AccountDomain create (which constructs its Tenant, auth → repo), the identity in `signin`, the session | 4 | S(auth, replication) to the Tenant |
 
-- **No web, router or seal hop in production.** The browser talks to auth directly on the apex, and
+- **No web or seal hop in production.** The browser talks to auth directly on the apex, and
   auth's `Set-Cookie` is on the apex, where web reads the cookie.
 - **The redirect URIs are fixed:** `https://githost.ai/signin/{github,google}/callback` in production,
   and `http://localhost:7800/signin/{github,google}/callback` for the dev clients. The owner registers
@@ -429,7 +449,7 @@ whenever two Workers are ready. Never run a waterfall of reruns. Contract tests 
 each client keeps request and response fixtures, and the callee's tests replay them.
 
 **One switch; no waits on what a piece doesn't use (platform-lead with lead, 2026-12-15).** Lead weighed
-landing Workers on main one at a time behind the router. With no users and no data to carry, running the
+landing Workers on main one at a time behind a router. With no users and no data to carry, running the
 gateway and the Workers side by side costs more than it saves (the owner's point), so the port keeps its one
 switch on project/platform. What changed is the waiting: a piece is built on project/platform's tip and stacks
 only on what it imports, a worker rebases only on a real conflict, and each change runs the suites its files
@@ -460,7 +480,7 @@ one-Miniflare serve with every Worker. It then replaces the gateway in one switc
 | mcp | plat-record, after the library |
 | hooks (the leaf, the sandbox's JSON routes, the `hooks` flag) | plat-md |
 | web | plat-web, with design-head |
-| router, config, the serve | plat-md, with plat-pack on the serve |
+| web's entry dispatch, config, the serve and its local front | plat-md (with plat-web on web's entry), with plat-pack on the serve |
 
 ## Already built, placed
 
