@@ -124,3 +124,10 @@ Every check `main` makes on its request paths is named, with where the system ma
   - collab-port /66 (A-243, the decision-recipient rows) and /67 (main's caps);
   - plat-gql graphql-1 (GraphQL's limits back).
 - **Merging now outruns citations:** a merge that moves code breaks other rows' anchors. That is the gate working, but the re-pointing costs platform-lead time.
+- **The repoint tool:** `node scripts/parity-repoint.ts` is merged on project/platform at `0e05fc4f7`.
+  - For each row whose anchor has drifted, it moves the citation to the nearest line that holds the anchor.
+  - A row whose anchor is gone is listed and left alone, because that check has to be read again.
+  - Run it before sending a proposal that moves code, then gaps.test, then oxfmt.
+  - Tested by shifting `can.ts` ten lines: 80 rows failed, 79 were re-pointed, and the gate then passed.
+- **A-399 closed:** collab-port /68 (`1b98726d3`) caps a pull's head and base refs at 1,000 characters through the shared `within()` (422). commit_id was already a 40-hex oid, so the row's "same" now holds for every field it names. Read by rev-authority; gaps.test passes; ready to merge.
+- **Program-repo fetch (14:52–14:58 UTC):** slow, not hung. Bytes kept arriving at 2–3 MB/s into a ~1.1 GB pack. The cause is v0.10.8 over-sending to multi-branch fetches (plat-mainfix), not a rewrite: the old tips are ancestors of the new ones.
