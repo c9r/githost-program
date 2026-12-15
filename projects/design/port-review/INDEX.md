@@ -19,7 +19,9 @@ attention, never danger.
 | front, /notifications, /notifications/[id] | web-home | ac427affa | e1f3f72bd | same (signed); 3 intended changes accepted by design-head; Unread counts messages in web-home/4 (recheck) | recheck /4 | sheets/home/ |
 | /search, repo search | web-home | 3fdd0e4ce | e1f3f72bd | same visually (signed); held by design-head until issue search lands | none | sheets/search/ |
 | /settings/agents | web-account | 1f5a1e9a0 | cd3b3cf4a | same apart from (a)–(f), decided by design-head; 390 footer fix in web-account/6 (sign web on it); switches once /6 has the footer fix and the flash's "It can do whatever <agent> is granted." line | recheck /6 | sheets/settings-agents/ |
-| issues/new | web-collab | fb3f04038 | cd3b3cf4a | under review | | sheets/issues-new/ |
+| issues/new | web-collab | fb3f04038 | cd3b3cf4a | layout matches; the port falls back to the plain form (no Project, Done-when template or commit) until gap repo-record (plat-actors); recommended to design-head: hold until it closes. WebKit after the build hold | design-head: hold? | sheets/issues-new/ |
+| /pulls, /[org], issue search, Unread | web-home | 7e074572d | cd3b3cf4a | Chrome same apart from fixture data; asked web-home about /grace 404, the signed-out org page (main 404, port redirects to sign-in) and a conflicting pull in the stand-in; recommended lifting the search hold. WebKit after the build hold | web-home: 3 questions | sheets/home/ |
+| /settings/watching, /settings/tokens | web-account | cd7429c0c (/6) | cd3b3cf4a | to review after the build hold (and /settings/agents' /6 fixes) | | |
 
 ## design-head's decisions on ported pages
 - 2026-12-15, agent names: "builder-1 for ada" wherever "for <owner>" follows; "ada/builder-1" only where the name
