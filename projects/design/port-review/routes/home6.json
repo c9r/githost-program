@@ -1,0 +1,10 @@
+[
+ { "id": "home", "path": "/", "as": "ada" },
+ { "id": "activity", "path": "/activity", "as": "ada" },
+ { "id": "activity-anon", "path": "/activity", "as": "anon" },
+ { "id": "actions", "path": "{path.atlas}/actions", "as": "ada" },
+ { "id": "run-failed", "path": "{path.atlas}/actions/runs/{ci.run}", "as": "ada" },
+ { "id": "run-queued", "path": "{path.atlas}/actions/runs/{ci.queued}", "as": "ada" },
+ { "id": "job-failed", "path": "{path.atlas}/actions/jobs/{ci.job}", "as": "ada" },
+ { "id": "pulls", "path": "/pulls", "as": "ada" }
+]

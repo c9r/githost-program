@@ -27,7 +27,7 @@ Meaning accrues to it the way meaning accrues to any good mark, and githost give
 
 ## What we explored and threw away
 
-- **Clean primitives** (the moon, the bitten disc, the pinwheel, quarters, squares and plus signs) were drawn and dropped. Each could be anyone's, and the owner can't stand default-looking.
+- **Clean primitives** (the moon, the bitten disc, the pinwheel, quarters, squares and plus signs) were drawn and dropped. Each could be anyone's, and the owner has rejected the bland and generic (#58565).
 - **Literal pictures** were dropped too: the sun on a horizon, the eye, the roof over a dot, the door ajar, the bridge. Those are round 1's mistake again.
 - **The bowl and the ball** (11) was the friendliest form on the first sheet, but large it reads as a smiley or the generic "user" icon, and "holding" leans toward possession.
 - **The letterforms** (a geometric g, a gh ligature, an h arch) tie the mark to a name that may change, and they look like any dev tool.

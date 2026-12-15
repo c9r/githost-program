@@ -1,6 +1,6 @@
 # Conversation components: one factoring for issues and pull requests
 
-pr-type for design-director, 2026-12-13. Accepted by design-director on 2026-12-13, with three decisions: the outcome (named for what it decides), one Locked line on both, and Linked as a Side section. Revised the same day: shared parts composed by each page, not one shell (the owner: no toxic DRY). Step 1 waits for lead to agree the assembled note. This note is design's part of the conversations plan.
+pr-type for design-director, 2026-12-13. Accepted by design-director on 2026-12-13, with three decisions: the outcome (named for what it decides), one Locked line on both, and Linked as a Side section. Revised the same day: shared parts composed by each page, not one shell, because issue comments are files and pull request conversations live in the database, so a single shell would bend around both. lead agreed the note on 2026-12-13, and step 1 is under way. This note is design's part of the conversations plan.
 - githost-product owns the format; its assembled note is projects/product/notebooks/conversations-2026-12-13.md on project/product.
 - collab-lead owns the architecture (projects/collab/notebooks/conversations.md on project/collab).
 - platform-lead owns the index.
@@ -54,7 +54,7 @@ All of these are server-rendered Astro in `apps/web/src/components/collab/`. Non
 
 ## 2. Proposal: shared parts, composed by each page
 
-**Not toxic DRY (the owner, via lead, 2026-12-13).** Pull request conversations stay in the database; issue comments are files. So there's no single `<Conversation>` shell with slots. The parts that genuinely read the same are shared, and each page composes them in its own order. A pull request keeps what's its own (the outcome, review threads, Files) without a common shell bent around it.
+**Shared parts, not one shell.** Pull request conversations stay in the database, and issue comments are files, so a single `<Conversation>` shell with slots would have to bend around both. The parts that genuinely read the same are shared, and each page composes them in its own order. A pull request keeps what's its own (the outcome, review threads, Files) without a common shell bent around it.
 
 **The test (githost-product):** when a shared piece starts growing modes to cover both issues and pull requests, split it.
 

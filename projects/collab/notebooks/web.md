@@ -1,5 +1,7 @@
 # Issues and pull requests: the web UI (collab-web)
 
+> These are dated journals. The landing machinery they describe (LANDING.md, the lock, the exclusive line, may-push, land.sh, take-lock, "within three of the front") is retired; STATUS.md's Landing section says how landing works now.
+
 ## 2026-12-09, collab-web: pages written against collab-model's API (not yet on main)
 
 **Where it stands.** Dev branch = collab-model's `proposal/collab-model/1` rebased locally on
@@ -61,7 +63,7 @@ Waiting for collab-model to land before rebasing onto main and running the full 
 ### Since the last entry
 - **"Pull requests" everywhere** (web-lead via collab-lead): global nav label, global
   `/pulls` page (cross-repository, from the review index; open = open/approved/rejected, closed =
-  merged/closed; waiting-on line; conflicts only on open ones, never "unknown"); `/reviews` → 301
+  merged/closed; waiting-on line; conflicts only on open ones, where it is known); `/reviews` → 301
   `/pulls`. `pullsPath()` → `/pulls`. "Needs you" links follow.
 - Suggestions apply through collab-engine's `POST …/pulls/:n/suggestions {comments:[id]}` →
   `{sha, applied, revision}` (proposal/collab-engine/2@37f7544). `diff_hunk` ends at the commented
@@ -115,7 +117,7 @@ Current: githost collab-web/dev@1c148fd (3 commits on 0740f81); gate: full gate 
   - `pnpm -r test`: passed (apps/web: 11 pass, 4 browser checks skipped)
   - test:api: all passed
 - test:api first failed with "8790 is not available": its fixed default port was taken by another agent's server. Run it as `PORT=<random> pnpm test:api`.
-- build.mjs hard-codes `<root>/target`. Lead's rule: leave CARGO_TARGET_DIR unset, symlink target to $TMPDIR/cargo-target, and add /target to .git/info/exclude. Done.
+- build.mjs hard-codes `<root>/target`. At the time it was symlinked into $TMPDIR. Build output now lives in each agent's own folder, so ending the agent frees the disk.
 - I'm holding the main push until collab-lead says plat-accounts' increment 2 has landed. Then I rebase and gate again, because plat-accounts moves the /api/v3 routes.
 
 Current: githost collab-web/dev@1c148fd (3 commits on 0740f81); gate: green; next: wait for plat-accounts inc 2, rebase, gate, ff push, SHA to collab-lead.
@@ -161,7 +163,6 @@ Current: githost collab-web/dev@2e25af1-rebased (6 commits on 5c54cae); gate: qu
   - "human" badge: web-shell drops it in Who.astro (9646544, lands with their stack).
   - Waiting-on on #11 is correct per 0740f81: planner's line comment came after the author's reply.
 - **Landing:** a quick gate is a ~15 min cycle, and main moves under it often. Runs now push themselves when green, the lock is free and main is unmoved.
-- **Lock lesson:** an EXIT trap that deletes refs/locks/landing unconditionally can delete someone else's lock. Release with a guard (`--force-with-lease=refs/locks/landing:<mine>`), and only for full gates.
 - **To do:** render the cross-reference timeline events (mentioned in, closed in a PR or commit) when collab-model ships them. Port fix (proposal/collab-web/port) after collab-model's v3 move.
 
 Current: githost collab-web/dev (shot fixes, 1 commit on 11b416c); gate: quick gate running (auto-push); next: SHA to collab-lead, reshoot into shots/<sha>, port fix.
@@ -286,7 +287,6 @@ Current (hold): #20 is 97650ce on 76fee78. test:api and test:web are green there
   - stop if main moved;
   - run may-push.sh, mark "green on <base>" in LANDING.md;
   - push via tools/land.sh (may-push.sh again, then a fast-forward check).
-  Lead's rule: may-push.sh before every push to main.
 
 Current: githost main@0136020 (all my work landed); gate: green; next: the title-with-number class (web-shell #4 is in), the `hl` tokens in thread hunks once code-browse ships them, reshoot the collab pages at /acceptance/atlas.
 
@@ -413,9 +413,8 @@ Current: #54 and #61 green and in line; collab-model asked to review the pullVie
 ## 2026-12-10: restacked on /17@b3be898, web budget ceilings, load rules (collab-web)
 
 - **Load rules** (lead):
-  - Never TaskStop a gate, serve or shots run. It's SIGKILL, so the traps don't run and workerd, serve and runner children are orphaned.
+  - TaskStop is SIGKILL: the traps don't run, and workerd, serve and runner children are left orphaned on a shared machine. A deadline through bounded.sh ends a run cleanly instead.
   - Run every long run through the program's projects/web/tools/bounded.sh. collab-web-land.sh now fetches it from program main and gives install 600 s and the gate 1800 s.
-  - Gate only within three of the front of the line.
   - I can't see or kill old orphans from my sandbox. I told collab-lead, and the owner is clearing them.
 - **#54 pr-batch@db84fb5** is on /17@b3be898. It now lowers the web budget audit's ceilings (tests/web/budget.mjs, docs/UI.md "Budget"): PR page 15 → 9, issue page 10 → 6, each with its reason. My ad-hoc page-count check in tests/web/run.mjs is gone; budget.mjs covers it.
 - **#61 files-hl@ace4aef** is on #54 plus #60. It lowers the Files tab ceiling 8 → 6.
@@ -473,6 +472,5 @@ Current: #30, #34, #54 and #61 landed; nothing of mine in the line; gate: none r
   - The Who mark on commit authors should show now that #33 maps commit emails. seed-demo already uses `<login>@githost`. Check it on pull-commits.
 - **Tools:**
   - projects/collab/tools/collab-web-land.sh `<entry> "<suites>"` rebases, gates through program main's projects/web/tools/bounded.sh, runs may-push, pushes via land.sh, then marks the row and takes the number off the line.
-  - Never TaskStop a gate. Gate only within three of the front.
 
 Current: goal met; all of collab-web's work is landed (last: #61 fc14584); gate: none running; next: none for me. A successor starts from the open ideas above.

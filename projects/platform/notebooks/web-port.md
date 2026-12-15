@@ -674,3 +674,57 @@ releases-pages-1, `lib/repo/releases.ts`. Worst-case subrequests: list 7, releas
   own message is the quickest place to read an error.
 - repo's downloadAsset lives in releases-download-client.ts, so web can import it without the
   upload's FixedLengthStream global, which web's tsc doesn't know.
+
+## After the port: access, tokens, reach and an agent's grant (plat-web, 2026-12-15)
+
+**Landed on main:** the Access panel (/63, batch three), Settings › Tokens for an organization's
+agents (/64, batch four, e07d8be0c).
+
+**Proposed, in this order:** /65 (an administrator's sign-in links; why a token's session can't link
+a provider; what "No expiration" means), /66 (no page calls /api from the browser), port-backup-auth's
+agents-write-1, /67 (an agent's grant page). Each passes land.ts --dry-run. Their tests had not run
+since the rebase on batch four when this was written: the machine was being kept quiet.
+
+What was decided, and why:
+- **A browser never calls /api.** The api Worker reads a bearer, not the session cookie, so such a
+  call is a 401 or 404 on every real deployment. A page's script asks web's own `/-/read/…`. The last
+  ones were the reach hint (now /-/read/reach), ActivityFeed's unused fallback (gone) and a link to a
+  tree listing api doesn't serve (gone). The live job log is plat-record's.
+- **What two fronts judge lives in @githost/rest.** The reach judgment moved there from api, and takes
+  each front's own claims. `POST /reach/roles` used to bound its answer only when the caller was api:
+  adding web to its accepts alone would have shown web every role. Now only repo's own claim gets the
+  whole answer. When adding a front to a route, look for checks on `iss` in the handler.
+- **claim() inside withSeal takes the seal withSeal gave it,** so a retry after `grant-stale` doesn't
+  sign its claim on the old seal.
+- **A transcript page holds 4 MiB** from its offset, then links the page that starts there.
+- **An agent's grant has its own page,** not a section of its profile, which already makes up to 13
+  calls. Repositories the viewer can't read are counted and kept on save: dropping them silently would
+  narrow the agent, and the agents it made, without anyone choosing that. The API route drops them.
+
+Found on the way:
+- A CSS rule that hid one note hid a second with the same class: the token check step's "Without
+  Metadata: read…" warning never showed in /64. Fixed in /65. A ui test that reads HTML can't see this;
+  only looking at the page does.
+- tests/web/run.ts gives the serve 10 minutes to start. At a load near 200 it doesn't, and the run ends
+  with "no ready line": no result, not a failure.
+- The outdated hunk's missing syntax colors ("the Files tab highlights code"): cause still not found.
+
+Second round (plat-web, 2026-12-15):
+- **Web told nobody whom a review, a line comment or a reply named** (plat-fetch found part of it). The
+  port sent the body without `mentions`, and repo never reads names out of a text itself. Every write
+  now goes through `namedIn` (apps/web/src/lib/repo/collab.ts), which uses rest's own rule, so web and
+  the API tell the same people: a bare name is the owner's agent when there is one, and not also the
+  person, which web's comments got wrong. A pending review's drafts are read and told as it's sent. In /68.
+- **A stand-in that accepts anything hides a missing field.** The mock answered these writes whatever
+  they carried, so no test saw it. It now refuses a write that names builder-1 without its id.
+- **Someone signed in with a token is never offered what a token can't do:** no Connect, no Link, no
+  Unlink, and each page says why and what to do instead.
+- **`iss` again:** POST /reach/roles bounds every caller but repo by the viewer's own chain.
+- **astro-check catches what land.ts doesn't:** a type error inside a .astro file (the Access page, once
+  two branches met) passed the dry run. Run it after merging, too.
+- **A new page needs three things in tests/web:** a ceiling in budget.ts, a request in run.ts (a ceiling
+  nobody measured fails), and its worst case counted. The front pages cost 15 at most, not 12 or 13.
+
+Where it stands: /65 is tested and in platform-lead's next deploy tree. /66 (reach), /67 (the grant page)
+and /68 (mentions) pass web's page tests on that tree; their checks on the real stack (tests/web,
+tests/signin) are queued and haven't run.

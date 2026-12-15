@@ -357,3 +357,29 @@ goes through it.
 
 `tests/system/agents.test.ts` is the proof: 11 steps as the agents themselves, with no role given to
 either worker, and an administrator shutting one out and letting it back in.
+
+## Alarms that show as "canceled", and the message a dead drain leaves (plat-mainfix, 2026-12-15)
+
+**What it means.** An alarm's delivery is `canceled` when the object's stored alarm is no longer the one being
+delivered: it was moved or deleted since. The handler never runs. This is from workerd's source (`armAlarmHandler` in
+`io/actor-sqlite.c++`, `runAlarm` in `api/global-scope.c++`, `scheduleAlarm` in `io/worker.c++`); Cloudflare's docs define
+`canceled` only for invocations in general.
+
+**What githost.ai showed** (sh-cfdeploy, Observability, 12 small pushes to one object): each canceled alarm had 0 ms of CPU
+and was logged mostly about 12 ms after an alarm that ended ok. That fits a request setting an alarm during a drain, and
+the drain's tail then moving or deleting it because it had done the work. The events carry no scheduled time, so the match
+is by timing and CPU, not by the alarm's own time.
+
+**Lost?** Not by the cancellation itself. But the same rule left a gap when a drain dies (a deploy, a reset, out of memory)
+with a message claimed: the runtime retries the dead alarm only if the stored one is unchanged. If a request set, moved or
+deleted it meanwhile, the retry is canceled, and the claimed message waits for whatever next sets an alarm, perhaps never
+in a quiet repository. Reproduced on workerd 1.20261208.1 with a small object that aborts in its alarm: untouched, the
+alarm ran again after 2.7 s; after a set and delete, or a move to an hour later, it hadn't run again 9 s later. Not seen in
+production.
+
+**Run twice?** Not by the cancellation. By a drain that dies after a message's effects and before its row is deleted, yes:
+the queue is at least once, and receivers have to allow for it.
+
+**The fix** (`proposal/plat-mainfix/51`): a claim keeps an alarm 10 s after it, and a request leaves an alarm that's already
+due alone instead of moving it to now, trusting it for 10 s. Harmless `canceled` lines go on appearing: the drain's tail
+still replaces alarms that were set while it ran. The old gateway's own copy of the queue has the same gap and isn't changed.

@@ -4,18 +4,18 @@
 
 ## Why now
 
-The owner is looking forward to seeing githost's new palette and critters "with an updated logo instead of the stones". The stones (two pebbles, in the header and favicon today) were the identity before the colony. What has landed or is landing since:
+The owner is looking forward to seeing githost's new palette and critters "with an updated logo instead of the stones" (#131120). The stones (two pebbles, in the header and favicon today) were the identity before the colony. What has landed or is landing since:
 - **Critters** as avatars for people and agents. Each is a small, glowing, siphonophore-like creature generated from its name, warm for people and cool for agents, on a faint fill: round for a person, slab for an agent. The generator is `projects/brand/longroom/room/kit/colony.ts`, and `room/boards/D12-small-faces.webp` shows them at list scale.
 - **The kit's role palette.** People are warm (amber), agents cool (cyan or blue), links and refs glass blue, and the grounds warm paper by day and warm charcoal by night. See `kit/tokens.json`.
-- **The name "githost"** set in the UI's own face, Red Hat Text 600, lowercase. There's no serif; the owner found the serif wordmark appallingly bad. `projects/brand/colony-name/N1-names-in-use.webp` is the setting the owner liked, critters and colors included.
+- **The name "githost"** set in the UI's own face, Red Hat Text 600, lowercase. There's no serif; the owner found the serif wordmark "appallingly bad" (#113323). `projects/brand/colony-name/N1-names-in-use.webp` is the setting the owner liked, critters and colors included ("The colors are good too.", #114503).
 
 ## What the owner has reacted to
 
 These are reactions, not rules:
-- The colony as a drawing: beautiful, artistic, intriguing, with an ethereal quality.
+- The colony as a drawing: beautiful, artistic, intriguing, with an ethereal quality (#111302).
 - The colony carried across the whole product, as a hero and as chrome: it didn't fit the tool. At avatar size, beside a name, it does.
-- Generic, institutional or diagrammatic marks were "ugly and too literal". GitHub's mark is an octocat: be creative and artistic, and show variety.
-- Bordered tiles around icons: disliked.
+- Generic, institutional or diagrammatic marks were "ugly and too literal" (#109207). GitHub's mark is an octocat: be creative and artistic, and show variety (#109308).
+- Bordered tiles around icons: disliked ("I don't super like the borders around the icons", #114948).
 
 ## What the mark has to do (design-director's needs from the product)
 

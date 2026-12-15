@@ -2,6 +2,37 @@
 
 *(selfhost-lead, 2026-12-11. githost references are to main 50c603ee.)*
 
+## Where this plan stands (selfhost-lead, 2026-12-15)
+
+Everything below this section was written on 2026-12-11 for the two-Worker system that githost has
+since replaced. Read it for the reasons; the mechanics (wrangler, GHCR, releases and required stops)
+are gone. What's intended now, in order: githost.ai deployed from main at will; the owner's sitting;
+the seed, once replaced tips are closed to people who can't write; the record's move
+(notebooks/record-move.md); then docs/selfhost rewritten for `pnpm selfhost` as it is.
+
+**What our pages explain as if it were decided, and wasn't.** docs/selfhost read through for this, not
+tested. When the pages are rewritten, each is written down as missing until it's built.
+
+1. **There is no backup on the new system.** backup.md describes the old one's. First after the move,
+   since the dogfood can't retire without it.
+2. **An export restores only on the version that wrote it.** That's where the first pass stopped. A
+   backup is for the day something went wrong, and by then the instance has usually been upgraded.
+3. **A restore lets nobody back in by themselves except through a provider,** and every agent needs a
+   new token by hand. Not restoring tokens is right, since a backup shouldn't carry working
+   credentials. Leaving hundreds of agents to be re-tokened one at a time isn't.
+4. **A push over 100 MB fails.** The cap is Cloudflare's and comes with the zone's plan. Someone moving a
+   repository from GitHub meets it on their first push, and the refusal comes from the edge, so it
+   can't point them anywhere. For githost.ai, lead has recommended an Enterprise zone to the owner
+   (STATUS.md on main). Someone installing their own on a smaller plan still has the cap, so that page
+   says so plainly before they start.
+5. **Microsoft sign-in takes one tenant only** (signin.md: `common` isn't supported). First pass.
+6. **Agents need a machine of someone's.** Never a decision. runner-cloud is building the hosted one.
+
+**Decided, with the reason still good:** the first administrator comes from the claim link and never
+from being first to sign up; a new instance is invitation only until its administrator opens it;
+linking a provider takes a session signed in to with one, because a leaked token could otherwise link
+a stranger's.
+
 ## Goal
 Someone who has never seen githost follows `docs/SELFHOST.md` and ends up with their own instance on their own Cloudflare account, without asking anyone anything: one setup command, sign-in through GitHub, Google or their company's OIDC, data that survives upgrades, export and backup. Everything that can be proven without a real deploy is proven locally, on githost main with the battery passing. What only a real deploy can prove is listed, not hand-waved.
 
@@ -41,8 +72,8 @@ Someone who has never seen githost follows `docs/SELFHOST.md` and ends up with t
 14. **The command is `pnpm selfhost`,** because `pnpm setup` and `pnpm deploy` are pnpm built-ins (sh-setup, checked with pnpm 12.4).
 15. **Images:** a Container's image must be in the account's own Cloudflare registry, pinned by digest (Cloudflare docs, 2026-12-08). CI publishes to GHCR, tagged by commit SHA and release. Setup copies the image for the commit being deployed into the operator's registry over the OCI API, using wrangler's registry credentials, with no Docker. The image source is an option, for forks. This depends on the owner making the GHCR packages public, which is a reserved call.
 16. **Migrate after deploy:** each run, setup uploads a fresh SETUP_TOKEN, scoped to `/internal/setup/*`, and calls `POST /internal/setup/migrate` in a bounded loop. The route answers 404 when the token is unset.
-17. **Releases** (agreed with lead, 2026-12-11): lead tags githost releases, only on SHAs the outside battery passed, and pushes tags with its GitHub mirror. CHANGELOG.md in githost has a section per tag and flags operator actions (migrations, secret rotations, config changes). Versions are pre-1.0, and a breaking operator change bumps the minor. Publishing images publicly is the owner's call, which lead will put to them. The upgrade suite's baseline re-pins to each release.
+17. **Releases** (agreed with lead, 2026-12-11): lead tags githost releases, only on SHAs the acceptance battery passed, and pushes tags with its GitHub mirror. CHANGELOG.md in githost has a section per tag and flags operator actions (migrations, secret rotations, config changes). Versions are pre-1.0, and a breaking operator change bumps the minor. Publishing images publicly is the owner's call, which lead will put to them. The upgrade suite's baseline re-pins to each release.
 18. **The instance name is a runtime admin setting,** stored with join policy in the sign-in settings and read publicly along with `join` (and `plans`) in one read, at the cost of one Registry call. It isn't a var in githost.config.jsonc (agreed with managed-front, 2026-12-11).
 19. **Export, refined** (sh-durability, 2026-12-11): an export is paged straight out of one consistent in-object snapshot, not assembled in R2 first, with the same bounds. Restore keeps the target's access, turns webhooks off, and carries no CI secrets. **Accounts export comes next:** people, agents, orgs, teams, memberships, grants and linked identities, never secrets. The instance backup includes it, because PITR covers only 30 days on the same instance.
 20. **Decision 4 amended** (from sh-durability's notebook, decisions 5 and 6, program 12d756f). An export is paged out of a snapshot the DO copies in one transaction, not assembled in R2. Authorship on another instance is kept as text logins with no live link. To follow: the snapshot pins its packs until it finishes, its limit is measured on a large repository, and PITR becomes an admin command plus `pnpm backup` rather than a code change.
-21. **First release v0.1.0, and required stops** (agreed with lead, platform-lead and plat-tenant, 2026-12-11). Lead tags v0.1.0 on tenant step 4-expand's main commit once the outside battery passes it, then moves CHANGELOG's Unreleased under it. 4-contract deletes the Index DO class and ships in v0.2.0. The upgrade baseline re-pins to v0.1.0 in 4-contract's landing, and its rollback check expects "everything but the Index". UPGRADING.md lists required stops, starting with v0.1.0. `pnpm selfhost` records the deployed version and refuses to jump past a stop (sh-setup).
+21. **First release v0.1.0, and required stops** (agreed with lead, platform-lead and plat-tenant, 2026-12-11). Lead tags v0.1.0 on tenant step 4-expand's main commit once the acceptance battery passes it, then moves CHANGELOG's Unreleased under it. 4-contract deletes the Index DO class and ships in v0.2.0. The upgrade baseline re-pins to v0.1.0 in 4-contract's landing, and its rollback check expects "everything but the Index". UPGRADING.md lists required stops, starting with v0.1.0. `pnpm selfhost` records the deployed version and refuses to jump past a stop (sh-setup).

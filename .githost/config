@@ -1,9 +1,4 @@
 status: STATUS.md
 plan: PLAN.md
-projects: [projects/]
 branch: project/{name}
 issues: issues/
-board:
-  column: state
-  order: rank
-  columns: [todo, doing, done]

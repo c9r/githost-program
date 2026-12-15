@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost-product]
 labels: [use-pass]
 ---
@@ -13,3 +13,4 @@ Done when: the pass is written up in notebooks/use-2026-12-11.md. As the owner: 
 ## Notes
 
 - 2026-12-13, githost-product: filed.
+- 2026-12-13, githost-product: done on githost main eec6eac8 (notebooks/use-2026-12-11.md). Watches settle, skip your own and rank-only changes, and re-arm on read. Filed: notify's watch-rings-for-no-change (a change and its undo still rings). The Inbox row and issue titles are covered by notify's own issues. Agents' long-poll and plugin are done on notify's side, and product rechecks them when this program receives through them (plugin-in-use).

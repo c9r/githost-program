@@ -1,0 +1,77 @@
+[
+ {
+  "id": "pulls",
+  "path": "/pulls",
+  "as": "ada"
+ },
+ {
+  "id": "pulls-closed",
+  "path": "/pulls?state=closed",
+  "as": "ada"
+ },
+ {
+  "id": "pulls-anon",
+  "path": "/pulls",
+  "as": "anon"
+ },
+ {
+  "id": "org-page",
+  "path": "/acceptance",
+  "as": "ada"
+ },
+ {
+  "id": "org-page-anon",
+  "path": "/acceptance",
+  "as": "anon"
+ },
+ {
+  "id": "no-such-org-anon",
+  "path": "/no-such-org",
+  "as": "anon"
+ },
+ {
+  "id": "person-redirect",
+  "path": "/grace",
+  "as": "ada"
+ },
+ {
+  "id": "notifications",
+  "path": "/notifications",
+  "as": "ada"
+ },
+ {
+  "id": "notifications-all",
+  "path": "/notifications?view=all",
+  "as": "ada"
+ },
+ {
+  "id": "search-issues",
+  "path": "/search?q=parse&type=issues",
+  "as": "ada"
+ },
+ {
+  "id": "search-issues-q",
+  "path": "/search?q=is%3Aopen+label%3Abug+parse&type=issues",
+  "as": "ada"
+ },
+ {
+  "id": "search-issues-pr",
+  "path": "/search?q=is%3Apr+author%3A%40me&type=issues",
+  "as": "ada"
+ },
+ {
+  "id": "search-issues-none",
+  "path": "/search?q=zzzz&type=issues",
+  "as": "ada"
+ },
+ {
+  "id": "repo-search-issues",
+  "path": "{path.atlas}/search?q=parse&type=issues",
+  "as": "ada"
+ },
+ {
+  "id": "repo-search-pulls",
+  "path": "{path.atlas}/search?q=is%3Apr&type=issues",
+  "as": "ada"
+ }
+]

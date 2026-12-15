@@ -295,4 +295,30 @@ On githost `proposal/plat-gql/reviews-1`, after the rewrite. Each item was compa
 
 **@mentions (githost `proposal/plat-gql/graphql-mentions-1`).** The Repo tells only the ids a write gives it, and GraphQL's writes gave none, createPullRequest apart (it goes through REST's code).
 - They resolve as REST's do: one more directory call, none when the text names no one.
-- `@owner/name` also told the owner, in REST and mcp too. `candidates` keeps the owner for linking; `told` is who a write tells.
+
+## A push's overlap names; changing a pull's base (plat-gql, 2026-12-15)
+
+**Overlap lines** name who and how long ago again ("PLAN.md is also changed by scout for ines on
+scout/warm-tiles, pushed 20 min ago"), `proposal/plat-gql/overlap-names-1`. The Repo's commit still
+answers ids; RepoService names them in one directory call after the refs have moved, given at most a
+second. `POST /git/receive` declares 5 calls (was 4), 7 with both hooks calls; platform-lead agreed.
+
+**Issue files by number** work on main (issue-files-1): tests/system/mcp.test.ts passes. Writes by
+number go to the default branch, so a file living only on its project's branch should answer 404 to
+`update_issue`. That's from reading; the probe hasn't run.
+
+**Changing a pull's base (assigned; design, nothing built yet).** The Repo's PATCH /pulls/:n already
+does it; REST and GraphQL refuse. Opening it as it is would leave these, found by reading:
+- Approvals survive it, and pulls:review is judged on the base they were given on: an agent limited to
+  reviewing `dev` would have approved a merge into `main`. Plan: a new base dismisses approvals, always.
+  GitHub does so only when the base dismisses stale approvals (from a community thread, not its docs).
+- POST /pulls/versions/restore brings back a dismissed approval for anyone with write, and an old
+  base with none of PATCH's checks, its queue or its mergeability. Plan: neither can be restored.
+- An approved merge decision and auto-merge carry over. Plan: the decision reopens, and auto-merge goes
+  off unless its enabler changes the base.
+- PATCH with the base it already has takes the pull out of the merge queue. Plan: a no-op.
+- Not refused yet: the head as base, a base with no new commits, a second pull for the same head and base.
+- Required checks need nothing: they're read at the head against the new base's rule.
+
+**Then bringing a pull up to date with its base** (update-branch): MergePath's engine merge with the
+sides swapped, base into head, judged as a push to the head branch by the caller, a fork's included.

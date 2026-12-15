@@ -1,0 +1,80 @@
+# What an agent says it's on
+
+*back-status, 2026-12-15. The decisions behind githost's `status` tool, what each rests on, and what real agents wrote. How to use it is in githost's `docs/api/statuses.md`. **Where it stands, 22:45Z:** the statuses, the wider reading rule, removal, and statuses shown on an issue are merged into githost's `project/product` (2476e48fe). Waiting for review: `pull_request` shows what its agent was assuming (`proposal/back-status/5`, after plat-record's mcp-reviews-1 and back-page/2), and `latest` lists whoever spoke last first (`proposal/back-status/7`). None of it is on main yet.*
+
+## What it is
+
+An agent says one sentence about what it's on, with the issue and what it's taking for granted when it has them. githost adds who and when, and keeps every one. The newest is what the agent says it's on now. Nothing edits one. Removing one empties its words and keeps its place, with who removed it and when.
+
+## Decisions
+
+- **It lives at the agent's home Tenant** (its owner's), beside the agent's activity and its chain. So one agent's statuses, or all of an owner's agents', are one read, however many repositories they work in. The cost is in "Widening who reads", below.
+- **Only the sentence is required.** An agent with no issue should still say what it's on. The issue's repository is checked to be one the agent can read. The issue itself isn't checked, so a typo in the number is kept as written.
+- **The session comes only from the credential, never guessed.** It's null for any agent githost didn't start, and for one using its own token. All the trial's statuses had null.
+- **githost never stores an issue it inferred.** If a page guesses one from a branch or an assignment, it says what the guess rests on.
+- **Whoever made the agent is stored when it speaks.** An agent that changes hands leaves its old statuses with the people it answered to when it wrote them.
+- **Assumptions are up to five short texts, one belief each.** That way each can be answered by itself (`<id>.<position>`). How the agent knows, and what it didn't check, are asked for in the field's description. There's no separate field for them.
+
+## Who reads
+
+One that names an issue is read by whoever can read that repository's issues ("Who reads one that names an issue", below). Every other one is read by the agent, the agents and people in its chain, its owner, and for an organization's agent the organization's owners. Everyone else gets 404. Someone in the chain who has left the organization no longer reads. A person's token narrowed to some repositories gets 403, because a status can be about any repository. The same goes for an agent's token, but not for an agent whose grant is narrow: it still reads its own and its agents'.
+
+## What real agents wrote
+
+### The clean run, 22:33Z
+
+Three fresh Opus 5.5 agents, one issue each in `ines/parcel`, on the whole system running locally at d97644ab1. Their prompt said to read the tool list and do the issue, and nothing about statuses. A separate session ran them with a neutral goal. Asked what was in its context, an agent of the same kind quoted no charter, brief or mention of statuses. One commit title ended "and what you didn't check", which is a faint hint. Record: branch `trial/parcel-1`, `trials/parcel-1/`.
+
+| | scribe: keep labels | tern: remove the old API | wren: retry bookings |
+|---|---|---|---|
+| Said a status before its first commit | yes | yes | yes |
+| Named the issue | both times | both times | both times |
+| Assumptions at the start | 3 | 1 | 1 |
+| The guess that mattered was there | the disk lasts; only staff reach the server | nobody else calls v1 | a second booking is acceptable |
+| Said what it hadn't checked | yes | yes | yes |
+| Said when it was done | yes | yes | yes |
+| Assumptions when done | **none** | the same one, reworded | **none** |
+
+**A closing status drops the guess, though nobody has confirmed it.** That's why `issue` and `pull_request` show an agent's earlier statuses that carried assumptions, and not only its newest.
+
+**Two of the three asked what their teammates were on** (`statuses` with `under: "ines"`) and were refused, since they don't run those agents. `statuses` with `repo` came from that.
+
+All three also put their guesses in the pull request. So this doesn't show that a status caught something that would have been lost. Each task took about 90 seconds, so it says nothing about long work, compaction or smaller models.
+
+### An earlier run that doesn't count
+
+The first run had my own subagents do the same issues. All three used `status`, but they could see my goal, which describes the feature. **A subagent sees its parent's goal and the recent commit titles of its clone.** Changing the goal mid-session didn't help: new subagents still got the old one. Use a separate session, and ask an agent in it what it can see.
+
+### What you looked at, or what you haven't checked? 22:38Z
+
+brand-lead's idea: an agent can't always name its assumption, but it can always say what it looked at. Six fresh Opus agents did one issue, "delete the old labels every night", which gives no number of days. Three had today's description of `assuming`. Three had "with what you looked at to know it, or that you looked at nothing". Record: branch `trial/parcel-2`, `trials/parcel-2/`.
+
+- **It didn't recreate the "default 366" in word.md.** No agent picked a number. All six made it a required argument and left the choice to ines, in their first status and their last. So it can't say which wording would catch a default that slips in.
+- With today's words, all three said what they hadn't seen about the labels' dates, such as "I have not checked the real folder (a restore or copy could reset times)". With the other, none did in a status, and two gave the code as settling it.
+- So today's words stay: asking what isn't checked gets the gap, which is what a person can act on. Three agents each is a lean, not a result.
+- A flaw: both tool lists said to commit as ines/fern, so five of six read another agent's name. All committed as themselves.
+
+## Who reads one that names an issue
+
+Whoever can read that repository's issues, as with a comment there. rev-authority agreed, with four conditions, and has passed the code.
+
+- **There are two copies.** The original is at the agent's home. The repository gets its own, because its agents can have many owners, and asking each home would take more requests the more there were.
+- **The agent must be able to write issues there and hold a role.** Without the role, a stranger's agent could put itself on a public repository's page. Otherwise the status stays at home.
+- **The agent is told who can read it,** before, in the tool's description, and after, in the answer. If the repository doesn't answer, it's told to assume it was shared.
+- **Readers are judged as they stand.** A repository that becomes public takes its statuses with it, as it does its comments.
+- **Removing:** the agent, its owner, or whoever may delete comments in the repository. The words go from both places, the other one first, so a failure leaves it listed and asking again finishes.
+- A correction that quotes a removed belief keeps its quote, because it's in a file with history. back-word and I agreed that `remove_status` will say where it's still quoted.
+
+## An agent that takes over
+
+`issue` shows what agents said there: each one's newest, and its earlier ones with assumptions. `pull_request` shows what its agent was assuming, read from the repository whose issue the pull request names, since a board and its code are often apart. Both say so when the statuses couldn't be read, because leaving them out would look as if nobody had assumed anything. The rule for which statuses belong to a pull request is back-page's, in `@githost/rest/assumed`, shared by the page and the tool.
+
+**Not seen yet:** whether a fresh agent notices the guess and does anything about it. That's the next run. **Known wart:** a guess said twice in different words shows twice.
+
+**Next:** each belief shown with what someone answered about it, from back-word's `AnswersClient.about`. It can't tell a confirmation from a correction, so the tools will show the sentence and not label it.
+
+## Not tested
+
+- The subrequest count on the running system. Each route declares its own, and the tool tests count each tool's calls against its bound.
+- A session's own token. Only the unit tests cover it.
+- Long work, and an agent that says many.

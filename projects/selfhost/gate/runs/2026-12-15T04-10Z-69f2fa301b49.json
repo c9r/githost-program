@@ -1,0 +1,75 @@
+{
+  "job": "gate",
+  "event": "main",
+  "command": "pnpm install --frozen-lockfile --offline && GATE_JOBS=1 GATE_BASE=<sha~20> node scripts/gate.ts --all",
+  "sha": "69f2fa301b49",
+  "subject": "Merge remote-tracking branch origin/main into sh-deps/cf (the cf move)",
+  "started": "2026-12-15T04:10:00Z",
+  "ended": "2026-12-15T04:24:00Z",
+  "secs": null,
+  "ok": false,
+  "interrupted": "the platform restarted during api/2; suites after it did not run",
+  "steps": [
+    {
+      "name": "paths",
+      "ok": true,
+      "secs": 5
+    },
+    {
+      "name": "plugin",
+      "ok": true,
+      "secs": 3
+    },
+    {
+      "name": "brand",
+      "ok": true,
+      "secs": 2
+    },
+    {
+      "name": "fmt",
+      "ok": true,
+      "secs": 1
+    },
+    {
+      "name": "build",
+      "ok": true,
+      "secs": 16
+    },
+    {
+      "name": "cargo",
+      "ok": true,
+      "secs": 266
+    },
+    {
+      "name": "tsc",
+      "ok": true,
+      "secs": 55
+    },
+    {
+      "name": "lint",
+      "ok": true,
+      "secs": 15
+    },
+    {
+      "name": "unit",
+      "ok": false,
+      "secs": 258,
+      "lines": [
+        "apps/web test/ui.test.ts: 5 of 183 fail, all: /signin: h1 is \"You're already signed in\", expected \"Sign in\"",
+        "gateway pool: stopped by pnpm -r after web failed (unmeasured)"
+      ],
+      "owner": "sh-signin (selfhost)",
+      "cause": "060234459"
+    },
+    {
+      "name": "api/1",
+      "ok": true,
+      "secs": 177
+    }
+  ],
+  "suspects": [],
+  "load": [
+    null,
+    null
+  ]
+}

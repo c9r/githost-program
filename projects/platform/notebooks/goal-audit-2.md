@@ -12,7 +12,7 @@ The goal, as lead last set it:
 > its Tenant DO, one call per read. Nothing on a read path is a singleton except named, bounded
 > fallbacks, and nothing crosses tenants except by design (the fork-network ledger, feed copies) or
 > as a named, bounded fan-out. No limit silently truncates and denies what's allowed. It's on
-> githost main with the outside battery passing, and ARCHITECTURE.md says how it actually works.
+> githost main with the acceptance battery passing, and ARCHITECTURE.md says how it actually works.
 
 Checked against githost main at **b8a00fd5**. Paths are under `apps/gateway/src/` unless they say
 otherwise.
@@ -35,7 +35,7 @@ lines are marked **(checked)**. The battery ran in full on the same commit.
 | 4. No singleton on a read path, except named, bounded fallbacks | **Holds.** There are no fallbacks left; the Registry is the one constant-named DO, and the reads that reach it are an administrator's |
 | 5. Nothing crosses tenants except by design or a named, bounded fan-out | **Holds.** Every crossing found is a feed copy, the fork ledger, or capped by a named constant |
 | 6. No limit silently truncates and denies what's allowed | **Doesn't hold.** No role or grant is ever denied, but eight cuts hide allowed things without saying so; three issues filed |
-| 7. On main with the outside battery passing | **Holds on our stand-in:** 56 of 56, the large repository included |
+| 7. On main with the acceptance battery passing | **Holds on our stand-in:** 56 of 56, the large repository included |
 | 8. ARCHITECTURE.md says how it works | **Holds, except the events and queues section**, which plat-git rewrites after sharding (architecture-docs-drift) |
 
 ## 1. Scale at hundreds of thousands of tenants

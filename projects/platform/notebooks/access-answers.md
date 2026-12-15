@@ -35,7 +35,7 @@ What made that test mislead at first:
 
 ## A change of access holds on the next request
 
-Branch `proposal/plat-d1/removal-now-2`, in review. brand-product measured about 49 s between
+On githost main since e07d8be0c (batch four). brand-product measured about 49 s between
 removing an agent from a repository and its reads being refused.
 
 - **Cause.** The Repo holds its owner's Tenant's answer for 60 s, for reads only (row 2 of

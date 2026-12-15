@@ -270,3 +270,195 @@ claims, the row adds "· pushed by X for Y". Author and committer are claims; th
 - axe is clean on pull/11 and pull/11/commits in light and dark at 1440 and 390, after making the session
   link and the commit meta line 24px tall (target-size).
 - The changed seed changes every UI-gate frame that shows these agents (design-land's baselines).
+
+## Page reads and subrequests: what Cloudflare's docs say (pr-type, 2026-12-14)
+
+Read through cloudflare-docs before moving the Overview onto a typed page read. Sources:
+developers.cloudflare.com workers/platform/limits, workers/runtime-apis/bindings/service-bindings,
+workers/runtime-apis/rpc, durable-objects/best-practices (rules, stubs, automatic retries), the
+2026-02-11 changelog on subrequests.
+
+- Every service-binding call, RPC or `fetch`, counts as a subrequest. **A request also has a hard
+  cap of 32 Worker invocations, and each service-binding call counts toward it.** On Workers Paid
+  the subrequest limit is 10,000 by default, so for web → gateway the cap that matters is 32, and
+  it counts the whole chain: the page's own calls plus any Worker the gateway calls onward. The
+  Overview makes 11 gateway calls (ceiling 12), so 12 invocations at least. That's fine, but
+  budget.ts ceilings should stay well under 32, and one typed read instead of several is the
+  direction.
+- RPC is Cloudflare's recommended interface over HTTP for service bindings and Durable Objects
+  (compatibility date 2024-04-03 or later). An RPC call's serialized payload is capped at 32 MiB.
+  Return a ReadableStream for anything larger. A page read's payload is far under that.
+- On a DO stub, each RPC method call is its own session and a billed request. Calls on an
+  RpcTarget the method returns share that session. The runtime's automatic DO retries don't count
+  toward the subrequest limit; only the first attempt does.
+- `limits.subrequests` in the wrangler config sets a per-Worker cap, enforced only when deployed,
+  never locally. It could be a production backstop for the owner's "small, fixed number" rule.
+  budget.ts stays the local check.
+- RPC cancellation: when the caller's context ends, the callee's RPC context is canceled too. A
+  page read has nothing to keep past the response, so this needs no handling.
+
+## New issue with no issues folder (pr-type, 2026-12-14)
+
+What I found tracing it, before checking it on a real page:
+- `repo.record` (RepoDetail) is the engine's `githost` flag in record_summary, and since projects
+  are found by convention it's true for every repository that has a branch. It no longer means
+  ".githost/ exists". New issue still gates on it, which now only skips an empty repository's read.
+- The engine's summary has `issues: null` when the repository holds no project. So New issue
+  offers a database issue there, and an issue file wherever there's a project. That's the
+  model: an issue file lives in a project's issues/.
+- Filing into a project with no issues/ folder yet works: POST …/conversations writes the file and
+  the folder comes with it in the same commit. A web check proves it on the page: start a project,
+  then file an issue into it. That landed with the Start a project follow-up.
+- Left as is: New issue's `repo.record === true` gate is harmless now (empty repositories get a
+  database issue, as before) but misnamed. It goes when web's record names are renamed after
+  collab's API, and it can go with plat-web's typed page reads.
+
+## An issue file's history (pr-type, 2026-12-14)
+
+The issue file's page draws the gateway's file events (its last 50 commits, derived) between
+its comments. One person's board moves and reorders, adjacent and within ten minutes, are one
+row (`fileEntries` in apps/web/src/lib/entries.ts): "moved this from Todo to Doing, and
+reordered it", "moved this 3 times, from Doing to Review". A comment between them ends a run,
+so the conversation keeps its shape.
+
+- The read gives events newest first, and commit times are whole seconds: moves made within
+  one second must be reversed before the stable sort, or a run names the wrong end. The first
+  frames showed "back to Doing" for a card that ended in Review.
+- Where the history is cut (`events_earlier`), the page says so in a row above the oldest
+  event, linking the file's history (EventNote).
+- Not mine, seen in the frames: file comments render as plain text (`**bold**` shows its
+  asterisks). The conversation read carries no comment HTML; the opening body is rendered from
+  the file. Passed to collab-record.
+
+Frames: frames/file-timeline/.
+
+## The Code page's file list: each entry's last commit (pr-type, 2026-12-14)
+
+What a reader gets from GitHub's file list, and ours lacks: for each entry, the last commit that
+changed it (its headline, linked) and how long ago. It tells which parts are alive and which are
+settled, and where to look for a change. Ours shows names and sizes.
+
+It must come from one bounded engine read, never a `log?path=` per row (a folder of 40 entries
+would be 40 subrequests). The engine has no such read today: `log` takes one path.
+
+The ask (to platform-lead): an engine action `tree-commits`:
+- In: `ref`, `path` (the folder, "" at the root).
+- Walk first-parent history from `ref`, comparing the folder's tree in each commit with its
+  parent's; each entry whose oid changed and isn't yet attributed takes that commit. Stop when
+  every entry has one, or at a cap (commits walked, e.g. 2,000, or a time budget).
+- Out: `{ entries: { [name]: { sha, headline, date } }, complete: boolean }`. Entries the cap
+  didn't reach are absent, and the row shows nothing for them rather than guessing.
+- One engine call from the page, so the Code page stays at its subrequest ceiling plus one.
+  Cacheable by (folder tree oid, ref head), since the answer for a head never changes.
+
+The row (frames/code-page/rows-mock.*, a mock): name, then the headline (muted, linked to the
+commit, cut with an ellipsis), then the age at the right. At 390 the headline drops, and name
+and age stay, as GitHub sets it. The size moves to the file's own page: ages say more in a list
+than sizes do.
+
+## Column heads (pr-type, 2026-12-14), projects/design/issues/projects-columns.md
+
+Waiting on projects-ux's board to land, then built on their column component.
+- Head row: color dot, name, count ("6", or "6 / 5" against a limit: attention when over, never
+  danger), then one sum per number field the cards show ("Estimate 13"), none when they show none.
+  Never `rank`: it's `type: number` but an order. Trailing: + and a "…" menu, on the cards' edge.
+- The description is one muted, clamped line under the head.
+- Menu: Set limit, Edit details (name, color, description) and Delete each write schema.yaml in
+  one commit, only for those who may push to it (the Add column and Rename path).
+- Hide is the view's concern, not the schema's: a URL parameter now, then a saved view's fields in
+  views.yaml (views-ux). (design-head and lead, 2026-12-14.) The key: `hide=done,review` in the
+  URL (state values, comma-separated), `hide: [done, review]` in views.yaml. Hiding only changes
+  the URL, so the view shows its unsaved dot and the person saves it if they mean to; anyone can
+  hide, not just writers (views-ux, DIRECTION.md §1).
+
+### Column heads, built (pr-type, 2026-12-15): proposal/pr-type/column-heads on githost
+
+On projects-ux's BoardColumns (main db8deec49). Frames: `projects/design/frames/column-heads/`.
+- Schema: `x-columns` beside the state's enum, one line per column (`doing: {color: blue,
+  description: …, limit: 3}`). JSON Schema ignores `x-` keywords, as `x-githost` already relies
+  on. Rename carries a column's details; delete drops them. Read from the text the route rewrites,
+  so the Repo DO's RPC didn't change.
+- Colors are names, drawn as identities in their own OKLCH hues, never the status tokens: a red
+  column isn't "danger".
+- The menu is a Popover (forms belong in one, per its docs), each form a `<details name>` inside
+  it, so one opens at a time with no JavaScript. Summaries there opt out of the disclosure
+  chevron (components.css's list), so icons line up with Hide column's link.
+- Delete: only an empty column and never the closed one. Moving its issues on delete (GitHub sends
+  them to No Status) is a later step, if anyone wants it.
+- Sums: cards show no number field but rank (an order), so none yet. When a card shows one, the
+  head sums it, labeled.
+- The name stays a bare text node in the heading: the web checks read `board-col-h"…>Todo `.
+- WebKit's actionability check says `<html>` intercepts clicks on the "…" button though
+  elementFromPoint is its icon; Chrome's real clicks work. Shots click by script in WebKit.
+
+### Compare and the diff budget (pr-type, 2026-12-15): the plan
+
+Asked by design-head (four states: placeholder, truncated lists, large diffs, too large) and
+platform-lead (bounded read at the source, `Later` streaming at the body's end, fragment URLs; our
+own component and script, no islands, no framework endpoints). One budget in the engine's shared
+file diff, used by compare, commit and pull files:
+- Inline: about 50 files, 3,000 lines or 2 MiB a response. A file past 500 changed lines or 4 MiB
+  is omitted (sized from the object header, never loaded). Tree diff stops at cap+1. Per file:
+  `omitted: budget | large | binary | generated` (lockfile names; .gitattributes only if one
+  bounded read). One file's diff on its own: compare with `path=`.
+- From plat-limits2's audit (row in their read-bounds notebook): commit stats only over what was
+  diffed, flagged partial when filesTruncated; paged commit/pull files build only that page's
+  patches; pull files stop at 3,000 changes with `truncated`; raw .diff/.patch sizes from headers;
+  MCP compare reads through the same budget (tell plat-limits2 the field names).
+- Engine 422 "Timeout:" becomes the "too large to show here" state, never an error page.
+- Sizes: land-storage...hooks/pushed is 1,319 commits, 1,397 files, 15.8 MB of patch. main...
+  hooks/pushed is 0 ahead, 448 behind, no files, yet 10 s in production: time gateway against
+  engine, and the engine's object reads against its walk (work/cmp.sh); pack access goes to
+  plat-pack through platform-lead.
+
+## The diff budget, built (pr-type, 2026-12-15)
+
+One `Budget` in the engine (`crates/engine/src/api.rs`, `budgeted` and `tree_changes`) serves compare,
+a commit and a pull request's files. Every listed file keeps its header and counts. Patches come
+inline for about the first 50 files, 3,000 changed lines or 2 MiB per response. A file past 500
+changed lines, or with a side past 4 MiB (sized from the object header, never loaded), is `"large"`.
+Binary files are `"binary"`, lockfiles are `"generated"`, and anything past the budget is `"budget"`.
+A response reads at most 64 MiB of blobs; past that the counts are null. Only inline files are
+highlighted, so highlighting spends from the same budget, and a test counts them at the cap. The
+list stops at 3,000 changes (`totalFilesCapped`). Compare `path=` returns one file under
+`Budget::one()`, where lockfiles come too. The raw `.diff` sizes sides from their headers and stops
+listing at the file cap.
+
+Measured locally on githost's own history, land-storage...hooks/pushed (1,319 commits, 1,397 files):
+- The page went from 11.3 s to first byte and 29 MB to 0.57 s and 3 MB.
+- The API with hl went from 5–10.8 s to 2.2 s cold and 0.28 s warm.
+- 50 of 300 files are inline.
+
+The web side:
+- Diff says why each file is left out: "Large diff not shown · N lines changed · Load diff".
+- "Load diff" is a plain link to compare's `?file=path`. Commit and PR Files link there too
+  (parent...commit, base...head).
+- `?commits=N` pages the commits.
+- The file tree's sums say "in the 300 listed".
+- Past the walk caps, the page says "This comparison is too large to show here." with
+  `git diff base...head` in CloneUrl.
+
+Frames: `frames/compare-budget/`.
+
+Not yet:
+- The `Later` placeholder and stream. With the budget the worst case is 0.6 s, so streaming is now
+  for the cold engine, not the steady state.
+- Load diff in place with script.
+- Page 2's 250 commit rows weigh 1.8 MB: CommitTable is about 7 KB a row. Worth a look.
+
+## Landed 2026-12-15 (pr-type)
+
+- The diff budget and compare's states: githost main 65fe8252a (see "The diff budget, built"),
+  signed by design-head with three fixes: one totals form, the file tree folded on a phone, the
+  commits row on the card's edge. Main had refused one 100+ MB push since plat-d1's limit, so
+  `work/cmp.sh` now pushes githost's history in first-parent steps.
+- Code pages date a change by its commit: githost main 7993e13d5 (+ efcf31be7, 7e374f2f1).
+  - Why the program repo read "today": rows used `pushedBy.at`, and the folder's latest was the
+    newest push time among commits that all arrived in one push.
+  - Now: committer date everywhere on the code pages, and the engine names `latest` in history
+    order.
+  - Commit page: "As the commit claims" (authored, committed when it differs) and "As the host
+    recorded" (pushed by, when, verified).
+  - No ref on the push line: a multi-ref push ties each commit to one of its ref-log rows, which
+    can be a ref the commit isn't on. Naming it right needs the push to record the ref per commit.
+- Next: the `Later` placeholder and stream for a cold engine, and Load diff in place.

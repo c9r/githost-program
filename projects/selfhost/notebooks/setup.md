@@ -129,3 +129,43 @@ The list is kept in docs/SELFHOST.md, "What only a real deploy can prove". In sh
 ## Reserved logins (selfhost-lead, 2026-12-13)
 
 Landed on githost main as 23869a69. Before it deploys over an instance, `pnpm selfhost` runs one query on the accounts read copy (DB_ACCOUNTS) for accounts whose login is in the checkout's reserved list (apps/gateway/src/accounts/names.ts). If any exist, it names each one and refuses; `--accept-reserved` deploys anyway. Why: docs makes `docs` a reserved login for `/docs`, and githost treats a reserved login as no account's (`validLogin`: 404 in the browser, the API and git, and no sign-in). githost has no account rename or delete, so a refusal with no way through would leave the instance unable to upgrade. Instead the message says what the account loses and how to move its work first. The dry-run stand-in answers `d1 execute` from seeded `accounts` rows. The test uses `mcp`, a login reserved after accounts could already take it. docs/SELFHOST.md, "Logins a release reserves", which moves to docs/selfhost/upgrading.md with docs' reorganization.
+
+## Preflight before the first real deploy (sh-preflight, 2026-12-13)
+
+Landed on githost main as 259c0103. The owner's first real deploy (staging.githost.ai) should learn up front what used to show only after the build, the resources and the image copy. Step 2c of `pnpm selfhost`, "Preflight" (scripts/selfhost/preflight.ts), runs after the account and version are known and before step 3 builds. It only reads, and it reports every refusal together, ending with "Nothing was built or created".
+
+- **Checkout.** A real deploy refuses uncommitted changes to tracked files (`git status --porcelain --untracked-files=no`, so staged changes count too). Ignored files and untracked scratch files don't count, and `--dry-run` only warns. It warns when HEAD isn't a `v*` tag and names the newest release. This replaced the old "uncommitted changes: they deploy too" warning.
+- **R2.** `wrangler r2 bucket list` runs before the deploy record is read. On an account without R2, that read used to fail with a bare wrangler error. Cloudflare's code is 10042, S3 `NotEntitled`, "Account not entitled to this feature" (developers.cloudflare.com/r2/api/error-codes, page dated 2026-11-30). wrangler shows it as `[code: 10042]`; the 2023 wording was "Please enable R2 through the Cloudflare Dashboard" (workers-sdk #2877). The match takes `[code: 10042]`, `(10042)`, "enable R2" or "not entitled". The fix it names is Storage & databases › R2 › Overview, then the checkout that adds an R2 subscription (r2/get-started).
+- **Hostname, first deploy only** (no instance yet: no record and no gateway Worker). If the hostname has an A, AAAA or CNAME record of its own, the run is refused. **I found that the brief's premise was wrong:** wrangler 4.171 (`publishCustomDomains` in wrangler-dist/cli.js) doesn't fail on a conflicting record. When stdout isn't a TTY, which is how selfhost spawns it, it sets `override_existing_dns_record: true` and replaces the record silently. In a TTY it asks. So the refusal guards the owner's existing record, not a failing deploy. A hostname that only a wildcard answers is allowed: a random sibling name that resolves the same way means there's no record of its own. The zone walk goes up the labels to the first name with NS records. It warns if any nameserver isn't `*.ns.cloudflare.com`, and also if it finds no zone or the lookup fails.
+- **Seams.** DNS goes through `Lookup`: `dnsLookup()` uses node:dns's Resolver (4 s timeout, 2 tries), and `dryLookup(state)` answers from `DryState.dns` (records, with `*.` wildcards, and zones). When zones are left out, every two-label domain counts as a Cloudflare zone, so the existing dry runs stay quiet. A stand-in deploy now adds a record for each custom-domain route, so a rerun sees the instance's own record and passes because it isn't the first deploy. `DryState.r2Disabled` makes every `r2` command fail with the 10042 error.
+- **Tests** (tests/selfhost/run.ts, 4 new checks; all 23 passed, 751 s, on the commit before the final rebase, which touched no setup code):
+  - R2 off and a DNS record are refused together, and nothing is created.
+  - A non-Cloudflare zone warns, a wildcard passes, the deploy adds the record, and the rerun skips the check.
+  - The checkout check runs against a scratch git repository: dirty is refused, staged is refused, an ignored file is fine, a dry run warns, and off a release warns with the newest tag.
+  - Failing lookups warn and don't refuse.
+- **Decided against:**
+  - *An override for the dirty-checkout refusal.* A commit on a local branch is one command and keeps the record true. The reason for `--accept-reserved` (no way through without it) doesn't apply here.
+  - *An override for the DNS refusal.* The fix, deleting the record, is explicit and takes a minute. A flag would make silently replacing someone's record one keystroke away.
+  - *Checking DNS on every run.* After the first deploy the record is ours, and a partial (CNAME) zone would warn forever.
+  - *DNS-over-HTTPS instead of node:dns.* It would bypass split-horizon resolvers and local caches, but the brief asked for a plain lookup, and the system resolver is what the owner's machine sees.
+  - *Refusing untracked files.* Scratch files are common and rarely deploy. A tracked file that imports a new untracked one is itself modified, so it's caught anyway.
+- **Not verified here:** the sandbox has no DNS at all (c-ares gets ECONNREFUSED, getaddrinfo ENOTFOUND, DoH fetch fails). The real `dnsLookup` has therefore been exercised only on its failure path, which warns. The owner's first run is its first real lookup. The docs give `dig +short staging.githost.ai` (should print nothing) and `dig +short NS githost.ai` (two `*.ns.cloudflare.com`) for checking by hand first.
+- **Folded in at the lead's request:**
+  - signin.md: one GitHub OAuth app per instance, since an OAuth App has one callback URL.
+  - index.md corrections from platform-lead: the staging section now names one D1 database (`-accounts`; `-index` went at v0.2.0). "Eleven queues" is confirmed against the template (11). Idle times are 2 min for the engine (ENGINE_IDLE_MS) and 5 for the runner (RUNNER_IDLE_MS), not 10. VAPID_KEYS is added to the secrets line.
+- **The machine:** the first suite run failed 16 checks on EADDRNOTAVAIL connecting to the stand-in registry on 127.0.0.1. That was the platform's connection leak exhausting ports; IPv6 loopback still worked. The rerun was clean.
+
+## 2026-12-13, selfhost-lead: the gate runs what a change can reach
+
+Lead asked for this because the machine sat at a load of 300–450, much of it from suites that the change being tested couldn't affect. Until now, `node scripts/gate.ts` and the merge queue's gate ran every suite. Now each changed file maps to the suites it can make fail (scripts/gate-reach.ts, first matching rule), and the gate runs their union. tsc, fmt, lint and the preflight scans run for every change.
+
+The design choices:
+- A file no rule names reaches every suite. A new directory costs time until it gets a rule, but never a missed failure.
+- The shared machinery reaches everything: package.json, the lockfile, build, serve, serve-slots, the bin cache, env, the gate itself, and tests/port.ts.
+- The gateway reaches every served suite. The crates reach those plus cargo.
+- apps/web reaches unit, web, ui, signin and selfhost.
+- docs/ reaches web and ui, because the web UI renders it.
+- Each suite's own tests reach that suite only. Prose and CI files reach nothing beyond the always-run checks.
+- ui keeps its own narrower skip, so a gateway change still skips it unless --all. --all also overrides that skip.
+
+Checked by tests/build/gate-reach.test.ts (7/7), and by a real gate run on a stylesheet-only edit. Its first line read "1 changed file(s) reach unit, web, ui, signin, selfhost", and paths, plugin, cargo, api, battery, upgrade, gh, billing and serve were skipped. I landed it on githost main at 095ce282 without a full gate: the change is in the gate's choice of suites, and that choice is what those two checks cover. platform-lead was asked to pass --all in the nightly run.

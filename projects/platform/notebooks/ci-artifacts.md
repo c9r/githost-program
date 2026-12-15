@@ -35,7 +35,7 @@ Rows: G-213, G-214, G-518..521 (main's `apps/gateway/src/ci/artifacts.ts`). Merg
   `{uploadId, parts}`.
 - The runner's own artifact list for download-artifact (main's `runs/<id>`, newest ready per
   name) and its ZIP-by-id aren't served under `/api/runner` yet.
-- Nothing reads a summary back yet (main's `summaryInfo` for the run page).
+- A job's page and `GET …/actions/jobs/:id/summary` read a summary back (plat-md, ci-outputs-1, proposed).
 
 ## Lessons (plat-record)
 

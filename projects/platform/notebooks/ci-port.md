@@ -206,3 +206,73 @@ The acceptance-log loss (sys-battery r6) is still open. I read every ok path, an
 - **Why a watch table rather than a new state:** the dispatch state's CHECK constraint would mean
   rebuilding the table, and the watch table holds only work in flight. Export leaves it out, like
   ci_dispatches.
+
+## CI as someone new meets it: the walk, and the pages it was missing (2026-12-15, plat-md)
+
+I walked docs/using/ci.md on serve:system: add a workflow, read a failure, fix it, require the
+check, merge, then a secret, an artifact and a manual run. Everything worked through the API. What
+was missing was on the web.
+
+**Landed (ci-walk-1, batch four):**
+- A new branch rule asks for an approval nobody can give themselves, so someone working alone
+  couldn't merge. The rule's page now has "How a change lands", with a no-approval choice.
+- A merge showed twice on the timeline, and a refusal gave its hint twice.
+
+**Proposed (ci-outputs-2, on plat-record's actions-walk-1):**
+- **Step summaries are drawn on the job's page, not the run's.** Each is its own R2 read and
+  Markdown render, so a run page drawing them all would make calls that grow with its jobs. The run
+  page links to each. Over 128 KiB, the job's page links to the Markdown instead.
+- `summary_url` was in the API and nothing answered it. It does now.
+- **A run's page lists its artifacts.** web streams the ZIP with the viewer's seal, as it does logs.
+- **Run workflow** reads the file on the default branch for its inputs, one call. The runner still
+  has the last word on their values.
+- **A manual-only workflow couldn't be found:** a workflow was listed only once it had run. A push to
+  the default branch now lists every workflow in the commit. It costs no call, since the placeholder
+  step has already read the files. A deleted workflow stays listed, as before.
+
+**Proposed (ci-secrets-2, on ci-outputs-2):**
+- Settings › Secrets and variables, for writers, as GitHub has it (its docs, read 2026-12-15: "you must
+  have `write` access"; admin is only for environments). A writer's settings nav shows only this entry.
+- Variables are read by those with a role here, and need `variables` on a fine-grained token, as on
+  GitHub. Ours let any reader of a public repository read them, and `actions` change them.
+- A form sends a textarea's line breaks as CRLF, so the page saves them as LF. Otherwise a pasted
+  private key would reach the job changed.
+
+**Used on a running system (serve:system), in a browser:** the Run workflow button (an unknown ref is
+refused with what was typed kept; a real run got its inputs) and the secrets page (add, rename,
+delete, a duplicate refused, the value never sent back, phone width). A secret is masked in the log.
+
+**Found on the way:** 20 routes on main, and 3 new on these branches, had no ceiling in tests/web/budget.ts. The
+browser suite fails on that, but it's long and seldom run, so nobody heard. web-budget-2 fills them in
+and adds apps/web/test/budget.test.ts, which takes under a second and fails when a page arrives
+without one. It caught one on its first run: the job page's own live log. Also, `tsc` doesn't read
+`.astro` files, so a page's types are checked by nothing until it's served.
+
+## An ordinary GitHub workflow runs (plat-md, 2026-12-15)
+
+`proposal/plat-md/runner-actions-2` in githost (it replaces -1). GitHub's Node starter workflow, with nothing in it changed, passes in the
+runner's own image: checkout, `setup-node` for two versions, `npm ci`, `npm test`. So does one with `setup-python`
+and pytest. `crates/runner/tests/image.sh` runs both. That was Docker on this machine, on arm64; githost.ai is amd64
+and hasn't run it yet.
+
+**Decisions**
+- Any JavaScript or composite action is fetched from github.com, never from a githost repository of the same name.
+  Otherwise somebody could register `actions` here and run their code in other people's jobs.
+- curl fetches the archive from `github.com/<repo>/archive/<ref>.tar.gz`: one request, no API limit, follows renames.
+  The runner's own HTTP client has no TLS. The archive is unpacked as the job's user.
+- The image is Ubuntu 24.04, not Debian: setup-python and others choose downloads by the system's version.
+- checkout stays built in and is faster than the real one. Asked for what it can't do, the real one runs.
+- Dropped: answering a job's https calls inside the engine (`job-calls.ts`). The open network made it pointless.
+
+**An action's own file could read every secret.** rev-authority found it in -1: an input's default, `pre-if` and `post-if` were
+worked out with the workflow's full contexts, so an action given nothing could take `secrets`. They now see only what
+GitHub's runner lists (actions/runner, `action_yaml.json`): defaults get github, strategy, matrix, job and runner;
+conditions and a composite's steps also get inputs, steps and env. Anything else is an error in the log.
+
+**Against GitHub, what's still missing, worst first**
+1. `sudo` and `services:`. Both want a container for each job (what-runs.md).
+2. Caching inside actions (`cache: npm`). The action asks for GitHub's cache service; we don't serve one. It warns and goes on.
+3. `setup-*` downloads its tool every time. GitHub has common versions on the machine.
+4. Reusable workflows, Docker actions, `container:`.
+5. Problem matchers; `pre` scripts run just before `main`, not at the job's start. (A canceled job's `always()` steps run from runner-job-1 on.)
+6. `npm install -g` with the image's own Node fails, since that folder is read-only to jobs. After setup-node it works.

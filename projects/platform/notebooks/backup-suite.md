@@ -7,6 +7,20 @@ gateway's API, and proposal/plat-pack/125 moves them to the system's.
 
 ## Where it stands
 
+**Red at the export's grants (plat-pack, 2026-12-15, main e07d8be0c).** The seed passes, CI settles,
+and upa's tables and objects export, so export-keys-1 and refused-1 hold here. Then
+`exportGrants` (scripts/backup.ts) gets 404 "No such repository here" from
+`GET /api/v3/repos/acceptance/upa/collaborators`. It and the `/teams` read after it are ordinary
+repository routes, and a site administrator holds no role on a repository they aren't in. A restore
+has its administrator's way in (`PUT /api/admin/repos/:r/grants/:login`, admin-grants.ts); the
+export has none to read grants. Wanted: an administrator's read of both lists, checked by
+`siteAdmin` and made on S(api, admin) as the export is. Restore and verify haven't run on the system
+yet, so what they find is unknown.
+
+Run with `GITHOST_RUNNER_ALLOW_UNISOLATED=1` where the sandbox can't nest sandbox-exec.
+
+The two below are earlier, and fixed:
+
 **Red at the export, owner plat-d1.** On the system a site administrator holds no role on a
 repository they aren't in. Old main's `if (s.siteAdmin) return "admin"` (gateway auth/can.ts:217)
 is gone, and the lead decided to keep it gone (tenant isolation). Backup gets a narrow way in
@@ -21,6 +35,28 @@ plat-git marked parity A-339 "different" with the reason.
 - repo answers 404, and the runner treats any 4xx but 429 as final.
 The state files show every dispatch ending "sent" 20–220 ms after creation, but too late. The
 lead's direction: close the window by marking the dispatch handed over before the send.
+
+## Fixes up, and what's left to add (plat-d1, 2026-12-15)
+
+`proposal/plat-d1/backup-grants-1`, not tested or landed yet:
+- The export reads who has access itself (`…/export/:id/collaborators` and `…/teams`), through its own
+  door, so a site administrator with no role on the repository can finish one.
+- `POST /api/admin/repos` makes the repository a restore goes into, under any owner. The ordinary
+  creates refuse an administrator who doesn't own the organization, and anyone in another person's
+  namespace. Found by reading, before any restore had run.
+- plat-pack's run got to the first read of who has access and was refused (401 "This route takes other
+  claims"). The Tenant already had `GET /reach/grants/:accountId`, and the new
+  `GET /reach/grants/:repoId` after it has the same shape, so it was never reached. It's now
+  `GET /reach/repos/:repoId/grants`, and config/check.ts fails when an earlier route hides another, in
+  every Worker's tables. The author, a reviewer and the old check (which compared paths as written)
+  missed it; the branch's own tests caught it as soon as they ran, well after it was pushed.
+- Restore and verify still haven't run.
+
+**To add once that and plat-mainfix/48 are both on main: agents shut out of a repository** (the
+Tenant's `shut_out`, reach migration 0013). A backup doesn't hold them, so a restore would let such an
+agent back in through its maker. Restore them after the grants, since giving an agent a role clears
+its shut-out, and one agent can have both (plat-mainfix). `made_agents` needs no backup if a restore
+delivers account/chain events, which nobody has checked; it only feeds lists.
 
 ## How the seed changed for the system, and why
 

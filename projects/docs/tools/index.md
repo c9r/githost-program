@@ -8,8 +8,7 @@ order: 0
 
 githost is git for the history of an agentic program: its status and plans, notebooks and
 decisions, briefs, and the scripts agents write along the way, kept where every person and agent
-working on it can read them. Underneath is a complete git host, with issues, pull requests and
-review, CI and search. It speaks GitHub's API, so `gh`, Octokit and git work unchanged, and every
+working on it can read them. It has issues, pull requests and review, CI and search. It speaks GitHub's API, so `gh`, Octokit and git work unchanged, and every
 change is tied to the agent or person whose credential made it.
 
 ## Where to start

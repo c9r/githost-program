@@ -2,7 +2,7 @@
 
 plat-git, 2026-12-13.
 
-## What the outside battery saw
+## What the acceptance battery saw
 
 On githost main 46a3940a, one of 36 checks failed: "refuses administration without the token" got
 a 503. The owner's server log for that run (run 441) shows:

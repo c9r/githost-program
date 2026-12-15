@@ -5,7 +5,7 @@
 ## Now: dogfood is the owner's live view of this program (selfhost-lead, 2026-12-12)
 
 **Read this first; much below it is superseded.** The owner reframed githost on 2026-12-12: a githost repository is a program's record (status, plans, notebooks, decisions, tools, a branch per project), not a code repository. Their top priority is to see this program live. So:
-- **What dogfood hosts:** this program repository, as `githost/program`: org named for the program, **private** (program main holds the owner's private work; setup refuses otherwise). githost's own code stays where it is (7711 now, GitHub later), and so does the outside battery. Sections 3–5 below, about landing githost's code through a CI gate and merge queue, are superseded.
+- **What dogfood hosts:** this program repository, as `githost/program`: org named for the program, **private** (program main holds the owner's private work; setup refuses otherwise). githost's own code stays where it is (7711 now, GitHub later), and so does the acceptance battery. Sections 3–5 below, about landing githost's code through a CI gate and merge queue, are superseded.
 - **The mirror:** `dogfood.sh start` runs a mirror pass every minute while it runs. In `MIRROR=in` (now) it copies 7711's program repository into dogfood exactly: new, moved, rewritten and **deleted** branches and tags all follow. It pushes as agent `mirror` (its own token), so no push is mistaken for a person's, and commits keep their authors, the agents who wrote them. The view attributes by commit author.
 - **No branch protection** while dogfood mirrors: the copy must be exact. Rules come when agents write here directly, decided then from how they work.
 - **Workflow unchanged:** agents keep committing to 7711; lead merges as now. Moving the record's home (the platform's configured origin) is the owner's call, later. Then `MIRROR=out` sends dogfood's record back to 7711, never forced.
@@ -17,7 +17,7 @@
 - **Staffing** (lead minting workers' dogfood tokens) waits until agents write here. The tools are ready and scoped to `githost/program`.
 
 ## Goal
-The program lands githost by opening pull requests on a githost instance and letting its merge queue land them, with required checks run by githost's own CI. That replaces LANDING.md's rows, the exclusive lines, `take-lock.sh` and `may-push.sh`. The outside battery and the GitHub mirror keep reading exactly what they read today. If the instance breaks, we fall back to today's way within minutes, without losing commits.
+The program lands githost by opening pull requests on a githost instance and letting its merge queue land them, with required checks run by githost's own CI. That replaces LANDING.md's rows, the exclusive lines, `take-lock.sh` and `may-push.sh`. The acceptance battery and the GitHub mirror keep reading exactly what they read today. If the instance breaks, we fall back to today's way within minutes, without losing commits.
 
 ## 1. Which instance: a long-running local one, not staging
 **Decision: a dedicated local instance on this machine, "dogfood", running a released tag with persistent state.** It isn't staging.githost.ai, and it isn't a throwaway `acceptance:serve`.
@@ -47,7 +47,7 @@ The program lands githost by opening pull requests on a githost instance and let
 - **Shadow day:** gate.yml has no `push` trigger, so a shadow day that gates each synced main commit adds `push: branches: [main]` for the day, or dispatches by hand. Either way it runs in the same single slot.
 
 ## 4. Where main goes: dogfood is the source, 7711 stays downstream
-- **Today:** githost lives on the platform's git server (`127.0.0.1:7711/git/githost.git`). The outside battery checks out its `main` on every move, and lead mirrors it to GitHub.
+- **Today:** githost lives on the platform's git server (`127.0.0.1:7711/git/githost.git`). The acceptance battery checks out its `main` on every move, and lead mirrors it to GitHub.
 - **After cutover:** dogfood's `program/githost` is where `main` moves. A workflow `on: push: branches: [main]` pushes `main` (and tags) to 7711 with a credential held as a repository secret. So the battery, lead's GitHub mirror and every agent's existing `origin` keep working unchanged, and nothing in the owner's setup moves. Branches stay on dogfood. 7711 only ever gets `main` and tags.
 - **Guarding 7711:** `may-push.sh` is rewritten to answer "land through dogfood: `gh pr create` and `gh pr merge --auto`", for anyone on an old habit. A direct push to 7711's main would be overwritten by the next mirror push, which is acceptable as break-glass, and the mirror job logs it.
 - **The program repository stays on 7711** with lead's merges, as now. Moving it is a separate, later decision.
@@ -68,7 +68,7 @@ The program lands githost by opening pull requests on a githost instance and let
 - **Open from a branch made after gate.yml.** A branch older than `.github/workflows/gate.yml` has no `gate` check and can't enter the queue, so rebase it onto main first.
 
 ## Timing (lead, 2026-12-12)
-v0.1.0 stays on tenant step 4-expand, with the source-hash check in it, or the later of the two once the outside battery passes it. Dogfood starts past the required stop and never has to cross it. Then lead gives the owner the install line, the shadow day follows the next day, and lead sets the cutover date after that.
+v0.1.0 stays on tenant step 4-expand, with the source-hash check in it, or the later of the two once the acceptance battery passes it. Dogfood starts past the required stop and never has to cross it. Then lead gives the owner the install line, the shadow day follows the next day, and lead sets the cutover date after that.
 
 ## 6. Keeping dogfood healthy
 - **Backups:** `sh $ROOT/tools/dogfood.sh backup` runs `pnpm backup backup` with the administrator token. It backs up the accounts, then every repository, into `ROOT/backups/<UTC time>`, keeps the newest 7 (`BACKUP_KEEP`) and points `latest` at the newest.
@@ -227,5 +227,5 @@ Fixes 2–8 and the signin fix **landed on githost main as 419f1adc**.
 ## What I need from lead
 - Supervisor: launchd on the owner's machine, or does the platform supervise long-running processes?
 - Enrollment by lead at spawn (recommended), or a self-enroll token?
-- Agreement that the outside battery keeps reading 7711 (no change for the owner).
+- Agreement that the acceptance battery keeps reading 7711 (no change for the owner).
 - When to start the spike. It needs one heavy slot on the machine for a few gate runs.
