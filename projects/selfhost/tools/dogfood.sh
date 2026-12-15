@@ -53,29 +53,54 @@ SELF_DIR=$(cd "$(dirname "$0")" && pwd -P)
 die() { echo "dogfood: $*" >&2; exit 1; }
 say() { echo "dogfood: $*"; }
 # Does anything listen on 127.0.0.1:PORT? A wedged githost accepts connections and never answers,
-# so a healthz probe that fails doesn't mean the port is free.
-port_held() { nc -z -G 2 127.0.0.1 "$1" >/dev/null 2>&1; }
+# so a healthz probe that fails doesn't mean the port is free; and anything that answers healthz
+# holds it, even where a bare connect is refused.
+port_held() { nc -z -G 2 127.0.0.1 "$1" >/dev/null 2>&1 || curl -s -m 3 -o /dev/null "http://127.0.0.1:$1/healthz" 2>/dev/null; }
 # Who listens on PORT, for a message: "workerd pid 123, node pid 456".
 port_holders() { lsof -nP -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | awk 'NR > 1 { print $1 " pid " $2 }' | sort -u | paste -sd, - | sed 's/,/, /g'; }
-# Stop the serve that ROOT's start recorded in logs/serve.pgid, and everything in its process group
-# (workerd, the git server, the containers): TERM, up to GRACE seconds, then KILL. The serve leads a
-# group of its own, so it outlives a start script that was killed before it could stop it (launchd
-# kills a service ExitTimeOut seconds after asking it to stop, and a start blocked on a wedged
-# githost can't run its trap in time). A group with no process working in ROOT (the serve runs in
-# ROOT/release) is an old record whose id was reused: left alone. Fails if the group is still there after KILL.
-serve_group_stop() { # ROOT GRACE
-  f="$1/logs/serve.pgid"; [ -s "$f" ] || { native_orphans_stop "$1"; return 0; }
-  g=$(cat "$f")
-  if ! lsof -nP -g "$g" -a -d cwd -Fn 2>/dev/null | grep -qF "n$1/"; then rm -f "$f"; native_orphans_stop "$1"; return 0; fi
-  say "stopping githost's serve (process group $g)"
-  kill -TERM -"$g" 2>/dev/null || true
-  i=0; while kill -0 -"$g" 2>/dev/null && [ "$i" -lt "$2" ]; do sleep 1; i=$((i + 1)); done
-  if kill -0 -"$g" 2>/dev/null; then
+# Can this see and signal the user's other processes? An agent's sandbox can't (pgrep "Cannot get
+# process list", lsof and kill silent), and a stop there would see nothing to stop and say so.
+can_see_processes() { pgrep -u "$(id -u)" -f . >/dev/null 2>&1; [ $? -le 1 ]; }
+# Serves of this ROOT however they were started: node running the release's serve script, its
+# working directory ROOT/release. Catches one that logs/serve.pgid doesn't name (a start killed
+# before it wrote it, a file lost or replaced).
+root_serves() { # ROOT
+  for p in $(pgrep -f 'scripts/serve\.(ts|mjs)' 2>/dev/null); do
+    lsof -nP -p "$p" -a -d cwd -Fn 2>/dev/null | grep -qxF "n$1/release" && echo "$p"
+  done
+}
+# TERM a process group (or the one process, if it leads none), up to GRACE seconds, then KILL.
+group_stop() { # PGID GRACE
+  kill -TERM -"$1" 2>/dev/null || kill -TERM "$1" 2>/dev/null || return 0
+  i=0; while { kill -0 -"$1" 2>/dev/null || kill -0 "$1" 2>/dev/null; } && [ "$i" -lt "$2" ]; do sleep 1; i=$((i + 1)); done
+  if kill -0 -"$1" 2>/dev/null || kill -0 "$1" 2>/dev/null; then
     say "it didn't stop in $2 s; killing it and everything it started"
-    kill -KILL -"$g" 2>/dev/null || true
-    i=0; while kill -0 -"$g" 2>/dev/null && [ "$i" -lt 5 ]; do sleep 1; i=$((i + 1)); done
+    kill -KILL -"$1" 2>/dev/null || kill -KILL "$1" 2>/dev/null || true
+    i=0; while { kill -0 -"$1" 2>/dev/null || kill -0 "$1" 2>/dev/null; } && [ "$i" -lt 5 ]; do sleep 1; i=$((i + 1)); done
   fi
-  kill -0 -"$g" 2>/dev/null && return 1
+  ! { kill -0 -"$1" 2>/dev/null || kill -0 "$1" 2>/dev/null; }
+}
+# Stop ROOT's serve and everything in its process group (workerd, the git server, the containers):
+# the group logs/serve.pgid names, if a process in it works in ROOT (else the id was reused: left
+# alone), and any serve of ROOT that the file doesn't name. The serve leads a group of its own, so
+# it outlives a start script killed before it could stop it (launchd kills a service ExitTimeOut
+# seconds after asking it to stop, and a start blocked on a wedged githost can't run its trap in
+# time). Then any engine or runner left on ROOT's state. Refuses where it can't see processes,
+# rather than find nothing and report stopped. Fails if a group is still there after KILL.
+serve_group_stop() { # ROOT GRACE
+  can_see_processes || die "this shell can't see or signal your other processes (an agent's sandbox?), so it can't stop githost's serve: run it in a terminal of your own"
+  f="$1/logs/serve.pgid"; groups=
+  if [ -s "$f" ]; then
+    g=$(cat "$f")
+    lsof -nP -g "$g" -a -d cwd -Fn 2>/dev/null | grep -qF "n$1/" && groups=$g
+  fi
+  for p in $(root_serves "$1"); do
+    case " $groups " in *" $p "*) ;; *) say "found a serve of $1 that logs/serve.pgid doesn't name (pid $p)"; groups="$groups $p" ;; esac
+  done
+  for g in $groups; do
+    say "stopping githost's serve (process group $g)"
+    group_stop "$g" "$2" || return 1
+  done
   rm -f "$f"
   native_orphans_stop "$1"
 }
@@ -582,7 +607,9 @@ service)
       # in case the script was killed before it could. Then the port has to be free, or this fails.
       . "$R/dogfood.env"
       serve_group_stop "$R" "${DOGFOOD_STOP_GRACE:-30}" || die "githost's serve (process group $(cat "$R/logs/serve.pgid")) survived SIGKILL; nothing else done"
-      port_held "$PORT" && die "stopped the service, but 127.0.0.1:$PORT is still in use ($(port_holders "$PORT")), by something this didn't start: stop that, then service start"
+      # workerd lets go of the port a moment after its group is gone: give it the grace too.
+      i=0; while port_held "$PORT" && [ "$i" -lt "${DOGFOOD_STOP_GRACE:-30}" ]; do sleep 1; i=$((i + 1)); done
+      port_held "$PORT" && die "stopped the service, but 127.0.0.1:$PORT still answers ($(port_holders "$PORT")), and it isn't a serve of $R: stop that, then service start"
       say "stopped; 127.0.0.1:$PORT is free (still installed: service start runs it again)" ;;
     remove) sh "$R/tools/dogfood.sh" service stop || exit 1; rm -f "$P"; say "removed" ;;
     status) [ -f "$P" ] && say "installed: $P" || say "not installed"; lc print "$D/$LABEL" 2>/dev/null | grep -E '^\s*(state|pid|last exit code) =' || say "not running as a service" ;;
