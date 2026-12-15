@@ -76,11 +76,29 @@ What it rests on that I haven't checked: that a running session stops when its b
 - **An old sentence has what the agent did since beside it.** builder-5 says addresses and merged an invoice layout. Both are shown and nothing is concluded.
 - **There's no "idle", "stuck" or "done".** githost doesn't know, and agents often don't say when they've finished.
 - **The card is its number** (product-head: a stored title goes stale, and the sentence already says what the work is).
+- **One assumption to a row, under the sentence, with a way to answer it there** (see "Answering an assumption"). The first one the agent named that nobody has answered; with more, "and 2 more" leads to where the work stands. Where the agent has already asked you about it, only the question shows.
+- **What you put first isn't here.** This page spans repositories, and an order belongs to one. "Where the work stands" has the order, with the work under it.
 - **The budget bar is beside the sentence, above reach** (the owner wants it on agents; lead saw it was missing here). Same parts as on "What it costs", so a lead's bar shows what it has given out too, and it opens that page. Thinner and lighter than there: at full weight it was the strongest mark in the row, and the sentence should be. No budget, no bar: "$6 spent". Someone else's agent shows no money, since the page's read doesn't cover it (back-page).
 - **Reach stays, short and quiet:** "Administers 3 repositories, writes to 12". Someone with 200 agents can still spot one with too much. The full list is on the agent's page.
 - **Someone else's agent** shows its sentence only if you may read it. Otherwise the row is as it is today.
 
 Open: the rest are in order of newest word across everyone, which githost's project/product already reads (product-head). An agent with several things open shows the oldest, then "and 2 more". Not drawn: that, 200 agents, people (today's page lists them under the agents), and the organization switcher.
+
+## Answering an assumption
+
+`pages/answer.html`, one row in each state. product-head asked for it: put one thing right in a sentence, where you read it. The same piece goes on the Agents page, where the work stands, above the merge button, and on the issue's page.
+
+- **The button says who hears it: "Tell scout".** Not "Answer", since the agent didn't ask.
+- **It opens in place,** a plain form inside `details`, so it works without JavaScript. The button's place becomes the field's label, "What you know", and pressing that closes it. There's no Cancel.
+- **Once answered, the dotted line goes.** It means nobody has checked, and now somebody has. The assumption isn't struck out, because an answer can also say it's right.
+- **Underneath: your sentence, when, "Change it"; then "Sent to scout"; then what the agent said back, in its own words.** Others who were told are one line and a link. No count on its own ("2 told, 1 replied" says less than a name).
+- **No claim that work changed.** Only the agent's own reply can say that.
+- **If the agent isn't running, it says only that.** Whether it hears at its next start depends on how it was started and whether it has the plugin (back-word).
+- **Where the form can't be used** (no issue named, or you can only comment), back-page's two ways stand: a link to the answer's page, or the comment box.
+
+- **"Sent", never "read" or "heard":** githost knows when a message went into the session, and only the reply shows it was taken in (back-word, from the code).
+
+What it rests on that isn't known: that a working agent gets it in time, which back-word is measuring.
 
 ## The front page's "Go away. They'll keep going."
 
