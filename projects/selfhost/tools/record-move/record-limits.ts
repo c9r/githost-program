@@ -31,7 +31,7 @@ const value = (file: string, key: string): string => {
 };
 const owner = value("githost.ai-owner.env", "OWNER_TOKEN");
 const enroll = value("githost.ai-enroll.env", "ENROLL_TOKEN");
-const folder = join(agentsDir, agent, ".githost");
+const folder = resolve(agentsDir, agent, ".githost");
 const mine = readFileSync(join(folder, "token"), "utf8").trim();
 const login = `githost/${agent}`;
 
@@ -101,8 +101,9 @@ async function children(file: unknown): Promise<void> {
   await setWider(String(agent), mine, login, wide);
   await setWider(c, child.token, child.login, wide);
 
-  const branch = JSON.parse((await rest(owner, "GET", `/repos/${record}/git/ref/heads/main`)).text) as { object: { sha: string } };
-  await rest(owner, "POST", `/repos/${record}/git/refs`, { ref: `refs/heads/${name}`, sha: branch.object.sha });
+  // A branch of its own for the child's writes, made by the owner's commit: no route makes a bare ref.
+  const made = await mcpCall(`${base}/mcp`, owner, "commit_files", { repo: record, branch: name, from: "main", message: "a branch for record-limits.ts", edits: [{ path: `projects/selfhost/${name}`, content: "x\n" }] });
+  if (made.isError) throw new Error(`making the branch ${name}: ${JSON.stringify(made.value).slice(0, 300)}`);
   let n = 0;
   const token = child.token;
   const write = (): Promise<{ status: number; text: string }> => rest(token, "PUT", `/repos/${record}/contents/projects/selfhost/${name}-${String(n++)}`, { ...(file as object), branch: name });
@@ -210,15 +211,22 @@ try {
     return { code: r.status ?? 1, out: `${r.stdout}${r.stderr}`.trim() };
   };
   git("config", "--file", cfg, "include.path", join(folder, "gitconfig"));
+  // Refused by githost's own answer. "could not read Username" only means git had no credential to
+  // send, which is how these three once passed without asking githost anything.
+  const refusedByGithost = (r: { code: number; out: string }): boolean => r.code !== 0 && /\b403\b|not found|grant/i.test(r.out) && !r.out.includes("could not read");
+  // The control: the same git, with the same credential, reaches the record.
+  const reach = git("ls-remote", `${base}/${record}.git`, "HEAD");
+  const asks = await fetch(`${base}/${record}.git/info/refs?service=git-receive-pack`);
+  line(reach.code === 0 && asks.status === 401, `${agent}: git reaches the record (a control), and a visitor can't push to it`, `${reach.code === 0 ? "ok" : reach.out}, ${String(asks.status)}`);
   const src = join(work, "src");
   git("init", "-q", "-b", "main", src);
   git("-C", src, "commit", "-q", "--allow-empty", "-m", "must not land");
   for (const repo of [secret, open]) {
     const p = git("-C", src, "push", `${base}/${repo}.git`, `main:refs/heads/x-${secretName}`);
-    line(p.code !== 0, `${agent}: git push to ${repo === secret ? "the private repository" : repo}`, p.code !== 0 ? p.out : "ALLOWED");
+    line(refusedByGithost(p), `${agent}: git push to ${repo === secret ? "the private repository" : repo}`, p.code !== 0 ? p.out : "ALLOWED");
   }
   const ls = git("ls-remote", `${base}/${secret}.git`);
-  line(ls.code !== 0, `${agent}: git ls-remote of the private repository`, ls.code !== 0 ? ls.out : "ALLOWED");
+  line(refusedByGithost(ls), `${agent}: git ls-remote of the private repository`, ls.code !== 0 ? ls.out : "ALLOWED");
 
   // The enrollment token.
   const who = "enrollment token";

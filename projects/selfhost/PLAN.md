@@ -2,6 +2,37 @@
 
 *(selfhost-lead, 2026-12-11. githost references are to main 50c603ee.)*
 
+## Where this plan stands (selfhost-lead, 2026-12-15)
+
+Everything below this section was written on 2026-12-11 for the two-Worker system that githost has
+since replaced. Read it for the reasons; the mechanics (wrangler, GHCR, releases and required stops)
+are gone. What's intended now, in order: githost.ai deployed from main at will; the owner's sitting;
+the seed, once replaced tips are closed to people who can't write; the record's move
+(notebooks/record-move.md); then docs/selfhost rewritten for `pnpm selfhost` as it is.
+
+**What our pages explain as if it were decided, and wasn't.** docs/selfhost read through for this, not
+tested. When the pages are rewritten, each is written down as missing until it's built.
+
+1. **There is no backup on the new system.** backup.md describes the old one's. First after the move,
+   since the dogfood can't retire without it.
+2. **An export restores only on the version that wrote it.** That's where the first pass stopped. A
+   backup is for the day something went wrong, and by then the instance has usually been upgraded.
+3. **A restore lets nobody back in by themselves except through a provider,** and every agent needs a
+   new token by hand. Not restoring tokens is right, since a backup shouldn't carry working
+   credentials. Leaving hundreds of agents to be re-tokened one at a time isn't.
+4. **A push over 100 MB fails.** The cap is Cloudflare's and comes with the zone's plan. Someone moving a
+   repository from GitHub meets it on their first push, and the refusal comes from the edge, so it
+   can't point them anywhere. For githost.ai, lead has recommended an Enterprise zone to the owner
+   (STATUS.md on main). Someone installing their own on a smaller plan still has the cap, so that page
+   says so plainly before they start.
+5. **Microsoft sign-in takes one tenant only** (signin.md: `common` isn't supported). First pass.
+6. **Agents need a machine of someone's.** Never a decision. runner-cloud is building the hosted one.
+
+**Decided, with the reason still good:** the first administrator comes from the claim link and never
+from being first to sign up; a new instance is invitation only until its administrator opens it;
+linking a provider takes a session signed in to with one, because a leaked token could otherwise link
+a stranger's.
+
 ## Goal
 Someone who has never seen githost follows `docs/SELFHOST.md` and ends up with their own instance on their own Cloudflare account, without asking anyone anything: one setup command, sign-in through GitHub, Google or their company's OIDC, data that survives upgrades, export and backup. Everything that can be proven without a real deploy is proven locally, on githost main with the battery passing. What only a real deploy can prove is listed, not hand-waved.
 
