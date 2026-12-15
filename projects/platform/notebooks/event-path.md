@@ -94,4 +94,12 @@ Fed views piece 2 (a home's `sources`) and the reads' root and child are merged.
 - **The tail.** A first page answers `tail` (each source's head). `?after=&wait=` reads what is new, oldest first, and with `wait` probes at most 3 times, every min(8, wait/2) s. That is 4 calls however long it waits.
   - A source gained since the position joins at the next first page. A source's 410 reaches the reader as cursor-gone.
 - **The assignee picker.** The Tenant's `/reach/assignable` answers ids only: write or above, plus the org's members who read the repo, never an organization, at most 500 with `more`. `/reads/assignable` names them with the directory's assignable() by login prefix, so no login is copied into a Tenant. It takes 4 calls.
-- **Not yet.** The page cache and head cache (piece 4), which make the child's sig write-back worth having. Search. Filters for events (repoId, actor) and reviews (repoId, order=waiting).
+- **Since then.** The tail and the assignee picker are merged, and so are these:
+  - **Search.** `/reads/search?q=` merges by repoId, at most 256 characters.
+  - **Reviews.** Each review gains comments, and for a pull request its own state (base, draft, review state, mergeable, waiting on, size), plus `kind` to list only issues or only pull requests.
+  - **Invitations.** `/reach/invitations` at the org's Tenant shows each reader their own invitations, their Bots', and those of repositories they administer. An owner sees all of them.
+- **Proposed** (agent-activity-1, which carries all three):
+  - **Event filters.** `repoId` and `actorId` on `/feed/events`, `/feed/pull` and `/reads/events`, for both pages and the tail. The child passes them to every source, and a cursor or tail position must be read with the same filters.
+  - **Feed rows name what they're about.** `subject {kind, id}`, plus `title` for an issue or a pull request, as it stood at the event. replication-translate reads the title from the issue row in the event's transaction, and migration feed/0003 adds the columns. Rows from before the migration read null.
+  - **Agent activity.** `GET /feed/agents?ids=` (at most 100, owner only) answers per agent its events, its latest event, its latest push, and the repositories here it holds a grant on, directly or through a team. It counts only the owner's own Tenant: a grant on another org's repository lives at that org's Tenant.
+- **Not yet.** The page cache and head cache (piece 4), which make the child's sig write-back worth having. Reviews by `repoId` and `order=waiting`. Repo's own `GET /events` client and a repoId filter on Inbox watches (plat-web's asks). Push provenance in refs.pushed (on-behalf-of, session) is plat-actors' git-receive.
