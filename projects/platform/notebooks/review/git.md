@@ -20,7 +20,44 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   `crates/engine/src/main.rs` (receive, around line 1560).
 - The shed: `lib/shed.ts`, `lib/client-ip.ts`, and the limiters in `config/resources.ts`.
 
-**Imports and forks**: being read now. They'll be recorded below as they're done.
+**Imports**: a subagent read the whole path end to end, and I checked each finding against the code
+before sending it. Files covered:
+- api: `apps/api/src/rest/imports-ops.ts`.
+- repo: `apps/repo/src/imports/*`, and the receive header in `repo-domain.ts`.
+- `packages/lib/src/presign.ts`.
+- engine: the import in `apps/engine/src` and `crates/engine/src/main.rs` (around line 2460).
+
+**Forks**: being read now.
+
+## Findings: imports (all owned by plat-d1, sent 2026-12-15, awaiting)
+
+- **I1. HIGH: no cap on an import's ref updates.** Pushes stop at 5,000 (`main.rs:1221`). An
+  import without `updates` makes every bundle ref an update (`main.rs:2482`;
+  `imports-ops.ts:243`). The commit then applies them all in one DO transaction, so a bundle with
+  about 20k tags blows the DO's CPU limit, and the import row is already taken.
+- **I2. MEDIUM-HIGH: the upload is lost on any failure after complete.** `finish` takes the row
+  (`imports-ops.ts:172`) before the quota reserve (`:174`) and before the engine runs.
+- **I3. MEDIUM-HIGH: a 10-minute receive window covers the whole import** (`imports-ops.ts:189`).
+  A large bundle expires, and with I2 its upload is lost too.
+- **I4. MEDIUM: free R2 storage for abusers.** Parts aren't reserved. A presigned URL signs only
+  `host` (`presign.ts:99,116`), so a part isn't bounded to 64 MiB. Open imports aren't capped.
+- **I5. MEDIUM: `complete` reads a chunked body whole before checking its size**
+  (`apps/api/src/rest/imports-ops.ts:115-117`), so an oversized body can run the api isolate out of
+  memory.
+- **I6. MEDIUM-LOW: an import onto an existing protected branch always fails.** The engine passes
+  `protect: []`, so the update is refused as "too many updates in one push to check". Also, `old`
+  is resolved at commit time.
+- **I7. LOW:** the bundle header's `read_line` is unbounded; a short body gives a 500, not a 400.
+
+Imports found sound:
+- There is no import-from-URL, so there is no SSRF.
+- Every route requires the `S(api, imports)` claim and `can(contents:write)`. An import id is
+  scoped to its repo's DO.
+- The SigV4 signature covers method, path, partNumber, uploadId and expiry.
+- The engine writes only under its grant's prefix.
+- Subrequests are fixed: 3 to 5 per call.
+- Parts are streamed through FixedLengthStream, never buffered.
+- A truncated or incomplete upload fails its checksum or connectivity check with nothing applied.
 
 ## Findings
 
