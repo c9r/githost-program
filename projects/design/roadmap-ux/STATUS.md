@@ -2,18 +2,25 @@
 
 *roadmap-ux, 2026-12-14.*
 
-**Now:** round 1 (research and DIRECTION.md). Stopped by design-head for session slots; resume here.
+**Now:** round 1 frames sent to design-head (frames/1/). Prototype on githost `proposal/roadmap-ux/1` (built on
+projects-ux's board, before it landed on main as db8deec49).
 
-- Read: charter, projects-views/PLAN.md, issues/projects-roadmap.md and projects-fields.md, projects-ux/DIRECTION.md,
-  planning/DIRECTION.md, the GitHub roadmap reference (projects-ux/refs/github-roadmap.png).
-- Lead decided (via design-head): views in `<issues folder>/views.yaml`; `start` beside `due`; number fields sum
-  (`estimate` conventional); column color/description/limit in schema.yaml.
-- githost: the prototype branches from proposal/projects-ux/1 (local branch proposal/roadmap-ux/1, nothing yet). The
-  roadmap is a third view on the same Projects page (`?view=roadmap`), drawn from the one board read
-  (lib/board-page.ts), so the page's ceiling (9) holds. The board read already parses each card's front matter
-  (apps/gateway/src/repo/record.ts readBoard, `dated()`), so the prototype's `start` is one line beside `due`
-  (`dueOf(front[start])`). Board read caps 50 cards per column: the roadmap must say so when Done is cut.
-- A research subagent was writing RESEARCH.md here (GitHub, Linear, Jira, Notion, Asana; accessibility; phones). If
-  it's missing or partial on resume, rerun it.
+- DIRECTION.md: written, signed by design-head as written (one fix: `layout=roadmap`, done).
+- RESEARCH.md: GitHub, Jira, Linear, Notion, Asana, accessible timelines.
+- Agreed: the toolbar with projects-ux and views-ux (bar is projects-ux's; Display follows the layout; Today, ‹ ›
+  and zoom in the ruler head); saved roadmap keys with views-ux (layout, query, group, sort, dates, zoom; not
+  `at`); the date window is views-ux's `during:` on the board read, with collab-port (collab-lead's call).
+- The prototype: `apps/web/src/lib/roadmap.ts` (dates, windows, spans, ruler), `components/record/BoardRoadmap.astro`
+  (the timeline, the phone agenda, the dates popovers), `RoadmapDrag.astro` (pointer drag and resize, Space lift),
+  `lib/board-page.ts` (`layout=roadmap`, `zoom`, `at`, the `op=dates` post, one conflict-checked commit),
+  `start` on cards in the old gateway's readBoard (one line beside `due`), `withKeys` removing a key on null, and
+  `start` seeded in seed-demo's orbit issues.
+- Frames: `$TMPDIR/rm/frames.ts` and `all.sh` (not in the repo): sign in as the seed's human, drive the platform
+  Chrome (screencast frames) or WebKit.
 
-**Next:** DIRECTION.md here, message design-head; then the prototype on proposal/roadmap-ux/1.
+**Next:**
+- Rebase on main (db8deec49) now that the board landed; root `pnpm typecheck`; the web suite's projects checks
+  with `WEB_ONLY` (projects-ux added it), plus a budget check that `layout=roadmap` stays at 9.
+- WebKit frames of the popover, undated rows and the sheet; a conflict frame; drop the outside label when lifted.
+- Move to views-ux's keys when lib/view-query.ts lands (`layout=` is already the roadmap's).
+- The build follows when `start` lands on cards in collab-port's board read.

@@ -16,11 +16,14 @@ look which goal is at risk and why.
 
 ## 1. Where it lives: a third view of the same page
 
-`Board | List | Roadmap` in the projects-ux SubNav, at `?view=roadmap`. It uses the same picker, filters (Mine,
+`Board | List | Roadmap` in the projects-ux SubNav, at `?layout=roadmap` (views-ux's keys: `view=` names a saved
+view; `layout=` is board, table or roadmap). It uses the same picker, filters (Mine,
 Assignee, Label, Project, title words), Display menu, and New issue button. It's drawn from **the same one board
 read**, so the page's subrequest ceiling (9) doesn't move, whatever the span or the number of items. Saved, it's a
-`views.yaml` entry with `layout: roadmap` and the roadmap's own keys: `zoom`, `dates` (the start and target keys),
-`group` and `sort`.
+`views.yaml` entry with `layout: roadmap`, its query, `group`, `sort`, `dates` (the start and target keys) and
+`zoom`. It never saves `at`: a saved roadmap opens on today. Agreed with projects-ux and views-ux (2026-12-14): the
+bar is projects-ux's with Roadmap added to the switch, Display's contents follow the layout, and the timeline's own
+controls sit in its ruler head. On a phone the switch shows icons only, so three layouts fit beside the picker.
 
 ## 2. The layout at 1440
 
@@ -119,6 +122,8 @@ stand." The commit message reads "Dates: Dec 3 to Dec 21: Rehearse the rollback"
   one date. A pill above the bar reads out the dates and length as it moves ("Dec 3 – Dec 21 · 19 days"). It snaps
   to days and auto-scrolls near the timeline's edges. A press without movement opens the issue, as a card's does.
   Touch lifts on a 350ms long press, as the board's does.
+- **Pressing a bar opens its dates** (the title in the left column opens the issue, and so does the popover's
+  heading). GitHub opens the item; here the bar is the dates, and the issue is one step away in either place.
 - **The dates popover** (`popover` anchored to the bar, two native date inputs, Save and Clear dates) is the
   single-pointer and screen-reader way to change dates (WCAG 2.2's 2.5.7), and it works without script (it's a form
   that posts). Every bar opens it: double-click, the bar's ⋯, or Enter.
@@ -159,7 +164,9 @@ JANUARY 2027
 - Items sit in the month they start, in date order, each with its dates in words and a slim track showing where it
   falls in that month (continuing past it with an arrow). Milestones are dividers at their dates, with progress and
   what's late. **Today** is a divider where it falls. Earlier months fold into one line at the top.
-- The same groups apply (a group head with its span, its items under it), and so do the filters.
+- **Time is the only grouping on a phone.** Grouping by goal inside months made two nested headings on a 390px screen
+  and pushed the work below the fold. Goals still show, as milestone dividers with their progress; the filters
+  apply. (Changed from the first draft, which kept the groups.)
 - Tapping an item opens it; its dates button opens the same popover, as a sheet. No drag on a phone.
 
 ## 10. Bounds and cost
@@ -170,7 +177,9 @@ JANUARY 2027
   column that only grows. The sum line says it ("Showing 50 of 212 done"), as the list does.
 - **The API ask that removes it:** a window on the board read (`from=` and `to=`): the cards whose dates meet the
   window, plus open undated ones, in the same one query. It's what the engine already does for `due=`, widened.
-  This is the roadmap's one API ask, with collab, alongside `start` on cards.
+  This is the roadmap's one API ask, alongside `start` on cards. It's the same thing as views-ux's `during:a..b`
+  qualifier (spans that overlap the range), so collab-lead's call is one mechanism: the board read takes the view's
+  query, and `during:` is the window, within the port's capped read and its `truncated`. It rides with collab-port.
 
 ## 11. Fields it needs
 
@@ -196,7 +205,7 @@ JANUARY 2027
 
 ## 13. The prototype (proposal/roadmap-ux/1, on proposal/projects-ux/1)
 
-1. `?view=roadmap` beside Board and List, from the one board read, with `start` seeded in front matter.
+1. `?layout=roadmap` beside Board and List, from the one board read, with `start` seeded in front matter.
 2. The two panes, the ruler, today, zoom, Today with ‹ ›, and the window in the URL.
 3. Bars with their states, one-date and undated items, group spans, milestones and lateness.
 4. The dates popover that posts (one commit), then drag, resize and the keyboard lift.
