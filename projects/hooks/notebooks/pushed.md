@@ -1,0 +1,56 @@
+# `pushed` reactions: design (hooks-push, 2026-12-14)
+
+The goal asks hooks to react after a push lands. The issue is effects-on-dollar.md; design.md has the agreed rules: reactions run off the push path, at least once; authority is the hooks' own grant intersected with the pusher's; a hook's own writes never re-trigger hooks; notify's seam is notify-lead's; anything that comes out of the isolate is untrusted.
+
+## What exists (survey, 2026-12-14)
+
+- **Every landed ref update writes a `push` event** into the Repo DO's outbox (`repo_events`) in the same `transactionSync` as the CAS (`updateNow`, `emitRefUpdate`). That holds for git, commitFiles, merges, update(), the queue and suggestions alike. `Outbox.flush` sends it to the tenant's `githost-events` shard. The router (`events/queue.ts` ROUTES) fans it out: index, CI, collab (pushes with outgoing pulls or to the default branch), webhooks, search.
+- **The closest precedent** is collab's consumer on a default-branch push (`pulls/consumer.ts`): batch size 1, one message per invocation, a Repo DO state call, one engine call, then a credited write as the pusher. Its ceiling is in tests/api/audit.ts `QUEUE_CEILINGS`, measured from `audit queue …` lines.
+- **Notify** takes a `NotifySpec` on an event's `notify` (the consumer checks who can read it, then settles and supersedes per slot), or a direct `Delivery` on `NOTIFY_DELIVER`, which skips the readability check.
+- **Comments** go through `Repo.collab(actor, {op: "comment", n, body})` for pull requests and database issues. Issue files are commits (commitFiles, ≤ 28 subrequests).
+
+## Design
+
+**Where it runs.** On a new queue, `githost-pushed` (batch 1, as collab's), routed from the events router for `push` events whose payload says `pushed_hooks: true`. The Repo DO sets that flag in `emitRefUpdate`, from its local registration: some hook registered for `pushed` matches the ref, and no hook-made write caused the update (see Loops). A repository without `pushed` hooks routes nothing and costs nothing. Why not collab's queue: hooks would then share collab's batch and ceilings and become collab-lead's code to review on every change. Why not inside the DO's alarm: Repo's ceiling of 32 is mostly spent, and a slow hook would hold up the DO's other turns.
+
+**One job, fixed subrequests:**
+1. Repo DO `pushedJob(seq)`: the registration, the bundle's code, packs, the push from the ref log, and whether this reaction already ran (dedupe by `(seq, hook)`). One call.
+2. The engine's push-hooks answer for the update (changes under the `pushed` hooks' matchers). One call; none when no `pushed` hook asks for paths or content.
+3. The Loader: `pushed(e)` for the matched hooks. One call.
+4. Repo DO `pushedDone(seq, runs, effects)`: records the runs, and applies the checked effects in one transaction (comments as the hooks' identity; notifications as an event with a `notify` spec, so notify's consumer checks readers and dedupes as for any event). One call.
+
+That is 4 subrequests, or 3 when nothing is read. A retried job finds its `(seq, hook)` done and does nothing.
+
+**`$` in a reaction** gives two effects to start with, the ones the first real hooks need (hooks-lead):
+- `$.notify(logins, {subject, reason})`: at most 50 recipients. It goes through notify's one mechanism with reason `hook` and slot `repo|Hook|<hook>|<subject>`, never to the pusher about their own push.
+- `$.comment({pull | issue}, body)`: on a pull request or a database issue, at most 3 a reaction, each ≤ 8 KiB.
+
+They're returned as data from the isolate, never called live (the isolate has no bindings). The gateway checks every one (shape, counts, sizes, recipients who can read the repository) before the DO applies it, per design.md's last section.
+
+**Identity and credit.** Comments are written as the hooks' identity acting on the pusher's push: an `Actor` of kind `app`, named `register.ts`, with `chain` naming the pusher, so the record reads "register.ts's hook, on builder-7's push". Authority, as agreed: a comment is applied only where both the hooks' grant and the pusher's would allow it. Until the hooks' own grant exists, that means the pusher's (a pusher who can't comment on that pull request gets no comment from the hook).
+
+**Loops.** A hook's comment is not a commit, so it moves no ref and fires nothing. When hook-made commits come (comments on issue files, moving an issue), their `push` event carries `by_hook: true` and `pushed_hooks` stays false.
+
+**Ordering and failures.** Pushes to one repository may react out of order across retries; a hook sees `e.seq` and the ref log tells what happened. A failed job retries (queue `max_retries`). A hook that throws or times out records the run as `threw`/`timeout` and doesn't retry: re-running user code that failed is the hook's to handle, not the host's.
+
+## Open
+
+- Whether `pushed` hooks see content (old and new text) like `push` hooks. Yes, within the same caps; the engine call is the same.
+- The hooks' own grant in `.githost/config` (design.md "Whose authority"). Comments go through the pusher's authority until it exists.
+
+## platform-lead's points (2026-12-14), taken
+
+- **Sharding:** `githost-pushed` follows plat-fetch's per-tenant sharding of downstream queues (event-downstream-queues-single-ceiling). Agree the route with plat-fetch before wiring it.
+- **No silent caps:** past 50 recipients, 3 comments or a comment's 8 KiB, the hook gets an error naming the limit, and its run is recorded as `threw` with that message. Nothing is cut.
+- **Dead letters:** a job that exhausts its retries is recorded in the hook's runs as `failed` (the dead-letter consumer, or the job's last attempt, writes it), so the hook's owner sees it.
+- **No Loader:** `pushed` hooks say what pre-receive hooks say on a host without the Worker Loader, in the same words and in the same places in the docs.
+
+## notify-lead's terms for `$.notify` (2026-12-14), taken
+
+- A new reason, `hook`, in the participants union: a rule the repository's people wrote, not a person speaking. It ranks just below `comment` in slots.ts PRIORITY and settles like a comment (5 s); a burst of pushes supersedes into one line. A hook that asks something of someone (a review, an assignment) uses that reason instead, when those effects come.
+- The actor is the app actor, with the pusher in the chain. **Waking (decided, hooks-push):** the line carries the pusher as `by`, so a hook's notice wakes a sleeping agent when the pusher is in that agent's tree, as the pusher's own message would. A hook speaks for a push, so it shouldn't wake an agent the pusher couldn't.
+- The copy in src/push/copy.ts `bodyOf` names the hook and what it said. I add it when this lands.
+
+## plat-fetch's sharding (2026-12-14)
+
+Built on plat-fetch's scheme, which is landing on main: `Sharded` in events/shards.ts and `SHARDED` in scripts/selfhost/render.ts gain PUSHED_QUEUE; wrangler.jsonc gets `PUSHED_QUEUE_1` on `githost-pushed-1`, with the same consumer settings; test/batches.test.ts lists `${Q.pushed}-1`; follow-ups use `sameShard`; audit regexes allow `(?:-\d+)?`.

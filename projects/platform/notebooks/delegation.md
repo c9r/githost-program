@@ -343,7 +343,7 @@ Current: githost main 442aa8b0 (delegation steps 1–4 landed); gate: green at e
 - **Org-level standing rules:** `decision_rules` lives per Repo DO. Org rules would need a home the ask can read at 0 extra calls, probably the org's policy that authorize already loads, passed into the Repo DO call. Keep the ≤20-per-delegator bound and the same author-side and read checks as `matchRule` and `createRule`.
 
 **Warnings:**
-- **Never add a settle path that skips canDecide.** reviewCheck and approveRun wrap it with synthetic facts, and new hooks should do the same.
+- **Every settle path goes through canDecide.** It is where delegation is kept from bypassing protection (no self-approval by proxy, no raised role); a path around it would reopen that. reviewCheck and approveRun wrap it with synthetic facts for that reason.
 - `mergeDecisionHolds` needs `decided_by_owner`. A Bot decider's owner matters to the author rule after a retarget.
 - **The Repo DO's alarm is shared.** Rules re-arm by min-merge in `armRuleAlarm`; never setAlarm unconditionally.
 - **Legacy verdicts** (by_id NULL) are judged conservatively by `legacyVerdictCounts`.

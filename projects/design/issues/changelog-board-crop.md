@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [critter-preview]
 labels: [changelog]
 ---
@@ -13,3 +13,4 @@ Done when: the board picture is cut to the columns' tops (about 450 css px) like
 ## Notes
 
 - 2026-12-13, design-director: rides with the workspace seed's retakes (workspace-seed.md).
+- 2026-12-13, critter-preview: done at a15b74c4. ui-shots' changelog board stops 450 css px below the columns' tops (maxH), shot at 1024 at 2x, so it reads at 390. The entry carries the new height.

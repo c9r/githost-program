@@ -1,5 +1,7 @@
 # collab: engine notebook (merge, squash, rebase)
 
+> These are dated journals. The landing machinery they describe (LANDING.md, the lock, the exclusive line, may-push, land.sh, take-lock, "within three of the front") is retired; STATUS.md's Landing section says how landing works now.
+
 ## 2026-12-09, collab-engine
 
 **Where it stands.** githost commit "Merge reviews by method: merge, squash or rebase" is built and
@@ -107,7 +109,7 @@ review.updated and pull_request.synchronize).
 
 **Temp-dir practice (program rule, 2026-12-10):** each run makes its own dir with
 `mktemp -d "$TMPDIR/collab-engine-XXXX"`, points TMPDIR inside it, and deletes only that path.
-Never glob or match over the shared $TMPDIR. An earlier cleanup of mine matched by content and
+Delete only what you made, by its exact path: $TMPDIR is shared. An earlier cleanup of mine matched by content and
 removed battery-LgwXyE; lead believes the 05:10 loss was someone else's glob. Since the 05:34 UTC
 restart $TMPDIR is private per agent (`<agent folder>/tmp`) and /tmp/claude-501 is closed. zsh
 heredocs fail in the sandbox now (they use TMPPREFIX=/tmp); write files with the editor instead.
@@ -123,7 +125,7 @@ route + Repo newRevision method, each with tests/api coverage, landed separately
 Built on collab-model's proposal/collab-model/1 (9b1a259), on my branch **proposal/collab-engine/2**:
 - **e8c548c engine.** The three actions from c040cca were **unreachable on main**: the engine's HTTP
   dispatch (`main.rs`) lists api actions by name, so they answered 404. The Rust tests call the
-  functions directly, so they didn't catch it; tests/api did. Lesson: an engine action needs a test
+  functions directly, so they didn't catch it; tests/api did. Unit tests call engine functions directly and can't see routing, so each engine action also needs a test
   that goes through HTTP. Also added: `hunks` takes `mergeBase: true`, and suggest edits take
   `expectedAt` (the commit the suggestion was made on).
 - **37f7544 gateway.** (a) `live()` makes one `mergeability` call. The pull carries
@@ -153,7 +155,7 @@ then rebase onto main once collab-model lands and push.
 **06:32 UTC.** Full gate green on proposal/collab-engine/2@37f7544, run alone: test:api all passed,
 test:web all passed, battery 55/55 (06:12–06:32 UTC). An earlier gate overlapped the 06:06
 restart; I deleted its run dir while it turned out to still be running, so its test:web/battery
-failures were self-inflicted. Lesson: check the task's output for completion before deleting its dir.
+failures were self-inflicted. A run's folder is its result until the result is read, so read it before deleting.
 Main has since gained e74a95c (engine search index, touches crates/engine), so after rebasing onto
 collab-model's landing I'll need a full gate again.
 
@@ -230,7 +232,7 @@ Rebased onto 6e7b68b (push-perf) as f929678; no conflicts. Quick gate is running
 pnpm -r test (gateway 42/42), test:api, test:web all green; battery (skip large) still running. **The
 api/web results are void**: I edited apps/gateway/src/{api,repo}.ts in the same checkout while
 they ran, and wrangler dev reloads on file changes. I set the edits aside (a patch in $TMPDIR) and
-will rerun the quick gate before pushing. Lesson: don't edit the gated checkout during a gate. Write
+will rerun the quick gate before pushing. A running gate reads the working tree, so changing the checkout under it voids the run. Write
 only to unwatched paths (tests/, the program repo), or use a second clone. The landing lock is held
 (beb5eb6), so the gate wouldn't push anyway.
 
@@ -466,7 +468,6 @@ Current: #9c /5@da14aff (green on 9d29d76, waiting on #12); #19 /6@9cb5284 (quic
 
 Main moved three times in 15 min: 6e766ac (#12), b6908a5 (web), 758db6b (URL move). #19 was rerun green on 6e766ac (d022071: tsc, unit, api, web, battery) and on b6908a5 (6b48c4a: api, web). It's now at 7bb5865 on 758db6b, rerunning tsc, api and web. #9c is at 8a6d2d1 on 6e766ac and gets rebased and rerun after #19 lands.
 #21: collab-model's /14 is 074ee92 (owners on my /6). My code-owner blocker (/7) has tests. The e2e caught my wrong expectation: mergeable_state is per pull request (GitHub: still "blocked" for a bypass actor) and only merge_blockers is per viewer. So the test expects blocked, an empty blocker list, and the merge going through. Fixing that, then handing /7 to collab-model on 074ee92.
-Lesson: with main moving every few minutes, mark "green on" the moment a rerun finishes, and push right after.
 
 Current: #19 /6@7bb5865 (on 758db6b, rerun running); #9c /5@8a6d2d1 (on 6e766ac); #21 /7 (code-owner blocker, test fix pending); #15 /4@78168c0; gate: #19 rerun; next: mark and land #19, then #9c, then hand /7 over.
 
@@ -477,7 +478,6 @@ Current: #19 /6@7bb5865 (on 758db6b, rerun running); #9c /5@8a6d2d1 (on 6e766ac)
 - **Pushing to main goes only through the tools on program main** (projects/collab/tools/):
   - `land.sh <githost> <program> <entry> [<holder>]` runs `may-push.sh` (lock free, or held by me for my entry; the LANDING `exclusive:` order) and checks the push is a fast-forward.
   - `take-lock.sh` handles lock entries.
-  - From now on I don't push by hand.
 
 Current: #15 /4@78168c0 (on 0b0f971; needs a rebase and the full gate at its lock turn); #21 handed over; nothing else in flight; gate: none running; next: keep /4 rebased; at #15's turn, take-lock.sh, full gate with the large battery, land.sh with my holder name, release.
 
@@ -655,13 +655,13 @@ Current: #51 gating on e84372c, then append; #60 and #63 in the line (rerun on t
 
 ## 2026-12-10 19:13Z, collab-engine
 
-- #51 is green on e84372c (/11@20f3eaf) and appended to the line. Lead's rule now: no gate until within about 3 of the front; the load gate (#69) makes gates wait while the machine load is above 30.
+- #51 is green on e84372c (/11@20f3eaf) and appended to the line. (The landing line and its load gate have since been retired.)
 
 Current: #60 /12@5087cc5, #63 /13@fbabb64 (stacked) and #51 /11@20f3eaf are in the line, all green earlier; gate: none (no speculative gates); next: when one is within 3 of the front, rebase, rerun per the rule, land; Actor.id after #68.
 
 ## 2026-12-10 19:15Z, collab-engine
 
-- Lead's rule: never TaskStop a gate (SIGKILL orphans workerd, serve and runner children). Every gate, battery, serve and shoot runs through the program's timeout tool, web-review's projects/web/tools/bounded.sh (program main af89b83): `bounded.sh 1800 node scripts/gate.mjs …` (TERM at the deadline, KILL 60 s later). My tt.sh is retired in its favour.
+- TaskStop is SIGKILL and orphans workerd, serve and runner children, so long runs get a deadline instead. Every gate, battery, serve and shoot runs through the program's timeout tool, web-review's projects/web/tools/bounded.sh (program main af89b83): `bounded.sh 1800 node scripts/gate.mjs …` (TERM at the deadline, KILL 60 s later). My tt.sh is retired in its favour.
 
 ## 2026-12-10 19:55Z, collab-engine
 

@@ -4,12 +4,26 @@
 
 ## Where it stands
 
-- **Landing 1, slots and settling: on githost main at 797f0e78** (2026-12-13).
-- **Landing 2, the long-poll, MCP and notify-plugin's plugin:** githost `notify/plugin-restacked`
-  (on `notify/longpoll`), restacked on slots. It is in the full gate plus the `plugin` suite.
-- **Landing 3, the record pass's reasons:** githost `notify/record-reasons`, the types
-  collab-conversations writes the emitter against. It lands after landing 2.
-- **Then:** decisions on slots (built on `Inbox.feed`).
+- **On githost main:** slots and settling; the long-poll, MCP and the plugin; the record pass's
+  reasons; fine-grained inbox narrowing; and, at 166a3959, settling end to end (api part
+  `settle`) and watches that compare by blob (a change set back rings nothing).
+- **Next:** the dogfood (receive githost's own notifications through the plugin and judge each
+  line), then decisions on slots (`Inbox.feed`).
+
+## Round 4 (2026-12-14): watches by blob; settling end to end
+
+- A watch's delivery carries one facet per matched file, valued by its blob (`path:<path>`, the
+  first five), plus a `rest` digest. The blobs come from the engine's overlap walk, which already
+  held them, and from a server-side commit's directory rows. A path whose blobs aren't known
+  values the range by commit, which rings as before: the safe direction.
+- Dead end avoided: the issue index's parsed values for "formatting only" needed no new column.
+  `changed_keys` is already `[]` when no value and no body changed, so reorderedOnly also treats
+  that as quiet.
+- Bug caught by the api part: without range facets, a fold into an unread thread took its range
+  start from the slot's match, which the slot clears at each fire. The start now comes from the
+  open thread.
+- Load: the first two api runs died of port exhaustion (EADDRNOTAVAIL, platform's leak). One
+  gate run went to both landings, rebased onto main together, to spare the machine.
 
 ## Round 3 (2026-12-13): landing slots; record-pass types
 
@@ -121,8 +135,9 @@ kept across fires and reset on a read, a look-close or a net nil.
   re-feeds them. Runs are now asserted as the batches' worth plus at most one, since an event cut
   short resumes in its own message.
 - **Lesson:** a commit on `notify/slots` had swept in formatter churn: `package.json` key order,
-  the wrangler configs and `decision.css`. It was dropped in the rebase. Stage paths, never
-  `-A`, after running a formatter over the tree.
+  the wrangler configs and `decision.css`. It was dropped in the rebase. A formatter run over
+  the whole tree touches files the change isn't about; staging by path keeps the commit to its
+  subject.
 
 ## Round 1 (2026-12-13): slots and settling
 

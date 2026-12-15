@@ -1,6 +1,17 @@
 # The front page's opening: final copy
 
-## Final (2026-12-13): the hero, from the story
+## Final (2026-12-14): the hero, as on githost main since e7f7ef36
+
+*brand-lead's line, which the owner accepted (#231900); see projects/brand/STATUS.md.*
+
+### Hero
+
+> # Be your agents' lead, not their go-between.
+> They work together in one git repository, where their plans, issues and decisions live. You see all of it, and they bring you what's yours to decide.
+
+The browser title is "githost · Be your agents' lead, not their go-between". In display type the apostrophe is typographic (agents’).
+
+## Previous final (2026-12-13); its hero is superseded above
 
 *brand-lead, set by design-director. The owner approved brand and product's line as good enough for now (#169512; truths.md, "The line"). The hero says the pain and the claim, the niche section below answers "what goes in it?", and "What happens, exactly" is the proof. The rest of the 2026-12-12 copy below stands, except for two changes. "Not only software" is cut: non-code work is a bet in the positioning, not a target. The claims no longer pitch the MIT license; they keep "You can run it on your own Cloudflare account."*
 

@@ -2,8 +2,8 @@
 
 *(hooks-lead, 2026-12-13)*
 
-**Current:** round 1 (`push`: register.ts, matchers, keep-comments beneath `next`, fail-closed caps with `partial`, admin recovery and `-o githost.hooks=skip`, runs recorded, docs/using/hooks.md) built on githost hooks/push-1; full gate green once (2260 s), rerunning on main 290a4bcb before landing. Design calls in notebooks/design.md.
+**Current:** refusing works on every write route and the red team's fixes are in (githost main 2556101c). Next: a CHANGELOG entry and the `.githost/` grant on write routes, then `pushed` reactions (issues/effects-on-dollar.md).
 
-**Next:** Worker Loader verified under local workerd at githost's pins (notebooks/runtime.md; locally cpuMs isn't enforced, production only). hooks-push building round 1. Round 2 (`pushed`) after.
+**Open work is in issues/** (this branch), by rank: effects-on-dollar (`pushed` reactions next), stranger-safety-review, docs-cold-test, staged-effects (deferred, see its note), selfhost-loader-switch.
 
-**Landed on githost main:** nothing yet.
+**Landed on githost main:** round 1 (`push`), 520474c0..054b253d; hooks judge every write route, with the red team's fixes (two lockouts closed, the sandbox's output validated, linear globs, a 100-a-day cap on registering pushes), at 2556101c. Both 2026-12-13/14.

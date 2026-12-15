@@ -1,6 +1,6 @@
 # ci: status
 
-CI is complete and on githost main as of a247501 (2026-12-10, ci-lead); no CI workers are running, and ci-lead stays on only as reviewer of plat-graphql's run/check resolvers until lead stops the session.
+CI is on githost main as of 127ce622 (2026-12-11, ci-lead, no workers). It brings run titles that follow GitHub, the watchdog closing a silent job's open step (5bd33956, migration ci/2), and `on: merge_group` for collab's merge queue in GitHub's shapes, with destroyed cancelling the group's runs and merge_group routed to the ci queue. The gate passed every suite but ui on 40c62b96. Left: an e2e of the queue with collab-queue once collab/queue lands (it runs it). managed/harden-2 rebases over this (light conflicts in internal.ts and runner gateway.rs). Earlier: #107 (d712e88); the runner e2e flake is code's.
 
 ## What's on main
 

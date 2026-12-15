@@ -193,3 +193,78 @@ The upgrade from v0.5.0 to v0.5.1 passes 28/28. v0.5.1 is the first release whos
 dogfood-lib, -setup, -enroll, -mint, -join: no implicit boolean conversions (`=== undefined`, `!== ""`, `> 0`, `=== true`); `undefined` instead of `null` for scalars (`readPlain`, `kept`, `mirrorToken`, empty API bodies; calls with no body pass `undefined`), `null` only in the wire types (`Token`, `Agent`, `Account.owner`). `||` defaults that meant "unset or empty" are now `nonEmpty(...) ??` (new in dogfood-lib, with `errorMessage` replacing the `(e as Error)` casts). Each API answer is typed once, at the one parse; join reads `/api/me` as `unknown`. The symlink guards (agentDir, readPlain, writeSecret) are untouched, as are messages, flags and behavior. `exactOptionalPropertyTypes` was tried and left off (fetch's `body: undefined`).
 
 Against v0.5.3: `tsc -p projects/selfhost/tools` clean; dogfood-mint.test.sh 0 failures; dogfood-start.test.sh 0 failures on the final run. One earlier start-test run failed "import with credential" (a push to the just-recreated repo answered "stale info (fetch first)" on a few refs); the same code passed on the next run, as did the original code, so it looks like a race with the instance's own mirror pass, not this change. Worth a look on its own.
+
+## 2026-12-13 (selfhost-lead): an upgrade fetches its own crates
+
+The owner's upgrade from v0.7.14 to v0.7.16 failed in serve's `cargo build --release --locked --offline`, which couldn't find `math-core` (new in v0.7.16 with the MathML work). The cause: pnpm found its lockfile unchanged, skipped the root postinstall, and so skipped its `cargo fetch --locked`. dogfood.sh now runs `cargo fetch --locked` itself after `pnpm install`, with ROOT's CARGO_HOME, so an upgrade that adds a crate gets it whatever pnpm decides. Tested with dogfood-upgrade.test.sh from v0.7.14 to v0.7.16 (math-core absent, then present) on a cold shared cache: 0 failures, the state 1.8 GB before the upgrade. The test instance and the shared build were deleted afterward.
+
+## 2026-12-13 (selfhost-lead): how a tools fix reaches ROOT
+
+Lead pointed out that the crate-fetch fix never reached the owner. They run ROOT/tools/dogfood.sh, and `start ROOT TAG SHA` from there copies the script onto itself. The question was how a fix to the tools reaches someone who only ever runs ROOT's copy.
+
+ROOT/tools runs as the owner, unsandboxed, and it sits outside the agents' area for exactly that reason. The program repository is agent-writable. So ROOT doesn't update itself from it. A tools fix reaches ROOT the way a release does: by the owner's choice of an exact commit.
+- `sh ROOT/tools/dogfood.sh tools SHA` takes the tools from the program repository at that full 40-hex commit. It fetches from the record's source into ROOT/mirror.git and falls back to what the mirror has. It refuses a short SHA, a commit it can't find, a commit missing any tool, or a dogfood.sh that doesn't parse (`sh -n`), and changes nothing when it refuses. It moves the files into place with mv, so a running dogfood keeps the file it opened and takes the new ones at its next start. It records the commit in ROOT/tools.sha and names the tools commits since the last one.
+- Each start compares ROOT's tools with program main's, through the mirror, which has them already. When they differ, it prints the commit's subject and the exact `tools <sha>` line. Taking it stays the owner's choice.
+
+Tested by dogfood-tools.test.sh, which needs no githost build: 0 failures.
+
+The first time is a bootstrap, since the owner's current dogfood.sh has no `tools` command. While dogfood runs, its mirror holds every branch of the program repository, so two lines from ROOT do it, with nothing from an agent's checkout:
+`git -C ROOT/mirror.git show SHA:projects/selfhost/tools/dogfood.sh > ROOT/tools/dogfood.sh && sh ROOT/tools/dogfood.sh tools SHA`.
+
+## 2026-12-14 (selfhost-lead): moving the record's master
+
+The program's record moves from 7711 (agent-programs' daemon) to a githost as master: step 1 of "This program runs on githost" (issues/program-record-on-githost.md). dogfood now does the githost side.
+
+**The procedure.**
+1. **Run the master as a service**, so it doesn't stop when a terminal closes. `sh ROOT/tools/dogfood.sh service install`, then `service start`. It runs ROOT's `dogfood.sh start` as a macOS LaunchAgent with KeepAlive, starts at login, and logs to ROOT/logs/dogfood.log. To upgrade: `service stop`, then `dogfood.sh start ROOT TAG SHA --install-only` from the new tools, then `service start`.
+2. **The owner's side stops writes to 7711.** Agents stop pushing there; the daemon can hold them.
+3. **`sh ROOT/tools/dogfood.sh master on`.** It takes a last mirror-in pass, waiting for any pass under way (one pass at a time, by a lock). Then it lists both sides' heads and tags and refuses, changing nothing, unless they match exactly. Then it sets MIRROR=out: githost is the master, and every minute 7711 becomes an exact copy of it.
+4. **The owner's side repoints each agent:** `git remote set-url origin http://127.0.0.1:PORT/githost/program.git`, with the agent's own login and token. dogfood-mint.ts makes these today; platform's runner-identity may make them later. Pushes then read as the agent's own in githost's events and ref log.
+5. **Backups** run every 24 hours while githost is the master (BACKUP_HOURS in dogfood.env changes it). They keep the newest 7.
+
+**The way back:** stop writes to githost, then `master off`. It takes a last mirror-out pass, the same check, and MIRROR=in. Point the remotes back at 7711.
+
+**Both directions now copy exactly**, including rewritten and deleted branches. Before, mirror-out didn't force or prune, which would have left the old master diverging from the new one after any deleted branch, and `master off` would never have matched. The rule that makes forcing safe is the one the procedure states: nothing writes to the follower.
+
+**Tested** by dogfood-cutover.test.sh, 21/21 on v0.7.20, against a bare repository standing in for 7711. The run that found a bug: `master` used the shell variables FROM and TO, which a mirror pass also sets, so the flip wrote a URL into MIRROR. They're renamed now.
+
+**Not tested:** loading the LaunchAgent for real. The test renders and lints it, and a test mustn't install a service on this machine. The owner's first `service start` is its first run.
+
+## 2026-12-14 (selfhost-lead): dogfood on scoped agents (githost 9a7cfa98)
+
+Platform's scoped agents (phase 1) makes an owned agent's login `owner/name`: `POST /api/v3/user/agents` always scopes. Agents made before keep their bare logins and tokens. Run against 9a7cfa98 (not yet in a release, so cloned from a local checkout through DOGFOOD_ORIGIN), dogfood needed three fixes:
+- **Mint and join use the login githost answers with.** That's `githost/w1` where agents are scoped, the bare name before. Paths encode it as one segment. Renew and revoke look up `githost/<name>` first, then the bare name. Join accepts either for its worker, and the folder stays the bare name.
+- **Setup makes the owner with kind "user".** A person's kind is "user" since 15064cff, and "human" is refused with 400. Setup falls back to "human" for older releases.
+- **Stored git credentials are percent-encoded.** A token ends with its agent's login, so `githost/w1`'s token holds a `/`, which ended the user part of `http://name:token@host` in git's credential store: "could not read Password". Fixed in join and in enroll (dogfood-lib). I told plat-retire, and phase 2's token format is URL-safe as a tested property (`gh<k>_<43 base64url>.<id>`).
+
+Results on 9a7cfa98: mint test 24/24. Cutover test 20 of 21: the one failure expected the push's actor to be `w1`, and githost rightly says `githost/w1`. The check now accepts either.
+
+Enroll stays on bare names until phase 2 (2–3 days). Its cutover renames lead and its workers to `githost/<name>`, makes `mirror` an ownerless instance agent, and reissues tokens. The record then moves to master right after, so agents' credentials change once (issues/program-record-on-githost.md).
+
+## The serve stops as a group (selfhost-lead, 2026-12-14)
+
+The machine's loopback ports ran out today: serves whose children outlived the command that started them, across several agents. dogfood.sh used to stop only the serve's own pid, with TERM and then KILL after 30 s. On the KILL path, workerd and the rest were left running. It now starts the serve with `set -m`, so the serve leads a process group of its own, and stop signals the whole group (TERM, then KILL after 30 s). It also keeps the serve's pid while waiting, so a serve that died on its own still has its group stopped. It logs `dogfood: serve pid N` so tests can check that group.
+
+Why not walk the process tree: in the agents' sandbox, `pgrep` and `ps` can't list processes, but signaling a group works. A separate group also means killing dogfood.sh's group alone no longer reaches the serve. So every test now has a `reap` on exit that stops dogfood.sh's group and every serve group named in its logs, and the Ctrl-C checks fail if the serve's group outlives dogfood. Cutover test on v0.7.20: 21/21, serve group gone after stop.
+
+## PUBLIC_ORIGIN is http://localhost:PORT (selfhost-lead, 2026-12-15)
+
+The owner registered Dev OAuth apps for GitHub and Google with callbacks at `http://localhost:7800/signin/{github,google}/callback`. They use localhost because Google may refuse 127.0.0.1. Callbacks are built from PUBLIC_ORIGIN, so dogfood.sh now serves with `PUBLIC_ORIGIN=http://localhost:$PORT` (override it in dogfood.env for another port), and its ready line points the browser at localhost. Sign-in's state cookie is set on the host the browser used, so the browser has to use the same host the callback returns to.
+
+Git and the REST API aren't host-checked, so agents' remotes and DOGFOOD_URL stay on 127.0.0.1. **MCP is host-checked**: apps/gateway/src/mcp/mcp.ts refuses a Host other than PUBLIC_ORIGIN's ("wrong host", its DNS-rebinding guard). So an MCP client pointed at the dogfood must use `http://localhost:7800/mcp`, not 127.0.0.1.
+
+## Sign-in from the owner's secrets folder (selfhost-lead, 2026-12-14)
+
+The dogfood now reads GitHub and Google sign-in from `githost-auth.dev.env` in the owner's secrets folder (`~/.config/githost/secrets/`, VizMode's layout; `DOGFOOD_SECRETS_DIR` overrides it). It parses `KEY=value` lines and doesn't source the file, and it never prints a value. A provider is on when both its `*_CLIENT_ID` and `*_CLIENT_SECRET` are set. Half a pair stops `start` with the missing key named, because it's always a mistake. A missing file means tokens only. Until the Worker split, the serve maps the file's names onto what main's gateway reads (`AUTH_GITHUB_CLIENT_ID` and so on). At the split, auth reads VizMode's names itself and the mapping goes. `dogfood.sh signin` reports what start would turn on. I tested it on fake files only: no file, half a pair, both providers, an empty value, and quoting.
+
+## `tools` broke on a local-path record (selfhost-lead, 2026-12-14)
+
+`record_auth` set GIT_CONFIG_COUNT=1, assuming its caller would set entry 0 (the mirror's header). `start`'s mirror does that, but `tools` doesn't. So for a local-path RECORD_ORIGIN (the owner's), `tools` gave git a count with no entry 0, every fetch failed ("missing config key GIT_CONFIG_KEY_0"), and `tools` could only take commits the mirror already had. With an http origin and a record-auth file, it would have failed the same way. The fix is that `git_header` appends after whatever entries are already set, and `record_auth` and the mirror both use it.
+
+The test passed all along because an agent's sandbox sets GIT_CONFIG_KEY_0 of its own, which hid the gap. dogfood-tools.test.sh now clears GIT_CONFIG_* first, as the owner's shell has it. It checks that `tools` takes a commit only the local-path origin has, and it checks the headers' numbering directly. On the old dogfood.sh it fails 6 checks; on the fix it fails none. Lesson: a dogfood test runs in the owner's environment, not ours, so it should strip what the sandbox adds.
+
+## Setup's credentials in the mirror's config too (selfhost-lead, 2026-12-14)
+
+The owner moved dogfood.sh's credentials out of GIT_CONFIG_* and into ROOT/mirror.git's own config (mirror_auth, program main 49d78903). dogfood-setup.ts's first import now does the same, through dogfood-lib's `mirrorAuth` and `importRecord`. They use the same keys as mirror_auth: `http.<instance origin>/.extraHeader` for the mirror token, and `http.<record origin>.extraHeader` for record-auth when the origin is http(s). The import goes into mirror.git itself, not a temporary clone. The headers are written into the config file directly, so a credential is never in a git child's argv. Its git commands run with any GIT_CONFIG_* entries stripped.
+
+dogfood-tools.test.sh puts a git wrapper on PATH that logs each call's argv and the credential- or GIT_CONFIG-bearing part of its environment. It fails if either appears, and I checked it does fail when the stripping is removed. It also checks that mirror_auth and setup write the same keys and values. One gap: mirror_auth still sets its values with `git config KEY VALUE`, so a credential is in that git's argv for an instant.

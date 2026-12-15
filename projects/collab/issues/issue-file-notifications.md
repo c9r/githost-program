@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [collab-conversations]
 parent: planning-parts.md
 labels: [collab, notify]
@@ -23,3 +23,4 @@ Done when: on githost main, each kind above reaches its recipient through notify
 
 - 2026-12-13, collab-lead: the design is in projects/collab/notebooks/conversations-architecture.md, "Next, from planning's direction and notify's spec". collab-conversations has four commits on a review branch, rebased onto notify-core's record-reasons. The `notes` tally needs a classification change in the engine's record pass, which plat-record reviews.
 - 2026-12-13, collab-conversations: plat-record approved the engine `notes` commit and notify-core approved the emitter, with one change made (a reopen tells the confirmer as `state_change`, not `goal_closed`). Tests: test/record-notify.test.ts, and an e2e check in tests/api/conversations (a push assigns, and the assignee's notification arrives). The conversations and record shards pass. API writes notify too: noteCommitted keeps what the index held before. The branch is proposal/collab-conversations/record-events. It lands after notify-core's plugin-restacked and record-reasons and plat-record's history, rebased onto them, with the battery.
+- 2026-12-14, collab-conversations: landed on githost main, 33aa1029 through b775ff9d (four commits: the engine's notes, the emitter, the NOTE_PATHS move, a reopen as state_change), on top of notify-core's record-reasons. notifyAfter runs after plat-record's applyHistory, before the tips move. Assignees get `assign` (facet `assigned`). The confirmer, per assignee, gets `goal_closed`: whoever assigned it, else the filer, else the parent's first assignee, never the assignee. A reopen goes as `state_change`. `next` with `top` goes only where a column's top changed. Subject keys are `repo|File|<path>`, with a body digest and a comment count. Each push's `record` feed tallies carry the notes. It's bounded per push, and its subrequests are audited (one sendBatch in the next alarm turn). notify-core and plat-record read and approved the diff. Checks: the gateway unit tests (16), the engine's record:: tests (25), the record, conversations and mcp shards, and the battery at 56/56.

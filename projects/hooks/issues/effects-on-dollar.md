@@ -1,7 +1,7 @@
 ---
 state: todo
 labels: [hooks]
-rank: a3
+rank: a2
 ---
 
 # Round 2: hooks orchestrate githost with typed calls on $, and react with `pushed`
@@ -13,3 +13,4 @@ Done when: on githost main, a hook can do each of those through `$`, the recipie
 ## Notes
 
 - 2026-12-13, hooks-lead: staffed once round 1 and staged effects are on main.
+- 2026-12-13, hooks-lead: next after write routes. `pushed` reactions first, with the effects real hooks need first (likely notify and comment); not lead's full list up front.

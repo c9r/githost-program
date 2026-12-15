@@ -199,3 +199,32 @@ presence. plat-record owns the record pass and agrees each entry point first.
 - main's push/presence.ts still has viewingKeys(repo, n) only. When `viewing(c, "File", path)` and
   threadKey land, call it beside the file read (Promise.all, first page only), +1 on GET
   {subject}'s ceiling.
+
+## 2026-12-13, later: Issues tab, roll-up boards, the duplicate hint, (b)
+*collab-conversations*
+
+- **Issues tab** (main 1a949053): it reads `GET …/conversations`. listSubjects builds each part
+  (files, database issues) as `{select, from, closed, closedArgs, args}`, so the list and a
+  `GROUP BY closed` tally share one filter, giving the state tabs' counts in the same read. Filters
+  added: label, author, milestone (only `none` keeps files), and assignee none or `*`. Fixture
+  lesson: a folder is a project only with `status:` in the config and a STATUS file, so
+  `issues: issues/` under projects needs both, as the program's repository has.
+- **Roll-up boards** (main 5f4d850c): ownSchemas() finds schema files below the page (one query)
+  and the issue projects under them (one more, only when there are any), and maps each project to
+  its nearest own schema. The cards CTE LEFT JOINs that map as JSON, so raw, rnk and col use the
+  card's own keys. A Card has `schema`, and a Board has `states`. An extra state is a column
+  before the closed one while it holds cards (design-head's call). Move writes the card's own
+  keys and refuses states its schema lacks. plat-record reviewed.
+- **Duplicate hint** (main 2d9cb66f): fold() strips -ies/-es/-s, then -ing/-ed, a doubled
+  consonant and a final e. The index query searches for each fold less its last letter, which is a
+  prefix of every form that folds to it. similarWithin() checks a batch against itself, and MCP
+  `issues` takes `similar`. The unit test is apps/gateway/test/similar.test.ts.
+- **(b)** timeline and presence: rebased. Docs say a renamed state or rank key isn't in the history
+  (the engine tracks the literal keys). Shards are running; it lands after them, with no battery
+  (no engine change).
+- Load: lead's guidance is to run only the suites a change could break; main runs the whole suite
+  nightly. Battery 51/56 on the rebased Issues tab tip, where the 5 failures were the machine
+  (EADDRNOTAVAIL, the xcrun cache).
+- Next: (a) the emitter, rebased onto notify-core's record-reasons (9e2cb2e3 on main), with
+  notifyAfter after applyHistory. Then due-dates.md (agree fields with design-head), then path
+  grants (pathsWritable in commitAs, and `movable` per card) once plat-retire's check is on main.

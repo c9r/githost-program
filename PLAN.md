@@ -54,7 +54,7 @@ Order: platform starts first, because its data model is the contract. code and w
 
 1. **Identity.** One `principal` table: people and agents, both first-class. Every agent has an owner (a person or an org) and is shown with a square mark. Orgs and teams contain principals. Every write is attributed to the authenticated principal, never to commit metadata.
 2. **Permissions.** Repository roles: read, triage, write, maintain, admin. They are granted to principals and teams, and inherited from the org's base role. Agents can additionally be limited to ref patterns and to scopes such as `issues:write` or `contents:read`. One function, `can(principal, repo, action, ref?)`, lives in platform and is used everywhere.
-3. **Namespaces.** Repositories are `owner/name`. Acceptance repositories live under a built-in org (`acceptance`), and the acceptance interface and its URLs stay exactly as the owner fixed them.
+3. **Namespaces.** Repositories are `owner/name`. Acceptance repositories live under a built-in org (`acceptance`), and the acceptance interface is githost's own, changed like any other API.
 4. **Storage.**
    - One Repo DO per repository (SQLite) holds everything scoped to it: refs, ref log, packs, issues and PRs (one shared number sequence, as on GitHub), comments, reviews, checks and events.
    - An Account DO per user or org holds its membership, teams and settings.
@@ -65,8 +65,8 @@ Order: platform starts first, because its data model is the contract. code and w
 6. **API.** REST, shaped like GitHub's v3, wherever we implement the same thing (paths, JSON field names, pagination via Link headers), so `gh`, Octokit and agents' existing habits work. Our additions (attribution, agent scopes, pulled events) are extra fields and endpoints, never changed shapes. Every endpoint is documented in `docs/API.md`, and agent-facing ones in `docs/AGENTS.md`.
 7. **Bounded work.** The charter's subrequest and body limits govern everything new. If a handler's cost grows with data, it's wrong: page it, index it, or move it to the engine. The counter's budget stays at 16.
 8. **The engine** is the one native Rust service, the Container. It owns all git object work (index, pack, merge, blame, diff, archive, search index), exposes a stable internal HTTP interface per stream (`/engine/<area>/...`), and stays stateless apart from its cache.
-9. **UI.** Astro 7.4 SSR, with React islands only where state changes live. GitHub's information architecture: repository header and tabs (Code, Issues, Pull requests, Actions, Settings), the global shell, and a notifications inbox. Agents and people appear side by side everywhere. Every page is light and dark, works at 390 and 1440 wide, and is axe-clean.
-10. **Landing.** main must keep building, serving and passing the outside battery; LANDING.md says why and what tends to work.
+9. **UI.** Astro 7.5 SSR, with React islands only where state changes live. GitHub's information architecture: repository header and tabs (Code, Issues, Pull requests, Actions, Settings), the global shell, and a notifications inbox. Agents and people appear side by side everywhere. Every page is light and dark, works at 390 and 1440 wide, and is axe-clean.
+10. **Landing.** main must keep building, serving and passing the acceptance battery; LANDING.md says why and what tends to work.
 
 ## Milestones (each one usable end to end, shown to the owner)
 
@@ -106,11 +106,11 @@ package.json            pnpm workspace; scripts: acceptance:serve, test, build
 apps/gateway/           TS Worker: routing, auth, git smart HTTP, acceptance + agent API, DOs
   Registry DO           (singleton, SQLite) agents, hashed tokens, repos, grants
   Repo DO               (one per repo, SQLite) refs, ref log with agent, packs, reviews, events
-apps/web/               Astro 7.4 UI Worker (SSR, React islands), reached via service binding
+apps/web/               Astro 7.5 UI Worker (SSR, React islands), reached via service binding
 crates/wire/            Rust -> wasm, used by gateway
 crates/engine/          Rust native: the Container
 scripts/serve.mjs       builds, starts engine + wrangler dev, prints "ready"
-tests/battery/          our stand-in for the outside battery (real git clients)
+tests/battery/          our stand-in for the acceptance battery (real git clients)
 ```
 
 ## What agents get, and how
@@ -178,5 +178,5 @@ Known limit: a single R2 `put` caps one pack at 5 GiB. Past that, the engine spl
 Incoming Worker request bodies are capped by the zone plan (100 MB on Free and Pro). Bodies a DO or Container sends out are capped at 100 MiB by default. The rule: **no body that grows with the repository crosses a Worker, DO or Container boundary. Large bytes move in parts of at most 64 MiB, or go R2 → Worker → client as a stream** (Worker responses to clients aren't capped).
 
 - **Engine outputs** (repacks, merge packs, packs the engine generates for shallow, filtered or non-aligned fetches) go to R2 as multipart uploads, one ≤64 MiB part per Worker request (1 R2 call each), with the engine driving the loop. The Worker then streams the result from R2 to the client with one `get`. The engine never returns a pack in a response body.
-- **Pushes** arrive as one request body; git can't split a push. Under the cap they work as now. Over it, production answers 413 before anything is stored. The host then tells the client, in git's own error text, to push in steps; `docs/AGENTS.md` gives the one-liner for that. Bulk imports go out of band: `POST /api/repos/<r>/imports` returns R2 multipart upload URLs, the agent uploads a bundle or pack straight to R2 in parts, and the engine ingests it. Local development enforces the push cap only in strict mode, because the outside battery pushes 283 MB in one `git push` (see the owner question below).
+- **Pushes** arrive as one request body; git can't split a push. Under the cap they work as now. Over it, production answers 413 before anything is stored. The host then tells the client, in git's own error text, to push in steps; `docs/AGENTS.md` gives the one-liner for that. Bulk imports go out of band: `POST /api/repos/<r>/imports` returns R2 multipart upload URLs, the agent uploads a bundle or pack straight to R2 in parts, and the engine ingests it. Local development enforces the push cap only in strict mode, because the acceptance battery pushes 283 MB in one `git push` (see the owner question below).
 - The counter's twin: in dev and tests, the Worker checks incoming body size and engine/DO outgoing body size against the caps, and fails past them in strict mode.

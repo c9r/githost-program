@@ -5,9 +5,12 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead, is that
-githost's reads scale and every tenant is isolated, at hundreds of thousands of tenants on a plain
-Cloudflare account, before githost.ai opens to strangers.
+Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (restated as
+an outcome on 2026-12-13): githost's foundation holds up as githost.ai opens to strangers. Reads stay
+fast and bounded as tenants, repositories and history grow to hundreds of thousands of tenants on a
+plain Cloudflare account. Every tenant is kept apart from every other, no limit silently truncates or
+denies what's allowed, and no real tenant ever needs migrating. How it's built is platform's to
+decide.
 
 - **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
   directory is read from D1 and written through the Registry. Tenants keep their own stores.
@@ -26,13 +29,23 @@ Cloudflare account, before githost.ai opens to strangers.
 
 ## Who is on what
 
+Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
+
 | Worker | Now | Next |
 |---|---|---|
-| plat-retire | stopped 2026-12-13 to free a session slot, all four goal-audit issues closed (last: DO budgets, 1cbf3021; notify ≤ 12, af030e5d). Resumes with its memory if needed | |
-| plat-git | events part A, decided: production and self-host get the sized batches, local keeps the old sizes (miniflare drains one batch at a time per queue); also fact-checking explain's stories | tenant sharding, then the reopened load flakes |
-| plat-d1 | edge-cache-public-reads: stranger cache on main (e15d5891, audit 5033981d; c=32 9 → 56 pages/s); done, with no-cookie hardening (258dfd74). Now: anonymous engine reads cached by commit, so crawlers stop waking containers (done: code page cc0e5ef1; directory writer through 6cb47dd0) | |
-| plat-record | engine-ceiling: a restart guard for basic engines after heavy push intake (retained memory unverified until a Linux deploy); then collab-lead's per-subject history (done: per-repository sizing 2f8e0970; idle 2 min 4fab01ab; one entry per chunk and push-only prewarm, through e8c010a8) | |
-| plat-md | Markdown as safe and faithful as GitHub's: (A) signed image proxy, site-wide CSP, nofollow/ugc; (B) allowlist, alerts, autolinks, math, references; (C) one renderer everywhere. design-director judges the frames | notebooks/markdown.md |
+| plat-git | ci-test-times-out-under-load, with the delegation-notification ceiling (MCP views landed 3e22744f) | |
+| plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
+| plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
+| plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
+| plat-md | limits-references-capped, limits-fanout-recipients, limits-listings-cut-2 (API/MCP), limits-text-cut-unmarked (audit done: notebooks/limits-audit.md) | |
+| plat-fetch | event-downstream-queues-single-ceiling (egress grants landed f3b36a14: no cap) | |
+| plat-pack | engine-partial-cache (orphan sweep landed d8625e0eb; frozen-pack rewrite ae819b390) | |
+
+On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
+
+Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps, retention-unsaid and search-unsaid are unassigned, waiting.
+
+Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
 
 Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
 from plat-record's design (`notebooks/record.md`).

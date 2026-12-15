@@ -1,0 +1,47 @@
+[
+ {
+  "id": "front-anon",
+  "path": "/",
+  "as": "anon"
+ },
+ {
+  "id": "front-path",
+  "path": "/-/front",
+  "as": "ada"
+ },
+ {
+  "id": "notifications",
+  "path": "/notifications",
+  "as": "ada"
+ },
+ {
+  "id": "notifications-all",
+  "path": "/notifications?view=all",
+  "as": "ada"
+ },
+ {
+  "id": "notifications-participating",
+  "path": "/notifications?view=participating",
+  "as": "ada"
+ },
+ {
+  "id": "notifications-repo",
+  "path": "/notifications?view=all&repo=acceptance%2Fatlas",
+  "as": "ada"
+ },
+ {
+  "id": "thread-pull",
+  "path": "/notifications/{threads.pull}",
+  "as": "ada"
+ },
+ {
+  "id": "thread-mention",
+  "path": "/notifications/{threads.mention}",
+  "as": "ada"
+ },
+ {
+  "id": "notifications-anon",
+  "path": "/notifications",
+  "as": "anon"
+ }
+]

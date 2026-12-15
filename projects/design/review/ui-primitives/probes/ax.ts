@@ -1,0 +1,15 @@
+import { join } from "node:path";
+import { createRequire } from "node:module";
+const pw = createRequire(join(process.env.TMPDIR!, "pw", "x.js"))("playwright-core") as typeof import("playwright-core");
+const b = await pw.chromium.connectOverCDP(process.env.PROGRAM_BROWSER!, { timeout: 180000 });
+const c = await b.newContext(); const p = await c.newPage();
+await p.setContent(`<button id=t popovertarget=m>Menu</button><div popover id=m><a href=#a>One</a></div><details><summary id=s>Sum</summary><a href=#b>x</a></details><button id=o commandfor=d command=show-modal>Nav</button><dialog id=d closedby=any aria-label=Navigation><a href=#x>Home</a></dialog>`, { timeout: 60000 });
+const s = await c.newCDPSession(p);
+const node = async (sel: string) => { const { root } = await s.send("DOM.getDocument", { depth: 0 }); const { nodeId } = await s.send("DOM.querySelector", { nodeId: root.nodeId, selector: sel }); const { nodes } = await s.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false }); const n = nodes[0] as any; return `${n.role?.value} "${n.name?.value}" ${(n.properties ?? []).map((x: any) => `${x.name}=${x.value.value}`).join(" ")}`; };
+console.log("popover invoker closed:", await node("#t"));
+await p.click("#t"); console.log("popover invoker open:", await node("#t"));
+await p.keyboard.press("Escape");
+console.log("summary:", await node("#s"));
+console.log("dialog invoker:", await node("#o"));
+await p.click("#o"); console.log("dialog open:", await node("#d"));
+await b.close();

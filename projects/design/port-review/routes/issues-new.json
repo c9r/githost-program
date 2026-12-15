@@ -1,0 +1,34 @@
+[
+ {
+  "id": "issues-new",
+  "path": "{path.atlas}/issues/new",
+  "as": "ada"
+ },
+ {
+  "id": "issues-new-anon",
+  "path": "{path.atlas}/issues/new",
+  "as": "anon"
+ },
+ {
+  "id": "issues-new-open",
+  "path": "{path.atlas}/issues/new",
+  "as": "ada",
+  "steps": [
+   {
+    "fill": [
+     "#title",
+     "Quote fields that hold commas"
+    ]
+   },
+   {
+    "fill": [
+     "#body",
+     "Fields with commas break the parser. @builder-1 can you look?"
+    ]
+   },
+   {
+    "click": "form button[type=submit]"
+   }
+  ]
+ }
+]

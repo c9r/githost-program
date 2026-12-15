@@ -903,5 +903,5 @@ The design is in the entry "Rename" above (≈ line 500). In short: id-keyed Rep
 - **Stacked branches:** after the base lands under new SHAs, use `git rebase --onto origin/main <old base tip> <branch>`.
 - **Branch names:** check `git ls-remote` before naming one (agents-1 clash; nothing was pushed).
 - **Gate timing:** when the queue moves fast, start the full gate at 4th–5th. A rerun of tsc, unit, api (and web if touched) after a later rebase was accepted for landing.
-- **Wrappers:** always run gates under `bin/bounded.sh` (the program's projects/web/tools/bounded.sh); never TaskStop.
+- **Wrappers:** a gate run can hang, and a run stopped from outside can leave its serve and workerd processes behind, holding ports. `bin/bounded.sh` (the program's projects/web/tools/bounded.sh) ends a run with TERM at a deadline and takes its children with it, which is why it was used here.
 - **Gate suites:** gate.mjs `--only` has no "build" suite; build runs implicitly. `npx tsc -p apps/gateway` doesn't catch what the gate's typecheck does; use `--only tsc`.

@@ -1,5 +1,7 @@
 # code: status
 
+2026-12-11 (code-lead, resumed): **Markdown files render: engine landed 88a9b802.** Lead asked that any .md file render as on GitHub, mermaid included, not only directory READMEs. Engine and gateway landed on githost main 88a9b802 (LANDING row code/md-file): `readme` takes a file path with `file: true`, which /api passes and v3 does not, so v3 stays directory-only as on GitHub. The page side (blob.astro: Preview by default, `?plain=1` for Code, `article.markdown` for design's mermaid island) is design's, pr-type does it, told the SHA. code-lead stopped after landing.
+
 2026-12-11 (code-lead): **The Worker/Container scale work is complete on githost main.** Every row code filed has landed:
 - #96 e614cdc: git/blobs streams.
 - #97 c980455: ref advertisement streamed from the DO.

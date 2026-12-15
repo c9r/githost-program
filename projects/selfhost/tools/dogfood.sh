@@ -19,6 +19,16 @@
 #        ROOT/backups/<time>, keeping the newest 7 (BACKUP_KEEP).
 #   sh ROOT/tools/dogfood.sh mirror
 #        While it runs, from another terminal: one pass of the mirror now, without waiting a minute.
+#   sh ROOT/tools/dogfood.sh master on|off
+#        Make this githost the record's master (on: it mirrors out to the origin), or hand it back
+#        (off). Refuses unless both sides match after a last pass: stop writes to the old master first.
+#   sh ROOT/tools/dogfood.sh service install|start|stop|remove|status
+#        Run ROOT's dogfood as a macOS LaunchAgent: up at login, restarted if it stops. A master
+#        needs this; a view doesn't. Upgrades: service stop, start ROOT TAG SHA --install-only, service start.
+#   sh ROOT/tools/dogfood.sh tools SHA
+#   sh ROOT/tools/dogfood.sh signin       which providers sign-in offers, from ~/.config/githost/secrets/githost-auth.dev.env
+#        Take these tools from the program repository at commit SHA (full 40 hex). A start says when
+#        program main's differ from ROOT's, with this line; it's yours to run, as a release is.
 #
 # While it runs: githost on http://127.0.0.1:7800 (DOGFOOD_PORT at the first start), its log in
 # this terminal, and every minute a pass of the mirror (MIRROR in ROOT/dogfood.env): `in` copies
@@ -48,6 +58,26 @@ release_script() { for x in ts mjs; do [ -f "$R/release/scripts/$1.$x" ] && { ec
 # first start, so later starts from ROOT's copy check it too.
 area_of() { # DIR: the agents' area DIR is inside, or nothing
   case "$1/" in */runs/*/agents/*) echo "${1%%/runs/*}" ;; */agents/*) echo "${1%%/agents/*}" ;; esac
+}
+# Sign-in with real providers: the owner's Dev OAuth apps, in the auth Worker's dev env file
+# (~/.config/githost/secrets/githost-auth.dev.env, the same folder the deploy reads; VizMode's
+# layout). DOGFOOD_SECRETS_DIR overrides the folder. Values are read here and handed to the
+# serve; they're never printed or written anywhere else.
+signin_file() { echo "${DOGFOOD_SECRETS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/githost/secrets}/githost-auth.dev.env"; }
+envval() { # FILE KEY: KEY's value from an env file (KEY=value, optional quotes), not sourced
+  sed -n "s/^[[:space:]]*$2[[:space:]]*=[[:space:]]*//p" "$1" 2>/dev/null | tail -1 | sed 's/[[:space:]]*$//; s/^"\(.*\)"$/\1/; s/^'"'"'\(.*\)'"'"'$/\1/'
+}
+signin_on() { # ROOT: prints the providers that are on; fails naming what's missing for half a pair
+  F=$(signin_file); [ -f "$F" ] || return 0
+  on=
+  for P in GITHUB GOOGLE; do
+    i=$(envval "$F" "${P}_CLIENT_ID"); s=$(envval "$F" "${P}_CLIENT_SECRET")
+    if [ -n "$i" ] && [ -n "$s" ]; then on="$on $(echo "$P" | tr 'A-Z' 'a-z')"
+    elif [ -n "$i" ]; then echo "dogfood: sign-in: ${P}_CLIENT_SECRET is missing or empty in $F, and ${P}_CLIENT_ID is set. Set both, or neither to turn it off." >&2; return 1
+    elif [ -n "$s" ]; then echo "dogfood: sign-in: ${P}_CLIENT_ID is missing or empty in $F, and ${P}_CLIENT_SECRET is set. Set both, or neither to turn it off." >&2; return 1
+    fi
+  done
+  echo "$on"
 }
 refuse_inside() { # ROOT AREA: checked as given and once resolved (symlinks)
   [ -n "$2" ] || return 0
@@ -86,37 +116,112 @@ verify() { # ROOT SHA: HEAD must still be SHA (also at every start: nothing may 
 
 # The record's source (RECORD_ORIGIN in dogfood.env): a path or a URL. A URL that needs a
 # credential reads it from ROOT/secrets/record-auth (an Authorization header value, such as
-# "Bearer …" or "Basic …"), given to git in the environment, never argv.
-record_auth() { # ROOT ORIGIN: sets GIT_CONFIG_* index 1 when there's a credential for an http(s) origin
-  GIT_CONFIG_COUNT=1
+# "Bearer …" or "Basic …"), kept in the mirror's own config (mirror_auth).
+mirror_auth() { # ROOT ORIGIN: the mirror's credentials, kept in ROOT/mirror.git's own config, which only
+  # the owner can read: githost's mirror token for this instance, and the record's credential when the
+  # origin is http(s) and ROOT/secrets/record-auth has one. Every git command run in the mirror uses them.
+  M="$1/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
+  mirror_header "$M" "http://127.0.0.1:$PORT/" \
+    "Authorization: Basic $(printf 'mirror:%s' "$(cat "$1/secrets/mirror-token")" | base64 | tr -d '\n')"
   case "$2" in http://*|https://*) ;; *) return 0 ;; esac
   [ -s "$1/secrets/record-auth" ] || return 0
-  a=$(head -1 "$1/secrets/record-auth"); case "$a" in Authorization:*) ;; *) a="Authorization: $a" ;; esac
-  GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1="http.$2.extraHeader" GIT_CONFIG_VALUE_1=$a
-  export GIT_CONFIG_KEY_1 GIT_CONFIG_VALUE_1
+  a=$(head -1 "$1/secrets/record-auth"); case "$a" in Authorization:*) a=${a#Authorization:}; a=${a# } ;; esac
+  mirror_header "$M" "$2" "Authorization: $a"
+}
+mirror_header() { # REPO URL HEADER: http.URL.extraHeader in REPO's config, written to the file, so the
+  # header is never in a git command's argv (printf is the shell's own; sed reads it on stdin).
+  git -C "$1" config --remove-section "http.$2" 2>/dev/null || true
+  printf '[http "%s"]\n\textraHeader = "%s"\n' "$2" "$(printf '%s' "$3" | sed 's/\\/\\\\/g; s/"/\\"/g')" >> "$1/config"
+}
+
+# The tools ROOT runs, and where they live in the program repository.
+TOOLS="dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts"
+TOOLS_PATH=projects/selfhost/tools
+# Tools reach ROOT only by the owner's choice of an exact commit (`tools SHA`), as releases do:
+# the program repository is agent-writable, and ROOT/tools runs as the owner, unsandboxed. A start
+# only says when program main's tools differ from ROOT's, and the line that takes them.
+tools_notice() { # ROOT
+  M="$1/mirror.git"; [ -d "$M" ] || return 0
+  main=$(git -C "$M" rev-parse -q --verify "refs/heads/main^{commit}" 2>/dev/null) || return 0
+  for f in $TOOLS; do
+    want=$(git -C "$M" rev-parse -q --verify "$main:$TOOLS_PATH/$f" 2>/dev/null) || return 0
+    have=$(git hash-object "$1/tools/$f" 2>/dev/null || echo none)
+    if [ "$want" != "$have" ]; then
+      say "newer dogfood tools are on program main ($(git -C "$M" log -1 --format='%h %s' "$main" -- "$TOOLS_PATH" | cut -c1-90)). To take them: sh $1/tools/dogfood.sh tools $main"
+      return 0
+    fi
+  done
 }
 
 # One mirror pass. As agent `mirror`, its token given to git in the environment, never argv.
-mirror() { # ROOT
+mirror() { # ROOT: one pass; returns 1 if it failed or was refused
+  . "$1/dogfood.env"
+  # One pass at a time: the minute loop's, `mirror`'s and `master`'s never overlap. A lock older
+  # than ten minutes is a pass that died, and is taken over.
+  L="$1/mirror.lock"
+  if ! mkdir "$L" 2>/dev/null; then
+    [ -n "$(find "$L" -maxdepth 0 -mmin +10 2>/dev/null)" ] || { echo "dogfood: a mirror pass is already running"; return 1; }
+    rm -rf "$L"; mkdir "$L" || return 1
+  fi
+  mirror_pass "$1"; rc=$?; rmdir "$L" 2>/dev/null || true; return $rc
+}
+mirror_pass() { # ROOT
   . "$1/dogfood.env"
   case "${MIRROR:-in}" in off) return 0 ;; in|out) ;; *) echo "dogfood: MIRROR=$MIRROR: in, out or off"; return 1 ;; esac
   OLD=${MIRROR_ORIGIN:-${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}}; NEW="http://127.0.0.1:$PORT/githost/program.git"
   M="$1/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
-  if [ "$MIRROR" = in ]; then FROM=$OLD TO=$NEW FORCE="--force --prune"; else FROM=$NEW TO=$OLD FORCE=; fi
+  # Either way the follower becomes an exact copy of the master: rewritten and deleted branches
+  # included. Nothing may write to the follower; `master on|off` checks that before it flips.
+  if [ "$MIRROR" = in ]; then FROM=$OLD TO=$NEW; else FROM=$NEW TO=$OLD; fi; FORCE="--force --prune"
   (
-    record_auth "$1" "$OLD"
-    export GIT_CONFIG_COUNT GIT_CONFIG_KEY_0="http.http://127.0.0.1:$PORT/.extraHeader"
-    GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'mirror:%s' "$(cat "$1/secrets/mirror-token")" | base64 | tr -d '\n')"
-    export GIT_CONFIG_VALUE_0
+    mirror_auth "$1" "$OLD"
     git -C "$M" fetch -q --prune "$FROM" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*' || { echo "dogfood: mirror $MIRROR: fetch from $FROM failed"; exit 1; }
     # shellcheck disable=SC2086
     if git -C "$M" push --porcelain $FORCE "$TO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' > "$1/logs/mirror.last" 2>&1; then
       u=$(grep -cE '^[-*+]' "$1/logs/mirror.last" | tr -d ' ')
       [ "$u" = 0 ] || echo "dogfood: mirror $MIRROR: $u refs updated"
     else
-      echo "dogfood: mirror $MIRROR: refused, left for a person:"; grep -E '^!|error' "$1/logs/mirror.last"
+      echo "dogfood: mirror $MIRROR: refused, left for a person:"; grep -E '^!|error' "$1/logs/mirror.last"; exit 1
     fi
   )
+}
+
+# The refs (heads and tags) of the record's two sides, each sorted: "<sha> <ref>" per line.
+refs_of() { # ROOT WHICH(old|new)
+  . "$1/dogfood.env"
+  OLD=${MIRROR_ORIGIN:-${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}}; NEW="http://127.0.0.1:$PORT/githost/program.git"
+  (
+    mirror_auth "$1" "$OLD"
+    if [ "$2" = old ]; then U=$OLD; else U=$NEW; fi
+    git -C "$1/mirror.git" ls-remote "$U" 'refs/heads/*' 'refs/tags/*' | grep -v '\^{}$' | sort -k2
+  )
+}
+
+# The LaunchAgent that keeps ROOT's dogfood running (macOS): rendered from ROOT, never committed.
+LABEL=ai.githost.dogfood
+plist_path() { echo "${DOGFOOD_LAUNCHAGENTS_DIR:-$HOME/Library/LaunchAgents}/$LABEL.plist"; }
+render_plist() { # ROOT
+  # launchd starts with a bare PATH: keep the one this was installed from, where node, pnpm and cargo are.
+  cat <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$LABEL</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>$1/tools/dogfood.sh</string><string>start</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>ExitTimeOut</key><integer>45</integer>
+  <key>WorkingDirectory</key><string>$1</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>$PATH</string><key>DOGFOOD_SERVICE</key><string>1</string></dict>
+  <key>StandardOutPath</key><string>$1/logs/dogfood.log</string>
+  <key>StandardErrorPath</key><string>$1/logs/dogfood.log</string>
+</dict>
+</plist>
+PLIST
 }
 
 cmd=${1:-}
@@ -124,13 +229,14 @@ case "$cmd" in
 start)
   if [ $# -ge 4 ]; then
     # From a checkout: (re)install at TAG/SHA under ROOT, then start ROOT's copy.
-    R=$2 TAG=$3 SHA=$4 OWNER_LOGIN= RECORD= CHECKOUT=; shift 4
+    R=$2 TAG=$3 SHA=$4 OWNER_LOGIN= RECORD= CHECKOUT= INSTALL_ONLY=; shift 4
     while [ $# -gt 0 ]; do
       case "$1" in
         --owner) OWNER_LOGIN=${2:?--owner LOGIN: the githost login you sign in as}; shift 2 ;;
         --record) RECORD=${2:?--record PATH_OR_URL: the program repository to show and mirror}; shift 2 ;;
         --checkout) CHECKOUT=${2:?--checkout PATH: your githost checkout}; shift 2 ;;
-        *) die "unknown option $1 (--owner LOGIN, --record PATH_OR_URL, --checkout PATH)" ;;
+        --install-only) INSTALL_ONLY=1; shift ;;
+        *) die "unknown option $1 (--owner LOGIN, --record PATH_OR_URL, --checkout PATH, --install-only)" ;;
       esac
     done
     case "$R" in /*) ;; *) R="$PWD/$R" ;; esac
@@ -172,33 +278,40 @@ start)
     [ -z "$AREA" ] || setenv AGENTS_AREA "$AREA"
     setenv TAG "$TAG"
     echo "$SHA" > "$R/release.sha"
-    for f in dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts; do
+    for f in $TOOLS; do
       [ "$SELF_DIR/$f" -ef "$R/tools/$f" ] || cp "$SELF_DIR/$f" "$R/tools/$f"
     done
     rm -f "$R/installed"
+    # --install-only: for a service, which starts ROOT's copy itself (`service start`).
+    [ -z "$INSTALL_ONLY" ] || { say "installed $TAG under $R; start it with: sh $R/tools/dogfood.sh service start (or: sh $R/tools/dogfood.sh start)"; exit 0; }
     exec sh "$R/tools/dogfood.sh" start
   fi
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh start, or the first time: dogfood.sh start ROOT TAG SHA --owner LOGIN"
   R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; refuse_inside "$R" "${AGENTS_AREA:-}"
+  tools_notice "$R"
   SHA=$(cat "$R/release.sha"); verify "$R" "$SHA"
   export CARGO_HOME="$CACHE/cargo" CARGO_TARGET_DIR="${DOGFOOD_CARGO_TARGET_DIR:-$R/target}" pnpm_config_store_dir="$CACHE/pnpm-store" XDG_CACHE_HOME="$CACHE/xdg"
   if [ "$(cat "$R/installed" 2>/dev/null)" != "$SHA" ]; then
     say "building githost at $SHA (the first time takes a while)"
-    (cd "$R/release" && pnpm install --frozen-lockfile) && echo "$SHA" > "$R/installed"
+    # Fetch the release's crates ourselves: when pnpm finds its lockfile unchanged it skips
+    # postinstall, whose `cargo fetch` an upgrade that adds a crate needs (serve builds --offline).
+    (cd "$R/release" && pnpm install --frozen-lockfile && cargo fetch --locked) && echo "$SHA" > "$R/installed"
   fi
   ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
   curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "something already answers on 127.0.0.1:$PORT: is dogfood running in another terminal?"
 
-  # Serve in the background of this shell; everything it starts goes when we stop it.
+  # Serve in a process group of its own, so stopping it stops everything it started (workerd,
+  # the git server, the containers) and nothing outlives this script holding ports. The group's
+  # id is the serve's pid; dogfood: serve pid N in the log lets a test check the group is gone.
   SERVE= LOOP=
   stop() { # STATUS
     trap - INT TERM HUP EXIT
     say "stopping"
     [ -z "$LOOP" ] || kill "$LOOP" 2>/dev/null || true
-    if [ -n "$SERVE" ] && kill -0 "$SERVE" 2>/dev/null; then
-      kill -TERM "$SERVE" 2>/dev/null || true
-      for _ in $(seq 1 30); do kill -0 "$SERVE" 2>/dev/null || break; sleep 1; done
-      kill -0 "$SERVE" 2>/dev/null && { say "serve didn't stop in 30 s; killing it"; kill -KILL "$SERVE" 2>/dev/null || true; }
+    if [ -n "$SERVE" ] && kill -0 -"$SERVE" 2>/dev/null; then
+      kill -TERM -"$SERVE" 2>/dev/null || true
+      for _ in $(seq 1 30); do kill -0 -"$SERVE" 2>/dev/null || break; sleep 1; done
+      kill -0 -"$SERVE" 2>/dev/null && { say "serve didn't stop in 30 s; killing it and everything it started"; kill -KILL -"$SERVE" 2>/dev/null || true; }
     fi
     wait 2>/dev/null || true
     say "stopped; nothing left running"
@@ -206,16 +319,35 @@ start)
   }
   trap 'stop 130' INT; trap 'stop 143' TERM; trap 'stop 129' HUP; trap 'stop $?' EXIT
   SERVE_SCRIPT=$(release_script serve) || exit 1
+  signin_on "$R" >/dev/null || exit 1; ON=$(signin_on "$R")
+  [ -z "$ON" ] || say "sign-in with:$ON (Dev apps, from $(signin_file))"
+  set -m # the next background job leads its own process group
   (
     cd "$R/release"
-    export PORT GITHOST_STATE_DIR="$R/state"
+    # Sign-in callbacks are built from PUBLIC_ORIGIN. The owner's Dev OAuth apps (GitHub, Google)
+    # register http://localhost:7800/signin/{github,google}/callback: localhost rather than
+    # 127.0.0.1, which Google may refuse. dogfood.env can set PUBLIC_ORIGIN for another port.
+    PUBLIC_ORIGIN=${PUBLIC_ORIGIN:-http://localhost:$PORT}
+    export PORT PUBLIC_ORIGIN GITHOST_STATE_DIR="$R/state"
     ACCEPTANCE_TOKEN="$(cat "$R/secrets/acceptance-token")"; AUTH_SECRET="$(cat "$R/secrets/auth-secret")"
     export ACCEPTANCE_TOKEN AUTH_SECRET
+    # The auth Worker's names (VizMode's) onto the ones this release's gateway reads (AUTH_*).
+    F=$(signin_file)
+    case " $ON " in *" github "*)
+      AUTH_GITHUB_CLIENT_ID=$(envval "$F" GITHUB_CLIENT_ID); AUTH_GITHUB_CLIENT_SECRET=$(envval "$F" GITHUB_CLIENT_SECRET)
+      export AUTH_GITHUB_CLIENT_ID AUTH_GITHUB_CLIENT_SECRET ;;
+    esac
+    case " $ON " in *" google "*)
+      AUTH_GOOGLE_CLIENT_ID=$(envval "$F" GOOGLE_CLIENT_ID); AUTH_GOOGLE_CLIENT_SECRET=$(envval "$F" GOOGLE_CLIENT_SECRET)
+      export AUTH_GOOGLE_CLIENT_ID AUTH_GOOGLE_CLIENT_SECRET ;;
+    esac
     exec node "$SERVE_SCRIPT"
   ) &
   SERVE=$!
+  set +m
+  say "serve pid $SERVE"
   until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null; do
-    kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped before it was ready (its log is above)"; }
+    kill -0 "$SERVE" 2>/dev/null || { die "githost stopped before it was ready (its log is above)"; }
     sleep 2
   done
   # The record, you and the mirror: made the first time, checked every time (dogfood-setup.ts).
@@ -225,12 +357,19 @@ start)
   if [ -s "$R/secrets/owner-token" ] && command -v pbcopy >/dev/null && pbcopy < "$R/secrets/owner-token" 2>/dev/null; then where="on your clipboard (also $where)"; fi
   echo
   say "serving githost ${TAG:-} ($SHA) from $R/release, dogfood's own copy at that commit${CHECKOUT:+: your edits in $CHECKOUT do not change what runs}."
-  say "ready: http://127.0.0.1:$PORT/githost/program, sign in as $OWNER_LOGIN with your token, $where."
-  say "the mirror follows 7711 every minute. Ctrl-C stops everything."
+  say "ready: ${PUBLIC_ORIGIN:-http://localhost:$PORT}/githost/program, sign in as $OWNER_LOGIN with your token, $where. (Use this host in the browser: sign-in returns to it.)"
+  if [ "${MIRROR:-in}" = out ]; then say "this githost is the record's master; every minute it mirrors out to ${MIRROR_ORIGIN:-${RECORD_ORIGIN:-7711}}."
+  else say "the mirror follows ${RECORD_ORIGIN:-7711} every minute."; fi
+  [ "${DOGFOOD_SERVICE:-0}" = 1 ] && say "running as a service: sh $R/tools/dogfood.sh service stop stops it" || say "Ctrl-C stops everything."
   echo
   while :; do
-    kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped (its log is above)"; }
+    kill -0 "$SERVE" 2>/dev/null || { die "githost stopped (its log is above)"; }
     mirror "$R" || true
+    # Backups on a schedule: every BACKUP_HOURS (dogfood.env; 24 while this is the master, else off).
+    . "$R/dogfood.env"; H=${BACKUP_HOURS:-}; [ -n "$H" ] || { [ "${MIRROR:-in}" = out ] && H=24 || H=0; }
+    if [ "$H" -gt 0 ] && [ -z "$(find "$R/backups/latest/" -maxdepth 0 -mmin -$((H * 60)) 2>/dev/null)" ]; then
+      sh "$R/tools/dogfood.sh" backup || say "the scheduled backup failed (above); it's tried again in a minute"
+    fi
     sleep 60 & LOOP=$!; wait "$LOOP" || true; LOOP=
   done
   ;;
@@ -254,5 +393,88 @@ mirror)
   [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh mirror"
   R=$(cd "$SELF_DIR/.." && pwd -P); mkdir -p "$R/logs"; mirror "$R"
   ;;
-*) sed -n '2,26p' "$0"; exit 2 ;;
+master)
+  # The record's master: `on` makes this githost the master (MIRROR=out), `off` hands it back to
+  # the origin (MIRROR=in). Each refuses unless both sides hold the same refs after a last pass in
+  # the old direction, so nothing written on either side is lost. Writes to the side giving up
+  # being master must have stopped first: that's the owner's side's step (see `master` below).
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh master on|off"
+  R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; mkdir -p "$R/logs"
+  WANT=${2:-}
+  case "$WANT" in on) MFROM=in MTO=out ;; off) MFROM=out MTO=in ;; *) die "master on|off (now: $([ "${MIRROR:-in}" = out ] && echo on || echo off))" ;; esac
+  curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null || die "githost isn't answering on 127.0.0.1:$PORT: start it first"
+  [ "${MIRROR:-in}" = "$MFROM" ] || die "master is already $WANT (MIRROR=${MIRROR:-in})"
+  say "a last pass in the old direction ($MFROM), waiting for any pass under way"
+  i=0; until mirror "$R"; do i=$((i + 1)); [ $i -lt 30 ] || die "the last pass failed or stayed busy for a minute (logs/mirror.last); nothing changed"; sleep 2; done
+  refs_of "$R" old > "$R/logs/master.old" || die "couldn't list the origin's refs; nothing changed"
+  refs_of "$R" new > "$R/logs/master.new" || die "couldn't list this githost's refs; nothing changed"
+  if ! cmp -s "$R/logs/master.old" "$R/logs/master.new"; then
+    say "the two sides differ after the last pass, so something is still writing to one of them:"
+    diff "$R/logs/master.old" "$R/logs/master.new" | head -20
+    die "nothing changed. Stop the writes, then run master $WANT again."
+  fi
+  say "both sides hold the same $(wc -l < "$R/logs/master.new" | tr -d ' ') refs"
+  grep -v '^MIRROR=' "$R/dogfood.env" > "$R/dogfood.env.new" || true; echo "MIRROR=$MTO" >> "$R/dogfood.env.new"; mv "$R/dogfood.env.new" "$R/dogfood.env"
+  if [ "$MTO" = out ]; then
+    say "this githost is now the master: http://127.0.0.1:$PORT/githost/program.git. Every minute it mirrors out to the origin, which only follows now."
+    say "for the owner's side: point each agent's remote here, with its own token (dogfood-mint.ts makes one per agent):"
+    say "  git remote set-url origin http://127.0.0.1:$PORT/githost/program.git   (credentials: the agent's login and its token)"
+    say "the way back: stop agents' writes here, then: sh $R/tools/dogfood.sh master off"
+  else
+    say "the origin is the master again; this githost follows it every minute. Point agents' remotes back at the origin."
+  fi
+  ;;
+service)
+  # Keep ROOT's dogfood running as a macOS LaunchAgent: started at login, restarted if it stops.
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh service install|start|stop|remove|status"
+  R=$(cd "$SELF_DIR/.." && pwd -P); P=$(plist_path); D="gui/$(id -u)"
+  lc() { [ "${DOGFOOD_NO_LAUNCHCTL:-0}" = 1 ] && { echo "(launchctl $*)"; return 0; }; launchctl "$@"; }
+  case "${2:-}" in
+    install)
+      mkdir -p "$(dirname "$P")" "$R/logs"; render_plist "$R" > "$P.new"
+      if command -v plutil >/dev/null; then plutil -lint -s "$P.new" || { rm -f "$P.new"; die "the rendered plist doesn't lint; nothing installed"; }; fi
+      mv "$P.new" "$P"; say "installed $P (logs: $R/logs/dogfood.log). Start it with: sh $R/tools/dogfood.sh service start" ;;
+    start)
+      [ -f "$P" ] || die "not installed: sh $R/tools/dogfood.sh service install"
+      lc bootstrap "$D" "$P" 2>/dev/null || lc kickstart "$D/$LABEL"; say "started; it restarts if it stops, and at login. Logs: $R/logs/dogfood.log" ;;
+    stop) lc bootout "$D/$LABEL" 2>/dev/null || true; say "stopped (still installed: service start runs it again)" ;;
+    remove) lc bootout "$D/$LABEL" 2>/dev/null || true; rm -f "$P"; say "removed" ;;
+    status) [ -f "$P" ] && say "installed: $P" || say "not installed"; lc print "$D/$LABEL" 2>/dev/null | grep -E '^\s*(state|pid|last exit code) =' || say "not running as a service" ;;
+    *) die "service install|start|stop|remove|status" ;;
+  esac
+  ;;
+tools)
+  # Take the dogfood tools from the program repository at commit SHA (the full 40 hex), into ROOT/tools.
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh tools SHA"
+  R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; refuse_inside "$R" "${AGENTS_AREA:-}"
+  T_SHA=${2:-}; echo "$T_SHA" | grep -Eq '^[0-9a-f]{40}$' || die "tools SHA: the full 40-hex program commit (got '$T_SHA'): a prefix could be forged"
+  M="$R/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
+  SRC=${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}
+  ( [ -f "$R/secrets/mirror-token" ] && mirror_auth "$R" "$SRC"
+    git -C "$M" fetch -q "$SRC" '+refs/heads/*:refs/heads/*' ) || say "couldn't fetch from $SRC; looking in what ROOT has"
+  git -C "$M" cat-file -e "$T_SHA^{commit}" 2>/dev/null || die "commit $T_SHA isn't in the program repository ($SRC)"
+  N="$R/tools.new"; rm -rf "$N"; mkdir -p "$N"
+  for f in $TOOLS; do
+    git -C "$M" cat-file -e "$T_SHA:$TOOLS_PATH/$f" 2>/dev/null || { rm -rf "$N"; die "$T_SHA has no $TOOLS_PATH/$f: is it a program commit with the dogfood tools?"; }
+    git -C "$M" cat-file blob "$T_SHA:$TOOLS_PATH/$f" > "$N/$f"
+  done
+  sh -n "$N/dogfood.sh" || { rm -rf "$N"; die "$T_SHA's dogfood.sh doesn't parse; nothing changed"; }
+  OLD_T=$(cat "$R/tools.sha" 2>/dev/null || true)
+  # mv, not cp: a running dogfood.sh keeps reading the file it opened; the next start runs the new one.
+  for f in $TOOLS; do mv "$N/$f" "$R/tools/$f"; done; rmdir "$N"
+  echo "$T_SHA" > "$R/tools.sha"
+  if [ -n "$OLD_T" ] && git -C "$M" cat-file -e "$OLD_T^{commit}" 2>/dev/null; then
+    say "tools: $(git -C "$M" log --format='%h %s' "$OLD_T..$T_SHA" -- "$TOOLS_PATH" | head -5 | tr '\n' ';' | sed 's/;$//')"
+  fi
+  say "tools now at $T_SHA; a running dogfood takes them at its next start (Ctrl-C, then start)"
+  ;;
+signin)
+  # Which providers the dogfood's sign-in will offer, from the auth Worker's dev env file, without
+  # starting anything or printing a value. Exits 1 naming what's missing for half a pair.
+  F=$(signin_file)
+  [ -f "$F" ] || { say "sign-in: no $F, so tokens only (no GitHub or Google sign-in)"; exit 0; }
+  ON=$(signin_on "") || exit 1
+  [ -n "$ON" ] && say "sign-in with:$ON, from $F; register the callbacks at http://localhost:${DOGFOOD_PORT:-7800}/signin/<provider>/callback" || say "sign-in: $F has no complete provider (GITHUB_ or GOOGLE_CLIENT_ID and _SECRET), so tokens only"
+  ;;
+*) sed -n '2,36p' "$0"; exit 2 ;;
 esac

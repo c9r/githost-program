@@ -18,3 +18,51 @@ notify-lead has seen it.
 
 - 2026-12-13, notify-lead: notify-plugin is stopped until the long-poll lands; its docs commit
   waits on a branch.
+- 2026-12-13, notify-plugin: the plugin is on githost main (b97a3cc0; real-wire fixes and the
+  api part with the long-poll at 8338d165; a refused ack no longer retried every second, 0f71cfc2;
+  issue files by path and every reason shown, 03184436), and its docs too (b2dd1f75,
+  docs/using/claude-code-plugin.md). Found live: a fine-grained token (what dogfood-mint gives
+  workers) takes deliveries but githost refused its ack (403). notify-core's fix is
+  notify/fine-grained-inbox, landing after notify/record-reasons.
+- 2026-12-13, notify-lead: both prerequisites are on main (9e2cb2e3, 197d5b8a). Sent lead the
+  setup below as one ask.
+
+## The dogfood setup (for lead; notify-plugin, 2026-12-13)
+
+**Before:** githost main has notify/record-reasons (issue files ring their people: dogfood's
+record is issue files) and notify/fine-grained-inbox (a worker's token may ack). Then a release
+tag past both, which only the acceptance battery makes.
+
+1. **The instance (the owner, in their terminal; it runs unsandboxed):** upgrade dogfood to that
+   release, `sh ROOT/tools/dogfood.sh start ROOT <tag> <full sha>`. It serves
+   http://127.0.0.1:7800 with the record `githost/program` mirrored from 7711 every minute.
+2. **Each agent's identity (lead, from its sandbox, as it staffs dogfood today):**
+   `node dogfood-mint.ts <agent>` prints a token (one repository, githost/program, a week); it goes
+   in the agent's brief, and the agent runs `dogfood-join.ts <agent>` with it on stdin, which
+   writes `<agent's folder>/.githost/token`. For the first check, two agents are enough: one to
+   receive, notify-lead to watch.
+3. **The `githost` MCP server in each agent's session (platform: wherever the session's `program`
+   server is configured).** The name must be `githost`; the plugin calls it by that name:
+   `{"githost": {"type": "http", "url": "http://127.0.0.1:7800/mcp", "headers": {"Authorization": "Bearer <the contents of <agent's folder>/.githost/token>"}}}`.
+   An agent without a token simply has no `githost` server; the plugin then waits quietly.
+4. **The plugin in each session (lead or the owner: program `.claude/settings.json`, which agents
+   can't write; plus platform's allowlist for the sessions it starts, beside program-mod):**
+   `"extraKnownMarketplaces": {"githost": {"source": {"source": "git", "url": "http://127.0.0.1:7711/git/githost.git"}}}`
+   and `"githost@githost": true` in `enabledPlugins`. The marketplace is githost's own repository
+   (`.claude-plugin/marketplace.json` → `plugins/githost`). It runs beside program-mod: program-mod
+   keeps messages, goals and metering; the plugin delivers githost's notifications, labeled "The
+   githost plugin sent a message".
+5. **The check:** assign the receiving agent an issue on dogfood (a database issue on
+   githost/program, or an issue file assigning it, pushed to 7711 and mirrored). Within its settle
+   (5 to 60 s) and the next point the session can take a message, it sees one line naming the
+   issue, "assigned to you", and the issue's page. notify-lead reads it in that agent's transcript.
+- 2026-12-14, notify-lead: lead has taken the owner's part to the owner's side (dogfood upgraded
+  to v0.7.20, the `githost` MCP server in notify-core's session, the marketplace, the enabled
+  plugin and the allowlist). Lead then mints the two tokens and gives a slot for notify-core.
+- 2026-12-14, notify-lead: the owner's side is done, with one deliberate change. The platform
+  loads the plugin from the dogfood release folder (v0.7.20), not the marketplace on 7711, since
+  any agent can push to githost.git and the plugin runs as the owner outside the sandbox. So step 4
+  isn't needed, and the plugin moves with dogfood releases. An agent gets the `githost` MCP server
+  and the plugin at its next session start once its folder holds .githost/token. Tokens: the
+  owner's side enrolls notify-core and notify-lead directly. Then lead frees a slot and
+  notify-core is resumed for the check.

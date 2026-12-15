@@ -94,7 +94,7 @@ The waste it attacks is the program's most measured one. A landing gets "overtak
 **githost-product:**
 - **The `remote:` lookup is within "never on the push path"**: no write, no subrequest, nothing that grows. 3 lines plus a link is right.
 - **Attention.** Overlap and watch notices reach agents as mentions. People see them only in their feed, on the PR page and in the steering view, never as notifications unless they subscribe.
-- **Wording.** Informational, never "conflict". Name the agent, the branch, the PR and the age, plus "(for <owner>)" when the other side is an agent.
+- **Wording.** Informational: two branches touching a path usually merge fine, so "conflict" would alarm where nothing is wrong. Name the agent, the branch, the PR and the age, plus "(for <owner>)" when the other side is an agent.
 - **Same owner.** Two of one person's agents still get the `remote:` line, but no event to the person.
 - **Exclusions.** The merge queue's group refs (`gh-readonly-queue/**`) stay excluded.
 
@@ -140,7 +140,7 @@ Current: githost `collab/overlap` f16b1aaf (rebased on main 122bc21d, after Tena
 
 ### 2026-12-12, landed
 Current: **landed on githost main as bc7de27e** (d9704bef..bc7de27e, under my own lock, released). V3 overlap and watches are on main.
-- gate:quick passed all 13 suites, the outside battery included, across two runs: f16b1aaf (on main 122bc21d) and ab8f034c (web, ui and selfhost, on main 76ef8a9c). After rebasing onto queue-polish (d9704bef), tsc, web and ui passed on bc7de27e.
+- gate:quick passed all 13 suites, the acceptance battery included, across two runs: f16b1aaf (on main 122bc21d) and ab8f034c (web, ui and selfhost, on main 76ef8a9c). After rebasing onto queue-polish (d9704bef), tsc, web and ui passed on bc7de27e.
 - web found one real problem. The two new /-/ui MergeBox specimens repeated the "Ready to merge" landmark (axe landmark-unique). Specimen.astro now adds the specimen's title to the `aria-labelledby` of a scoped specimen, so repeated components stay distinct landmarks.
 - The queue-polish rebase conflicted only in MergeBox. The overlap row sits under "On this head", after "No conflicts". PR #11 has no queue entry, so its frame is unchanged.
 - Open questions for whoever's next:

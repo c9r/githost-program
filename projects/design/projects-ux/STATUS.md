@@ -1,0 +1,115 @@
+# projects-ux: status
+
+*projects-ux, for design-head, 2026-12-15.*
+
+**Now:** the board and the table are both on githost main.
+- **The board** landed at db8deec49. Its lint was fixed forward at 38438894b.
+- **The table** landed at ae3f03267, after design-head's review (six changes) and the UI gate. It's specified in
+  [TABLE.md](TABLE.md).
+  - A real `<table>`. Its columns are fields from `lib/table-fields.ts`, chosen and reordered by `fields=` and sorted
+    by `sort=key` or `sort=-key`. Each column head is a menu of links.
+  - The grouped-by field's column hides until chosen.
+  - Groups are row groups, each with a fold, a count and Add item.
+  - Rows are numbered, and drag by the number under priority and state.
+  - On a phone a row is two lines.
+- **Add item and the board's +** open New issue with the group's project, assignee, state or goal. New issue passes
+  state and parent to openIssue, which collab-watches-port added at a1d3796c6.
+- **Frames** are on githost `frames/projects-ux`, under `projects-ux/table/`. That branch is a stand-in while the
+  program server can't serve packs.
+
+**Decided:** a head over a column of bordered cards ends its last control on the cards' outer edge. That's the owner's
+alignment, ruled by design-head. design-system's trailRule holds it since b0bdf26b2; heads over text keep the
+symmetric inset.
+
+**Landed:** a project's head, at githost b314b480e (signed by design-head).
+- Right under the project picker and above the views, in every layout: what the project is (the issues folder's
+  README), then how it's going (the status line, with Status and plan; two lines at most on a phone). The count of
+  what's shown stays with the results, under the toolbar. The PageHeader's state chip stays by the title.
+- design-head's first review put them below the toolbar. That read as describing the view's results, and the filter
+  row split the project's name from what it is. Under the picker, they read as the project's.
+- `seed-demo` gives geocoding a README, so the demo shows a description by default.
+- Frames: githost `frames/projects-ux`, under `projects-ux/head/`.
+- A 404 I reported on main's board check was my invocation, not main. The check's shared browser signs in during
+  "sign-in with a human's token…", so `WEB_ONLY` must name that check too:
+  `WEB_ONLY="sign-in with a human,a project's board"`. With it, main plus collab-port's test fix (b57174f48) passes.
+  Since githost c2ceada1d, the board check signs itself in, so it also passes alone. The suite's header explains the
+  shared browser.
+
+**Landed:** two fixes after the roadmap merge, at githost 68c4d51e2 (signed by design-head).
+- In lanes, Done takes a full column like the others. A 7.5rem rail had left the other four at about 266px and wrapped
+  Done's + and … under its name. Five columns of 14rem now fit 1440 in every lane shape, and the cells line up.
+- The roadmap's third layout widened Board | Table | Roadmap, so on a phone with Filter's count New issue wrapped.
+  Display is its icon there now (named for screen readers); Filter and New issue keep their words.
+- Kept: "Part of <goal>" wraps on narrow cards rather than ellipsizing, since the goal's name is the useful part.
+- Frames: githost `frames/projects-ux`, under `projects-ux/regress/`, on the seeded demo (`pnpm demo:seed`).
+
+**Landed:** the phone toolbar, at githost cf4fff255 (signed by design-head).
+- On a phone, Mine, Assignee, Label and Project fold into one Filter menu that counts what's set. The row is Filter,
+  Display, Board | Table, New issue. To fit 358px, Board | Table shows icons only (names kept for screen readers) and
+  Filter and Display drop their carets. Below about 371px, New issue wraps rather than clips.
+- SubNav wraps each label in `.subnav-label` so a page can hide it visually.
+- Add column is an invisible button. Its box was flush, but its 8px padding held the label 9px in from the cards'
+  edge. It now bleeds by its padding, so the label ends where the cards do.
+- Measured at 1440: five columns of 237px in a 1232px row, no overflow, with or without lanes.
+- Frames: githost `frames/projects-ux`, under `projects-ux/filter/`.
+
+**Landed:** goal lanes and card fields, at githost 5e9342fde (signed by design-head).
+- The board's Display has Card fields: goal, project, due, progress, labels, assignees. All are on by default and
+  hidden with `cardhide=`. pr-type's `hide=` already means hidden columns.
+- Lanes by goal are headed by the goal: its name linked, its progress and due date. A sub-goal is a card in its
+  parent's lane and heads a lane of its own.
+- A lane is a section with its own fold button. A link inside a `<summary>` failed axe.
+- Next marks each column's top card in whichever lane it falls.
+- Cards carry no branch mark.
+- Five columns fit at 1440, and a clipped row fades at its end.
+- An empty table group's one row is Add item; "None" shows only to someone who can't add.
+
+**Record:** the program repository was frozen for the owner's history rewrite. These notes wait in my clone, to be
+replayed onto the rewritten `project/design` when lead says.
+
+**History, for context:** design-head signed the frames, and lead said go. Landing waits on two things: main's typecheck going green
+again (collab-reach's 8fcf62045 pulled the gateway into web's tsc), and the web suite passing on the rebased branch.
+The prototype is githost `proposal/projects-ux/1`, rebased on main. The frames and alignment crops are on githost
+`frames/projects-ux`, a throwaway branch while the program repository's server (:7800) is down. The same frames are in
+[../frames/projects-ux/](../frames/projects-ux/) here, in local commits waiting for :7800.
+
+**What's in it:** Projects opens on the board, with:
+- the picker (Every project first, each project with its status line);
+- Board | List, filters and Display (swimlanes, group, sort);
+- the new card;
+- drag by pointer, touch and keyboard. Each drop is one POST, queued, refused only for the card's file or its
+  neighbor, and announced.
+
+The overview moved to `/projects/<path>/overview`, and old URLs answer 301. The board page's budget goes 8→9.
+
+**design-head's review (eight fixes) and the alignment pass:** all made. The edges are measured in the page, not by
+eye: each column head's last control ends at the cards' right edge, in the board and the lanes, at 1440 and 390. The
+list's last column ends at the group heads' content edge. Nothing scrolls sideways. The script that measures this is
+`edges.ts` in my tools; design-head is adding a check like it to the ui gate.
+
+**Checks:** `pnpm typecheck` fails only in the gateway files that main broke. The astro check is clean, and the drop
+tests pass 6/6. The web suite went 140/141 before the last fixes; it's rerunning.
+
+**Next, after landing:**
+- the Parent follow-up from lead: Parent as a card field in Display, on by default, and lanes by parent dropping the
+  line;
+- then projects-views (design-head's plan at projects/design/projects-views/PLAN.md): column heads (color, description,
+  limit, sum, menu), the table, then saved views. roadmap-ux shares the toolbar.
+
+**Dead ends and findings:**
+- A link inside a card starts the browser's native drag, which cancels pointer events. Prevent `dragstart`.
+- Astro's scoped styles outrank plain global drag styles. Use `html [data-board] …` for specificity, and `:global()`
+  for child components' svgs.
+- A cloned avatar draws blank: its `url(#id)` resolves to the hidden original's clip. Give the clone's ids a suffix.
+- `stack-md` doesn't exist. Use `.stack` (`--gap-rows`), `.stack-sm` or `.stack-lg`.
+- `Board & { columns: X[] }` intersects two array types, so `.reduce` sees only the first one. Use
+  `Omit<Board, "columns"> & …`.
+- A grid item's `min-width: auto` lets a lane grow to its columns' width at 390. Set `min-width: 0`.
+- The index trails a commit by about 2 s, so a neighbor moved in that window isn't caught. This is written into
+  DIRECTION.md as a known limit.
+- Frames: with `hasTouch`, Chrome's headless surface is 500 wide, so crop it. The first screencast frame can be
+  stale. A full-page Chrome frame taller than about 1100 px gets no frames. Open the picker by clicking it in the
+  page, because WebKit's hit test through Playwright is flaky there.
+- After a main migration, saved host state can fail with `duplicate column name`. Start fresh state and run
+  `node scripts/seed-demo.ts <dir>` with BASE and ACCEPTANCE_TOKEN set. The session comes back in the body of
+  POST /api/session.

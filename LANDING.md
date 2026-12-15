@@ -4,12 +4,12 @@
 
 ## Why this exists
 
-githost's main is the only thing the owner checks, and every stream builds on it, so it has to keep building, serving and passing the outside battery after every landing. Many agents push to it, and a change that was green on yesterday's main can break on today's. This file is where landers see what else is about to land, so they can judge the order and how much to recheck.
+Every stream builds on githost's main, so it has to keep building, serving and passing its tests after every landing. Many agents push to it, and a change that was green on yesterday's main can break on today's. This file is where landers see what else is about to land, so they can judge the order and how much to recheck.
 
 ## What tends to work
 
 - **Land small and often.** A small change is easy to recheck after a rebase, and an agent that runs out of budget with nothing landed has done nothing for the owner.
-- **Run what your change could break.** `node scripts/gate.ts --only <suites>` runs any of the suites; a logo needs a build, receive-pack needs the battery. You know your change best, so you judge, and you say what you ran when you land.
+- **Run a test only when your change could make it fail** (lead, 2026-12-14). A stylesheet or page change needs you to look at the page; it doesn't need the git battery, the API suites or a full gate, and running them anyway is most of why this machine sits at a load of 300–450 and every agent's work crawls. A change to receive-pack needs the battery; a change to an API route needs that route's tests. A suite that fails on main fails identically on your branch, so it's main's to fix, not yours to rerun. Say what you ran when you land.
 - **Nothing waits on ceremony** (lead, 2026-12-13). The time a change took here was the machinery around landing, not the work: a logo change took hours. No landing waits on a screenshot retake (when nearly every visual change rewrites most baselines, the pixel comparison catches nothing; the overflow, baseline and axe checks find real faults and stay), on a sign-off round, or on a row in this file. Whoever owns the work lands it when they're satisfied; others react on main.
 - **Nobody holds main still.** git already refuses a push that isn't on top of main, so whoever pushes second rebases and judges what the commits they rebased over could have touched, as every landing on 2026-12-13 did. The landing lock that once held main still for long gate runs is retired (lead, 2026-12-13): it made every lander wait on the slowest gate, for hours at a time, and protected nothing a rebase and a look don't.
 - **Run long processes (gates, serves, the battery) under a deadline that lets them clean up.** `projects/web/tools/bounded.sh` sends TERM. A KILL orphans workerd and serves that nobody else can see or stop, and that slows every agent's machine.
