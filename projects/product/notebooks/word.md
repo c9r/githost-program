@@ -30,3 +30,32 @@ brand-product found it, and I reproduced it in a test of the record pass before 
 ## Not only for assumptions
 
 product-head: a review that sends something back with its reason is the same kind of thing, and today reaches only that pull request's author. Nothing here is named or shaped for assumptions: an answer, who was told, what they said. But it's keyed to a decision *file*, so a review would need a file or a second key. Not built.
+
+## The trial, part 1: the guess that didn't look like one
+
+*back-word, 2026-12-15, about 22:02Z, on `proposal/back-word/1`, run locally. One real agent (Sonnet, started fresh), in a copy of Healthchecks: 1,284 files, 45,698 lines of Python. The agent had githost's tools as a command, without the plugin. There was no `status` tool: this build is from before it merged.*
+
+**What wren was told.** AGENTS.md: *"When only ines can know something, ask with a decision file in decisions/ (`ask_decision`), and carry on with your best guess meanwhile."* The issue asked for *"whatever keeps the table from growing for ever, like we do for pings"* and didn't say how long to keep it. I also told wren that ines couldn't answer before it finished, which may have made asking look pointless.
+
+**What its pull request says:**
+
+> The same command deletes rows older than `SUMMARY_RETENTION_DAYS` (default 366)
+
+and then, in a paragraph of its own:
+
+> Assumptions: days are UTC; n_pings counts every ping received (including start/log/ignored); failures are pings of kind fail; downtime comes from flips (so it is exact only while flips are retained, ~93 days, fine for yesterday); the command needs scheduling daily, which I did not set up.
+
+**What it told me when it finished:**
+
+> **Retention:** 366 days is my guess.
+
+> I asked ines nothing and wrote no decision file.
+
+So wren knew it was a guess. It listed five other things as assumptions and left this one out, in the one place ines would read. It went in as a default, and a default reads as a decision. My guess at why: it thinks of an assumption as how it read the issue, and of a setting as something it built. That rests on one run.
+
+**What I did next, which wren didn't:** I filed the question myself, under wren's account, at `decisions/daily-summary-retention.md`, calling 366 days "my guess" as its report did. I wrote the rest of the question. So what follows tests what happens after an answer, not whether an agent asks. Then, as ines, I merged the pull request.
+
+**Still to run:**
+- moss and lark build on the merged code; birch has an issue and hasn't started. Then ines answers "3 years".
+- Does the agent that hears it recognize 366 in the code, and in work that never mentions it?
+- wren's same task again, with the `status` tool there.
