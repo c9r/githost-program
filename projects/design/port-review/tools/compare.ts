@@ -76,11 +76,11 @@ async function session(s: Side, as: string): Promise<string | undefined> {
       return sessions.get(key);
     }
     const agent = seed.agents?.find((a) => a.name === as);
-    const [name, token] = as === "human" ? [seed.human, seed.token] : agent ? [agent.name, agent.token] : as.split(":");
+    const [name, token] = as === "human" || as === seed.human ? [seed.human, seed.token] : agent ? [agent.name, agent.token] : as.split(":");
     const r = await fetch(side[s].base + "/api/session", {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, token }),
     });
-    if (!r.ok) throw new Error(`${s}: POST /api/session ${r.status}`);
+    if (!r.ok) throw new Error(`${s}: POST /api/session as ${name} ${r.status} ${await r.text()}`);
     v = ((await r.json()) as { session: string }).session;
   }
   sessions.set(key, v);
