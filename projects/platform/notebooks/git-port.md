@@ -110,3 +110,64 @@ asked of plat-pack as a Refused variant. git retries once with a fresh seal, nev
   the body.
 - A second grant-stale, or auth refusing the credential, gives the client 401 with no further call. There
   is a test for a stopped agent.
+
+## RepoService's /git/* (plat-d1, from platform-lead, 2026-12-14)
+
+plat-d1 builds RepoService's `/git/refs`, `/git/fetch` and `/git/receive`, and the RepoDomain routes behind
+them, against packs.ts and packs-client.ts. plat-pack reviews, and keeps the engine Worker (EngineDomain,
+EngineService, egress and the EngineDomainClient implementation). Until that client lands, repo's tests use a
+fake that replays apps/engine/test/fixtures. RepoDomain's routes go in through plat-actors' shell
+(ASPECT_ROUTES, MIGRATIONS, the actor queue).
+
+**What exists (survey, 2026-12-14):** RepoService answers 503, and RepoDomain has no git or packs
+routes or tables. There's no engine client or grant-digest helper, and RepoEnv has no EngineService or
+HooksService. Tenant `/usage/reserve` and `/usage/settle` exist, and so does refs-sql's all-or-nothing
+`applyRefCommands`. The gateway's flow is the old two-call one, with no reservation, no grants and no
+receive expiry.
+
+**Decisions** (system-design.md wins where design/repo-packs.md differs):
+- **The push is RepoService's,** between two RepoDomain calls, so no bytes pass through the DO:
+  - D1 resolve;
+  - RepoDomain `/git/receive/start` (authorize write, Tenant `/usage/reserve`, a `receives` row, the
+    push grant, sizing);
+  - EngineDomain receive-pack with the body piped;
+  - hooks `/push` when the repo has push hooks;
+  - RepoDomain `/git/receive/commit`.
+
+  That's ≤ 5 calls. repo-packs.md's single `/git/receive` through the DO is superseded.
+- **Usage settle** (system-design says "in commit's transaction"; repo.md says "by message"): commit
+  enqueues `usage/settle` on Repo's own actor queue inside the same `transactionSync` as the CAS and the
+  pack insert. The settle is decided atomically and delivered by message, which satisfies both.
+- **Receive expiry:**
+  - start writes `receives(id, pack_key, reservation, exp)` and sets the `receive.due_at` wake mark;
+  - the must-not-be-lost `packs/receive-expire` releases the reservation and moves the pack to
+    `pack_garbage`;
+  - commit after `exp` is refused, with the same cleanup.
+- **Grants** (plat-pack's invariants):
+  - the scope is `{read, keys, forget}`, and `forget` is the fenced reclaim list;
+  - expiry is ≤ 10 min;
+  - the claim is lib's `packs` kind, `aud ["engine"]`, carrying the scope's digest. The digest helper
+    belongs in lib, beside the kind (asked of plat-record).
+- **Sizing:** ReceiveHead's `objects`, `bytes` and `maxObjects` are computed as engine-size.ts does.
+  When the answer is `too-large`, start's row and reservation are released and the client is told
+  "push again".
+- **Stale packs:** each update carries the receive answer's `used`. commit refuses an update that
+  relied on a pack rewritten since, and an update whose old value doesn't match (the CAS).
+- **Per-ref results:** a push that isn't atomic applies each ref that passes. refs-sql's
+  `applyRefCommands` gains that mode (it's all-or-nothing today).
+- **Hooks:** repo has no hook registration yet (push-hooks is plat-actors' shell aspect). Until it
+  lands, start answers no HookSpec and the hooks call is skipped. That's counted in the bound and
+  stated in the code.
+- **Bounds:**
+  - RepoService: refs 2 (D1, RepoDomain), fetch ≤ 3 (D1, RepoDomain, then the engine stream or the
+    engine fetch), receive ≤ 5;
+  - RepoDomain: refs ≤ 1 (prewarm), fetch ≤ 1 (reach), receive/start ≤ 2 (reach, reserve),
+    receive/commit 0 (the settle and the events go by queue).
+
+**Pieces, each proposed separately:**
+1. RepoService entry: service dispatch, S(git, fetch|push) verified, the D1 resolve
+   (`@githost/directory/read`), and `/git/refs` with RepoDomain `/git/refs` (refs, HEAD, capabilities).
+2. The packs tables (`packs`, `pack_garbage`, `receives`), `/git/fetch` (plan, grant, the stream or
+   engine path) and the engine fake.
+3. `/git/receive`: start, the engine, commit, expiry, sizing, per-ref CAS.
+4. Assembly: git and repo on the one serve, and the battery's git cases.
