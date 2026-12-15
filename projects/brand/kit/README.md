@@ -16,9 +16,15 @@ githost `brand/` holds the mark's masters, the kit and the one command that rema
 - **Proof that the move kept every file:** the first `pnpm brand` reproduced every served SVG, PNG icon, the badge and favicon.ico byte for byte. The social card's bytes changed, but not a single pixel did (pixelmatch). Running it a second time changes nothing (checked by hash).
 - **Rendering stays in Chrome**, as before (playwright-core, `$PROGRAM_BROWSER` or the installed Chrome). It's what shows the files, the social card needs fonts and HTML anyway, and it kept the existing bytes. resvg would add a native dependency and change the pixels.
 - **The test doesn't rerender the bitmaps,** because that needs a browser. It checks them as files: dimensions, format and size. It compares the SVGs exactly, because those are pure functions of the masters.
-- **One drawing serves every upload:** the night tile, full bleed, with the critter in the central 80%. Each of these slots crops it, and the 80% circle survives every crop.
-- **One thing about the look changed: the stem now runs off the edges** of that drawing, and so of the maskable icon. Before, the stem was cut at the 80% box, so in a round crop (Google, GitHub's badge) it stopped in mid-air inside the circle (`1-stem-before-after-crops.png`). The critters' stems always run out of their rounds. The OAuth logos the owner uploaded before this are the old cut. They're fine to keep, and swapping them in is optional.
-- **Each slot gets a file named for it,** even where the bytes match (the GitHub OAuth, Stripe and Claude directory files are the same 512 drawing). The owner never has to work out which file fits which slot, and all of them are generated, so a copy can't drift.
+- **The upload drawings follow the owner's spec (2026-12-14, through lead and brand-lead), after two rounds:**
+  - First I used the maskable drawing everywhere: the night tile, with the critter inside the central 80%. The owner corrected that: GitHub pads its badge itself, so its logo is the full-bleed, opaque night app icon.
+  - Then I checked each platform for whether it pads or crops on its own. GitHub's org avatars are rounded squares (Primer). Stripe and Claude say nothing. The full-bleed icon serves all of them, with no padding of our own.
+  - **Google** doesn't pad. Its logo is the same night drawing inside the central 80%, without the tile or its warm glow, on a transparent ground, at 512 (the owner's size; Google's help says 120 "for the best display results"). It's faint on a white consent screen. That was looked at and is the owner's call.
+  - Along the way I tried a transparent day drawing with a mid-blue glass line (`#4a8fc2`), which read on light and dark grounds alike. The owner didn't ask for it and it was dropped, so nothing ships with it.
+- **The upload files are rasterized with resvg** (@resvg/resvg-js 2.6.2), not a browser: the owner's call. The PNGs match the vector exactly. Against Chrome's icon-night-512.png, the GitHub logo differs in only 449 antialiased edge pixels. The served bitmaps, favicon.ico and the social card are still drawn in Chrome; moving those to resvg is next (the card's HTML text has to become SVG text with an embedded font).
+- **The MCP App icon is 64 px:** at 128 the drawing is about 15 KB, over Claude's 10 KB. At 64 it's about 7 KB.
+- **The stem in the maskable icon** runs off the edges (`1-stem-before-after-crops.png`). Before, it stopped in mid-air inside every round crop.
+- **Each slot gets a file named for it,** even where the bytes match (the GitHub OAuth, Stripe and Claude directory files are the same 512 icon). The owner never has to work out which file fits which slot, and all of them are generated, so a copy can't drift.
 - **The README names the product's served files and links to them rather than copying them** (MCP icons, favicon set, manifest, social card). Each file lives in one place.
 
 ## Slots, and what I found
@@ -36,10 +42,11 @@ Read live on 2026-12-14. The quotes and links are in githost `brand/kit/README.m
 
 ## The owner's manual steps
 
-1. Upload each file in githost `brand/kit/` to its slot, following the README's table.
+1. Upload each file in githost `brand/kit/` to its slot, following the README's table. GitHub's OAuth logo is the night icon the owner already uploaded. Google's is now `githost-oauth-google-512.png`.
 2. GitHub OAuth app: set the badge background color to `#071019`.
 3. Stripe: set the brand color to `#071019` and the accent to `#19648c`.
 4. Google: expect brand verification once the logo is set on a production external app.
+5. Claude's MCP App icon only takes effect once the gateway puts `githost-mcp-app-icon-64.png` into `serverInfo.icons` as a `data:` URI, which it doesn't do yet. Whoever owns the MCP server should make that change.
 
 ## Not done, and why
 
