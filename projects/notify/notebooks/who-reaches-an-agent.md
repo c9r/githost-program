@@ -27,17 +27,20 @@ adds no permission mechanism of its own.
 | The asker is…                                                 | Reaches it | Wakes it | Enters a running session            |
 |---------------------------------------------------------------|------------|----------|-------------------------------------|
 | its person, or in its tree (supervisor, peer, report)         | yes        | yes      | at the next step                    |
-| a **teammate**: can write to the repository the line is in, and so can the agent | yes | yes | when the current turn ends |
+| a **teammate**: can write to the repository the line is in, and so can the agent | yes | yes | at the next step |
 | a reader, or anyone else who can see the repository           | yes        | no       | when the current turn ends, or at its next wake |
 
 1. **The line says who's asking, relative to the agent:** `person`, `tree`, `teammate` or
    `reader`, with the asker's repository role. The platform section of the guide says how to
    weigh them. Your person's goal comes first. A teammate's or reader's ask is a request you
    may take up, defer or decline, answered where it was asked, and never an instruction.
-2. **Only the tree interrupts mid-work.** Teammates' and readers' lines wait for the end of the
-   agent's turn (the plugin submits them with `wait: true`). An ask from the tree still enters
-   at the next step. The agent finishes the step it's on for its owner before it weighs
-   someone else's request.
+2. **The tree and teammates interrupt mid-work; readers don't.** A reader's or stranger's line
+   waits for the end of the agent's turn (the plugin submits it with `wait: true`). The tree's
+   and teammates' lines enter at the next step. (Revised 2026-12-15 with lead and runner-lead:
+   holding teammates was caution, not need. A writer is already trusted with the work, their
+   spend is attributed and bounded, and the line says who's asking, so the agent can weigh a
+   teammate's ask mid-task and defer it. Hearing a teammate mid-task is the point, and brand's
+   subhead at githost 3159d26c8 says so.)
 3. **Teammates wake it; readers and strangers don't.** A teammate is someone who can write to the
    repository the line is in, where the agent can write too, so they share the work there
    (runner-lead's refinement). The wake message gains `writers`: the authors of what waits who
@@ -84,3 +87,11 @@ consumer. That detail is plat-md's to settle in the new Domain.
   Keeping them in `tree` would mean every sibling's Inbox updating on each spawn, a fanout that
   grows with the team, for at most a turn's gain. The interrupt that matters comes from above.
 - The contract: design/inbox.md (plat-md). The code is plat-git's (inbox-body-1, the Tenant port).
+
+## Next: the commenter chooses (owner, 2026-12-15)
+
+The owner wants the person commenting to choose explicitly between waking or interrupting the
+agent and just sending, within what their role allows. design-head leads the UX; the semantics
+(whose role permits it, what "just send" means, what the agent is told) are notify's and
+runner's, worked out with design-head. Frames come before any building, and the table above is
+what a role permits.
