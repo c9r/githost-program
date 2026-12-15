@@ -96,8 +96,32 @@ missing, and a count can fall short by a few seconds' worth if the object stops.
 
 An ask is a row beside the keys: who asks, the name, where it would go, what for, until when. A person's answer saves the
 key and gives its use in one transaction, so there's no moment with one and not the other. The answer is a word and not a
-yes or no, so "let planner decide from now on" can join it. It should reach the person as a decision does; I haven't
+yes or no, so "let planner decide from now on" can join it. The two store different rows
+(keys-lead, design-head): "let builder-7 use it" is builder-7's, from the person. "Let planner decide" is planner's, from
+the person, with `mayPassOn`, and builder-7's, from planner. So taking it from planner also ends builder-7's at the next
+use, unless a person gave builder-7 one too. It should reach the person as a decision does; I haven't
 read that code closely yet.
+
+## What cuts an agent off, and whether this check hears of it
+
+*Read in auth's code and on plat-retire's `stop-token-1`, not tested.*
+
+| What happens | What the agent's home is told | A use then |
+|---|---|---|
+| Its grant is narrowed or expires | the new grant, before the change answers | refused |
+| It's revoked or retired | no grant at all, before it answers | refused |
+| The agent above it is revoked | that agent's "no grant" | refused, by reading the whole chain |
+| **It's stopped** | **only a higher version; the grant is as it was** | **allowed: a hole** |
+| Any of these, but its home can't be reached | nothing yet; the person gets a 503 saying it's being retried | allowed until it arrives |
+
+**Stopped:** plat-retire puts the stop in the agent's seal, and the door's question carries no seal. The stop already
+sends its home a message, so that message should say `stopped` too, and this check refuse it. That comes with the first
+piece.
+
+**Unreachable:** elsewhere the agent's newer seal gives it away, so it's paused. Here nothing does. The person is told
+the change hasn't arrived, so nothing false is said, but a key can be used a little longer. Taking the key itself away
+doesn't have this gap. Asking the agent's own account each time would close it, at the price of one more call for every
+use. I'd accept the gap. rev-authority's to weigh.
 
 ## Order
 
@@ -109,10 +133,8 @@ read that code closely yet.
 
 ## Assumed, not checked
 
-- The home Tenant keeps each agent's chain, and hears of a revocation before the revoke is answered. I read the code
-  that stores both, not every path that writes them. A test for each cut-off will say.
-- An agent being **stopped** reaches the Tenant. plat-retire is building that; today a stop may only raise the
-  grant's version, which this check wouldn't notice. **This one would be a hole.**
+- The home Tenant keeps each agent's chain. I read where it's stored, not every path that changes it. When an agent is
+  adopted or moved up, its new chain is delivered from a queue, so for a moment the old one is judged.
 - What a transfer should do to agents' uses. I'd end them: the new owner didn't choose them.
 - Deleting a repository has to empty its keys' object, through the repository's own deletion.
 - What a use costs in time. To be measured, on Cloudflare in the end.
