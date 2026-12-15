@@ -5,6 +5,23 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-15, later that night): main at 763ed93d6.**
+- **Landed since 819ccb0f1:**
+  - CI: the runner registers a run with no title, so workflow_dispatch works; tests/backup's workflow ran to success with it (plat-md).
+  - The merge queue lands as its agent enqueuer; reviews, verdicts and suggestions (plat-gql).
+  - GET /api/me with the caller's git identity (plat-fetch); GET /orgs/:org/agents (port-backup-auth).
+  - A push's credential-less probe spends no limit, and anonymous git allows 300 conversations per 10 s per address (rev-git). docs/start/agent.md has agents pre-send credentials.
+  - Every R2 upload has an owner that ends it (plat-mainfix). An export survives a key that prefixes another (plat-d1). Docs search falls back to sections missing one word (plat-retire). `tests/battery/run.ts --serve` serves the system (sys-battery).
+- **Checks at 763ed93d6:** api 887/887; repo 1469/1470 (1 skipped); tsc, config/check and gaps clean. The battery hasn't run at this commit; its last full run was 58/58 at e974b0519.
+- **Concurrency on one repository** (sh-sysdog, 1.2 GB, 25 agents, local): fetches and pushes don't serialize, and every commit is guarded. Two things remain:
+  - a push on a cold engine fills every live pack first (26.6 s median for a 25-push burst, against 1.3 s warm): plat-pack;
+  - maintenance awaits inside RepoDomain.alarm, from a code read and not yet measured: plat-actors.
+- **Open:**
+  - canFor refuses other work armed for an agent (auto-merge, CI, forks, push hooks, record edits): plat-gql, with one shared helper.
+  - A REST message isn't in the recipient's inbox after 15 s: plat-git.
+  - The suites still on scripts/serve.ts, then apps/gateway's removal: plat-webhooks.
+  - tests/backup past the export: plat-pack is rerunning it.
+
 **Update (platform-lead, 2026-12-15 night): main at 819ccb0f1, after the history rewrite (githost main was 2711fd21d, now 95316fa14 and on).** githost.ai is being deployed from main by selfhost (sh-cfdeploy). lead withdrew the earlier conditions at the owner's word, so it redeploys as fixes land.
 - **Landed since the evening:**
   - CI end to end: the runner on /api/runner, queued runs before a runner takes them, the hand-over race fixed, and a silent runner's dispatch failed after 15 minutes (plat-md). Artifacts, Actions and check REST (plat-record).
