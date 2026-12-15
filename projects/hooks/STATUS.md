@@ -13,6 +13,9 @@ branch. See the top of notebooks/workflows.md. "Tell me when this finishes" is a
 **What it's for** (the owner, through lead): something happens in your repository, your code runs, and there's no webhook, no server and no secret. Next after the gate: a mod hears every event a
 webhook does. Refusing a push is a footnote.
 
+**Two departures from what the owner asked, for now:** until a mod can call somewhere else, some people still need a webhook; and what a mod writes sets no mod off. What would close each is in
+notebooks/workflows.md, "Where we depart".
+
 **Order:** build and land; someone who didn't build it attacks it; an agent with only the docs writes one; then githost.ai, with a real session on a real runner.
 
 **The system underneath was replaced today.** Notebooks older than workflows.md describe the gateway, which is going. The code is now

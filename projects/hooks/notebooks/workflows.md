@@ -79,6 +79,24 @@ mods the day it's added. A test that every event on the list reaches a mod would
 
 **Before the watch:** the list gets people off webhooks sooner. The watch tells one agent about one thing, and it listens to the same events.
 
+### Where we depart from what the owner asked, for now
+
+*(hooks-lead, December 15. lead asked for these in plain sight, so they don't become the design by silence. Each stays here until it's closed.)*
+
+**1. Until a mod can call somewhere else, some people still need a webhook.** That's a departure from what the owner asked, for now, because an open network from the sandbox
+is risky.
+- *Who:* whoever posts to chat, starts a deploy, or tells another service.
+- *What would close it:* calls out through githost, to public addresses only, a few for each run and limited over a person's whole tree, with any secret added by githost on the way out, so the mod's code never holds it.
+- *Where to start:* a webhook is already githost calling an address somebody named, and it already refuses private ones (webhooks-target.ts). Whoever can push can read the repository, and usually has
+  a network of their own, so leaking the code is the smaller worry. The larger ones: githost's addresses used to attack someone, and who may use which secret. Unchecked.
+- *When:* hooks-lead starts the design, with rev-authority, as soon as hooks-build is building the event list.
+
+**2. What a mod writes sets no mod off.** A webhook's handler does hear what it wrote. Nobody asked for this limit. We chose it to stop loops.
+- *Who would want it:* one mod labels an issue `bug`, and another starts an agent on `bug`. Today that works when a person labels it and not when a mod does, which nobody would guess. It matters more once
+  mods can change things through the API.
+- *What would make it safe:* each event carries how many mods led to it, a small fixed number is the most, a mod never hears what it led to itself, and the run that stops a chain says so. Work started this way counts against the same limits as the first.
+- *When:* with the API, since that's when a mod can first cause most of these events.
+
 ## "Tell me when this finishes" is a watch, not a mod
 
 *(hooks-lead, December 15. After the webhook list, unless a place frees up for hooks-watch.)* It's one request about oneself, gone once answered, with no code to write or run. On main today, from reading it:
