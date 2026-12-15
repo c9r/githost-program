@@ -5,6 +5,28 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-15 evening): main is the system, now at fed6af0e2.** project/platform is retired, and every proposal merges into main.
+- **Landed today:**
+  - backup B-11..30, so no backup row is missing;
+  - hooks wiring;
+  - CI: workflow_dispatch, concurrency, secrets, variables, caches and RunnerDomain;
+  - search for gh;
+  - team grants and team repositories;
+  - tag reads and runner registration over REST;
+  - builds-3 (A-615 and others) and collab-2 conversations, so no authority row is missing;
+  - plat-web/53, reworked so repo owns `agent_reach` (the one-writer rule);
+  - selfhost's proof fixes (HEAD in code reads, anonymous /tags and /releases, the picker's tag links, the zero→zero delete) and the seed fixes (first-owner-1, seed-link-1).
+- **Checks at fed6af0e2:** config/check 34/34; api 684/684; tsc clean everywhere; repo 1426/1429. The 2 repo failures (merge and replication, the ref-write door) predate today; plat-actors has them. The battery and test:system were green at 8891f20e0 (58/58, 22/22).
+- **Open:**
+  - CI end to end: plat-md is moving the runner onto /api/runner, and plat-record's artifacts await renumbering to ci 17.
+  - The empty repository's Projects 500: plat-retire.
+  - Slow indexing of small packs: plat-actors.
+  - The directory lag after a write: plat-d1, partly fixed by first-owner-1.
+  - The web suite and acceptance:serve still start old scripts/serve.ts: plat-webhooks, with plat-pack moving tests/backup to serve:system.
+  - The agent sessions REST surface: plat-mainfix.
+  - design-head's web gaps and 3 astro-check errors: plat-web.
+- **Next:** sh-cfdeploy reruns the real-repository proof at fed6af0e2.
+
 **Update (platform-lead, afternoon): main at 08ea097df, project/platform at c14593d12.**
 - **githost.ai** runs f8a93232a (battery 51/51, contract held both ways). 08ea097df, the anonymous git limits on namespace 1002, is deploying. The slow client numbers on that deploy were sh-cfdeploy's link: receive-pack wall time is in line with before. The logs show three real pushes that waited 15–64 s on a freshly started engine; plat-mainfix has the traces.
 - **The over-send fix:** the engine took the union over a merge's parents, so pushes re-sent merged branches. It lands on main first with a served `git fsck --connectivity-only` test, then becomes v0.10.10 (v0.10.9 is held) (plat-mainfix).
