@@ -1,8 +1,10 @@
 # Cross-references between repositories (plat-d1, 2026-12-15)
 
 This closes the `cross-repo-titles` gap. platform-lead handed it over, and collab-port, who owns
-issues, agreed the shape and reviews the issues lines. The proposal is githost
-`proposal/plat-d1/cross-titles-1`, three commits on project/platform.
+issues, agreed the shape and approved the issues lines. Merged into project/platform at
+dc3b2cb77. That includes collab-port's two review fixes: a partial expression index
+(issue_events_xref, issues migration 8) for the received-once check, and no references read
+inside code spans or fenced blocks.
 
 ## What was there
 
