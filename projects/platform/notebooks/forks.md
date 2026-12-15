@@ -200,3 +200,32 @@ Also from that review round, rev-authority's C1 (job-live-1): can() gives a job'
 - **Org creation** (org-create-1, merged): only the org account itself or an org owner may create or fork into an org, as on main (`members_can_create_repositories` false). Members and the org's own agents are refused.
 - **merge-upstream on a diverged branch** makes a merge commit, as GitHub's API does, where main answers 409. platform-lead agreed. The merge commit gets the checks a push of it would, so it brings nothing a push couldn't. The departure is written in forks-upstream.ts's header.
 - **The hooks rule in merge-upstream** (#5): F4's paths check covers it, and it's tested for a non-admin writer whose sync would bring in `.githost/register.ts`.
+
+### rev-git's parity pass on forks and git (plat-actors, 2026-12-15)
+
+**Live on main, fixed first.** main's legacy `PATCH /api/repos/:name {"visibility":"public"}` could make a fork of a private repository public, which published the parent's history. The v3 route had the guard (hardening M1); the legacy one never got it.
+- The rule now lives in the gateway's `Repo.setVisibility`, so no route can skip it. Its source is the new `forks/visibility.ts` (`mayGoPublic`).
+- Merged on main at 5d710ff08 and flagged for deploy.
+- Finding forks already made public in production went to selfhost.
+- The system never had this hole: a fork's visibility can't change at all.
+
+**Push parity** (push-parity-1, merged at bc5723a8c):
+- **G-git-44.** A push holds the hooks rule. Start records `hooksRule`, the refs where the writer may not change the hooks: the default branch, for a non-admin with no grant naming `.githost/`.
+  - Commit refuses a change to `.githost/register.ts` there. It reads the engine's `hooks.githost`, which the engine reports whether or not hooks run, together with the branch's changed paths.
+  - It fails closed only when `.githost/` changed and the paths are unknown or truncated.
+  - Imports hold the same rule.
+- **G-git-33.** can() refuses every write to `refs/archive/*`. The server's own writes don't go through can().
+- **G-git-41.** A force push past a rule is an admin's alone, where admins aren't enforced, as on GitHub. A PR bypass no longer allows it. Main refuses everyone; rev-git recorded this as declined, with the reason.
+
+**Forks:**
+- **G-fork-18/28** (fork-caller-1). A loan read for the caller carries the caller's own principal claims (`caller`). The lender decides with them (`canAsCaller`), so token, grant version and chain hold.
+  - The claims are parsed with lib's `parsePrincipalClaims`, the seal's own parser.
+  - A pull's author checked later isn't the caller, and stays `canFor`.
+- **G-fork-23** (fork-upstream-carry-1). A non-public fork's merge-upstream borrows the parent's keys for the call only. The engine's merge carries what the branch reaches into the merge's own pack, as a fork pull's merge does.
+  - A public fork keeps listing the parent's packs: its parent is public too.
+  - Limit: a private fork far behind its parent can hit the engine class's object limit, which is a 422 before any write.
+
+**Still open:**
+- G-git-45/46: push hooks don't run. The port is planned as three proposals: (1) registration; (2) judging pushes and merges, which also closes rev-authority's A-473; (3) pushed reactions.
+- G-fork-32/38: a pull becomes unreadable after its head is gone. Main kept it readable from what it had adopted.
+- G-fork-29/35: the head's commit id is taken as given, and a retried follow can move a pull back to an older head.
