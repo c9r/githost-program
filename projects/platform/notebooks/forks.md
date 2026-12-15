@@ -104,4 +104,22 @@ If a big network makes it hot, the first fix is batching releases per holder wit
 5. **Merge** of a cross-repository pull, after plat-pack's engine change.
 6. **Collection and deletion** through the ledger.
 
-**Web:** there are no fork pages in web yet. The `forks` gap needs a page that names it through `gap()`, since the gaps table only lists gaps the source uses. I've asked web-home to add it where the fork button, "forked from" and the forks list would go.
+**Web:** main's web draws no forks, so there's no web gap (platform-lead and plat-web, 2026-12-15). Forks block the switch through the API and git only.
+
+## Checklist (platform-lead asked for it to track the port)
+
+Repo side (plat-actors, githost `project/platform`):
+- [ ] RepoService `POST /forks` with its typed client and fixtures; parent snapshot, network id, `forks` rows, Network DO borrow, `initFork`.
+- [ ] `forks/copy-refs` paging past the first 1000 refs.
+- [ ] Listing by keyset.
+- [ ] `packs/lend` and the union grant: diff, files and mergeability for a fork head.
+- [ ] Synchronize fan-out and `headGone`.
+- [ ] Merge of a cross-repository pull (after plat-pack's engine change; a 422 until then).
+- [ ] Collection and deletion through the ledger.
+
+rest and api side (plat-fetch, told 2026-12-15), landing with the Repo side:
+- [ ] `POST /repos/:o/:r/forks`
+- [ ] `GET /repos/:o/:r/forks`
+- [ ] cross-repository pulls: `head` as `owner:branch`, `head_repo`
+- [ ] `POST /repos/:o/:r/merge-upstream`
+- [ ] git fetch and clone of a fork (the union grant, inside Repo)
