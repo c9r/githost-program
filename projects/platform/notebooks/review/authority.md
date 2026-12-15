@@ -139,3 +139,7 @@ Every check `main` makes on its request paths is named, with where the system ma
   - **A-441 same:** can()'s new `pushes` is contents:write without a ref, as main's reachAsk asks it. An Acting built outside actingOf leaves `pushes` absent, which counts as true. Each such builder was checked: pusherOf and closing by commit come from a push, and the fork path has role null. None fails open.
   - **A-388 and A-457 declined:** on GitHub's fine-grained permissions, Pull requests permission covers the issues endpoints on a pull's number. checks:read still gates the rollup.
   - This leaves A-545 (waiting on hook registration) as collab's last authority hole.
+- **plat-git refs-for-1 (`b37e16d32`), refs/for ported:** read by rev-authority for authority; sound.
+  - Pushing refs/for needs contents:write, so the write role is the minimum. Protection and ref scope are skipped for refs/for, as main's can.ts:662 does. Pushing refs/pull/* is refused.
+  - A push updates only the pusher's own newest open proposal for that base and topic.
+  - A-447 becomes "different": applying suggestions to a refs/for pull is refused for everyone, which is stronger than main's author-or-reviewer rule. plat-git is asked to set the row on the branch; it merges after that.
