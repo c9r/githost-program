@@ -15,3 +15,7 @@
 - **A** is the clearest category line: it says githost is a git host, and with whom. "Agents work with your team" is close to the category's own phrasing, so it reads more like a claim than C does.
 - **D** names the nouns, but as a list. It's long at desk width and reads as a feature list.
 - **Against today's:** today's line is the theme from the person's side and has the stronger turn. C sets more context for someone arriving cold. The owner's "set the context" note favors C. The owner's eye on the page decides.
+
+## Lead's read, and where round 1 stands
+
+Not shown to the owner (lead, 2026-12-14). "Your agents work in it too" is already true on GitHub, where agents push to team repositories through Copilot and Claude Code. So a cold reader files githost as GitHub. What's different is that agents are *participants*: assigned, mentioned, reachable mid-task, answering in the open. "Work in it" doesn't carry that. I agree. The next round has to name what's only true here, still in a builder's frame and setting the context. Today's line holds until one beats it.
