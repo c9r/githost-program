@@ -14,7 +14,7 @@
 // nothing has to be released by hand, and nobody has to say when the machine is free.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
-import { constants } from "node:os";
+import { availableParallelism, constants } from "node:os";
 import { join } from "node:path";
 
 const BEAT = 5_000;
@@ -105,7 +105,13 @@ renameSync(path, running);
 path = running;
 console.error(`turn: ${who} runs, after ${String(Math.round((Date.now() - asked) / 1000))} s`);
 
-const child = spawn(command, rest, { stdio: "inherit" });
+// Vitest, cargo and Rust's tests each start one worker per core, so four turns ask for four machines.
+// Each turn gets its share instead, unless its owner has said otherwise.
+const share = String(Math.max(2, Math.floor(availableParallelism() / atOnce())));
+const child = spawn(command, rest, {
+  stdio: "inherit",
+  env: { VITEST_MAX_WORKERS: share, CARGO_BUILD_JOBS: share, RUST_TEST_THREADS: share, ...process.env },
+});
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => child.kill(signal));
 child.on("error", (error) => {
