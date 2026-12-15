@@ -112,6 +112,29 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
       - An old summary reads as having no issue folder.
       - **Why not columns for state, rank and due:** the schema that names them can change in one diff, and storing them would make that diff rewrite every issue below it, so it would grow with the project. A capped read is bounded instead.
     - /12 @ f774d55b1: /11 merged in; record_noted is now migration 3. Full suite: 684 passed, 1 skipped.
+  - **plat-actors' round 2 (2026-12-15), fixed. Each fix has a test that fails without it:**
+    - /9 @ db4229dd5:
+      - A rebuild with a page the engine cut short skips the prune.
+      - No pin where issues are off.
+      - A pinned pass with no default branch re-arms when the branches have moved.
+      - An engine refusal at pinned tips unpins and arms once.
+    - /11 @ 0c800a400: the board reads through a (kind, path) index with INDEXED BY, and similar issues read in index order. A query-plan test guards both.
+    - /12 @ 64a556116 and /13 @ c7d6cde4d have these merged in. Full suite: 690.
+  - **/13, comment reach (in review):**
+    - issues-reach.ts ports judgeReach, by account id: the first 5 mentions, and `now` only from a writer.
+    - Stored in issue_comments.reach (issues migration 3) and record_comment_ids.reach (record migration 4), with `Reach-Now:` trailers on file comments.
+    - On events: issues.comment_created's payload `reach`, and record.file_changed's tell entries.
+    - Reads return `reach: [{accountId, act: "now"}]`.
+    - Also R3's client functions.
+    - Not done yet: pulls (line comments, replies, review summaries, a pending review asked at submit).
+  - **Closes #n:** collab-lead gave it to me. plat-actors' conditions:
+    - (a) armed in applyRefs' transaction, when the default branch moves forward;
+    - (b) log capped at about 100 commits, with a cursor;
+    - (c) coalesced per branch by widening `new`;
+    - (d) read `new ^old` only;
+    - (e) log plus commitFiles at 12 subrequests or fewer.
+    Keep main's rules: keywords from a merged pull's body and commits, and from default-branch commits; only this repository's issues; the closer credited.
+  - **Order (collab-lead):** reach, closes #n, promote, board columns, watches, then saved views and board fields. The keys are named: views.yaml, `start`, number fields summed, `estimate`.
   - **Closes #n: not in the new Repo at all, for database issues either.** The push path has no closing-keyword pass. Main's lives in the gateway's pulls consumer (commitRefs) and in conversations/close.ts for files. It needs commit messages from the engine on a push to the default branch, so it touches the push path; I've asked collab-lead who owns it.
   - **Reach (collab-reach, 2026-12-15):** comments keep the reach choices they judged as JSON `{login: "now"|"send"}`: comments.reach in the database, file_comment_ids.reach plus a `Reach-Now:` trailer for files. The rule is gateway judgeReach. Still to port into the issues and pulls aspects and the record's comment writes. See notebooks/reach.md.
   - **R3 writes, in review:** `proposal/collab-port/12` (R3 at 7a180aa74), on /11 with project/platform merged in (the merge keeps the record router beside platform's commits router in repo-domain.ts).
