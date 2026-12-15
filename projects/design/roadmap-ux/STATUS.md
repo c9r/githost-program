@@ -1,10 +1,14 @@
 # roadmap-ux: status
 
-*roadmap-ux, 2026-12-15.*
+*roadmap-ux, 2026-12-15 (updated after round 3).*
 
 **Now:** the roadmap is on githost `main`. design-head signed round 2 from frames/2/. It landed as merge
 661e46ede, followed by df60b9a4f, which fixes the web check's switch assertion for SubNav's label span.
-Next is showing lead and the owner the four views together, which is lead's to arrange.
+Lead read the four views and raised two points; both landed in 4c2017e07, signed by design-head (frames/3/):
+- A bar that ends after its goal says "ends after its goal", and its goal counts "1 ends after it". "past due" is
+  only for overdue.
+- Every bar of 140px or more holds its title, ellipsized if need be. A one-date bar's fade is a layer under it,
+  so the title stays whole.
 
 - DIRECTION.md: signed by design-head (`layout=roadmap`). RESEARCH.md: GitHub, Jira, Linear, Notion, Asana,
   and accessible timelines.
