@@ -4,7 +4,7 @@
 
 ## What's fixed
 
-The owner decided tier 1:
+The owner proposed tier 1 (#98784), and it was adopted as fixed:
 
 > **GitHost: the source of truth for fleets of agents.**
 

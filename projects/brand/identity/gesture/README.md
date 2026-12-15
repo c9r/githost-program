@@ -8,7 +8,7 @@
 
 ![The leap](05-the-leap.webp)
 
-It's two things anyone can draw from memory after one look, an arc and a dot, set so they talk to each other: the tip of the arc is aimed at the dot and stops one stroke-width short. You feel it before you read it: something tried, and something landed. That is githost's spirit as the owner holds it, room to try things and a record to trust, but the mark doesn't diagram it. It's a gesture, the way the swoosh is a gesture. The story is for the brand book.
+It's two things anyone can draw from memory after one look, an arc and a dot, set so they talk to each other: the tip of the arc is aimed at the dot and stops one stroke-width short. You feel it before you read it: something tried, and something landed. That is githost's spirit as brand read it from the owner (BRIEF-2.md), room to try things and a record to trust (githost-product's words, #80423; the owner later found "Room to try. A record to trust" a line that "doesn't actually tell you anything", #84589), but the mark doesn't diagram it. It's a gesture, the way the swoosh is a gesture. The story is for the brand book.
 
 Why it's worth it:
 - **It holds in a crowd.** In a dock beside Apple, Airbnb, Spotify, Figma, Notion, Stripe, Discord, Linear, Dropbox and Mastercard, it's the only arc-and-dot and the only warm orange-red tile apart from Airbnb's coral. Blurred at 44px it's still findable. At 16px in a browser tab it's still an arc and a dot. ([06-recognition](06-recognition.webp))

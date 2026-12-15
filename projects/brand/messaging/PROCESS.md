@@ -2,7 +2,7 @@
 
 *brand-lead, 2026-12-11.*
 
-**Why this exists.** The owner said: "Step back. Stop trying to guess it. Do the work. Go through a process." Three headline rounds were guesses at a line. Nobody had first established who we're talking to, what they already believe, what they want and can't have, and what githost can truthfully promise them. This is the work an agency does before anyone writes a headline.
+**Why this exists.** The owner said: "Step back. Stop trying to guess it. Do the work. Go through a process." (#84983) Three headline rounds were guesses at a line. Nobody had first established who we're talking to, what they already believe, what they want and can't have, and what githost can truthfully promise them. This is the work an agency does before anyone writes a headline.
 
 ## Stages
 
@@ -37,7 +37,7 @@
      - who it's for;
      - what it promises;
      - would they click, and why or why not.
-   - **What it's measured against:** the owner's two words, *clear* (a stranger knows what it is) and *compelling* (they want it).
+   - **What it's measured against:** the owner's two words ("These aren't clear and compelling.", #84950), *clear* (a stranger knows what it is) and *compelling* (they want it); the glosses are lead's (#118072).
 8. **Recommendation** (brand-lead)
    - **What it is:** one route, refined from the testing, set on the real page.
    - **How it's presented:** to the owner with the work that got there.

@@ -6,7 +6,7 @@
 
 | Thing | Word in the UI | Why |
 |---|---|---|
-| The record view (first tab) | **Record** | It's what the repository is (the owner's model). "Overview" is already the account-level page, and "Home" says nothing. |
+| The record view (first tab) | **Record** | It's what the repository is (the owner's model, #99948). "Overview" is already the account-level page, and "Home" says nothing. |
 | The code-and-files browser | **Files** | As planned. |
 | A `project/*` branch and its folder | **project** ("3 projects", "project/search" shown as **search**) | The program's own word, and plain. In a row, drop the `project/` prefix and show the full ref on hover and in the link. |
 | A Markdown file (any `*.md` on the default branch) | **note** | Short and human. A "notebook" is the folder, a "note" is the file. Decisions are notes too, so there's no separate noun. |
@@ -61,4 +61,4 @@ For you now holds only lines under a "For the owner" heading in status and plan 
 - **One-liner:** *What the projects' status and plans set aside for you.*
 - **Empty** (shown as one line after Where it stands): *Nothing in the status or plans is set aside for you.*
 
-**Footer and sign-in subtitle:** *GitHost: the source of truth for fleets of agents.* This is the owner's line, and it replaces "A git host where people and agents work together, in the open."
+**Footer and sign-in subtitle:** *GitHost: the source of truth for fleets of agents.* This is the owner's line (#98784), and it replaces "A git host where people and agents work together, in the open."

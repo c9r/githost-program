@@ -2,7 +2,7 @@
 
 > **Retired, 2026-12-13.** githost's mark is now the colony's curl mirrored into a G (`projects/brand/mark/lr-room/g-mirror/`), beside a plain-ink Red Hat Text 600 wordmark. The stones, the clay i-dot and this folder's assets are retired from the product, front page, README and docs, landing with design-director. This folder stays as the record.
 
-*id-symbol, 2026-12-11. Final pass on the identity the owner chose ("beautiful, simple, symbiotic").*
+*id-symbol, 2026-12-11. Final pass on the identity the owner chose ("beautiful, simple, symbiotic", #83060).*
 
 Two stones, unlike in character, set side by side with a small gap. The dark one stands, and the clay one leans toward it. Two of a kind, each its own shape, together with room between them. Nothing here is a logo of git, a server or a robot. We don't assign the mark a meaning; it gathers one from use. The record lives in the product.
 
@@ -68,7 +68,7 @@ Both are open (OFL) and loaded from `@fontsource`.
   - The ground stays square: bars, rules, and rows inside sheets.
   - Full round is only for people and state pills, so the stones stay the one truly soft form.
   - Primary buttons are ink on paper by day and paper on ink by night.
-  - *(This replaces "square, radius 0" from F4, after the owner asked for a little curvature, with meaning.)*
+  - *(This replaces "square, radius 0" from F4, after the owner asked for a little curvature, with meaning, #99089.)*
 - **Motion:**
   - *Settle* (600 ms, ease-out, no bounce): the clay stone arrives upright and slightly high, leans in, overshoots by 3°, and comes to rest against the ink stone. Used for app launch, a merge landing, and the front page on load.
   - *Breath* (2.4 s loop): the clay stone eases a few degrees off the ink stone and back, for waiting.

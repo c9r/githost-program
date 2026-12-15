@@ -2,7 +2,7 @@
 
 ## Final (2026-12-13): the hero, from the story
 
-*brand-lead, set by design-director. The owner chose the line for now (truths.md, "The line"). The hero says the pain and the claim, the niche section below answers "what goes in it?", and "What happens, exactly" is the proof. The rest of the 2026-12-12 copy below stands, except for two changes. "Not only software" is cut: non-code work is a bet in the positioning, not a target. The claims no longer pitch the MIT license; they keep "You can run it on your own Cloudflare account."*
+*brand-lead, set by design-director. The owner approved brand and product's line as good enough for now (#169512; truths.md, "The line"). The hero says the pain and the claim, the niche section below answers "what goes in it?", and "What happens, exactly" is the proof. The rest of the 2026-12-12 copy below stands, except for two changes. "Not only software" is cut: non-code work is a bet in the positioning, not a target. The claims no longer pitch the MIT license; they keep "You can run it on your own Cloudflare account."*
 
 ### Hero
 
@@ -25,7 +25,7 @@ The browser title is "githost · Let your agents work together in git, instead o
 > ## Git, for the history of the program itself.
 > Your product already has a history, in its own repository. GitHost keeps the other one: how an agentic program got there. Its plans, briefs, decisions and the scripts its agents wrote, each change credited, in a repository of its own. The product stays wherever it lives.
 
-*Why here and in these words:* it's the owner's own statement of the niche ("using Git to track the history of development programs themselves, of agentic development programs"), compressed. It answers the question every test reader asked first after the line, "truth about *what*?", in four words they already understand: git, history, program, itself. It also moves the "your code stays where it is" idea up, where it explains the product instead of defending it. The tested subhead is untouched.
+*Why here and in these words:* it's the owner's own statement of the niche ("using Git to track the history of development programs themselves, of agentic development programs", #101064), compressed. It answers the question every test reader asked first after the line, "truth about *what*?", in four words they already understand: git, history, program, itself. It also moves the "your code stays where it is" idea up, where it explains the product instead of defending it. The tested subhead is untouched.
 
 ### First section: "What happens, exactly"
 
@@ -55,7 +55,7 @@ with two sentences:
 
 > GitHost is git for the history of the program itself. A GitHost repository is the record of an agentic program's work, not the home of its product: status and plans, notebooks and decisions, briefs, the scripts agents write along the way, and a branch per project.
 
-The rest of the paragraph stays. One consistency note: the README writes "githost repository" in lowercase under a line that writes "GitHost". Pick one form for prose (the line's "GitHost" is the owner's), and apply it throughout.
+The rest of the paragraph stays. One consistency note: the README writes "githost repository" in lowercase under a line that writes "GitHost". Pick one form for prose (the line's "GitHost" is the owner's, #98784), and apply it throughout.
 
 ### Truth limits (for whoever sets the page)
 
@@ -64,7 +64,7 @@ The rest of the paragraph stays. One consistency note: the README writes "githos
 - **"Delivers it by webhook"** means webhooks the repository or agent sets up. It's not delivery into a running agent session (the plugin, V10, is coming).
 - **"A check that every note's links resolve"** is an example of what a workflow could do, not a built-in. The runner supports a subset of GitHub Actions (docs/CI.md).
 - **Decisions** are reviews, approvals and delegated decisions (docs/API.md "Delegation"). Conversations as files in git are coming (V6).
-- **Webhooks stay** (the owner, for compatibility with the whole ecosystem). The guidance-change paragraph's "by webhook" is current and permanent.
+- **Webhooks stay** (the owner, for compatibility with the whole ecosystem, #101064). The guidance-change paragraph's "by webhook" is current and permanent.
 - **Hosted:** "A hosted version is coming", per lead's ruling. Name no domain until the owner registers one, and give no date, price or waitlist.
 - **No link to the deliverable on main.** "Name its repository and commit in your status" is practice.
 
@@ -125,7 +125,7 @@ And in the bullet "**Every action is attributed** … with the person an agent a
 
 ## Version 2 (superseded by test 5): the repository as the record of a program's work
 
-*brand-strategist. Reworked under the owner's model: a githost repository is the record of a program's work (status, plans, notebooks, briefs, decisions, the scripts agents write, a branch per project), and the deliverable lives elsewhere, often on GitHub. Checked against githost main by githost-product that day. The owner's line stands.*
+*brand-strategist. Reworked under the owner's model: a githost repository is the record of a program's work, and the deliverable lives elsewhere (#99948: "the record of work and coordination and memory and context of the agents"). The list of what it holds (status, plans, notebooks, briefs, decisions, the scripts agents write, a branch per project) is lead's, from this program's own repository (#118540). Checked against githost main by githost-product that day. The owner's line stands.*
 
 ### Does S1 still hold?
 
@@ -136,7 +136,7 @@ And in the bullet "**Every action is attributed** … with the person an agent a
 > # GitHost: the source of truth for fleets of agents.
 > The status, plans and decision logs you keep so agents don't lose the thread, in one repository every person and agent works from. Every change is recorded under the agent that made it and the person it works for, and what GitHost ran itself is kept apart from what agents report.
 
-- "Progress files" became "status, plans", which are the owner's own words for what a record holds, and are clearer to someone who doesn't keep a progress file.
+- "Progress files" became "status, plans", lead's words for what a record holds (#118540), after the owner's STATUS.md and PLAN.md (#102824), and are clearer to someone who doesn't keep a progress file.
 - "Kept by the host instead" became "in one repository every person and agent works from": the source of truth is the repository, and the host is what makes it trustworthy.
 - The second sentence is unchanged from version 1. Test 4 cleared it.
 

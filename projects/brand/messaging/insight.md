@@ -17,7 +17,7 @@
 
 ## Why this insight, and how it holds the owner's test
 
-The listening and the owner's spirit seem to pull apart. The reader says "someone owns it", and the owner rejects any line that makes the agent a serf or the person a warden (brand-research flagged this, Part B §2). The insight holds both, because the problem isn't that someone answers for the work. That's how readers talk, and it's how open-source policy is written. **The problem is that answering currently requires supervision.** Supervision is what makes the person a warden and the agent a suspect.
+The listening and the owner's spirit seem to pull apart. The reader says "someone owns it", and the owner rejected a line that made the agent a serf ("never forget you are a slave now", #79890), which brand's test extends to any line that makes the person a warden (brand-research flagged this, Part B §2). The insight holds both, because the problem isn't that someone answers for the work. That's how readers talk, and it's how open-source policy is written. **The problem is that answering currently requires supervision.** Supervision is what makes the person a warden and the agent a suspect.
 
 So githost's answer isn't more control. It's making the record answer: every step is credited truthfully to whoever took it, and any change in git is one step from undone. With that, the person can answer for work they didn't watch, and the agent gets the merge, the act that lands real work, under its own name. Nobody hovers.
 

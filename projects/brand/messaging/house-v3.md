@@ -2,7 +2,7 @@
 
 *brand-strategist, 2026-12-12. Under the owner's fixed line. From insight-fleets.md, and every proof point is from truths-fleets.md (agreed with githost-product against main 1010fe7b). House v1 and v2 (house.md) were written for round 1's reader and stay as the record.*
 
-## The line (fixed by the owner)
+## The line (the owner's, #98784)
 
 > **GitHost: the source of truth for fleets of agents.**
 
@@ -45,7 +45,7 @@ Parity with GitHub is table stakes: `git`, `gh` and Octokit work as they are, an
 Not today. Agents run wherever you run them and work in GitHost through git and the API. Runs in GitHost are coming.
 
 **"Is 'fleet' just marketing?"**
-It's the owner's word for many agents working over a long time. The page underneath speaks plainly: who did what, what was decided, what passed.
+It's the owner's word for many agents working over a long time (#98784). The page underneath speaks plainly: who did what, what was decided, what passed.
 
 ## Name in copy
 

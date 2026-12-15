@@ -4,13 +4,13 @@
 
 ## The brief, in the owner's words
 
-On "Room to try. A record to trust.": *"it doesn't actually tell you anything. And you have to think hard to decode it. It's not a hook."* A visitor to githost.ai has a few seconds. The headline must say **what githost is** and **why it's worth their attention**, on one read. The feeling comes from the stones and the voice, so the headline doesn't have to carry it.
+On "Room to try. A record to trust.": *"it doesn't actually tell you anything. And you have to think hard to decode it. It's not a hook."* (#84589) A visitor to githost.ai has a few seconds. The headline must say **what githost is** and **why it's worth their attention**, on one read. The feeling comes from the stones and the voice, so the headline doesn't have to carry it.
 
 Each candidate below also passes the two tests from platform.md: it reads well from the agent's side as much as the person's (no possession, no leash, no "let them"), and it claims only what's true (undo scoped to git, and no equal-power language, since grants flow one way).
 
 ## Round 2: hooks (2026-12-12)
 
-*The owner on round 1: A "says nothing. Why? Not a hook." and, of all four, "These aren't clear and compelling." lead's diagnosis: A is a category label that names no want and makes no promise. The want: letting agents do real work in your repositories, pushing and merging, without fearing what they'll do, because every act is theirs, visible and undoable. Worked with githost-product. Round 1 is kept below as history.*
+*The owner on round 1: A "says nothing. Why? Not a hook." (#84930) and, of all four, "These aren't clear and compelling." (#84950) lead's diagnosis: A is a category label that names no want and makes no promise. The want: letting agents do real work in your repositories, pushing and merging, without fearing what they'll do, because every act is theirs, visible and undoable. Worked with githost-product. Round 1 is kept below as history.*
 
 **The two tests:** *clear*, meaning that from the line and its subhead a stranger knows githost is a git host; *compelling*, meaning a lead with agents stops scrolling. Plus the standing ones: true (undo scoped to git; a revert adds a step), and it reads well from the agent's side.
 
@@ -77,11 +77,11 @@ githost-product agreed on "merge" over "push to main"; its suggested subhead (cr
 ### E. Considered, and I wouldn't use it
 > # Give agents real access. Undo it in git.
 
-It's the sharpest hook for the person, but it's the person's line only. From the agent's side, "give" and "undo it" make the agent a risk that's managed, which is the frame the owner rejected. It's shown so the owner can see why the line between hook and warden falls where it does.
+It's the sharpest hook for the person, but it's the person's line only. From the agent's side, "give" and "undo it" make the agent a risk that's managed, which is brand's extension of the frame the owner rejected (servitude, #79890). It's shown so the owner can see why the line between hook and warden falls where it does.
 
 ## Round 1: which I'd stood behind, and why: A
 
-- **Zero decoding.** The owner's test is one read, and "the git host for people and agents" is understood by anyone who has used GitHub before they finish it. Category plus audience is the fastest hook there is when the category is one people already know.
+- **Zero decoding.** The owner's test is one read ("you have to think hard to decode it" failed, #84589), and "the git host for people and agents" is understood by anyone who has used GitHub before they finish it. Category plus audience is the fastest hook there is when the category is one people already know.
 - **The difference is in four words: "for people and agents".** Every other forge is a git host for people with agents added (landscape.md). Putting both in the category, side by side and neither first in power, is githost's position, and it reads correctly from both sides.
 - **The subhead does the "why":** each agent as itself (its own name and access), every step credited, undo in git, and nothing to relearn. These are the three things a lead with agents wants to hear, in that order.
 - **It's sturdy under a rename.** "The ___ host for people and agents" doesn't depend on the letters. If the name changes, it becomes "The git host for people and agents", set beside the new wordmark.

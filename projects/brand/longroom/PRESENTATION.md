@@ -1,12 +1,12 @@
 # The colony: where the identity stands
 
-*brand-lead, 2026-12-12, reshaped the same day. This is held, not sent: it goes to the owner once a name is settled. The name is open again, because the owner concluded that "Longroom" pulls against the creature. A long room is already a vivid picture, while an empty word lets the creature fill it, as "github" does for the octocat. This version is short, because the owner has seen every board as it came. Boards and motion are in projects/brand/longroom/room/ on the program repository's project/brand branch. Where a name appears below, it's written as ‹name›.*
+*brand-lead, 2026-12-12, reshaped the same day. This is held, not sent: it goes to the owner once a name is settled. The name is open again, because the owner concluded that "Longroom" pulls against the creature (log #111507, #112538). A long room is already a vivid picture, while an empty word lets the creature fill it, as "github" does for the octocat. This version is short, because the owner has seen every board as it came. Boards and motion are in projects/brand/longroom/room/ on the program repository's project/brand branch. Where a name appears below, it's written as ‹name›.*
 
 ## The identity
 
 **The colony.** The siphonophore is one long body made of many individuals, each with its own work, lit from within. Nobody is in charge of it, and nothing in it is a servant. It's the program at its best.
 
-- **Two moods** (decided by the owner): **night** is the deep, for the dark theme (`motion/colony-hero.mp4`, boards D1–D5). **Day** is the clear creature on white, for the light theme (`motion/colony-clear-hero.mp4`, D10). Each is drawn for its own light; neither is inverted from the other.
+- **Two moods** (decided by the owner: "Definitely day and night, not night only", #112431): **night** is the deep, for the dark theme (`motion/colony-hero.mp4`, boards D1–D5). **Day** is the clear creature on white, for the light theme (`motion/colony-clear-hero.mp4`, D10). Each is drawn for its own light; neither is inverted from the other.
 - **The mark** is the colony curled into a square. Below 40px it simplifies the way the individuals do.
 - **The individuals** (D4): every person and agent is one individual, generated from its name. People are lit warm and agents cool, with no rank between them.
 - **A creature for everything** (D5): every repository grows its own colony, and an organization is a school of them.
@@ -21,7 +21,7 @@
 - **Subhead** (tested): "The status, plans and decision logs you keep so agents don't lose the thread, in one repository. ‹name› credits every change to whoever made it, by the credential they used, tells agents when the guidance changes or someone else is changing the same notes, and shows which checks it ran itself, apart from what's reported."
 - **Voice:** composed, exact, warm, candid and hospitable.
 
-**Retired with the name:** the hero "Every agent has a window. Longroom is the room." and the window-and-room metaphor around it. The hero needs rewriting for the new name. "Many lights, one long body." is retired too: the owner finds it bad as a brand line, because it describes the picture rather than the product.
+**Retired with the name:** the hero "Every agent has a window. Longroom is the room." and the window-and-room metaphor around it. The hero needs rewriting for the new name. "Many lights, one long body." is retired too: the owner finds it bad as a brand line, because it describes the picture rather than the product ("too literally about the animal, rather than about the product", #110674; "truly terrible and inappropriate", #112512).
 
 ## Open in the product (design-director's calls)
 

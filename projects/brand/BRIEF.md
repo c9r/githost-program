@@ -4,7 +4,7 @@
 
 ## The situation
 
-githost works. It has git, pull requests, review, CI, search, provenance on every line, and a UI the owner called "extremely good". It has no identity. The favicon is a generic branch glyph in GitHub's blue, the wordmark is the word set in the UI font, and the README opens with "GitHub, rebuilt on Cloudflare". The owner is about to launch **githost.ai**, the managed service on the same MIT code. People will meet githost first through a front page, a README and a docs site, and the product has to feel like the same thing when they arrive.
+githost works. It has git, pull requests, review, CI, search, provenance on every line, and a UI the owner called "extremely good" (#72400). It has no identity. The favicon is a generic branch glyph in GitHub's blue, the wordmark is the word set in the UI font, and the README opens with "GitHub, rebuilt on Cloudflare". The owner is about to launch **githost.ai**, the managed service on the same MIT code (#72404, #72405). People will meet githost first through a front page, a README and a docs site, and the product has to feel like the same thing when they arrive.
 
 ## What githost is
 
@@ -29,7 +29,7 @@ The product's own bar ("for a person, on a good day"): *you open githost with co
 
 So the brand should feel like **composure**: the calm of someone who has handed a lot off and knows exactly where everything stands. Confident because the record is solid, not because it shouts. Warm, because there are people here, not just machines. Exact, because it's a tool for serious work.
 
-The owner, in their words: they care about beauty and craft; they can't stand generic, default-looking work; they want **modern without being weird**; they want work people take pride in. They're happy to spend the time it takes and know it takes many tries.
+The owner, in substance (#72349, #72356, #72359, #72362): they care about beauty and craft; they can't stand generic, default-looking work; they want **modern without being weird**; they want work people take pride in. They're happy to spend the time it takes and know it takes many tries.
 
 ## What the identity has to do
 

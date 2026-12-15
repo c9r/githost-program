@@ -23,7 +23,7 @@ html,body{margin:0}
 .card{position:relative;width:1200px;height:630px;overflow:hidden;background:#f4f1ea;color:#1d1a17}
 .lockup{position:absolute;left:72px;top:64px}.lockup svg{display:block;height:${((26 * 133) / 73.9).toFixed(1)}px;width:auto}
 h1{position:absolute;left:72px;top:176px;width:640px;margin:0;font:600 76px/0.98 "Host Grotesk";letter-spacing:-0.035em}
-.turn{color:#19648c}
+.turn{color:#19648c;display:block}
 .g{position:absolute;left:640px;top:40px;width:600px;height:600px}.g svg{display:block}
-</style><div class="card"><div class="g">${g}</div><div class="lockup">${lockup}</div><h1>Let your agents work together in&nbsp;git, <span class="turn">instead of through&nbsp;you.</span></h1></div>`,
+</style><div class="card"><div class="g">${g}</div><div class="lockup">${lockup}</div><h1>Be your<br>agents’ lead, <span class="turn">not their<br>go&#8209;between.</span></h1></div>`,
 );
