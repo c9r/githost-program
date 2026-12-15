@@ -64,3 +64,11 @@ plat-fetch's github-shapes (githost `proposal/plat-fetch/github-shapes`) found g
 - issue events' data keys are unsettled.
 
 `Events.Type` is now a closed union (`proposal/plat-actors/ts-imports-2`): add each aspect's event types as it lands, with subject kinds `issue-comment` and `review-comment`.
+
+## What web needs from our aspects (plat-web, 2026-12-14)
+
+plat-web ports web onto the new Workers; its call map is projects/platform/notebooks/web-port.md, "Call map", on project/platform. From collab:
+- one read per page for the issue page, the pull page and the triage lists (today apps/web/src/lib/collab.ts issuePage, pullPage and triageLists make several calls each);
+- the merge queue: enqueue, dequeue, list, merge when ready;
+- record, conversations, board and a repository's decisions (apps/web/src/lib/api.ts, `record` through `askDecision`).
+Settle each page read's shape with plat-web as the aspect's routes are designed. Pages render server-side and need no public API of their own (lead's model: a page's bounded read is internal).
