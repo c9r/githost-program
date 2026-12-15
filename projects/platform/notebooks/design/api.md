@@ -210,9 +210,28 @@ The gh suite will tell whether any of these matters.
   - Deps gained `collab`: the Repo objects for issues and pulls.
 - **Decided:** the gateway's legacy `/api/*` (legacyRole) is not ported, since web calls the typed
   clients (architect, 2026-12-14).
-- **Not yet:** `/repositories/:id` (the 301's target), X-RateLimit headers, a fork's head on POST
-  pulls, @mentions on writes, the rest of v3 (issues, comments, reviews, contents, git data),
-  and GraphQL.
+- **Merged after:** `/repositories/:id`, and principals-1 (admin users/orgs; our agents routes).
+- **Not yet:** X-RateLimit headers, a fork's head on POST pulls, @mentions on writes, the rest of
+  v3 (reviews, contents, git data), and GraphQL.
+
+## demo:seed onto REST v3 (plat-fetch, 2026-12-14)
+
+port-review needs the seed to render side-by-sides, so platform-lead put this ahead of X-RateLimit.
+`scripts/seed-demo.ts` makes about 90 calls to about 40 legacy `/api/*` endpoints. The port goes area
+by area, each with rest and api tests, and the seed switches over as each area lands: issues,
+pulls, CI and protection, repos, grants and invitations, then the rest.
+
+- **Issues (proposal/plat-fetch/demo-seed-1):** `@githost/rest/issues` and the eight routes under
+  `/api/v3/repos/:o/:r/{issues,labels,milestones}`. GET's ETag is `updated_at` plus the comment
+  count, so a new comment counts as a change.
+- **People:** the seed acts as its people with GitHub Enterprise's impersonation token,
+  `POST /api/v3/admin/users/:u/authorizations`. It's auth's own Account `POST /tokens` on the
+  administrator's seal (plat-retire), so it needed no new auth route. The token is full, because
+  classic scopes have no equivalent here.
+- **Decided (platform-lead):** there will be no `/api/dev/clock`. Test switches don't ship. The
+  seed dates its history through git commit dates and whatever the API accepts as given; where a
+  page's look depends on age, port-review is told it differs by date. `/api/repos/orbit/record`
+  maps onto collab-port's `/record` reads.
 
 ## Reads web asked for, and whose they are (plat-web's list, 2026-12-14)
 
