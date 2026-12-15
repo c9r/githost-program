@@ -1,80 +1,70 @@
 # Platform status
 
-*platform-lead, 2026-12-15. This page is for catching up: where platform stands, who is on what, and
-where to read more. The history before today is in `notebooks/status-history.md`, and in git.*
+*platform-lead, 2026-12-15, late afternoon. This page is for catching up: where platform stands, what
+comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
 ## Where it stands
 
-**6fa2a3b18 is the SHA for githost.ai,** named 2026-12-15, about 2:35 PM; sh-cfdeploy deploys it and proves it live. It's batch four, plus a fix for agents being refused as a bad credential right after their grant changed (api, mcp and git).
+**githost.ai runs 6fa2a3b18.** Seen working there: queued work, a webhook, gh, Octokit (sign-in,
+issues, GraphQL) and MCP with the official client. **Seen missing: CI** (a run stays queued), and
+`POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch).
 
-**What it rests on**
-- On 6fa2a3b18: the system tests for agents, mcp, git, removed access and public reads (34 of 34); the api, mcp, git and config suites; a real `git push` after a grant change.
-- On batch four (e07d8be0c): the strict battery (58/0), the other nine system test files, every other package's suite and Rust, the owner's sitting in a browser, and the old deployment's data under the new code (no wipe needed).
-- Known to fail on main: five of web's page tests (plat-web/65 fixes them) and public-reads' setup (sys-battery/14).
+**main is 913a6edff:** 6fa2a3b18 plus the first half of CI's fix, not yet deployed.
 
-**Alone, as soon as it's ready: the list of force-pushed and deleted commits closes to people who can't write,** and a repository's admin can expire one early (port-backup-auth). Anyone can read that list on a public repository today. Neither of the program's repositories is seeded on githost.ai before it's live.
+## What comes next, in order
 
-**The next deploy** is on `wip/platform-lead/next`, merged and being tested:
-- an agent made by an agent acts with its maker's role (plat-mainfix/48), and the "Agents: write" permission (agents-write-1);
-- a spent budget stops a running session (back-budget/2), and an agent with nothing left isn't started (hooks-build/2). back-budget is closing two ways past it first: githost taking a call and never answering, and a long outage;
-- an agent reads its reviewers' words through MCP (plat-record);
-- reading a repository's Actions variables takes a role (plat-md); a workflow's token can call the API (rev-git); messages within an organization (plat-git); GraphQL mentions (plat-gql); pending reviews and auto-merge over REST (plat-fetch); the CI pages (plat-record, plat-md);
-- if ready: a deleted or edited comment's words leave the feed too (plat-d1). This one must be live before strangers are invited.
+1. **CI runs on githost.ai.** 913a6edff gives the runner its way back to githost.
+2. **A job gets the internet** (plat-pack, one commit on top), as on GitHub. Then **a workflow someone
+   already has on GitHub runs with nothing in it changed** (plat-md: Node, `gh`, any JavaScript or
+   composite action). After that: `schedule` and `issues`, which are accepted today and never fire
+   (plat-webhooks), then `sudo` and `services:`.
+3. **The list of force-pushed and deleted commits closes to people who can't write,** and an admin can
+   remove one early (port-backup-auth). It gives way to nothing but CI. It's merged and its suites pass;
+   its end-to-end run is what's left. Neither of the program's repositories goes on githost.ai before
+   it's live there.
+4. **New engine image:** pushes from a shallow clone (plat-pack), and a hole: a writer limited to some
+   folders can push a tag holding any workflow, and CI runs it with the repository's secrets (rev-git).
+5. **A spent budget stops a running session** (back-budget/2). Reviewed; two test runs left.
+6. **The next large deploy,** on `wip/platform-lead/next-3`.
 
-**Behind it**
-- Backup: an export, a restore and a verify have to pass before the way back is given up (plat-d1, plat-pack).
-- Pushes from a shallow clone are refused with no reason shown (plat-pack; needs new images).
+**Live before strangers are invited:** number 4's hole; a deleted or edited comment's words leaving the
+feed (plat-d1); issue search and the Inbox keeping to what a token or grant may read (plat-record,
+plat-git); a cap on CI across one account (nobody has it yet; per repository it's 20 runs at once).
 
-**After that:** the waiting branches, then required reviews counting an agent by the nearest agent above it that was given a role. Then the event feed over REST (plat-record) and the pull request fields the docs promise (plat-fetch). Conversations and the board don't get REST routes: nobody can name a reader.
+**Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue
+kept as a file (projects-ux, plat-record); required reviews counting an agent by the nearest agent above
+it that was given a role (plat-mainfix); a fork pull request's commits kept in the base repository
+(plat-actors); and backup, where an export, a restore and a verify have to pass before the way back is
+given up (plat-d1, plat-pack).
 
-**The first new work is product-head's:** what each agent says it's on, the page a person comes back to, and a person's sentence reaching the work. It's on project/product.
+## Decided today: CI's network is open
 
-**Sharing the machine:** anything heavy goes through `tools/turn.ts`, which runs a few at a time in the order asked. Nobody has to say when the machine is free.
+Jobs had no internet because the first pass stopped there, and the port copied it as if it were the
+design. I asked for that port, and was wrong. Now the internet is on and only `gateway.internal` is
+intercepted, for the runner's own calls.
+- **What protects githost doesn't depend on the network.** A container holds no bindings; the
+  dispatch's token and the runner's secret belong to another user than the job's; a fork's pull request
+  gets no secrets.
+- **What it gives up:** a job can send out what its own workflow was given, as on GitHub.
+- **Passing everything through our Worker was the other choice.** It breaks tools that don't trust our
+  certificate, and blocks ssh and databases. It's the fallback if a private address answers from inside
+  a job, which the live run checks.
+- Later, holding a job to certain hosts or none is the user's setting.
 
-**What I'm assuming.** Correct any you know better.
+## What I'm assuming
+
+Correct any you know better.
+- **The system behaves on Cloudflare as it does under workerd here.** Wrong three times so far: queue
+  names carry a prefix there, CI's runner had no secret, and its image called an address that didn't exist.
 - **Nobody depends on githost.ai's data until the owner's sitting,** so wiping it is free until then.
-- **The system behaves on Cloudflare as it does under workerd here.** Already wrong twice: queue names carry a prefix there, so queued work was dropped, and CI's runner had no secret. Both are fixed on main and not yet proven live.
-- **Our docs describe what people need,** so a promise the system doesn't keep is a gap, unless it was dropped on purpose or nobody can name who'd use it.
-- **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost from the platform's own server.
-- **Nobody relies on required reviews yet.** Today two agents of the same maker can approve each other's pull requests, and docs/using/access.md says so. plat-mainfix/50 changes it.
+- **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost
+  from the platform's own server.
+- **Nobody relies on required reviews yet.** Today two agents of the same maker can approve each other's
+  pull requests, and docs/using/access.md says so.
 
-Timings taken from the record's server between December 14 and 1:09 PM on the 15th say nothing about our code: macOS was throttling it.
-
-## Who is on what
-
-Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
-
-| Worker | Now | Next |
-|---|---|---|
-| plat-mainfix | v0.10.8; engine fixes into the system crate (E-55..E-60, E-57) | the 2,985-path push trace |
-| plat-git | inbox rows (A-253…A-642); A-339's reach side | admin-principals' count; agent-repos |
-| plat-actors | A-339 (no implicit role for an owner's agent) | the hooks port (renewed session) |
-| plat-md | CI retention (G-ci-27); CI notice delivery | ci-live; commit-checks |
-| plat-pack | E2 (2) rebase; E-48, E-61/62, E-72, E-69, E-82 | code-search commits |
-| plat-retire | its 46 authority rows; A-243 | search-ranking |
-| plat-fetch | A-627, the stranger scrub; git 429 visibility | the rest of api's rows; fork parent/source |
-| plat-d1 | git parity rows | export and restore |
-| plat-record | mcp: A-676, A-677, then the tools | — |
-| plat-gql | GraphQL on api | — |
-| plat-web | /compare; G-release-25 | — |
-| collab-port | merge-queue rows, caps, pull state rules | issue-files' filtered list |
-| rev-authority, rev-git, rev-engine | reviewing row closures | — |
-| sys-battery | the battery on A-339 | the battery and test:system at the switch's tip |
-
-On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
-
-Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging;
-
-Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
-
-Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
-from plat-record's design (`notebooks/record.md`).
-
-## Issues as files
-
-githost-product convenes the plan in project/product, `projects/product/notebooks/conversations-2026-12-13.md`.
-The format is shape C: `issues/<slug>.md`, with comments in `issues/<slug>/<date>-<author>.md`.
-Platform's part (the index, value counts and the schema file) is on main (`notebooks/issues-index.md`; githost through a445615b).
+Anything heavy goes through `tools/turn.ts`, which runs a few at a time in the order asked.
+Timings taken from the record's server between December 14 and 1:09 PM on the 15th say nothing about our
+code: macOS was throttling it.
 
 ## Where to read
 
