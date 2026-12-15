@@ -26,15 +26,18 @@ Each Worker binds only what it calls: DO namespaces cross-script (`bindings.dura
 exportName })`), and other Workers as `bindings.worker`. Calls go one way:
 
 ```
-router → web, api, mcp, git
-web, api, mcp, git → repo, auth
-repo → auth
-auth → (none)
+router → web, git
+web, api, mcp, git → auth, repo
+auth → repo
+repo → (none)
 ```
 
-repo's `outbox/tell` to Account is repo → auth. Nothing in auth calls repo, and Inbox and
-RunnerQueue both sit in repo. Because no Worker binds one that binds it back, a deploy in order
-from the leaves (auth, repo, then the fronts, then the router) never names a script that doesn't
+(platform-lead, 2026-12-14.) repo never calls auth, so pushes and reads don't depend on auth being
+up. repo verifies seals with auth's public key. Whatever repo has to tell Account goes by a
+Workers Queue that auth consumes: `githost-wake` (the Inbox's wakes and takes) and
+`githost-session-moved` (the RunnerQueue's moves). A queue binding isn't a script edge, so the
+check counts producers and consumers apart from the DAG. Because no Worker binds one that binds it back, a deploy in order
+from the leaves (repo, auth, then the fronts, then the router) never names a script that doesn't
 exist yet. That ends the staged first deploy and its `-first` config: the
 `withWeb`/`instance.web` switch goes once the router exists.
 
@@ -69,7 +72,8 @@ by reference in the instance file, so `cf build` needs no Docker.
 
 Each Workers Queue has one consuming Worker, written in its config with `triggers.queue({ name,
 maxBatchSize, maxBatchTimeout, maxRetries, deadLetterQueue })`. The consumer is the Worker that
-defines what it writes to: notify-deliver goes in repo, beside Inbox. The producers bind the queue
+defines what it writes to: notify-deliver goes in repo, beside Inbox; `githost-wake` and
+`githost-session-moved` go in auth, beside Account. The producers bind the queue
 as `bindings.queue`. The root check asserts one consumer per queue.
 
 ## Secrets

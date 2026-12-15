@@ -17,6 +17,17 @@ new here is placement, claims per route, and the wait without a long-poll.*
 - Each Inbox is one principal's, keyed by account id, `"i" + accountId`. Nothing in it is
   per-repository. It sits in repo because repo is where the core's DOs and their consumers live,
   not because it hangs off a repository.
+- **repo never calls auth** (platform-lead, 2026-12-14: auth → repo only, so pushes and reads
+  don't depend on auth being up). The Inbox's calls to Account, listed:
+  - **the wake** (`wake/judge`): already a Workers Queue send (`githost-wake`, 1 subrequest), never
+    an Account call. Its consumer, which calls Account's `wakeCheck`, then at most one author's
+    Account for its chain, then the RunnerQueue, **moves to auth**. auth → repo for the RunnerQueue
+    is the allowed direction.
+  - **"took"** (the first take after a wake, which clears `unheard`): the same queue and the same
+    consumer, in auth.
+  - **settle's readers**: `Tenant.readersOf`, which is a Tenant read in repo, not Account.
+  - Nothing else. Account calls *into* the Inbox (construct, delete, `asleep`), which is
+    auth → repo.
 
 ## Aspects and the tables each owns
 
@@ -48,7 +59,7 @@ whose account is this Inbox's.
 | `POST /asleep` | the agent's session went asleep | service, issuer auth (Account), `inbox.asleep` | 0 |
 | `PUT/DELETE /watches/:id`, `GET /watches` | the principal's watches | owner; `PUT` also service, issuer repo | 0 |
 | `GET /decisions`, `GET /decisions/repos` | decisions asked of them | owner | 0 |
-| `GET /involved`, `GET /open-work` | involvement search, open work | owner; service, issuer repo (retire) | 0 |
+| `GET /involved`, `GET /open-work` | involvement search, open work | owner; service, issuer auth (Account's retire) | 0 |
 | `GET/PUT/DELETE /mutes…` | mutes (paged list, 100) | owner | 0 |
 | `GET/PUT/PATCH/DELETE /devices…`, `POST /devices/:id/test` | push devices; a test push | owner | test: 1 |
 | `POST /viewing`, `GET /stats` | presence; counters | owner | 0 |
@@ -99,7 +110,7 @@ port). No D1, no KV, no R2.
 ## Secrets its own code reads
 
 `VAPID_KEYS` (push's signing key), plus repo's own service-claim private key for the calls it
-makes: `Tenant.readersOf` in settle, and the wake send to the RunnerQueue. It verifies with auth's
+makes: `Tenant.readersOf` in settle (the wake is a queue send and needs none). It verifies with auth's
 and the issuers' public keys, which are plain vars.
 
 ## What moves, and what's dropped

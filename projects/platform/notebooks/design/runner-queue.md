@@ -7,11 +7,14 @@ builds on them; what's new is placement, claims per route, and the wait without 
 ## Which Worker defines it, and why
 
 **repo.** One RunnerQueue per registered runner, addressed by its runner id.
-- Its writers are the ci aspect's dispatch (Repo, in repo) and sessions' start, wake and stop. Its
-  one outside call is telling session moves to Account (auth), through Account's `sessions/moved`
-  route, by cross-script DO binding.
-- Its own code reads no secret except repo's service-claim private key (for that tell), so placing
-  it adds nothing to repo's secrets.
+- Its writers are the ci aspect's dispatch (Repo, in repo), sessions' start and stop (Account,
+  auth → repo), and the wake consumer (in auth).
+- **It never calls Account** (platform-lead, 2026-12-14: repo never calls auth). Its one Account
+  call today, `Account.sessionMoved` from the outbox drain, becomes a Workers Queue message,
+  `session/moved`, on `githost-session-moved`, consumed in auth (see Queue). It has no other
+  Account call: the session's agent, owner and folder come in with the start job, and nothing is
+  read from Account later.
+- Its own code reads no secret, so placing it adds nothing to repo's secrets.
 - Runners reach it through api, which forwards the runner routes. A runner is an outside client.
 
 ## Aspects and the tables each owns
@@ -33,13 +36,13 @@ job's runner is the principal's, the row isn't revoked, and dispatch checks the 
 | `POST /` | construct, when the owner registers the runner | owner | 0 |
 | `GET /` | the runner's view | owner or the runner | 0 |
 | `POST /revoke`, `PUT /capacity` | revoke; set capacity | owner | 0 |
-| `POST /jobs` | enqueue a job (dispatch, session start, wake, fresh, stop, retire) | principal (sessions), or service from repo (`runner.dispatch` from ci, `runner.wake` from the wake consumer); owner checked against the row | 0 |
+| `POST /jobs` | enqueue a job (dispatch, session start, wake, fresh, stop, retire) | principal (sessions), or service from repo (`runner.dispatch` from ci) or from auth (`runner.session` from Account's start, stop and retire; `runner.wake` from the wake consumer); owner checked against the row | 0 |
 | `GET /channel` (WebSocket upgrade) | the runner's take channel | the runner | 0 |
 | `POST /jobs/:id/ack` | finish a job | the runner, and the job is its runner's | 0 |
 | `PUT /sessions/:id/state`, `GET /sessions/:id/agent`, `POST /report` | session state; reconcile | the runner | 0 |
 
-The fetch path makes no outside call. Moves go to the outbox, and only the drain tells. The
-alarm's bound is 8 (one Account call per move, at most 8 a turn).
+The fetch path makes no outside call. Moves go to the outbox, and only the drain sends them. The
+alarm's bound is 1: one `sendBatch` of up to 100 outbox rows a turn.
 
 ## Typed client (`runner-queue-client.ts`) and its callers
 
@@ -58,9 +61,22 @@ Reconnecting sends what's ready.
 
 ## Queue
 
-One message, `outbox/tell`. It must not be lost: a move never told leaves the Account showing the
-wrong state. Marks with class bits, at most 2 pending. Order is kept per session: a failing row
-holds the rows behind it, and a 404 from Account is recorded and passed. No sagas.
+One actor message, `outbox/send`. It must not be lost: a move never told leaves the Account
+showing the wrong state. Marks with class bits, at most 2 pending. It takes up to 100 unsent
+outbox rows in seq order and sends them in one `sendBatch` to `githost-session-moved`. Rows are
+deleted only after the send resolves. A failed send leaves them, records the attempt, and puts the
+successor at backoff; it never throws. No sagas.
+
+**Order without an ordered queue.** Workers Queues don't keep order, and a retry can land after a
+newer move. So each message carries the session's `seq` (the outbox's, per session, increasing).
+Account applies a move only if its seq is past the last it applied for that session, and acks a
+stale one as done. That's the same rule the wake consumer's `at` already follows. The outbox no
+longer holds rows behind a failing one, because nothing fails per row on this side.
+
+**The consumer, in auth** (`session/moved`): must not be lost, with retries and a dead-letter
+queue. Per message, one Account call, then a direct call to that agent's Inbox `asleep` for a move
+to asleep (auth → repo). That's ≤ 2 subrequests a message, and batch size 8, so ≤ 16 an invocation.
+An Account that's gone (404) is acked: the agent was deleted, and there's nothing to show.
 
 ## Storage and its single writer
 
@@ -68,20 +84,19 @@ DO SQL only, each table written by its own aspect.
 
 ## Secrets its own code reads
 
-repo's service-claim private key (the tell to Account). It verifies the runner seal and principal
-claims with auth's public key, a plain var.
+None. The queue send needs no claim; the binding is the authority. It verifies the runner seal,
+principal claims and auth's service claims with auth's public key, a plain var.
 
 ## What moves, and what's dropped
 
 - **Moves:** `src/runners/runner-queue.ts` and `runner-queue-sql.ts` become the aspects, and
   `runners.test.ts` is ported with the notebook's tests.
-- **Dropped:** the RPC methods; the inline tells in ack, state, report and take (runner-server's
-  race); the ≤ 50 s take wait; and migrations run on any touch (construction is explicit).
+- **Dropped:** the RPC methods; the direct `accountStubByLogin(...).sessionMoved` call (repo →
+  auth); the inline tells in ack, state, report and take (runner-server's race); the ≤ 50 s take wait; and migrations run on any touch (construction is explicit).
 
 ## Open questions
 
 1. **Does the runner client support WebSockets?** The runner is ours (crates/runner), so yes by
    construction, but the client change has to land with this: runner-server's call.
-2. **Account in auth, called from repo.** The tell crosses Workers into auth. The DAG holds
-   (repo → auth, never back) only if Account never calls RunnerQueue. Today the session routes
-   call both, from the front. Check that against plat-retire's Account section.
+2. Settled (platform-lead, 2026-12-14): auth → repo is direct, and repo never calls auth. Moves
+   reach Account through `githost-session-moved`, as above.
