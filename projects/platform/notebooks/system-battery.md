@@ -88,12 +88,10 @@ On main, tests/web keeps running as it always has, until the switch.
 From githost's root, on the tip, or on the tip plus named proposals, as each run below says:
 
 ```sh
-# Real flows, as the system will run at the switch: no /acceptance.
-BATTERY_FLOWS=real BATTERY_SERVE_SCRIPT=serve:system node tests/battery/run.ts --serve
-# The /acceptance interface, the default, which main keeps until the switch.
-BATTERY_SKIP_LARGE=1 node tests/battery/run.ts --serve
+# serve:system, real flows and the 100 MB cap are the defaults with --serve (sys-battery/13).
+BATTERY_CACHE=<the program's cache/battery-cache> node tests/battery/run.ts --serve
 # One phase alone, for timing it (setup always runs; import needs large).
-BATTERY_PHASES=large,import BATTERY_FLOWS=real BATTERY_SERVE_SCRIPT=serve:system BATTERY_STRICT=1 node tests/battery/run.ts --serve
+BATTERY_PHASES=large,import node tests/battery/run.ts --serve
 pnpm test:system      # one file at a time; each file starts its own serve
 ```
 
@@ -130,7 +128,7 @@ githost remote. Run nothing in parallel with it, and only in your build wave.
 
 | What | Owner | State |
 | ---- | ----- | ----- |
-| Repo's `GET /ci/dispatches/:id/workflows` made 2 Durable Object subrequests against a bound of 1, on one of git.test's two dispatches (e974b0519). It depends on timing, like the CI-dispatch race the candidate is held for. | plat-md, plat-pack | sent |
+| The subrequest count's waiver for repo's `GET /ci/dispatches/:id/workflows`. The read makes 1 call (plat-pack, plat-md read the path), but workerd parents calls of the Repo's overlapping alarm (sendDue) under it, so it can show 2 or 3. Waived only when an alarm of the same Worker ran during the read; the bound stays 1. | sys-battery | merged (sys-battery/12). It goes once the trace can say which invocation started a call |
 | The large clone isn't timed on project/platform: main's timed import clone (fcab01d67) hasn't been merged here yet | arrives with main's next merge | — |
 | A check that an agent whose person has no grant is refused, with `limited_by` naming the person | sys-battery | after plat-git's repo-access-limits-1 lands |
 
@@ -183,6 +181,8 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **defaults:** sys-battery/13 on main af65643e2, `--serve` with large skipped: 53/0.
+- **waiver:** sys-battery/12, git.test three times: 6/6 each, the waiver applied in two. mcp.test 5/5.
 - **me6d:** candidate e974b0519: battery 58/0, test:system 21/22 (the CI dispatch read over its subrequest bound). Load 81–107.
 - **m43a:** main 95316fa14, the first after githost's history rewrite (SHAs before it no longer resolve): battery 58/0, test:system 22/22.
 - **m4cb:** main 9a183f75c: battery 58/0 (220 pushes at 679 ms with the charge, against 731 ms without at d1a64ea33), test:system 22/22 (rerun after a platform restart cut the first one off).
