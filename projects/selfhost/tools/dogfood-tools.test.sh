@@ -15,7 +15,7 @@ trap '[ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT
 FAILS=0
 ok() { echo "ok   $1"; }
 bad() { echo "FAIL $1"; FAILS=$((FAILS + 1)); }
-TOOLS="dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts"
+TOOLS="dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts dogfood-storage.ts"
 
 # The program repository, with the tools as this checkout has them.
 P=$T/program; git init -q -b main "$P"; mkdir -p "$P/projects/selfhost/tools"

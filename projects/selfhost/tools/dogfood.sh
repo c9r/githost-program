@@ -200,8 +200,9 @@ mirror_header() { # REPO URL HEADER: http.URL.extraHeader in REPO's config, writ
   printf '[http "%s"]\n\textraHeader = "%s"\n' "$2" "$(printf '%s' "$3" | sed 's/\\/\\\\/g; s/"/\\"/g')" >> "$1/config"
 }
 
-# The tools ROOT runs, and where they live in the program repository.
-TOOLS="dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts"
+# The tools ROOT runs (everything an upgrade line calls from ROOT/tools), and where they live in the
+# program repository.
+TOOLS="dogfood.sh dogfood-setup.ts dogfood-enroll.ts dogfood-lib.ts dogfood-mint.ts dogfood-join.ts dogfood-storage.ts"
 TOOLS_PATH=projects/selfhost/tools
 # Tools reach ROOT only by the owner's choice of an exact commit (`tools SHA`), as releases do:
 # the program repository is agent-writable, and ROOT/tools runs as the owner, unsandboxed. A start
