@@ -185,6 +185,10 @@ Most of these people are on subscriptions. Paperclip's dollar budgets never coun
 
 — voakbasda, [HN, 2026-11-14](https://news.ycombinator.com/item?id=50493404)
 
+> Apparently if you want to know what they're doing you're supposed to ask your coordinator. That's crazyville. [...] I don't get to talk to them directly unless I hunt them down, and then they fire off threads which I have NO visibility at all into and have no idea what they're doing. [...] I can't have threads out there sucking up tokens/usage allowance only to find out later that they were wasting their time.
+
+— russellbeattie, who tried Claude Code Projects once and went back to their own setup, where "workers are just one step away", [HN, 2026-11-14](https://news.ycombinator.com/item?id=50494093). I missed this at first. It's the closest anyone comes to saying they lost sight of the work, and they blame the product for it, not themselves.
+
 ## Our own program
 
 One person, a lead, project leads and their workers: 209 agent starts in the log between December 9 and 15.
