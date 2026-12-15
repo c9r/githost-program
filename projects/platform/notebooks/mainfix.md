@@ -181,3 +181,29 @@ packs that overlap it. To confirm it's live overlap, list `packs` and `garbage` 
 - Now: DigestStream SHA-1, `limits.cpuMs` 300000 (resources.ts WORKER_CPU_MS), and
   MAX_STREAM_BYTES 32 GiB (larger goes to the engine). test/stream-cost.test.ts holds the bound
   by counting: caps × 0.75 s/GiB × 4 ≤ cpuMs.
+
+**The fetch hole: a client a few commits behind got a 1.1 GB pack (/26, main 92853c740).** (plat-mainfix, 2026-12-15)
+- A program fetch took 166 s on v0.10.7 and received 1.1 GB. `merge-base --is-ancestor` showed
+  the client's tip was an ancestor of the server's, so the cause was planStream, not a history rewrite.
+- planStream bounded the redundant bytes of packs whose cut it could read. A full repack's
+  output has an empty bottom: it reaches the root, so everything in it counts as wanted, and the
+  bound never saw it.
+- Fix: the packs chosen with an empty bottom are summed too. Past MAX_REDUNDANT_BYTES the fetch
+  goes to the engine, which sends only what the client lacks. fetch-plan.test.ts has the case.
+- Backported to release/v0.10.8 (bbf2b8470).
+
+**v0.10.8's kept-tips failure was a test race (main 31b4968a2 via /27; release c61339cdc).**
+- v0.10.6 fails it too, as does `reclaim.ts` run alone, so it isn't E1. The expiry's cutoff is
+  the gateway's clock, so it runs on the real clock. The test moved the clock 20 min behind only
+  afterwards.
+- A rewrite that finished first stamped its garbage on the real clock: 15 min of grace against
+  a 60 s wait. A rewrite that ran after the move waited 20 min on its alarm. Those are the two
+  timeouts that were seen.
+- Fix: wait for the rewrite on the real clock, then move the clock 20 min ahead until the pack
+  is gone, then back. Moving the clock behind before the expiry can't work, because its cutoff
+  would then predate the tips.
+- The v0.10.7 failure "a frozen pack pushed with duplicates" was a real defect (plat-pack/89).
+
+**Production (sh-cfdeploy).**
+- A shallow clone of program takes 136 s cold and 47 s on a warm engine. The cold engine
+  filling its packs dominates, not CPU.
