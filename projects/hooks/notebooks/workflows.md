@@ -49,8 +49,12 @@ That's the shape to aim for, not a spec: ten lines, and nothing in them to expla
   apps/auth/src/session/session-ops.ts; the runner or the plugin may catch it). Without that check, every event would buy a turn.
 - **Starting an agent needs a full credential, never a fine-grained token** (requireFullCredential, same file). So a file landed with
   a narrow token mustn't gain through the workflow what the token couldn't do.
-- **A budget may not stop a running session at all today** (lead). back-budget is running that and then fixing it; go by its result, not the docs. By the docs it stops one at the end of a turn, and one turn can be expensive (brand-audience's 905 agents in a minute). Others are on
-  it. A workflow is no safer than the budget is.
+- **A budget doesn't stop a running session today.** back-budget ran the real Claude Code 2.1.348 against a fake model at $1 a request,
+  with a $3 budget: three ordinary turns spent $11, one turn with three helpers $29, a six-agent workflow $58. It's building a check
+  before every model request.
+- **Usage may never be reported** (back-budget, with `claude -p`; `--bg`, which githostd uses, is unchecked). Then the budget never looks
+  spent, and refusing to start an agent whose budget is spent protects nothing. Asked back-budget: what happens when the session can't reach
+  githost, when the plugin didn't load, and under githostd.
 - **Hooks run on githost.ai.** The binding is there (sh-cfdeploy, December 15, on the previous system). Not tried on the new one.
 
 ## Needs from others, December 15
