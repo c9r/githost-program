@@ -68,13 +68,56 @@
   main is open. A row dragged or stepped there by the keyboard opens the group. The branch also marks `.rm-peek` for
   the ui gate: its baseline never shows.
 
-**Now: one rank across all open columns** (agreed by product-head and design-head), for the page people come back to.
-Branch from githost `project/product`, agree with back-page how rank is read, and send it to product-head, not main.
-- Move to top goes above every open card. A card moved to another open column, by the menu or dropped on the column
-  itself, keeps its rank.
-- A drop at a place changes as little as it can: just above the card it was dropped over, and no higher.
-- If that makes it first of everything, the board says so where it landed: "Now first on the board", with Undo. Try it
-  with touch.
+**Waiting to merge** (product-head merges into githost `project/product`; nothing here is on main):
+- **One rank across all open columns:** `proposal/projects-ux/one-rank-1`, 573a8e5bc. Move to top goes above every open
+  card, a card keeps its rank across columns, and a drop goes just above the card it's over. "Now first on the board"
+  shows on the card, with Undo. Seen in Chrome with real commits, by pointer, keys, menu and touch, and in the Table.
+  design-head agreed that a drop below the cards goes last in its own column but keeps its rank from another, and that
+  a reopened card keeps its rank. Left: the web suite's board check, and design-head's look in WebKit.
+- **An agent's mark is never forgotten:** `proposal/projects-ux/agent-mark-1`, b519cab63. A bare name's agent was looked
+  for in each project's last 20 commits, so 20 moves by one person made it a plain letter. The record pass now keeps
+  every agent whose commits it read (`record_workers`). Who has access was the other source; it isn't shown to
+  strangers, so a public board would still have drawn letters.
+- **Issues, step 1:** `proposal/projects-ux/issue-files-1`, 5b2b4d3b0, on top of agent-mark-1. Left for both: typecheck,
+  the system tests, and a look on the demo.
+
+**Now: what someone says on an issue is found by the next agent on that work, however it was opened.**
+The rule (product-head, design-head): in a repository that keeps issues as files, what anyone with access says on an
+issue is in a file.
+1. **Every way of opening one writes a file.** The Repo's `POST /issues` decides, so MCP, `gh`, REST and GraphQL all
+   follow. A repository keeps files when it has an issue file or a project, or names `issues:`. The folder's name alone
+   can't be the test: every repository has the default one. Someone who can't commit to the default branch still gets
+   a numbered issue.
+   - From the code: a file sends no `issues.opened` event, so a webhook for one hears only a push. The browser's New
+     issue offers a file in nearly any repository; product-head is asked whether it should follow the rule.
+   - plat-gql: an issue file that's only on a project's branch probably can't be changed by number. Being tested.
+2. **githost commits for an agent that has a role but can't push there.** Not started. rev-authority's conditions:
+   - It needs a role somebody gave it and issues: write; public read isn't enough. It's judged as an issues action.
+   - Labels, assignees, state, order and milestone still need the role they need on a numbered issue.
+   - It sends text only. githost picks the folder and file name and writes the front matter. Never outside the folder,
+     through a link, or over a file.
+   - **Its text can't pass for someone else's comment.** Test exactly that.
+   - It edits or deletes only its own comments.
+   - A protected branch allows these commits only, and the place that turns on issue files says so.
+   - It counts as an issue event, not a push: no push workflows, no hooks that run on a landing.
+   - The docs and the tool say that a deleted comment stays in git history.
+   - rev-authority reads the branch before it lands.
+3. **Strangers' issues stay numbered.**
+
+**Then, on the same path: questions from an agent limited to its own branches.** Same conditions, and (rev-authority):
+- It sends the question, its options and who it's for. A field for an answer, a decider or a state is refused.
+- A question whose text is a complete forged answer must not read as answered. Test that.
+- Asking only makes a new question.
+- Who may answer is unchanged, and a question can't authorize a merge or carry a review.
+- If the person it's for can't read the repository, the agent is told.
+
+**Then: an issue assigned to an agent that has never run** (product-head). Today nothing happens and the page says
+nothing. Whoever assigned it should see that it hasn't started, and start it or see who can. First find out whether the
+web can start an agent, and what it needs without a runner.
+
+**The tests that say the issues piece is done:** an agent opens an issue, ines approves something on it, and a new agent
+that wasn't told uses the approval; a person answers on a phone and sees no sign of two kinds; the approval is on an
+issue numbered before this landed.
 
 **What comes next for the board** (paused by design-head meanwhile):
 1. Less header above the first card: about 365px at 1440. Started on githost `proposal/projects-ux/head-tight-1`, on top
