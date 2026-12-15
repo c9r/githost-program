@@ -5,6 +5,31 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, the morning after): main at 31b4968a2, project/platform at 1c59e83be.**
+- **githost.ai runs 5d710ff08** with the battery at 51/51. It carries:
+  - the fork-visibility fix: on main, a legacy PATCH could make a fork of a private repository public;
+  - A2, I6 and /89.
+  sh-cfdeploy found no fork on githost.ai, so nothing was exposed. The reachability sweep is clean on both real repositories.
+- **On main since then:**
+  - 92853c740 (plat-mainfix): an incremental fetch could be sent a whole repository after a full repack. My program fetch got 1.1 GB this way;
+  - the anonymous git refusal states the limit only;
+  - the test fixes for imports and kept-tips.
+  v0.10.8 is on release/v0.10.8, held for the forks shard.
+- **Parity inventory:** all four areas are in `tests/parity/` (authority 720 rows, git 517, engine 96, backup 30). Missing rows are closing daily; each has an owner.
+- **Decided:**
+  - A-339: an owner's agent gets no implicit role, matching main, with a battery run before the merge.
+  - G-git-41: declined. An unenforced admin's force push follows GitHub.
+  - A-333 (internal visibility): kept.
+  - Web posts are charged once per post, not per write.
+  - GraphQL is being ported, not declined (lead).
+  - Export and restore follow plat-record's design (`notebooks/design/export-restore.md`): freeze writes, keep main's paths, no format-1 adapter, since no data moves at the switch.
+- **New owners:**
+  - plat-gql: GraphQL;
+  - plat-record: mcp's tools and its rows;
+  - plat-d1: export and restore, after its git rows;
+  - plat-actors: the hooks port, after A-339, in a renewed session;
+  - plat-mainfix: main's engine fixes into the system crate, and the 2,985-path push trace.
+
 **Update (platform-lead, 2026-12-16, late night): main at d9bd88c9f, project/platform at a75abb6f8.**
 - **The parity pass is a switch condition (lead's call).** The review found that the port had silently dropped checks main makes. So every authorization, limit and reserve check on main's request paths gets a row in `tests/parity/` on githost, saying where the system makes the same check.
   - Shape: rev-authority's scaffold (257959b46) gives each reviewer one file: authority.ts, git.ts, engine.ts.
@@ -439,18 +464,20 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-mainfix | the dogfood's stream pacing | — |
-| plat-git | — | admin-principals' count; agent-repos |
-| plat-actors | adopt for F2's private heads | uploading-assets |
-| plat-md | ci-log-download | ci-live; commit-checks |
-| plat-pack | the kept-tips expiry stall; E2 | code-search commits |
-| plat-retire | A2b (a removed member's agent tokens) | search-ranking |
-| plat-fetch | the per-request rate charge, X-RateLimit, /rate_limit | — |
-| plat-d1 | I6 (protected-branch imports) | the guard audit |
-| plat-web | /compare after the main→platform sync | — |
-| collab-port | dropped guards (1), (7), (8), (3), (4) | issue-files' filtered list |
-| rev-authority, rev-git, rev-engine | the parity record (`tests/parity/`) | — |
-| sys-battery | — | the battery and test:system at the switch's tip |
+| plat-mainfix | v0.10.8; engine fixes into the system crate (E-55..E-60, E-57) | the 2,985-path push trace |
+| plat-git | inbox rows (A-253…A-642); A-339's reach side | admin-principals' count; agent-repos |
+| plat-actors | A-339 (no implicit role for an owner's agent) | the hooks port (renewed session) |
+| plat-md | CI retention (G-ci-27); CI notice delivery | ci-live; commit-checks |
+| plat-pack | E2 (2) rebase; E-48, E-61/62, E-72, E-69, E-82 | code-search commits |
+| plat-retire | its 46 authority rows; A-243 | search-ranking |
+| plat-fetch | A-627, the stranger scrub; git 429 visibility | the rest of api's rows; fork parent/source |
+| plat-d1 | git parity rows | export and restore |
+| plat-record | mcp: A-676, A-677, then the tools | — |
+| plat-gql | GraphQL on api | — |
+| plat-web | /compare; G-release-25 | — |
+| collab-port | merge-queue rows, caps, pull state rules | issue-files' filtered list |
+| rev-authority, rev-git, rev-engine | reviewing row closures | — |
+| sys-battery | the battery on A-339 | the battery and test:system at the switch's tip |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
