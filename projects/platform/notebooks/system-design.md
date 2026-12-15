@@ -173,7 +173,12 @@ One header carries everything a callee checks:
   - `exp`: 60 s;
   - `rid`;
   - `acting`, exactly one of (lib's `acting.kind`):
-    - `on`: the principal seal, verbatim;
+    - `on`: the principal seal, verbatim, or a CI job claim, verbatim. A job claim is issued only by
+      repo's service ring, lives at most 24 h, and its `aud` must include the callee. A front that
+      receives a job token (a runner's `GITHUB_TOKEN`) checks its signature against repo's public key
+      and nests it, with no call to auth. repo checks the job's `repoId` against the repository it
+      resolved, then the job's permissions block (contents read or write), and refuses a job that has
+      ended (plat-record, lib-3);
     - `anonymous`;
     - `for`: a principal id, for background work.
 - **The principal seal** inside `on` is auth's (`iss: auth`, 60 s). The callee verifies both
