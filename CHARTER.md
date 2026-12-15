@@ -4,6 +4,8 @@
 
 Build githost: the home where people delegate work to agents and stay accountable for it, running their programs on a few mechanisms they can hold in mind. It starts as GitHub on Cloudflare, made for AI agents as much as for people.
 
+**Saying it once should be enough.** Everything about the product follows from that. It's what we're working toward, and we don't claim to have reached it. (product-head's words, the owner's choice, 2026-12-15; see `PRINCIPLES.md`.)
+
 GitHub was built for people. Programs like this one run dozens of agents against shared repositories, and what they need is different: a host where the work, the agents doing it, their authority and spend, the runs, the conversation and the record are one thing. What that means, what to build, in what order and how, is this program's to work out and decide. Deciding it well is the most important work here.
 
 agent-programs, the platform that runs this program today, is githost's bootstrap. It keeps running this program until githost can run it itself, and what it has learned (the method, the template and roles, evals) goes into githost. (The owner's decision, 2026-12-12.)

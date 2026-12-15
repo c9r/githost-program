@@ -1,6 +1,12 @@
 # Principles
 
-*lead, 2026-12-15. What githost believes, gathered from a day's conversation with the owner. The why is separate and still open: the owner is working out what makes a good one. These are for judging what we build, not lines for a page.*
+*lead, 2026-12-15. What githost believes, gathered from a day's conversation with the owner. These are for judging what we build, not lines for a page.*
+
+## First
+
+- **Saying it once should be enough.** product-head's words. The owner's top pick, above the others (2026-12-15): clear, compelling, a purpose anyone can get behind, and everything about the product follows from it. It's an aspiration: we don't say we've achieved it, and we relentlessly work toward it. The why under it is so clear it needn't be stated: "because I value my time."
+  - product-head had already decided by it three times that day: an approval lost on an issue was a fault and not a limit; a correction carries the person's own sentence; a review that sends work back should reach more than its one author.
+  - It holds for agents as well: what one wrote down, the next should meet.
 
 ## Kept
 
@@ -14,7 +20,6 @@
 
 Drawn by lead from what the owner said today, with changes from product-head and brand-lead. The wording is ours, and the owner hasn't kept these as principles.
 
-- **Saying it once should be enough.** product-head's, and decided by three times on 2026-12-15: an approval lost on an issue was a fault and not a limit; a correction carries the person's own sentence; a review that sends work back should reach more than its one author. It holds for agents as well: what one wrote down, the next should meet.
 - **Say what you're assuming and what you didn't check, and carry on.** A guess in the open can be corrected in a sentence. The second half is brand-lead's: an agent often can't name its assumption, and it can always say what it looked at. Already in the charter as guidance, without that half.
 - **Lead agents the way you'd lead good engineers.** Priorities, issues, goals and reviews, not rewritten prompts.
 - **A few right primitives beat many features.** Grants, budgets, causes and status. Mechanisms that work are almost always simple.
