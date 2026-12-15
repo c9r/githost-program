@@ -46,6 +46,17 @@ One fresh agent, given only the words and asked to read as someone running 15 to
 - "Keeps your agents on the same page" nearly lost it. The line is the owner's and stays. The picture under it has to do the work, and the assumption on wren's row is what caught this reader, so it should be readable at a glance.
 - Not answered: moving from GitHub, the price, what happens to their deploys.
 
+## The second cold read, of the seventh draft
+
+Another fresh agent, given only the words.
+
+- It retold part 3 correctly from memory, and picked "You never spoke to birch." as the best line.
+- Its best objection: "my lead agent can already be asked to do it." So part 3 now says what makes the looking possible: every agent's branches and issues are there to read. In back-word's trial that's where wren looked.
+- Asked what was used to build githost, it said the forerunner, and not githost. It had to read that line twice, so the line is plainer now.
+- "The rest you already know" sounded skippable and held the facts it needed most. The heading now says them.
+- It would cut the part about a file that starts an agent. So did the first reader's interest. I've kept it, shorter, because the owner and hooks-lead see it as central to what mods are for, and because the real thing may change how it reads. If starting an agent isn't live on the day, I'd leave it out.
+- The first screen was still "a status dashboard", now one "I could reply to". Words won't fix that. design-head's picture may.
+
 ## Left out
 
 - **Your code staying on GitHub.** It works only for agents you start yourself, and the owner closed the question.

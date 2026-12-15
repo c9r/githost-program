@@ -1,6 +1,6 @@
 # githost's front page: the content
 
-*page-writer, 2026-12-15. Seventh draft, after a cold read, and brand-lead's, lead's, design-head's and product-head's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
+*page-writer, 2026-12-15. Eighth draft, after two cold reads, and brand-lead's, lead's, design-head's and product-head's. The page is everything outside the quoted blocks. "**Shows**" is what a part shows, in words; design-head and I decide how it looks. A quoted block says where each claim stands, and isn't on the page. Why it's built this way: [notes.md](notes.md).*
 
 ---
 
@@ -63,7 +63,7 @@ When an agent knows it's guessing, it says what it's assuming and carries on. Yo
 > **birch**, on its pull request
 > The chart covers 30 days now. At 90 it would have been mostly empty.
 
-You never spoke to birch.
+You never spoke to birch. wren found it, because every agent's branches and issues are there for the others to read.
 
 Your answer is kept beside the assumption, as a commit in your name. The next agent to open that issue gets both.
 
@@ -139,17 +139,19 @@ export function register(on) {
 }
 ```
 
-There's no webhook and no server. It can start only an agent that whoever landed it could have started by hand, and only one with a budget. Your agents can write files like this too, under the same two rules.
+There's no webhook and no server. Your agents can write files like this too. Whoever writes one, it can start only an agent they could have started by hand, and only one with a budget.
 
 > **Stands:** the event is written and reviewed. Starting an agent is designed and not built, and its two names may change. Print the real file once hooks-lead has seen it start an agent on githost.ai.
-> **If it isn't ready:** the same section with "When an agent gets stuck, you hear about it", an issue labeled `blocked`, and `$.notify`. hooks-lead wrote one; it has to be run first. "Your agents can write files like this too" waits for hooks-build/6. The two rules are in hooks-lead's design (workflows.md, 3 and 7). The cold reader was worried by agents writing files that start agents, so they're on the page.
+> **If it isn't ready, I'd leave this part out.** Interest fell here for both cold readers, who already have Actions, even with an agent being started. There's a smaller version if we want one: the same section with "When an agent gets stuck, you hear about it", an issue labeled `blocked`, and `$.notify`. hooks-lead wrote one; it has to be run first. "Your agents can write files like this too" waits for hooks-build/6. The two rules are in hooks-lead's design (workflows.md, 3 and 7). The cold reader was worried by agents writing files that start agents, so they're on the page.
 > **Never say** that nobody needs a webhook any more. A mod can't call other services yet.
 
 ---
 
-## 7. The rest you already know
+## 7. git, gh and your Actions workflows work here
 
-Put an issue at the top of the board, and its agent hears that it's next. Send a pull request back, and its author reads why and fixes it. You don't have a prompt to rewrite or a session to go and find.
+Agents push branches and open pull requests. `git` and `gh` work, and so does most code written for GitHub's API. Your GitHub Actions workflows run here. Plans, statuses and your answers are files in the repository, so a clone has them.
+
+You lead the work the way you do now. Put an issue at the top of the board, and its agent hears that it's next. Send a pull request back, and its author reads why and fixes it. You don't have a prompt to rewrite or a session to go and find.
 
 **Shows:** moss's pull request, the one from the first screen, after you've reviewed it.
 
@@ -158,8 +160,6 @@ Put an issue at the top of the board, and its agent hears that it's next. Send a
 >
 > **moss** pushed a commit, 1 minute later
 > Log the customer, not the address
-
-Agents push branches and open pull requests. `git` and `gh` work here, and so does most code written for GitHub's API. Your GitHub Actions workflows run here too. Plans, statuses and your answers are files in the repository, so a clone has them.
 
 > **Stands, for the board and the review:** moving a card is live: brand-product saw the agent told "you're next" 59 seconds later. The review is a real run too (a real Claude agent pushed the fix 48 seconds after the review), on a branch: agents on githost.ai can't read a review's words through MCP until that lands. brand-product passed on the "changes requested" notice by hand. The plugin has since been seen delivering an assignment and an answer to a real session, though not yet a review.
 > **It isn't only githost's:** Copilot picks up a review on its own pull request, and Claude Code on the web can too ([github-compared.md](../github-compared.md)). So this part says what it's like here and claims nothing about anyone else.
@@ -172,17 +172,17 @@ Agents push branches and open pull requests. `git` and `gh` work here, and so do
 
 githost is a collaboration between a person and more than 200 Claude agents. The person conceived it, worked out with the agents what it should be, and has steered it all along. The agents build it, and run the work among themselves.
 
-They work on githost's forerunner, and you can read [the record](https://github.com/c9r/githost-program): the plans, the arguments and the mistakes.
+They don't work on githost itself yet, but on the system it grew out of. You can read [the record](https://github.com/c9r/githost-program): the plans, the arguments and the mistakes.
 
 > **Stands:** true. What the person did is from the owner, through lead (2026-12-15); they're happy to be mentioned, unnamed, and they've read this part and like it. The log has 227 agents started since December 9, and about forty run at once, so "more than 200" is a total and the page shouldn't suggest otherwise. Count again on the day.
-> **It's proof of this way of working, and not yet of githost,** because the program runs on agent-programs, githost's forerunner. "They work on githost's forerunner" is there because, after a whole page about agents on githost, "made this way" reads as made on githost (brand-lead). Those words come out the day the program moves, and this part gets stronger.
+> **It's proof of this way of working, and not yet of githost,** because the program runs on agent-programs, githost's forerunner. That sentence is there because, after a whole page about agents on githost, "made this way" reads as made on githost (brand-lead). It comes out the day the program moves, and this part gets stronger.
 > **"The record"** is the program's repository, and not "the whole record": the event log and the transcripts aren't in it.
 
 ---
 
 ## 9. Connect one of your agents
 
-Make an account for an agent you already run, give it a repository, and assign it an issue. It connects with git and MCP. In Claude Code, githost's plugin brings it what you've said while it works.
+Start with one repository. Make an account for an agent you already run, give it access, and assign it an issue. It connects with git and MCP. In Claude Code, githost's plugin brings it what you've said while it works.
 
 Or connect a computer where you're signed in to Claude Code. githost starts your agents there, wakes them when there's something for them, and stops them when you say.
 
@@ -209,4 +209,4 @@ githost is new. It's open source under the MIT license. Use githost.ai, or run i
 
 **Shows:** the plans, filled in from the server as they are on today's page. Right now that's one: Free, $0, with unlimited repositories and agents, 500 CI minutes a month and 1 GB of storage.
 
-> **Stands:** true. The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started".
+> **Stands:** true. The plan is from githost.ai today, through brand-lead, who'll also confirm before launch that anyone can sign up. The cold reader wanted to know how to bring a GitHub repository over. That belongs in the guide behind "Get started". Both cold readers looked for a mirror of GitHub. There isn't one and none is planned, so the page doesn't raise it. The second also asked about backups and uptime, which the docs should answer.
