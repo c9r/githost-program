@@ -8,10 +8,11 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 ## Where things stand
 - **githost.ai runs githost `main`** (913a6edff, deployed 2:54 PM), built on the owner's backend patterns. It holds the
   owner's account and throwaway test rows. The program's two repositories aren't there yet.
-- **Seen working there:** `gh`, Octokit, webhooks, and MCP from the official client (sh-cfdeploy, on 6fa2a3b18).
+- **Seen working there:** CI, from push to finished in about 10 s (sh-cfdeploy, on 913a6edff), with no internet inside a job yet; `gh`, Octokit, webhooks, and MCP from the official client (sh-cfdeploy, on 6fa2a3b18).
 - **Not working there yet:**
   - A budget doesn't stop an agent.
-  - No CI run has been seen to finish. The fix for that is in the deploy above and is being checked.
+  - A CI job has no internet, so an ordinary workflow fails. And a hostile job can probably read every secret of its repository
+    (plat-md, from the code), so no real secrets go there until each job has a container of its own, which comes before strangers do.
   - A deleted comment leaves its first words in Activity, and a force-pushed commit can still be listed.
   - Waking an agent hasn't been seen.
   - Creating a branch through GitHub's `git/refs` API answers 404.
@@ -23,9 +24,9 @@ In this order when they compete for review or the machine (lead, 2:50 PM, after 
 
 | | Work | Who | State |
 |---|---|---|---|
-| 1 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | Deployed; live proof next |
+| 1 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | **Done,** seen live |
 | 2 | Removed commits stop being served (kept-tips) | port-backup-auth | Last end-to-end run. The seed and the record's move wait on it |
-| 3 | An ordinary GitHub workflow runs unchanged: open internet, Node, any action | plat-pack, plat-md | The open network is proposal/plat-pack/131, waiting on one question: whether a job can read the runner's token in a deployed container |
+| 3 | An ordinary GitHub workflow runs unchanged: open internet, Node, any action | plat-pack, plat-md | The open network is proposal/plat-pack/131, passed by rev-authority, and deploys next. Node and other actions follow in a new image |
 | 4 | A spent budget stops an agent | back-budget | Built, next for review |
 | 5 | A mod can hear everything a webhook can | hooks-lead, hooks-build | After the admin gate comes out |
 | 6 | Agents run in Cloudflare Containers | runner-cloud, runner-hosted | Claude Code resumed with its memory in a second, new container, in local Docker with a stand-in model. Not yet on Cloudflare |
