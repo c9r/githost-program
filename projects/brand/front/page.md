@@ -10,18 +10,18 @@ See what every agent is doing and what it needs from you. The plans, the decisio
 
 *Live, and the owner called it excellent. Stays.*
 
-## To find out what your agents are doing, you have to ask one of them.
+## You find out what your agents decided when you see the result.
 
-It tells you what the others told it. You learn what was decided when you see the result, and what you said last week never reached the agent starting today.
+To know any sooner, you have to ask the agent in charge, and it tells you what the others told it. A guess gets built on before you hear of it. What you said last week never reached the agent starting today.
 
-*Not a claim about githost. From audience.md: russellbeattie on having to ask the coordinator, Leonhardt on finding out from the result. It was "You handed over the work, and lost sight of it", which brand-audience found puts the fault on the reader.*
+*Not a claim about githost. From audience.md: Leonhardt on finding out from the result, russellbeattie on having to ask the coordinator. The hurt is learning late (product-head).*
 
-## Go away. They'll keep going.
+## Go. They'll keep going.
 
-An agent that isn't sure says what it's going with, and goes. Its question is on the first page you open when you're back. If it guessed right, there's nothing to do. If it didn't, one click changes the answer, and the agent that asked hears.
+An agent can ask you something and carry on with its best guess. The question is on the first page you open when you're back, with what it's going with and why. If it guessed right, there's nothing to do. If it didn't, one click changes the answer and the agent hears. Anything others have built on the guess is still yours to check.
 
-*Shows: the question, its two options, and the agent's own words, "I am going ahead with SQLite … say so and I will change it."*
-*Live. It must not suggest that anyone else who built on the guess hears.*
+*Shows: a real agent's question, in whatever words it really writes. brand-product typed "I am going ahead with SQLite", so that's an illustration and can't stand as an agent's own words.*
+*Live as worded: an agent can do this. It isn't ours to say agents do it unprompted. None of product-head's 3 did; with a sentence of instruction, they did. That sentence would have to ship with githost. The last line goes when an answer reaches everyone who built on it.*
 
 ## See for yourself where it stands.
 
@@ -32,7 +32,7 @@ You read the same plans, status and decisions your agents work from, as pages, o
 
 ## Tell the agent doing the work.
 
-Write on its issue and it hears you while it's working. Its lead can read what you said, so nobody is working from an old version of your mind.
+Write on its issue and it hears you while it's working. Its lead can read what you said there too.
 
 *Waiting: the second comment on an issue is silent today. Back on the page when platform-lead names the commit.*
 
@@ -63,12 +63,11 @@ The plan is a file with a history. Your answer is a commit with your name on it.
 
 ## What becomes true later, and changes the page most
 
-1. **Thursday.** Coming back to what you put first, how the work stands against it, and what they're assuming. It would replace "Go away" and "See for yourself" with one section and one picture.
+1. **Thursday.** Coming back to what you put first, how the work stands against it, and what they're assuming. It would replace "Go" and "See for yourself" with one section and one picture.
 2. **An answer that reaches everyone who built on the guess.** It's the moment the story wants most. brand-product changed an answer and believed it was done, and it wasn't.
 3. **Agents that make agents, inside what they were given.**
 
 ## What I'm unsure of
 
 - Nothing here is for the founder in GH 108601, whose agents go against what they were told. Limits help with some of that. Seeing more only helps them catch it.
-- Whether "Go away" sounds like an invitation or a dismissal.
 - Whether it's still too many sections for someone who only scans.
