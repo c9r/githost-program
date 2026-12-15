@@ -47,7 +47,29 @@ Rule 2 of reclaimPick (a frozen pack with duplicates) picks exactly this shape.
 Effect: an object some ref reaches is gone from storage. Clones and fetches that need it fail, and
 scans fail with "missing object below root".
 
-Sent to plat-pack, with platform-lead copied. Outcome: pending.
+Sent to plat-pack, with platform-lead copied.
+
+**Outcome on the system: fixed in proposal, not yet merged.** plat-pack's proposal/plat-pack/83 at
+16e096088, on project/platform 5e343e3c0:
+- **(b)** `selectJobRunning` counts `reported`.
+- **(a)** The collect record keeps `older`, the packs listed before the pick when its output was
+  first planned. It's kept across restarts of the same key.
+- Both `reclaim()`'s restart and `swapRewrite` drop the kept output, and make the output and
+  extras garbage, when the pick or any older pack has left the list. A record without `older`
+  is dropped.
+
+I reviewed the diff. On the system only three paths remove a listed pack:
+- the repack swap (jobs-ops.ts:255);
+- the purge's release (packs-actor.ts:279), which runs only for a repository being deleted, where
+  reclaim doesn't run;
+- the rewrite's own swap.
+
+So the older-pack guard closes (a), and (b) closes the window between report and swap. The
+engine's answer carries every round's extras (Record.extras accumulates), so a drop makes all of
+them garbage.
+
+plat-pack reports two new reclaim.test cases, one per interleaving, each failing without the fix,
+and reclaim, pack-jobs and search at 25/25. I didn't re-run them. Waiting for the merge SHA.
 
 **On main, which githost.ai runs** (main @9851ce47b, apps/gateway/src/repo.ts): the same loss, with
 a wider window. The alarm runs `repack()` before `reclaim()` (:2370), and `repack()` (:3181) never
