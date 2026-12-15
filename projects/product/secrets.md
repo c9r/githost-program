@@ -77,6 +77,15 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 - **A key that can make keys** is safe only where the paths are named. Where a service puts everything behind one address, only the key's own permissions help.
 - **On someone's own computer,** an agent can read whatever they can. Keys kept in githost stay hidden there, if githostd passes those requests to the same door. Keys already lying on that machine don't.
 
+## The hard case: githost's own deploy
+
+*From selfhost-lead, who runs it.* It needs three things a stand-in can't give, so it's the deploy that doesn't work yet:
+- **It uses its key to make others,** an R2 token and short-lived registry credentials, and those come back in the answer. githost can take out only the keys it knows. So the paths we fill in leave out whatever creates or lists credentials, and for a key we don't recognize the page warns that one able to make keys gives away more than its use.
+- **It signs in somewhere else with what came back.** `docker login` needs the real value, so that job is one that keys are handed to.
+- **It uploads image layers,** which can pass the 100 MiB cap on intercepted requests. A registry has to stay outside the door.
+
+The first real deploy to try is a small Worker with no containers.
+
 ## What others do
 
 - **Cloudflare** documents this for containers: requests are intercepted outside the container, HTTPS included, and the key is added there. It handles only web traffic, needs a certificate the container trusts, and caps uploads at 100 MiB by default.
