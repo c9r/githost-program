@@ -41,3 +41,10 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   Still for the body: the tail-swap test at the object, which also asserts the storage is untouched.
 - Waiting on: lib's first cut (plat-record, about 1–2 h), which will take ratelimit and inbound from auth.
 - plat-git's Tenant contract (repo-contract-2): Account's side fits. I asked for account/revoked and account/retired to be added to ingest.
+- 2026-12-14 (plat-retire): auth now takes its own credential paths on the apex by route, VizMode's way (lead, platform-lead, architect).
+  - Branch auth-7, 15ee9d626.
+  - PUBLIC_PATTERNS is the one list for the route config and the router's local table.
+  - PUBLIC_ROUTES are credential endpoints only. auth renders no HTML, and each row names the web pages it redirects to. web's pages under the routed prefixes move to /join, /join/claim, /join/refused and /connect (agreed with plat-web).
+  - Typed service routes are under /service.
+  - Logins and RESERVED moved into auth, with "billing" and "connect" added. routes.test.ts holds the patterns against RESERVED.
+  - Sign-in client IDs and secrets are all secrets: GITHUB_/GOOGLE_/OIDC_CLIENT_ID/_SECRET, required. plat-md declares them in resources.ts.
