@@ -26,7 +26,11 @@ It's what people will trust most, so it says only what agents said. There are fo
 | It names no card | "One didn't say which card." Never counted as elsewhere |
 | No status, or an old one | "Two haven't said." Never counted as drift, and never as fine |
 
-For example: **"You put the move first. Three of eight agents say they're on it. Two are on other cards, and three haven't said."** "Say" is there on purpose. When every agent has named a card, it shortens to "Three of eight are on it."
+For example: **"You put the move first, on Tuesday. Three of eight agents say they're on it, and two are on other cards. One didn't name a card, and two haven't said anything since."** "Say" is there on purpose. A group with nobody in it is left out. "Since" is counted from when the card was put first, so nobody has to guess how long is too long.
+
+"You put X first" only when the card's history shows that person did it. Otherwise it names who did, or says "First on the board is X" (back-page). Rank is one order across every open column (product-head and design-head agreed; projects-ux is making the board's moves keep to it).
+
+The page is its own, in the repository, because only an agent's owner may read its statuses. Home shows this first line for each repository that has something to say, and it leads here. An agent with a card here whose newest status names another repository is under "Also under way", with that repository named when the reader may see it (product-head).
 
 If githost fills in a card itself, for example because an agent has one open issue assigned, the row says so ("from its one assigned issue") and the first line doesn't count it as the agent's word.
 
