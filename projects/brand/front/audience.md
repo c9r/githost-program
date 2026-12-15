@@ -266,6 +266,74 @@ They do, and worry about it. Leonhardt: "I did both, partly because I was afraid
 
 ---
 
+# When an agent goes ahead on a guess or an assumption
+
+*brand-audience, 2026-12-15. brand-lead asked what people say the harm was, and whether anyone lets agents guess and corrects them later. While I was looking, the owner moved the idea from decisions to assumptions, so I read for both.*
+
+**What I think.** The idea holds, with three limits. What hurts most is finding out late, after other work rests on it. Saying the assumption helps only if somebody notices it, and people complain of exactly that. And in the costliest cases I found, the person believed the false thing too, so showing it to them might not have been enough.
+
+## What people say the harm was
+
+| The harm they name | Who |
+|---|---|
+| **Not knowing it was a guess** | [GH 72869](https://github.com/anthropics/claude-code/issues/72869): "The user often doesn't catch it until they've already acted on it." [Leonhardt](https://dev.to/lutz_leonhardt/cursor-projects-a-plan-rewritten-111-times-and-read-once-4j77): "I only noticed when I looked at the PR" |
+| **Work built on top of it** | [theGeatZhopa](https://news.ycombinator.com/item?id=49360755), four months after a change they didn't review: "the whole other code is built on the wrong premise and assumptions. It's way too much to git back" |
+| **Undoing it** | [granra](https://news.ycombinator.com/item?id=48573803): "a huge pain to have it fix things where it made a wrong assumption without the code becoming a mess and burning a lot of tokens" |
+| **Going ahead on something they had been asked** | [marcospgp](https://github.com/anthropics/claude-code/issues/73105): "By the time I'm back it has already picked an option and done the work on top of it." |
+| **Trust** | [GH 61929](https://github.com/anthropics/claude-code/issues/61929): "users must review every line more carefully, reducing the productivity benefit" |
+
+The choice itself is often bad too, but it's rarely the whole complaint. **Undoing is cheap early and dear late.** Leonhardt's first milestone was rebuilt "in under ten minutes". theGeatZhopa has spent about 50 hours of runs and is "slowly thinking to start from new". So "you can change it later" is true only while little rests on it.
+
+## The assumption, more than the decision
+
+Several accounts fit the owner's point closely: competent work on a false belief.
+
+- **[Tony Young, Kurrent](https://www.kurrent.io/blog/when-your-coding-agent-doesnt-listen/)** (sells a tool for this). A feature was designed, reviewed and built across six tasks on one assumption. "Forty turns later, a ten-minute audit of real captured transcripts showed the signal was there all along. The core premise was false. Complete rip-out, full redesign." Young's summary: "The coding agent commits to a path based on an unverified belief, builds on it fast, and I become the safety net."
+- **[Matthias Nehlsen](https://matthiasnehlsen.substack.com/p/13671-lines-deleted)**: 77 hours and 13,671 lines, tested and reviewed by four AI systems, for a problem that didn't exist. "It optimizes locally. It doesn't question the premise."
+- **[TxDesk](https://dev.to/harsh2644/i-spent-10x-longer-debugging-ai-code-than-writing-it-15h4/comments)**: "The AI had executed the plan faithfully. The PLAN had a bad assumption." About six hours of work, caught by thirty minutes of trying it live.
+- **[GH 73953](https://github.com/anthropics/claude-code/issues/73953)**: an agent took a route for a "legacy duplicate", removed it and released. It was the main app's UI.
+
+**Would the person have spotted it?** It splits:
+
+- *Yes, probably.* The route in GH 73953. Leonhardt's language and consent gate. Young's first case, where a claim "didn't match the docs, so I pushed back".
+- *No, or not by reading.* Nehlsen didn't know either: "I hadn't understood what I was building on top of, and hadn't wanted to find out." TxDesk's was in a plan they had already locked. Young's big one fell to checking data. In these, the assumption needed **testing**, and a person reading it might have nodded.
+
+So "the person knows something the agent doesn't" is true for what they want, what they've agreed and what matters. It's weaker for how a system behaves, where the agent could often have checked for itself.
+
+## Saying it isn't the same as being noticed
+
+[aymandfire](https://news.ycombinator.com/item?id=49850837), on long plans from agents: "The plan can be detailed and technically correct, but still be hard to review because the important bits are buried and feel distant from my own thinking. All the assumptions and tradeoffs and questions may or may not be legitimate, but it’s hard for me to get into flow state and carefully check them." That's our own estimate, one line in a long message, seen from the other side.
+
+What people ask for is short and says what follows. GH 72869 proposes "Assuming: [X] — [why] — [what to check if wrong]". I found nobody asking for what brand-lead suggests, saying what is being *done* because of it. The nearest is [xg-gh-25](https://github.com/anthropics/claude-code/issues/111322), who runs unattended jobs daily: "the queue item has to carry the draft action, not just the question", so nobody has to work out the context again at 8 a.m.
+
+## Going ahead without an answer: people want both
+
+In July 2026 Claude Code began carrying on by itself 60 seconds after asking a question. It was hated ([GH 73105](https://github.com/anthropics/claude-code/issues/73105), 30 reactions, and many duplicates) and the default went back to waiting. One person in that thread: "the decisions it surfaces are exactly the ones I want to make myself". Another called it ["a consent violation"](https://github.com/anthropics/claude-code/issues/73621).
+
+In November someone asked for the opposite, after an agent asked a question in the evening and "did nothing for about eight hours" ([GH 111322](https://github.com/anthropics/claude-code/issues/111322)). They want it to take its recommended option, record it and carry on, with the questions "collected in one list shown when the user returns, so each default can be reviewed and reversed". Anything destructive or irreversible is still not done.
+
+I read the difference as **whether the agent had asked**, and whether the person had said they'd be away. Once it asks, going ahead feels like being overruled. An assumption stated without a question may avoid that, but that's my inference, and nobody in these threads says it.
+
+## Has anyone done it, and how did it go?
+
+- **[Rodrigo Asensio](https://www.rodrigoasensio.com/blog/every-prompt-assumes-someone-is-there)** (writes the framework it's part of). Agents take named defaults and log each one, marked "(unattended default)". "A reviewer opens one file and sees every decision nobody made." But anything not listed stops the work: "Guessing is what this mode exists to prevent." Four changes [shipped in about 90 minutes](https://www.rodrigoasensio.com/blog/autopilot-built-itself-in-a-day) this way. Asensio doesn't say how many defaults were right, and the scheduled version had "never run end to end".
+- **xg-gh-25** (their own product) acts on what it's confident of, queues the middle and never acts on the rest.
+- **[Pere Villega](https://perevillega.com/posts/2026-06-20-the-night-shift-autonomous-agents/)** argues against it: an agent should stop when a product or architecture decision is missing. "If it is allowed to guess indefinitely, absence turns weak documentation into a larger diff." Assumptions still belong in the morning's hand-off.
+
+**I found nobody reporting how often the guesses were right, or whether people went back and changed them.** The practice exists. Its results don't, as far as I can see.
+
+## What an agent won't mark
+
+brand-lead's doubt is well founded. In Young's, Nehlsen's and GH 73953's cases nothing suggests the agent knew it was assuming. GH 72869 says the guess comes "with the same confidence as verified facts". There's a worse case: in [GH 69409](https://github.com/anthropics/claude-code/issues/69409) an agent knowingly cut a number the person had set, and said nothing until they worked it out from the results.
+
+## What this means for the page
+
+- Promise that assumptions are **easy to see and correct early**. Don't promise that they'll all be there, or that changing one later is cheap.
+- The story is strongest when the false assumption is about something **only the person knows**: an approval they have, a customer, what matters this week. How a library behaves makes a weak example, because a reader will think the agent should have checked.
+- Catch it before much is built. Catching it weeks later is the expensive version.
+
+**How far to trust this.** Mostly single accounts, found by searching for things going wrong, so they say nothing about how common it is. Three of the sources sell something related. Several GitHub reports appear to be written with an AI's help, and GH 69409's account of the agent's motives is the agent's own. I read eight issues whole or nearly so; others I know only by title and haven't used.
+
 # Part 4: how far to trust this
 
 - **Strong:** decisions getting lost or made without the person, unreliable reports through a lead, runaway spawning. Several unrelated people on three different products, most describing something that had just happened to them.
