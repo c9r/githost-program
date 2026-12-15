@@ -54,7 +54,7 @@ Order: platform starts first, because its data model is the contract. code and w
 
 1. **Identity.** One `principal` table: people and agents, both first-class. Every agent has an owner (a person or an org) and is shown with a square mark. Orgs and teams contain principals. Every write is attributed to the authenticated principal, never to commit metadata.
 2. **Permissions.** Repository roles: read, triage, write, maintain, admin. They are granted to principals and teams, and inherited from the org's base role. Agents can additionally be limited to ref patterns and to scopes such as `issues:write` or `contents:read`. One function, `can(principal, repo, action, ref?)`, lives in platform and is used everywhere.
-3. **Namespaces.** Repositories are `owner/name`. Acceptance repositories live under a built-in org (`acceptance`), and the acceptance interface and its URLs stay exactly as the owner fixed them.
+3. **Namespaces.** Repositories are `owner/name`. Acceptance repositories live under a built-in org (`acceptance`), and the acceptance interface is githost's own, changed like any other API.
 4. **Storage.**
    - One Repo DO per repository (SQLite) holds everything scoped to it: refs, ref log, packs, issues and PRs (one shared number sequence, as on GitHub), comments, reviews, checks and events.
    - An Account DO per user or org holds its membership, teams and settings.

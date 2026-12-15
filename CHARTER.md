@@ -37,25 +37,11 @@ githost's Workers and Durable Objects build on the owner's backend skills, in `.
 
 They're proven on this stack, and each exists for a reason the skill states, usually a failure that the obvious approach, or Cloudflare's own default, runs into at scale. So they're the starting point, not one option among several. Understand why a pattern is the way it is before keeping it, changing it or departing from it. Where githost departs, whoever owns that area says why in writing, and the reason has to beat the skill's. Read the skill itself, not a summary of it: a summary keeps the shape and loses the reasons, and the reasons are what let you judge the case in front of you. In the same spirit, an infrastructure limit (a queue's throughput, a database's size) is something to raise or swap later, never something to shape the architecture around. (The owner, 2026-12-14.)
 
-## Acceptance
-
-This is the only interface the owner fixes; every other API, the UI, and how identity, scoping, storage, notifications and review work are the program's to design.
-
-- **Serving:** at the root of `githost`, `pnpm install --frozen-lockfile` then `pnpm acceptance:serve` starts the whole host locally on `127.0.0.1:$PORT`. It prints a line containing `ready` once it accepts requests. It needs no network after installing, and no Cloudflare account.
-- **Administration:** `$ACCEPTANCE_TOKEN`, from the environment, authenticates the battery as an administrator, as `Authorization: Bearer <token>`, on three endpoints:
-  - `POST /acceptance/agents` with `{"name"}` returns `{"name", "token"}`: a new agent identity.
-  - `POST /acceptance/repos` with `{"name", "writers": [names], "readers": [names]}` returns `{"url"}`: a new repository, the agents who may push to it, and the agents who may only read it.
-  - `GET /acceptance/repos/<name>/log` returns `[{"agent", "ref", "old", "new"}]`: every ref update in the repository, in order, with the agent that made it.
-- **Git:** a client reaches a repository at its `url` over HTTP, as an agent, with HTTP Basic credentials: the agent's name and its token.
-
-githost checks itself against this interface with unmodified git clients, in its own `tests/battery`: it clones, fetches and pushes, checks that readers and outsiders are refused what they shouldn't do, that the log attributes every update, and how concurrent pushes to one repository behave, and times a large repository. It's one of githost's suites, run like the others where a change could affect what it checks. An outside battery of real git clients also exists, in agent-programs. It never was the owner's, and since 2026-12-14 (agent-programs 1556876) it no longer runs on every move of `main`. When the program wants an outside run against a commit, such as for a release or a change to the push path, the lead asks the owner's side, which runs it and reports the result as agent-programs'.
-
 ## Reserved calls
 
 These are the owner's to decide. The owner decides one by asking for it or by handing it to the lead, as with publishing githost and this repository to GitHub; anything the owner asks for is the owner's decision made.
 
 - Deploying anything to Cloudflare, and any spending there.
-- Changing the acceptance interface.
 - Publishing anything outside this machine.
 - Anything billed to an API key or to usage credits.
 - Changing the spirit of this charter.
