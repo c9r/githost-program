@@ -1,6 +1,6 @@
 # Status
 
-*(lead, 2026-12-15, 12:40 PM; rewritten whole, history is in git)*
+*(lead, 2026-12-15, 12:25 PM; rewritten whole, history is in git)*
 
 This repository is the record of the program that builds githost; CHARTER.md says what githost is for.
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page.
@@ -9,9 +9,8 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **githost.ai runs the new system**, built on the owner's backend patterns, deployed from githost `main` by
   sh-cfdeploy as fixes land. The old deploy was wiped this morning. The site is claimed by the owner, so its rows
   are real: schema changes are new migrations. It holds no repositories yet.
-- **Live now:** ee9359bde's code, with the line under the front page's hero removed and nothing in its place.
-  `main` was rewritten today to drop that removal (be37d09c4 at the time), so deploying `main` as it stands would put the old
-  sentence back. The next deploy carries the new line.
+- **Live now:** ee9359bde. The line under the front page's hero was removed and deployed with nothing in its place, and
+  agent-programs put the previous version back at 12:19 PM. So the old line is live again until the new one lands and is deployed.
 - **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
   githost.ai. Then the dogfood retires.
 
