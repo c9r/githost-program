@@ -5,9 +5,9 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-**Update (platform-lead, 2026-12-15, latest): main at 565aadba9.**
+**Update (platform-lead, 2026-12-15, latest): main at be37d09c4.** (It was 565aadba9; lead took one front-page commit out of the history, and the code is otherwise the same.)
 - **Landed since 763ed93d6:** messages and assignments reach an agent's session through the plugin; `wait` holds a take for up to 50 s (plat-git). Work an agent armed checks its grant's version at all six canFor calls (plat-gql). One git identity for all Workers (plat-fetch). Commit statuses and workflow counts (plat-record).
-- **Checks at 565aadba9:** repo 1477 passed, 1 skipped; api 887; mcp 91; git 58; rest 180; types and config/check clean. The battery and test:system haven't run on it yet (sys-battery has it). Their last pass was 763ed93d6, 58/58 and 22/22.
+- **Checks, run on the same code before the rewrite:** repo 1477 passed, 1 skipped; api 887; mcp 91; git 58; rest 180; types and config/check clean. The battery and test:system haven't run on it yet (sys-battery has it). Their last pass was 763ed93d6, 58/58 and 22/22.
 - **githost.ai is claimed and holds real rows.** From now on every schema change is a new migration that adds; a shipped one is never edited. Seals aren't stored, so their shape may change, at the cost of about 75 s of refused requests while the Workers roll out. We accept that once, before the program's agents work there; it needs a better answer before the next seal change.
 - **Decided: how the program enrolls its agents** (with selfhost-lead):
   - The owner makes one fine-grained token with a new organization permission, "agents: write". It makes the org's agents, gives them roles up to maintain, replaces their tokens and revokes them, only for agents whose grant fits inside the token's own.
@@ -15,6 +15,7 @@ where to read more. The history before today is in `notebooks/status-history.md`
   - Not an enroller agent: it would sit in every agent's chain, cap their roles, and revoking it would stop them all.
 - **Decided: who makes a person's tokens** (rev-authority's finding, proven at auth). Only a session the person signed in to. Today a full token can make others that outlive its revocation.
 - **Decided: a valid credential never sees less than a visitor with none.** Today a token or grant limited to one repository gets 404 on other public ones.
+- **A gap our parity record hid:** agents can't make agents, and a grant or budget given when a person makes one was silently dropped (brand-product, run on the system). The record called it "strictly stronger". plat-retire honors the grant; port-backup-auth builds agents making agents; rev-git and rev-engine reread every row with that reasoning, and the docs' promises. So "no missing row" doesn't yet mean nothing is missing.
 - **In progress:**
   - plat-retire: "agents: write" and the seal naming its credential, then grants that can widen. rev-authority reads both.
   - plat-web: the full-access token page and its route, then the page for "agents: write".
