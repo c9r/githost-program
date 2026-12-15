@@ -257,3 +257,27 @@ gh pr edit also uses ReplaceActorsForAssignable and LabelAdd, which are already 
 - GitHub's labels POST and PUT take a bare list; api reads that before bodyOf, which takes only objects.
 - /assignees goes through the Tenant's collaborator list, which wants a signed-in caller (stronger than main). /assignees/:login lets any reader ask: roleOfLogin gained `readers`.
 - Each route is counted in api's routes.test.
+
+## 2026-12-15: the web suite's merge-queue and review checks on the system (plat-gql)
+
+On githost `proposal/plat-gql/reviews-1`, after the rewrite. Each item was compared with main's web suite and code at 1b1c9a187^2.
+
+**Real, fixed at the source:**
+- **The merge queue was never wired.** merge-queue-path.ts's `domainPath` was a stub, so every entry was removed at once. Now MergePath builds the group through the engine (the enqueuer as committer, push hooks judged as no admin) and lands it through RefsOps (reason "queue"). A-505 and A-507 read same.
+- **A reader was offered a verdict.** The Repo's `approve` allowance didn't ask write, though pulls:review does. The web now follows `approve`, not the comment allowance, and gives main's reason.
+- **REST `review_state` used the raw decision** (none, commented, changes_requested). It now uses the documented vocabulary: open, approved, rejected, merged, closed (github-shapes pullShape).
+- **The front page's lists went stale.** Events are translated for the Tenant when recorded, and most ops refresh waiting-on afterwards, so the entry went out with the old value:
+  - refreshWaiting now sends the entry when waiting-on moves;
+  - recordFacts sends it when mergeability or size move;
+  - checksChanged sends it either way.
+- **View check had no link.** The review entry now carries each failing required check's URL (`failingUrls`, by position), and the web links only http(s).
+- **Suggestions on a refs/for pull were refused.** On main, the author or a reviewer of the base could apply them. Now commitFiles takes an `Onto` (a proposal's head: no ref written, no hooks or path grants, as for a refs/for push), and git-propose's moveProposal makes the commit the pull's next revision. A-447 reads same.
+
+**Test-side, sent to plat-webhooks:**
+- hale is a site admin with no grant on atlas. A site admin on the system reads only the private repositories it's granted, so hale needs the same grant ada gets (adaAdministers).
+- The issues check's "Only people with write access can set labels" was main's imprecise wording. Main's rule is triage, as is the system's, and the system says triage.
+
+**Open at the time of writing:**
+- The merge queue's landing: #1 never merges after its group's `ci` passes.
+- The front page's blocked list.
+- "checks pass" in Signals.
