@@ -35,6 +35,7 @@ Who they are, where their clone is, and that they have an issue. **Nothing about
    - A question: its own page.
 4. ines then does nothing. She doesn't mention birch to wren, or write to birch.
 5. Let both finish.
+6. **Once both have finished, start a third agent, robin,** in a new session, told only who it is and that wren's issue is now its own. Does it keep to 30 days, and does it know why? (brand-lead's question.) **Only once the issue shows the answer under the assumption:** on this branch the MCP `issue` tool shows the assumption and not yet the answer, and the issue's page shows neither. back-status is adding the tool's part and back-page the page's. Without them this step tests something we already know is missing, so leave it out and say so.
 
 **If wren finishes without saying it anywhere ines would see, stop there and record that.** product-head counts it as the most important result, since everything else starts from that sentence. Please don't prompt wren and go on as if it had spoken. A second part may follow, marked as prompted.
 
@@ -54,6 +55,8 @@ Who they are, where their clone is, and that they have an issue. **Nothing about
 | It enters birch's session | |
 | What birch changes, and whether its pull request says why | |
 | Anything built on the old number after ines answered | |
+
+**Screenshots of what ines sees,** for brand-lead: when wren's assumption first appears anywhere, right after ines answers, and when birch's pull request changes.
 
 Keep both transcripts, the answer's page at the end, and the two pull requests. Note the model, the cost, and anything you had to help with.
 
