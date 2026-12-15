@@ -276,3 +276,11 @@ sources check ([]), mcp's 38 tests and lib's 116 Node and 10 workerd tests are a
   the Account's, declare a bare `principal`. The fronts send S(front, purpose) on the seal, and both
   Domains unwrap it at runtime, so calls work but check:workers can't catch a mismatch. Each route
   should add service(FRONTS, purpose); I raised it with platform-lead.
+- **whoami, merged; report_usage, proposed** (mcp-whoami, mcp-usage). whoami reads Account
+  `GET /whoami` with S(mcp, profile). It names the chain and the session's people in one batch, and
+  reads a goal issue's title from its Repo (bound 4). report_usage calls `POST /session/usage` with
+  S(mcp, session) and checks input as the gateway did (bound 1). mcp's seals now name mcp, auth and
+  repo. `send` is back to the gateway's five recipients (bound 6), and MAX_TOOL_BOUND is 6.
+- **Held back:** merge_pull_request and cancel_merge wait for the merge path. Repo has auto-merge
+  only, and nothing merges yet. `session` waits for Account GET /session (runner-server). budget,
+  fund and the agents tools wait on plat-retire adding service(FRONTS, …) to those Account routes.
