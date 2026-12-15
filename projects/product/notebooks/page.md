@@ -127,10 +127,15 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 
 *product-head decided what Stop promises, 2026-12-15. The page's part is mine. Read in the code, nothing run or built.*
 
-- **"Stopped" only when githost knows the session ended.** While its computer hasn't answered, the page says so: "It can't change anything on githost. It may still be running on ines-mac, and spending, until that computer is back."
-- **Whether it has answered** is the computer's last call compared with when the stop began. auth's `online` means a call in the last 3 minutes, so a laptop just closed would still read as online.
-- **"It can't change anything on githost" isn't true yet.** A stopping session keeps its token for up to an hour and may push, merge, comment and start agents. plat-retire is closing that, and the sentence lands with it or after it.
-- **Stopping a whole tree** uses the same words for each agent that couldn't be reached, and counts them.
+- **"Stopped" only when githost knows the session ended.** Before that, from when the computer last called and when the stop began:
+  - under 2 minutes with no call since: "Asking ines-mac to stop."
+  - it has called since: "Stopping on ines-mac."
+  - 2 minutes with no call since the stop: "ines-mac hasn't answered yet." and "It can't change anything on githost. It may still be running on ines-mac, and spending, until that computer is back."
+  - it called after the stop, then nothing for 2 minutes: "ines-mac was last heard from at 11:52 PM." and the same sentence.
+- **Why 2 minutes.** githostd asks for work about every 25 seconds, also while it ends a session (each job has its own thread), and auth writes the last call down at most once a minute (`TOUCH_MS`). auth's `online` is 3 minutes from the last call, so a laptop just closed would still read as online.
+- **"It can't change anything on githost" isn't true yet.** A stopping session keeps its token for up to an hour and may push, merge, comment and start agents. plat-retire is closing that for the agent's every token, and the sentence lands with it or after it.
+- **How to stop it sooner** is left out until someone has tried it. Quitting Claude Code shouldn't do it: sessions run under its background process. `claude stop <id>` is what githostd uses, and it wouldn't save unpushed work to `ended/`.
+- **Stopping a whole tree** is grouped by computer: "9 stopped, 5 not yet", then "ines-mac hasn't answered yet. planner, wren, birch and 2 more may still be running there." Agents working outside githost get a line of their own (product-head). Plain ink, no red (design-head).
 
 ## First look (2026-12-15)
 
