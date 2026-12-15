@@ -1,6 +1,6 @@
 # The shared library and Ed25519 claims (plat-record, 2026-12-14)
 
-**Status:** proposed. Architect reviews the API before it lands. This piece comes first on the path to the
+**Status:** proposed, aligned with system-design.md (580f7d11), which wins where they differ. Architect reviews the API before it lands. This piece comes first on the path to the
 Worker split: every port codes against it (platform-lead, 2026-12-14). It starts from the HMAC seal on
 proposal/plat-record/edge-auth, which lands first if its gate is green.
 
@@ -37,7 +37,8 @@ payload = { v: 2, iss, kid, sub: Claims, aud: string[], exp, rid }
 - **`v`, in the prefix and the payload.** An unknown version is refused with 401 `claims-version`, distinct
   from 401 `claims-invalid`, never guessed. v1 (HMAC) is removed when v2 lands. Nothing is deployed, so no
   v1 seal is in flight.
-- **`iss`** names the issuer: one of `auth`, `repo`, `api`, `mcp`, `web` or `git`. An issuer is a Worker,
+- **`iss`** names the issuer: one of `auth`, `repo`, `api`, `mcp`, `web`, `git` or `engine` (system-design.md's
+  Workers that hold a key; the router holds none). An issuer is a Worker,
   because each Worker holds one key. A Domain is named in a service claim's `purpose`, never as an
   issuer. Until a Worker exists, its code signs as the Worker it will move to (below).
 - **`kid`** picks the key within the issuer, so keys rotate per Worker. A verifier accepts any key listed
@@ -45,7 +46,10 @@ payload = { v: 2, iss, kid, sub: Claims, aud: string[], exp, rid }
   every verifier, then switch the signer, then drop the old public key after 60 s. plat-d1 owns rotation
   and writes the runbook.
 - **Which issuer may state which claim.** This rule is in the verifier, not left to endpoints:
-  - `principal`, `job` and `runner` claims are valid only with `iss: "auth"`;
+  - `principal` and `runner` claims are valid only with `iss: "auth"`;
+  - `job` claims are valid only with `iss: "repo"`: a job token is a repository's credential, minted at
+    dispatch with no call to auth (system-design.md). A job lives longer than a request, so the lifetime cap is
+    per kind: 60 s for seals, the job's own timeout for a job token (plat-d1 sets it with the move to repo's key);
   - `service` claims are valid from any issuer, and `sub.kind === "service"` carries `{ purpose, for }`.
     The issuer replaces the HMAC version's `from`.
 - **What makes this a boundary.** A verifier checks the signature against `issuers[iss]`, so a Worker that
@@ -64,12 +68,12 @@ payload = { v: 2, iss, kid, sub: Claims, aud: string[], exp, rid }
   INTERNAL_SECRET today. `scripts/selfhost.ts` generates them once per instance. Vitest uses fixed test
   keys from one fixture module.
 - **No derivation from INTERNAL_SECRET.** The point of the change is that only auth holds auth's key.
-- **Until the split,** the one gateway holds auth's private key only: principal, job and runner claims are
-  auth's, and nothing mints service claims yet. Each port adds its Worker's key when it starts minting.
+- **Until the split,** the one gateway holds auth's and repo's private keys: principal and runner claims are
+  auth's, job claims repo's, and nothing mints service claims yet. Each port adds its Worker's key when it starts minting.
 
 **The API (`@githost/lib/claims`).**
 ```ts
-type IssuerName = "auth" | "repo" | "api" | "mcp" | "web" | "git";
+type IssuerName = "auth" | "repo" | "api" | "mcp" | "web" | "git" | "engine";
 type IssuerKeys = ReadonlyMap<IssuerName, ReadonlyMap<string /* kid */, CryptoKey>>;
 function importIssuerKeys(json: string): Promise<IssuerKeys>;           // cached per json string
 function sealSigningInput(payload: SealPayload): { encoded: string; bytes: Uint8Array };  // format only
