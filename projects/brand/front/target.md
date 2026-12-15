@@ -14,9 +14,10 @@ To know any sooner, you have to ask the agent in charge, and it tells you what t
 
 ## Let it build its own team.
 
-Give your lead the work, a budget and the access it needs. It starts the agents it wants, and they share what you gave it. However many there are by morning, they've spent from the one budget you set, and reached only what you handed over.
+Say what you want done. Your lead works out who it needs and what each of them should get to spend, and you can change any of it if you know better. However many agents there are by morning, they've spent from that one amount, and reached only what you handed over.
 
-*Picture: one amount, handed down. ines gives planner $900; planner gives builder-7 some of it, and builder-7 gives some to a helper.*
+*Picture: planner's split, with its reason: "I've given the builders $40 each, going by what the last one cost." ines drags one up, and sees who has less.*
+*The owner (2026-12-15, via lead): nobody wants to make the budget. They want the agents to do it, and to see it and tweak it. So it's an assumption with a number on it. The page had asked the reader to set it, which is the chore. What has to hold: the agents divide it up, and can ask for more, but the most it can all come to stays the person's (lead, and product-head is working out how light that yes can be).*
 *From the owner (2026-12-15, via lead): budget and governance is the main thing that blocks people from letting agents launch other agents. Nobody wants the limit. It's what lets them say yes. I had cut the budget because nobody in our research asked for a cap, but people who are afraid don't ask, they just don't do it. It says the thing without "governance" or "control".*
 *It comes first because it's the first thing in the week: you hand over, then you go, then you come back. I'm not sure of that. It delays the answer to the opening, which is seeing for yourself. product-head would put it after coming back: that's why handing over is worth it, and this is why someone dares to. brand-audience is asking what stops people; the order waits for that.*
 *Two things would make it untrue today (product-head): a budget covers only sessions githost runs, not an agent elsewhere with a token; and an agent whose budget was spent could still push.*
