@@ -56,6 +56,17 @@ no `ensureSchema` `ALTER`, and no table without an owner.
 | `replication` (plat-git's module) | `repo_events` (the outbox), `replication_cursor` | The ordered event stream to the Tenant, acked by seq. |
 | `exports` | `export_state`, `export_pins`, `restore_state`, `restore_rows` (today's `_x_*`, `_r_*`) | Export and restore. |
 
+**Who ports which aspect** (settled with collab-lead, 2026-12-14, on platform-lead's ask). collab ports
+`issues`, `pulls` (reviews and threads), `merge` (the merge queue, mergeability, auto-merge and protection's
+judgment), `decisions`, `record` (projects and conversations, with `file_numbers` and `file_comment_ids`
+and the number sequence shared with issues) and `watches` (overlap's `branch_paths` is filled by merge's
+engine pass and read by watches, both collab's). plat-actors ports the shell (the composing `repo`,
+`refs`, the edge, the queue, the sagas and `replication`), and also `protection`'s rules table, `releases`,
+`forks` (the network and the pack ledger; pulls call `forks-client`), `exports` (a mechanism over every
+aspect's tables, each aspect naming its own), `ci`, `pushhooks`, `webhooks`, `provenance`, `tree` and
+`search`. plat-pack ports `packs`. plat-actors owns the contracts the aspects plug into and reviews
+collab's aspects as they land.
+
 **Moved out of Repo:**
 - `collaborators`, `team_grants`, `repo_invitations*` and `access_meta` go to the Tenant's `reach`, which is
   the single writer of membership and grants (tenant.md). `can()` reads `GET /reach/role` from it.
