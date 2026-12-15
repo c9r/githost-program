@@ -236,3 +236,24 @@ The failures that remain belong to others, routed by platform-lead:
 - `ConvertPullRequestToDraft` and `PullRequestReopen`.
 - `ComparePullRequestBaseBranchWith`: `pullRequest.baseRef.compare(headRef){aheadBy behindBy status}`, for pr update-branch, then updatePullRequestBranch.
 gh pr edit also uses ReplaceActorsForAssignable and LabelAdd, which are already served.
+
+## 2026-12-15: B2's PR half, the protection 401, A-417 (plat-gql)
+
+**B2, PR half (pr-meta-1, merged).** Served: reopenPullRequest, convertPullRequestToDraft, markPullRequestReadyForReview, updatePullRequest, requestReviewsByLogin (costs 2, 2, 2, 4, 5).
+- updatePullRequest reads the pull only when a base is given or nothing else is written. A different base is refused UNPROCESSABLE before any write, because the Domain can't retarget a pull. An identical base passes.
+- gh gives an agent as a reviewer in `teamSlugs`, since an agent's login `acceptance-agents/<name>` looks like org/team to it. requestReviewsByLogin reads teamSlugs as agents (owner/name) and refuses one that names none by name. Teams aren't reviewers here yet.
+- union:false is read, then withdraw, then add: 3 Domain calls whatever the lists hold.
+- `gh pr update-branch` stays out: the Domain has no compare and no update-branch (an engine TODO).
+
+**The protection 401 (protect-1, merged).** On the system, ACCEPTANCE_TOKEN opens only /acceptance/*; main's gateway treated it as a site admin. So:
+- POST /acceptance/repos takes `admins`, and the Tenant's acceptance bulk grant takes admin.
+- tests/gh's `repoAdmin(agent, …)` uses that agent on --system and the token on the gateway.
+- PATCH /repos/:o/:r now takes GitHub's settings flags. allow_auto_merge defaults off, as on GitHub, and had no way on. The harness turns it on as the admin, --system only, because main's gateway refuses the field.
+- After this, `gh pr merge --auto` enables, but the PR never merges on --system: the required `test` check never completes. Check-runs answer 422 "No commit found for SHA" there. That is CI and runners, not GraphQL.
+
+**A-417 (a417-1).** All of REST v3's issue surface on api, over the Repo's issues-http (which decides issues:read, write or triage):
+- The Repo gained GET /issues/comments, /issues/:n/events, /labels/:name and /milestones/:n.
+- A reaction's REST id is `at * 8 + REACTIONS.indexOf(content)`. The Repo keys a reaction by subject, person and content, so DELETE by id reads the content back with no lookup.
+- GitHub's labels POST and PUT take a bare list; api reads that before bodyOf, which takes only objects.
+- /assignees goes through the Tenant's collaborator list, which wants a signed-in caller (stronger than main). /assignees/:login lets any reader ask: roleOfLogin gained `readers`.
+- Each route is counted in api's routes.test.
