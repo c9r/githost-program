@@ -42,6 +42,23 @@
     on a narrow window it covered text.
   - The gap is margin, not padding, so the focus ring keeps clear of the word. WebKit doesn't Tab to buttons by
     default, on old main either.
+- A project's status names whoever wrote the version shown, not whoever last touched the record (engine, 52994f1e6).
+  It's unknown when that was over 3,000 commits ago.
+- Assignees, progress and lanes: 82e9ab3db, judged by design-head.
+  - A creature is drawn from the account's full login and kind, so a bare name drew the wrong one. A bare name is, in
+    order: a login another card on the page writes for it; the repository owner's agent; the person with that login;
+    the one agent of that name who has worked here. Otherwise it's nobody's, and a plain outlined letter.
+  - On a phone a lane opens on its first card. WebKit runs the script before the columns are laid out, so every offset
+    was 0; it runs again on `load`.
+  - Later lanes name their columns over cells that hold cards. Progress is the done color everywhere.
+  - Web suite: the 409s on Convert, close, edit and delete were checks posting without the form's `base`, not the
+    record lagging. The board, Convert, New issue and Issues checks passed just before the final rebase, and haven't
+    been rerun since. Typecheck and the board-order tests passed after it.
+- Open: the ui gate answered 500 on 12 page views in my run. The likely cause, not verified, is that it serves the old
+  stack. It also flags an inline baseline at BoardRoadmap.astro:531 (`.rm-peek`), not looked into.
+- Next, proposed to design-head in this order: a card shows its linked pull request and its state; cards changed since
+  you last looked are marked; a line for decisions waiting on you; less header above the first card (about 365px at
+  1440); My work folds its empty groups.
 - The githost SHAs in this file are the ones after the history rewrite. Old main is 2d04e1f10^2 (it was 1b1c9a187^2).
 
 **Landed: Projects on the system, githost main 8d303401a..eed71a2ff (unwalked).** On a minimal fixture under ines (seed-system can't finish locally: org-repo and invitation 404s, with platform), every Projects route answers 200 and draws, in Board, Table and Roadmap, with ?view=, ?q= and lanes. port-review walks it against 2d04e1f10^2 next.
