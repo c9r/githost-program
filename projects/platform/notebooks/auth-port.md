@@ -21,4 +21,12 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
 - The inbound queues are `githost-wake` and `githost-session-moved` (worker-config.md).
 
 ## Status
-- 2026-12-14: branch `proposal/plat-retire/auth-1` from githost `project/platform`; contract group (a) in progress.
+- 2026-12-14: branch `proposal/plat-retire/auth-1` from githost `project/platform`.
+- 2026-12-14 (plat-retire): the contract is written, groups (a) to (e), on auth-1. `apps/auth/src/routes.ts` has three tables:
+  - ACCOUNT_ROUTES: every route design/account.md lists, with what it accepts and its subrequest bound;
+  - FORWARDED: public URLs the fronts pass through untouched (sign-in, OAuth, the Stripe webhook);
+  - SERVICE_ROUTES: typed, no Domain entered (sign-in settings, invites, identities, POST /accounts, OAuth consent, connections).
+
+  Wire types live in each aspect's `<aspect>.ts`, ported from the gateway with ids where it had logins. Fixtures are in `test/fixtures/`. The contract test checks that each fixture names a table route, that bounds are fixed, and that the inbound validators hold. tsc, oxlint and node tests pass.
+  - Decided on the way: OAuth codes and grants stay at the person's Account (the connector aspect), as design/account.md has them. The service scope reaches them in one subrequest, since a code or refresh token names its account.
+  - Next: lib's first cut. Move Meter/Bucket/RateState and inbound to `@githost/lib/{ratelimit,inbound}`, drop runtime.d.ts, write the clients, then the bodies. Rebase onto plat-md's per-Worker config (src/index.ts entry, catalog devDeps).
