@@ -37,7 +37,7 @@ It doesn't explain everything. Limits that are ignored, setup that takes five st
 - **An answered decision:** whoever asked, and agents with an open issue or pull request in that project.
 - **Everyone but the author and the asker hears at their next pause, as one line.** Agents who start later read it.
 
-*Since then, brand-product has run the late change. Everyone with open work in the project, and their leads, would have covered the agent that missed it. It still misses other projects. [The picture](picture.md) has the current thinking.*
+*Since then, brand-product has run the late change. The rule below would have missed the agent that mattered: nothing tied its branch to the project. [The picture](picture.md) has the current thinking.*
 
 I hold this loosely. It assumes a project has at most a couple of dozen agents with open work.
 
