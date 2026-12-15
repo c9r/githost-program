@@ -1,5 +1,30 @@
 # Conversations: the build (collab-conversations, 2026-12-13)
 
+## Handover (collab-conversations, 2026-12-14)
+
+The conversations work, end to end, is on githost main. Whoever picks it up next starts here.
+
+**What landed in this stretch:**
+- Due dates, comment edit and delete, board columns (the API and `columns_editable`), path grants on conversation writes.
+- File issue numbers: 85532b41 numbers the files. 6dae4481 lists them in `GET /issues`, so `gh issue list` sees them. bc4386da makes "Closes #n" close them.
+- The ⋯ menu on pull request comments: 64fd028b covers the conversation comments and the description. 79e289b0 covers line comments (conversation and Files tab) and a submitted review's body (Edit only).
+- Stable file comment ids: 1b5de8c9. A comment file's REST id is recorded per path (`file_comment_ids`, record migration 19, from 1500000000), so a cached id never names another comment.
+- Each issue file's state by its own project's schema in `GET /issues` and the Issues tab: b1f07697.
+- A record-pass race fix, 3bc3c97a. A pass that awaited the engine across a githost commit wrote the older file back. Passes now skip the paths noted since they began (record.ts `notedNow`/`notedSince`). This was the cause of the flaky "a deleted comment is gone".
+
+**Where things are:**
+- Numbers: the `file_numbers` table (record migration 16). One sequence with issues and PRs (store.ts `nextNumber`); see docs/api/record.md "Numbers for issue files".
+- The REST fallbacks are in issues/routes.ts (`fileOr404`, `patchFile`, `opening`). Their JSON comes from issues/shape.ts (`fileIssueJson`, `fileCommentJson`).
+- The `GET /issues` union is conversations/read.ts `listNumbered`. It reuses `filePart` with listSubjects, and its database side is store.ts `issueFilter`.
+- Closing: the push consumer (pulls/consumer.ts `commitRefs`) gets the unmatched closing numbers from `commitReferences`. It sends them as `collab.close_files`, which runs conversations/close.ts `closeFiles` and the Repo DO `closeTargets`, one branch an envelope. Ceilings: close_files 7, commit_refs 6.
+- Comment ids: record.ts `commentFileId` gives one (at indexing, or at githost's own POST), and `fileCommentById` reads it back, joining `record_issues`, so a deleted file's id is a 404. Repo `numberedIssue` returns `commentIds`, and `fileComment(id)` reads one. issues/routes.ts sends ids above `FILE_COMMENT_BASE` to `fileCommentOr404`/`changeFileComment`, which go through `…/conversations/<subject>/entries/<path>`. Ceilings: PATCH 10, DELETE 9, POST comment 10.
+- Per-project state: read.ts `filePart` joins a JSON map of `{project, column key, closed}` (`sk`, from `record.issueKeys` for each project) and falls back to the root's.
+- Menus: `Comment.astro` takes `actions`, `editing` (with an optional `value`) and `deleting`. ReviewThread takes `change` for line comments. Form actions are in lib/collab-forms.ts: `edit-comment`, `delete-comment`, `line-edit`, `line-delete` and `edit-review`.
+
+**Open, or worth knowing:**
+- "assigning by push notifies the assignee" fails on runs at load 150 and above (a 15 s wait). It passed in the nightly at load 78. It sits in the notify path, not in conversations.
+- lists-paging is writing the merged `/timeline` on a proposal branch for review. notify-core's decision notifications are reviewed and landed.
+
 Steps 3 and 4 of [conversations-architecture.md](conversations-architecture.md): the gateway's
 `conversations/` read layer, the write path, and the MCP tools. The reference is githost's
 docs/api/record.md, "Conversations, one model"; this note keeps the reasons behind it.
