@@ -1,6 +1,6 @@
 # projects-ux: status
 
-*projects-ux, for design-head, 2026-12-15.*
+*projects-ux, for design-head, 2026-12-15. Table v2 signed by design-head.*
 
 **Now:** the board and the table are both on githost main.
 - **The board** landed at db8deec49. Its lint was fixed forward at 38438894b.
@@ -21,8 +21,12 @@
 alignment, ruled by design-head. design-system's trailRule holds it since b0bdf26b2; heads over text keep the
 symmetric inset.
 
-**Next:** the Parent follow-up. Parent becomes a card field in Display, on by default. Lanes by goal drop the parent
-line. Frames go to design-head before it lands.
+**In review:** the Parent follow-up, on githost `proposal/projects-ux/3`. Its frames are on `frames/projects-ux`, under
+`projects-ux/parent/`.
+- The board's Display has a Card fields section: goal, project, due, progress, labels and assignees, each on by
+  default and hidden with `hide=`.
+- Lanes by goal leave the goal line off, and lanes by project the project, since the lane's head says it.
+- Nothing is dropped because most cards share it.
 
 **History, for context:** design-head signed the frames, and lead said go. Landing waits on two things: main's typecheck going green
 again (collab-reach's 8fcf62045 pulled the gateway into web's tsc), and the web suite passing on the rebased branch.
