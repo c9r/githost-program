@@ -51,7 +51,7 @@ verifying after a switch.
 | `AUTH_GITHUB_CLIENT_SECRET`, `AUTH_GOOGLE_CLIENT_SECRET`, `AUTH_OIDC_CLIENT_SECRET` | provider secrets | auth | the provider | the code exchange | the provider's |
 | `ADMIN_CLAIM` | one-time token | auth | auth | the first site administrator's claim | until claimed, then deleted |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | API key; HMAC (Stripe's) | auth (Account holds plan and billing) | Stripe; auth | Stripe calls; webhook signatures | Stripe's |
-| `IMAGE_PROXY_KEYS` | HMAC ring | web | web (`/-/img/`) | image-proxy URL MACs, which web signs as it serves rendered Markdown | the MAC's expiry (see "Image proxy") |
+| `IMAGE_PROXY_KEYS` | HMAC ring | web, api, mcp (each signs the image markers in the Markdown it serves, with lib's `signImageMarkers`) | web only (`/-/img/`) | image-proxy URL MACs | the MAC's expiry (see "Image proxy") |
 | `DATA_KEYS` | AEAD wrap ring | repo | repo | CI secrets, the sealed-box key, webhook secrets at rest; the purpose (`ci`, `hook`) goes in the HKDF info and the AAD | until re-wrapped |
 | `VAPID_KEYS` | ECDSA P-256 pair | repo (Inbox delivers push) | push services; web gets the public key as a var | Web Push | the life of every subscription |
 | `ACCEPTANCE_TOKEN` | bearer | api | api | `/acceptance/*` | the instance's (only with `--acceptance`) |
@@ -101,9 +101,15 @@ lifetime. For `DATA_KEYS`, drop it only after a sweep has re-wrapped every value
 are re-wrapped under the first kid whenever they're read.
 
 **Image proxy.** Today's MACs have no expiry, so the key could never be retired. In the target, a URL
-carries an expiry (7 days) inside what it MACs. web signs as it serves, so the cached rendered HTML in
-KV `rendered` holds the upstream URLs, not MACs, and nothing old carries a MAC. Drop an old kid 7 days
-after the switch.
+carries an expiry (7 days) inside what it MACs. web, api and mcp sign as they serve, so the cached rendered
+HTML in KV `rendered` holds unsigned markers, and nothing old carries a MAC. Three Workers sign, so rotation
+has two deploys: add the new kid *second* in all three and deploy, so web verifies it; then move it first
+in all three and deploy. Drop the old kid 7 days after that.
+
+This is the one symmetric key held by more than one Worker, a departure from principle 2 that platform-lead
+accepted (plat-web's proposal). A Worker holding it can mint only image-proxy URLs, and the worst case, an
+image proxied through web, is what any Markdown image in a comment already allows. The verifier is web
+alone, and it holds no other key this ring could open.
 
 **Provider secrets.** Each provider allows two at once (GitHub, Google and most OIDC providers). Add the
 new one at the provider, set it, deploy auth, then revoke the old one at the provider.
@@ -123,8 +129,8 @@ This is the binding-parity test's source. Each Worker also gets the public-key v
 |---|---|---|
 | router | none | none |
 | web | `SERVICE_KEYS` (web), `IMAGE_PROXY_KEYS` | principal; auth, repo issuers; VAPID public key |
-| api | `SERVICE_KEYS` (api), `ACCEPTANCE_TOKEN` | principal; auth, repo issuers (repo: job tokens) |
-| mcp | `SERVICE_KEYS` (mcp) | principal; auth, repo issuers |
+| api | `SERVICE_KEYS` (api), `ACCEPTANCE_TOKEN`, `IMAGE_PROXY_KEYS` | principal; auth, repo issuers (repo: job tokens) |
+| mcp | `SERVICE_KEYS` (mcp), `IMAGE_PROXY_KEYS` | principal; auth, repo issuers |
 | git | `SERVICE_KEYS` (git) | principal; auth, repo issuers (repo: job tokens) |
 | auth | `PRINCIPAL_KEYS`, `SERVICE_KEYS` (auth), `AUTH_SEAL_KEYS`, provider client secrets, `ADMIN_CLAIM`, Stripe's two | the peers' issuers (for the calls they make to it); repo's (its replies, and queue messages if signed) |
 | repo | `SERVICE_KEYS` (repo), `DATA_KEYS`, `VAPID_KEYS` | principal; web, api, mcp, git, auth issuers |
@@ -138,8 +144,9 @@ This is the binding-parity test's source. Each Worker also gets the public-key v
   - **Egress:** becomes engine's service key with purpose `egress`. engine-auth.ts keeps the token shape
     and changes from HMAC to an Ed25519 signature.
   - **Dispatch and runner inbound:** dropped (dispatchtoken.ts, the /internal/ci routes).
-  - **Image proxy:** web's own ring, with an expiry. The engine renderer stops signing: it writes upstream
-    URLs, and web rewrites them to MAC'd proxy URLs as it serves.
+  - **Image proxy:** a ring with an expiry, in web, api and mcp. The engine renderer stops signing: it writes
+    unsigned markers, and whichever front serves the HTML signs them (`signImageMarkers` in lib, plat-web's).
+    Only web verifies.
   - **Claims:** `PRINCIPAL_KEYS` and `SERVICE_KEYS` (plat-record's seal moves to Ed25519).
   - serve.ts's local derivations go with them, and the local serve generates per-Worker keys at start.
 - **AUTH_SECRET:** sign-in, OAuth and the admin claim stay sealed in auth under `AUTH_SEAL_KEYS`. MCP
@@ -161,8 +168,8 @@ These were open in the first draft, and the system design answers them:
   `/acceptance/*` is served by api, and `/-/img/` by web.
 - **Queue consumers:** a queue's consumer runs in the Worker that defines the Domain it writes. It signs
   with that Worker's service key.
-- **Image proxy:** web holds the key and signs (platform-lead to plat-pack). The expiry is this page's
-  proposal.
+- **Image proxy:** web, api and mcp hold the key and sign at serve time; only web verifies
+  (platform-lead, accepting plat-web's proposal). The 7-day expiry is this page's.
 - **Provisioning:** happens in `cf` at deploy, so no Worker holds a Cloudflare token.
 - **Data ring:** one in repo, with purposes, because CI and webhook secrets now have the same holder.
 
