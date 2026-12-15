@@ -240,3 +240,12 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
     - a narrowing between the grant check and addChild (:743) misses the new child, while a revoke doesn't (recordChild starts the cascade);
     - the budget is reserved in the same transaction as the check.
   - **Parity:** A-164, A-165 and A-166 wrongly say "strictly stronger". A-167's reason goes stale with landing 1.
+- **plat-web/60 (`ac57a194e`), full-access tokens: read by rev-authority, passed (2026-12-15).** Waiting for platform-lead to merge.
+  - A person's full token is made only at POST /tokens/full, on the text of a live session no token opened, rechecked with the insert. POST /tokens refuses full: true on any seal. A person's full token isn't rotated; an agent's still is.
+  - This closes "a full token makes another" from mint-tests-1, whose tests are now in plat-web's commit. Ran mint-authority and auth's credential tests: 25/25. plat-web's system check covers a cross-site form (403); not rerun here.
+- **plat-git/null-owner-1 (`d4d5e88b3`): read by rev-authority, passed (2026-12-15).** Waiting to merge. An agent with no owner failed open (no grant, no version); now the seal and can() both refuse it. No service claim acting for an agent's id was found to reach can(). Ran lib claims 43/43, repo can 23/23, auth credential, oauth and session 55/55.
+- **A leaked full token can link a stranger's sign-in (rev-authority, 2026-12-15):** open, sent to platform-lead, plat-web, plat-git and plat-retire. No owner yet. On main too, so it doesn't block /60.
+  - **Cause:** sessionPerson (signin-flow.ts:241) accepts a web session that a token opened, at the start of a link (:550) and at the callback.
+  - **Failure, run in workerd on /60:** the token opens a session and links the thief's GitHub account. The token is revoked (both 401). The thief signs in through GitHub as that person and makes a full token (201). The test was a throwaway and isn't committed.
+  - **Recommended:** linking and unlinking need a session the person signed in to.
+  - **Related, by reading:** a site administrator's token can make a sign-in link for anyone, or restore an identity onto any account. Recommended a signed-in session for links; leave restore for backups, documented.
