@@ -17,6 +17,13 @@ something else. Delivery helps only with the first.
 | Who decided a result? | A commit records the agent and the chain that made it, back to a person. A decision records who committed the answer, and says when it was only reported | A link from a result to the decision behind it, unless someone wrote one |
 | Were they allowed? | Checked at the moment of the act | Anywhere that shows, afterwards, the role or grant it was allowed under |
 
+## The owner's direction: state assumptions (2026-12-15, through lead)
+
+Where agents go wrong it usually isn't a bad decision; it's a sound decision resting on a wrong assumption. So the
+owner wants agents to state what they're assuming. A person can't review every decision, but can spot a false
+assumption at a glance and correct it in a sentence. product-head is finding out, with real agents, whether they can
+notice what they assume, and which assumptions are worth saying. lead's guess is the ones that would change the plan.
+
 ## The open question, before anything is designed
 
 One direction is for work to name the decision it follows, so a decision's page can show who opened it and what
@@ -34,3 +41,6 @@ Add to these: what was decided, who missed or ignored it, how it was noticed, an
    an account there now". So this was the second failure, not the first. lead noticed by reading the status page
    and the messages, before code was built on it. No limit could have refused it. What showed it was the new
    rule being written where someone who knew the decision would read it.
+   **Seen as an assumption:** "once the owner has an account there, its rows must survive every change". Put as one
+   line in the status page that day, the owner or lead could have corrected it before three agents were told. It
+   felt like knowledge when I wrote it, which is lead's worry about this whole idea.

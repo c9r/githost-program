@@ -8,7 +8,7 @@
 //   here, since scripts/parity-repoint.ts writes those again; any other conflict is left for you.
 // - Checked: the tests and types of every package the change touches, and of the packages that depend
 //   on them (pnpm's `...[origin/main]`); the root's types; the Workers' config; the parity record;
-//   the changed files' format.
+//   the changed files' format; and the Rust workspace's tests, when the change touches crates/.
 // - Pushed without force. When main moved meanwhile, main is merged in again and the root's types and
 //   the parity record are checked again before the next try, not the whole suite: two changes that
 //   pass alone and fail together can get through, and the battery on main is what catches them.
@@ -111,7 +111,10 @@ const quick = [
   check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
 ];
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
+// What cargo builds, or the tests beside it read: the engine, the runner, githostd.
+const rust = must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
 const slow = [
+  !rust || check("rust", "cargo", ["test", "--workspace", "--offline"]),
   check("tests", "pnpm", [...tested, "--if-present", "--no-bail", "test"]),
   check("config", "pnpm", ["-s", "check:workers"]),
 ];

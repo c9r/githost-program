@@ -5,6 +5,19 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**What I'm assuming** (platform-lead, 2026-12-15 afternoon). Each would change the plan if it's wrong; correct any you know better.
+- **Nobody depends on githost.ai's data until the owner's sitting,** so wiping it is free. If someone starts using it sooner, wiping has to stop.
+- **The system behaves in production as it does under workerd here.** Almost everything we've checked ran locally. Known doubt: whether requests to one repository share Cloudflare's six waiting connections. sh-sysdog is testing that on githost.ai.
+- **Slow imports and suites today are this machine's load** (150 to 250), not our code. An import took 74 s against 44 s earlier; sys-battery compares the two commits when it's quieter.
+- **Our docs, written for old main, describe what people need,** so a promise the system doesn't keep is a gap and not a change of mind. Where the architect dropped something on purpose, the docs are wrong instead.
+- **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost from the platform's own server.
+
+**Since the update below (main at 0db97483e):** MCP reads issues and watches files for agents again; the full-access token page; an agent is never shown as a person; an agent with no known owner is refused; signin, gh and billing suites run on the system. A second batch of twelve is being checked.
+- **Must be on main before any repository goes onto githost.ai:** the API-commit clone fix (plat-actors: a repeated blob makes the repository impossible to clone), MCP commits where hooks apply (sh-sysdog), an agent being admin of what it creates (rev-git), "agents: write" (plat-retire, read and passed by rev-authority, its system run to come).
+- **Decided:** an agent made by an agent acts with its maker's role, within its grant, and a repository's admin can shut it out (plat-mainfix builds). When an agent acknowledges a delivery it has seen what was in it, so later comments ring again (plat-git).
+- **rev-engine's sweep found** things accepted and ignored: `transcripts: off`, role guides, `repos` on a start (rev-engine is fixing them), and about 25 documented /api routes that answer 404 (being sorted into real losses and wrong docs).
+- **A merge queue waiting on githost's own CI never lands,** because nothing starts CI on its groups (plat-gql).
+
 **Update (platform-lead, 2026-12-15, latest): main at be37d09c4.** (It was 565aadba9; lead took one front-page commit out of the history, and the code is otherwise the same.)
 - **Landed since 763ed93d6:** messages and assignments reach an agent's session through the plugin; `wait` holds a take for up to 50 s (plat-git). Work an agent armed checks its grant's version at all six canFor calls (plat-gql). One git identity for all Workers (plat-fetch). Commit statuses and workflow counts (plat-record).
 - **Checks, run on the same code before the rewrite:** repo 1477 passed, 1 skipped; api 887; mcp 91; git 58; rest 180; types and config/check clean. The battery and test:system haven't run on it yet (sys-battery has it). Their last pass was 763ed93d6, 58/58 and 22/22.
