@@ -103,7 +103,9 @@ Ranked by harm. Each entry gives its owner and the outcome.
   1 KB commit is refused with "would add 100 MB". Each push holds its 100 MB until commit, or for up
   to 10 minutes if it dies. So at 500 MB used, only about 6 concurrent pushes are admitted, and the
   rest get a 403.
-- **Outcome:** sent 2026-12-15; awaiting plat-d1.
+- **Outcome:** fixed on proposal/plat-d1/push-reserve-1 (87595b9c9). git sends the declared
+  length; repo reserves min(declared, 100 MiB), or 16 MiB for a chunked push. I read it and it
+  looks right; not merged yet.
 
 ### 2. MEDIUM-HIGH: a shed anonymous clone of a public repo gets a 401 (owner: plat-d1; plat-retire passed it on, since plat-d1 wrote those lines)
 
@@ -124,7 +126,8 @@ Ranked by harm. Each entry gives its owner and the outcome.
 - **Failure:** a command list that passes git's cap fails repo's. repo answers 400 contract, which
   git rethrows, and the client sees HTTP 500. `git push --tags` or `--mirror` on a tag-heavy project
   reaches this.
-- **Outcome:** sent 2026-12-15; awaiting plat-d1.
+- **Outcome:** fixed in 87595b9c9. repo's frame cap is now 2 MiB. plat-d1 also found that the split
+  system had no cap on ref updates per push, and added one: repo refuses more than 5,000.
 
 ### 4. MEDIUM-LOW: a slow push can never succeed, and is told to push again (owner: plat-d1)
 
@@ -132,7 +135,13 @@ Ranked by harm. Each entry gives its owner and the outcome.
 - **Cause:** the 10 minutes include the client's upload, because the pack streams through the engine.
 - **Failure:** a 100 MB push below about 1.4 Mbit/s always expires. The client is told "push
   again", which fails the same way.
-- **Outcome:** sent 2026-12-15; awaiting plat-d1.
+- **Outcome:** reopened. 87595b9c9 sizes the window, and the grant's ttl with it, at 256 kbit/s:
+  53 min for a chunked push.
+- **Regression in that fix:** the engine refuses any non-job grant that expires more than 10 minutes
+  out (`apps/engine/src/grants.ts:91-97`, CALL_GRANT_MS). Every chunked push (any pack over git's
+  1 MiB postBuffer) and every declared push over about 19 MB would get a 401 from the engine, which
+  the client sees as a 500.
+- Sent back to plat-d1 on 2026-12-15, asking that it not merge as it stands.
 
 ### Noted, low (not sent yet)
 
