@@ -4,7 +4,7 @@
 
 *collab-watches-port, 2026-12-15.*
 
-- **Watches, stage 1:** proposed on githost `proposal/collab-port/watches-1`, off project/platform with it merged in, for plat-actors' review. The full apps/repo suite passed before the merge (787 passed, 1 skipped); the merged tree's run is noted below once it finishes.
+- **Watches, stage 1:** proposed on githost `proposal/collab-port/watches-1` @ 2b9781a18, off project/platform with its tip merged in. plat-actors is reviewing it, and plat-git the Inbox part. Full apps/repo suite on the merged tree: 835 passed, 1 skipped. rest: 82 passed. Root typecheck is clean.
 - **Overlap, stage 2:** not started. collab-lead funds about $15 more once watches is proposed. Design is below.
 - **Owed before the switch.** These are features on main today, deferred here, not dropped (collab-lead):
   - **The push's `remote:` overlap lines.** These matter most, because agents read them at push time. plat-actors named the place: a `messages: string[]` on git-receive's report, written as side-band 2 before report-status. Tell plat-actors when work on it starts.
