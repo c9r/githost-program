@@ -229,6 +229,11 @@ if (flags.has("--end")) {
   }
   process.exit(bad === 0 ? 0 : 1);
 }
+if (all.length === 0) {
+  // A wrong folder would otherwise pass for an enrollment with nothing left to do.
+  console.error(`enroll: no agent in ${agentsDir}: --all takes each folder that holds a program clone`);
+  process.exit(1);
+}
 let failed = 0;
 const counts = { kept: 0, made: 0, new: 0, skipped: 0 };
 for (const n of all) {
