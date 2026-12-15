@@ -110,6 +110,8 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   verify.
 - plat-web/18 (c3e6f8ec1, proposed): @githost/rest/bodies, Markdown bodies to HTML for every
   front in at most 3 calls (link facts, the directory batch, one /code markdown render).
+- plat-web/19 (582e438ca, proposed, on 18 plus plat-fetch's agent-names): bodies link owned agents'
+  `@owner/name` (and the owner's bare `@name`) through the directory's agents index, in the same batch.
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
@@ -263,3 +265,5 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   Deps (plat-fetch may move them in). Waiting: the directory agents index (plat-fetch), for agent
   mentions. collab-port/2 now carries cross-ref sources, handedFrom, auto_merge_refused, and queue
   removal codes. Agent names (platform-lead): directory `agents` display index, written by auth only.
+- 2026-12-15: for ids elsewhere in web (timelines, reviewers, assignees), plat-fetch's
+  `namedByIds(r, ids)` gives {accounts, agents} in one batch (display only).
