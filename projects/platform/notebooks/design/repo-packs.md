@@ -96,26 +96,24 @@ invocation makes.
 | Route | Purpose | Accepts | Calls |
 |---|---|---|---|
 | `POST /git/refs` | Advertise refs (v0 `info/refs`, v2 `ls-refs`). For receive-pack it also prewarms the engine, at most once a minute. | git, for a principal or a job token's subject (read, or write for receive-pack) | ≤ 1 (warm) |
-| `POST /git/fetch` `{wants, haves, shallow, deepen, filter, tags, protocol}` | Authorize and plan: stream (keys that concatenate to the answer) or engine. Returns the plan with a `fetch` grant, or git's own `ERR` text when refused. | git, for a principal (read) | 0 |
+| `POST /git/fetch` `{wants, haves, shallow, deepen, filter, tags, protocol}` | Authorize and plan: stream (keys that concatenate to the answer) or engine. Returns the plan with a `fetch` grant, or git's own `ERR` text when refused. | RepoService's `/git/fetch`, for git's principal (read) | 0 |
 | `POST /git/receive` (streamed body) | Authorize, forward the body to EngineDomain receive-pack, check ref names and kinds, then CAS and insert the pack in one `transactionSync`. Returns report-status data. | git, for a principal (write; path grants) | ≤ 3: engine 1, Account admission 1 with plans, the Loader for push hooks (plat-md's count) |
 | `POST /packs/grant` `{purpose, read?}` | A `code` grant for engine code reads (tree, blob, blame, diff, archive, search). | api, mcp, web, ci, for a principal (read) | 0 |
 | `POST /packs/imports` and `…/:id/complete` | Start an import upload (EngineService) and finish it: the engine import, then CAS. | api, for a principal (write) | 1; ≤ 3 |
 | `POST /packs/jobs/:job_id` `{result}` | A Container job's report, delivered by repo's `githost-pack-jobs` consumer. It records the result in the job row and enqueues `packs/swap`. | repo's own queue consumer (the binding authenticates it); the `job_id` rechecked against `pack_jobs` | 0 |
 
 Typed client (`packs-client.ts`): `refs`, `fetchPlan`, `receive`, `grant`, `importStart`,
-`importComplete`, `jobReport`. Callers are git (the first three), api and mcp (`grant`, imports), web
+`importComplete`, `jobReport`. Callers are git (`refs`, `receive`), RepoService (`fetchPlan`), api and mcp (`grant`, imports), web
 (`grant`), and repo's own queue consumer (`jobReport`).
 
 ### RepoService routes (repo Worker, service scope: stateless pass-through to engine)
 
 | Route | Purpose | Accepts | Calls |
 |---|---|---|---|
-| `POST /packs/stream` `{grant}` | A streamed clone or fetch: EngineService `concat`, streamed back untouched | a `fetch` grant, used by git | 1 |
-| `POST /packs/upload-pack` (framed body) | An engine fetch: EngineDomain upload-pack | a `fetch` grant, used by git | 1 |
-| `GET /packs/tmp/:key` | The engine-built pack, then its delete (in EngineService) | a `fetch` grant, used by git | 1 |
+| `POST /git/fetch` (framed: a JSON head of the parsed negotiation, then the client's upload-pack request bytes) | The whole fetch, for git: RepoDomain `/git/fetch` (plan and grant), then EngineService `concat`, or EngineDomain upload-pack and EngineService `tmp`, piped back as NDJSON head lines (`{error}`, `{stream: {acks, ready, shallowInfo}}` or `{engine: {lines, sideband}}` and the engine's git-encoded lines, `{progress}`, `{pack: true}`) and the raw pack. The grant never leaves repo's invocation. | git, for a principal (system-design's clone table; settled with plat-d1, 2026-12-14) | ≤ 3 |
 | `POST /code/:action` `{grant, …}` | Code reads: EngineDomain `code` | a `code` grant, used by api, mcp, web | 1 |
 
-These check the grant themselves (issuer repo, purpose, expiry) before passing it on, so a surface can't use RepoService to reach the engine without one.
+`/code/:action` checks the grant itself (issuer repo, purpose, expiry) before passing it on, so a surface can't use RepoService to reach the engine without one. `/git/fetch` gets its grant from the Repo DO in the same invocation, so git holds no pack authority.
 
 ### Messages (actor queue, prefix `packs/`)
 
@@ -253,14 +251,14 @@ It's lead's item 3, second half, and the shape is open question 4.
 Subrequests are per invocation. Cold engine refills come on top.
 
 - **Clone, streamed** (no overlap, ≤ 8 packs):
-  - git: auth 1 + `fetch` 1 + RepoService `stream` 1 = 3;
-  - RepoService: EngineService `concat` 1;
+  - git: auth 1 + RepoService `fetch` 1 = 2;
+  - RepoService: RepoDomain `/git/fetch` 1 + EngineService `concat` 1;
   - EngineService: ≤ 8 R2 gets.
   - Today: Account 1 + Repo 2 + up to 8 R2 gets, all in one Worker invocation.
 - **Fetch, incremental streamed:** as a clone, with the plan from cuts (`planStream`).
 - **Fetch through the engine:**
-  - git: auth 1 + `fetch` 1 + RepoService `upload-pack` 1 + `tmp` 1 = 4;
-  - RepoService: 1 each (EngineDomain; EngineService `tmp`);
+  - git: auth 1 + RepoService `fetch` 1 = 2;
+  - RepoService: RepoDomain `/git/fetch` 1 + EngineDomain upload-pack 1 + EngineService `tmp` 1 = 3;
   - EngineService: 2;
   - the Container's egress: one put, or the parts of a multipart upload, each its own invocation.
 - **Push:**
