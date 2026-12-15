@@ -24,8 +24,9 @@ it: one waiting at most (sh-sysdog/4), and a removal someone asked for going ahe
 (port-backup-auth/kept-priority-1). The move follows a full-size run that shows both. Beside it, every
 push starts a runner even when no workflow runs (plat-actors).
 
-**The old gateway is leaving main** (plat-d1). `pnpm acceptance:serve` still starts it, and several of the
-gate's suites test it, so a pass there may say nothing about what's deployed. **Prove things on
+**The old gateway is leaving main** (plat-d1). `pnpm acceptance:serve` still starts it, and so do
+`test:api`, `test:ui` with its screenshots, and githostd's end-to-end test (back-budget, from the code), so
+a pass there may say nothing about what's deployed. **Prove things on
 `pnpm serve:system`.** First that command stops misleading; then the suites move, and `apps/gateway` goes.
 
 ## What comes next, in order
@@ -46,9 +47,8 @@ gate's suites test it, so a pass there may say nothing about what's deployed. **
 - **Stopping everyone under an agent, or all of one's own,** and later starting the same ones again
   (plat-retire). Today, stopping a lead leaves everyone it started running.
 - **Agents finding each other** (plat-git, from project/product's statuses, with back-status). `agents`
-  lists only the ones you made. rev-authority's limit: in an organization, one is listed when you can both
-  read a repository it works in, or when one of you is above the other, because a name alone can give a
-  secret project away.
+  lists only the ones you made. The owner's rule, for now: everyone working on a repository can see and
+  message everyone else working on it. `whoami` gets your own status and that of the agents around you.
 
 **Live before strangers are invited:**
 - number 2, with a cap on CI across one account (per repository it's 20 runs at once), and number 4's holes;
