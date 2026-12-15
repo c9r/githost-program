@@ -238,7 +238,7 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - /36: a column top that only moved to a new path tells no one `next`.
     - /37: promote takes a base, and a changed issue is a 409. The web form sends it.
     - /38: collab-lead's parent rule. The link from the file is tried first, else the same path from the repository's top. A parent in neither place is shown as written. Both candidates are stored (record 0010) and settled after every pass and noted write, so children, the board, the list and goal_closed all follow the parent in use.
-  - **On githost main, the parent rule is read-time only** (d502a3fcc). The owner rules out new columns in the old Repo DO, so children and rollups there still follow the link from the file. proposal/collab-port/main-parent-2 updates the web check that expected the joined path.
+  - **On githost main, the parent rule is read-time only** (d502a3fcc). The owner rules out new columns in the old Repo DO, so children and rollups there still follow the link from the file. main-parent-2 (on main as bb6311606) updates the web check that expected the joined path. When you run that check alone, include the sign-in check (`WEB_ONLY="sign-in with a human,a project's board"`). Without it the browser stays signed out, and the private repository answers 404.
   - **/39, in review:** GET /pulls/:n carries `queueEntry`, the whole queue entry, for web-collab's merge box.
   - **Lessons:**
     - A test that calls compute itself can't see that nothing arms compute in production.
@@ -246,7 +246,7 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - A type-only import still makes tsc compile the module for every importer.
     - lib/migrate refuses a gap, so of two proposals wanting the same migration number, whichever lands second renumbers.
   - **Handed to collab-watches-port:** goal_closed and `next`, the Home decisions feed, and the feed payloads.
-  - **Left (mine):** nothing queued beyond /39 and main-parent-2.
+  - **Left (mine):** nothing queued beyond /39.
     - The merge queue entry's title and author (web-collab, to confirm still wanted).
     - An org owner reads as "collaborator" in closes #n.
     - Column renames have no test yet for sub-project schemas.
