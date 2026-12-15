@@ -207,3 +207,24 @@ packs that overlap it. To confirm it's live overlap, list `packs` and `garbage` 
 **Production (sh-cfdeploy).**
 - A shallow clone of program takes 136 s cold and 47 s on a warm engine. The cold engine
   filling its packs dominates, not CPU.
+
+**v0.10.8 tagged (c61339cdc), the hooks walk (/29), the engine ports (/28).** (plat-mainfix, 2026-12-15)
+- v0.10.8 = v0.10.7 + the reachability check + plat-pack/89 + the fetch-hole fix + the
+  kept-tips test fix. The whole forks shard passed 21/21 on it.
+- The 32 s deletion push was the push-hooks walk (/29, merged to main as f8a93232a).
+  - githost/program's noHomePaths matches `**` with content and partial. Past its 1,000-path
+    cap the walk still read every directory (up to BUDGET, 20,000 trees) just to learn which
+    matchers lost paths, and it read every deletion's text.
+  - Now, past the cap, only matchers not yet cut are matched and steer the walk. It stops once
+    all are cut. Unmatched deletions kept for renames are bounded at PATHS × 4. A deletion's
+    text is never read.
+  - A narrow non-partial hook untouched by a big push stays uncut. Cutting every matcher at the
+    cap would make it refuse unrelated pushes.
+  - Test: 2,000 deletions read 53 trees (102 before). The hooks shard passes 28/28, with a new
+    case for a deletion seen as its path and oldOid.
+- Engine ports to project/platform (/28, merged):
+  - Picked: trees 7 MB, header-sized reads, leftover sweep, cached-pack retirement, egress
+    timeouts, slow reader, drain.
+  - Conflicts were mechanical: platform's `authed` calls now go through `gateway_http()`.
+  - Skipped 65fe8252a (main's one diff budget): platform already has its own `held` budget with
+    Load diff, and porting main's would add a second mechanism.
