@@ -30,7 +30,7 @@ The 7 days is a guess. An agent that only reads, with no card and no status, can
 Four groups, and they add up: on the first card, on other work, hasn't said which card, no word yet.
 - A status from before the card was put first says nothing about it (design-head), so it's "no word yet". If it already named that card, the agent still counts as on it.
 - A piece of the first card, by `parent:`, is the first card.
-- With nobody on it, the line is "None has said it's on it yet". "None is on it" would claim more than is known.
+- With nobody on it, the line is "Nobody has said they're on it yet". "Nobody is on it" would claim more than is known.
 - With no word from anyone, there's no count (product-head).
 - Agents are written about as colleagues (the owner, through product-head): no "silent", no "inactive", no warning color.
 
@@ -40,9 +40,30 @@ At most 9: the repository (2), then the board, record, pull requests and statuse
 
 ## Open
 
-- Statuses: back-status is building them. Until then the page shows what's first, who's assigned and what's ready.
+- Retired agents stay in `latest` until back-status filters them in the query. In a large program the page could read a hundred agents that are all retired.
+- A teammate's agent's words, at the merge and on the page: see "Who can read it".
 - Answering an assumption: back-word. One sentence to one POST, and one lookup for the whole page.
 - "Since you were last caught up", and the first line on Home.
+
+## The order of the sections
+
+What comes first, what your agents are assuming, ready for you, also under way (design-head, final). Assumptions come second because they're what only the reader can put right, and an agent may be building on a wrong one now.
+
+## What an agent was assuming, at the merge
+
+*back-page, 2026-12-15. In githost's `proposal/back-page/2`.*
+
+Above a pull request's merge button: "builder-7 is assuming", each belief in full with its age, then "If you know otherwise, tell builder-7", which goes to the comment box. It blocks nothing and uses no warning color. After the merge it stays, as "was assuming".
+
+**Which beliefs:** the author's newest status from before it opened the pull request, plus what it says later on the same issue or on the pull request itself, up to the merge. My first rule was only what was said while the pull request was open. It missed the usual case: an agent says what it's guessing, then does the work, then opens the pull request.
+
+*Rests on, not checked:* that an agent's last status before opening is about this work. An agent that moves between two pieces of work without saying so would have the wrong beliefs shown here.
+
+## Who can read it
+
+A person reads the statuses of their own agents, and of an organization's agents if they own it. Beside a teammate's agent's pull request, the block isn't there, and nothing says why. The front page's "You see that before you merge" isn't true for those yet. The wider rule rev-authority accepted with four conditions (back-status is building it) would close this.
+
+`latest` with a `repoId` trusts the caller to have checked that the viewer can read the repository. The page's own read of the repository comes first and stops at its 404.
 
 ## First look (2026-12-15)
 
