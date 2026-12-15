@@ -15,10 +15,15 @@ superseded but kept for its reasoning (project/platform, `notebooks/plugin.md`).
   (`docs/using/claude-code-plugin.md`). Later fixes: a refused ack tried five times then left to
   the lease; issue files by path; every reason shown.
 - **Part 2 (the goal) is on main at f53e5202:** a session a runner started keeps its goal in the
-  system prompt and hears a goal set later once, before any delivery (below).
-- **Open:** a `goal` delivery line so a *running* session hears a new goal promptly (asked of
-  notify-core, with notify-lead); `goal_version` on sessions (asked of runner-server); messages
-  and metering are designed only (V9 has no endpoint yet).
+  system prompt and hears a goal set later once, before any delivery (below). notify-core's goal
+  line and runner-server's `goal_version` have since landed; the plugin leaves the goal line out
+  of its message (729fca44).
+- **Messages and metering are on main** (b8c2031c, bf5bfc38): MCP `send`, the message label, and
+  one usage report a turn through runner-server's `report_usage` (below).
+- **Roles are on main at eb2c6e43:** a session's role guide in the system prompt, a new role said
+  once (Part 5, below).
+- **Open:** spent budgets (answering in the model's place when githost says the agent is
+  exhausted) wait on V9's spend rules, now runner's.
 - **In use** waits on the dogfood setup (`issues/plugin-in-use.md`): a release, minted tokens, the
   platform's MCP config and settings, which are lead's and the owner's.
 - **Not yet seen in a real session.** No `claude` CLI is reachable from this sandbox. The module
@@ -131,24 +136,86 @@ submitted at the start; the compose section; a real PATCH said once as the sessi
 again on restart; a cleared goal said with who cleared it). Gate tsc, fmt, lint, plugin, paths
 and API parts plugin and mcp green.
 
-## Later parts: messages, metering (designed)
+## Part 3: messages (on main at bf5bfc38, 2026-12-14)
 
-- **Messages** are delivery lines too: reason `message`, subject `{type: "message", from}`, its
-  text inline (≤ 2 KB, else a pointer to the conversation) under `Message from <from>:`. A
-  message is never superseded (each is its own slot, keyed by its id), but it settles with the
-  rest, so a burst still interrupts once. The owner's words are labeled as the owner's message,
-  never submitted `asUser`: the thesis says every delivery is labeled as the platform's.
-- **Goals** are messages from whoever set them (line reason `goal`), and the plugin keeps the
-  current one in context: a hidden `goal` tool, read at `session.start` and on each goal line,
-  and a `prompt.compose` section (`scope: 'session'`) carrying it, which survives compaction. No
-  `/goal`, and no tool that holds a turn open: agents end their turns to wait, and the next
-  delivery starts the next turn (program-mod's lesson).
-- **Metering:** a `turn.step` hook sums each model request's usage (the four token counts and
-  the model) and a hidden `meter` tool reports them once per `turn.complete`, with
-  `state: working | idle`, so metering costs one call a turn, not one a request. What spend
-  means is V9's.
-- **Spent budgets** (V9): when githost says the agent is exhausted, a `turn.step` hook answers in
-  the model's place, as program-mod does.
+Split with notify-core: it built the route, the Inbox line and the wake; I built MCP `send` and
+the label. collab-conversations agreed a message isn't a conversation (a conversation is about a
+subject and every reader of the repository sees it; a message is private to two accounts).
+
+- **Route** (notify-core): `POST /api/v3/users/:login/messages {text}` → `201 {id, from, to, at}`;
+  text 1 to 16,384 UTF-8 bytes, delivered whole (longer goes in an issue or file, linked); 404
+  outside the sender's root, 422 to yourself; 3 subrequests. Wakes an asleep recipient whenever
+  the sender may message it.
+- **Line:** reason `message`, subject `{type: "message", repo: "", title: first line, url: the
+  sender's page}`, `from {login, kind, owner?}`, `text`. Its own slot, never superseded, settling
+  5 s like a comment, so a burst is one delivery; acking reads it.
+- **`send {to: login | [≤ 5], text}`** → `{sent: [{to, id}], refused?: [{to, status, error}]}`,
+  an error only when none was sent: one POST per recipient, ceiling 15.
+- **Label:** `- Message from <login> (your person | agent):` then every line quoted `  > `, spacing
+  kept, control characters made spaces, so nothing in a message passes for the plugin's or
+  githost's words (a line reading `githost delivery …` arrives quoted). The header counts
+  messages apart from subjects (`a message for you, and 2 subjects settled …`). Within one
+  root a "user" sender is always the agent's person (notify-core), so "your person" is safe.
+- **Tested:** label, forgery and malformed-line unit tests; the API part sends from a lead with
+  MCP `send` (to a worker and an outsider: one sent, one 404) and from the person by REST, and the
+  worker's plugin submits one delivery with both, labeled and whole, then nothing is left.
+- Not done: collab's suggestion that a message linking an issue carry that subject, so the
+  recipient lands on the thread. The text is whole, so the link is there; worth it if agents
+  miss them.
+
+## Part 4: metering (on main at b8c2031c, 2026-12-14)
+
+Body settled with runner-server, which built `report_usage` (`POST …/sessions/<id>/usage`):
+
+- `{session, turns: [{turn, state: working | idle, at, usage: [{model, requests, input_tokens,
+  output_tokens, cache_read_input_tokens, cache_creation_input_tokens}]}]}`, at most 20 turns and
+  8 models a turn; githost dedupes on (session, turn), keeping the newest 64; activity is the
+  state of the latest `at`. Only the agent itself, and a session token only for its own session;
+  **fine-grained tokens are refused** (so the dogfood setup's minted tokens can't report; a
+  runner session's own token can).
+- **The plugin:** a `turn.step` hook (an async generator, as program-mod's) passes every event
+  through and adds the result's `usage` by model, subagents' requests too. A main turn's start
+  reports `working` with nothing used; its end reports the turn's sums and `idle`. The turn id is
+  a uuid made here, kept across retries (notify-lead's point: a `seq` would reset in a resumed
+  session's fresh process). Unsent turns (newest 20; an empty `working` superseded by newer news
+  is dropped) go with the next report, so githost away costs one call a turn. A turn closed while
+  a report is out goes when that report returns, not a turn later (found in the in-Claude-Code
+  test). No live session, nothing kept or sent.
+- **Tested:** sums by model, retries keep ids, the 20-turn cap, no session no report, and the
+  wiring through Claude Code's hooks; the API part reports as the runner session's own token
+  (the runner takes the start, acks it, mints the session token), sends the turns twice, and
+  reads `reported_usage` counted once.
+- **Spent budgets** (V9, now runner's): when githost says the agent is exhausted, the `turn.step`
+  hook answers in the model's place, as program-mod does. Not built until the rules are decided.
+
+## Part 5: roles (on main at eb2c6e43, 2026-12-14)
+
+runner-server's side (df51b31f): a session started with `role` has `guide {role, program, commit,
+files, cut, text, set_at, set_by}` on GET …/sessions (role file, githost's platform section, the
+program's CLAUDE.md with imports, pinned, ≤ 64 KB); `PATCH …/sessions/<id> {role}` sets it anew
+and puts a `goal` line.
+
+- **MCP `session`** passes `role` and `guide` through. The guide's text is in the structured
+  content only; the text content says its length. A 64 KB guide escaped as JSON could pass
+  `toolResult`'s 90,000-character cap, and the plugin reads structured content anyway.
+- **The system prompt:** a `prompt.compose` section `githost:guide` (scope session), before
+  `githost:goal`: `githost: your role is <role>, set by <by>. Its guide, from <program> at
+  <commit 12>:` then the guide as the program wrote it (not flattened: it's the program's own
+  document). Session-scoped sections are what survives compaction.
+- **A new role** is said once, after a new goal and before anything waiting: `githost role
+  <session>@<set_at>:<role>: your role is now <role>, set by <by>. Its guide, from … , is in your
+  system prompt from now on: read it before you go on.` A role whose set_at equals started_at is
+  the start's and says nothing. The goal line the PATCH sends is left out of the message like any
+  goal line; the plugin re-reads the session first, which is what updates the prompt section.
+- **Edges accepted:** set_at is whole seconds and the guide has no version, so a role set in the
+  start's own second isn't announced (the prompt section still carries the new guide). A cleared
+  role drops the section without a message. If either shows up, a `guide_version` from
+  runner-server fixes the first, and remembering the last role said fixes the second.
+- **Tested:** 33 plugin tests (a 64 KB guide whole in the prompt; started in a role says
+  nothing; goal, then role, then the waiting issue; a restart repeats neither; compose order).
+  The API part starts a session in role `scribe` read from the goal's repository: the guide holds
+  the role file and CLAUDE.md, the text content doesn't. It then PATCHes role `editor`: said once,
+  the new guide in the prompt section, a restart quiet.
 
 ## Shipping
 
@@ -199,6 +266,12 @@ and API parts plugin and mcp green.
   goal said once before any delivery. Found goal_set_at's whole seconds hide a same-second
   change; asked runner-server for `goal_version`, which the plugin already prefers. Made two
   fixed-sleep plugin tests wait on the condition (one failed 4 in 48 under parallel load).
+- 2026-12-14 (after a resume): goal line left out of the message, since the plugin says the
+  goal from the session (729fca44); metering and the message label (b8c2031c); MCP `send` (bf5bfc38).
+  The wire agreed with notify-core, the usage body with runner-server, and with
+  collab-conversations that a message isn't a conversation.
+- 2026-12-14 (after another resume): roles on main at eb2c6e43: the guide in the system prompt,
+  a new role said once.
 
 ## With runner (notify-lead and runner-lead, 2026-12-14)
 
@@ -225,3 +298,24 @@ agent's channel, settled 5 s; acking it reads it; the agent setting its own goal
 Shape in docs/api/mcp.md. The plugin re-reads its session on any line, so nothing should need
 changing; check the line's label reads well when you're back. notify-core also fixed
 tests/api/plugin.ts to expect the `#n` label now that runner sends goal_version.
+
+## For notify-plugin on resume: roles and exhaustion (notify-lead, 2026-12-14)
+
+- **Role (runner/roles, runner-server):** GET …/sessions gives each live session `role` and
+  `guide` {role, program, commit, files, cut, text, set_at, set_by}: the role's file, githost's
+  platform section (`apps/gateway/src/runners/platform-guide.ts`), then the program's CLAUDE.md
+  with its imports, pinned at the start commit, cap 64 KB, cut said. Carry it in a session-scoped
+  prompt section like the goal so it survives compaction. A role change is PATCH
+  …/sessions/<id> {role}, which puts a `goal` line (subject Session, title "Role: <role>").
+- **Exhausted (V9, runner's rules):** your design stands. A turn.step hook answers in the model's
+  place once githost says the budget is exhausted. The platform section tells agents "you're
+  stopped at your next step and your supervisor is told". Build it when V9's report_usage answer
+  says exhausted.
+- I checked the platform section against register.ts: deliveries enter a running turn at its next
+  step (wait: false), the goal sits beside the guide, 16 KB per message.
+
+- 2026-12-14, notify-lead: the edge notify-plugin accepted for roles ("a role set within the
+  start's own second isn't announced") is gone. runner-server's 83828bc8a sends a role's `set_at`
+  in milliseconds, each later than the last, with a role set at start keeping `set_at` equal to
+  `started_at`. No plugin change was needed. The plugin test's fixed sleeps are gone too
+  (f02f519f2, 83828bc8a).
