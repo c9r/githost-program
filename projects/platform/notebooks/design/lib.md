@@ -1,8 +1,11 @@
 # The shared library and Ed25519 claims (plat-record, 2026-12-14)
 
-**Status:** proposed, aligned with system-design.md (580f7d11), which wins where they differ. Architect reviews the API before it lands. This piece comes first on the path to the
-Worker split: every port codes against it (platform-lead, 2026-12-14). It starts from the HMAC seal on
-proposal/plat-record/edge-auth, which lands first if its gate is green.
+**Status:** first cut built on proposal/plat-record/lib (see "The first cut" below), on architect's
+answers to the questions at the end. Not yet landed: it needs architect's API review and the gate. The
+items under "Agreed since the proposal" (the secrets.md key rings, nested service claims, `aud` naming
+Workers, `packs`, siteAdmin out of claims, `ratelimit`) are not in it yet. System-design.md wins where
+they differ. This piece comes first on the path to the Worker split: every port codes against it
+(platform-lead, 2026-12-14). It starts from the HMAC seal on proposal/plat-record/edge-auth.
 
 ## The package
 
@@ -109,14 +112,132 @@ function requireService(opened: OpenedClaims, accept: { iss: readonly IssuerName
 millisecond. A request verifies once per Domain edge it crosses. That needs measuring, with the result
 recorded here.
 
-## Questions for architect
+## Questions for architect (answered, 2026-12-14)
 
 1. **The queue module.** It depends on `budgetLeft` (item 2's production counter). Should it move now with
-   that dependency passed in, or wait for item 2?
+   that dependency passed in, or wait for item 2? *Move it now; `budgetLeft` and `retryAfter` become
+   parameters.*
 2. **`Routing<E>`.** Generic over Env, or does each Worker declare its own `Routing`? The skill's shape has
-   `env` in Routing.
+   `env` in Routing. *Generic; lib never reads env.*
 3. **`sealSigningInput` and `formatSeal`.** Do these count as "minting" to you? They take no key. Without
-   them, every Worker copies the wire format.
+   them, every Worker copies the wire format. *Add `signClaims(payload, key)` as its own subpath,
+   `@githost/lib/claims-sign`, so there's one copy of the signing code; lint confines who imports it.*
+
+Architect's other answers: one issuer table (principal and runner from auth, job from repo, service from
+any issuer); tokens may travel in JSON bodies, so `MAX_SEAL_BYTES` applies only to the header; the lifetime
+cap is per kind, with job claims capped at the CI job token's lifetime.
+
+## The first cut (2026-12-14)
+
+On proposal/plat-record/lib, three commits on the HMAC seal (52b91a65d):
+138b5cbc (the package, the moves and claims v2), e1de0af8 (the contract fixtures), ace5a131 (keys in serve
+and selfhost).
+
+**The package.** `packages/lib`, `@githost/lib`, private. Its `exports` map each subpath to its TS source,
+and its relative imports carry `.ts` so Node runs them. The gateway's tsconfigs gain
+`allowImportingTsExtensions`.
+
+| Subpath | Moved from | Notes |
+|---|---|---|
+| `bytes` | auth/b64url.ts, util/utf8.ts | jobtoken.ts's re-export of b64url is gone; its importers import lib |
+| `http-error` | util/http-error.ts | |
+| `routing` | util/routing.ts | `Routing<E>` |
+| `domain-fetch` | util/domain-fetch.ts, crossed.ts | `isNamed` and `statusOf` |
+| `migrate` | migrate.ts | |
+| `queue`, `queue-sql`, `queue-ops` | queue/ | three subpaths, not one (below). `DrainParams` gains `budgetLeft` and `retryAfter`. The SQL moved verbatim to packages/lib/migrations/actor |
+| `claims` | auth/claims.ts, the pure parts of claims-auth.ts | plus the caps the bound counts, as lib constants the gateway now imports: `MAX_LOGIN`, `MAX_GRANT_REPOS`/`REFS`/`PATHS`, `MAX_PATH`, `MAX_PATTERN`, `MAX_NORMALIZED_PATTERN`, `TOKEN_PERMISSIONS`, `JOB_PERMISSIONS`, `JobPerms`, `capPerms` |
+| `claims-sign` | auth/claims-mint.ts's checks | `signClaims`, `importSigningKey` |
+
+lib imports nothing from apps/ (an `.oxlintrc.json` override holds it). Its tests are in packages/lib/test
+and run with `node --test` (54 tests; tests/build/claims-keys.test.ts is 1 more). The gateway suite: 983 passed, 1 skipped. Root `pnpm -r` scripts reach the package.
+
+**Claims v2.** As above, with these specifics:
+- Every `v<digits>.` token is a seal: a v1 or v3 one is `claims-version`, and so is a payload `v` other
+  than 2. A token that isn't a seal, given to `openClaims`, is `claims-invalid`; at `getAuthClaims` it's
+  `raw-token`, as before.
+- An `exp` further ahead than the kind's lifetime plus skew is `claims-invalid`. That's an exp no signer
+  sets, so it gets no type of its own.
+- An unknown issuer or kid, or a kind the issuer may not state, is `claims-issuer`. The table is
+  `KIND_ISSUERS`, and `signClaims` refuses the same pairs. A payload that names another Worker's issuer
+  and kid fails the signature (`claims-invalid`): the key decides.
+- `MAX_JOB_CLAIMS_MS` is 24 h: the gateway's `MAX_JOB_TOKEN_MS`, which ci/store.ts mints every job's token
+  for. jobtoken.ts now takes its cap from lib.
+- Service claims are `{kind, purpose, for}`. The issuer replaces `from`. `requireService` refuses with
+  403 `service-refused`.
+- `kid` is `[A-Za-z0-9._-]{1,64}`, so the bound counts it a byte a character.
+- `MAX_SEAL_BYTES` is 88,589, up from 88,445. A typical principal seal is 361 bytes, up from 278.
+
+**The gateway.**
+- auth/claims-mint.ts is `mintClaims(env, {sub: Principal | Runner, aud, rid})`. It signs with
+  `CLAIMS_SIGNING_KEY_AUTH` and keeps the `OBJECT_NAME` check on `aud`.
+- auth/service-claims.ts is `mintServiceClaims(signingKey, params)`, given the calling Worker's own secret.
+  It has no caller yet.
+- auth/claims-auth.ts keeps `issuerKeys(env)` (from `CLAIMS_ISSUERS`, failing closed with 500) and
+  `refuseOutsideSeal`. That function reads the gateway's credential places, so it stays.
+- claims-keys.ts and the HMAC derivation are deleted.
+- `.oxlintrc.json` lets only auth/claims-mint.ts and auth/service-claims.ts import `claims-sign`;
+  test/claims.test.ts checks the same.
+- Job tokens (`ghs_`, JOB_TOKEN_KEYS) are not converted. The verifier and its table are ready for job
+  claims from repo; plat-d1 moves job tokens to repo's key.
+
+**Config.**
+- **Secrets:** `CLAIMS_SIGNING_KEY_AUTH` and `CLAIMS_SIGNING_KEY_REPO`, each `{iss, jwk}`. They're two
+  until the split; then each Worker holds one, as `CLAIMS_SIGNING_KEY`.
+- **Var:** `CLAIMS_ISSUERS`, `{"<iss>": [{kid, x}]}`.
+- **scripts/claims-keys.ts** makes them with node:crypto. tests/build/claims-keys.test.ts opens a seal
+  signed with each key it makes.
+- **scripts/serve.ts** makes new keys at each start and passes them as `--var`.
+- **scripts/selfhost.ts** makes them once per instance.
+- **apps/gateway/vitest.config.ts** takes the committed test-only keys from
+  packages/lib/test/fixtures/keys.ts.
+
+**Contract fixtures.**
+- packages/lib/test/fixtures/claims/ holds 18 fixtures: 9 kinds and 9 refusals, with `claims-version`
+  covered twice and `claims-issuer` three times.
+- generate.ts writes them. Ed25519 is deterministic, so a rerun writes the same bytes.
+- claims-fixtures.test.ts replays them.
+
+**Departures, with reasons.**
+- **The queue is three subpaths, `queue`, `queue-sql` and `queue-ops`, not one.** backend-actor and
+  backend-sql keep types, SQL and ops in their own files under namespace imports (`Queue.`, `QueueSql.`,
+  `QueueOps.`), and one subpath per module keeps that.
+- **The queue's and migrate's tests stay in the gateway** (actor-queue.test.ts, migrate.test.ts). They
+  need a Durable Object's SQL, which only workerd has. Every other moved module's tests moved to lib.
+- **lib's tests run with `node --test`, as apps/web's do.** So their tsconfig has Node's types, and Node
+  declares `CryptoKey` only as a value. lib therefore names its key type from the function that makes it
+  (`Awaited<ReturnType<typeof crypto.subtle.importKey>>`, exported as `Key`), which checks under both.
+- **packages/lib/src/runtime.d.ts declares the runtime globals lib uses, for lib's own typecheck only.**
+  A Worker compiling lib reads its own. This is the "one copy" question above, still open, and lead
+  decides it.
+- **`signClaims` checks the payload, not just its format.** It applies the caps, the issuer table, the
+  kid and the lifetime, so every Worker's sender refuses what the bound and the verifier assume.
+- **selfhost keeps `CLAIMS_ISSUERS` as a secret, not a var.** A Worker's secrets can't be read back, so a
+  rerun couldn't rebuild the list from them. The three are made and rotated together, so a rotation drops
+  the old key at once, with no overlap. plat-d1's runbook replaces this.
+
+## Measured
+
+How: each version opens a typical principal seal, a user with a full credential and one `aud`. The
+gateway's v1 uses `openSealWith` and v2 uses `openClaims`. The key import is cached, as an edge's is after
+its first request. Each run does 1,000 warmup opens, then N = 10,000, and the table gives µs per open,
+wall clock. workerd ran through vitest's Workers pool; Node was 26.15.
+
+The machine was heavily loaded throughout, with a load average of 160 to 260 on 10 cores. So the absolute
+numbers are inflated, and the paired runs, which alternate v1 and v2 in one process, are the comparison.
+
+| Run | v1 HMAC | v2 Ed25519 |
+|---|---|---|
+| workerd, paired, 3 rounds | 64, 46, 56 | 164, 105, 160 |
+| workerd, alone | 21 (`performance.now`), 34 (`Date.now`) | 263, 399 (test/claims.test.ts's log, two runs) |
+| Node, paired, 3 rounds | 109, 353, 111 | 745, 585, 292 |
+| Node, alone | 545, 561 | not run alone |
+
+- **Ratio:** v2 costs about 2.3 to 2.9 times v1 in workerd.
+- **Per edge:** about 0.1 to 0.16 ms when paired under this load. That's well under the millisecond the
+  proposal expected.
+- **Node:** its WebCrypto goes through a thread pool, which inflates both versions under load.
+- **To re-measure:** apps/gateway/test/claims.test.ts logs the workerd v2 number on every run, as "claims v2
+  open, workerd".
 
 ## Agreed since the proposal, to fold in after the first cut
 
