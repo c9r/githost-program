@@ -113,21 +113,40 @@ architect accepted, and each invocation is its own request with its own fixed bu
 ### Sharding as tenants grow
 
 - F starts at 1, and the tree is a single leaf: one D1 batch, exact BM25 (global equals local).
-- Past about 10M public repositories a store, add stores. `tenant mod F` moves some tenants, and
-  the runbook (registry-design.md "Changing F") declares `facts_<i>`, rebuilds the moved tenants
-  from their Tenants in bounded pieces, and deletes their old rows. Reads during the move may
-  miss or double a moved tenant's rows. The root takes a repository once by id, and a miss is
-  marked `incomplete_results`.
+- **A Tenant records its store, and keeps it** (decided 2026-12-15, after platform-lead's
+  question; this replaces registry-design.md's `tenant mod F` for facts). The store is chosen
+  when the Tenant first writes facts: the store currently taking new tenants, a config value.
+  Adding a store means declaring `facts_<i>` and pointing new tenants at it. No tenant moves,
+  nothing is rebuilt, and reads are never incomplete because of it. Reads don't care where a
+  tenant lives, since every query reads every store. The writer is the only thing that needs
+  the mapping, and the Tenant holds it.
+- **mod F would buy nothing.** Its one advantage is that anyone can compute a tenant's store
+  without asking, but nothing here needs to, because the Tenant is the only writer. Its cost is
+  a rebuild of about 1/F of everything, and incomplete reads during the move, each time F grows.
+- **When an old store fills anyway** (its tenants keep growing after it stops taking new ones),
+  move individual tenants. Rebuild one Tenant's rows into a newer store in bounded pieces,
+  switch its recorded store, then delete its old rows. A repository in both stores is taken
+  once by id, and one tenant's move doesn't touch anyone else. This is the same rebuild the
+  backfill uses, scoped to one tenant.
 - Query load spreads over all F stores, since every query reads every store. If one store's read
   rate binds before storage does, D1 read replicas (`withSession`) serve the leaf's batch, since
   search needs no read-your-writes.
+- **Nothing in the read assumes F stays small.** A tree node is given a range of store
+  indexes, not a list. It splits that range into at most 8 children, and a child's range of
+  ≤ 8 is a leaf node. Each invocation's subrequests, rows (8 × K) and memory stay fixed. What
+  grows with F is latency (depth ⌈log₈ F⌉: 2 levels to 64 stores, 3 to 512) and the total
+  number of invocations a query uses (about F × 8/7). Store size is a D1 limit to raise, not a
+  design input. The one place F shows up is bindings: each `facts_<i>` is a D1 binding on repo,
+  so before F gets into the hundreds, check Cloudflare's per-Worker binding limit. Past it, a
+  leaf Worker holds a slice of the bindings and the tree's lower levels call that Worker.
+  Nothing above the leaf changes.
 
 ## The approximation, and why it's acceptable
 
 A store trims its candidates to the top K by its **local** bm25 before the root rescores them
 globally. A repository that would be in the global top K but isn't in its own store's local top
 K is lost. That happens only when local IDF orders a store's matches differently from global IDF
-near the K boundary. Tenants spread over stores by `tenant mod F`, so each large store is close
+near the K boundary. Tenants are spread over stores by when they were created, so each large store is close
 to a random sample of the corpus and its IDF close to the global one. It is the trade every
 sharded search engine makes in its query-then-fetch mode. The one-pass alternative
 (Elasticsearch's DFS) is a second round asking every store for statistics first: it doubles the
