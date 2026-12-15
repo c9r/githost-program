@@ -89,3 +89,9 @@ Whoever can read that repository's issues, as with a comment there. rev-authorit
 - The subrequest count on the running system. Each route declares its own, and the tool tests count each tool's calls against its bound.
 - A session's own token. Only the unit tests cover it.
 - Long work, and an agent that says many.
+
+## A corrected guess mustn't come back (product-head, 2026-12-15)
+
+back-status/10 gives an agent's last assumption on an issue when its newest status there no longer says one, because agents drop guesses nobody has checked when they finish. Once people can answer a guess, the same thing brings back one that was already corrected: the agent fixes its work, says it's done, and the old guess shows as still open. Nothing on back-word/1 marks a guess as answered (from reading its status, said and web code).
+
+Before answering goes live, an answered guess has to be known wherever a guess is shown, with the answer under it, in a fixed number of calls, and without showing the answer to someone who can't read its repository. back-word and back-status agree how.
