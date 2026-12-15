@@ -94,6 +94,12 @@ of what design-head reviews, except where a URL a browser follows has to move (b
 - plat-web/10 (3c05ac268, proposed): CodeFailed.value typed; /code's cost per action.
 - plat-web/8 (merged): signed-out raw answers send `Cache-Control: no-cache` (plat-d1).
 - plat-web/7 (14a4b2e9 merge): raw's isolation headers (below) and CodeClient generic per action.
+- plat-web/11 (0e78dc0a merge): structural DomainResponse in repo's interim lib; push devices and
+  marks over InboxClient (src/lib/inbox/push.ts).
+- plat-web/12 (bfab6ff4 merge): web uses @githost/lib/bytes; its own copy deleted.
+- plat-web/13 (6d103a13d, proposed): commit authors resolved through @githost/directory/read
+  (src/lib/directory/people.ts); repo's CodeStreamed body is a structural CodeBytes, so the two
+  double casts are gone.
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
@@ -200,3 +206,11 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   packs-client land after lib-2; web's services/auth-client.ts goes then. GitHub-shaped areas go into
   @githost/rest (plat-fetch, notifications first); web's own: sessions, transcripts, runners, budget,
   sign-in settings, push (done), the feed.
+- 2026-12-15: pieces 11 to 13. Decided: code reads join people through the directory, not Tenant
+  (platform-lead: owners resolve names through @githost/directory/read). Rule (plat-fetch): users
+  and orgs are found by login, following redirects and checking the id; an agent id (isAgentId) shown
+  as `owner/name` is a Bot only when ownersOfAgents gives the same owner id as the login; anything
+  else is shown as plain text. That's at most 2 D1 reads per page, and none without host noreply
+  emails. Found on project/platform after lib-3: auth's account-domain still imports
+  toHttpErrorResponse from @githost/lib/http-error, so root lint and check:workers fail. Reported to
+  plat-retire. Next: auth's clients in web, replacing services/auth-client.ts.
