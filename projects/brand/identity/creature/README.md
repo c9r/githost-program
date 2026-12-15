@@ -90,3 +90,26 @@ Boards:
 - **4, lights,** alone doesn't help: the shape is what's recognized, not the colors. Moving the cool light up the left side also crowds the head, where a light reads as an eye.
 
 **Recommendation: 1, hang.** If the owner wants more separation than hang gives, the next step I'd test is hang with the spur only half as short, which keeps a trace of the bar, so the G stays a G. Then land it through githost's master and `pnpm brand`.
+
+## The G critter as a lowercase g (g-apart v2)
+
+*mark-creature, 2026-12-14. The owner asked what the G critter would be turned 180° into a lowercase g, "Or otherwise tweaked it in that vein?" Hang's landing is held meanwhile; it's on githost branch `proposal/mark-creature/hang`. Each g is the same creature: one glass body with its inner line and highlight, a person's light and an agent's, hung from the thread above its center of mass (as hang now is in the master).*
+
+- **g1, turned over:** the G critter rotated 180°, with its lights moved low.
+- **g2, single-story g:** one stroke from the descender's tip, hooking up into the stem, up it to the shoulder, then over the bowl and round it to close on the stem. The person's light is in the bowl and the agent's at the descender's tip.
+- **g3, double-story g:** a person's chamber above and an agent's below, in one stroke.
+- Round 2's g (a glass bowl with the thread as its descender) taught the problem the lockup shows below.
+
+Boards (`G=1 NM=… node g-sheet.ts <dir>`):
+- `gs1-512.webp`: today, hang and the gs at 512 on the tile, day and night.
+- `gs2-beside-google-16-48-120.webp` and `gs2b-…-1x-enlarged-4x.webp`: each beside Google's G at 16, 48 and 120, as the day drawing on white, the night drawing on dark, and the night tile.
+- `gs3-consent-night-tile.webp`: the consent mock.
+- `gs4-lockup-githost-2x.webp`: each beside lowercase githost at a 46px ascender and the header's 20px. A g is set as the word's own g is (x-height down to the descender), not as a capital. The last row has g2 standing in as the word's own g.
+
+**My read, judged at 16 and 20px beside the word first:**
+- **g1, turned over, isn't a g.** With the opening low-left and the bar high it reads as ∂, or as a mirrored e, as lead feared. In the lockup it's "∂githost". Drop it.
+- **g2, the single-story g, is the best g, and on its own it's the strongest mark against Google of everything drawn so far.** A lowercase g has none of a capital G's construction. As the app icon, the favicon and on the consent screen it's clearly ours and clearly not Google's, and it's still the creature. **But beside the word it doubles.** At 20px "g githost" reads as "ggithost", the same failure as round 2's g. Set as the word's own g, the thin glass is pale beside the 600-weight letters, and the word reads "ithost", the failure the owner saw with the critter as GitHost's G.
+- **g3, the double-story g,** reads as an 8 or an ampersand at 16 and 20. Its two chambers carry the story well large, but not small. Drop it.
+- **Hang** is still the one that works everywhere: in the lockup it's a G beside "githost" as today's is (which the owner accepts), and beside Google's G it reads as a creature hanging, not as their logo.
+
+**Recommendation: land hang** (it's ready on the branch, hung above its center of mass so it hangs rather than tilting). If the owner loves g2, it can only be the mark where the mark stands alone (the app icon, the favicon, the consent screen, avatars), with the header carrying the word alone and no mark beside it. That's a real option, but it's a different identity system, and it's the owner's call.

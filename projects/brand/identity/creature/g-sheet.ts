@@ -6,13 +6,16 @@
 //   g-lockup.html   the lockup with lowercase githost, day and night, at a 46px ascender and the header's 20px
 import fs from "node:fs";
 import path from "node:path";
-import { gApart, bodyInk, MOVES, MOVE_NAMES, type Move } from "./g-apart.ts";
+import { gApart, bodyInk, MOVES as ALL, GS, MOVE_NAMES, type Move } from "./g-apart.ts";
+/** G=1 builds the g board (today, hang, the lowercase gs); otherwise the moves board. */
+const MOVES: readonly Move[] = process.env.G === "1" ? GS : ALL.filter((m) => !(GS as readonly string[]).includes(m) || m === "master" || m === "hang");
+const LETTER_G = new Set<Move>(["turn", "one", "two"]);
 import { wordmark } from "../../longroom/room/kit/wordmark.ts";
 import type { Mode } from "../../longroom/room/kit/colony.ts";
 
 const out = process.argv[2] ?? ".";
 const NM = process.env.NM!;
-const V = "g-apart v1",
+const V = process.env.G === "1" ? "g-apart v2 (the gs)" : "g-apart v1",
   DATE = "2026-12-14";
 const f = (n: number) => n.toFixed(2);
 const GOOGLE_G = (s: number) =>
@@ -83,13 +86,18 @@ function square(m: Move, mode: Mode, px: number) {
   const ASC = 73.9,
     OVER = 1.2;
   const w = await wordmark("githost");
+  const XH = (w.xh * 73.9) / w.ink; // the word's x-height, in the lockup's units (the ascender is 73.9)
   const d = w.d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_m: string, x: string, y: string) => `${x} ${+(+y - w.baseline).toFixed(2)}`);
+  const DESC = Math.max(...[...d.matchAll(/-?\d+(?:\.\d+)?[ ](-?\d+(?:\.\d+)?)/g)].map((q) => +q[1]!)); // the g's descender
   const lock = (m: Move, mode: Mode) => {
     const g = gApart(m, mode, 96, { free: true, id: `lk${m}${mode[0]}` });
     const vb = /viewBox="([^"]+)"/.exec(g)![1]!.split(" ").map(Number) as [number, number, number, number];
     const [ix0, iy0, ix1, iy1] = bodyInk(m);
-    const u = (ASC + 2 * OVER) / (iy1 - iy0);
-    const gy = -ASC - OVER - (iy0 - vb[1]) * u,
+    // a capital G is set as the master sets it (overshooting the ascender like the o); a lowercase g as the word's own g
+    // is: from the x-height (overshooting as the o does) down to the g's descender
+    const [top, bottom] = LETTER_G.has(m) ? [-XH - OVER, DESC] : [-ASC - OVER, OVER];
+    const u = (bottom - top) / (iy1 - iy0);
+    const gy = top - (iy0 - vb[1]) * u,
       x = -(ix0 - vb[0]) * u;
     const tx = (ix1 - ix0) * u + 0.3 * ASC;
     const inner = g.replace(/^<svg [^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(" ")}" x="${f(x)}" y="${f(gy)}" width="${f(vb[2] * u)}" height="${f(vb[3] * u)}" overflow="visible">`);
@@ -104,6 +112,41 @@ function square(m: Move, mode: Mode, px: number) {
     b += `<div style="padding:6px 18px 2px;font:600 14px system-ui;color:#333">${MOVE_NAMES[m]}</div><div style="display:flex;gap:2px">`;
     for (const mode of ["day", "night"] as const) {
       const L = lock(m, mode);
+      const bg = mode === "day" ? "#fff" : "#0b0f14",
+        nav = mode === "day" ? "#4a5560" : "#a9b3bc";
+      b += `<div style="background:${bg};padding:16px 24px;flex:1;display:flex;gap:60px;align-items:center"><div>${L(46)}</div><div style="display:flex;align-items:center;gap:26px;font:400 14px RHT;color:${nav}">${L(20)}<span style="margin-left:10px">Home</span><span>Projects</span><span>Docs</span></div></div>`;
+    }
+    b += `</div>`;
+  }
+  // the single-story g as the word's own g: "ithost" set after it, at the word's spacing (only on the g board)
+  if (process.env.G === "1") {
+    const wi = await wordmark("ithost");
+    const wg = await wordmark("g");
+    const di = wi.d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_m: string, x: string, y: string) => `${x} ${+(+y - wi.baseline).toFixed(2)}`);
+    const xsI = [...di.matchAll(/(-?\d+(?:\.\d+)?) -?\d/g)].map((q) => +q[1]!);
+    const leftI = Math.min(...xsI);
+    // where the word's own i starts after its g, so the creature takes the g's place and the i keeps its spacing
+    const full = [...d.matchAll(/(-?\d+(?:\.\d+)?) -?\d/g)].map((q) => +q[1]!);
+    void full;
+    const gAdvance = wg.width; // the g's advance, near enough: the font's g plus tracking
+    b += `<div style="padding:6px 18px 2px;font:600 14px system-ui;color:#333">g2 as the word's own g: the creature takes the g's place, set at the x-height and the descender</div><div style="display:flex;gap:2px">`;
+    for (const mode of ["day", "night"] as const) {
+      const g = gApart("one", mode, 96, { free: true, id: `asg${mode[0]}` });
+      const vb = /viewBox="([^"]+)"/.exec(g)![1]!.split(" ").map(Number) as [number, number, number, number];
+      const [ix0, iy0, ix1, iy1] = bodyInk("one");
+      const top = -XH - OVER,
+        bottom = DESC;
+      const u = (bottom - top) / (iy1 - iy0);
+      const gy = top - (iy0 - vb[1]) * u,
+        x = 2 - (ix0 - vb[0]) * u;
+      const inkW = (ix1 - ix0) * u;
+      const tx = 2 + Math.max(inkW, gAdvance * 0.92) + 3 - leftI;
+      const W = tx + wi.width + 4;
+      const inner = g.replace(/^<svg [^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(" ")}" x="${f(x)}" y="${f(gy)}" width="${f(vb[2] * u)}" height="${f(vb[3] * u)}" overflow="visible">`);
+      const L = (asc: number) => {
+        const k = asc / ASC;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -101.5 ${f(W + 4)} 140" width="${f((W + 4) * k)}" height="${f(140 * k)}" style="display:block;overflow:visible">${inner}<g transform="translate(${f(tx)} 0)"><path d="${di}" fill="${mode === "day" ? "#1d1a17" : "#ebe8e3"}"/></g></svg>`;
+      };
       const bg = mode === "day" ? "#fff" : "#0b0f14",
         nav = mode === "day" ? "#4a5560" : "#a9b3bc";
       b += `<div style="background:${bg};padding:16px 24px;flex:1;display:flex;gap:60px;align-items:center"><div>${L(46)}</div><div style="display:flex;align-items:center;gap:26px;font:400 14px RHT;color:${nav}">${L(20)}<span style="margin-left:10px">Home</span><span>Projects</span><span>Docs</span></div></div>`;
