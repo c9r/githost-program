@@ -1,6 +1,6 @@
 # Notify: status
 
-*notify-lead, 2026-12-13.*
+*notify-lead, 2026-12-13; brought current 2026-12-15.*
 
 Started today. The plan, the seams and the decisions on the thesis's open questions are in
 `PLAN.md`.
@@ -70,6 +70,21 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 - 254901c0 (notify-lead): an issue file's Inbox row says Issue, and the summary doesn't name the
   row's actor twice (notify-push's walkthrough step 7 found it; the step itself now runs:
   dragged and back tells no one, left at the top tells once).
+- 584c509b4 (notify-lead): MCP answers at any loopback name when PUBLIC_ORIGIN is loopback, so
+  dogfood's `githost` MCP server connects. With it, the plugin delivered in notify-lead's real
+  session, and opening the subject marked it read (issues/plugin-in-use.md, done).
+- 180ce22f8 (notify-lead): a comment's "send" (collab's 8fcf62045) works on today's Inbox. It never
+  wakes, and a working agent hears it at its turn's end. Slot column `reach` (notify v6, no
+  backfill); the plugin names each line's choice.
+- efcf2e115 (notify-lead): wakes carry `writers` and `repo` from waiting "now" lines. With
+  runner's c50a0f034 repository check and b0d200ff2 reach read, a teammate's "now" wakes an
+  asleep agent end to end.
+
+**Next:** the Inbox's port into the new Domain (plat-git, contract by plat-md): notify reviews it,
+and the behaviors and tests above move with it. Then the sender's copy, settle tuning on dogfood
+traffic (issues/mirror-rings-authors.md first: the mirror rings agents for their own edits), the
+exhausted answer once runner's V9 says exhausted, and fresh person frames for lead once the
+platform browser's screencast works.
 
 ## Open work
 
