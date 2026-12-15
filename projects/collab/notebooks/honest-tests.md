@@ -133,6 +133,10 @@ The queue settles a group in the same transaction that records its check
   - "oauth: … the decision view in an MCP Apps host decides as the owner", which failed in
     Chromium on "one tap on a ready view, and the view took it". `--shard oauth` passed alone on
     the same commit right after.
+- Later: design-system found the cause and fixed it in 78a398f46. Under load, Chromium routes a tap into an
+  iframe by what it last composited, which can trail the view's frames (architect's race 3), so
+  the check now waits for `:hover` on the button, then taps once, and logs the boxes if a tap
+  still isn't taken. Below is what was known at the time.
 - The cause of the oauth failure is unknown. It is NOT settled as load. If it recurs, look for a
   race: the "took it" check reading before the view's write is visible, or the ready signal
   firing before the view takes a press. Handed to design-system and plat-git, the latest to
