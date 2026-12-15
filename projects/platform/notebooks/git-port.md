@@ -5,9 +5,20 @@ what's settled with the Workers on the other side of each contract, and what's l
 
 ## Status
 
-The git port's branch is cut from githost project/platform after plat-md's per-Worker skeleton
-(apps/git's stub). No code yet: the gateway's construction guard lands first, and then the port waits on
-lib's first cut (plat-record) and repo's packs-client.ts types and fixtures (plat-pack).
+Branch `proposal/plat-d1/git-1` on githost, on project/platform with lib-2. Not yet proposed for merge.
+- **Protocol** (`src/protocol.ts`, `src/wire/`): repo's packs contract both ways, replayed against its
+  fixtures.
+- **Handling** (`src/serve.ts`): routes, credentials, shedding, Refused mapping, and grant-stale's one
+  retry with a bounded push replay. It's tested with fakes: 28 tests.
+- **Next:** `src/index.ts` wiring the env:
+  - lib's `importSigningKey` and `signClaims` for S(git, fetch|push|verify), with lib's claims cache;
+  - auth's `ServiceClient.verifyCredential` (auth-lib-1);
+  - repo's packs client, once it's implemented;
+  - the AnonLimiter binding.
+- **After that:** the route table with bounds (plat-md derives the subrequest limit from it), contract
+  tests replaying auth's fixtures, and assembly with repo.
+- **Open:** job tokens (`ghs_`, repo's) presented to git. lib's `on` takes a principal seal, so how git
+  passes a job's claim to repo needs plat-record's and plat-git's answer.
 
 ## What git is
 
@@ -18,8 +29,11 @@ a hook verdict.
 ## Contracts, settled
 
 **auth** (plat-retire's auth-1; platform-lead's rulings on plat-d1's read):
-- `POST /verify` on the token's own account (the id is in the token's tail). The bearer is the Basic
-  password. The body is `{aud: ["repo"], rid, meter}`.
+- `POST /service/credentials/verify` on AuthService (plat-retire, auth-lib-1), with S(git, verify) for
+  no one. The body is `{credential, aud: ["repo"], rid, meter}`, where the credential is the Basic
+  password. Every refusal is 401 bad_credentials, an agent's expired grant is 401 grant-expired, and
+  a refused meter is 429. The client is `ServiceClient.verifyCredential` from
+  `@githost/auth/service-client`.
 - The answer is `{seal|null, account (narrow: id, login, kind), kind, token (limits), rate}`. The seal is
   null when the rate limit refused.
 - A late charge is `POST /rate/late` with S(git, "rate").
