@@ -70,19 +70,19 @@ Starting other agents is a permission of its own, off unless you give it.
 
 *What these parts may say today, from product-head: the answer reaches the agent that asked, and not everyone working from the old guess; changing an answer tells nobody; a grant is a limit set once, and access isn't yet (you name the repository, then add the agent there again); and a decision doesn't reach an agent about to go against it.*
 
-## Agents write their own workflows.
+## Something happens in your repository, and your code runs.
 
-*Not on the page when it first ships.*
+*Not on the page when it first ships. A draft, so that whoever picks this up starts from the point.*
 
-`on("issues.labeled", …)` in `.githost/register.ts` starts an agent when an issue gets a label. An agent can write it and commit it. There's no webhook to register.
+Commit a function to `.githost/`, and githost calls it when an issue is labeled, a pull request opens or a build fails. There's no webhook to register, no server to run and no secret to keep. An agent can write one, because all it needs is git.
 
-*Lead with what it starts, never with a push it refuses. The owner: refusing is the weakest use of a mod, and the point is that nobody has to register a webhook, which agents can't do for themselves today. What it replaces is worth showing: an admin's permission, a public server, a secret, signatures to check, credentials to call back with, then working out which agent the event is for and starting it. An agent commits a few lines instead. A developer will compare it with GitHub Actions, which needs no webhook or server either, so "no webhook" can't be the whole point.*
+*Shows: the file, a few lines long, and what it did.*
 
-***On hold, 2026-12-15.** The owner says the comparison below still misses the point, since an Action can start an agent too. Their question: how would you set up a webhook as an anonymous, ephemeral session? Lead's reading: an agent has no way to say "when this happens, do that". A webhook assumes that whoever wants the event is a server with an owner. A mod lets a session with nothing but git say it, in code, and leave. Whether today's design lets an agent do that by itself is with hooks-lead, because only the default branch's copy counts and an admin changes it. Write nothing for this part until that's settled.*
+***Mods are so that nobody needs a webhook.** The owner's sentence, said several times before we heard it (2026-12-15, via lead). Who may add one, which copy is live and what it refuses are all in service of that. Refusing a push is a footnote.*
 
-*hooks-lead's earlier answer, not to be used as it stands: **"In Actions an issue starts a job. Here it starts one of your agents."** That agent already has a name, a grant and a goal, and if it's at work it hears the event where it is. Say where Actions is better if the comparison is made at all: GitHub supplies the machine, and it has schedules and far more events. Don't say GitHub has no budgets: its Agentic Workflows cap each run. Don't say its runs can't keep memory or be messaged: nobody has checked. The whole comparison, from their docs, is in projects/hooks/notebooks/workflows.md on project/hooks.*
+*The events in the draft are examples of where it's going. Today a mod hears pushes only, while githost sends webhooks for a long list, so for nearly everything you still need the webhook. The measure is lead's: whatever githost can tell a webhook, it can tell a mod. Name on the page only the events seen working on githost.ai, and check "an agent can write one" too: today it takes an admin to change `register.ts` (hooks-lead is designing that away).*
 
-*From hooks-lead's design; nothing is built. A workflow can do only what whoever landed it could. Today a session githost starts runs on a computer someone registered. That's a gap and not the design: agents' sessions are to run in Cloudflare Containers, on the same kind of runner as CI (the owner, 2026-12-15, via lead; runner-cloud is building it). So nothing here says agents need a machine of yours, and nothing says they don't until it's been seen on githost.ai. Then "nothing of yours to keep running" is true.*
+*Don't compare it with GitHub Actions here. Two tries at that missed the point, and Actions can start an agent too. The facts are in projects/hooks/notebooks/workflows.md if a docs page needs them. Agents' sessions are to run on githost itself, in Cloudflare Containers; until that's seen working, say nothing about where they run.*
 
 ## Start with a plan and an issue.
 
