@@ -117,3 +117,14 @@ recorded here.
    `env` in Routing.
 3. **`sealSigningInput` and `formatSeal`.** Do these count as "minting" to you? They take no key. Without
    them, every Worker copies the wire format.
+
+## Agreed since the proposal, to fold in after the first cut
+
+- **`siteAdmin` leaves the principal claims** (architect, system-design.md's claims section). Site admin is
+  authority, not identity, so it's never sealed. Admin routes ask auth (`signin.admins`) on each call.
+- **`@githost/lib/ratelimit`** gets `Meter`, `Bucket` and `RateState`. These wire types are shared by auth,
+  repo and the fronts (plat-retire, plat-d1).
+- **`runtime.d.ts`, the runtime's globals,** moves to lib as one copy, with its reason in its header. No
+  module exports fetch, Response, crypto, timers or streams, and the DOM lib's types are wrong for Workers.
+  Every other Cloudflare type is still imported explicitly. This is recorded as a departure. plat-d1 reads
+  "no ambient types" as covering globals too; lead decides if that stands.
