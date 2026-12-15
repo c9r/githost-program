@@ -597,3 +597,13 @@ Landed or in review after /65:
 Collab's remaining missing rows are parity polish only, where nothing is let through. Ten are routes or features not ported: A-411, A-414, A-459, A-460, A-461, A-524, A-534, A-540, A-541, A-572. The other two are A-413 (a picker's q isn't cut to 100) and A-542 (a column rename ignores other branches). A-545 waits on push-hook registration.
 
 Practice that helps: rebase onto the tip, then run `node scripts/parity-repoint.ts`, gaps.test and oxfmt before sending. A change to a widely cited file (can.ts) moves dozens of anchored rows.
+
+### The polish rows (collab-port, 2026-12-15, last)
+
+collab-lead picked which of the 12 to do with the remaining budget, putting `gh pr diff` and `gh pr view --json files,commits` first, since agents drive GitHub through gh. Done:
+- /72 (merged): a body cross-references at most 3 other repositories (A-411); a picker's q is cut to 100 (A-413); A-414 is declined, since an issue file's comments take no offset. A column rename now refuses with 422 while issue files in that column live on other branches (A-542). Before, it read them at the default tip, found nothing and left them in a column that no longer exists.
+- /73 (merged): "Closes #n" closes issue files (A-572). The closing pass sends file numbers to record/close jobs of at most 20, inside its transaction. Each job judges the closer with canFor and makes one read and one commit as them. It never throws: a refusal is logged and dropped, and a failure that may pass retries itself, six tries. Only the default branch's files are closed.
+- /74: the Repo half of A-459 and A-460, agreed with plat-fetch, with no new routes. /code/diff and /code/compare with `pull` and no sides read the pull's own sides, capped at 3000 files and 250 commits with `truncated`. /code/rawdiff is a stream action whose plan fixes 300 files and 3 MiB; a 406 passes on the engine's counts. The engine's code endpoint serves rawdiff. Both rows stay missing, owned by plat-fetch, until api serves them.
+- /75: the rest written up as gaps in their rows, each with what Repo serves and what's left. A-461 (single pull-comment, review and thread reads) goes to plat-fetch. A-524 needs a GET /record/counts. A-534 needs a batch issue-file create. A-540 and A-541 (column details and delete) wait for design-head's column menu.
+
+What's left of collab's port: those gaps and A-545 (push hooks).
