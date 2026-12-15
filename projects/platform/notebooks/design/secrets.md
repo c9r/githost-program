@@ -129,6 +129,7 @@ This is the binding-parity test's source. Each Worker also gets the public-key v
 | auth | `PRINCIPAL_KEYS`, `SERVICE_KEYS` (auth), `AUTH_SEAL_KEYS`, provider client secrets, `ADMIN_CLAIM`, Stripe's two | the peers' issuers (for the calls they make to it); repo's (its replies, and queue messages if signed) |
 | repo | `SERVICE_KEYS` (repo), `DATA_KEYS`, `VAPID_KEYS` | principal; web, api, mcp, git, auth issuers |
 | engine | `SERVICE_KEYS` (engine) | repo issuer; its own (egress) |
+| hooks | none | none: only repo is bound to it, so the binding is the authentication, as for queues |
 
 ## What moves from today
 
