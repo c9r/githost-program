@@ -55,3 +55,33 @@ of us keep to our own hunks.
 
 **If HookLoader is unbound at runtime:** `loader.get` throws inside callLoader. Its callers
 already handle a throw as "threw" or a refusal, so it fails closed.
+
+## R2 leaks: the uploads' owners (plat-mainfix, 2026-12-15)
+
+**Goal:** nothing githost writes to R2 outlives its use, on main and on project/platform.
+
+**Fetch packs.** main has written none since plat-pack's /60. On project/platform, plat-pack's
+/62 removes the engine's `tmp/<repo>/fetch-*.pack` write.
+
+**Multipart uploads.** The Workers API can't list a bucket's open uploads, so whatever starts an
+upload has to record it. Each repository has one owner:
+- On the gateway, the Repo DO keeps an `r2_uploads` row per upload: engine packs through
+  /internal/packs (the storage key is looked up in D1), imports and restores by parts, release
+  assets, CI artifacts and caches. Completing or aborting an upload forgets its row. The
+  "uploads" retention pass aborts rows past their deadline, 10 a turn. Releases also abort
+  uploads that are taken over or deleted.
+- In the split system (apps/engine), the only multipart site is EngineEgress. The repository's
+  EngineDomain (same Worker) owns each upload until the egress token that started it expires;
+  its new alarm runs the same sweep. Egress POST and DELETE now make 2 subrequests.
+- Tests count what's left after a served, a failed and an abandoned upload (the Container dies
+  mid-upload), plus a 13-upload sweep: gateway `test/r2-uploads.test.ts`, engine
+  `test/egress-uploads.test.ts`.
+
+**Lifecycle rules (the backstop).** `abort-multipart` (2 days, landed by selfhost), plus a new
+`expire-ci` rule (`ci/`, 90 days), are named in docs/selfhost/deploy.md step 3. Retention is
+already capped at 90 days (MAX_RETENTION_DAYS). One caveat: a CI cache entry older than 90 days
+is deleted even if it's still in use, so the next restore misses.
+
+**Proposals:** /15 (main), /16 (RepoSide's missing RefList import; root tsc only), and /17
+(project/platform: the gateway owner cherry-picked, plus the engine's owner). Not run:
+tests/selfhost, engine-domain.test (it needs cargo), serve:system's subrequest recording.
