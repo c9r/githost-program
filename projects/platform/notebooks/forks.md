@@ -1,0 +1,97 @@
+# Forks: the port's design (plat-actors, 2026-12-15)
+
+platform-lead gave me the forks port on 2026-12-15:
+- creation, the network, borrowed packs;
+- fork reads by the head-grant design;
+- the pull page's diff and files.
+
+It blocks the switch. This is the design, written before building. It ports the gateway's `forks/` and `pulls/forks.ts` behavior, which is summarized below with file references into `apps/gateway/src`.
+
+## What the gateway does
+
+**Creation.** `POST /repos/:o/:r/forks` takes `{organization?, name?, default_branch_only?}` and costs ≤ 11 subrequests (`forks/routes.ts:92-202`).
+- **Who may fork:** forking needs read on the parent. The target is the caller's own namespace, or an org they own.
+- **Name:** the parent's name, or `<repo>-<login>` when forking into the same owner. A taken name is a 422.
+- **Visibility:** the owner's policy, default private. It doesn't follow the parent's.
+- **The parent's `forkSnapshot`, in one transaction:**
+  - gives the parent a network id on first use;
+  - records the fork in its `forks` table;
+  - emits `fork`;
+  - returns its refs (heads and tags, or HEAD only) and its live pack list.
+- **Then** the ledger borrows the packs, and the new repo's `initFork` copies the pack rows and refs and schedules a repack.
+
+**Objects.** Nothing is copied in R2.
+- A fork's `packs` table lists the parent's keys.
+- A ledger, a DO per network (`@network/<uuid>`), holds `(key, holder)` rows.
+- A fork's own pushes write under its own prefix.
+- Collection hands due keys to the ledger. The ledger deletes from R2 only keys no one else holds, ≤ 1000 a call.
+- Deleting a parent releases its holdings through the ledger, so forks keep the packs they borrowed.
+
+**Listing.** `GET /repos/:o/:r/forks` reads the parent's direct forks only: newest first, `per_page` ≤ 100, paged by offset. No call walks the network.
+
+**Cross-repository pulls.**
+- **Opening** (≤ 9 calls): the fork's branch objects are adopted into the base, as a pack the engine writes under the base's prefix. A fork in another network is a 422.
+- **The fork's push:** it carries ≤ 100 linked pulls. A consumer syncs 3 per invocation and re-queues the rest, adopting again each time.
+- So every read of the pull (diff, files, mergeability, merge, `refs/pull/<n>/head`) ran on the base alone.
+- `maintainer_can_modify` is always false. Suggestions on a fork head are refused.
+
+## What githost does instead, and why
+
+**No adopting into the base on every push** (platform-lead's call). Copying doubles storage and needs its own collection. The pull already exposes its head commits to the base's readers, as GitHub's `refs/pull/<n>/head` does. So the base reads the head where it lives.
+
+**Fork reads: the base borrows the head's packs for one call.** The engine serves from a grant's `keys` (the live pack list), not from its read prefixes. So naming the head's prefix isn't enough: the base has to know the head's keys.
+1. The base Repo DO asks the head's Repo DO, `POST /packs/lend` under `S(repo, "packs.lend")`, with `{baseRepoId, pull}`. That's 1 subrequest.
+   - The head checks that the base is in its network: the same network id, kept by both.
+   - It answers its live keys and read prefixes. That's bounded by its pack count, which repack keeps small.
+2. The base mints its own code grant. Its scope is the union: its own keys and prefixes, then the head's.
+3. The base calls its own EngineDomain, as today.
+
+This gives diff, files and mergeability one more subrequest than a same-repository pull, and only for a cross-repository head. The pull page's code reads take the same path: `codeGrant` grows a `pull` argument.
+
+**Merge** is the one place objects must land in the base: after it, the base's history references the head's commits.
+- The engine's merge under the union grant writes a pack under the base's prefix.
+- That pack must also carry the head's objects the base doesn't have: those reachable from the head and not from the base.
+- That's an engine change, so it needs plat-pack. The work is bounded by the pull's own objects.
+- Until it lands, merging a cross-repository pull is a 422 with that sentence.
+
+**Synchronize.** The head repository's push already runs `MergeQueueOps.pushedHead` for its own open pulls.
+- A fork's push reads its `outgoing_pulls` rows for the pushed branch, ≤ 100 (MAX_TRACKING).
+- It queues a must-not-be-lost `pulls/sync-outgoing` message that tells each base, ≤ 3 per step. That's one call each, under `S(repo, "pulls.synchronized")`, and the rest go to the next step.
+- Each base runs headMoved, the outdate step and the dispatch for that pull.
+- No objects move.
+
+**The ledger** stays as the gateway's: a Network DO per network id, holding pack holders. Its load per invocation is bounded:
+- a borrow is ≤ the parent's live pack count;
+- a release is ≤ 1000 keys;
+- nothing walks the network.
+
+It's written at fork creation, at collection of borrowed keys, and at deletion, never on a push. The choke-points row for "a big fork network's ledger" (plat-limits2) isn't pushed yet: I've asked for it, and will read it before building the ledger, judging the hot key with plat-pack, who judges the others.
+
+**Refs at creation.** The gateway copied every head and tag in one call, which grows with the parent's ref count. Here:
+- the snapshot carries HEAD, the default branch, and the first 1000 refs;
+- a `forks/copy-refs` message on the new repo's queue pages the rest from the parent, 1000 a step, one call each.
+
+`default_branch_only` copies one.
+
+**Listing** reads the parent's `forks` rows by keyset (created_at, repo id), never by offset.
+
+**Deletion.**
+- A deleted fork's pulls on its base are marked `headGone` (`markHeadGone` exists). That runs by the same outgoing rows, ≤ 5 a step, then queued.
+- A deleted parent's borrowed packs go through the ledger. That's the purge saga's note in `packs-actor.ts`.
+
+## Order of work
+
+1. `forks.md` (this) reviewed by platform-lead.
+2. **Creation:**
+   - RepoService `POST /forks`;
+   - parent snapshot, network id and `forks` rows;
+   - Network DO borrow;
+   - the new DO's `initFork`;
+   - `forks/copy-refs`;
+   - listing.
+3. **Fork reads:** `packs/lend` and the union grant in `codeGrant` and merge/compute. The pull page's diff, files and mergeability work for a fork head.
+4. **Synchronize and `headGone`:** the outgoing rows and the head-push fan-out.
+5. **Merge** of a cross-repository pull, after plat-pack's engine change.
+6. **Collection and deletion** through the ledger.
+
+**Web:** there are no fork pages in web yet. The `forks` gap needs a page that names it through `gap()`, since the gaps table only lists gaps the source uses. I've asked web-home to add it where the fork button, "forked from" and the forks list would go.
