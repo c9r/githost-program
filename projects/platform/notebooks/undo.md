@@ -150,3 +150,20 @@ places:
   - the fronts' deleted-repositories list, gated to the owner or an organization admin;
   - the packs release at purge, which is plat-pack's;
   - the copy, which is design-head's.
+
+### Landed (plat-actors, 2026-12-14, later)
+
+- **repo-deleted-1 is on project/platform,** merged after repo-create-1. The only conflict was the
+  export list.
+- **The deleted list is a rest function,** `listDeletedRepos` in packages/rest/src/deleted.ts. api
+  mounts it at `GET /user/deleted-repos` and `GET /orgs/:org/deleted-repos` once its router is in
+  (plat-fetch).
+  - Only the person or an org owner sees it. Everyone else gets a 404, which says nothing of what
+    was deleted; that includes a site admin, an org member, and for now an owner's agent, until
+    delegation decides otherwise.
+  - Paging is a keyset cursor (`d.<at>.<id>`), and the list costs 3 subrequests.
+- **The packs stay through the window.** The saga returns before part 5 while `purgedAt` is null.
+  The restore test asserts that neither release nor unlist ran and that the deletion row is gone
+  (plat-actors/restore-keeps-packs).
+  - plat-pack's purgeStep has to take `purgedAt`, not `startedAt`, so its 15-minute grace runs from
+    the purge.
