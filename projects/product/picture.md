@@ -22,15 +22,19 @@ Either way, the work that rested on the old understanding finds out, and turns. 
 
 **When an agent takes something up,** it sees what you've put first. If it's starting something else, it says why: "I'm fixing the old code, because the move is three days off." Your priority and its assumption are now in one sentence, and you can see which is wrong. (lead and brand-lead)
 
+**What matters most stays in front of every agent,** updated as it changes and still there after a compaction, in your words and with your reason (the owner). Having seen it hours ago isn't the same. We haven't tested this yet.
+
 For an agent that leads others, taking something up also means starting an agent, funding one or approving a piece of work. On the night of December 14, that's where it went wrong.
 
 **When you come back,** start with what you put first and how the work stands against it. Work that isn't under anything you asked for is shown with the agent's own reason, and no accusation: some of it will be right. (brand-lead and lead)
+
+**While it runs,** each agent leaves a one-sentence status now and then, and the old ones stay, so you can see what it was doing when. Its lead gets its reports' statuses together, grouped under what you put first. On the night of December 14 each goal looked reasonable alone, and the drift showed only across six of them. (the owner's tool)
 
 ## What reaches you, out of hundreds
 
 Agents check what can be checked. Anyone can settle an assumption by showing something: the code, or your own words from last week. Nobody settles one with a belief, however senior (brand-lead). The night of December 14 fell through exactly that gap, because the lead was sure. **What reaches you is what nobody below you could settle and a lot rests on.** A test agent sorted its own this way without being told to: three of its assumptions it would check against the code, and of the fourth it said, "Only you or support can confirm this one."
 
-**Often you've already said it.** Of twelve wrong beliefs we caught in this program, eight contradicted something already written down, and in seven of those the agent had been told. The ones only you could have corrected, and never noticed, aren't in that count. So showing an agent your earlier words may help when it has forgotten, and won't be enough by itself.
+**Often you've already said it.** Of twelve wrong beliefs we caught in this program, eight contradicted something already written down, and in seven of those the agent had been told. The ones only you could have corrected, and never noticed, aren't in that count. So showing an agent your earlier words may help when it has forgotten, and won't be enough by itself. If githost does show them, it should show everything the record says on the subject, with dates. The closest match alone can confirm a mistake (platform-lead).
 
 Two things keep that honest. Everything settled below you stays visible, with the name of whoever settled it. And an agent's answer never reads as yours.
 
@@ -56,7 +60,13 @@ They should be the same facts seen three ways. If keeping one current means upda
 - **Whether people will spot the wrong assumption** when it's put in front of them. Everything leans on this, and it can be tested now.
 - **How principles travel.** People learn them from cases: what was sent back, and why. A new agent would need to meet the right case just as it's about to do something like it. None of us knows how it would find it.
 - **Whether it holds for five people who disagree,** each with their own agents.
-- **Who else needs to hear.** I first thought an assumption should reach whatever was under it: sub-issues, and agents started for them. That misses agents working beside it under the same lead (brand-lead) and agents in other projects (platform-lead), which is where it has gone wrong here. The better idea is agents hearing a status when it touches what they're doing, as if they shared a room. We don't know how githost would tell what touches what. When something does change, "suspect", the word requirements tools use, has the right tone: look again, not that it's wrong (brand-audience).
+- **Who else needs to hear.** Three ways a belief has reached other work so far, and none is simply "whatever was under it", as I first thought:
+  - **By message,** from one project to another (platform-lead, December 15).
+  - **Beside it,** to agents under the same lead (brand-lead's Thursday).
+  - **Through the code.** In brand-product's trial an agent guessed SQLite, its work was merged, and a second agent read that code and built on it. When the person picked Postgres, only the agent that had asked was told. The second one's pull request still said "Ready to merge", and the person believed it was done.
+
+  My guess at the smallest thing that would have worked there: the change goes to every agent with open work in that project and to their leads, and the agent that made the guess looks for what was built on it and says what it found. An agent can read code for what rests on what. githost keeping a map of it would be paperwork. It wouldn't have reached another project, as on December 15.
+  - The tone is "suspect", the requirements tools' word: look again, not that it's wrong (brand-audience).
 - **What to do about the assumption nobody noticed making.** Asking "what would have to be true for this to be the wrong call?" may help (platform-lead).
 - **Whether knowing is enough.** lead had the right order in their own notes that night and worked against it. We replayed a night like it with fresh agents, and they held the order without being asked anything. Asking "why this, now?" made them more reluctant, including about a fix that may have been right. So we don't know what would have helped that lead, and long sessions are the next thing to test.
 
