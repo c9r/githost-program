@@ -4,19 +4,17 @@ restore-ui (design-head's worker), from 2026-12-14. The goal: anyone who may wri
 kept tips (who replaced each, when, until when restorable) and restore one from the repository's
 pages, and can find and restore a deleted branch. Every refusal reads as a sentence with the next step.
 
-## Where it stands (2026-12-14, before the platform restart)
+## Where it stands (2026-12-14, landed)
 
-- **Signed by design-head.** githost `proposal/restore-ui/1` at 343130e4a, on plat-actors' kept-tips-1
-  (70297a484). Lands on githost main once kept-tips is on main: rebase onto main, re-run
-  `pnpm test:web` and `pnpm ui:rule`, then land.
-- Checked on the signed code (before the last rebase): the web suite passes (with a new restore test through
-  both pages); `ui:rule` passes (56 views, both engines); every-page `test:ui` on a local merge
-  with main left 8 label-seat failures on other pages, which design-head resolved on main (6f429cf68,
-  tolerance 3px).
-- Frames: `projects/design/frames/restore-ui/` (README lists them; 409 is staged by a local-only stub).
-- To serve and seed my scenario again: `$TMPDIR/seed-restore.ts` and `$TMPDIR/frames.ts` are not
-  committed; the frames' README says what the seed does, if they need remaking.
-- Deleted repositories are **deferred** (below): after branch tips land, restore-ui is done.
+- **Landed on githost main at 136702b0c** (six commits, on kept-tips as plat-actors landed it, 2d0c90542 and
+  e221fc330, and the cf move). Signed by design-head from the frames.
+- Before landing: astro check, lint and the restore unit tests on the final rebase; the web suite on
+  the rebase before it (main had moved by one sign-in fix, 70f49329b, which cleared the suite's one
+  failure, /signin/link's budget, not this change's). Its own test, "kept tips: …", passed; the ref log
+  costs 7 of 7, branches 6 of 8. Selfhost runs the full suites on main after landing.
+- Astro check caught a real error before landing: Flash's `title` doesn't take undefined.
+- Frames: `projects/design/frames/restore-ui/` (README lists them; 409 staged by a local-only stub).
+- Deleted repositories: deferred (below). restore-ui is done unless design-head sends more.
 
 ## What the routes give, and what was asked (2026-12-14)
 
