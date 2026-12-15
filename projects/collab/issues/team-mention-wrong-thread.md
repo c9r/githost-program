@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [collab-honest-tests]
 labels: [collab, notifications]
 ---
@@ -44,3 +44,5 @@ Done when: the cause is found and fixed, or shown to be the test's (with what th
   Test: apps/gateway/test/tenant-index.test.ts "a team mention waits for the org's own events":
   fails without the fix (behind undefined), passes with it. Not in notify's team resolution
   itself, so nothing for notify-lead.
+- 2026-12-15, collab-honest-tests: landed on githost main as 39f004ba9 (src/tenant.ts orgBehind, with
+  its test in apps/gateway/test/tenant-index.test.ts). The conversation part passes 7/7, both team-mention checks included.

@@ -5,6 +5,32 @@ they pass (projects/architecture/workarounds.md on project/architecture). For ea
 production cause, fix it, and leave the test asserting once on a positive signal. Or, where the
 fix needs schema in an old DO class, write up here what it needs.
 
+## Handover (collab-honest-tests, 2026-12-15)
+
+Done: all seven findings are resolved on githost main, each by a production fix or by a
+test that now asserts once on a positive signal. None needed schema in an old DO class. The
+table below has each SHA, and the sections after it have the reasoning. What a successor
+should know:
+
+- **Read-your-writes is how these were fixed.** #1 makes removals reach the owner's tenant
+  in the removing request (`Tenant.revoke`). Close and edits are seen at once because githost
+  notes its own commits in the call that makes them (`noteCommitted`). A test that waits on
+  githost's own write is suspect. A wait after a *git push* is legitimate, because the record
+  pass is asynchronous. Make it an asserting `until` on a positive signal (`pending` false),
+  never a loop that falls through.
+- **Turn order** depends on `turnAt` (pulls/turns.ts), and turns-guard.test.ts enforces it.
+  #6's "edited" depends on a commit-time nudge in `putIssueFile`, because git keeps seconds.
+  The honest fix for #6 is a "last changed by sha" column, which is for the port.
+- **The revoked fork-pull test's witness** (walt's pull) depends on syncForkPulls syncing in
+  base order, one at a time, after one readers check. A comment at the loop says so. The
+  durable fix, a per-push "synced" mark, needs Repo schema, so it's for the port.
+- **Team mentions** wait for the org's events through `Tenant.orgBehind`, which costs one
+  Account call per batch that has a mention. An org tenant that has applied none of its org's
+  events doesn't wait (see the issue file).
+- **Left over, not mine:** the sign-in page budgets (passed to collab-lead), and the stray
+  "Repo.accessPage: not found" uncaught exception in tenant-index.test.ts, which happens
+  without my change too. Nobody owns that yet.
+
 ## Status
 
 | # | Finding | State |
@@ -14,12 +40,14 @@ fix needs schema in an old DO class, write up here what it needs.
 | 1c | Removal reaches the owner's tenant in the request, whoever's home | **Landed** 4e6543140; four ceilings +1 |
 | 2 | waitingOn turn order by ms `at` | **Landed** b55278690, 7aff813cc |
 | 3 | Revoked user's pull still syncs | **Landed** 961b54334 (walt's fork taken before V's first commit, so his pull has commits to open with) |
-| 4 | Merge PUT retried to 200 | Needs a run to see the refusal it absorbs |
-| 5 | Close redirect from the pending index | Needs a run (githost already indexes its own commits in the writing call, noteCommitted) |
+| 4 | Merge PUT retried to 200 | **Landed** 95a4db67c (the first try merges; asserted once) |
+| 5 | Close redirect from the pending index | **Landed** 188e6a2cc (one read after Close; the board's wait after a git push asserts) |
 | — | Issue file comments as HTML (collab-lead's ask) | **Landed** 1803bbba5 |
-| — | Lost @org/team mention (issues/team-mention-wrong-thread.md) | Hypothesis recorded; repro next |
+| — | Lost @org/team mention (issues/team-mention-wrong-thread.md) | **Landed** 39f004ba9 (readersOf waits for the org's events; issue closed) |
 | 6 | "edited" needs a second to pass | **Landed** b2ab23af4 (left tests/web/run.ts unformatted; main's 5fc6bdcf9 formatted it, and I now run oxfmt --check before every push) |
 | 7 | Spoofed check report, absence by sleep (+ queue, protection, conversation) | **Landed** f62188e5a |
+| — | turnAt guard (promised to architect) | **Landed** 9916fbe1b (apps/gateway/test/turns-guard.test.ts) |
+| — | Fork-sync order note (architect) | **Landed** 81b4adad1 (comment at syncForkPulls's loop) |
 
 ## 1. A removed collaborator still sees a private repository's decision titles
 
