@@ -622,6 +622,19 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
     calls at each write site, because there are a dozen write sites and a new one would otherwise
     have to remember.
   - The gaps left in lib/gaps.ts are others': code-search, ci-live, and the parity inventories.
+  - /53 first failed config/check: repo may not import @githost/directory/accounts, because auth's
+    `agents` table has one writer. The counts live in `agent_reach`, repo's own table (written
+    through @githost/directory/repos), and the administrators' list joins the two by id and owner.
+  - /54, merged in main d1a64ea33: design-head's and port-review's six gaps against old main
+    (capitalized states, the revoked agent's Session block, a revoked token's line, short names in
+    timeline sentences, old main's "As the commit claims / As the host recorded" commit lines with
+    Time's "moment" format back). "joined Jan 1" was only the stand-in directory's seed.
+    astro-check is at 0 again: web's DiffFile and Compare take the engine's `| undefined`. Run
+    astro-check (apps/astro-check, node check.ts), not only tsc, on .astro changes. It caught what
+    tsc missed.
+  - The 429 crash: a limited session reached /429 before locals.services existed, and the
+    header threw, so workerd sent no response. Services are now set before that return.
+    LIMITED_SESSION in the stand-in holds it.
 
 ## The release pages (plat-actors, 2026-12-15)
 
