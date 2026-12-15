@@ -94,3 +94,25 @@ plat-d1 will likely build it, since it rides on the imports multipart path they 
   - api's routes;
   - backup.ts's calls moved to the system's create, members and teams routes (B-11, B-12, B-27, B-28).
   - About two to three pieces of a worker's time, landing in that order: export (B-1..B-5), then restore (B-6..B-10), then backup.ts end to end against `serve:system`.
+
+## Build (plat-d1)
+
+**2026-12-15: export (B-1..B-5)** is proposed as `proposal/plat-d1/export-1`.
+- **Snapshot.** apps/repo/src/export uses main's triggers. The 29 tables WITHOUT ROWID can't be bounded by a rowid, so they're copied whole into `_x_c_<table>` at the start. They're the link tables (labels on issues, reviewers, reactions, watches and the like).
+- **Classification.** `export-tables.ts` marks 49 tables exported and 64 left out, each with a reason. The export refuses to start on an unclassified table, and `test/export.test.ts` holds every table the migrations make. Within the hour it caught two new CI tables (`ci_retention` is exported; `ci_prune_armed` is left out).
+- **People.** The manifest's first table is `people`: every account id the rows name (`export_people`, filled at the start), with its login. It costs one directory batch per page of 500.
+- **Objects.**
+  - Packs are listed as `packs/{key}/…`, with `r2` giving where each lies now.
+  - The prefixes are `ci/{key}/logs/` and `releases/{id}/`. Release asset keys carry the repository's id, not its storage key. Logs ZIPs (`ci/{key}/logs-zip/`) are derived, so they're left out.
+  - RepoService refuses any path that isn't a listed pack or under a listed prefix.
+- **Pins.** The snapshot's packs are pinned (`export_pins`). Collection leaves pinned garbage alone and doesn't count it as "oldest", so it can't spin. When an export ends or expires, collection is re-armed.
+- **Access.** A caller without admin gets 404 on a public repository too, as can() answers an admin route.
+
+**Restore (B-6..B-10): the questions the classification raised, and what I intend.**
+- **Team ids** (`pull_reviewers` where kind = 'team', `reviews.teams`, protection's `bypassTeams`, `issue_events.data.team`): map them by slug through the teams the accounts half restores. A slug the target lacks is dropped.
+- **`pulls.head_repo_id`** for a fork's head: null. The restore stands alone.
+- **`repo_events`:** the export's rows replace the target's own `repo.created`, as main replaced its tables. `subject_id` is remapped only where `subject_kind = 'repo'`. Payload ids are remapped by event type, with a test over every emitter.
+- **CI runs still queued or in progress:** marked cancelled. **Release assets still `uploading`:** dropped.
+- **Re-armed after a restore:** the sweeps (the `*_sweep` marks), kept-tip expiry, the log prune and the record pass. Their marks aren't exported.
+- **`auto_merge`:** kept, but disabled, with a timeline entry. An automatic merge shouldn't fire on the target without its enabler there.
+- **AUTOINCREMENT counters:** restored from the `sqlite_sequence` page.
