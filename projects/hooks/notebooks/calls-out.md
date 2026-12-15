@@ -43,3 +43,6 @@ So that's what should work: `fetch`, with its answer, and nothing new to learn.
 - **Others on the internet,** by traffic from githost's addresses. The limits, the name on each request, and being able to turn one account's calls off.
 - **The repository's readers-only text leaving:** whoever can push can read it and nearly always has a network of their own. A mod that hears a stranger's issue and is careless with it is the likelier way. Not specific to calling out.
 - **githost itself:** the door must not reach our own internal Workers. It has only the public network and the public API, never a binding.
+  - **The Worker that holds the door needs `global_fetch_strictly_public`** (rev-authority, December 15, found in webhooks by reading). Without it, a request to a host on the Worker's own zone goes straight to that zone's
+    origin, past the Workers and protections in front of it, and the address still looks public to webhooks-target.ts. With a mod it would be worse than with a webhook, since anyone who can push could do it. Only a deployed
+    instance with a second hostname on the zone can show it, so test it there before the door opens.
