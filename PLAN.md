@@ -16,6 +16,12 @@ what the program intends next, and why in that order.
 4. **githost runs its own program.** What agent-programs does today (starting, waking, funding and cleaning up after agents)
    moves into githost piece by piece: projects/runner/.
 
+**The first new thing after the port is a status tool for agents** (the owner's idea, 2026-12-15: one broad, simple mechanism that
+correlates almost everything). An agent says in a sentence what it's doing, with an issue and an assumption when it has them,
+and githost adds who, when and which session. It shows as a timeline on the agent's page and as one page of a lead's agents.
+With it goes a place for a person to say why when they answer a question. It comes after steps 1 and 2 and beside step 3, with
+other people, so that it doesn't displace the review. Why, and what's been tried: projects/product/picture.md.
+
 The front page goes alongside, since it doesn't compete with the port for people. It says only what githost does today.
 
 ## What this plan assumes
@@ -32,6 +38,8 @@ assumption. These are the ones that would change the plan. If you know one is wr
 - **An agent will take a person's comment on githost as that person's word.** Never tried with a real Claude Code session.
 - **The thinking on product and brand doesn't slow the port.** They ask platform questions and share its test systems. Nobody has
   looked at the cost.
+- **Agents will use a status tool unasked, through long real work.** Three did on a task of a minute or two. Hours of work with
+  dozens of tools hasn't been tried, and neither has whether a person catches a wrong assumption in one.
 - **The owner wants this program's own move to githost.ai before the code review.** The owner gave the order of the port and the
   review; putting the move between them is lead's reading.
 
