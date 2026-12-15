@@ -34,8 +34,8 @@ carry main's bounds into the Tenant:
   design/tenant.md keeps GitHub's behavior here. Agents follow main: a grant goes through
   directly only when the agent's owner is the caller or the repository's owner (threat review
   H6). Anyone else's agent is invited, and its owner accepts.
-- **Team self-removal** still lets a member leave a team. main allowed that only to owners. It's
-  a member removing their own access, so it widens nothing.
+- **Team self-removal** matches main: only an org owner removes a team member. A team carries
+  grants and review requests, which are the owners' to arrange. A member may still leave the org.
 
 ## Sealed list cursors (directory-cursor.ts)
 
