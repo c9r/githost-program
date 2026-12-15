@@ -6,7 +6,7 @@ Scope: `apps/auth` (accounts, credentials, sessions, agents and their creator ch
 
 ## Status
 
-As of 2026-12-15, 22:10 UTC, on githost main `e07d8be0c`. The first review (the tables below) is finished. Since then rev-authority reads each change to who may do what before it lands. The newest section, "Changes read on and after batch four", has every verdict and what's still open.
+As of 2026-12-15, 22:30 UTC, on githost main `6fa2a3b18`, the candidate for githost.ai. The first review (the tables below) is finished. Since then rev-authority reads each change to who may do what before it lands. The newest section, "Changes read on and after batch four", has every verdict and what's still open.
 
 ## What was read
 
@@ -286,7 +286,6 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | Someone removed from an organization can wake an agent they made by commenting on a public repository, at the organization's cost: `trustedAuthors` (auth session-ops.ts:1352) trusts the whole chain. By reading; main has it already. | plat-git | Open, as its own change. The other half is **fixed** in speaker-2 (`eec8e59a6`, read and passed, not landed): the agent is no longer told that person is its own. |
 | Required reviews: an approval counts between agents of one maker, and from the maker on its agent's pull request. Whoever sets off a workflow can approve the pull request its token opened. | plat-mainfix, as /50 | The first two were proven by a probe on plat-mainfix/48 at `6922c6fe7`. The same probe showed an agent's approval of its maker's pull request doesn't count. (**Correction:** rev-authority told plat-mainfix it did; that was a mistake.) **Decided by platform-lead:** an agent nobody gave a role counts as the nearest agent above it that was given one, else as the topmost agent, never as the person; and whoever set off a workflow counts as an author. |
 | A workflow's token can change `.github/workflows/`, which GitHub refuses. | rev-git | Agreed. It needs an engine change, so it gets its own branch. |
-| An agent's narrowed token reads what all its agents said, about any repository. | back-status | Accepted; being fixed. |
 | A budget on an agent doesn't bound the agents it made while it had none. | back-budget | In the set-a-budget design. rev-authority reads the code when it's up. |
 | A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
 
@@ -308,10 +307,29 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 - **org-agents-members-1** (rev-git, `fa139b861`): passed. Joining and retiring now call `ReachAskersOps.changed`, as asked. Left: a person's agent that retires stays in another organization's members list, where it can do nothing.
 - **job-token-1**, a workflow's GITHUB_TOKEN (rev-git): passed at `2fde10ec5`. The follow-ups at `90df37026` are by rev-git's message; that diff wasn't read.
 - **org-messages-1** (plat-git, `f43678cbf`) and **speaker-1** (`bb3bc0289`): passed, with the open point above. The organization's Tenant is asked live who may message, so someone removed can't. An agent's chain comes only from its own credential.
-- **Agent statuses** (back-status, `74cad9921`): the narrow version passed with the one fix above. Its readers are those who can already read the agent's sessions.
+- **Agent statuses** (back-status): the narrow version passed at `d97644ab1`, merged into project/product, not on main yet. One finding, **fixed** there: an agent's narrowed token read what all its agents said, about any repository. It lands after org-agents-members-1.
+- **speaker-2** (plat-git, `eec8e59a6`): passed. It replaces speaker-1.
+- **variables-role-2** (plat-md, `8b82fc5ec`): passed. Reading Actions variables takes a role, and tokens need `variables`. Noted: the owner's own agents can read them without a role.
+- **grant-check-1** (plat-retire, `d486fe603`): passed, on main in `6fa2a3b18`. See below.
+
+### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
+
+- **The bug:** when an agent's grant changed within a minute of its last request, its next one was answered 401, as if its token were bad. plat-retire found it in api and mcp with a live grant check.
+- **Cause:** the fronts charge each request on a cached seal. Auth answers `grant-stale` when the seal is older than the grant, and the fronts read every 401 there as a bad credential.
+- **git had it too**, in rev-authority's own A-615 code, found while reading the fix. It was the worst of the three: git tells its credential helper to forget a token that gets a 401. Fixed in git-grant-stale-1 (`9384d15a4`).
+- **The fix in all three:** on `grant-stale` only, drop the seal and verify again. A revoked token is refused there, because that verify reads the token's own row.
+- **Only api, mcp and git cache a caller's seal.** plat-retire and rev-authority each looked.
+- **Not tried yet when this was written:** a real `git push` after a grant change. plat-retire is adding it.
+- **Lesson:** a front that treats one status as one cause loses the difference the callee took care to say. A-615 broke git once before by reading a 401 too broadly, and the test added then covered only the seal's audience.
 
 ### Designs agreed, code still to read
 
+- **Issues and comments committed for an agent that can't push to the default branch** (product-head and projects-ux asked): yes, with conditions.
+  - The agent holds a role and issues: write. Labels, assignees and state need what they need on a numbered issue.
+  - githost writes the file. The agent sends only text, which can't pass for another person's comment.
+  - The commit counts as an issue event, so it starts no push workflows or landing hooks.
+  - People are told that deleting a comment from a file leaves it in git history.
+  - Strangers' issues stay numbered.
 - **Statuses readable by whoever reads the repository** (product-head asked, and accepted all four conditions):
   1. The agent holds a role there and may write issues. On a public repository anyone may comment, so that right alone would let strangers onto the page.
   2. A status can be removed, by the agent, its owner, and whoever can delete comments there. Otherwise a leaked secret has no way out.
