@@ -41,7 +41,7 @@ Each table has exactly one writer aspect. The composing aspect is `account`. Eve
 | `usage` | `SessionUsage`, `SessionTurn`, `SessionReport`, `AgentUsage` | usage per session and agent |
 | `budget` | `Ledger` | spend limits |
 | `transcript` | `Transcript`, `TranscriptPart`, `TranscriptGone` | session transcripts; the bodies are in R2 |
-| `plan` | `Plan`, `PlanUsage` (storage, compute, repo count) | admission and charging for pushes, storage and compute; the payer is the owner, by id |
+| `plan` | `Plan` (the limits) | the plan, its limits sent on the stream; usage and admission are the payer's Tenant's |
 | `billing` | `Billing`, `BillingSubscription`, `BillingEvent` | Stripe |
 | `notice` | `NoticePage` | account-wide notices |
 | `outbox` | `Outbox` (seq, event), `OutboxAck` (per destination: last acked seq) | the ordered stream of account facts |
@@ -98,7 +98,7 @@ The **subrequest bound** counts what the route itself makes: outgoing fetches, D
 ### agents
 | Route | Purpose | Accepts | Subrequests |
 |---|---|---|---|
-| POST `/agents` | create an owned agent (the `agents/create` saga, held) | P owner, chain member or admin; an org member | ≤ 4: D1 directory claim, the agent's `POST /`, its first token, the creator's child record |
+| POST `/agents` | create an owned agent (the `agents/create` saga, held) | P owner, chain member or admin; an org member | 3: the agent's `POST /`, its first token, the creator's child record; 4 when the id block refills (D1 `takeIdBlock`, once per 1,024 agents). An owned agent has no D1 row: its name is UNIQUE in the owner's `Agent` table (plat-fetch) |
 | GET `/agents` | a page of the owner's agents, with "creator left" | P self, org member | 1 for an org (`whichMembers` for the page's creators), else 0 |
 | GET `/agents/:name` | `owner/name` → id | P owner or member; S(api\|mcp\|web\|git,"resolve") | 0 |
 
@@ -115,19 +115,19 @@ The **subrequest bound** counts what the route itself makes: outgoing fetches, D
 |---|---|---|---|
 | POST/DELETE `/session`, PUT `/session/goal`, `/session/role`, POST `/session/undo` | start, stop and steer an agent's session | P mayRun (admin, person owner or chain) | start: 2 (owner's `/runners/pick`, then RunnerQueue enqueue); others 0–1 |
 | GET `/session[/list]`, `/session/wakeable`, `/transcripts/:s` | read | P mayRun or self | 0; a transcript page 1 (R2) |
-| POST `/session/moved` | a runner moved the session (takes the outbox seq) | S(RunnerQueue's Worker,"runner-queue/moved") | 0 |
-| POST `/session/heard`, `/session/wake-check` | the wake consumer | S(Inbox's Worker,"inbox/wake") | 0 |
+| POST `/session/moved` | a runner moved the session (takes the outbox seq) | S(auth,"runner-queue/moved"): auth's consumer of the `account-inbound` Workers Queue, fed by RunnerQueue | 0 |
+| POST `/session/heard`, `/session/wake-check` | the wake consumer | S(auth,"inbox/wake"): auth's consumer of the `account-inbound` queue, fed by Inbox | 0 |
 | POST `/session/usage` | an agent reports usage | P the agent itself | 0 |
 | PUT/POST `/transcripts/:s` | check or append a transcript part | R, checked against the session's runner | 1 (R2 put) |
 
 ### plan, billing, notice
+
+Admission and charging aren't Account's. The payer's Tenant owns the storage, repo-count and CI-compute counters, and Repo reserves before it accepts a push (`POST /usage/reserve`, in Tenant), so a push never depends on auth. Account owns the plan, whose limits ride its stream, billing, and its own agents' session compute.
+
 | Route | Purpose | Accepts | Subrequests |
 |---|---|---|---|
-| GET `/plan/usage` | usage against the plan | P self, a member, its own agent, admin | 1 for an agent (the payer's), else 0 |
-| PUT `/plan` | set a plan | P admin | 0 |
-| POST `/plan/admit-push`, `/plan/push-check`, `/plan/push-size`, `/plan/storage-room`, `/plan/compute`, GET `/plan/repo-limit` | admission | S(repo\|git\|api,"push"/"storage"/"compute",for); the repository's owner is this account or one of its agents | 1 when this account is an agent (to the payer), else 0 |
-| POST `/plan/charge`, PUT `/plan/repo-storage` | charging | S(repo,"storage") | 1 for an agent, else 0 |
-| DELETE `/usage/storage/:repoId?seq=` | uncount a deleted repository (repo/delete's part, idempotent by `(repoId, seq)`) | S(repo,"uncount") | 0 |
+| GET `/plan/usage` | usage against the plan, for display | P self, a member, its own agent, admin | 1: the payer's Tenant `GET /usage` (+1 for an agent: the payer's Account) |
+| PUT `/plan` | set a plan; the `account/plan` fact is delivered to the Tenant synchronously and waits for its ack, so the new limits are in force when this returns | P admin; S(auth,"stripe") from billing | 1 (Tenant `replication/deliver`) |
 | GET `/billing`, POST `/billing/checkout`, `/billing/portal` | Stripe | P self person, an org owner | 1 (Stripe), +1 for an org (`whichMembers`) |
 | POST `/billing/stripe` | a Stripe event, its signature verified in auth's service scope | S(auth,"stripe") | 0 (it enqueues) |
 | GET `/notice` | the account's notice | P self | 0 |
@@ -151,8 +151,8 @@ The **subrequest bound** counts what the route itself makes: outgoing fetches, D
 | `revoke`, `retire`, `adopt` | tree | api, mcp, web; the tree sagas (account → account) |
 | `addAgent`, `agentsPage`, `agentKey` | agents | api, mcp, web; every front resolving `owner/name` |
 | `registerRunner`, `runners`, `verifyRunner`, `pickRunner` | runner | api, web; runners (verify, through api); session start (account → owner account) |
-| `startSession`, `stopSession`, `steer`, `sessions`, `reportUsage`, `transcript…` | session, usage, transcript | api, mcp, web; runners; RunnerQueue (`moved`); Inbox (`heard`, `wake-check`) |
-| `planUsage`, `setPlan`, `admitPush`, `pushCheck`, `storageRoom`, `compute`, `repoLimit`, `charge`, `uncountStorage` | plan | api, web; git and Repo (admission, charging); Repo's `repo/delete` (uncount) |
+| `startSession`, `stopSession`, `steer`, `sessions`, `reportUsage`, `transcript…` | session, usage, transcript | api, mcp, web; runners; auth's `account-inbound` consumer (`moved`, `heard`, `wake-check`) |
+| `planUsage`, `setPlan` | plan | api, web; billing (Stripe) |
 | `billing`, `checkout`, `portal`, `stripeEvent` | billing | web; auth's Stripe webhook route |
 
 ## Queue messages and sagas
@@ -161,8 +161,8 @@ Every message is on the object's own actor queue, which is never read for its co
 
 | Message | Kind | Bound | What it does |
 |---|---|---|---|
-| `tree/revoke` | must not be lost; forward-only; yields | 1 job per generation; 20 children per run (20 subrequests) | the revocation cascade: D1 mark, owner's listing, each child's `/revoke` |
-| `tree/retire` | must not be lost; forward-only; yields | 1 job per agent; 20 children per run; repositories as one `repo/transfer` sendBatch (≤ 100) per run | retire: tokens, sessions, children rechained, the Registry mark, repositories transferred to the owner (Q3) |
+| `tree/revoke` | must not be lost; forward-only; yields | 1 job per generation; 20 children per run (≤ 21 subrequests) | the revocation cascade: the D1 mark (a person or org only; agents have no D1 row), owner's listing, each child's `/revoke` |
+| `tree/retire` | must not be lost; forward-only; yields | 1 job per agent; 20 children or repositories per run (≤ 21 subrequests: a Tenant page, then each Repo `POST /transfer {from, to, generation, reason: "retire"}`, S(auth,"retire",for owner), a guarded no-op on repeat) | retire: tokens, sessions, children rechained, repositories transferred to the owner (Q3) |
 | `tree/reparent` | must not be lost | 1 per (child, generation) | the creators' child records |
 | `agents/create` | must not be lost; reverts on failure; holds | 1 job per reserved name; bounded by the agent limit and 80 writes a minute | claim, construct, first token, child record |
 | `agents/listed` | may be dropped; generation-keyed | 1 per agent per wake | owner-side SessionListed/UsageListed/BudgetListed |
@@ -177,11 +177,13 @@ Every message is on the object's own actor queue, which is never read for its co
 
 ## The outbox: account facts, delivered in order
 
-- **Events:** `account/created` (id, login, kind, ownerId), `account/renamed` (id, login), `account/profile` (display fields), `account/revoked`, `account/retired`, `account/deleted`. There's no membership in the stream: the org's Tenant owns that.
+- **Events:** `account/created` (id, login, kind, ownerId), `account/renamed` (id, login), `account/profile` (display fields), `account/plan` (the limits Tenant admits against), `account/revoked`, `account/retired`, `account/deleted`. There's no membership in the stream: the org's Tenant owns that.
 - **Destinations:**
   - the account's own Tenant, and for an agent its owner's Tenant, by `POST /replication/deliver`;
   - the global events queue, for the D1 directory's display copies and search (plat-fetch's consumer).
-- **Delivery:** in order, with an ack per destination, and retention never prunes an unacked event. When a destination answers "resend from N", the same message run resends from N. Every copy fed this way is keyed by accountId and is for display only.
+- **Delivery:** direct (auth → repo), in order, with an ack per destination, and retention never prunes an unacked event. When a destination answers "resend from N", the same message run resends from N. Every copy fed this way is keyed by accountId and is for display only. The one exception is `account/plan`, which the Tenant admits against. A plan change delivers synchronously, and waits for its ack before the request returns.
+- **Deletion waits for the ack (plat-git).** Account's deletion saga must not `deleteAll` until the Tenant has acked `account/deleted`. Otherwise the fact dies with Account's storage and nothing can recover it. That wait is a must-not-be-lost step on the saga's job row, retried by Account's own alarm. Only after the ack does the object delete itself.
+- **Tenants exist only for Users and Organizations (plat-git).** A Bot's events go to its owner's Tenant, `t<ownerId>`.
 
 ## Storage and its single writer
 
@@ -189,7 +191,7 @@ Every message is on the object's own actor queue, which is never read for its co
 |---|---|---|
 | Account's DO SQL | every table above | its aspect, as listed |
 | R2 `transcripts` | transcript parts and merged bodies | the `transcript` aspect |
-| D1 directory `accounts` (name → id, kind, revoked/retired marks) | the handle namespace | **auth**: its service-scope create claims the row and the id, and Account's rename and tree sagas update it. One writer package, whose code is in two places (Q2, plat-fetch) |
+| D1 directory `accounts` (name → id, kind User/Organization, revoked/retired marks; no agents, no site admin, no owner: plat-fetch) | the handle namespace | **auth**: its service-scope create claims the row and the id, and Account's rename and tree sagas update it. One writer package, whose code is in two places (Q2, plat-fetch) |
 | D1 directory display copies (profile, listings) | display | plat-fetch's events consumer, from the outbox |
 
 ## Secrets and keys its own code reads
@@ -202,12 +204,13 @@ Every message is on the object's own actor queue, which is never read for its co
 | `STRIPE_SECRET_KEY`, `STRIPE_PORTAL_CONFIGURATION` | billing | the webhook secret is read by auth's service scope, not by Account |
 | none for token hashes | — | tokens are 256-bit secrets stored as SHA-256 (no pepper needed) |
 
-Bindings: D1 directory (write), R2 `transcripts`, the events Queue (producer) and the notify Queue (producer). DO bindings: `AccountDomain` (self, for owner/creator/child calls), Tenant, Inbox, RunnerQueue. Repo only by the `repo/transfer` Workers Queue (producer; Q3).
+Bindings: D1 directory, through plat-fetch's `accounts-d1` module (write); the `signin` D1 is auth's service scope's, not Account's. R2 `transcripts`. The notify Queue (producer). auth consumes the `account-inbound` Workers Queue (RunnerQueue's moved, Inbox's heard and wake-check). DO bindings: `AccountDomain` (self, for owner/creator/child calls), Tenant, Repo (transfer), RunnerQueue (session start). The DAG: auth → repo direct; repo never calls auth. It verifies seals with auth's public key and reaches Account only through the queue.
 
 ## What moves from today's code, and what's dropped
 
 - **Moves, written fresh (step 1 is built):** the composing aspect, credential, and ratelimit, on `proposal/plat-retire/account-domain-8`. They take over `accounts/ratelimit.ts`'s types, `limitsOf` and `validCaps`.
 - **Ported with behavior kept, structure new:** connector, tree (cascade, retire, rechain, narrowing), agents (with plat-fetch's piece 3), runner, session, usage, transcript, budget (V9), plan, billing and notice.
+- **Moves to the payer's Tenant (decided today):** usage counters (storage, repo count, CI compute), push admission (`reserve`), charging and uncount.
 - **Moves to the org's Tenant (agreed today):** members, teams, team members and repos, base role, org invitations, repository invitations (after collab's cutover plan), "my orgs" and "invitations for me" (home-Tenant display views), and the access check that used `/view` (ownerView).
 - **Dropped:**
   - ownerView;
@@ -223,6 +226,6 @@ Bindings: D1 directory (write), R2 `transcripts`, the events Queue (producer) an
 
 - **Q1. The Domain in auth, whole: decided (platform-lead).** Agents, sessions, plan and Stripe go with it.
 - **Q2. The D1 `accounts` writer.** auth's service-scope create claims the name and id before the object exists, and Account's rename and tree marks update the row. That's one package with two code sites. plat-fetch to confirm that fits "one writer per table".
-- **Q3. Account → Repo: agreed with plat-actors; the binding direction waits on platform-lead.** Repo → Account is synchronous push admission plus charge and uncount, so the recommendation is repo → auth, with the hand-back by queue. The alternative is auth → repo, with admission at the fronts and charge and uncount by queue. There's no hand-back path. `tree/retire` sends `repo/transfer {repoId, from, to, generation, reason: "retire"}` to a Workers Queue that the repo Worker consumes: one `sendBatch` of up to 100 per run, so 1 subrequest, paged over the agent's repositories by Tenant's `GET /directory/repos`. Repo runs the same op a user's transfer runs. It applies the message only when the current owner is `from` and the generation is newer, and acks anything else as a no-op. Storage moves under the existing seq: uncount on `from` (`DELETE /usage/storage/:repoId?seq=`), then count on `to` (`PUT /plan/repo-storage`). **Quota:** for `reason: "retire"`, Account's count never refuses. It counts, and answers 200 with the over-quota warning in the body, as charge does. A retired agent's repositories must land somewhere, and the owner's plan then refuses further pushes until they're under quota. For a user's own transfer, Repo asks `POST /plan/storage-room` first, and on 402 holds the transfer as `pending` on its job row. Bindings stay repo → auth only.
+- **Q3. Account → Repo, and repo → auth: decided (platform-lead).** auth → repo is direct, and repo never calls auth, so pushes and reads don't depend on auth. Retire's hand-back is a direct Repo `transfer` call per repository, paged from the Tenant's `GET /directory/repos`, 20 per run. It's the same guarded op as a user's transfer (current owner is `from`, generation newer), per plat-actors' conditions. An agent's repositories sit in its owner's Tenant, so the payer doesn't change and no storage moves (plat-git to confirm).
 - **Q4. Rename's atomicity: the order is accepted (platform-lead); it goes into plat-fetch's directory section with Q2.** D1 and the DO can't share a transaction. The order is: claim the new name in D1, then update the row, then emit the event. A failure after the claim leaves the new name held by the same id, which is harmless and retried. The old name keeps a redirect row. That matches plat-git's "atomic rename with one event" in effect, not in mechanism. Worth stating in the system design.
 - **Q5. Issuer names: settled (plat-record).** An issuer is a Worker: auth, repo, api, mcp, web or git. Inbox's and RunnerQueue's calls sign as whichever Worker plat-md places them in, with the Domain in `purpose`. Two rows wait on that placement.
