@@ -9,9 +9,10 @@
 - **Also live:** the "tests pass" section is gone (8e9b3b398).
 - **Live since:** the phone layout is fixed (2e68ec1e6), and the GitHub CLI is off the page until sh-cfdeploy has run `gh` against githost.ai (ddd8effb0). Captures now run with motion on.
 - **On main, deploy asked for:** 34324da81. The collision and hook sections print what githost prints today (brand-product checked them with real pushes).
-- **The page we're building:** front/target.md has the words; front/page-1/ is brand-page's first version, whose look the owner likes. The words changed after it: developer marketing, specific and without claims, and an opening about the reader. It ships after the deploy that follows batch four, when a person can decide which agents start others and an agent made by an agent works with its maker's role.
-- **Joining it later, each once seen on githost.ai:** budgets, when one stops a session; assumptions, when they show before a merge; workflows.
-- **Before it lands:** real output for the agent call and its refusal, the start commands as brand-product ran them, a full serve looked at in Chrome and WebKit, and someone new reading it cold. Ask them what happened in the opening's four lines, and try both headings.
+- **The page we're building:** front/target.md has the words and the order: first screen, plan, answer, team, start, close. The owner settled the first screen and the shape. brand-page is building it (front/page-1/ is the round before this order).
+- **It ships after the deploy that follows batch four,** when a person decides which agents can start others and an agent made by an agent works with its maker's role. Before that: a real agent on githost.ai hears an answer and changes its own work; the start steps run whole in Claude Code; "see what every agent is doing and what each needs next" is true, or narrowed; a full serve looked at in Chrome and WebKit; and someone new reads it.
+- **Seen locally on 6fa2a3b18:** agents making agents two levels down, branch limits on every route, and a revoke at the top reaching everything below within a second (front/team.md).
+- **Joining it later, each once seen on githost.ai:** budgets, when one stops a session; assumptions, when they show before a merge for a teammate's agents too; workflows; and "Your code can stay where it is."
 - **Kept for later:** a blog post about the night of December 14 (front/blog-december-14.md).
 - **The idea being argued:** front/idea.md.
 - **Parked:** githost branch brand/front-6, a rewording of the same thin content. It isn't for landing.
