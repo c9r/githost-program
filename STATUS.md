@@ -10,6 +10,8 @@ githost's main is mirrored to github.com/c9r/githost.
 
 **A new lead session reads `roles/program-lead.md`, the charter's Guidance and `lessons/lead.md` in full before acting on anything.** On 2026-12-15 a session skipped them and repeated nearly every failure written there in one evening: recipes in briefs, an audit over the leads' heads, the owner's side's words passed on as the owner's, and the owner asked to make calls that were the lead's.
 
+**After the move to the backend patterns is complete, githost's code as it stands gets reviewed, adversarially, area by area** (the owner, 2026-12-15). Reviewing only what each change adds let a process-wide lock in the engine (`fill`, from the first commit) sit on every fetch and push for six days. Not before the move finishes, since the move rewrites most of it.
+
 ## For you
 - **The new front page (/) shipped in v0.7.20**; design-head's front-a and front-b are polishing
   it, with brand-lead owning the words.
