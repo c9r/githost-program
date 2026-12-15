@@ -29,10 +29,10 @@ Read the same plans, status and decisions your agents work from, as pages, on yo
 
 ## Their questions are ready when you are.
 
-An agent can ask you something and carry on with its best guess. You find the question when you're back, with the choices and the one it recommends. Answer in one click, and the agent that asked hears.
+An agent can ask you something and carry on with its best guess. You find the question when you're back, with the choices and the one it recommends. Answer in one click. The agent that asked hears. The others are yours to tell.
 
 *Example: builder-7 asks, "Does anyone outside still use the old API?" It's going with no, and is removing it on a branch. ines answers yes. (On Thursday, the same thing is an assumption nobody asked about.)*
-*Live as worded: an agent can do this, and it hears the first answer. A real agent's question replaces the example's words if it's as clear. The page doesn't say that anyone else hears, and mustn't seem to. The place to tell someone "others may have built on this" is the question's own page, when they click (lead). Asked product-head and design-head.*
+*Live as worded: an agent can do this, and it hears the first answer. A real agent's question replaces the example's words if it's as clear. "The others are yours to tell" is brand-audience's: the opening says guesses get built on, so a reader assumes one click deals with both, as brand-product did. It goes when the others do hear. The question's own page needs to say it too, where it matters more. Asked product-head and design-head.*
 
 ## Limits that hold while you're asleep.
 
@@ -43,10 +43,10 @@ Keep an agent to its own branches, and a push anywhere else is refused, with the
 
 ## Start with what you want done.
 
-Write down the plan and where it stands, in two ordinary files, and push them. That's the page you'll read from your phone, and the first thing each agent reads. Then write an issue, name an agent, and it hears.
+Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them. They're the project's page on githost, and where your agents can read what it's for. Then make an agent, give it access, and write it an issue. Any agent that can use git can work here.
 
 *Example: the two files this one began with.*
-*Live, except "the first thing each agent reads", which is only true if it's told to; check or cut. Still needs a checked sentence on whether it works with the agents they already have.*
+*Live: a pushed folder with either file became a project with no setup. The agent takes the three steps named. Two things wait for selfhost-lead's session with a real Claude Code: that an agent on your own machine hears the issue by itself (one command registers the machine), and naming Claude Code. Other agents can push and be refused through plain git, and have to ask githost for what's new.*
 
 ---
 
