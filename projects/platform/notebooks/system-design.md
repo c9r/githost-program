@@ -142,9 +142,9 @@ the DAG.
 | api, web, mcp → RepoDomain, TenantDomain, InboxDomain | call (DO), after their own D1 resolve | reads and writes; code reads through `/code/*`, which repo answers through the engine | a service claim from that front, `on` a seal or `anonymous`. Each Domain checks the seal's authority from its own rows |
 | internet → auth (production) | Cloudflare route on the apex, outranking the router's custom domain | `/signin/*` (provider start and callback, join, claim, sign-out), `/oauth/*`, `/billing/webhook`, `/.well-known/oauth-authorization-server*` | no claim: these take a credential, a provider's code, a sealed flow state or Stripe's signature, which auth checks itself |
 | router → auth (local only) | call (service) | the same prefixes, from the one serve on :7800 | the same as the route; the router's table and the route patterns are one list |
-| auth → TenantDomain | call (DO) | the Account stream (deliver, with "resend from N" in the answer), construct, usage reads, listing repos for deletion | a service claim from auth, purpose `account`, `for` the account id |
+| auth → TenantDomain | call (DO) | the Account stream (deliver, with "resend from N" in the answer), construct, usage reads, listing repos for deletion | a service claim from auth, purpose `replication`, `for` the account id |
 | auth → RepoDomain, TenantDomain (admin) | call (DO) | a site admin's action on repo's state, after auth's admin route has checked the admin's Account row (`siteAdmin`) | a service claim from auth only, purpose `admin`, `for` the admin. repo checks `for` itself and accepts purpose `admin` from no other issuer |
-| auth → RepoDomain | call (DO) | `transfer` (retire's hand-back), if plat-retire doesn't keep the message | a service claim from auth, purpose `account` |
+| auth → RepoDomain | call (DO) | `transfer` (retire's hand-back), if plat-retire doesn't keep the message | a service claim from auth, purpose `replication` |
 | repo → hooks | call (service) | the sandbox's JSON routes `/register`, `/push`, `/pushed`: hook code ids and the proposed ref updates in, verdicts out. Called by RepoService for a push, and by RepoDomain for every other ref update (a merge, a web edit, an API write) | the binding; hooks holds nothing. It checks no claim because it holds no key, no data and no authority to protect, and its only way in is repo's binding, which check:workers confines to repo (as for queues). The principal a hook sees comes from repo, which has already checked authority (plat-md, platform-lead) |
 | repo → EngineService, EngineDomain | call | streamed fetches, receive-pack, code reads, jobs | a **pack grant** from repo (repo-packs.md): purpose, prefixes, keys, `for`. Grant keys travel in the JSON body or as a manifest reference, never in a header (platform-lead's #5) |
 | engine Container → EngineEgress | Container outbound, intercepted | R2 reads and writes for one job or call | the pack grant the Container was handed, sent back. The Container holds nothing of its own |
@@ -243,6 +243,10 @@ One header carries everything a callee checks:
     an agent token revoked, the agent stopped. A Domain in repo acting for an agent refuses a seal
     whose version is older than the home Tenant's (401 `grant-stale`). A front retries that once
     with a fresh seal and never more, so a stopped agent is refused by auth rather than looping.
+    A seal *newer* than the Tenant's is refused too, with 503 `grant-pending` and Retry-After: the
+    Account has a change the Tenant hasn't acked, so the Tenant's grant may be the wider one. The
+    agent waits until delivery catches up, and an undelivered narrowing never leaves it its old
+    reach (platform-lead). The check is equality, never "at least".
   - **The result:** narrowing, revoking or stopping an agent takes effect on the next request (lead:
     the moment that matters is a person stopping an agent doing damage at volume), widening takes
     effect when the Tenant has it, and the seal stays a small cache of identity. Every Domain in repo
@@ -384,7 +388,7 @@ Domain the page shows", is declared per page, like a route's bound.
 | `GET /signin` | router → web | the sign-in page, listing providers from auth's sign-in info service route (outside the routed prefixes) | 1; ≤ 2 | S(web, sign-in) |
 | `POST /signin/github` | auth (by route) | reads the join policy, seals the flow state (`AUTH_SEAL_KEYS`) into a cookie, redirects to the provider | 1 | none: auth's own seal |
 | `GET /signin/github/callback` | auth (by route) | the provider's token exchange and user fetch (2, external); D1 `signin` resolve; AccountDomain `/sessions/open` | 4 (5 with the first-administrator claim) | the flow state from auth's own seal |
-| first sign-in only | web's `/join` page → auth | web's join form posts to `POST /signin/join`: D1 `directory` claim, AccountDomain create (which constructs its Tenant, auth → repo), the identity in `signin`, the session | 4 | S(auth, account) to the Tenant |
+| first sign-in only | web's `/join` page → auth | web's join form posts to `POST /signin/join`: D1 `directory` claim, AccountDomain create (which constructs its Tenant, auth → repo), the identity in `signin`, the session | 4 | S(auth, replication) to the Tenant |
 
 - **No web, router or seal hop in production.** The browser talks to auth directly on the apex, and
   auth's `Set-Cookie` is on the apex, where web reads the cookie.
