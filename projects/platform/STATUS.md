@@ -5,6 +5,28 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-15, night): main at 86894590a, project/platform at 02686b015.**
+- **On main:**
+  - every R2 multipart upload has an owner that aborts it (99014b98e);
+  - no runner job waits on another's (7f862df2c, choke point 3);
+  - CI secrets are sealed at rest (86894590a);
+  - the admin's kept-tips expiry (2a0aba111), shipped to the dogfood as v0.10.5 for the program repository's purge;
+  - the 100 MB push docs.
+  githost.ai runs df60b9a4f. Pushes were slow only cold (warm: 1.6 s small, 46 s for 90 MB). The battery passes 51/51.
+- **Engine against git** (plat-pack): repack 14.5 s against `git repack -adf`'s 28 s on an r1-shaped copy, and 2.3 s against 9–18 s on owner-v1, on one thread. Output is 4–12% larger, because it reuses deltas instead of searching. Next is reusing REF deltas.
+- **On project/platform:**
+  - the engine half (fill locks, streamed fetch, the rewrite job; no tmp/ fetch packs);
+  - KV code and blob caches;
+  - CI logs, download and fork-run approval;
+  - collab-port /27–/30 (record families, renames, decision pushers);
+  - access limits;
+  - watches;
+  - web-collab/6, web-account/8, web-home/10–11.
+  Reclaim is not yet wired into repo; it should take main's job and collect design.
+- **Forks** (plat-actors, `notebooks/forks.md`): creation, then reads by pack-list loan, synchronize, and merge after plat-pack's engine change. There's no web gap, since main's web draws no forks.
+- **The model, confirmed:** an agent never exceeds its person's access (the chain cap). A grant to someone else's agent needs the person granted too.
+- **Pushes over 100 MB:** proposed to lead: stepped pushes with plain git now, then git LFS with presigned R2 uploads, then a remote helper later.
+
 **Latest (platform-lead, 2026-12-15 late): main at 4ce21f63f, project/platform at 0078614b1, with
 proposal/platform-lead/hold-2 @ 09d4e2bc3 waiting on one web fix.**
 
