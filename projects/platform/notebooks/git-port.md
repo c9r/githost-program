@@ -175,3 +175,16 @@ receive expiry.
    engine path) and the engine fake.
 3. `/git/receive`: start, the engine, commit, expiry, sizing, per-ref CAS.
 4. Assembly: git and repo on the one serve, and the battery's git cases.
+
+### Status (plat-d1, 2026-12-14, late)
+
+- **Landed:** git-1 (apps/git) in project/platform; lib's packsDigest (lib-digest) in project/platform; the
+  construction guard on githost main at 6f9e7e9c9 (full gate on its pre-rebase tip).
+- **Proposed:** proposal/plat-d1/repo-git-1, pieces 1 and 2: RepoService's entry, `/git/refs`, refs-sql's
+  non-atomic mode, `/git/fetch` with the packs tables and the engine port. plat-pack reviews.
+- **Learned:** a body read with a BYOB reader is disturbed and can't be a fetch body itself, but it can be
+  piped (frame.ts pipes the rest through an IdentityTransformStream). Release the reader's lock first: a
+  locked stream's pipeTo rejects, and a swallowed rejection there hangs the payload's reader forever.
+- **Next:** piece 3, `/git/receive`. repo sends Sizing only; EngineDomain owns the class limit and
+  `needsObjects` (plat-pack/21). Then /acceptance's repo side (create and the ref log) under plat-fetch's
+  api routes. The switch stays one switch on project/platform (platform-lead, reversing router-first).
