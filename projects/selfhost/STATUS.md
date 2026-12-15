@@ -41,10 +41,12 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 - plat-webhooks: `global_fetch_strictly_public` on every Worker that fetches an address somebody else
   chose. Before the install guide goes out.
 
-## Tests on Cloudflare, apart from githost.ai
-**Nobody needs to ask before running one on the owner's account** (the owner, through lead, 2026-12-15:
-"Of course you can"). sh-cfdeploy runs them, since it knows what's live there. How, so the account
-stays tidy and githost.ai untouched:
+## The owner's Cloudflare account
+**Use it as the work needs, within reason** (the owner, through lead, 2026-12-15): tests, new Workers,
+containers, buckets, queues, second instances. Everything there is pre-production, so nobody asks
+first. What bounds it is your own sense: what it costs if it's left running, whether it touches
+anything there that isn't ours, and cleaning up. Tell sh-cfdeploy what you put there, since they keep
+track of what's live. What has kept it tidy:
 - a name that says it's a test (`probe-…`), never the `gh-` prefix;
 - no domain, no binding to anything of githost's, no real keys, and its address closed to strangers;
 - everything it made is deleted afterwards, the container application and its image in the registry
