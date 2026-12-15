@@ -192,3 +192,13 @@ On `proposal/plat-retire/facts-ranking-1`, stacked on the writer.
 - **Totals from per-row counts, not from FTS5's internals.** The notebook's leaf needs per-column token totals. FTS5 keeps them in its averages record, but reading `repos_fts_data` relies on an internal format, and D1 doesn't document shadow-table reads. Instead each row carries `name_tokens` and `description_tokens`, which the writer computes, and triggers sum them into `fts_stats`. fts5vocab is documented on D1, so document frequencies come from `repos_fts_v`.
 - **The tokenizer is generated, not reimplemented.** `packages/directory/src/tokens.ts` uses range tables read back from SQLite, one codepoint at a time (`scripts/tokens-table.ts`: 411 token ranges, 627 fold runs). `test/tokens.test.ts` checks every codepoint from 0 to 10FFFF against FTS5 (about 12 s). JavaScript's own Unicode properties would drift: FTS5's tables are from an older Unicode version, and `toLowerCase` differs on İ.
 - **Existing rows** get their counts in migration 0002 from FTS5's `instance` vocabulary, grouped once through a scratch table, so a store never shows zero counts for rows it already held.
+
+## Step 2, the leaf and the tree: as built (plat-retire, 2026-12-15)
+
+On `proposal/plat-retire/search-leaf-1`.
+
+- **`@githost/directory/rank`** is pure but for the leaf's one batch: `leafSearch` (one store), `combine` (a tree node), `rank` (the root). The root's BM25 is FTS5's formula: per phrase IDF `log((N − n + 0.5)/(n + 0.5))`, floored at 1e-6; tf summed over the columns the phrase may match; and length normalization over all columns, against the corpus average. The test holds it equal (1e-9) to FTS5's own `bm25()` over one store holding everything, including when two stores' local IDFs disagree. With one store, global equals local, so the order is FTS5's exactly.
+- **Column filters need per-column df.** FTS5 counts a column-filtered phrase's hits in that column only, so `in:name` and `in:description` read `repos_fts_c` (fts5vocab `col`, migration 0003). The `row` vocab would have been off for those queries.
+- **The exact name** follows the Tenant tiers' rule (the lowercased name equals the query's words), so both sides agree on what's exact.
+- **The tree** is `POST /rank/search` in repo's service scope, on repo's anonymous `rank` seal, since stores hold public rows only. A node takes a store range: ≤ 8 stores, one batch each, else ≤ 8 children over `ports.self`. A failed store or child is left out and the answer marked incomplete. The split is untested until a second store binding exists.
+- **Step 3** calls `searchFacts` (the root) from `/reads/search` with `rank=bm25`, merges the reader's private rows, and rescores them with the same statistics.
