@@ -309,3 +309,57 @@ numbers are inflated, and the paired runs, which alternate v1 and v2 in one proc
   stale forever. The shape is `grant: {scopes, repos, refs, paths, expiresAt} | null` and
   `grantVersion: number | null`. `grantVersion` is non-null exactly when the kind is "agent", and the
   parser refuses any other combination. `checkGrantVersion` compares `grantVersion`.
+
+## Versions: undo within the restore window (plat-record, 2026-12-14, proposed)
+
+*platform-lead's call: one window, one convention and one small helper, shared by collab, ci and the git
+side. Designed with collab's port worker and plat-actors. This is a proposal until they've read it.*
+
+**The window.** `@githost/lib/versions` exports `RESTORE_WINDOW_DAYS = 90` and `RESTORE_WINDOW_MS`. Pages and
+docs state that number. It applies to kept tips, deleted repositories, and collab's and ci's prior versions.
+
+**The convention, per aspect.** Each aspect that keeps prior versions owns one table in its own migrations,
+named `<aspect>_versions`, with exactly these columns:
+```sql
+CREATE TABLE <aspect>_versions (
+  thing_id   TEXT    NOT NULL,  -- the aspect's own id for the thing, as text
+  version    INTEGER NOT NULL,  -- 1, 2, … per thing, never reused
+  prior      TEXT    NOT NULL,  -- the value before this change, as the aspect's own JSON
+  bytes      INTEGER NOT NULL,  -- the length of prior in bytes, for the payer's usage
+  actor      INTEGER,           -- the principal id; NULL for the Domain's own alarm work
+  reason     TEXT    NOT NULL,  -- "edit", "delete", "restore v3", …
+  at         INTEGER NOT NULL,  -- ms
+  kept_until INTEGER NOT NULL,  -- at + RESTORE_WINDOW_MS
+  PRIMARY KEY (thing_id, version)
+) WITHOUT ROWID;
+CREATE INDEX <aspect>_versions_kept ON <aspect>_versions (kept_until);
+```
+Rows are append-only. A restore writes the restored value as a new current value, through the aspect's own
+op, and records a new version with reason "restore v<N>". History is never rewritten.
+
+**The helper.** It's pure functions over `SqlStorage` that take the table name, checked against
+`/^[a-z][a-z0-9_]*_versions$/`:
+- `recordVersion(sql, table, { thingId, prior, actor, reason, at })` returns `{ version, bytes }`. It
+  inserts version = max + 1 for the thing, with RETURNING. The aspect calls it in the same
+  `transactionSync` as the change it records, and adds `bytes` to the payer's usage.
+- `listVersions(sql, table, thingId, { before?, limit })` returns `{ version, actor, reason, at, bytes }[]`,
+  newest first, bounded by `limit` (at most 100).
+- `readVersion(sql, table, thingId, version)` returns `{ prior, … }` or undefined. It reads a version
+  whether or not it's past `kept_until`, until the sweep removes it.
+- `sweepVersions(sql, table, now, { page })` returns `{ rows, bytes, more }`. It deletes at most `page`
+  rows past `kept_until` in one statement, with RETURNING `bytes`. The aspect subtracts `bytes` from usage,
+  and re-arms its alarm while `more`. That keeps it bounded per alarm, as the queue rules require.
+- `RESTORE_WINDOW_DAYS` and `RESTORE_WINDOW_MS`.
+
+**Departure from backend-sql:** the table name is a parameter, concatenated into the statement, so the
+SQL isn't per-aspect `*-sql.ts`.
+- **Reason:** one checked helper beats a copy of the same five statements in every aspect that keeps
+  versions.
+- **The guard:** the name is a fixed pattern and is checked, so nothing from a request reaches it. Every
+  value goes through `?` placeholders.
+
+**Deliberately left out:** diffing, display, and who may restore. Those are each aspect's own, judged
+by its own policy.
+
+**Deleted repositories** aren't rows in an aspect's table. They follow the same window, and their
+mechanism is the Repo delete saga's (tombstone, 204, drain after `RESTORE_WINDOW_MS`).
