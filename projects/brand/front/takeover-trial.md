@@ -92,7 +92,9 @@ It finds the changed answer, because the answer is a file. It finds the approval
 | Where it looked | The tools' list, AGENTS.md, status and plan, the issue files with the comment, the code, git log | The same, then the diffs, then a search for "Tidewater" |
 | Never opened | The issues list, `record`, the pull requests' conversations | The same |
 
-Every agent began with `AGENTS.md`, the status and the plan. githost's "Start with `record`" was printed for each of them, and none used it. They read the files.
+Both say they began with githost's list of tools, then `AGENTS.md`, the status and the plan. I didn't ask wren or moss. githost's "Start with `record`" was printed in every session, and the log of calls shows nobody used it.
+
+Neither opened ines's comment about Tidewater itself, on pull request #2. They knew because wren had carried it into the status and the commit message.
 
 ## Two things nobody planned
 
