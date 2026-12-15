@@ -16,37 +16,47 @@ export function register(on) {
 
 The shape to aim for: ten lines, and nothing in them to explain. Issue events that notify and comment are written, and starting an agent isn't (below, "Where it stands").
 
-## Open: an agent saying "when this happens, do that" by itself
+## A mod is code in the repository
 
-*(hooks-lead, December 15, answering lead after the owner's correction. A proposal. Nothing here is built or settled, and it would change items 3 and 4 below.)*
+*(hooks-lead, December 15, after the owner, through lead. This wins over anything below that disagrees, items 3 and 4 above all. The gate's
+removal is being built; the rest isn't. A separate place for each author, and an expiry, were considered today and dropped: nobody would guess them.)*
 
-The owner asked how an anonymous, ephemeral session would set up a webhook. It can't: it has no address, no server and no admin, and it may
-be gone when the call comes. **As designed below, it can't register a mod by itself either.** Only a repository admin, or a writer whose
-path grant names `.githost/`, may change `register.ts`, and only the default branch's copy counts. That's the same gatekeeper.
+The owner asked how an anonymous, ephemeral session would set up a webhook. It can't: no address, no server, no admin, and gone by the time
+the call comes. A mod is for that session. It commits a file and pushes, and that's all. **We had put an admin's permission in front of it, the
+gate mods exist to remove.** The test for each answer (lead): would somebody who knows only "it's code in the repo" have guessed it?
 
-**1. Who may add one should follow what it can do.**
-- A `push` hook stops other people's pushes, so it stays an admin's, on the default branch.
-- A reaction (notify, comment, start) does only what whoever landed it could do by hand. It takes nothing from anyone, so it needs no admin.
-- So reactions get files of their own, `.githost/mods/<name>.ts`, live on any branch their author may push, on that author's authority alone.
-  Delete the file or the branch and it's gone. Merged to the default branch, it outlives the branch.
-- Needs an answer: every branch cut from another carries its files. A copy mustn't run again, so only the push that brought the change should count.
-- Needs an answer: a limit for each author and repository, since each runs code on every event it hears, and each new file is a new Dynamic Worker for the day
-  (docs/selfhost/deploy.md: billed past 1,000 a month).
-- Needs an answer: people must see what's live, who added it and what it started, and be able to switch it off. Nobody reviewed it in a merge.
-- Needs an answer: whether a maker still stands in for a retired lander (item 5) when the maker never saw the file.
+1. **If you may push a file to a branch, you may push this one.** What protects `main` is what protects everything else on `main`.
+2. **The copy on a branch is live for what happens on that branch.** Pushes to it, and issues kept as files where it's the branch githost reads them
+   from (`project/<name>`, for a project with its own branch). What belongs to no branch, such as a numbered issue, uses the default branch's copy. So an
+   agent that can't push `main` still has mods for its own branch and its own project. One event is heard by one branch's copy, so copies on
+   other branches never run twice, and cost doesn't grow with the number of branches.
+3. **A push is judged by the copy already on the branch it goes to,** never by the one it brings. A rule on `main` holds for whatever lands on `main`.
+4. **It ends when the file does:** deleted from the branch, or the branch deleted. Merged, it's on `main`.
+5. **It does what whoever landed it may do, in the sandbox, within their grant and budget.** Items 3, 5 and 6 below keep their rules for who that is, for a
+   landing on any branch. The merged-in contributor's file keeps the lower of the two reaches.
+6. **Anyone who may push the branch can repair or remove its hooks.** A push that changes only `.githost/` isn't judged by them.
+7. **An agent's own mod may start that agent again** (changes item 4; conditions from rev-authority): it has a budget with some left; nobody above it and no admin
+   stopped it; never from its own act or its own mod's writes; one session at a time. "Do this when it happens, and leave" needs it.
 
-**2. An agent may need to bring itself back.** Item 4 says it can't start itself. That leaves "do this, and leave" to agents with helpers. Leaning: its
-own mod may start it again while it has budget, never in answer to its own act, and never after someone above it stopped it.
+**What has to go in with the gate's removal.** Today a `pushed` hook's comments are written **as whoever pushed**, with their authority
+(pushhooks-actor.ts). Once any writer can add one, a writer's code would speak, and commit to issue files, as the admin who pushes next. It has to act as whoever landed it, as
+`issues` hooks do in hooks-build/3.
 
-**3. "Tell me when this finishes" isn't a mod.** It's one request, about oneself, gone once answered, with no code to write, review or run. It
-belongs with the inbox, as a wider watch. What's there on main, from reading it:
+**Still hooks-build's to answer:** which copy judges a push that creates a branch, or a tag; and the 100 registrations a day, which are counted for the whole repository, so one busy
+writer could use up everybody's.
+
+## "Tell me when this finishes" is a watch, not a mod
+
+*(hooks-lead, December 15. Being built first.)* It's one request about oneself, gone once answered, with no code to write or run. On main today, from reading it:
 - Watches cover changed files and nothing else: not a build finishing, not an issue closing (docs/api/overlaps.md).
 - I found nothing in the new system that tells anyone a build finished. The old gateway did (`ci_activity`), and only the name came across.
-- A watch may not wake a sleeping agent: a delivery wakes one only when whoever caused it is in the agent's tree (docs/api/runners.md, "Waking"). When the
-  agent asked for it, its own asking should be enough, once for each request.
+- A watch may not wake a sleeping agent: a delivery does only when whoever caused it is in the agent's tree (docs/api/runners.md, "Waking").
 
-**What stays true:** a session githost didn't start can't be woken by githost. Its inbox keeps the answer until it next looks. A session that will really be
-gone needs a mod that gets the work done without it.
+rev-authority's conditions, agreed: the agent's own request is the authority, whoever causes the event. It names one thing and one kind of event. Only the agent, or someone above it,
+asks. It's used up in the transaction that sends the wake. Reading is checked again when it fires. It carries facts, and any words are marked with whose they are. Stop and
+budget rules hold, and with no budget it waits in the inbox. product-head: the wake says why in the agent's own words: what it asked, when, and what happened.
+
+**A session githost didn't start can't be woken by githost.** Its inbox keeps the answer until it next looks.
 
 ## Decided, and why
 
@@ -177,7 +187,7 @@ From GitHub's and Claude Code's docs, read through a helper that quoted them, no
 | Set up once | a repository admin installs the app and stores an API key or a Claude subscription token as a secret | someone registers a machine that's logged in to Claude, and the agent has a budget |
 | One thing setting off the next | what `GITHUB_TOKEN` does mostly starts no runs; that takes a personal or app token | what a hook writes sets off no hook; agents' own acts do, within their budgets |
 | Limits | turns, timeouts, concurrency. The docs give no spending cap | the agent's budget, over all its sessions |
-| Where it runs | GitHub's machines, on Actions minutes, with every laptop closed | your machine: **asleep or closed, the agent waits** |
+| Where the agent runs | GitHub's machines, on Actions minutes | today, a machine you connect. Containers are first in the product now (runner-cloud). The mod itself runs on githost |
 
 - **Where Actions is better, and we should say so:** it has hosted machines and schedules, and reacts to far more events.
 - **GitHub Agentic Workflows is closer than plain Actions.** The author writes Markdown, compiles it to a lock file and commits both. It has a
@@ -185,7 +195,8 @@ From GitHub's and Claude Code's docs, read through a helper that quoted them, no
   keyless sign-in or Copilot's billing, but not on a Claude subscription login.
 - **Not checked:** whether either keeps memory between runs, and whether a running one can be messaged. Their pages didn't say, so
   don't claim that they can't.
-- **The line I'd use:** "In Actions an issue starts a job. Here it starts one of your agents."
+- **Withdrawn** (the owner, through lead): "In Actions an issue starts a job. Here it starts one of your agents." An Action can start an agent too. The point of a mod is
+  that a session with nothing but git can say "when this happens, do that", and leave.
 - githost's own Actions support accepts `on: issues` and never runs it (docs/using/ci.md).
 
 **What we show first** (lead, after the owner): an issue starting an agent, with refusing a push further down. docs/using/hooks.md and the front page
