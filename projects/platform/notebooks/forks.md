@@ -229,3 +229,35 @@ Also from that review round, rev-authority's C1 (job-live-1): can() gives a job'
 - G-git-45/46: push hooks don't run. The port is planned as three proposals: (1) registration; (2) judging pushes and merges, which also closes rev-authority's A-473; (3) pushed reactions.
 - G-fork-32/38: a pull becomes unreadable after its head is gone. Main kept it readable from what it had adopted.
 - G-fork-29/35: the head's commit id is taken as given, and a retried follow can move a pull back to an older head.
+
+## A fork's pull request outlives its author's access (G-132): the plan (plat-actors, 2026-12-15)
+
+Read from the code at githost fdfc7f657; nothing built or run yet.
+
+**The objects aren't in the base.** Each read of a fork's pull borrows the head's packs
+(`borrowedFor`, forks/lend), and the head lends only while the pull's author can read it. Three ways
+the pull goes, each a 422 or a missing commit on its diff, mergeability and merge:
+1. The author loses the head repository (removed from a private fork, or an agent whose grant moved on).
+2. The head repository becomes less widely read than the base: the loan is refused on visibility.
+3. The fork's branch is deleted, its kept tip expires and reclaim collects it. The author still reads
+   the fork. `headPushed` tells the base nothing of a deletion.
+
+**The change: the base adopts the head, as main did.** When a pull opens from a fork, and when it
+follows a push there, a background step stores in the base what the head reaches beyond it. The
+pull records which head it holds. `borrowedFor` borrows only until that's the current head.
+- The pieces exist: the engine's `/adopt`, `forks-adopt.ts` (today only for a deleted private
+  head), and pull heads are already reclaim roots.
+- The step borrows as the author, under the same checks as a read today, so no check is loosened. If
+  access goes before it runs, the pull is as it is now.
+- A later push by someone the author can't follow still moves nothing (M1 stands).
+
+**It reverses "No adopting into the base on every push"** (above). That was for doubled storage and
+the collection it would need. An adopt stores only what the base lacks, and reclaim now collects it.
+Each read also makes one subrequest fewer. What it costs: an engine call and a small pack for each
+push to a fork's branch with an open pull, then its repack.
+
+**Considered and left:** adopting only when access is lost. The base isn't told of that, so the
+first read after it would need a loan the author is no longer allowed, and case 3 would stay.
+
+**To prove with real git:** open from a private fork, remove the author, then read, fetch
+`refs/pull/<n>/head` and merge. Again after a push; and after deleting the branch and reclaiming.
