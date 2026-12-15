@@ -8,7 +8,8 @@
 //   setup  With githost.ai's administrator token (ACCEPTANCE_TOKEN in githost-gateway.prod.env),
 //          after the owner has claimed the instance: org `githost` with the owner as its owner, the
 //          repositories githost/githost and githost/program, and the agent `mirror` with
-//          write on just those two. Its token goes to the secrets folder as githost.ai-mirror.gitconfig,
+//          admin on just those two (a mirror carries what its source has, the hooks in .githost/
+//          included, and only an admin may change those). Its token goes to the secrets folder as githost.ai-mirror.gitconfig,
 //          an extraHeader git reads through an include, never through argv or the environment.
 //   pass   For each repository: fetch the source into SYNC_DIR/<name>.git, push what's new in
 //          steps that fit under the edge's 100 MB cap, then make githost.ai's branches and tags
@@ -70,7 +71,7 @@ async function setup(owner: string): Promise<void> {
     }
     const v3 = (await api<{ private?: boolean }>("GET", `/api/v3/repos/${ORG}/${name}`)).json;
     if (v3.private !== false) throw new Error(`${ORG}/${name} isn't public`);
-    await api("PUT", `/api/repos/${full}/teams/mirror`, { role: "write" });
+    await api("PUT", `/api/repos/${full}/teams/mirror`, { role: "admin" });
   }
   if ((await api("GET", "/api/admin/accounts/mirror", undefined, [200, 404])).status === 404)
     await api("POST", "/api/principals", { name: "mirror", kind: "agent", owner: ORG, fullName: "Mirror of the local primaries" });
