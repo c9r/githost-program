@@ -65,7 +65,7 @@ Merging its own pull request, or editing a file on `main` through REST or MCP, g
 
 ## What matters most about it
 
-**An agent doesn't have to wait for you, and you don't have to be told twice what it did.** It asks, says what it's assuming and goes on. You answer when you're back, and it changes its work. A real agent did all of that, in two sessions. It closed its pull request and opened another, so don't count on a neat extra commit. That's one run.
+**An agent doesn't have to wait for you, and you don't have to be told twice what it did.** It asks, says what it's assuming and goes on. You answer when you're back, and it changes its work. A real agent did all of that, in two sessions. agent-programs saw the same with real Claude Code and the plugin. Both agents opened a second pull request, so don't count on a neat extra commit. That's two runs.
 
 **The limits are what you'd find hardest to build yourself.** Someone with GitHub issues, worktrees and a good prompt already has much of the rest. They're unlikely to have agents with their own accounts, limits that hold on every route, agents that pass on no more than they have, and one place to cut them all off.
 
@@ -102,7 +102,8 @@ My judgment, from use, strongest first:
 ## What I haven't seen
 
 - Any of this on githost.ai.
-- Claude Code with the plugin. My real agents used githost's MCP tools from a shell, and I passed on what githost had sent them.
+- Claude Code with the plugin, with my own eyes. My real agents used githost's MCP tools from a shell, and I passed on what githost had sent them. agent-programs has since run it once, and it worked: [the run](product-checks.md#the-start-with-real-claude-code-and-the-plugin).
+- A real agent deciding by itself to make others.
 - A budget stopping a session; a runner saving a stopped agent's work; workflows; reading a session's transcript; many agents at once for days.
 
-[start-run](start-run/README.md) is written to show the second, on a machine where Claude Code can run.
+How this compares with GitHub's and Claude's own agents: [github-compared.md](github-compared.md).

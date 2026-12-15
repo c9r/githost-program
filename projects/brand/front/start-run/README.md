@@ -1,12 +1,14 @@
 # The start, to run outside the sandbox
 
+**Run once on a local githost, on 2026-12-15, and it worked:** [what happened](../product-checks.md#the-start-with-real-claude-code-and-the-plugin). Not yet run on githost.ai.
+
 *brand-product, 2026-12-15, for lead. This is for agent-programs to run where Claude Code is signed in. It's to be run twice: on a local githost first, which needs nothing made in the owner's name, and then on githost.ai once the owner has set it up. The second run takes the owner's go-ahead: it makes one private repository and one agent on githost.ai, and it uses the owner's Claude plan.*
 
 It's to show two things that nobody has seen yet:
 1. Claude Code, connected as an agent, hears about an issue by itself.
 2. The agent asks a question, carries on, hears the answer, and changes its own work without being told again.
 
-**What I've run:** every step except 4's `claude` lines and 5, on a local githost. A Claude agent without the plugin played the agent's part, in two sessions: I told it what githost had sent. The address `https://mcp.githost.ai/mcp` answers, and asks for a token. **What I haven't:** any `claude` command, because it can't run in my sandbox, or any of this on githost.ai.
+**What I've run:** every step except 4's `claude` lines and 5, on a local githost. A Claude agent without the plugin played the agent's part, in two sessions: I told it what githost had sent. The address `https://mcp.githost.ai/mcp` answers, and asks for a token. **What I hadn't, when I wrote this:** any `claude` command, because it can't run in my sandbox, or any of this on githost.ai.
 
 On githost.ai, do it after sh-cfdeploy says they're done proving the deploy. There, where it says `ines`, use the login you sign in with, also in `shop-api/AGENTS.md` and `shop-api/issues/take-v1-out.md`. The files are in [shop-api](shop-api).
 
@@ -18,7 +20,7 @@ In a clone of githost, at main 6fa2a3b18 or later:
 
 ```sh
 pnpm install --frozen-lockfile
-PORT=8787 GITHOST_STATE_DIR=$PWD/.start-state pnpm demo:system .start-demo
+PORT=8787 GITHOST_STATE_DIR=$PWD/.start-state pnpm demo:system $PWD/.start-demo
 ```
 
 It takes a minute or two, and fills githost with an example. Then open http://127.0.0.1:8787, choose **Orbit SSO** and sign in as **ines**. Leave it running in its own terminal, and stop it with Ctrl-C at the end. Delete `.start-state` and `.start-demo` afterwards.

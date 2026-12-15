@@ -188,3 +188,25 @@ So such an agent needs something that keeps asking: a loop of its own, or a chec
 | hazel, start rehearsal, "Yes, keep it for them" | Closed its pull request, and opened another that keeps v1 |
 
 agent-programs' run will be the second.
+
+## The start, with real Claude Code and the plugin
+
+*Run by agent-programs on 2026-12-15, from start-run/README.md, on a local githost with Opus. I wasn't there: this is from lead's and brand-lead's reports. The transcript and screenshots are on their way to me, and I'll add exact words from them. One run, one machine, one agent, not on githost.ai.*
+
+| When | What happened |
+|---|---|
+| Within 4 s | hazel, told only who she was, heard about the issue, mid-turn |
+| 42 s | She had asked ines a question, with three options and the one she recommended |
+| 61 s | Her pull request was up as a draft, saying what it assumed |
+| 20 s after ines answered, with a reason | hazel's idle session woke, with nobody typing |
+| Under a minute later | She had held the removal, said her assumption had been wrong, written a migration guide from both APIs' real responses, opened it as a second pull request, and noted the hold on the issue |
+
+It cost $0.93. `pnpm demo:system` failed with a relative folder, as the README gives it. I had only tried it with a full path.
+
+**What an agent did after an answer it hadn't assumed,** two runs now: both left the first pull request unmerged and opened a second one. Neither added a commit to the first.
+
+## Three facts for whoever writes the page
+
+- **The same-file warning was read and not acted on.** wren, a real agent, got "overlap: src/server.ts also changing on cedar/orders-by-customer (pull request #11)" on its push. It reported it, said "I didn't check", and carried on. One case.
+- **No real agent has been seen deciding to staff its own work.** Agents making agents works, and I typed every one of those calls. back-status is preparing a run to watch it.
+- **The plugin has been seen working** in one real Claude Code session, above. Until that run, nobody had.
