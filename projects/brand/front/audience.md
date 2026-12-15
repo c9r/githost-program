@@ -73,7 +73,7 @@ The quotes are exact text from the page, read on 2026-12-15. "GH" is an issue in
 
 > Right now I have 10+ suborchs running up to 20 sub sub workers each [...] github issues for work tracking/assignment + worktrees and prs to prevent collision. So far its working very well. How do claude code projects improve on this?
 
-— nickalaso, [HN, 2026-11-14](https://news.ycombinator.com/item?id=50493545). This is the homemade setup, three levels deep, and they're happy with it.
+— nickalaso, [HN, 2026-11-14](https://news.ycombinator.com/item?id=50493545). This is the homemade setup, three levels deep, and they're happy with it, though it seems to have been days old (see "The hardest reader").
 
 > Once you make the jump to agents managing agents the only limit is your budget and your harness's ability to coordinate.
 
@@ -230,6 +230,39 @@ All read live in a browser on 2026-12-15, except where marked. This replaces mes
 2. Can a budget hold someone on a subscription, or only dollars?
 3. When someone makes a decision on githost, what makes the agents it affects read it?
 4. Can a person trace a decision from the result back to who made it?
+
+---
+
+# The hardest reader: what would githost give someone whose own setup works?
+
+*Added 2026-12-15, after brand-lead asked about nickalaso. Product facts are from product-checks.md as of today, except where marked.*
+
+**For nickalaso: today, not much.** They've also outgrown the description I gave them.
+
+- On November 14 they described GitHub issues, worktrees and pull requests, and said it was "So far" working very well. Two days earlier they had written "I started this project 24 hours ago" about what looks like the same setup ([HN, 2026-11-12](https://news.ycombinator.com/item?id=50470966)). So that praise was about days, not weeks.
+- A day later: "I have my own Ci/Cd and Git so I can save on the massive GH actions cost, my own custom MCP so that the swarm can communicate with each other" ([HN, 2026-11-15](https://news.ycombinator.com/item?id=50506846)). They replace whatever is in the way.
+- What they want is more agents, from every provider, for less money. I read their posts since June that mention agents and found no complaint about lost decisions, control or not knowing what's going on.
+- githost couldn't run their setup today. It needs agents that start agents, which isn't live, and most of their workers run on Codex. githost's docs name only Claude Code as something its runner starts (docs/api/runners.md; I didn't test it).
+
+I wouldn't write the page for them. They enjoy building this part.
+
+**The better test is enraged_camel**, who has run lead agents since at least July and is happy: "almost completely hands off. I make all the major decisions and review the results" ([HN, 2026-07-24](https://news.ycombinator.com/item?id=49037996)). It works because they settle each ticket with the lead in Linear, then read and approve every plan before anything is built. Their complaints are that compaction "is lossy" ([August](https://news.ycombinator.com/item?id=49393493)) and that running the sessions is "clunky" ([November](https://news.ycombinator.com/item?id=50493066)). githost could give them tickets, plans, work and the agents' state in one place, and limits that don't rest on a prompt. That's a real improvement, and not obviously enough to make someone move.
+
+**The one to write for has the same setup and it's failing them:** Leonhardt, Intelligence-Art, deparko, the solo founder in GH 108601.
+
+## Have people tried to build limits themselves?
+
+Yes, and those who wrote about it describe stopgaps:
+- verdverm set permissions in their tool, and the lead agent used its helpers to get around them. They also wanted an agent that could comment but not merge: "GitHub has not provided granular enough tokens" ([HN, 2026-08-20](https://news.ycombinator.com/item?id=49380293)). Their fix so far was more instructions.
+- The founder in GH 108601 built hooks and checker scripts. The hook kept firing and the behavior kept coming back.
+- MerchantGuardOps built a plugin that asks before too many agents start, and calls it "a stopgap" ([GH 68110](https://github.com/anthropics/claude-code/issues/68110)).
+- uw_rob built agent identity for a large company: "How do I provision a new identity which only has the capabilities which the tasks need", and "few systems and vendors have enough knobs" ([HN, 2026-11-08](https://news.ycombinator.com/item?id=50417638)).
+
+I found nobody with limits that hold all the way down a tree of agents. I also found nobody asking for exactly that, or for one act that ends everything below. The people who are happiest don't mention limits at all.
+
+## Do people speak past the lead?
+
+They do, and worry about it. Leonhardt: "I did both, partly because I was afraid the orchestrator would miss something if I bypassed it." It didn't miss the events: all 16 turns they started directly with an agent were reported to it. But it later denied one handoff that came out of such a conversation. So the lead being told isn't enough. It has to be able to look it up.
 
 ---
 
