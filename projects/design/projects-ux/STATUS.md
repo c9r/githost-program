@@ -2,7 +2,30 @@
 
 *projects-ux, for design-head, 2026-12-15.*
 
-**Now:** the board and the table are both on githost main.
+**Now: porting Projects onto the system (githost main since 1b1c9a187).** The switch kept the platform's tree,
+which had ported Projects from old main at dcb84113f, before the table, saved views and roadmap. Its page was
+the board and a plain list.
+- **How:** a three-way apply of old main's changes since that base (dcb84113f..1b1c9a187^2) for Projects'
+  components and libs, onto main. Only `ProjectsPage.astro` (1 hunk) and `board-page.ts` (5) conflicted. One port
+  instead of three, with views-ux and roadmap-ux checking their parts on top. Branch: githost
+  `proposal/projects-ux/port-1`.
+- **Main's data path, decided here:**
+  - Saved views come through the repo: `RecordClient.readViews`, in the same parallel read as the board, and
+    `changeViews`, which applies one ViewOp and commits. The page no longer reads or commits `views.yaml` itself.
+    The flash's wording is rebuilt from the op, as record-views-file words its commit.
+  - Columns: add and rename go through the record client. The repo has no routes yet for delete, limit, color and
+    description, so those say "isn't on this host yet" rather than half-working. That backend is a follow-up.
+  - The roadmap's dates write as main's `steer()` does: `code.blob`, then `CommitsClient.commitFiles`. Lib
+    `withKeys` takes null to remove a key, as old main's did.
+  - `boardOf` maps a card's `start` and a column's color, description and limit, which main's repo already reads.
+  - The repo's views file carries `cardhide`, and `@githost/repo` exports `record-views-file`.
+- **Serving it:** the system runs under `pnpm demo:system <workdir>` (`scripts/serve-system.ts` +
+  `scripts/seed-system.ts`), not `serve.ts` + `seed-demo.ts`, which fail on a fresh state (no `owner_redirects`).
+  `seed-system.ts` gets orbit's `views.yaml`, start/due dates and geocoding's README from old main's seed. Sign in
+  through the mock IdP: `POST /signin/oidc {intent: signin}`, then the IdP URL with `&mock_user=ines`, then the
+  callback.
+
+**Before the switch:** the board and the table were both on githost main.
 - **The board** landed at db8deec49. Its lint was fixed forward at 38438894b.
 - **The table** landed at ae3f03267, after design-head's review (six changes) and the UI gate. It's specified in
   [TABLE.md](TABLE.md).
