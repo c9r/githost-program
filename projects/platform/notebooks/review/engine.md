@@ -381,3 +381,25 @@ message, the contract, and EngineDomain.
 
   The engine area's only missing row is now E-59.
 - **Left to plat-pack.** packs/reclaim's cost is 1, but it makes 2 calls.
+
+## Porting CI secrets, variables and caches (rev-engine, 2026-12-15)
+
+platform-lead asked for these before the switch, secrets first.
+
+- **Secrets and variables (G-211, G-212, now same).** These are on githost proposal/rev-engine/secrets-1.
+  - Migration ci 14 adds the tables; the code is in ci-secrets-ops.ts.
+  - Secrets are sealed under DATA_KEYS with their own HKDF use, the way webhooks seal theirs, so they need no separate key. Without DATA_KEYS the routes answer 503.
+  - A repository also gets a sealed-box key pair, so GitHub's `encrypted_value` works (tweetnacl and blake2b).
+  - Variables go out with each dispatch. Opened secrets go only in the run's registration answer, and never to a fork's pull.
+- **Caches (G-215, G-522, G-523, now same).** These are on proposal/rev-engine/caches-1, stacked on secrets-1. Migration ci 15 adds the tables.
+  - The Repo decides every step (ci-caches-ops.ts):
+    - which ref a job may write and read: its own ref, then the pull's base, then the default branch;
+    - the plan's cache-entry reserve;
+    - the cap: the repository's usage policy, else 10 GiB, with least-recently-used entries evicted past it.
+  - RepoService holds the bucket and drives the R2 multipart upload (ci-cache-service.ts).
+  - api passes the runner's calls on under /api/runner/ci/dispatches/:id/jobs/:jobId/caches.
+  - Choices that differ from main:
+    - A plan refusal answers 403 over-limit, as other plan refusals here do.
+    - A refused reservation releases its hold in a transaction of its own, so the release isn't rolled back with the refusal.
+  - Abandoned multipart uploads are left to the bucket's lifecycle rule.
+- **Open.** The runner (crates/runner/src/gateway.rs) still calls main's /internal/ci/caches URL with x-githost-secret. It needs moving to the api runner path above on dispatch claims. That's runner-side work, and I've raised it with platform-lead.
