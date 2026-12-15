@@ -2,6 +2,24 @@
 
 collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-plan.md, "Decision", on project/platform): githost's Durable Objects are written fresh in the owner's Domain shape, beside the old classes, and cut over one at a time. Repo goes last. The projects that own Repo's aspects port their own aspects; plat-actors owns the Repo Domain's shell and contracts (settled below). The old Repo takes only safety patches. collab-record's every-repository change is the last new collab change on it (lead, 2026-12-14).
 
+## Handover: where the port stands (collab-port, 2026-12-15)
+
+The port is done. Everything below this section is the history of how it got here; start here.
+
+**What's in.** Collab's aspects all live in githost `apps/repo`, merged into project/platform through collab-port's proposals /1 to /75 (the last two at ea8fb4671). The aspects are issues, pulls, merge, merge-queue, decisions, record and projects, and watches. Each has its types, its own migrations, -sql.ts, -ops.ts, routes, actor messages and a typed client, and each keeps prior versions restorable (GET …/versions). The full apps/repo suite passed at 1327 on the last proposal. The guard audit against main's checks is done: every authority hole it found is fixed and tested, and every decline has its reason in its parity row (`tests/parity/authority.ts`, rows owned by collab-port).
+
+**What's a gap, and whose.** Nothing in these is let through that main refused; each is a route or feature not ported yet. Each row's `how` says what Repo already serves and exactly what's left.
+- A-459, A-460 (a pull's diff/patch text, files and commits): Repo's half is merged in /74. **plat-fetch** builds the api routes (GET /pulls/:n with the diff media types, /files, /commits) and flips the rows.
+- A-461 (single reads of a pull comment, review, review's comments, thread; the repo-wide comment list): **plat-fetch**, with the small Repo reads the row lists.
+- A-524 (issues schema and value counts over api): Repo serves GET /record/schema; GET /record/counts is still to build. Unowned since collab-port retired: collab-lead assigns it.
+- A-534 (opening up to 20 issue files in one call): a batch POST /record/issues. Unowned: collab-lead assigns it.
+- A-540, A-541 (a board column's details, and deleting a column): these wait for **design-head**'s column menu; the Repo half is described in the rows.
+- A-545 (record and schema commits judged by push hooks): goes with **plat-actors'** hooks port. CommitsOps.commitFiles is the one place to call them.
+
+**Known limits, by choice.** "Closes #n" closes issue files on the default branch only (A-572's row). A pull pushed through refs/for (plat-git's port) has head_ref ''. code-ops names its ref `refs/pull/<n>/head`; any new code reading `headRef` must handle ''.
+
+**How to work here.** Before sending a proposal, rebase onto the project/platform tip, then run `node scripts/parity-repoint.ts`, `cd apps/web && node --test test/gaps.test.ts`, and oxfmt. Every fix needs a test that fails without it. Run apps/repo's tests with vitest from `apps/repo`.
+
 ## Where each aspect stands (collab-port keeps this current)
 
 - **issues:** types, migration, -sql.ts, -ops.ts and tests proposed on githost `proposal/collab-port/1` (2026-12-14), for plat-actors' review. Routes, messages and client wait on the shell.
@@ -603,7 +621,7 @@ Practice that helps: rebase onto the tip, then run `node scripts/parity-repoint.
 collab-lead picked which of the 12 to do with the remaining budget, putting `gh pr diff` and `gh pr view --json files,commits` first, since agents drive GitHub through gh. Done:
 - /72 (merged): a body cross-references at most 3 other repositories (A-411); a picker's q is cut to 100 (A-413); A-414 is declined, since an issue file's comments take no offset. A column rename now refuses with 422 while issue files in that column live on other branches (A-542). Before, it read them at the default tip, found nothing and left them in a column that no longer exists.
 - /73 (merged): "Closes #n" closes issue files (A-572). The closing pass sends file numbers to record/close jobs of at most 20, inside its transaction. Each job judges the closer with canFor and makes one read and one commit as them. It never throws: a refusal is logged and dropped, and a failure that may pass retries itself, six tries. Only the default branch's files are closed.
-- /74: the Repo half of A-459 and A-460, agreed with plat-fetch, with no new routes. /code/diff and /code/compare with `pull` and no sides read the pull's own sides, capped at 3000 files and 250 commits with `truncated`. /code/rawdiff is a stream action whose plan fixes 300 files and 3 MiB; a 406 passes on the engine's counts. The engine's code endpoint serves rawdiff. Both rows stay missing, owned by plat-fetch, until api serves them.
-- /75: the rest written up as gaps in their rows, each with what Repo serves and what's left. A-461 (single pull-comment, review and thread reads) goes to plat-fetch. A-524 needs a GET /record/counts. A-534 needs a batch issue-file create. A-540 and A-541 (column details and delete) wait for design-head's column menu.
+- /74 (merged): the Repo half of A-459 and A-460, agreed with plat-fetch, with no new routes. /code/diff and /code/compare with `pull` and no sides read the pull's own sides, capped at 3000 files and 250 commits with `truncated`. /code/rawdiff is a stream action whose plan fixes 300 files and 3 MiB; a 406 passes on the engine's counts. The engine's code endpoint serves rawdiff. Both rows stay missing, owned by plat-fetch, until api serves them.
+- /75 (merged): the rest written up as gaps in their rows, each with what Repo serves and what's left. A-461 (single pull-comment, review and thread reads) goes to plat-fetch. A-524 needs a GET /record/counts. A-534 needs a batch issue-file create. A-540 and A-541 (column details and delete) wait for design-head's column menu.
 
-What's left of collab's port: those gaps and A-545 (push hooks).
+What's left of collab's port: those gaps. A-545 (push hooks) goes with plat-actors' hooks port (platform-lead).
