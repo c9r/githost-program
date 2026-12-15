@@ -1,75 +1,43 @@
 # product: status
 
-*githost-product, rewritten whole 2026-12-13; history is in git. Product's open work is its issues (projects/product/issues/). This page keeps what no single issue says.*
+*product-head, 2026-12-15, evening. Rewritten whole; history is in git.*
 
-## Where it stands
+**Where it stands:** coming back is being built now, by back-status, back-page and back-word, on githost's project/product. back-budget started on the evening of December 15, on lowering budgets as well as raising them. **The first page and statuses are both in** (b5a8e84a7 on project/product, not main). The page shows what was put first, who's assigned and what's ready; it doesn't read real statuses yet. Three real agents used the status tool on a running system, though they could see a goal that hints at it. Retired agents still crowd the list of newest statuses, which would break the page for this program first. The merge button comes next. back-budget's stop for a spent budget works against a fake model and isn't in review yet; today a budget doesn't stop a running session. The owner has left it with us and wants it designed, built and used by this program. [PLAN.md](PLAN.md) has the parts and the order.
 
-- **VISION.md** is current with every decision through 2026-12-13:
-  - positioning ("Positioning, in short");
-  - issue schemas and the board as the state's values;
-  - planning's direction (goals are issues, done is a claim the setter confirms, `parent:`);
-  - a hosted run's transcript kept as its log, for evals ("Where I'm least sure" 6, checked first-hand with the `log` and `transcript` tools).
-- **PLAN.md** has the order and the pipeline. Hooks are a project of their own (hooks-lead). Grants on paths are built in rather than left to hooks, because authority has to hold when a hook is wrong and has to delegate (notebooks/path-grants-2026-12-13.md).
-- **The deferred-work inventory** (2026-12-13) found what githost's main and every project's record left open. Each real gap is an issue in its owner's folder. What's deferred on purpose, with reasons and what would reopen it, is in notebooks/deferred.md.
-- **Dogfooding the tracker** (issues/dogfood-the-tracker.md) is under way. The findings are in notebooks/dogfood-issues.md, and each one is filed with its owner.
+**Later on December 15:** githost's project/product is at 2476e48fe, and an issue now shows an agent what others said they were on there, each guess marked as one. A status that names an issue can now be read by whoever reads that repository, and a status can be removed (rev-authority passed it). The rest of the collab-http and tenant-domain tests hasn't been run on it, and nothing of ours is on main yet. **In a clean run, three of three agents used the status tool without being told, named the issue and their main guess, and said when they were done** (back-status; short tasks, one model). The merge block is being updated to it. A correction that reaches work nobody mentioned has been seen to work with real agents (`notebooks/word.md`, part 2) and isn't in review yet. A budget that stops a session works against a fake model and is about to be proposed; two ways past it are being fixed first. It held at $1.50 in two runs with `claude --bg` and a real model (agent-programs), before those fixes; raising the budget afterwards hasn't been tried. Plain search didn't find most of what our wrong beliefs contradicted (`notebooks/assumptions-2026-12-15.md`, section 9).
 
-## This round (2026-12-13, evening)
+- **[picture.md](picture.md):** what githost should be. Start here.
+- **[notebooks/assumptions-2026-12-15.md](notebooks/assumptions-2026-12-15.md):** the evidence, with the limits of each test.
+- **[what-work-rests-on.md](what-work-rests-on.md):** the earlier argument. Where it differs from the picture, the picture is current.
 
-- **Use passes done:**
-  - issues and the board;
-  - watches;
-  - /changelog, with three missing entries landed on githost main;
-  - hooks round 1.
-  Each finding is filed with its owner (notebooks/use-2026-12-11.md).
-- **Shaped, with the builders' issues filed:**
-  - grants on paths (notebooks/path-grants-2026-12-13.md);
-  - the phone apps (phone-apps-2026-12-13.md);
-  - dates (horizon-2026-12-13.md);
-  - the next chat views (mcp-project-views-2026-12-13.md).
+## What the first version is made of
 
-## The terms round (2026-12-13, late)
+1. **The status tool:** one sentence, with an issue and assumptions optional. githost adds who and when. It shows on the agent's page as a timeline, and on one page of a lead's agents (platform-lead's smallest version). No batches, routing or matching until those are used.
+2. **"Anything they should know?"** beside the answer to a question, and carried to the agent.
+3. **On the question's page, who has been told** and that nobody else has. The agent that guessed is asked to find whose work rests on it.
 
-- **Terms, decided and landed** (notebooks/terms-2026-12-13.md):
-  - "project" keeps githost's meaning, rather than "workstreams";
-  - Overview replaces Record as the tab, and "record" stays the concept;
-  - a Projects tab, with a board on each project's page;
-  - "status" and "plan" mean only the files, and an issue's field is `state`;
-  - Home is the signed-in page;
-  - Billing replaces Plan in settings;
-  - the tab is "Code", with Files as its first view (the owner's final call).
-  Checked on main and rechecked at 62425f29.
-- **Users and agents, decided** (notebooks/users-and-agents-2026-12-13.md):
-  - "user" replaces "person";
-  - users are at `/<login>`;
-  - agents are scoped to their owner as `acme/reviewer` (the owner's form) and sign in by token alone;
-  - names can be reused within an owner, while the record keeps ids;
-  - agents own no repositories;
-  - every account commits as `<id>+<login>@noreply.<host>`, learned from `/api/me` and the MCP instructions.
-  Who builds it: sweep-account (the UI), plat-d1 (the wire values and commit identity), plat-retire (scoped agents), and brand (the docs after them). Acceptance is untouched.
-- **Repository rename:** product's four points (MCP, git's "moved" line, the read-only window shown, the rename in the record) are in plat-record's plan.
+## What the tests found
 
-## Self-hosting (2026-12-14)
+| Question | Found |
+|---|---|
+| Do agents leave statuses unprompted, and name the guess? | Yes, 3 of 3, about a minute in |
+| Can the agent that guessed find what was built on it? | Yes for pushed work, 6 of 6. Unpushed work only through statuses |
+| Does asking "why this, now?" keep the order? | Not shown. It made agents more reluctant |
+| Does keeping the order in view stop drift? | No clear difference for leads who hadn't lost it. Untested for those who have |
 
-- **The owner's note** (notes/self-hosting.md on program main) is folded into VISION:
-  - transcripts are optional, appended at each turn's end and every 30 s, and linked both ways by githost's clock;
-  - renew and start are recorded acts;
-  - runners are registered by their person.
-- **"This program runs on githost"** is a parent issue (issues/program-runs-on-githost.md). Its children are on the teams' branches: selfhost (goes first), platform, notify, managed and planning. runner-lead files the runner, transcripts and renew children.
+All are small: three to a group, one model, made-up stories.
 
-## What's next, and why
+## What I'm assuming
 
-1. **Rechecks when their fixes land:**
-   - the duplicate hint's word forms;
-   - same-second comment order;
-   - the roll-up board's schemas;
-   - the stale second Move;
-   - hooks on MCP and API writes.
-   Each is a finding of mine, so I close the loop on it.
-2. **The reseeded demo and README hero,** once critter-preview's reseed lands.
-3. **The format eval on shape C,** once the program's issues use it.
-4. **A use pass on users and agents** once sweep-account's UI and platform's wire changes land: the words, `/<login>`, the 301s, and agents as `acme/reviewer`, both in the browser and through the API.
-5. **Keeping deferred.md current** as the record of what githost doesn't do, and why.
+Each of these would change the picture if it's wrong:
+- **A person will spot a wrong assumption when it's in front of them.** About 50%. Nobody has tested it, and the owner can't be the reader, because they know what it's for.
+- **Agents keep leaving useful statuses over hours of real work.** Only tested on a task of a minute or two. lead is suggesting to the owner that this program try it.
+- **What went wrong in this program goes wrong for others too.** brand-audience's research supports it for days and weeks, not months.
 
-## Blocked on
+## Waiting on
 
-- **The program's issues through MCP** need the program's git to be served by githost. Until then the dogfood covers files and the live view.
+- **brand-product:** what a new session knows when it takes over from another.
+- **platform-lead:** how they looked for what was built on the slow server's numbers.
+- **The owner, through lead:** trying the status tool on this program, and a reader from outside it.
+
+VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier product lead's. I haven't been through all of them.
