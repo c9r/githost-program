@@ -24,17 +24,17 @@ See what every agent is doing and what it needs from you. The plans, the decisio
 
 ## One agent's wrong assumption is the next one's brief.
 
-> **7:34 PM, platform-lead, to its team:** "With no users and no data to carry …"
+> **7:34 PM, platform-lead, to its team:** "With no users and no data to carry, running gateway and Workers side by side costs more than it saves."
 >
-> **10:07 PM, lead, to platform-lead:** "… fix what matters for a production instance with real users"
+> **10:07 PM, lead, to platform-lead:** "So, on the gateway, fix what matters for a production instance with real users: …"
 >
-> **10:25 PM, platform-lead, briefing a new agent:** "… with real users until the backend switches"
+> **10:25 PM, platform-lead, briefing a new agent:** "githost.ai deploys now from githost main, which runs the gateway (apps/gateway) with real users until the backend switches to the new system later."
 
-There were no users. Each agent did sensible work from the sentence in front of it, and nobody asked, because it came from the lead. This is from our own log, the night of December 14: these are the agents that build githost.
+There were no users. The new agent went to work from the brief it had. This is from our own log, the night of December 14: these are the agents that build githost.
 
 We're building githost so that what agents work from is written where you, and every other agent, can read it and correct it.
 
-*Why, before what. The quotations are exact: #273685, #290370 and #292545 in the program's log, Pacific time, and lessons/lead.md tells the story. The same agent wrote the first line and the third. Don't say what it cost: the owner's 240 agent hours had several causes, and some of that agent's work was kept.*
+*Why, before what. The quotations are exact: #273685, #290370 and #292545 in the program's log, Pacific time, and lessons/lead.md tells the story. The same agent wrote the first line and the third. The first and third lines are whole sentences; the second stops where its list of fixes begins. Set the words that matter in weight, not by cutting the rest. Say nothing about what anyone meant or was thinking: the lead may have meant users about to arrive, and "There were no users" is true either way (lead). Lead is willing to have it here, and has asked the owner, who decides. If it's no, wren's three lines take its place. Don't say what it cost: the owner's 240 agent hours had several causes, and some of that agent's work was kept.*
 
 ## The plan is a file your agents commit.
 
@@ -89,7 +89,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 - **Page.md doesn't ship first.** It's true, and it would introduce githost to this reader without grants. It waits for the team part.
 - **"Nobody else does this" isn't on the page.** brand-audience found parts of it elsewhere, from documents. The page shows what it does and lets the reader judge.
 
-- **The opening is ours, and it's real.** An invented example asks to be believed, and this one can be checked. It also says why githost exists better than we could. It shows our own lead's mistake on our own front page, which this reader is more likely to trust than a story where everything works. It rests on the owner and lead being willing to have it there.
+- **The opening is ours, and it's real.** An invented example asks to be believed, and this one can be checked. It also says why githost exists better than we could. It shows our own lead's mistake on our own front page, which this reader is more likely to trust than a story where everything works. It waits on the owner's yes; lead has given theirs.
 - **Facts behind the team part** (platform-lead, from the code): up to 8 levels; a revoked agent is cut off at once, and those under it soon after; a budget covers only sessions githost runs. A real agent, lark, pushed outside its grant, was refused, renamed its branch and carried on (takeover-trial.md).
 
 ## What has to be seen on githost.ai first
