@@ -12,3 +12,8 @@ Open `front.html`, or draw it again from the program root: `node projects/design
 - The rest is type, a terminal and a file.
 
 Not settled: part 6 (an agent starts when a bug comes in) comes out whole if it isn't live on the day (page-writer). The page reads without it.
+
+page-writer, brand-lead and lead have looked at it whole and want the owner to see it (2026-12-15). Decided from their notes:
+- The bars have a key, since a reader didn't know what the lighter part was.
+- The last row of marks stays short: more agents join, and the count isn't chosen to fill a rectangle. On a phone the marks are smaller, so the grid is shorter.
+- The hanging branch from the old first screen is gone. The correction has its place.

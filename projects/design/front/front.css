@@ -63,4 +63,7 @@ mark{background:color-mix(in oklab,#ff9a17 38%,transparent);color:inherit;border
 .code,.no pre,code{font-variant-ligatures:none}
 .made{padding-block:clamp(3rem,6vw,5rem)}.made .t a{color:inherit}
 .all{margin-top:clamp(2.5rem,5vw,4rem);display:grid;grid-template-columns:repeat(auto-fill,minmax(2.75rem,1fr));gap:.5rem;justify-items:center}.all .mk{background:none}.one-p .mk{background:color-mix(in oklab,#ff9a17 30%,var(--bg-page))}
-@media (max-width:40rem){.all{grid-template-columns:repeat(auto-fill,minmax(1.75rem,1fr));gap:.25rem}.all .mk{--s:28px!important}}
+@media (max-width:40rem){.all{grid-template-columns:repeat(auto-fill,minmax(1.5rem,1fr));gap:.125rem}.all .mk{--s:24px!important}}
+
+.key{display:flex;align-items:center;margin-top:1.25rem;font-size:var(--text-meta);color:var(--fg-muted)}.key i{width:1.25rem;height:4px;border-radius:2px;margin-right:.5rem;background:color-mix(in oklab,var(--fg-muted) 75%,var(--bg-canvas))}.key i+i,.key i:last-of-type{margin-left:1.25rem;background:color-mix(in oklab,var(--fg-muted) 30%,var(--bg-canvas))}
+.cap{margin-top:2rem}.cap .n{font-size:var(--text-sm)}
