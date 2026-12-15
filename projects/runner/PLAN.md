@@ -35,7 +35,15 @@ starts an agent.
 2. The server's half: the kind, booting, the way out, the key's keeping. Beside 1.
 3. Both on githost.ai with the stand-in. Needs the CI network fix live.
 4. One run with a real key, if the owner allows it.
-5. Package installs from inside (the internet is closed at first). Then budgets from outside.
+5. Budgets counted and stopped from outside (`POST /session/usage`, back-budget's).
+
+**The network** (platform-lead and rev-authority, 2026-12-15, for CI and agents alike): the internet is on,
+as on GitHub. Only `http://gateway.internal` is intercepted, for the calls that need something the container
+mustn't hold. I'd proposed sending everything through our Worker; it breaks every tool that doesn't trust
+Cloudflare's certificate.
+
+**One thing with CI:** a runner runs something for someone, and a session is one of the things it
+can run. plat-md (a container per job) and runner-hosted are working out how far the two are one now.
 
 ## Why not
 
@@ -50,10 +58,11 @@ starts an agent.
 
 ## Assumed, not yet checked
 
-- `claude --bg` works in a container with no terminal.
-- A conversation resumes on a fresh disk at the same path.
-- 4 GiB (standard-1) is enough for Claude Code and ordinary work.
-- Claude Code accepts the container's own certificate authority for api.anthropic.com.
+- 4 GiB (standard-1) is enough for ordinary work. A tiny session ran in it.
+- Nothing Claude Code needs is lost when its API address isn't Anthropic's own.
+
+Checked 2026-12-15 (`notebooks/container.md`): background mode without a terminal, and resuming on a
+fresh disk.
 
 ## Done when
 
