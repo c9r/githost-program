@@ -297,3 +297,38 @@ Main's agents review by `git push origin HEAD:refs/for/<branch>[%topic=t]`; the 
   needs it. Provenance records no commits for a proposal-only push.
 - **The pusher's lines.** One `remote:` line per pull, with its URL. The report's new `links` are
   rendered by apps/git with the site, as `link` is.
+
+## Branches, rules and rulesets over REST (plat-git, 2026-12-15)
+
+On githost main since 0f9de3988. It closes every row on main's pulls/protection.ts and
+code/branches.ts.
+
+- **Routes.** api serves GET branches, branches/*branch, rules/branches/*branch, rulesets and
+  rulesets/:id (packages/rest/src/branches.ts). Each is the directory's repoByName plus one Repo
+  read:
+  - `GET /refs/branches` pages the branches by page and per_page, as GitHub does, with a
+    protected flag from the most specific pattern.
+  - `GET /rules` (contents:read) lists every rule. With `?actors=1` it also says whether the
+    caller has settings:write, the only thing that shows a ruleset's bypass_actors.
+  - A ruleset's id is main's FNV-1a hash of the normalized pattern, so ids match main's.
+- **Deleting a ref through the API** (Repo `DELETE /refs`):
+  - It takes only branches and tags.
+  - On a branch a rule covers, it checks the role first (403 for a reader), then the rule. A
+    refusal is 422 "Cannot delete this protected branch", as GitHub and main answer.
+  - The push hooks judge it as git's deletion, with paths [].
+  - Bound: 5.
+- **Restoring a kept tip:**
+  - rest sends the archive's whole name, and the Repo compares it with `Refs.keptName` of the
+    kept row. Another name for the same seq is 404, as main's (G-420).
+  - The push hooks judge it, the engine reading the kept tip's paths.
+  - Bound: 4.
+- **Protection PUT:**
+  - A ruleset's `integration_id` is read as `app_id`.
+  - Legacy contexts are limited to 100 characters.
+  - merge_queue must name all seven parameters.
+- **Declined:** G-494, main's pre-v3 `/api/repos/:repo/…/protection`. GitHub has no such route,
+  and the v3 routes carry the same checks.
+- **Testing a Repo route that calls the engine or the hooks service:** set `instance.ports` and
+  then `instance.context = undefined`. The construction fetch already built the context with the
+  Worker's real ports, and without the reset the fakes are ignored. refs.test.ts "judges a
+  deletion and a restore by the push hooks" does this.
