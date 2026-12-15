@@ -33,3 +33,11 @@ agents' pushes, with environments; then mods; then the rest of product-head's li
 
 - That githost can put stand-ins into a session that is already running, when a key is given while the agent works.
 - What the real door costs on each request. The probe on Cloudflare measures the intercept's share of it.
+
+## To find out, later
+
+- **Does a second copy of a key bother people?** (lead, 2026-12-15, from the owner.) A careful person keeps keys in a
+  password manager and none in files, so saving one in githost makes another copy to look after and to replace when it
+  changes. If it matters to them, githost could keep a reference and fetch the value from the manager when it's used. That
+  needs a credential to the manager, which is worth more than any one key in it, and another call on each use. Nobody has
+  been asked yet. product-head has the same note.
