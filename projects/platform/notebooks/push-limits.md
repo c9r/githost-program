@@ -36,8 +36,18 @@ plat-d1, 2026-12-15.
   `direct: true`, R2 took the presigned part (200 with an ETag), and `complete` succeeded, in 1.8 s.
   The credentials are a token `pnpm selfhost` provisions, scoped to the packs bucket. Locally,
   Miniflare has no S3 endpoint, so only the signing is tested here.
-- On project/platform, imports live only in apps/gateway. The split system (apps/api, apps/repo)
-  has no imports route yet, so the port touches the gateway alone.
+- On project/platform, imports were first ported to apps/gateway alone. The split system now has
+  them too, in apps/api and apps/repo (design/repo-packs.md, "Imports: as built").
+- **A long import outlived its seal** (plat-d1, 2026-12-15). sys-battery's final3 run: a 273 MB
+  import's `complete` got 401 claims-expired at 79 s.
+  - The cause: api's seal lives 60 s and can have as little as 10 s left when handed out from its
+    cache, and `complete` presented it again to commit after the engine's import.
+  - The fix (merged on project/platform at 1e28dc457) is the long push's mechanism. Finish records
+    the claim's hash on its receive. The commit names that receive (`x-githost-receive`) and is
+    checked against the claims as of finish, with signatures still verified. This holds only while
+    that receive is live with the same token.
+  - The tests (repo test/git-receive.test.ts, push and import) fake Date and step it 7 s past a
+    1 s claim instead of waiting: b801a8229.
 
 ## Runner concurrency (runner-ops-1, main 7f862df2c; cherry-picked to project/platform)
 
