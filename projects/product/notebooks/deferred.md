@@ -4,13 +4,22 @@
 
 *Moving something here takes a reason. Moving it out takes only an issue.*
 
+## Missing: where the first pass stopped
+
+*Added 2026-12-15 by product-head. How githost works now doesn't define how it should work (the charter). These were written up below as choices, with reasons, and I found no sign anyone had decided githost should be this way. They're gaps, in the order I think they matter.*
+
+1. **Most of GitHub Actions' ecosystem:** `uses:` beyond four built-in actions, `container:` and `services:`. The reason given was that agents' own scripts don't need them. But someone bringing a repository here brings its workflows, and nearly all of those use marketplace actions. What's right is that they run third-party code, so they need the container's isolation and a way out to the network. runner-cloud and platform have both in hand.
+2. **`on: workflow_run` and `on: schedule`.** The first is read and never fires (I haven't checked what happens with the second). A workflow that's accepted and silently never runs is worse than one that's refused, so until they work, say so when the file is pushed.
+3. **A page for CI's caches,** for someone who needs to see or clear one. Today it's the API only.
+4. **More than 100 annotations in the Files tab.** The rest are left out, and the API has them. At least the page should say so.
+
+
 ## Not built, because githost does it another way
 
 - **Branch protection's `restrictions` (who may push) and `dismissal_restrictions`.** githost answers 422 and says how. Who may write a ref is a grant per ref pattern (`PUT /grants/:name {refs}`), one mechanism for people and agents. A second list on the branch would disagree with the grants.
 - **Merge queue `HEADGREEN`.** Refused with 422: each entry lands only on its own group's checks (`ALLGREEN`). That's the safe answer for many agents landing at once. HEADGREEN saves CI time by trusting a later group's result. Reopen if the queue's CI cost is measured and matters.
 - **Merge queue `min_entries_to_merge` (waiting for N entries).** Holding a group until N entries gather pays off only when one CI run lands several entries. Here each entry lands on its own group's checks (`ALLGREEN`), so waiting would only add latency. Reopen with HEADGREEN (collab-reviews; projects/collab/notebooks/reviews.md).
 - **Converting an issue to a pull request.** GitHub itself retired it. Open a pull request that says "Closes #n".
-- **Other `uses:` actions, `container:` and `services:` in workflows.** CI runs `run` steps and four built-in actions, and refuses the rest with a message saying what to do instead (docs/using/ci.md). Running marketplace actions means fetching and running third-party code on githost's runner. Agents' own scripts don't need it. Jobs in an image the project chooses come with container runs (V8c), not before.
 - **Pull request conversations as files.** Issues and decisions are files because they're the program's record. Pull requests stay in the database, beside git's own objects. Reopen on a real need (collab's conversations-architecture.md).
 - **Hooks on fetch.** A repository must stay what git says it is, so no code runs on reads (hooks).
 - **GitHub-style Projects as their own object (saved boards and tables across projects or repositories).** A githost project is a piece of work that has a board, its issues by `state`, kept in files, so a GitHub Project's items, Status field and views are already there per project. Reopen if programs need a board that belongs to no project, such as an organization's across its repositories, and then call it that scope's board (notebooks/terms-2026-12-13.md).
@@ -36,9 +45,6 @@
 - **Overage billing and the smaller `basic` instance type.** Later steps in managed's and the deploy docs.
 - **Blame past its caps as a Container job; bundle URIs for clones past about four frozen packs.** Follow-ups with known triggers (code's STATUS, ARCHITECTURE's scale line).
 - **A Worker-side fast path for search.** "A possible later step, not a start" (search's design.md).
-- **CI's `on: workflow_run`.** It's parsed but never fires. Like `on: schedule`, it needs runs dispatched by something other than a push, so it comes with ci-schedule-trigger (plat-git, ci-open-items).
-- **A caches page.** CI's caches have an API, and agents use them through it. The page is design work, for when people need to see or clear caches.
-- **More than 100 annotations in the Files tab.** The tab shows the first 100, and the API pages through them all. Paginating the tab is worth it once a pull request is seen with more.
 - **A checkout's whole-tip fetch.** Each dispatch fetches the whole tip once. That's a runner cost, not a correctness one. Measure on a large repository before switching to a shallow fetch or the archive.
 - **Search: a regex with no usable trigram past about 15× today's large repository.** Such a query scans every live document. At 10× it took 1.33 s against the 2 s deadline; past that it answers with `incomplete_results`, as GitHub does when a search runs out of time. The `regex` crate already prefilters on literals, so the scan runs at about 250 MB/s, and parallel scanning would buy little on a Container's few vCPUs. Reopen when the largest indexed repository nears that size, or a measured trigram-less query passes 1 s (search's engine.md). search-internal.test.ts now runs and passes. (plat-md, 2026-12-14, from platform's small-leftovers.)
 - **Packs over 5 GiB.** A single R2 `put` caps one object at 5 GiB; past that the engine splits its repack output, so K counts objects of at most 5 GiB each and stays bounded. Reopen when a repository's repack nears 5 GiB (the program's PLAN, "Known limit"). (plat-md, 2026-12-14.)
