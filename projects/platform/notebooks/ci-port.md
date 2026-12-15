@@ -242,7 +242,7 @@ was missing was on the web.
 refused with what was typed kept; a real run got its inputs) and the secrets page (add, rename,
 delete, a duplicate refused, the value never sent back, phone width). A secret is masked in the log.
 
-**Found on the way:** main has 23 routes with no subrequest ceiling in tests/web/budget.ts. The
+**Found on the way:** 20 routes on main, and 3 new on these branches, had no ceiling in tests/web/budget.ts. The
 browser suite fails on that, but it's long and seldom run, so nobody heard. web-budget-2 fills them in
 and adds apps/web/test/budget.test.ts, which takes under a second and fails when a page arrives
 without one. It caught one on its first run: the job page's own live log. Also, `tsc` doesn't read
