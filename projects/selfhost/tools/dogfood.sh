@@ -479,8 +479,7 @@ master)
   grep -v '^MIRROR=' "$R/dogfood.env" > "$R/dogfood.env.new" || true; echo "MIRROR=$MTO" >> "$R/dogfood.env.new"; mv "$R/dogfood.env.new" "$R/dogfood.env"
   if [ "$MTO" = out ]; then
     say "this githost is now the master: http://127.0.0.1:$PORT/githost/program.git. Every minute it mirrors out to the origin, which only follows now."
-    say "agents repoint themselves, each in its own clone, with the credentials enrollment put in its folder:"
-    say "  sh projects/selfhost/tools/dogfood-repoint.sh"
+    say "agents come over at their next session start (agent-programs points their clones here, with the credentials enrollment put in their folders)."
     say "until then, what they push to the origin is carried here every minute (or held for a person if it diverged)."
     say "the way back: stop agents' writes here, then: sh $R/tools/dogfood.sh master off"
   else

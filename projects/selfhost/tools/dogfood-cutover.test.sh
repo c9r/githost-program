@@ -75,7 +75,7 @@ DOGFOOD_AGENTS_DIR=$A node "$R/tools/dogfood-enroll.ts" --all >"$T/enroll-all.lo
   && ok "enroll --all: w2 (the one folder with a clone), credentials beside it" || { bad "enroll --all"; cat "$T/enroll-all.log"; }
 sh "$R/tools/dogfood.sh" master on >"$T/on.log" 2>&1 && ok "master on" || { bad "master on"; cat "$T/on.log"; }
 grep -q '^MIRROR=out' "$R/dogfood.env" && ok "flipped" || bad "flip"
-grep -q "dogfood-repoint.sh" "$T/on.log" && ok "it says how agents repoint" || bad "repoint line"
+grep -q "next session start" "$T/on.log" && ok "it says how agents come over" || bad "agents line"
 
 # 2b. w2 hasn't repointed: it pushes to the stand-in. The next pass carries it to githost.
 (cd "$A/w2/program" && git checkout -qb w2/late && echo late > W2L.md && git add W2L.md && G w2 commit -qm "w2: pushed to the old master after the flip" && git push -q origin w2/late) || bad "w2 push to old"
