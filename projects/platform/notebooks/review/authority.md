@@ -470,6 +470,7 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
   - Anthropic's API only, and only the calls Claude Code needs. The token is taken out of every answer.
   - Sealed to the engine; in no log, backup, export, transcript or snapshot. Removing it stops the next call, in running containers too.
   - A budget and a stop hold for agents in containers first. The owner enters the token themselves, signed in.
+  - **First runs, settled by the owner the same day, through lead:** the token may go into a Cloudflare container secret now, without asking again. They've weighed the risk, and their tokens are rotated often. The conditions above stay for the finished thing. For a first run rev-authority asked for five: only the agents' container gets it, for agents the owner owns; a private repository; it's kept out of the image, transcripts and saved files; one container with a time limit and a tried stop; and the steps to take it away known beforehand. The builders needn't wait for rev-authority if all five hold. The door is preferred if it's a day or less away.
   - Read so far: only `apps/engine/src/door.ts` at `27c9ce805`. Asked for: compare the finished URL's origin with the place's, since a path starting with `//` would go to another host with the key.
 
 ### signed-in-rules-1 (rev-authority as builder)
