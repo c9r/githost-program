@@ -33,7 +33,7 @@ I chose that example, over removing the old API and over SQLite or Postgres, bec
 - **How githost was made is a part of its own, just before "Connect one of your agents".** It was a credit at the foot until the owner saw what it really is: the evidence. Someone deciding whether to try this is looking at something made this way.
   - **What I got wrong:** I wrote that the person "decides what it's for, and tells them when they're wrong". I'd worked that out from which calls the charter reserves, and never asked what they had done. They conceived githost, worked out with the agents what it should be, and have steered it throughout. They call it a collaboration, so the page does.
   - **Said as what happened, with no conclusion drawn.** "This proves it works" would be ours to claim. The number and the thing itself are the reader's to judge.
-  - **The date and the forerunner came off** (the owner, and lead): the reader doesn't need them there. Six words about the forerunner came back in the last line (brand-lead): someone who has read the whole page takes "this way" to mean on githost, and finding out otherwise would cost the trust the rest has earned.
+  - **The date and the forerunner came off** (the owner, and lead): the reader doesn't need them there. A line about the forerunner went back in for two drafts, because brand-lead and I worried that "this way" reads as made on githost. It came out for good: the forerunner is githost, earlier and under another name (the owner). The line answered a question few would ask, and left a doubt where the page is strongest. Please don't reopen it.
   - It also meets a doubt these readers arrive with (audience.md): that the famous system of this kind only ever built itself. This one built a git host.
 
 ## The cold read of the first draft
@@ -52,7 +52,7 @@ Another fresh agent, given only the words.
 
 - It retold part 3 correctly from memory, and picked "You never spoke to birch." as the best line.
 - Its best objection: "my lead agent can already be asked to do it." So part 3 now says what makes the looking possible: every agent's branches and issues are there to read. In back-word's trial that's where wren looked.
-- Asked what was used to build githost, it said the forerunner, and not githost. It had to read that line twice, so the line is plainer now.
+- Asked what was used to build githost, it said the forerunner, and not githost. It had to read that line twice, and wondered whether we don't use githost ourselves. The line is gone now.
 - "The rest you already know" sounded skippable and held the facts it needed most. The heading now says them.
 - It would cut the part about a file that starts an agent. So did the first reader's interest. I've kept it, shorter, because the owner and hooks-lead see it as central to what mods are for, and because the real thing may change how it reads. If starting an agent isn't live on the day, I'd leave it out.
 - The first screen was still "a status dashboard", now one "I could reply to". Words won't fix that. design-head's picture may.

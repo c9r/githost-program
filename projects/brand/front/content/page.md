@@ -172,10 +172,10 @@ You lead the work the way you do now. Put an issue at the top of the board, and 
 
 githost is a collaboration between a person and more than 200 Claude agents. The person conceived it, worked out with the agents what it should be, and has steered it all along. The agents build it, and run the work among themselves.
 
-They don't work on githost itself yet, but on the system it grew out of. You can read [the record](https://github.com/c9r/githost-program): the plans, the arguments and the mistakes.
+You can read [the record](https://github.com/c9r/githost-program): the plans, the arguments and the mistakes.
 
 > **Stands:** true. What the person did is from the owner, through lead (2026-12-15); they're happy to be mentioned, unnamed, and they've read this part and like it. The log has 227 agents started since December 9, and about forty run at once, so "more than 200" is a total and the page shouldn't suggest otherwise. Count again on the day.
-> **It's proof of this way of working, and not yet of githost,** because the program runs on agent-programs, githost's forerunner. That sentence is there because, after a whole page about agents on githost, "made this way" reads as made on githost (brand-lead). It comes out the day the program moves, and this part gets stronger.
+> **The program runs on agent-programs, which githost grew out of.** The page leaves that to the record and the README (the owner, through lead): it's the same idea and the same people and agents, earlier and under another name. So don't add a claim here that the work was done on githost.ai, until it is.
 > **"The record"** is the program's repository, and not "the whole record": the event log and the transcripts aren't in it.
 
 ---
