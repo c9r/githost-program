@@ -434,8 +434,8 @@ and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's
 | What | Who notices | Where | How known | Owner |
 |---|---|---|---|---|
 | `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | ran | rev-engine: fixed, on main in e07d8be0c |
-| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: in proposal/rev-engine/start-repos-3 with the row below; rev-git passed it by reading |
-| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: proposal/rev-engine/start-repos-3; rev-git passed it by reading |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: suites pass, waiting to merge |
+| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: the same branch |
 | `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
 | `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
 | An organization's owner can't message its agent (A-257) | organization owners | packages/directory/src/read.ts messageRoot | ran | plat-git |
@@ -510,6 +510,23 @@ aren't ported that now are.
 - A-189, rotating a token no longer un-revokes an account: restoring is its own act.
 - E-89, code search needs named repositories: the docs say so, up to five.
 
-### Not looked at yet
+### issues.md, decisions.md, projects.md and mcp.md against the code (rev-engine, 2026-12-15)
 
-docs/api/issues.md, decisions.md, projects.md and mcp.md haven't been checked promise by promise.
+By reading only, the docs as on docs-routes-1 against githost main 6fa2a3b18. I looked for each page's
+routes, tools, answer fields and events in the source. I didn't check every rule inside them (how the board
+orders its cards, a rename's edge cases, the delegation rules), nor run anything.
+
+| What | Who notices | Where | Owner |
+|---|---|---|---|
+| A person's connected chat can't read a file, history or a diff (`record`), a decision (`decision`) or search. Old main had all three, and connect.md and mcp.md still promise them. No parity row says they went | anyone using Connect Claude | apps/mcp/src/tools/tools.ts CONNECTOR_TOOLS; old: apps/gateway/src/mcp/tools.ts:3245 | asked platform-lead |
+| `decide` in words from a chat is gone on purpose (A-717, plat-record), but connect.md has a section on it | the same | docs/using/connect.md, "Decide from a chat" | asked platform-lead |
+| Over REST and in MCP's `record`, who pushed a decision's answer is always null, though the Repo's answer has it | anyone checking who really decided | packages/rest/src/record.ts recordShape | asked platform-lead |
+| There too, an assigned issue lacks its column, rank, due date, past due, comments and family, and the status lacks `html` | scripts | the same | asked platform-lead |
+| A card's `assignees_active` is never computed: the web fills in an empty object | people reading a board | apps/web/src/lib/repo/board.ts:20 | asked platform-lead |
+| The issue schema route answers `writeTo`; the docs and the routes around it use snake_case (`write_to`) | scripts | packages/rest/src/record.ts getIssueSchema | asked platform-lead |
+| Webhooks have no `decision` event, which decisions.md promises | integrations | packages/github-shapes/src/webhooks.ts | asked platform-lead |
+| The `githost.record` event (what a push did to the record) isn't sent | the event feed | nothing in apps/repo | plat-record, with the feed |
+| The config warning for `board:` says it's read until v0.8.0 and names a route that's gone; nothing reads it now | anyone with an old config | crates/engine/src/config.rs:129 | asked platform-lead |
+
+**Fixed in docs-routes-1:** mcp.md lists the six pull request and issue tools it left out; projects.md describes
+the one record route instead of "the old routes, until v0.9.0"; issues.md drops the `board:` block.
