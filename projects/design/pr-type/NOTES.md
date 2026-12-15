@@ -370,3 +370,23 @@ Waiting on projects-ux's board to land, then built on their column component.
   URL (state values, comma-separated), `hide: [done, review]` in views.yaml. Hiding only changes
   the URL, so the view shows its unsaved dot and the person saves it if they mean to; anyone can
   hide, not just writers (views-ux, DIRECTION.md §1).
+
+### Column heads, built (pr-type, 2026-12-15): proposal/pr-type/column-heads on githost
+
+On projects-ux's BoardColumns (main db8deec49). Frames: `projects/design/frames/column-heads/`.
+- Schema: `x-columns` beside the state's enum, one line per column (`doing: {color: blue,
+  description: …, limit: 3}`). JSON Schema ignores `x-` keywords, as `x-githost` already relies
+  on. Rename carries a column's details; delete drops them. Read from the text the route rewrites,
+  so the Repo DO's RPC didn't change.
+- Colors are names, drawn as identities in their own OKLCH hues, never the status tokens: a red
+  column isn't "danger".
+- The menu is a Popover (forms belong in one, per its docs), each form a `<details name>` inside
+  it, so one opens at a time with no JavaScript. Summaries there opt out of the disclosure
+  chevron (components.css's list), so icons line up with Hide column's link.
+- Delete: only an empty column and never the closed one. Moving its issues on delete (GitHub sends
+  them to No Status) is a later step, if anyone wants it.
+- Sums: cards show no number field but rank (an order), so none yet. When a card shows one, the
+  head sums it, labeled.
+- The name stays a bare text node in the heading: the web checks read `board-col-h"…>Todo `.
+- WebKit's actionability check says `<html>` intercepts clicks on the "…" button though
+  elementFromPoint is its icon; Chrome's real clicks work. Shots click by script in WebKit.
