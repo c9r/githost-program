@@ -84,7 +84,8 @@ The shape to aim for: ten lines, and nothing in them to explain. Only the spent-
     still went over ($13.00 and $20.25 on $12); fixes are written and not run.
   - that stop run under `claude --bg`, which is how githostd starts a session. Not run yet.
   - a session with no plugin refused at its start when the agent has a budget. Without the plugin nothing stops it, and githostd's
-    `plugin_dir` is unset by default. Proposed to back-budget; nobody has taken it yet.
+    `plugin_dir` is unset by default. back-budget has it, straight after the stop, unless
+    someone already owns githostd (product-head). A plugin that dies partway comes later; until then the docs say it isn't covered.
   - The stop keeps an honest agent inside its budget. It doesn't hold one that sets out to get round it, and it's close, not exact.
 - Issue events with notify and comment can land before any of that, and so can the check on starting.
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
