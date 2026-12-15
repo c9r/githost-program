@@ -145,7 +145,7 @@ async function reset(agents: string, to: string): Promise<void> {
   rmSync(at("sync"), { recursive: true, force: true }); // it remembers what the last instance had
   save({});
   if (!(await start(to))) throw new Error(`${to} didn't come up: ${at("serve.log")}`);
-  const env = { GITHOST_AI_URL: base, GITHOST_AI_API_URL: base, GITHOST_AI_MCP_URL: `${base}/mcp`, GITHOST_SECRETS_DIR: at("secrets"), SYNC_DIR: at("sync"), ORG_NAME: "githost (a trial, will be deleted)" };
+  const env = { GITHOST_AI_URL: base, GITHOST_AI_API_URL: base, GITHOST_AI_MCP_URL: `${base}/mcp`, GITHOST_SECRETS_DIR: at("secrets"), SYNC_DIR: at("sync"), ENROLL_TOKEN_FILE: resolve(at("secrets"), "githost.ai-enroll.env"), ORG_NAME: "githost (a trial, will be deleted)" };
   const node = (file: string, ...args: string[]): void => run(process.execPath, [join(tools, file), ...args], env);
   node("record-move/stand-in.ts", base, at("secrets"), "org");
   node("githost-ai-sync.ts", "setup");

@@ -9,7 +9,7 @@ the sandbox. These tools are in `projects/selfhost/tools/record-move/`, with `gi
 
 - **record-enroll.ts AGENTS_DIR --all [--into .githost.next]** makes each live agent (a folder holding
   a program clone) an agent of org githost, login `githost/<name>`. The credential is `ENROLL_TOKEN`
-  in `githost.ai-enroll.env`: the owner's fine-grained token, limited to the record, with the org
+  in the file `ENROLL_TOKEN_FILE` names, with no default: the owner's fine-grained token, limited to the record, with the org
   permission "Agents: write". Each agent gets a grant on the record alone (contents, issues and
   pull_requests write; checks, actions and metadata read) and a role there: `lead` and `*-lead`
   maintain, everyone else write. It writes the
@@ -90,14 +90,15 @@ Fill in:
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
 - `COPY`: the platform's repos/program.git.
+- `ENROLL`: the full path of the file holding the enrollment token, where only agent-programs can read it.
 - `LISTS`: a folder for the ref lists, such as `$TOOLS/lists`.
 
 Before you start, the following must hold. This part is sh-cfdeploy's and the owner's.
 - githost.ai serves the system at `DEPLOY`.
 - The owner has claimed it.
 - The owner has made the enrollment token on the site, with the choices under "Enrollment with a token
-  made on the page", and saved it as `ENROLL_TOKEN=…` in `~/.config/githost/secrets/githost.ai-enroll.env`
-  (mode 600). The harness enrolls every new agent at its start, so this token stays on disk for as long
+  made on the page". agent-programs keeps it as `ENROLL_TOKEN=…` in a file of its own (mode 600) that no
+  agent can read: not in `~/.config/githost`, which every agent can, and the tool refuses one there. The harness enrolls every new agent at its start, so this token stays on disk for as long
   as the program runs, and it can do that and little else.
 - **Replaced tips are closed on githost.ai, and early expiry has been seen to work** (selfhost-lead).
   Neither repository is seeded before that: see "What githost keeps of a rewritten or deleted ref".
@@ -116,7 +117,7 @@ Before you start, the following must hold. This part is sh-cfdeploy's and the ow
 While agents still run:
 
 1. `mkdir -p -m 700 $TOOLS && git -C <program repo> archive $T projects/selfhost/tools/dogfood-lib.ts projects/selfhost/tools/githost-ai-sync.ts projects/selfhost/tools/record-move | tar -x -C $TOOLS --strip-components=3`
-2. `node $TOOLS/record-move/record-enroll.ts $AGENTS --all --into .githost.next`. This enrolls every agent without touching its live `.githost`. It is safe to rerun.
+2. `ENROLL_TOKEN_FILE=$ENROLL node $TOOLS/record-move/record-enroll.ts $AGENTS --all --into .githost.next`. This enrolls every agent without touching its live `.githost`. It is safe to rerun.
 3. `mkdir -p $PLUGINS/githost.next && git -C <githost repo> archive $DEPLOY plugins/githost/.claude-plugin plugins/githost/hooks | tar -x -C $PLUGINS/githost.next --strip-components=2`
 
 The stop:
