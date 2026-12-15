@@ -16,7 +16,7 @@ gateway in parallel, and switched in one go when unit, the battery and acceptanc
 | **api** | REST (`/api/v3`, `/api/graphql`, `/api/*`) and `/acceptance/*` | nothing | its service key; the acceptance token | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **mcp** | the MCP endpoint | `SessionDomain` (MCP sessions) | its service key | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | auth (`/credentials/verify` only), repo |
-| **auth** | its credential paths on the apex, by Cloudflare route: `/signin/*`, `/oauth/*`, `/.well-known/oauth-authorization-server*` (VizMode's way; below) | `AccountDomain` | the principal private key, its service key, sign-in client secrets, token and session hashes, OAuth server keys, Stripe | repo; D1 `signin`, D1 `directory` (accounts' writer); R2 `transcripts`; its queues |
+| **auth** | its credential paths on the apex, by Cloudflare route: `/signin/*`, `/oauth/*`, `/billing/*`, `/.well-known/oauth-authorization-server*` (VizMode's way; below) | `AccountDomain` | the principal private key, its service key, sign-in client secrets, token and session hashes, OAuth server keys, Stripe | repo; D1 `signin`, D1 `directory` (accounts' writer); R2 `transcripts`; its queues |
 | **repo** | none | `RepoDomain`, `TenantDomain`, `InboxDomain`, `RunnerQueueDomain` | its service key; the data ring (CI secrets, webhook secrets); VAPID | engine, hooks; D1 `directory` (repos' writer), D1 `facts` (writer, from Tenant's alarm); R2 (CI logs, artifacts, release assets, which it streams in through RepoService after a Repo grant); KV `rendered`; its queues |
 | **engine** | none | `EngineDomain`, `RunnerDomain`, their Containers and egress | its service key | R2 (packs, archives) |
 | **hooks** | none | nothing | nothing | HookLoader (when `hooks`), nothing else |
@@ -56,23 +56,28 @@ The root binding check asserts this graph and that every DO class has one defini
   (program main notes/vizmode-deploy.md, "Sign-in with Google and GitHub"; platform-lead's decision).
   Sign-in callbacks and the OAuth endpoints are untrusted input whether web forwards them or not, so a
   forwarding hop isolated nothing and cost a hop and a table. What holds it:
-  - **Patterns that can't capture a handle.** `githost.ai/signin/*`, `githost.ai/oauth/*` and
-    `githost.ai/.well-known/oauth-authorization-server*`: each ends in `/` or starts with `.`, so none
-    matches `/signin-bob/repo`. Patterns also match the query string, which a trailing `*` absorbs. The
-    handles `signin` and `oauth` are reserved, by the reserved-names test derived from the route list.
+  - **Patterns that can't capture a handle.** `githost.ai/signin/*`, `githost.ai/oauth/*`,
+    `githost.ai/billing/*` (Stripe's webhook, `POST /billing/webhook`: auth holds Stripe, so nothing
+    forwards it) and `githost.ai/.well-known/oauth-authorization-server*`. Each ends in `/` or starts
+    with `.`, so none matches `/signin-bob/repo`. Patterns also match the query string, which a
+    trailing `*` absorbs. The handles `signin`, `oauth`, `billing` and `connect` are reserved in auth's
+    `RESERVED` (`@githost/auth/names`), and auth's routes test checks every pattern's first segment
+    against it.
     The sign-in page `/signin` itself (no slash) stays web's, and so do privacy and terms, which a check
     keeps off auth's patterns. Signing out is `POST /signin/out`, under the same prefix.
-  - **Only credential endpoints are public.** auth's service routes (sign-in info, settings, invites,
-    identities, accounts) move out from under the routed prefixes, so reaching auth from the internet
-    reaches exactly the endpoints that take a credential or a provider's return. A service route under
-    a public prefix would still refuse callers without a service claim, but it shouldn't be
-    reachable at all.
+  - **Only credential endpoints are public, and they render no HTML.** Every typed service route sits
+    under `/service/`, which no pattern takes (a test checks it). So reaching auth from the internet
+    reaches exactly the endpoints that take a credential, a provider's return or Stripe's signature.
+    web keeps every page, and the pages that were under the routed prefixes move: `/join`,
+    `/join/claim`, `/join/refused`, and consent at `/connect`. The join and claim forms post to
+    `/signin/join` and `/signin/claim`. auth serves only the authorization server's metadata;
+    `oauth-protected-resource` is served by mcp and api on their hosts (plat-retire, auth-7).
   - **auth sheds for itself:** credential and IP limiting, including the random-credential rule.
   - **One list, two uses:** the production route patterns and the local router's table come from one
     exported list, so production and the local serve (http://localhost:7800) can't drift.
-  - **`www`** redirects to the apex in a Worker, in config and tested, not in the dashboard.
-  - **The pages** (sign-in, join, consent) are web's or auth's: plat-retire and plat-web decide, and
-    design-head reviews anything auth renders.
+  - **`www` redirects to the apex in the router, in code and tested, not in the dashboard.** This is our
+    one departure from VizMode, which does it in its auth Worker. On our apex the router holds the
+    custom domain, so it takes `www`'s too, and auth keeps only credential paths.
 - **router** exists only because githost.ai serves pages and git on one host with infix git paths. In
   production api and mcp have their own hostnames. Each public Worker sheds load for itself.
 
@@ -134,7 +139,7 @@ the DAG.
 | web, api, mcp → AccountDomain | call (DO) | profile, tokens, sessions list, billing, agents | a service claim from that front, `on` a principal seal whose subject may act on this Account |
 | git → RepoService | call (service) | `/git/refs`, `/git/fetch` (streams the answer back), `/git/receive` (streams the pack in, returns report-status) | a service claim from git only, `on` a seal or `anonymous`. RepoService resolves `owner/repo` in D1 (directory.md) |
 | api, web, mcp → RepoDomain, TenantDomain, InboxDomain | call (DO), after their own D1 resolve | reads and writes; code reads through `/code/*`, which repo answers through the engine | a service claim from that front, `on` a seal or `anonymous`. Each Domain checks the seal's authority from its own rows |
-| internet → auth (production) | Cloudflare route on the apex, outranking the router's custom domain | `/signin/*` (provider start and callback, join, claim, sign-out), `/oauth/*`, `/.well-known/oauth-authorization-server*` | no claim: these take a credential, a provider's code or a sealed flow state, which auth checks itself |
+| internet → auth (production) | Cloudflare route on the apex, outranking the router's custom domain | `/signin/*` (provider start and callback, join, claim, sign-out), `/oauth/*`, `/billing/webhook`, `/.well-known/oauth-authorization-server*` | no claim: these take a credential, a provider's code, a sealed flow state or Stripe's signature, which auth checks itself |
 | router → auth (local only) | call (service) | the same prefixes, from the one serve on :7800 | the same as the route; the router's table and the route patterns are one list |
 | auth → TenantDomain | call (DO) | the Account stream (deliver, with "resend from N" in the answer), construct, usage reads, listing repos for deletion | a service claim from auth, purpose `account`, `for` the account id |
 | auth → RepoDomain, TenantDomain (admin) | call (DO) | a site admin's action on repo's state, after auth's admin route has checked the admin's Account row (`siteAdmin`) | a service claim from auth only, purpose `admin`, `for` the admin. repo checks `for` itself and accepts purpose `admin` from no other issuer |
@@ -339,7 +344,7 @@ Domain the page shows", is declared per page, like a route's bound.
 | `GET /signin` | router → web | the sign-in page, listing providers from auth's sign-in info service route (outside the routed prefixes) | 1; ≤ 2 | S(web, sign-in) |
 | `POST /signin/github` | auth (by route) | reads the join policy, seals the flow state (`AUTH_SEAL_KEYS`) into a cookie, redirects to the provider | 1 | none: auth's own seal |
 | `GET /signin/github/callback` | auth (by route) | the provider's token exchange and user fetch (2, external); D1 `signin` resolve; AccountDomain `/sessions/open` | 4 (5 with the first-administrator claim) | the flow state from auth's own seal |
-| first sign-in only | auth | the join form, then `POST /signin/join`: D1 `directory` claim, AccountDomain create (which constructs its Tenant, auth → repo), the identity in `signin`, the session | 4 | S(auth, account) to the Tenant |
+| first sign-in only | web's `/join` page → auth | web's join form posts to `POST /signin/join`: D1 `directory` claim, AccountDomain create (which constructs its Tenant, auth → repo), the identity in `signin`, the session | 4 | S(auth, account) to the Tenant |
 
 - **No web, router or seal hop in production.** The browser talks to auth directly on the apex, and
   auth's `Set-Cookie` is on the apex, where web reads the cookie.
