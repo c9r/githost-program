@@ -215,39 +215,36 @@ One header carries everything a callee checks:
   the caller is the account acted on. An admin action on repo's state goes front → auth's admin
   route, which checks the row, then auth → repo with S(auth, admin) `for` the admin. repo accepts
   purpose `admin` from issuer auth only, since repo never calls auth (plat-retire).
-  *An agent's grant is a ceiling, and rides in the seal.* The principal seal carries `grant: {scopes,
-  repos, refs, paths} | null`, beside the token's scopes and separate from them, so a refusal can say
-  whose limit it was. auth mints it from the agent's Account row, which is the grant's authority. This
-  fits the rule because a grant, like a token's scopes, can only narrow what the Domain's rows allow.
-  It's a limit the agent's owner set on the credential holder, never membership, a role or a verdict.
-  Anything granted *to* the principal by others' rows (membership, collaborators, visibility) takes
-  effect on the next request.
-  *Narrowing an agent takes effect on the next request, not in 60 s* (lead: the moment that matters is
-  a person stopping an agent doing damage at volume). The seal carries the agent's `grantVersion`, beside its `grant` and not inside it: required for every
-  agent, grant or none, and `null` for people and connectors, so a token revocation or a stop bumps
-  the version of an agent that has no grant too (plat-record). When an
-  owner narrows or revokes an agent's grant or token, auth delivers the new version to the agent's
-  home Tenant (its owner's, `t<ownerId>`) on the Account stream, on the same call, and the owner's
-  action reports success only once the Tenant has acked. A Domain in repo that acts for an agent
-  refuses a seal whose grant version is older than its home Tenant's latest (401 `grant-stale`, so the
-  front fetches a fresh seal). That costs one bounded read per agent request at the agent's home
-  Tenant, folded into `/reach/role` when the repository's Tenant is the agent's home (the common case),
-  and none when the Domain is that Tenant. The read is per owner, so it funnels nothing across tenants.
-  repo still never calls auth, and the seal stays a cache of identity. Widening waits for the seal to
-  refresh (≤ 60 s). A person's own token revocation keeps the 60 s window. Three things make it hold:
-  - **Every repo Domain that acts for an agent compares the version,** including routes that don't
-    otherwise ask `/reach/role`. The home-Tenant read is counted in each route's declared bound.
-  - **Every narrowing Account change bumps the version:** a grant narrowed or revoked, an agent token
-    revoked, the agent stopped. Any one left out falls back to 60 s.
-  - **A front retries `grant-stale` once, with a fresh seal, and never more,** so a stopped agent is
-    refused by auth rather than looping.
+  *An agent's grant is read from rows, like all authority; the seal carries only its version.* An
+  agent's grant `{scopes, repos, refs, paths, expiresAt}` is the limit its owner set on it. It doesn't
+  fit in a seal: at a token's caps it would make the longest principal seal about 174 KB, and a
+  service claim nesting it about 232 KB, against Cloudflare's 128 KB of request headers (plat-record).
+  So:
+  - **The grant lives in the agent's home Tenant** (its owner's, `t<ownerId>`). auth delivers it, whole
+    and with its version, on the Account stream whenever it changes, on the same call, and the owner's
+    action reports success only once the Tenant has acked. The agent's Account row stays the grant's
+    authority, and the Tenant holds the copy repo reads.
+  - **`/reach/role` answers it** beside the collaborator grants' refs and paths, each with its
+    source, so a refusal says whose limit it was. That's no extra call when the repository's Tenant
+    is the agent's home, the common case. Elsewhere it's one bounded read of the home Tenant, counted
+    in each route's declared bound. The read is per owner, so it funnels nothing across tenants.
+  - **The seal carries `grantVersion` only:** required for every agent, grant or none, and `null` for
+    people and connectors. Every change that narrows an agent bumps it: a grant narrowed or revoked,
+    an agent token revoked, the agent stopped. A Domain in repo acting for an agent refuses a seal
+    whose version is older than the home Tenant's (401 `grant-stale`). A front retries that once
+    with a fresh seal and never more, so a stopped agent is refused by auth rather than looping.
+  - **The result:** narrowing, revoking or stopping an agent takes effect on the next request (lead:
+    the moment that matters is a person stopping an agent doing damage at volume), widening takes
+    effect when the Tenant has it, and the seal stays a small cache of identity. Every Domain in repo
+    that acts for an agent reads the grant and compares the version, including routes that don't
+    otherwise ask `/reach/role`. A person's own token revocation keeps the 60 s window. An expired
+    grant reads as no reach, never as no limit.
+  - **A token's own scopes and lists stay in the seal,** as the credential's ceiling. They must fit:
+    the longest token-only seal, nested in a service claim, stays under 128 KB with margin, and lib's
+    size test asserts it at the caps.
 
-  The grant counts toward `MAX_SEAL_BYTES` under the same caps as a token's lists. `null`
-  means only "no grant" (a person, or an unrestricted agent). An expired grant is refused at verify
-  (401 `grant-expired`), never sealed as `null`, and every grant field is required, so a missing one
-  fails closed. Anything
-  that would widen what a principal may do never goes in a seal (plat-record, plat-actors; architect's
-  decision).
+  Anything that would widen what a principal may do never goes in a seal (plat-record, plat-actors,
+  lead; architect's decision).
   *One display hint, not a precedent:* for a web session, verify also answers `viewer: {siteAdmin}`.
   It only decides whether web shows an admin link. It isn't in the seal, no front acts on it, and
   every admin route still reads the caller's Account per call. A hint that is trusted by no check
