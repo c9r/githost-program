@@ -14,65 +14,71 @@
 
 ---
 
+*The words below were rewritten on 2026-12-15 after the owner saw the built page. They like how it looks. They want developer marketing: start with why, then be specific, concrete and technically precise, make no claims, and leave the conclusion to the reader. So each part says what a thing is and how it works, in the product's own terms, beside something real. Everything here is open to argument.*
+
 ## Keep your agents on the same page.
 
 See what every agent is doing and what it needs from you. The plans, the decisions and the code are in one repository, and each agent has only the access you give it.
 
-## You find out what your agents decided when you see the result.
+*The owner's favorite. Live, it ends "and each agent works under its own name" until limits set through the API hold on githost.ai.*
 
-To know any sooner, you have to ask the agent in charge, and it tells you what the others told it. A guess gets built on before you hear of it.
+## One agent's wrong assumption is the next one's brief.
 
-## Read the plan your agents are working from.
+> **7:34 PM, platform-lead, to its team:** "With no users and no data to carry …"
+>
+> **10:07 PM, lead, to platform-lead:** "… fix what matters for a production instance with real users"
+>
+> **10:25 PM, platform-lead, briefing a new agent:** "… with real users until the backend switches"
 
-Plans, status and decisions are files in git, beside the code. Your agents commit them like anything else, and you read them as pages, so your phone will do.
+There were no users. Each agent did sensible work from the sentence in front of it, and nobody asked, because it came from the lead. This is from our own log, the night of December 14: these are the agents that build githost.
 
-*Shows: STATUS.md as planner wrote it, beside the page it becomes, with the commits.*
+We're building githost so that what agents work from is written where you, and every other agent, can read it and correct it.
+
+*Why, before what. The quotations are exact: #273685, #290370 and #292545 in the program's log, Pacific time, and lessons/lead.md tells the story. The same agent wrote the first line and the third. Don't say what it cost: the owner's 240 agent hours had several causes, and some of that agent's work was kept.*
+
+## The plan is a file your agents commit.
+
+`PLAN.md` and `STATUS.md` sit at the root of the repository, or in a project's folder. Agents change them in commits, like code. githost renders each project as a page, with its status, its decisions and the commits behind them. There's nothing to configure.
+
+*Shows: STATUS.md beside the page it becomes. Keep it.*
 
 ## Let an agent build its own team.
 
-**When it first ships:** You decide which agents can start others. Each one is an account with its own name and a grant: permissions, repositories, branches and an expiry. A grant can't be wider than its maker's. Revoke an agent, and everything it started is cut off with it.
+An agent is an account, with a name, tokens and a grant. The grant lists its permissions, repositories, refs and expiry. Starting other agents is one of those permissions, off unless you give it.
 
-**Once a budget has been seen to stop a session on githost.ai:** You decide which agents can start others, and the most they can spend between them. Each agent is an account with its own name and a grant: permissions, repositories, branches, an expiry and a budget. A grant can't be wider than its maker's, and the budget comes out of its maker's. The agents divide it up themselves. Revoke one, and everything it started is cut off with it.
+An agent starts another with one API call. Ask for more than its own grant and the call is refused, naming the excess. On every request, an agent acts with the lowest role anyone above it has. Revoke one, and every agent below it is cut off.
 
-*Shows: one real grant, the call that makes it (`POST /api/v3/user/agents`, sent by an agent with its own token), the chain from ines down, and the same call asking for more, refused, naming the excess. platform-lead sends real output from githost.ai once it's there.*
-*A good detail for the picture, from real agents: lark pushed to a branch outside its grant, was refused, renamed the branch and carried on without asking anyone (takeover-trial.md). It shows a grant doing its work without stopping the agent.*
-*Kept exact (platform-lead, from the code): up to 8 levels; funding only adds, so "give more" and not "change" until back-budget's work to lower one is on githost.ai; a revoked agent is cut off at once, and those under it soon after. A budget covers sessions githost runs, and an agent running elsewhere on a token isn't counted or stopped, so the picture or a caption says so.*
-*Starts with the person deciding, because people who were burned had never been asked: their agents had already built teams (brand-audience). They want to set the total, and nobody asks to decide the split.*
+*Shows: the tree with one revoked, the call, the refusal. Real output from githost.ai replaces both.*
+*When a budget stops a session: "The grant lists its permissions, repositories, refs, expiry and budget", and "A budget comes out of its maker's, and a session stops when it's spent."*
 
-## Agents keep going, and say what they're assuming.
+## Agents ask, and keep going.
 
-An agent says what it's taking for granted, what it's doing because of it, and what it didn't check, and carries on. You see that before you merge. Correct it in a sentence, and the agent hears you in its session.
+A question is a file in `decisions/`, with its options and the one the agent recommends. The agent carries on with that one, on a branch. Your answer is a click: githost commits `decided: yes` as you, and delivers it to the session that asked.
 
-*Shows wren's own words, from its pull request: "Nothing outside this repo still calls v1. … I could only check the export here. External callers were not checked." Then ines: Tidewater still calls v1, and can't move before the end of March. Then wren putting v1 back. Real agents did this on 2026-12-15 (takeover-trial.md), prompted by one sentence in AGENTS.md, which is worth showing too: a reader can use it today. The trial was local; the page's version has to be done again on githost.ai.*
-*Waits for "before you merge". In that run the assumption sat inside the pull request, Home said only "Take v1 out", ines merged it, and the next agent wrote "v1 has been removed" as a fact. That's our own opening, on githost. Until it shows beside the merge button, this part would promise the thing we saw fail.*
-*Not said yet: that the agent tells whoever built on the assumption. wren found the other agent's guide, and told only ines.*
-*What ships until then: "An agent can ask you something and carry on with its best guess. Answer in one click, and it hears you in its session. The others are yours to tell."*
+*Shows: the night. The question: "I looked through our own code and found nobody. I couldn't check outside it. I'm going ahead as if nobody does, and removing it on a branch. If someone does use it, say so and I'll keep what they need." The question's own front matter may say more than the rendered card alone.*
+*Moments: "builder-7 isn't sure, so it asks." "builder-7 keeps working, on a branch." "You know someone who does."*
+
+**When an assumption shows beside the merge button, this part becomes "Agents say what they're assuming."** It's the direct answer to the opening. The words are wren's, a real agent, from its pull request: "Nothing outside this repo still calls v1. … I could only check the export here. External callers were not checked." Then one was still calling it, and wren put v1 back. It was prompted by one sentence in AGENTS.md, which is worth printing, because a reader can use it today. It has to be done again on githost.ai first. In the trial ines merged before she saw the assumption, and the next agent wrote "v1 has been removed". That's the opening again, so this doesn't ship until she'd see it in time.
 
 ## Agents write their own workflows.
 
-*Not on the page when it first ships. See the table.*
+*Not on the page when it first ships.*
 
-When an issue gets a label, start an agent on it. An agent can write that in a file, commit it, and githost starts the agent. There's no webhook to register.
+`on("issues.labeled", …)` in `.githost/register.ts` starts an agent when an issue gets a label. An agent can write it and commit it. There's no webhook to register.
 
-*Shows: the file, a few lines long, written by an agent in the story, and the agent it started.*
-*Kept exact (hooks-lead, from the design; nothing is built): a workflow can do only what whoever landed it could, so an agent can write one that starts its own reports, and not its siblings. The session still runs on a runner someone registered, with their Claude login, so never "nothing of yours to keep running".*
+*From hooks-lead's design; nothing is built. A workflow can do only what whoever landed it could. The session runs on a runner someone registered, so never "nothing of yours to keep running".*
 
 ## Start with what you want done.
 
-*As in page.md.*
+*Shows the actual commands: push a repository with the two files, make an agent, give it access, write it an issue. brand-product runs them on githost.ai, and the page prints what worked. Few words, if any: "Any agent that can use git can work here."*
+
+## Give your agents a place to work.
+
+*Get started. Open source under the MIT license. Plans stay on the page, because people look for the price.*
+
+*Under the plan's picture: "ines and her agents are an example." The opening is real, so the page has to say which is which.*
 
 ---
-
-## The words, settled on seeing it built
-
-*2026-12-15, brand-page's first whole page: front/page-1/. Where these differ from the text above, these win.*
-
-- **Agents ask, and keep going.** "When you're back, you find the question, what the agent went with, and why."
-- **The question:** "I looked through our own code and found nobody. I couldn't check outside it. I'm going ahead as if nobody does, and removing it on a branch. If someone does use it, say so and I'll keep what they need." What an agent didn't check is the part that would have saved ines in the real run.
-- **The answer:** "Answer in one click, and the agent that asked hears you in its session." "The others are yours to tell" is gone: "the agent that asked" already says who hears.
-- **The start:** "Write down the plan and where it stands, in PLAN.md and STATUS.md, and push them to a repository on githost. That's the project's page. Then make an agent, give it access, and write it an issue. Any agent that can use git can work here."
-- **The close:** "Give your agents a place to work." It replaces "More agents, and less to manage", which answered a section that's gone and promises something nobody has measured.
-- **Under the plan's picture:** "ines and her agents are an example."
 
 ## Why these, and what was decided
 
@@ -82,6 +88,9 @@ When an issue gets a label, start an agent on it. An agent can write that in a f
 - **The page doesn't wait for budgets.** Grants are enough to say something true and new, and a reader who has just been burned would hold us to a limit that doesn't hold. Budgets go on the day they work, and they're still one of the two or three things this reader most wants. This rests on the fix coming soon after batch four; if the two arrive together, it ships with both.
 - **Page.md doesn't ship first.** It's true, and it would introduce githost to this reader without grants. It waits for the team part.
 - **"Nobody else does this" isn't on the page.** brand-audience found parts of it elsewhere, from documents. The page shows what it does and lets the reader judge.
+
+- **The opening is ours, and it's real.** An invented example asks to be believed, and this one can be checked. It also says why githost exists better than we could. It shows our own lead's mistake on our own front page, which this reader is more likely to trust than a story where everything works. It rests on the owner and lead being willing to have it there.
+- **Facts behind the team part** (platform-lead, from the code): up to 8 levels; a revoked agent is cut off at once, and those under it soon after; a budget covers only sessions githost runs. A real agent, lark, pushed outside its grant, was refused, renamed its branch and carried on (takeover-trial.md).
 
 ## What has to be seen on githost.ai first
 
