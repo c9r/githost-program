@@ -127,7 +127,10 @@ Repo side (plat-actors, githost `project/platform`):
 - [x] Synchronize fan-out (forks-3, merged).
 - [x] merge-upstream, fast-forward (forks-4, merged). A diverged branch is a 409 until the merge commit lands (next, platform-lead asked for it, for GitHub parity).
 - [x] A fork has its parent's visibility and keeps it; a loan never widens who reads (forks-6).
-- [ ] A fork's own purge releases its borrowed keys; repack plans own-prefix packs only; fork deletion marks base pulls `headGone` (step 6).
+- [x] merge-upstream on a diverged branch makes a merge commit (forks-7).
+- [x] Step 6 (forks-8): a fork's purge releases its borrowed keys, one owner's a step, and deletes the orphans its release frees under their owner's prefix; deletion queues `forks/head-gone`, and each base marks those pulls head-gone, which then lend nothing; repack plans own-prefix packs only.
+- [ ] Reclaim in a network (proposed to plat-pack, 2026-12-15; below).
+- [ ] A base pull whose head fork is purged loses its head's objects (asked platform-lead whether the base should borrow them for good on head-gone).
 - [ ] Acceptance's admin forking.
 
 rest and api side (plat-fetch, told 2026-12-15), landing with the Repo side:
@@ -144,3 +147,11 @@ rest and api side (plat-fetch, told 2026-12-15), landing with the Repo side:
 - **Purge**: the purge was the only place that deleted packs from R2, so it's the one place that had to change before forks exist. A networked repository's purge pages its prefix by cursor, releases each page, and deletes what the ledger answers. That's 3 subrequests a step.
 - **Repack**: a fork's repack plan still treats borrowed packs as its own inputs, which would copy the parent's objects into the fork's prefix on its first repack. That costs storage, not correctness. Step 6 should plan over own-prefix packs only.
 - **Race**: between the parent's snapshot and the ledger's borrow, a purge can't delete a lent key. A purging parent isn't live, so it refuses the snapshot, and the purge waits PURGE_GRACE_MS after it begins. When garbage collection lands, it needs the same grace.
+
+## Reclaim in a network (plat-actors, 2026-12-15, proposed to plat-pack)
+
+plat-pack's reclaim skips networked repositories, on the reasoning that forks' refs aren't among its roots. The proposal needs no roots from the ledger:
+1. **A rewrite picks only own-prefix packs.** A borrowed pack is its owner's to rewrite, as with repack (forks-8).
+2. **A networked repository's garbage leaves R2 only through `release`.** A rewrite's input becomes garbage but stays in R2; today only the purge deletes, and it releases first. A garbage deleter for a networked repository deletes only what the ledger answers: one call per page, never per fork.
+
+A fork that reaches an object only through its parent's old pack still lists that pack, so the ledger keeps it. The cost is storage, as on GitHub, where a network keeps whatever any fork reaches. To converge later, a fork's reclaim can rewrite its borrowed packs into its own prefix and release them.
