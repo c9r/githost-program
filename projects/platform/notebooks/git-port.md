@@ -204,3 +204,18 @@ the reservation). commit 0: one transactionSync; settle and expiry go by Repo's 
   the merge queue's refs. git validates ref names when it parses the command list.
 - **Not yet:** refs/for/* reviews (refused plainly), push hooks and the hooks-path rule (no registration yet),
   `-o session=` provenance.
+
+### Create, and receive through RefsOps (plat-d1, 2026-12-14, later)
+
+repo-git-2 landed in project/platform. Two proposals now stand on 66c415992, independent of each other:
+- **repo-git-3:** `/git/receive/commit` writes through `RefsOps.apply`, the refs aspect's one door, so
+  `baseMoved` reaches pushes once collab-port/3 adds it there.
+- **repo-create-1:** RepoService `POST /repos`, for /acceptance and the fronts. It makes 4 calls: claim,
+  reserve, construct, settle. Construction queues the slot's settle (`packs/settle` `create:<id>`) in its
+  own transaction, with `repos: 1`. The Tenant drops an expired reservation and the slot with it, so a
+  settle retried past the expiry would otherwise count nothing. A refused reservation releases the claim.
+  A name a deleted repository holds answers 409 with `restorable_until`.
+- **Who may create:** a caller under its own account (user or agent seal, via api/mcp/web), or api's
+  `acceptance` claim under any owner. Orgs (admin of the org) come with org creation.
+- **Test lesson:** the directory's write guard counts `d1_migrations`. apps/repo's test/directory.ts now
+  records them as wrangler does. Before that, every write in a test was refused as "upgrading".
