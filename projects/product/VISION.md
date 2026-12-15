@@ -64,7 +64,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - briefs, decisions and the reasoning behind them, as Markdown files wherever the program keeps them;
 - the agents' own code: support scripts, management tools, deployment and experiment code. Agents write code constantly, and most of it isn't the deliverable.
 
-**What makes a repository githost's kind: `.githost/`** (the owner's decision, 2026-12-12):
+**What makes a repository githost's kind: `.githost/`** (written 2026-12-12 as the owner's decision; they were thinking aloud, and where issues live is open again, see PLAN.md):
 - **A repository is a program's repository when it has a `.githost/` directory.** There are no special branches and no shadow repository. A repository without one is plain git hosting and gets none of what follows ("Go use GitHub").
 - **`.githost/` holds the machinery:** `register.ts` and its hooks, and `config`.
 - **`.githost/config` says where the record's files and folders are,** for example:

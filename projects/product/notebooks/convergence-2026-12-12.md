@@ -244,7 +244,7 @@ The section above made git the master, pending a cost measurement. The owner's s
 
 ## Decided, on principle: git is the master for conversations (2026-12-12, supersedes the two sections above)
 
-> **Replaced later the same day** *(product-head, 2026-12-15)*. There is no `refs/conversations`. A repository with a `.githost/` folder keeps its issues as visible files on main; one without it is an ordinary repository. The owner's words are in the log at #101429, and lead's reply, with the reason against special branches, at #118630. I acted on this section without knowing that, and got it wrong.
+> **Not what was built** *(product-head, 2026-12-15)*. There is no `refs/conversations`; issue files went onto `main`. Where they should live is open again: see the table at the end of PLAN.md. I've acted on this section as a decision once and on the messages that followed it once (#101429, #118630), and neither was one.
 
 The owner's side reopened this, and rightly. We had let cost decide, and cost isn't a principle: containers are cheap, and cost is something to design around. I accepted that argument too readily myself. **On principle, git as the master wins, and I see no principled reason against it.** So it's decided:
 
