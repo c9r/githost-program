@@ -68,3 +68,24 @@ row, and its assignees and reviewers, all read in the transaction. It follows th
 - The recorder writes through a narrow `Outbox` port: put(dest, stream, event).
 - Tests use a fake. A supplies the real writer.
 - Collab's emit is wired to `Record.event` when A brings it.
+
+## Status (plat-md, 2026-12-15, late)
+
+- **Landed on project/platform** (notify-d-1, merged at af3cfe35): the Inbox's `stream` aspect.
+- **Proposed** (notify-d-2):
+  - the Inbox side follows plat-git's epoch rule: epoch optional (0), a newer one restarts at
+    seq 1, an older one is 410 `stream-superseded`. `inbox_streams` is keyed by (kind, id) with
+    the epoch beside;
+  - Repo's recorder, `apps/repo/src/notify/`;
+  - Inbox.RepoRef without ownerType (agreed with plat-git: Repo holds ids only, and the front
+    resolves the owner's type with its login).
+- **Changed from the plan:** no `notify/page`. The recipients are bounded by the item's caps:
+  - the author;
+  - MAX_ASSIGNEES assignees;
+  - one named account;
+  - the mentions one text resolved (MAX_LOOKUP).
+  So every event's puts fit its own transaction.
+- **`state` (the slot's facets) is null for now.** It's added when the Inbox's slots need an
+  issue's state from Repo; today's slots settle without it.
+- **Left for A:** plat-git calls `NotifyRecord.record` from `Record.event` with its outbox writer.
+- **Left for E:** the proof at the serve, once A and assembly are in.
