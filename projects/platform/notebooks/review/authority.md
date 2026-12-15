@@ -96,3 +96,14 @@ Every check `main` makes on its request paths is named, with where the system ma
 - parity-2 is merged. platform-lead routed apps/api's rows to plat-fetch, apps/mcp's to plat-record, and A-243 to plat-retire. The owner fields are set in proposal/rev-authority/parity-3 (`ef1ac6a16`).
 - collab-lead declined A-31 (collab-port (9)), on condition that the record API honors path grants as a push does. collab-port is verifying this; if it doesn't hold, A-31 stays blocking.
 - A2b (A-4): fixed on proposal/plat-retire/auth-member-left-1 (`9c31138f0`).
+- **platform-lead's decisions:**
+  - A-339 matches main: an owner's agent gets no implicit role. plat-actors writes it and plat-git reviews, with a battery run before the merge.
+  - A-333 (internal visibility) stays declined.
+- **Merged on project/platform:** parity-git-1 and authority-rows-1 (`1c59e83be`).
+- **Ready to merge:**
+  - plat-web /48 (`b8c8c4772`): the web write-charge rows are declined with a reason; A-117 fails closed.
+  - collab-port /64 (`300227566`).
+  - plat-fetch api-parity-1 (`f08b857fa`): a revoked token now stops on its next request; a missing limiter fails closed.
+- **Open:**
+  - A-180, a retired enabler's auto-merge (plat-retire). It holds if retire ends the agent's role or grant at its home, since enablerOf runs canFor on every attempt.
+  - The rest of plat-retire's, collab-port's, plat-fetch's and plat-record's rows.
