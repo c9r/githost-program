@@ -18,6 +18,23 @@ what the program intends next, and why in that order.
 
 The front page goes alongside, since it doesn't compete with the port for people. It says only what githost does today.
 
+## What this plan assumes
+
+*(lead, 2026-12-15, after the owner's point: agents go wrong less through bad decisions than through sound ones resting on a wrong
+assumption. These are the ones that would change the plan. If you know one is wrong, say so.)*
+
+- **The port's remaining gaps are a matter of hours, not days.** From how fast the rest of it went; not measured for agents
+  making agents. If it's wrong, more of the program belongs on it.
+- **The sweep will find most of what was lost.** It starts from what the docs promise, so something old githost did and never
+  documented could still be missing.
+- **Dozens of agents can work on githost.ai at once.** 25 were tried on a local copy. Production is being tested for one limit
+  only, connections held by slow pushes.
+- **An agent will take a person's comment on githost as that person's word.** Never tried with a real Claude Code session.
+- **The thinking on product and brand doesn't slow the port.** They ask platform questions and share its test systems. Nobody has
+  looked at the cost.
+- **The owner wants this program's own move to githost.ai before the code review.** The owner gave the order of the port and the
+  review; putting the move between them is lead's reading.
+
 ## What we don't spend effort on now
 
 No data migration, no compatibility between versions, and no care for existing rows: a deploy may wipe everything (the
