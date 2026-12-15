@@ -12,3 +12,9 @@ Asked plat-web to fix before the switch:
 3. Newer/Older flush under the table (likely 2's margin).
 
 Not differences: the empty state's push URL (the target's /acceptance/<repo>.git), avatar marks (ids differ).
+
+## plat-web's answer (2026-12-15)
+1. The header was a shared defect, fixed for every code page in proposal/plat-web/33 (b8a3bf241). Code pages are
+   held on it; recheck once it merges.
+2. Deleted branches is main's restore feature (13dcf09d7 and after), which arrives with the main→platform merge.
+3. Recheck the spacing after that merge.

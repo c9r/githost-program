@@ -12,7 +12,7 @@ attention, never danger.
 | Page | Porter | Port SHA | Main SHA | Verdict | Asked for | Sheet |
 |---|---|---|---|---|---|---|
 | /settings/profile | web-account | 1e597d6da | e1f3f72bd | same (signed by port-review); persistence and ui:rule to redo on serve:system | none | sheets/settings-profile/ |
-| Branches | plat-web | project/platform 3dac8f240 | e1f3f72bd | regressions asked: repo header, Deleted branches | 3 fixes | sheets/branches/ |
+| Branches | plat-web | project/platform 3dac8f240 | e1f3f72bd | header fixed in plat-web/33 (b8a3bf241, waiting on merge); Deleted branches + spacing arrive with the main→platform sync | recheck after /33 + sync | sheets/branches/ |
 | /pulls, /issues, /issues/5 | web-collab | 4e04f0ec3 | e1f3f72bd | same (signed) after fixes; hint waits on the platform sync (main's c8cb59b1c); agent naming decided (builder-1 for ada), recheck | naming | sheets/collab/ |
 | /orgs, teams, runners (lists, pages, register) | web-account | d028c9ae4 | e1f3f72bd | same (signed); runner pages at 390 wait on the platform sync (main's 4dcf4caf9) | none | sheets/account-orgs-runners/ |
 | /orgs/acceptance/people | web-account | d028c9ae4 | e1f3f72bd | order by login coming in web-account/4 | sort | sheets/account-orgs-runners/ |
