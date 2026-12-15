@@ -45,9 +45,9 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 |---|---|---|
 | 405 | `DELETE /api/v3/orgs/X/members/X` | web(apps/web/src/lib/orgs.ts:1) |
 | 404 | `DELETE /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
-| 404 | `DELETE /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) |
-| 404 | `DELETE /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) |
-| 404 | `DELETE /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) |
+| 404 | `DELETE /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest revokeOwnAgent, by name or owner/name; another owner's 404, an agent caller 403; ≤ caller + 3.
+| 404 | `DELETE /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): the caller's Inbox; ≤ caller + 1.
+| 404 | `DELETE /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push; ≤ caller + 1.
 | 404 | `GET /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
 | 404 | `GET /api/v3/notifications/count` | web(apps/web/src/components/AppHeader.astro:10) |
 | 404 | `GET /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
@@ -61,36 +61,36 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `GET /api/v3/repos/X/X/pulls/X/view` | web(apps/web/src/lib/collab.ts:139) | **Doc corrected** in proposal/rev-git/overlaps-1 (rev-git). Main's gateway route assembled REST bodies for its own GraphQL. Here GraphQL reads the Repo's view directly, and the web hit is only a comment. The view holds less than main's answer did (no review comments, check runs or judged required checks), so serving it would add Repo reads with no reader. docs/api/graphql.md now says what GraphQL reads.
 | 404 | `GET /api/v3/repos/X/X/watches` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2. GET …/watches/X too.
 | 404 | `GET /api/v3/search/index/X` | web(apps/web/src/lib/code/reads.ts:593) |
-| 405 | `GET /api/v3/user` | web(apps/web/src/components/AccountRepos.astro:19) |
-| 405 | `GET /api/v3/user/agents` | web(apps/web/src/lib/agents.ts:37) |
-| 404 | `GET /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) |
-| 404 | `GET /api/v3/user/notices` | web(apps/web/src/lib/api.ts:585) |
-| 404 | `GET /api/v3/user/plan` | web(apps/web/src/layouts/SettingsLayout.astro:36) |
-| 404 | `GET /api/v3/user/push` | web(apps/web/src/components/collab/ReviewForm.astro:103) mcp(apps/mcp/src/transport/transport-ops.ts:185) |
-| 404 | `GET /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) |
-| 404 | `GET /api/v3/user/watches` | web(apps/web/src/lib/api.ts:1636) |
+| 405 | `GET /api/v3/user` | web(apps/web/src/components/AccountRepos.astro:19) | **Served** on githost main (viewer-1, plat-fetch): rest getViewer, GitHub's authenticated user; an agent with its agent_owner.
+| 405 | `GET /api/v3/user/agents` | web(apps/web/src/lib/agents.ts:37) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest listOwnAgents: a person's with what each reaches (their Tenant's feed), an agent's those it made; ≤ caller + 3.
+| 404 | `GET /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): the caller's Inbox; ≤ caller + 1.
+| 404 | `GET /api/v3/user/notices` | web(apps/web/src/lib/api.ts:585) | **Built** by plat-git, held for the rewrite: the caller's threads with no repository, as main answered; /notifications stops listing them.
+| 404 | `GET /api/v3/user/plan` | web(apps/web/src/layouts/SettingsLayout.astro:36) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest viewerPlan, main's shape (planShape, which org plan reuses); ≤ caller + 2.
+| 404 | `GET /api/v3/user/push` | web(apps/web/src/components/collab/ReviewForm.astro:103) mcp(apps/mcp/src/transport/transport-ops.ts:185) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest pushInfo from api's VAPID_PUBLIC_KEY, no call. serve:system sets the pair in proposal/plat-fetch/vapid-system-1.
+| 404 | `GET /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push, the caller's Inbox; ≤ caller + 1.
+| 404 | `GET /api/v3/user/watches` | web(apps/web/src/lib/api.ts:1636) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): the caller's Inbox; ≤ caller + 1.
 | 404 | `GET /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 404 | `GET /api/v3/users/<you>/sessions` | web(apps/web/src/lib/sessions.ts:365) | **Not a regression:** main 404s it too, since only an agent has sessions (gateway account.ts:4592 sessionList answers null unless the account is a Bot; auth's requireReader agrees). The doc means an agent's login (plat-mainfix).
 | 404 | `PATCH /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
 | 405 | `PATCH /api/v3/orgs/X` | web(apps/web/src/components/InvitationForm.astro:5) |
 | 404 | `PATCH /api/v3/orgs/X/agents/X` | web(apps/web/src/components/AgentsPanel.astro:4) |
-| 404 | `PATCH /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) |
-| 404 | `PATCH /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) |
+| 404 | `PATCH /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): `{rate_limit: {core?, graphql?} | null}`, rest capOwnAgent through auth's setRateCaps; ≤ caller + 3.
+| 404 | `PATCH /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push; ≤ caller + 1.
 | 404 | `POST /api/v3/notifications/read` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:1) |
 | 405 | `POST /api/v3/orgs/X/teams` | web(apps/web/src/lib/format.ts:211) |
 | 404 | `POST /api/v3/repos/X/X/actions/runs/X/cancel` | web(apps/web/src/components/ChecksSummary.astro:112) |
 | 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun` | web(apps/web/src/lib/api.ts:1270) |
 | 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun-failed-jobs` | web(apps/web/src/lib/api.ts:1277) |
-| 404 | `POST /api/v3/user/agents/X/restore` | web(apps/web/src/components/AgentsPanel.astro:149) mcp(apps/mcp/src/tools/supervisor-tools.ts:464) |
-| 404 | `POST /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) |
-| 404 | `POST /api/v3/user/push/devices/X/test` | web(apps/web/src/lib/api.ts:1671) |
+| 404 | `POST /api/v3/user/agents/X/restore` | web(apps/web/src/components/AgentsPanel.astro:149) mcp(apps/mcp/src/tools/supervisor-tools.ts:464) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest restoreOwnAgent, the agent with its new token; ≤ caller + 3.
+| 404 | `POST /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push; 422 when the instance doesn't push; ≤ caller + 1.
+| 404 | `POST /api/v3/user/push/devices/X/test` | web(apps/web/src/lib/api.ts:1671) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push, 202 when sent; ≤ caller + 1.
 | 404 | `POST /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 404 | `POST /api/v3/users/<login>/messages` | web(apps/web/src/lib/api.ts:1570) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 404 | `PUT /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
 | 404 | `PUT /api/v3/notifications/threads/X/subscription` | web(apps/web/src/lib/api.ts:1591) |
 | 404 | `PUT /api/v3/repos/X/X/notifications` | web(apps/web/src/lib/api.ts:1549) |
 | 404 | `PUT /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
-| 404 | `PUT /api/v3/user/marks/X` | web(apps/web/src/components/collab/MergeBox.astro:198) |
+| 404 | `PUT /api/v3/user/marks/X` | web(apps/web/src/components/collab/MergeBox.astro:198) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): `{at}` (ms or ISO, capped at now) at the caller's Inbox, answering {thing, at, previous}; ≤ caller + 1.
 
 ### Misses that are only documented (docs to correct, or routes to serve)
 
