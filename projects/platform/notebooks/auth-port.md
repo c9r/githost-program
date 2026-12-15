@@ -57,3 +57,9 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   `proposal/plat-retire/auth-bodies-2` stacks the DO SQL for account, credential and ratelimit on top. tsconfigs keep the gateway's runtime declarations until lib-3: with lib's runtime beside node's types, node's Response wins and `json<T>()` goes (reported to plat-record).
 - The grant left the seal (architect, 40491094). Seals carry `grantVersion` (null for people). auth delivers the whole grant `{version, scopes, repos, refs, paths, expiresAt} | null` on `account/grant` to the home Tenant: at the agent's construction with version 0, and before answering each NARROWING route. The Account row stays authoritative.
 - Next: the AccountDomain class and the account, credential and ratelimit ops and domain. Then verify's minting on lib claims v2, with grantVersion from lib-3.
+- 2026-12-14 (plat-retire): `POST /service/credentials/verify` landed (merged as 4c01fcd6b). It's the only verify route: the front's `S(<front>, verify)` is the bearer, and the raw credential is in the body. Session cookies use it too, and their answer carries `viewer`. Sign-out is web → AccountDomain `DELETE /sessions/current`. architect aligned system-design (a0421791).
+- Answers to plat-record's mcp asks. Sending them failed ("No agent named …", for platform-lead too), so they're recorded here:
+  - **Clients:** every route has one, in `@githost/auth/*-client`. Fixtures are in `@githost/auth/fixtures/*`.
+  - **Connector resource:** auth enforces it at verify, keyed by the calling front's service claim. A connector token for another resource gets 401 bad_credentials, so mcp checks nothing itself.
+  - **POST /agents plus a session:** these stay two calls (two objects), which is 2 of mcp's 4.
+  - **GET /whoami** `{account, session, budget}`: one route on the agent's own Account, no subrequest. It comes in the next contract push.
