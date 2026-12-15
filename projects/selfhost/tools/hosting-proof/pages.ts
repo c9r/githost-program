@@ -33,9 +33,15 @@ const links = async (p: string, re: RegExp, n: number): Promise<string[]> => {
   return [...new Set(hrefs.filter((h) => re.test(h)))].slice(0, n);
 };
 for (const r of ["githost/githost", "githost/program"]) {
+  // A private repository shows a stranger nothing: its overview is a 404.
+  if ((await fetch(`${base}/api/v3/repos/${r}`)).status === 404) {
+    const st = (await page.goto(`${base}/${r}`, { waitUntil: "domcontentloaded" }))?.status();
+    console.log(`${st === 404 ? "ok  " : "FAIL"} ${st} /${r} — private: an anonymous visitor gets 404 (its pages are for its members)`);
+    continue;
+  }
   for (const p of ["", "/issues", "/pulls", "/projects", "/commits", "/compare", "/branches", "/tags", "/releases", "/log", "/tree"]) await look(`/${r}${p}`, 100);
   // The code page's own links: files and folders, then a commit from the commits page.
-  for (const h of await links(`/${r}/tree`, /\/(blob|tree)\?/, 6)) await look(h.replace(/&amp;/g, "&"), 20);
+  for (const h of await links(`/${r}/tree`, /\/(blob|tree)\?.*path=/, 5)) await look(h.replace(/&amp;/g, "&"), 20);
   for (const h of await links(`/${r}/commits`, /\/commit\/[0-9a-f]{40}$/, 1)) await look(h, 200);
 }
 await browser.close();

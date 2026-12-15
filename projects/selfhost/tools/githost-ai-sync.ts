@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // githost-ai-sync.ts setup | pass [githost|program ...]
 //
-// Seeds githost.ai's public githost/githost and githost/program, once, in steps that fit under the
+// Seeds githost.ai's githost/githost (public) and githost/program (private), once, in steps that fit under the
 // edge's 100 MB request cap; the owner's own loop keeps them current after that (lead, 2026-12-15).
-// githost/program is public, so it only ever gets the published history: github.com/c9r/githost-program,
-// which publish/program.sh rewrites (home path, personal details). Never the raw record.
+// githost/program is the record's next home, so it's seeded from the record's master, the dogfood's
+// githost/program (read only), commit for commit: every agent's clone moves to it. It's private
+// until lead decides otherwise (2026-12-15): the published copy on GitHub is what the public sees.
 //   setup  On the system, as the owner: OWNER_TOKEN in githost.ai-owner.env (secrets folder), a
 //          token the owner makes at <host>/settings/tokens after claiming the instance. The API is
-//          api.<host>. Org `githost` with the owner as its first owner, githost/githost and
-//          githost/program public, and the org's agent `mirror` with admin on just those two (a
+//          api.<host>. Org `githost` with the owner as its first owner, githost/githost public and
+//          githost/program private, and the org's agent `mirror` with admin on just those two (a
 //          mirror carries what its source has, the hooks in .githost/ included, and only an admin
 //          may change those; the system has no team routes, so a grant to the agent stands where the
 //          team did). Its token goes to the secrets folder as githost.ai-mirror.gitconfig, an
@@ -31,10 +32,10 @@ const SECRETS = process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/gith
 const SYNC = process.env.SYNC_DIR ?? join(homedir(), ".config/githost/sync");
 const HEADER_FILE = join(SECRETS, "githost.ai-mirror.gitconfig");
 /** Each mirrored repository: its name on githost.ai and where its primary is. */
-const REPOS: { name: string; source: string }[] = [
-  { name: "githost", source: process.env.SYNC_GITHOST_SOURCE ?? "http://127.0.0.1:7711/git/githost.git" },
-  // Public: only the rewritten, published history, and deliberately no override.
-  { name: "program", source: "https://github.com/c9r/githost-program.git" },
+const REPOS: { name: string; source: string; private: boolean }[] = [
+  { name: "githost", source: process.env.SYNC_GITHOST_SOURCE ?? "http://127.0.0.1:7711/git/githost.git", private: false },
+  // The record's master, never anything rewritten from it, so the move keeps every commit.
+  { name: "program", source: process.env.SYNC_PROGRAM_SOURCE ?? "http://127.0.0.1:7800/githost/program.git", private: true },
 ];
 
 const envValue = (file: string, key: string): string | undefined => {
@@ -64,7 +65,7 @@ async function api<T>(method: string, path: string, body?: unknown, ok: number[]
 
 /**
  * On the system (program system-design.md): everything as the owner, whose token makes the org
- * theirs. The org githost, its public githost and program, and its agent `mirror` with admin on
+ * theirs. The org githost, its public githost and private program, and its agent `mirror` with admin on
  * both: the system has no team routes, so a grant to the agent stands where the team `mirror` did.
  */
 async function setup(): Promise<void> {
@@ -73,13 +74,15 @@ async function setup(): Promise<void> {
     await api("POST", "/api/v3/admin/organizations", { login: ORG });
     say(`org ${ORG}: made, the owner its first owner`);
   } else say(`org ${ORG}: exists`);
-  for (const { name } of REPOS) {
-    if ((await api("GET", `/api/v3/repos/${ORG}/${name}`, undefined, [200, 404])).status === 404) {
-      await api("POST", `/api/v3/orgs/${ORG}/repos`, { name, private: false, visibility: "public" });
-      say(`${ORG}/${name}: made`);
+  for (const r of REPOS) {
+    const visibility = r.private ? "private" : "public";
+    if ((await api("GET", `/api/v3/repos/${ORG}/${r.name}`, undefined, [200, 404])).status === 404) {
+      await api("POST", `/api/v3/orgs/${ORG}/repos`, { name: r.name, private: r.private, visibility });
+      say(`${ORG}/${r.name}: made, ${visibility}`);
     }
-    const v3 = (await api<{ private?: boolean }>("GET", `/api/v3/repos/${ORG}/${name}`)).json;
-    if (v3.private !== false) throw new Error(`${ORG}/${name} isn't public`);
+    // An existing repository's visibility is someone's decision: say so rather than change it.
+    const v3 = (await api<{ private?: boolean }>("GET", `/api/v3/repos/${ORG}/${r.name}`)).json;
+    if (v3.private !== r.private) throw new Error(`${ORG}/${r.name} isn't ${visibility}`);
   }
   // A fresh token each setup: made with the agent, or a revoke and restore when it exists.
   const made = await api<{ login: string; token?: string }>("POST", `/api/v3/orgs/${ORG}/agents`, { name: "mirror", display_name: "Mirror of the local primaries" }, [201, 409, 422]);
