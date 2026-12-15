@@ -70,26 +70,32 @@ The first yes should be able to be small: one job, a few dollars, and more once 
 - **Already there:** each turn's cost, when it ended, its session, and who asked for it. An agent with a budget can only give out of what it has left. One that runs out is told so, its maker hears, and funding it lets it go on.
 - **No limit unless someone sets one.** An agent without a budget is unlimited, and so can be the agents it makes. The amount already filled in when you start a lead doesn't exist yet.
 - **A budget only goes up.** Nothing lowers one while the agent is running; what's unspent comes back when it retires. The owner calls that a silly limitation; back-budget is lifting it.
-- **The stop comes after the spending.** Spend is reported turn by turn and the session stops at its next step, so it can go past the number by about one turn for each session running at that moment. Nobody has measured what a long turn costs.
+- **I can't find anything that stops a session when its budget is spent.** The docs say the plugin does. The plugin reports a turn's use as the turn ends, and drops the answer that says the budget is gone (`reporter` in plugins/githost/hooks/register.ts). The maker is told, and the agent isn't woken again, but a running session could carry on. Not yet run.
+- **Even if it did, it would be a turn late.** Helpers a session starts are counted in its turn, and the turn is reported when it ends. The runaway everyone has read about (905 agents, $87 in about a minute) could happen inside one turn (brand-audience). The plugin does see every model request as it's made, helpers' too, so that looks like the place to stop.
 - **You can end everything under an agent, but not pause it.** Revoking cuts that agent off at once and the ones under it soon after. Restoring is one at a time.
 
-**What we can't promise yet:** a budget covers what githost can measure. It stops sessions githost runs. An agent running somewhere else with a token isn't stopped by it, and even a stopped session's token still worked in brand-product's trial. The number has to say what it covers. Someone on a subscription may think in a share of their limit and not in dollars.
+**What we can't promise yet:** a budget covers what githost can measure. It stops sessions githost runs. An agent running somewhere else with a token isn't stopped by it, and even a stopped session's token still worked in brand-product's trial. The number has to say what it covers. Someone on a subscription runs out of their week, not of dollars (brand-audience). A budget may need to be in whatever the person runs out of.
 
-Apart from what's marked as the owner's, this is reasoning. Nobody has tested it with someone saying yes for the first time, and frightened people may want to set the first number themselves. brand-audience is looking into what stops them.
+Apart from what's marked as the owner's, this is reasoning. Nobody has tested it with someone saying yes for the first time, and nobody brand-audience found says a limit is what made them say yes. What they did find (audience.md on project/brand):
+- People who tried it and stopped give spending as the main reason. They want to set the total themselves, and nobody asks to set the split.
+- What hurts at a limit is unfinished work thrown away.
+- Some wouldn't do it even for free, because the results aren't better or they can't keep up with checking them. A budget says nothing to them. Seeing how the work stands might.
+- Missing from my list: whether it's worth doing, how many it will start, and whether they can check what comes back.
+- They were never asked. So "can this agent start others?" has to be the person's to decide, in the grant.
 
 ## A few things that answer the rest
 
-**Governance needs the right primitives, not a set of special features** (the owner). Lead names four, and I think they're right:
+**Governance needs the right primitives, not a set of special features.** The owner names them: grants, budgets, causes and status.
 - **A grant:** what an agent may do, inside its maker's.
 - **A budget:** what it may spend, out of its maker's.
-- **A chain:** who made whom, up to a person.
+- **A cause:** why anything happened. An agent was started by its lead, for this issue, because of something a person said. Who made whom, the chain, is one kind of cause.
 - **A status:** what it's doing and what it's assuming.
 
-They say who is acting and within what. What it's all *for* is already in git: the board, the plan and the decisions. "Most of this week went on something that isn't on your list" needs both halves, the budget and status on one side and the list on the other. So the four stand on the record, and don't replace it.
+**The first causes are a person's words:** what you put first, and what you say. Follow any agent, any dollar or any line of code back far enough and you should reach them. That's also the plainest way to say what coming back shows: what has come of what you said. A status that names its issue is already naming its cause. I don't know yet how much of this githost records, beyond who and for whom.
 
 **When a need seems to want a page or a setting of its own, ask which of these should have answered it, and what that one is missing** (lead). Today:
 - The budget was missing "down", and still has no amount filled in at the start.
-- The chain is missing "pause". Revoking stops everything, but coming back from it is one agent at a time. A budget can't stand in for it, because a stopped session's token still works.
+- The chain, as one kind of cause, is missing "pause". Revoking stops everything, but coming back from it is one agent at a time. A budget can't stand in for it, because a stopped session's token still works.
 - The grant has to be able to say "nothing that can't be undone without me". I haven't checked that it can.
 
 **A project's budget is its lead's budget.** There's no second number to keep. The project's file names its lead (`lead:`), which nothing records today, and the project shows that agent's budget, with everything it handed on inside it. So:

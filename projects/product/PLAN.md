@@ -9,10 +9,10 @@ The port comes first on this machine and on githost's main. Coming back is being
    - **back-page:** the page a person comes back to (notebooks/page.md). What's in it first: projects/design/picture/FIRST.md on project/design.
    - **back-word:** a person's sentence reaching the work it changes (notebooks/word.md).
 
-   Beside them, **back-budget** is making a budget something you can set either way while agents are spending (notebooks/budget.md). The owner wants it lifted now.
+   Beside them, **back-budget** is making a budget something that really stops a session, helpers included, and that you can set either way while agents are spending (notebooks/budget.md). The stop comes first: lowering one has to wait for batch four anyway, and a budget that doesn't stop anything isn't one.
 2. **This program's agents use it on their own work,** on a shared trial instance that selfhost-lead is preparing, then on githost.ai.
 3. **Watch what happens, and say where it fails.** Do agents keep it up? When a belief turns out wrong, had it been in a status? Did anyone act on one? We don't count statuses, or tell agents we're watching for them.
 4. **Test whether a person notices a wrong assumption,** with someone new to this. They know it's made up, and not what it's for.
 5. **Keep the picture true** ([picture.md](picture.md)), and add to the tool only when a real case needs it.
 
-**Next, after the port and the first version of coming back: a mod that starts an agent when something happens,** such as an issue getting a label. The owner says driving workflows is what mods are for. Today a mod hears only pushes and can't start an agent (platform-lead, from reading main). The part to settle before any code is whose agent it is: who answers for it, whose grant it sits inside and whose budget it spends. A file anyone can push to mustn't be a way to spend someone else's money. A status could be one of the things a mod reacts to (lead).
+**hooks-lead is building a mod that starts an agent when something happens,** such as an issue getting a label. The owner says driving workflows is what mods are for. Today a mod hears only pushes and can't start an agent (platform-lead, from reading main). The part to settle before any code is whose agent it is: who answers for it, whose grant it sits inside and whose budget it spends. A file anyone can push to mustn't be a way to spend someone else's money. A status could be one of the things a mod reacts to (lead).
