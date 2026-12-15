@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const [G, TOOL, WORK, OUT] = process.argv.slice(2) as [string, string, string, string];
 const here = dirname(fileURLToPath(import.meta.url));
 const { claimIdp, claimFirstAdmin } = await import(join(G, "tests/signin/claim.ts"));
-const port = 8933, base = `http://127.0.0.1:${port}`;
+const port = Number(process.env.PROOF_PORT ?? "8933"), base = `http://127.0.0.1:${port}`;
 const say = (s: string) => { console.log(s); appendFileSync(OUT, s + "\n"); };
 const secs = (t: number) => ((performance.now() - t) / 1000).toFixed(1);
 const git = (args: string[]) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "pipe"] });
