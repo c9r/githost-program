@@ -283,6 +283,27 @@ teammate reaching someone else's agent, and "put them in its tree" isn't somethi
   guide text. Runner builds the consumer's writer rule and usage attribution (ingest and
   spend view).
 
+### The commenter chooses: "now" or "send" (2026-12-15, with notify-lead and design-head)
+
+The owner: reaching an agent from a comment is role-based, and the commenter chooses. design-head
+leads the UX (project/design, projects/design/review/reach-agent/DESIGN.md); frames go to lead
+before anything is built. The semantics agreed:
+- **"Now" and "send":** "now" interrupts a working agent at its next step (today's delivery) or
+  wakes a sleeping one. "Send" is read at the turn's end, or at a wake something else causes.
+  "Send" never wakes: notify's producer leaves send lines out of `authors` and `writers`, so the
+  consumer reads nothing new.
+- **Who gets "now":** the tree, and writers where the agent writes too. Readers and strangers get
+  "send" only, as do teams. Nothing wakes a stopped agent. An exhausted one is reached once funded.
+- **Defaults:** split by consequence, not by tree. Working: "now" for everyone with the role, since
+  it reads the comment within its turn anyway and the headline promises it. Asleep: "now" for the
+  tree, "when it next wakes" for other writers, since the wake spends someone else's budget.
+- **What the agent is told:** who asked, their relation and role, and which they chose. The guide
+  says a "send" is no reason to stop.
+- **Compose's read (runner's):** `GET /api/v3/users/<agent>/reach?repo=<owner/name>` →
+  `{state, goal: string|null, owner, funder, may_now}`. It's judged for the viewer by the submit's rule,
+  at 2 subrequests, and goes in the Account Domain. The page shows the goal, not an issue, since githost
+  has no issue link for it.
+
 ## Design-head's points (2026-12-13)
 
 - **The word: settled with platform, one "runner"**, a machine that takes work, as GitHub uses it.
