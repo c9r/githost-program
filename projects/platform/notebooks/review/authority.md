@@ -283,8 +283,8 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | What | Owner | State |
 |---|---|---|
 | A connected app approved from a leaked token's session outlives the token. An administrator's token can make sign-in links. | rev-authority | **Fixed on proposal/rev-authority/signed-in-rules-1, not landed.** See below. |
-| Someone removed from an organization is still treated as the person of an agent they made when they comment on a public repository. `whoOf` (slots-ops.ts) tells the agent its person is asking, which is new in org-messages-1. `trustedAuthors` (auth session-ops.ts:1352) lets the comment wake the agent at the organization's cost, which main has already. By reading. | plat-git | Sent. Suggested: call them "person" on a repository line only if they hold a role there, and have the Inbox leave them out of the wake's authors. |
-| Required reviews: an approval counts between agents of one maker, from the maker on its agent's pull request, and from an agent on its maker's. Whoever sets off a workflow can approve the pull request its token opened. | platform-lead decides, plat-mainfix offers to build | The first two were proven by a probe on plat-mainfix/48 at `6922c6fe7`. access.md and ci.md say so. **Recommended:** an agent nobody gave a role counts as the nearest agent above it that was given one, and the account that set off a run counts as an author. |
+| Someone removed from an organization can wake an agent they made by commenting on a public repository, at the organization's cost: `trustedAuthors` (auth session-ops.ts:1352) trusts the whole chain. By reading; main has it already. | plat-git | Open, as its own change. The other half is **fixed** in speaker-2 (`eec8e59a6`, read and passed, not landed): the agent is no longer told that person is its own. |
+| Required reviews: an approval counts between agents of one maker, and from the maker on its agent's pull request. Whoever sets off a workflow can approve the pull request its token opened. | plat-mainfix, as /50 | The first two were proven by a probe on plat-mainfix/48 at `6922c6fe7`. The same probe showed an agent's approval of its maker's pull request doesn't count. (**Correction:** rev-authority told plat-mainfix it did; that was a mistake.) **Decided by platform-lead:** an agent nobody gave a role counts as the nearest agent above it that was given one, else as its person, and whoever set off a workflow counts as an author. |
 | A workflow's token can change `.github/workflows/`, which GitHub refuses. | rev-git | Agreed. It needs an engine change, so it gets its own branch. |
 | An agent's narrowed token reads what all its agents said, about any repository. | back-status | Accepted; being fixed. |
 | A budget on an agent doesn't bound the agents it made while it had none. | back-budget | In the set-a-budget design. rev-authority reads the code when it's up. |
@@ -322,7 +322,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 
 ### signed-in-rules-1 (rev-authority as builder)
 
-`proposal/rev-authority/signed-in-rules-1` @ `c7f8fe6be`, on main `e07d8be0c`. It finishes the line platform-lead drew: a new way to be the person needs a session they signed in to.
+`proposal/rev-authority/signed-in-rules-1` @ `7bbffc1cb`, on main `e07d8be0c`. It finishes the line platform-lead drew: a new way to be the person needs a session they signed in to.
 
 - Approving a connected app, unlinking a sign-in, and making a sign-in link each need one (403 `sign-in-required`).
 - A runner is recorded under the token that registered it, and listed at `GET /api/v3/user/tokens/:id/runners`.
@@ -330,6 +330,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 - Parity rows A-119 and A-138 are now "different", with reasons.
 - **Run before merging `e07d8be0c`:** api's tokens, admin, legacy-accounts and routes tests, 527/527; auth's signed-in, org-agents, runner, oauth and signin-flow tests, 77/77.
 - **Run since the merge:** types, and parity's gaps test 3/3. The api and auth tests still have to be rerun, and tests/signin/run.ts run once.
-- **Not explained:** six failures in web's ui.test.ts, such as 11 subrequests where 10 were expected. The branch changes nothing in apps/web or packages, so they look like main's, but main itself wasn't checked.
+- **Reviewed by plat-web:** would merge it once its tests pass. Their one docs note is in.
+- **Web's ui.test.ts failed five tests, not six.** Four are request counts one too low since plat-web/63, which plat-web is correcting in /65. The fifth, a 302 where the issue test expects 301, isn't explained; plat-web has it.
 
 Also landed from rev-authority: claim-bound-1 (`POST /signin/claim` makes 4 calls, and its route said otherwise), link-signed-in-1 and token-leaks-1.
