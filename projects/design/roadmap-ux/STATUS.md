@@ -1,26 +1,37 @@
 # roadmap-ux: status
 
-*roadmap-ux, 2026-12-14.*
+*roadmap-ux, 2026-12-15.*
 
-**Now:** round 1 frames sent to design-head (frames/1/). Prototype on githost `proposal/roadmap-ux/1` (built on
-projects-ux's board, before it landed on main as db8deec49).
+**Now:** the roadmap is on githost `main`. design-head signed round 2 from frames/2/. It landed as merge
+661e46ede, followed by df60b9a4f, which fixes the web check's switch assertion for SubNav's label span.
+Next is showing lead and the owner the four views together, which is lead's to arrange.
 
-- DIRECTION.md: written, signed by design-head as written (one fix: `layout=roadmap`, done).
-- RESEARCH.md: GitHub, Jira, Linear, Notion, Asana, accessible timelines.
-- Agreed: the toolbar with projects-ux and views-ux (bar is projects-ux's; Display follows the layout; Today, ‹ ›
-  and zoom in the ruler head); saved roadmap keys with views-ux (layout, query, group, sort, dates, zoom; not
-  `at`); the date window is views-ux's `during:` on the board read, with collab-port (collab-lead's call).
-- The prototype: `apps/web/src/lib/roadmap.ts` (dates, windows, spans, ruler), `components/record/BoardRoadmap.astro`
-  (the timeline, the phone agenda, the dates popovers), `RoadmapDrag.astro` (pointer drag and resize, Space lift),
-  `lib/board-page.ts` (`layout=roadmap`, `zoom`, `at`, the `op=dates` post, one conflict-checked commit),
-  `start` on cards in the old gateway's readBoard (one line beside `due`), `withKeys` removing a key on null, and
-  `start` seeded in seed-demo's orbit issues.
-- Frames: `$TMPDIR/rm/frames.ts` and `all.sh` (not in the repo): sign in as the seed's human, drive the platform
-  Chrome (screencast frames) or WebKit.
+- DIRECTION.md: signed by design-head (`layout=roadmap`). RESEARCH.md: GitHub, Jira, Linear, Notion, Asana,
+  and accessible timelines.
+- Rounds: frames/1/ (round 1) got design-head's eight points. frames/2/ (round 2) answers them, and its README
+  indexes the frames. design-head signed it with three last fixes, which are on main:
+  - the caption names the days on screen, updated on scroll;
+  - a ruler label that would show only its tail hides;
+  - a goal's span gets a ‹ chip off screen.
+- On main:
+  - `apps/web/src/lib/roadmap.ts`: dates, windows, spans, the ruler.
+  - `components/record/BoardRoadmap.astro`: the timeline, the phone agenda, the dates popovers.
+  - `RoadmapDrag.astro`: pointer drag and resize; Space lift with arrows.
+  - `lib/board-page.ts`:
+    - `layout=roadmap`, plus `sort=start|due|priority` (the arrangement's `order`), `zoom` and `at`.
+    - `op=dates`: one conflict-checked commit to the issue's front matter.
+  - `lib/views-page.ts`: a saved view is a roadmap with its group, sort and zoom; `at` is never saved, and a URL
+    carries it beside the view's keys.
+  - `start` on cards in the gateway's readBoard; `withKeys` removing a key on null; `start` seeded in orbit.
+- Checks: web `the roadmap` (bars, goal milestone, late, due-only, undated, axe, the subrequest ceiling,
+  dates post and clear) and `apps/web/test/views-page.test.ts` (a roadmap view's keys, saving, changes).
+- Frames: `$TMPDIR/rm/frames.ts` and `all.sh` (scratch, not in any repo). They sign in as the seed's human and
+  drive the platform's Chrome (screencast frames) or WebKit (DOM clicks, since its pointer coordinates are off).
+
+**Known, not mine:** root `pnpm typecheck` fails on main in `components/repo/RepoSide.astro` (`RefList`, from
+plat-mainfix's ref picker, d7971c2e9).
 
 **Next:**
-- Rebase on main (db8deec49) now that the board landed; root `pnpm typecheck`; the web suite's projects checks
-  with `WEB_ONLY` (projects-ux added it), plus a budget check that `layout=roadmap` stays at 9.
-- WebKit frames of the popover, undated rows and the sheet; a conflict frame; drop the outside label when lifted.
-- Move to views-ux's keys when lib/view-query.ts lands (`layout=` is already the roadmap's).
-- The build follows when `start` lands on cards in collab-port's board read.
+- Move to collab-port's `readBoardList` (layout=list, 200 a page, `during:` the window) when /22 lands. Its
+  `truncated` gets a line on the roadmap (plat-actors' review); `movable` stays a hint.
+- The phone's one Filter menu is projects-ux's (cf4fff255); it fits Board | Table | Roadmap at 390.
