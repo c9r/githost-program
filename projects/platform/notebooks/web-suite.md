@@ -1,70 +1,71 @@
 # The web suite on the system (plat-webhooks, 2026-12-15)
 
-`node tests/web/run.ts --serve` now starts `scripts/serve-system.ts` (proposal/plat-webhooks/web-serve-system-1, ed0fc3d7f, on main d1a64ea33). Before, it started the old scripts/serve.ts, which answers 500 on main, so the suite checked nothing of main's pages.
+`node tests/web/run.ts --serve` starts `scripts/serve-system.ts`; the first cut landed on main before the history rewrite. Since the rewrite, the work is on `proposal/plat-webhooks/web-serve-system-2`, on main. `proposal/plat-webhooks/rate-caps-1` is the api fix the suite needs (below).
 
-## How it seeds now
+## Where it stands
 
-- **ada** claims the fresh instance as its first site administrator through the mock IdP (`tests/signin/claim.ts`).
-- **Other people** (hale, una, rhea, otto) are made by ada. Each signs in by ada's one-time link through the IdP and gets a full token from their own session. Only the account itself can mint a full token, so the impersonation route answers 403.
-- **Agents** builder, critic and keeper come from `/acceptance/agents`. They sign in as `acceptance-agents/<name>`.
-- **Repositories** atlas and mq come from `/acceptance/repos`, with keeper as admin, since the interface grants only agents. keeper invites ada as an admin collaborator and she accepts. A site administrator reads no private repository she isn't granted.
-- **api()** calls as ada once she has claimed. On the system the acceptance token opens only `/acceptance/*`; main took it as an administrator's credential everywhere.
+| run | against | pass / 133 |
+| --- | --- | --- |
+| first | old main, first seed | 62 |
+| 2 | system routes ported | 66 |
+| 3 | every owner's test-side triage folded in | 73 |
+| 4 | plus rate-caps-1 and owned-agent grants | 76 |
 
-## First run on main: 133 checks, 62 pass, 71 fail
+Run 4 had no 429s. What fails now is the system's, each with an owner (list below), plus the test-side fixes made after run 4: Convert's wait, board `group=`, porter's role and the repo index wait.
 
-### Test-side: mine, continuing
+## How it seeds
 
-- `POST /api/v3/user/agents`: the body the checks send.
-- `POST /api/repos`, `/api/orgs`, `/api/orgs/guild/members/*`, `/api/admin/signin[/invites]`, `/api/repos/brd/record*`, `/api/agents/ada/activity`, `/api/repos/isl/conversations`: main-only routes still called inside checks.
-- `/acceptance/repos` asked to grant people or ada's agents. The interface takes only acceptance agents.
-- A secondary rate limit (429) late in the run. ada's rate limit was lifted, so this needs a look.
+- **ada** claims the fresh instance as its first site administrator through the mock IdP (`tests/signin/claim.ts`). Her limits are lifted through `PATCH /api/v3/admin/users/ada/rate_limit`, and keeper's the same way.
+- **Other people** (hale, una, rhea, otto) are made by ada: `POST /api/v3/admin/users`, then her one-time sign-in link through the IdP, and a full token from their own session. Only the account itself mints a full token.
+- **Agents.** builder, critic and keeper come from `/acceptance/agents`. Their logins are `acceptance-agents/<name>`, and their pages are `/agents/acceptance-agents/<name>`. A person's agent is `<owner>/<name>`, made with `POST /api/v3/user/agents {name}`.
+- **Repositories** come from `/acceptance/repos` (private, org `acceptance`). That interface grants only acceptance agents, so `api()` adds keeper as admin to every one and then gives ada admin through `grant()`.
+- **`grant(repo, who, permission, by = keeper)`:**
+  - A person is invited (201), and the suite waits for the invitation to reach their list, then they accept.
+  - An agent is granted at once (204) only when its owner grants it (`by`), or when it's keeper's kind. Anyone else's agent is invited, and its owner answers for it (repo reach-ops putAccess, threat review H6).
+- **Access.** A site administrator reads no private repository she isn't granted (platform-lead kept that). The acceptance token opens only `/acceptance/*`.
 
-### The system's
+## Ported from old main's routes
 
-- **Front page signed out:** `GET /api/instance` is 404.
-- **Agent pages:** `/agents/<name>` answers 301 to `/<name>` for acceptance agents and ada-bot; the checks expect the agent page.
-- **Org pages:**
-  - `/acceptance` (the org's page) is 404;
-  - an empty repository's pages (`/acceptance/blank`) are 404;
-  - `PATCH /api/v3/user/memberships/orgs/:org` is 404.
-- **Code:**
-  - compare is missing "1 commit ahead";
-  - a tree over 1,000 entries is 404;
-  - a release download is 404.
-- **Merge queue:**
-  - the queue page lacks "1 in line";
-  - the pull page lacks "in line for main";
-  - the pulls page lacks "View the main queue";
-  - enqueue isn't followed through.
-- **Reviews:**
-  - a reader is offered a verdict;
-  - reject doesn't reject;
-  - merge fails with "protected branch.";
-  - the review sheet doesn't fold;
-  - a review owing an answer still reads "awaiting a verdict";
-  - a failing required check offers no "View check";
-  - the conflicting review isn't listed under blocked;
-  - a suggestion can't be applied ("no head branch").
-- **Index and feeds:** the inbox, feed, `/pulls` draft row and fixes consumer aren't caught up after 15 s.
-- **Actions:**
-  - `actions/runs` is 404;
-  - no dispatch reaches the fake runner;
-  - a fork answers "No such owner".
-- **Search:**
-  - `/api/v3/search/index/:repo` is 404;
-  - `search/issues repo:atlas` answers 422 for a readable repository.
-- **Record and projects:** the record home, decisions, board, diverged card, Convert to issue and issue files are all 404.
-- **Settings and shell:**
-  - `/settings/sign-in` is 500;
-  - `/settings/connections` and `/api/v3/user/push` are 404;
-  - the avatar menu has no sign-out;
-  - the token, agents, runners and access forms fail;
-  - revoke has no confirmation step;
-  - a reader isn't told why there's no triage;
-  - Watch isn't offered;
-  - `archived-refs` is 404.
-- **Assigning an agent:** fails with "No one goes by builder" when named by its short name.
+| old main | the system |
+| --- | --- |
+| `/api/repos/:r/record` | `/api/repos/acceptance/:r/record` (same shape) |
+| `/api/repos/:r/blob?path=` | `/api/v3/repos/acceptance/:r/contents/:path`, decoded |
+| `/api/repos/:r/record/board` | no API route, and none to be added (projects-ux) |
+| board read waits | the record's `pending` flag, or the page itself |
+| `/api/events` | `/api/v3/repos/acceptance/atlas/events`, GitHub's shapes |
+| `POST /api/repos` | `POST /api/v3/user/repos` |
+| `PUT /api/orgs/:o/members/:l` | `PUT /api/admin/orgs/:o/members/:l` |
+| `/api/principals/*/token` | the agent's creation answer, or its restore |
+
+## Test-side, from the owners' triage
+
+- **Compare** uses `refs/pull/<n>/head`.
+- **Search** uses `repo:acceptance/atlas`, and the index is read at `/search/index/<owner>/<repo>`.
+- **Forks** are read from where the answer says they landed (`acceptance-agents/atlas-fork`).
+- **Builder** is assigned by its login. Issue-file front matter keeps the bare `builder`, and the filter matches either form.
+- **Signing out** goes to `/signin/out`; app consent is at `/connect`.
+- **An agent's first or restored token** is shown once in the POST's 200 (`#agent-token`).
+- **Revoke and rotate** use ada's own agent, `ada-keys`.
+- **Status facts:** "N cards changed since" is held to the board's card count, with no board read (projects-ux).
+- **Convert to issue** waits for the record to read the push, because the page refuses a stale base with 409.
+
+## The system's, by owner
+
+- **rate-caps-1 (mine):**
+  - the rate-limit route took only camelCase caps, so old main's `writes_per_minute`/`writes_per_hour` were dropped without a word;
+  - the secondary limit stayed at 80 a minute, so the run ended in 429s.
+- **plat-gql:** merge queue and reviews.
+- **plat-git:** inbox, which is a real fix. The other three feed waits were test-side.
+- **plat-retire:** search index route. Release downloads are fixed.
+- **plat-md:** Actions, in `runner-1`, which also edits this file's Actions checks.
+- **rev-git:** the fork 403.
+- **plat-fetch:** `/api/instance` is fixed; `/user/push` and memberships are next.
+- **plat-web:** agent pages and the org page, invitations on Access, revoke confirmation, tokens shown as revoked.
+- **plat-d1:** `PUT /api/admin/signin` keeps `verifiedEmail` when it's omitted.
+- **No owner yet:**
+  - `POST /api/v3/users/:u/messages` (no route);
+  - `GET /api/v3/orgs/:org/agents` (405).
 
 ## scripts/serve.ts
 
-It goes last. About 30 suites and scripts still start it. plat-pack has moved tests/backup (proposal/plat-pack/121); the rest are mine, after this lands.
+It goes last. About 30 suites and scripts still start it. plat-pack has moved tests/backup; the rest are mine once the web suite lands.

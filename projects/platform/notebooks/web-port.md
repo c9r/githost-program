@@ -635,6 +635,30 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
   - The 429 crash: a limited session reached /429 before locals.services existed, and the
     header threw, so workerd sent no response. Services are now set before that return.
     LIMITED_SESSION in the stand-in holds it.
+- 2026-12-15, the web suite on the system (plat-web). This round: /55 (two axe fixes) and /56 (three
+  commits, to be re-cut after the history rewrite). Full run on main cd2123664: 62 pass, 71 fail,
+  as plat-webhooks found. Mine, fixed and checked on serve:system with WEB_ONLY:
+  - `/<org>` was 404 to an outside collaborator. repo's `members/which` answers 404 to anyone
+    outside the org (TenantAuth.requireInside), and readOrgOf let that throw. It now means "not a
+    member". The stand-in can't show this (its ada is the org's owner); only the system run can.
+  - A reader's triage and close reasons: repo's issue viewer sends its own hint, and abilities() put
+    it first. Web's role-rule sentence now comes first whenever that rule refuses as well.
+  - /settings/sign-in 500 and /settings/connections 403: auth's signin and oauth service routes
+    took only `for` claims, and web always sends `on` the seal. Fixed in auth with
+    route-guard.personActedFor. auth's fixtures had modeled web as `for`, which is how the
+    mismatch got past its tests.
+  - design-head's follow-ups: the sidebar's Assignees show an agent's short name, a
+    cross-reference with no known actor reads "Mentioned in …", and the stand-in's pushes carry
+    their ref ("pushed by builder-1 to main").
+  - Test-side (sent to plat-webhooks): flat agent names (/agents/builder → 301), /signout rather
+    than /signin/out, repositories ada isn't granted (blank, brd), main-only API routes, and
+    /oauth/consent. auth owns /oauth/* at the apex; web's consent page is /connect.
+  - The server log has no Workers' console output and Astro's 500 page swallows the exception. To
+    see a 500's cause on the system, have the check print the page's `.err-msg` text (500.astro
+    shows the error's message).
+  - Not recorded anywhere: creating an agent or a runner shows its first token in the POST's
+    response (web-account's design), where old main redirected to tokens?for=. Raised with
+    platform-lead for a parity row.
 
 ## The release pages (plat-actors, 2026-12-15)
 
