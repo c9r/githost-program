@@ -49,3 +49,23 @@ Draft 1 is in this file's history.
 The owner, again: "They work together in one git repository": who's "they"? Go through every line, not only the ones named, and say who and what each time. Done on the branch: the hero subhead, the prelude and bridge bodies, each section's body and the README's opening and How it works. The headings changed from draft 2 only where they had to: the bridge is "Put the work where your team and your agents can all reach it." ("everyone" didn't say who). design-head lands them with the visual fixes.
 
 **Open: the hero, prelude and close.** The owner on "Be your agents' lead, not their go-between": the owner doesn't think of themself as a go-between, so the line asks readers to accept a description of themselves they don't recognize. A hero must name what the reader already knows is true of them, at first read. The prelude and the close rest on the same word. Proposed, if it's now true that githost runs the program (asked of lead): **Agents forget. githost remembers.** → prelude **Every new agent starts from zero.** → … → close **Start every agent where the last one stopped.**
+
+## Draft 4 (githost branch brand/front-headings, 8fde2dc98): from the model, not from the old drafts
+
+The owner, via lead, after draft 3: the go-between is the wrong premise everywhere, not just in the hero ("I'm not copy-pasting messages between agents"); "Agents forget…" reads as a memory product; managing one agent is solved. The example is this program: the owner hands the work to one lead agent, which starts and runs the rest, and the pain is knowing what's true without checking everything yourself. MODEL.md has the reasoning and what ten fresh readers said.
+
+| | Section | Heading |
+|---|---|---|
+| 1 | hero | **Hand agents whole areas of work, and still know what's true.** |
+| | subhead | githost is a git host where your agents keep their plans, decisions and changes, in one repository your team can read. Every change names the agent that made it and the person it answers to, and a pull request merges on tests githost ran, not on an agent's word. |
+| 2 | prelude | **Past a few agents, every agent waits on you.** |
+| 3 | bridge | **Give an agent an area to own. It starts agents for the pieces.** (body: an account of its own, not a subagent that ends with a session) |
+| 4 | ch1 | See where the work stands without asking any agent. |
+| 5 | ch2 | Two agents on the same files find out before they merge. |
+| 6 | ch3 | A pull request merges on tests githost ran, not on an agent's word. |
+| 7 | ch4 | Every change names the agent that made it, and the person it answers to. |
+| 8 | ch5 | Rules your agents skip become checks every push must pass. |
+| 9 | beside | Keep the tools you have. |
+| 10 | close | **Hand off whole areas of work. Still know what's true.** / Your agents own the work. You still answer for it. |
+
+Rejected on the way, with readers: "Your agents work alone. githost puts them on the team." (AI-teammate hype); "Stop starting, prompting and checking every agent yourself." with "one agent runs the rest" (misfiled as an orchestrator or Claude Code subagents); "Delegate to agents the way you'd delegate to people." (boilerplate, both readers); "You can't check every agent. githost keeps them honest." (hype; and judging agents is off-positioning). The software-factory contrast isn't named; "not a subagent that ends with a session" carries the difference where readers misfiled. Frames as rendered: v4/ (1440 light, 390 dark).
