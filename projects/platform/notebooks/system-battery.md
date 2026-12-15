@@ -110,7 +110,10 @@ githost remote. Run nothing in parallel with it, and only in your build wave.
 
 | Run | Tree | Mode | Battery | Large | tests/system |
 | --- | ---- | ---- | ------- | ----- | ------------ |
-| **main** | **main 8891f20e0** (Projects, backup, hooks, CI, search, teams, tags) | real flows, STRICT | **58 pass, 0 fail** | **import 14.8 s (load 54)** | **22/22, same SHA** |
+| **main** | **main 9a183f75c** (A-615 relanded: git charges a cached seal's account) | real flows, STRICT | **58 pass, 0 fail** | **import 15.0 s (load 32)** | **22/22, same SHA** |
+| main | main d1a64ea33 (the A-615 revert, artifacts, plat-web/54) | real flows, STRICT | 58 pass, 0 fail | import 14.8 s | 22/22 |
+| main | main fed6af0e2 | real flows, STRICT | **18 pass, 32 fail**: every credentialed git request after the first got a 401 (A-615's charge on a seal not addressed to auth; reverted in 6712338b4, relanded fixed in 9a183f75c) | import 9.7 s (API only) | 14/18 (git.test, cache.test) |
+| main | main 8891f20e0 (Projects, backup, hooks, CI, search, teams, tags) | real flows, STRICT | **58 pass, 0 fail** | **import 14.8 s (load 54)** | **22/22, same SHA** |
 | main | main 72ce7f684 | real flows, STRICT | **58 pass, 0 fail** | **import 48.7 s (load 39)** | **22/22, same SHA** |
 | oa3 | project/platform 0e05fc4f7 + owner-agent-3 (c97e0ea0a, A-339) + sys-battery/10 | real flows, STRICT | 58 pass, 0 fail (base alone: 58/0) | import 149 s (load 45; the disk was full) | 22/22 (base 22/22) |
 | **final4** | **project/platform 1e28dc457** (plat-d1's imports-expiry-1) | real flows, STRICT | **58 pass, 0 fail** | **import of 273 MiB: 5 parts, 144.4 s (load 85); clone, fsck and commit pass** | **22/22 (sys12), same tip** |
@@ -177,6 +180,10 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **m4cb:** main 9a183f75c: battery 58/0 (220 pushes at 679 ms with the charge, against 731 ms without at d1a64ea33), test:system 22/22 (rerun after a platform restart cut the first one off).
+- **m11a:** main d1a64ea33: 58/0, 22/22.
+- **ma64:** main 6712338b4 (the revert): 47/0 through every git phase, stopped for d1a64ea33.
+- **m2ef:** main fed6af0e2: 18/32 and 14/18. Git's 401 on every request after the first, traced to 443427b37 (A-615): git cached a seal addressed to repo only, and auth refused the charge on it. Reverting it locally made git.test pass 6/6.
 - **mf9e:** main 8891f20e0: battery 58/0 (220 pushes at 718 ms, import 14.8 s, load 45–54), test:system 22/22.
 - **m864:** main 72ce7f684: battery 58/0, test:system 22/22.
 - **t732:** project/platform 4e30e3b9e: 53/0 through many pushes, then stopped for main.
