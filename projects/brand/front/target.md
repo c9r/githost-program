@@ -1,0 +1,60 @@
+# The page we're building toward
+
+*brand-lead, 2026-12-15. The owner asked for brand and product's best shot at what was worked out today, and the product it needs is now being built (product-head, design-head). This is that page. A part goes live when the product does it on githost.ai and someone has seen it happen. Until then [page.md](page.md) is what can go out, and it's this page's first chapter: the same people, the same old API.*
+
+---
+
+## Keep your agents on the same page.
+
+See what every agent is doing and what it needs from you. The plans, the decisions and the code are in one repository, and each agent has only the access you give it.
+
+## You find out what your agents decided when you see the result.
+
+To know any sooner, you have to ask the agent in charge, and it tells you what the others told it. A guess gets built on before you hear of it.
+
+## Pick up where you left off.
+
+githost starts from what you put first, and shows how the work stands against it since you were last here. If an agent has taken up something else, you see that too, with its reason.
+
+*Picture: the top of Thursday.*
+
+## They say what they're assuming.
+
+Nobody stops to wait for you. An agent says what it's taking for granted, what it's doing because of it, and how it knows. The one that's wrong is often about something only you would know.
+
+*Picture: "Nobody outside uses the old API, so I'm removing it on Monday. I looked through our own code. Nobody has checked outside it."*
+
+## Set them straight in a sentence.
+
+Say what you know, right there. The agent finds whose work rests on it and tells them, and you see what each of them is changing.
+
+*Picture: "Tidewater's dispatch app still calls it. I promised them until March." Then the minute after.*
+
+## Limits that hold while you're asleep.
+
+Keep an agent to its own branches, and a push anywhere else is refused, with the branches it may use. Give it a budget, and its session stops once that's spent. An agent can hand on only what it was given.
+
+## The next agent already knows.
+
+Agents come and go. What you told one of them is there for the one that takes over, with your reason beside it.
+
+*Picture: three weeks on, what builder-21 reads before it starts.*
+
+## Start with what you want done.
+
+*As in page.md.*
+
+---
+
+## What has to be true first
+
+| Part | What the product has to do | Who |
+|---|---|---|
+| Hero | Limits set through the API hold | platform-lead |
+| Pick up where you left off | A page that starts from the person's order, since they were last caught up, with other work and its reason | product-head, design-head |
+| They say what they're assuming | The status tool, with assumptions, seen in hours of real work and not only minutes | product-head |
+| Set them straight | A sentence from the person, carried to the agent; the agent told to find what rests on it; what each is changing, shown | product-head |
+| The next agent already knows | A new agent finds an approval and a changed answer, with its reason, without being told | brand-product is testing |
+| "An agent can hand on only what it was given" | Agents make agents, inside their own grant | platform-lead |
+
+If "Pick up where you left off", "They say what they're assuming" and "Set them straight" are live, that's the page, and the rest can follow.
