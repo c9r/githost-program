@@ -187,3 +187,4 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
     - **Decision:** keep the per-ask charge, since a header exemption would be an unmetered read path. The feed waits at least 10 s between asks and never asks from a hidden tab; the job log doesn't poll from a hidden tab either.
     - proposal/rev-authority/page-polls-1 @ `73551b64c`.
     - **Correction (plat-retire):** no feed was open. Their script opened ~2,000 distinct pages in ten minutes, so the limit worked as designed. The 2,000 an hour stays: it is far past a person and bounds the UI as a read path around the API. The feed fix is kept on its own merits.
+- **Green (rev-authority, 2026-12-15):** main 9a183f75c, with A-615 relanded, passes sys-battery's battery 58/0 and test:system 22/22. builds-3 is merged into main. page-polls-1 (`73551b64c`) is still waiting for platform-lead.
