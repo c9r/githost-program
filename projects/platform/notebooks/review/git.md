@@ -226,3 +226,22 @@ on main.
 
 platform-lead: F1 blocks the switch. plat-actors fixes F1 first, then F2 and F3, and was pointed at
 main's code as prior art.
+
+## Outcomes as merged (project/platform first-parent, 2026-12-15)
+
+| Finding | Merge on project/platform | Owner |
+|---|---|---|
+| Receive 1 (100 MB reserve), 3 (JSON head 500), 4 (10-minute window); plus a 5,000-update cap per push | 0d78ddfad (push-reserve-1, final f981dfc27) | plat-d1 |
+| 2: anonymous shed answers 401 | 3b5ff0185 (git-anon-limit-2): its own limit, answering 429 with Retry-After. On main as git-anon-limit-1, c50174f96 | plat-fetch |
+| F1: reads through a fork | 911bbfe97 (forks-reader-1): every read through a fork checks the reader now; head-following is main's M1 | plat-actors |
+| F2–F4 | 235c15d1f (forks-review-2): a deleted private head gives no packs; fork refs check visibility; merge-upstream gets a push's checks | plat-actors |
+| I1–I5, I7 | 9efb7708e (imports-review-1); I2's race closed in cd92214d6 | plat-d1 |
+| I6: protected-branch imports | Not merged yet. Fixes are proposed for main (imports-protect-1, 693068a46, which I read; main failed open there) and for project/platform (imports-protect-platform-1, f5306c8f9, skimmed) | plat-d1 |
+| I4: part size unsigned in the presigned URL | Open on both branches | plat-d1 |
+
+**Main also had imports gaps**, proposed by plat-d1 but not merged:
+- imports-cap-1 (2af0dcea4): the 5,000-update cap and bounded header lines.
+- imports-open-1 (2afba870a): the 4-open cap and complete's bounded body.
+
+**Next:** the parity pass. platform-lead's switch condition is that every check main makes is located on the
+system. My area's rows are tests/parity/git.ts on githost.
