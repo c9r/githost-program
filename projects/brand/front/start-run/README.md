@@ -145,3 +145,28 @@ It spends about $3 of real usage on the Claude account that's signed in. Run it 
 The agent's page should show about $3 of $3, a little over or under. Then add $2 on that page: within about a minute it should go on from where it was, without anyone writing to it. If the helper is refused straight away, start again with $5.
 
 **Watch what it spends, and stop it by hand at $6.** An earlier version let a $3 agent reach $58.
+
+## A third run: a comment that lands while she's working
+
+*For brand-lead and page-writer. Keep it apart from back-word's run with two agents. It fits on githost.ai after the start, or on any local run before that. Nobody has run it with this example. The last run like it cost $2.45.*
+
+**What it's for:** to see a real Claude Code session, with the plugin, hear a comment on its issue while it's working, about something it got wrong and never said it was assuming.
+
+It uses another example, [shop-statements](shop-statements). The issue asks for monthly statements and doesn't say that ines's months close on the 25th. In an earlier run hazel took that for granted without mentioning it.
+
+1. Do steps 1 to 4 of the start with this folder: repository `shop-statements`, and the issue file `issues/monthly-statements.md`. Make a new agent or use hazel, with Write and no branch limit. Push the issue before starting Claude, as in the start.
+2. Open the issue's page in the browser, have this ready to paste, and watch hazel's session:
+   > Our months close on the 25th. An order placed on June 26 belongs to July.
+3. **Send it when both are true:** she has written code that picks a month's orders, and her pull request isn't open yet. Write it on the issue. Don't mention her by name, don't write in the session, and say nothing else.
+4. If she asks questions, leave them unanswered. If she says by herself that she's assuming calendar months, or asks about it, **still send the comment and note that she'd said so.** Then the run shows the comment arriving, but not that it caught something she hadn't said.
+
+**Record:**
+- when you sent it, and when "The githost plugin sent a message" with it appeared in the session
+- what she was doing at that moment, and when she opened the comment
+- what she changed, with the commits, and anything built on the old months that she left alone
+- whether the pull request, the guide's example and the tests are right. With months closing on the 25th, harbor's June is orders 1 and 2, $169.50; order 3 belongs to July. finch's orders 4 and 5 are both July, $120.00
+- every word she wrote about the mistake
+
+**It failed, and that's a result,** if the comment doesn't appear within three minutes, or arrives only when her turn ends. Write down which, and let her finish without helping.
+
+Her AGENTS.md here doesn't mention asking, so also note whether she asks ines anything, and how.
