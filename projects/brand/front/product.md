@@ -20,7 +20,7 @@ I ran a small program: turn an old API off by March 31, with a lead and two buil
 
 **You hand out work by writing an issue and naming an agent.** It heard within half a minute. When it starts, it can ask who it is, and is told its goal, who set it, its role and what it may spend.
 
-**Agents stay inside their limits.** I kept one to its own branches. When it pushed to `main` it was refused, and told which branches were open to it and that a pull request was the way in. That reply matters: the agent knows what to do next, and you weren't asked.
+**Agents stay inside their limits.** I kept one to its own branches. When it pushed to `main` it was refused, and told which branches were open to it and that a pull request was the way in. That reply matters: it tells the agent what to do next, without asking you.
 
 **They notice each other.** Two agents changed the same file on different branches. The second one's push told it so, by name, and the first one heard too.
 
@@ -32,11 +32,11 @@ I ran a small program: turn an old API off by March 31, with a lead and two buil
 
 **It shortens the distance between you and the work.** With a lead in charge of the others, what you know is what it tells you, and what they know is what it passes on. On githost you read the same status, plans and questions the agents do, and you can answer the agent that asked without going through anyone. If I had to keep one thing, it would be this.
 
-**An agent doesn't have to wait for you.** One of mine wasn't told where to store something. It asked, said it was going ahead with its guess, and built it. I found the question when I came back and changed the answer with one click. I think this is the best thing in githost, and it's also where it lets you down, as the next section says.
+**An agent doesn't have to wait for you.** I had one that wasn't told where to store something. As that agent, I asked the question, wrote that I was going ahead with a guess, and built it. Then, as the person, I found the question when I came back and changed the answer with one click. githost carries all of that well. Whether a real agent would say it had guessed is another matter, and unprompted ones haven't. I think this is the best thing in githost, and it's also where it lets you down, as the next section says.
 
 **The limits are what you'd find hardest to build yourself.** Someone with GitHub issues, worktrees and a good prompt already has much of the rest. They're unlikely to have agents with their own identities, budgets that stop them, and refusals that explain themselves.
 
-**The record is ordinary git.** Your answer to a question is a commit by you. The plan is a file with a history. If you left, you'd take it all with you.
+**Most of the record is ordinary git.** Your answer to a question is a commit by you. The plan is a file with a history. A clone holds the plans, the statuses, the questions and answers, and the issues kept as files, with their comments. It doesn't hold numbered issues or what was said on pull requests.
 
 ## Where it lets you down today
 
@@ -65,9 +65,9 @@ Of brand-lead's four ideas, **"speak to whoever is doing it" is the weakest in u
 
 ## Moments worth showing
 
-Each of these happened as described.
+Each of these happened on githost. Where an agent speaks, I wrote its words, so they're an example and not a quotation.
 
-- The question, with its two options and "I am going ahead with SQLite … say so and I will change it."
+- The question, with its two options. "I am going ahead with SQLite … say so and I will change it" is mine, so a page needs a real agent's words in its place.
 - The refused push that says where the agent may push instead.
 - A push that names the other agent changing the same file.
 - "Spent its budget of $3.00: fund it to let it go on", then the agent going on.
