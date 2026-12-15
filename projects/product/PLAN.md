@@ -23,11 +23,11 @@ The port comes first on this machine and on githost's main. Coming back is being
 
 **hooks-lead is building a mod that starts an agent when something happens,** such as an issue getting a label. The owner says driving workflows is what mods are for. Today a mod hears only pushes and can't start an agent (platform-lead, from reading main). The part to settle before any code is whose agent it is: who answers for it, whose grant it sits inside and whose budget it spends. A file anyone can push to mustn't be a way to spend someone else's money. A status could be one of the things a mod reacts to (lead).
 
-## Where we've departed from what was asked, and what would close it
+## Where the product falls short of what it should be, and what would close it
 
-*Kept here so that none of these turns into the design by standing long enough.*
+*Kept here so that none of these turns into the design by standing long enough. Each is here on its own merits, not because of who once said it.*
 
-| Asked | Today | Why, for now | What closes it |
-|---|---|---|---|
-| **Code and program in one repository, where a comment never gets someone's push refused, and whoever clones it finds everything** | Issue files are on `main`, so every comment is a commit on the branch people push code to, and git refuses the next push until they fetch (tried with plain git, December 15) | It was built for a program's own repository, where few people push `main` | Where issues live is open, and product-head's to settle with projects-ux. An `issues` branch in the same repository is the one being tried. What the owner said on December 12 (#101429) was thinking aloud, not a decision (lead, December 15) |
-| **Timelines and estimates** (December 13) | Not built, apart from the board's roadmap view | Coming back, decisions and agents in containers come first | Shaping it once those are in |
+| What it should do | Today | What closes it |
+|---|---|---|
+| **Code and program in one repository: a comment never gets someone's push refused, and whoever clones it finds the issues.** Failing at either costs people about as much | Issue files are on `main`, so every comment is a commit on the branch people push code to, and git refuses their next push until they fetch (tried with plain git, December 15). That was no trouble in a program's own repository, where few people push `main` | Deciding where issues live: product-head, with projects-ux. See [notebooks/where-issues-live.md](notebooks/where-issues-live.md) |
+

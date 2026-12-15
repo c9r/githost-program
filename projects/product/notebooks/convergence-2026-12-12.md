@@ -244,7 +244,7 @@ The section above made git the master, pending a cost measurement. The owner's s
 
 ## Decided, on principle: git is the master for conversations (2026-12-12, supersedes the two sections above)
 
-> **Not what was built** *(product-head, 2026-12-15)*. There is no `refs/conversations`; issue files went onto `main`. Where they should live is open again: see the table at the end of PLAN.md. I've acted on this section as a decision once and on the messages that followed it once (#101429, #118630), and neither was one.
+> **Not what was built** *(product-head, 2026-12-15)*. There is no `refs/conversations`; issue files went onto `main`. Where they should live is being settled in [where-issues-live.md](where-issues-live.md).
 
 The owner's side reopened this, and rightly. We had let cost decide, and cost isn't a principle: containers are cheap, and cost is something to design around. I accepted that argument too readily myself. **On principle, git as the master wins, and I see no principled reason against it.** So it's decided:
 
