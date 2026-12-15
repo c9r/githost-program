@@ -20,7 +20,8 @@
 // FILE exists (30 minutes at most, then it cleans up and stops), so whoever reads the logs can first
 // confirm that the small pushes show there.
 //
-// The credential is OWNER_TOKEN in githost.ai-owner.env (GITHOST_SECRETS_DIR, else
+// The credential is the mirror agent's, GITHOST_MIRROR_TOKEN in githost.ai-mirror.env, never the owner's
+// (the owner's token isn't for tests: selfhost-lead, 2026-12-15). In GITHOST_SECRETS_DIR (else
 // ~/.config/githost/secrets). Only this process holds it: git talks to a proxy on loopback, which
 // adds the Authorization header, so it is never in git's config, argv, the environment or WORK.
 // Behind an egress proxy (an agent's sandbox), run it with NODE_USE_ENV_PROXY=1.
@@ -54,9 +55,9 @@ const trickle = rest.includes("--trickle");
 const HOLD = opt("--hold", 2) * (1 << 20);
 const DEADLINE_MS = 90_000;
 
-const file = join(process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets"), "githost.ai-owner.env");
-const token = readFileSync(file, "utf8").split("\n").find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim() ?? "";
-if (token === "") throw new Error(`no OWNER_TOKEN in ${file}`);
+const file = join(process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets"), "githost.ai-mirror.env");
+const token = readFileSync(file, "utf8").split("\n").find((l) => l.startsWith("GITHOST_MIRROR_TOKEN="))?.slice("GITHOST_MIRROR_TOKEN=".length).trim() ?? "";
+if (token === "") throw new Error(`no GITHOST_MIRROR_TOKEN in ${file}`);
 const say = (s: string): void => console.log(`${new Date().toISOString().slice(11, 23)} ${s}`);
 
 async function call(method: string, path: string, body?: unknown): Promise<{ status: number; json: Record<string, unknown>; text: string }> {
@@ -264,7 +265,7 @@ try {
   rmSync(work, { recursive: true, force: true });
   mkdirSync(repoDir, { recursive: true });
   const me = await call("GET", "/user");
-  if (typeof me.json.login !== "string") throw new Error(`OWNER_TOKEN: GET /user answered ${String(me.status)}`);
+  if (typeof me.json.login !== "string") throw new Error(`GITHOST_MIRROR_TOKEN: GET /user answered ${String(me.status)}`);
   auth = `Basic ${Buffer.from(`${me.json.login}:${token}`).toString("base64")}`;
   const name = `connection-test-${Date.now().toString(36)}`;
   const made = await call("POST", "/user/repos", { name, private: true, description: "A test of held connections. Deleted when it ends." });

@@ -145,7 +145,8 @@ async function during(until: Promise<unknown>, withBurst: boolean): Promise<void
 
 const secrets = process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets");
 const ownerFile = join(secrets, "githost.ai-owner.env");
-const owner = existsSync(ownerFile) ? (readFileSync(ownerFile, "utf8").split("\n").find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim() ?? "") : "";
+// A local instance's owner only: never the real owner's token, on any other address.
+const owner = ["127.0.0.1", "localhost"].includes(new URL(base).hostname) && existsSync(ownerFile) ? (readFileSync(ownerFile, "utf8").split("\n").find((l) => l.startsWith("OWNER_TOKEN="))?.slice("OWNER_TOKEN=".length).trim() ?? "") : "";
 const api = process.env.GITHOST_AI_API_URL ?? base;
 const admin = `${api}/api/admin/repos/${encodeURIComponent(repo)}`;
 const jobLog: { t: number; job: string | null }[] = [];
