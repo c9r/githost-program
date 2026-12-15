@@ -312,3 +312,10 @@ The owner moved the switch to this morning (lead). githost main became the syste
 **The wipe:** `cf workers delete` for githost-web and githost-gateway (`--delete-with-references`, with their containers), which frees githost.ai. The new instance uses prefix `gh`. The old githost-* D1s, queues and R2 are deleted once it passes.
 
 **Waiting on:** CI's images for main (engine src-fa9fcea4ed6f08f29dae18c4, runner src-f4c2874325926fdab449dd75 as of b1d480fda), and the battery on serve:system at the tip to deploy.
+
+### The packs bucket's lifecycle rules, and the seed's mirror env (sh-cfdeploy, 2026-12-15)
+
+- The system's deploy now sets the packs bucket's lifecycle rules (githost main 33c3b7f3d): `expire-fetch-tmp` (tmp/, 1 day), `expire-ci` (ci/, 90 days), and `abort-multipart` (7 days) if the bucket has no abort rule. The bucket's other rules are kept. Old main's `ci/live/` rule is gone, because nothing in the system writes under `ci/live/` (logs are `ci/<repo>/logs/…`). The plan read the existing `githost-packs` bucket as already right, which also confirms the comparison matches the API's real shape. On a new prefix the plan says it would set both rules.
+- githost-ai-sync `setup` replaces `GITHOST_MIRROR_USER` and `GITHOST_MIRROR_TOKEN` in place in `githost.ai-mirror.env` and keeps its other lines, matching the keys the mirror loop reads. Rehearsed on serve:system.
+- At the deploy, these are checked by hand once, alongside the battery (selfhost-lead's call): sign-in, an import through the S3 token, and a CI secret. docs/selfhost comes after the switch.
+- Running the plan needs `NODE_USE_ENV_PROXY=1` in this sandbox's environment (not built into the script) and `CLOUDFLARE_AUTH_PROFILE=githost`.
