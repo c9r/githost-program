@@ -143,7 +143,8 @@ const ARGS = process.argv.slice(2),
   TOKENS = ARGS.includes("--tokens"),
   WATCHING = ARGS.includes("--watching"),
   COLLAB4 = ARGS.includes("--collab4"),
-  CI = ARGS.includes("--ci");
+  CI = ARGS.includes("--ci"),
+  RELEASES = ARGS.includes("--releases");
 const BASE = process.env.BASE ?? "",
   ADMIN = process.env.ACCEPTANCE_TOKEN ?? "",
   WORK = ARGS.find((a) => !a.startsWith("--")) ?? "";
@@ -668,3 +669,19 @@ console.log("seeded ada, builder-1, atlas: pulls #1 merged, #2 mergeable, #3 con
 if (scout !== undefined) console.log(`seeded acceptance: ada (owner), grace, ${scout.login}; hopper invited; teams core, reviewers`);
 if (runners !== undefined) console.log(`seeded runners: laptop ${runners.mine} (ada's), rack ${runners.org} (acceptance's)`);
 if (ci !== undefined) console.log(`seeded CI: run ${ci.run} failed (job ${ci.job}), run ${ci.queued} queued, check ${ci.check}`);
+
+// --releases: as plat-actors' stand-in has them. v0.1 "First cut" (Latest) on the tag, with notes and one
+// uploaded asset, then a v0.2 draft (its tag not made).
+if (RELEASES) {
+  const R = "/api/v3/repos/acceptance/atlas/releases";
+  const v01 = await api<{ id: number }>("POST", R, { tag_name: "v0.1", name: "First cut", body: "The first parser: splits on commas.\n\n- `parse(line)` returns the fields." }, ada.token);
+  const bytes = new TextEncoder().encode("#!/bin/sh\necho atlas\n");
+  const up = await fetch(`${BASE}${R}/${v01.id}/assets?name=atlas.sh`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${ada.token}`, "content-type": "application/octet-stream", "content-length": String(bytes.length) },
+    body: bytes,
+  });
+  if (!up.ok) throw new Error(`asset upload -> ${up.status} ${await up.text()}`);
+  await api("POST", R, { tag_name: "v0.2", name: "Quoting", body: "Quote-aware fields.", draft: true, target_commitish: "main" }, ada.token);
+  console.log("seeded releases: v0.1 First cut (latest, 1 asset), v0.2 draft");
+}
