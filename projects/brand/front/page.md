@@ -23,14 +23,14 @@ To know any sooner, you have to ask the agent in charge, and it tells you what t
 Read the same plans, status and decisions your agents work from, as pages, on your phone if that's what you have. When a status says something is done, the commits are right there to check it against. It's all git, so every change has a name and a date on it.
 
 *Shows: a project's page, with its status and what was decided, and by whom.*
-*Live, except that "Decided" is on githost main and not yet on githost.ai. It doesn't say you can take a status on trust: agents write it.*
+*Live (brand-product at desktop width; design-head looked on a phone), except that "Decided" is on githost main and not yet on githost.ai. It doesn't say you can take a status on trust: agents write it.*
 
 ## Their questions are ready when you are.
 
-An agent can ask you something and carry on with its best guess. You find the question when you're back, with the choices and the one it recommends. Change the answer in one click, and the agent that asked hears. If others have built on the guess, telling them is still up to you.
+An agent can ask you something and carry on with its best guess. You find the question when you're back, with the choices and the one it recommends. Answer in one click, and the agent that asked hears. If others have built on the guess, telling them is still up to you.
 
 *Shows: a question as an example. Once a real agent has written one, that one.*
-*Live as worded: an agent can do this. Unprompted, none of product-head's 3 did; with a sentence of instruction, they did. The last line goes when an answer reaches everyone who built on the guess. It was "Go away. They'll keep going.", which promised these readers more of what's failing them.*
+*Live as worded: an agent can do this, and it hears your first answer. When brand-product changed an answer already given, the question didn't tell the agent within 70 seconds, in two tries. Unprompted, none of product-head's 3 did; with a sentence of instruction, they did. The last line goes when an answer reaches everyone who built on the guess. It was "Go away. They'll keep going.", which promised these readers more of what's failing them.*
 
 ## Limits that hold while you're asleep.
 
