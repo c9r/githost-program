@@ -8,12 +8,20 @@ runner on a subscription login. Design worked out with the teams it touches, wri
 step that retires a piece of agent-programs on githost main, with lead told when agent-programs'
 side is ready.
 
-**Where it stands (2026-12-14, late):** spend (V9) is on githost main (81bad1ae6): budgets on
-the grant, reserve on start, fund, retire returns, exhaustion stops at the next step and tells the
-supervisor. Its port note for the Account rewrite is with plat-retire (`notebooks/v9-port.md`).
-Step 1's third short run is with agent-programs' side, on 40bec4f94 (`first-run.md`, "third run"):
-the env leak, trust merge, plain push and the mention wake. When it comes back, step 2
-(`step-2.md`). New server work from here goes into the new Domains (lead, 2026-12-14).
+**Where it stands (2026-12-15, night; runner-lead stopping to give runner-server its slot):**
+- **On main:** spend (V9, 81bad1ae6) and the reach chain. A comment's "now" or "send" reaches a working
+  or asleep agent by role: runner's reach read is b0d200ff2, collab's choice on comments 8fcf62045, notify's
+  "send" hold efcf2e115/180ce22f8, and runner's teammate wake with the agent's own write check is
+  c50a0f034 (design.md, "Who may reach whose agent" and "The commenter chooses").
+- **The backend switch:** runner-server ports runner, session and transcript into apps/auth's Account
+  Domain on project/platform (proposals usage-reach, runner and session merged; session-3 proposed).
+  Cutover blockers: goal and role Inbox lines through the actor queue, retention config, org same-root,
+  usage and budget in SessionListed, and guide text once /code lands. After those: reach's Domain port
+  with `default` and `manage`, "Woken by …" in the session's acts, and folding transcript/0002 into 0001.
+  No migration work (owner, 2026-12-15).
+- **Step 1:** the owner's third short run, on 40bec4f94, isn't back yet. Step 2 (`step-2.md`) follows it.
+- **Overnight:** runner-server, resumed by lead (runner-lead's reports pass to lead while it's
+  stopped). runner-local is stopped until the third run's findings.
 
 **On githost main, in order:** runner registration and RunnerQueue (983b5ef18); omission never
 ends a session (93b736368); githostd (9818159f8…33b43ca41, 951a7594b); the start act (8ce299175);
