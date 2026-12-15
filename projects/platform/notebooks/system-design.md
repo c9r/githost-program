@@ -12,12 +12,12 @@ gateway in parallel, and switched in one go when unit, the battery and acceptanc
 | Worker | Public | Defines | Holds (secrets) | Binds |
 |---|---|---|---|---|
 | **router** | githost.ai's mixed host: pages and git | nothing | nothing | web, git; the rate limiter |
-| **web** | pages, sign-in and OAuth URLs (forwarded to auth through a checked route table), `/-/img/` | nothing | its service key; the image-proxy MAC key | auth, repo (services and DOs); KV `assets`; the rate limiter |
-| **api** | REST (`/api/v3`, `/api/graphql`, `/api/*`) and `/acceptance/*` | nothing | its service key; the acceptance token | auth, repo; the rate limiter |
-| **mcp** | the MCP endpoint | `SessionDomain` (MCP sessions) | its service key | auth, repo; the rate limiter |
+| **web** | pages, sign-in and OAuth URLs (forwarded to auth through a checked route table), `/-/img/` | nothing | its service key; the image-proxy MAC key | auth, repo (services and DOs); D1 `directory` and `facts` (read); KV `assets`; the rate limiter |
+| **api** | REST (`/api/v3`, `/api/graphql`, `/api/*`) and `/acceptance/*` | nothing | its service key; the acceptance token | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
+| **mcp** | the MCP endpoint | `SessionDomain` (MCP sessions) | its service key | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | repo; HookLoader (when `hooks`) |
 | **auth** | none | `AccountDomain` | the principal private key, its service key, sign-in client secrets, token and session hashes, OAuth server keys, Stripe | repo; D1 `signin`, D1 `directory` (accounts' writer); R2 `transcripts`; its queues |
-| **repo** | none | `RepoDomain`, `TenantDomain`, `InboxDomain`, `RunnerQueueDomain` | its service key; the data ring (CI secrets, webhook secrets); VAPID | engine; D1 `directory` (repos' writer); R2; KV `rendered`; its queues |
+| **repo** | none | `RepoDomain`, `TenantDomain`, `InboxDomain`, `RunnerQueueDomain` | its service key; the data ring (CI secrets, webhook secrets); VAPID | engine; D1 `directory` (repos' writer), D1 `facts` (writer, from Tenant's alarm); R2; KV `rendered`; its queues |
 | **engine** | none | `EngineDomain`, `RunnerDomain`, their Containers and egress | its service key | R2 (packs, archives, logs, artifacts) |
 
 **The DAG.** router → {web, git}; {web, api, mcp, git} → {auth, repo}; auth → repo; repo → engine. auth binds
@@ -71,7 +71,8 @@ that Worker. Each queue has exactly one consumer (the root check). repo runs the
 - **DO SQL:** each Domain's own state, per-aspect `.sql` migrations through `applyAspectMigrations`.
 - **D1 `directory`:** names, handles, listings and display copies. It holds no authority. auth writes
   accounts, repo writes repositories, and the fronts read through a read binding whose use a module-graph
-  test confines to reads. **D1 `signin`:** sign-in lookups and the site-admin list, bound only by auth.
+  test confines to reads. **D1 `facts`:** search, recency and reach facts, written by Tenant's alarm in repo and
+  read by the fronts, holding no authority either. **D1 `signin`:** sign-in lookups and the site-admin list, bound only by auth.
 - **R2:** packs and their indexes (cached on the engine's disk), archives, CI logs and artifacts, release
   assets, transcripts. Nothing of a pack goes in KV.
 - **KV:** images and similar assets (avatars, the image proxy's cache, critter art), in web's `assets`,
