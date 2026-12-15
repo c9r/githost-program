@@ -14,7 +14,9 @@ Deploy staging (`staging.githost.ai`, names `githost-staging-*`, acceptance on),
 4. **The rate limiter.** 61 quick anonymous requests to one public page: the 61st answers 403.
 5. **The Containers.** A shallow clone wakes an engine within seconds. A workflow step `id -u; cat /proc/1/environ; ls /data` shows the sandbox (the log's `Sandbox:` line, and `cat` and `ls` fail). Note the instance types in the Containers dashboard while the large repository is pushed and cloned, and the cost a day later.
 
-Send back the deploy's output and these five results. Rows 7–18 of the full table below are the rest of what a first deploy can show, and are worth the extra hour once.
+6. **R2 lifecycle under a plain `cf auth login`.** The deploy sets the bucket's lifecycle rules. Check they're there (R2 → the bucket → Settings → Object lifecycle rules). This is the one thing in setup that `cf`'s default login grant can't be shown to cover locally.
+
+Send back the deploy's output and these six results. Rows 7–18 of the full table below are the rest of what a first deploy can show, and are worth the extra hour once.
 
 What you'll do, in order, and what each step needs from you. A staging instance first: the same code as production, under its own names (`githost-staging-*`) and hostname, with the acceptance interface on so the battery can run against it. Production can go beside it in the same account later. The full guide behind this page is githost's [docs/selfhost/index.md](https://github.com/c9r/githost/blob/main/docs/selfhost/index.md); this page is the path through it for this deploy, with nothing left to look up.
 
