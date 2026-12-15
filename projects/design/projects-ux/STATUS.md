@@ -55,10 +55,37 @@
     record lagging. The board, Convert, New issue and Issues checks passed just before the final rebase, and haven't
     been rerun since. Typecheck and the board-order tests passed after it.
 - Open: the ui gate answered 500 on 12 page views in my run. The likely cause, not verified, is that it serves the old
-  stack. It also flags an inline baseline at BoardRoadmap.astro:531 (`.rm-peek`), not looked into.
-- Next, proposed to design-head in this order: a card shows its linked pull request and its state; cards changed since
-  you last looked are marked; a line for decisions waiting on you; less header above the first card (about 365px at
-  1440); My work folds its empty groups.
+  stack.
+- A card showing its linked pull request: stopped, since the record holds no such link (from reading the code; given
+  to design-head for product-head).
+  - "Fixes #n" closes an issue file, but only in one repository, and it's read at merge, so it can't say "in review".
+  - Cross-references (`owner/name#n`) are stored only on database issues and pull requests: `issues-xref.ts` drops one
+    naming an issue file. Only public repositories send them.
+  - On the demo, atlas's pull request links to orbit's issue file by URL in its body, as plain text to githost. The
+    usual case is a card in one repository and its pull request in another, so a link has to cross repositories and
+    respect who can read each.
+- Empty state groups fold in the Table, on githost `proposal/projects-ux/empty-groups-1`. design-head lands it when
+  main is open. A row dragged or stepped there by the keyboard opens the group. The branch also marks `.rm-peek` for
+  the ui gate: its baseline never shows.
+
+**Now: one rank across all open columns** (agreed by product-head and design-head), for the page people come back to.
+Branch from githost `project/product`, agree with back-page how rank is read, and send it to product-head, not main.
+- Move to top goes above every open card. A card moved to another open column, by the menu or dropped on the column
+  itself, keeps its rank.
+- A drop at a place changes as little as it can: just above the card it was dropped over, and no higher.
+- If that makes it first of everything, the board says so where it landed: "Now first on the board", with Undo. Try it
+  with touch.
+
+**What comes next for the board** (paused by design-head meanwhile):
+1. Less header above the first card: about 365px at 1440. Started on githost `proposal/projects-ux/head-tight-1`, on top
+   of the branch above. It typechecks and the project board test passes, but nobody has looked at it drawn. Every project puts the picker
+   and the views on one row from 1012px; the filter box counts "5 of 13", and the sentence under the bar stays only
+   beside Add column; a project's description is small. To judge: losing the Clear filters link where the sentence goes.
+2. One line on the board for decisions that are ready for you, and nothing when there are none. "Ready for you" is the
+   owner's wording; the reason is in projects/design/picture's README.
+- Not ours to design: what changed since you last looked. The board follows projects/design/picture,
+  pages/thursday.html.
+
 - The githost SHAs in this file are the ones after the history rewrite. Old main is 2d04e1f10^2 (it was 1b1c9a187^2).
 
 **Landed: Projects on the system, githost main 8d303401a..eed71a2ff (unwalked).** On a minimal fixture under ines (seed-system can't finish locally: org-repo and invitation 404s, with platform), every Projects route answers 200 and draws, in Board, Table and Roadmap, with ?view=, ?q= and lanes. port-review walks it against 2d04e1f10^2 next.
