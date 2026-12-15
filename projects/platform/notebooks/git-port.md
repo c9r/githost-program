@@ -188,3 +188,19 @@ receive expiry.
 - **Next:** piece 3, `/git/receive`. repo sends Sizing only; EngineDomain owns the class limit and
   `needsObjects` (plat-pack/21). Then /acceptance's repo side (create and the ref log) under plat-fetch's
   api routes. The switch stays one switch on project/platform (platform-lead, reversing router-first).
+
+### Piece 3, /git/receive (plat-d1, 2026-12-14)
+
+Proposed as proposal/plat-d1/repo-git-2 (one commit on project/platform). RepoService: D1, start, engine,
+commit = 4 calls (hooks +1 later). start ≤ 2 (the Tenant's role once via a memoized port, however many refs;
+the reservation). commit 0: one transactionSync; settle and expiry go by Repo's own queue (packs-actor.ts).
+- **Trust between the halves:** commit takes start's per-ref refusals, bypasses and path scopes back from
+  RepoService, since commit makes no call (can() for a non-owner asks the Tenant). Only RepoService reaches
+  these routes with git's push claim (git binds no Domain), and commit re-checks the claim.
+- **Reservation size:** the request's Content-Length, capped at 100 MB; the cap when undeclared (chunked
+  pushes). A payer near its limit can be refused a small chunked push; the settle corrects the count after.
+- **Checks ported from the gateway:** branch at a commit, protection's force and linear-history rules (fail
+  closed), path grants via the engine's paths_outside. can() at start covers ref scopes, locks, deletions and
+  the merge queue's refs. git validates ref names when it parses the command list.
+- **Not yet:** refs/for/* reviews (refused plainly), push hooks and the hooks-path rule (no registration yet),
+  `-o session=` provenance.
