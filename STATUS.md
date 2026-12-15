@@ -3,24 +3,23 @@
 githost: be your agents' lead, not their go-between. They work together in one git repository,
 where their plans, issues and decisions live as files; you see all of it as pages, and they bring
 you what's yours to decide. This repository is the program that builds it, and the first one githost serves.
-The latest release is v0.8.0 (12f06d0c), and
-githost's main is mirrored to github.com/c9r/githost.
+githost.ai runs githost's main in production on Cloudflare (selfhost deploys it; last at
+df60b9a4f), and holds this repository at githost/program. The dogfood that serves the record
+locally runs v0.10.5 (2333758b1). agent-programs mirrors githost and this repository to GitHub
+and githost.ai, and runs the dogfood's upgrades.
 
-*(lead, 2026-12-14 early; history is in git)*
+*(lead, 2026-12-15; history is in git)*
 
 **A new lead session reads `roles/program-lead.md`, the charter's Guidance and `lessons/lead.md` in full before acting on anything.** On 2026-12-15 a session skipped them and repeated nearly every failure written there in one evening: recipes in briefs, an audit over the leads' heads, the owner's side's words passed on as the owner's, and the owner asked to make calls that were the lead's.
 
 **After the move to the backend patterns is complete, githost's code as it stands gets reviewed, adversarially, area by area** (the owner, 2026-12-15). Reviewing only what each change adds let a process-wide lock in the engine (`fill`, from the first commit) sit on every fetch and push for six days. Not before the move finishes, since the move rewrites most of it.
 
 ## For you
-- **The new front page (/) shipped in v0.7.20**; design-head's front-a and front-b are polishing
-  it, with brand-lead owning the words.
-- **v0.8.0 is out (12f06d0c):** the lost-event privacy fixes, path grants and their merge and
-  queue checks, runners and sessions, and a breaking rename of a user's `kind` to "user". The
-  nightly gate passed but for two api/2 tests out of step with later changes, both owned.
-- **At the first deploy, your calls:** the Dynamic Worker loader binding that hooks need (billed
-  per use; without it, a push a hook matches is refused), and the account's Containers limit
-  (projects/platform/issues/container-account-limit.md).
+- **Your call: an Enterprise zone for githost.ai, set to a 5 GB request cap.** Cloudflare caps a
+  request body at 100 MB on Free and Pro, so a plain `git push` of a big repository is refused.
+  Nothing on our side gets past that cap, and we don't ask users to work around it. With
+  Enterprise, an ordinary push up to 5 GB works. Lead recommends it. SSH and Spectrum were looked
+  at and dropped (projects/platform/notebooks/ssh-remote.md).
 
 ## githost's backend: the patterns, and what was decided (lead, 2026-12-14)
 The owner's backend skills, in `.claude/plugins/backend/skills/`, are the source of truth for how
