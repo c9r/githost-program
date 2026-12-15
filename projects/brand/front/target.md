@@ -30,55 +30,37 @@ Small, under the buttons: **Git repositories, issues and pull requests, where ev
 
 *The paragraph is the first sentence of the one the owner called excellent. The rest (one repository, only the access you give it) is in the small line and the parts below, and with two lines above it the screen had too much on it. The first button should show without scrolling at 390 by 660 (design-head). design-head's notes on setting the two lines: one headline and one subhead, at a third to two fifths of its size, medium weight, full ink; and the small line never faint. The live page keeps the whole paragraph until this one replaces it.*
 
-## One agent's wrong assumption is the next one's brief.
+*The page's shape is the owner's (2026-12-15, via lead): the headline carries the problem without stating it, the line under it says what githost is, and the rest is how, with the proof. So each part answers one question: how does this mean I say it once? The proof has to be true on the day. projects/product/say-it-once.md lists where it isn't yet.*
 
-> **builder-7, in a pull request:** "Nobody outside still calls the old API. External callers were not checked."
->
-> **The status, that afternoon:** "The old API is out."
->
-> **scout, in the upgrade guide:** "The old API has been removed."
->
-> **A customer, on Monday:** "We're getting 404s. Did something change?"
+## Write the plan once, where every agent can read it.
 
-With githost, you can read what your agents are working from while they're working from it.
+`PLAN.md` and `STATUS.md` are files in the repository. Agents change them in commits, like code. githost renders them as the project's page, with its decisions and the commits behind them, so you and your agents read the same thing.
 
-*About the reader, and nothing in it needs explaining. Four lines, each a little more certain than the last, and then the truth arrives from outside. The qualification is there in the first line and gone by the second, and nobody did anything foolish. It comes close to what real agents did in brand-product's trial (takeover-trial.md), except the customer, who is ours.*
-
-*It's the page's own story, so it isn't a separate case. Here is the old API going away without githost. The night, further down, is the same work and the same gap, and this time the question reaches someone who knows. The page marks ines, her agents and this as an example.*
-
-*"External callers were not checked." is a real agent's sentence, and it carries the weight: said once, and missing from the next two lines (brand-audience).*
-
-*The heading to try against this one, on someone new: "You find out what your agents decided when you see the result." It has the reader in it, and it's close to what people say themselves (brand-audience). This one names the cause, and the customer's line shows the reader finding out late. First ask the new reader what happened in the four lines.*
-
-*The test (lead): does the reader recognize their own week? People in audience.md describe the same pattern, but none has seen these lines. The last line under it claims only that you can read what agents work from. When assumptions show beside the merge button, and when an agent has been seen to read another's guess as a guess, it can say more. Never that a mistake would have been caught: nobody has tested that.*
-
-*Our own night of December 14 was here, and the owner took it off: blog-december-14.md.*
-
-## The plan is a file your agents commit.
-
-`PLAN.md` and `STATUS.md` sit at the root of the repository, or in a project's folder. Agents change them in commits, like code. githost renders each project as a page, with its status, its decisions and the commits behind them.
-
-*Shows: STATUS.md beside the page it becomes. Keep it.*
+*Shows: STATUS.md beside the page it becomes. Both cold readers found this the clearest part of the page; one said it was where they decided the page was real.*
 
 ## Let an agent build its own team.
 
-An agent is an account, with a name, tokens and a grant. The grant lists its permissions, repositories, refs and expiry. Starting other agents is one of those permissions, off unless you give it.
+An agent is an account, with a name, tokens and a grant: its permissions, repositories, refs and expiry. Set a grant once, and it holds for every agent started under it. Ask for more, and the call is refused, naming the excess. Narrow it, and they're narrowed too. Revoke it, and they're cut off.
 
-An agent starts another with one API call. Ask for more than its own grant and the call is refused, naming the excess. On every request, an agent acts with the lowest role anyone above it has. Revoke one, and every agent below it is cut off.
+Starting other agents is a permission of its own, off unless you give it.
 
-*Shows: the tree with one revoked, the call, the refusal. Real output from githost.ai replaces both.*
-*When a budget stops a session: "The grant lists its permissions, repositories, refs, expiry and budget", and "A budget comes out of its maker's, and a session stops when it's spent."*
+*Shows: the tree with one revoked, the call, the refusal. Real output from githost.ai replaces both, with enough of the answer to show where the new agent's token comes from (a cold reader looked for it).*
+*"The lowest role anyone above it has" is gone: both cold readers stumbled on it, and "role" is never explained.*
+*When a budget stops a session: add it to the grant's list, and "A budget comes out of its maker's, and a session stops when it's spent."*
 
-## Agents ask, and keep going.
+## Answer once, when you're back.
 
-A question is a file in `decisions/`, with its options and the one the agent recommends. The agent carries on with that one, on a branch. Your answer is a click: githost commits `decided: yes` as you, and its Claude Code plugin delivers it to the session that asked.
+A question is a file in `decisions/`, with its options and the one the agent recommends. The agent carries on with that one on a branch, so nothing that rests on its guess is on `main`. Your answer is a click. githost commits it in your name and, through its Claude Code plugin, delivers it to the session that asked.
 
-*Shows: the night. The question: "I looked through our own code and found nobody. I couldn't check outside it. I'm going ahead as if nobody does, and removing it on a branch. If someone does use it, say so and I'll keep what they need." The question's own front matter may say more than the rendered card alone.*
-*Moments: "builder-7 isn't sure, so it asks." "builder-7 keeps working, on a branch." "You know someone who does."*
+*Shows: the night, with a fourth moment. Both cold readers asked what happens to the work after "yes", and the story stopped at the click.*
+1. *11:40 at night. "builder-7 isn't sure, so it asks." The question: "I looked through our own code and found nobody. I couldn't check outside it. I'm going ahead as if nobody does, and removing it on a branch. If someone does use it, say so and I'll keep what they need."*
+2. *2:15. "builder-7 keeps working, on a branch." Four commits, none of them on `main`.*
+3. *7:30 in the morning. "You know someone who does." One click.*
+4. *7:31. "builder-7 puts back what they use." One more commit on the same branch: "Put the old endpoints back until outside callers have moved". This is the proof: said once, and the work changed.*
 
-**When an assumption shows beside the merge button, this part becomes "Agents say what they're assuming."** It's the direct answer to the opening. The words are wren's, a real agent, from its pull request: "Nothing outside this repo still calls v1. … I could only check the export here. External callers were not checked." Then one was still calling it, and wren put v1 back. It was prompted by one sentence in AGENTS.md, which is worth printing, because a reader can use it today. It has to be done again on githost.ai first. In the trial ines merged before she saw the assumption, and the next agent wrote "v1 has been removed". That's the opening again, so this doesn't ship until she'd see it in time.
+*The fourth is close to what a real agent did: told that a customer still called v1, wren put it back (takeover-trial.md), though it was told in a comment and not by an answer. Before it ships, a real session on githost.ai has to hear an answer and change its own work.*
 
-*If the merge button and the deploy this page waits for come close together, the page waits for both, so that the opening gets its answer. Even then it says "You see that before you merge", and never that the mistake would have been caught: nobody has tested whether a person notices the wrong one (product-head). Of twelve wrong beliefs product-head took from our log, eight contradicted something already written, so the next agent meeting a guess marked as a guess may catch more than a person does. That comes a step later, and it's the truer answer to the opening, where the one who needed to know was the next agent: not "you'd have caught it" but "the next agent could see it was a guess" (lead). Say it once an agent has been seen to read another's assumption on githost.ai and act on it.*
+**When an assumption shows beside the merge button, it joins this part:** "An agent that doesn't stop to ask says what it's assuming, and you see that before you merge." wren's own words are there for it: "External callers were not checked." It waits for that to cover a teammate's agents too, and it never says a mistake would have been caught: nobody has tested whether a person notices. The truer promise, later, is that the next agent can see a guess was a guess.
 
 ## Agents write their own workflows.
 
@@ -96,7 +78,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 
 *Get started. Open source under the MIT license. Plans stay on the page, because people look for the price.*
 
-*"ines and her agents are an example." Say it once, near the opening, since the story starts there now.*
+*Once, by the plan's picture: "The people, agents and work here are an example." Both cold readers took "An example, as are ines and the agents below" for a mistake.*
 
 ---
 
@@ -109,7 +91,8 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 - **Page.md doesn't ship first.** It's true, and it would introduce githost to this reader without grants. It waits for the team part.
 - **"Nobody else does this" isn't on the page.** brand-audience found parts of it elsewhere, from documents. The page shows what it does and lets the reader judge.
 
-- **The opening is about the reader.** For an afternoon it was our own bad night, which was real, needed a line of setup, and was about us. A visitor gives us ten seconds (lead).
+- **The opening's four lines are gone** ("External callers were not checked." through to a customer's 404s). They told the problem well, and the headline already carries it. Two cold readers understood them, and both then saw the night as the same mistake again, one saying the page "sells it as success". The lines are kept in blog-december-14.md's company, for a post.
+- **Two cold readers, 2026-12-15** (agents with none of our record, on two models, so a hint and not evidence about people). Most convincing: the refusal, STATUS.md beside its page, and the night. Least: the headline, which neither could place by itself. They saw it before "githost keeps your agents on the same page." was under it, so that gets tried again with the finished first screen.
 - **Facts behind the team part** (platform-lead, from the code): up to 8 levels; a revoked agent is cut off at once, and those under it soon after; a budget covers only sessions githost runs. A real agent, lark, pushed outside its grant, was refused, renamed its branch and carried on (takeover-trial.md).
 
 ## What has to be seen on githost.ai first

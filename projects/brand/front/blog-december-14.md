@@ -33,3 +33,15 @@ We're building githost so that you can read what your agents are working from.
 One customer still called it.
 
 *What the page has to say with them: it was a trial we set up, with real agents and an invented program, and their AGENTS.md asked them to state what they assumed. wren committed the status 10 seconds before it opened the pull request, so if the lines carry times to the second, the status comes first. The repository exists only on one machine, so link to nothing.*
+
+## Four lines that were on the page for an afternoon
+
+*An invented example, except "External callers were not checked.", which a real agent wrote. They came off the front page because the headline carries the problem there. They'd work in a post.*
+
+> **builder-7, in a pull request:** "Nobody outside still calls the old API. External callers were not checked."
+>
+> **The status, that afternoon:** "The old API is out."
+>
+> **scout, in the upgrade guide:** "The old API has been removed."
+>
+> **A customer, on Monday:** "We're getting 404s. Did something change?"
