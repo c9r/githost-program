@@ -26,10 +26,10 @@ the call comes. A mod is for that session. It commits a file and pushes, and tha
 gate mods exist to remove.** The test for each answer (lead): would somebody who knows only "it's code in the repo" have guessed it?
 
 1. **If you may push a file to a branch, you may push this one.** What protects `main` is what protects everything else on `main`.
-2. **The copy on a branch is live for what happens on that branch.** Pushes to it, and issues kept as files where it's the branch githost reads them
-   from (`project/<name>`, for a project with its own branch). What belongs to no branch, such as a numbered issue, uses the default branch's copy. So an
-   agent that can't push `main` still has mods for its own branch and its own project. One event is heard by one branch's copy, so copies on
-   other branches never run twice, and cost doesn't grow with the number of branches.
+2. **The copy on a branch is live for what happens on that branch:** pushes to it, and builds of it. What belongs to no branch uses the default branch's copy. **Every issue counts as that for now,**
+   wherever it's kept: which branch issue files live on is product-head's to settle (December 15, leaning towards a branch called `issues`), so a project branch's own copy hearing its own
+   issues is left out. One event is heard by one branch's copy, so copies on other branches never run twice, and cost doesn't grow with the number of branches.
+   - If issues do move to a branch of their own, a rule about issue files (`keep-comments`, or a `push` mod) has to be on that branch to judge pushes to it, and nobody would think to put it there. Raised with product-head.
 3. **A push is judged by the copy already on the branch it goes to,** never by the one it brings. A rule on `main` holds for whatever lands on `main`.
 4. **It ends when the file does:** deleted from the branch, or the branch deleted. Merged, it's on `main`.
 5. **It does what whoever landed it may do, in the sandbox, within their grant and budget.** Items 3, 5 and 6 below keep their rules for who that is, for a
