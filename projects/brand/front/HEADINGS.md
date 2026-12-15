@@ -79,7 +79,7 @@ The owner found draft 4 "verbose unreadable trash", far worse than the page on m
 3. **Decide once, and every agent hears it.** Body ends: "Answer a decision or comment on an issue, and the agent on that work hears you mid-task, in your own words." (the scene: ines decides; the commit; builder-7 pulls it)
 
 The prelude and bridge bodies come from more of the owner's experience, via lead, as context: everything the owner wants to tell a project or an agent passes through the lead and gets lost in translation. githost lets them steer the whole program through the lead, or go straight to an issue to steer one project or agent. So the pain is your word reaching agents secondhand, not you relaying.
-4. See what every agent is doing, without reading transcripts. (The owner, via lead: without githost, knowing what dozens of agents are doing means reading their transcripts, which no person can do.)
+4. See what every agent is doing, without reading transcripts. (The owner, via lead: without githost, knowing what dozens of agents are doing means reading their transcripts, which no person can do. In githost they see status and activity as pages, and can still jump to the session where a decision was made. The body says so: every commit links to the agent session behind it, per docs/api/provenance.md.)
 5. Colliding agents find out at push.
 6. An agent's "tests pass" doesn't merge.
 7. Every commit names the agent and the person it works for.
