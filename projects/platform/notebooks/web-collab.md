@@ -21,6 +21,17 @@ platform-lead merges.
 | --- | --- | --- |
 | pulls | 4 | web-collab/1 (9ce61ba7a, plat-web approved) |
 | issues | ≤7 | web-collab/1 |
+| issues/[n] | ≤10 | web-collab/2 (217ba9b0f, on /1) |
+
+## Writes (web-collab/2)
+
+`issueAction` (lib/collab-forms.ts) takes an `IssueWrites` port. `lib/repo/collab-writes.ts` implements it on repo's issues client: a write resolves a body's @mentions and the assignees' logins in one directory batch, then makes one repo call. The pull pages, still pending, use `gatewayIssueWrites(api, …)` until they port, and then that adapter goes. Repo's client takes no `teams` yet, so team mentions aren't passed.
+
+Bodies: `bodies()` runs rest's `bodiesHtml` with IssuesClient.linkFacts and a `markdown` read added to lib/code/reads.ts. It costs at most 3 subrequests.
+
+Timeline: decision events aren't drawn, because the gateway never listed them. The window's total still counts them.
+
+The pending gate reads `locals.api` even inside comments, so don't name it in prose.
 
 ## Gaps added (CEILING raised; asked of platform-lead 2026-12-14)
 
@@ -32,7 +43,9 @@ platform-lead merges.
 | issue-files | the record's reads are in proposal (collab-port/9–11) | collab-port |
 | assignable | a repo's collaborators (Tenant), then directory assignable() | plat-git |
 
-The pulls' head checks reuse `commit-checks`. Once recent-pushes closes, the pulls page grows to
+The pulls' head checks reuse `commit-checks`.
+
+Closing, when merged: pull-queue and pull-revision (collab-port/14), recent-pushes (plat-actors refs-log-before: RefsClient.logBefore), assignable (plat-git reads-assignable-1: ReadsClient.assignable). issue-files is waiting on collab-port/9–11 (RecordClient). Once recent-pushes closes, the pulls page grows to
 about 8 subrequests (readRefs 2, plus open heads 1).
 
 ## Next
