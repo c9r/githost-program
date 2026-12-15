@@ -53,10 +53,10 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `GET /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
 | 404 | `GET /api/v3/orgs/X/plan` | web(apps/web/src/lib/account/billing.ts:3) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): auth's GET /plan/usage in rest's planShape, ≤ caller + 2.
 | 404 | `GET /api/v3/orgs/X/teams/X/repos` | web(apps/web/src/pages/orgs/[org]/teams/index.astro:30) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): rest orgTeamRepos over a new Tenant read, GET /reach/team-slugs/:slug/repos (members only, paged by repository id; docs/api/v3.md updated), ≤ caller + 2.
-| 404 | `GET /api/v3/repos/X/X/actions/runs` | web(apps/web/src/components/ChecksSummary.astro:15) |
-| 404 | `GET /api/v3/repos/X/X/actions/runs/X` | web(apps/web/src/components/ChecksSummary.astro:15) |
-| 404 | `GET /api/v3/repos/X/X/actions/runs/X/jobs` | web(apps/web/src/components/states.ts:46) |
-| 404 | `GET /api/v3/repos/X/X/actions/workflows` | web(apps/web/src/lib/api.ts:1218) |
+| 404 | `GET /api/v3/repos/X/X/actions/runs` | web(apps/web/src/components/ChecksSummary.astro:15) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
+| 404 | `GET /api/v3/repos/X/X/actions/runs/X` | web(apps/web/src/components/ChecksSummary.astro:15) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
+| 404 | `GET /api/v3/repos/X/X/actions/runs/X/jobs` | web(apps/web/src/components/states.ts:46) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
+| 404 | `GET /api/v3/repos/X/X/actions/workflows` | web(apps/web/src/lib/api.ts:1218) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
 | 404 | `GET /api/v3/repos/X/X/overlaps` | mcp(apps/mcp/src/tools/overlap-tool.ts:4) | **Served** in proposal/rev-git/overlaps-1 (rev-git), main's shape, ≤ caller + 3. mcp's tool calls the Repo directly; the hit is its comment.
 | 404 | `GET /api/v3/repos/X/X/pulls/X/view` | web(apps/web/src/lib/collab.ts:139) | **Doc corrected** in proposal/rev-git/overlaps-1 (rev-git). Main's gateway route assembled REST bodies for its own GraphQL. Here GraphQL reads the Repo's view directly, and the web hit is only a comment. The view holds less than main's answer did (no review comments, check runs or judged required checks), so serving it would add Repo reads with no reader. docs/api/graphql.md now says what GraphQL reads.
 | 404 | `GET /api/v3/repos/X/X/watches` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2. GET …/watches/X too.
@@ -78,9 +78,9 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `PATCH /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push; ≤ caller + 1.
 | 404 | `POST /api/v3/notifications/read` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:1) |
 | 405 | `POST /api/v3/orgs/X/teams` | web(apps/web/src/lib/format.ts:211) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): Tenant POST /reach/teams, in GitHub's team shape, ≤ caller + 2.
-| 404 | `POST /api/v3/repos/X/X/actions/runs/X/cancel` | web(apps/web/src/components/ChecksSummary.astro:112) |
-| 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun` | web(apps/web/src/lib/api.ts:1270) |
-| 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun-failed-jobs` | web(apps/web/src/lib/api.ts:1277) |
+| 404 | `POST /api/v3/repos/X/X/actions/runs/X/cancel` | web(apps/web/src/components/ChecksSummary.astro:112) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
+| 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun` | web(apps/web/src/lib/api.ts:1270) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
+| 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun-failed-jobs` | web(apps/web/src/lib/api.ts:1277) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
 | 404 | `POST /api/v3/user/agents/X/restore` | web(apps/web/src/components/AgentsPanel.astro:149) mcp(apps/mcp/src/tools/supervisor-tools.ts:464) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest restoreOwnAgent, the agent with its new token; ≤ caller + 3.
 | 404 | `POST /api/v3/user/push/devices` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push; 422 when the instance doesn't push; ≤ caller + 1.
 | 404 | `POST /api/v3/user/push/devices/X/test` | web(apps/web/src/lib/api.ts:1671) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push, 202 when sent; ≤ caller + 1.
@@ -267,6 +267,12 @@ at line 402 takes only PATCH, and routeApi's GET `user` (line 1453) only `user/d
 - **Misrouted:** `GET commits/:ref/status`, `commits/:ref/statuses` and `commits/:ref/pulls` reach
   CodeOps.getCommit (service.ts 600–609) with ref `"<sha>/status"` and the like, so they 404 from
   the commit read.
+  **Served** in proposal/plat-record/actions-2 (plat-record): each its own route before the commit
+  read (rest getCombinedStatus, listCommitStatuses, listCommitPulls, ≤ caller + 5). The same
+  proposal serves check-runs/:id (GET, PATCH), check-suites/:id/check-runs, and main's
+  commits/:ref/check-annotations, commits/:ref/rollup and actions/commit-states.
+  actions/events (main's CI event feed) isn't ported: nothing calls it; whether CI's events reach
+  the repository's /events is still to check.
 
 The web's Actions pages call actions/runs (apps/web/src/lib/api.ts 1235–1282), so they can't work
 on the system as it stands.
