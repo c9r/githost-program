@@ -41,9 +41,10 @@ alternate path with its evidence. Each judgment below is mine. Each item is sent
     - **On main:** each goes once selfhost confirms the dogfood's data is past it.
     - **Answered (selfhost-lead): none serve real data.** The dogfood stays on the v0.10.x line and
       never runs main again (the epoch refusal stops it), and githost.ai starts empty from main. So
-      platform-lead removes them all from main. Moving the record from the dogfood to githost.ai, if
-      lead wants it, is a one-off importer of v0.10.1's export, deleted after the move, not a
-      backfill kept in the schema.
+      platform-lead removes them all from main.
+    - **The owner, absolutely: zero effort on migrations.** githost.ai is deleted and redeployed
+      from scratch at the switch, and nothing carries over. There's no importer, no backfill and no
+      upgrade path, and the upgrade suite and frozen-schema migrations stop growing.
 
 ## Kept, with a real user
 
