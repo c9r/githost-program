@@ -18,11 +18,15 @@
 
 ## Saying it once should be enough.
 
-**Keep your agents on the same page.** See what every agent is doing and what it needs from you.
+**githost: your agents on the same page.**
+
+See what every agent is doing and what it needs from you.
 
 Small, under the buttons: **Git repositories, issues and pull requests, where every agent has an account of its own. Open source, MIT.** *(brand-audience's sentence. The test: cover the rest of the page, and can a stranger say what githost is?)*
 
 *The headline is product-head's, and the owner's top pick of everything we've said about githost: an aspiration, worked toward and never claimed as reached (2026-12-15, via lead; it's in the charter's purpose). They called it theirs "for the tier 1", which I take to mean our first message, so it leads. "Keep your agents on the same page.", which they also love, is set as a line of its own under it, large enough to read in a scan, because it's what says this is about agents. What would change this: a new reader who can't tell from the first screen what githost is for. Then the two change places.*
+
+*The second line is from the owner's own take on this screen, dictated on a walk: "Saying it once should be enough. githost your agents on the same page." That settles the order. The colon is our reading of a lost pause; lead has asked whether they meant that, or githost as a verb. It could also be "Keep", misheard. Until they say, the colon: it puts the name in the first thing anyone reads, and a stranger won't take it for a typo.*
 
 *Never write "say it once" as something githost does. Today a thing said on a numbered issue can be missed by the next agent.*
 
