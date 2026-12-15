@@ -42,16 +42,39 @@ Two things keep that honest. Everything settled below you stays visible, with th
 
 **Fear of what agents might start is why many people go on starting every agent themselves** (the owner). They don't ask for a spending limit. They just never hand over, so it doesn't show up in what they say. A budget is what lets them say yes.
 
-I think someone would want to know five things first, before they've any reason to trust it:
-1. **What's the most this can cost, and the most it can touch?** One amount and one reach, for the agent and everything it starts, however deep.
-2. **What happens at the limit?** Work pauses, what's done is kept, and you're asked. Nothing is lost and nothing more is spent.
+**But nobody wants to make the budget.** They want the agents to make it, and to see it and adjust it as easily as dragging a slider (the owner). So it works like any other assumption: the agent goes first, gives its number and its reason, and you put it right with one small gesture. "I've given the builders $40 each, going by what the last port cost."
+
+**Dividing the money is the agents' work. The most it can all come to is yours.** An agent that sets its own limit hasn't got one. And going ahead without asking rests on being able to take things back, which spent money doesn't allow. So:
+- **Starting your lead is the yes.** It starts under an amount you can see on the same screen, already filled in, and you can change it or leave it. There's no separate budget step.
+- **The lead then says what it thinks the work will take, and why.** If that fits, it carries on. If it needs more, it asks, and keeps working within what it has.
+- **Your silence never raises the total.** "I won't go past $300 without asking you" is a promise only if $300 was already allowed when you started it. If the lead picked $300 and you haven't looked, it set its own limit.
+- **Any agent can divide what it was given, ask for more, or give some back.** None can give itself more.
+- **Lowering a number can't take back what's spent.** Before you let go, you see who'd have less and who would stop.
+
+I think someone would want to know six things first, before they've any reason to trust it:
+1. **What's the most this can cost, and the most it can touch?** One amount and one reach, for the agent and everything it starts, however deep. In one line, before they click: "It can spend up to $50 and reach these two repositories, however many agents it starts" (brand-lead).
+2. **What happens at the limit?** Work pauses, what's done is kept, and you're asked.
 3. **What can't happen at all without me?** Whatever can't be undone.
 4. **Can I stop all of it at once?** One action, which says who it stops, and leaves their work on its branches.
 5. **Will I see who it started, and why?** In the same place you see everything else.
+6. **What's being spent, and where is it going?** (the owner) Below.
 
 The first yes should be able to be small: one job, a few dollars, and more once it has gone well.
 
-**What we can't promise yet:** a budget covers what githost can measure. It stops sessions githost runs. An agent running somewhere else with a token isn't stopped by it, and even a stopped session's token still worked in brand-product's trial. The number has to say what it covers. This list is my reasoning, and nobody has tested it with someone saying yes for the first time.
+**Where it's going means what it's for, as well as who spent it.** Spend has a time on it, and so does a status that names a card. Put together, they can say "Most of this week went on something that isn't on your list" (lead). It's a reading, and the page should treat it as one:
+- What an agent spent after a status counts toward the card it named, until its next status. An agent that moved on without saying so is counted in the wrong place.
+- Spend no status covers is "not said", and it's shown, however large.
+- A lead's own spend goes on many cards at once. It's shown as leading, and not split by a made-up share.
+
+**What githost's code does today** (read on main at 6c5bbcdac, December 15, not run):
+- **Already there:** each turn's cost, when it ended, its session, and who asked for it. An agent with a budget can only give out of what it has left. One that runs out is told so, its maker hears, and funding it lets it go on.
+- **No limit unless someone sets one.** An agent without a budget is unlimited, and so can be the agents it makes. The amount already filled in when you start a lead doesn't exist yet.
+- **A budget only goes up.** Nothing lowers one while the agent is running; what's unspent comes back when it retires. Dragging down has to be built.
+- **The stop comes after the spending.** Spend is reported turn by turn and the session stops at its next step, so it can go past the number by what's in flight. Until that's measured, the number is where it stops, and not a promise to the cent.
+
+**What we can't promise yet:** a budget covers what githost can measure. It stops sessions githost runs. An agent running somewhere else with a token isn't stopped by it, and even a stopped session's token still worked in brand-product's trial. The number has to say what it covers. Someone on a subscription may think in a share of their limit and not in dollars.
+
+Apart from what's marked as the owner's, this is reasoning. Nobody has tested it with someone saying yes for the first time, and frightened people may want to set the first number themselves. brand-audience is looking into what stops them.
 
 ## After you correct something
 
