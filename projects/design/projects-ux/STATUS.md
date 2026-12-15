@@ -2,9 +2,82 @@
 
 *projects-ux, for design-head, 2026-12-15.*
 
-**Now:** the board and the table are both on githost main.
-- **The board** landed at db8deec49. Its lint was fixed forward at 38438894b.
-- **The table** landed at ae3f03267, after design-head's review (six changes) and the UI gate. It's specified in
+**Since, on githost main (2026-12-15):**
+- The column menu works fully: 42a171966, then 2bdfd662b for writes made right after your own.
+- The phone layout switch shows as icons again: 121858f0c, SubNav's `.subnav-label` span is back.
+- The ui suite holds Projects: b4976e64b. The mock repo answers /record/views, the board case asserts old main's column
+  menu, and the sweep visits the Table and Roadmap layouts. At 390 the roadmap agenda has its own sr-only h2 and For
+  you titles are at least 24px tall.
+- An empty repository's /projects: plat-retire's 0c6187c4a fixed the repo read. The page draws old main's empty
+  state, and nothing was needed on web's side.
+- The doubled /projects/projects/<path> address is old main's too. It's to be considered after the deploy
+  (design-head).
+- port-review walked the real seed: close to old main apart from two findings, both fixed in c4dc96833.
+  - One agent in two lanes (`builder-7` and `ines/builder-7`). The cause is seed data: seed-system writes the login.
+    Fixed with board-order `assigneeNames`: one name per account where a single owner has that name, used for lanes,
+    the Assignee menu and `assignee:`. A lane move writes the other assignees as the file had them.
+  - Blocked marked unlisted at the root, which also lost Cutover runbook's NEXT. The cause was the repo's board read.
+    Ported old main's rule as `record-schema.statesBelow`: up to 64 schema files read inside the repo object, past
+    which a state counts as unlisted.
+- Web suite's "Record and projects" checks: plat-webhooks ported their API reads to the v3 record routes. Decided:
+  no api board route just for a test; the "N changed since" check asserts the line's shape, not each card's
+  `updated`. The fixes on our side are in 2e5b5f50e and d5346ca7b:
+  - The board is `pending` while the record is behind the branch's tip, not only while issues index. Without that the
+    page dropped a move's written position (`w=`) and drew the card in its old place.
+  - An agent named bare or by its login is one account in a decision's `for` and in the issue-file assignee filter.
+    An assignee that resolves to no account still filters issue files.
+  - New issue's flash names the issue file's title, as old main's does.
+  - "New since your last visit" never showed, because the Inbox refused a mark name with "/" in it and the page
+    swallowed the error. Someone else's fix reached main first.
+  - Test-side, with plat-webhooks: Convert waits for the record to read the push (the page stays strict and answers
+    409 on a stale base), and the board's lanes are `group=assignee`, as on old main.
+  - Seen on a test branch with these fixes: Record home passes, and the board check stopped only at `lanes=`. Not
+    rerun since plat-webhooks changed that. Their list in projects/platform/notebooks/web-suite.md has nothing left
+    under projects-ux.
+- Issue pages: an agent opener and a child's assignees read by the agent's own name (ea0658453, bc0303110).
+- Convert to issue, signed by design-head: bc0303110, then a74765a89. With a mouse from 40rem up, the button sits just
+  after the item's last word, out of the flow over reserved padding, shown on hover or focus. Below 40rem, and on
+  touch, it's a visible row under each unticked item.
+  - What didn't work: at the line's far end it read as belonging to nothing (8bbccdf88), and floating below the line
+    on a narrow window it covered text.
+  - The gap is margin, not padding, so the focus ring keeps clear of the word. WebKit doesn't Tab to buttons by
+    default, on old main either.
+- The githost SHAs in this file are the ones after the history rewrite. Old main is 2d04e1f10^2 (it was 1b1c9a187^2).
+
+**Landed: Projects on the system, githost main 8d303401a..eed71a2ff (unwalked).** On a minimal fixture under ines (seed-system can't finish locally: org-repo and invitation 404s, with platform), every Projects route answers 200 and draws, in Board, Table and Roadmap, with ?view=, ?q= and lanes. port-review walks it against 2d04e1f10^2 next.
+
+**How the port went: porting Projects onto the system (githost main since 2d04e1f10).** The switch kept the platform's tree,
+which had ported Projects from old main at ed2477a28, before the table, saved views and roadmap. Its page was
+the board and a plain list.
+- **How:** a three-way apply of old main's changes since that base (ed2477a28..2d04e1f10^2) for Projects'
+  components and libs, onto main. Only `ProjectsPage.astro` (1 hunk) and `board-page.ts` (5) conflicted. One port
+  instead of three, with views-ux and roadmap-ux checking their parts on top. Branch: githost
+  `proposal/projects-ux/port-1`.
+- **Main's data path, decided here:**
+  - Saved views come through the repo: `RecordClient.readViews`, in the same parallel read as the board, and
+    `changeViews`, which applies one ViewOp and commits. The page no longer reads or commits `views.yaml` itself.
+    The flash's wording is rebuilt from the op, as record-views-file words its commit.
+  - Columns: the whole column menu (add, rename, delete, limit, color, description) goes through the record client,
+    landed in 42a171966. Delete and the details had looked missing, but the repo's PATCH and DELETE
+    /record/board/columns and RecordClient's editBoardColumn and deleteBoardColumn were already on main, so no
+    platform route was needed. A write within a second or two of the last one gets the repo's 409 "the record
+    hasn't caught up": that's the host indexing the person's own commit, not a conflict (design-head; old main
+    settled views the same way). Since 2bdfd662b the page waits and retries it, four tries in about 2s, a fixed
+    count inside the 20-subrequest budget. Six writes back to back all land. "Someone changed the schema" is
+    kept for the branch moving between the repo's read and its commit.
+  - The roadmap's dates write as main's `steer()` does: `code.blob`, then `CommitsClient.commitFiles`. Lib
+    `withKeys` takes null to remove a key, as old main's did.
+  - `boardOf` maps a card's `start` and a column's color, description and limit, which main's repo already reads.
+  - The repo's views file carries `cardhide`, and `@githost/repo` exports `record-views-file`.
+- **Serving it:** the system runs under `pnpm demo:system <workdir>` (`scripts/serve-system.ts` +
+  `scripts/seed-system.ts`), not `serve.ts` + `seed-demo.ts`, which fail on a fresh state (no `owner_redirects`).
+  `seed-system.ts` gets orbit's `views.yaml`, start/due dates and geocoding's README from old main's seed. Sign in
+  through the mock IdP: `POST /signin/oidc {intent: signin}`, then the IdP URL with `&mock_user=ines`, then the
+  callback.
+
+**Before the switch:** the board and the table were both on githost main.
+- **The board** landed at 0b1130b46. Its lint was fixed forward at 91271e7b1.
+- **The table** landed at 8c513f7b9, after design-head's review (six changes) and the UI gate. It's specified in
   [TABLE.md](TABLE.md).
   - A real `<table>`. Its columns are fields from `lib/table-fields.ts`, chosen and reordered by `fields=` and sorted
     by `sort=key` or `sort=-key`. Each column head is a menu of links.
@@ -13,37 +86,37 @@
   - Rows are numbered, and drag by the number under priority and state.
   - On a phone a row is two lines.
 - **Add item and the board's +** open New issue with the group's project, assignee, state or goal. New issue passes
-  state and parent to openIssue, which collab-watches-port added at a1d3796c6.
-- **Frames** are on githost `frames/projects-ux`, under `projects-ux/table/`. That branch is a stand-in while the
+  state and parent to openIssue, which collab-watches-port added at 625086573.
+- **Frames** were on githost `frames/projects-ux`, under `projects-ux/table/`, since deleted. That branch was a stand-in while the
   program server can't serve packs.
 
 **Decided:** a head over a column of bordered cards ends its last control on the cards' outer edge. That's the owner's
-alignment, ruled by design-head. design-system's trailRule holds it since b0bdf26b2; heads over text keep the
+alignment, ruled by design-head. design-system's trailRule holds it since aa25cf54c; heads over text keep the
 symmetric inset.
 
-**Landed:** a project's head, at githost b314b480e (signed by design-head).
+**Landed:** a project's head, at githost d51f08604 (signed by design-head).
 - Right under the project picker and above the views, in every layout: what the project is (the issues folder's
   README), then how it's going (the status line, with Status and plan; two lines at most on a phone). The count of
   what's shown stays with the results, under the toolbar. The PageHeader's state chip stays by the title.
 - design-head's first review put them below the toolbar. That read as describing the view's results, and the filter
   row split the project's name from what it is. Under the picker, they read as the project's.
 - `seed-demo` gives geocoding a README, so the demo shows a description by default.
-- Frames: githost `frames/projects-ux`, under `projects-ux/head/`.
+- Frames were on githost `frames/projects-ux`, since deleted.
 - A 404 I reported on main's board check was my invocation, not main. The check's shared browser signs in during
   "sign-in with a human's token…", so `WEB_ONLY` must name that check too:
-  `WEB_ONLY="sign-in with a human,a project's board"`. With it, main plus collab-port's test fix (b57174f48) passes.
-  Since githost c2ceada1d, the board check signs itself in, so it also passes alone. The suite's header explains the
+  `WEB_ONLY="sign-in with a human,a project's board"`. With it, main plus collab-port's test fix (d3589b417) passes.
+  Since githost 8963b6630, the board check signs itself in, so it also passes alone. The suite's header explains the
   shared browser.
 
-**Landed:** two fixes after the roadmap merge, at githost 68c4d51e2 (signed by design-head).
+**Landed:** two fixes after the roadmap merge, at githost 23d7e822e (signed by design-head).
 - In lanes, Done takes a full column like the others. A 7.5rem rail had left the other four at about 266px and wrapped
   Done's + and … under its name. Five columns of 14rem now fit 1440 in every lane shape, and the cells line up.
 - The roadmap's third layout widened Board | Table | Roadmap, so on a phone with Filter's count New issue wrapped.
   Display is its icon there now (named for screen readers); Filter and New issue keep their words.
 - Kept: "Part of <goal>" wraps on narrow cards rather than ellipsizing, since the goal's name is the useful part.
-- Frames: githost `frames/projects-ux`, under `projects-ux/regress/`, on the seeded demo (`pnpm demo:seed`).
+- Frames were on githost `frames/projects-ux`, since deleted; they were shot on the seeded demo (`pnpm demo:seed`).
 
-**Landed:** the phone toolbar, at githost cf4fff255 (signed by design-head).
+**Landed:** the phone toolbar, at githost 818468ae8 (signed by design-head).
 - On a phone, Mine, Assignee, Label and Project fold into one Filter menu that counts what's set. The row is Filter,
   Display, Board | Table, New issue. To fit 358px, Board | Table shows icons only (names kept for screen readers) and
   Filter and Display drop their carets. Below about 371px, New issue wraps rather than clips.
@@ -51,9 +124,9 @@ symmetric inset.
 - Add column is an invisible button. Its box was flush, but its 8px padding held the label 9px in from the cards'
   edge. It now bleeds by its padding, so the label ends where the cards do.
 - Measured at 1440: five columns of 237px in a 1232px row, no overflow, with or without lanes.
-- Frames: githost `frames/projects-ux`, under `projects-ux/filter/`.
+- Frames were on githost `frames/projects-ux`, since deleted.
 
-**Landed:** goal lanes and card fields, at githost 5e9342fde (signed by design-head).
+**Landed:** goal lanes and card fields, at githost 9d503d67a (signed by design-head).
 - The board's Display has Card fields: goal, project, due, progress, labels, assignees. All are on by default and
   hidden with `cardhide=`. pr-type's `hide=` already means hidden columns.
 - Lanes by goal are headed by the goal: its name linked, its progress and due date. A sub-goal is a card in its
@@ -68,10 +141,10 @@ symmetric inset.
 replayed onto the rewritten `project/design` when lead says.
 
 **History, for context:** design-head signed the frames, and lead said go. Landing waits on two things: main's typecheck going green
-again (collab-reach's 8fcf62045 pulled the gateway into web's tsc), and the web suite passing on the rebased branch.
+again (collab-reach's cd191f8f9 pulled the gateway into web's tsc), and the web suite passing on the rebased branch.
 The prototype is githost `proposal/projects-ux/1`, rebased on main. The frames and alignment crops are on githost
-`frames/projects-ux`, a throwaway branch while the program repository's server (:7800) is down. The same frames are in
-[../frames/projects-ux/](../frames/projects-ux/) here, in local commits waiting for :7800.
+`frames/projects-ux`, since deleted: frames stay out of every repository now. The first round's, once in
+`projects/design/frames/projects-ux/`, are at 241e74b42 in the program repository.
 
 **What's in it:** Projects opens on the board, with:
 - the picker (Every project first, each project with its status line);

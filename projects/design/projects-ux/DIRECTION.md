@@ -208,7 +208,9 @@ same POST the Move menu makes. Nothing fans out per card.
 5. Filters (Assignee, Label, Project, Mine, text) and Display (group, swimlanes, sort).
 
 Frames: light 1440 and dark 390, in Chrome and WebKit, including a drag in progress, a keyboard lift and a conflict,
-in [../frames/projects-ux/](../frames/projects-ux/). Named `<engine>.<width>.<scheme>.<scenario>.png`.
+named `<engine>.<width>.<scheme>.<scenario>.png`. They're in the program repository at 241e74b42, under
+`projects/design/frames/projects-ux/`. Review frames now stay out of every repository: a review names the commit,
+the route and what to look at, and design-head shoots them (design-head, 2026-12-15).
 
 **Swimlanes** share one row of column heads (the first lane's), as Linear's do. Later lanes keep the heads for
 screen readers only. An empty cell in a later lane is just the gap, and Done is a narrow rail in every lane, so the

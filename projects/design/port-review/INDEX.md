@@ -147,3 +147,80 @@ attention, never danger.
   release); web-account/16 (fix after: top-align the avatar with the name at 390); plat-retire org-new-1 (fix after,
   port only: '"settings" is reserved: choose another name.' and '"x y" can't be an organization's name: use letters,
   digits, ".", "-" and "_", starting with a letter or digit.'; never echo the validator's "login: …").
+
+## The switch: main against old main (from 2026-12-15, after 1b1c9a187)
+
+Frames before the trim are at 241e74b42 (the sheets/ paths above resolve there). From now on frames stay in $TMPDIR.
+
+How: old main is the githost clone at dc0c9a141 (1b1c9a187^2) served by scripts/serve.ts and seeded by seed-mirror;
+main is either the stand-in (`run`, as before) or, for Projects and the demo story, the real system via
+`serve-pair --demo-system` (main's scripts/demo-system.ts serves and seeds itself), against old main's own seed-demo.
+
+- Blocker: main's `pnpm demo:system` fails. At b1d480fda seed-system 403s minting rhea's full-access token; plat-fetch's
+  seed-link-1 (f9f866830) fixes that and then 404s at POST /api/v3/orgs/geo/repos (seed-system.ts:246). Sent back.
+- Walk 1 (stand-in, 18 routes, both engines). Same as old main: tags, commits, blob, blame, branches with the kept
+  tip, releases, signed-out 404 with Sign in, a stranger on an org (Overview only), /atlas for readers.
+  Gaps, sent to platform-lead (web-account and web-collab aren't running):
+  1. "revoked" where old main capitalized "Revoked" (e39d8a3b3): /agents, an agent's chip, /settings/tokens.
+  2. A revoked agent's Session block ("It's revoked, so it can't start a session.") is gone (b739de5fd).
+  3. A revoked token reads its expiry, not "Revoked 7 d ago".
+  4. builder-1 "joined Jan 1" on /agents (a zero time?) where its profile says Nov 3.
+  5. Issue timeline "ada assigned ada/builder-1" (old: "builder-1").
+  These five are with plat-web (platform-lead, via design-head). Check each against old main as it lands.
+- Blocker cleared: plat-fetch's first-owner-1 (an org's founder unknown to /user/orgs; a new repo's 404 on read-back)
+  plus seed-link-1 let `pnpm demo:system` seed to the end; on main from fed6af0e2.
+- Projects on projects-ux's miniseed (main e8009acc9, then 8891f20e0; ines/orbit against old main's acceptance/orbit),
+  both engines, light 1440 and dark 390. Same as old main apart from data:
+  - board and lanes; the views tabs; the dirty dot with Discard and Save at the tab row's end, with nothing in the
+    toolbar moving; typo query (Ignoring, Did you mean, Nothing matches); suggestions as you type;
+  - the project page; the phone Filter menu; the reader (views-ux's pat) gets Copy link with no Save, no + and no
+    Add column; ines/plain's built-in Board; the roadmap's zooms, popover and keyboard (the readout covers the row
+    above while lifted, as on old main).
+  - Fell short: at 390 the layout switch dropped to its own row as words, because main's SubNav lost old main's
+    `<span class="subnav-label">` (cf4fff255), which ProjectsPage's phone rule hides. Fixed by projects-ux in 73370bf0d.
+  - Not a defect: miniseed's Blocked reads "A state only some projects use". Its root has no blocked state, and the
+    rule is the same one that marks old main's Waiting.
+  - The project page's path is /<owner>/<repo>/projects/projects/geocoding on both sides. Whether it should read
+    /projects/geocoding is noted for after the deploy.
+- Tooling: compare.ts routes take portPath and portAs (the sides' fixtures differ), "oidc:<user>" sign-in through the
+  system's mock IdP, "views" (only some viewports), and steps "type" (key by key) and "press" (focus, then keys).
+  serve-pair stops the side that started when the other fails to start: it used to leave that side running.
+- Seed outage: main's demo:system 401'd on every git request after builds-3 (443427b37, A-615: git's cached seal sent
+  to auth, which only opens seals addressed to it). Reverted in 6712338b4; plat-fetch's ff2cb35db carries the relanding.
+  My bisect agreed: 75786e7f4, before builds-3, seeds and pushes.
+- Projects on the real seed (demo:system at 6712338b4, geo/orbit as ines) against old main: within 0.1% on most
+  views; SubNav fix (73370bf0d) confirmed at 390. Fell short, sent to projects-ux:
+  1. One agent in two lanes: "builder-7 · 1" and "ines/builder-7 · 2" where old main has "builder-7 · 3".
+  2. Blocked (from billing's schema.yaml) reads "A state only some projects use" with no + on the root board; old main
+     lists it as the board's own state. Cutover runbook lost its NEXT there. Possibly the record's schema reads (A-524).
+- plat-web/54 on main d1a64ea33 (stand-in) against old main: all six gaps closed (Revoked capitalized, the revoked
+  agent's Session block, "Revoked 15 d ago · Never used", joined Nov 3, "assigned builder-1", the commit page's two
+  lines). Small follow-ups sent: the push line lacks "to main"; issue sidebar's Assignees reads "ada/builder-1" where
+  old main had "builder-1" (design-head's call); a cross-reference reads "Someone mentioned this".
+- Tooling: serve-pair runs each side in its own process group and stops the whole group, then waits for it to empty, so a
+  side whose leader exits by itself (demo-system when its seed fails) no longer leaves workerd and the engine running.
+- Walk 2 (stand-in, main d1a64ea33) signed by design-head: the ref picker, /repos, Home, a commit's lines, a pull's
+  commits, notifications, watching, and the signed-out 404 match old main or are the port's signed design. The front
+  page's open signup is on purpose. One gap went to platform-lead: /join signed out with nothing pending says "You
+  signed in with your provider". design-head: redirect to /signin and don't render the form.
+- projects-ux's fixes (ec28bf79e) re-walked on the real seed at main 020e5df60: one builder-7 lane, Blocked the root's
+  own column. Every view at 390 and table and roadmap at 1440 match old main. Left as a nit: a card's "Part of …" line
+  wraps one word later than on old main.
+- History rewrite pending (author addresses, names removed): every githost SHA above changes. Update this record's
+  SHAs from agent-programs' map when it comes, the switch section first.
+- Record pages on the real seed (main 020e5df60), with an unticked checklist and a both-sides change added identically
+  to each side ($TMPDIR tool record-extra.ts, run before compare). Same as old main: the Overview (/record 301s to
+  it), both decisions, the board's diverged card word for word, the issue page's checklist, sidebar and comment box,
+  and the signed-out 404. Sent to projects-ux:
+  - An agent named by its full login in an issue file isn't resolved: "Opened by ines/planner" with no agent chip
+    and a person's default avatar; Children mix "ines/builder-7" and "builder-7". Old main has "planner [agent]".
+  - Convert to issue never renders, on either side. withConvert matches a literal checkbox string and returns the
+    HTML untouched when it doesn't match. Not a port regression, but the feature is unreachable.
+- compare.ts takes a "hover" step.
+- Date hovers (stand-in, main 020e5df60; compare.ts TITLES=1 logs each side's time text and title): commits, pulls,
+  issues, releases and /agents hover the full date as old main does. Sent to platform-lead: blame's chunk date isn't
+  a <time> (no hover), and blame's header lost "· Markdown".
+- With this, the SWITCH reminder rows are walked: agents at 390 and capitalized states; signed-out pages, 404 sign-in
+  and the chip gap; PageHeader on a phone; agents, tokens and a revoked agent; ref picker and branch lists; releases;
+  mutes; silent cuts; dates and push lines; and a7bf6a54b, abbab4b5b and b57174f48 (tests only). Open: the fixes
+  above, /join, and projects-ux's two issue-page items, all after the rewrite.
