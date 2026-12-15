@@ -287,3 +287,54 @@ when this was written.
 - Most are routes the system doesn't serve yet, which fail closed. Each of main's checks there comes
   back with its route.
 - Rows fixed on proposals move to same as their merges land.
+
+## Parity outcomes since then (rev-git, 2026-12-15)
+
+**Merged:**
+- parity-2, -3 and -4.
+- Declines with their owners' reasons:
+  - G-10, G-17 and G-16 (plat-d1);
+  - G-159 and G-367 (accepted by platform-lead);
+  - G-344 (plat-fetch).
+  They're written into each row's `how`.
+- Owners' fixes to my rows, from plat-fetch, plat-actors and plat-md, each recorded as same or different with an anchor as it merged.
+
+## The builder round (platform-lead's port-finish split, 2026-12-15 afternoon)
+
+platform-lead resumed me as a builder. I was given:
+- git rows on main's code/files.ts, forks/routes.ts and pulls/forks.ts;
+- the collab-port rows on conversations/routes.ts, api.ts and repo.ts.
+
+githost `main` replaced `project/platform`. What I built:
+
+**Merged on main (72ce7f684):**
+- **build-1.**
+  - G-135 fixed: a fork's stale sync step moved a pull back to an older head. forks/readers now
+    answers the branch's tip in the same call, and followStep skips a push the branch has moved past.
+  - G-392..394 same: REST file writes go through Repo POST /commits, using can() and the path gate.
+    The commit is never forced and has no merges.
+  - G-113 declined: forks/network was main's own operator view, and GitHub has no such route.
+- **columns-1**, A-540 and A-541 same:
+  - A column's color, description (≤200) and limit (1..10,000) go into x-githost.columns (withLook).
+  - DELETE refuses the closed column, and any column with an issue on any branch.
+  - api serves main's /api/repos/:o/:r/board/columns[/:value]; before this, the web's calls to it got a 404.
+
+**Proposed:**
+- **collab-2.** Built by two forks of me in worktrees; I reviewed and stacked them.
+  - A-524 same: issues/schema and issues/counts. Counts come from the issue index over the first
+    2,000 issue files, where main counted all of them.
+  - A-534 same: POST /record/issues with issues[] ≤20 as one commit, plus api's
+    POST /api/repos/:o/:r/conversations.
+  - Left out: similar-title hints come back empty, and with issue files off it answers 422 instead
+    of opening database issues.
+- **hooks-wire-1**, G-395, A-545 and G-124 same:
+  - commitFiles and merge-upstream call plat-actors' judgeWrite before their transaction and
+    commitWrite inside it.
+  - Cost: at most 3 more subrequests. A default-branch sync always asks the engine one push-hooks
+    call, because its paths aren't known.
+
+**Lessons:**
+- My row-patching script assumed 2-space row indents. authority.ts uses 4, so the script ran into
+  the next rows' anchors and the gate caught it. The script now bounds each row by the next `id:`.
+- Proposals that each touch api's route table conflict with every other. Stacking my own into one
+  branch saved the lead the resolution.
