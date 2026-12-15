@@ -130,7 +130,7 @@ Repo side (plat-actors, githost `project/platform`):
 - [x] merge-upstream on a diverged branch makes a merge commit (forks-7).
 - [x] Step 6 (forks-8): a fork's purge releases its borrowed keys, one owner's a step, and deletes the orphans its release frees under their owner's prefix; deletion queues `forks/head-gone`, and each base marks those pulls head-gone, which then lend nothing; repack plans own-prefix packs only.
 - [x] Reclaim in a network: plat-pack took rule 1 (/72: a rewrite picks only own-prefix packs) and built rule 2 (/71: packs/collect releases through the ledger first).
-- [ ] A base pull whose head fork is purged loses its head's objects (asked platform-lead whether the base should borrow them for good on head-gone).
+- [x] A base pull keeps its head past the fork's purge (head-gone-1, merged): forks/head-gone sends each base the deleted repository's packs (but the base's own), the base lists them for good, and the ledger records its borrow. One base a step, 2 subrequests; a deleted repository past 1,000 packs sends none.
 - [ ] Acceptance's admin forking.
 
 rest and api side (plat-fetch, told 2026-12-15), landing with the Repo side:
@@ -155,3 +155,10 @@ plat-pack's reclaim skips networked repositories, on the reasoning that forks' r
 2. **A networked repository's garbage leaves R2 only through `release`.** A rewrite's input becomes garbage but stays in R2; today only the purge deletes, and it releases first. A garbage deleter for a networked repository deletes only what the ledger answers: one call per page, never per fork.
 
 A fork that reaches an object only through its parent's old pack still lists that pack, so the ledger keeps it. The cost is storage, as on GitHub, where a network keeps whatever any fork reaches. To converge later, a fork's reclaim can rewrite its borrowed packs into its own prefix and release them.
+
+## commit-push-ref (plat-actors, 2026-12-15)
+
+A commit page reads "pushed by ada to main". Never a wrong ref: none where it isn't certain.
+- **Port** (push-ref-1, push-ref-2, merged): commit_pushes gains `ref` (refs migration 0009), set by the first write. A push that moves one ref gives all its commits that ref; one that moves several names each update's own tip (default branch, then branches, then tags), and the rest are null. Merges record the base ref; merge-upstream, the fork's branch. `pushedBy.ref` is `string | null`.
+- **Main** (push-ref-main-2, merged): read-only, because main's gateway Repo DO takes no new columns. A commit's ref is its recording push's single ref (the push's ref_log rows share a time and an agent; none other among the 21 before its row), else the target of the pull it landed as (reviews.merged_oid), else null.
+- **Next:** plat-pack's `carriedBy` on the receive answer, one walk over the pack's own commits, names the rest of a multi-ref push's commits in the port.
