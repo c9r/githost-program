@@ -27,7 +27,7 @@ adds no permission mechanism of its own.
 | The asker is…                                                 | Reaches it | Wakes it | Enters a running session            |
 |---------------------------------------------------------------|------------|----------|-------------------------------------|
 | its person, or in its tree (supervisor, peer, report)         | yes        | yes      | at the next step                    |
-| a **teammate**: write or above on the repository the line is about | yes   | yes      | when the current turn ends          |
+| a **teammate**: can write to the repository the line is in, and so can the agent | yes | yes | when the current turn ends |
 | a reader, or anyone else who can see the repository           | yes        | no       | when the current turn ends, or at its next wake |
 
 1. **The line says who's asking, relative to the agent:** `person`, `tree`, `teammate` or
@@ -38,10 +38,13 @@ adds no permission mechanism of its own.
    agent's turn (the plugin submits them with `wait: true`). An ask from the tree still enters
    at the next step. The agent finishes the step it's on for its owner before it weighs
    someone else's request.
-3. **Teammates wake it; readers and strangers don't.** The wake message gains `teammates`: the
-   authors who hold write or above on the repository of what waits. runner's consumer wakes
-   for an author in the tree, a teammate, or (for a message) anyone under the same root. A
-   reader's ask waits for the next wake.
+3. **Teammates wake it; readers and strangers don't.** A teammate is someone who can write to the
+   repository the line is in, where the agent can write too, so they share the work there
+   (runner-lead's refinement). The wake message gains `writers`: the authors of what waits who
+   are teammates in that sense. runner's consumer wakes for an author in the tree (which it
+   judges itself, in the Account), for any `writers`, or, for a message, for anyone under the
+   same root. A reader's ask waits for the next wake. The budget bounds the spend anyway (V9
+   stops at exhaustion).
 4. **The owner sees what it cost, and steers through the agent.** The owner limits it through the agent's role or goal ("take requests only
    from the atlas team"), and the agent judges.
 
@@ -51,14 +54,14 @@ The relation is computed once, where readability is already checked. At settle, 
 asks the Tenant once who may read (`readersOf`). That same call returns, for the actors of
 the lines in the turn, their role on each repository. It stays one call per settle turn,
 whatever the count. So the delivery line carries `relation` and `role`, and the wake message
-carries `teammates`. The tree relation (person, chain, below) is the Account's, and
+carries `writers`. The tree relation (person, chain, below) is the Account's, and
 runner's consumer already judges it. The line marks `tree` when the actor is the agent's
 person or in its chain, which the Inbox learns from the same Tenant answer or leaves to the
 consumer. That detail is plat-md's to settle in the new Domain.
 
 ## Who builds what
 
-- **notify, in the rebuilt Inbox with plat-md:** the relation on the line and `teammates` on
+- **notify, in the rebuilt Inbox with plat-md:** the relation on the line and `writers` on
   the wake message. The old Inbox takes only safety patches (projects/platform/notebooks/do-actor-plan.md).
 - **notify, in the plugin (not a DO, so now):** holding non-tree lines to the turn's end, and
   showing the relation. The platform section's text goes to runner-server.
