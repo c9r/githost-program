@@ -15,7 +15,7 @@ gateway in parallel, and switched in one go when unit, the battery and acceptanc
 | **web** | pages, sign-in and OAuth URLs (forwarded to auth through a checked route table), `/-/img/` | nothing | its service key; the image-proxy MAC key | auth, repo (services and DOs); D1 `directory` and `facts` (read); KV `assets`; the rate limiter |
 | **api** | REST (`/api/v3`, `/api/graphql`, `/api/*`) and `/acceptance/*` | nothing | its service key; the acceptance token | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **mcp** | the MCP endpoint | `SessionDomain` (MCP sessions) | its service key | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
-| **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | repo |
+| **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | auth (`/credentials/verify` only), repo |
 | **auth** | none | `AccountDomain` | the principal private key, its service key, sign-in client secrets, token and session hashes, OAuth server keys, Stripe | repo; D1 `signin`, D1 `directory` (accounts' writer); R2 `transcripts`; its queues |
 | **repo** | none | `RepoDomain`, `TenantDomain`, `InboxDomain`, `RunnerQueueDomain` | its service key; the data ring (CI secrets, webhook secrets); VAPID | engine, hooks; D1 `directory` (repos' writer), D1 `facts` (writer, from Tenant's alarm); R2 (CI logs, artifacts, release assets, which it streams in through RepoService after a Repo grant); KV `rendered`; its queues |
 | **engine** | none | `EngineDomain`, `RunnerDomain`, their Containers and egress | its service key | R2 (packs, archives) |
