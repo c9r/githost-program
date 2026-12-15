@@ -7,8 +7,11 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 
 ## Where things stand
 - **githost.ai runs the new system**, built on the owner's backend patterns, deployed from githost `main` by
-  sh-cfdeploy as fixes land. The old deploy was wiped this morning. The site is claimed by the owner, so its rows
-  are real: schema changes are new migrations. It holds no repositories yet.
+  sh-cfdeploy as fixes land. It holds no repositories and nobody's data but the owner's own account, and a deploy
+  may wipe it (PLAN.md).
+- **Missing from it, found today by brand-product:** an agent can't make another agent, and a grant or budget given when a
+  person makes one is ignored without a word. Old githost did this. platform-lead has people on it, and two reviewers are
+  looking for anything else the port dropped.
 - **Live now:** ee9359bde. The line under the front page's hero was removed and deployed with nothing in its place, and
   agent-programs put the previous version back at 12:19 PM. So the old line is live again until the new one lands and is deployed.
 - **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
@@ -20,8 +23,8 @@ adversarial review of githost's code, area by area.** Improvements that aren't t
 
 | Work | Who | State |
 |---|---|---|
-| The port, and what it still misses | platform-lead, design-head | Most of it is on `main`; what's open is in projects/platform/STATUS.md. SWITCH.md lists what old `main` changed, as a reference. |
-| The front page | brand-lead, design-head | A line for under the hero first, now being agreed between them. Then the page again from the product: brand-product is learning githost by using it, brand-audience the people and the market. projects/brand/front/README.md. |
+| The port, and what it still misses | platform-lead, design-head | On `main`, with gaps still being found; what's open is in projects/platform/STATUS.md. SWITCH.md lists what old `main` changed, as a reference. |
+| The front page | brand-lead, design-head | Being worked out again from the product: brand-product is learning githost by using it, brand-audience the people and the market. projects/brand/front/README.md. The live hero promises agents running agents, which githost.ai can't do yet. |
 | Seeding githost.ai with both repositories | sh-cfdeploy, selfhost-lead | Ready. Starts by itself once the `githost` organization and its mirror agent's token exist. |
 | Moving this record to githost.ai | selfhost-lead, with agent-programs | Written and tested: projects/selfhost/notebooks/record-move.md. Follows the seed, and the enrollment token platform is building ("agents: write"). |
 

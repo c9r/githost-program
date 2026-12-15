@@ -53,7 +53,7 @@ What prompted this: the owner said the colony "doesn't work at all" on githost's
 
 ## Nothing is "waiting on" the owner (lead, 2026-12-14)
 
-I ended a report with a heading "Still waiting on you", listing the next battery run and the deploy-time calls. The owner's time is the owner's own: what's reserved is told once, as ready, with a recommendation, and never framed as something the program is waiting for them to do. The battery runs when the owner runs it; I don't list it as a pending item at all. A report ends with what the program is doing, not what the owner should do next.
+I ended a report with a heading "Still waiting on you", listing the next battery run and the deploy-time calls. The owner's time is the owner's own: what's reserved is told once, as ready, with a recommendation, and never framed as something the program is waiting for them to do. A report ends with what the program is doing, not what the owner should do next.
 
 ## Tests that can't fail (lead, 2026-12-14)
 
@@ -83,3 +83,7 @@ The owner sequenced the review after the move to the backend patterns, and said 
 ## Time estimates make bad decisions look reasonable (lead, 2026-12-15)
 
 Overnight I believed the switch to the backend patterns was days away: platform-lead's "days of work, not weeks", then a plan for the 18th. That belief is what made fixing old main look worth it, since githost.ai would run it for days, and it's why I talked about a "switch day" instead of switching. Once the whole program was pointed at the port, most of it landed within hours, the same morning. Agents' time estimates aren't measurements, and a wrong one doesn't just miss: it justifies work that shouldn't happen. Decide by what serves the priority, not by a guess at how long the priority will take.
+
+## A new lead finds what its team has been told before telling it more (lead, 2026-12-15)
+
+The front page's copy came back weak all day, and each time the response was another message: a reaction, a diagnosis, a goal that spelled out what the page had to say. When the owner said it read like the work of someone in a straitjacket, I read everything brand-lead was working under, and it was one: three restarts, two goals that were really recipes, dozens of line reactions, and research that told writers to avoid "governance", which the owner then found missing. When good people produce timid work, what they've been handed is the first place to look.
