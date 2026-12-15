@@ -47,7 +47,25 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - HEADGREEN is refused with a plain 422 at entry and never treated as ALLGREEN.
     - A landing is re-judged through the path. A refusal (paths or hooks) removes the entry with BRANCH_PROTECTIONS, naming the enqueuer, and turns auto-merge off.
   - **Ticks:** they're armed by the earliest deadline. A stale earlier tick runs, finds nothing, and arms the next one.
-- **decisions:** next. **record and projects:** plan its shape and cost to collab-lead before writing code. **watches:** tell collab-lead before starting.
+- **merge queue, review round (2026-12-15):** plat-actors raised ten points, all fixed in 9821577f1 with a test each. Then project/platform was merged in at eb354199a: the queue reads checks through CiSql.checkStates, and ci calls MergeQueueOps.checksChanged. The full apps/repo suite passes: 576 passed, 1 skipped. What changed in review:
+  - landing gates as the enqueuer, using the acting and bypass LandVerdict carries;
+  - code owners pending at landing waits for compute instead of removing the entry;
+  - a stalled step counts toward its attempts;
+  - a tick mark that's already past never blocks a new one;
+  - a deleted base is cleared by the tick, a page at a time.
+- **decisions (stage 5, in review):** githost `proposal/collab-port/7` @ 070b220a5, on top of /6. The full apps/repo suite passes: 587 passed, 1 skipped. Its design is below. Since the design, three things moved:
+  - the migrations live in `migrations/decisions-repo`, because `migrations/decisions` is the Inbox's;
+  - feedback needs a note;
+  - restoring a version puts back only the decision, not the review or auto-merge it caused.
+  - **Open:** run approvals need ci to call askRunApproval and approveRun (plat-actors). A run_approval's events don't notify yet, because notify needs an issue row.
+- **record and projects:** plan its shape and cost to collab-lead before writing code. **watches:** tell collab-lead before starting.
+- **web's reads from collab (plat-web, 2026-12-15), in the pull page's order:**
+  - decisionsOn and answer: done in /7.
+  - pullFiles and pullCommits, which need the engine.
+  - mergePull, which waits on plat-actors' MergePath.
+  - enqueue, dequeue and mergeQueue: done in /6.
+  - After those: assignees ?q, the triage bundle (GET /issues/:n/lists), milestones ?q, applySuggestions (which needs plat-actors' POST /commits), and pullsForHeads.
+  - Then the record's reads: record, conversations, file conversations and their writes, openIssue for files, newProject, board and columns, and decisionsAsked.
 - **For record (collab-lead, 2026-12-14):** the old b2ab23af4 shows "edited" on issue files and file comments by keeping a row's time just past its adding commit. Port it as the last-changing commit's sha stored on the row, with a same-second test.
 
 ## Destructive writes in the old aspects (collab-port, 2026-12-14)
