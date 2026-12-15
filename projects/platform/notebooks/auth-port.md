@@ -102,3 +102,13 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - **The GET /tree contract** for rest (plat-fetch): `Agents.Tree` by ids, with grant and narrowed only for the near. It's a route on the agent's own object, because the owner's object holds only the name index.
 - Owed on grants: bumping the version on revoking or rotating an agent token, GET /grant for the chain and administrators, and org owners changing an org agent's grant (the Tenant's role).
 - Next: POST/GET /agents (the directory id block, a first token, budget), then the tree body.
+- 2026-12-14 (plat-retire): auth-agents-1 and auth-stream-2 are merged. auth-stream-2 tests a Tenant that resends, and an undelivered change tells the owner the agent is paused (repo answers `grant-pending`, per architect 3ad4db8d).
+- Proposed `proposal/plat-retire/auth-agents-2` (d9366c104): owned agents. An owner's OwnedAgent table holds names (unique in any case among the live), with AgentIds: the current id block and a kept live count. POST /agents (person self only) holds the name, constructs the agent with its grant, and issues its first token. A held row is finished by a retry. GET /agents pages by name, and GET /agents/:name resolves. auth depends on @githost/directory. The workerd world applies the directory's migrations (readD1Migrations in vitest.config.ts) and seeds people and organizations.
+- Proposed `proposal/plat-retire/auth-public-admin` (124d9400b), stacked on it: PublicView carries siteAdmin, at plat-fetch's ask.
+- Owed on agents:
+  - organization owners creating agents (the Tenant's role);
+  - agents creating child agents (the creator's grant and allotment, POST /tree/children);
+  - session, usage and budget in the list;
+  - grant-version bumps on revoking or rotating an agent's token;
+  - GET /grant for the chain and administrators.
+- Next: the tree aspect (GET /tree's body).
