@@ -1,10 +1,11 @@
 // seed-mirror.ts <workdir>: make today's githost main hold the web port's stand-in fixture
 // (apps/web/test/mock/repo.ts and auth-worker.ts in the port), so main and the port can be compared
 // page for page. Standalone (node built-ins only); the calls are scripts/seed-demo.ts's.
-//   BASE=http://127.0.0.1:8911 ACCEPTANCE_TOKEN=… node seed-mirror.ts [--inbox] [--org] <workdir>
+//   BASE=http://127.0.0.1:8911 ACCEPTANCE_TOKEN=… node seed-mirror.ts [--inbox] [--org] [--runners] <workdir>
 // Writes <workdir>/seed.json: { base, human, token, agents: [{ name, token }], repos: { atlas, "empty-repo" } },
 // with --inbox or --org, others: [{ name: "grace", token }] (and hopper's with --org), with --inbox,
-// threads: { pull, mention } (the ids of ada's two threads), and with --org, org: { login, agents, teams }.
+// threads: { pull, mention } (the ids of ada's two threads), with --org, org: { login, agents, teams },
+// and with --runners, runners: { mine, org } (laptop's and rack's ids).
 //
 // What it makes: ada (a human site administrator, "Ada Lovelace", bio "Writes the first programs."),
 // her agent builder-1, and acceptance/atlas ("A CSV toolkit written by agents.") with branches main,
@@ -72,18 +73,39 @@
 // - Ids: the fixture's accounts (101–103, scout 2^40+1) aren't main's.
 // - hopper's invitation is made on the real clock (it lasts 7 days on main; see below), so it is
 //   pending for a week after seeding, not forever as the fixture's is: reseed after that.
+//
+// --runners (implies --org): the fixture's two runners (repo.ts RunnerQueueDomain, auth-worker.ts
+// runner()), for /settings/runners[/<id>] and /orgs/acceptance/settings/runners[/<id>]: ada's
+// "laptop" and acceptance's "rack", each kind local, capacity 4, registered by ada at now-900h
+// (2026-11-02; with --runners ada owns acceptance from now-901h, not now-720h, so she can).
+// Each, through main's runner protocol: a start at now-5h, its first lease let lapse and taken
+// again (2 tries), failed "claude: not logged in on this machine"; a start at now-2h, acked ok, so
+// its session runs since now-2h; one report at now-1h (that session running, its agent's folder
+// 3 MiB, 120 GB free disk). main keeps the last report (runner-queue-sql.ts reconcile: seen_at,
+// disk_free, folders), so no runner process is left running. seed.json: runners: { mine, org },
+// main's ids (16 hex digits) where the fixture's are r1 and r2.
+// Not mirrored:
+// - laptop's agent: the fixture runs acceptance/scout's session on both runners, but on main an
+//   agent runs only on its owner's runners and has at most one live session. rack runs scout's;
+//   laptop runs ada's own agent builder-1's (session, folder and both jobs), the same story.
+// - The failed job finishes at now-5h+3min (after its lapsed lease); the fixture's at now-5h.
+// - Online: main says online when the last report is under 3 minutes old by the web's own clock,
+//   so a report at now-1h reads offline, "reported" a date, as the fixture's (at now-1h) does.
+// - Ids: sessions, jobs and runners have main's ids (the fixture's s0/s1, j1/j2, r1/r2).
+// - Session native ids: the fixture's is null; main's ack leaves it null too when none is given.
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ARGS = process.argv.slice(2),
   INBOX = ARGS.includes("--inbox"),
-  ORG = ARGS.includes("--org");
+  RUNNERS = ARGS.includes("--runners"),
+  ORG = RUNNERS || ARGS.includes("--org");
 const BASE = process.env.BASE ?? "",
   ADMIN = process.env.ACCEPTANCE_TOKEN ?? "",
   WORK = ARGS.find((a) => !a.startsWith("--")) ?? "";
 if (BASE === "" || ADMIN === "" || WORK === "")
-  throw new Error("usage: BASE=… ACCEPTANCE_TOKEN=… node seed-mirror.ts [--inbox] [--org] <workdir>");
+  throw new Error("usage: BASE=… ACCEPTANCE_TOKEN=… node seed-mirror.ts [--inbox] [--org] [--runners] <workdir>");
 
 interface Who {
   name: string;
@@ -297,7 +319,8 @@ const TEAMS: [string, string, string[]][] = [
 ];
 let scout: { login: string } | undefined;
 if (ORG && grace !== undefined && hopper !== undefined) {
-  await clock(24 * 30);
+  // --runners: she owns it before she registers its runner, rack (now-900h).
+  await clock(RUNNERS ? 901 : 24 * 30);
   // ada: invited by a site administrator to own it (the built-in org has no owner), accepts.
   await api("PUT", `${O}/memberships/ada`, { role: "admin" });
   await api("PATCH", "/api/v3/user/memberships/orgs/acceptance", { state: "active" }, ada.token);
@@ -316,6 +339,52 @@ if (ORG && grace !== undefined && hopper !== undefined) {
     if (t.slug !== slug) throw new Error(`team ${name}: slug ${t.slug}, not ${slug}`);
     for (const who of members) await api("PUT", `${O}/teams/${slug}/memberships/${who}`, {}, ada.token);
   }
+}
+
+// --- Runners (--runners) ------------------------------------------------------------------------
+// Each played through main's runner protocol (docs/api/runners.md), as scripts/seed-runners.ts does.
+// Before the Inbox, so whatever a session tells ada is marked done there with --inbox.
+interface RunnerJob {
+  id: string;
+}
+let runners: { mine: string; org: string } | undefined;
+if (RUNNERS && scout !== undefined) {
+  /** A runner registered at now-900h, with the fixture's two start jobs and a report at now-1h. */
+  const runner = async (at: string, name: string, agent: string): Promise<string> => {
+    await clock(900);
+    const r = await api<{ id: string; token: string }>("POST", `${at}/runners`, { name, capacity: 4 }, ada.token);
+    const R = <T>(path: string, body: unknown) => api<T>("POST", `/api/runner${path}`, body, r.token);
+    const sessions = `/api/v3/users/${encodeURIComponent(agent)}/sessions`;
+    const take = async () => {
+      const { job } = await R<{ job: RunnerJob | null }>("/jobs/take", { wait: 0 });
+      if (job === null) throw new Error(`${name}: no job to take`);
+      return job;
+    };
+    // j1 (now-5h): a start taken twice (its first lease lapsed) that failed.
+    await clock(5);
+    await api("POST", sessions, { runner: r.id }, ada.token);
+    await take();
+    await clock(5 - 3 / 60); // past the two-minute lease
+    const j1 = await take();
+    await R(`/jobs/${j1.id}/ack`, { ok: false, error: "claude: not logged in on this machine" });
+    // j2 (now-2h): a start that succeeded; the session runs.
+    await clock(2);
+    const s = await api("POST", sessions, { runner: r.id }, ada.token);
+    const j2 = await take();
+    await R(`/jobs/${j2.id}/ack`, { ok: true });
+    // Its one report (now-1h): stored, so the pages read it with no process running.
+    await clock(1);
+    await R("/report", {
+      sessions: [{ session: String(s.id), agent, state: "running" }],
+      folders: [{ agent, bytes: 3 * 2 ** 20 }],
+      disk_free: 120e9,
+    });
+    return r.id;
+  };
+  runners = {
+    mine: await runner("/api/v3/user", "laptop", builder.name),
+    org: await runner(O, "rack", scout.login),
+  };
 }
 
 // --- ada's Inbox (--inbox) ------------------------------------------------------------------------
@@ -385,6 +454,7 @@ writeFileSync(
         : {}),
       repos: { atlas: `${BASE}/atlas.git`, "empty-repo": `${BASE}/empty-repo.git` },
       ...(threads !== undefined ? { threads } : {}),
+      ...(runners !== undefined ? { runners } : {}),
       ...(scout !== undefined
         ? {
             org: {
@@ -401,3 +471,4 @@ writeFileSync(
 );
 console.log("seeded ada, builder-1, atlas: pulls #1 merged, #2 mergeable, #3 conflicting; issues #4 closed, #5 open");
 if (scout !== undefined) console.log(`seeded acceptance: ada (owner), grace, ${scout.login}; hopper invited; teams core, reviewers`);
+if (runners !== undefined) console.log(`seeded runners: laptop ${runners.mine} (ada's), rack ${runners.org} (acceptance's)`);
