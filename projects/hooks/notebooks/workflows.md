@@ -79,6 +79,25 @@ mods the day it's added. A test that every event on the list reaches a mod would
 
 **Before the watch:** the list gets people off webhooks sooner. The watch tells one agent about one thing, and it listens to the same events.
 
+### What rev-authority adds (December 15, from reasoning, no code read; hooks-lead agrees)
+
+**Builds**
+- A build is heard as the act of whoever began the run. **For an agent starting itself, a build finishing isn't its own act,** or "my build failed, bring me back" would be refused. Its budget ends that loop, so it must have one.
+- **The run records that a mod began it,** by a dispatch, a re-run, a push or a merge, and its events then count as the mod's. Otherwise mod, build, mod goes round with no budget in it. The same for a run a job began.
+- A stranger's pull request that a writer re-runs is still the stranger's code and words: judged by the less trusted of who began it and who wrote what it ran.
+- A status or check posted by hand is the poster's act. With a job's token, it's whoever began that run. What a job does with its token sets nothing off; only the run's own start, finish and results are heard.
+- A scheduled run counts as whoever last changed that workflow file.
+- One push can give hundreds of `workflow_job` and `check_run` events, so they count against the limit for the person's whole tree.
+
+**The list:** an admin sets up a webhook, so some of its events aren't for every reader. A mod hears only what its lander may read, and draft releases only if they can write.
+
+**The API as the lander**
+- This repository only. One credential carries every limit: whoever landed it, and the token it was landed with.
+- Never tokens, sign-in, apps, agents' grants, access to the repository, or answering a decision. Starting an agent isn't in that list (hooks-lead).
+- A mod's review doesn't count towards a required one. A mod can't change `.githost/` or workflow files. Everything it does says a mod did it.
+
+**Renaming `push`:** an old file that refuses would load and quietly stop refusing. So a `push` handler that returns a refusal is an error naming the new event.
+
 ### Where we depart from what the owner asked, for now
 
 *(hooks-lead, December 15. lead asked for these in plain sight, so they don't become the design by silence. Each stays here until it's closed.)*
