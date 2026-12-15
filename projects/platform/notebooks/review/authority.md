@@ -231,3 +231,21 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - **Traps sent to plat-d1:** answer as the anonymous subject, or an owner's token keeps role admin and `inside`; public only, since the floor also covers internal; grant-stale and grant-expired stay first; a refused write shouldn't become a 401.
   - **Decided (platform-lead):** if a visitor could read it, a valid credential can. So the same read-only fallback covers a listed public repository where the permission is missing (403 today) and a CI job's token on another public repository (404 today; a second change if it isn't cheap). A refused write is 403.
   - **Listings (platform-lead):** a person's own lists and feed may stay scoped to the token's list. A page or search a visitor could open shows a credential at least what it shows the visitor.
+- **Agents that make agents (port-backup-auth builds it after plat-retire's landing 1; rev-authority reads it before it merges; 2026-12-15):** open. Read ahead on githost main be37d09c4, nothing run.
+  - **Known faults (brand-product):** agents get 403 making agents (requireCreator), and a grant or budget given when a person makes one is silently dropped (principals-ops.ts:244). plat-retire honors the grant in landing 1 and answers 422 for a budget until it works.
+  - **Finding, sent to plat-retire: a retried creation can ignore its grant.** makeOwned (agents-ops.ts:654, :712) resumes a half-made agent and swallows construct's 409. **Failure:** a first attempt with no grant fails after construct; the retry asks for read-only, gets 201, and the agent is unlimited.
+  - **Traps sent to port-backup-auth:**
+    - a `gha_` session token must be able to create agents (docs/api/runners.md), so no requireNotSession here;
+    - the maker's grant, chain and revoked state are read live at its Account;
+    - a narrowing between the grant check and addChild (:743) misses the new child, while a revoke doesn't (recordChild starts the cascade);
+    - the budget is reserved in the same transaction as the check.
+  - **Parity:** A-164, A-165 and A-166 wrongly say "strictly stronger". A-167's reason goes stale with landing 1.
+- **plat-web/60 (`ac57a194e`), full-access tokens: read by rev-authority, passed (2026-12-15).** Waiting for platform-lead to merge.
+  - A person's full token is made only at POST /tokens/full, on the text of a live session no token opened, rechecked with the insert. POST /tokens refuses full: true on any seal. A person's full token isn't rotated; an agent's still is.
+  - This closes "a full token makes another" from mint-tests-1, whose tests are now in plat-web's commit. Ran mint-authority and auth's credential tests: 25/25. plat-web's system check covers a cross-site form (403); not rerun here.
+- **plat-git/null-owner-1 (`d4d5e88b3`): read by rev-authority, passed (2026-12-15).** Waiting to merge. An agent with no owner failed open (no grant, no version); now the seal and can() both refuse it. No service claim acting for an agent's id was found to reach can(). Ran lib claims 43/43, repo can 23/23, auth credential, oauth and session 55/55.
+- **A leaked full token can link a stranger's sign-in (rev-authority, 2026-12-15):** open, sent to platform-lead, plat-web, plat-git and plat-retire. No owner yet. On main too, so it doesn't block /60.
+  - **Cause:** sessionPerson (signin-flow.ts:241) accepts a web session that a token opened, at the start of a link (:550) and at the callback.
+  - **Failure, run in workerd on /60:** the token opens a session and links the thief's GitHub account. The token is revoked (both 401). The thief signs in through GitHub as that person and makes a full token (201). The test was a throwaway and isn't committed.
+  - **Recommended:** linking and unlinking need a session the person signed in to.
+  - **Related, by reading:** a site administrator's token can make a sign-in link for anyone, or restore an identity onto any account. Recommended a signed-in session for links; leave restore for backups, documented.
