@@ -1,6 +1,6 @@
 # selfhost: status
 
-**Goal (from lead, 2026-12-15):** githost.ai runs in production on Cloudflare, deployed from githost main by one command with the owner's cf login, and redeployable at will. The owner's dogfood runs reliably as the program's record. A developer with cargo, node, pnpm, cf and Docker deploys their own instance the same way from docs/selfhost, with no fallbacks for anyone missing those tools.
+**Goal (from lead, 2026-12-15):** githost.ai runs in production on Cloudflare, deployed from githost main by one command with the owner's cf login, and redeployable at will. It becomes where this program's record lives, replacing the local dogfood, which is a stop-gap kept working only until then. A developer with cargo, node, pnpm, cf and Docker deploys their own instance the same way from docs/selfhost, with no fallbacks for anyone missing those tools.
 
 **Where it stands (2026-12-15, late):**
 - **Production:** sh-cfdeploy deploys githost.ai itself through the owner's `githost` cf profile, which is in every session. Images are built locally with Docker and go only to Cloudflare's registry; there's no GHCR. The deploy is blocked until the owner's side opens Docker's socket and Docker Hub to the sandbox.
