@@ -178,7 +178,10 @@ declared, for when a tool returns rendered HTML, which views may.
 
 ## Status: the shell (2026-12-14)
 
-`proposal/plat-record/mcp-1` at 3b781796b, three commits on project/platform bfab6ff4f. Not landed.
+`proposal/plat-record/mcp-2` at 4a03f2805, five commits on project/platform c62155327, proposed. It's mcp-1
+rebased, plus lib's `client-ip` and mcp's adoption of lib-3: `forget`, lib's HttpError, and lib's runtime
+and runtime-modules types. On the rebased tree, root typecheck, lint, fmt:check, check:workers (36/36), the
+sources check ([]), mcp's 38 tests and lib's 116 Node and 10 workerd tests are all clean.
 
 - **Built:** POST /mcp (2026-07-28 with `=?base64?` headers, and three 2025 versions; GET and DELETE answer
   405 with `Allow: POST`); refusals for batches, non-JSON, bodies over 4 MiB, Origin and Host;
@@ -214,11 +217,9 @@ declared, for when a tool returns rendered HTML, which views may.
   client side. ack_delivery takes Inbox's delivery id format (`[A-Za-z0-9_-]{1,64}`), not 16 hex. repos
   clamps `limit` to 100, and `after` carries reads' opaque cursor. Descriptions and schemas are unchanged.
 - **Domain refusals become tool errors** (`isError` results), 5xx and non-stale 401 included. Only a
-  second grant-stale is a JSON-RPC error. Repo's clients throw repo's own HttpError class, so mcp matches
-  errors by name and status, not by instanceof.
-- **lib's seal cache has no forget.** mcp deletes from `cache.entries`. A `forgetCached` in lib would be
-  cleaner.
-- **addressKey** (IPv4 whole, IPv6 /64) is copied from web's identity.ts. It belongs in lib.
+  second grant-stale is a JSON-RPC error. Errors are lib's HttpError, now that repo's clients are on lib.
+- **addressKey** (IPv4 whole, IPv6 /64) is now lib's `client-ip`. web's identity.ts still has its own copy,
+  for plat-web to switch.
 - **The views build** runs from cloudflare.config.ts and vitest.config.ts. scripts/system.ts is untouched.
 - **SessionDomain has no actor queue**, because it has no async work. The session id is in the POST body
   and checked against `ctx.id.name`.
