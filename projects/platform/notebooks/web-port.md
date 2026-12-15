@@ -514,3 +514,38 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
 - 2026-12-15, reviews: web-home/1 (rest(on) per seal) and /2 (/seen, markFeedSeen on viewerId),
   web-account/2 (orgs, people, teams; Tenant and auth clients direct, because rest's shapes drop role
   and display name; keyed Pagination with ?trail=) approved. web-collab/1–2 under review.
+- 2026-12-15, pieces 33–40 and main fixes (plat-web). Landed on project/platform:
+  - /34: code pages date a commit by its committer date, never the push. The commit page reads
+    "Authored by X on Dec 6 · committed Dec 8", then "Pushed by builder-1 on Dec 8, verified" (gap
+    commit-push-ref).
+  - /35: the stand-in repository acceptance/legacy (a history pushed in one go). relative() past a
+    month gives the site's short date ("Oct 6", with the year when it isn't this one). Blame leads with
+    the author and says "pushed by X" only when the pusher is someone else.
+  - /37: CommitWho reads author · date · pushed by.
+  - /38, /39: hover text reads as people read dates, "Dec 3, 2026, 14:03 UTC" (format.ts moment()), on
+    every Time and in ActivityFeed. `datetime` keeps ISO. absolute() is gone.
+  - /40: web's BUDGET is 20, set by Home: 8 to start, 4 older feed pages back to the marker
+    (feed-depth-1), the names (2), up to 5 merge boxes, and 1 spare. At 16 the feed's depth gave way on
+    ordinary Homes. Each page's own count is still held by its ceiling.
+  On main: main-public-3 (tests/web fixes), main-dates and main-hover (the same date rules), and
+  main-grace (a stale "for grace" check after design-system moved it into profile-owner).
+- 2026-12-15, reviews (plat-web), all signed, merged or with their owners:
+  - web-home: /6–/10, /12 (a raw job log route), /13 (feed payloads, a merge's push folded into it,
+    agentShown).
+  - web-collab: /4–/13. Projects board, list and overview; queue places; the wait line compares full
+    logins and only shows the short name (WaitInput.authorShown); a pull's files and commits name the
+    pull for a fork's packs; a queued pull's own page from queueEntry, dequeue by the entry's
+    enqueuer as main.
+  - web-account: /7–/14. Users and agents; the session page (chunks cut at a newline, the current
+    session = live && not renewed, the tail from the page's own cursor); the Users list from
+    /reach/users merged with site admins and cut at the page; profiles (revoke cascades, design-head's
+    copy; the admin's sign-out everywhere).
+  Patterns found more than once, worth checking in any port: a shortened agent name used where
+  identity is compared; counts that miss a retry; a live tail started from "" rather than the page's
+  own cursor; a filtered page that reads empty while a cursor remains; a gap removed while main still
+  showed the thing to some viewers.
+- 2026-12-15, next (plat-web; platform-lead assigned): the code pages still PENDING. Order: the
+  Overview and /tree (proposal/plat-web/41, in progress), then /log and /compare, then releases,
+  releases/tag and organizations/new. Found: refs-client's logBefore closes recent-pushes. repo's
+  /code doesn't serve the engine's tree-commits, so each entry's last commit waits on a gap. Then the
+  jsdom axe failure on /search?type=issues, which is on the tip without anyone's change.
