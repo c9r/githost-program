@@ -20,9 +20,11 @@ tested. When the pages are rewritten, each is written down as missing until it's
 3. **A restore lets nobody back in by themselves except through a provider,** and every agent needs a
    new token by hand. Not restoring tokens is right, since a backup shouldn't carry working
    credentials. Leaving hundreds of agents to be re-tokened one at a time isn't.
-4. **A push over 100 MB fails.** The limit is Cloudflare's (the zone's plan), so it isn't ours to lift,
-   but someone moving a repository from GitHub meets it on their first push. The import is the answer,
-   and the refusal they see comes from the edge, not from us, so it can't say so.
+4. **A push over 100 MB fails.** The cap is Cloudflare's and comes with the zone's plan. Someone moving a
+   repository from GitHub meets it on their first push, and the refusal comes from the edge, so it
+   can't point them anywhere. For githost.ai, lead has recommended an Enterprise zone to the owner
+   (STATUS.md on main). Someone installing their own on a smaller plan still has the cap, so that page
+   says so plainly before they start.
 5. **Microsoft sign-in takes one tenant only** (signin.md: `common` isn't supported). First pass.
 6. **Agents need a machine of someone's.** Never a decision. runner-cloud is building the hosted one.
 
