@@ -40,6 +40,7 @@ const DAYS = [
   ["weeks", "Three weeks on"],
   ["budget", "What it costs"],
   ["agents", "Agents"],
+  ["answer", "Answering"],
 ] as const;
 const page = (file: string, title: string, main: string, script = "") => {
   writeFileSync(
@@ -210,7 +211,7 @@ i.addEventListener("change",()=>{const was=r.dataset.was;if(i.value===was)return
 const u=document.createElement("button");u.className="btn quiet";u.textContent="Undo";u.onclick=()=>{i.value=was;r.dataset.was=was;show();say.textContent="";i.focus()};say.append(u)});}`);
 
 /* ---- Agents: what each is up to. Those with something open for you, then the newest word. */
-interface Row { who: string; when: string; says?: string; did?: string; card?: string; open?: [string, string]; reach: string; spend?: number }
+interface Row { who: string; when: string; says?: string; did?: string; card?: string; open?: [string, string]; reach: string; spend?: number; assumes?: [string, string]; under?: string }
 /** The numbers on "What it costs"; a lead's bar is its project's. No budget, no bar. */
 const agentMoney = (r: Row): string => {
   const own = MONEY.find(([l]) => l === r.who);
@@ -218,16 +219,22 @@ const agentMoney = (r: Row): string => {
   if (total > 0) return `<a class="ag-b" href="budget.html">$${spent} of $${total} spent${money(spent, given, total)}</a>`;
   return spent > 0 ? `<span class="ag-b">$${spent} spent</span>` : "";
 };
+/** Answering an assumption where it's shown: a plain form that opens in place. `to` hears it. */
+const answer = (to: string, open = false, text = "") => `<details class="ans"${open ? " open" : ""}><summary><span class="ans-o">Tell ${to}</span><span class="ans-c">What you know</span></summary>
+<form onsubmit="return false"><textarea rows="1" maxlength="500" aria-label="What you know">${text}</textarea><button class="btn primary">Tell ${to}</button></form></details>`;
+/** What's being assumed, and under it either the way to answer or what was answered. */
+const belief = (words: string, under: string, basis = "") => `<div class="bel"><p class="bel-k">Assuming</p><p class="bel-w">${under.includes("bel-a") ? words : guess(words)}</p>${basis === "" ? "" : `<p class="bel-b">${basis}</p>`}${under}</div>`;
+const answered = (words: string, when: string, after: string) => `<div class="bel-a"><div class="reply">${mark("ines", 24)}<p>${words}<span class="bel-s">${when}</span></p></div>${after}</div>`;
 const agentRow = (r: Row) => `<article class="ag">${mark(r.who, 36)}<div class="ag-m"><p class="ag-n"><a href="#"><b>${short(r.who)}</b></a> <span>${r.when}</span></p>
-${r.says ? `<p class="words">${r.says}</p>` : ""}${r.open ? `<p class="ag-o"><a href="#">${r.open[1]}</a><span>${r.open[0]}</span></p>` : ""}
+${r.says ? `<p class="words">${r.says}</p>` : ""}${r.assumes ? belief(r.assumes[0], r.under ?? answer(short(r.who)), r.assumes[1]) : ""}${r.open ? `<p class="ag-o"><a href="#">${r.open[1]}</a><span>${r.open[0]}</span></p>` : ""}
 ${r.card || r.did ? `<p class="meta">${[r.card ? `On <a href="#">${r.card}</a>` : "", r.did ?? ""].filter((x) => x !== "").join(" · ")}</p>` : ""}</div><div class="ag-r">${agentMoney(r)}<p>${r.reach}</p></div></article>`;
 const OPEN: Row[] = [
-  { who: "ines/builder-7", when: "2 hours ago", says: `Taking the old API out, on a branch. ${guess("Nobody outside uses it")}; I only checked our own code.`, open: ["A question for you", "Does anyone outside still use the old API?"], card: "#14", did: "pushed to remove-old-api 10 minutes ago", reach: "Writes to 1 repository" },
+  { who: "ines/builder-7", when: "2 hours ago", says: "Taking the old API out, on a branch. I only checked our own code, so I’ve asked you about the rest.", open: ["A question for you", "Does anyone outside still use the old API?"], card: "#14", did: "pushed to remove-old-api 10 minutes ago", reach: "Writes to 1 repository" },
   { who: "ines/builder-9", when: "50 minutes ago", says: "List search is ready. It takes a thousand addresses in about nine seconds.", open: ["Ready for your review", "Search a whole list of addresses at once"], card: "#9", reach: "Writes to 2 repositories" },
 ];
 const REST: Row[] = [
   { who: "ines/planner", when: "20 minutes ago", says: "Dropping our own postcode index. The public one covers everywhere we deliver.", card: "#11", reach: "Administers 3 repositories, writes to 12" },
-  { who: "ines/scout", when: "6 hours ago", says: "Writing the guide to moving off the old API.", card: "#14", did: "pushed to main 5 hours ago", reach: "Writes to 1 repository, reads 4" },
+  { who: "ines/scout", when: "6 hours ago", says: "Writing the guide to moving off the old API.", assumes: ["The old one stays up until people have read it.", ""], card: "#14", did: "pushed to main 5 hours ago", reach: "Writes to 1 repository, reads 4" },
   { who: "ines/builder-5", when: "Yesterday", says: "Making Japanese addresses read the way people there write them.", card: "#21", did: "merged “A new invoice layout” 3 hours ago", reach: "Writes to 2 repositories" },
   { who: "ines/old-indexer", when: "", did: "Pushed to main 3 days ago", reach: "Writes to 6 repositories", spend: 6 },
   { who: "rhea/ledger", when: "", did: "Commented on “Totals a cent off” an hour ago", reach: "Reads 1 repository" },
@@ -237,6 +244,19 @@ page("agents", "Agents", `
 <section><h2>Ready for you</h2><div class="sheet rows">${OPEN.map(agentRow).join("")}</div></section>
 <section><h2>Everyone else</h2><div class="sheet rows">${REST.map(agentRow).join("")}</div></section>
 <p class="ag-end"><a href="thursday.html">Where the work stands</a>, in the order you put it.</p>`);
+
+/* ---- Answering an assumption: one row, in each state it can be in. The same piece goes on the Agents page, where the work stands, and above the merge button. */
+const SCOUT: Row = { who: "ines/scout", when: "6 hours ago", says: "Writing the guide to moving off the old API.", assumes: ["The old one stays up until people have read it.", ""], card: "#14", did: "pushed to main 5 hours ago", reach: "Writes to 1 repository, reads 4" };
+const WORD = "It goes on Monday, whether they’ve read it or not.";
+const heard = (who: string, words: string) => `<div class="reply">${mark(who, 24)}<p><b>${short(who)}</b> ${words}</p></div>`;
+const state = (h: string, why: string, under: string) => `<section><h2>${h}</h2><p class="cap">${why}</p><div class="sheet rows">${agentRow({ ...SCOUT, under })}</div></section>`;
+page("answer", "Answering an assumption", `
+<header class="top"><h1>Answering an assumption</h1><p class="lede">Put it right where you read it.</p></header>
+${state("Before", "One quiet button, with the name of who hears it.", answer("scout"))}
+${state("Open", "One sentence is enough, and the box grows. Press the label to close it.", answer("scout", true, WORD))}
+${state("Just sent", "The dotted line goes: somebody has checked.", answered(WORD, "Just now · <a href=\"#\">Change it</a>", '<p class="bel-s">scout hasn’t read it yet.</p>'))}
+${state("Heard", "Anyone else whose work rests on it answers here too.", answered(WORD, "20 minutes ago · <a href=\"#\">Change it</a>", `${heard("ines/scout", "Then the guide goes out on Friday. I’ve cut the part about moving slowly.")}<p class="bel-s">builder-7 has heard too. <a href="#">Everyone who was told</a></p>`))}
+${state("scout isn’t running", "It’s kept, and it’s there when scout starts.", answered(WORD, "2 hours ago · <a href=\"#\">Change it</a>", '<p class="bel-s">scout isn’t running. It reads this first when it starts.</p>'))}`);
 
 /* ---- The front page's "Go away. They'll keep going.": today's githost, in the words of brand-product's trial */
 const when = (t: string, body: string) => `<li><p class="when">${t}</p>${body}</li>`;

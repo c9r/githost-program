@@ -177,6 +177,15 @@ summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
 .ag-n{font-size:var(--text-meta);color:var(--fg-muted);line-height:1.4}.ag-n b{font-weight:600;font-size:var(--text-sm);color:var(--fg-default);margin-right:.25rem}.ag-n a{text-decoration:none}
 .ag .words{margin-top:.125rem}
 .ag .meta a{color:inherit}
+/* An assumption and its answer: set in from the agent's sentence by a rule, so whose words are whose stays plain. */
+.bel{margin:.625rem 0 .75rem;padding-left:.75rem;border-left:2px solid var(--border-default)}.bel p{margin:0}
+.bel-k,.bel-s{font-size:var(--text-meta);color:var(--fg-muted);line-height:1.4}.bel-w{line-height:1.5}
+.bel-a{margin-top:.5rem}.bel-a .reply{margin-top:.5rem;gap:.5rem}.bel-a .reply p{padding-top:.125rem}.reply .bel-s{display:block}.bel-a>.bel-s{margin:.375rem 0 0 2rem}
+.bel-s a{color:inherit}
+.ans summary{display:inline-flex;align-items:center;min-height:2rem;cursor:pointer;list-style:none;font-weight:500;font-size:var(--text-sm);color:var(--fg-accent)}.ans summary::-webkit-details-marker{display:none}
+.ans[open]{display:flex;flex-direction:column}.ans-c,.ans[open] .ans-o{display:none}.ans[open] .ans-c{display:inline;color:var(--fg-muted)}
+.ans form{display:flex;gap:.5rem;align-items:flex-end;margin-top:.125rem}.ans textarea{font-size:var(--text-md);color:var(--fg-default)}
+@media (max-width:39.99rem){.ans form{flex-direction:column;align-items:stretch}.ans textarea{flex:none;width:100%}.ans .btn{align-self:flex-start}}
 .ag-o{display:flex;flex-direction:column;margin-top:.75rem;padding:.625rem .75rem;border-radius:var(--radius-control);background:var(--bg-subtle);line-height:1.4}
 .ag-o a{font-weight:500}.ag-o span{order:-1;font-size:var(--text-meta);color:var(--fg-muted)}
 .ag-r{flex:none;width:9.5rem;font-size:var(--text-meta);color:var(--fg-muted);line-height:1.4}.ag-r p{margin:0}
