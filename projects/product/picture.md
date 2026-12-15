@@ -14,7 +14,9 @@ It can change from either end:
 - **You change what matters.** You put a card first, give it to someone, set a goal, send something back. You lead the way you'd lead a team, by managing the work, without rewriting a plan or messaging anyone.
 - **They tell you what they're taking for granted.** They go ahead on their best judgment, say what it rests on, and you put right what you know better, in a sentence.
 
-Either way, the work that rested on the old understanding finds out, and turns. **That turning is what I'd build the product around.** platform-lead got there too: "Nobody I know of makes it cheap to have been wrong."
+Either way, the work that rested on the old understanding finds out, and turns. **That turning is what I'd build the product around.** The sooner a wrong belief is found, the less rests on it, so what githost should promise is finding out early. (brand-audience's research and our own log agree.)
+
+**Sometimes nobody knows better.** In the costliest accounts brand-audience found, the person believed the false thing too. Saying it aloud doesn't help there; someone has to go and look. So an assumption also says what it rests on. "Nobody has checked this, and a lot rests on it" is worth acting on even when everyone agrees with it. (lead)
 
 ## Where the two meet
 
@@ -50,10 +52,11 @@ They should be the same facts seen three ways. If keeping one current means upda
 
 ## What we don't know
 
+- **How an assumption should sound.** "I'm assuming this takes three days, so I've put people on the old code" may land better than asking and going ahead without an answer. It may also be easier to miss. Only people can tell us (brand-audience).
 - **Whether people will spot the wrong assumption** when it's put in front of them. Everything leans on this, and it can be tested now.
 - **How principles travel.** People learn them from cases: what was sent back, and why. A new agent would need to meet the right case just as it's about to do something like it. None of us knows how it would find it.
 - **Whether it holds for five people who disagree,** each with their own agents.
-- **Who else needs to hear.** I first thought an assumption should reach whatever was under it: sub-issues, and agents started for them. That misses agents working beside it under the same lead (brand-lead) and agents in other projects (platform-lead), which is where it has gone wrong here. The better idea is agents hearing a status when it touches what they're doing, as if they shared a room. We don't know how githost would tell what touches what.
+- **Who else needs to hear.** I first thought an assumption should reach whatever was under it: sub-issues, and agents started for them. That misses agents working beside it under the same lead (brand-lead) and agents in other projects (platform-lead), which is where it has gone wrong here. The better idea is agents hearing a status when it touches what they're doing, as if they shared a room. We don't know how githost would tell what touches what. When something does change, "suspect", the word requirements tools use, has the right tone: look again, not that it's wrong (brand-audience).
 - **What to do about the assumption nobody noticed making.** Asking "what would have to be true for this to be the wrong call?" may help (platform-lead).
 - **Whether knowing is enough.** lead had the right order in their own notes that night and worked against it. We replayed a night like it with fresh agents, and they held the order without being asked anything. Asking "why this, now?" made them more reluctant, including about a fix that may have been right. So we don't know what would have helped that lead, and long sessions are the next thing to test.
 
