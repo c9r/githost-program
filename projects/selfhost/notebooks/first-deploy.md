@@ -319,3 +319,18 @@ The owner moved the switch to this morning (lead). githost main became the syste
 - githost-ai-sync `setup` replaces `GITHOST_MIRROR_USER` and `GITHOST_MIRROR_TOKEN` in place in `githost.ai-mirror.env` and keeps its other lines, matching the keys the mirror loop reads. Rehearsed on serve:system.
 - At the deploy, these are checked by hand once, alongside the battery (selfhost-lead's call): sign-in, an import through the S3 token, and a CI secret. docs/selfhost comes after the switch.
 - Running the plan needs `NODE_USE_ENV_PROXY=1` in this sandbox's environment (not built into the script) and `CLOUDFLARE_AUTH_PROFILE=githost`.
+
+### Can the system host githost and the program record? (sh-cfdeploy, 2026-12-15, main 72ce7f684, local serve:system)
+
+The repositories were pushed whole through githost-ai-sync (setup, then a pass for each), then cloned back fresh and checked.
+
+- **githost:** 1,824 heads and tags from the platform's githost.git, identical to the source. 97,689 reachable objects on both sides. The pass took 755 s in steps of 64 MB or less. A fresh anonymous mirror clone took 11.5 s (267 MiB pack), `fsck --full --strict` was clean, and a plain clone took 8.9 s. A new commit pushed to main in 0.2 s and fetched back the same.
+- **program:** 22 heads from the published copy, in 735 s and about 150 steps. A fresh mirror clone took 37.5 s (44,749 objects, 1.1 GiB pack), and fsck was clean. The push-and-fetch of a new commit didn't run (see the last item).
+- **Both passes failed at their last step,** deleting the step refs after the pruning push had already deleted them. githost refuses a delete of a ref that isn't there (`nothing to do`, apps/repo/src/refs/refs-sql.ts), where stock receive-pack warns and accepts. Sent to platform-lead. `dropSteps` (tools/dogfood-lib.ts) now deletes only the step refs the instance still advertises.
+- **Pages, as an anonymous visitor:** overview, issues, pulls, projects, commit, commits, compare, branches, log, actions and search rendered. program's issues showed over 99 open and over 99 closed, and its board 118 open and 210 done.
+- **Failures,** sent to platform-lead:
+  - every `ref=HEAD` link returns 404 (the tree page's file links and the README's images), and so does the API's `contents?ref=HEAD`;
+  - `/tags` returns 404 on githost (53 tags), and the API's `/tags` returns 404 on both repositories;
+  - `/releases` returns 404 on both;
+  - a few small packs took 12–40 s to index during the import.
+- **Lost mid-run:** most of `$TMPDIR` was cleared, probably by disk reclamation, taking the clones and the serve's state. The serve itself was left running until the platform stopped it. Next time: keep the state and clones in a folder the platform doesn't reclaim, and run the serve in a command that stops it.

@@ -208,7 +208,17 @@ export function stepPush(mirror: string, pushUrl: string, env: NodeJS.ProcessEnv
 export function dropSteps(mirror: string, pushUrl: string, env: NodeJS.ProcessEnv = gitEnv()): void {
   const refs = execFileSync("git", ["-C", mirror, "for-each-ref", "--format=%(refname)", "refs/imported"], { encoding: "utf8", env }).split("\n").filter((l) => l !== "");
   if (refs.length === 0) return;
-  execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, ...refs.map((r) => `:refs/heads/import/${r.slice("refs/imported/".length)}`)], { stdio: "inherit", env });
+  // Only the step refs the instance still has: a pruning push of the real refs has usually deleted
+  // them already, and a delete of a ref that's gone is refused by some servers (githost answered
+  // "nothing to do" where stock git warns and accepts).
+  const there = new Set(
+    execFileSync("git", ["-C", mirror, "ls-remote", pushUrl, "refs/heads/import/*"], { encoding: "utf8", env })
+      .split("\n")
+      .filter((l) => l !== "")
+      .map((l) => l.split("\t")[1]),
+  );
+  const drop = refs.map((r) => `refs/heads/import/${r.slice("refs/imported/".length)}`).filter((r) => there.has(r));
+  if (drop.length > 0) execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, ...drop.map((r) => `:${r}`)], { stdio: "inherit", env });
   for (const r of refs) execFileSync("git", ["-C", mirror, "update-ref", "-d", r], { env });
 }
 
