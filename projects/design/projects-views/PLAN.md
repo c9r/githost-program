@@ -23,7 +23,10 @@ The owner's question: do saved views need storing in git?
 - *Personal views.* "My work" is a shared view whose query says `assignee:@me`, so one file serves everyone. A truly personal look is a bookmarked URL. No per-user storage.
 - *Readers can't save.* GitHub also needs write to save a view. Readers still change and share the URL. Save shows only to those who may push to the file (the board's `columns_editable` rule), and a protected branch gets "Propose" via a pull request, like any file.
 
-**Recommendation.** A view is a URL query, as now. Saving names one in `<issues folder>/views.yaml`, an ordered list (the tabs' order) of `{name, layout, query, fields, group, sort}`, read with the schema in the same Repo read. Column color, description and limit go in `schema.yaml`, because they describe the work's states, not one way of looking at them (GitHub puts limits per view; ours are the program's agreement about the state). This is the owner's call, since it reverses planning's §4; planning-lead and collab-lead are asked for what I'm missing before it goes up.
+**Recommendation.** A view is a URL query, as now. Saving names one in `<issues folder>/views.yaml`, an ordered list (the tabs' order) of `{name, layout, query, fields, group, sort}`, read with the schema in the same Repo read. Column color, description and limit go in `schema.yaml`, because they describe the work's states, not one way of looking at them (GitHub puts limits per view; ours are the program's agreement about the state). This is the owner's call, since it reverses planning's §4; planning has no running lead, so it went to lead. collab-lead agrees and adds three points:
+- Save goes through the board's commit path, credited to whoever saved it, with `base`, so two saves at once get a 409.
+- Query parsing is collab's, following search's grammar.
+- views.yaml and the new keys come on the board read with collab-port.
 
 ## Order, and why
 
