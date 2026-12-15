@@ -2,6 +2,8 @@
 
 *product-head, 2026-12-15, for lead and brand-lead. Read from githost's code and docs at abf7616d9 (project/product, with main's 6fa2a3b18 in it). Nobody has run it.*
 
+**Decided the same day (the owner, through lead): we don't build a bridge.** A runner that reaches into GitHub could be built, but it would split the experience in two, and fixing that experience is the whole point. People may keep their code where they like, and the docs say what works and what doesn't. So the suggestions at the end for a runner that works elsewhere, and for issues that follow a pull request there, are not to be taken up. What's left to do is the docs, once brand-product has tried ines's story.
+
 **The question:** someone's code stays on GitHub, and only their plan, issues and agents are on githost. What works today, and what doesn't?
 
 **Short answer:** it works for an agent you start yourself, with githost's plugin, and which already has its own access to GitHub. It doesn't work for an agent githost starts: that one can't reach GitHub at all.
