@@ -2,7 +2,7 @@
 
 *id-branch, for brand-lead and the owner, 2026-12-11. An exploration beside the stones, not a replacement.*
 
-The owner asked: "What if the icon was an organic branch instead of a symbolic one?" I took that as a real question: draw git's branch as a living thing, the way wood actually grows, not as the node-and-line diagram every git tool uses, and see whether it can be githost's icon.
+The owner asked: "What if the icon was an organic branch instead of a symbolic one?" (#84265) I took that as a real question: draw git's branch as a living thing, the way wood actually grows, not as the node-and-line diagram every git tool uses, and see whether it can be githost's icon.
 
 ![Each branch beside the Lean](boards/04-beside-the-lean.webp)
 
@@ -25,7 +25,7 @@ The owner asked: "What if the icon was an organic branch instead of a symbolic o
 
 ## What I'd recommend
 
-- **Keep the stones as the icon.** In every placement where the owner will meet the icon (the dock, the tab, the header), they're the stronger form, and they were chosen for being "beautiful, simple, symbiotic". The branches are only the first two of those.
+- **Keep the stones as the icon.** In every placement where the owner will meet the icon (the dock, the tab, the header), they're the stronger form, and they were chosen for being "beautiful, simple, symbiotic" (#83060). The branches are only the first two of those.
 - **If the owner wants the branch anyway, carry Rejoin,** and spend the next pass on mass: a stouter stem and a fuller eye, until it holds beside the word as an object rather than a letter.
 - **The branch is better as a drawing language than as a logo.** Growth that parts and rejoins is a beautiful way to draw a repository's history: in the hero, in empty states, in docs illustrations, perhaps in the product's commit graph. There it can be as long and as linear as it likes, which is exactly what it can't be at 16px. That use sits alongside the stones without competing.
 

@@ -20,9 +20,13 @@ Fixed:
 
 Held, with event numbers added:
 - STATUS.md headline (brand-lead's 96bde62d): "stronger", "the right direction" (the owner said "We're moving in the right direction"), the "be" verb (#231331), and "Sounds good re: the tier 1 message." (#231900). The 2026-12-13 approval of "Let your agents…" as "good enough for now" (#169512).
-- STATUS.md: "It works surprisingly well at small sizes" (#225036); "It looks flat and bland without it", the G's inner line (#226036); the baseline: tangent (#141336), "It dips too far" (#142255), "Just use the same as the font." (#142481); "Doesn't work at all" (#113239); N1 working without the serif (#114502); "That seals it" (#134644); the Git mark isn't a cost (#132783, #132807, the owner's side); "I like the curl-g" (#138783); round 1 "there's no identity here" (#79874), servitude (#79890), the domain (#79831); the stones chosen (#83060) and "Dig it" (#84506, on F4 and the world board); the owner's line (#98784).
+- STATUS.md: "It works surprisingly well at small sizes" (#225036); "It looks flat and bland without it", the G's inner line (#226036); the baseline: tangent (#141336), "It dips too far" (#142255), "Just use the same as the font." (#142481); "Doesn't work at all" (#113239); N1 working without the serif (#114502); "That seals it" (#134644); the Git mark isn't a cost (#132783, #132807, the owner's side); "I like the curl-g" (#138783); round 1 "there's no identity here" (#79874), servitude (#79890), the domain (#79831); the stones chosen (#83060) and "Dig it" (#84506; see Ambiguous); the owner's line (#98784).
 - VOICE.md: lowercase is the owner's decision (#247770: "Lowercase is it"), the blue moon and the ghost (#247770, #247856); git-lfs and githost.ai as a deployment (#132783, #132807); the name settled (#134644); "Plain language is a virtue" (#145373, "BTW" dropped); "cutting edge AI, not a bank" (#108714); the dial (#134644: "AGI pilled", no hyphen).
 - BRIEF.md: "extremely good" (#72400); githost.ai as the managed service (#72404, #72405).
+
+Ambiguous:
+- "Dig it" (#84506) arrived two seconds after lead's message with the revised F4 front page and world board (#118052), and about 90 seconds after lead's account of the stones' original thinking (#118050). The images were likely sent just before the text, and lead relayed it to brand as being on F4 and the world board (#84489), but the log can't show which the owner was answering. STATUS.md, HANDOFF-front.md and judgment.md now give the timing rather than assert it.
+- The owner's side's messages (`asUser`, "From the owner's side: …", e.g. #132783, #132807, #73391) are sent as the owner but written by the owner's own session, sometimes relaying the owner, sometimes its own view. Where brand credits one, the line now says "the owner's side".
 
 ## messaging/ and strategy/
 
@@ -54,3 +58,23 @@ Held (event numbers added):
 Ambiguous:
 - strategy/name.md:36/42 call githost.ai "the owner's" domain and instance. The owner said githost.ai was available and they were weighing buying it (#72404), and that it was a key reason they chose GitHost (#79831). Whether they registered it isn't in the log. The line already hedges ("presumably"), so it was left alone.
 - messaging/test-7:60 ("The owner's instinct for energy is real") reads #231331 as wanting energy. It's interpretation, not a quotation, so it was left alone.
+
+# notebooks/judgment.md (the only notebook besides credits.md)
+
+Fixed (the credit didn't match the owner's words):
+- judgment.md "asked for less sand and less clay" — owner preferred the warm palette (#58424, relayed verbatim by the owner's side) and, in light mode, "the more neutral sand ... The heavier red is a bit too strong" (#72394). "Less sand" was brand's paraphrase — fixed.
+- judgment.md "the owner's 'less clay'" (twice: territories spread; stones' clay ground) — quoted as the owner's words; it's brand's paraphrase of #72394 — fixed to the owner's actual point.
+- judgment.md "The owner's 'modern without being weird'" — that phrase is lead's summary in the brand brief (#117788); the owner said "its own unique modern look ... while not being out there or weird" (#72349) — fixed.
+- judgment.md "sand stone on the clay app icon was the owner's own pick in the Lean tile" — the "Lean tile you chose" is lead's framing (#117992); the owner's words were "The stones are the strongest by far" (#83060), not a tile — fixed. "(clay on black, which the owner likes)" now cites "The brown dot on the black background looks great" (#83469).
+- judgment.md "The owner wants stones to rest on the ground" (F4 critique) — no owner statement; brand's extrapolation from the baseline note (#83385) — fixed to say so.
+- judgment.md "the owner called the result 'ugly and too literal'" — the owner said it of the "L" icon (#109207), not the round as a whole — narrowed.
+- judgment.md "the owner ruled out the Git policy" — that was the owner's side (asUser, via owner-side, #132783), not the owner's own words — now "the owner's side".
+- judgment.md "the owner's own readings, which no namer found: host as biology…" — holds (#134489, #134514, #134644), but lead raised "Host is biological" first (#119378) — noted inline.
+
+Holds, event number added:
+- warm palette #58424; square corners where bordered #72395; "there's no identity here" #79874; domain #79831; stones "strongest by far" #83060; baseline-aligned #83385; dead-pixel dot #83428; brown dot on black #83469; white on brown #83500; "Do we need the clay background" #83526; clay fantastic for icon #83556; white on large clay #83797; oceans of clay #84173; organic branch #84265; "Don't go hallucinating" #84347; "Room to try" #84589; "Stones are better" #84870; "says nothing … Not a hook" #84930; "aren't clear and compelling" #84950; "Step back … Go through a process" #84983; "Harness git" #85200; "unbiased" #85322; chalky tones #87168; tier 1 line, the owner's own proposal #98784 and "source" literal #98817; curvature #99089; repository as record, "not GitHub" #99948; D11 "doesn't work at all" #113239; intrigue/ethereal #111302; refinement, serif "appallingly bad" #113323; "githost is still the strongest" #114502; logo took hours #140532/#140595.
+
+Ambiguous:
+- "Dig it" (#84506) — recorded as approving F4 and the world board. It came 2 s after lead sent F4/the board (#118052) and ~90 s after lead's answer (#118050) to the owner's question about the stones' original thinking (#84429). Which it answers isn't settled by the log. Noted inline in judgment.md. STATUS.md and HANDOFF-front.md lean on the same "Dig it" as approval of the identity/front page — parent's scope.
+- "the owner's Lean" / "It's the owner's Lean with the grace back" — the owner never names the Lean; they saw a board with Lean, Pair, Step and said the stones were strongest (#83060). Lead later called it "the Lean you chose" (#117972). Left as is (brand's inference, already explained in the note just above it).
+- "The owner preferred the warm palette" rests on the owner's side relaying the owner verbatim (#58424, asUser). Treated as the owner's words.

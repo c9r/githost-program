@@ -8,7 +8,7 @@ The product changed (githost 7ffbcdb8, b0a397bfb): every repository opens on its
 githost reads projects (a folder with STATUS.md or PLAN.md), issues/ and decisions/ by convention.
 `.githost/config` only overrides, key by key, and `[]` turns a part off. The docs still said a
 `.githost/` folder made a repository "a program's record". The owner and lead dropped "record" as
-an umbrella term and "program repository" as a kind.
+an umbrella term (#195650) and "program repository" as a kind (#229957, #230146).
 
 ## What I decided
 

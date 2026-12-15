@@ -2,7 +2,7 @@
 
 *brand-lead, 2026-12-11. For managed-front, or whoever builds githost.ai's front page.*
 
-The owner approved githost's identity, the stones, and githost.ai's front page as designed ("Dig it", #84506, on the F4 front page and world board).
+The owner approved githost's identity, the stones, and githost.ai's front page as designed ("Dig it", #84506, two seconds after lead's message with the revised front page and world board, #118052; lead relayed it as on F4 and the world board, #84489).
 
 **Source:** the program repo, branch `project/brand`, `projects/brand/identity/symbol/final/` at 0aa1b5a.
 

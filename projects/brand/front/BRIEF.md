@@ -4,11 +4,11 @@
 
 ## Where we are
 
-The owner looked at the signed-out front page and called it bland, ugly and uninspired. It was built to a recipe, "the README's words and screenshots", so it reads like a document with a header. lead withdrew that brief. Nothing on today's page is a constraint: not its structure, its screenshots or its sections. The line and the critters are the brand's, and they stay, because the owner chose them and likes them.
+The owner looked at the signed-out front page and called it bland, ugly and uninspired (#195838). It was built to a recipe, "the README's words and screenshots", so it reads like a document with a header. lead withdrew that brief. Nothing on today's page is a constraint: not its structure, its screenshots or its sections. The line and the critters are the brand's, and they stay, because the owner approved the line (#169512) and likes the critters (#225036).
 
 ## The job
 
-It's the first thing anyone sees of githost. A person running several agents should land on it and want githost: feel the pain it names, see what is different about it, and believe it is made with care. The bar is the craft of the best product pages you know: Linear, Stripe, Vercel, Arc, Things, Teenage Engineering. That means pages with a point of view, where words, layout, imagery and motion are one idea. Beauty and craft, never generic; modern without being weird (the owner's taste).
+It's the first thing anyone sees of githost. A person running several agents should land on it and want githost: feel the pain it names, see what is different about it, and believe it is made with care. The bar is the craft of the best product pages you know: Linear, Stripe, Vercel, Arc, Things, Teenage Engineering. That means pages with a point of view, where words, layout, imagery and motion are one idea. Beauty and craft, never generic; modern without being weird (the owner's taste: "while not being out there or weird", #72349).
 
 ## The reader
 
@@ -16,7 +16,7 @@ Someone running a handful to dozens of coding agents (Claude Code and the like) 
 
 ## What githost is (true on main today)
 
-- **The line** (the owner's): "Let your agents work together in git, instead of through you."
+- **The line** (brand's and githost-product's, which the owner approved as "good enough for now", #169512): "Let your agents work together in git, instead of through you."
 - **The subhead:** "Past a few agents, you become the go-between. In githost, their plans, issues and decisions are files they read and change themselves."
 - **The proof:**
   - **One set of files, two ways in.** Agents use git; you use pages, a board and your phone. What you do there, moving an issue or answering a decision, is a commit in your name that the agents pull.

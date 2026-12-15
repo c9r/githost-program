@@ -27,8 +27,8 @@ export type Opts = {
    * favicon. `size` is then the drawing's rendered height in CSS px; the size rules follow from it. */
   free?: boolean;
   /** Free only: the favicon's own drawing, the small one with its 0.9px day floor. A tab icon has to be found in a
-   * tab strip, where the thin drawing nearly vanishes on light bars; and it's the one small drawing the owner has
-   * liked. Everywhere else the G is the thin drawing. */
+   * tab strip, where the thin drawing nearly vanishes on light bars. (The owner never singled it out: "works surprisingly well
+   * at small sizes", #225036, was about the critters as drawn; lead, #225886.) Everywhere else the G is the thin drawing. */
   tab?: boolean;
   /** Free only: keep a short length of the colony's stem it hangs from, fading out at both ends. */
   stem?: boolean;
@@ -120,7 +120,7 @@ export function gCritter(mode: Mode, size: number, o: Opts = {}) {
   const id = o.id ?? `gc${mode[0]}${String(size).replace(".", "_")}${free ? (o.stem === true ? "s" : "f") : (o.ground ?? "tile")[0]}`;
   const stemFree = free && o.stem === true;
   // free (the lockup, the favicon): always the critter's full thin drawing, as drawn, scaled to wherever it is shown;
-  // no small drawing and no floors (the owner, 2026-12-14: every thickening of it was the wrong fix)
+  // no small drawing and no floors (the owner, 2026-12-14, #225134, #225193: don't thicken the line weights)
   // the favicon (tab) is the exception: the small drawing, as it first shipped
   const tab = free && o.tab === true;
   const eq = tab ? (size * 100) / freeView(size, false, true)[3] : free ? Infinity : size;

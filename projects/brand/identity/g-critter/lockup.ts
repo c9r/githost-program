@@ -1,7 +1,7 @@
 // The lockup with the G critter: githost's shipped wordmark (Host Grotesk 600, drawn; brand-lead's) with the
 // G critter in place of the curl-G. Pure: lockup(wordPath, mode, o) => SVG string.
 //
-// The rule is the owner's, kept from the curl-G: the G overshoots the baseline and the ascender by the font's own
+// The rule is the owner's ("Just use the same as the font", #142481), kept from the curl-G: the G overshoots the baseline and the ascender by the font's own
 // 1.2 units, as the word's o and s do, so its body's ink runs from 1.2 below the baseline to 1.2 above the ascender
 // (73.9). It reads as a solid letter, so it's set at the letter's size, not the airy colony mark's 1.15×.
 import { gCritter, freeInk } from "./g-critter.ts";
@@ -36,7 +36,7 @@ export function lockup(word: ReturnType<typeof wordOf>, mode: Mode, o: LockupOpt
     pxPerUnit = ascPx / ASC;
   const inkH = ASC + 2 * OVER;
   // One drawing at every size the file is shown (header, front page, README): the critter's full drawing, as with
-  // its stem, never the tab-size small one, and no line floors. The owner, 2026-12-14: the two lockups should be the
+  // its stem, never the tab-size small one, and no line floors. The owner, 2026-12-14 (#225134): the two lockups should be the
   // same drawing, differing only by the stem. So it is drawn as if large, and scales.
   void pxPerUnit;
   const size = 96,
