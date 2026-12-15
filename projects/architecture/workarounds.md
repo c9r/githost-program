@@ -489,9 +489,9 @@ below is a case where a sleep or retry makes a test pass over behavior a user or
 | `collab.ts:3380` (4 s, then a negative check) | Revocation's effect is never positively confirmed. | Assert the revocation, then wait on a positive event. **Fixed** in 961b54334 (collab-honest-tests): the revocation is asserted on the first read, and walt's fork pull is the positive witness. The witness relies on fork pulls syncing in one loop, ordered by base name, with readers decided before it. An "evaluated" mark per push would make it independent of loop order. For now, 81b4adad1 names the dependency at `syncForkPulls`'s loop. **For the port:** a per-push "synced" mark. |
 | `witnessed.ts:458` (1 s, then "not merged") | The check that a spoofed report can't land a merge-queue group proves absence by sleeping. A slow lander passes falsely. | Assert the entry's held or blocked state. **Fixed** in f62188e5a (collab-honest-tests): the first read checks it. |
 | `billing/run.ts:1155,1242` (300 ms) | The out-of-order and forged-subscription guards pass falsely if the apply is slow. | Wait on the event's recorded outcome. |
-| `conversations.ts:1650` (retries the merge PUT until 200) | Likely the host's own "Fixes #n" close commit racing the merge. If so, that is a production 409 clients get. | Find the 409's source; merge once. |
+| `conversations.ts:1650` (retries the merge PUT until 200) | Likely the host's own "Fixes #n" close commit racing the merge. If so, that is a production 409 clients get. | Find the 409's source; merge once. **Fixed** in 95a4db67c (collab-honest-tests): probed, the first merge PUT returns 200 and nothing moves main or the head before it, so the test merges once. |
 | `v3.ts:1689` (retries DELETE past 503) | Deleting a just-active repository fails for ordinary GitHub clients, which don't retry. | Tombstone, and drain the outbox afterward. |
-| `web/run.ts:5220,5149` (refetch loops) | The redirect after Close renders from a pending index, so users don't see their own write; a page mixes two index versions. | Render from the committed write or one snapshot. |
+| `web/run.ts:5220,5149` (refetch loops) | The redirect after Close renders from a pending index, so users don't see their own write; a page mixes two index versions. | Render from the committed write or one snapshot. **Fixed** in 188e6a2cc (collab-honest-tests): both of Close's calls note their files in the same call, so the first page after Close is checked once. The board wait after a push is an asserting `until` on the record generation the push bumps. |
 | `plugin.ts:232` (1.1 s) | A role recast within one second is never announced to the session. | A role version, as goals already have. |
 | `web/run.ts:4510` (1.5 s) | "New since your last visit" compares client-set one-second commit dates with `>`: a same-second push or a skewed client never shows as new. | Order by the ref log's sequence. |
 | `web/run.ts:1245,3879`, `conversations.ts:477` (1.1 s) | An edit within a second of posting never shows "edited". | An edit counter. **Fixed** on githost main b2ab23af4 (collab-honest-tests): the index keeps a changed row's time just past its add's (`record.ts` putIssueFile), and the three sleeps are gone. **For the port:** the honest fix is the last-changing commit's sha in `record_issues`, a column the old Repo class couldn't take. |
@@ -567,7 +567,7 @@ are an afternoon's work.
   then 9, 14, 15, 13 and 16.
 
 **The appendix's hidden production bugs went to their owners, with lead copied on each:**
-- **collab-lead:** decisions-feed confidentiality first, then turn ordering, revocation, the merge
+- **collab-lead:** all seven resolved on githost main by collab-honest-tests, with a turnAt guard test (9916fbe1b). Originally: decisions-feed confidentiality first, then turn ordering, revocation, the merge
   race, read-your-write on Close, the edited marker, and absence proved by sleeping.
 - **plat-pack:** reclaim's stale cache.
 - **runner-lead:** the role version.
