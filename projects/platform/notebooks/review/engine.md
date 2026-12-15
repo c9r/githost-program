@@ -27,6 +27,12 @@ plat-pack for the system, plat-mainfix for the engine on main.
 
 ### E1: a rewrite and a repack can together drop a reachable object (severe; plat-pack)
 
+**Closed on both sides.**
+- The system: merged at project/platform 8a738d2c3 (proposal/plat-pack/83).
+- Main: merged at main 4b4fd274b (proposal/plat-pack/84).
+
+Details below.
+
 The rewrite's output (reclaim.rs:387, `live()`) leaves out pack i's entries that an older listed
 pack j holds. A repack that merges j while i is still listed builds its output R without the
 objects the old i holds (main.rs:2540-2547). Neither swap checks the other:
@@ -49,8 +55,8 @@ scans fail with "missing object below root".
 
 Sent to plat-pack, with platform-lead copied.
 
-**Outcome on the system: fixed in proposal, not yet merged.** plat-pack's proposal/plat-pack/83 at
-16e096088, on project/platform 5e343e3c0:
+**Outcome on the system: fixed, merged at project/platform 8a738d2c3.** plat-pack's
+proposal/plat-pack/83 at 16e096088, on project/platform 5e343e3c0:
 - **(b)** `selectJobRunning` counts `reported`.
 - **(a)** The collect record keeps `older`, the packs listed before the pick when its output was
   first planned. It's kept across restarts of the same key.
@@ -69,7 +75,8 @@ engine's answer carries every round's extras (Record.extras accumulates), so a d
 them garbage.
 
 plat-pack reports two new reclaim.test cases, one per interleaving, each failing without the fix,
-and reclaim, pack-jobs and search at 25/25. I didn't re-run them. Waiting for the merge SHA.
+and reclaim, pack-jobs and search at 25/25. I didn't re-run them. After the merge, platform-lead
+reports reclaim, pack-jobs, forks, merge, replication and search at 62/62.
 
 **On main, which githost.ai runs** (main @9851ce47b, apps/gateway/src/repo.ts): the same loss, with
 a wider window. The alarm runs `repack()` before `reclaim()` (:2370), and `repack()` (:3181) never
@@ -78,7 +85,7 @@ polled every 30 s), and `rewriteStep`'s swap checks only that pick is still list
 moved. Sent to platform-lead, plat-pack and plat-mainfix, with a stopgap: no repack while
 `reclaim_job` is set.
 
-**Outcome on main: fixed in proposal, not yet merged.** plat-pack's proposal/plat-pack/84 at
+**Outcome on main: fixed, merged at main 4b4fd274b.** plat-pack's proposal/plat-pack/84 at
 b0f5049c8, on main 9851ce47b, gateway only:
 - `repack()` returns false while `reclaim_job` is set.
 - A rewrite job records `older`, the packs listed before its pick at its start. The collect and
@@ -93,8 +100,11 @@ fix, extras stored by an answer that is then dropped are now garbage, where befo
 R2 untracked.
 
 plat-pack reports test/reclaim-job.test.ts 5/5 and the gateway's reclaim and repack suites 47/47.
-I didn't re-run them: my clone has no node_modules. Waiting for the merge SHA on main, and for the
-system's fix (/83: `reported` counted as running, and the older-pack guard on the collect).
+I didn't re-run them: my clone has no node_modules.
+
+Still worth doing: check githost.ai's repositories for objects already lost before 4b4fd274b. The
+sign is a scan's `reachable()` failing with "missing object ... below root". platform-lead and
+plat-pack have this; plat-pack's read-only check job is next in their queue.
 
 ### E2: on a large repository, a pack job that runs long never lands (medium; plat-pack)
 
