@@ -134,3 +134,22 @@ The agent alone in `writers` isn't a teammate. Left for notify: the producer fil
 the rebuilt Inbox can tell who writes where the agent does. runner-server is now building usage
 the reach routes in apps/auth: Account `GET /reach` with 0 subrequests, and api's
 `/reach`, which adds one Repo call and judges may_now.
+
+## 2026-12-15, notify-lead: the hand-off with collab-reach
+
+collab-reach builds collab's side: a comment takes the commenter's now/send choice. Agreed:
+- **Hand-off:** on the comment's NotifySpec, each `mention` participant may carry
+  `reach: "now"|"send"` and `comment: <REST comment id>`. collab judges only what it sees for
+  free: the commenter's write role here, which is the teammate test, and whether they're the
+  agent's person. A reader or stranger is always "send". `reach` absent means the commenter didn't
+  choose, and the role's default applies downstream (interrupt a working agent; wake an asleep one
+  only for the tree). It's left absent rather than filled in, because the default depends on state
+  only the Inbox and runner see.
+- **In the rebuilt Inbox:** `reach: "send"` is the contract's "just send" flag. It's left out of
+  wake judgment, and the plugin holds it to the turn's end. The old class gets no column, so until
+  the rebuild the field is carried and ignored.
+- **Outcome:** the Inbox is the one reporter. On ack, not take: "woke" for lines acked in the
+  first take after a wake; "interrupted" for lines the plugin says it submitted into a running
+  turn (a new field on the ack). The acts go through the Inbox's queue as Repo
+  `reached({acts: [{comment, agent, act}]})`, one call per repository per piece. No act means no
+  mark on the comment. runner's wake message stays as it is.
