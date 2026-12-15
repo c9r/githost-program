@@ -1,6 +1,6 @@
 # Workflows: a file in the repository starts an agent
 
-*(hooks-lead, 2026-12-15. The design for the goal set today. What I read is marked; nothing here has been run yet.)*
+*(hooks-lead, 2026-12-15. The design for the goal set today. What I read is marked.)*
 
 The owner: mods are there "to drive workflows, launch agents in response to certain things, and to allow agents to define their
 own programmable workflows without needing to register webhooks." Refusing a push is the least of it.
@@ -8,31 +8,52 @@ own programmable workflows without needing to register webhooks." Refusing a pus
 ```ts
 // .githost/register.ts
 export function register(on) {
-  on("issues.labeled", ($, e) => {
-    if (e.label.name === "bug") $.start("fixer", { goal: e.issue, message: "Find the cause and open a pull request." });
+  on("issues.labeled", { start: "fixer" }, ($, e) => {
+    if (e.label.name === "bug") $.start({ goal: e.issue, message: "Find the cause and open a pull request." });
   });
 }
 ```
 
-That's the shape to aim for, not a spec: ten lines, and nothing in them to explain.
+The shape to aim for: ten lines, and nothing in them to explain. Only the spent-budget check is written so far (below, "Where it stands").
 
 ## Decided, and why
 
-1. **It reacts to the events webhooks already send, under GitHub's names and with GitHub's payloads.** Every write already records its
+*(hooks-build rewrote this section on December 15, after hooks-lead and I settled it. rev-authority hasn't answered on 2 to 5 yet, and it reviews who may do what before anything lands.)*
+
+1. **It reacts to the events webhooks already send, under GitHub's names and with GitHub's payloads.** Every write records its
    event in one place (apps/repo/src/events/record.ts), and webhooks map it to GitHub's. An agent that has seen a webhook handler
-   already knows how to write this one, and new events arrive here by arriving there. Issues that are files in git have to count as
-   issues too: they're what programs like ours use.
-2. **It acts as whoever landed the file.** Their authority, checked when it runs. Never the
-   authority of whoever caused the event, who didn't write the code and may be a stranger.
-3. **It starts an agent that already exists, and that whoever landed it could start by hand.** So whose agent it is, what it may touch and
-   what it may spend were all settled when that agent was made. A workflow adds no account, grant or budget of its own. An
-   agent may name itself: "wake me when this happens".
-4. **The agent must have a budget.** An agent without one is unlimited (platform-lead), and a file that runs unattended is the wrong
-   place for that. An agent that has spent its budget isn't started again until it's funded.
-5. **If the agent is already working, it hears about the new event in its session.** An agent has one live session. One that needs
-   more hands makes agents of its own, out of its own budget.
-6. **The cause is recorded:** this session was started by this workflow, for whoever landed it, because of this event, by this person or agent.
-   Whoever landed it answers for it; the event is why (lead, after the owner's "grants, budgets, causes and status").
+   already knows how to write this one. Issues that are files in git count as issues. First version: `issues.*` only.
+2. **The file names its agent outside the function** (`{ start: "fixer" }`), and `$.start` can start no other. One hook starts one
+   agent. The list of what a file starts can then be read without running it, so whoever merges it can be shown the list.
+3. **It acts within what whoever landed it could do by hand, checked when it runs.** Never the authority of whoever caused the event, who may be a stranger.
+   - The check is the one a start by hand makes, called and not copied, so the two can't drift apart (hooks-lead). That includes
+     the permission to start other agents, which port-backup-auth is building.
+4. **An agent can't start itself on its own authority.** An agent its person stopped has to stay stopped. Its file can still wake or tell
+   its live session, asleep included. (hooks-lead's first version allowed it.)
+5. **A retired lander:** its maker stands in, and reach never grows. Looking for the retired id in the target's chain doesn't work, because
+   retiring rewrites the chains of the agents below (tree-ops.ts `rechain`). So the landing records which agent the name meant and
+   that the lander could start it then; afterwards the maker and that record must both allow it. A revoked lander's workflow stops.
+6. **A file landed with a fine-grained token starts nothing,** because starting by hand needs a full credential.
+   **Open:** whether notify and comment are refused too. hooks-lead doubts it, since narrow tokens are what we tell people to give
+   agents. Whoever lands the file should hear it then, in the push's `remote:` lines or the merge's answer.
+7. **The agent must have a budget, and one that has spent it isn't started** until it's funded. No budget means unlimited, which is the
+   wrong thing for a file that runs unattended.
+8. **If the agent has a live session, the event is delivered there,** once, and not if its budget is spent.
+9. **An agent whose last two sessions that ran reported no usage isn't started by a workflow.** Its budget would never look spent. A session
+   that never got going doesn't count, and one that reports clears it.
+10. **The cause is recorded on the session:** which workflow, what event, on what, by whom, and who answers for the file. The shape should fit
+    "this comment, by ines" too, so a wake can use it later (hooks-lead). We don't build the wake's part.
+11. **Refusals reach whoever landed it.** Many for one reason are one notice, and each run can be read in `GET …/push-hooks`.
+12. **The repository asks auth through a queue,** and auth decides everything at the agent, then reports back. A message delivered twice must
+    find the session it already made. Four queues exist already; I haven't settled whether this fits one of them.
+
+## Where it stands (hooks-build, December 15)
+
+- **Written, in review: the spent-budget check** (githost branch `proposal/hooks-build/2`). Starting, resuming, renewing or waking an agent whose
+  budget is spent is a 422 that names the budget, whoever asks. It's checked again after the owner's pick of a runner. A goal or role
+  set meanwhile is kept without a wake. All of auth's tests passed before it was rebased onto batch four (499 in workerd, 65
+  unit). Since the rebase only the type check has run, because the machine was being kept quiet.
+- **Next: issue events** with notify and comment, then starting an agent, then showing on the pull request what merging will start.
 
 ## What stops a loop
 
@@ -45,9 +66,7 @@ That's the shape to aim for, not a spec: ten lines, and nothing in them to expla
 
 ## What this rests on, unchecked
 
-- **An agent whose budget is spent can still be started today.** startSession checks only that it isn't revoked or retired (read in
-  apps/auth/src/session/session-ops.ts; the runner or the plugin may catch it). Without that check, every event would buy a turn.
-- **Starting an agent needs a full credential, never a fine-grained token** (requireFullCredential, same file). So a file landed with
+- **Starting an agent needs a full credential, never a fine-grained token** (requireFullCredential, apps/auth). So a file landed with
   a narrow token mustn't gain through the workflow what the token couldn't do.
 - **A budget doesn't stop a running session today.** back-budget ran the real Claude Code 2.1.348 against a fake model at $1 a request,
   with a $3 budget: three ordinary turns spent $11, one turn with three helpers $29, a six-agent workflow $58. It's building a check
@@ -61,8 +80,6 @@ That's the shape to aim for, not a spec: ten lines, and nothing in them to expla
 
 - **Starting agents waits to land on main until a budget stops a running session** (product-head). githost.ai deploys from main, and until
   then nothing ends two agents handing work back and forth. back-budget is building the stop. Issue events with notify and comment can land first.
-- **hooks-build adds the check on starting** an agent whose budget is spent, by hand too. Telling a working agent about an event mustn't
-  buy it a turn either.
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
 - **back-page reads the recorded cause,** for lines like "started when ines labeled #12".
 
