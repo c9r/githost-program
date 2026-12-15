@@ -15,7 +15,7 @@ I chose that example, over removing the old API and over SQLite or Postgres, bec
 ## Decisions
 
 - **Part 3's heading says githost asks the agent to tell the others.** "It tells the others" promised what an agent does, and the text only said it was asked (design-head). githost doesn't know what rests on a guess. "Everyone hears" would be shorter and false.
-- **birch is out of view on the first screen.** design-head pointed out that its row made "you might not have known there was a chart" untrue. Two readers call that the best line on the page, so the row went and the line stayed.
+- **birch is out of view on the first screen.** design-head pointed out that its row made "you might not have known there was a chart" untrue. The row went and the line stayed: someone with twenty agents really wouldn't know, and it says why the second half of this matters. "You never spoke to birch." works alone if the row has to come back.
 - **Two agents in one file has a part of its own, high up** (design-head). It's concrete, it's live today, and it was buried under git.
 - **One cast for the whole page.** wren, moss and planner on the first screen come back further down, and birch arrives in part 3, so each part is a closer look at something already seen.
 - **The first screen catches you in the middle of correcting wren.** Two readers (the cold one and lead) took the earlier version for an activity feed. Part 3 is now what happens next.
