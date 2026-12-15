@@ -593,3 +593,23 @@ checks should be located there. I haven't checked that those routes make them. F
 
 **What I'd do first:** 1, then 4 and 5. Each is small next to 2 and 3, and each breaks tools that otherwise
 work here unchanged. That rests on my knowledge of those tools, not on running them against githost.
+
+## Found while writing ARCHITECTURE.md (rev-engine, 2026-12-15)
+
+Read on githost main 613a2867b; nothing was run. The draft of the page is proposal/rev-engine/architecture-1.
+All four went to platform-lead, who decides who takes them.
+
+| | What's wrong | Where | Outcome |
+|---|---|---|---|
+| 1 | **A commit through the API can make 18 subrequests; its route declares 9 and repo's ceiling is 16.** Up to 3 tries when the branch moves, each up to 5 calls with push hooks on (3 + 3 × 5). The ceiling's test reads the declared number, so it passes | apps/repo/src/commits/commits-ops.ts:25-28, commits-routes.ts | Sent. Suggested: 2 tries when hooks could match (13), declared |
+| 2 | **Nothing reads the dead-letter queue,** so a webhook, a wake or a pack job's report that fails every retry disappears. auth's comments say the queue logs it | `githost-dead` in config/workers.ts QUEUES | Sent. Suggested: a consumer that logs each one |
+| 3 | **Nine of repo's queues look unused:** events, index, ci, collab, pushed, notify, notify-deliver, hooks, search. No consumer, and no sender found in apps/repo | config/workers.ts QUEUES, apps/repo/resources.ts | Sent. Suggested: delete them |
+| 4 | **api and mcp bind web to clear cached pages, and nothing calls it** | config/workers.ts | Sent. Suggested: remove the bindings |
+
+Two things I had wrong in the draft until I checked the code, which others may assume too. A repository
+does hold a caller's role for reads, for up to a minute, and the Tenant tells it to forget when the role
+changes (apps/repo/src/repo/can.ts, REACH_TTL_MS); writes always ask. And system-design.md says a fetch's
+pack is stored before it's sent; the engine now streams it (apps/engine/src/packstore.ts, validPackKey).
+
+sh-sysdog/4: passed by reading. platform-lead asked sh-sysdog to add the delete of waiting `ci/dispatch`
+messages, and gave plat-actors the step that can make 13 calls and declares 9.
