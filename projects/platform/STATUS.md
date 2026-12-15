@@ -5,6 +5,26 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-16, later): main at b470c199f, project/platform at 957a055ca.**
+- **On main** (each is for githost.ai; lead has sh-cfdeploy redeploying from b470c199f):
+  - a repository stuck after a repack heals: a pack another key names keeps its files (plat-pack/75);
+  - the push hang fixed: the engine's gateway calls time out, and a push that stops making progress ends after 10 minutes (plat-mainfix/20);
+  - one search index build per repository at a time (/21);
+  - an upload-pack whose client stops reading releases its thread after 2 minutes (/19);
+  - the overlap trigger max(live/8, 64 MiB), a duplicating pack making the scan due, and `GET /api/admin/repos/{owner}/{repo}/reclaim` for the overlap measurement (plat-pack/78).
+- **project/platform:**
+  - the engine races fixed (plat-pack /76, /77), so the battery reruns with sys-battery;
+  - the overlap trigger and the scan-due fix (/74, /79), and draft-release roots (/81);
+  - carried_by from the engine, so a pushed commit's ref follows the update that carried it (/80, push-ref-3);
+  - a person's credentials ended in one call (auth-cut-off-1);
+  - review search phase 2 is complete: people, labels, dates and queue position (qualifiers-a/b/c);
+  - each account's ready repository count (admin-principals-1), and an org's members read its agents' feed;
+  - watches: a purge drops watchers' copies, and a board reorder rings nobody (collab-port /41, /42).
+- **The switch:** 38 gaps in `apps/web/src/lib/gaps.ts` and 9 pending pages. Each gap is assigned to the worker its entry names; the CI gaps moved to plat-md and three directory gaps to plat-fetch. plat-web ports the pending pages, starting with the repository front page.
+- **Open:**
+  - the dogfood's fetches stall after the pack request's 200, so nobody's record can be fetched. Lead has it with agent-programs, who operate the dogfood. Workers commit their notebooks through commit_files meanwhile.
+  - a known per-repository ceiling (plat-md's measurement in `notebooks/repo-header-view.md` once pushed): a signed-in page makes 2–9 reads at its repository's one RepoDomain, about 110–500 views per second per repository at the per-object soft limit. If that's ever needed, the fix is page reads off the DO (permission from the seal or Tenant, content from the reads KV), not a header cache.
+
 **Update (platform-lead, 2026-12-16): main at b314b480e, project/platform at fd989c5ab.**
 - **On main:**
   - the 413 docs say "too large" again (d1fc8ded3);
@@ -363,14 +383,15 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | Tenant Domain piece 1 with lead's six fixes (proposal/plat-git/tenant-domain-4); verifying tsc, which hung for it under TS 7 though main checks in 5 s | Tenant's remaining aspects; replication (event path step 2) |
-| plat-d1 | the construction guard (proposal/plat-d1/guard), gating; CI secrets at rest without the sweep; the Rust crypto majors | reads each Domain's edge and seal use |
-| plat-retire | Account Domain step 1 (account, credential, ratelimit) on proposal/plat-retire/account-domain-4, tsc and tests | steps 2–6 per account-domain.md; the dogfood's one crossing after the last cutover |
-| plat-record | the claims seal (proposal/plat-record/edge-auth), gating on main | `limits.subrequests` with its test; page reads (the Overview read in two steps) |
-| plat-md | the gateway's cloudflare.config.ts and resources.ts with selfhost; explicit type imports (unit rerunning) | Inbox Domain piece 1; RunnerQueue Domain |
-| plat-fetch | registry landing 2 (D1-direct directory, Registry deleted) built, gates after the port all-clear; off main until lead's release | piece 3 as Account's agents aspect |
-| plat-pack | the one-Miniflare serve with sh-deps: no front, the gateway's own 413; the patch port to 4.173.1 is with sh-deps (proposal/plat-pack/7) | the inspector-hop write-up; the logging audit; the SIGKILL orphans; the Repo Domain with plat-actors |
-| plat-actors | fixes3 gating (no schema change); the Rate Limiting shed built, lands after | Repo's message table and saga list with plat-pack |
+| plat-git | the Tenant and directory gaps: pull-queue, assignable, invitation-agent-owner, issue-search-reach, feed-payloads, repo-people, agent-repos | — |
+| plat-fetch | gaps: search-ranking, members-by-login, token-repo-check, repo-row-facts | — |
+| plat-actors | gaps: Repo.View (repo-inside, repo-record, plan-warnings), tag-releases, recent-pushes, kept-tips, deleted-by | admin forking, if acceptance asks |
+| plat-md | the CI gaps: commit-checks, pull-checks, ci-run-actor, ci-run-count, ci-live, ci-log-download (shape first) | — |
+| plat-pack | the code-search gap (a RepoDomain search route over the engine's index) | — |
+| plat-mainfix | main's defects on githost.ai; the dogfood's stalled fetch | — |
+| plat-retire | the org-description gap | — |
+| plat-web | the pending pages: the front page, /tree, /log, /compare, then releases, releases/tag, organizations/new; reviews web-* | the axe failure on /search?type=issues |
+| sys-battery | the battery rerun with /76 and /77 | — |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
