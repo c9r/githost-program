@@ -63,10 +63,36 @@ each route to its own bound.
 - The engine's declared bound is the truthful 1219 until plat-pack shrinks the poll, for example with
   backoff and a small cap, or a readiness signal. I didn't raise anything to hide it.
 
-## Step 2, the serve count: plan
+## plat-limits2, 2026-12-15: step 2, the serve count (same branch)
 
-- **No counter exists yet** (plat-md): the gateway-era production counter was removed, and event-path.md's
-  "E" (subrequest bounds counted per route at the serve) is planned, not built.
-- **Where it goes:** plat-md's suggestion is scripts/workers.ts workerOptions, which builds each Worker's
-  env, so serve:system and tests/system share it.
-- **What it counts:** per incoming invocation, with DO calls included.
+**The count is workerd's own, not ours.**
+- Miniflare 5's `unsafeObservability` attaches a streaming tail to every Worker. Its collector keeps
+  each invocation (an onset with `faas.trigger`) and each call the invocation makes (a spanOpen whose
+  parent is the invocation's span) in SQLite. The local explorer (`unsafeLocalExplorer`) answers SQL
+  over it at `/cdn-cgi/local/explorer/api/local/observability/query`.
+- An experiment showed one span per call, under the invocation that made it: service-binding fetch,
+  `durable_object_subrequest`, r2_get/r2_head, kv_get, d1_all, queue_send, cache_match, an outbound
+  fetch, and the rate limiter (as a `fetch`).
+- A Durable Object's own calls hang under its own invocation span, as Cloudflare counts them.
+- DO storage shows as `durable_object_storage_*` spans, which aren't subrequests and are excluded.
+- No Worker code changes, and nothing can forget to count: it's the runtime's view.
+
+**What I built:**
+- `startWorkers({ count })` turns observability on. serve:system does so with
+  `GITHOST_COUNT_SUBREQUESTS=1`.
+- tests/system/subrequests.ts `countSubrequests(base)` reads every invocation and matches a fetch to
+  its Worker's table by method and path. Exact routes win over a `*` catch-all, so web's git hand-off
+  is held to 1, not a page's 16.
+- A DO invocation doesn't name its class in the trace, so a path several classes serve takes the
+  largest of their bounds.
+- An alarm is held to its Domain's budget. A cron, a queue batch, an RPC, or a Worker without a table
+  (hooks) is held to its Worker's declared bound.
+- A fetch that no route matches is reported as "in no route table", since the table is missing a
+  route. It also lists the routes no invocation reached (coverage).
+- tests/system/git.test.ts and mcp.test.ts run counted and end with "kept every invocation within its
+  route's subrequest bound". The battery can run against a counting serve the same way.
+
+**Not covered yet:**
+- Routes that no system test reaches. The unreached list says which.
+- Coverage grows as the system suites and the battery grow; sys-battery can run the battery against
+  a counting serve.
