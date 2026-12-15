@@ -109,3 +109,89 @@ only with deploys and version uploads, never to Miniflare. So our tests prove ou
 They observe at the binding boundary, plus a serve check that a page made private 404s at once
 (locally there's no cache, so that holds by construction). The purge and the hit themselves are
 verified only in production: they're the platform's guarantee, and nothing here can run them.
+
+## Decision A as built: one gate, one purger (plat-record, 2026-12-15)
+
+platform-lead gave plat-record decision A to build, with the public-visibility beacon and the
+repository header view, published only by RepoDomain. The shape above had web purge its own pages,
+called by the gateway's routes. Built that way, two Workers would purge, and a purge is scarce:
+- Workers Caching always gets Free-tier purge limits, whatever the plan: 5 purges a minute per
+  account, bursts of 25.
+- Each purge is scoped to the entrypoint that calls it.
+
+So the beacon is the one thing purged, and web's pages are gated by it rather than purged.
+
+**The beacon (repo Worker).**
+- `Beacon` is a second WorkerEntrypoint on repo, with Workers Caching enabled
+  (`exports.worker({cache: {enabled: true}})`). RepoService stays the uncached default.
+- `GET /-/vis/<owner>/<name>` (lowercased) answers `{"public": bool, "repoId": n}`, with
+  `Cache-Control: public, max-age=60` and `Cache-Tag: repo:<id>`.
+  - A miss makes two calls: the directory D1 name lookup, then RepoDomain's own read of its live
+    row. The beacon never reads the facts D1: it lags, and the beacon is a gate.
+  - A missing repository answers 404 `no-store`, so no "missing" is ever kept and a repository
+    created later needs no purge.
+- It's keyed by name because every caller holds a name, not an id. Tagged by id, so one purge
+  clears every name it was cached under.
+- Callers bind the `Beacon` entrypoint directly (a service binding naming the entrypoint), so a hit
+  runs no repo code and reaches no DO.
+
+**The purge (RepoDomain only).**
+- When a transaction changes what a stranger may read, it enqueues `repo/beacon-purge` on the
+  repository's own actor queue, in the same transaction. Those changes are:
+  - visibility;
+  - the name;
+  - the owner (transfer);
+  - delete and restore.
+- The drain calls `ctx.exports.Beacon.purge(repoId)`, which runs `cache.purge({tags: ["repo:<id>"]})`
+  inside Beacon, where its scope lies. On `success: false` (rate-limited), the message retries with
+  the queue's backoff.
+- The beacon's 60 s max-age is the backstop if every retry fails. It also bounds the DO load: one
+  read per repository a minute per cache tier.
+- The queue, not an inline call, because the purge must survive a rate limit and an eviction, and
+  the request shouldn't wait on it.
+
+**web's stranger pages.**
+- web splits:
+  - the default entrypoint stays uncached. It runs `receive()` and the middleware's page-view
+    charge, as today.
+  - `Pages`, cache-enabled, runs Astro's `handle()`.
+- The middleware sends a clean signed-out GET of a repository page to `Pages` only after the
+  beacon says public: `ctx.exports.Pages.fetch(new Request(url))`, no headers at all.
+  - The render therefore depends on the URL alone, which is also the whole cache key (entrypoint,
+    path, query).
+  - `Pages` sets `Cache-Control: public, max-age=STRANGER_TTL_S` on a 200 HTML page with no
+    Set-Cookie. The default entrypoint rewrites the response to `private, no-store` for the browser.
+  - The beacon not public, missing or failing: render in the default entrypoint, uncached, where
+    the page's own read decides (a private repository renders 404).
+- So a repository made private stops reaching cached pages as soon as its beacon is purged. The
+  page TTL governs freshness only, and stays 5 s.
+- Profiles keep today's named Cache API copy for 5 s: no repository gates them, and a profile
+  shows only what was public at render.
+- A hit costs the charge, the beacon and the forward: 3 web subrequests (2 today), counted in
+  budget.ts. No DO in any of them.
+- No purge route on web, and nothing for the gateway to call.
+- No Astro route cache either: the middleware sets the two headers itself, which keeps the rule in
+  one place and testable.
+
+**The header view (RepoDomain's publish aspect).**
+- `repo/<id>/header` in KV `reads`: name, description, visibility, default branch, and open issue
+  and pull counts. Each value carries the DO's `seq`, with a 1 h expiry.
+- Published from the actor queue on change, at most once a second per key and at most 8 puts a
+  drain.
+- Read by a public repository's pages and API reads after the beacon says public. A request whose
+  bookmark is ahead of the value's seq reads the DO. `viewerCan` always comes from the gate.
+
+**Order:**
+1. The beacon and RepoDomain's purge, in repo.
+2. web's split, gated by the beacon.
+3. The header view.
+
+Each lands with its three-part tests:
+- the beacon's tag and headers;
+- every stranger-visible change enqueues one purge of exactly `repo:<id>`, and a refused purge
+  retries;
+- only clean signed-out GETs whose beacon says public reach `Pages`, and a private repository
+  never does.
+
+The hit and the purge themselves run only in production, since Workers Caching doesn't run in
+Miniflare.
