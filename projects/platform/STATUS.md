@@ -76,6 +76,25 @@ push devices on the new clients. main has no known platform reds.
   fails later. Red briefly, never left red.
 - **Also on main:** the construction guard (6f9e7e9c9, plat-d1).
 
+**Since then on project/platform (66c415992, 2026-12-15):**
+- **git end to end in repo:** RepoService's entry, /git/refs, /git/fetch and /git/receive (plat-d1), with
+  plat-pack's EngineDomain (Container, egress, sizing, grant verification) and a framed engine head, so no pack
+  list rides a header.
+- **The event path:** Repo's replication sender (A) and notifications riding it to each Inbox (A-2, D). A plain
+  404 is retried for about a day before the destination is treated as gone.
+- **Undo in Repo:** kept tips with list and restore (plat-actors). The directory's deleted state is in; Repo's
+  deleted-repository window is next.
+- **auth:** sign-in end to end, with join-key recovery and an every-minute sweep (6,000 an hour); acceptance's
+  agents under the ownerless org 1.
+- **Elsewhere:** mcp's issue, pull and Inbox tools; rest's Inbox, agent tree and markdown bodies; collab's
+  issues and pulls.
+
+**On main:** kept tips (188bbbb27) with design-head's restore UI (136702b0c); fixes3 (bbc4aded4); the
+construction guard (6f9e7e9c9). Restoring a deleted repository ships with the switch.
+
+**Owned outside platform:** auth's session, budget and usage aspects are runner-server's (runner-lead's), and
+plat-retire reviews them.
+
 **In flight:** kept tips (gating on main), then a deleted repository's owner restore on main, which ships
 the undo line; RepoService /git/* assembly (plat-d1); the engine port; collab's issue and pull handlers
 (collab-port); the directory agents index (plat-fetch); markdown composition (plat-web); mcp (plat-record);
