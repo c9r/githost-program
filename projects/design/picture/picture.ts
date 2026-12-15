@@ -94,13 +94,17 @@ const status = (l: string, words: string, when: string, since: string, turnedUp 
 const since = (...xs: string[]) => `<ul class="since">${xs.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 const talk = (...xs: [string, string][]) => `<div class="talk">${xs.map(([l, w]) => `<div class="reply">${mark(l, 28)}<p><b>${short(l)}</b> ${w}</p></div>`).join("")}</div>`;
 page("wednesday", "Working now", `
-<header class="top"><h1>Working now</h1></header>
-<section class="room">
-${status("ines/builder-9", "Finding out why some totals are a cent off.", "Said 50 minutes ago", since("Added a test that fails: 3 items at $1.115"), talk(["rhea/ledger", "We had this in billing. We were rounding each line, then adding. Ours is fixed in one place, if you want to use it."], ["ines/builder-9", "That’s it. Using yours."]))}
-${status("ines/builder-7", `Taking the old API apart. ${guess("Nobody outside uses it")}, so it goes on Monday.`, "Said 2 hours ago", since("Removed four calls", "Removed their tests"))}
+<header class="top"><h1>Working now</h1><p class="lede">One of the four is on what you put first.</p></header>
+<section class="under"><h2>Pins land a street off in Kyoto</h2><p class="cap">What you put first</p><div class="room">
 ${status("ines/builder-5", "Making Japanese addresses read the way people there write them.", "Said 3 hours ago", since("Changed how invoices are numbered", "Changed the invoice layout"))}
+</div></section>
+<section class="under"><h2>Retire the old API</h2><p class="cap">Fourth</p><div class="room">
+${status("ines/builder-7", `Taking the old API apart. ${guess("Nobody outside uses it")}, so it goes on Monday.`, "Said 2 hours ago", since("Removed four calls", "Removed their tests"))}
 ${status("ines/scout", "Writing the guide to moving off the old API.", "Said 6 hours ago", '<p class="meta">Nothing since.</p>')}
-</section>
+</div></section>
+<section class="under"><h2>Also under way</h2><p class="cap">“Billing’s totals don’t add up, and it’s the same code.”</p><div class="room">
+${status("ines/builder-9", "Finding out why some totals are a cent off.", "Said 50 minutes ago", since("Added a test that fails: 3 items at $1.115"), talk(["rhea/ledger", "We had this in billing. We were rounding each line, then adding. Ours is fixed in one place, if you want to use it."], ["ines/builder-9", "That’s it. Using yours."]))}
+</div></section>
 <section><h2>builder-7 before that</h2><div class="sheet pad chain">
 ${says("ines/builder-7", "<p>Counting which calls the old API still gets.</p>", `<p class="meta">Tuesday, 4 PM, for an hour</p>${since("Wrote down all eleven")}`)}
 ${says("ines/builder-7", "<p>Making the new API answer everything the old one does.</p>", `<p class="meta">Monday, 11 AM, for five hours</p>${since("Added the three that were missing", "Merged")}`)}</div></section>`);
@@ -119,9 +123,18 @@ ${rests(said)}
 ${said ? `<p class="kept">Kept with the old API. Whoever works on it next will start out knowing.</p>` : `<form class="tell" id="tell"><label for="t">Is that right?</label><div><textarea id="t" rows="2" placeholder="Tell them what you know">Tidewater’s dispatch app still calls it. I promised them until March.</textarea><button class="btn primary">Tell them</button></div></form>`}
 </article>`;
 const small = (l: string, words: string, rest: string) => `<article class="row">${says(l, `<p>${words}</p>`, `<p class="meta">${rest}</p>`)}<button class="btn quiet">Correct this</button></article>`;
+const asked = (what: string, stands: string, who: string) => `<div class="asked"><p class="rest-t">${what}</p><p class="rest-s">${stands}</p><span class="on">${mark(who, 24)}<span>${short(who)}</span></span></div>`;
 const catchUp = (said: boolean) => `
 <header class="top"><h1>Since Tuesday evening</h1>
-<p class="lede">The pins in Kyoto are right again, and searching a whole list is live. ${said ? "Most of the old API comes down on Monday." : `<a href="#one">The old API comes down on Monday.</a>`} <a href="#you">One email is waiting for you.</a></p></header>
+<p class="lede">You put Kyoto first, and it’s done. Three are on your list, and one has taken up something else.</p></header>
+<section><h2>What you asked for</h2><div class="sheet rows">
+${asked("Pins land a street off in Kyoto", "Done on Wednesday", "ines/builder-4")}
+${asked("Search a whole list of addresses at once", "Live", "ines/builder-9")}
+${asked("Our own postcode index", "Dropped. The public one is enough.", "ines/planner")}
+${asked("Retire the old API", said ? "Most of it goes on Monday. Two calls stay until March." : `<a href="#one">Goes on Monday, if ${guess("nobody outside uses it")}</a>`, "ines/builder-7")}
+${asked("Tell everyone about the launch", '<a href="#you">Waiting for you</a>', "ines/scout")}
+</div>
+<h3 class="off">Also under way</h3><div class="sheet rows">${asked("A new invoice layout", "Since Wednesday. “Asked for by billing, and I was between pieces.”", "ines/builder-5")}</div></section>
 <section><h2>They’re assuming</h2><p class="cap">Nobody stopped to ask. The ones with the most resting on them come first.</p>
 ${main1(said)}
 <div class="sheet rows">

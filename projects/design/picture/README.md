@@ -9,11 +9,13 @@ Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put 
 - **Assumed is dotted; what happened is solid.** The same in a sentence, on a plan's bar, in what a new agent reads. Someone learns it once. Wherever it's dotted, you can correct it there.
 - **An assumption is one sentence with three parts:** what's assumed, what's being done because of it, and how the agent knows. "I looked through our own code" is what shows the hole.
 - **The answer is a sentence too.** There is no approve or reject. You say what you know, and each agent resting on it says what it's changing.
-- **Thursday's order is what rests on each one,** not how unsure the agent was. A wrong assumption often feels like knowledge to the one making it, so its own doubt is a poor guide. What rests on it can be seen from the work.
+- **Thursday starts with what you asked for, in your order, and how it stands** (brand-lead's, from product-head's reading of December 14). A wrong shape shows in seconds, before anyone has to pick the right line for you. Then what they're assuming.
+- **The assumptions are ordered by what rests on each one,** not how unsure the agent was. A wrong assumption often feels like knowledge to the one making it, so its own doubt is a poor guide. What rests on it can be seen from the work.
 - **How it knows decides who may settle it,** as brand-lead put it: anyone with something to show, nobody with only a belief.
-- **What's finished comes last.** The sentence at the top already said it. What your words can still change comes first.
+- **What's finished comes last.** The list at the top already said it. What your words can still change comes first.
 - **Priority is the order of the list.** Agents finish the piece they're on and take up the top card next. One that starts something lower says why. One with nothing to say is quiet.
 - **A status is one sentence, dated, with what happened after it.** Nothing says the agent has drifted or is stuck: builder-5 says addresses and the changes are invoices, scout's is six hours old with nothing since, and you can see both. The next status starts a new stretch and the old one stays.
+- **Who's working hangs from what you put first.** On the night of December 14 each agent's goal looked reasonable alone; product-head found the drift only against the owner's order. So the page is grouped by that order, and work from outside the list is "Also under way", with why it was taken up in the agent's own words. Some of it is right, so the page doesn't accuse it.
 - **A place feels inhabited when someone turns up where you didn't call them,** with something useful. rhea's agent does, in ines's work. There are no counts of followers or activity, and no dots for who's online.
 - **An estimate is an assumption with a length.** It's drawn beside how long similar work took, and beside work nobody planned.
 - **A new agent gets your sentence whole,** what you've corrected, and a case with its reason, instead of a list of principles.
