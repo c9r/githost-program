@@ -3,26 +3,26 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
-## Where it stands (2026-12-15, evening)
+## Where it stands (2026-12-15, after the platform's restart)
 
-- **The stop** is githost `proposal/back-budget/2`. product-head and rev-authority have said yes, and
-  platform-lead takes it to main by itself once auth's and mcp's affected tests pass on it.
-  - product-head found two ways past the first version: a githost that takes a call and never
-    answers outlasted the hook's 10 seconds, and a long outage dropped all but the last 20 turns, so
-    the session's own count stopped growing. Both are fixed. Testing the fix in the real Claude Code
-    showed two more: a report naming more than 8 models is refused whole, so it would never have
-    been counted, and a rounding error of 2e-16 dollars bought one more request.
-  - agent-programs ran it under `claude --bg` with a real Haiku, before those fixes: $1.50 of $1.50,
-    once left to itself and once told to carry on. Helpers weren't tried there.
-  - Unreported use is only in memory: a session that dies during an outage loses it (rev-authority).
-- **githostd refuses to run an agent that has a budget without the plugin:** written, with its test.
-  The job has to say the agent has a budget; that half is next.
-- **Containers:** githostd runs there too (runner-cloud). Their Worker will count and refuse from
-  outside, through `POST /session/usage`. For those sessions its count is the only one that spends;
-  the plugin still warns and winds down first. I build the auth side once they say how the Worker
-  knows the agent and session.
-- **Then:** setting a number. Designed and read by rev-authority, nothing built. An organization's
-  owner funding its agents goes with it (platform-lead asked).
+- **The stop is on githost main** (d4b677a66).
+- **Seen on a served githost,** with real githostd, plugin and Claude Code and a stand-in model
+  (`scripts/budget-served.ts`, with `claude-bg-adapter.ts` in place of `--bg`): stopped at $2.00 of
+  $2.00, put to sleep by githostd, raised, woke with its memory, stopped at $3.00 of $3.00.
+- **That run found a bug:** an agent heard only the first raise of its budget, ever, because its Inbox
+  drops what's as it last saw it and a raise always said "funded". Fixed in `proposal/back-budget/5`,
+  which also has a raise arrive in 2 seconds instead of 30.
+- **githostd refusing a budgeted agent without the plugin** (`proposal/back-budget/4`) is withdrawn
+  until product-head's points are fixed:
+  - A session started without the plugin can still be woken without it once `plugin_dir` is set. The
+    session has to remember whether it was started with it.
+  - A job already queued without `budget` can't be read and blocks the ones behind it.
+  - A renew that will be refused still ends the old session. Best fixed by the runner telling githost
+    whether it can keep a budget, so githost refuses at once, to the person asking.
+  - The plugin's name should be checked, and a relative `plugin_dir` refused.
+  - The person whose agent stays asleep has to hear why.
+- **Not seen by anyone:** whether Claude Code brings `--plugin-dir` back on `claude --resume <id> --bg`.
+  If it doesn't, every wake loses the stop.
 
 ## To run: raising the budget after the stop
 
@@ -91,6 +91,31 @@ the request goes ahead, so a wait becomes a hole. Helpers are refused instead.
   `plugin_dir` is unset by default.
 - **Requests outside a turn's steps,** such as a compaction's, may not pass the hook. Not checked.
 
+## One budget for a whole team: the design
+
+Decided with product-head, rev-authority and platform-lead on 2026-12-15. Nothing is built.
+- **An agent with no budget of its own spends from the nearest one above it.** So a budget set on a lead
+  covers everyone below it from then on, agents made before it included. What was spent before isn't
+  counted, and the page says so.
+- **Finding it:** asked up the chain at each report, at most 8 calls. Not stored on each agent: a budget
+  set in the middle of a tree would then have to be told to everyone below.
+- **Where a turn was counted is kept at the agent that reported it,** so a retry after the nearest budget
+  changed can't count twice.
+- **Above can't be reached** is like githost being unreachable: the session keeps its count. It never
+  reads as "no budget above".
+- **One report can't claim more than could have been spent;** it's refused, and says which agent sent it.
+  The ledger says who spent what.
+- **Retiring the agent that holds the budget, or removing it,** stops those below that have none, unless
+  the person chooses otherwise. The page names them before the person confirms.
+- **A raise wakes everyone it stopped,** through the queue, in pages. A spent budget above also keeps an
+  agent from being woken.
+- **It stops less exactly than one agent's own budget,** because sessions don't see each other's use
+  between reports. To measure with ten agents at once.
+- **In a container, the Worker's count is the one kept** (runner-cloud); the plugin warns first.
+- **Then the form:** where a person gives a new agent a budget, "May start other agents"
+  (`agents: write`) is already on. It waits for this design, plat-mainfix/50, and a budget seen stopping
+  a real agent on githost.ai. The setting's words are mine.
+
 ## Setting a number: the design
 
 Agreed with product-head and rev-authority.
@@ -107,4 +132,3 @@ Agreed with product-head and rev-authority.
   paid twice.
 - Lowering to exactly the floor stops the session, as a spend does, in words that say someone chose it.
 - **Undo** is setting the old number again. If the maker has since given the money away, say so.
-- **Setting a budget on an agent that made unlimited agents** must name them: it doesn't bound them.
