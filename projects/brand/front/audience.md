@@ -462,6 +462,23 @@ So "the budget comes out of its maker's" is true, and a reader who lived through
 
 **What I'd take from it.** Leading without chat is worth making possible, and trying. I wouldn't promise it on the page yet. If review is how these people lead, then how much there is to review, and how quickly they can see what matters in it, decides whether it's better than chat or only a different chore. My guess is that what suits them is settling the plan and the order, with review kept for what needs their judgment; nobody I read has said so.
 
+# What makes a developer believe a product page, or leave it?
+
+*brand-audience, December 15, for lead and brand-lead. From 14 Hacker News searches since June 2025, and the first screens of 13 tools' sites, looked at today. These are developers in general: only Herdr's is clearly a page for people running agents. I know which tools our reader names. I don't know which pages they trust, beyond what's here.*
+
+**Two pages they praised.** Both may have changed since the praise.
+- **[OpenLogi](https://openlogi.org)**, an app for Logitech mice. Today its first screen says what it is ("A local-first alternative to Logitech Options+, written in Rust."), what it does, "No account, no telemetry.", the install command, the license, and the top of the app's window. thiht: "Just opening the site I get all the info I need from the text", and "even the config file format is one scroll away" ([HN, August 19](https://news.ycombinator.com/item?id=49358429)). The comment they were answering disliked the same site for its generated content.
+- **[Herdr](https://herdr.dev)**, for running coding agents. Under its slogan, today: "Herdr is an app for running coding agents that you shape by asking." chaoxu praised a page "where you can see and interact, and that really made me try it" ([HN, July 8](https://news.ycombinator.com/item?id=48827437)).
+
+**What they praise:** being told what it is at once, real output or code, and nothing padded. "Landing page is great: informative, visual example, clear code example" ([iddan](https://news.ycombinator.com/item?id=46714972)). "No stock photo hipsters drinking coffee, no corporate fluff amid whitespace wasteland. Just straight to the point." ([bad_username](https://news.ycombinator.com/item?id=46807143))
+
+**What makes them leave:**
+- **Not being told what it is.** This came up most. "I still have no idea what this app does" ([gitpusher](https://news.ycombinator.com/item?id=46048706)). pxl_scott told one maker that a plain line in the readme "told me more in one line than the hero" ([HN, September 17](https://news.ycombinator.com/item?id=49735530)).
+- **Writing that sounds generated.** "The text reads like it was written by AI with the sentences in triplets everywhere. Immediately my trust for this site (which was finicky at first) has already gone down." The same person didn't want to "depend on me to trust you on what you say other people are saying about your app" ([codeguro](https://news.ycombinator.com/item?id=46653137)).
+- **Too much moving.** callamdelaney found "too much motion going on", and added that it may be an unpopular opinion ([HN, November 2025](https://news.ycombinator.com/item?id=45981415)).
+
+**A habit worth copying.** Six of the 13 say near the top, in one plain sentence, what the thing is: Ghostty, SQLite, Netrinos, Paperclip, Herdr and OpenLogi. "Ghostty is a fast, feature-rich, and cross-platform terminal emulator" is typical. It isn't a rule: [Pi](https://pi.dev) says "There are many agent harnesses but this one is yours", and little else.
+
 # Reading the page as the person it's for
 
 *brand-audience, 2026-12-15. What I learned reading three drafts of page.md and target.md as Leonhardt and as the founder in GH 108601. I was imagining them from what they wrote. No real one has read it.*
