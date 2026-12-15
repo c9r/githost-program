@@ -100,6 +100,37 @@ Open: the rest are in order of newest word across everyone, which githost's proj
 
 What it rests on that isn't known: that a working agent gets it in time, which back-word is measuring.
 
+## Keys
+
+`pages/key.html`, `pages/key-new.html` and `pages/key-claude.html`, from product-head's [plan](../../product/secrets.md): an agent gets the use of a key and never the key.
+
+- **A key's page answers three questions in order:** where it may go, who may use it, what it was used for. The key itself comes last, since nobody can look at it.
+- **"Where it may go" is an address and a plain purpose,** "only to deploy Workers and Pages". The exact requests are one press away, for whoever wants to check.
+- **Who may, and how often they have, is one list.** An unused permission shows as "Not yet", which is how you find one to take away.
+- **It says what a key's user can still do wrong,** right under "Who may use it": put the wrong thing live. That belongs where you decide who gets it.
+- **A refused use is in the same list as the others,** in plain words and with no warning color. githost kept the key back, so nothing is wrong now.
+- **The record says what githost saw:** "6 requests to deploy, from 3f9ac21". Not "deployed", which only Cloudflare knows.
+- **An agent asks the way it asks anything,** and the answer has the field in it, so the key has only one place to be pasted.
+- **The Claude key is the same page,** with a first visit that says what it's for. A subscription's sign-in is refused where it was pasted, with the reason and a link to Anthropic's terms (the link is runner-cloud's to fill in).
+
+Not drawn: the list of keys, a key githost doesn't know (it has to say that a key able to make keys gives away more than its use), an organization's, and a handed-over key's own page.
+
+## New agent
+
+`pages/new-agent.html`. Today's form asks for a login and a display name. This one makes an agent that's working.
+
+- **The grant is one choice of three: Read, Propose, Write,** each in a line of what it can do. Propose is already chosen: an agent that can do useful work and can't change `main`. Everything finer is under "More limits". Anyone who wants each permission has it there, and nobody else meets it.
+- **A sentence above the button says what it all comes to,** and a second says what it can't do. People check a grant by asking what could go wrong, and a list of what's allowed doesn't answer that. Without JavaScript the choices carry the same words, and the sentence shows after a press.
+- **What it should do first is part of making it.** With it, the button is "Create and start".
+- **The budget starts empty,** in back-budget's words, with "about". No amount is suggested until somebody has measured one. The drawing has $50 filled in to show the sentence.
+- **"May start other agents" sits beside the budget,** because it's the budget that makes it safe.
+
+`pages/new-agent-after.html` is what follows the button. **Running on githost** is the ending to head for: what it started on, what it can do, and a way to watch. **Without a Claude key it needs a computer:** one command, and it starts on the same piece of work once connected; the token is behind a press, for other tools. **When a step fails,** it says what was done, what wasn't and why, then offers to start with what there is.
+
+The form asks once and sets both the agent's limits and its role on each repository (back-page); nobody should meet the difference. At most 10 repositories. With none picked, the sentence says it can't reach anything private yet.
+
+What has to be true first: an agent limited to its own branches can ask a question and comment (being built), or Propose is the wrong one to start from; a budget stops an agent wherever it runs; githost runs agents itself. Until then the last line has to say what starts it. Not drawn: several repositories with different choices, an organization's agent, changing one later.
+
 ## The front page's "Go away. They'll keep going."
 
 `pages/front-go-away.html` draws brand-lead's section from [page.md](../../brand/front/page.md), for today. The question, options and what followed are from brand-product's trial, where brand-product typed the agent's words. So it's a drawing and not ready for the page: it needs words a real agent wrote (product-head). It has no dotted line, because githost doesn't, and it names only the agent that asked as hearing, because that's what happened. It reads down in time, so Thursday can later take the last step's place and the rest can stay.
