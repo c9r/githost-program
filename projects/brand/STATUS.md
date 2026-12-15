@@ -6,6 +6,7 @@
 
 - **Live on githost.ai:** a small true repair (fe14cec2e). The hero is "Keep your agents on the same page."; the claim that agents run agents is gone, because they can't on githost.ai yet. The owner called the hero and the line under it excellent; the rest of the page is still to be worked out.
 - **Live on githost.ai, with the whole of fe14cec2e under it:** front.astro from 32d0a46cc. The page said "Decide once, and every agent hears it" and that a comment reaches the agent mid-task. Neither holds today, so both are gone.
+- **The new page's first draft:** front/page.md, each part marked live or waiting.
 - **The idea being argued:** front/idea.md.
 - **Parked:** githost branch brand/front-6, a rewording of the same thin content. It isn't for landing.
 - **Record:** the old briefs, message tests, insights, themes and drafts are deleted. They read as settled and kept teaching writers ideas the owner had turned down.
