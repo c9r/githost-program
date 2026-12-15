@@ -299,7 +299,11 @@ start)
   set -m # the next background job leads its own process group
   (
     cd "$R/release"
-    export PORT GITHOST_STATE_DIR="$R/state"
+    # Sign-in callbacks are built from PUBLIC_ORIGIN. The owner's Dev OAuth apps (GitHub, Google)
+    # register http://localhost:7800/signin/{github,google}/callback: localhost rather than
+    # 127.0.0.1, which Google may refuse. dogfood.env can set PUBLIC_ORIGIN for another port.
+    PUBLIC_ORIGIN=${PUBLIC_ORIGIN:-http://localhost:$PORT}
+    export PORT PUBLIC_ORIGIN GITHOST_STATE_DIR="$R/state"
     ACCEPTANCE_TOKEN="$(cat "$R/secrets/acceptance-token")"; AUTH_SECRET="$(cat "$R/secrets/auth-secret")"
     export ACCEPTANCE_TOKEN AUTH_SECRET
     exec node "$SERVE_SCRIPT"
@@ -318,7 +322,7 @@ start)
   if [ -s "$R/secrets/owner-token" ] && command -v pbcopy >/dev/null && pbcopy < "$R/secrets/owner-token" 2>/dev/null; then where="on your clipboard (also $where)"; fi
   echo
   say "serving githost ${TAG:-} ($SHA) from $R/release, dogfood's own copy at that commit${CHECKOUT:+: your edits in $CHECKOUT do not change what runs}."
-  say "ready: http://127.0.0.1:$PORT/githost/program, sign in as $OWNER_LOGIN with your token, $where."
+  say "ready: ${PUBLIC_ORIGIN:-http://localhost:$PORT}/githost/program, sign in as $OWNER_LOGIN with your token, $where. (Use this host in the browser: sign-in returns to it.)"
   if [ "${MIRROR:-in}" = out ]; then say "this githost is the record's master; every minute it mirrors out to ${MIRROR_ORIGIN:-${RECORD_ORIGIN:-7711}}."
   else say "the mirror follows ${RECORD_ORIGIN:-7711} every minute."; fi
   [ "${DOGFOOD_SERVICE:-0}" = 1 ] && say "running as a service: sh $R/tools/dogfood.sh service stop stops it" || say "Ctrl-C stops everything."
