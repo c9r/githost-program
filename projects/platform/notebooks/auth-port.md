@@ -112,3 +112,12 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - grant-version bumps on revoking or rotating an agent's token;
   - GET /grant for the chain and administrators.
 - Next: the tree aspect (GET /tree's body).
+- 2026-12-14 (plat-retire): two more proposals, stacked on auth-public-admin.
+  - `auth-grant-bump` (3a55e262c): revoking or rotating an agent's token bumps its grant version and delivers it. A revoke the home doesn't take answers 503. A rotate always shows its new token, and the agent waits (grant-pending) until the delivery lands.
+  - `auth-tree-1` (44035ecfb): an AgentTree row (creatorId, chain ≤ MAX_CLAIMS_CHAIN) made at construction. The create body for a Bot gains creatorId and chain. Verify seals the chain. GET /tree's body gives the grant to the near (self, chain, person owner, site admin).
+- Owed on the tree:
+  - cascades (retire, revoke) and stops;
+  - repo's narrowing feed;
+  - POST /tree/children, PUT /creator and agent-made children;
+  - organization owners creating agents.
+- Next candidates: sign-in (D1 signin plus the directory's createAccount), sessions, budget, plan and billing, the connector and OAuth, the queue consumers (account-inbound), and assembly on the serve.
