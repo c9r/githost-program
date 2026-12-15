@@ -24,6 +24,8 @@ Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put 
 
 ## What I don't know
 
+- **Next to draw in "A minute later", from brand-product's trial:** "not affected" as an answer, folded to one line so it doesn't bury the rest, and merged work that nobody is holding, which has no agent to tell and has to be offered for someone to take up. Without the second, the page could look finished when it isn't. Not drawn yet, because the owner is reading the pages as they are.
+- Whom to tell. Branches that contain the guess are a fair list of who might be affected. Imports missed one that mattered (brand-product, untested as a design).
 - Where "14 smaller ones" comes from when it's 400, and whether what rests on an assumption can be known without agents keeping books.
 - How a new agent meets the right case. The picture just shows one.
 - What to do when the person believes the false thing too, as in the costliest cases brand-audience found. The card says nobody has checked; someone still has to go and look.
