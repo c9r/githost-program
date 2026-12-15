@@ -44,6 +44,13 @@ lead's direction: close the window by marking the dispatch handed over before th
 - `POST /api/admin/repos` makes the repository a restore goes into, under any owner. The ordinary
   creates refuse an administrator who doesn't own the organization, and anyone in another person's
   namespace. Found by reading, before any restore had run.
+- plat-pack's run got to the first read of who has access and was refused (401 "This route takes other
+  claims"). The Tenant already had `GET /reach/grants/:accountId`, and the new
+  `GET /reach/grants/:repoId` after it has the same shape, so it was never reached. It's now
+  `GET /reach/repos/:repoId/grants`, and config/check.ts fails when an earlier route hides another, in
+  every Worker's tables. The author, a reviewer and the old check (which compared paths as written)
+  missed it; the branch's own tests caught it as soon as they ran, well after it was pushed.
+- Restore and verify still haven't run.
 
 **To add once that and plat-mainfix/48 are both on main: agents shut out of a repository** (the
 Tenant's `shut_out`, reach migration 0013). A backup doesn't hold them, so a restore would let such an

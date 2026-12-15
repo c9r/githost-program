@@ -1,0 +1,142 @@
+# What runs: one container per job
+
+*plat-actors, 2026-12-15. How a workflow's jobs run apart from each other. plat-md and runner-cloud: your parts go
+below, under your own headings. Nothing here is built yet; each section will say when it is.*
+
+**What it's for.** A job runs as root if it likes, in a container of its own, and finds there only what that job may
+use. It's done when a root job on githost.ai, trying, can't get a secret its workflow didn't give it.
+
+## Who reads the workflow: wasm in the engine Worker
+
+The runner's workflow code (`crates/runner/src/workflow`: YAML, expressions, matrices, `on:` filters) and its
+planning (`plan` and `schedule` in dispatch.rs) become a crate of their own, `crates/workflow`. The engine Worker runs
+it as wasm, and the runner links the same crate, so a file can't mean one thing to githost and another to its job.
+
+It is a pure function: files, event and what has finished so far go in; what to do next comes out. No secret's value
+goes in, only names come out, and it reaches nothing.
+
+- **Why not a planning container:** it costs a container start on every push, and would have to live as long as the
+  run, or start again each time a job ends.
+- **Why not inside Repo:** Repo's object does one thing at a time. A hostile 512 KiB file would hold up everything
+  else in that repository. In the engine Worker it uses up its own invocation and nothing more.
+- plat-webhooks' `on:` judging and `CiTriggers` (TypeScript) can then use this too, leaving one judge, not three.
+
+## How a run goes
+
+Every step is one message on Repo's queue, with a fixed number of calls however many jobs there are.
+
+1. **`ci/dispatch`** (as now, per dispatch): admit, read the files and the head commit, plan. Repo registers the runs
+   and their jobs itself, in one transaction, from the plan. The placeholders go: a run is real at once. It keeps each
+   run's workflow source until the run ends.
+2. **`ci/step`**, when a run registers or one of its jobs ends: one planning call with each job's result and outputs. The
+   answer says which jobs are ready, skipped or cancelled (`needs`, `if`, fail-fast, max-parallel), their concurrency
+   groups, and any matrix that had to wait for an earlier job's outputs.
+3. **`ci/start`**: a batch of ready jobs, at most 4. One call asks the payer's Tenant for that many places, then one
+   call per job to its container's object.
+4. **The job reports** to Repo. Its completion carries its outputs, gives its place back, asks for its container to be
+   destroyed, and queues the next `ci/step`.
+
+A job waiting on `needs`, a concurrency group or the cap costs no container and no polling: Repo moves it on when what
+it waits for ends. Today a waiting job's runner asks every 2 s.
+
+## What a job is given
+
+Repo decides, at the start, from its own rows. The planner only says what the file asks for.
+
+- **Secrets: the names the job's part of the file uses, and of those only what the run may have.** None for
+  a fork's pull. An environment's only
+  once approved, judged when the job starts, on its final name: the name can come from an earlier job's output. `secrets[matrix.key]` is worked out at the start. Where the name can't be
+  known (`toJSON(secrets)`), the job gets everything its run may have, and its log says so.
+- **Each secret is a name and a string.** The string can be a stand-in (product-head's way 1). The container's object
+  sees both the job and its way out, so the swap has a place to live. How a key is held isn't decided here.
+- **Given once.** Repo pushes secrets to the object for that job and attempt; nothing in the container can ask for
+  them. The queue's message carries only the job's id: the secrets are opened as they're sent, never stored in the clear. The object refuses a second hand-over once the container has taken the first. It never writes them down.
+- **`GITHUB_TOKEN`**: the job's claims as today, with the permissions its file asked for.
+- **No token for reporting.** As in runner-hosted's design, the container holds a placeholder, and the Worker its calls
+  pass through (RunnerEgress) adds the credential for that one job. So there is nothing in the container to steal,
+  and the routes it opens are that job's report, log, artifacts and caches. Not registering, not another job. It
+  knows the job by which container is calling, and refuses a path that names another.
+- **Checkout uses `GITHUB_TOKEN`,** as on GitHub.
+
+**When it ends.** Once a job is completed, both tokens are refused, from Repo's row, and the container is destroyed.
+A cancelled job first gets to run its `always()` steps, for 5 minutes at most, as on GitHub.
+
+**If the planner is tricked,** Repo still holds these: at most 256 jobs a run, permissions capped (read for a fork),
+secrets only from what the run may have. Permissions are fixed when the run registers. A later plan can
+fill in a matrix under a job already registered, with that job's permissions, and can't add any other job. A secret's
+name that comes from a matrix is settled when its job starts, and checked against what the run may have like any other.
+Each planning call gets a fresh wasm instance, so one repository's file leaves nothing in memory for the next.
+
+## The cap
+
+Two counts per paying account, kept by its Tenant: 20 jobs and 20 awake sessions (platform-lead, 2026-12-15). They're
+apart because a session can stay awake for hours, and a team of agents would otherwise leave no room for CI. The operator
+can raise either for an account. Nothing is refused for being over: it waits, and its page says what for, and who can
+raise the number. A fork's run asks for no place until it's approved, because it has no jobs until then.
+
+- **A place that never comes back.** A place is a lease in the job's name. Repo renews its leases while the jobs report,
+  one call for all of them; a lease nobody renews runs out. So a dead container, or a Repo that failed after getting
+  the place, costs the account that place for a while, never for good.
+- **Who gets the next one.** The Tenant keeps the waiting repositories, oldest first, and tells a fixed number when
+  places free up, however many wait.
+
+## The runner's side (for plat-md)
+
+The runner takes one job and knows of no other: no registering, no `needs`, no groups.
+
+`POST /job`, 202 at once, the same job twice runs once:
+
+```
+{ repoId, jobId, repo, sha, branch, reportToken,          // reportToken is a placeholder in a container
+  workflow: { path, source }, job, key, name,             // job: its id in the file
+  matrix, strategy, needs, github, inputs, vars,          // contexts, ready to use
+  secrets: { NAME: "string" }, allSecrets,                // allSecrets: say in the log why it has them all
+  githubToken }
+```
+
+It calls `/api/runner/ci/jobs/<repoId>/<jobId>/…` with what it calls under `dispatches/<id>/jobs/<jobId>/` today.
+Its last report adds `outputs`, at most 256 KiB, without any that contain a secret. The log goes up before that report,
+because that report ends the token. `POST /cancel` as now, for this job. Then `dispatch.rs` and its registering go.
+
+Inside the container the job may be root, and no separate user is needed: everything there is the job's own.
+
+## Order
+
+1. `crates/workflow`, native and wasm, with the planning step (plat-actors).
+2. The job's report claims and routes, beside today's (plat-actors). `/job` in the runner (plat-md).
+3. `ci/step`, `ci/start` and the container's object per job. Today's dispatch path goes in the same change.
+4. The Tenant's cap, then environments.
+5. rev-authority's tests, from a root job on githost.ai, with a second job running: it can't reach that job's files,
+   secrets or container. Then the warning in ci.md goes.
+
+## Assumed, not checked
+
+- The planner stays inside a Worker's CPU and memory on the largest files allowed (100 files, 4 MiB). I'll measure it,
+  with a fresh instance per call.
+- One Repo object keeps up with the reports of a 256-job matrix. To be measured.
+- A container per job starts fast enough. A three-job push took about 10 s with one; I'll measure one each.
+- A destroyed container is gone: nothing in it can still call out afterwards.
+
+## The runner (plat-md)
+
+*plat-md, 2026-12-15.* `POST /job` fits: `job::run` already takes one job's plan and its `needs`, so the new way in
+builds `RunEnv` and calls it. Four things it has to carry or settle:
+
+- **Checkout with `GITHUB_TOKEN`.** A workflow with `permissions: {}` or without `contents: read` checks out today,
+  through the dispatch's token, and would stop doing so. That's GitHub's behavior too, so I'd follow it and say so in ci.md.
+- **An action's own steps.** Since proposal/plat-md/runner-actions-1 a job runs any action from github.com. The planner
+  sees a step's `with:`, so a secret passed as an input is named in the file. An action's file is never searched for
+  names: its steps don't see `secrets` at all, as on GitHub.
+- **`hashFiles`** reads the workspace, so the wasm build needs it left out or handed in. Only steps may use it.
+- **`ACTIONS_STEP_DEBUG`** is a secret or variable no workflow names, and it turns on debug logs. It has to be given by
+  name, or debugging stops working.
+
+**What being root in its own container changes in the runner:** `sudo` becomes real, jobs can install packages, the
+job's user and `act_as` go, and so does bubblewrap. The tool cache can then be one folder in the image, as on GitHub's
+machines, with common Node and Python versions already there. That's worth having: in Docker here, setup-node took
+about 50 s to download and unpack a version with two other jobs running. Not measured on Cloudflare yet.
+
+**Until then,** the runner touches a job's folder only with that job's user's rights (Linux's fsuid, `act_as` in
+exec.rs), which closes the link attack. Tested as root in the image, by crates/runner/tests/image.sh.
+
+## Sessions (runner-cloud)
