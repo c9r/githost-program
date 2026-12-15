@@ -332,7 +332,7 @@ start)
       rm -rf "$R/state.before-upgrade" "$R/state.before-upgrade.release"
       cp -cRp "$R/state" "$R/state.before-upgrade" 2>/dev/null || { rm -rf "$R/state.before-upgrade"; cp -Rp "$R/state" "$R/state.before-upgrade"; } || die "couldn't copy ROOT/state before the upgrade"
       echo "${OLD_TAG:-?} $OLD_SHA" > "$R/state.before-upgrade.release"
-      say "upgrading from ${OLD_TAG:-$OLD_SHA} to $TAG; the state as it was is in $R/state.before-upgrade (to go back: that release, with this state)"
+      say "upgrading from ${OLD_TAG:-$OLD_SHA} to $TAG; the state as it was is in $R/state.before-upgrade until $TAG has started and answers (to go back before then: that release, with this state)"
     fi
     checkout "$R" "$TAG" "$SHA" "$CHECKOUT"
     # The build's caches are ROOT's own unless DOGFOOD_CACHE / DOGFOOD_CARGO_TARGET_DIR name shared
@@ -434,6 +434,11 @@ start)
   done
   # The record, you and the mirror: made the first time, checked every time (dogfood-setup.ts).
   node "$R/tools/dogfood-setup.ts" --owner "${OWNER_LOGIN:?no OWNER_LOGIN in $R/dogfood.env: start once with --owner LOGIN}" || die "setup failed (above); Ctrl-C is not needed, fix and start again"
+  # The copy an upgrade made (start, above) is only for the upgrade: this release has started, answers
+  # healthz (the engine included) and passed setup's checks, so it goes now. No old data is kept.
+  if [ -e "$R/state.before-upgrade" ] || [ -e "$R/state.before-upgrade.release" ]; then
+    rm -rf "$R/state.before-upgrade" "$R/state.before-upgrade.release" && say "the upgrade's copy of the old state is removed: ${TAG:-the new release} serves"
+  fi
   where="in $R/secrets/owner-token"
   # The clipboard is a convenience: a Mac without one (or a session that can't reach it) still starts.
   if [ -s "$R/secrets/owner-token" ] && command -v pbcopy >/dev/null && pbcopy < "$R/secrets/owner-token" 2>/dev/null; then where="on your clipboard (also $where)"; fi
