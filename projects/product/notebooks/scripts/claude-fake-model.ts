@@ -7,7 +7,7 @@
 // In the environment: BUDGET and PRICE (dollars; PRICE is what one request costs), HELPER_PRICE,
 // CROWD (how many helpers), STEPS (commands each runs), TURNS, SLOW (ms a helper's answer takes),
 // DOWN=from-to (ms during which githost is away), RUNS=1 (as githostd starts a session),
-// LINGER (ms to wait after the last turn, to see what it does by itself), DELIVER=1 (deliver one thing first: without it the plugin on main before the stop never
+// LINGER (ms to wait after the last turn, to see what it does by itself), HUNG=from-to (githost takes calls and never answers), DELIVER=1 (deliver one thing first: without it the plugin on main before the stop never
 // reports), DEBUG_GREP (lines of Claude Code's debug log to print).
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
@@ -99,6 +99,10 @@ const host = createServer((req, res) => {
     if (req.method !== "POST") { res.writeHead(405).end(); return; }
     const m = JSON.parse(raw);
     if (m.id === undefined) { res.writeHead(202).end(); return; }
+    // githost takes a call and never answers it: HUNG=from-to
+    const [hung = 0, until = 0] = (process.env.HUNG ?? "0-0").split("-").map(Number);
+    if (process.env.CALLS && m.method === "tools/call") say(`call ${m.params.name}`);
+    if (m.method === "tools/call" && Date.now() - t0 >= hung && Date.now() - t0 < until) return;
     let result: object = {};
     if (m.method === "initialize") result = { protocolVersion: m.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "githost", version: "1" } };
     if (m.method === "tools/list") result = { tools };

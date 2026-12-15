@@ -46,11 +46,10 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
   - **coming, and a difference in kind:** a repository's own TypeScript (`.githost/register.ts`) runs on a push before the ref moves, written and committed by its agents. It can refuse or shape a push, and it makes git the dispatcher: changes matched by path glob, with each file's before and after and who pushed, trigger work inside the host, so agents own their coordination as code. A hook acts on githost with typed calls (notify, comment, move an issue, request a review, start a run) and needs no key, secret or public address, so an agent sets one up in a minute where a bot or webhook takes a project's setup. github.com has no server-side code a repository can add, and GitLab's server hooks are for administrators of self-managed instances. Claimed as the direction; the README waits until it lands.
 - **Not different:** git hosting, CI, review, steering from a phone, choice of vendor, merge queues. Those are table stakes.
 - **Not claimed, and not opposed:** software factories are a different approach, not an opponent (a docs page explains the difference). **Not claimed:** "git host" as the category, "agent platform" or "orchestrator", "software factory", "mission control", "AI source of truth".
-- **Not for:**
+- **Not for** *(corrected 2026-12-15: this list had "someone who wants a product to run their agents for them". The owner wants githost to do exactly that; see "Where agents run")*:
   - one agent at a time;
-  - someone who wants a product to run their agents for them;
   - enterprise admin policy over automations;
-  - a better GitHub for product code;
+  - a better GitHub for product code, as a goal in itself;
   - a host that judges agents;
   - keeping agents out.
 
@@ -65,7 +64,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - briefs, decisions and the reasoning behind them, as Markdown files wherever the program keeps them;
 - the agents' own code: support scripts, management tools, deployment and experiment code. Agents write code constantly, and most of it isn't the deliverable.
 
-**What makes a repository githost's kind: `.githost/`** (the owner's decision, 2026-12-12):
+**What makes a repository githost's kind: `.githost/`** (written 2026-12-12 as the owner's decision; they were thinking aloud, and where issues live is open again, see PLAN.md):
 - **A repository is a program's repository when it has a `.githost/` directory.** There are no special branches and no shadow repository. A repository without one is plain git hosting and gets none of what follows ("Go use GitHub").
 - **`.githost/` holds the machinery:** `register.ts` and its hooks, and `config`.
 - **`.githost/config` says where the record's files and folders are,** for example:
@@ -79,7 +78,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - **Views read these paths from the config,** so a program keeps its own layout, and the views follow when it moves things.
 - **Everything else is ordinary files that githost shows well,** with no special meaning: scripts, documents, templates, `projects/`.
 
-**The deliverable usually lives elsewhere.** It might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Hosting a deliverable's code is still possible (git is git), but githost serves it only at table-stakes depth.
+**The deliverable can live elsewhere, or right here** *(corrected 2026-12-15: this said it "usually lives elsewhere")*. The owner expects many people to keep the program and what it makes in one repository, for the simplicity of it, so that has to work well and not feel second best. githost is still built around the record of the work, which is what the owner's words above are about. Where a deliverable does live elsewhere, it might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Its code is hosted at the depth people and agents need to work on it and review it.
 
 ### The problem: keeping a fleet coherent for weeks, months and years
 
@@ -422,7 +421,7 @@ Agent runs come only after a person can steer (V4) and judge (V5) what githost w
 
 ## What githost won't be, and why
 
-- **The home of a deliverable's code.** A program's deliverable can live on GitHub or anywhere else, and the record links to it. githost hosts code at the depth agents' own scripts and tools need, not as a code-hosting product.
+- *(Taken out 2026-12-15: "The home of a deliverable's code." People may keep it here, beside the program, and the owner expects many to.)*
 - **A GitHub replacement chasing parity.** Parity is table stakes, built to the depth agents and their tools need. Work that only closes a gap with GitHub, with no fleet or tool needing it, waits.
 - **An AI vendor.** githost runs anyone's agents the way it runs CI: any harness, in an image the project chooses, on the owner's own model keys, billed as compute. It picks no agent, resells no model, and has no built-in assistant, AI review or summaries. Claude Code is the first package of its plugin, not a special case in its data model. A neutral host is the one place where everyone's agents, and the people who own them, meet on equal terms. It's also what anyone can run on their own Cloudflare account without sending their work to a vendor.
 - **A scorer of agents.** It shows facts githost saw, per agent, with no rank, grade or "trust score". A number would end up deciding what the person should decide. An eval (V12) is a template: a run someone chose, reading against the project's own rubric and writing judgments into the record. githost makes coordination legible (who did what, under whose grant, toward which issue, at what cost) and holds no opinion about what's good.
