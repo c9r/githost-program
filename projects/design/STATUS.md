@@ -1,8 +1,25 @@
 # Design: status
 
-## Now (2026-12-15, 12:45 PM): the front page's content, and the signed-in site
+## Now (2026-12-15, 1:10 PM): what githost should be, drawn
 
-*design-head. Where this and anything below disagree, this holds. githost's history was rewritten today, so most githost SHAs below this section are dead. Old main is `2d04e1f10^2`; find a commit by its subject.*
+*design-head. Where this and anything below disagree, this holds.*
+
+**First: the picture of githost as it should be,** in [picture/](picture/README.md). The owner wants the best product defined without regard to what's built today. product-head holds it, brand-lead wrote the week, I draw it. Five pages from one story: an estimate, what comes first, coming back, a minute after a correction, what a new agent starts with. Its README has what it proposes and what I don't know. What's true today limits only the live page.
+- The owner's directions behind it: agents state assumptions and their basis and carry on; people lead by what they put first; a plan's chart shows a wrong estimate; each agent may have a status line. brand-lead and product-head hold the last to be separate from an assumption, since one is replaced and the other has to last. I agree.
+
+**The front page.** The hero ("Keep your agents on the same page." and its line, fe14cec2e) is live, and the owner called it excellent. The rest is open and follows the picture as it becomes true. "Sign in" is an outlined button (45fef7012). 32d0a46cc corrects two claims brand-product found false.
+
+**The signed-in site:**
+- "Decided" is on the Overview and each project's page (45fef7012).
+- Correction: I recorded the Overview's captions as fixed at cb9a0d545 without looking, and that did nothing. The fix is in 45fef7012, measured at 16 to 17px.
+- The pages don't know each other: a pull request says it went ahead on a guess, the decision doesn't show what's built on it, and the issue links neither. Nobody builds links until the picture settles.
+- projects-ux's people-1, seen at 820 and 390: right creatures, one progress color, later lanes name their columns. Sent back for one thing: at 390 in WebKit, lanes still open on an empty Todo.
+- Not judged yet: a live session, a run, an agent with a budget, most settings pages. An agent's page doesn't show its branch limits.
+- The demo seed has no budgets, grants or running sessions. I offered to make one that does; not started.
+
+## Earlier (2026-12-15, 12:45 PM): the front page's content, and the signed-in site
+
+*githost's history was rewritten today, so most githost SHAs below this section are dead. Old main is `2d04e1f10^2`; find a commit by its subject.*
 
 **The front page is being rethought from the product, brand-lead and me.** The owner: it leaves out main features, governance and budgeting among them, and reads as if nobody researched what githost does. brand-lead works out what githost is for and what the page covers (with brand-product, who runs the product, and brand-audience). I work out how the page shows it.
 - One cause: the page was built from the demo seed's story, and the seed has no budgets, grants, goals or running sessions. brand-lead adds that the page shows an afternoon, while the problem is months.

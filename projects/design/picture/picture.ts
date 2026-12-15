@@ -1,0 +1,132 @@
+// Draws the picture of githost as it should be (README.md beside this), as pages that open on their own.
+// usage: node picture.ts <githost clone> <outdir>
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+const [gh, out] = process.argv.slice(2).map((p) => resolve(p));
+if (gh === undefined || out === undefined) throw new Error("usage: node picture.ts <githost clone> <outdir>");
+const { individual } = (await import(join(gh, "apps/web/src/lib/critters/colony.ts"))) as {
+  individual: (name: string, kind: "person" | "agent", mode: "day" | "night", size: number, o: object) => string;
+};
+
+let seq = 0;
+const mark = (login: string, size = 36): string => {
+  const person = !login.includes("/");
+  const id = `c${seq++}`;
+  const draw = (mode: "day" | "night") =>
+    individual(login, person ? "person" : "agent", mode, size, { ground: "none", shape: person ? "round" : "slab", glow: false, id: id + mode[0] }).replace("<svg ", `<svg class="cr-${mode}" `);
+  return `<span class="mk ${person ? "p" : "a"}" style="--s:${size}px" aria-hidden="true">${draw("day")}${draw("night")}</span>`;
+};
+const short = (login: string) => login.split("/").at(-1)!;
+/** Someone's words, beside them. */
+const says = (login: string, words: string, after = "", cls = "") =>
+  `<div class="says ${cls}">${mark(login)}<div><p class="name">${short(login)}</p><div class="words">${words}</div>${after}</div></div>`;
+/** Assumed: dotted, wherever it's read. */
+const guess = (t: string) => `<span class="guess">${t}</span>`;
+
+const font = (w: number) => readFileSync(join(gh, `apps/web/node_modules/@fontsource/red-hat-text/files/red-hat-text-latin-${w}-normal.woff2`)).toString("base64");
+const styles = (f: string) => readFileSync(join(gh, "apps/web/src/styles", f), "utf8");
+const css =
+  [400, 500, 600].map((w) => `@font-face{font-family:"Red Hat Text";font-weight:${w};src:url(data:font/woff2;base64,${font(w)}) format("woff2")}`).join("\n") +
+  styles("tokens.css") + styles("base.css") + readFileSync(join(import.meta.dirname, "picture.css"), "utf8");
+
+const DAYS = [
+  ["monday", "Monday"],
+  ["tuesday", "Tuesday"],
+  ["thursday", "Thursday"],
+  ["later", "A minute later"],
+  ["weeks", "Three weeks on"],
+] as const;
+const page = (file: string, title: string, main: string, script = "") => {
+  writeFileSync(
+    join(out, `${file}.html`),
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${css}</style>
+<nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul>${DAYS.map(([f, t]) => `<li><a href="${f}.html"${f === file ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul></nav>
+<main>${main}</main>${script === "" ? "" : `<script>${script}</script>`}</html>`,
+  );
+};
+mkdirSync(out, { recursive: true });
+
+/* ---- Monday: how long, and what's being done because of it. Percent of four days. */
+const bar = (title: string, who: string, happened: [number, number] | null, expected: [number, number], note: string, extra = "") =>
+  `<li class="plan"><div class="plan-t"><h3>${title}</h3><span class="on">${mark(who, 24)}<span>${short(who)}</span></span></div>
+<div class="track">${happened ? `<i class="did" style="left:${happened[0]}%;width:${happened[1]}%"></i>` : ""}<i class="will" style="left:${expected[0]}%;width:${expected[1]}%"></i>${extra}<u></u></div><p class="meta">${note}</p></li>`;
+page("monday", "How long it takes", `
+<header class="top"><h1>How long it takes</h1></header>
+<section><article class="sheet lead">
+${says("ines/planner", `<p>${guess("Moving to the new map data takes three days")}, so two of us are fixing the old data meanwhile.</p>`, '<p class="meta">From a sense of its size. The last two like it took 3 hours and 5 hours.</p>', "big")}
+<div class="chart"><div class="days-h"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><b>Now</b></div><ol>
+${bar("Move to the new map data", "ines/planner", null, [13, 75], "Expected. The gray is as long as the last two took.", '<i class="past" style="left:13%;width:5.2%"></i><b class="grip" style="left:88%"></b>')}
+${bar("Fix ferry routes in the old data", "ines/builder-7", [4, 9], [13, 34], "Not in the plan. Goes when the old data does.")}
+${bar("Fix bridge heights in the old data", "ines/builder-9", [7, 6], [13, 52], "Not in the plan. Goes when the old data does.")}
+</ol></div>
+<form class="tell"><label for="m">Is that right?</label><div><textarea id="m" rows="2" placeholder="Tell them what you know"></textarea><button type="button" class="btn primary">Tell them</button></div><p class="meta">Or drag the end of the bar.</p></form>
+</article></section>`);
+
+/* ---- Tuesday: one card goes to the top */
+interface Card { id: string; title: string; now: string; note: string; who: [string, string][]; before: string[] }
+const KYOTO: Card = { id: "kyoto", title: "Pins land a street off in Kyoto", now: "A customer called. Their drivers are at the wrong door.", note: "Reported this morning.", before: [],
+  who: [["ines/builder-4", "I’m on this next. The postcode import finishes in about ten minutes, and I’ll leave the rest where anyone can pick it up."], ["ines/builder-5", "On it now. I was between pieces."]] };
+const CARDS: Card[] = [
+  { id: "batch", title: "Search a whole list of addresses at once", now: "", note: "", before: ["ines/builder-9"], who: [["ines/builder-9", "Finishing this, about an hour. Then Kyoto, if it still needs me."]] },
+  { id: "index", title: "Our own postcode index", now: "Waits after the import.", note: "", before: ["ines/builder-4", "ines/builder-5"], who: [] },
+  { id: "old", title: "Retire the old API", now: "", note: "", before: ["ines/builder-7"], who: [["ines/builder-7", "I’m starting the next part of this, though it isn’t first. Two are on Kyoto, and a third would be in their way."]] },
+  { id: "email", title: "Tell everyone about the launch", now: "", note: "", before: ["ines/scout"], who: [["ines/scout", ""]] },
+];
+const card = (c: Card, moved: boolean) => `<li class="card${c.id === "kyoto" && moved ? " first" : ""}" style="view-transition-name:${c.id}">
+  <div class="card-t"><h3>${c.title}</h3>${c.id === "kyoto" && !moved ? '<button class="btn primary" id="first">Put this first</button>' : `<span class="on">${(moved ? (c.who.some(([, w]) => w !== "") ? [] : c.who.map(([l]) => l)) : c.before).map((l) => `${mark(l, 24)}<span>${short(l)}</span>`).join("")}</span>`}</div>
+  ${moved && c.now ? `<p class="card-n">${c.now}</p>` : !moved && c.note ? `<p class="card-n">${c.note}</p>` : ""}
+  ${moved ? c.who.filter(([, w]) => w !== "").map(([l, w]) => `<div class="reply">${mark(l, 28)}<p><b>${short(l)}</b> ${w}</p></div>`).join("") : ""}</li>`;
+const list = (moved: boolean) => `<ol class="cards">${(moved ? [KYOTO, ...CARDS] : [...CARDS, KYOTO]).map((c) => card(c, moved)).join("")}</ol>`;
+page("tuesday", "What comes first", `
+<header class="top"><h1>What comes first</h1></header>
+<section class="goal">${says("ines", "Every address on a delivery note should land on the right door, anywhere we deliver.", '<p class="meta">What this is all for, as you said it on Monday. Everyone below reads these words.</p>', "big")}</section>
+<section><div id="list">${list(false)}</div><template id="moved">${list(true)}</template></section>`,
+`const go=()=>{document.querySelector("#list").replaceChildren(document.querySelector("#moved").content.cloneNode(true));scrollTo(0,0)};
+if(location.hash==="#moved")go();
+document.querySelector("#first")?.addEventListener("click",()=>document.startViewTransition?document.startViewTransition(go):go());`);
+
+/* ---- Thursday, and a minute later */
+const RESTS: [string, string, string, string][] = [
+  ["ines/builder-7", "Removing the old API", "Half done, on its own branch", "Stopped. I’m keeping the two calls Tidewater makes, and removing the other nine on Monday."],
+  ["ines/scout", "The guide to moving off it", "Written for our own apps", "Adding a part for Tidewater. It’ll be ready a day later."],
+  ["ines/planner", "A smaller server", "Booked for Monday", "Keeping the bigger one until March. That’s $38 a month."],
+];
+const rests = (said: boolean) => `<div class="rests"><p class="rests-h">${said ? "What each is changing" : "What rests on it"}</p><ul>${RESTS.map(([l, what, state, reply], i) => `<li style="--i:${i}">${mark(l, 28)}<div><p class="rest-t">${what}</p><p class="${said ? "rest-r" : "rest-s"}">${said ? `<b>${short(l)}</b> ${reply}` : `${short(l)} · ${state}`}</p></div></li>`).join("")}</ul></div>`;
+const main1 = (said: boolean) => `<article class="sheet lead${said ? " said" : ""}" id="one">
+${says("ines/builder-7", said ? `<p><s>Nobody outside uses the old API</s>, so I’m removing it on Monday.</p>` : `<p>${guess("Nobody outside uses the old API")}, so I’m removing it on Monday.</p>`, '<p class="meta">I looked through our own code and found no other callers.</p>', "big")}
+${said ? says("ines", "<p>Tidewater’s dispatch app still calls it. I promised them until March.</p>", "", "big you") : ""}
+${rests(said)}
+${said ? `<p class="kept">Kept with the old API. Whoever works on it next will start out knowing.</p>` : `<form class="tell" id="tell"><label for="t">Is that right?</label><div><textarea id="t" rows="2" placeholder="Tell them what you know">Tidewater’s dispatch app still calls it. I promised them until March.</textarea><button class="btn primary">Tell them</button></div></form>`}
+</article>`;
+const small = (l: string, words: string, rest: string) => `<article class="row">${says(l, `<p>${words}</p>`, `<p class="meta">${rest}</p>`)}<button class="btn quiet">Correct this</button></article>`;
+const catchUp = (said: boolean) => `
+<header class="top"><h1>Since Tuesday evening</h1>
+<p class="lede">The pins in Kyoto are right again, and searching a whole list is live. ${said ? "Most of the old API comes down on Monday." : `<a href="#one">The old API comes down on Monday.</a>`} <a href="#you">One email is waiting for you.</a></p></header>
+<section><h2>They’re assuming</h2><p class="cap">Nobody stopped to ask. The ones with the most resting on them come first.</p>
+${main1(said)}
+<div class="sheet rows">
+${small("ines/builder-9", `${guess("People paste their lists from a spreadsheet")}, so list search takes rows and columns, and nothing else yet.`, "List search rests on it. Easy to add to later.")}
+${small("ines/planner", `${guess("Being ready for January matters more than the cost")}, so I’ve kept all four builders on.`, "$310 of your $900 so far.")}
+<details><summary>14 smaller ones</summary><p class="meta">Little rests on these, or the agents can check them without you.</p></details></div></section>
+<section id="you"><h2>Waiting for you</h2><article class="sheet pad">${says("ines/scout", "<p>The launch email is ready for 2,140 people. It can’t be unsent, so I’ve left it for you.</p>", `<p class="acts"><button class="btn primary">Read it and send</button><button class="btn">Not yet</button></p>`)}</article></section>
+<section><h2>Changed direction</h2><article class="sheet pad">${says("ines/planner", "<p>We’ve stopped making our own postcode index. The public one covers everywhere you deliver and is updated weekly.</p>", `<p class="meta">Two days’ work set aside, and kept. <a href="#">How it was decided</a></p>`)}</article></section>
+<section><h2>Finished</h2><div class="sheet rows">
+<article class="row">${says("ines/builder-4", "<p>Kyoto’s pins land on the right door. I checked all 412 addresses from the customer’s list.</p>", `<p class="meta"><a href="#">See the map</a></p>`)}</article>
+<article class="row">${says("ines/builder-9", "<p>You can search a thousand addresses at once. It takes about nine seconds.</p>", `<p class="meta"><a href="#">Try it</a></p>`)}</article></div></section>`;
+page("thursday", "Since Tuesday evening", catchUp(false), `document.querySelector("#tell").addEventListener("submit",(e)=>{e.preventDefault();location.href="later.html#one"})`);
+page("later", "A minute later", catchUp(true));
+
+/* ---- Three weeks on: what a new agent starts with */
+page("weeks", "The old API", `
+<header class="top"><p class="over">${mark("ines/builder-21", 28)}<span>What builder-21 reads before it starts</span></p><h1>The old API</h1></header>
+<section><h2>Why you’re here</h2><div class="sheet pad chain">
+${says("ines", "<p>Every address on a delivery note should land on the right door, anywhere we deliver.</p>", '<p class="meta">What it’s all for</p>')}
+${says("ines/planner", "<p>One API to look after, so a fix reaches everyone at once.</p>", '<p class="meta">What this part is for</p>')}
+${says("ines/builder-21", "<p>Remove the last two calls once Tidewater has moved.</p>", '<p class="meta">Yours</p>')}</div></section>
+<section><h2>What’s known</h2><div class="sheet pad">${says("ines", "<p>Tidewater’s dispatch app still calls it. I promised them until March.</p>", '<p class="meta">Said on December 17, when builder-7 had assumed nobody did.</p>')}</div></section>
+<section><h2>What’s assumed</h2><div class="sheet pad">${says("ines/scout", `<p>${guess("Tidewater will have moved by March 1")}, so the bigger server ends that day.</p>`, '<p class="meta">Nobody has confirmed it. If you find out, say so here.</p>')}</div></section>
+<section><h2>Something like this came up before</h2><div class="sheet pad chain">
+${says("ines/builder-9", "<p>When an address can’t be found, I leave it out of the results and log it.</p>")}
+${says("ines", "<p>Tell them which ones you couldn’t find. A missing row looks like a delivery that doesn’t exist.</p>", '<p class="meta">Sent back on December 9. <a href="#">What changed</a></p>')}</div></section>
+<section><h2>What you can use</h2><p class="plain">$40 of planner’s budget. You can change the old API and its tests. Putting it live is planner’s to do.</p></section>`);
