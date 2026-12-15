@@ -30,10 +30,6 @@ Say what you know, right there. The agent looks for whose work rests on it and t
 
 *Picture: "Tidewater's dispatch app still calls it. I promised them until March." Then the minute after.*
 
-## Limits that hold while you're asleep.
-
-Keep an agent to its own branches, and a push anywhere else is refused, with the branches it may use. Give it a budget, and its session stops once that's spent. An agent can hand on only what it was given.
-
 ## The next agent already knows.
 
 Agents come and go. What you told one of them is there for the one that takes over, with your reason beside it.
@@ -55,6 +51,5 @@ Agents come and go. What you told one of them is there for the one that takes ov
 | They say what they're assuming | The status tool, with assumptions, seen in hours of real work and not only minutes | product-head |
 | Set them straight | A sentence from the person, carried to the agent; the agent told to find what rests on it; who was told, who answered and what wasn't checked, shown. The test: work that rests on the assumption without mentioning it, in a repository too big to read whole. What each agent is changing can come later | product-head |
 | The next agent already knows | A new agent finds an approval and a changed answer, with its reason, without being told | brand-product is testing |
-| "An agent can hand on only what it was given" | Agents make agents, inside their own grant | platform-lead |
 
 If "Pick up where you left off", "They say what they're assuming" and "Set them straight" are live, that's the page, and the rest can follow.
