@@ -18,8 +18,11 @@ the board and a plain list.
   - Columns: the whole column menu (add, rename, delete, limit, color, description) goes through the record client,
     landed in 64127dc24. Delete and the details had looked missing, but the repo's PATCH and DELETE
     /record/board/columns and RecordClient's editBoardColumn and deleteBoardColumn were already on main, so no
-    platform route was needed. A write within a second or two of the last one gets the repo's 409 (the record
-    hasn't caught up) and shows old main's "Try again"; the retry succeeds.
+    platform route was needed. A write within a second or two of the last one gets the repo's 409 "the record
+    hasn't caught up": that's the host indexing the person's own commit, not a conflict (design-head; old main
+    settled views the same way). Since a78f5491a the page waits and retries it, four tries in about 2s, a fixed
+    count inside the 20-subrequest budget. Six writes back to back all land. "Someone changed the schema" is
+    kept for the branch moving between the repo's read and its commit.
   - The roadmap's dates write as main's `steer()` does: `code.blob`, then `CommitsClient.commitFiles`. Lib
     `withKeys` takes null to remove a key, as old main's did.
   - `boardOf` maps a card's `start` and a column's color, description and limit, which main's repo already reads.
