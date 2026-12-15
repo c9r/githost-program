@@ -43,31 +43,42 @@ it waits for ends. Today a waiting job's runner asks every 2 s.
 
 Repo decides, at the start, from its own rows. The planner only says what the file asks for.
 
-- **Secrets: the names the job's part of the file uses, and of those only what the run may have.** None for a fork's
-  pull. An environment's only once approved. `secrets[matrix.key]` is worked out at the start. Where the name can't be
+- **Secrets: the names the job's part of the file uses, and of those only what the run may have.** None for
+  a fork's pull. An environment's only
+  once approved, judged when the job starts, on its final name: the name can come from an earlier job's output. `secrets[matrix.key]` is worked out at the start. Where the name can't be
   known (`toJSON(secrets)`), the job gets everything its run may have, and its log says so.
 - **Each secret is a name and a string.** The string can be a stand-in (product-head's way 1). The container's object
   sees both the job and its way out, so the swap has a place to live. How a key is held isn't decided here.
 - **Given once.** Repo pushes secrets to the object for that job and attempt; nothing in the container can ask for
-  them. The object refuses a second hand-over once the container has taken the first. It never writes them down.
+  them. The queue's message carries only the job's id: the secrets are opened as they're sent, never stored in the clear. The object refuses a second hand-over once the container has taken the first. It never writes them down.
 - **`GITHUB_TOKEN`**: the job's claims as today, with the permissions its file asked for.
 - **No token for reporting.** As in runner-hosted's design, the container holds a placeholder, and the Worker its calls
   pass through (RunnerEgress) adds the credential for that one job. So there is nothing in the container to steal,
-  and the routes it opens are that job's report, log, artifacts and caches. Not registering, not another job.
+  and the routes it opens are that job's report, log, artifacts and caches. Not registering, not another job. It
+  knows the job by which container is calling, and refuses a path that names another.
 - **Checkout uses `GITHUB_TOKEN`,** as on GitHub.
 
 **When it ends.** Once a job is completed, both tokens are refused, from Repo's row, and the container is destroyed.
 A cancelled job first gets to run its `always()` steps, for 5 minutes at most, as on GitHub.
 
 **If the planner is tricked,** Repo still holds these: at most 256 jobs a run, permissions capped (read for a fork),
-secrets only from what the run may have. Permissions and secret names are fixed when the run registers. A later plan can
-fill in a matrix under a job already registered, with that job's permissions, and can't add any other job.
+secrets only from what the run may have. Permissions are fixed when the run registers. A later plan can
+fill in a matrix under a job already registered, with that job's permissions, and can't add any other job. A secret's
+name that comes from a matrix is settled when its job starts, and checked against what the run may have like any other.
+Each planning call gets a fresh wasm instance, so one repository's file leaves nothing in memory for the next.
 
 ## The cap
 
-The payer's Tenant counts places in use, and a place is a container: a job's or a session's. No place: the job stays
-queued and says so, and the Tenant tells the Repo when one is free. A fork's run asks for none until it's approved,
-because it has no jobs until then. The number is platform-lead's to set; I'd start at 20, GitHub's for a free account.
+Two counts per paying account, kept by its Tenant: 20 jobs and 20 awake sessions (platform-lead, 2026-12-15). They're
+apart because a session can stay awake for hours, and a team of agents would otherwise leave no room for CI. The operator
+can raise either for an account. Nothing is refused for being over: it waits, and its page says what for, and who can
+raise the number. A fork's run asks for no place until it's approved, because it has no jobs until then.
+
+- **A place that never comes back.** A place is a lease in the job's name. Repo renews its leases while the jobs report,
+  one call for all of them; a lease nobody renews runs out. So a dead container, or a Repo that failed after getting
+  the place, costs the account that place for a while, never for good.
+- **Who gets the next one.** The Tenant keeps the waiting repositories, oldest first, and tells a fixed number when
+  places free up, however many wait.
 
 ## The runner's side (for plat-md)
 
@@ -100,7 +111,9 @@ Inside the container the job may be root, and no separate user is needed: everyt
 
 ## Assumed, not checked
 
-- The planner stays inside a Worker's CPU and memory on the largest files allowed (100 files, 4 MiB). I'll measure it.
+- The planner stays inside a Worker's CPU and memory on the largest files allowed (100 files, 4 MiB). I'll measure it,
+  with a fresh instance per call.
+- One Repo object keeps up with the reports of a 256-job matrix. To be measured.
 - A container per job starts fast enough. A three-job push took about 10 s with one; I'll measure one each.
 - A destroyed container is gone: nothing in it can still call out afterwards.
 
