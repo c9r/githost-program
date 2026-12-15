@@ -4,6 +4,11 @@
 # No githost build is needed: ROOT here is only dogfood.env and tools/, and the program repository a
 # local one. sh dogfood-tools.test.sh (from this folder).
 set -u
+# As the owner's shell has it: no GIT_CONFIG_* entries of its own. (An agent's sandbox sets some,
+# which once hid a `tools` that sent git a count with no entry 0.)
+for v in $(env | sed -n 's/^\(GIT_CONFIG_[A-Z0-9_]*\)=.*/\1/p'); do
+  case "$v" in GIT_CONFIG_GLOBAL|GIT_CONFIG_NOSYSTEM) ;; *) unset "$v" ;; esac
+done
 HERE=$(cd "$(dirname "$0")" && pwd -P)
 T=${TMPDIR:?}/dogfood-tools; rm -rf "$T"; mkdir -p "$T"
 trap '[ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT
@@ -60,6 +65,20 @@ grep -q "newer dogfood tools" "$T/s3.log" && bad "notice after taking main's" ||
 printf '# another\n' >> "$P/projects/selfhost/tools/dogfood-mint.ts"
 git -C "$P" -c user.name=t -c user.email=t@t commit -q -am "dogfood-mint: another"; C5=$(git -C "$P" rev-parse HEAD)
 sh "$R/tools/dogfood.sh" tools "$C5" > "$T/t2.log" 2>&1
+grep -q "couldn't fetch" "$T/t2.log" && { bad "tools fetched nothing from a local-path origin"; cat "$T/t2.log"; } || ok "tools fetches from a local-path origin"
 grep -q "tools: .*dogfood-mint: another" "$T/t2.log" && ok "names the commits since the last tools" || { bad "changes line"; cat "$T/t2.log"; }
+# A commit only the origin has: tools has to fetch it (no start in between).
+printf '# fetched\n' >> "$P/projects/selfhost/tools/dogfood-mint.ts"
+git -C "$P" -c user.name=t -c user.email=t@t commit -q -am "dogfood-mint: fetched"; C6=$(git -C "$P" rev-parse HEAD)
+sh "$R/tools/dogfood.sh" tools "$C6" > "$T/t3.log" 2>&1 && [ "$(cat "$R/tools.sha")" = "$C6" ] && ok "takes a commit only the local-path origin has" || { bad "tools from origin"; cat "$T/t3.log"; }
+
+# The git headers: the mirror's, then the record's, numbered after any entries already set.
+printf 'Bearer fake\n' > "$T/record-auth-root-secrets"; mkdir -p "$T/ra/secrets"; mv "$T/record-auth-root-secrets" "$T/ra/secrets/record-auth"
+eval "$(sed -n '/^git_header()/,/^}/p; /^record_auth()/,/^}/p' "$HERE/dogfood.sh")"
+H=$( GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.x GIT_CONFIG_VALUE_0=y; export GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+  git_header "http://127.0.0.1:7899/" "Authorization: Basic m"; record_auth "$T/ra" "https://record.invalid/p.git"
+  record_auth "$T/ra" "$P"; echo "$GIT_CONFIG_COUNT"; git config --list | grep -E 'extraheader|core\.x' )
+[ "$(echo "$H" | head -1)" = 3 ] && echo "$H" | grep -q '^core.x=y' && echo "$H" | grep -qi '^http.http://127.0.0.1:7899/.extraheader=Authorization: Basic m$' \
+  && echo "$H" | grep -qi '^http.https://record.invalid/p.git.extraheader=Authorization: Bearer fake$' && ok "headers append after existing entries; a path origin adds none" || { bad "headers"; echo "$H"; }
 echo "failures: $FAILS"
 [ "$FAILS" = 0 ]
