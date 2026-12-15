@@ -173,8 +173,7 @@ These were open in the first draft, and the system design answers them:
   principal had asked just then. A message's word on who may do what is never trusted, and authority
   revoked between send and handling is in force. plat-git owns RunnerQueue's and Inbox's producers, and
   plat-retire owns auth's consumer.
-
 - **The image-proxy expiry, 7 days:** it needs no re-render, because web signs as it serves. plat-pack
-   confirmed it: the engine renderer emits upstream URLs, and KV `rendered` caches HTML without MACs.
-   plat-pack is also dropping ENGINE_SIGNING_KEY from repo-packs.md: pack-job reports name the job_id,
-   and repo rechecks it against its pack_jobs row. plat-md agreed for the config side, and the root check will test each queue's producers.
+  confirmed it: the engine renderer emits upstream URLs, and KV `rendered` caches HTML without MACs.
+  plat-pack is also dropping ENGINE_SIGNING_KEY from repo-packs.md: pack-job reports name the job_id,
+  and repo rechecks it against its pack_jobs row. plat-md agreed for the config side.
