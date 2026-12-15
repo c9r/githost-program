@@ -33,13 +33,20 @@ message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes 
 and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b); the env leak, trust merge and plain push
 (5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36); wake retries and dead letters (c296f4a7e); a role recast within a second is said (83828bc8a); a teammate who writes there wakes the agent (079f9c4f4), only where the agent writes too (c50a0f034); the reach read (b0d200ff2).
 
-**runner-server, stopped 2026-12-15 for slots (lead).** When resumed, fetch its unpushed work first:
-program `refs/archive/ended/runner-server/20261215T061540Z/heads/project/runner`, and githost
-`refs/archive/ended/runner-server/20261215T061540Z/worktree`, which holds uncommitted blockers work on
-proposal/runner-server/blockers over 79d964c. Then: the session aspect's cutover blockers (Inbox lines
-through the actor queue, retention config, org same-root, usage in SessionListed, guide text once
-/code lands), reach's Domain port with `default` and `manage`, "Woken by…", and folding
-transcript/0002 into 0001.
+**runner-server, resumed 2026-12-15 night (runner-server writing).** Archived work recovered (the
+worktree matched; nothing unpushed in the program repo).
+- Blockers (`proposal/runner-server/blockers`, merged with project/platform 64194d22d; auth suite
+  351/351): goal and role Inbox lines through the actor queue are done (4bc776ee0). A helper is
+  on org same-root plus the teammate repository check, usage/budget/unheard in SessionListed,
+  retention from `transcripts:`, and guide text through repo's code client (/code has landed).
+- Transcript nits from plat-retire: `proposal/runner-server/transcript-nits` (5b159c7e3), proposed.
+- Reach's Domain port: the Account's `GET /session/reach` (0 calls: owner, creator and chain by id,
+  live session, exhausted, manage from the viewer's seal) is built, with transcript/0002 folded
+  into 0001 on the same branch. The front half (`/api/v3/users/<agent>/reach` on api) waits on
+  platform-lead: Tenant's `POST /reach/roles` accepts only repo, so api can't learn the viewer's or
+  the agent's role. I asked to widen it to S(api, reach) and S(auth, wake); the Domain's teammate
+  wake check needs the same.
+- Then "Woken by…" in the session's acts.
 
 ## Who is on what
 
