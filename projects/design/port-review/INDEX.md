@@ -29,6 +29,7 @@ attention, never danger.
 | same, recheck | web-collab | 001459772 (/4) | cd3b3cf4a | both engines, signed: names in sentences, option bodies; highlighting goes through DiffHl but the stand-in has no tokens (confirm on serve:system); asked: Pull requests count missing on the decision page, "from ada" vs main's display name | web-collab: 2 nits | $TMPDIR run only |
 | same, recheck | web-account | 2c205eb04 (/7) | cd3b3cf4a | both engines, signed: renews January 1, 2027; agent invitation is an attention flash with Decline only; "builder-1" in sentences | none | $TMPDIR run only |
 | Home decision cards (ask, merge) | web-home | 06598d238 (/8) | cd3b3cf4a | both engines; layout right; asked: "ada/builder-1 for ada" head and "Asked by ada/builder-1" should be bare builder-1; no `question` line (title carries it); review and run kinds not rendered by the stand-in, asked for a seed | web-home: naming, kinds | $TMPDIR run only |
+| Home decision cards (ask, merge, review, run) | web-home | 8ae34e515 (/9) | cd3b3cf4a | both engines, signed: "Asked by builder-1 for ada"; an asker with no account shows the file's name unlinked (stand-in's "Grace Hopper"), accepted; activity head waits on agentShown | agentShown | $TMPDIR run only |
 
 ## design-head's decisions on ported pages
 - 2026-12-15, agent names: "builder-1 for ada" wherever "for <owner>" follows; "ada/builder-1" only where the name
@@ -57,3 +58,8 @@ attention, never danger.
   platform-lead. "Deleting removes acme/orbit for everyone at once. For 90 days it can be restored and its name stays
   taken; after that it's gone for good." Until the web can restore, add "an administrator can restore it through the
   API". Keep main's type-the-name confirmation.
+- 2026-12-15, restore (gap repo-restore), design-head: no API route restores, so the interim line is "Restoring it isn't
+  offered here yet." The restore page is web-account's default: "Deleted repositories" in Settings › Repositories
+  (person) or the org's settings, newest first, "Deleted <when> by <who> · restorable until <date>", Restore… behind
+  Confirm, offered only to those who could have deleted it; the success flash links to the repository. Frames to
+  design-head before it lands.
