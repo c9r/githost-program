@@ -113,6 +113,20 @@ Typed client (`packs-client.ts`): `refs`, `fetchPlan`, `receive`, `grant`, `impo
 | `POST /git/fetch` (framed: a JSON head of the parsed negotiation, then the client's upload-pack request bytes) | The whole fetch, for git: RepoDomain `/git/fetch` (plan and grant), then EngineService `concat`, or EngineDomain upload-pack and EngineService `tmp`, piped back as NDJSON head lines (`{error}`, `{stream: {acks, ready, shallowInfo}}` or `{engine: {bytes, sideband}}` and the engine's git-encoded lines, `{progress}`, `{pack: true}`) and the raw pack. The grant never leaves repo's invocation. | git, for a principal (system-design's clone table; settled with plat-d1, 2026-12-14) | ≤ 3 |
 | `POST /code/:action` `{grant, …}` | Code reads: EngineDomain `code` | a `code` grant, used by api, mcp, web | 1 |
 
+**Code reads (settled with plat-web, 2026-12-14).** web, api and mcp call RepoService `POST /code/:action`
+with their service claim and `{repo: {owner, name}, action, params}`; one call per page.
+- **The Repo DO fills in Repo state.** Params name what the caller knows (refs by name, paging, paths); the
+  DO adds the rest. It resolves `ref` (and compare's `base`/`head`) with today's `resolve()` (404 "repository
+  is empty", 404 "unknown ref", as JSON answers, not refusals), so the engine gets oids only; `oid` is never
+  resolved. For branches and tags it picks the page of refs itself and sends the engine only that page's
+  `tips`, with `base` and `default`, so the engine's input is bounded by `perPage`; the answer carries
+  `default`, the total, and `protected` per branch.
+- **Joins.** For commits, log/history and blame the Repo DO calls EngineDomain itself and joins `pushedBy` and
+  `provenance` (today's `withPushedBy`, `withBlameProvenance`, `MAX_JOIN`) before answering: RepoService makes
+  2 calls (D1, the DO). Every other action, and every stream (raw blob, archive), is RepoService → DO
+  (authorize, resolve, grant) → EngineDomain, piped: 3 calls, and no bytes through the DO.
+- Joins that aren't Repo state (pulls per branch, releases per tag, email → account) stay the caller's.
+
 `/code/:action` checks the grant itself (issuer repo, purpose, expiry) before passing it on, so a surface can't use RepoService to reach the engine without one. `/git/fetch` gets its grant from the Repo DO in the same invocation, so git holds no pack authority.
 
 ### Messages (actor queue, prefix `packs/`)
