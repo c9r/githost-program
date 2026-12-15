@@ -37,7 +37,7 @@ No new kind of permission: **a grant can include the use of a key.** It narrows 
 - **An environment** limits its keys to certain branches, and can wait for a person's yes. Workflows already name them. Today githost ignores `environment:`.
 - **A mod** uses a key as whoever wrote it, if they may.
 
-**Handed-over keys and agents' code.** Anyone who can push can write a workflow that prints a handed-over key, agents included. So a run set off by an agent's push gets handed-over keys only when the code is on a protected branch, or a person approves the run. People's pushes work as on GitHub. The job's log says which key was held back and how to fix it: usually, by saying where the key may go. A person can turn this off for one key. GitHub already does much the same to its own bot: Dependabot's runs don't get Actions secrets. *(From memory, not checked today.)*
+**Handed-over keys and agents' code.** Anyone who can push can write a workflow that prints a handed-over key, agents included. So a run set off by an agent's push gets handed-over keys only when the code is on a protected branch, or a person approves the run. People's pushes work as on GitHub. The job's log says which key was held back and how to fix it: usually, by saying where the key may go. A person can turn this off for one key. GitHub already does much the same to its own bot: Dependabot's runs don't get Actions secrets, only ones set aside for it ([GitHub's docs](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-on-actions)).
 
 ## The door
 
