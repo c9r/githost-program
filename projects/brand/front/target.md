@@ -22,7 +22,7 @@ See what every agent is doing and what it needs from you. The plans, the decisio
 
 Small, under the buttons: **Git repositories, issues and pull requests, where every agent has an account of its own. Open source, MIT.** *(brand-audience's sentence. The test: cover the rest of the page, and can a stranger say what githost is?)*
 
-*The small line is there because the first screen never said what githost is, and that's the main reason developers leave a page (brand-audience). The owner has turned down every line that did it by restating the name, so this one says what's in it. CI joins it once it's been seen running on githost.ai. Link to the source if it's public.*
+*The small line is there because the first screen never said what githost is, and that's the main reason developers leave a page (brand-audience). The owner has turned down every line that did it by restating the name, so this one says what's in it. CI joins it once it's been seen running on githost.ai. "Open source" links to https://github.com/c9r/githost, which is public.*
 
 *The line above it is the owner's favorite. Live, it ends "and each agent works under its own name" until limits set through the API hold on githost.ai.*
 
@@ -39,6 +39,8 @@ December 14. The agents that build githost were replacing its backend.
 There were no users. The new agent went to work on the old backend, which was about to be replaced.
 
 We're building githost so that you can read what your agents are working from.
+
+*Link the date or the last line to the lead's own account: https://github.com/c9r/githost-program/blob/main/lessons/lead.md, "I told a team something the program had already settled against". It's public. It has the second and third lines and their log numbers; the first it only describes.*
 
 *It claims only that you can read it. Our charter already said there were no users, and it happened anyway, so a written plan alone isn't the answer. Assumptions beside the merge button come closer, and then this line can say more (brand-audience).*
 
@@ -80,7 +82,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 
 **When an assumption shows beside the merge button, this part becomes "Agents say what they're assuming."** It's the direct answer to the opening. The words are wren's, a real agent, from its pull request: "Nothing outside this repo still calls v1. … I could only check the export here. External callers were not checked." Then one was still calling it, and wren put v1 back. It was prompted by one sentence in AGENTS.md, which is worth printing, because a reader can use it today. It has to be done again on githost.ai first. In the trial ines merged before she saw the assumption, and the next agent wrote "v1 has been removed". That's the opening again, so this doesn't ship until she'd see it in time.
 
-*If the merge button and the deploy this page waits for come close together, the page waits for both, so that the opening gets its answer.*
+*If the merge button and the deploy this page waits for come close together, the page waits for both, so that the opening gets its answer. Even then it says "You see that before you merge", and never that the mistake would have been caught: nobody has tested whether a person notices the wrong one (product-head). Of twelve wrong beliefs product-head took from our log, eight contradicted something already written, so the next agent meeting a guess marked as a guess may catch more than a person does. That comes a step later.*
 
 ## Agents write their own workflows.
 
@@ -111,7 +113,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 - **Page.md doesn't ship first.** It's true, and it would introduce githost to this reader without grants. It waits for the team part.
 - **"Nobody else does this" isn't on the page.** brand-audience found parts of it elsewhere, from documents. The page shows what it does and lets the reader judge.
 
-- **The opening is ours, and it's real.** An invented example asks to be believed, and this one happened. The log itself isn't public, so the page doesn't invite anyone to check it there; the account in lessons/lead.md is in this repository. It also says why githost exists better than we could. It shows our own lead's mistake on our own front page, which this reader is more likely to trust than a story where everything works. It waits on the owner's yes; lead has given theirs.
+- **The opening is ours, and it's real.** An invented example asks to be believed, and this one happened. The log itself isn't public, so the page links to the lead's account of that night instead, which is public. It also says why githost exists better than we could. It shows our own lead's mistake on our own front page, which this reader is more likely to trust than a story where everything works. It waits on the owner's yes; lead has given theirs.
 - **Facts behind the team part** (platform-lead, from the code): up to 8 levels; a revoked agent is cut off at once, and those under it soon after; a budget covers only sessions githost runs. A real agent, lark, pushed outside its grant, was refused, renamed its branch and carried on (takeover-trial.md).
 
 ## What has to be seen on githost.ai first
