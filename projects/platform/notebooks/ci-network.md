@@ -13,6 +13,8 @@ plat-pack, 2026-12-15.
 - The docs describe `exec()`. Our runner calls `setuid` itself, which on ordinary Linux drops the capabilities. So it has to be looked at live: `CapEff` in a job's `/proc/self/status`, and whether the job can read the runner's `/proc/<pid>/environ`.
 - If it fails: the runner gives up the capabilities before each job (needs a new image), or each job gets a Container of its own and a token good for that job alone.
 
+**Whatever that check finds, treat any job as able to read all its repository's secrets** (plat-md, from reading the runner; no exploit was run). The runner is root and writes into directories the job owns, following links: the next step's script, `files/env`, `files/output`, restored caches, artifacts. A job that swaps one for a link can make root write or read where it picks. plat-md is closing the script and `files/`, and dropping capabilities, in the next image. One container per job with a narrow token is what removes the problem.
+
 **Also to check live**
 - `gateway.internal` still resolves with the internet on. The docs say an intercepted name needn't be in public DNS.
 - 169.254.169.254 and private addresses don't answer. An intercept can deny an address range for HTTP only, so if one answers, the fallback is to close the network and pass every HTTP and HTTPS call through our Worker. That breaks ssh, databases, and tools that don't trust Cloudflare's certificate.
