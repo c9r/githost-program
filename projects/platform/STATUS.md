@@ -5,6 +5,15 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-16, evening): main at 5660134e5, project/platform at 5e343e3c0.**
+- **The system is green:** the battery is 58/0 in strict mode, including the 273 MiB import, and test:system is 22/0, at project/platform 1e28dc457 (sys-battery, `notebooks/system-battery.md`). The import took 144 s at load 85, so sys-battery is retiming it at low load.
+- **githost.ai:** b470c199f regressed pushes with engine 400s and was rolled back to 7cf3c78bf. The cause was /20 sending the push body chunked: tiny_http doesn't drain an unread chunked body, so the leftover bytes poisoned the next request on that kept-alive connection. Fixed on main at 5660134e5, where the engine drains every body before answering and the gateway sends a FixedLengthStream. Redeploying.
+- **Deploy skew:** the gateway and engine stay compatible across one deploy, both ways (ARCHITECTURE.md, "Across a deploy"). plat-mainfix is building the contract check, which takes the other side's commit: CI passes the previous tag, and the deploy passes the commit it replaces.
+- **A streamed clone's CPU:** about 2.1 s per GiB today, which would hit the default 30 s limit at roughly 14 GiB. plat-mainfix's /22 moves it to native SHA-1 with cpu_ms at 300000, and the cap is checked against that by construction.
+- **The dogfood fetch stall:** the engine is idle while the Worker drains each stream at a steady slow pace. The suspect is wrangler's dev proxy, and we're checking whether githost.ai shows it.
+- **The switch:** only /compare is still pending, and 15 gaps remain, each owned (the table below). search-ranking needs a sharded cross-Tenant relevance index; plat-retire is designing it.
+- **Grants compose:** a .githost/ grant on top of unrestricted write now lets its holder change the hooks (plat-actors, on main and the system).
+
 **Update (platform-lead, 2026-12-16, later): main at b470c199f, project/platform at 957a055ca.**
 - **On main** (each is for githost.ai; lead has sh-cfdeploy redeploying from b470c199f):
   - a repository stuck after a repack heals: a pack another key names keeps its files (plat-pack/75);
@@ -383,15 +392,17 @@ Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
 
 | Worker | Now | Next |
 |---|---|---|
-| plat-git | the Tenant and directory gaps: pull-queue, assignable, invitation-agent-owner, issue-search-reach, feed-payloads, repo-people, agent-repos | — |
-| plat-fetch | gaps: search-ranking, members-by-login, token-repo-check, repo-row-facts | — |
-| plat-actors | gaps: Repo.View (repo-inside, repo-record, plan-warnings), tag-releases, recent-pushes, kept-tips, deleted-by | admin forking, if acceptance asks |
-| plat-md | the CI gaps: commit-checks, pull-checks, ci-run-actor, ci-run-count, ci-live, ci-log-download (shape first) | — |
-| plat-pack | the code-search gap (a RepoDomain search route over the engine's index) | — |
-| plat-mainfix | main's defects on githost.ai; the dogfood's stalled fetch | — |
-| plat-retire | the org-description gap | — |
-| plat-web | the pending pages: the front page, /tree, /log, /compare, then releases, releases/tag, organizations/new; reviews web-* | the axe failure on /search?type=issues |
-| sys-battery | the battery rerun with /76 and /77 | — |
+| plat-mainfix | /22 (native SHA-1 on the stream path, cpu_ms) | the deploy contract check; the dogfood's stream pacing |
+| plat-git | the empty-repo/issues 404; person-repos | admin-principals' count; agent-repos |
+| plat-actors | grants compose (main and system); rest fakes; logs.test casts | uploading-assets |
+| plat-md | commit-checks (the pull page); ci-log-download (on demand) | ci-live |
+| plat-pack | commit search | — |
+| plat-retire | search-ranking's design (a sharded relevance index) | — |
+| plat-fetch | — | — |
+| plat-d1 | — | — |
+| plat-web | /compare after the main→platform sync; reviews | — |
+| collab-port | pending-comments, pull-suggestions (in review) | pull-revision, milestone-search, issue-files |
+| sys-battery | the import retimed at low load | the battery and test:system at the switch's tip |
 
 On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
 
