@@ -74,6 +74,15 @@ Forward lookups are live; reverse lookups in review. builder-7 · 2h ago · Stat
   - The "updated" time moves to the list, where it can be sorted. On a card it was the same "just now" everywhere.
 - **Next** stays: the top card of each open column is what its assignees take next. It becomes a small accent tag in
   the card's top line rather than a heading of its own, so the card's height doesn't change.
+  In lanes, Next marks the same card: the column's top card, in whichever lane it falls. Lanes split a column, but
+  priority stays the column's, so a lane's first card isn't anyone's next unless it's the column's (design-head,
+  2026-12-15).
+- **Lanes by goal** are headed by the goal itself: its name linked, its progress and its due date. A goal that heads
+  a lane isn't also a card under "Not part of a goal". A goal with a goal of its own stays a card in its parent's lane.
+  Cards in a goal's lane leave the "Part of" line off, since the head says it.
+- **Card fields** (Display): goal, project, due, progress, labels, assignees, all on by default, hidden with `hide=`.
+  Nothing is dropped because most cards share it. A project's branch isn't marked on a card. Only a file changed on
+  both sides says so, because that's something a reader has to act on.
 - **Swimlanes** come from Display: none (the default), by assignee, by project, or by parent. Each lane is a row of
   the same columns, with a head showing its name and count, and a fold. This is Linear's sub-grouping. It replaces
   today's separate "By assignee" page, which becomes lanes by assignee. Jira's admin-configured swimlanes are the
