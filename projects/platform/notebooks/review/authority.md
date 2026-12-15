@@ -74,3 +74,22 @@ Each finding was checked against the gateway that githost.ai runs now.
 - **Agent creation:** the chain is set by the server, a grant only narrows (`excessOf`), and cascade revoke is checked one level at a time.
 - **The directory's SQL:** every value is bound, LIKE is escaped, every lookup is capped, and every read filters `state = 'ready'`. Tenant search puts visibility and the agent's grant in the SQL, its count included.
 - **Load:** no global Durable Object. Each account has its own, and per-owner lists are capped and paged. Directory D1 writes happen once per action, never per request.
+
+## Parity pass (platform-lead, 2026-12-15: a switch condition)
+
+Every check `main` makes on its request paths is named, with where the system makes the same check.
+- **The record:** `tests/parity/` on githost.
+  - `parity.ts` holds the shape, with one file per area: authority (rev-authority), git (rev-git), engine (rev-engine).
+  - A row gives main's check at `d9bd88c9f` and the system's line, with a status:
+    - same;
+    - different, which must be as strong as main, with `how` saying why;
+    - declined, with the owner's reason;
+    - missing.
+- **The gate:** GAPS holds `parity-<area>` while an area isn't inventoried or has a missing row. `apps/web/test/gaps.test.ts` fails when the record and GAPS disagree, and checks each row's form and that its system line exists. The switch needs GAPS empty, so it can't pass while a row is missing.
+- **Landed:** the scaffold is merged on project/platform at `257959b46`.
+- **Authority's rows:** proposal/rev-authority/parity-2 (`f936b5f81`).
+  - 720 rows, inventoried from main's routes inward in five slices: credentials and sign-in; agents and sessions; Tenant and reach; collab; the api and mcp fronts.
+  - 329 same, 161 different, 4 declined, 226 missing.
+  - The review's findings come first, with their outcomes.
+- **Missing rows by owner:** plat-retire 46, collab-port 70, plat-git 25, plat-web 9, plat-actors 6, plat-fetch 2; apps/api 51 and apps/mcp 17, routed through platform-lead. Owners close their own rows in their fix proposals.
+- **What didn't work:** the scaffold's `gaps.test.ts` landed unformatted, because dependencies aren't installed in this clone. `oxfmt@0.82.0` is now installed in `$TMPDIR/oxfmt`, and parity-2 formats the file.
