@@ -316,7 +316,7 @@ auth's principal seal. S(x, p) is a service claim from Worker x with purpose p.*
 | | RepoService | D1 resolve, RepoDomain `/git/refs` | 2 | same claim, passed on |
 | `POST git-upload-pack` (ls-refs) | same shape | | git ≤ 2, repo 2 | |
 | `POST git-upload-pack` (fetch) | git | auth (cached), RepoService `/git/fetch` | ≤ 2 | S(git, fetch) on seal |
-| | RepoService | D1, RepoDomain `/git/fetch` (plan and grant), then EngineService stream or EngineDomain fetch, piped back | 3 | repo's pack grant, purpose fetch, `for` the agent |
+| | RepoService | D1, RepoDomain `/git/fetch` (plan and grant), then EngineService concat (stream plan), or EngineDomain upload-pack and EngineService tmp for the pack it stored (engine plan), piped back | ≤ 4 | repo's pack grant, purpose fetch, `for` the agent |
 | | EngineService (stream plan) | ≤ 8 ranged R2 gets, one after another | ≤ 8 | grant checked |
 | | EngineDomain (engine plan) | its Container; the Container's egress reads are separate EngineEgress invocations, ≤ 2 each | 1 | grant checked, then sent back |
 

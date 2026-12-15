@@ -148,9 +148,12 @@ receive expiry.
   - expiry is ≤ 10 min;
   - the claim is lib's `packs` kind, `aud ["engine"]`, carrying the scope's digest. The digest helper
     belongs in lib, beside the kind (asked of plat-record).
-- **Sizing:** ReceiveHead's `objects`, `bytes` and `maxObjects` are computed as engine-size.ts does.
-  When the answer is `too-large`, start's row and reservation are released and the client is told
-  "push again".
+- **Sizing:** repo sends Sizing only (`objects`, `bytes` of the live packs). EngineDomain fills in
+  the running class's object limit and keeps `needsObjects` after a too-large (plat-pack/21). When the
+  answer is `too-large`, start's row and reservation are released and the client is told "push again".
+- **Forget:** every grant's `forget` is pack_work's forget row less any live key. A fetch doesn't record
+  the engine's `forgotten` (no transaction there; forgetting is idempotent); plat-pack's alarm forget
+  step clears the list.
 - **Stale packs:** each update carries the receive answer's `used`. commit refuses an update that
   relied on a pack rewritten since, and an update whose old value doesn't match (the CAS).
 - **Per-ref results:** a push that isn't atomic applies each ref that passes. refs-sql's
@@ -159,8 +162,9 @@ receive expiry.
   lands, start answers no HookSpec and the hooks call is skipped. That's counted in the bound and
   stated in the code.
 - **Bounds:**
-  - RepoService: refs 2 (D1, RepoDomain), fetch ≤ 3 (D1, RepoDomain, then the engine stream or the
-    engine fetch), receive ≤ 5;
+  - RepoService: refs 2 (D1, RepoDomain), fetch ≤ 4 (D1, RepoDomain, then EngineService concat; or
+    EngineDomain upload-pack and EngineService tmp, since the engine stores the pack it builds: plat-pack
+    agreed 4, 2026-12-14, the count being fixed), receive ≤ 5;
   - RepoDomain: refs ≤ 1 (prewarm), fetch ≤ 1 (reach), receive/start ≤ 2 (reach, reserve),
     receive/commit 0 (the settle and the events go by queue).
 
