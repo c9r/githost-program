@@ -109,9 +109,11 @@ If a big network makes it hot, the first fix is batching releases per holder wit
 ## Checklist (platform-lead asked for it to track the port)
 
 Repo side (plat-actors, githost `project/platform`):
-- [ ] RepoService `POST /forks` with its typed client and fixtures; parent snapshot, network id, `forks` rows, Network DO borrow, `initFork`.
-- [ ] `forks/copy-refs` paging past the first 1000 refs.
-- [ ] Listing by keyset.
+- [x] RepoService `POST /forks` with its typed client and fixtures; parent snapshot, network id, `forks` rows, Network DO borrow, `initFork` (proposal/plat-actors/forks-1, 2026-12-15).
+- [x] `forks/copy-refs` paging past the first 1000 refs (the default branch is always in the first page).
+- [x] Listing by keyset (public forks and the caller's own).
+- [x] A networked purge releases through the ledger and deletes only unborrowed packs.
+- [ ] A fork's own purge releases its borrowed keys (step 6); the fork row's visibility after an edit; acceptance's admin forking.
 - [ ] `packs/lend` and the union grant: diff, files and mergeability for a fork head.
 - [ ] Synchronize fan-out and `headGone`.
 - [ ] Merge of a cross-repository pull (after plat-pack's engine change; a 422 until then).
@@ -123,3 +125,11 @@ rest and api side (plat-fetch, told 2026-12-15), landing with the Repo side:
 - [ ] cross-repository pulls: `head` as `owner:branch`, `head_repo`
 - [ ] `POST /repos/:o/:r/merge-upstream`
 - [ ] git fetch and clone of a fork (the union grant, inside Repo)
+
+## Creation as built (plat-actors, 2026-12-15)
+
+- **Network id**: the root repository's id. The ledger is `NetworkDomain` `n<id>`, repo's alone; no other Worker binds it, so it has no explicit construction step.
+- **Ledger rows**: `pack_borrows (key, holder)` holds borrowers only. The owner (from the key's `r<id>/` prefix) holds its own packs implicitly until it releases them. An owner's release of a still-borrowed key makes it a `pack_orphans` row, and the key becomes deletable at its last borrow's release. A borrower's release of a key whose owner never released it leaves it the owner's.
+- **Purge**: the purge was the only place that deleted packs from R2, so it's the one place that had to change before forks exist. A networked repository's purge pages its prefix by cursor, releases each page, and deletes what the ledger answers. That's 3 subrequests a step.
+- **Repack**: a fork's repack plan still treats borrowed packs as its own inputs, which would copy the parent's objects into the fork's prefix on its first repack. That costs storage, not correctness. Step 6 should plan over own-prefix packs only.
+- **Race**: between the parent's snapshot and the ledger's borrow, a purge can't delete a lent key. A purging parent isn't live, so it refuses the snapshot, and the purge waits PURGE_GRACE_MS after it begins. When garbage collection lands, it needs the same grace.
