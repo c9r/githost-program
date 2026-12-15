@@ -657,3 +657,8 @@ and stand. transcript/0002-merge folds into the Domain's 0001 with my next landi
 - **/code for auth** (platform-lead): S(auth, session) in CODE_READ, scoped to the agent's goal and
   program repositories, and RepoService bound in auth. That serves guide text and `transcripts:`
   retention (a helper, on blockers).
+
+**A kept local state predates edited schemas** (plat-retire, 2026-12-15). The Domain's aspects
+edit their 0001 .sql in place, since nothing is deployed. A persisted local Durable Object state
+(a serve state dir kept across runs) still has the old tables, so "no such column" there means
+the state is stale. Clear it; nothing migrates it.
