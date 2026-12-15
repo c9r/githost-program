@@ -325,3 +325,61 @@ Testing: miniflare's R2 can't list open multipart uploads (its S3 ListMultipartU
 Left as is: archives under tmp/ are a cache the engine rebuilds, so they stay under the 1-day tmp/ rule. A dropped restore's completed objects stay until the repository goes, as before.
 
 Gotcha: oxfmt reformats whole markdown files and some test files that main doesn't keep formatted. Run it only on files you created or that are already oxfmt-clean, and check `git diff --stat` before committing.
+
+## An agent an agent made acts with its maker's role (plat-mainfix, 2026-12-15)
+
+platform-lead's decision, built on `proposal/plat-mainfix/48`. Before it, a lead could make and start
+a worker, but a person had to give the worker a role on each repository. Now its link in the chain
+takes nothing away unless it holds a role itself (the lower counts) or was shut out there.
+The rule is one SQL expression, `linkRank` in the Tenant's `reach-sql.ts`; everything that ranks
+goes through it.
+
+- **A request carries its chain; a list doesn't.** Lists, an inbox's settle turn and the
+  collaborators page have only an id. So `made_agents` keeps each such agent's chain: at its home from
+  `account/chain`, elsewhere from its last request there (a day stale at most, kept 30 days). It's a
+  record for reading, never what decides a request.
+- **What that can't show:** in another owner's repository, a worker that has never been there isn't
+  listed on its Access page. It appears at its first request. The Tenant there isn't told about
+  workers any other way, and asking their home would be a call for each home.
+- **Shutting out is DELETE on the collaborator, letting back in is PUT with a role.** No new route.
+  The cost: one let back in then holds a role of its own, which doesn't rise if its maker's does.
+- **When the maker retires and a person takes its place in the chain**, the agent is person-made and
+  holds nothing until it's given a role. That fails closed, and accounts.md says so.
+- **SQLite:** `INSERT OR IGNORE` inside a trigger loses its IGNORE when the statement that fired it is
+  an upsert's update, so a duplicate fails the whole write. Use `WHERE NOT EXISTS` in a trigger that
+  fires on update. The older reach-count triggers fire only on insert and delete, and don't hit it.
+- **DO SQL binds at most 100 parameters.** Nine links at six each is 54, so a query can hold one
+  whole-chain rank and little else. The tests rank an eight-link chain in every list for this.
+- **Fixed on the way:** an agent's repository list filtered by the viewer's token after its SQL
+  limit, which could skip repositories between pages. The filter is in the query now.
+- **Seen, not changed:** the Users list (`GET /reach/users`) still says an owner's agent has `admin`
+  everywhere, which hasn't been so since A-339.
+
+`tests/system/agents.test.ts` is the proof: 11 steps as the agents themselves, with no role given to
+either worker, and an administrator shutting one out and letting it back in.
+
+## Alarms that show as "canceled", and the message a dead drain leaves (plat-mainfix, 2026-12-15)
+
+**What it means.** An alarm's delivery is `canceled` when the object's stored alarm is no longer the one being
+delivered: it was moved or deleted since. The handler never runs. This is from workerd's source (`armAlarmHandler` in
+`io/actor-sqlite.c++`, `runAlarm` in `api/global-scope.c++`, `scheduleAlarm` in `io/worker.c++`); Cloudflare's docs define
+`canceled` only for invocations in general.
+
+**What githost.ai showed** (sh-cfdeploy, Observability, 12 small pushes to one object): each canceled alarm had 0 ms of CPU
+and was logged mostly about 12 ms after an alarm that ended ok. That fits a request setting an alarm during a drain, and
+the drain's tail then moving or deleting it because it had done the work. The events carry no scheduled time, so the match
+is by timing and CPU, not by the alarm's own time.
+
+**Lost?** Not by the cancellation itself. But the same rule left a gap when a drain dies (a deploy, a reset, out of memory)
+with a message claimed: the runtime retries the dead alarm only if the stored one is unchanged. If a request set, moved or
+deleted it meanwhile, the retry is canceled, and the claimed message waits for whatever next sets an alarm, perhaps never
+in a quiet repository. Reproduced on workerd 1.20261208.1 with a small object that aborts in its alarm: untouched, the
+alarm ran again after 2.7 s; after a set and delete, or a move to an hour later, it hadn't run again 9 s later. Not seen in
+production.
+
+**Run twice?** Not by the cancellation. By a drain that dies after a message's effects and before its row is deleted, yes:
+the queue is at least once, and receivers have to allow for it.
+
+**The fix** (`proposal/plat-mainfix/51`): a claim keeps an alarm 10 s after it, and a request leaves an alarm that's already
+due alone instead of moving it to now, trusting it for 10 s. Harmless `canceled` lines go on appearing: the drain's tail
+still replaces alarms that were set while it ran. The old gateway's own copy of the queue has the same gap and isn't changed.

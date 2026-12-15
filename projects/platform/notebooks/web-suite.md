@@ -69,4 +69,35 @@ Run 4 had no 429s. What fails now is the system's, each with an owner (list belo
 
 ## scripts/serve.ts
 
-It goes last. About 30 suites and scripts still start it. plat-pack has moved tests/backup; the rest are mine once the web suite lands.
+It goes last, with `acceptance:serve`; `apps/gateway` follows in a change of its own, once nothing starts or imports it. Where each starter stands (plat-webhooks, 2026-12-15):
+
+| starter | on the system |
+| --- | --- |
+| tests/web | run 5: 98 of 141 |
+| tests/signin | 38 checks pass, 2 skipped with the test that holds them named |
+| tests/billing | 28 of 28. Paying is on the pages only (platform-lead), so the JSON billing routes aren't ported |
+| scripts/stripe-check.ts | ported and typechecked; it needs a real Stripe test key, so it hasn't run |
+| tests/gh | api, repo, issue and pr ported; what fails is below |
+| tests/backup | moved (plat-pack) |
+| tests/api run, limits, fetch, plans | plat-fetch |
+| tests/serve | ported, 7 of 7 (before batch four) |
+| tests/runner/githostd.ts | ported and typechecked; it needs a cargo build of `githostd`, so it hasn't run |
+| tests/ui | ported. Its one run served and seeded, then was stopped for the quiet machine, so no page has been judged |
+| scripts/ui-shots.ts, docs-shots.ts, ui-same.ts, tests/ui/markdown-frames.ts | ported and typechecked, not run |
+| tests/ui/watch-transcript.ts | not moved: it needs a live session, which only scripts/seed-runners.ts makes |
+| tests/api orphans, repack-cap, reclaim, forks-gc, engine-size, settle | retired with serve.ts; the parity notebook will say which system test holds each behavior, or that none does |
+
+**The gh suite's failures are the system's:**
+- An agent creating a private repository gets 404 and can't read it, though it's created (rev-git).
+- An agent's `--auto` into a merge queue never landed, because no CI was dispatched for the group. Fixed by plat-gql (queue-ci-2, in batch four).
+
+**To see why a live `serve:system` is stuck,** read the object's own SQLite, read-only: `$TMPDIR/githost-system-*/workers/do/githost-repo-RepoDomain/*.sqlite`. `merge_queue_entries`, `ci_dispatches`, `ci_runs` and `actor_queue` showed in one query what the log didn't.
+
+**Seeding traps:**
+- The acceptance interface's bulk grants don't tell an agent's home Tenant, so an acceptance agent's `GET /user/repos` is empty though it can open the repository. List with a person who owns them.
+- A site administrator who creates an organization naming no owner gets one without owners.
+- A session opened with a token can't link a provider (rev-authority's link-signed-in-1). Sign the person in through an identity of their own first.
+
+**What the UI tools lose for now (plat-webhooks, 2026-12-15).** `demo:system` seeds no CI runs, runners, sessions or kept tips: `seed-ci.ts` and `seed-runners.ts` drive old main's gateway. So the UI gate, the shots and the README's run picture skip those pages until a seed for the system makes them. They're unchecked, not passing.
+
+**One state, served twice.** `serve:system` used to make new keys at every start, so a kept `GITHOST_STATE_DIR` lost its sessions and what it had sealed. The keys now stay with the state (`keys.json`), and `demo:system` serves an existing story again instead of seeding. `ui-same` relies on both: it seeds at the base, then serves the changed tree on that state, since without the demo clock two seedings differ in commit ids and times. Its base must therefore be a commit that has this change. Not tried on a real restart yet.

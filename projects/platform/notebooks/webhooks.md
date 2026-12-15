@@ -78,9 +78,30 @@ Main pruned with `delivery_id <= id - 500` on a repository-wide id, so a busy ho
   - The delivery body is the event's own payload plus `repository` and `sender` (github-shapes deliveryBody without `shaped`).
   - Main built GitHub's full `issue` / `comment` / `pull_request` objects for conversation events (hooks/conversation.ts).
   - github-shapes has the builders: issueCommentPayload, issuesPayload, pullRequestPayload. They need the REST shapes of the issue or pull, read in `prepare` from the Repo's own SQL.
-  - Not a parity row, but integrations read those objects.
+  - Integrations read those objects, so this is a gap. plat-record has it (2026-12-15).
 - **The system test through a real receiver.**
   - tests/api/run.ts has main's webhooks part (ping, signed push, 5xx retry, redeliver).
   - It reaches a loopback receiver through serve's routing of a public-looking name. Whether `pnpm serve:system` can do the same for the repo Worker's outbound fetch is unchecked.
 - **mcp and web** have no hook routes yet. They would call the same webhooks-client.
 - **The `webhooks.*` events** are recorded, with subject kind `webhook`, but are never delivered, as main didn't deliver them.
+
+## Bodies: GitHub's payload for every event (plat-record, 2026-12-15)
+
+Proposal `proposal/plat-record/hook-bodies-1`, with the lead for review. Before it, most events carried our own event's payload beside `repository` and `sender`.
+
+**How a body is made** (apps/repo/src/webhooks/webhooks-body.ts): `prepare` reads the event's subject from the Repo's own rows when the delivery is sent, and shapes it with the same github-shapes functions REST uses. Two things follow.
+- The rows can be newer than the event, so what the event itself decides is put back over them (`asOf`): `opened` is open, `in_progress` hasn't finished, `synchronize` is at the head it pushed. A release can be gone by then, so its events keep a few of its facts (`was`), never its notes.
+- Who a body names is only known once it's shaped. So it's shaped twice: the first pass records every id asked for, one directory batch names them, and the second pass uses the names. No list of "the ids this event needs" has to be kept in step with the shapes.
+
+**Cost.** `prepare` is bound to 3 subrequests: 1 directory batch for every event, plus engine reads for the commits (a push 1 or 2; workflow_run, check_suite and status 1). The consumer still makes 3 a message.
+
+**Compared with GitHub** by capturing real deliveries on serve:system and walking their fields against the examples in octokit's webhooks package. What differs is listed in docs/api/v3.md, "What differs from GitHub". pull_request_review_thread and fork weren't captured live.
+
+**Open:**
+- `workflow_run` `requested`, and each job's `workflow_job` `queued` and `check_run` `created`, are recorded when a runner registers the run, when a fork's run is held, or when the run fails before a runner takes it (ci-jobs-ops.ts recordRequested, recordQueued; on githost main since e07d8be0c). Not when its placeholder is made: one the runner doesn't start would have been announced and never finished. A job that `needs` another is announced with the rest, as main did; GitHub's docs don't say when it sends that one, so that's an assumption. `check_suite` `requested` is never sent: GitHub's docs give repository webhooks a suite's `completed` only.
+- A push's paths are all on its head commit. Each commit's own need an engine read that lists files per commit.
+- `requested_team` is an id alone: the Repo keeps no team names.
+
+## A merge is a push (plat-record, 2026-12-15)
+
+On main since 52994f1e6. A pull's merge, a queue's landing, a fork's sync and the deletion of a merged head moved their branch without recording `refs.pushed`, so no `on: push` workflow ran and no push webhook was sent. They now go through `recordPushed` (apps/repo/src/refs/refs-ops.ts). Anything new that moves a branch should too. tests/system/merge.test.ts merges a pull request and waits for both.

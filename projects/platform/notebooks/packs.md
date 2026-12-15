@@ -102,3 +102,27 @@ Measured with `tests/api/cache-measure.ts` on the battery's large repository (28
 From 1.018 × and each class's reserve plus a merge's output, the disk stops holding a repository whole past: basic 1.79 GB, standard-1 3.61 GB, standard-2 6.67 GB, standard-3 10.4 GB, standard-4 15.1 GB. Each class below the largest has a byte limit just under its figure, so the repository moves up a class first; standard-4 is the class that needs the cache. `cacheBytesFor` gives each class a budget of its disk less the reserve and a merge's output (standard-4: 15.4 GB), passed to the container as `GITHOST_CACHE_BYTES`.
 
 Open: a history walk from cold packs (blobless clone, `log` over all history) costs about one ranged get per commit and per tree. Prefetching a commit's parents with its tree, or reading ahead across the commit region gc puts at the pack's front, is the next thing to try. Ranged gets in production go from the container to R2 through the gateway's `/internal` (one R2 get each), so their latency there, not locally, decides it.
+
+## A pack is recorded with no duplicates only on a count (plat-actors, 2026-12-15)
+
+A full clone streams the stored packs back to back when every one is recorded with `duplicates: 0`.
+git refuses a pack that holds an object twice, so one wrong 0 is a repository nobody can clone. A
+commit by the API, MCP or the browser recorded 0 though nobody had looked, and writing content the
+repository already had was enough to break every later clone.
+
+- **The rule now:** `PacksSql.insert` takes the overlap apart from the pack: a count with the packs it
+  was made against, or `UNCOUNTED`. A listed pack the count doesn't name marks the new one. Follow
+  every insert with `JobsOps.noteInsert`, or nothing schedules the repack that clears the mark.
+- **Forks had it too (by reading, not reproduced with git):** `addPacks` copied the lender's counts,
+  which are true of the lender's list only. A fork synced after its parent repacked lists both the
+  old packs and the merged one.
+- **What a commit's repack costs:** the plan takes an older pack in only when it's under twice what
+  is merged after it, and the engine drops what a kept pack holds. So the mark clears without the
+  large pack being rewritten. Simulated with the real `repackPlan`, one 1.1 GB pack and 5,000
+  commits of 30 KB, a repack after each: the large pack never merged, 1.09 GB read in all, never
+  more than 8 packs. Sizes only: no time, no concurrency.
+- **Not built:** asking the engine which of a commit's objects exist before recording it, which would
+  save most of those repacks. It waits on sh-sysdog's measurement on a copy of the record: the
+  share of clones the engine builds at the record's real commit rate.
+
+`tests/system/api-commits.test.ts` in githost clones with git after each kind of commit.
