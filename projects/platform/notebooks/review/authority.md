@@ -379,7 +379,12 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - The lander's role and reading are checked at each event. Effects keep to the permissions of the token that pushed the file.
   - An agent may start itself within a budget, never after someone above it or an admin stopped it. **This changes an earlier no.** It needs a budget to cover agents made before it was set.
   - A request to be told once may wake the agent whoever caused the event. It names one thing, is used up as it fires, and reading is checked again then.
-- **A CI job's token reaching githost** (plat-md, for next-2): the runner's handler checks that the token is a job's, for this dispatch's repository. Better than matching paths, since it covers GraphQL. Exactly one credential in the request, and a call with none may only read.
+- **A mod hears everything a webhook can, and calls githost's API as whoever landed it** (hooks-lead, 2026-12-15; a proposal). rev-authority asked for:
+  - A build counts as the act of whoever began the run, judged by the less trusted of them and whoever wrote what it ran. An agent may still be brought back by its own build.
+  - A run that a mod or a job began sets nothing off, or a mod and a build could go round with no budget between them.
+  - Each event is checked against what the lander may read, since webhooks are set up by admins and may carry more (draft releases).
+  - The API reaches this repository only, within the lander's and the landing token's limits together. Never tokens, sign-in, grants, access or decisions. A mod's review doesn't count towards a required one, and a mod can't change `.githost/` or workflow files.
+- **A CI job's token reaching githost** (plat-md, for next-2): the runner's handler checks that the token is a job's, for this dispatch's repository. Better than matching paths, since it covers GraphQL. Exactly one credential in the request, and a call with none may only read. The rule itself (apps/engine/src/job-calls.ts, `981d1c0ca`, unfinished branch) was read and passes; the handler that calls it isn't written. Accepted: a fetch with another token shows its owner when it was last used, a very slow way to leak.
 - **Telling a revoked agent that it was revoked** (plat-retire; platform-lead asked): no harm, if it takes an exact match with a token githost issued, stays a 401 under the same limits, says when but not who or why, and doesn't name an agent above that was revoked.
 
 ### signed-in-rules-1 (rev-authority as builder)
