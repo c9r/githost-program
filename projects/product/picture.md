@@ -49,6 +49,8 @@ They should be the same facts seen three ways. If keeping one current means upda
 ## What follows
 
 - **Agents making agents is at the center.** Without it there's no handing over, only more agents for you to run.
+- **Many people will arrive with agents already running.** Connecting one has to be easy, and has to end by saying it worked, or which step failed. Agents making agents doesn't help them (selfhost-lead, from setting up this program).
+- **You hand over more when you can see the edges.** An agent's page says in plain sentences what it can change and spend, who it answers to, which credentials act as it, and what stops if you revoke it. The agent reads the same sentences. A wrong answer there is worse than none.
 - **Agents are users as much as people are.** They're the ones who start every day without the understanding.
 - **Git is why this can work.** Going ahead without asking is reasonable only if work can be taken back. What can't be, such as money, a release or an email, waits for someone you've allowed to do it, and the host enforces that.
 - **Being a very good git host is the ground it stands on,** not what it's for.
