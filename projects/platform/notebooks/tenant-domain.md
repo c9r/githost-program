@@ -285,3 +285,17 @@ What changed on the way, and why:
 
 Next: the bodies, Tenant first (shell, ingest of Account's stream including plan and grant, directory,
 reach with single-writer membership, usage), then Inbox and RunnerQueue, then the merge.
+
+## The port: the Tenant body (plat-git, 2026-12-14)
+
+Proposed as `proposal/plat-git/tenant-body-1` (the usage aspect, then the body), for platform-lead to merge.
+
+- **Served:** every tenant, ingest, directory, reach and usage route in `tenant-routes.ts`. The feed, reviews and views reads answer 501 until the event path (goal item 2) and fed views (item 1) build them.
+- **The edge is the route table.** `src/route-guard.ts` matches a request to its row (a literal segment beats a parameter; 404 for an unknown path, 405 for a known path with another method) and checks the claims against the row's `accepts`. Ops check the rest (owner, member, repository admin) against the Tenant's own rows. Inbox and RunnerQueue should use the same guard.
+- **An org's first owner comes in the construct body.** Account's stream carries no membership, so nothing could make an org's first owner. `Tenant.Construct.firstOwner` is required for an Organization and null for a User, and is written in the construct transaction. auth's create must pass it (plat-retire told).
+- **Grant versions at the edge.** An agent's seal older than its home's version, or carrying none where the home holds one, is 401 `grant-stale` on every principal route. It costs one read at the home, or none when the home is this Tenant. Version 0 means never narrowed, and is accepted.
+- **The rule's cross-test.** `test/tenant-domain.test.ts` checks `rankOn`'s SQL against a TypeScript model written from the rule's statement, over 60 generated organizations: their accounts, a person's agent and the org's own agent as repository owners, members, base, teams and direct grants. Dropping the third owner arm (an agent of the owner) fails it. The generated rule of goal item 1 should keep this test as its oracle.
+- **Callee replay.** Each Tenant fixture is replayed against the Domain in the fixtures' world, built only through routes and streams. `match` fields are compared exactly, and the other fields by shape.
+- **Not done yet:**
+  - The CI 80%/100% notices are recorded once a period, but not yet delivered through the Inbox.
+  - A reach write that should clear a non-member's home source (the routes' "(1)") doesn't yet; that is fed views' work.
