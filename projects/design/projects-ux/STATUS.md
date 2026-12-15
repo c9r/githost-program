@@ -29,8 +29,9 @@ symmetric inset.
   row split the project's name from what it is. Under the picker, they read as the project's.
 - `seed-demo` gives geocoding a README, so the demo shows a description by default.
 - Frames: githost `frames/projects-ux`, under `projects-ux/head/`.
-- The web check "a project's board" fails on main at a0df854b7: `/acceptance/brd/projects/launch` returns 404. It
-  fails the same way without this change. Reported to design-head.
+- A 404 I reported on main's board check was my invocation, not main. The check's shared browser signs in during
+  "sign-in with a human's token…", so `WEB_ONLY` must name that check too:
+  `WEB_ONLY="sign-in with a human,a project's board"`. With it, main plus collab-port's test fix (b57174f48) passes.
 
 **Landed:** two fixes after the roadmap merge, at githost 68c4d51e2 (signed by design-head).
 - In lanes, Done takes a full column like the others. A 7.5rem rail had left the other four at about 266px and wrapped
