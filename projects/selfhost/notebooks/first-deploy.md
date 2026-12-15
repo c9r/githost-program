@@ -126,3 +126,21 @@ These were a cold start after the deploy, not a regression. The 90 MB time inclu
 - An acceptance repo's internal API path is `/api/repos/<name>`, with no `acceptance/` prefix.
 
 The selfhost suite's first-run expectations had been missing CI_SECRETS_KEYS since 86894590a. Fixed with the token work.
+
+### 2026-12-15, sh-cfdeploy: evidence for the githost.ai push hang (githost/githost, 11:00–11:51 UTC)
+
+From Workers Logs (`cf o11y telemetry query`, read only).
+
+**The push.** The receive-pack POST (requestId 56192fab…, trace 49dfa614…) ended canceled after 3,075,594 ms of wall time, with 2 ms of CPU and no response.
+- After the Repo DO and two Account DO calls, the gateway's subrequest POST http://engine/repos/r17/receive-pack also hung until it was canceled. No ref update followed.
+
+**The engine.** r17's engine container (0de80faf…) logged only its startup line, at 11:00:11.
+- The warm-up and five pack fills finished by 11:00:28. After that, nothing names r17 until the cancel.
+
+**The same engine app, at the same time:** r18 (githost/program) repacked 1.17 GB twice, and about 30 concurrent search-index calls all failed at 11:03:10 with "Container port connection closed unexpectedly".
+
+**Gaps:**
+- The engine logs nothing at receive start or as a receive goes on.
+- Repo DO events show only the method name, not the repository.
+
+platform-lead and plat-mainfix own the cause.
