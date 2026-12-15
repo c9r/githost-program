@@ -354,3 +354,29 @@ All of these are merged on githost `project/platform` except the last, which is 
   - `GET /reach/members?role=` filters through `members_by_role`.
 - **Grant versions must be equal** (architect's record; plat-record's lib change). An older seal is 401 `grant-stale`, so the front re-verifies. A newer one is 503 `grant-pending` with Retry-After, so the front waits, because the home hasn't taken auth's change yet. Before this, an unacked narrowing left the wider grant in force. Repo's call sites didn't change. grant-pending-1 adds the test that an undelivered narrowing refuses the agent at once, at its home and elsewhere, and that delivery restores it.
 - **Still owed from the list work:** description, fork, defaultBranch, updatedAt and pushedAt come with a `repo/facts` event in the event-path plan. Rest leaves them null until then.
+
+## Counts, team slugs, the Inbox's take and token scope (plat-git, 2026-12-15)
+
+- **Org totals** (tenant-counts-2, merged).
+  - `GET /reach/members` and `GET /reach/teams` answer `total`. Each is one read of `reach_counts` (reach 0004), which the migration seeds and triggers on members and teams keep current. The triggers only ever UPDATE the seeded rows, so no upsert runs inside a trigger, and no answer counts rows.
+  - The views contract gains the home account's role in each source org, on the `source` item, sent again when it changes. It's stored when the views aspect lands, with the fed views.
+- **Team slugs** (tenant-teams-which-1). `POST /reach/teams/which` takes `{slugs ≤100}` and answers `{slug, teamId}` for Repo's code owners. It accepts only repo's service claim with purpose `teams`, makes 0 subrequests, and refuses more than 100 rather than truncating.
+- **Inbox** (inbox-take-1).
+  - `POST /deliveries/take` leases what's ready and returns it, with no wait, through the same lease as the channel.
+  - A token narrowed to some repositories sees only their notifications: every owner read and write, the count, the take, and the channel. The scope rides on the socket's attachment, so each later offer leases within it.
+  - Fail closed: lines with no repository are outside any narrowed scope, and an out-of-scope ack changes nothing.
+  - `inbox-scope.ts` holds the SQL term, so slots-sql doesn't import threads-sql.
+- **Event path.** event-path.md has the plan. platform-lead's order: service scope, Inbox items, assembly, then A, C, B. plat-md takes D and E.
+  - A's contract, agreed with plat-md:
+    - destinations are `<kind>:<id>` (tenant or inbox);
+    - stream ids carry a transfer epoch, so Tenant's `streams` key gains it;
+    - one sender loop has a client per kind;
+    - 404 or 410 drops a destination, while 401 or 403 retries;
+    - collab's single `Record.event` runs every recorder in the caller's transaction.
+- **Open, asked of plat-md:**
+  - Which Worker serves runner's sessions routes (for `POST /deliver`'s accepts).
+  - The who's-asking wire:
+    - settle's `/reach/role` extended with `actors=`;
+    - `PUT /chain` from auth;
+    - `relation` and `role` on lines;
+    - `writers` on the wake.
