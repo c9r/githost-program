@@ -10,7 +10,7 @@ This replaces the build order in `event-delivery-plan.md` for the repo Worker. T
   - The delete saga waits on `repo_event_cursor` for the 'tenant' stream, which nothing writes. A real delete stops at "drained", and only the test gets past it by writing the row.
 - **Pushes record no event.** refs and packs emit no `refs.pushed` yet, so there's nothing to give a push feed or `pushedAt`.
 - **Tenant's feed, reviews and views routes answer 501.** Their tables exist and are only written. Tenant has no alarm or actor queue, so it has no retention.
-- **The merged reads (`/reads/*`) are contracts only.** The repo Worker's `fetch` still answers 503, though rest already calls `readRepos`.
+- **The merged reads (`/reads/*`)** serve repos, reviews, events (pages and the tail) and the assignee picker; search is next. See "The merged reads as built" below.
 
 ## Pieces
 
@@ -76,3 +76,22 @@ All of it is merged into project/platform.
 Next: B (repo/facts), then the merged reads with fed views pieces 2 to 5. Requests that land in the reads:
 - From plat-web: a push-log client, events by repoId and type with newest-before paging, one agent across tenants, reviews by repoId with order=waiting, and watches by repository.
 - From plat-fetch: search's sort=updated, total_count capped at 1,000, and public repositories outside the reader's sources through plat-fetch's facts search.
+
+## The merged reads as built (plat-git, 2026-12-15)
+
+Fed views piece 2 (a home's `sources`) and the reads' root and child are merged. The tail and the assignee picker are proposed (reads-tail-1, reads-assignable-1).
+
+- **Sources.** Each org Tenant tells a member's home, through its own queue (must-not-be-lost, one destination at a time with a `due_at` mark), that it is a source, with the member's role. A removal is told before it answers. The home keeps `sources(source_id, role, sig, epoch)`.
+  - An agent is told at its person's home. An agent the org holds no row for gets nothing, since it has no Tenant of its own.
+- **Root and child.** `GET /reads/{repos,reviews,events}` reads the home's sources (1 call), then asks one `sources` child on the same Worker through `ctx.exports.RepoService` (1 call). The child pulls up to 4 sources itself, or splits into up to 4 grandchildren, so 16 sources at most.
+  - Every call carries the reader's seal: repo's `reads`/`sources` claims `on` it, and each Tenant ranks for the principal the seal names. The merge never decides who sees what.
+  - index.ts must export RepoService by name. ctx.exports is keyed by export name, and exporting it only as `default` broke every RepoService call on the one-Miniflare serve. Where the export is missing now, only the reads fail, and never by running the child in the same invocation, since its calls would count against the root's.
+- **The merge.** It takes nothing past the nearest frontier, meaning where a source that has more stopped scanning. The cursor is compound (`c1.` plus base64url of `[[tenantId, position]]`), and the next read resumes each source after the last item taken from it, so nothing is skipped or repeated.
+  - A bug worth remembering: a source the first page took nothing from had no position, so the cursor read as done and that source was never served. Every source now gets a position, null meaning "start".
+- **Events.** A feed pages by seq, but `at` is the stream's own time, so it isn't monotonic in seq. Merging by `at` would break the keyset.
+  - Pages merge by each source's running floor of `at` (the least `at` so far), and the tail by its running ceiling. Both are monotonic by construction, and the floor is carried in the position (`<seq>:<floor>`).
+  - A late arrival shows where its source delivered it. Property tests over random feeds and page sizes check that every event comes exactly once.
+- **The tail.** A first page answers `tail` (each source's head). `?after=&wait=` reads what is new, oldest first, and with `wait` probes at most 3 times, every min(8, wait/2) s. That is 4 calls however long it waits.
+  - A source gained since the position joins at the next first page. A source's 410 reaches the reader as cursor-gone.
+- **The assignee picker.** The Tenant's `/reach/assignable` answers ids only: write or above, plus the org's members who read the repo, never an organization, at most 500 with `more`. `/reads/assignable` names them with the directory's assignable() by login prefix, so no login is copied into a Tenant. It takes 4 calls.
+- **Not yet.** The page cache and head cache (piece 4), which make the child's sig write-back worth having. Search. Filters for events (repoId, actor) and reviews (repoId, order=waiting).
