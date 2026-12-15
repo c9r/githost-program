@@ -172,3 +172,19 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - **Not carried:** "a link on an admin's account claims the instance". In auth only the claim makes an administrator.
   - **Owed by others:** web's /join/link page (plat-web), and api's /api/admin/signin/links.
 - Next: assembly on the one-Miniflare serve; the remaining tree work (org owners creating agents, POST /tree/children, cascades, retireAgent); plan and billing; connector/OAuth.
+- 2026-12-14 (plat-retire, later):
+  - **Reviews:**
+    - runner-server's usage-reach and runner are approved after fixes: an auth-only allotment path, user-only runner registration, and retired owners refused.
+    - Runner registration is user-only because a connector principal passes isSelf. Keep that in mind wherever a route trusts isSelf with something a connector shouldn't do.
+  - **auth-signin-links-1** is merged. Its fixture fix (65acfcf1f) still needs a merge.
+  - **Proposed `auth-oauth-1`:** the OAuth 2.1 server for mcp.
+    - The connector aspect (connector/0001).
+    - Verify of `ghu_` tokens seals a `connector` principal for aud ["mcp"] only.
+    - The service scope's authorize, token, metadata, consent and connections.
+    - The client document is fetched from public addresses only, with no loopback test switch: the tests use an https fake on the pool's outbound (test/fake-client.ts).
+    - Owed:
+      - revokeAll on account revoke or retire, once the cascade is wired;
+      - web's /connect;
+      - mcp's protected-resource metadata.
+  - **Proposed `auth-agents-accepts-1`:** POST /agents takes S(front, "agents") on the person's seal.
+- Next: assembly on the one-Miniflare serve (plat-d1 is assembling git with auth), then the tree work, plan and billing.
