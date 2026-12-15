@@ -1,9 +1,9 @@
 [
-  { "id": "profile-agent", "path": "/settings/profile", "as": "builder-1" },
-  { "id": "profile-done", "path": "/settings/profile?done=Your+profile+is+updated.", "as": "builder-1" },
-  { "id": "profile-failed", "path": "/settings/profile?failed=Not+saved%3A+bio+is+too+long.", "as": "builder-1" },
+  { "id": "profile-ada", "path": "/settings/profile", "as": "ada" },
+  { "id": "profile-done", "path": "/settings/profile?done=Your+profile+is+updated.", "as": "ada" },
+  { "id": "profile-failed", "path": "/settings/profile?failed=Not+saved%3A+bio+is+too+long.", "as": "ada" },
   { "id": "profile-anon", "path": "/settings/profile", "as": "anon" },
-  { "id": "profile-save", "path": "/settings/profile", "as": "reader-1", "steps": [
+  { "id": "profile-save", "path": "/settings/profile", "as": "ada", "steps": [
     { "fill": ["#profile-name", "Reader One"] },
     { "fill": ["#profile-bio", "Reads atlas and reports what it finds. A long line of a bio, to see it wrap at the phone's width."] },
     { "click": "button[type=submit]" } ] }

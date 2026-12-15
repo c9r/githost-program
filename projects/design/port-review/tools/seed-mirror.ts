@@ -1,0 +1,254 @@
+// seed-mirror.ts <workdir>: make today's githost main hold the web port's stand-in fixture
+// (apps/web/test/mock/repo.ts and auth-worker.ts in the port), so main and the port can be compared
+// page for page. Standalone (node built-ins only); the calls are scripts/seed-demo.ts's.
+//   BASE=http://127.0.0.1:8911 ACCEPTANCE_TOKEN=… node seed-mirror.ts <workdir>
+// Writes <workdir>/seed.json: { base, human, token, agents: [{ name, token }], repos: { atlas, "empty-repo" } }.
+//
+// What it makes: ada (a human site administrator, "Ada Lovelace", bio "Writes the first programs."),
+// her agent builder-1, and acceptance/atlas ("A CSV toolkit written by agents.") with branches main,
+// parser, docs and agents/builder-1/csv, tag v0.1, labels bug and docs, milestone v1.0 (open), and in
+// this order: pull #1 "Initial parser" (ada, squash-merged), pull #2 "Document the parse API" (ada,
+// docs, approved, mergeable), pull #3 "Quote-aware CSV parsing" (builder-1, bug, conflicting with
+// main), issue #4 "Header row detection" (builder-1, closed), issue #5 "Empty input crashes parse()"
+// (ada, bug, assigned builder-1, two comments). Also the fixture's empty repository, empty-repo. main
+// is protected, as the fixture's is. Host times follow the fixture's (its "now" is 2026-12-09 12:00 UTC)
+// through PUT /api/dev/clock when the host runs with GITHOST_DEV_CLOCK=1; the clock is put back at the end.
+//
+// Where main can't (or this seed doesn't) mirror the fixture:
+// - waitingOn (#2 "merger: ada", #3 "author: builder-1"): main has no such field; it derives what it shows.
+// - #2's approval needs a reviewer who is neither ada nor her agent (main's author rule: the author's own
+//   agents never count), and the fixture names none. A third person, `reviewer` (a human, a writer on
+//   atlas), approves it. That account is not in the fixture.
+// - Object ids, sizes and the fixture's commit graph: the fixture's histories don't agree with each other
+//   (csv's tip is main's child, yet #3 conflicts; #1 merged by squash, yet main's tip is "Add parse()").
+//   Here: "Initial commit" (v0.1) -> squash of #1 -> a change to src/parse.ts on main after csv branched.
+// - Times: the fixture's issue #4 opens (now-54h) before #2 and #3 (now-27h, now-25h) yet has the higher
+//   number; numbers follow creation order on main, so the clock is set back for #4. Commit dates are the
+//   commits' own and don't all match the fixture's (whose dates contradict its pulls' times).
+// - Milestone v1.0's openIssues is 1 in the fixture, but no issue there has a milestone; none is set here.
+// - The fixture's 100 topic/NNN refs (for the ref picker's "first 100") are not pushed: its branches
+//   page lists only main and csv, and they would crowd main's branches page.
+// - Comment bodies on #5 and pull/issue bodies: the fixture has none ("" bodies, a comment count of 2);
+//   the two comments' text here is made up.
+import { execFileSync } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const BASE = process.env.BASE ?? "",
+  ADMIN = process.env.ACCEPTANCE_TOKEN ?? "",
+  WORK = process.argv[2] ?? "";
+if (BASE === "" || ADMIN === "" || WORK === "")
+  throw new Error("usage: BASE=… ACCEPTANCE_TOKEN=… node seed-mirror.ts <workdir>");
+
+interface Who {
+  name: string;
+  token: string;
+}
+interface Resp {
+  number: number;
+  id: number;
+  token: string;
+  sha: string;
+  merged: boolean;
+  mergeable: boolean | null;
+  mergeable_state: string;
+  state: string;
+}
+
+rmSync(WORK, { recursive: true, force: true });
+mkdirSync(WORK, { recursive: true });
+
+async function api<T = Resp>(method: string, path: string, body?: unknown, token: string = ADMIN): Promise<T> {
+  const r = await fetch(BASE + path, {
+    method,
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: body !== undefined ? JSON.stringify(body) : null,
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`${method} ${path} -> ${r.status} ${t}`);
+  return (t !== "" ? JSON.parse(t) : null) as T;
+}
+
+const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_CONFIG_NOSYSTEM: "1", HOME: WORK };
+// git itself, found once (macOS's /usr/bin/git shim is slow with HOME moved; seed-demo.ts does the same).
+const GIT = ((): string => {
+  const real = join(execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim(), "git");
+  return existsSync(real) ? real : "git";
+})();
+const git = (cwd: string, ...a: string[]) =>
+  execFileSync(GIT, a, { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const url = (repo: string, who: Who) => BASE.replace("://", `://${who.name}:${who.token}@`) + `/${repo}.git`;
+
+// The fixture's clock: its "now", and times as hours before it.
+const NOW = Date.UTC(2026, 11, 9, 12, 0, 0);
+const HOUR = 3_600_000;
+const at = (hoursAgo: number) => new Date(NOW - hoursAgo * HOUR).toISOString();
+let clockOk = true;
+/** Make the host's clock read `hoursAgo` hours before the fixture's now; null: the real clock. */
+async function clock(hoursAgo: number | null) {
+  if (!clockOk) return;
+  const r = await fetch(BASE + "/api/dev/clock", {
+    method: "PUT",
+    headers: { authorization: `Bearer ${ADMIN}`, "content-type": "application/json" },
+    body: JSON.stringify({ at: hoursAgo === null ? null : at(hoursAgo) }),
+  });
+  if (!r.ok) {
+    clockOk = false;
+    console.error(`seed-mirror: no dev clock (${r.status}); host times will read "just now". Serve with GITHOST_DEV_CLOCK=1.`);
+  }
+}
+
+/** The fixture's commit signatures (repo.ts sig()). */
+const SIG = {
+  ada: { name: "Ada Lovelace", email: "ada.lovelace@example.com" },
+  builder: { name: "Builder One", email: "builder.one@example.com" },
+};
+function commit(dir: string, sig: { name: string; email: string }, msg: string, files: Record<string, string>, hoursAgo: number) {
+  for (const [p, c] of Object.entries(files)) {
+    mkdirSync(join(dir, p, ".."), { recursive: true });
+    writeFileSync(join(dir, p), c);
+    if (p.endsWith(".sh")) chmodSync(join(dir, p), 0o755);
+  }
+  git(dir, "add", "-A");
+  execFileSync(GIT, ["commit", "-qm", msg], {
+    cwd: dir,
+    env: {
+      ...env,
+      GIT_AUTHOR_NAME: sig.name,
+      GIT_AUTHOR_EMAIL: sig.email,
+      GIT_COMMITTER_NAME: sig.name,
+      GIT_COMMITTER_EMAIL: sig.email,
+      GIT_AUTHOR_DATE: at(hoursAgo),
+      GIT_COMMITTER_DATE: at(hoursAgo),
+    },
+  });
+}
+
+// --- People -------------------------------------------------------------------------------------
+await clock(24 * 38); // ada's account dates from 2026-11-01 in the fixture
+const mk = (name: string, kind: string, admin: boolean, owner?: string) =>
+  api<Who>("POST", "/api/principals", { name, kind, admin, ...(owner !== undefined ? { owner } : {}) });
+const ada = await mk("ada", "user", true);
+const builder = await mk("builder-1", "agent", false, "ada");
+const reviewer = await mk("reviewer", "user", false); // not in the fixture: see the note at the top
+await api("PATCH", "/api/v3/user", { name: "Ada Lovelace", bio: "Writes the first programs." }, ada.token);
+
+// --- Repositories ---------------------------------------------------------------------------------
+await clock(72);
+await api("POST", "/api/repos", { name: "atlas", writers: ["ada", "builder-1", "reviewer"] });
+await api("PATCH", "/api/v3/repos/acceptance/atlas", { description: "A CSV toolkit written by agents." }, ada.token);
+await api("POST", "/api/repos", { name: "empty-repo", writers: ["ada"] });
+for (const [name, color] of [
+  ["bug", "d73a4a"],
+  ["docs", "0075ca"],
+])
+  await api("POST", "/api/repos/atlas/labels", { name, color }, ada.token);
+await api("POST", "/api/repos/atlas/milestones", { title: "v1.0" }, ada.token);
+
+const README = '# atlas\n\nA CSV toolkit written by agents.\n\n```\nparse("a,b")\n```\n';
+const BUILD = "#!/bin/sh\n# Build atlas: type-check, then bundle src/ into dist/.\nset -eu\ncd \"$(dirname \"$0\")\"\nnpx tsc --noEmit -p .\nnpx esbuild src/parse.ts --bundle --format=esm --outfile=dist/parse.js\n";
+const PARSE = 'export function parse(input: string) {\n  const parts = input.split(",");\n  return parts.map((p) => p.trim());\n}\n\nexport default parse;\n';
+
+const A = join(WORK, "atlas");
+git(WORK, "clone", "-q", url("atlas", ada), A);
+git(A, "checkout", "-q", "-b", "main");
+commit(A, SIG.ada, "Initial commit", { "README.md": README, "build.sh": BUILD }, 74);
+git(A, "push", "-q", "origin", "main");
+git(A, "tag", "v0.1");
+git(A, "push", "-q", "origin", "refs/tags/v0.1");
+
+// #1: Initial parser, from parser, squash-merged.
+git(A, "checkout", "-q", "-b", "parser");
+commit(A, SIG.ada, "Add parse()", { "src/parse.ts": PARSE }, 73);
+git(A, "push", "-q", "origin", "parser");
+const p1 = await api("POST", "/api/repos/atlas/pulls", { title: "Initial parser", head: "parser", base: "main", body: "" }, ada.token);
+await clock(48);
+await api("PUT", `/api/repos/atlas/pulls/${p1.number}/merge`, { merge_method: "squash" }, ada.token);
+git(A, "fetch", "-q", "origin");
+git(A, "checkout", "-q", "-B", "main", "origin/main");
+
+// #2: Document the parse API, from docs; approved, mergeable.
+git(A, "checkout", "-q", "-b", "docs");
+commit(A, SIG.ada, "Document parse()", {
+  "README.md": README + "\n## API\n\n`parse(input: string): string[]` splits one CSV line on commas and trims each field.\n",
+}, 28);
+git(A, "push", "-q", "origin", "docs");
+await clock(27);
+const p2 = await api("POST", "/api/repos/atlas/pulls", { title: "Document the parse API", head: "docs", base: "main", body: "" }, ada.token);
+await api("PATCH", `/api/repos/atlas/issues/${p2.number}`, { labels: ["docs"] }, ada.token);
+
+// #3: Quote-aware CSV parsing, builder-1's, from agents/builder-1/csv.
+git(A, "checkout", "-q", "-B", "agents/builder-1/csv", "main");
+commit(A, SIG.builder, "parse: split on commas outside quotes\n\nQuoted fields with commas were split in two. Closes the bug reported in review 2.", {
+  "src/parse.ts": PARSE.replace(
+    '  const parts = input.split(",");\n',
+    '  // Split on commas outside quotes.\n  const parts = splitOutsideQuotes(input, ",");\n  if (parts.length === 0) return [];\n',
+  ).replace(/^/, 'import { splitOutsideQuotes } from "./quotes";\n\n'),
+  "src/quotes.ts": "export function splitOutsideQuotes(s: string, sep: string) {\n  return s.split(new RegExp(`${sep}(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)`));\n}\n",
+}, 26);
+git(A, "remote", "set-url", "origin", url("atlas", builder));
+git(A, "push", "-q", "origin", "HEAD:refs/heads/agents/builder-1/csv");
+git(A, "remote", "set-url", "origin", url("atlas", ada));
+await clock(25);
+const p3 = await api("POST", "/api/repos/atlas/pulls", { title: "Quote-aware CSV parsing", head: "agents/builder-1/csv", base: "main", body: "" }, builder.token);
+await api("PATCH", `/api/repos/atlas/issues/${p3.number}`, { labels: ["bug"] }, ada.token);
+
+// #4: Header row detection, builder-1's, closed. The clock goes back (see the note at the top).
+await clock(54);
+const i4 = await api("POST", "/api/repos/atlas/issues", { title: "Header row detection", body: "" }, builder.token);
+await clock(30);
+await api("PATCH", `/api/repos/atlas/issues/${i4.number}`, { state: "closed", state_reason: "completed" }, builder.token);
+
+// #5: Empty input crashes parse(), ada's, bug, assigned builder-1, two comments.
+await clock(26);
+const i5 = await api("POST", "/api/repos/atlas/issues", { title: "Empty input crashes parse()", body: "" }, ada.token);
+await api("PATCH", `/api/repos/atlas/issues/${i5.number}`, { labels: ["bug"], assignees: ["builder-1"] }, ada.token);
+await clock(3);
+await api("POST", `/api/repos/atlas/issues/${i5.number}/comments`, { body: "`parse(\"\")` throws on the quote split. I'll return `[]` for empty input." }, builder.token);
+await clock(2);
+await api("POST", `/api/repos/atlas/issues/${i5.number}/comments`, { body: "Thanks. Please add a test for whitespace-only input too." }, ada.token);
+
+// #2's approval, then a change on main to the line #3 changes, so #3 conflicts and #2 stays clean.
+await clock(3);
+await api("POST", `/api/repos/atlas/pulls/${p2.number}/reviews`, { event: "APPROVE", body: "" }, reviewer.token);
+git(A, "checkout", "-q", "main");
+commit(A, SIG.ada, "parse: drop empty fields", {
+  "src/parse.ts": PARSE.replace('input.split(",");', 'input.split(",").filter((p) => p !== "");'),
+}, 2);
+await clock(1.5);
+git(A, "push", "-q", "origin", "main");
+await api("PUT", "/api/repos/atlas/protected", { patterns: ["main"] });
+
+// Mergeability is computed when a pull is read; read until both are known.
+const want: [number, string][] = [
+  [p1.number, `#1 merged`],
+  [p2.number, `#2 mergeable`],
+  [p3.number, `#3 conflicting`],
+];
+if ([p1.number, p2.number, p3.number, i4.number, i5.number].join() !== "1,2,3,4,5")
+  throw new Error(`numbers: ${[p1.number, p2.number, p3.number, i4.number, i5.number].join()}`);
+let got: Resp[] = [];
+for (let i = 0; i < 40; i++) {
+  got = await Promise.all(want.map(([n]) => api("GET", `/api/repos/atlas/pulls/${n}`)));
+  if (got[1]!.mergeable !== null && got[2]!.mergeable !== null) break;
+  await new Promise((ok) => setTimeout(ok, 250));
+}
+if (!got[0]!.merged || got[1]!.mergeable !== true || got[2]!.mergeable !== false)
+  throw new Error(`pull states: ${JSON.stringify(got.map((p) => ({ n: p.number, merged: p.merged, mergeable: p.mergeable, state: p.mergeable_state })))}`);
+await clock(null);
+
+writeFileSync(
+  join(WORK, "seed.json"),
+  JSON.stringify(
+    {
+      base: BASE,
+      human: ada.name,
+      token: ada.token,
+      agents: [{ name: builder.name, token: builder.token }],
+      repos: { atlas: `${BASE}/atlas.git`, "empty-repo": `${BASE}/empty-repo.git` },
+    },
+    null,
+    2,
+  ) + "\n",
+);
+console.log("seeded ada, builder-1, atlas: pulls #1 merged, #2 mergeable, #3 conflicting; issues #4 closed, #5 open");
