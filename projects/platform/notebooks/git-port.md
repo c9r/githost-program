@@ -5,7 +5,7 @@ what's settled with the Workers on the other side of each contract, and what's l
 
 ## Status
 
-Branch `proposal/plat-d1/git-1` on githost, on project/platform with lib-3. Not yet proposed for merge.
+Branch `proposal/plat-d1/git-1` on githost, rebased on project/platform (repo-lib-2, auth-service-1, rest-1).
 - **Protocol** (`src/protocol.ts`, `src/wire/`): repo's packs contract both ways, replayed against its
   fixtures.
 - **Handling** (`src/serve.ts`): routes, credentials, shedding, Refused mapping, and grant-stale's one
@@ -13,8 +13,13 @@ Branch `proposal/plat-d1/git-1` on githost, on project/platform with lib-3. Not 
 - **Entry** (`src/env.ts`, `src/deps.ts`, `src/index.ts`): wired to real bindings. It verifies through
   auth's `ServiceClient.verifyCredential`, caching the seal by its own `exp`. git's service claims are
   signed with its SERVICE_KEYS (the key is imported once per isolate) and cached by lib's claims-cache;
-  the AnonLimiter binding sheds by IP. At most 8 subrequests a request, by construction. deps.ts has no
-  test of its own yet.
+  the AnonLimiter binding sheds by IP. deps.ts is tested on fake bindings, with Ed25519 keys made for
+  the run, and replays auth's CREDENTIAL_FIXTURES for its git caller.
+- **Route table** (`src/routes.ts`, lib's shape): info/refs and git-upload-pack accept anonymous or a
+  raw credential, git-receive-pack a raw credential only. Each is at most 5 subrequests (the limiter,
+  a verify, one call to repo, then grant-stale's one more verify and call), against a ceiling of 16.
+  A serve test drives the worst case and counts exactly 5.
+- git's suite: 40 tests.
 - **repo's packs client** (`apps/repo/src/packs/packs-client.ts`): plat-pack asked plat-d1 to write
   it, then reviewed and approved it (apps/repo only).
   - Refusals are answers, sent 200; anything not 2xx is HttpError.
@@ -23,8 +28,8 @@ Branch `proposal/plat-d1/git-1` on githost, on project/platform with lib-3. Not 
   - When the fetch fails, the client's own stream failure is the error it throws. Once repo has
     answered, the client doesn't wait for the pipe, since a refusal leaves the pack unread.
   - Its tests replay every packs fixture (20).
-- **Next:** a test for deps.ts, the route table with bounds (plat-md derives the subrequest limit from
-  it), contract tests replaying auth's fixtures, and assembly with repo.
+- **Next: assembly with repo.** It's blocked until repo serves `/git/refs`, `/git/fetch` and
+  `/git/receive` (plat-pack's). project/platform has only the types so far.
 - **Job tokens** (`ghs_`, repo's; settled with plat-record): repo mints them with aud
   `["git", "api", "repo"]`. git opens one itself with lib (`self: "git"`), so a forged or expired token
   costs one verify and an IP charge, never a call. git then passes it nested in `on` of its service
