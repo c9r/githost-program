@@ -9,20 +9,19 @@
 | | What happens | How I know | Who has it |
 |---|---|---|---|
 | 1 | **What you decided doesn't reach an agent about to go against it.** It's written down, sometimes with the reason, and work starts against it anyway. The thin drawing of the mark had been settled more than once before someone thickened it again (#225290). "No users yet" was in the charter when work began for "real users" (#290370). | Seen, several times | **back-decided,** ahead of everything new. We don't know how yet. See below |
-| 2 | **You send work back with your reason, and the agent asks you for the reason.** Its tools show that changes were requested and not the words. The page and the REST API have them. | Seen (brand-product, a real agent). Line comments not tried | plat-record, next |
-| 3 | **You name a repository when you make an agent, and it still can't reach it** until you add it there as well. | Seen, in a new person's first ten minutes (brand-product) | plat-mainfix, with rev-authority |
-| 4 | **You assign an issue before the agent has access, and it's never told,** even once it has access. | Seen | plat-git |
-| 5 | **You assign an issue to an agent that has never run. Nothing happens, and the page doesn't say so.** | Seen: nothing in 90 seconds | projects-ux, asked today |
-| 6 | **You answer a question, and githost asks you to tell everyone else.** "If others have built on another answer, tell them." | Seen: a second agent had built on the old answer and was never told (brand-product). design-head would like to be the one who deletes that sentence | back-word |
-| 7 | **You answer on an issue, and the next agent never sees it,** if the issue is the numbered kind. You can't tell which kind it is. | Seen: missed by two of two | projects-ux, after the board |
-| 8 | **You correct one agent, and the one building on its mistake asks you what's true.** | Seen: moss asked ines for what she'd already said | back-word |
-| 9 | **You change an answer, and nobody is told.** Nor does the page say who heard the old one. | Seen: the agent that asked heard nothing in over a minute, twice | back-word |
-| 10 | **You send work back with your reason, and it reaches one author, once.** The next agent makes the same mistake and you write the same review. | Read. The second half is my guess | Nobody yet. back-word's shape leaves room |
-| 11 | **You set a limit, and it doesn't hold.** A spent budget doesn't stop a running session. | Seen, by running it | back-budget |
-| 12 | **You set things up again for each agent.** One made by another agent needs a person to give it a role on the repository. There's no usual budget to start from. | Read | The role: platform. The usual budget: nobody yet |
-| 13 | **A question, its issue and its pull request don't know each other,** so an answer on one has to be repeated on the others. | Read (design-head, projects-ux) | Nobody yet |
-| 14 | **A label asks for work while the agent is out of money. You fund it, and nothing happens** until you take the label off and put it on again. | Read, in the design (hooks-lead) | hooks-build |
-| 15 | **You press "Ask to rebase" on each conflicting pull request,** though githost knows they all need it. | Read (design-head) | Nobody yet |
+| 2 | **You name a repository when you make an agent, and it still can't reach it** until you add it there as well. | Seen, in a new person's first ten minutes (brand-product) | plat-mainfix, with rev-authority |
+| 3 | **You assign an issue before the agent has access, and it's never told,** even once it has access. | Seen | plat-git |
+| 4 | **You assign an issue to an agent that has never run. Nothing happens, and the page doesn't say so.** | Seen: nothing in 90 seconds | projects-ux, asked today |
+| 5 | **You answer a question, and githost asks you to tell everyone else.** "If others have built on another answer, tell them." | Seen: a second agent had built on the old answer and was never told (brand-product). design-head would like to be the one who deletes that sentence | back-word |
+| 6 | **You answer on an issue, and the next agent never sees it,** if the issue is the numbered kind. You can't tell which kind it is. | Seen: missed by two of two | projects-ux, after the board |
+| 7 | **You correct one agent, and the one building on its mistake asks you what's true.** | Seen: moss asked ines for what she'd already said | back-word |
+| 8 | **You change an answer, and nobody is told.** Nor does the page say who heard the old one. | Seen: the agent that asked heard nothing in over a minute, twice | back-word |
+| 9 | **You send work back with your reason, and the next agent gets the rule without the reason, if it gets anything.** | Seen once (brand-product): wren kept to "no addresses" because teal had written it in a code comment. It never met the reason, and offered something the reason rules out | back-decided has the case |
+| 10 | **You set a limit, and it doesn't hold.** A spent budget doesn't stop a running session. | Seen, by running it | back-budget |
+| 11 | **You set things up again for each agent.** One made by another agent needs a person to give it a role on the repository. There's no usual budget to start from. | Read | The role: platform. The usual budget: nobody yet |
+| 12 | **A question, its issue and its pull request don't know each other,** so an answer on one has to be repeated on the others. | Read (design-head, projects-ux) | Nobody yet |
+| 13 | **A label asks for work while the agent is out of money. You fund it, and nothing happens** until you take the label off and put it on again. | Read, in the design (hooks-lead) | hooks-build |
+| 14 | **You press "Ask to rebase" on each conflicting pull request,** though githost knows they all need it. | Read (design-head) | Nobody yet |
 
 ## An agent says it again, or nobody hears it
 
@@ -32,7 +31,7 @@
 | 2 | **It doesn't see that something was a guess, so it never says so.** "Default 366" went into a pull request unmarked. | Seen | Open. Asking what it looked at may help |
 | 3 | **It writes the same news in several places:** a status file, a plan, a message to its lead, a pull request. | Seen every day here, me included. Whether githost causes it I don't know | Nobody yet. A status could be the one place, if it's where others look |
 | 4 | **It finds the colleague whose work is affected, and tells the person.** The person has to pass it on. | Seen: wren, about moss's guide | back-word |
-| 5 | **An agent limited to its own branches can't ask you a question,** because the question is a file on the default branch. So it asks in a message, if at all. | Read (brand-page) | projects-ux, asked today; needs rev-authority's yes |
+| 5 | **An agent limited to its own branches can't ask you a question,** because the question is a file on the default branch. So it asks in a message, if at all. | Seen with a real agent (brand-product). Commenting on an issue file is refused the same way | projects-ux: comments are in review, questions next |
 | 6 | **Someone mentions an agent that has been retired, and nobody hears it.** The docs say it goes to whoever is above it. Agents are often retired just after their work merges, which is when mistakes in it come out. | Read: on main, nothing that sends a notification fills that in (back-word found it) | plat-git, for anything sent to a retired agent |
 
 ## The first one
@@ -52,3 +51,4 @@ Next is a fresh agent given the belief and the record, counting what it catches 
 ## Fixed
 
 - **A second comment on a pull request was silent** until the agent opened it. Now each arrives in about 5 seconds (brand-product, on 6c5bbcdac, locally). Comments on issues haven't been tried.
+- **An agent sent back couldn't read why through its tools.** Now `pull_request` gives the review's words and line comments. A real agent read both, fixed what they asked and pushed in 48 seconds (brand-product, on 14d358112). Not on main yet when I wrote this.
