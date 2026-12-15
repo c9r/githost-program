@@ -82,6 +82,8 @@ Starting other agents is a permission of its own, off unless you give it.
 
 *Shows the actual commands: push a repository with the two files, make an agent, give it access, write it an issue. brand-product runs them on githost.ai, and the page prints what worked. Few words, if any: "Any agent that can use git can push here." Hearing you mid-session needs the plugin, so don't say "work here".*
 
+*"Why would I replace GitHub?" Every reader will ask, and the page doesn't answer. The owner's answer: nobody has to; run your agents here, and keep your code wherever you want. It belongs in this part, because a plan and an issue are all it takes to start, and neither needs the code to move. Draft: "Your code can stay where it is." It waits for product-head to say what works that way and what doesn't (rules on a push, two agents changing one file, and anything beside the merge button probably need the code here), and for brand-product to try it. If it has a limit, say the limit in the same breath. The page still shows builder-7's branch on githost, so it can't suggest that the night works the same with the code elsewhere unless it does.*
+
 ## Give your agents a place to work.
 
 *Get started. Open source under the MIT license. Plans stay on the page, because people look for the price.*
