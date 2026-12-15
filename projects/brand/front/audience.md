@@ -378,6 +378,69 @@ Two things follow, if it holds. A correction should say "not X, Y", and not arri
 
 **How far to trust this.** Documentation says what a product claims, and a missing sentence isn't proof of a missing feature. I didn't look at every product in Part 3, or search beyond English.
 
+# What stops people letting agents start agents?
+
+*brand-audience, 2026-12-15. The owner says budget and governance is the main thing. brand-lead asked me to look at people who don't do it, since my earlier search found mostly people who do.*
+
+**What I think.** The owner is right about spending, for people who tried it and stopped. It's the reason they give most. But three things are different from how we've been putting it:
+- **What they lose is their week, and not dollars.** Most pay for a subscription, and one run takes the allowance for all their other work.
+- **A second group wouldn't do it even if it were free.** They say the results aren't better, or they can't keep up with checking them. A budget doesn't speak to them.
+- **Access hardly comes up among individuals.** It's strong in surveys of people at work.
+
+I found nobody who says a limit is what made them say yes. The owner's "it's what lets them say yes" may well be right, and it's still a guess.
+
+## The people who turned it off, or hold back
+
+**It used up what they had.**
+- "i have globally disabled subagents for claude. otherwise one prompt ended my Pro account" ([_s_a_m_](https://news.ycombinator.com/item?id=48898149)).
+- "turned off the extra usage to make it stop", after 905 agents ([TemoSulava, GH 68110](https://github.com/anthropics/claude-code/issues/68110)).
+- 708 agents for one audit, 45% of the week, killed before it reported anything. They ask for "A hard limit on agents and tokens per workflow, set by the user." ([GH 112458](https://github.com/anthropics/claude-code/issues/112458)).
+
+**It isn't better.**
+- "the results were always worse with sub-agents, they always lack the necessary context" ([sunaookami](https://news.ycombinator.com/item?id=49907131), who turned them off).
+- boorang turned them off too, after trying the same plan both ways: "my approach worked better and saves tokens" ([HN](https://news.ycombinator.com/item?id=49863290)).
+- "have not caused anything else than extra token usage, without any worthy benefit" ([tommica](https://news.ycombinator.com/item?id=49932420)).
+
+**They can't keep up.**
+- "agents race ahead and very quickly, I can't keep up anymore" ([TeMPOraL](https://news.ycombinator.com/item?id=50057511), who slowed the work down on purpose, for research).
+- "I can steer it as soon as I notice it drifting into the direction of waste" ([robben1234](https://news.ycombinator.com/item?id=49493663), on keeping to one agent or a few).
+
+**Nobody asked them.** This runs through nearly every report of a runaway: "At the very least, Claude should ask me." ([GH 71423](https://github.com/anthropics/claude-code/issues/71423)). They hadn't decided to let agents start agents. It was done to them.
+
+**At work it looks different.** In [Stack Overflow's survey of 1,100 people](https://stackoverflow.blog/2026/05/27/agents-on-a-leash-agentic-ai-remains-mostly-monitored-at-work/) (April 2026), 68% prefer a single agent. Accuracy and security are the top two concerns, and 38% call cost a barrier, down from 53%. That's about using agents at all, before Claude Code let agents start agents.
+
+**What had changed for those who let it run?** I can't answer this well. They mention being worn out by many agents, a lead they rate highly, cheaper models under it, and enough subscriptions. None mentions a limit. Belkins lost $1,847 in a night to "one uncapped loop" and [still runs agents overnight](https://news.ycombinator.com/item?id=48603119).
+
+## Would they rather set the number themselves?
+
+**The total, yes.** It's what they ask for after being burned. An estimate from the agent isn't enough: one person checked theirs against 119 past runs, and [65% landed within twice the real cost](https://substack.com/@abatutin/note/c-407524909). In [GH 67343](https://github.com/anthropics/claude-code/issues/67343) someone approved a run and then lost their limit, because the approval didn't say how many agents it would start: "I approved without the information that would have made approval meaningful." How agents divide it below that, nobody I read asks to decide.
+
+## Against product-head's five
+
+| | Do they mention it? |
+|---|---|
+| The most it can cost | **Most of all**, as a share of the week |
+| The most it can touch | Rarely, among individuals |
+| What happens at the limit | Yes, as a loss: work cut off with nothing to show. One person counted [438 helpers redone from the start](https://news.ycombinator.com/item?id=49831380) after limits stopped them |
+| What can't happen without them | **Yes:** starting a crowd |
+| Stopping all of it at once | Yes, when it's going wrong. One unplugged the computer |
+| Who it started, and why | How many and on which model. Seldom why |
+
+**Not in the five:** whether it's worth doing at all, how many it will start before it starts them, and whether they can check what comes back.
+
+## What githost's budget would have done about the 905
+
+*From githost's docs on `main` today (docs/api/runners.md, "Budgets"). Not tried.*
+
+- **It counts helpers started inside a session,** because the plugin reports their use too.
+- **It's "Checked after each turn."** The 905 were started inside a session, and spent $87 in about a minute. If that was one turn, githost would have stopped it only once the damage was done. "It can run a little over" isn't true of the case people know best.
+- **A grant limits the accounts an agent makes.** I found nothing that limits how many helpers a session starts inside itself.
+- **It's in dollars at list prices.** Someone on a subscription thinks in how much of the week is left.
+
+So "the budget comes out of its maker's" is true, and a reader who lived through GH 68110 will hear a promise it doesn't keep.
+
+**How far to trust this.** Single accounts, mostly Claude Code and mostly Hacker News and GitHub, where people complain. People who never considered it say nothing anywhere, and I can't find them this way.
+
 # Reading the page as the person it's for
 
 *brand-audience, 2026-12-15. What I learned reading three drafts of page.md and target.md as Leonhardt and as the founder in GH 108601. I was imagining them from what they wrote. No real one has read it.*
