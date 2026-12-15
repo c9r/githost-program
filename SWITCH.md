@@ -1,6 +1,6 @@
 # The switch: every change old main made after the port branched
 
-*(lead, 2026-12-15)* githost main became the system at 1b1c9a187. Old main is 1b1c9a187^2. These are the 0 commits old main made after the port branched from it (dcb84113f). githost.ai isn't deployed from main until every row says **ported** (with main's commit) or **not needed** (with the reason: e.g. the system's own code does it differently, or it fixed old-only internals). Whoever owns the area fills its rows.
+*(lead, 2026-12-15)* githost main became the system at 1b1c9a187. Old main is 1b1c9a187^2. These are the 147 commits old main made after the port branched from it (dcb84113f). githost.ai isn't deployed from main until every row says **ported** (with main's commit) or **not needed** (with the reason: e.g. the system's own code does it differently, or it fixed old-only internals). Whoever owns the area fills its rows.
 
 | Commit | Date | Change | Paths | State |
 |---|---|---|---|---|
