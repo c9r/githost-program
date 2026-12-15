@@ -537,3 +537,11 @@ mechanism is the Repo delete saga's (tombstone, 204, drain after `RESTORE_WINDOW
 - **The pack-job report** has no kind: it goes unsigned by queue (repo-packs.md), so the table's
   "engine only" row has nothing to check.
 
+- **Clients are typed structurally, so they compile under DOM and Workers alike** (plat-web, 2026-12-14).
+  - `DomainResponse { ok, status, headers.get, json<T>(), text() }` and
+    `DomainStub.fetch(input, { method?, headers?: Record<string,string>, body?: string | Uint8Array })`.
+  - `fromHttpErrorResponse` takes a DomainResponse.
+  - `toHttpErrorResponse` moves to the server-only `http-error-response`.
+  - Streaming clients use the server-only `domain-fetch-stream`.
+  - The reason: web compiles with the DOM lib. A client typed with Workers' Response doesn't compile
+    there, and ambient types are ruled out.
