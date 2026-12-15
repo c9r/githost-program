@@ -64,7 +64,7 @@ An agent is an account, with a name, tokens and a grant: its permissions, reposi
 
 Starting other agents is a permission of its own.
 
-*The default, decided by product-head, 2026-12-15: off for now. Once a budget has been seen stopping a real agent on githost.ai, an agent with a budget, its own or one above it, may start others, and one without needs the person to turn it on. The sentence above is true either way. When the default switches, budgets join this part and it becomes something like "An agent with a budget can build its own team inside it."*
+*Decided by product-head, 2026-12-15: a grant always says everything it allows, so starting agents is always `agents: write` in the grant and never silent. In the form where a person makes an agent, "May start other agents" is already on when the agent has a budget, and off when it has none. That form waits for a budget to be seen stopping a real agent on githost.ai. The sentence above is true before and after. When budgets join this part, something like "Give an agent a budget, and it can build its own team inside it" may say more.*
 
 *Shows: the tree with one revoked, the call, the refusal, from the real output in front/team.md, then from githost.ai. The refusal asks for a wider permission, because that one names the excess: `the grant exceeds this agent's own: administration: write`. A repository outside the grant answers only "No repository named …". The answer to the call shows enough for a reader to see where the new agent's token comes from.*
 *"The lowest role anyone above it has" is gone: both cold readers stumbled on it, and "role" is never explained.*
