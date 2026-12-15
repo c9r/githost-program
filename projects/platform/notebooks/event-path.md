@@ -53,3 +53,26 @@ A-1 is merged into project/platform; A-2 is proposed.
 - **Transfer.** The old payer's stream ends with `repo/removed`. The new one starts at seq 1 under the new generation, which is the epoch. Tenant ingest and the Inbox stream both restart on a newer epoch and answer 410 to an older one.
 - **Delete saga.** It waits until replication is drained. repo_event_cursor is no longer read.
 - Tests: apps/repo/test/replication.test.ts, and the epoch case in tenant-domain.test.ts.
+
+## Piece C as built (plat-git, 2026-12-15)
+
+All of it is merged into project/platform.
+
+- **Reads.** `GET /feed/events`, `/feed/head`, `/feed/agents` and `/reviews` are each a bounded read. A page scans at most 2,000 rows, 100 at a time, and ranks each row's repository for the reader by the one rule (DirectoryOps.readerRank, readerGrants, readerSees). A reader who sees few rows gets a short page with a cursor, never more work. The cursor is null only when the scan ran off the end. A test pins this: a stranger reading 2,100 private events gets `[]` and a cursor, then `[]` and null.
+- **The window.** `feed_window(low_seq, low_at)` moves as retention prunes, and an events cursor at or below `low_seq` answers 410 `cursor-gone`.
+- **Retention on the Tenant's actor queue.** The Tenant now has lib's actor queue: the alarm drains it, and the tail of every fetch arms the alarm. `retention/prune` is may-be-dropped, since the next write re-arms it. Each step is one transaction, with no call, that deletes at most 1,000 rows of each table. Feed events go when older than 90 days, oldest seq first. Reviews go when closed more than 90 days ago. Rejected events go on the same window. A full step queues the next one at once; a short step leaves the next look a day away while anything prunable remains. platform-lead asked for bounded steps, and a test pins them: 2,500 old events leave the window at 1001, 2001 and 2501.
+- **Rejected events.** An event ingest refuses is still acked past (as before), and is now also kept in `rejected`, truncated to 4 KB, so a refusal can be read back.
+- **`/feed/pull` (fed views).** kind=repos|reviews|events returns one page ranked for the reader, in the merge's orders (name, last update, newest first), plus `(sig, epoch)`.
+  - The signature is SHA-256 over every rule input the reader's pages depend on: per link of the chain, its member role and sorted teams; the base role; an agent grant's and a token's repositories. Readers with one signature see the same pages, and a test checks that two plain members share one while a team or base change splits them.
+  - `NO_SIG` ("none") means the merge never caches. It goes to a reader the inputs don't describe:
+    - an owner here (the owner term reads the account itself);
+    - a direct grant;
+    - an expiring grant;
+    - 100 teams or more (teamsOf reads at most 100);
+    - the reader's own reviews (`involved`, `authored`).
+  - It takes a principal only: a signed-out reader has no home, so no sources.
+- **Still open.** Deleted objects answer 404, not 410, so a deleted destination waits a day of retries (piece A). Tombstones would remove that wait.
+
+Next: B (repo/facts), then the merged reads with fed views pieces 2 to 5. Requests that land in the reads:
+- From plat-web: a push-log client, events by repoId and type with newest-before paging, one agent across tenants, reviews by repoId with order=waiting, and watches by repository.
+- From plat-fetch: search's sort=updated, total_count capped at 1,000, and public repositories outside the reader's sources through plat-fetch's facts search.
