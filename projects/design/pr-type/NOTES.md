@@ -355,3 +355,15 @@ The row (frames/code-page/rows-mock.*, a mock): name, then the headline (muted, 
 commit, cut with an ellipsis), then the age at the right. At 390 the headline drops, and name
 and age stay, as GitHub sets it. The size moves to the file's own page: ages say more in a list
 than sizes do.
+
+## Column heads (pr-type, 2026-12-14), projects/design/issues/projects-columns.md
+
+Waiting on projects-ux's board to land, then built on their column component.
+- Head row: color dot, name, count ("6", or "6 / 5" against a limit: attention when over, never
+  danger), then one sum per number field the cards show ("Estimate 13"), none when they show none.
+  Never `rank`: it's `type: number` but an order. Trailing: + and a "…" menu, on the cards' edge.
+- The description is one muted, clamped line under the head.
+- Menu: Set limit, Edit details (name, color, description) and Delete each write schema.yaml in
+  one commit, only for those who may push to it (the Add column and Rename path).
+- Hide is the view's concern, not the schema's: a URL parameter now, then a saved view's fields in
+  views.yaml (views-ux). (design-head and lead, 2026-12-14.)
