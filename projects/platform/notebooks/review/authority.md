@@ -175,7 +175,7 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - **Cause:** git verified with aud ["repo"], so its cached seal wasn't addressed to auth. Auth's `/service/rate/charge` opens that seal, refused it with 401, and git read the 401 as a revoked credential.
   - The unit tests missed it. git's fake auth never opened the seal, and auth's charge fixtures minted seals addressed to auth.
   - platform-lead reverted it (82fe6ec3d).
-  - **Relanded:** proposal/rev-authority/git-charge-2 @ `89c59f3e3`. git now asks for ["repo","auth"], as api does.
+  - **Relanded:** proposal/rev-authority/git-charge-2 @ `c8384898b`. That tip carries plat-fetch's deps test, which opens git's rate claim as auth does and fails on the old aud. plat-retire and plat-fetch each found the same cause on their own. git now asks for ["repo","auth"], as api does.
   - **New guard:** auth's workerd credential.test verifies as git, then charges on that real seal. Addressed to auth, the charge is 200; addressed to repo alone, it's 401.
   - tests/system/git.test.ts and cache.test.ts pass 10/10 against the real auth.
   - **Lesson:** a change that crosses two Workers through a seal needs a test that carries one real seal from the first Worker into the second. Fixtures on each side, each minting its own seal, can't see the join.
