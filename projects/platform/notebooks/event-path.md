@@ -1,0 +1,43 @@
+# The event path in the port: plan and cost (plat-git, 2026-12-15)
+
+This replaces the build order in `event-delivery-plan.md` for the repo Worker. That plan's design still holds: per-destination streams, an ack cursor, resendFrom, refused events acked past. What changed is the state of the code.
+
+## Where it stands
+
+- **Tenant's receiver is built.** `POST /replication/deliver` applies a batch in one transaction, answering `resendFrom` on a gap and `{acked, refused}` otherwise. It applies `repo/created|renamed|visibility|removed`, `feed/event`, `review/upsert|removed` and the Account events. It is tested.
+- **Account's sender is built** (plat-retire, `apps/auth/src/stream/`). It's the template for Repo's.
+- **Repo has a log and no sender.** Writes append to `repo_events` in their transaction (`repo.created|edited|deleted|transferred`, and the whole `issues.*` and `pulls.*` set from collab's aspects). But nothing reads the log, translates it or delivers it.
+  - The delete saga waits on `repo_event_cursor` for the 'tenant' stream, which nothing writes. A real delete stops at "drained", and only the test gets past it by writing the row.
+- **Pushes record no event.** refs and packs emit no `refs.pushed` yet, so there's nothing to give a push feed or `pushedAt`.
+- **Tenant's feed, reviews and views routes answer 501.** Their tables exist and are only written. Tenant has no alarm or actor queue, so it has no retention.
+- **The merged reads (`/reads/*`) are contracts only.** The repo Worker's `fetch` still answers 503, though rest already calls `readRepos`.
+
+## Pieces
+
+| | Piece | What | Cost |
+|---|---|---|---|
+| A | Repo's sender | A `replication` module in Repo's shell (plat-actors' shell, my module, as tenant-domain.md settled). | 1.5 d, ~$75 |
+| B | Facts | A `repo/facts` event and directory 0003 (description, defaultBranch, parentId, updatedAt, pushedAt), with `sort=updated\|pushed` over their indexes. | 0.5 d, ~$25 |
+| C | Tenant's reads | feed (`pull`, `head`, `events` with 410 `cursor-gone`, `agents`) and `reviews`, each a bounded read. The feed window and retention run on a Tenant actor queue (lib's), which Tenant gains here, and refused events get a `rejected` table. | 1.5 d, ~$75 |
+| D | Notify at ingest | Recipients are computed in ingest's transaction from `involved` and mentions, ranked by the one rule, written to a notify outbox and sent to each Inbox's `POST /deliver`. Wakes go through the same `readersOf` with roles that plat-md just added to the Inbox contract, in one Tenant call per settle turn. | 1 d, ~$50 |
+| E | Proof | At the one-Miniflare serve: an issue or PR, and a push once B has its event, reach the feed, reviews and the reader's Inbox; a delete finishes; subrequest bounds are counted per route. | 0.5 d, ~$25 |
+
+The total is about 5 days and $250. Order: A, then C, then B and D, then E. A alone unblocks the delete saga.
+
+### Piece A in detail
+
+- **Translate at append time, in the same transaction, into an outbox per destination with its own seq** (`replication_out(dest, seq, event)`, `replication_cursor(dest, acked)`).
+  - The Tenant's seq stays contiguous per (stream, destination), whatever Repo's log holds.
+  - A transfer is one stream ending at the old Tenant with `repo/removed`, and a new one starting at seq 1 at the new Tenant with a snapshot: `repo/created`, the facts, and an open-review upsert for each open review (bounded and paged by the sender).
+- **Collab's emit gains one call.** `IssuesOps.emit` calls `Replication.record`, which turns each event into a `feed/event`, plus a `review/upsert` derived from the issue or pull row. The collab owner reviews the hook.
+- **Delivery and retention.**
+  - Delivery is a `replication/deliver` message, may-not-be-lost, enqueued with the outbox row. It sends at most 100 events or 240 KB through `TenantClient.deliver` under repo's `replication` seal: one subrequest.
+  - Retention never prunes past the acked seq.
+- **The delete saga reads the new cursor.** The `repo_event_cursor` name and key move to the design's.
+
+## Dependencies and owners
+
+- `pushedAt` and a push feed need refs or packs to emit `refs.pushed` (plat-actors, plat-pack). B ships the column and the event, and Repo fills `pushedAt` when that lands.
+- Old-path removals are plat-actors' step 3: ci, search, pushed and collab become Repo messages, and the router and `githost-events` go.
+- Fed views pieces 2 to 5 (`org-views-design.md`: push only direct grants, pull reads, relief, proof; about 4.5 d) are separate. They serve `/views/*` and the merged reads.
+- Documents to align (architect's): system-design.md still has the events queue in the push table (:336, :349); ARCHITECTURE.md describes only the gateway.
