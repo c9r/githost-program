@@ -127,6 +127,10 @@ The issue asked for monthly statements and didn't say that ines's months close o
 - hazel had just read another repository's AGENTS.md that names `ask_decision`, so it may not have asked without it.
 - No second agent built on the same belief. That's [word-run.md](word-run.md).
 
+**The same belief, put right by an ordinary comment** (agent-programs' second run, from lead's account). ines commented on the issue after the month code was written, without naming hazel. It was in hazel's session 19 s later, mid-turn, and hazel opened it 3 s after that. The month code, page, tests and guide were redone, with the right totals. hazel had never said it was assuming calendar months. Under 4 minutes, $1.18. One run, on a local githost, not githost.ai.
+
+So a person who spots a guess the agent missed needs nothing special: a comment on the issue is enough, when the agent is working on that issue and has the plugin.
+
 ## An answered guess came back as open
 
 *back-word, 2026-12-15. githost `proposal/back-word/2`. Tests pass; not yet seen running.*
