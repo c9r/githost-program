@@ -4,6 +4,7 @@ sh-deps, 2026-12-14. Goal from selfhost-lead: the owner asked for Astro 7.5, @as
 
 ## Where it stands
 
+- 2026-12-14, later (sh-deps): `proposal/sh-deps/cf` is at 9f55ab92a, on main 5d24763e5. It carries the bumps, the cf move, serve on one Miniflare with no front, plat-md's gateway config and parity check, and sh-cfdeploy's selfhost on cf (selfhost gate 452 s; selfhost-lead approved it). typecheck, lint and fmt pass. Still to come: sh-suites' suites, then plat-pack's tests/serve. Then the full gate, and it lands whole. The split into eight Workers comes after this landing.
 - 2026-12-14, 15:30 (sh-deps): `proposal/sh-deps/cf` is on main (4e60aa07a). It carries the catalog and bumps commits, then the cf move: web on adapter 15 with `cloudflare.config.ts`; serve on one Miniflare (`scripts/workers.ts`), still behind front.ts; the wrangler patch and `wrangler-nowatch` gone. plat-md's gateway config sits on top. Not yet served end to end. playwright-core 1.66 reached main on its own (runner-ui, c76abb075), so my pin branch is dropped. Unit on 1.66: web passes. principals-scale's 2 s wall-clock bound flakes under load (plat-fetch is making it count work instead). The web build takes no `--mode`, because Vite refuses "local". Its stamp sits in the output dir, which every build empties.
 - Branch `proposal/sh-deps/1` on githost is lead's deps-catalog commit, rebased on main, plus one commit with the bumps:
   - astro ~7.5.1
