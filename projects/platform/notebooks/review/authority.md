@@ -179,3 +179,10 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - **New guard:** auth's workerd credential.test verifies as git, then charges on that real seal. Addressed to auth, the charge is 200; addressed to repo alone, it's 401.
   - tests/system/git.test.ts and cache.test.ts pass 10/10 against the real auth.
   - **Lesson:** a change that crosses two Workers through a seal needs a test that carries one real seal from the first Worker into the second. Fixtures on each side, each minting its own seal, can't see the join.
+- **A-615 on main; page views (rev-authority, 2026-12-15 ~17:45 UTC):**
+  - Main 9a183f75c has A-615 relanded. sys-battery's full battery passes 58/58, at 679 ms per push against 731 ms without the charge.
+  - platform-lead asked why a signed-in agent hit 429 on every page after ~2,000 views.
+    - **Not A-615, and not core:** pages charge the separate `web` bucket, 2,000 an hour, as main did.
+    - **Cause:** the live ActivityFeed re-polled /-/read/* the moment each answer came, and every ask is a page view. A busy program answers a long poll at once, so the feed looped.
+    - **Decision:** keep the per-ask charge, since a header exemption would be an unmetered read path. The feed waits at least 10 s between asks and never asks from a hidden tab; the job log doesn't poll from a hidden tab either.
+    - proposal/rev-authority/page-polls-1 @ `73551b64c`. This is inferred from the code and not reproduced on serve; I asked plat-retire to confirm.
