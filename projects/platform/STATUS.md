@@ -24,10 +24,11 @@ issues, GraphQL) and MCP with the official client. **Seen missing: CI** (a run s
    it's live there.
 4. **New engine image:** pushes from a shallow clone (plat-pack), and a hole: a writer limited to some
    folders can push a tag holding any workflow, and CI runs it with the repository's secrets (rev-git).
+   A proposal (`refs/for/…`) from such a writer does the same; that fix follows and needs no image.
 5. **A spent budget stops a running session** (back-budget/2). Reviewed; two test runs left.
 6. **The next large deploy,** on `wip/platform-lead/next-3`.
 
-**Live before strangers are invited:** number 4's hole; a deleted or edited comment's words leaving the
+**Live before strangers are invited:** both of number 4's holes; a deleted or edited comment's words leaving the
 feed (plat-d1); issue search and the Inbox keeping to what a token or grant may read (plat-record,
 plat-git); a cap on CI across one account (nobody has it yet; per repository it's 20 runs at once).
 
