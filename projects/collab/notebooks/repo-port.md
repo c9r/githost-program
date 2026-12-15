@@ -168,6 +168,29 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - **Numbering:** /13's issues 0003-reach and /15's 0003-closing collide. Whichever lands second renumbers.
     - Issue files closing by keyword come later, on the record stack.
   - **Ownership (collab-lead, 2026-12-15):** watches and overlap belong to collab-watches-port, which has been told about the applyRefs arming and the reach on events. Mine next: promote and board columns, then the board fields and `q=`.
+  - **Merged:** /9 and /10 are on githost project/platform at 61078ff51 (platform-lead, 2026-12-15). /10 took the platform tip at 1071c0f5f (record's routes and actor beside commits, protection and packs; notify-record's `teamMentions: []`).
+  - **plat-actors' review of /11, /13, /14 and /15 (2026-12-15), fixed. Each fix has a test that fails without it:**
+    - /14: approved as it was.
+    - /11's index: record 5 (`0005-board-index`, `CREATE INDEX IF NOT EXISTS`) is on /13, for objects that applied 0002 before the index was added to it.
+    - /15 @ c1d505fe4, closes #n:
+      - A range is `started` before the engine read. A push widens only the newest range, and only when it's the same pusher's and unstarted.
+      - A failed read backs off from 60 s, doubling to hourly. The range is dropped only on the engine's 400 or 404, or after two days of failures. The engine answers every error, a missing object included, as 500.
+      - Pages walk from the last page's frontier with `hide:[old]`, not through `after`.
+      - At most 50 references a text and 100 closes a step. The rest of the page is the next step's.
+    - **Migration numbers:** /13's issues 0003-reach and /15's 0003-closing collide. checkMigrations refuses a gap, so neither can take 4 alone. Whichever lands second is renumbered to 4 in its merge-up (collab-port does it).
+    - Merge-ups: project/platform into /11, /12 and /13. /13 combines reach with team mentions in issues-http, issues-ops and issues-parse. Full suite on /13: 803 passed, 1 skipped.
+  - **/16, promote and board columns (in review):** githost proposal/collab-port/16 @ 38bd2dae1, on /13.
+    - POST /record/promote: an unticked checklist item becomes a child issue file, and the item becomes a link to it, in one commit.
+    - POST and PATCH /record/board/columns: a column is added or renamed in the project's schema file (its own, else a new schema.yaml), and a rename moves the governed issue files in that column. At most 50, within the board's capped read.
+    - A new issue file's state goes under the schema's state key, and defaults to the schema's first value.
+    - Writes go to the default branch only. Main's project branches aren't ported.
+  - **Watches** are collab-watches-port's: proposal/collab-port/watches-1. It touches applyRefs, repo-messages, repo-domain and collab-world, and makes Notify.Item a union. Record code that reads an outbox item's `.delivery` narrows on `type === "inbox/delivery"` after it lands.
+  - **Next (collab-lead's order):**
+    - board fields: column color, description and limit in schema.yaml; `start`; number fields summed;
+    - the board taking a view's `q=` with `during:`, and roadmap's window;
+    - saved views (views.yaml);
+    - pulls reach;
+    - issue files closing by keyword.
 - **web's reads from collab (plat-web, 2026-12-15), in the pull page's order:**
   - decisionsOn and answer: done in /7.
   - pullFiles and pullCommits, which need the engine.
