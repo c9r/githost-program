@@ -231,8 +231,10 @@ was missing was on the web.
   step has already read the files. A deleted workflow stays listed, as before.
 
 **Proposed (ci-secrets-1, on ci-outputs-1):**
-- Settings › Secrets and variables, for writers, because the API lets writers manage both. GitHub's
-  own page is for admins. A writer's settings nav shows only this entry.
+- Settings › Secrets and variables, for writers, as GitHub has it (its docs, read 2026-12-15: "you must
+  have `write` access"; admin is only for environments). A writer's settings nav shows only this entry.
+- Variables are read by those with a role here, and need `variables` on a fine-grained token, as on
+  GitHub. Ours let any reader of a public repository read them, and `actions` change them.
 - A form sends a textarea's line breaks as CRLF, so the page saves them as LF. Otherwise a pasted
   private key would reach the job changed.
 
