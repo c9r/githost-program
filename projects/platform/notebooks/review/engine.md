@@ -18,8 +18,9 @@ plat-pack for the system, plat-mainfix for the engine on main.
 - apps/repo/src: packs/collect-ops.ts and packs-actor.ts (purge, release), network-sql.ts,
   forks-ops.ts (borrow), git/git-receive.ts applyReceive. On main: apps/gateway/src/repo.ts
   repack and reclaim (for E1).
-- Not read closely: engine-client.ts, uploads.ts, engine-size.ts, write_pack and write_counts,
-  search.rs, record.rs.
+- Second round, at project/platform 8a738d2c3: search.rs and search_query.rs (code search,
+  whole); engine-client.ts, uploads.ts and engine-size.ts (whole); main.rs write_counts and
+  write_idx. I checked record.rs only for its bounds, since the program record is outside this area.
 - apps/repo/src/packs: reclaim-ops.ts, jobs-ops.ts, packs-sql.ts (jobs, garbage, live, collect,
   forget), plan.ts (reclaimPick).
 
@@ -132,7 +133,49 @@ is refused as stale.
 
 Sent to plat-pack. Outcome: pending.
 
+### E4: code search's caches grow for as long as a container stays up (medium; plat-pack)
+
+- search.rs:819-831 (`save`) renames each new segment into `<data>/<repo>/search/<name>.seg`.
+  It does so on every index run, every geometric merge, and every full rebuild after a
+  non-fast-forward.
+- Nothing deletes a dropped segment's cache file. The engine has no disk sweep that covers
+  `search/`; `sweep_staging` only clears stages.
+- search.rs:779-785 (`remember`) clears MemCache only at 256 entries. Until then, dropped segments
+  stay mapped, and so do their docs tables, decoded to the heap with one String per path.
+
+Failure: a large repository with steady pushes, or force-pushes, whose container stays awake.
+- Each merge and each rebuild leaves another full-size copy on disk.
+- engine-size.ts:61-62 keeps only a fixed margin for code caches, about 440 MB on basic.
+- Once the copies fill it, the next stage, repack output or download hits ENOSPC. Pushes and
+  repacks then fail until the container restarts.
+
+Suggested fix: delete the replaced segments' files and MemCache entries when an index run replaces
+them. A request holding the Arc keeps its mapping.
+
+Sent to plat-pack. Outcome: pending.
+
 ## Looked at and found sound
+
+- **Code search's bounds** (search_query.rs, code-ops.ts:431):
+  - A query is at most 256 characters and has a 2 s deadline, checked per document.
+  - Regexes have a size limit of 4 MiB.
+  - A query covers at most 100 repositories and twice MAX_SEGMENTS segments.
+  - One build runs per repository (IndexFlight) and one per engine.
+  - A non-fast-forward rebuilds the index, and merge_to's handling of deleted paths is right.
+  - Unchecked indexing in `Segment::from_bytes` can panic only on segments the engine wrote
+    itself, so it's a nit.
+- **write_counts and write_idx**:
+  - Entries come one at a time, so memory holds about the largest object.
+  - Each ref-delta is copied only when its base is written earlier.
+  - The index matches git's v2 format, including the 64-bit offsets table.
+- **engine-client.ts**: the grant's repository is read unverified only to pick the Domain, which
+  verifies the grant. Code and search answers are capped at 16 MiB, and log ranges are checked
+  against what was asked.
+- **uploads.ts**: the sweep aborts multipart uploads past their token's expiry. Creating the table
+  in place has a written reason.
+- **engine-size.ts**: the classes, the move up or down a class, and the restart at half of memory.
+- **record.rs** (bounds only): every walk is capped by constants. Repo stores projects one row
+  each, so no SQL value nears DO SQLite's 2 MB limit.
 
 - **Egress tokens** (egress-auth.ts, egress.ts):
   - A token is fixed-size and HMAC-signed, and it expires.
