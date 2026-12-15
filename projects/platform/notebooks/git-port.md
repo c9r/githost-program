@@ -222,3 +222,22 @@ repo-git-2 landed in project/platform. Two proposals now stand on 66c415992, ind
 - **When refs/for/* moves a pull's head** (not built yet): call `MergeQueueOps.headMoved(access,
   Path.domainPath, by, move, now)` from apps/repo src/merge-queue/merge-queue-ops.ts. It calls
   `MergeOps.headMoved` itself and takes the pull out of the merge queue (collab-port, proposal/collab-port/6).
+
+### The dogfood's push 500, and the acceptance log stream (plat-d1, 2026-12-14, night)
+
+- **The 500 was the export snapshot, not the construction guard.** export.ts's triggers saved a row's
+  old copy with `INSERT OR IGNORE`. SQLite lets the outer statement's conflict policy override a
+  trigger's, so with a snapshot open, an upsert (`INSERT … ON CONFLICT DO UPDATE`, which fires the
+  insert trigger and then the update trigger on the same row) failed on the shadow's unique `_rowid_`.
+  That broke pushes, the record job and the CI watchdog. The fix guards the save with
+  `rowid NOT IN (SELECT _rowid_ FROM shadow)` and reinstalls an open snapshot's triggers at Repo start.
+  It shipped as v0.9.1 (e8ac57007) and landed on main as a4de5a95a. **Lesson:** never rely on a
+  trigger's own conflict clause.
+- **Upgrade gate on main fails, and not because of this:** upgraded Repo objects lack kept tips'
+  `ref_log_old` index (e221fc330). That's with plat-actors.
+- **The acceptance log stream** is proposed as log-stream-1. ref_log records `login` at write time, so
+  repo streams `[{agent, ref, old, new}]` whole in one call. It also adds clients for create and the log.
+- **System git test** (gh2, tests/system/git.test.ts): the system serve needs the native engine with an
+  EngineEgress socket (Project.sockets, engineEnv), and D1 migrations applied (migrateSystem). repo's
+  directory and facts migrationsDir pointed at folders that don't exist. **Lesson:** a test that drives
+  Miniflare must not block the event loop (execFileSync git hung it). Use async git.
