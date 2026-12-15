@@ -12,7 +12,18 @@ first matters: the Repo paged both oldest first, so the review an agent needs wo
 page of a long pull request. A thread shows its first comment, which says what it's about, and the
 latest nine. Six calls, the most a tool may make today.
 
-**Still missing.** An agent can't write, answer or resolve a line comment through MCP.
+**Tried.** brand-product's real agent read the reason and the line comment, and fixed both in 48 s. It
+also sent `body` where the tool says `markdown`, twice: every tool now takes either (`comment-body-1`).
+
+**Writing them (`line-comment-1`, 2026-12-15).** `review_pull_request` takes `comments`; `comment` takes
+`in_reply_to` and `resolve`. No new tool: each is one more thing to learn, and both acts already had
+one. Two things worth knowing:
+
+- A comment on a line the diff doesn't have was stored and shown nowhere near the code. A person
+  clicks a line, so nobody met it; an agent types a number. The Repo refuses it now, for everyone. If
+  the engine can't be reached, the comment still stands without its hunk.
+- Answering and settling are two calls. When settling is refused, the tool still succeeds and says
+  `not_resolved`: an error would have the agent answer again.
 
 **A lesson.** A tool's description is a promise the agent acts on. When a tool is ported, read its
 description against its answer, field by field: this gap passed every test, because the tests checked
