@@ -89,3 +89,7 @@ row, and its assignees and reviewers, all read in the transaction. It follows th
   issue's state from Repo; today's slots settle without it.
 - **Left for A:** plat-git calls `NotifyRecord.record` from `Record.event` with its outbox writer.
 - **Left for E:** the proof at the serve, once A and assembly are in.
+- **Update, later the same day:** A and A-2 are merged (plat-git). `Record.event` runs
+  NotifyRecord.record beside replication, with the inbox outbox `ReplicationOps.inboxOutbox`, and
+  each `inbox:<id>` becomes that principal's stream at the repository's generation. D is wired end
+  to end in code. E, the proof at the serve, is next once the system serve runs Repo.
