@@ -152,3 +152,33 @@ That changes the plan:
   - the DO kept for writes and for the reads that must be current (refs, counts).
 - **Decision:** drop (3). Nothing built. If the anonymous API traffic appears, cache anonymous
   `GET /repos/:o/:r` through the beacon instead.
+
+## Repo.View gains inside, record and usage (plat-actors, 2026-12-15)
+
+This closed web gaps repo-inside, repo-record and plan-warnings (merged on project/platform with
+repo-view-1).
+
+- **`inside`** comes from can()'s answer:
+  - true for the owner or the owner's agent, anyone the Tenant answered a role for, and a job of
+    this repository;
+  - false for a reader who gets in only through public or internal visibility;
+  - false for an answer from allows(), which isn't the caller's own.
+  - Web shows grants only to those inside, and the search page's issue-search-reach reads it.
+- **`record`** is `record_summary.githost` (one column of one row). It means the last record pass
+  found `.githost/config` on the default branch, and it's false before any pass.
+- **`usage`** is the payer Tenant's `GET /usage`, read only when the caller is an admin, with no
+  call to auth.
+  - Tenant's route now also accepts repo's `usage` service claim.
+  - A failing Tenant answers null rather than failing the page.
+  - Web maps storage and CI warnings onto `plan_warnings`. Repos warnings have no header line.
+- The bound: `GET /` is declared at most 2 subrequests (can's Tenant role, then usage for an admin).
+  `/events` now calls can() alone rather than the whole view.
+- None of this changes the "dropped" decision above. The view stays per viewer, and `inside` and
+  `usage` are per viewer too, so they couldn't go in a shared cached header anyway.
+
+The same round also closed these gaps:
+- ref-counts: refs-client `counts`, read only by the side column and only when a page is capped;
+- deleted-by: the directory's deletedRepos joins the deleter's login;
+- kept-tips: web `lib/repo/kept.ts`. Kept names are `refs/archive/<ref>/<stamp>-<seq>`, so a
+  restore names repo's seq.
+- tag-releases: repo `GET /releases/tags?tag=…`, at most 100 tags, published only.
