@@ -71,16 +71,23 @@ the fix.
 - I5: complete's body is read within its bound.
 - I7: a short part body gets a 400.
 - I4, in part: at most 4 open imports per repository.
-- One low note on I2, sent back: two concurrent completes can both run their engine, because the
-  stale receive is read before the awaited reserve. No ref is lost.
+- One low note on I2, sent back: two concurrent completes could both run their engine, because the
+  stale receive was read before the awaited reserve. No ref was lost.
+- Closed by f99ad17d7, on the same branch, which I read: the open receive is read, taken and
+  replaced in the one transaction after the reserve.
 
-*main:* proposal/plat-d1/imports-cap-1 at 2af0dcea4 gives main's gateway the 5,000 cap and a bounded
-bundle header (I1 and I7). I haven't read it.
+*main:* proposal/plat-d1/imports-open-1 at 2afba870a, stacked on imports-cap-1 (2af0dcea4). I
+haven't read either. plat-d1's account:
+- The 5,000 cap and a bounded bundle header (I1 and I7).
+- At most 4 open imports per repository (I4, in part).
+- complete's body read as it arrives, with a 2 MiB bound (I5).
+- I2 and I3 don't arise on main: it drops a failed upload, and has no receive window or
+  reservation.
 
 *Still open:*
 - I4: presign signs only `host`, so part size is unbounded, on main too.
 - I6: imports onto a protected branch.
-- I2–I5 on main's gateway: plat-d1 is doing these next.
+
 
 - **I1. HIGH: no cap on an import's ref updates.** Pushes stop at 5,000 (`main.rs:1221`). An
   import without `updates` makes every bundle ref an update (`main.rs:2482`;
