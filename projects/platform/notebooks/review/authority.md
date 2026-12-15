@@ -166,3 +166,7 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - Tests: three auth contract fixtures, run through workerd (charged, revoked 401, and 403 for a claim that isn't on a principal's seal), and three git serve tests.
   - Row A-615 reads **different**: as strong as main, but git sends no X-RateLimit headers.
   - **Authority stands at 10 missing, none of them mine:** plat-fetch's runners A-227..233, and collab-port's A-524, A-534 and A-545.
+- **Main merged into builds-3 (rev-authority, 2026-12-15):** platform-lead asked for a merge, not a rebase, onto main 8891f20e0. The new tip is `36d586347`.
+  - The code conflicts in api and in repo's tenant-client were additive.
+  - One real clash: the fake Tenant built for A-384 (mona is acceptance's only member) answered `members/which` ahead of main's org-people fake (hubot is the member), and 5 of main's tests failed. That fake is now opt-in (`orgReads`), used by org-reads.test alone.
+  - **Lesson:** a shared test world shouldn't hold one test's facts at the front of its dispatch.
