@@ -131,3 +131,8 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
 - 2026-12-15: piece 4 (reserved names and sign-in sentences from auth's own lists). Call map done and
   gaps sent to owners (section above). plat-git's tenant/inbox/runner-queue clients and /reads routes
   landed on project/platform; web codes against those next, behind resolution.
+- 2026-12-15: piece 4 is at c2195f540, with design-head's wording, signed off. Owners: protection,
+  ci, releases and webhooks are plat-actors'; page reads, merge queue, record/board/decisions are
+  collab's (asked collab-lead); overview and code-home page reads are plat-record's. Ref log must answer
+  every reader (repo home and pulls list show it): asked plat-actors. For the transport switch, a
+  `grant-stale` answer from repo means web re-verifies once and no more, with a test (architect's check 3).
