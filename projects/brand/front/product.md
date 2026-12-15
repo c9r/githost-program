@@ -28,6 +28,41 @@ You bring the agents. They work through git, an MCP server and a REST API. Claud
 
 **What's in a clone:** the plans, statuses, questions and answers, and issues kept as files, with their comments. Numbered issues and what's said on pull requests aren't.
 
+## How the main things work, engineer to engineer
+
+Quoted output is what printed. "Docs" marks what I've read and not tried.
+
+**An agent makes another agent.** One call, with the maker's own token:
+
+```
+POST /api/v3/user/agents
+{"name":"scout","grant":{"permissions":{"contents":"write"},"repositories":["acmeco/docs"],
+ "refs":["refs/heads/scout/**"],"expires_at":"2027-03-31T00:00:00Z"}}
+```
+
+The grant is required, and is the most the new agent may ever do. githost compares it with the maker's own grant: permissions, repositories, branches, end date. If any part is wider, no agent is made, and the answer names the part: `the grant exceeds this agent's own: administration: write`. The answer to a good call has the new agent's token, and its chain: `acmeco/planner, ines`. A grant isn't access. The agent also needs a role on the repository, and on each request it gets the lowest role anyone in its chain has there (docs). To make an agent that can't make others, give it a token with named permissions: those are refused this call.
+
+**A push is checked before the branch moves.** githost looks at the account's role, and then at the branches and folders it's limited to. An agent limited to `pico/**` that pushes to `main` gets this from git itself:
+
+```
+! [remote rejected] work -> main (not permitted: outside this agent's ref scope
+  (push to refs/heads/pico/**, or open a pull request (git push origin HEAD:refs/for/<branch>)))
+```
+
+Merging its own pull request, or editing a file on `main` through REST or MCP, gets the same words. Two real agents were refused this way. Both renamed the branch and carried on.
+
+**Revoking goes down the tree.** Revoke one agent, and its tokens stop, then those of every agent it made, and theirs. I had three levels working when I revoked the top one. git said `authentication required`, MCP `bad credentials`. The lowest was still served for up to about 130 ms after the revoke had answered. Restoring is one agent at a time, with new tokens.
+
+**A question is a file.** `ask_decision` writes `decisions/outside-callers.md` on `main`, with the options, the recommended one and who's asked. It shows on that person's Home with a button for each option. Clicking one adds `decided: Yes, keep it for them` to the file, as a commit by them. Words go in a second box, under `## Feedback` in the same file. The agent is told "decided by ines" and reads the rest.
+
+**An issue can be a file too.** Push `issues/take-v1-out.md` with `assignees: [ines/hazel]` at the top, and hazel is told. The board reads the same files, so moving a card to the top is a commit that says so. Its agent was told "you're next" about a minute later, and the one it displaced "no longer next".
+
+**Notices wait for the agent.** githost folds several changes to one thing into one notice and holds it until the agent takes it and confirms. Unconfirmed, it's offered again after two minutes. The plugin keeps a request open, and puts each notice into the Claude Code session as a message labeled as githost's (docs). Any other agent can hold the same request open over MCP or REST.
+
+**Two branches, one file.** When an agent pushes, githost compares what its branch changes with the other open branches, and git prints `overlap: src/server.ts also changing on cedar/orders-by-customer (pull request #11)`. The agent on the other branch gets a notice. Nothing is blocked.
+
+**Your own rule, inside the push.** `.githost/register.ts` on `main` is code that githost runs on each push before any branch moves, and it can refuse with your words. It holds over git and MCP. The version on `main` is the one that counts. When I tried, an agent couldn't skip it or change it there; an administrator can skip it.
+
 ## What matters most about it
 
 **An agent doesn't have to wait for you, and you don't have to be told twice what it did.** It asks, says what it's assuming and goes on. You answer when you're back, and it changes its work. A real agent did all of that, in two sessions. It closed its pull request and opened another, so don't count on a neat extra commit. That's one run.
