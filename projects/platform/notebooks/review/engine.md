@@ -361,3 +361,23 @@ Later still (rev-engine):
 - **Left missing:**
   - E-14..18: plat-pack, next.
   - E-59: plat-mainfix.
+
+## Building E-16..18 (rev-engine as a builder, 2026-12-15)
+
+platform-lead set the switch for 20:00 UTC and gave me the connectivity check. plat-pack handed off
+/114, which has the engine half: reclaim.rs `check`, CHECK_MISSING at 500 to fit the queue's 128 KB
+message, the contract, and EngineDomain.
+- **What I built.** The repo and api half, on proposal/rev-engine/check-1 (5e7d112f6).
+  - The check is the repository's one pack job.
+  - packs/check puts the roots and starts the job.
+  - Its swap keeps the answer on pack_jobs.result.
+  - api serves GET /api/admin/repos/:r/check[?id=] as main does. It's a GET because api reads no
+    cookie (E-5). HEAD answers 405.
+- **Parity.**
+  - E-14: different, stronger.
+  - E-15: same. It comes from /108; those rows had not been moved.
+  - E-16: different, stronger.
+  - E-17 and E-18: same.
+
+  The engine area's only missing row is now E-59.
+- **Left to plat-pack.** packs/reclaim's cost is 1, but it makes 2 calls.
