@@ -42,6 +42,8 @@ section:
   `authority.md` and `authority-methods.md` on project/architecture;
 - singletons, and name uniqueness by D1 directly: `singletons.md` there, and platform's `registry-design.md`.
 
+**Public by default** (the owner, 2026-12-15). githost's code and this repository are public, on GitHub and on githost.ai. If a machine's local path or personal information gets into either, its history is rewritten to remove it promptly, rather than the repository being kept private. The home-path hook on this repository refuses new ones.
+
 ## What the program is doing now
 **One thing: githost on the backend patterns, serving githost.ai** (the owner, 2026-12-15). githost's main became the system at 1b1c9a187; old main is its second parent and frozen. Every agent's work goes to porting what old main did and githost.ai serving main, today. Projects, the commit page and every page the owner has seen come across whole. Work on old code, reviews, and improvements that aren't the port wait until githost.ai serves the system. SWITCH.md lists what old main changed after the port branched, for whoever owns each area to look through. Platform's state: projects/platform/STATUS.md.
 
