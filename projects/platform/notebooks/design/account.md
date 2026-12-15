@@ -1,5 +1,7 @@
 # Account: the target design (plat-retire, 2026-12-14)
 
+*system-design.md (project/platform) wins over this section where they disagree. This section matches it as of 580f7d11.*
+
 The Account Domain as githost's target system has it, for platform-lead's system-design.md. It's written as the target, not as today. The working notebook, `../account-domain.md`, keeps the reasoning, the reviews and the dead ends. Where the two disagree, this file is the target and that one is the history. Open questions are at the end.
 
 ## Where it lives: the auth Worker
@@ -51,7 +53,7 @@ Each table has exactly one writer aspect. The composing aspect is `account`. Eve
 
 ## Routes
 
-Callers: **P** is a principal seal (user, agent or connector), minted by auth's Account verify. **S(iss, purpose, for)** is service claims `{iss, purpose, for}` signed with the issuing Worker's own Ed25519 key. An issuer is always a Worker (auth, repo, api, mcp, web, git), never a Domain. A Domain's sender code signs as the Worker that defines it and names the Domain in `purpose`. Principal, job and runner claims all have iss=auth (plat-record). **R** is runner claims. **raw** is a raw credential, accepted only by the exchange routes. Every non-2xx is a thrown HttpError.
+Callers: **P** is a principal seal (user, agent or connector), minted by auth's Account verify. **S(iss, purpose, for)** is service claims `{iss, purpose, for}` signed with the issuing Worker's own Ed25519 key. An issuer is always a Worker (auth, repo, api, mcp, web, git), never a Domain. A Domain's sender code signs as the Worker that defines it and names the Domain in `purpose`. Principal and runner claims have iss=auth. Job claims are repo's (iss=repo, purpose job), since a job token is a repository's credential (system-design.md). **R** is runner claims. **raw** is a raw credential, accepted only by the exchange routes. Every non-2xx is a thrown HttpError.
 
 The **subrequest bound** counts what the route itself makes: outgoing fetches, DO calls, D1, R2 and Queue sends. SQL on its own storage isn't a subrequest. Every bound is a fixed number; none grows with anything.
 
@@ -228,4 +230,4 @@ Bindings: D1 directory, through plat-fetch's `accounts-d1` module (write); the `
 - **Q2. The D1 `accounts` writer.** auth's service-scope create claims the name and id before the object exists, and Account's rename and tree marks update the row. That's one package with two code sites. plat-fetch to confirm that fits "one writer per table".
 - **Q3. Account → Repo, and repo → auth: decided (platform-lead).** auth → repo is direct, and repo never calls auth, so pushes and reads don't depend on auth. Retire's hand-back is a direct Repo `transfer` call per repository, paged from the Tenant's `GET /directory/repos`, 20 per run. It's the same guarded op as a user's transfer (current owner is `from`, generation newer), per plat-actors' conditions. An agent's repositories sit in its owner's Tenant, so the payer doesn't change and no storage moves (plat-git to confirm).
 - **Q4. Rename's atomicity: the order is accepted (platform-lead); it goes into plat-fetch's directory section with Q2.** D1 and the DO can't share a transaction. The order is: claim the new name in D1, then update the row, then emit the event. A failure after the claim leaves the new name held by the same id, which is harmless and retried. The old name keeps a redirect row. That matches plat-git's "atomic rename with one event" in effect, not in mechanism. Worth stating in the system design.
-- **Q5. Issuer names: settled (plat-record).** An issuer is a Worker: auth, repo, api, mcp, web or git. Inbox's and RunnerQueue's calls sign as whichever Worker plat-md places them in, with the Domain in `purpose`. Two rows wait on that placement.
+- **Q5. Issuer names: settled (plat-record).** An issuer is a Worker: auth, repo, api, mcp, web or git. Inbox and RunnerQueue are in repo (system-design.md). They reach Account only through the `account-inbound` Workers Queue, which auth consumes and turns into calls signed S(auth, "runner-queue/moved" | "inbox/wake").
