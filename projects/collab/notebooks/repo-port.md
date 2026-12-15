@@ -68,7 +68,23 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - also, plat-md's cap: toldOf reads at most 20 tells.
     Full suite: 622 passed.
   - **/8:** triage and branch reads. plat-actors found nothing to fix.
-- **record and projects:** planned below ("Record and projects: plan"), waiting on collab-lead's funding. **watches:** tell collab-lead before starting.
+- **record and projects:** R1 and R2 are funded (collab-lead, 2026-12-15); R3 and watches are funded once plat-actors' POST /commits lands.
+  - **R1, in review:** githost `proposal/collab-port/9` @ 04f8c4c34, stacked on /8.
+    - record/compute (cost 2 for R1), with a paged rebuild.
+    - The first build reads the arming push's tips. This closes main's gap where an issue filed within 1.5 s of the first push was absorbed into the build.
+    - The engine's empty, finished index for a repository without record parts makes its first issue file a diff (6576abe82's behavior, tested).
+    - "Edited" is added_sha ≠ changed_sha, with a same-second test.
+    - Authors are stored as account ids.
+    - Reads: GET /record, /record/files and /record/file, with a client.
+    - The engine contract gains the `record` action's types; plat-pack is fine with them.
+    - Full suite: 639 passed.
+  - **R2, in review:** `proposal/collab-port/10` @ 35ba64659. Issue files notify (bbc2e66f3's rule): new @mentions only (an edit tells only whom it adds), with code spans skipped; new assignees; a new comment's issue's assignees and filer; a close or reopen's assignees and filer. It never tells the actor. A bare @name is the owner's agent of that name first. There's one record.file_changed event per issue file, and notify delivers it as a File subject. Cost 3. Full suite: 640 passed. plat-md has approved the notify shape.
+  - **Teams (plat-md, 2026-12-15):** fold them into `tell` as team_mention, after everyone the file names directly, and keep the whole list within TELL_MAX (members past the cap aren't told). Ask nothing when ownerId ≠ tenantId. A failed expansion gives [] and is logged. This waits on proposal/plat-md/team-mentions-4 (expandTeams) being merged.
+  - **Not done yet:**
+    - the board, issue schema, value counts, rename detection and similar issues (the rest of plat-web's record reads);
+    - the decision-file feed to Inboxes;
+    - `next` (a column's top card) and goal_closed's confirmer rule (state_change tells assignees and filer for now);
+    - R3's writes. **watches:** tell collab-lead before starting.
 - **web's reads from collab (plat-web, 2026-12-15), in the pull page's order:**
   - decisionsOn and answer: done in /7.
   - pullFiles and pullCommits, which need the engine.
