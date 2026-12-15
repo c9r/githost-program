@@ -43,3 +43,9 @@ Read alone: *Be your agents' lead, not their go-between. Past a few agents, you 
 **Bodies.** Each opens by paying off its heading. Only the bridge's needs rewriting, since "Comment on the issue. The agent on it hears you." moves from its heading into its body: "Plans, issues and decisions are files in one repository. Agents change them with git, your team sees them as pages, and when anyone comments on an issue, the agent on it hears mid‑task, with all its context." The rest stand.
 
 Draft 1 is in this file's history.
+
+## Draft 3, as sent (githost branch brand/front-headings, 98b924240)
+
+The owner, again: "They work together in one git repository": who's "they"? Go through every line, not only the ones named, and say who and what each time. Done on the branch: the hero subhead, the prelude and bridge bodies, each section's body and the README's opening and How it works. The headings changed from draft 2 only where they had to: the bridge is "Put the work where your team and your agents can all reach it." ("everyone" didn't say who). design-head lands them with the visual fixes.
+
+**Open: the hero, prelude and close.** The owner on "Be your agents' lead, not their go-between": the owner doesn't think of themself as a go-between, so the line asks readers to accept a description of themselves they don't recognize. A hero must name what the reader already knows is true of them, at first read. The prelude and the close rest on the same word. Proposed, if it's now true that githost runs the program (asked of lead): **Agents forget. githost remembers.** → prelude **Every new agent starts from zero.** → … → close **Start every agent where the last one stopped.**
