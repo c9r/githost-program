@@ -138,7 +138,7 @@ function pass(only: string[]): boolean {
       dropSteps(m, dest, env);
       // What githost.ai now has: the next pass's steps start from here.
       const refs = execFileSync("git", ["-C", m, "for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/tags"], { encoding: "utf8", env });
-      const now = new Map(refs.split("\n").filter((l) => l !== "").map((l) => { const [sha, ref] = l.split(" "); return [`refs/synced/${ref.slice("refs/".length)}`, sha]; }));
+      const now = new Map(refs.split("\n").filter((l) => l !== "").map((l) => { const [sha = "", ref = ""] = l.split(" "); return [`refs/synced/${ref.slice("refs/".length)}`, sha]; }));
       const old = execFileSync("git", ["-C", m, "for-each-ref", "--format=%(refname)", "refs/synced"], { encoding: "utf8", env }).split("\n").filter((l) => l !== "");
       const ops = [...old.filter((r) => !now.has(r)).map((r) => `delete ${r}`), ...[...now].map(([r, sha]) => `update ${r} ${sha}`)];
       execFileSync("git", ["-C", m, "update-ref", "--stdin"], { input: `${ops.join("\n")}\n`, env });

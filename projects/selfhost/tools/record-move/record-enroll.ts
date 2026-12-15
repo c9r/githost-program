@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// record-enroll.ts AGENTS_DIR --all [--new-only] [--rotate]
-// record-enroll.ts AGENTS_DIR NAME... [--rotate]
+// record-enroll.ts AGENTS_DIR --all [--new-only] [--rotate] [--into DIR]
+// record-enroll.ts AGENTS_DIR NAME... [--rotate] [--into DIR]
 //
 // Gives each live agent its identity on githost.ai's system, where the program's record lives
 // (lead, 2026-12-15): an agent of org `githost`, login `githost/<name>`, with a grant on the record
@@ -13,6 +13,9 @@
 //   GITHOST_MCP_URL=https://mcp.githost.ai/mcp
 //   GITHOST_LOGIN=githost/<name>
 //
+// --into DIR: write <name>/DIR instead of <name>/.githost (DIR is .githost-something). For the move,
+// `--into .githost.next` enrolls ahead of time without touching a live session's .githost (its
+// credentials for the dogfood); the harness swaps .githost.next in while agents are stopped.
 // --all: every folder under AGENTS_DIR that holds a program clone (as dogfood-enroll.ts --all).
 // --new-only: skips folders whose token already works here. --rotate: a new token even when the
 // folder's works (revoke then restore, which ends every token the agent had).
@@ -24,7 +27,7 @@
 // GITHOST_AI_MCP_URL (mcp.<host>/mcp). Node built-ins only. sh-sysdog, 2026-12-15.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { LOGIN, agentDir, errorMessage, readPlain, writeSecret } from "../dogfood-lib.ts";
 import { mcpCall } from "./mcp.ts";
 
@@ -78,8 +81,8 @@ async function whoami(token: string): Promise<string | undefined> {
 /** The grant each agent gets on the record. */
 const permissionOf = (name: string): string => (name === "lead" ? "admin" : name.endsWith("-lead") ? "maintain" : "write");
 
-async function enroll(agentsDir: string, name: string, { rotate, newOnly }: { rotate: boolean; newOnly: boolean }): Promise<"kept" | "made" | "new" | "skipped"> {
-  const dir = agentDir(agentsDir, name);
+async function enroll(agentsDir: string, name: string, { rotate, newOnly, into }: { rotate: boolean; newOnly: boolean; into: string }): Promise<"kept" | "made" | "new" | "skipped"> {
+  const dir = agentDir(agentsDir, name, into);
   const login = `${ORG}/${name}`;
   const kept = rotate ? undefined : readPlain(join(dir, "token"))?.trim();
   // Kept only if it is this agent's own token on this instance: any other that works (the owner's,
@@ -108,14 +111,16 @@ async function enroll(agentsDir: string, name: string, { rotate, newOnly }: { ro
   }
   await api("PUT", `/api/v3/repos/${RECORD}/collaborators/${encodeURIComponent(login)}`, { permission: permissionOf(name) });
   const host = new URL(HOST);
-  agentDir(agentsDir, name); // again, just before writing
+  agentDir(agentsDir, name, into); // again, just before writing
   if (how !== "kept") writeSecret(dir, "token", `${token}\n`);
   // Percent-encoded, as git's credential store reads them: the login's slash would end the user part.
   writeSecret(dir, "git-credentials", `${host.protocol}//${encodeURIComponent(login)}:${encodeURIComponent(token)}@${host.host}\n`);
+  // The paths name where the harness reads the folder: .githost, which .githost.next becomes at the swap.
+  const final = join(dirname(dir), ".githost");
   writeSecret(
     dir,
     "gitconfig",
-    `# git config --global include.path ${join(dir, "gitconfig")}\n[credential "${HOST}"]\n\thelper = store --file=${join(dir, "git-credentials")}\n\tusername = ${login}\n`,
+    `# git config --global include.path ${join(final, "gitconfig")}\n[credential "${HOST}"]\n\thelper = store --file=${join(final, "git-credentials")}\n\tusername = ${login}\n`,
   );
   writeSecret(dir, "githost.env", `GITHOST_URL=${HOST}\nGITHOST_API_URL=${API}\nGITHOST_MCP_URL=${MCP}\nGITHOST_LOGIN=${login}\n`);
   say(`${login}: ${how === "kept" ? "exists, its token works" : how === "made" ? "made" : "exists, new token"}; ${permissionOf(name)} on ${RECORD}`);
@@ -124,8 +129,11 @@ async function enroll(agentsDir: string, name: string, { rotate, newOnly }: { ro
 
 const args = process.argv.slice(2);
 const [agentsDir, ...rest] = args;
-const flags = new Set(rest.filter((a) => a.startsWith("--")));
-const names = rest.filter((a) => !a.startsWith("--"));
+const intoAt = rest.indexOf("--into");
+const into = intoAt >= 0 ? (rest[intoAt + 1] ?? "") : ".githost";
+const plain = rest.filter((_, i) => intoAt < 0 || (i !== intoAt && i !== intoAt + 1));
+const flags = new Set(plain.filter((a) => a.startsWith("--")));
+const names = plain.filter((a) => !a.startsWith("--"));
 if (agentsDir === undefined || agentsDir.startsWith("--") || (!flags.has("--all") && names.length === 0)) {
   console.error("usage: node record-enroll.ts AGENTS_DIR --all [--new-only] [--rotate] | AGENTS_DIR NAME... [--rotate]");
   process.exit(2);
@@ -140,11 +148,11 @@ let failed = 0;
 const counts = { kept: 0, made: 0, new: 0, skipped: 0 };
 for (const n of all) {
   try {
-    counts[await enroll(agentsDir, n, { rotate: flags.has("--rotate"), newOnly: flags.has("--new-only") })]++;
+    counts[await enroll(agentsDir, n, { rotate: flags.has("--rotate"), newOnly: flags.has("--new-only"), into })]++;
   } catch (e) {
     failed++;
     console.error(`enroll: ${n}: ${errorMessage(e)}`);
   }
 }
-say(`${String(all.length - failed)} of ${String(all.length)} agents on ${HOST} (made ${String(counts.made)}, new token ${String(counts.new)}, kept ${String(counts.kept)}, skipped ${String(counts.skipped)})`);
+say(`${String(all.length - failed)} of ${String(all.length)} agents on ${HOST}, in <agent>/${into} (made ${String(counts.made)}, new token ${String(counts.new)}, kept ${String(counts.kept)}, skipped ${String(counts.skipped)})`);
 process.exit(failed === 0 ? 0 : 1);

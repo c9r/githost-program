@@ -189,15 +189,16 @@ export function stepPush(mirror: string, pushUrl: string, env: NodeJS.ProcessEnv
     let step = 64;
     while (todo.length > 0) {
       const at = Math.min(step, todo.length) - 1;
-      const size = newBytes(todo[at]);
+      const commit = todo[at] ?? "";
+      const size = newBytes(commit);
       if (size > maxBytes && step > 1) {
         step = Math.max(1, Math.floor(step / 2));
         continue;
       }
-      if (size > maxBytes) throw new Error(`commit ${todo[at]} alone brings ${(size / 1048576).toFixed(0)} MB of new objects, over the ${maxBytes / 1048576} MB a push may carry`);
+      if (size > maxBytes) throw new Error(`commit ${commit} alone brings ${(size / 1048576).toFixed(0)} MB of new objects, over the ${maxBytes / 1048576} MB a push may carry`);
       n += 1;
-      execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, `${todo[at]}:refs/heads/import/${n}`], { stdio: "inherit", env });
-      git("update-ref", `refs/imported/${n}`, todo[at]);
+      execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, `${commit}:refs/heads/import/${n}`], { stdio: "inherit", env });
+      git("update-ref", `refs/imported/${n}`, commit);
       todo = left();
       step = Math.min(step * 2, 1024);
     }
@@ -231,11 +232,12 @@ export function dropSteps(mirror: string, pushUrl: string, env: NodeJS.ProcessEn
 // a short window instead of a plant.
 export const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
 
-/** <agents>/<name>/.githost, checked: made if missing; refused if anything on the way is a link. */
-export function agentDir(agentsDir: string, name: string): string {
+/** <agents>/<name>/<sub> (.githost), checked: made if missing; refused if anything on the way is a link. */
+export function agentDir(agentsDir: string, name: string, sub = ".githost"): string {
   if (!LOGIN.test(name)) throw new Error(`${JSON.stringify(name)} isn't a plain login`);
+  if (!/^\.githost[A-Za-z0-9.-]*$/.test(sub)) throw new Error(`${JSON.stringify(sub)} isn't a .githost folder name`);
   const base = realpathSync(agentsDir);
-  const want = join(base, name, ".githost");
+  const want = join(base, name, sub);
   for (const p of [join(base, name), want]) {
     let st: Stats | undefined;
     try {
