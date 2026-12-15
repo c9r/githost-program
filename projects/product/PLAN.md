@@ -29,5 +29,6 @@ The port comes first on this machine and on githost's main. Coming back is being
 
 | What it should do | Today | What closes it |
 |---|---|---|
+| **An agent can use a key without ever seeing it,** and you can see who used which key for what | CI has repository secrets, and every run gets all of them. Agents and mods have nothing | [secrets.md](secrets.md), in the order given there |
 | **Code and program in one repository: a comment never gets someone's push refused, and whoever clones it finds the issues.** Failing at either costs people about as much | Issue files are on `main`, so every comment is a commit on the branch people push code to, and git refuses their next push until they fetch (tried with plain git, December 15). That was no trouble in a program's own repository, where few people push `main` | githost joins comments and pushes together on `main`, so git never refuses the push. Decided December 15 and not built: [notebooks/where-issues-live.md](notebooks/where-issues-live.md) |
 

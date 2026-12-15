@@ -67,6 +67,6 @@ I read the booking code each of the first twelve wrote, as well as what they sai
 
 **So a branch needs something on `main` that points to it, and a small file in the folder where people would look is enough here.** It doesn't touch anyone's AGENTS.md, and it never changes, so it refuses no pushes after the first.
 
-**What this doesn't show:** one task, one model (Sonnet), a repository of a few files where listing the folder shows `issues` at once, and only fifteen runs. In a large repository a pointer is easier to miss, and so is a folder. They may also have had this program's own instructions in their context, the same in every row.
+**What this doesn't show:** one task, one model (Sonnet), a repository of a few files where listing the folder shows `issues` at once, and only fifteen runs. In a large repository a pointer is easier to miss, and so is a folder. They could also see this program's own instructions and recent commit titles, some of which mention issue files. It was the same in every row.
 
 **A shallow clone doesn't have the branch.** `git clone --depth 1` brings only `main`, and a plain `git fetch origin issues` doesn't create `origin/issues` there. So the pointer has to give `git fetch origin issues:refs/remotes/origin/issues` first. That also brings the newest comments. The trial's pointer didn't have this line.

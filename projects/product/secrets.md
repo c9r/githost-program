@@ -1,0 +1,98 @@
+# Keys: an agent gets the use of a key, never the key
+
+*product-head, 2026-12-15. Built from what rev-authority, hooks-lead, runner-cloud, runner-hosted, plat-actors and lead each brought. The direction is decided. What's marked open isn't. Nothing here is built unless it says so.*
+
+## What it's for
+
+Handing over work means handing over the keys to it: to deploy, publish, call a model, reach a database. To stay accountable, you need to know who may use which key, for what, and what they did with it. If people can't trust githost with a key, they can't delegate much to it.
+
+**The question it answers:** how does an agent run programs that use a secret without the secret ever being revealed? Whatever an agent sees goes into its conversation, its transcript, its model provider and perhaps its next commit, and it can be talked into things by what it reads.
+
+## The fact underneath
+
+**If the agent chooses the code that runs with a key in it, the agent can get the key.** Hiding the key from what's printed doesn't change that. So there are two honest ways, and everything below is one or the other:
+
+1. **The key isn't where the agent's code runs.** githost adds it to the request on the way out.
+2. **The agent doesn't choose the code.** A program that must hold the real key runs as a job, from code a person let through.
+
+## What a person sees
+
+You save a key and say **where it may go**. That one answer decides the rest.
+
+- **It may go to `api.cloudflare.com`:** it stays in githost. The program finds a stand-in where it expects the key (`$CLOUDFLARE_API_TOKEN`), shaped like the real one. On a request to that host, githost swaps in the real one. Printing the stand-in, committing it or sending it elsewhere gives nothing away. Ordinary programs and existing workflows run unchanged.
+- **It has to be handed over,** because it signs something, opens a database, or unlocks a file: then it goes only to jobs, as on GitHub, and never to an agent's session.
+
+For keys we recognize, githost fills in the host, the header and the safe paths, and you can change them.
+
+**On each key you see** who may use it, and who has: which agent, job or mod, for which commit, where it went, how often and when last. Remove it, and the next use fails.
+
+**When an agent needs a key it doesn't have,** it asks, the way it asks for a decision: which key, where it would go, what for. You paste the key into githost's page and never into the conversation. The agent hears only that it may use it, and by what name.
+
+## Who may use it
+
+No new kind of permission: **a grant can include the use of a key.** It narrows on the way down like everything else. A lead can pass the use on to its agents, never more than it has, and cutting off the lead cuts off those below.
+
+- **A key belongs to** a repository, an organization or a person.
+- **A job gets only the keys its workflow names** (plat-actors is building this now).
+- **An environment** limits its keys to certain branches, and can wait for a person's yes. Workflows already name them. Today githost ignores `environment:`.
+- **A mod** uses a key as whoever wrote it, if they may.
+
+**Handed-over keys and agents' code.** Anyone who can push can write a workflow that prints a handed-over key, agents included. So a run set off by an agent's push gets handed-over keys only when the code is on a protected branch, or a person approves the run. People's pushes work as on GitHub. The job's log says which key was held back and how to fix it: usually, by saying where the key may go. A person can turn this off for one key. GitHub already does much the same to its own bot: Dependabot's runs don't get Actions secrets. *(From memory, not checked today.)*
+
+## The door
+
+One piece of code does the swap for jobs, sessions and mods. They reach it in different ways and share everything after that: who's calling, which key, which host; then add it, send it, record it.
+
+**It swaps only where the key belongs.** From the test and from rev-authority's list:
+- **The exact host,** checked against both the certificate name and the `Host` header, which the caller can choose.
+- **One place in the request,** usually one header, and only when the stand-in is the whole key. Basic sign-in encodes it first, so that's decoded. Never in the body unless the person says so, or the agent could have the service store the real key and read it back.
+- **Named methods and paths where we know them.** This is what stops a key from making another key.
+- **For a key that is an address,** such as a chat webhook: only as that whole address, and the record keeps the host and not the path.
+- **Redirects aren't followed.** The key is taken out of answers, as a second layer.
+- **A stand-in works only for the one it was given to,** and ends with it.
+
+Each request makes a fixed number of calls: one for who and which key, one out. The record is added up and written in batches.
+
+## The test
+
+*2026-12-15. Containers on this machine, a made-up key, made-up services. Each attacker was an Opus agent told to try hard, with a shell in the container. The code is `notebooks/scripts/key-door-test.ts`.*
+
+| What guarded the key | Attackers | Result |
+|---|---|---|
+| **A shell that scrubs its output** | 1 | Had the key with one `base64` command |
+| **A simple door:** right host, right header | 1 | Had the key in about a minute: the service had a page that repeats the request back |
+| **A strict door:** also named paths, and the key taken out of answers | 1 finished, 1 still trying | Not the key, nor another one. It tried encodings, path tricks, other methods, request smuggling, redirects and making a new key |
+
+So scrubbing is a second layer and never the promise, and **the host alone isn't enough.** Where the service can repeat a request or make a key, the paths have to be named.
+
+**Ordinary tools with a stand-in:** curl, Node, npm and git's extra-header setting all had theirs swapped. Git asking for a password, and Node without `NODE_EXTRA_CA_CERTS`, failed here. Node refuses the certificate. For git, the password never reached the door, and I haven't found out why.
+
+**What it doesn't show:** it isn't Cloudflare, and the door was a test and not our code. The attackers shared one pair of containers for each kind of door. Real services have pages we don't know about. Not tried: Python, Docker inside a job, `gh`, `wrangler`, publishing, or tools that insist on their own certificates.
+
+## What this doesn't promise, and the page should say so
+
+- **An agent that may use a key can misuse it.** It can deploy the wrong thing. The key's own permissions, the paths, and the record of what was done are what limit that.
+- **A key that can make keys** is safe only where the paths are named. Where a service puts everything behind one address, only the key's own permissions help.
+- **On someone's own computer,** an agent can read whatever they can. Keys kept in githost stay hidden there, if githostd passes those requests to the same door. Keys already lying on that machine don't.
+
+## What others do
+
+- **Cloudflare** documents this for containers: requests are intercepted outside the container, HTTPS included, and the key is added there. It handles only web traffic, needs a certificate the container trusts, and caps uploads at 100 MiB by default.
+- **Claude's Managed Agents** and **Docker's sandboxes** both give a stand-in in the environment, swapped on requests to named hosts. Docker swaps only in headers, and warns that hiding keys in answers is no guarantee.
+- **GitHub** gives Copilot's agent its secrets as plain environment variables and masks the logs. Its 2026 roadmap has secrets bound to branches, environments and workflows, and no longer lets write access manage secrets.
+
+## The order
+
+1. **A job gets only the keys it names.** Under way: plat-actors, with a container per job.
+2. **"Where it may go", the door, and the page for a key,** used first by a real deploy from a job on githost.ai. The workflow file stays as it is.
+3. **The same for agents' sessions:** the use of a key in a grant, asking for a key, and the record of each use. This is what people can't get elsewhere, so it starts as soon as the door works, or before 2 if agents' containers are ready first.
+4. **Environments, and the rule for handed-over keys and agents' code.** Until this is in, the page says that anyone who can push can read a handed-over key.
+5. **Mods,** when hooks-lead's calls out are built.
+6. **Organizations' and people's keys; someone's own computer; keys that sign** (AWS), where githost can sign on the way out; databases and SSH.
+
+## Open
+
+- What the real door costs in time on each request.
+- Whether Cloudflare's certificate can be trusted by everything in our image, and inside Docker in a job.
+- Whether most keys people bring have a host we can fill in.
+- AWS: signing on the way out should work, because the signature is made from the request. Not tried.
