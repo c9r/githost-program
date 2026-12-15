@@ -95,6 +95,27 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - **`about` is one call for each repository,** so the Agents page can't look answers up for every row. Open with back-word.
 - **A belief from a status that names no issue** can be read only by those the agent answers to. An answer kept in a repository could show it to more people (back-status raised it; back-word's to settle).
 
+**Settled since with back-word, back-status and design-head (2026-12-15):**
+- One place to answer, used four times: the Agents page, where the work stands, the merge block and the issue's page (which is mine to build). Where the status named no issue, there's a link to back-word's page and no box. Where the person may only comment, it's the comment box.
+- After sending it says "Sent to scout.", and "It isn't running now." when that's known. Never "read" or "heard": githost doesn't know either.
+- The Agents page looks nothing up for its rows. It carries which belief was answered in `back`, and makes one call on return.
+- One assumption to a row there, with "and 2 more" leading to where the work stands.
+- back-status is adding `earlier` to the newest statuses: the last one that assumed something, when the newest doesn't. That replaces reading `of: all`.
+
+## The New agent form, after the Agents page
+
+*back-page with design-head, plat-web, back-budget and product-head, 2026-12-15. Drawn in projects/design/picture/pages/new-agent.html on project/design. Not built.*
+
+- **One set of fields for making an agent and changing one.** Three choices on top, and the grant page's fields (githost `proposal/plat-web/67`) under "More limits". I move them into `GrantFields.astro` and split the checks out of `saveGrant`; plat-web reviews, then moves the grant page onto it. Repositories the viewer can't see are kept only for a grant that already exists.
+- **What the three mean,** in one list beside `GRANT_PERMISSIONS`. Read: role read; contents read; issues and pull requests write. Propose: role write; contents, issues and pull requests write; refs `refs/heads/agents/<owner>/<name>/**`. Write: the same with every ref. The full name is in the pattern because two people's agents can share a short one.
+- **Propose rests on reading `can.ts` and `actions.ts`, not on a run.** A push to main, a merge into it and a review of a pull request into it should all be refused by the ref limit. Run that before drawing on it.
+- **The sentences are worked out from the grant,** never from which choice was pressed, so they stay true for a mix.
+- **The default** is product-head's. Recommended: Write until an agent kept to its own branches can comment and ask, then Propose.
+- **The budget isn't saved with a grant.** A grant is checked against a version and funding adds money, so one Save could half work. plat-web builds "Add a budget…" on the agent's page. Nothing about budgets goes live until githostd refuses to run a budgeted agent without the plugin. `fund` only adds: we found no way back to no budget, so the form says so.
+- **A repository where the agent has no role** is named on the grant page with a link, for those under the agent's own owner only. The page doesn't set the role: that needs admin there, and checking every owner would make calls that grow. I had suggested setting it; plat-web's reasons are better.
+- **The form does set roles,** one call for each repository, at most 10. With the shell, the create and the start that may come close to web's 20. Count it before building.
+- **The older create forms** at /settings/agents and an organization's agents page go, and tests/web, which makes its agents there, moves in the same change.
+
 ## First look (2026-12-15)
 
 Screenshots are in [page/](page/): `none` is the demo seed as it is, with no statuses. `many` is 30 **invented** statuses, fed from a local file that isn't in the code. `noboard` is a repository with no ranked cards. They were taken just before the headings became "What comes first" and "Under way".
