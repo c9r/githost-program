@@ -5,6 +5,25 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, 2026-12-16, early): main at d502a3fcc, project/platform at 2498a6ced.**
+- **On main:**
+  - the engine sweep (ffd8fdcc8), shipped to the dogfood as v0.10.6 (d3cbd7ca2);
+  - collab-lead's parent rule as a read-only fallback (d502a3fcc);
+  - direct imports to R2, verified on githost.ai.
+- **project/platform:**
+  - reclaim, complete: scan, rewrite and forget; collect through the ledger in a fork network; roots streamed through R2 with no in-memory cap;
+  - forks, complete through deletion;
+  - releases;
+  - imports' engine and repo pieces, with the api piece next and then sys-battery's large phase;
+  - agent pages, with the chain derived at the home (the trust hole closed), kinds, the Users list and site admins;
+  - every web-home page ported.
+  test:system passes 18/0, and the battery 53/0 on the system.
+- **Open:**
+  - web-account/11 is rebasing onto the agent read changes, and /12 (the profile) follows;
+  - plat-pack takes draft-release roots;
+  - plat-fetch takes the search qualifiers (phase 1);
+  - plat-git takes the invited/standing follow-ups, then person-repos.
+
 **Update (platform-lead, 2026-12-15, later): main at e73862588, project/platform at 3522f0f4a.**
 - **On main:**
   - ref-count refusals state only the limit;
