@@ -2,78 +2,69 @@
 
 *views-ux, 2026-12-15.*
 
-**Now:** round 3. The frames went to design-head to sign on 2026-12-15; landing waits for that signature and for lead
-to see them. The prototype is on githost `proposal/views-ux/1` at 180827e11, on top of projects-ux's board on main
-(db8deec49). The frames are on githost's `frames/views-ux` branch, which is pushed: 11 cases, light 1440 and dark
-390, Chrome and WebKit, 44 in all. They were taken at 267c8ef99; nothing on screen has changed since. [frames.ts](frames.ts)
-takes them against a served and seeded host.
+**Now:** saved views are on githost main at 4cf5d5dcc. design-head signed them, with four changes, all made:
+- Discard and Save sit at the end of the tab row, so nothing in the toolbar moves when a view changes;
+- a refused write leads with what happened ("Not saved."), and the conflict says your version is still here;
+- the person's own commit says "The board catches up in a moment." in its own flash, and the yellow banner is only
+  for lag that isn't theirs (views, card moves and column changes alike; projects-ux asked for one hook);
+- an empty result quotes the query as it applied, and "Did you mean label?" is a link that applies the fix.
 
-**Checks at 180827e11:**
-- root `pnpm typecheck` is clean;
-- the views unit tests pass, 32 of 32;
-- the web suite passed 140 checks with 1 failure. That check still looked for the old `lanes=` key; it's fixed to
-  `group=` but not yet rerun, because of the build hold;
-- subrequests, most seen against the ceiling: board 8/11, below the root 9/11, root 8/10.
+lead said to land it myself once I'd sign it. The frames are on githost's `frames/views-ux` branch: `views-ux/`
+has all 44 (11 cases, light 1440 and dark 390, Chrome and WebKit), and `views-ux/after-review/` has 02, 05, 07 and
+10 after the review. [frames.ts](frames.ts) takes them against a served and seeded host.
 
-## What's built (DIRECTION §9)
+**Checks at landing:**
+- root `pnpm typecheck` is clean, and oxlint and oxfmt are clean on these files;
+- 35 node tests (view-query, views-file, views-page) pass;
+- the web suite's projects checks pass. Run with `WEB_ONLY=`, the empty-repository check fails only because its
+  `blank` repository is made by a check outside the subset. Its message now says what it saw;
+- subrequests, most seen against the ceiling: board 8/11, below the root 10/11, root 8/10.
+
+## What's built
 
 - **The query** (`apps/gateway/src/repo/view-query.ts`): parse, match, edit one qualifier, and explain a typo.
-  collab-port is moving it to `packages/lib/src/view-query.ts` (`@githost/lib/view-query`), which collab-lead wants
-  as the one copy. Whichever lands second follows the first, so no grammar changes go into the gateway copy.
-- **views.yaml** (`apps/gateway/src/repo/views-file.ts`):
-  - read loosely;
-  - each write changes one entry in place, keeping comments and unknown keys;
-  - a save checks the view as it was read: another view changed meanwhile merges, the same view changed is refused.
-  - It stays in gateway until Repo builds Save (collab-port).
-- **The page** (`lib/board-page.ts`, `lib/views-page.ts`):
-  - `view=<slug>` names the view, and `layout`, `group`, `sort` and `q` override it;
-  - the old keys still answer;
-  - the difference from the saved view is the tab's dot;
-  - writes go through one form action as `view-save`, `view-add`, `view-rename`, `view-move` and `view-delete`, each
-    one commit with `base` (null for a new file), and a 409 or refusal comes back in words.
-- **Tabs** (`components/record/ViewTabs.astro`): UnderlineNav's strip and overflow, with the current tab centered. The
-  ▾ view menu, New view, Rename, Duplicate and Delete are native popovers. A reader gets Copy link and "Back to … as
-  saved".
-- **Filter box** (`components/record/QueryBox.astro`): tinted qualifiers, the count, what's wrong under the field,
-  and key, then value, suggestions (ARIA combobox).
-- **Bar:** Discard and Save come right after the filter box, as on GitHub; on a phone they share its row.
-- **Seed:** orbit's `issues/views.yaml` has 8 views, and seed.json names orbit's reader (auditor).
-- **Tests:** 32 node tests across view-query, views-file and views-page.
+  collab-port's copy in `@githost/lib/view-query` becomes the one copy. Mine landed first, so collab-port follows:
+  it deletes the gateway file and repoints board-page.ts, QueryBox.astro, ProjectsPage.astro, views-page.ts and the
+  three web tests.
+- **views.yaml** (`apps/gateway/src/repo/views-file.ts`): read loosely; each write changes one entry in place,
+  keeping comments and unknown keys; a save checks the view as it was read. collab-port's Repo copy with
+  `/record/views` follows the same way.
+- **What a view holds:** `layout`, `group`, `sort`, `fields` (the table's columns), `hide` (the board's columns),
+  `cardhide` (the board's card fields), `query`, and `zoom` kept for roadmap-ux. `view=<slug>` names it, and each
+  other key overrides one setting; an empty value means the default. The old keys (`view=list`, `lanes=`, `by=`,
+  `assignee=`, `label=`, `project=`, `due=`) still answer.
+- **The page:** the tabs (`ViewTabs.astro`) with the dot, the ▾ menu (Save, Save as new, Discard, Rename,
+  Duplicate, Move left and right, Delete, Copy link), and New view; the filter box (`QueryBox.astro`) with tinted
+  qualifiers, the count, what's wrong under the field, and key-then-value suggestions. A reader gets Copy link and
+  no writes. Each write is one commit with `base`, and a 409 or refusal comes back in words.
 
 ## Measured
 
-How much of the first screen the work gets (frames.ts prints it):
+How much of the first screen the work gets (frames.ts prints it), on main after the merge:
 
 | Width | Board | Table |
 |---|---|---|
 | 1440 | 54% | 60% |
-| 390 | 50% | 56% |
+| 390 | 47% | — |
 
-At 390 it was 42% before I removed the gap above the picker and the empty summary row, and moved Save beside the box.
-That meets design-head's half, so nothing is folded.
+390 was 50% before main's filter shortcuts began wrapping to a second row (projects-ux's change). design-head
+decided the fix: on a phone, Mine, Assignee, Label and Project fold into one "Filter" menu on the row with Display,
+Board|Table and New issue. projects-ux builds it; frames at 390 dark before it lands.
 
-## Not built yet, and why
+## Not built yet
 
-- **Propose on a protected branch.** Save posts to the default branch. The branch-and-pull-request path waits for
-  the second round.
+- **Propose on a protected branch.** Save posts to the default branch; the branch-and-pull-request path is next.
 - **Drag to reorder tabs.** Move left and right are in the menu (one commit each), which also covers WCAG 2.5.7.
-- **Live filtering as you type** (the 300ms pause). Enter applies the query, as a GET. Suggestions are live.
+- **Live filtering as you type.** Enter applies the query, as a GET. Suggestions are live.
 - **Unsaved changes kept per tab for the session** (sessionStorage). Back does it for now.
-- **The roadmap layout** opens as the board until roadmap-ux's layout lands. Saving keeps it a roadmap.
-- **Who changed the view, in the conflict message.** It needs the file's log, which is one more read.
-- **Subrequests:** the page reads views.yaml once, plus once more below the root when the project has no file of
-  its own. tests/web/budget.ts isn't updated yet: measure it, then raise the ceiling to 10 or 11.
+- **The roadmap layout** opens as the board until roadmap-ux's lands. Saving keeps it a roadmap.
+- **Who changed the view, in the conflict message.** It needs the file's log, one more read.
 
-## WebKit note
+## Practice notes
 
-Through the platform's remote WebKit, Playwright's pointer clicks fail on every control on the page, including the
-existing picker and Display: html "intercepts pointer events", though WebKit's own elementFromPoint finds the
-control. frames.ts activates controls through the DOM there, which runs popovertarget and form submission as the
-browser does.
-
-## Next
-
-1. Design-head's review of the frames.
-2. budget.ts, the web suite (`WEB_ONLY=`), and root `pnpm typecheck`.
-3. Lead sees the frames.
-4. Land on main.
+- Run a server as a background command, never with `&`: a process left behind can't be stopped by later
+  commands, and the platform ends it after half an hour.
+- Through the platform's remote WebKit, Playwright's pointer clicks fail on every control; frames.ts activates
+  controls through the DOM there.
+- When the program repository's fetch stalls, githost's `commit_files` commits a record without a pack fetch. This
+  commit went that way, after the fetch of the rewritten history hung for 30 minutes.

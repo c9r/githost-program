@@ -36,7 +36,7 @@ interface Case {
 }
 const CASES: Case[] = [
   { id: "01-tabs", title: "Projects opens on the first saved view: eight tabs from issues/views.yaml, overflowing at 390", q: "" },
-  { id: "02-changed", title: "A changed view: the tab's dot, the filter's count, Discard and Save in the bar", q: "?q=is:open+label:launch" },
+  { id: "02-changed", title: "A changed view: the tab's dot, the filter's count, Discard and Save at the tab row's end", q: "?q=is:open+label:launch" },
   {
     id: "03-menu",
     title: "The view menu on a changed view: Save, Save as new, Discard; Rename, Duplicate, Move, Delete; the file",
@@ -62,10 +62,10 @@ const CASES: Case[] = [
     q: "?view=bug-triage&q=is:open+label:bug+-label:latency",
     act: async (page) => {
       await page.evaluate(() => {
-        const was = document.querySelector<HTMLInputElement>(".pj-save input[name=was]")!;
+        const was = document.querySelector<HTMLInputElement>(".vt-save input[name=was]")!;
         was.value = JSON.stringify({ layout: "table", query: "label:bug" });
       });
-      await Promise.all([page.waitForLoadState("networkidle"), press(page.locator(".pj-save button[type=submit]"))]);
+      await Promise.all([page.waitForLoadState("networkidle"), press(page.locator(".vt-save button[type=submit]"))]);
       await page.waitForTimeout(300);
     },
   },
@@ -103,8 +103,8 @@ const CASES: Case[] = [
     q: (phone) => (phone ? "?view=launch&q=label:launch+is:open+has:due" : "?view=launch&q=label:launch+is:open"),
     act: async (page) => {
       // A rerun finds this query saved already: change it once more, so there's something to save.
-      if ((await page.locator(".pj-save button[type=submit]").count()) === 0) await page.goto(`${page.url()}+-label:wontfix`, { waitUntil: "networkidle" });
-      await Promise.all([page.waitForLoadState("networkidle"), press(page.locator(".pj-save button[type=submit]"))]);
+      if ((await page.locator(".vt-save button[type=submit]").count()) === 0) await page.goto(`${page.url()}+-label:wontfix`, { waitUntil: "networkidle" });
+      await Promise.all([page.waitForLoadState("networkidle"), press(page.locator(".vt-save button[type=submit]"))]);
       await page.waitForTimeout(300);
     },
   },
@@ -158,7 +158,7 @@ for (const c of CASES) {
     await page.waitForTimeout(300);
     // How much of the first screen the work gets: from the top of the board or table to the fold.
     const top = await page.evaluate(() => {
-      const w = document.querySelector(".board-jump, .board-cols, .blist, .blankslate");
+      const w = document.querySelector(".board-jump, .board-cols, .btable, .blist, .blankslate");
       return w !== null ? Math.round(w.getBoundingClientRect().top + window.scrollY) : -1;
     });
     measures.push(`${c.id} ${v.theme}-${v.width}: work starts at ${top}px of ${v.height} (${top > 0 ? Math.round((100 * (v.height - top)) / v.height) : "?"}% left for it)`);
