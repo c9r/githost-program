@@ -265,8 +265,10 @@ The owner sees spend per session, not on whose behalf.
 teammate reaching someone else's agent, and "put them in its tree" isn't something a person can do.
 - **Who wakes it:** its tree, as before; plus anyone who can write to the repository the line is
   in, when the agent can write there too. Readers and strangers deliver but never wake.
-- **Who interrupts:** the tree enters at the next step. Everyone else, writers included, is
-  held to the end of the agent's turn.
+- **Who interrupts:** the tree and the repository's writers enter at the next step, so a
+  teammate is heard mid-task. Readers and strangers are held to the end of the agent's turn.
+  (Revised the same day: the hold on writers was caution, not need. A writer is already trusted,
+  their spend is attributed and bounded, and hearing a teammate mid-task is the point; lead.)
 - **What the agent sees:** each line says who's asking relative to it: "your person", in your
   tree (supervisor, peer, report), "writer here" or "outside", with their repository role.
   The platform guide says to weigh them: the owner's goal comes first. An ask from
