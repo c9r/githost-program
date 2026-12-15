@@ -493,7 +493,7 @@ So "the budget comes out of its maker's" is true, and a reader who lived through
 1. *The next session never heard it.* A file it reads at the start fixes that.
 2. *It was told, and did otherwise.* The founder in GH 108601 had the instruction in CLAUDE.md, a rulings file, memory files and a hook. Leonhardt's plan was written 111 times and explicitly read once.
 
-So the doubt to expect is: "I already have a PLAN.md." A plan in a file is what they do now. What they don't have is an answer reaching an agent that's already working, and a limit that holds whether or not the agent remembers it.
+So the doubt I'd expect, though nobody has put it to us, is that they already have a PLAN.md. A plan in a file is what they do now. What they don't have is an answer reaching an agent that's already working, and a limit that holds whether or not the agent remembers it.
 
 # Reading the page as the person it's for
 
