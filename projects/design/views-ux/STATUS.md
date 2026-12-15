@@ -7,14 +7,26 @@ keep old main's (1b1c9a187^2) Projects page: no view tabs, no query box, no view
 bring them back onto main's repo client in small working pieces, each checked by port-review against
 1b1c9a187^2 (Chrome and WebKit, light 1440 and dark 390), and signed by design-head.
 
-**How:** projects-ux is three-way applying old main's changes since the platform's base onto main, on githost
-`proposal/projects-ux/port-1`, which brings back BoardTable, QueryBox, ViewTabs, views-page and the roadmap together.
-I wire what's mine where main's data path differs:
+**Landed on githost main:** projects-ux's port (f266d1539) brought back the board, table, views and roadmap; my
+fixes on top are 6366720b9 (saving or renaming a built-in view starts views.yaml again, as old main did; conflicts
+say what happened; views-file and views-page unit tests restored, 18 pass).
+
+**Walked live on main at e8009acc9** (demo-system with projects-ux's miniseed, plus a repository `ines/plain` with no
+views.yaml and a reader `pat`, invited, with pull access). Over HTTP every answer matches old main: save, a stale
+save ("Someone else changed Bug triage after you opened it…"), add, rename, move, a taken name, delete, the
+built-in Board saved into a new views.yaml, the typo query ("Ignoring is:opne", "Did you mean label"), and the
+reader (Copy link, no Save; a forged save gets "You can't change this project's views"). Nothing in views needed
+fixing. What HTTP can't judge (suggestions as you type, the tab row's Save and Discard, phone) is port-review's
+and design-head's look in Chrome and WebKit. Note: a new collaborator's access reached the web a few seconds
+after accepting (404 until then).
+
+**How:** projects-ux three-way applied old main's changes onto main, which brought back BoardTable, QueryBox,
+ViewTabs, views-page and the roadmap together. I wire what's mine where main's data path differs:
 - views.yaml goes through main's Repo: `RecordClient.readViews` (one read, the nearest file up the project tree) and
   `changeViews` (one commit, 409 with the reason on a conflict, 422 on a refusal). The Repo applies the change to
   the file as it reads it, so the page no longer reads the blob itself.
 - the parser is `@githost/lib/view-query`, a superset of old main's gateway copy (it bounds terms and values).
-- `cardhide` isn't in main's Repo views-file yet; it goes in with the board's card fields.
+- `cardhide` is in main's Repo views-file (projects-ux added it).
 
 ## Before the switch
 
