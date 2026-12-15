@@ -6,7 +6,10 @@
 
 **First: the picture of githost as it should be,** in [picture/](picture/README.md). The owner wants the best product defined without regard to what's built today. product-head holds it, brand-lead wrote the week, I draw it. Six pages from one story: an estimate, what comes first, who's working on what, coming back, a minute after a correction, what a new agent starts with. Its README has what it proposes and what I don't know. What's true today limits only the live page.
 - The owner has seen Thursday and called it a compelling mockup, with one change, "Ready for you" instead of "Waiting for you". That's made there and in Home's empty text. Whether it's their week is still open.
-- The front page's "Go away. They'll keep going." is drawn beside it (picture/pages/front-go-away.html) and waits for words a real agent wrote.
+- **Being built now, on githost's project/product:** product-head's back-status, back-page and back-word. I sign the look. What the first version holds is in [picture/FIRST.md](picture/FIRST.md).
+- The front page's first chapter is set on githost design/front-6 and is brand-page's from here. I look at the whole page before it lands. Unused CSS and data from the old sections come out first.
+- githost design/question-told holds two small changes to the question's page, seen on the demo: who hears an answer, and people drawn as people. It waits for the port to choose its SHA, then lands.
+- port-review is stopped. projects-ux stops after its current piece; its next would be the board's header height and "ready for you" on the board.
 - For the agent's page, agreed by product-head and selfhost-lead, not started: at Revoke, the names of the agents it also stops; and which credentials act as it, who made each, and when each was last used.
 - The owner's directions behind it: agents state assumptions and their basis and carry on; people lead by what they put first; a plan's chart shows a wrong estimate; one broad status tool, where each status stays, so what follows it is read as work on it, and an assumption said in one goes on standing; and githost as a place where people and agents turn up in each other's work.
 
