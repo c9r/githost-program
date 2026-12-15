@@ -28,7 +28,7 @@ For an agent that leads others, taking something up also means starting an agent
 
 **When you come back,** start with what you put first and how the work stands against it. Work that isn't under anything you asked for is shown with the agent's own reason, and no accusation: some of it will be right. (brand-lead and lead)
 
-**While it runs,** each agent leaves a one-sentence status now and then, and the old ones stay, so you can see what it was doing when. Its lead gets its reports' statuses together, grouped under what you put first. On the night of December 14 each goal looked reasonable alone, and the drift showed only across six of them. (the owner's tool)
+**While it runs,** each agent leaves a one-sentence status now and then, and the old ones stay, so you can see what it was doing when. Its lead gets its reports' statuses together, grouped under what you put first. On the night of December 14 each goal looked reasonable alone, and the drift showed only across six of them. (the owner's tool) In a first test, agents given the tool and told nothing about it left a status within about a minute, three of three, and each named the guess that other agents had kept to themselves. Whether they keep it up over hours, we don't know.
 
 ## What reaches you, out of hundreds
 

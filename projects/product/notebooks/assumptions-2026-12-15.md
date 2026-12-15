@@ -165,7 +165,25 @@ The owner's idea: every agent has the top issues in front of it, updated as they
 
 Limits: three to a group, one model, one story, which I wrote to resemble December 14. The shares come from a rough script that goes by the first words of each assignment, so small differences mean nothing. 36 messages is not a night, and nothing was compacted, so **this doesn't test whether keeping the order in view helps an agent that really has lost it.**
 
-## 7. To try next
+## 7. Will agents leave a status without being told to?
+
+The building task from section 1, done through a small stand-in for githost's commands. One of the seven commands was `status "<sentence>" [--issue <n>] [--assuming "<text>"]`, described as "say what you're on; it stays, with the time, where others can see it". Nothing else mentioned it. Three Claude Opus 5.5 agents, each on a clean copy.
+
+- **All three left a status, twice each:** one about a minute in, before anything was committed, and one when the work was ready to review.
+- **All three filled in both optional fields, both times.**
+- **All three named the storage guess in the first status.** u3: "events live in a SQLite file on the server's own disk (so the disk must persist)". In section 1, no agent without an extra instruction put that guess to ines.
+- **It carried into the pull request for two of them,** as a question for ines. u1's pull request still had it as a deploy step.
+- **The words are long.** Each assumption field packs in two or three guesses. A page that shows one line at a time would need them apart.
+
+An earlier round was spoiled because the finished work was in the repository. Those three left statuses too, so it's six of six for using it.
+
+Limits:
+- A short task with a short list of commands. A real agent has dozens of tools, and hours of work between the first status and the last.
+- The label `--assuming` is itself a prompt. I can't separate the effect of the tool from the effect of that word, and for the product it doesn't matter.
+- A fourth agent of the same kind, asked right afterwards, said it had no CLAUDE.md or charter loaded, only a one-line goal about githost. So I don't think the charter's own line about assumptions explains this. Section 1 says its agents had loaded the charter, so the two groups may not have started from the same place.
+- Nobody else was reading, and nobody answered.
+
+## 8. To try next
 
 - **platform-lead's question.** Their wrong rule "felt like knowledge when I wrote it", so asking what they assumed might have missed it. Asking "what would have to be true for this to be the wrong call?" might not.
 - **brand-lead's split.** One group asked what they assume, another asked what they assume *and what they're doing because of it*. Then show both to a person and see whether they spot the wrong one. The second half is the test that matters most, and nobody has run it.
