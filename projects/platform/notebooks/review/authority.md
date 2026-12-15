@@ -298,6 +298,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | A budget on an agent doesn't bound the agents it made while it had none. | back-budget | In the set-a-budget design. rev-authority reads the code when it's up. |
 | A CI job on githost.ai can connect anywhere (`enableInternet: true`). ci.md promised it couldn't. Found by rev-git. | plat-pack | **Decided: open is right** (platform-lead, 2026-12-15), and ci.md was wrong. See "CI's network" below. |
 | githost commits issue files on a locked branch: `writerOf` asks `can()` with no ref, so the lock isn't seen. | projects-ux, issue-files-2 | Open, sent 2026-12-15; to fix before it lands. |
+| An issue file titled `Fixes #12` closes #12, even from someone with only the read role, because the closing walk trusts whoever moved the default branch. Found by plat-record; **rev-authority missed it** when passing the rule, and confirmed it by reading. | projects-ux, issue-files-2 | Open. Agreed fix: closing isn't armed for a commit marked as an issue. To fix before it lands. |
 | A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
 
 ### Verdicts
