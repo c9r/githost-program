@@ -64,9 +64,9 @@ port_holders() { lsof -nP -iTCP:"$1" -sTCP:LISTEN 2>/dev/null | awk 'NR > 1 { pr
 # githost can't run its trap in time). A group with no process working in ROOT (the serve runs in
 # ROOT/release) is an old record whose id was reused: left alone. Fails if the group is still there after KILL.
 serve_group_stop() { # ROOT GRACE
-  f="$1/logs/serve.pgid"; [ -s "$f" ] || return 0
+  f="$1/logs/serve.pgid"; [ -s "$f" ] || { native_orphans_stop "$1"; return 0; }
   g=$(cat "$f")
-  if ! lsof -nP -g "$g" -a -d cwd -Fn 2>/dev/null | grep -qF "n$1/"; then rm -f "$f"; return 0; fi
+  if ! lsof -nP -g "$g" -a -d cwd -Fn 2>/dev/null | grep -qF "n$1/"; then rm -f "$f"; native_orphans_stop "$1"; return 0; fi
   say "stopping githost's serve (process group $g)"
   kill -TERM -"$g" 2>/dev/null || true
   i=0; while kill -0 -"$g" 2>/dev/null && [ "$i" -lt "$2" ]; do sleep 1; i=$((i + 1)); done
@@ -77,6 +77,18 @@ serve_group_stop() { # ROOT GRACE
   fi
   kill -0 -"$g" 2>/dev/null && return 1
   rm -f "$f"
+  native_orphans_stop "$1"
+}
+# serve starts the engine and runner in process groups of their own, and stops them itself; a serve
+# that was SIGKILLed can't, so they'd outlive it holding ROOT's state. Found by their --data under
+# ROOT/state, so nothing else's processes are touched.
+native_orphans_stop() { # ROOT
+  pat="githost-(engine|runner) .*--data $1/state/"
+  pgrep -f "$pat" >/dev/null 2>&1 || return 0
+  say "stopping an engine or runner left from an earlier serve: $(pgrep -f "$pat" | tr '\n' ' ')"
+  pkill -TERM -f "$pat" 2>/dev/null || true
+  i=0; while pgrep -f "$pat" >/dev/null 2>&1 && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
+  pkill -KILL -f "$pat" 2>/dev/null || true
 }
 # One of the release's own scripts, as it has it: scripts/NAME.ts, or scripts/NAME.mjs in releases
 # from before githost moved to TypeScript.
