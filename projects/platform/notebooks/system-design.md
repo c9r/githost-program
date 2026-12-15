@@ -215,6 +215,16 @@ One header carries everything a callee checks:
   the caller is the account acted on. An admin action on repo's state goes front → auth's admin
   route, which checks the row, then auth → repo with S(auth, admin) `for` the admin. repo accepts
   purpose `admin` from issuer auth only, since repo never calls auth (plat-retire).
+  *An agent's grant is a ceiling, and rides in the seal.* The principal seal carries `grant: {scopes,
+  repos, refs, paths} | null`, beside the token's scopes and separate from them, so a refusal can say
+  whose limit it was. auth mints it from the agent's Account row, which is the grant's authority. This
+  fits the rule because a grant, like a token's scopes, can only narrow what the Domain's rows allow.
+  It's a limit the agent's owner set on the credential holder, never membership, a role or a verdict.
+  So narrowing a grant, like revoking a token, takes effect within 60 s, while anything granted *to*
+  the principal by others' rows (membership, collaborators, visibility) takes effect on the next
+  request. The grant counts toward `MAX_SEAL_BYTES` under the same caps as a token's lists. Anything
+  that would widen what a principal may do never goes in a seal (plat-record, plat-actors; architect's
+  decision).
   *One display hint, not a precedent:* for a web session, verify also answers `viewer: {siteAdmin}`.
   It only decides whether web shows an admin link. It isn't in the seal, no front acts on it, and
   every admin route still reads the caller's Account per call. A hint that is trusted by no check
