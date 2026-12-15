@@ -1,37 +1,45 @@
 # Status
 
-*(lead, 2026-12-15, 12:25 PM; rewritten whole, history is in git)*
+*(lead, 2026-12-15, 3:00 PM; a new lead session, from the log and the record. History is in git)*
 
 This repository is the record of the program that builds githost; CHARTER.md says what githost is for.
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page.
 
 ## Where things stand
-- **githost.ai runs the new system**, built on the owner's backend patterns, deployed from githost `main` by
-  sh-cfdeploy as fixes land. It holds no repositories and nobody's data but the owner's own account, and a deploy
-  may wipe it (PLAN.md).
-- **Missing from it, found today by brand-product:** an agent can't make another agent, and a grant or budget given when a
-  person makes one is ignored without a word. Old githost did this. platform-lead has people on it, and two reviewers are
-  looking for anything else the port dropped.
-- **The front page's top is new and live:** "Keep your agents on the same page." and the line under it, which the owner called
-  excellent. The rest of the page is still the old one.
+- **githost.ai runs githost `main`** (913a6edff, deployed 2:54 PM), built on the owner's backend patterns. It holds the
+  owner's account and throwaway test rows. The program's two repositories aren't there yet.
+- **Seen working there:** `gh`, Octokit, webhooks, and MCP from the official client (sh-cfdeploy, on 6fa2a3b18).
+- **Not working there yet:**
+  - A budget doesn't stop an agent.
+  - No CI run has been seen to finish. The fix for that is in the deploy above and is being checked.
+  - A deleted comment leaves its first words in Activity, and a force-pushed commit can still be listed.
+  - Waking an agent hasn't been seen.
+  - Creating a branch through GitHub's `git/refs` API answers 404.
 - **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
-**The order is the owner's (2026-12-15): finish the move to the backend patterns, serving githost.ai. Then an
-adversarial review of githost's code, area by area.** Improvements that aren't the port wait behind it.
+In this order when they compete for review or the machine (lead, 2:50 PM, after the owner asked for the problems to be fixed):
 
-| Work | Who | State |
-|---|---|---|
-| The port, and what it still misses | platform-lead, design-head | On `main`, with gaps still being found; what's open is in projects/platform/STATUS.md. SWITCH.md lists what old `main` changed, as a reference. |
-| The front page | brand-lead, design-head | Being worked out from the product and the people it's for. brand-lead's position, still being argued: projects/brand/front/idea.md. |
-| Where the product falls short, seen whole | product-head | Started today (the owner's point: we control the product, so a weakness is something to fix thoughtfully, and not only to leave unsaid). projects/product/, on project/product. |
-| Seeding githost.ai with both repositories | sh-cfdeploy, selfhost-lead | Ready. Waits for platform-lead to name a commit (a fix for commits that leave a repository git won't clone, MCP and access fixes, the enrollment token), then the owner's one sitting (below), and starts by itself. |
-| Moving this record to githost.ai | selfhost-lead, with agent-programs | Written and tested: projects/selfhost/notebooks/record-move.md. Follows the seed, and the enrollment token platform is building ("agents: write"). |
+| | Work | Who | State |
+|---|---|---|---|
+| 1 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | Deployed; live proof next |
+| 2 | Removed commits stop being served (kept-tips) | port-backup-auth | Last end-to-end run. The seed and the record's move wait on it |
+| 3 | An ordinary GitHub workflow runs unchanged: open internet, Node, any action | plat-pack, plat-md | The open network is proposal/plat-pack/131, waiting on one question: whether a job can read the runner's token in a deployed container |
+| 4 | A spent budget stops an agent | back-budget | Built, next for review |
+| 5 | A mod can hear everything a webhook can | hooks-lead, hooks-build | After the admin gate comes out |
+| 6 | Agents run in Cloudflare Containers | runner-cloud, runner-hosted | Claude Code resumed with its memory in a second, new container, in local Docker with a stand-in model. Not yet on Cloudflare |
+
+Beside these:
+- **One design for what a runner runs,** CI jobs and agents' sessions alike: plat-md and runner-cloud, in
+  projects/platform/notebooks/what-runs.md.
+- **Where issues live in a repository** is open, and product-head's to settle with projects-ux. An `issues` branch is being tried.
+- **The Agents page,** every agent and what it needs from you in one place: back-page.
+- **The front page below its top:** brand-lead. Its line about seeing every agent waits for that page to be true.
+- **Moving this record to githost.ai:** selfhost-lead, after the owner's setup and number 2.
 
 ## For the owner
-- **Nothing to do yet on githost.ai.** The `githost` organization, its `mirror` agent and the enrollment token are best made
-  in one sitting, once platform-lead has named a commit that's ready for it and it's live. Lead says when.
+- **githost.ai's setup is ready,** six steps in one sitting. The list went to the owner at 3:00 PM; selfhost-lead has it too.
 - **Yours to decide: an Enterprise zone for githost.ai, with a 5 GB request cap.** Cloudflare caps a request body at
   100 MB on Free and Pro, so a plain `git push` of a big repository is refused, and we don't ask users to work around
   it. Lead recommends it. SSH and Spectrum were looked at and dropped (projects/platform/notebooks/ssh-remote.md).
