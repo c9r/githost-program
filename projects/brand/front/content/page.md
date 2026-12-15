@@ -166,7 +166,7 @@ You lead the work the way you do now. Put an issue at the top of the board, and 
 > **It isn't only githost's:** Copilot picks up a review on its own pull request, and Claude Code on the web can too ([github-compared.md](../github-compared.md)). So this part says what it's like here and claims nothing about anyone else.
 >
 > **Stands, for git:** live, except Actions. Today any action from the marketplace is refused (docs/start/github.md), so most people's workflows don't run. Until they do, the heading is "git and gh work here" and the sentence about workflows comes out.
-> **The two links** go to githost-docs' page, docs/start/github.md on githost main. I wrote the address from the file's path and haven't opened it on githost.ai. "Files in the repository" is true of plans, answers and the board's issues. It isn't true of numbered issues, of what's said on a pull request, or of what an agent says it's on, which is why the list is short.
+> **The two links** go to githost-docs' page, docs/start/github.md on githost main. On githost.ai the address answers 404 until the next deploy; the pages beside it, start/user and start/agent, open at the same kind of address. "Files in the repository" is true of plans, answers and the board's issues. It isn't true of numbered issues, of what's said on a pull request, or of what an agent says it's on, which is why the list is short.
 
 ---
 
