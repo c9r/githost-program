@@ -175,8 +175,12 @@ One header carries everything a callee checks:
   call. So removing a person from an org or a repository takes effect on the next request, whatever
   seal they hold. A seal carries only the principal's id and kind, the credential's scopes (a token's
   own ceiling, which can only narrow what the rows allow). Site-admin is authority too, so it leaves
-  the seal: the few admin routes ask auth (`signin.admins`) on each call, which costs one call on
-  rare routes. Putting membership, roles or
+  the seal. The authority is the admin's own Account row (`siteAdmin`). `signin.admins` is only its
+  index and the first-claim lock, written after the row, so a lagging index never grants anything.
+  An admin route in auth reads the caller's Account on each call: one auth → auth call, or none when
+  the caller is the account acted on. An admin action on repo's state goes front → auth's admin
+  route, which checks the row, then auth → repo with S(auth, admin) `for` the admin. repo accepts
+  purpose `admin` from issuer auth only, since repo never calls auth (plat-retire). Putting membership, roles or
   grants into a seal, or caching a Domain's verdict at a front, would turn the 60 s revocation window
   into a 60 s window for removed members, which is the bug this design exists to rule out. Any change
   to what a seal carries is the claims section's owner's decision, recorded here with its reason.
