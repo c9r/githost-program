@@ -47,9 +47,41 @@ gate mods exist to remove.** The test for each answer (lead): would somebody who
 **Still hooks-build's to answer:** which copy judges a push that creates a branch, or a tag; and the 100 registrations a day, which are counted for the whole repository, so one busy
 writer could use up everybody's.
 
+## So that nobody needs a webhook
+
+*(hooks-lead, December 15. The owner's sentence, through lead, and the measure: **whatever githost can tell a webhook, it can tell a mod.** From reading main and
+hooks-build/3 at 8d07bf369. Nothing in this section is built.)*
+
+**What webhooks send** (`shapedOf`, apps/repo/src/webhooks/webhooks-body.ts), 17 events: `push`, `create`, `delete`, `issues`, `issue_comment`, `pull_request`, `pull_request_review`,
+`pull_request_review_comment`, `pull_request_review_thread`, `release`, `workflow_run`, `workflow_job`, `check_suite`, `check_run`, `status`, `fork`, `repository`.
+**What a mod hears:** pushes, on main; `issues` too with /3. Fifteen are missing.
+
+**They can come all at once.** Every event already passes one place (events/record.ts), one function says what it is on GitHub (`githubEvents`), and one builds its payload
+(`eventBody`), which /3 already calls. What keeps a mod to issues is a filter on the subject and a number in the message. Using the webhooks' own list means a new webhook event reaches
+mods the day it's added. A test that every event on the list reaches a mod would keep it so.
+
+**What needs a decision on the way:**
+- **Builds have no actor,** and item 13 says a CI job sets nothing off, so a mod couldn't hear a build finish. Leaning: it hears it, as the act of whoever's push or request began the run.
+  What a mod writes still sets nothing off. If an agent it starts pushes and builds again, the agent's budget ends that.
+- **Which branch's copy:** a build, the branch it built; a pull request and its reviews, the branch it would merge into; the rest, the default branch's. Until
+  each branch's copy is live, the default branch's hears everything.
+- **The name `push`** means "may refuse" in a mod and "a push landed" in a webhook. Leaning: `push` is the webhook's, and refusing gets another name.
+
+**What a webhook's handler does that a mod can't yet,** in the order I'd take them:
+1. **Change things on githost:** label, close, assign, open an issue, request a review, set a status, merge, start a build, commit a file. A mod can only comment and notify.
+   Leaning: not a function for each, but githost's own API, called as whoever landed the mod, with a small fixed number of calls. Whoever has used Octokit already knows it. Untried.
+2. **Start an agent.** It's one of those calls too. Waits for back-budget's stop.
+3. **Read more than the payload:** a file, another issue, a diff. The same API gives it.
+4. **Call somewhere else:** chat, a deploy, another service, with a secret. The sandbox has no network. It's the biggest reason someone would still keep a server, and the riskiest to open to
+   strangers, so it needs rev-authority and a design of its own.
+5. **Run on a schedule, or later.** Nothing does that yet.
+6. **Work longer** than 50 ms of CPU and 5 seconds, or remember something between events. A build or an agent does the first; a file in the repository is the second.
+
+**Before the watch:** the list gets people off webhooks sooner. The watch tells one agent about one thing, and it listens to the same events.
+
 ## "Tell me when this finishes" is a watch, not a mod
 
-*(hooks-lead, December 15. Being built first.)* It's one request about oneself, gone once answered, with no code to write or run. On main today, from reading it:
+*(hooks-lead, December 15. After the webhook list, unless a place frees up for hooks-watch.)* It's one request about oneself, gone once answered, with no code to write or run. On main today, from reading it:
 - Watches cover changed files and nothing else: not a build finishing, not an issue closing (docs/api/overlaps.md).
 - I found nothing in the new system that tells anyone a build finished. The old gateway did (`ci_activity`), and only the name came across.
 - A watch may not wake a sleeping agent: a delivery does only when whoever caused it is in the agent's tree (docs/api/runners.md, "Waking").
