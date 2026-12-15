@@ -318,3 +318,33 @@ Later the same day:
   E2 closes when it merges, and E-71 moves then.
 - **parity-4 anchors.** The backfill had anchored E-64/65/66/77/79/88 to drifted neighbor lines.
   rev-authority fixed them before the merge (a5faa48cd).
+
+Later still (rev-engine):
+- **E2 closed.** /99 merged. E-71 is "different": the alarm polls each job, and a job that runs long
+  lands.
+- **Stream CPU (E-97, E-98; plat-pack).** /102 bounded clone streams at MAX_STREAM_BYTES, 32 GiB.
+  That raised two problems: the Workers' default 30 s CPU limit, and hashing in wasm for every
+  byte. /105 sets cpuMs to 300000 on the engine, repo and git Workers, and concat now hashes with
+  DigestStream. /107 then sets STREAM_CPU_MS_PER_GIB to 1300, with a margin of 4. Read and found
+  correct. Both rows are "same".
+- **/106 (orphan sweep).** Read and found correct. E-82 is "same", at orphans-ops.ts:112.
+- **git `sliced` (/107, then /109).** /107 stopped git stepping through the body 4 KiB at a time;
+  it was correct once rev-git's MAX_REPLAY point was handled. /109 supersedes it: MAX_REPLAY is
+  2 MiB, and Framed reads its lines before slicing. /109 is not read yet.
+- **Declines from plat-pack, recorded in parity-6:** E-13, E-26, E-30, E-49 and E-68. Each row's
+  `how` says why.
+- **E-80 is "same", not declined.** platform-lead's correction: export has been ported. Its
+  snapshot pins its packs in export_pins, and collect skips them (packs-sql.ts:211). The pin lapses
+  when export/expire runs, queued at `until`, or when a drop ends the snapshot; either one re-arms
+  collect. Main lapses the pin at `until` with a time check, so here it is never released sooner
+  than on main.
+- **E-16..18 (the connectivity check).** platform-lead decided these aren't declined. They stay
+  "missing", and plat-pack ports the check as a bounded engine job after E-14/15.
+- **parity-6** is f43c41db8, on ea8fb4671. Counts: 62 same, 22 different, 5 declined and 9 missing.
+  The missing rows:
+  - E-14/15: reclaim state; plat-pack is porting it.
+  - E-16..18: the connectivity check; plat-pack ports it after E-14/15.
+  - E-48: a failed Container start should be a 503 with Retry-After. The fix is
+    proposal/plat-pack/97, ea1435eac, which was never merged; plat-pack is rebasing it.
+  - E-59: the diff caps; plat-mainfix.
+  - E-61/62: a missing `used` or `duplicates` fails open.
