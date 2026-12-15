@@ -91,12 +91,14 @@ Open: the rest are in order of newest word across everyone, which githost's proj
 - **The button says who hears it: "Tell scout".** Not "Answer", since the agent didn't ask.
 - **It opens in place,** a plain form inside `details`, so it works without JavaScript. The button's place becomes the field's label, "What you know", and pressing that closes it. There's no Cancel.
 - **Once answered, the dotted line goes.** It means nobody has checked, and now somebody has. The assumption isn't struck out, because an answer can also say it's right.
-- **Underneath: your sentence, when, "Change it"; then whether the agent has read it; then what the agent said back, in its own words.** Others who were told are one line and a link. No count on its own ("2 told, 1 replied" says less than a name).
+- **Underneath: your sentence, when, "Change it"; then "Sent to scout"; then what the agent said back, in its own words.** Others who were told are one line and a link. No count on its own ("2 told, 1 replied" says less than a name).
 - **No claim that work changed.** Only the agent's own reply can say that.
-- **If the agent isn't running, it says so,** and that the sentence is there when it starts.
+- **If the agent isn't running, it says only that.** Whether it hears at its next start depends on how it was started and whether it has the plugin (back-word).
 - **Where the form can't be used** (no issue named, or you can only comment), back-page's two ways stand: a link to the answer's page, or the comment box.
 
-What it rests on that isn't known: that githost can tell "read" from "sent" (without that, the line says "Sent to scout"), and that a working agent hears it in time, which back-word is measuring.
+- **"Sent", never "read" or "heard":** githost knows when a message went into the session, and only the reply shows it was taken in (back-word, from the code).
+
+What it rests on that isn't known: that a working agent gets it in time, which back-word is measuring.
 
 ## The front page's "Go away. They'll keep going."
 

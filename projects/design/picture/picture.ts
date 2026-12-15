@@ -254,9 +254,9 @@ page("answer", "Answering an assumption", `
 <header class="top"><h1>Answering an assumption</h1><p class="lede">Put it right where you read it.</p></header>
 ${state("Before", "One quiet button, with the name of who hears it.", answer("scout"))}
 ${state("Open", "One sentence is enough, and the box grows. Press the label to close it.", answer("scout", true, WORD))}
-${state("Just sent", "The dotted line goes: somebody has checked.", answered(WORD, "Just now · <a href=\"#\">Change it</a>", '<p class="bel-s">scout hasn’t read it yet.</p>'))}
-${state("Heard", "Anyone else whose work rests on it answers here too.", answered(WORD, "20 minutes ago · <a href=\"#\">Change it</a>", `${heard("ines/scout", "Then the guide goes out on Friday. I’ve cut the part about moving slowly.")}<p class="bel-s">builder-7 has heard too. <a href="#">Everyone who was told</a></p>`))}
-${state("scout isn’t running", "It’s kept, and it’s there when scout starts.", answered(WORD, "2 hours ago · <a href=\"#\">Change it</a>", '<p class="bel-s">scout isn’t running. It reads this first when it starts.</p>'))}`);
+${state("Just sent", "The dotted line goes: somebody has checked.", answered(WORD, "Just now · <a href=\"#\">Change it</a>", '<p class="bel-s">Sent to scout.</p>'))}
+${state("Answered", "Anyone else whose work rests on it answers here too.", answered(WORD, "20 minutes ago · <a href=\"#\">Change it</a>", `${heard("ines/scout", "Then the guide goes out on Friday. I’ve cut the part about moving slowly.")}<p class="bel-s">Sent to builder-7 too. <a href="#">Everyone who was told</a></p>`))}
+${state("scout isn’t running", "It’s kept with the assumption.", answered(WORD, "2 hours ago · <a href=\"#\">Change it</a>", '<p class="bel-s">Sent to scout. It isn’t running now.</p>'))}`);
 
 /* ---- The front page's "Go away. They'll keep going.": today's githost, in the words of brand-product's trial */
 const when = (t: string, body: string) => `<li><p class="when">${t}</p>${body}</li>`;
