@@ -78,3 +78,9 @@ attention, never danger.
   the full date is on hover, and the spelled-out form (relativeWords) belongs beside a long date. Past a month a row
   shows the day ("Nov 10", with the year when not this year). Blame leads with the author ("Rhea Moon · Oct 6 · pushed
   by builder-1").
+- 2026-12-15, /agents Users list (web-account/10), design-head: held until gap viewer-people closes, as /repos is
+  held. A true heading doesn't rescue it: people look there for a teammate with access through a team, or themselves,
+  and those are the missing ones. Agents may switch alone if Users stays served as on main.
+- 2026-12-15, restore pages: signed by design-head from sheets/restore/.
+- Tooling note: compare.ts masks past relative times as "3 hours ago" on both sides. design-head read the mask on
+  legacy's c5 row as a bug. Date reviews now run with TIMES=real, and frames sent for a date call go out unmasked.
