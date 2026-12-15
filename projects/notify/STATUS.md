@@ -77,7 +77,9 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 scratch at the switch to the new system, and nothing carries over. So the Inbox port moves
 behavior and tests, never slots, deliveries or subscriptions. notify writes no importer, backfill,
 upgrade-suite case or frozen-schema migration. dogfood stays on v0.10.x with no upgrade work. notify
-was spending on none of this when it came.
+was spending on none of this when it came. lead clarified: adding a column a feature needs on
+today's backend is fine, with no backfill and nothing for older rows. Features should work on
+githost.ai until the switch.
 
 **From the owner (via lead, 2026-12-15), for whoever resumes:** what the teams built is amazing,
 alongside the hard feedback, which stands. The owner singled out at-mentioning a running agent as a
