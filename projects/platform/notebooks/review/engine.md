@@ -44,6 +44,32 @@ scans fail with "missing object below root".
 
 Sent to plat-pack, with platform-lead copied. Outcome: pending.
 
+### E2: on a large repository, a pack job that runs long never lands (medium; plat-pack)
+
+EngineDomain holds a job only through `ctx.waitUntil(runJob)` (engine-domain.ts:727), after
+answering 202. Cloudflare protects a pending operation from eviction for 15 minutes from its
+start (DO lifecycle docs; compat 2026-12-01). A job longer than that, with no call coming in,
+loses its report, and repo refuses the job at its 30-minute deadline. A repack then retries
+forever.
+
+Separately, `stop` (:1139) cuts calls in flight after 60 s. A job is one of them, so a restart
+from push bytes (`restartAfter`) or from `outgrown` kills a running repack or rewrite. Both grow
+with the repository.
+
+Sent to plat-pack. Outcome: pending.
+
+### E3: a push checked against a rewritten pack is still accepted (low to medium; plat-pack)
+
+git-receive.ts:285-292 lets `used` keys stand when they're in any listed pack's `merged`, and
+replaceInPlace puts the rewritten pick there. A push whose tip or references were found only in
+pick (objects unreachable at the rewrite's roots) is checked before the swap and committed after
+it. That leaves a ref pointing at an object the copy dropped: clones fail, and scans fail.
+
+Stock git doesn't produce such a push; a writer's own client can. ARCHITECTURE.md says such a push
+is refused as stale.
+
+Sent to plat-pack. Outcome: pending.
+
 ## Looked at and found sound
 
 - **Egress tokens** (egress-auth.ts, egress.ts):
@@ -64,5 +90,19 @@ Sent to plat-pack, with platform-lead copied. Outcome: pending.
     every index on disk, and the tips the same way.
   - A pack whose objects are all duplicates is dropped from R2.
   - A failed index or check deletes the uploaded object.
+- **Collect and the fork ledger** (collect-ops.ts, network-sql.ts, packs-actor.ts purge):
+  - Collect deletes only its own prefix.
+  - An owner's key a fork still borrows becomes an orphan, deleted with its last borrow, through
+    `collectAccess` on the owner's prefix.
+  - A borrow follows a page read within seconds, well inside the 15-minute grace, so a fork can't
+    list a key that's already deleted.
+- **Forks' `link_from_owner`**: it links only on a shared local disk. In production each
+  repository's Container downloads its borrowed packs under a read grant.
+- **drop_merged's sweep of unlisted markers older than 60 s**: it can retire a push adopted during
+  a long repack, but only as churn, since every marked key is in R2 and is refilled.
+- **The forget path**:
+  - Every grant carries `forget` until the engine echoes it.
+  - The tombstone is written before the try-lock, so a racing fill retires its own copy.
+  - The stranger-read cache's epoch is bumped at the swap.
 - **Retire and unmark** under requests in flight: hidden index, deferred delete, `unmarked` kept
   for `listed_index`, and a retired index put back when a marker names the pack again.
