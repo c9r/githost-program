@@ -48,7 +48,7 @@ verifying after a switch.
 | (repo's `SERVICE_KEYS`) | the same key, purpose `job` | repo | the Workers a job's token reaches: api (a runner's reports, the REST API), git (checkout, push), repo itself | CI jobs' GITHUB_TOKEN | 24 h |
 | (engine's `SERVICE_KEYS`) | the same key, purpose `egress` | engine | engine's egress handler | per-call egress tokens and grants | 6 h |
 | `AUTH_SEAL_KEYS` | HMAC ring | auth | auth | sign-in flow cookies, OAuth authorization requests and codes, the admin-claim cookie | 30 min (claim), 15 min (join), 10 min (flow, OAuth request) |
-| `AUTH_GITHUB_CLIENT_SECRET`, `AUTH_GOOGLE_CLIENT_SECRET`, `AUTH_OIDC_CLIENT_SECRET` | provider secrets | auth | the provider | the code exchange | the provider's |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | OAuth client registrations | auth | the provider | sign-in's redirect and code exchange | the provider's |
 | `ADMIN_CLAIM` | one-time token | auth | auth | the first site administrator's claim | until claimed, then deleted |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | API key; HMAC (Stripe's) | auth (Account holds plan and billing) | Stripe; auth | Stripe calls; webhook signatures | Stripe's |
 | `IMAGE_PROXY_KEYS` | HMAC ring | web, api, mcp (each signs the image markers in the Markdown it serves, with lib's `signImageMarkers`) | web only (`/-/img/`) | image-proxy URL MACs | the MAC's expiry (see "Image proxy") |
@@ -131,8 +131,17 @@ accepted (plat-web's proposal). A Worker holding it can mint only image-proxy UR
 image proxied through web, is what any Markdown image in a comment already allows. The verifier is web
 alone, and it holds no other key this ring could open.
 
-**Provider secrets.** Each provider allows two at once (GitHub, Google and most OIDC providers). Add the
-new one at the provider, set it, deploy auth, then revoke the old one at the provider.
+**OAuth clients** (lead and platform-lead, matching VizMode). Nothing about an OAuth client is committed.
+Each client's ID and secret are both Worker secrets on auth, kept per environment in the secrets folder's
+dev and prod files. auth declares them required, so a deploy without them is refused. The
+`AUTH_…_CLIENT_ID` var in githost.config.jsonc, its render step and docs/selfhost/signin.md's mention go
+(selfhost, on main). `OIDC_ISSUER` goes with its client as a secret too: it says which provider the
+registration belongs to, and nothing about a client lives in config. A provider that isn't set up has none of
+its three. The dev callbacks are `http://localhost:7800/signin/{github,google}/callback`.
+
+**Rotating a client secret:** each provider allows two at once (GitHub, Google and most OIDC providers).
+Add the new one at the provider, set it, deploy auth, then revoke the old one at the provider. A client
+ID changes only with a new registration, which is set and deployed the same way.
 
 **VAPID.** It can't rotate without dropping subscriptions: a push service binds each subscription to the
 key. A new pair means every device subscribes again. That's documented, and done only on compromise.
@@ -152,7 +161,7 @@ This is the binding-parity test's source. Each Worker also gets the public-key v
 | api | `SERVICE_KEYS` (api), `ACCEPTANCE_TOKEN`, `IMAGE_PROXY_KEYS` | principal; auth, repo issuers (repo: job tokens) |
 | mcp | `SERVICE_KEYS` (mcp), `IMAGE_PROXY_KEYS` | principal; auth, repo issuers |
 | git | `SERVICE_KEYS` (git) | principal; auth, repo issuers (repo: job tokens) |
-| auth | `PRINCIPAL_KEYS`, `SERVICE_KEYS` (auth), `AUTH_SEAL_KEYS`, provider client secrets, `ADMIN_CLAIM`, Stripe's two | the peers' issuers (for the calls they make to it); repo's (its replies, and queue messages if signed) |
+| auth | `PRINCIPAL_KEYS`, `SERVICE_KEYS` (auth), `AUTH_SEAL_KEYS`, the OAuth clients' IDs and secrets, `ADMIN_CLAIM`, Stripe's two | the peers' issuers (for the calls they make to it); repo's (its replies, and queue messages if signed) |
 | repo | `SERVICE_KEYS` (repo), `DATA_KEYS`, `VAPID_KEYS` | principal; web, api, mcp, git, auth issuers |
 | engine | `SERVICE_KEYS` (engine) | repo issuer; its own (egress) |
 | hooks | none | none: only repo is bound to it, so the binding is the authentication, as for queues |
