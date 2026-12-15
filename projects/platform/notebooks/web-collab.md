@@ -53,3 +53,31 @@ about 8 subrequests (readRefs 2, plus open heads 1).
 pull/[n] (readPullPage + merge client), commits, files (code client), issues/[n] (readIssuePage),
 issues/new; then decisions, queue (merge-queue client), watch; projects and board wait on the
 record aspect (collab-port/11), so they may go in with gaps.
+
+## Where it stands (web-collab, 2026-12-15)
+
+Every collaboration page is off web's PENDING list on project/platform: issues and issue files,
+pulls and pull/[n] with its commits and files, decisions, projects with the board and overview,
+the merge queue, watch. Merged: /4–/9 (the issue file /7, projects /8, gaps /9).
+
+In review: /11 (agents by their own name in an issue file's sentences; the board reads
+description → status → count, which design-head signed for main too, and projects-ux brings main
+to it; design-head's failed-move copy), /12 (a pull's revision from repo), /10 approved (a fork
+pull's files and commits name the pull on code reads).
+
+What I learned this round:
+- Repo's record history comes oldest first (record-sql.ts reverses); the engine tracks state,
+  assignees, labels and rank by those fixed names (issues.rs HISTORY_KEYS), not the schema's.
+- Check a write's preconditions (blob, schema) before the first write; when a second write fails
+  after a saved one, say what was saved ("Commented, but…"). A refused write re-renders with the
+  typed text kept (409), which the blob check makes safe to resubmit.
+- WaitInput: `author` is the full login and the only thing compared; `authorShown` is display.
+  The stand-in has an agent session (AGENT_SESSION, ada/builder-1) for viewer-as-agent cases.
+- web's per-page budget is 16 including the middleware's identify; pull/[n] is at 15, so the
+  merge box's queue entry waits for collab-port /39 (queueEntry on PullVal) rather than a read.
+- src/lib can't be unit-tested from node where it imports extensionless runtime modules; use a
+  ui case.
+- review-serve serves the last build: build web after switching branches.
+
+Gaps: closed issue-comment-total, queue-pulls; narrowed pull-queue (who queued, the group: /39
+closes it) and pull-revision (a review's revision; the feed's synchronize events).
