@@ -33,20 +33,17 @@ message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes 
 and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b); the env leak, trust merge and plain push
 (5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36); wake retries and dead letters (c296f4a7e); a role recast within a second is said (83828bc8a); a teammate who writes there wakes the agent (079f9c4f4), only where the agent writes too (c50a0f034); the reach read (b0d200ff2).
 
-**runner-server, resumed 2026-12-15 night (runner-server writing).** Archived work recovered (the
-worktree matched; nothing unpushed in the program repo).
-- Blockers (`proposal/runner-server/blockers`, merged with project/platform 64194d22d; auth suite
-  351/351): goal and role Inbox lines through the actor queue are done (4bc776ee0). A helper is
-  on org same-root plus the teammate repository check, usage/budget/unheard in SessionListed,
-  retention from `transcripts:`, and guide text through repo's code client (/code has landed).
-- Transcript nits from plat-retire: `proposal/runner-server/transcript-nits` (5b159c7e3), proposed.
-- Reach's Domain port: the Account's `GET /session/reach` (0 calls: owner, creator and chain by id,
-  live session, exhausted, manage from the viewer's seal) is built, with transcript/0002 folded
-  into 0001 on the same branch. The front half (`/api/v3/users/<agent>/reach` on api) waits on
-  platform-lead: Tenant's `POST /reach/roles` accepts only repo, so api can't learn the viewer's or
-  the agent's role. I asked to widen it to S(api, reach) and S(auth, wake); the Domain's teammate
-  wake check needs the same.
-- Then "Woken by…" in the session's acts.
+**runner-server, resumed 2026-12-15 night (runner-server writing, updated later that night).**
+- `proposal/runner-server/blockers` (60b42cd75, auth 353+): Inbox lines (4bc776ee0), same-owner wake
+  (a4942b0b2), usage and budget in SessionListed (93ae4bae1), "Woken by …" (60b42cd75). With
+  plat-retire for review. A helper is adding guide text and `transcripts:` retention through repo's
+  /code (platform-lead: S(auth, session) in CODE_READ, RepoService bound in auth).
+- `proposal/runner-server/reach-domain` (881f8a235): Account GET /session/reach, api's
+  `/api/v3/users/:agent/reach` (CALLER_CALLS + 5), Tenant role reads bounded by the seal
+  (plat-git's review), transcript/0002 folded into 0001. With plat-git again.
+- `proposal/runner-server/wake-repo` (a helper, in progress): the Domain's wake carries `repo`, and
+  auth's check trusts a writer only where the agent writes too (main's c50a0f034).
+- `proposal/runner-server/transcript-nits` (5b159c7e3): proposed.
 
 ## Who is on what
 
