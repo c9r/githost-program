@@ -185,4 +185,5 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
     - **Not A-615, and not core:** pages charge the separate `web` bucket, 2,000 an hour, as main did.
     - **Cause:** the live ActivityFeed re-polled /-/read/* the moment each answer came, and every ask is a page view. A busy program answers a long poll at once, so the feed looped.
     - **Decision:** keep the per-ask charge, since a header exemption would be an unmetered read path. The feed waits at least 10 s between asks and never asks from a hidden tab; the job log doesn't poll from a hidden tab either.
-    - proposal/rev-authority/page-polls-1 @ `73551b64c`. This is inferred from the code and not reproduced on serve; I asked plat-retire to confirm.
+    - proposal/rev-authority/page-polls-1 @ `73551b64c`.
+    - **Correction (plat-retire):** no feed was open. Their script opened ~2,000 distinct pages in ten minutes, so the limit worked as designed. The 2,000 an hour stays: it is far past a person and bounds the UI as a read path around the API. The feed fix is kept on its own merits.
