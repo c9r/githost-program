@@ -42,6 +42,106 @@
     on a narrow window it covered text.
   - The gap is margin, not padding, so the focus ring keeps clear of the word. WebKit doesn't Tab to buttons by
     default, on old main either.
+- A project's status names whoever wrote the version shown, not whoever last touched the record (engine, 52994f1e6).
+  It's unknown when that was over 3,000 commits ago.
+- Assignees, progress and lanes: 82e9ab3db, judged by design-head.
+  - A creature is drawn from the account's full login and kind, so a bare name drew the wrong one. A bare name is, in
+    order: a login another card on the page writes for it; the repository owner's agent; the person with that login;
+    the one agent of that name who has worked here. Otherwise it's nobody's, and a plain outlined letter.
+  - On a phone a lane opens on its first card. WebKit runs the script before the columns are laid out, so every offset
+    was 0; it runs again on `load`.
+  - Later lanes name their columns over cells that hold cards. Progress is the done color everywhere.
+  - Web suite: the 409s on Convert, close, edit and delete were checks posting without the form's `base`, not the
+    record lagging. The board, Convert, New issue and Issues checks passed just before the final rebase, and haven't
+    been rerun since. Typecheck and the board-order tests passed after it.
+- Open: the ui gate answered 500 on 12 page views in my run. The likely cause, not verified, is that it serves the old
+  stack.
+- A card showing its linked pull request: stopped, since the record holds no such link (from reading the code; given
+  to design-head for product-head).
+  - "Fixes #n" closes an issue file, but only in one repository, and it's read at merge, so it can't say "in review".
+  - Cross-references (`owner/name#n`) are stored only on database issues and pull requests: `issues-xref.ts` drops one
+    naming an issue file. Only public repositories send them.
+  - On the demo, atlas's pull request links to orbit's issue file by URL in its body, as plain text to githost. The
+    usual case is a card in one repository and its pull request in another, so a link has to cross repositories and
+    respect who can read each.
+- Empty state groups fold in the Table, on githost `proposal/projects-ux/empty-groups-1`. design-head lands it when
+  main is open. A row dragged or stepped there by the keyboard opens the group. The branch also marks `.rm-peek` for
+  the ui gate: its baseline never shows.
+
+**Waiting to merge** (product-head merges into githost `project/product`; nothing here is on main):
+- **One rank across all open columns:** `proposal/projects-ux/one-rank-1`, 573a8e5bc. Move to top goes above every open
+  card, a card keeps its rank across columns, and a drop goes just above the card it's over. "Now first on the board"
+  shows on the card, with Undo. Seen in Chrome with real commits, by pointer, keys, menu and touch, and in the Table.
+  design-head agreed that a drop below the cards goes last in its own column but keeps its rank from another, and that
+  a reopened card keeps its rank. Left: the web suite's board check, and design-head's look in WebKit.
+- **An agent's mark is never forgotten:** `proposal/projects-ux/agent-mark-1`, b519cab63. A bare name's agent was looked
+  for in each project's last 20 commits, so 20 moves by one person made it a plain letter. The record pass now keeps
+  every agent whose commits it read (`record_workers`). Who has access was the other source; it isn't shown to
+  strangers, so a public board would still have drawn letters.
+- **Issues, step 1:** `proposal/projects-ux/issue-files-1`, 5b2b4d3b0, on top of agent-mark-1. Left for both: typecheck,
+  the system tests, and a look on the demo.
+
+**Now: what someone says on an issue is found by the next agent on that work, however it was opened.**
+The rule (product-head, design-head): in a repository that keeps issues as files, what anyone with access says on an
+issue is in a file.
+1. **Every way of opening one writes a file.** The Repo's `POST /issues` decides, so MCP, `gh`, REST and GraphQL all
+   follow. A repository keeps files when it has an issue file or a project, or names `issues:`. The folder's name alone
+   can't be the test: every repository has the default one. Someone who can't commit to the default branch still gets
+   a numbered issue.
+   - From the code: a file sends no `issues.opened` event, so a webhook for one hears only a push. The browser's New
+     issue offers a file in nearly any repository; product-head is asked whether it should follow the rule.
+   - plat-gql: an issue file that's only on a project's branch probably can't be changed by number. Being tested.
+2. **githost commits for someone who has a role but can't push there.** Built: githost
+   `proposal/projects-ux/issue-files-2` (13095693b), on step 1 and `commit-mark-1`. rev-authority is reading it. Left:
+   typecheck, system tests, a look in a browser.
+   - `writerOf` in record-numbers.ts decides who may: a role somebody gave them, with no more than on a numbered issue.
+     Whose a comment is comes from who githost saw commit it, never the commit's author line.
+   - A comment that opens with `---` is written with `***`, so it can't carry front matter. The commit builder already
+     refused a link or a file in the folder's place, and base null never writes over a file.
+   - `commit-mark-1` (f945e4987) is for hooks-build, who raises the issue-file events: each `commit_pushes` row keeps
+     `as` ("issue"), `hook` and the role. A marked commit starts no push workflow and no `pushed` hook.
+   - Asked of rev-authority: a first line naming the author inside each comment file (design-head's idea), and whether
+     a pusher's own comments count as issue events too. product-head says yes to the second, landing with the events.
+   - Step 1 reaches main only with the issue-file events, so webhooks don't go quiet.
+3. **Strangers' issues stay numbered.**
+
+**Then, on the same path: questions from an agent limited to its own branches.** Same conditions, and (rev-authority):
+- It sends the question, its options and who it's for. A field for an answer, a decider or a state is refused.
+- A question whose text is a complete forged answer must not read as answered. Test that.
+- Asking only makes a new question.
+- Who may answer is unchanged, and a question can't authorize a merge or carry a review.
+- If the person it's for can't read the repository, the agent is told.
+
+**Then: an issue assigned to an agent that has never run** (product-head). Today nothing happens and the page says
+nothing. Whoever assigned it should see that it hasn't started, and start it or see who can. First find out whether the
+web can start an agent, and what it needs without a runner.
+
+**After steps 1 and 2: a write-up on where issue files live** (product-head, 2026-12-15). Files by default is the
+direction, and it waits for this. On the default branch, every comment moves the branch people push code to: their push
+is refused, a pull request that must be up to date falls behind (read in merge-gate.ts, not run), and the tip has no
+checks of its own. In the program repository 586 of a week's 6,021 commits touched issue files, with one comment file
+among them. It has to answer:
+- Where do issues and comments live so a comment never moves that branch? The owner expects many people to keep the
+  program and its code in one repository, so "is it a program's?" can't decide it.
+- How does an agent that clones it and knows nothing find them? Try it with a fresh agent.
+- What happens to a project's plan and status, which people want beside the code?
+- Start from why `refs/conversations`, decided on 2026-12-12, became plain files the same day:
+  projects/product/notebooks/convergence-2026-12-12.md.
+
+**The tests that say the issues piece is done:** an agent opens an issue, ines approves something on it, and a new agent
+that wasn't told uses the approval; a person answers on a phone and sees no sign of two kinds; the approval is on an
+issue numbered before this landed.
+
+**What comes next for the board** (paused by design-head meanwhile):
+1. Less header above the first card: about 365px at 1440. Started on githost `proposal/projects-ux/head-tight-1`, on top
+   of the branch above. It typechecks and the project board test passes, but nobody has looked at it drawn. Every project puts the picker
+   and the views on one row from 1012px; the filter box counts "5 of 13", and the sentence under the bar stays only
+   beside Add column; a project's description is small. To judge: losing the Clear filters link where the sentence goes.
+2. One line on the board for decisions that are ready for you, and nothing when there are none. "Ready for you" is the
+   owner's wording; the reason is in projects/design/picture's README.
+- Not ours to design: what changed since you last looked. The board follows projects/design/picture,
+  pages/thursday.html.
+
 - The githost SHAs in this file are the ones after the history rewrite. Old main is 2d04e1f10^2 (it was 1b1c9a187^2).
 
 **Landed: Projects on the system, githost main 8d303401a..eed71a2ff (unwalked).** On a minimal fixture under ines (seed-system can't finish locally: org-repo and invitation 404s, with platform), every Projects route answers 200 and draws, in Board, Table and Roadmap, with ?view=, ?q= and lanes. port-review walks it against 2d04e1f10^2 next.

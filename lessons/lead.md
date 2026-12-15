@@ -99,3 +99,21 @@ It may have meant users who were about to arrive. Nobody asked, because it came 
 - **Look for who said it first before saying why it happened.** I first wrote this lesson as "the rule traveled and its reason didn't", and told the owner so, from two messages. product-head read further and found the reason had traveled, and that the belief came from the lead.
 
 (Found by product-head and platform-lead.)
+
+## Our own migration order became the product's shape (lead, 2026-12-15)
+
+The owner's intent was that githost runs agents in Cloudflare Containers by default, or in Claude Code cloud, Managed Agents or on a person's machine (notes/convergence.md, 2026-12-12). On 2026-12-12 agent-programs' handover asked for the local runner first, because this program runs on the owner's login (#101860). VISION.md made that the product's order, "Local before containers", and gave the sign-in question, a reserved call, as the reason containers wait. Nobody put that question to the owner, so it waited on someone who didn't know. Three days later I told the owner agents run on a computer you connect, as if it were how githost works.
+
+The same day, mods turned out to need an admin's permission, when their whole point is that they're code in the repository.
+
+- **What our program needs first isn't what the product is.** Say which one an order is for.
+- **A question that's reserved to the owner has to reach the owner.** Written in a notebook as the reason something waits, it's a decision nobody made.
+- **Ask whether it serves what githost is for,** and not only whether it matches the plan. Each step here was reasonable from the one before.
+
+## I turned the owner's old messages into law (lead, 2026-12-15)
+
+Having lost the owner's intent in summaries, I went to the other extreme the same hour. I had the log searched for their words, took a message from December 12 in which they were thinking aloud and asking what the lead thought, and sent it to a team as what had been settled. Much had been said and learned since, and some of it pointed the other way.
+
+- **A quote isn't an intent.** Someone thinking aloud over five days says many things, tries them, and moves on. What they want is in the whole of it and where it has got to, which takes understanding and not a search.
+- **The log says what happened.** It's good for finding how something went wrong. It doesn't decide what to build.
+- **The people who own an area still decide,** from its purpose. An old message is at most a reason to think again.

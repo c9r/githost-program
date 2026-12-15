@@ -57,7 +57,7 @@
 ## Where the open space is
 
 1. **Human scale.** Every AI tool's metaphor is industrial or military: the factory, the fleet, mission control. No one's identity is a person, a hand, a house or a signature. githost's difference is the person, so it can be the one host whose pictures and words are about people, without being cute.
-2. **Understanding, not control.** Everyone promises speed or control. Nobody promises that you'll *know* what happened and why. That's githost's bar ("you leave knowing more about your own code than when you came"), and it's unclaimed.
+2. **Understanding.** *(brand-lead, 2026-12-15: this read "Understanding, not control". People who hand work to agents want both; see front/audience.md.)* Everyone promises speed or control. Nobody promises that you'll *know* what happened and why. That's githost's bar ("you leave knowing more about your own code than when you came"), and it's unclaimed.
 3. **Calm.** The category shouts (the future, 10x, while you sleep). The only calm voices are Claude Code, Supabase and SourceHut. A calm voice about agents stands out because nobody else in agent tooling has one.
 4. **Keeping git, and keeping review.** Delta replaces pull requests; Amp says "code review will die." githost keeps both, on purpose: git is the record that makes handing off safe, and review is where a person stands behind the work. That's a position, not nostalgia, and it's opposite the loudest new entrants.
 5. **Neutrality.** GitHub sells Copilot, GitLab sells Duo credits, Graphite is now Cursor's. A host that sells no agent and runs anyone's is rare. SourceHut and Codeberg are neutral by refusing AI. githost is neutral by hosting everyone's.

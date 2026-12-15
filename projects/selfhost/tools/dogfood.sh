@@ -314,6 +314,8 @@ service_running() { # is ROOT's LaunchAgent loaded and running?
   launchctl print "gui/$(id -u)/$LABEL" 2>/dev/null | grep -q 'state = running'
 }
 render_plist() { # ROOT
+  # ProcessType: without one, launchd throttles the job's CPU and disk, so on a busy machine every
+  # build and test outranks the server they all push to. Interactive has an app's limits: none.
   # launchd starts with a bare PATH: keep the one this was installed from, where node, pnpm and cargo are.
   cat <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -327,6 +329,7 @@ render_plist() { # ROOT
   <key>KeepAlive</key><true/>
   <key>ThrottleInterval</key><integer>30</integer>
   <key>ExitTimeOut</key><integer>45</integer>
+  <key>ProcessType</key><string>Interactive</string>
   <key>WorkingDirectory</key><string>$1</string>
   <key>EnvironmentVariables</key>
   <dict><key>PATH</key><string>$PATH</string><key>DOGFOOD_SERVICE</key><string>1</string></dict>

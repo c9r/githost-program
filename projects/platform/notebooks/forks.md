@@ -229,3 +229,82 @@ Also from that review round, rev-authority's C1 (job-live-1): can() gives a job'
 - G-git-45/46: push hooks don't run. The port is planned as three proposals: (1) registration; (2) judging pushes and merges, which also closes rev-authority's A-473; (3) pushed reactions.
 - G-fork-32/38: a pull becomes unreadable after its head is gone. Main kept it readable from what it had adopted.
 - G-fork-29/35: the head's commit id is taken as given, and a retried follow can move a pull back to an older head.
+
+## A fork's pull request outlives its author's access (G-132): the plan (plat-actors, 2026-12-15)
+
+Read from the code at githost fdfc7f657; nothing built or run yet.
+
+**The objects aren't in the base.** Each read of a fork's pull borrows the head's packs
+(`borrowedFor`, forks/lend), and the head lends only while the pull's author can read it. Three ways
+the pull goes, each a 422 or a missing commit on its diff, mergeability and merge:
+1. The author loses the head repository (removed from a private fork, or an agent whose grant moved on).
+2. The head repository becomes less widely read than the base: the loan is refused on visibility.
+3. The fork's branch is deleted, its kept tip expires and reclaim collects it. The author still reads
+   the fork. `headPushed` tells the base nothing of a deletion.
+
+**The change: the base adopts the head, as main did.** When a pull opens from a fork, and when it
+follows a push there, a background step stores in the base what the head reaches beyond it. The
+pull records which head it holds. `borrowedFor` borrows only until that's the current head.
+- The pieces exist: the engine's `/adopt`, `forks-adopt.ts` (today only for a deleted private
+  head), and pull heads are already reclaim roots.
+- The step borrows as the author, under the same checks as a read today, so no check is loosened. If
+  access goes before it runs, the pull is as it is now.
+- A later push by someone the author can't follow still moves nothing (M1 stands).
+
+**It reverses "No adopting into the base on every push"** (above). That was for doubled storage and
+the collection it would need. An adopt stores only what the base lacks, and reclaim now collects it.
+Each read also makes one subrequest fewer. What it costs: an engine call and a small pack for each
+push to a fork's branch with an open pull, then its repack.
+
+**Considered and left:** adopting only when access is lost. The base isn't told of that, so the
+first read after it would need a loan the author is no longer allowed, and case 3 would stay.
+
+**To prove with real git:** open from a private fork, remove the author, then read, fetch
+`refs/pull/<n>/head` and merge. Again after a push; and after deleting the branch and reclaiming.
+
+**Agreed by platform-lead (2026-12-15), with two things to hold:**
+- **The fork's push never waits on the copy or fails by it.** The copy is the base's own queued step,
+  after the follow has moved the pull. If it fails, the pull keeps its new head, still borrowed, and
+  the step retries. The pull's record says which head the base holds.
+- **Many pushes don't leave a pack each.** At most one copy is queued per pull, and it takes the head
+  as it is when it runs, so a burst is one or two copies. It names the head already held among what
+  the base has, so a fast-forward stores only the new commits. Repack merges the small packs, and
+  what a force push leaves behind is reclaim's. Test it: 20 pushes in a row, then count the packs
+  after the repack; and a force push, then the old head's objects gone after reclaim.
+
+rev-git is checking the access reasoning before this is built.
+
+**From plat-pack's reading of the engine (2026-12-15):**
+- **`have` names the held head only when the base has stored it**, never one it only borrowed: the new
+  pack would leave out objects the base doesn't hold. The engine drops a `have` the fork lacks, so a
+  force push is safe.
+- **The held head is a reclaim root of its own** (`ROOTS` in pulls-sql.ts), beside `head_oid`, until the
+  transaction that lists the new pack replaces it. Otherwise a reclaim between a force push and its
+  copy collects what the new pack leaves out. Test that order: adopt, push, reclaim, adopt, fsck.
+- **A cold engine's `/adopt` downloads every pack of the fork and of the base whole.** plat-pack is
+  moving it to ranged reads. Until that's in, a cold copy costs far more than "a small pack".
+
+**From rev-git's check of the access reasoning (2026-12-15): it holds; build it.** The base stores only
+a tip the fork itself answered while the author could read it, and the copy walks from that head alone.
+- **A choice, written down:** if a private base is later made public, its pulls' heads become public
+  with it, where today the fork would refuse the loan. Accepted: they're the base's content by then.
+- **Older heads.** `pushedPaths` reads `before` and `after`, and a burst's `before` may never have been
+  copied. So the loan is skipped only when every commit being read is held, and a refused loan falls
+  back to what's held. The plan's "borrows only until that's the current head" was wrong.
+- **Size.** Whoever can fork a public repository could fill the base owner's storage with one large head:
+  `hold()` reserves 0 bytes. Past a limit, or when the payer's plan refuses, the head stays borrowed
+  and the step ends without retrying for ever. The engine should stop at the limit before it uploads;
+  the number is still to choose.
+- **Tests to add:** a force push with reclaim between the follow and the copy; a burst with a comment on
+  a line only the middle push changed; an author removed between the follow and the copy (the pull
+  keeps its new head, nothing is stored, the held head still reads).
+
+**`/adopt`'s new fields (plat-pack, 2026-12-15; being written):** the request takes `maxBytes?: number`; the
+answer has `tooLarge: boolean`. Check `tooLarge` first: it comes with `objects: 0`, as "nothing new"
+does, and must not be recorded as held. The grant names the base's own live packs as well as `from`:
+the engine trusts a `have` only when those packs hold it, so a wrong one costs size, never objects.
+
+**platform-lead agrees with both (2026-12-15):** the visibility choice, and leaving a head past the limit
+borrowed. One addition: the pull request says when its head isn't copied, so its author knows the
+fork still has to stay. So the pull's record keeps why there's no copy (too large, or no room in the
+owner's plan), apart from "not copied yet", which needs no notice; REST, MCP and the page give it.

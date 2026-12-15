@@ -206,3 +206,44 @@ The acceptance-log loss (sys-battery r6) is still open. I read every ok path, an
 - **Why a watch table rather than a new state:** the dispatch state's CHECK constraint would mean
   rebuilding the table, and the watch table holds only work in flight. Export leaves it out, like
   ci_dispatches.
+
+## CI as someone new meets it: the walk, and the pages it was missing (2026-12-15, plat-md)
+
+I walked docs/using/ci.md on serve:system: add a workflow, read a failure, fix it, require the
+check, merge, then a secret, an artifact and a manual run. Everything worked through the API. What
+was missing was on the web.
+
+**Landed (ci-walk-1, batch four):**
+- A new branch rule asks for an approval nobody can give themselves, so someone working alone
+  couldn't merge. The rule's page now has "How a change lands", with a no-approval choice.
+- A merge showed twice on the timeline, and a refusal gave its hint twice.
+
+**Proposed (ci-outputs-2, on plat-record's actions-walk-1):**
+- **Step summaries are drawn on the job's page, not the run's.** Each is its own R2 read and
+  Markdown render, so a run page drawing them all would make calls that grow with its jobs. The run
+  page links to each. Over 128 KiB, the job's page links to the Markdown instead.
+- `summary_url` was in the API and nothing answered it. It does now.
+- **A run's page lists its artifacts.** web streams the ZIP with the viewer's seal, as it does logs.
+- **Run workflow** reads the file on the default branch for its inputs, one call. The runner still
+  has the last word on their values.
+- **A manual-only workflow couldn't be found:** a workflow was listed only once it had run. A push to
+  the default branch now lists every workflow in the commit. It costs no call, since the placeholder
+  step has already read the files. A deleted workflow stays listed, as before.
+
+**Proposed (ci-secrets-2, on ci-outputs-2):**
+- Settings › Secrets and variables, for writers, as GitHub has it (its docs, read 2026-12-15: "you must
+  have `write` access"; admin is only for environments). A writer's settings nav shows only this entry.
+- Variables are read by those with a role here, and need `variables` on a fine-grained token, as on
+  GitHub. Ours let any reader of a public repository read them, and `actions` change them.
+- A form sends a textarea's line breaks as CRLF, so the page saves them as LF. Otherwise a pasted
+  private key would reach the job changed.
+
+**Used on a running system (serve:system), in a browser:** the Run workflow button (an unknown ref is
+refused with what was typed kept; a real run got its inputs) and the secrets page (add, rename,
+delete, a duplicate refused, the value never sent back, phone width). A secret is masked in the log.
+
+**Found on the way:** 20 routes on main, and 3 new on these branches, had no ceiling in tests/web/budget.ts. The
+browser suite fails on that, but it's long and seldom run, so nobody heard. web-budget-2 fills them in
+and adds apps/web/test/budget.test.ts, which takes under a second and fails when a page arrives
+without one. It caught one on its first run: the job page's own live log. Also, `tsc` doesn't read
+`.astro` files, so a page's types are checked by nothing until it's served.

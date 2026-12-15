@@ -1,0 +1,185 @@
+/* The picture's own layout, on githost's tokens. */
+body{display:block;font-size:var(--text-md)}
+.days{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1.5rem;padding:.75rem 1.5rem;background:var(--bg-chrome);color:var(--fg-muted);font-size:var(--text-meta)}
+.days ul{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:0;padding:0;list-style:none}
+.days a{color:var(--fg-muted);display:inline-block;padding:.25rem 0}
+.days a[aria-current]{color:var(--fg-default);font-weight:500;box-shadow:0 2px 0 var(--border-current)}
+main{max-width:44rem;margin:0 auto;padding:clamp(2rem,6vw,4.5rem) 1.25rem 6rem}
+p{margin:0}
+.top h1{font-size:clamp(1.875rem,5vw,2.5rem);letter-spacing:-.028em}
+.lede{margin-top:1rem;font-size:clamp(1.125rem,2.6vw,1.375rem);line-height:1.5;color:var(--fg-muted);text-wrap:pretty}
+.over{display:flex;align-items:center;gap:.625rem;margin-bottom:.75rem;color:var(--fg-muted)}
+section{margin-top:3rem}
+section>h2{font-size:var(--text-lg);letter-spacing:-.018em}
+.cap{margin-top:.25rem;color:var(--fg-muted);font-size:var(--text-sm)}
+h2+*,.cap+*{margin-top:1rem}
+h2+.cap{margin-top:.25rem}
+.sheet{background:var(--bg-canvas);border-radius:var(--radius-container);box-shadow:var(--shadow-card)}
+.pad{padding:1.25rem}
+.mk{position:relative;flex:none;display:block;width:var(--s);height:var(--s);background:var(--critter-ground);overflow:hidden}
+.mk.p{border-radius:50%}.mk.a{border-radius:28%}
+.mk svg{position:absolute;inset:0;width:100%;height:100%}
+.cr-night{display:none}
+@media (prefers-color-scheme:dark){.cr-night{display:block}.cr-day{display:none}}
+.says{display:flex;gap:.875rem;align-items:flex-start}
+.says>div{flex:1;min-width:0}
+.name{font-size:var(--text-meta);color:var(--fg-muted);line-height:1.3;margin-bottom:.125rem}
+.words{font-size:var(--text-md);line-height:1.5;text-wrap:pretty}
+.big .words{font-size:clamp(1.125rem,2.8vw,1.3125rem);line-height:1.4}
+.meta{margin-top:.375rem;font-size:var(--text-sm);color:var(--fg-muted)}
+/* Assumed: dotted wherever it's read. Settled has no mark. */
+.guess{text-decoration:underline dotted 2px var(--fg-attention);text-underline-offset:.28em}
+s{color:var(--fg-subtle);text-decoration-thickness:1px}
+.lead{padding:1.5rem 1.5rem 1.25rem}
+.lead+.sheet{margin-top:1rem}
+.you{margin-top:1.25rem}
+.rests{margin:1.25rem 0 0 3.125rem}
+.rests-h{font-size:var(--text-meta);color:var(--fg-muted);margin-bottom:.625rem}
+.rests ul{list-style:none;margin:0;padding:0;display:grid;gap:.875rem}
+.rests li{display:flex;gap:.75rem;align-items:flex-start}
+.rest-t{font-weight:500;font-size:var(--text-sm);line-height:1.35}
+.rest-s,.rest-r{font-size:var(--text-sm);color:var(--fg-muted);line-height:1.45}
+.rest-r{color:var(--fg-default)}
+.rest-r b,.reply b{font-weight:500;color:var(--fg-muted);margin-right:.125rem}
+.tell{margin:1.5rem 0 0 3.125rem}
+.tell label{display:block;font-weight:500;font-size:var(--text-sm);margin-bottom:.5rem}
+.tell>div{display:flex;gap:.75rem;align-items:flex-end}
+textarea{flex:1;min-width:0;font:inherit;line-height:1.45;color:inherit;background:var(--bg-page);border:1px solid var(--border-control);border-radius:var(--radius-control);padding:.625rem .75rem;resize:none;field-sizing:content}
+.kept{margin:1.25rem 0 0 3.125rem;font-size:var(--text-sm);color:var(--fg-muted)}
+.btn{font:500 var(--text-sm)/1 var(--font-sans);min-height:2.5rem;padding:0 .875rem;border-radius:var(--radius-control);border:1px solid var(--border-default);background:var(--bg-canvas);color:var(--fg-default);cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--bg-primary);border-color:transparent;color:var(--fg-on-primary)}
+.btn.quiet{background:none;border-color:transparent;color:var(--fg-accent);padding:0}
+.rows>*{padding:1.125rem 1.25rem;margin:0}
+.rows>*+*{border-top:1px solid var(--border-muted)}
+.row{display:flex;gap:1rem;align-items:center}
+.row .says{flex:1;min-width:0}
+summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:.625rem;margin-top:.875rem}
+.chain{display:grid;gap:1.25rem}
+.chain .says{position:relative}
+.chain .says:not(:last-child)::before{content:"";position:absolute;left:17px;top:42px;bottom:-1rem;width:2px;background:var(--border-default)}
+.plain{line-height:1.55;max-width:38rem}
+.goal{margin-top:1.5rem}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.card{background:var(--bg-canvas);border-radius:var(--radius-container);box-shadow:var(--shadow-card);padding:1rem 1.25rem}
+.card-t{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1rem}
+.card h3{font-size:var(--text-md);font-weight:500}
+.card.first{padding:1.375rem 1.25rem}
+.card.first h3{font-size:var(--text-lg);font-weight:600}
+.card-n{margin-top:.25rem;color:var(--fg-muted);font-size:var(--text-sm)}
+.on{display:flex;align-items:center;gap:.375rem;font-size:var(--text-sm);color:var(--fg-muted)}
+.on .mk:not(:first-child){margin-left:.5rem}
+.reply{display:flex;gap:.75rem;margin-top:.875rem;font-size:var(--text-sm);line-height:1.45}
+.reply p{padding-top:.2rem}
+::view-transition-group(*){animation-duration:.45s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}}
+@media (max-width:33.99rem){
+  .lead{padding:1.25rem 1rem}.pad,.rows>*{padding-inline:1rem}
+  .rests,.tell,.kept{margin-left:0}
+  .tell>div{flex-direction:column;align-items:stretch}
+  .row{flex-direction:column;align-items:stretch;gap:0}.row .btn.quiet{align-self:flex-start;margin-left:3.125rem}
+}
+
+/* Time: what happened is solid, what's expected is dotted, as an assumption is in words. */
+.chart{position:relative;margin:1.5rem 0 0}
+.chart ol{list-style:none;margin:0;padding:.75rem 0 0;display:grid;gap:1.25rem}
+.days-h{display:grid;grid-template-columns:repeat(4,1fr);font-size:var(--text-meta);color:var(--fg-muted);border-bottom:1px solid var(--border-default);padding-bottom:.375rem}
+.plan h3{font-size:var(--text-sm);font-weight:500}
+.plan-t{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1rem}
+.track{position:relative;height:22px;margin-top:.375rem}
+.track i{position:absolute;top:0;bottom:0;border-radius:6px}
+.did{background:var(--fg-muted)}
+.will{border:2px dotted var(--fg-attention)}
+.past{background:var(--fg-muted);opacity:.35}
+.grip{position:absolute;top:3px;bottom:3px;width:6px;margin-left:-12px;border-radius:3px;background:var(--fg-attention)}
+.plan .meta{margin-top:.25rem;font-size:var(--text-meta)}
+.track u{position:absolute;left:13%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--fg-danger)}
+.days-h{position:relative}
+.days-h b{position:absolute;left:13%;transform:translateX(-50%);font-weight:500;color:var(--fg-danger)}
+
+/* A status, and what happened after it was said. */
+.room{display:grid;gap:.75rem}
+.since{list-style:none;margin:.75rem 0 0;padding:0 0 0 .875rem;border-left:2px solid var(--fg-muted);font-size:var(--text-sm);line-height:1.6}
+.talk{margin-top:1rem}
+
+/* What was asked for, in its order, and how each stands. */
+.asked{display:grid;grid-template-columns:1fr auto;gap:0 1rem;align-items:center}
+.asked .rest-t{font-size:var(--text-md)}
+.asked .rest-s{grid-row:2}
+.asked .on{grid-row:1/3;grid-column:2}
+.rows>.asked{padding-block:.75rem}
+.off{margin-top:1.5rem;font-size:var(--text-md)}
+.off+*{margin-top:.75rem}
+.quiet-r{color:var(--fg-muted)}
+
+.rests li .btn{margin-left:auto;min-height:2.25rem}
+.none{flex:none;width:28px;height:28px;border-radius:28%;border:1.5px dashed var(--border-control)}
+.fine{margin-top:1rem}
+@media (max-width:33.99rem){.rests li.open{flex-wrap:wrap}.rests li.open>div{flex:1}.rests li .btn{margin-left:2.5rem}}
+/* The front page's section: text, then one line of time. */
+.away{max-width:76rem;margin:0 auto;padding:clamp(3rem,9vw,7rem) clamp(1.25rem,4vw,3rem);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2.5rem,6vw,5rem);align-items:center}
+.away h2{font-size:clamp(2.25rem,5vw,3.5rem);letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+.away-t p{margin-top:1.25rem;font-size:1.125rem;line-height:1.6;color:var(--fg-muted);text-wrap:pretty}
+.away-a{list-style:none;margin:0;padding:0 0 0 1.75rem;display:grid;gap:2rem;position:relative}
+.away-a::before{content:"";position:absolute;left:5px;top:.75rem;bottom:.75rem;width:2px;background:var(--border-default)}
+.away-a>li{position:relative}
+.away-a>li::before{content:"";position:absolute;left:-1.75rem;top:.3rem;width:12px;height:12px;border-radius:50%;background:var(--fg-muted);box-shadow:0 0 0 4px var(--bg-page)}
+.when{font-size:var(--text-sm);font-weight:500;color:var(--fg-muted);line-height:1.4;margin-bottom:.625rem}
+.own{margin-top:.5rem;line-height:1.5;color:var(--fg-muted)}
+.did-it{font-size:var(--text-md)}
+.ask-t{font-size:var(--text-md)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:.625rem;margin-top:.875rem}
+.pick span{padding:.75rem .875rem;border:1px solid var(--border-default);border-radius:var(--radius-control);font-weight:500;font-size:var(--text-sm)}
+.pick small{display:block;font-weight:400;font-size:var(--text-meta);color:var(--fg-muted)}
+.pick .on-it{border:2px solid var(--fg-success)}
+@media (max-width:55rem){.away{grid-template-columns:1fr}}
+
+/* The stretch of time is the heading itself, and opens to a few moments. No calendar. */
+.since-m{position:relative}
+.since-m summary{display:flex;align-items:center;gap:.625rem;list-style:none;font-weight:inherit}
+.since-m summary::-webkit-details-marker{display:none}
+.since-m summary::after{content:"";width:.55rem;height:.55rem;border:solid var(--fg-muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-.15rem,-.15rem)}
+.since-m ul{position:absolute;z-index:2;top:calc(100% + .5rem);left:0;width:min(24rem,100%);margin:0;padding:.375rem;list-style:none;background:var(--bg-overlay);border-radius:var(--radius-container);box-shadow:var(--shadow-overlay)}
+.since-m li{display:flex;justify-content:space-between;gap:1rem;padding:.625rem .75rem;border-radius:8px;font-size:var(--text-sm)}
+.since-m li b{font-weight:500}.since-m li span{color:var(--fg-muted)}
+.since-m li[aria-current]{background:var(--bg-selected)}
+.end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.5rem;border-top:1px solid var(--border-default);font-size:var(--text-sm);color:var(--fg-muted)}
+
+/* Money: spent is solid, given out and not spent is pale, what's left is the empty track. */
+.two{display:grid;gap:1.5rem 2.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));margin-top:2rem}
+.two>div>*{margin-top:0}.two .m-bar,.rows .m-bar{margin-top:.5rem}.two .meta{margin-top:.5rem}
+.m-k b{font-weight:500}
+.m-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--bg-canvas);box-shadow:inset 0 0 0 1px var(--border-control)}
+.m-bar i{display:block;height:100%}
+.m-spent{background:var(--fg-muted)}
+.m-given{background:color-mix(in oklab,var(--fg-muted) 32%,var(--bg-canvas))}
+.m-bar.done i{background:var(--fg-done)}
+.m-list{list-style:none;margin:1.75rem 0 0;padding:0;display:grid;gap:1.25rem}
+.m-t{display:flex;gap:.75rem;align-items:center}.m-t>div{flex:1;min-width:0}
+.m-n{text-align:right;font-variant-numeric:tabular-nums;line-height:1.35}.m-n b{display:block;font-weight:600}.m-n span{font-size:var(--text-sm);color:var(--fg-muted)}
+.m-h{display:flex;justify-content:space-between;align-items:center}.m-h>*{margin:0}.m-h+*{margin-top:1rem}.m-h h2{font-size:var(--text-lg);letter-spacing:-.018em}
+/* Plain bars until Change; then only the handle takes a drag, so scrolling past moves nothing. */
+.m-row{position:relative;height:20px;margin-left:2.5rem}
+.m-row i{position:absolute;top:8px;height:8px;left:0}
+.split.changing .m-row{height:44px}.split.changing .m-row i{top:18px}.split:not(.changing) .m-line{display:none}
+.m-row input[hidden]{display:none}
+.m-line{right:0;top:21.5px!important;height:1px!important;background:var(--border-default)}
+.m-row .m-given{width:var(--end);border-radius:4px}.m-row .m-spent{width:var(--spent);border-radius:4px 0 0 4px}
+.m-row input{position:absolute;inset:0 -12px;width:calc(100% + 24px);height:44px;margin:0;appearance:none;background:none;pointer-events:none;touch-action:pan-y}
+.m-row input::-webkit-slider-thumb{pointer-events:auto;cursor:grab;appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg-canvas);border:2px solid var(--fg-default);box-shadow:var(--shadow-card)}
+.m-row input::-moz-range-thumb{pointer-events:auto;cursor:grab;width:20px;height:20px;border-radius:50%;background:var(--bg-canvas);border:2px solid var(--fg-default)}
+.m-row input:focus-visible{outline:none}.m-row input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--fg-accent);outline-offset:2px}
+.m-say{margin-left:2.5rem;font-size:var(--text-sm);color:var(--fg-muted)}.m-say:empty{display:none}.m-say .btn{min-height:1.5rem;margin-left:.25rem}
+
+/* Agents: the sentence leads, what's open for you is the one thing that stands out, reach is quiet. */
+.ag{display:flex;gap:.875rem;align-items:flex-start}
+.ag-m{flex:1;min-width:0}
+.ag-n{font-size:var(--text-meta);color:var(--fg-muted);line-height:1.4}.ag-n b{font-weight:600;font-size:var(--text-sm);color:var(--fg-default);margin-right:.25rem}.ag-n a{text-decoration:none}
+.ag .words{margin-top:.125rem}
+.ag .meta a{color:inherit}
+.ag-o{display:flex;flex-direction:column;margin-top:.75rem;padding:.625rem .75rem;border-radius:var(--radius-control);background:var(--bg-subtle);line-height:1.4}
+.ag-o a{font-weight:500}.ag-o span{order:-1;font-size:var(--text-meta);color:var(--fg-muted)}
+.ag-r{flex:none;width:9.5rem;font-size:var(--text-meta);color:var(--fg-muted);line-height:1.4}.ag-r p{margin:0}
+.ag-b{display:block;color:inherit;text-decoration:none;font-variant-numeric:tabular-nums}.ag-b .m-bar{margin-top:.25rem;height:4px}.ag-b .m-spent{background:color-mix(in oklab,var(--fg-muted) 75%,var(--bg-canvas))}.ag-b+p{margin-top:.5rem}
+.ag-end{margin-top:2rem;font-size:var(--text-sm);color:var(--fg-muted)}
+@media (max-width:39.99rem){.ag{flex-wrap:wrap}.ag-m{flex:1 1 calc(100% - 4rem)}.ag-r{flex:1 1 100%;width:auto;margin-left:3.125rem;margin-top:-.25rem}.ag-b .m-bar{max-width:12rem}}

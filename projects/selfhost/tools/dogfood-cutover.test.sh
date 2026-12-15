@@ -114,6 +114,7 @@ DOGFOOD_LAUNCHAGENTS_DIR=$T/LaunchAgents DOGFOOD_NO_LAUNCHCTL=1 sh "$R/tools/dog
 P=$T/LaunchAgents/ai.githost.dogfood.plist
 plutil -lint -s "$P" && ok "the LaunchAgent lints" || bad "plist lint"
 [ "$(plutil -extract ProgramArguments.1 raw "$P")" = "$R/tools/dogfood.sh" ] && [ "$(plutil -extract KeepAlive raw "$P")" = true ] && ok "it runs ROOT's dogfood.sh start, kept alive" || bad "plist content"
+[ "$(plutil -extract ProcessType raw "$P")" = Interactive ] && ok "launchd doesn't throttle it" || bad "plist ProcessType"
 DOGFOOD_LAUNCHAGENTS_DIR=$T/LaunchAgents DOGFOOD_NO_LAUNCHCTL=1 sh "$R/tools/dogfood.sh" service remove >>"$T/svc.log" 2>&1; [ ! -e "$P" ] && ok "service remove" || bad "service remove"
 echo "failures: ${FAILS:-0}"
 [ "${FAILS:-0}" = 0 ]

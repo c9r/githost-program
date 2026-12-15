@@ -4,10 +4,18 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
-## Latest: green on main 763ed93d6 (2026-12-15)
+## Latest: the githost.ai candidate 6fa2a3b18 (2026-12-15)
 
-The full strict battery passed **58/0** and `pnpm test:system` **22/22**. The run log below has
-the timings, and every other tip's result.
+No failure open against it. It was checked in two parts, since it follows e07d8be0c with nothing
+changed under `crates/`, `tests/system`, `tests/battery` or `scripts`:
+- on **6fa2a3b18**: agents, mcp, git and access-removed **28/28**, and public-reads **6/6** with
+  sys-battery/14's fix to its setup;
+- on **e07d8be0c** only: the full strict battery **58/0**, and the other nine files of
+  `tests/system`, all passing.
+
+public-reads fails on main until sys-battery/14 merges. Its setup made the owner's narrow token
+with a token, and auth now makes one only for a person signed in. The test and the rule were written
+on separate branches and met in a merge, so neither branch's own run could show it.
 
 ## Green on main 72ce7f684 (2026-12-15)
 
@@ -186,6 +194,9 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **6fa2a3b18** (2026-12-15): agents, mcp, git, access-removed 28/28, the CI-read waiver applied once; public-reads 6/6 with sys-battery/14.
+- **e07d8be0c** (2026-12-15): battery 58/0, large and import included. test:system, now 14 files and 63 tests: 57 passed, 6 cancelled, all in public-reads (its setup, above). Import of 273 MB 14.4 s (upload 6.6 s, complete 7.8 s) at load 125, so the 74.0 s on 565aadba9 was no lasting slowdown; the A/B was dropped.
+- **main 565aadba9** (2026-12-15): battery 58/0, large and import included; test:system 22/22 in two parts. A platform restart cut the suite off after cache, git and mcp passed (15/15); serve and start ran again on the same SHA (7/7). Import of 273 MB 74.0 s (upload 31.3 s, complete 42.7 s) at load 197; load and code not separated.
 - **main 763ed93d6** (2026-12-15): battery 58/0, large and import included; test:system 22/22. Import of 273 MB 43.9 s (upload 26.3 s, complete 17.7 s) at load 109. The CI-read waiver applied once.
 - **defaults:** sys-battery/13 on main af65643e2, `--serve` with large skipped: 53/0.
 - **waiver:** sys-battery/12, git.test three times: 6/6 each, the waiver applied in two. mcp.test 5/5.

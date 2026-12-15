@@ -3,18 +3,16 @@
 //
 // The rehearsal's stand-in for githost.ai: the checkout's `pnpm serve:system` on 127.0.0.1:$PORT
 // (default 7811), with tests/signin's mock IdP as its sign-in provider and a fresh claim code, then
-// claimed by OWNER_LOGIN (default `owner`) as the owner claims githost.ai. Then a full-access token
-// is made from that session through POST /api/v3/admin/users/<login>/authorizations. That is NOT
-// how the owner gets one on githost.ai: <host>/settings/tokens made only fine-grained tokens when
-// this was written (2026-12-15), and those can't make agents. So a rehearsal from here doesn't show
-// that the owner can make the token record-enroll.ts needs. The token is written as
-// OWNER_TOKEN to SECRETS_DIR/githost.ai-owner.env (mode 600), the file githost-ai-sync.ts and
-// record-enroll.ts read. Serves until TERM or Ctrl-C, then stops serve and the IdP. STATE_DIR is
+// claimed by OWNER_LOGIN (default `owner`) as the owner claims githost.ai. Into SECRETS_DIR, mode 600:
+// - githost.ai-owner.env: OWNER_TOKEN, full access, made here through the API from
+//   that session;
+// - owner-session: the owner's signed-in session, for stand-in.ts and for a browser.
+// Serves until TERM or Ctrl-C, then stops serve and the IdP. STATE_DIR is
 // kept: a second run on it serves the same instance (and doesn't claim again).
-// Prints "rehearsal ready" once the owner's token is written. sh-sysdog, 2026-12-15.
+// Prints "rehearsal ready" once it serves. sh-sysdog, 2026-12-15.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync, chmodSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 
@@ -35,7 +33,7 @@ const claimed = existsSync(join(state, "claimed"));
 
 interface ClaimModule {
   claimIdp(base: string, logins: readonly string[], name?: string): Promise<{ env: Readonly<Record<string, string>>; close: () => Promise<unknown> }>;
-  claimFirstAdmin(base: string, code: string, login: string): Promise<string>;
+  claimFirstAdminSession(base: string, code: string, login: string): Promise<{ token: string; session: string }>;
 }
 const claim = (await import(join(checkout, "tests/signin/claim.ts"))) as ClaimModule;
 const idp = await claimIdp();
@@ -72,11 +70,16 @@ await new Promise<void>((ready) => {
     if (l.includes("ready")) ready();
   });
 });
-if (!claimed) {
-  const token = await claim.claimFirstAdmin(base, code, owner);
-  const f = join(secrets, "githost.ai-owner.env");
-  writeFileSync(f, `OWNER_TOKEN=${token}\n`, { mode: 0o600 });
+const secret = (name: string, text: string): string => {
+  const f = join(secrets, name);
+  writeFileSync(f, text, { mode: 0o600 });
   chmodSync(f, 0o600);
+  return f;
+};
+if (!claimed) {
+  const { token, session } = await claim.claimFirstAdminSession(base, code, owner);
+  const f = secret("githost.ai-owner.env", `OWNER_TOKEN=${token}\n`);
+  secret("owner-session", `${session}\n`);
   writeFileSync(join(state, "claimed"), `${owner}\n`);
   console.log(`claimed by ${owner}; the owner's token is in ${f}`);
 }

@@ -131,11 +131,19 @@ addressed by its principal (`idFromName(login)` today; by account id with scoped
 - **Own writes take a full credential.** `FULL_CREDENTIAL` in inbox-domain.ts lists the routes: POST
   /messages, marks, mute writes and push devices. A fine-grained token is refused 403 before anything
   else runs, as main's router refused `user` writes without a fine-grained opt-in.
-- **Reads keep to a narrowed token's repositories.** GET /watches, /mutes and /decisions filter by the
-  token's repos. An asked `repoIds` is intersected with them; the empty ask means every repository
-  for a full credential and only the token's otherwise. A mute without a repository isn't listed to a
-  narrowed token. Web's Home also drops decisions whose repository the viewer no longer reads (one
-  `readable` call, apps/web/src/lib/home/read.ts).
+- **One rule says what a credential sees** (`inbox-scope.ts`, as SQL, so lists, counts, takes, acks and
+  the channel agree). It narrows a person's token and an agent's grant alike. It used to read only a
+  token's repositories: a `metadata: read` token read private titles and whole messages, and an agent
+  heard titles its grant left out. The grant comes with the version check every call already makes,
+  so it costs no call. Which permission a line asks for is the event feed's map
+  (`events/event-permissions.ts`), so there's one to keep.
+  - A line keeps the visibility it was told with. A repository made private later still shows its old
+    lines as public; following the change would take a write to every Inbox that has one.
+  - A decision's row has no visibility, so decisions ask for `issues` on public repositories too.
+  - The last grant heard is kept in the Inbox (`chain.scope`), for the wake and for a channel that was
+    open when the grant narrowed. Both learn of a change when the agent next calls.
+  - `/involved`, `/open-work` and `/decisions/repos` don't say what their rows ask for, so nothing
+    narrowed reads them. No front sends them a token's claim today.
 - **A message reaches only the sender's root.** `ThreadsOps.requireMessageable` reads the recipient's
   root from the directory (`messageRoot`: an agent's owner if it is neither revoked nor retired, or a
   person), and it must be the sender, the sender's owner or the top of the sender's chain; otherwise
@@ -241,7 +249,25 @@ How it works now:
   Inbox call whether it waits or not, and the object sleeps meanwhile. A plain take counts as
   listening too.
 
-Not carried over: a mention's `reach` (`now` or `send`) on a line. The plugin reads it, and the Inbox
-has nowhere to keep it yet.
+- **An acknowledgment is what the agent has seen.** It moves `seen`, whether or not the agent opens the
+  subject (it may read the file with git), so the next change rings and says only what's new. What
+  folded in between the take and the acknowledgment is due at once.
+- **Settling waits by what changed:** 2 s for something asked of you or a message, 5 s for a comment,
+  30 s for a file, 60 s for a board. Something undone before then is never heard of.
+- **A mention's `reach`** (`now` or `send`) is judged by the Repo: `now` counts only from someone who can
+  write the repository, else it's `send`. `now` wins over no choice, and a line is `send` only when
+  every mention on it was. A line only sent never wakes anyone.
+- **Who's asking comes from the agent's own credential.** Every call an agent makes to its own Inbox
+  says who owns it and who made it (`ChainSql.hear`). The design had the Account push this, and
+  nothing ever did: the unit tests filled the table by hand, so they passed while no line in
+  production had a relation, and "look now" woke no one in a public repository. A test that writes
+  a table should first prove that something else does.
+- **Waking** names the authors whose asking can wake the agent (`writers`): those who asked it to
+  look now, or sent it a message. Auth's consumer trusts them, the owner and the agent's own tree.
+- **Who may message an agent:** accounts with the same owner; for an organization's agent, also the
+  organization's owners, and whoever made it while they're a member.
+- **"Your person" is the agent's own person,** not any person: an organization has several owners. A
+  message's relation is judged when it's taken, so one sent before the agent first called is right too.
 
-In proposal/plat-git/messages-1 and take-wait-1 (on top of it), waiting for review.
+
+Not known: whether a real session acts on an approval it hears this way. approval-test.md is the test.

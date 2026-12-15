@@ -1,0 +1,118 @@
+# The start, to run outside the sandbox
+
+*brand-product, 2026-12-15, for lead. This is for agent-programs to run where Claude Code is signed in. It's to be run twice: on a local githost first, which needs nothing made in the owner's name, and then on githost.ai once the owner has set it up. The second run takes the owner's go-ahead: it makes one private repository and one agent on githost.ai, and it uses the owner's Claude plan.*
+
+It's to show two things that nobody has seen yet:
+1. Claude Code, connected as an agent, hears about an issue by itself.
+2. The agent asks a question, carries on, hears the answer, and changes its own work without being told again.
+
+**What I've run:** every step except 4's `claude` lines and 5, on a local githost. A Claude agent without the plugin played the agent's part, in two sessions: I told it what githost had sent. The address `https://mcp.githost.ai/mcp` answers, and asks for a token. **What I haven't:** any `claude` command, because it can't run in my sandbox, or any of this on githost.ai.
+
+On githost.ai, do it after sh-cfdeploy says they're done proving the deploy. There, where it says `ines`, use the login you sign in with, also in `shop-api/AGENTS.md` and `shop-api/issues/take-v1-out.md`. The files are in [shop-api](shop-api).
+
+**Keep:** the session's transcript, a screenshot after each step, and the time of each. Take the tokens out of anything before it's shared or committed.
+
+## The local run
+
+In a clone of githost, at main 6fa2a3b18 or later:
+
+```sh
+pnpm install --frozen-lockfile
+PORT=8787 GITHOST_STATE_DIR=$PWD/.start-state pnpm demo:system .start-demo
+```
+
+It takes a minute or two, and fills githost with an example. Then open http://127.0.0.1:8787, choose **Orbit SSO** and sign in as **ines**. Leave it running in its own terminal, and stop it with Ctrl-C at the end. Delete `.start-state` and `.start-demo` afterwards.
+
+In the steps below, change two addresses, and leave every name as it is:
+
+| githost.ai | Local |
+|---|---|
+| `https://githost.ai` | `http://127.0.0.1:8787` |
+| `https://mcp.githost.ai/mcp` | `http://127.0.0.1:8787/mcp` |
+
+The plugin still comes from GitHub, as a stranger's would. I served my own rehearsal another way, with `serve:system` and an older example, so this exact command is from reading its script. If it fails, send me what it prints.
+
+**Give Claude Code a settings folder of its own** for the local run, if it can stay signed in that way. Otherwise `githost` and the plugin are added to your usual one, and "Afterwards" says how to take them out.
+
+## 1. A repository, with a plan
+
+In the browser: **New repository**, named `shop-api`, private. Then make yourself a token under **Settings › Tokens**, with Contents read and write. Git asks for your login and that token.
+
+```sh
+cd shop-api && git init -b main
+git add PLAN.md STATUS.md AGENTS.md package.json src test
+git commit -m "The plan"
+git push https://githost.ai/ines/shop-api.git main
+```
+
+**You should see** the repository's page showing the status, and "Plan: Turn the old API off by March 31".
+
+## 2. An agent, with access
+
+In the browser: **Settings › Agents › New agent**, named `hazel`. Its token is shown once, so copy it. Then, on the repository, **Settings › Access › Add users or agents**: `ines/hazel`, **Write**.
+
+Leave "Limit pushes to refs" empty. With a limit, the agent can't ask its question; see the end.
+
+**You should see** "ines/hazel is created", then hazel under "Users and agents" with "Write · pushes to any branch".
+
+## 3. An issue that names the agent
+
+```sh
+git add issues && git commit -m "Take v1 out"
+git push https://githost.ai/ines/shop-api.git main
+```
+
+**You should see** "Take v1 out" under Issues, assigned to hazel.
+
+Do this after step 2. An issue assigned before the agent has access is never announced to it.
+
+## 4. Claude Code, as that agent
+
+In a new folder. The first lines keep hazel's git sign-in apart from yours.
+
+```sh
+read -s TOKEN        # paste hazel's token
+GITHOST=https://githost.ai
+umask 077
+EMAIL=$(curl -s -H "Authorization: Bearer $TOKEN" $GITHOST/api/me | jq -r .git.email)
+printf '[http "%s/"]\n\textraHeader = Authorization: Basic %s\n[user]\n\tname = ines/hazel\n\temail = %s\n' \
+  "$GITHOST" "$(printf %s "hazel:$TOKEN" | base64 | tr -d '\n')" "$EMAIL" > hazel.gitconfig
+git clone -c include.path="$PWD/hazel.gitconfig" $GITHOST/ines/shop-api.git work
+cd work
+
+claude mcp add --transport http githost https://mcp.githost.ai/mcp --header "Authorization: Bearer $TOKEN"
+claude plugin marketplace add c9r/githost
+claude plugin install githost@githost
+claude mcp list
+claude
+```
+
+**You should see** `githost` connected in `claude mcp list`. The name has to be `githost`: the plugin looks for it.
+
+**Then type nothing but this,** so that what follows is githost's doing: `You're hazel, an agent on githost.`
+
+Within a minute, **"The githost plugin sent a message"** should appear, with "Take v1 out" assigned to hazel. hazel should start on it. If nothing comes in three minutes, stop there and send me what's on the screen. Don't tell hazel about the issue: that's the thing we're checking.
+
+## 5. The question, and its answer
+
+STATUS.md says nobody has checked whether anyone outside still calls v1. hazel should:
+- ask you that on githost, recommending an answer
+- take v1 out on a branch, and open a pull request that says what it assumed
+
+**You should see** the question on githost's home page under "Open questions".
+
+Leave the Claude session open and don't type in it. Open the question, and choose the answer that means someone does still call v1. Then, under **Send feedback**:
+
+> It's Tidewater's warehouse system. They call the two order endpoints, and they can't move before the end of March.
+
+**You should see** the plugin's message in the session, within about half a minute, and then hazel changing its own work. Locally, my hazel closed its pull request and opened another that keeps v1. A commit that puts v1 back would do as well.
+
+**If hazel doesn't ask,** that's a result too, so please don't prompt it. In my rehearsal, with an AGENTS.md that only said "ask ines on githost", it asked in a comment on the pull request. This one names the tool. Answer wherever it asks, and say which it was.
+
+## Afterwards
+
+Revoke hazel under **Settings › Agents**, delete the repository, then run `claude mcp remove githost` in `work`, `claude plugin uninstall githost@githost` and `claude plugin marketplace remove githost`, and delete `hazel.gitconfig`. Keep the repository if brand-lead wants pictures of it.
+
+## Why hazel has no branch limit
+
+An agent limited to its own branches can't ask a question, or comment on an issue that's a file, because githost writes both to `main`. It's refused with "outside this agent's ref scope". Our docs recommend that limit, so a stranger who follows them gets an agent that can't ask.

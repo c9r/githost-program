@@ -353,3 +353,59 @@ This ran on githost main at "Merge plat-retire code-walk-1" (cited by subject un
 All 34 pages checked returned 200 with content, as an anonymous visitor: overview, issues, pulls, projects, commits, compare, branches, tags, releases, log and tree, five of the tree page's own folder links in each repository, and a commit. The program's overview shows STATUS, its issues list loads, and its board shows the projects. The serve's log had no errors, and the run took 3.2 GB of state.
 
 Fixed on the way here (all on main): `ref=HEAD` in code reads, /tags and /releases for anonymous readers, the branch picker's tag links, a delete of an already-deleted ref, an empty repository's Projects page returning 500, and a revert of the change that refused every credentialed git request after the first. Not blocking, and with platform-lead: anonymous readers are limited to 60 requests a minute and README images count, and the 429 page's wording is wrong for anonymous visitors.
+
+### The system on githost.ai: from the wipe to fe14cec2e (sh-cfdeploy, 2026-12-15)
+
+**What's live:** all eight Workers from githost main fe14cec2e (battery 58/0 and system suite 22/22 on 565aadba9; only web pages, docs and the README changed after it). The web Worker also carries `front.astro` from 32d0a46cc, which took two untrue claims off the front page. That web build came from a local branch, never pushed or merged, and the next full deploy from main replaces it.
+
+**Clearing the old instance.** Its Workers went with `cf workers delete <name> --delete-with-references --delete-containers --force`. A Worker that consumes a queue is refused until its consumer is removed: `cf queues consumers delete <consumer id> --queue-id <queue id> --force`, then the Worker, then `cf queues delete <queue id> --force`. The old D1 databases, R2 buckets, KV namespaces and API tokens (`githost-*`) are still there, to be deleted after the switch. Right after a wipe the apex can answer 502 through the sandbox's proxy for a while: it's name lookup, not the site.
+
+**Deploys.** `pnpm selfhost --host githost.ai --prefix gh --env prod --acceptance`, with the owner's cf profile and CI's images. The eight Workers go out over about 75 s, in the order hooks, engine, repo, auth, git, web, api, mcp. The claim link stays the same across redeploys, because its code is kept with the instance's keys; a wipe that removes those makes a new one.
+
+**Web alone:** `tools/only.ts scripts/selfhost-system.ts` adds a local `--only web`. Use it only for a build that can't wait for main's next passing SHA, and write down which commits the mixed build holds.
+
+**Checking the front page:** `tools/hero.ts <url> <folder>` prints the heading, description and sign-in links and takes a frame at 390 and 1440 px. `tools/widths.ts <url>` finds sideways overflow at six widths. Both need playwright-core and `$PROGRAM_BROWSER`.
+
+**The engine's own log, from production:** `tools/engine-log.ts <from> [to]`, run in the githost checkout with the cf profile, reads the Container's lines back from Cloudflare's stored logs and counts the receives open at once. It worked for the old instance's engine. The new engine hasn't started yet, since nothing has been pushed, so it's still to be confirmed there.
+
+### The owner's sitting, rehearsed (sh-cfdeploy, 2026-12-15)
+
+`tools/rehearse.ts <githost checkout>` serves one commit locally and clicks what the owner clicks, in a real browser: claim, link the second provider, make the organization, make the mirror agent, save its token. Then `tools/githost-ai-sync.ts setup` runs against it. Secrets go to a folder of their own under `~/.config/githost/rehearsal`.
+
+- **On main 320196b2c** the mirror could create `githost/githost` but wasn't its admin, and had only read.
+- **On rev-git's agent-admin-1 (417fdd424)** setup made both repositories, public, with the mirror as their admin. A second run changed nothing.
+- **Setup no longer uses the owner's token.** It asks githost.ai whose the saved mirror token is before doing anything, because that file can hold an earlier instance's.
+- **The site's tokens page makes only fine-grained tokens** at fe14cec2e, and such a token can't make an organization or an agent. That's why the owner makes both on the site.
+- **The order matters:** the owner signs in with a provider and links the other one in that session. A coming fix stops a session opened with a token from linking one.
+- **Not proven:** GitHub and Google were local stand-ins, the generic provider serving as "Google". The push of the record into the rehearsal was stopped after 10 minutes under heavy load on this machine. The enrollment token isn't rehearsed, because its page isn't built.
+
+The sitting and the seed wait for a SHA platform-lead names, with: the fix for repositories that can't be cloned after some API commits, MCP commits where hooks apply, the agent as admin of what it creates, and "Agents: write".
+
+### Only a deployed instance showed these (sh-cfdeploy, 2026-12-15)
+
+fe14cec2e passed every test here, and on githost.ai its queues and CI didn't work:
+
+- **Queued work was never processed.** An instance's queues carry its prefix (`gh-…`), and the consumers matched only the local names. Now any instance's prefix matches, and repo retries a queue it doesn't know.
+- **CI never ran.** The runner had neither its secret nor the gateway's address. Each Worker now declares the secrets it requires, and the deploy, `--plan` included, stops when one is missing or a variable still says localhost.
+- **`gh` couldn't reach the host.** It calls `/api/v3` and `/api/graphql` on the apex, which went to web. The apex now sends `/api` and `/api/*` to the api Worker.
+
+All three are fixed on main and go live with the next full deploy. `tools/live-proof.ts` checks them there: a CI run to its end, a webhook delivered, `gh`, and queue traffic to read in the telemetry. It uses the acceptance interface and runs no model. Tried on a local serve, its CI check fails ("No sandbox on this runner") and its webhook can't connect; I put both down to this machine, unproven until it runs on githost.ai. Acceptance repositories can't be deleted, so it archives its own.
+
+**Slow pushes don't hold an engine connection.** Engine starts came only once the held pushes were released, at every number tried. Something in front of gh-web, probably Cloudflare's edge, collects the whole body first, and cuts off an upload stalled for 16 to 60 s. The six-connection limit is still untested.
+
+**The front page on a phone.** I reported it fine when its columns weren't stacking: the stacking rules sat inside a reduced-motion query, and my check looked only for sideways overflow. `tools/narrow.ts` runs with motion on and reports text squeezed into a narrow column. Look at the frames too.
+
+### The owner's state under newer code (sh-cfdeploy, 2026-12-15)
+
+`tools/upgrade.ts <older checkout> <newer checkout>` serves fe14cec2e, claims it, makes a token on its page, then serves e07d8be0c on the same state. It keeps the keys between the two, as a deploy does; a plain local serve makes new ones each start, which would fail for a reason production doesn't have.
+
+It passed, so githost.ai needs no wipe: the older token and browser session still work, a new sign-in works, and the organization, the mirror agent and setup go through. Not covered: an account with both providers linked, and Google.
+
+### Seeding the record past its own push rules (sh-cfdeploy, 2026-12-15)
+
+A push of today's `main` in pieces was refused by `noHomePaths` in `.githost/register.ts`, over a web address with a folder named `home` in it. Two changes:
+
+- **The rule** lets through a public web address with a folder named `home`, and nothing else. My first version also let through home paths after a compiler flag or an escaped newline; lead caught it before it reached main. `tools/home-paths.test.ts` holds those cases.
+- **The seed** pushes with `githost.hooks=skip`, which an admin may do and the push's hook runs show. A copy has exactly what its source has. Without it, a seed cut off after `main` landed could be refused on its retry.
+
+Still to run: the full seed into an empty repository, stopped partway with `main` there, then run again.

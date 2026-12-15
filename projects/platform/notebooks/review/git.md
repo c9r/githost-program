@@ -414,3 +414,81 @@ sh-sysdog's 796b7ef68, so the branch's later commit 52935f92c isn't needed):
 **Not changed:** a fetch from an authenticated client that doesn't pre-send still counts as
 anonymous, because the server can't tell. Pre-sending is the fix for that; selfhost-lead's enroll
 and the plugin should set it up.
+
+## Organizations, grants and the sweep's first find (rev-git, 2026-12-15)
+
+**Landed**
+- **agent-admin-1**: on main in batch three, 6c5bbcdac.
+- **grant-limits-1** (plat-fetch's; I read it): two faults, both proved on the branch by running it. Accepting an old invitation undid a narrowed grant, and a pending invitation's limits were lost on a direct PUT. Fixed in 55e10568e, read again and right. On main in batch four, e07d8be0c.
+- **transcripts-2** (rev-engine's; read only): `transcripts: off` in a stranger's repository stopped an agent being recorded, and a config that doesn't parse was taken for the default. Fixed: only a repository of the agent's owner decides, and the start is refused with the config's line. On main in batch four, e07d8be0c.
+
+**Built, waiting**
+- **org-owner-1** (c5faaa11d): waits for the backup round trip, which has never finished.
+- **org-agents-members-1** (fa139b861, on e07d8be0c): agents as organization members. rev-authority passed it with one change, made in the last merge: joining and retiring call `ReachAskersOps.changed`, so a repository holding the old role forgets it. Waits for tests on this base and the same round trip.
+
+**Read, waiting on their own tests**
+- **role-guides-2** (rev-engine's, b702af9cf): `importLines` expanded every repeat of an import before the 64 KB cut. Its own code on a 30 KB CLAUDE.md naming a 60 KB file gave 300 MB, in an object with 128 MB. Fixed: each import once. Two smaller ones fixed too: a role set during a renew was undone, and a resumed session lost its role.
+- **start-repos-2** (rev-engine's, 5975c1da2): nothing found.
+
+### A workflow's GITHUB_TOKEN (G-288, G-203, G-289)
+
+The sweep's first serious find: api sent every bearer to auth, which doesn't know a job's token, so `gh` in a workflow got 401. ci.md promises it works. Built as **job-token-1** (90df37026).
+
+How it works, and why:
+- **A job is never an account.** `can()` already knew it as its own kind. `actingOf` refuses it, and a route opts in with `actingWithJob`, so a new route is closed to it until someone decides otherwise.
+- **The stored author is JOB_ID, -1,** beside NOBODY, 0. I first made the author nullable: about 80 type errors in repo and 300 across the packages, for a distinction that only names need. Authority never reads JOB_ID.
+- **The Repo that minted the token charges it,** in the same call that says whether the job is live. One call a request, as auth's is for an account.
+- **An id that's no account has no inbox stream.** One guard, in `ReplicationOps.inboxOutbox`, covers notifications, decisions and overlaps.
+
+What went wrong on the way:
+- Adding `job` to ci's shared `write` list opened secrets and variables to `actions: write`. The test for variables caught it. ci now has `jobWrite`, and each route that takes a job says so.
+- I reverted two uncommitted files with a `git checkout` at the front of a read-only command, and had to rewrite them. Commit work in progress before anything else.
+
+Left out, and said in ci.md: merging with the token (GitHub allows it), since merge-path assumes an account in about eleven places. Changing workflow files with it should be refused: `issues/job-token-writes-workflows.md`. Approving a pull request your own job opened: rev-authority took that to plat-mainfix.
+
+Tests: before merging batch four, api 905/905, and 480 of 482 in the Repo files it touches. The two failures were main's own by my reading, and batch four changed both. Nothing has run since the merge but type checks.
+
+**Later the same day:** rev-authority read it and passed it. At 90df37026: api 914/914, 21 of repo's test files 497/497, gaps 3/3. platform-lead put it in the next deploy's batch. A job's pull request will count, for required reviews, as the run's `actor`, not its `triggeringActor`: a re-run changes only the second, so counting it would let someone free themselves to approve by having another person press re-run (plat-mainfix builds it).
+
+### The sweep of docs and parity rows, and who took what (rev-git, 2026-12-15)
+
+I read the docs' promises and every "different" or "declined" git row against the code. All of it by reading; nothing was run to find these.
+
+| # | Found | Who | Outcome |
+|---|---|---|---|
+| 1 | Docs name routes that aren't served; `/api/events` is one | rev-engine; plat-record builds the events | docs-routes-1 ready; events in progress |
+| 2 | An org's agent goes quiet when its creator leaves | plat-retire | with them |
+| 3 | An org's owner can't fund its agents (G-263) | back-budget | with them |
+| 4 | Creating a repository drops `homepage` and the settings | rev-git | built, missing-inputs-1 |
+| 5 | Releases ignore `make_latest` | rev-git | built, missing-inputs-1 |
+| 6 | Search drops a qualifier it doesn't know and answers the wider result | rev-git | built: 422, naming it |
+| 7 | A commit's files stop at 300 (G-452) | rev-git | built: pages to 3,000 |
+| 8 | Syncing a branch the fork lacks is a 404 (G-120) | rev-git | built: created at the parent's tip |
+| 9 | A release's target can't be a tag or an older commit (G-147) | rev-git | built |
+| 10 | Empty `restrictions`, as Terraform sends, are refused (G-478) | rev-git | built |
+| 11 | Issue search takes one `repo:`; the docs say five | rev-git | built: five |
+| 12 | The docs promise a storage warning on push | rev-engine | taken out of the docs |
+| G-132 | A fork's pull loses its head when its author loses access to the fork | plat-actors | adopt on push agreed; my review's points are in their plan |
+| G-284, G-365 | Read again | none | right as they are |
+
+missing-inputs-1 is 2dfe5d8d3, on job-token-1. What each choice rests on:
+- **Issue search over five repositories** reads each one apart (its access, then its reviews), since a repository's reviews come from its own Tenant. At most 13 calls, 16 with the caller's. I preferred that to asking one merged read for a list of ids, which would miss a public repository the caller has no source for.
+- **A missing branch on a fork that isn't public** goes through the engine's `adopt`, not `merge`: there's nothing to merge, and `adopt` stores only what the branch reaches beyond the fork's default branch, so the parent's other objects stay unlisted (G-fork-23's rule).
+- **`latest_at`** is NULL (by publication), -1 (never) or the time it was made the latest. The order is the larger of it and `published_at`, so a later release takes over without anything being cleared.
+- **A commit as a release's target** is asked of the engine only after the caller may write, and only when no branch is at it.
+
+Not checked against GitHub itself: what it answers to a sync of a branch the fork lacks (its docs don't say).
+
+**Found after the list, all mine, on missing-inputs-1 too (rev-git, 2026-12-15):**
+
+- *AGENTS.md changed and nobody is told:* I reported this for every change, and that was wrong. I had searched for the old event's name; a push does tell agents (overlap-ops.ts `watchedPage`). The real gap was a **merged pull request**, which moves the default branch without a push and told nobody. Fixed: `OverlapOps.pullMerged`, called where a merge is recorded.
+- *A stale 304:* a conditional GET of an issue compared its `updated_at`, and of a repository its version, so after a label was renamed or the caller's role changed it answered 304 with the old answer. No other route had a tag, though v3.md says every one does, so each poll cost a request. Fixed: one weak tag over the finished body (`tagged` in rest-http.ts), which costs no subrequest and can't be stale.
+- *A push with a malformed Agent-Session trailer said nothing:* it now prints `provenance: sessions_ignored=<n>`.
+- *Docs quoting what isn't printed:* troubleshooting.md, overlaps.md, notifications.md and billing.md's upload holds now say what the code has.
+- *gh, CI, rate limits, connections:* pages corrected against the code. Two claims there are real gaps, not wording, and are with their owners:
+  - a person's connection lacks `record`, `decision`, `search` and `decide`: rev-engine is building it (platform-lead's assignment, plat-record says), so connect.md keeps promising them. A-673's "same" isn't true until that lands.
+  - the CI runner's container has open internet (apps/engine/src/runner-domain.ts:197), where ci.md says main's reached only the gateway: sent to plat-pack and platform-lead, unanswered. Read from the code, not tried on a deployed instance.
+
+A name that's gone from the code isn't a behavior that's gone. Search for what it did as well as what it was called.
+
+Parity rows that were simply stale (the code had moved on): G-207, G-230, G-270, G-276, G-318, G-323, G-443, G-476. A row's reason goes out of date silently, because the check only holds its anchor, so a claim of "not yet" is worth reading again whenever its area lands something.
