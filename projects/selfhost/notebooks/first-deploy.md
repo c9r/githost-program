@@ -219,3 +219,30 @@ A small fix to land: when an instance sets `rateLimitNamespace`, render.ts gives
 - Also fixed in render.ts: a set rateLimitNamespace had given both limiters one id (shared counts); now it's N and N + 2.
 
 zsh note for whoever scripts this: `"$c:refs/..."` applies zsh's `:r` modifier. Write `"${c}:refs/..."`.
+
+### 2026-12-15, sh-cfdeploy: the first deploys under the contract check, the slow cold engine, and anonymous git's refusal on info/refs
+
+**Deploys.** Each passed the contract check both ways (the acceptance shard each way, about 2 minutes with the other engine from the bin cache), every check, and the battery at 51/51. Each was tagged on origin.
+
+| commit | window (UTC) | paired with | tag |
+|---|---|---|---|
+| 7a03fb0ef | 14:41–14:57 | 5d710ff08 | deployed/githost.ai/20261215-1443-7a03fb0ef |
+| f8a93232a | 14:59–15:22 | 7a03fb0ef | deployed/githost.ai/20261215-1503-f8a93232a |
+| 08ea097df | 15:22–15:39 | f8a93232a | deployed/githost.ai/20261215-1525-08ea097df |
+
+- Namespace 1002 (GitStartLimiter) was checked free first. render.ts maps a set namespace to N, N+1, N+2.
+- **f8a93232a's slow checks were my link.** The client saw 67.5 s for the 90 MB push, but the gateway's receive-pack was 8.0 s wall and 173 ms CPU, against 6.1–8.3 s on the three deploys before.
+
+**Pushes waiting on a cold engine** (traces sent to plat-mainfix):
+- githost/program at 14:12:47: 64.5 s for a 4-byte body (a lone flush).
+- githost/githost at 14:46:48: 15.7 s for a 4-byte body.
+- githost/githost at 15:07:41: 17.5 s for 719 KB.
+- In each, the engine had just started. It logged "start, N live packs", then nothing (no fill line) until "done". In the third, 17.3 s passed before the pack was read. The next push on the same warm engine took about a second.
+- So it's waiting on something at a cold start, most likely the fill of the live packs, and not only on empty pushes.
+
+**Anonymous git, 08ea097df** (git 2.50.1):
+- A refused ls-remote now prints `remote: This host begins at most 100 anonymous git clones, fetches or ls-remotes in 10 s from one address. Try again in 1 s, or sign in.` and then `fatal: … error: 429`.
+- Counting is loose under a sudden burst: 65 of 900 refused.
+- A clone during sustained bursts once got a bare HTTP 500, which Workers Logs doesn't show. Sent to plat-fetch.
+
+**A mistake of mine, for whoever reuses these helpers.** `rm -rf c*` in $TMPDIR, meant for clone folders, deleted my `cf.sh` wrapper. I rebuilt it: it runs the workspace's cf on the `githost` profile and holds no credential. Name scratch folders so a glob can't reach anything else.
