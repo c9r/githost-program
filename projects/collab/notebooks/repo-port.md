@@ -94,7 +94,15 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - per-project schemas on a board (cards below the page read by the page's schema);
     - the board's assignee activity, children and last comment;
     - team mentions (waiting on team-mentions-4);
-    - R3's writes, which are now unblocked: POST /commits is on project/platform (c55aa8b2e). **watches:** tell collab-lead before starting.
+    - R3's rest: promote, board columns, and closes #n on push and merge; the batch form of POST /conversations; a new project noted into the index at once (it appears after the record pass for now).
+    - **watches:** tell collab-lead before starting.
+  - **R3 writes, in review:** `proposal/collab-port/12` @ 7a180aa74, on /11 with project/platform merged in (the merge keeps the record router beside platform's commits router in repo-domain.ts).
+    - POST /record/projects, POST /record/issues, POST /record/comments, PATCH /record/file (front matter in place; `base` is the blob the caller read, so a change since is a 409) and DELETE /record/file (a comment). Typed client functions.
+    - Each write is one CommitsOps.commitFiles on the default branch as the caller, which brings contents:write, path grants, protection and the payer's reserve. At most 12 subrequests.
+    - A new file takes a free name from the index (`-2`, `-3` …) and carries `base: null`, so a file that appeared meanwhile is a 409, never overwritten.
+    - Read-your-writes: the commit's files go into the index at once (built_from "noted"). What each row was before is kept in record_noted until the next pass, so that pass's diff still tells whom the file names. A finished rebuild clears all of it.
+    - record-text.ts ports the gateway's front-matter and file-shape helpers. The engine contract gains `blobs`, which code.rs already serves.
+    - Tests: test/record-writes.test.ts, with real commit.wasm and an engine faked from a map of files. Full suite: 678 passed, 1 skipped.
 - **web's reads from collab (plat-web, 2026-12-15), in the pull page's order:**
   - decisionsOn and answer: done in /7.
   - pullFiles and pullCommits, which need the engine.
