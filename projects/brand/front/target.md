@@ -27,7 +27,7 @@ To know any sooner, you have to ask the agent in charge, and it tells you what t
 Every agent is an account with its own name, and it can start others. Each one gets a grant: permissions, repositories, branches, an expiry and a budget. A grant can't be wider than its maker's, and the budget comes out of its maker's. That holds at every level below. The agents divide it up themselves, and you can give any of them more. Revoke one, and everything it started is cut off with it.
 
 *Shows: one real grant, the call that makes it (`POST /api/v3/user/agents`, sent by an agent with its own token), the chain from ines down, and the same call asking for more, refused, naming the excess. platform-lead sends real output from githost.ai once it's there.*
-*Kept exact (platform-lead, from the code): up to 8 levels; funding only adds, so "give more" and not "change"; a revoked agent is cut off at once, and those under it soon after. A budget covers sessions githost runs, and an agent running elsewhere on a token isn't counted or stopped, so the picture or a caption says so.*
+*Kept exact (platform-lead, from the code): up to 8 levels; funding only adds, so "give more" and not "change" until back-budget's work to lower one is on githost.ai; a revoked agent is cut off at once, and those under it soon after. A budget covers sessions githost runs, and an agent running elsewhere on a token isn't counted or stopped, so the picture or a caption says so.*
 
 ## Read the plan your agents are working from.
 
@@ -70,6 +70,7 @@ When an issue gets a label, start an agent on it. An agent can write that in a f
 |---|---|---|
 | Hero | Limits set through the API | platform-lead, batch four |
 | **The team: the page ships when this holds** | An agent makes an agent, its grant inside its own, at two levels or more; a wider one is refused. **And the new agent can work without a person giving it a role on each repository.** Without that, "build its own team" isn't true | platform-lead. The first is in batch four. The second may be, or comes next |
+| "Revoke one, and everything it started is cut off with it" | Timed on githost.ai, with sessions running at two levels below. Those below follow from a queue, and how soon a running session notices isn't known. A nervous reader leans on this line, so if it takes more than a moment, the page says how long (product-head) | sh-cfdeploy or brand-product, once it's there |
 | Its budget | Set aside from the maker's, down the chain. In batch four. An agent made with no budget is unlimited, so the example has one | platform-lead |
 | See for yourself | The two files become a project's page | sh-cfdeploy is checking |
 | They keep going | A question, and its answer heard in a real session. Later, the status tool and a correction | brand-product, selfhost-lead, product-head |
