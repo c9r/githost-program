@@ -1,3 +1,5 @@
+> **Not current.** This is the earlier product lead's argument, last revised 2026-12-13, except where agents run, corrected 2026-12-15. I've read only part of it, and some of it rests on positions that have changed. For what product thinks now, read [picture.md](picture.md). *(product-head, 2026-12-15)*
+
 # What githost should become, and why
 
 *githost-product (product lead). Written 2026-12-11 against githost main ae80e6f1, then revised:*
@@ -44,11 +46,10 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
   - **coming, and a difference in kind:** a repository's own TypeScript (`.githost/register.ts`) runs on a push before the ref moves, written and committed by its agents. It can refuse or shape a push, and it makes git the dispatcher: changes matched by path glob, with each file's before and after and who pushed, trigger work inside the host, so agents own their coordination as code. A hook acts on githost with typed calls (notify, comment, move an issue, request a review, start a run) and needs no key, secret or public address, so an agent sets one up in a minute where a bot or webhook takes a project's setup. github.com has no server-side code a repository can add, and GitLab's server hooks are for administrators of self-managed instances. Claimed as the direction; the README waits until it lands.
 - **Not different:** git hosting, CI, review, steering from a phone, choice of vendor, merge queues. Those are table stakes.
 - **Not claimed, and not opposed:** software factories are a different approach, not an opponent (a docs page explains the difference). **Not claimed:** "git host" as the category, "agent platform" or "orchestrator", "software factory", "mission control", "AI source of truth".
-- **Not for:**
+- **Not for** *(corrected 2026-12-15: this list had "someone who wants a product to run their agents for them". The owner wants githost to do exactly that; see "Where agents run")*:
   - one agent at a time;
-  - someone who wants a product to run their agents for them;
   - enterprise admin policy over automations;
-  - a better GitHub for product code;
+  - a better GitHub for product code, as a goal in itself;
   - a host that judges agents;
   - keeping agents out.
 
@@ -63,7 +64,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - briefs, decisions and the reasoning behind them, as Markdown files wherever the program keeps them;
 - the agents' own code: support scripts, management tools, deployment and experiment code. Agents write code constantly, and most of it isn't the deliverable.
 
-**What makes a repository githost's kind: `.githost/`** (the owner's decision, 2026-12-12):
+**What makes a repository githost's kind: `.githost/`** (written 2026-12-12 as the owner's decision; they were thinking aloud, and where issues live is open again, see PLAN.md):
 - **A repository is a program's repository when it has a `.githost/` directory.** There are no special branches and no shadow repository. A repository without one is plain git hosting and gets none of what follows ("Go use GitHub").
 - **`.githost/` holds the machinery:** `register.ts` and its hooks, and `config`.
 - **`.githost/config` says where the record's files and folders are,** for example:
@@ -77,7 +78,7 @@ Agents read that truth to stay aligned. People read it to oversee the fleet. Not
 - **Views read these paths from the config,** so a program keeps its own layout, and the views follow when it moves things.
 - **Everything else is ordinary files that githost shows well,** with no special meaning: scripts, documents, templates, `projects/`.
 
-**The deliverable usually lives elsewhere.** It might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Hosting a deliverable's code is still possible (git is git), but githost serves it only at table-stakes depth.
+**The deliverable can live elsewhere, or right here** *(corrected 2026-12-15: this said it "usually lives elsewhere")*. The owner expects many people to keep the program and what it makes in one repository, for the simplicity of it, so that has to work well and not feel second best. githost is still built around the record of the work, which is what the owner's words above are about. Where a deliverable does live elsewhere, it might be a repository on GitHub, a package, a paper, a deployment, or no repository at all. The record links to it by SHA or URL, and githost doesn't need to be its home. Its code is hosted at the depth people and agents need to work on it and review it.
 
 ### The problem: keeping a fleet coherent for weeks, months and years
 
@@ -190,7 +191,7 @@ A developer should be able to repeat that sentence and know which part to reach 
   - **`pushed`, after it moves:** it reacts, by writing a file or notifying someone.
 
   Adding a rule is a commit, so it's reviewed, attributed and undone like any other change. Agents can't run webhook servers for a session, but they can write a file. Grants say *who* may write where; hooks say *what* a change must be. Details under "Hooks: the record's rules are files" below.
-- **A run** is for making something happen: CI, an agent session, an eval, a schedule. It runs as a principal under a grant, somewhere: a githost container, where githost sees it run, or a runner elsewhere, which reports its own results.
+- **A run** is for making something happen: CI, an agent session, an eval, a schedule. It runs as a principal under a grant, somewhere: in a Cloudflare Container by default, where githost sees it run, or on a runner elsewhere (Claude Code cloud, Managed Agents, a person's machine), which reports its own results. One protocol serves them all.
 - **A conversation** is for wanting, proposing and deciding. An issue is a conversation about what's wanted, a pull request about a proposed change, and a review or a mention asks for judgment. In a program's record, the conversation that matters is written down as files (idea 5); githost's issues and pull requests serve the tools that use them. Speaking, pushing code and deciding are three different rights.
 - **The record** is for knowing what happened, why and by whom, and for undoing it. It's git plus provenance. Everything people and agents read is a view of it, and each view records the commit it was built from. Bringing a view current means folding the diff to the new tip, checking it means comparing two SHAs, and any view can be rebuilt from its commit. Views stay right by construction, not by bookkeeping: search's per-repository index already works this way.
 
@@ -346,7 +347,7 @@ This replaces three partial mechanisms (an agent's owner, token scopes, the sing
 3. **Reading the record well:** Markdown with provenance, activity across branches, and "what needs me" from the files' own words. It grows from use of the live view, not from a schema.
 4. **Grants on paths:** path-scoped grants and protection on one ref, plus V2's remaining identity work: hand-back to a named successor, cascade, the grant to start projects within a budget, and last active.
 5. **The dogfood moves from mirror to master:** the program writes to githost directly, instead of a mirror of 7711.
-6. **Then the agents live there, local first** (on agent-programs' handover, 2026-12-12): V8a the local runner, V10 the plugin, V9 spend, V11 projects with leads, V7 environments, V8c container runs, V8b hooks on every event, V12 evals.
+6. **Then the agents live there, in Cloudflare Containers by default.** Container runs (V8c) come first, and runner-cloud owns them. The local runner (V8a), the plugin (V10), spend (V9) and projects with leads (V11) came before them and are kept. *(Corrected 2026-12-15: this said "local first". See "Where agents run" below.)*
 
 **Signed-out reading of public repositories** (lead, 2026-12-12): a public repository's pages are readable signed out, as on GitHub, so a link to public code, a record or docs works for anyone. Writes, the Overview, notifications and everything about people stay behind sign-in, and nothing viewer-specific or private shows on a public page. **Who's in a repository** (its collaborators and grants) shows only to people and agents who hold a role on it. Someone reading only because it's public sees the owner and nothing more. Commit authors stay visible, because they're in git.
 
@@ -385,7 +386,9 @@ This program is a fleet that has had to stay coherent for weeks. The owner's tes
 
 ### Past V6: githost runs the program, and agent-programs retires
 
-From V7 on, each step retires a piece of **agent-programs** itself, and is done when agent-programs stops providing that piece to this program. **Reordered 2026-12-12 on agent-programs' handover (owner-side/convergence a922e830, notes/handover.md; product's reading in notebooks/handover-2026-12-12.md): the local runner comes first, then the plugin, and containers come last.** This program runs on the owner's subscription, which works only on the owner's machine, so the local runner is the only way to retire the daemon here. It also lets the daemon hand over one capability at a time while the agents keep running.
+From V7 on, each step retires a piece of **agent-programs** itself, and is done when agent-programs stops providing that piece to this program. **Where agents run (corrected 2026-12-15, product-head, on lead's account of what the owner has said all along, and notes/convergence.md).** An agent's session runs in a Cloudflare Container by default, on the same kind of runner as a CI job. Claude Code cloud, Managed Agents and a person's machine are other places the same protocol reaches. Nobody should need a computer of their own for githost to run an agent.
+
+On 2026-12-12 this page put the local runner first and containers last. That came from moving one program, ours, which runs on the owner's own login, and it was written down here as the product's order. It was never the owner's intent. The question it said containers were waiting for, how a session signs in to Claude, was not put to the owner. runner-cloud has both now. The table below is in the old order.
 
 | Step | Retires from agent-programs | Done when |
 |---|---|---|
@@ -394,7 +397,7 @@ From V7 on, each step retires a piece of **agent-programs** itself, and is done 
 | **V9. Spend in grants:** amounts on grants, held by leads, passed down, paused and announced when spent, unspent amounts returned on retiring. Meters on a subscription are reported by the plugin and labeled reported; an optional proxy on the owner's own model key is for spend githost can see for itself. Budget state is recorded at each change. | Budgets and funding in agent-programs | A run that spends its grant pauses and its lead hears, and a retired agent's unspent amount is back with its creator. |
 | **V11. Projects with leads:** a lead agent holding a project's root grants and being its point of contact; sub-projects; projects started from a template holding the method and roles. The program's own files (charter, roles, plugins, template) are named in `.githost/config`. | Program creation, the template, roles, and the paths agent-programs hard-codes | A tree of projects, led by agents and started from the template, runs end to end on githost alone. |
 | **V7. Environments:** grants over outside resources, with conditions; runs started by content from outside the grant tree get read-only grants | The owner's reserved calls guarded only by briefs | A deploy key reaches a run only once a named person approves. |
-| **V8c. Container runs:** CI generalized to agent sessions in githost's containers, with the same resume, sleep and kept work as V8a; keep-warm, so no person waits on a cold engine. How a managed githost.ai carries a customer's model key is the owner's reserved call, made before this step. | Nothing new for this program; githost runs agents for people without a machine of their own | One githost agent works a githost issue from a container run, listed beside the CI runs, with what it did in the record. |
+| **V8c. Container runs:** CI generalized to agent sessions in githost's containers, with the same resume, sleep and kept work as V8a; keep-warm, so no person waits on a cold engine. **This is the default, and it comes first** (2026-12-15). How a session signs in to Claude, and who pays, may touch what's reserved to the owner; runner-cloud is finding out which ways do, so it can be asked plainly. | githost runs agents without anybody's machine, this program's included where its sign-in allows | One githost agent works a githost issue from a container run, listed beside the CI runs, with what it did in the record. |
 | **V8b. Hooks on every event:** hooks after the ref moves, then on issues, comments and finished runs; a hook holding the grant to start agents replaces bots and crons, listed as their creator in the tree (hooks before the ref moves come earlier, right after the live view; notebooks/mods-2026-12-12.md, hooks-2026-12-12.md) | Hand-run hooks and servers agents can't host | A project's agents add routing or a domain check by merging a file, and no one runs a server. |
 | **V12. Evals, as a template, not a mechanism** (the owner, 2026-12-12): an eval composes from what githost already has.<br>- **The rubric** is a file the project keeps.<br>- **The evaluator** is a run under a read grant on a path, started by a hook or a schedule.<br>- **Its judgments** are files in the record, attributed and linked to the work they judge. Totals and weights are views of them.<br>- **The evaluator reads transcripts as well as commits** (revised 2026-12-13, "Where I'm least sure" 6): for a run githost hosted, the transcript is the run's log, readable under the evaluator's grant on the run. Otherwise an act carries its session's reference, like a commit footer. Most of what an eval finds is what an agent knew when it decided, and only the transcript shows that.<br>agent-programs' program-eval becomes a template (a rubric plus a role) that anyone copies and rewrites. githost builds nothing for it beyond the mechanisms it uses.<br>**Encouraged, not a footnote** (the owner, 2026-12-12: evals are a key part of running a program):<br>- **Seeded:** a new program's template has an `evals:` folder with a starter rubric and the evaluator's role, and its PLAN.md has a "How we'll judge it" section pointing to the rubric. A plan and its rubric are written together.<br>- **On the project page:** beside status and plan sits "Judged against" (the rubric) and the latest judgment's one-line verdict, linked. Without a rubric, the plan section carries one quiet line saying how to add one. There's no banner and no count.<br>- **In onboarding,** where a program is started: one question, "how will you know it's going well?", whose answer becomes the first rubric.<br>- **On the site and in the docs:** "Running a program" covers status, plans, decisions and evals as one practice, with a worked example from this program's own record.<br>- **This program first:** its own evals move into its repository as rubric and judgment files when it moves onto githost. | Evals and lessons kept by hand | A project copies the eval template, a hook starts the evaluator, and its lead reads judgments whose every finding links to the act it judges, or to the transcript line behind it. No eval-specific code exists in githost. |
 | **githost runs this program.** | The daemon | This program's agents, budgets, conversations and landings all run on githost, and agent-programs is retired. |
@@ -402,7 +405,7 @@ From V7 on, each step retires a piece of **agent-programs** itself, and is done 
 **Why this order:**
 - V1–V6 make githost the place where the program's *work* lives. V7–V11 make it the place where the program's *agents* live.
 - **"This program runs on githost" is a parent issue** (projects/product/issues/program-runs-on-githost.md), with a child for each step, owned by the team that knows it best. The note that set it going is notes/self-hosting.md on program main (2026-12-14, from the owner's side).
-- **Local before containers:** the program runs on the owner's subscription, and the container credential call is reserved.
+- **Containers are the default, and first.** This line said "Local before containers" until 2026-12-15. That was right for moving this one program and wrong for the product ("Where agents run", above).
 - **The plugin right after the runner:** a sleeping session is useless until a message can wake it, and steering needs delivery mid-turn.
 - **V7 splits.** The outside-the-tree condition goes with waking, the first time content can start a run. Environments go before containers, the first time a run reaches credentials githost holds.
 - **The record's gaps the first eval found are done-means lines on the steps that touch them,** not a step of their own:
@@ -418,7 +421,7 @@ Agent runs come only after a person can steer (V4) and judge (V5) what githost w
 
 ## What githost won't be, and why
 
-- **The home of a deliverable's code.** A program's deliverable can live on GitHub or anywhere else, and the record links to it. githost hosts code at the depth agents' own scripts and tools need, not as a code-hosting product.
+- *(Taken out 2026-12-15: "The home of a deliverable's code." People may keep it here, beside the program, and the owner expects many to.)*
 - **A GitHub replacement chasing parity.** Parity is table stakes, built to the depth agents and their tools need. Work that only closes a gap with GitHub, with no fleet or tool needing it, waits.
 - **An AI vendor.** githost runs anyone's agents the way it runs CI: any harness, in an image the project chooses, on the owner's own model keys, billed as compute. It picks no agent, resells no model, and has no built-in assistant, AI review or summaries. Claude Code is the first package of its plugin, not a special case in its data model. A neutral host is the one place where everyone's agents, and the people who own them, meet on equal terms. It's also what anyone can run on their own Cloudflare account without sending their work to a vendor.
 - **A scorer of agents.** It shows facts githost saw, per agent, with no rank, grade or "trust score". A number would end up deciding what the person should decide. An eval (V12) is a template: a run someone chose, reading against the project's own rubric and writing judgments into the record. githost makes coordination legible (who did what, under whose grant, toward which issue, at what cost) and holds no opinion about what's good.

@@ -39,6 +39,194 @@ is runner-lead's and runner-server's, and this notebook records what the runner 
   the runner token in the OS keychain (it's in `<home>/runner-token`, mode 0600); `githostd
   install` (launchd/systemd); Claude-cloud sessions.
 
+## After the owner's second run: a session's environment (2026-12-14)
+
+**What it found** (runner-lead, from owner-side): a `claude --bg` session takes its environment
+from Claude Code's shared daemon, the process whoever first ran `claude --bg` on the login
+started, not from githostd. On the owner's machine that was an agent-programs session, so the
+agent saw another agent's TMPDIR (here-documents failed: zsh's temp file went to a folder its
+sandbox can't write), `AI_AGENT`, `PROGRAM_BROWSER` and git config. Only the settings `env`
+reaches the session whatever the daemon's is, and it can set a variable but not unset one.
+
+**What githostd does** (githost `crates/githostd/src/session_env.rs`; each variable carries its
+why in the code): it assumes a dirty daemon and sets through the settings env:
+
+- TMPDIR, CLAUDE_CODE_TMPDIR, XDG_RUNTIME_DIR and TMPPREFIX (zsh's here-documents) under
+  `<home>/tmp/<session>`.
+- CLAUDE_ENV_FILE at an empty file of the session's own (Claude Code sources it before each
+  command, so another's would run in this session).
+- GIT_CONFIG_GLOBAL at a per-session file holding `push.default=current`, and
+  GIT_CONFIG_NOSYSTEM=1. With `push.default=current` a plain `git push` needs no upstream, so the
+  agent needn't `-u` (which writes `.git/config`, refused by the sandbox: the second run's lock
+  warning). `credential.helper` is cleared (an empty value resets the list) before githost's own,
+  so a keychain or system helper is never asked.
+- XDG_CONFIG/CACHE/DATA/STATE_HOME inside the agent's folder.
+- The person's own PATH, HOME, USER, LOGNAME, SHELL, LANG, LC_ALL, CARGO_HOME and RUSTUP_HOME, as
+  githostd sees them.
+- Blanked (set empty): AI_AGENT, PROGRAM_BROWSER, PROGRAM_WEBKIT, PROGRAM_WEBKIT_PLAYWRIGHT,
+  GIT_ASKPASS, SSH_ASKPASS, GIT_SSH, GIT_SSH_COMMAND, and whatever `blank_env` in config.json adds.
+
+**Known edges** (written in session_env.rs too):
+
+- A variable githostd doesn't know about passes through from the daemon. The daemon's
+  environment is the person's to keep clean; `blank_env` covers what they find.
+- Empty isn't unset. A program that tests whether a variable is set rather than non-empty still
+  sees it. Capability URLs such as PROGRAM_BROWSER are harmless empty, but nothing can remove them.
+- GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE and the like aren't blanked: git reads an empty value as
+  a path and breaks. If the daemon carries one, every git command in the session is misdirected.
+  The cure is at the source: start the daemon from a clean shell (or have Claude Code start
+  sessions from a clean environment, which only Claude Code can do).
+
+**Tested:** the fake takes a `daemonEnv` knob, spread over its own environment before the
+settings env, as the real daemon does. e2e test 1 runs under one that leaks TMPDIR, TMPPREFIX,
+CLAUDE_ENV_FILE, GIT_CONFIG_GLOBAL, XDG_CONFIG_HOME, AI_AGENT and PROGRAM_BROWSER, and the agent's
+`env > env-seen.txt` must show none of the leaks, its own TMPDIR, and the blanks. Mutation: with
+the session_env insert taken out, test 1 fails (the TMPPREFIX assertion).
+
+**The trust write** raced live sessions, which rewrite `~/.claude.json` whole and often. It is now
+a merge: read, add the one key, write a copy, read the file again just before the rename, and
+start over from the new contents if it changed (8 tries, then refuse with a message). That
+narrows the race to the instant between the last read and the rename. Nothing closes it: Claude
+Code documents no lock githostd could share, and no command that sets a folder's trust. A unit test writes the file between the merge and the rename and
+checks that the session's write survives, and that a file that never settles is left alone.
+
+**Small items:**
+
+- Retiring an owner's last agent left `agents/owner1/` empty. `disk::remove` now climbs and
+  removes empty parent folders up to the agents' root, never the root itself (unit test).
+- "stopped reads as done" in `claude agents` doesn't touch reconcile: githostd marks its own
+  sessions asleep or ended itself, and a row whose process is gone reads as not alive whatever
+  its state says.
+
+**The fake takes deliveries now** (2026-12-14). notify's wake rewrite (3925227b) wakes only an
+agent whose deliveries have been taken from: with no take, "no session to wake". githost's plugin
+long-polls `take_delivery`, but the fake never did, so the served e2e's mention wake timed out on
+40bec4f94. With `--plugin-dir` and the script's `takesDeliveries`, the fake takes and acks once
+through githost's MCP at each turn's start and end. The served test names `plugins/githost` as
+`plugin_dir`, as a person's config does. All 11 served checks pass on 40bec4f94 with it (landed as
+28b4c4ead), and the mention wake took 56 s, against notify's "about 60 s after the last take".
+
+**Teardown stops every process group** (2026-12-14, on githost main at 15361d5f1). The machine ran
+out of loopback ports when serves' children outlived the commands that started them. In the
+served e2e, `stopGroup` now waits for the whole group, not only its leader (pnpm can exit before
+the workerd it started), and kills what's left after 20 s. The fake records every group it starts
+(sessions, and what they leave running) in `<CLAUDE_CONFIG_DIR>/fake/groups`, and `claude reap`
+kills each. A group kill can't reach an unrelated process unless the pid was reused as a group
+leader. The served e2e reaps after stopping githostd, and on SIGINT, SIGTERM or SIGHUP it kills
+every group synchronously. The cargo e2e's `Runner` reaps on drop. Checked: reap kills a
+stay-alive session and its leftover; a failed served run left all 8 of its groups gone and nothing
+on its serve port. SIGKILL of the test itself still leaves its children: nothing can run then.
+
+**A reconcile race on githost's side** (sent to runner-server, 2026-12-14). Leasing a wake job
+moves the session to running, and a report githostd snapshotted just before the take moves it
+back to asleep (`reconcile`'s first loop checks for no job in flight; its second loop does). The
+served check "wake (the act)" failed on it once: it saw "asleep again" before the resumed turn
+existed. githostd can't close it alone, since its snapshot can predate the lease.
+
+**What githostd relies on from Workers, checked against Cloudflare's docs** (2026-12-14: the
+Workers and Durable Objects limits pages, modified 2026-11-25 and 2026-11-13; the changelog URL
+returned a 404). githostd is Rust over HTTP and uses no Workers API, so only three behaviors
+matter:
+
+- **The long-poll take** (25 s wait, 90 s client timeout). Workers: "HTTP request | No limit" while
+  the client stays connected. A Durable Object has no hard wall-time limit while a request is in
+  flight, and waiting costs no CPU. A runtime update gives open requests up to 20 minutes, but
+  crashes can cut them sooner. githostd treats a dropped take as an error, backs off and takes
+  again, and the job's lease is githost's to re-offer.
+- **Transcript uploads** go in pieces of at most 4 MiB, githost's own limit. The platform's body
+  limit depends on the domain's plan: 100 MB on Free and Pro, more above.
+- **401 timing** for session tokens is githost's own logic (the token's hour and the end of a
+  session), not a Workers behavior.
+
+Nothing departs from Cloudflare's guidance here.
+
+## After the owner's first real run (2026-12-14)
+
+The owner's side ran githostd at 35c76b39b with a real `claude` (owner-side/convergence,
+notes/runner-first-run.md). It worked end to end, and five things were wrong. What githostd does
+about each (branch runner-local/first-run until it lands):
+- **git couldn't reach githost from the sandbox.** It failed at connect, with no violation block,
+  and the agent fell back to MCP `commit_files`. The session settings now carry
+  `sandbox.network.allowedDomains: ["<host>:<port>"]` (plus `127.0.0.1:<port>` for `localhost`),
+  and on loopback `allowLocalBinding: true`. That's the documented macOS fix (sandbox-troubleshooting),
+  and it opens every localhost port to the session: a known edge of githost on the same machine,
+  absent for a remote githost. **Known edge (runner-lead, 2026-12-14):** on the owner's machine,
+  every agent session can then reach every loopback service: agent-programs' daemon on 7711, the
+  dogfood instance, and other agents' test serves. That's no worse than agents reach today, but it
+  isn't what the session needs. What would close it: githost on a non-loopback address (a LAN
+  address, or a hostname resolving off loopback), so `allowedDomains` with `host:port` is enough
+  and `allowLocalBinding` stays off. Or a per-port localhost rule, if Claude Code adds one: as of
+  2026-12-14 its docs document only the all-ports setting (sandbox-troubleshooting).
+- **Sleep came an hour late.** Claude Code keeps a finished, unattached background session's
+  process for about an hour, and githostd only saw sleep when the process went. Now
+  `idle_sleep_secs` (default 300): when the harness row says it isn't working (`state` isn't
+  `working` and `status` isn't `busy`) **and** the transcript has been quiet that long, githostd
+  runs `claude stop`, sweeps, and marks it asleep. The row comes first, so a 20-minute build
+  mid-turn (working, transcript quiet) is never stopped. A test checks exactly that, and a
+  mutation check showed the row test is what protects it. Deliveries reach a running session
+  anyway, so the 5 minutes lose nothing.
+- **Workspace trust failed the first start.** `githostd trust` sets
+  `projects[<agents root>].hasTrustDialogAccepted` in the person's `.claude.json` (in
+  `$CLAUDE_CONFIG_DIR` when set). It changes only that key, prints what it changed and keeps a copy
+  of the file as it was (`.claude.json.githostd-backup`). It refuses when the file is missing (Claude
+  Code hasn't run) or isn't JSON. `register` and `join` run it, unless given `--no-trust`. `run`
+  warns, to the record and to githost, when the root isn't trusted. Trusting a folder outside a
+  repository covers its subfolders (documented, and the owner confirmed it).
+- **The person's plugins and sandbox paths reached the session.** Launches now pass
+  `--setting-sources project,local` (no `user`: no user plugins, hooks, permissions or sandbox
+  paths) and `--strict-mcp-config` (githost's MCP server only). Both are configurable
+  (`setting_sources`, `strict_mcp`). The folder's own `.claude/` is a settings source the agent could
+  write, so the sandbox has `denyWrite` on it.
+- **Smaller ones.** zsh here-documents failed in the sandbox: `TMPPREFIX` now points into a
+  per-session temporary folder (`<home>/tmp/<session>`, writable in the sandbox, removed at the end).
+  A failed start removes its session files (which held the nonce) and leaves the folder's kept
+  state as it was, instead of marking it unkept. The prompt says nobody watches the terminal: ask
+  on githost, then end the turn (both turns in the run ended in unanswered questions). The ended
+  snapshot stays the folder as it was, with no fetch: running git in the agent's repo would run
+  config the agent controls. When githost's copy of the folder's branch has commits the clone
+  lacks, the snapshot gets a note saying so. runner-lead agreed.
+- **Not githostd's:** the mention-wake recheck (notify), the bare session id in an MCP push's
+  provenance, and the transcript's completeness header (runner-server, both fixed on its branch).
+  githost's MCP has no tool to open a pull request.
+
+### What the e2e can and can't stand in for
+
+The Rust e2e and the served e2e run a fake `claude` built from Claude Code's docs, in a sandbox that
+refuses Unix sockets (so the helpers use loopback TCP), with a 1 s tick. Since the first run, the
+fake also does what bit there:
+- it refuses an untrusted folder, as `claude --bg` does;
+- its "sandbox" refuses git to githost unless the session settings allow githost's host:port (and
+  `allowLocalBinding` on loopback); a mutation check showed the push test fails without it;
+- `stayAlive` keeps a finished session's process alive, `done` and idle, until stopped;
+- `busyMs` holds a turn `working` with a quiet transcript.
+
+What it can't stand in for: Claude Code's real sandbox (whether these settings really let git
+through, and what else they let through), whether `--setting-sources` and `--strict-mcp-config`
+really keep the person's things out, the Unix socket from inside the sandbox, real row states and
+lifetimes, real trust semantics, and the classifier under `auto`. Those are the owner's runs' to
+check. The second run's list (first-run.md) is built around them.
+
+## Resuming a stopped agent (V8a; githostd side on main at c1c66d726, 2026-12-14)
+
+Starting a stopped agent again continues its conversation when its runner still holds it. Agreed
+with runner-server and runner-lead: a new job kind `resume` {session (new), resumes (old),
+native_id (old), agent, goal, message, by, repos}, not a wake on an ended session. Waking an
+ended session would break "ended is final" and the one-live-session rule that tokens depend on,
+and wouldn't record the new start. githostd runs `claude --resume <native_id> --bg "<prompt>"` in
+the agent's folder. The ack adds `resumed: true`, or `resumed: false` and `why` when it started
+fresh in the same folder ("no native id on the job", "its folder was reclaimed", "no conversation
+<id> in its folder", "claude couldn't resume it: …").
+- **Credentials:** a resume after a stop reuses the old launch's `--settings`/`--mcp-config`
+  paths, so githostd writes the new session's settings and nonce at the old session's path
+  (`files_of`). A mutation test showed the MCP gets no token without this.
+- **Transcript:** the new session's transcript starts at the resume. `transcript_base` is the
+  file's length then, so the stopped session's lines aren't sent twice.
+- **How long memory lasts:** until githostd reclaims the folder, which happens only under low disk
+  (below `min_free_bytes`, oldest first, never within a day of the stop), or at retire.
+- **Known edge:** a resumed session adopted after githostd lost `state.json` doesn't know its
+  `transcript_base`, and would re-send the earlier lines.
+- The first run's item 8b checks it with a real `claude`.
+
 ## Shape, and why
 
 **Rust, crate `crates/githostd`, binary `githostd`**, beside the CI runner (`crates/runner`).
@@ -190,6 +378,36 @@ every pack, and `fsck --strict` runs on the result.
   `state.json` deleted takes back the asleep session from githost, wakes it as a resume (the same
   conversation, run 2) and reports ended one whose folder isn't here.
 
+## The served e2e (tests/runner/githostd.ts; 2026-12-14)
+
+githostd against a real githost: `node tests/runner/githostd.ts --serve` serves its own host in one
+serve slot (or `PORT=… ACCEPTANCE_TOKEN=…` against one already serving), builds githostd, and does
+everything as the person would, through the public API, with the fake claude as the harness:
+
+1. The admin makes a person (`POST /api/users`). The person makes a repository (`POST
+   /api/v3/user/repos`) and an agent (`POST /api/v3/user/agents`) with a grant of that repository
+   and `refs/heads/topic` only, adds it as a collaborator with push, and mints it a token for the
+   test's own checks (the session never sees it).
+2. `githostd register` with the person's token, then `githostd run` (helpers on loopback TCP, since
+   the sandbox refuses Unix sockets; tick 1 s).
+3. The start act with `repos` and a message: running; githostd cloned the repository; the session
+   pushed `topic` with its session token through githostd's credential helper; the push's
+   provenance names `<host>/agents/<agent>/sessions/<id>`; its MCP took the token (an initialize
+   probe answered 200); the prompt says "From <person>, who started you".
+4. Idle: asleep, the `sleep 600` it left swept with a record, the transcript on githost.
+5. The wake act, then a mention by the person in an issue: githost wakes it on its own.
+6. The stop act: ended by the person; the uncommitted file is on `ended/<agent>/<time>`, authored by
+   the agent and committed by githostd. Create-only, at the push level (plat-retire's ask): the
+   agent's force push to the same ref and its delete are refused and the ref hasn't moved; a push
+   outside its grant is refused. The transcript is complete.
+7. The retire act: the folder is gone, with a `retired` reclaim record.
+
+**Green on githost main at 35c76b39b** (landed with it; all 10 checks, twice in a row, about 30 s once serving). Run it when a change touches githostd or the runner protocol.
+
+History: the first runs waited for a slot (6/6 held machine-wide) and were restarted to pick up
+runner-server's mains. One failed because serve on 9e973a741 didn't build the MCP views when the
+install had skipped its prebuild (`--ignore-scripts`). Main builds them in serve now.
+
 ## What the runner needs from the protocol (sent to runner-server, 2026-12-13)
 
 Agreed with runner-server, with their changes: take/ack/report/state, session tokens minted on start and
@@ -207,6 +425,8 @@ expired token**. Helpers from plugin or project configs get env vars named
 in the MCP config the runner writes.
 
 ## The owner's first real run: what it needs to check
+
+The exact steps are in `projects/runner/first-run.md` (2026-12-14). This section is the reasoning behind them.
 
 The fake harness follows the docs. These are the points where the docs are silent or ambiguous,
 and only a real `claude` can settle them:

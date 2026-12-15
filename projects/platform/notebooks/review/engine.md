@@ -1,0 +1,532 @@
+# Review: engine, pack storage and reclaim (rev-engine, 2026-12-15)
+
+An adversarial review, before the switch, of githost `project/platform` at 5e343e3c0. It covers:
+- `crates/engine` (receive, upload-pack, repack, scan, rewrite, cache, locks, markers, sweep);
+- `apps/engine` (EngineDomain, egress, grants, EngineService);
+- repo's pack storage, reclaim, collect and the fork ledger.
+
+I judged the code, not the authors' notebooks. Findings are ranked by harm and go to their owner:
+plat-pack for the system, plat-mainfix for the engine on main.
+
+## Read
+
+- apps/engine/src: egress-auth.ts, egress.ts, packstore.ts, grants.ts, service.ts, index.ts,
+  engine-domain.ts (whole).
+- crates/engine/src/main.rs: handle and routing, staging and its sweep, markers, Upload,
+  InUse/retire/unmark/listed_index, ensure_packs, receive, import, repack, store_counts,
+  drop_merged. reclaim.rs, cut.rs, forks.rs (whole); code.rs's dispatch and merge check.
+- apps/repo/src: packs/collect-ops.ts and packs-actor.ts (purge, release), network-sql.ts,
+  forks-ops.ts (borrow), git/git-receive.ts applyReceive. On main: apps/gateway/src/repo.ts
+  repack and reclaim (for E1).
+- Second round, at project/platform 8a738d2c3: search.rs and search_query.rs (code search,
+  whole); engine-client.ts, uploads.ts and engine-size.ts (whole); main.rs write_counts and
+  write_idx. I checked record.rs only for its bounds, since the program record is outside this area.
+- apps/repo/src/packs: reclaim-ops.ts, jobs-ops.ts, packs-sql.ts (jobs, garbage, live, collect,
+  forget), plan.ts (reclaimPick).
+
+## Findings
+
+### E1: a rewrite and a repack can together drop a reachable object (severe; plat-pack)
+
+**Closed on both sides.**
+- The system: merged at project/platform 8a738d2c3 (proposal/plat-pack/83).
+- Main: merged at main 4b4fd274b (proposal/plat-pack/84).
+
+Details below.
+
+The rewrite's output (reclaim.rs:387, `live()`) leaves out pack i's entries that an older listed
+pack j holds. A repack that merges j while i is still listed builds its output R without the
+objects the old i holds (main.rs:2540-2547). Neither swap checks the other:
+- `swapRewrite` (reclaim-ops.ts:309) checks only that `pick` is still listed;
+- the engine's `collect` (reclaim.rs:418) reuses the old output and walks only the moved roots.
+
+So an object Y in both j and i ends up in neither R nor the new i.
+
+Two ways in:
+- **(a)** A rewrite is deferred to reclaim-collect: a root moved, or its start failed, or it
+  missed its deadline. A repack that runs before the collect, after a push, merges j. Then the
+  collect swaps.
+- **(b)** `selectJobRunning` (packs-sql.ts:518) counts only `running`. Between a job's report and
+  its swap (`reported`), another job starts against the pre-swap list.
+
+Rule 2 of reclaimPick (a frozen pack with duplicates) picks exactly this shape.
+
+Effect: an object some ref reaches is gone from storage. Clones and fetches that need it fail, and
+scans fail with "missing object below root".
+
+Sent to plat-pack, with platform-lead copied.
+
+**Outcome on the system: fixed, merged at project/platform 8a738d2c3.** plat-pack's
+proposal/plat-pack/83 at 16e096088, on project/platform 5e343e3c0:
+- **(b)** `selectJobRunning` counts `reported`.
+- **(a)** The collect record keeps `older`, the packs listed before the pick when its output was
+  first planned. It's kept across restarts of the same key.
+- Both `reclaim()`'s restart and `swapRewrite` drop the kept output, and make the output and
+  extras garbage, when the pick or any older pack has left the list. A record without `older`
+  is dropped.
+
+I reviewed the diff. On the system only three paths remove a listed pack:
+- the repack swap (jobs-ops.ts:255);
+- the purge's release (packs-actor.ts:279), which runs only for a repository being deleted, where
+  reclaim doesn't run;
+- the rewrite's own swap.
+
+So the older-pack guard closes (a), and (b) closes the window between report and swap. The
+engine's answer carries every round's extras (Record.extras accumulates), so a drop makes all of
+them garbage.
+
+plat-pack reports two new reclaim.test cases, one per interleaving, each failing without the fix,
+and reclaim, pack-jobs and search at 25/25. I didn't re-run them. After the merge, platform-lead
+reports reclaim, pack-jobs, forks, merge, replication and search at 62/62.
+
+**On main, which githost.ai runs** (main @9851ce47b, apps/gateway/src/repo.ts): the same loss, with
+a wider window. The alarm runs `repack()` before `reclaim()` (:2370), and `repack()` (:3181) never
+checks `reclaim_job`. So a repack runs while a rewrite job is under way on the engine (minutes,
+polled every 30 s), and `rewriteStep`'s swap checks only that pick is still listed and no root
+moved. Sent to platform-lead, plat-pack and plat-mainfix, with a stopgap: no repack while
+`reclaim_job` is set.
+
+**Outcome on main: fixed, merged at main 4b4fd274b.** plat-pack's proposal/plat-pack/84 at
+b0f5049c8, on main 9851ce47b, gateway only:
+- `repack()` returns false while `reclaim_job` is set.
+- A rewrite job records `older`, the packs listed before its pick at its start. The collect and
+  the swap transaction drop the job, and make its output and extras garbage, when the pick or any
+  of those packs has left the list.
+- A job that began before the deploy has no `older` and is dropped.
+
+I reviewed the diff. On main only `repack()` removes listed packs: the other `DELETE FROM packs`
+is the rewrite's own swap. Inserts append, and the in-place swap keeps the position. So the set of
+packs older than pick changes only through a repack, and both guards close the window. As a side
+fix, extras stored by an answer that is then dropped are now garbage, where before they stayed in
+R2 untracked.
+
+plat-pack reports test/reclaim-job.test.ts 5/5 and the gateway's reclaim and repack suites 47/47.
+I didn't re-run them: my clone has no node_modules.
+
+Still worth doing: check githost.ai's repositories for objects already lost before 4b4fd274b. The
+sign is a scan's `reachable()` failing with "missing object ... below root". platform-lead and
+plat-pack have this; plat-pack's read-only check job is next in their queue.
+
+### E2: on a large repository, a pack job that runs long never lands (medium; plat-pack)
+
+EngineDomain holds a job only through `ctx.waitUntil(runJob)` (engine-domain.ts:727), after
+answering 202. Cloudflare protects a pending operation from eviction for 15 minutes from its
+start (DO lifecycle docs; compat 2026-12-01). A job longer than that, with no call coming in,
+loses its report, and repo refuses the job at its 30-minute deadline. A repack then retries
+forever.
+
+Separately, `stop` (:1139) cuts calls in flight after 60 s. A job is one of them, so a restart
+from push bytes (`restartAfter`) or from `outgrown` kills a running repack or rewrite. Both grow
+with the repository.
+
+Sent to plat-pack. Outcome: in two parts.
+- (1) Stops no longer cut a job short. This is proposal/plat-pack/90 (306f33c80), which I've
+  reviewed and found correct; it's pending merge. A memory restart is held while a job runs, until
+  the job ends or reaches JOB_DEADLINE_MS. A stop for an outgrown class or a refused push isn't
+  held, so the job fails fast. Minor notes I sent: a hold can chain through a job started during
+  it, and memory keeps growing while the restart is held.
+- (2) Job lifetime moves off waitUntil: EngineDomain will poll the engine by job id from an alarm.
+  plat-pack takes this after kept/expire. The finding stays open until it lands.
+
+Also found while fixing E2: an administrator's purge on main could be held a day by a scan in
+flight (main's reclaim_now). It's fixed by proposal/plat-pack/89, which I reviewed and found
+correct, merged as 271dc9303 per platform-lead.
+
+### E3: a push checked against a rewritten pack is still accepted (low to medium; plat-pack)
+
+git-receive.ts:285-292 lets `used` keys stand when they're in any listed pack's `merged`, and
+replaceInPlace puts the rewritten pick there. A push whose tip or references were found only in
+pick (objects unreachable at the rewrite's roots) is checked before the swap and committed after
+it. That leaves a ref pointing at an object the copy dropped: clones fail, and scans fail.
+
+Stock git doesn't produce such a push; a writer's own client can. ARCHITECTURE.md says such a push
+is refused as stale.
+
+Sent to plat-pack. Outcome: fixed on proposal/plat-pack/87 (bde0fedaf), which I've reviewed and
+found correct; it's pending merge. It restores main's reclaim_gone:
+- swapRewrite records the pick among the last 32 rewritten (pack_work 'rewritten'), in the swap's
+  transaction.
+- git-receive refuses a push whose `used` packs include one, before the merged acceptance.
+
+### E4: code search's caches grow for as long as a container stays up (medium; plat-pack)
+
+- search.rs:819-831 (`save`) renames each new segment into `<data>/<repo>/search/<name>.seg`.
+  It does so on every index run, every geometric merge, and every full rebuild after a
+  non-fast-forward.
+- Nothing deletes a dropped segment's cache file. The engine has no disk sweep that covers
+  `search/`; `sweep_staging` only clears stages.
+- search.rs:779-785 (`remember`) clears MemCache only at 256 entries. Until then, dropped segments
+  stay mapped, and so do their docs tables, decoded to the heap with one String per path.
+
+Failure: a large repository with steady pushes, or force-pushes, whose container stays awake.
+- Each merge and each rebuild leaves another full-size copy on disk.
+- engine-size.ts:61-62 keeps only a fixed margin for code caches, about 440 MB on basic.
+- Once the copies fill it, the next stage, repack output or download hits ENOSPC. Pushes and
+  repacks then fail until the container restarts.
+
+Suggested fix: delete the replaced segments' files and MemCache entries when an index run replaces
+them. A request holding the Arc keeps its mapping.
+
+Sent to plat-pack. Outcome: fixed on proposal/plat-pack/88 (67e213725), which I've reviewed and
+found correct; it's pending merge.
+- After each index run, `keep_only` deletes the repository's segment files and MemCache entries
+  that the answer doesn't name. Downloads in flight and other repositories' segments stay.
+- Every early return of index() answers the live list, so no live segment is dropped.
+- One race remains, as churn only: a search that read the list before the run can download a
+  dropped segment again, and that file stays until the next run.
+
+## Looked at and found sound
+
+- **Code search's bounds** (search_query.rs, code-ops.ts:431):
+  - A query is at most 256 characters and has a 2 s deadline, checked per document.
+  - Regexes have a size limit of 4 MiB.
+  - A query covers at most 100 repositories and twice MAX_SEGMENTS segments.
+  - One build runs per repository (IndexFlight) and one per engine.
+  - A non-fast-forward rebuilds the index, and merge_to's handling of deleted paths is right.
+  - Unchecked indexing in `Segment::from_bytes` can panic only on segments the engine wrote
+    itself, so it's a nit.
+- **write_counts and write_idx**:
+  - Entries come one at a time, so memory holds about the largest object.
+  - Each ref-delta is copied only when its base is written earlier.
+  - The index matches git's v2 format, including the 64-bit offsets table.
+- **engine-client.ts**: the grant's repository is read unverified only to pick the Domain, which
+  verifies the grant. Code and search answers are capped at 16 MiB, and log ranges are checked
+  against what was asked.
+- **uploads.ts**: the sweep aborts multipart uploads past their token's expiry. Creating the table
+  in place has a written reason.
+- **engine-size.ts**: the classes, the move up or down a class, and the restart at half of memory.
+- **record.rs** (bounds only): every walk is capped by constants. Repo stores projects one row
+  each, so no SQL value nears DO SQLite's 2 MB limit.
+
+- **Egress tokens** (egress-auth.ts, egress.ts):
+  - A token is fixed-size and HMAC-signed, and it expires.
+  - Grants are bound to the call's id.
+  - Writes go only under the token's own prefix, and lasting writes (packs/, search/) need `p`.
+  - The start's props pin the repository, so a Container can't use another repository's token
+    through its own egress.
+- **Pack grants** (grants.ts, engine-domain.ts `verified`):
+  - The scope's digest is bound to the seal, and a call grant expires within 10 minutes.
+  - A grant serves only the Domain named after its repository.
+  - A code call can't override `write`, `repo` or `packs`, because they're spread after the
+    caller's params.
+- **EngineService**: concat takes only granted keys under granted read prefixes; delete and list
+  stay under the grant's own write prefix; put uses If-None-Match.
+- **Receive's connectivity check**:
+  - It checks the pushed pack's references against the pack and the listed indexes only, never
+    every index on disk, and the tips the same way.
+  - A pack whose objects are all duplicates is dropped from R2.
+  - A failed index or check deletes the uploaded object.
+- **Collect and the fork ledger** (collect-ops.ts, network-sql.ts, packs-actor.ts purge):
+  - Collect deletes only its own prefix.
+  - An owner's key a fork still borrows becomes an orphan, deleted with its last borrow, through
+    `collectAccess` on the owner's prefix.
+  - A borrow follows a page read within seconds, well inside the 15-minute grace, so a fork can't
+    list a key that's already deleted.
+- **Forks' `link_from_owner`**: it links only on a shared local disk. In production each
+  repository's Container downloads its borrowed packs under a read grant.
+- **drop_merged's sweep of unlisted markers older than 60 s**: it can retire a push adopted during
+  a long repack, but only as churn, since every marked key is in R2 and is refilled.
+- **The forget path**:
+  - Every grant carries `forget` until the engine echoes it.
+  - The tombstone is written before the try-lock, so a racing fill retires its own copy.
+  - The stranger-read cache's epoch is bumped at the swap.
+- **cut.rs**:
+  - The proof by place is inductive and sound: parents are processed first, and a tree that is
+    walked once proves its outside entries for every place it appears.
+  - A tag of a tree, or any entry it can't place, gives no cut.
+- **code.rs merge**: it writes only when `write` equals the repository and the key sits under it.
+  EngineDomain sets `write` only on a push grant, and a read's egress token has `p` false, so
+  egress refuses a lasting write anyway.
+- **Retire and unmark** under requests in flight: hidden index, deferred delete, `unmarked` kept
+  for `listed_index`, and a retired index put back when a marker names the pack again.
+
+## Parity pass (2026-12-15)
+
+platform-lead made parity a condition for the switch. My area is the engine, packs, storage, and
+the administrators' repository routes. Its rows live in githost tests/parity/engine.ts, on
+proposal/rev-engine/parity-1, at a0f273330 when proposed.
+- There are 96 rows; 40 are missing.
+- I checked every main line at d9bd88c9f, and every system line on the tip, by reading the code at
+  each.
+- Two subagents drafted the inventory. I verified each row they marked missing or different
+  against both trees before recording it.
+- Push and import admission went to rev-git, and the merge path gate to rev-authority, so neither
+  is repeated in engine.ts.
+
+What it found beyond E1–E4:
+- **Missing admin routes.** The system serves none of main's /api/admin repository or storage
+  routes:
+  - plat-record owns repos, grants, pitr, export and mirror. scripts/backup.ts still calls these
+    routes.
+  - plat-pack owns kept/expire, check, reclaim state, tree-mirror and dev/r2.
+- **E5 (E-63, medium; plat-pack).** git-receive passes the answer's `used`, the packs the check
+  relied on, as insertPack's `known`. Main passes the packs sent. So most pushes into a repository
+  with two or more packs are flagged duplicates: their cut is dropped, clones go to the engine, and
+  a repack follows nearly every push.
+- **E6 (E-55..E-60; plat-pack, with plat-mainfix proposed).** Fixes made on main's engine never
+  reached the system's crate, which forked at dcb84113f. Of the 24 main engine commits since then,
+  these weren't carried:
+  - draining the request body before answering (5660134e5: githost.ai's random 400s);
+  - egress timeouts and the slow-reader timeout;
+  - the start sweep of leftovers;
+  - the diff and tree byte caps.
+- **Other missing rows (plat-pack):**
+  - E-48: a failed Container start answers a bare 500, not a 503 with Retry-After.
+  - E-61/E-62: a missing `used` or `duplicates` fails open.
+  - E-69: a repack can start between a rewrite's re-collect steps.
+  - E-72: planClone has no byte bound.
+  - E-82: there is no orphan sweep.
+- **Sent to rev-git and verified:** a chunked push isn't checked against the storage plan's
+  remainder, so it can land about 84 MB over quota.
+
+Reviews:
+- /91 (kept/expire, repo half) is correct. One nit sent: a malformed body expires everything,
+  where main answered 400.
+- /89 (main) and /90 (E2 (1)) are correct.
+
+Later the same day:
+- **Parity record.** Rebased onto plat-record's admin-routes-1 (71852de4a) and resent as
+  af126d520. Their rows E-6/7/8/27 (different) are kept, and E-8 moved to the token refusal. The
+  unported admin rows are owned by plat-record, per platform-lead.
+- **E6.** platform-lead gave the port of main's engine fixes (E-55..E-60) to plat-mainfix.
+- **E5.** Fixed on proposal/plat-pack/93 (01c9c0434), which I reviewed and found correct; it's
+  pending merge. A receive records the packs listed when it opened and passes them as `known`.
+- **/92.** Reviewed and correct: the held restart's deadline now stops whatever is running.
+- **E2 (2).** proposal/plat-pack/96 (08b5b0e32) is reviewed and correct in shape:
+  - jobs are recorded in EngineDomain's KV and launched with a short call;
+  - the alarm polls them, at most 4 a turn;
+  - a 404 or no Container running fails a job at once;
+  - the deadline runs from startedAt, and polls keep the Container awake.
+
+  Two at-most-once gaps were sent as suggestions; both waste work but lose no data:
+  - jobs.rs `collect` forgets an answer on its first 200;
+  - endJob deletes its record before sending the report.
+
+  E2 closes when /96 merges.
+- **/94, /95.** Both reviewed and correct:
+  - /94: api's POST /api/admin/repos/:r/kept/expire. E-19 and E-20 become "different" on merge,
+    because the system's administrator rule is stronger than main's.
+  - /95: E5, rebased as packs migration 0006.
+- **Merged on project/platform:** E3 (/87), E4 (/88), E2 (1) (/90, /92), E5 (/95), and kept/expire
+  (/91, /94). E3, E4 and E5 are closed. Parity rows moved on proposal/rev-engine/parity-2
+  (2c5c14c67, anchored): E-19 different, E-20 same, E-63 same.
+- **E2 (2)** was resent as proposal/plat-pack/99 (6a9367cbe), superseding /96. I reviewed it with
+  both of my follow-ups in:
+  - a collect answers the same each time, until pruned;
+  - a report is sent before its record is deleted.
+
+  E2 closes when it merges, and E-71 moves then.
+- **parity-4 anchors.** The backfill had anchored E-64/65/66/77/79/88 to drifted neighbor lines.
+  rev-authority fixed them before the merge (a5faa48cd).
+
+Later still (rev-engine):
+- **E2 closed.** /99 merged. E-71 is "different": the alarm polls each job, and a job that runs long
+  lands.
+- **Stream CPU (E-97, E-98; plat-pack).** /102 bounded clone streams at MAX_STREAM_BYTES, 32 GiB.
+  That raised two problems: the Workers' default 30 s CPU limit, and hashing in wasm for every
+  byte. /105 sets cpuMs to 300000 on the engine, repo and git Workers, and concat now hashes with
+  DigestStream. /107 then sets STREAM_CPU_MS_PER_GIB to 1300, with a margin of 4. Read and found
+  correct. Both rows are "same".
+- **/106 (orphan sweep).** Read and found correct. E-82 is "same", at orphans-ops.ts:112.
+- **git `sliced` (/107, then /109).** /107 stopped git stepping through the body 4 KiB at a time;
+  it was correct once rev-git's MAX_REPLAY point was handled. /109 supersedes it: MAX_REPLAY is
+  2 MiB, and Framed reads its lines before slicing. /109 is not read yet.
+- **Declines from plat-pack, recorded in parity-6:** E-13, E-26, E-30, E-49 and E-68. Each row's
+  `how` says why.
+- **E-80 is "same", not declined.** platform-lead's correction: export has been ported. Its
+  snapshot pins its packs in export_pins, and collect skips them (packs-sql.ts:211). The pin lapses
+  when export/expire runs, queued at `until`, or when a drop ends the snapshot; either one re-arms
+  collect. Main lapses the pin at `until` with a time check, so here it is never released sooner
+  than on main.
+- **E-16..18 (the connectivity check).** platform-lead decided these aren't declined. They stay
+  "missing", and plat-pack ports the check as a bounded engine job after E-14/15.
+- **parity-6** is f43c41db8, on ea8fb4671. Counts: 62 same, 22 different, 5 declined and 9 missing.
+  The missing rows:
+  - E-14/15: reclaim state; plat-pack is porting it.
+  - E-16..18: the connectivity check; plat-pack ports it after E-14/15.
+  - E-48: a failed Container start should be a 503 with Retry-After. The fix is
+    proposal/plat-pack/97, ea1435eac, which was never merged; plat-pack is rebasing it.
+  - E-59: the diff caps; plat-mainfix.
+  - E-61/62: a missing `used` or `duplicates` fails open.
+- **E-48 and E-61/62 re-sent.** plat-pack re-sent both on 7149df37f. I read both, ran nothing,
+  and found them correct.
+  - /112 (E-48): a refused start is a 503 with Retry-After 5, and the next call retries the start.
+  - /113 (E-61/62): a missing `duplicates` counts as 1, and a missing `used` falls back to the
+    listed packs, as in main's git.ts:690 and :768.
+
+  The rows move when these merge. rev-git and plat-git approved /109.
+- **Merged.** /109, /112 and /113 are on project/platform at 511709b9d.
+- **parity-7** (a623deb07) moves E-48, E-61 and E-62 to "same". Counts: 65 same, 22 different,
+  5 declined, 6 missing.
+- **Left missing:**
+  - E-14..18: plat-pack, next.
+  - E-59: plat-mainfix.
+
+## Building E-16..18 (rev-engine as a builder, 2026-12-15)
+
+platform-lead set the switch for 20:00 UTC and gave me the connectivity check. plat-pack handed off
+/114, which has the engine half: reclaim.rs `check`, CHECK_MISSING at 500 to fit the queue's 128 KB
+message, the contract, and EngineDomain.
+- **What I built.** The repo and api half, on proposal/rev-engine/check-1 (5e7d112f6).
+  - The check is the repository's one pack job.
+  - packs/check puts the roots and starts the job.
+  - Its swap keeps the answer on pack_jobs.result.
+  - api serves GET /api/admin/repos/:r/check[?id=] as main does. It's a GET because api reads no
+    cookie (E-5). HEAD answers 405.
+- **Parity.**
+  - E-14: different, stronger.
+  - E-15: same. It comes from /108; those rows had not been moved.
+  - E-16: different, stronger.
+  - E-17 and E-18: same.
+
+  The engine area's only missing row is now E-59.
+- **Left to plat-pack.** packs/reclaim's cost is 1, but it makes 2 calls.
+
+## Porting CI secrets, variables and caches (rev-engine, 2026-12-15)
+
+platform-lead asked for these before the switch, secrets first.
+
+- **Secrets and variables (G-211, G-212, now same).** These are on githost proposal/rev-engine/secrets-1.
+  - Migration ci 14 adds the tables; the code is in ci-secrets-ops.ts.
+  - Secrets are sealed under DATA_KEYS with their own HKDF use, the way webhooks seal theirs, so they need no separate key. Without DATA_KEYS the routes answer 503.
+  - A repository also gets a sealed-box key pair, so GitHub's `encrypted_value` works (tweetnacl and blake2b).
+  - Variables go out with each dispatch. Opened secrets go only in the run's registration answer, and never to a fork's pull.
+- **Caches (G-215, G-522, G-523, now same).** These are on proposal/rev-engine/caches-1, stacked on secrets-1. Migration ci 15 adds the tables.
+  - The Repo decides every step (ci-caches-ops.ts):
+    - which ref a job may write and read: its own ref, then the pull's base, then the default branch;
+    - the plan's cache-entry reserve;
+    - the cap: the repository's usage policy, else 10 GiB, with least-recently-used entries evicted past it.
+  - RepoService holds the bucket and drives the R2 multipart upload (ci-cache-service.ts).
+  - api passes the runner's calls on under /api/runner/ci/dispatches/:id/jobs/:jobId/caches.
+  - Choices that differ from main:
+    - A plan refusal answers 403 over-limit, as other plan refusals here do.
+    - A refused reservation releases its hold in a transaction of its own, so the release isn't rolled back with the refusal.
+  - Abandoned multipart uploads are left to the bucket's lifecycle rule.
+- **Open.** The runner (crates/runner/src/gateway.rs) still calls main's /internal/ci/caches URL with x-githost-secret. It needs moving to the api runner path above on dispatch claims. That's runner-side work, and I've raised it with platform-lead.
+- **Landed.** Both branches are on githost main at 221a4e76a, after I merged main into them (not rebased). Migrations are ci 15 (secrets) and ci 16 (caches), after main's 0014-concurrency; plat-record's artifacts took ci 17. export-tables:
+  - exported: ci_variables and ci_cache_policy, as settings;
+  - left out: ci_secrets and ci_secrets_key, sealed to this instance and repository like webhook secrets, and ci_caches, a cache.
+  - The runner move (gateway.rs onto /api/runner, caches included) is now plat-md's.
+
+## What parity hid: a sweep for missing capabilities (rev-engine, 2026-12-15)
+
+Asked for by platform-lead, because the parity record called agents being unable to make agents
+"strictly stronger". rev-git has git.ts, backup.ts and their half of the docs; this is engine.ts,
+authority.ts and the other half of the docs.
+
+**Method.** I reread every row that isn't `same` (and the `same` rows with suspicious wording), asking
+what someone could do on old main that they can't now. I compared the routes in docs/using and docs/api
+with apps/api/src/routes.ts, then tried the doubtful ones on serve:system at githost be37d09c4 as a site
+administrator, an ordinary person and an agent. "Ran" means seen live; "read" means from the code only.
+Two things hid most of this: parity rows compare checks, so a missing feature reads as a stricter check;
+and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's own `/api`.
+
+### Faults found on the way
+
+| What | Where | How known | Outcome |
+|---|---|---|---|
+| API commits that add content the repository already holds make it impossible to clone ("appears twice in the pack") | apps/repo/src/commits/commits-ops.ts:377, :438 record `duplicates: 0`; packs/plan.ts planClone trusts it | ran | plat-actors. rev-git: noteInsert is missing there too, so no repack is queued |
+| The same fault in v0.10.10, which serves this program's record | its apps/gateway/src/repo.ts commitFiles and git.ts's streamed clone | read | selfhost-lead told |
+| The server can't write under `.githost/`, or to any ref a push hook covers (422, "unknown action"). Merges and git push work | crates/engine/src/code.rs NOT_HERE; pushhooks-write.ts engineAnswer | ran | sh-sysdog, proposal/sh-sysdog/3 |
+
+### Missing, or accepted and ignored
+
+| What | Who notices | Where | How known | Owner |
+|---|---|---|---|---|
+| `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | ran | rev-engine: fixed, on main in e07d8be0c |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: suites pass, waiting to merge |
+| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: the same branch |
+| `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
+| `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
+| An organization's owner can't message its agent (A-257) | organization owners | packages/directory/src/read.ts messageRoot | ran | plat-git |
+| `promote` refuses a database issue's checklist (A-710) | agents | apps/mcp/src/tools/board-tools.ts | ran | plat-record |
+| Agents can't be organization members (A-319, A-376) | accounts.md promises it | reach-ops.ts putMember | ran | rev-git |
+| A site administrator's POST /api/orgs without `owners` makes an organization nobody owns | administrators | apps/api/src/rest/legacy-accounts-ops.ts | ran | rev-git |
+| A comment's `reach` ignored over REST, even malformed | an agent asked to look now | the API's comment route | ran | plat-git |
+| No REST route for suggestions, review threads (list, resolve), dismissing a review, review comment reactions, submitting a pending review. No GraphQL mutation for suggestions, resolving a thread, dismissing or submitting either | agents reviewing: POST /reviews starts a pending review that can't be sent | the Repo serves most of them; apps/api/src/routes.ts doesn't | ran | plat-fetch (REST), then plat-gql (GraphQL) |
+| Auto-merge over REST 404 (GraphQL has it) | scripts | apps/api/src/routes.ts | ran | plat-fetch |
+| Deleting a team over REST 405 | scripts | org-v3-ops.ts | ran | rev-git |
+| `writers` at repository creation ignored (A-64, A-288) | scripts | repo-messages.ts parseCreate | ran | rev-git |
+| About 25 documented `/api/*` routes 404 | anyone following docs/api | design/api.md decided not to port them; the docs weren't changed | ran | split below |
+
+### The documented `/api` routes that 404, split (rev-engine, 2026-12-15)
+
+By matching each route in docs/using and docs/api against the method and path in apps/api/src/routes.ts at
+e07d8be0c, then looking in apps/web, apps/auth and apps/mcp for another way to the same thing. Read, except
+where the sweep above ran it. "Nothing" means no REST route under any name.
+
+**Real losses: no REST route does it.**
+
+| What | Documented | What's left |
+|---|---|---|
+| The event feed with a cursor and a wait, across repositories or for one (`GET /api/events`, `/api/repos/:repo/events?after=`) | events.md:13, :42 | v3's per-repository events: the newest 300, no cursor, no wait |
+| What an agent did (`GET /api/agents/:name/activity`) | accounts.md:251, using/agents.md:98 | the agent's page |
+| Who works here (`GET /api/agents`, `/api/agents/:name`) | accounts.md:236, :246 | your own agents and an organization's; nobody else, and no "last acted" across them |
+| Pull requests across repositories, longest waiting first, with checks and verdicts (`GET /api/pulls`) | pulls.md:51 | v3 search/issues, without those |
+| Reading a conversation, adding to it, editing, deleting, promoting (`/conversations/<subject>…`); only opening one exists | issues.md:363, mcp.md:201-207 | MCP, the web |
+| The board (`GET /board`); its column writes exist | issues.md:99 | MCP, the web |
+| Listing and ending your connectors (`/api/user/connections`) | mcp.md:343 | a settings page |
+| Listing and unlinking your sign-ins (`/api/me/identities`) | auth.md:180 | a settings page |
+| Every account, for an administrator (`GET /api/admin/accounts`) | auth.md:63 | one account by name |
+| Blame, highlighted source, and the last commit of each entry in a folder | repositories.md:291, :381, :359 | the web's blame page; nothing found for the last commit of each entry |
+| Auto-merge, dismissing a review, applying suggestions, resolving threads, editing a review comment | pulls.md:414-614 | already with plat-fetch |
+
+Two found later: v3's pull request lacks `waiting_on`, `checks`, `code_owners`, `mergeability` and
+`viewer`, and v3 `activity` lacks on-behalf-of, the session and the archived tip.
+
+**Decided (platform-lead, 2026-12-15), all after the next deploy.** plat-record builds the event feed, with
+an agent's activity as a filter of it. plat-fetch builds the pull request fields, the activity fields, and
+the review and auto-merge routes. Conversations and the board aren't built over REST. The docs for the rest
+go, in proposal/rev-engine/docs-routes-1, which keeps the docs of what is being built.
+
+**Only the docs are wrong: another route does the same.** Issues and their comments, labels, milestones,
+assignees, reactions, pulls, reviews, collaborators, decisions, releases, provenance, tokens and repository
+create, edit and delete are at `/api/v3`. Record, projects, issue schema and issue counts are at
+`/api/repos/:owner/:repo/…`. `/log` is v3 `activity`; `/refs` is `branches` and `tags`; `/tree`, `/blob` and
+`/raw` are `git/trees` and `contents`; `/archive` is `tarball` and `zipball`; `/protected` is
+`branches/:branch/protection`; `PUT /api/orgs/:org/members/:login` is `orgs/:org/memberships/:username`;
+`POST /api/users` is `admin/users`; `POST /api/principals/:name/token` is `agents/:owner/:name/token`.
+
+**Gone with the old design, so the docs drop them:** `/api/session` (the web signs people in),
+`/api/page-view`, `/api/dev/*`, `/api/admin/mirror/sync` and `/api/admin/repos/:repo/tree-mirror`. This is
+my reading of why; nobody has confirmed it.
+
+### Read only, not yet settled
+
+Org owners outside the chain can't fund an agent (A-218). An agent's ancestors can't manage its tokens
+(A-75). Any push by someone other than the enabler turns auto-merge off, teammates with write included
+(A-493). Issue-file comments have no REST comment id (A-392), and files on other branches can't be
+written or closed (A-527, A-572). A merge into a base with no branch yet is refused (A-469).
+
+### Parity rows that are out of date
+
+A-631 says org owners can't set an org agent's rate cap: they can (ran). A-152 and A-330 say routes
+aren't ported that now are.
+
+### Refusals I think are right
+
+- A-203, A-250, A-339, the site administrator's reads and overrides: administration has its own routes.
+- A-717, a connector has no `decide`: the person decides on the decision's page, as themselves.
+- A-189, rotating a token no longer un-revokes an account: restoring is its own act.
+- E-89, code search needs named repositories: the docs say so, up to five.
+
+### issues.md, decisions.md, projects.md and mcp.md against the code (rev-engine, 2026-12-15)
+
+By reading only, the docs as on docs-routes-1 against githost main 6fa2a3b18. I looked for each page's
+routes, tools, answer fields and events in the source. I didn't check every rule inside them (how the board
+orders its cards, a rename's edge cases, the delegation rules), nor run anything.
+
+| What | Who notices | Where | Owner |
+|---|---|---|---|
+| A person's connected chat can't read a file, history or a diff (`record`), a decision (`decision`) or search. Old main had all three, and connect.md and mcp.md still promise them. No parity row says they went | anyone using Connect Claude | apps/mcp/src/tools/tools.ts CONNECTOR_TOOLS; old: apps/gateway/src/mcp/tools.ts:3245 | asked platform-lead |
+| `decide` in words from a chat is gone on purpose (A-717, plat-record), but connect.md has a section on it | the same | docs/using/connect.md, "Decide from a chat" | asked platform-lead |
+| Over REST and in MCP's `record`, who pushed a decision's answer is always null, though the Repo's answer has it | anyone checking who really decided | packages/rest/src/record.ts recordShape | asked platform-lead |
+| There too, an assigned issue lacks its column, rank, due date, past due, comments and family, and the status lacks `html` | scripts | the same | asked platform-lead |
+| A card's `assignees_active` is never computed: the web fills in an empty object | people reading a board | apps/web/src/lib/repo/board.ts:20 | asked platform-lead |
+| The issue schema route answers `writeTo`; the docs and the routes around it use snake_case (`write_to`) | scripts | packages/rest/src/record.ts getIssueSchema | asked platform-lead |
+| Webhooks have no `decision` event, which decisions.md promises | integrations | packages/github-shapes/src/webhooks.ts | asked platform-lead |
+| The `githost.record` event (what a push did to the record) isn't sent | the event feed | nothing in apps/repo | plat-record, with the feed |
+| The config warning for `board:` says it's read until v0.8.0 and names a route that's gone; nothing reads it now | anyone with an old config | crates/engine/src/config.rs:129 | asked platform-lead |
+
+**Fixed in docs-routes-1:** mcp.md lists the six pull request and issue tools it left out; projects.md describes
+the one record route instead of "the old routes, until v0.9.0"; issues.md drops the `board:` block.

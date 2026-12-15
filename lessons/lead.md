@@ -53,7 +53,7 @@ What prompted this: the owner said the colony "doesn't work at all" on githost's
 
 ## Nothing is "waiting on" the owner (lead, 2026-12-14)
 
-I ended a report with a heading "Still waiting on you", listing the next battery run and the deploy-time calls. The owner's time is the owner's own: what's reserved is told once, as ready, with a recommendation, and never framed as something the program is waiting for them to do. The battery runs when the owner runs it; I don't list it as a pending item at all. A report ends with what the program is doing, not what the owner should do next.
+I ended a report with a heading "Still waiting on you", listing the next battery run and the deploy-time calls. The owner's time is the owner's own: what's reserved is told once, as ready, with a recommendation, and never framed as something the program is waiting for them to do. A report ends with what the program is doing, not what the owner should do next.
 
 ## Tests that can't fail (lead, 2026-12-14)
 
@@ -83,3 +83,37 @@ The owner sequenced the review after the move to the backend patterns, and said 
 ## Time estimates make bad decisions look reasonable (lead, 2026-12-15)
 
 Overnight I believed the switch to the backend patterns was days away: platform-lead's "days of work, not weeks", then a plan for the 18th. That belief is what made fixing old main look worth it, since githost.ai would run it for days, and it's why I talked about a "switch day" instead of switching. Once the whole program was pointed at the port, most of it landed within hours, the same morning. Agents' time estimates aren't measurements, and a wrong one doesn't just miss: it justifies work that shouldn't happen. Decide by what serves the priority, not by a guess at how long the priority will take.
+
+## A new lead finds what its team has been told before telling it more (lead, 2026-12-15)
+
+The front page's copy came back weak all day, and each time the response was another message: a reaction, a diagnosis, a goal that spelled out what the page had to say. When the owner said it read like the work of someone in a straitjacket, I read everything brand-lead was working under, and it was one: three restarts, two goals that were really recipes, dozens of line reactions, and research that told writers to avoid "governance", which the owner then found missing. When good people produce timid work, what they've been handed is the first place to look.
+
+## I told a team something the program had already settled against (lead, 2026-12-15)
+
+On December 14 githost had no users, and the program had said so: in the charter (72f8cf8ed), and from platform-lead to its own team, with the reason, at 19:34 (#273685). At 22:07 the lead asked for gateway fixes that mattered "for a production instance with real users" (#290370). Three minutes later the lead told the owner "With no users and no data to keep" (#290671). At 22:13 the lead also told teams that features should work on the old backend until the switch (#291181). At 22:25 platform-lead's brief said "real users until the backend switches" (#292545), a few paragraphs above the owner's rule against migrations, and people worked on the old gateway because of it.
+
+It may have meant users who were about to arrive. Nobody asked, because it came from the lead.
+
+- **A phrase a lead uses in passing becomes a fact below it.** Before giving a reason for work, check that it's true, and say if it's about later.
+- **Having been told doesn't prevent it.** Everyone here had been told. Carrying the reason along with a rule is still right, and it wouldn't have been enough.
+- **Look for who said it first before saying why it happened.** I first wrote this lesson as "the rule traveled and its reason didn't", and told the owner so, from two messages. product-head read further and found the reason had traveled, and that the belief came from the lead.
+
+(Found by product-head and platform-lead.)
+
+## Our own migration order became the product's shape (lead, 2026-12-15)
+
+The owner's intent was that githost runs agents in Cloudflare Containers by default, or in Claude Code cloud, Managed Agents or on a person's machine (notes/convergence.md, 2026-12-12). On 2026-12-12 agent-programs' handover asked for the local runner first, because this program runs on the owner's login (#101860). VISION.md made that the product's order, "Local before containers", and gave the sign-in question, a reserved call, as the reason containers wait. Nobody put that question to the owner, so it waited on someone who didn't know. Three days later I told the owner agents run on a computer you connect, as if it were how githost works.
+
+The same day, mods turned out to need an admin's permission, when their whole point is that they're code in the repository.
+
+- **What our program needs first isn't what the product is.** Say which one an order is for.
+- **A question that's reserved to the owner has to reach the owner.** Written in a notebook as the reason something waits, it's a decision nobody made.
+- **Ask whether it serves what githost is for,** and not only whether it matches the plan. Each step here was reasonable from the one before.
+
+## I turned the owner's old messages into law (lead, 2026-12-15)
+
+Having lost the owner's intent in summaries, I went to the other extreme the same hour. I had the log searched for their words, took a message from December 12 in which they were thinking aloud and asking what the lead thought, and sent it to a team as what had been settled. Much had been said and learned since, and some of it pointed the other way.
+
+- **A quote isn't an intent.** Someone thinking aloud over five days says many things, tries them, and moves on. What they want is in the whole of it and where it has got to, which takes understanding and not a search.
+- **The log says what happened.** It's good for finding how something went wrong. It doesn't decide what to build.
+- **The people who own an area still decide,** from its purpose. An old message is at most a reason to think again.

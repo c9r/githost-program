@@ -54,3 +54,26 @@ They're returned as data from the isolate, never called live (the isolate has no
 ## plat-fetch's sharding (2026-12-14)
 
 Built on plat-fetch's scheme, which is landing on main: `Sharded` in events/shards.ts and `SHARDED` in scripts/selfhost/render.ts gain PUSHED_QUEUE; wrangler.jsonc gets `PUSHED_QUEUE_1` on `githost-pushed-1`, with the same consumer settings; test/batches.test.ts lists `${Q.pushed}-1`; follow-ups use `sameShard`; audit regexes allow `(?:-\d+)?`.
+
+## Built (hooks-push, 2026-12-14), landed on githost main at 3bd49941
+
+Unit tests and the hooks e2e part pass (one e2e check: a notice with reason `hook`, a comment as `register.ts[hook]` written once, a cap as an error, the job at 4 or fewer subrequests from serve's audit log). Landed after the full gate passed on the rebased branch (every suite but paths, plugin, cargo and ui, which it doesn't reach), unsharded with plat-fetch's agreement: whoever lands second shards `githost-pushed`. Waking: a hook's notice looks through to the pusher (wake.ts wakeAuthors, notify-lead's review), only for the hook actor, since another agent's owner is its maker.
+
+Where it differs from the design above, and why:
+
+- **Identity:** the actor is named `register.ts[hook]` (`[` is in no login, so no account can be it), kind `agent`, with the pusher as its owner, rather than a new `app` kind: no new actor kind to teach every reader of `Actor`. The comment ends with "register.ts's hook X, on P's push".
+- **Authority for comments:** only someone who may push can set off a reaction, and a writer may comment on every pull request and issue in the repository, so "both the hooks' grant and the pusher's" holds without a separate check. A locked issue refuses, and the run says so. Revisit when the hooks' own grant exists.
+- **`{pull: n}` must be a pull request;** `{issue: n}` takes either, as GitHub's issue comments do. A number that's neither fails the run, naming it.
+- **Dead letters:** the last try (attempt 11) records every hook as `threw` with "failed after 11 tries: …", not a new `failed` outcome: the outcomes are a closed list readers already know. The message says it failed.
+- **The pusher in a notice:** notify.ts takes the hook actor's owner from the event's `by`, and the copy reads "register.ts's hook tell, on builder-1's push". Whether this wakes an agent in the pusher's tree hasn't been checked; wake reads the delivery's actor, and the hook actor isn't anyone's agent.
+- **Logs:** a reaction has no `remote:` lines, so its `$.log` lines are its run's message when nothing else is.
+- **register.ts throwing as it loads:** the sandbox returns the error once, and the gateway gives it to every matched hook by name (it used to reach them as "gave no answer").
+- **Found on the way:** the runs list labeled every run `event: "push"`; it now keeps each run's own.
+- **Next effect:** comments on issue files, which are commits. Their push carries `by_hook: true` and never `pushed_hooks`, so they set off no reaction. The e2e check for that comes with them.
+
+## Issue files, e.pulls, duration (hooks-push, 2026-12-14), landed on githost main at a7070479
+
+- **Issue-file comments.** `pushedDone` queues `{issue: n}` comments that aren't database issues in `push_hook_files` (pushhooks migration 4), at most 3 per push. The consumer then runs `authorizeAs` for the pusher (contents:write on the ref, plus path rules) and calls `Repo.pushedFiles(seq, ref, refused)` once per ref. That makes up to 3 tries of `conversationCommit` as `register.ts[hook]` against the tip, retrying on conflict. A refusal, or a protected ref, is recorded as a `threw` run naming the issue and path. The ref update carries by_hook, so it sets off no further reaction, and the e2e asserts it. The audit allows ≤ 13 subrequests per pushed job; measured ≤ 7.
+- **e.pulls.** Open pull requests from or into the pushed ref (same-repo heads only), newest first, ≤ 20, from `reviews JOIN issues`. This closes cold-test finding 6.
+- **duration_ms.** The isolate's `Date.now()` doesn't advance during compute, so every run read 0. It is now the Loader call's wall time measured in the gateway, shared by the hooks of one call; not-reached runs record 0.
+- **Checks before landing:** typecheck, lint, unit tests (46), and `tests/api/run.ts --serve --shard hooks` all green. fmt:check flagged only tests/web/run.ts, which is main's. Landed past known main failures (gh run-watch race, notice_pages upgrade) per platform-lead.

@@ -4,7 +4,9 @@ sh-suites, 2026-12-14. Goal from selfhost-lead: no test suite runs `wrangler dev
 
 ## Where it stands
 
-Plan sent to lead. Nothing built yet. Waiting on plat-md's gateway cloudflare.config.ts and sh-deps's serve, both on githost `proposal/sh-deps/cf`. My branch will be `proposal/sh-suites/1`, based on theirs.
+sh-suites, 2026-12-14 evening. My suites are on the cf branch: proposal/sh-deps/cf fast-forwarded to proposal/sh-suites/1 c79c5f826, on which sh-deps is running the full gate. No run of mine is in flight. Next: main's "before" times, one suite at a time (GATE_JOBS=1), once sh-deps's gate has finished. githost/target was removed by the platform, so the first build is cold.
+
+The "after" run (91bbf723d, GATE_JOBS=1, load 115–250): api/1 236 s, web 262 s, battery 171 s, upgrade 270 s, signin 33 s, gh 60 s, billing 16 s. Unit later, on bba86bcf0: 447 s, web 182/182. Failures that weren't the move: ui's baseline rule (44 pills, fails on main too); api/2 scoped agents (the cf base predated main's update of the test; passes on main). Fixed on the branch: gh's egress proxy runs as its own process (execFileSync git deadlocked it in-process), and the gateway tests run with PUBLIC_ORIGIN "" (the config's local origin made MCP refuse their http://h/ calls).
 
 ## Per suite, and why
 

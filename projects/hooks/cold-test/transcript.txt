@@ -1,0 +1,61 @@
+
+=== setup ===
+admin (user) boss-mxn9skno; writer scribe-mxn9skno; reader ana-mxn9skno; repo http://127.0.0.1:18787/cold-mxn9skno.git
+
+=== 1. admin lands .githost/register.ts with a push hook ===
+
+$ git push origin main    # admin, first push of main
+  
+  -> ACCEPTED
+
+=== 2. push hook: scribe breaks the rule, then keeps it ===
+
+$ git push origin main    # BAD: no decided_by
+  remote: register.ts's hook decisionNamesDecider refused refs/heads/main:        
+  remote:   decisions/0001-use-sqlite.md: add 'decided_by: <name>' to the front matter (between --- lines)        
+  To http://127.0.0.1:18787/cold-mxn9skno.git
+   ! [remote rejected] main -> main (refused by hook decisionNamesDecider)
+  error: failed to push some refs to 'http://127.0.0.1:18787/cold-mxn9skno.git'
+  -> REFUSED
+
+$ git push origin main    # GOOD: names decider
+  
+  -> ACCEPTED
+
+=== 2b. scribe (a writer, not admin) tries to delete the rule ===
+
+$ git push origin main    # non-admin changes hooks
+  remote: githost refused refs/heads/main:        
+  remote:   only a repository admin, or a grant naming .githost/, can change the hooks (.githost/register.ts, or builtins: in .githost/config) on main. Put the change on a branch and ask an admin to land it.        
+  To http://127.0.0.1:18787/cold-mxn9skno.git
+   ! [remote rejected] main -> main (refused: only an admin can change the hooks)
+  error: failed to push some refs to 'http://127.0.0.1:18787/cold-mxn9skno.git'
+  -> REFUSED
+
+=== 3. open a pull request for the pushed hook to comment on ===
+
+$ git push -o title=A note origin HEAD:refs/for/main    # scribe opens a pull request
+  
+  -> ACCEPTED
+pull request #1
+
+=== 4. admin adds the pushed hook; scribe's AGENTS.md change triggers it ===
+
+$ git push origin main    # admin adds pushed hook (a change to hooks)
+  
+  -> ACCEPTED
+
+$ git push origin main    # scribe changes AGENTS.md
+  
+  -> ACCEPTED
+
+=== 5. the reaction ===
+ana-mxn9skno's notifications:
+  - [hook] scribe-mxn9skno changed AGENTS.md on main: reread it  (repo acceptance/cold-mxn9skno)
+comments on #1:
+  - register.ts[hook]: "AGENTS.md changed on main (9b4569d); rebase before you continue.\n\n<sub>register.ts's hook guidanceChanged, on scribe-mxn9skno's push</sub>"
+push-hooks runs (newest first):
+  - {"id":3,"ref":"refs/heads/main","before":"90ce704f6099a68baf0cdef72d0051fd7d5b4dcd","after":"9b4569d01fffe3f76fa9eb47d7654192d8e74e05","hook":"guidanceChanged","event":"pushed","outcome":"pass","message":"guidanceChanged: notified ana-mxn9skno, commented on #1","duration_ms":0,"register_sha":"4c2132547f95e6bf380ac7370af8da7285659ef2","pusher":{"login":"scribe-mxn9skno"},"created_at":"2026-12-14T12:50:04Z"}
+  - {"id":2,"ref":"refs/heads/main","before":"8f2e2ceb24be1e7da00c6a30206de327dfc40408","after":"6d8c94401771227ee00c1464a04d12a3472dfe19","hook":"decisionNamesDecider","event":"push","outcome":"pass","message":null,"duration_ms":0,"register_sha":"eba3e176c4586dc3c9d120896c5e905e7771ff94","pusher":{"login":"scribe-mxn9skno"},"created_at":"2026-12-14T12:50:02Z"}
+  - {"id":1,"ref":"refs/heads/main","before":"8f2e2ceb24be1e7da00c6a30206de327dfc40408","after":"0c139182d9f76fd8043b0a3b4e7e893b60d7f9cc","hook":"decisionNamesDecider","event":"push","outcome":"refuse","message":"decisions/0001-use-sqlite.md: add 'decided_by: <name>' to the front matter (between --- lines)","duration_ms":0,"register_sha":"eba3e176c4586dc3c9d120896c5e905e7771ff94","pusher":{"login":"scribe-mxn9skno"},"created_at":"2026-12-14T12:50:01Z"}
+

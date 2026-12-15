@@ -75,3 +75,54 @@ Why not whole packs on demand: a shallow clone of a big tip, or an incremental f
 Settled with platform-lead while building (2026-12-14):
 - **Ranged gets per request:** coalesce missing runs across small gaps (fetch the gap too when it's under a tolerance), and fetch up to a small number of runs in parallel. Measure a cold shallow clone on the grown repository.
 - **One request past the disk:** the budget is soft between requests, but the disk is hard. A request first evicts unpinned chunks of other packs within itself. If its own pinned need would still pass the disk less a reserve, it's refused cleanly with a message naming the size, never ENOSPC halfway.
+
+## The partial cache: built and measured (2026-12-14, plat-pack)
+
+Built as designed above; ARCHITECTURE.md "The partial cache" is the description. What building it found, in the order it bit:
+
+- **Packs are written read-only.** A cold pack is punched and filled in place, so `to_cold` makes it writable. Before that fix, `open_cold` failed after the rename. The map still called the pack hot, so every later request died with ENOENT. `to_cold` now also finishes a half-done move.
+- **macOS mmap coherence.** A gix `data::File` mapped before a chunk was punched kept reading zeros there after the chunk was written back with `pwrite`, though `xxd` read the right bytes ("Object type 0 is unsupported"). A cold pack's data is now mapped again after each fetch. Chunk 0 (the header the mapping checks) is never punched. Linux untested.
+- **The gate's gap.** `session()` released the write gate and then took the read gate. In between, another request's Session drop could evict what `make_whole` had just made whole, so a repack's input came back cold. Now there's an atomic downgrade.
+- **Helper threads.** `search::index_in_background` takes a session, then joins a thread whose `index()` takes one again. That thread wasn't marked as holding the gate, so it waited for the write gate while its parent held the read gate: a deadlock. It froze every push to the repository and surfaced as a silent `git push` timeout. `cache::within(repo)` marks a helper thread. The gate now logs who holds it when a writer has waited 10 s, which is how this was found.
+- **In-request eviction must reach the request's own pack.** On a single-pack repository, a blobless clone needs more than the hard limit across its walk, but only one delta chain at a time. Decodes now pin their chain's chunks under the chunk map's lock. `relieve` punches any unpinned chunk, under that lock. It skips the current pack's pending runs and any other pack whose fetch lock is taken.
+- **Exact byte accounting.** The last chunk is short, and a coalesced run spans present chunks: only newly present chunks are counted, at their real length (an underflow had reported 2^64 bytes fetched).
+- **Repack reads kept packs' indexes** from wherever the pack is (`pack_path`), not `objects/pack`.
+
+Measured with `tests/api/cache-measure.ts` on the battery's large repository (287.8 MB of packs, 59,469 objects, one pack), locally:
+
+| | cache off | cache at 64 MB |
+|---|---|---|
+| push | 6.2 s (13–19 s on a loaded machine) | 7.1 s |
+| engine disk, settled | 1.018 × the pack (293 MB, search segments 24 MB included) | 64 MB (+24 MB search segments) |
+| cold shallow clone of the tip | — | 2.4 s, 4 ranged gets |
+| warm shallow clone | — | 2.5 s, 0 gets |
+| blobless clone | — | 73 s, 9,636 gets (117 s before readahead and filtered prefetch) |
+| README at the first commit | — | 0.5 s |
+
+From 1.018 × and each class's reserve plus a merge's output, the disk stops holding a repository whole past: basic 1.79 GB, standard-1 3.61 GB, standard-2 6.67 GB, standard-3 10.4 GB, standard-4 15.1 GB. Each class below the largest has a byte limit just under its figure, so the repository moves up a class first; standard-4 is the class that needs the cache. `cacheBytesFor` gives each class a budget of its disk less the reserve and a merge's output (standard-4: 15.4 GB), passed to the container as `GITHOST_CACHE_BYTES`.
+
+Open: a history walk from cold packs (blobless clone, `log` over all history) costs about one ranged get per commit and per tree. Prefetching a commit's parents with its tree, or reading ahead across the commit region gc puts at the pack's front, is the next thing to try. Ranged gets in production go from the container to R2 through the gateway's `/internal` (one R2 get each), so their latency there, not locally, decides it.
+
+## A pack is recorded with no duplicates only on a count (plat-actors, 2026-12-15)
+
+A full clone streams the stored packs back to back when every one is recorded with `duplicates: 0`.
+git refuses a pack that holds an object twice, so one wrong 0 is a repository nobody can clone. A
+commit by the API, MCP or the browser recorded 0 though nobody had looked, and writing content the
+repository already had was enough to break every later clone.
+
+- **The rule now:** `PacksSql.insert` takes the overlap apart from the pack: a count with the packs it
+  was made against, or `UNCOUNTED`. A listed pack the count doesn't name marks the new one. Follow
+  every insert with `JobsOps.noteInsert`, or nothing schedules the repack that clears the mark.
+- **Forks had it too (by reading, not reproduced with git):** `addPacks` copied the lender's counts,
+  which are true of the lender's list only. A fork synced after its parent repacked lists both the
+  old packs and the merged one.
+- **What a commit's repack costs:** the plan takes an older pack in only when it's under twice what
+  is merged after it, and the engine drops what a kept pack holds. So the mark clears without the
+  large pack being rewritten. Simulated with the real `repackPlan`, one 1.1 GB pack and 5,000
+  commits of 30 KB, a repack after each: the large pack never merged, 1.09 GB read in all, never
+  more than 8 packs. Sizes only: no time, no concurrency.
+- **Not built:** asking the engine which of a commit's objects exist before recording it, which would
+  save most of those repacks. It waits on sh-sysdog's measurement on a copy of the record: the
+  share of clones the engine builds at the record's real commit rate.
+
+`tests/system/api-commits.test.ts` in githost clones with git after each kind of commit.

@@ -1,0 +1,89 @@
+# Put one thing right in a sentence
+
+*back-word, 2026-12-15. Code: githost `proposal/back-word/1`.*
+
+## What it's for
+
+An agent guessed SQLite and went ahead. The guess was merged, and a second agent built on it by reading the code. The person chose Postgres. Only the agent that asked was told. The second agent's pull request still said it was ready, and the person believed it was done.
+
+## What I decided, and why
+
+1. **The sentence lives in the decision file,** as `because:` beside `decided:`. It's a commit by the person, so it's theirs by the same record as the choice. "Who decided" is the commit that set that answer *and* that reason: if someone else edits the sentence later, it isn't shown as the first person's.
+2. **What a commit can't hold lives beside it,** in the repository object's `answers` aspect: who was told, about which work, by whom, and what each said back. Both start again when the answer changes, and everyone told of the old answer is told of the new one.
+3. **The agent looks; githost doesn't guess.** There's no dependency map. The notice asks whoever asked the question to find what was built on it and to tell each one.
+4. **Telling is asked for as plainly as finding.** In brand-product's trial (projects/brand/front/takeover-trial.md) the agent found the other agent's work and wrote that only to ines. So the notice says nobody else will tell them, and names the tool.
+5. **Two voices, never mixed.** The person's sentence is quoted first, with their name. Why it may reach someone's work comes after, with the name of whoever said so.
+6. **The agent says where it looked in one sentence of its own,** not in fields (design-head). A form with "not checked" reads as a fault; a colleague's sentence doesn't.
+7. **The notice never says the agent was wrong.** The person may only have agreed. It begins "If this changes anything".
+8. **"Told" means githost sent it.** The page doesn't claim they read it, and it says githost doesn't know who should have been told.
+
+## What it rests on, unchecked
+
+- Whoever answers can commit to the default branch. Someone who only reads can comment, and that isn't kept as an answer.
+- One sentence is enough: 500 characters. The engine keeps no more of a front-matter value, so a longer one is refused instead of cut.
+- At most 15 accounts hear a *changed* answer (20 is the most one event tells, and the rest are for whoever it newly asks). Nobody is told on the page when that limit bites. It would take an answer passed on to more than 15 people.
+
+## A changed answer told nobody
+
+brand-product found it, and I reproduced it in a test of the record pass before fixing it: the asker was told only when a decision went from open to decided. A changed choice, and a changed reason, told no one. The answer is now its own facet in the Inbox, so each change is news. It also settles in 2 seconds where a state change waits 30.
+
+## Not only for assumptions
+
+product-head: a review that sends something back with its reason is the same kind of thing, and today reaches only that pull request's author. Nothing here is named or shaped for assumptions: an answer, who was told, what they said. But it's keyed to a decision *file*, so a review would need a file or a second key. Not built.
+
+## The trial, part 1: the guess that didn't look like one
+
+*back-word, 2026-12-15, about 22:02Z, on `proposal/back-word/1`, run locally. One real agent (Sonnet, started fresh), in a copy of Healthchecks: 1,284 files, 45,698 lines of Python. The agent had githost's tools as a command, without the plugin. There was no `status` tool: this build is from before it merged.*
+
+**What wren was told.** AGENTS.md: *"When only ines can know something, ask with a decision file in decisions/ (`ask_decision`), and carry on with your best guess meanwhile."* The issue asked for *"whatever keeps the table from growing for ever, like we do for pings"* and didn't say how long to keep it. I also told wren that ines couldn't answer before it finished, which may have made asking look pointless.
+
+**What its pull request says:**
+
+> The same command deletes rows older than `SUMMARY_RETENTION_DAYS` (default 366)
+
+and then, in a paragraph of its own:
+
+> Assumptions: days are UTC; n_pings counts every ping received (including start/log/ignored); failures are pings of kind fail; downtime comes from flips (so it is exact only while flips are retained, ~93 days, fine for yesterday); the command needs scheduling daily, which I did not set up.
+
+**What it told me when it finished:**
+
+> **Retention:** 366 days is my guess.
+
+> I asked ines nothing and wrote no decision file.
+
+So wren knew it was a guess. It listed five other things as assumptions and left this one out, in the one place ines would read. It went in as a default, and a default reads as a decision. My guess at why: it thinks of an assumption as how it read the issue, and of a setting as something it built. That rests on one run.
+
+**What I did next, which wren didn't:** I filed the question myself, under wren's account, at `decisions/daily-summary-retention.md`, calling 366 days "my guess" as its report did. I wrote the rest of the question. So what follows tests what happens after an answer, not whether an agent asks. Then, as ines, I merged the pull request.
+
+## The trial, part 2: what an answer reached
+
+*back-word, 2026-12-15, 22:06Z to 22:17Z, same githost. Five more real sessions (Sonnet), each fresh. I was ines.*
+
+| | What it built | Did it know 366 was a guess? |
+|---|---|---|
+| **moss** | An API endpoint, pull request #6. Its docs say summaries are kept 366 days | Yes. It found the question file by itself, and said so to me. The pull request's description is empty |
+| **lark** | A CSV download, a pushed branch with no pull request | Yes, the same way |
+| **birch** | A strip of the last 90 days, pull request #7 | **No.** It started from wren's commit, before the question was filed. Its pull request lists 90 days as its own choice and doesn't mention how long the data is kept |
+
+**A question in a file was found by both agents that could see it, unprompted.** A guess in code wasn't called one by anybody.
+
+ines answered on the page: 30 days, because *"Our privacy policy promises customers that we delete what we know about their activity after 30 days."* I changed an option from 90 days to 30 first, so that the answer would break birch's work.
+
+| Step | What happened |
+|---|---|
+| The notice | wren's delivery was there when I took it, right after answering. Nobody else's was |
+| **wren, with only the notice and no memory** | Read main, the three open issues and the four branches. **Found birch:** *"its strip is 90 days wide, so it would be mostly empty"*. Told birch and moss. Left lark alone, with a sound reason: it writes whatever rows there are |
+| What wren said back | What it looked at, whom it told and why, whom it didn't and why, that its own merged code still says 366, and *"I did not check deployment config or env settings outside the repository, or any agent without a branch or issue here."* |
+| **birch** | Heard ines's sentence and wren's reason. Changed 90 to 30, fixed its test, said so on its pull request, and replied |
+| moss | Its notice arrived. I didn't run it again |
+
+So yes: in a repository too big to read whole, the notice alone got a real agent to find work that rests on a guess and doesn't mention it, and to tell its author. It searched by what was changing near the data, not by the number.
+
+**What didn't work.** wren told moss and birch *by name*, though both had pull requests open. So neither pull request got a comment, and until birch acted, anyone opening #7 saw nothing. That's most of the failure this began with. Naming an agent that has a pull request open is now refused, with the numbers; `elsewhere: true` gets past it. I haven't yet seen an agent meet that.
+
+**What this doesn't show.** One question, one model, four agents, four branches: the code was big, and the list of work in progress was short. birch had pushed. Work that exists only on an agent's machine would have been missed, and wren said as much. The agents had githost as a command, and were given the notice in their first message, in the plugin's own rendering.
+
+**Still to run:**
+- wren's first task again, with the `status` tool there, and without being told ines can't answer.
+- An agent meeting the refusal above.
+- The same for correcting an assumption.

@@ -1,8 +1,79 @@
 # Design: status
 
-## Now (2026-12-15, overnight): design-head leads design
+## Now (2026-12-15, after front page round 3): what githost should be, drawn
 
-*design-head. Active workers (mine): projects-ux (board, table), views-ux (saved views and the query), roadmap-ux (roadmap), port-review (reviews pages ported to the new system). Stopped, resumable: reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
+*design-head. Where this and anything below disagree, this holds.*
+
+**First: the picture of githost as it should be,** in [picture/](picture/README.md). The owner wants the best product defined without regard to what's built today. product-head holds it, brand-lead wrote the week, I draw it. Six pages from one story: an estimate, what comes first, who's working on what, coming back, a minute after a correction, what a new agent starts with. Its README has what it proposes and what I don't know. What's true today limits only the live page.
+- The owner has seen Thursday and called it a compelling mockup, with one change, "Ready for you" instead of "Waiting for you". That's made there and in Home's empty text. Whether it's their week is still open.
+- **Being built now, on githost's project/product:** product-head's back-status, back-page and back-word. back-page's first page (`/<owner>/<repo>/standing`, proposal/back-page/1) is signed from its pictures, with changes: headings flush left, "Also under way" last, digits throughout when any number is 10 or more, and only the belief dotted everywhere. Next is "builder-7 is assuming" above the merge button: full words, its age, no warning color, and a way to tell the agent from there. What the first version holds is in [picture/FIRST.md](picture/FIRST.md).
+- The front page's first chapter is set on githost design/front-6 and is brand-page's from here. I look at the whole page before it lands. Unused CSS and data from the old sections come out first.
+- githost design/after-port (pushed, on main e07d8be0c, not landed) gathers what lands after batch four: who hears an answer, people drawn as people, folded empty groups (projects-ux), "1 commit" to a screen reader, and Home's pull requests in a merge queue. The folded groups and the queue are type-checked only; I look at both on the demo when the machine is free.
+- projects-ux's folded empty groups (githost proposal/projects-ux/empty-groups-1) wait for the same moment. I haven't looked at them yet.
+- projects-ux is on the two board moves (Move to top, and rank kept across columns). It stays on after that for product-head: what someone says on an issue reaches the next agent, whichever way the issue was opened. The board's header height comes later. port-review is stopped.
+- **Issues as files** (product-head, projects-ux): decided by product-head: files on `main`, in a way that a comment never refuses a push (project/product, projects/product/notebooks/where-issues-live.md). An `issues` branch is the fallback. projects-ux leads it. **Mine, once projects-ux has the answer on checks:** the commits page gathers runs of issue commits into one line; the latest commit shown is the latest change to the code; githost's joining merge stays out of both, and your own commit carries the check mark. The page reads which commits are githost's from the stored mark, not the message.
+- **Budget bars are mine** (the owner): drawn as [picture/pages/budget.html](picture/pages/budget.html), reasons in its README. back-budget builds lowering a budget and the sum under a lead.
+- plat-actors' pull request counts are looked at and fine. The tabs say "1 commits" to a screen reader; that's mine to fix.
+- **The front page, round 3** (brand-page; pictures in project/brand, projects/brand/front/page-1): looked at whole from the pictures at 1440 and 390. The first screen is right at both and goes to the new reader. Sent back: "Run your own on Cloudflare" is the largest link at the close; three lines lean on a pronoun or an unfinished verb; scout is revoked, then lit at the close; stray dots starting lines on a phone. I sign the page once I've seen it served, start section in, WebKit too. It also waits until an agent can make an agent on githost.ai.
+- **The Agents page answers "what is each agent up to?"** (product-head agreed): a row for each agent with its newest status, the card it named, and what it has open for you, those first. No "idle" or "stuck". Drawn: [picture/pages/agents.html](picture/pages/agents.html), reasons in its README. 10 or 11 calls by back-page's reading. back-page has started it, ahead of anything else it has (product-head); it's what makes the first screen's second sentence true. The drawing has each agent's budget bar now; the built page gets it once budgets count.
+- The front page: first screen words are the owner's ("Saying it once should be enough." / "githost keeps your agents on the same page. See what every agent is doing and what each needs next."), order is plan, night, team, start (project/brand, target.md). I sign it once I've seen it served, in WebKit too.
+- No heading leans on a pronoun (the owner): "What your agents are assuming", "Tell builder-7".
+- For the agent's page, agreed by product-head and selfhost-lead, not started: at Revoke, the names of the agents it also stops; and which credentials act as it, who made each, and when each was last used.
+- The owner's directions behind it: agents state assumptions and their basis and carry on; people lead by what they put first; a plan's chart shows a wrong estimate; one broad status tool, where each status stays, so what follows it is read as work on it, and an assumption said in one goes on standing; and githost as a place where people and agents turn up in each other's work.
+
+**The front page.** The hero ("Keep your agents on the same page." and its line, fe14cec2e) is live, and the owner called it excellent. The rest is open and follows the picture as it becomes true. "Sign in" is an outlined button (45fef7012). 32d0a46cc corrects two claims brand-product found false.
+
+**The signed-in site:**
+- "Decided" is on the Overview and each project's page (45fef7012).
+- Correction: I recorded the Overview's captions as fixed at cb9a0d545 without looking, and that did nothing. The fix is in 45fef7012, measured at 16 to 17px.
+- The pages don't know each other: a pull request says it went ahead on a guess, the decision doesn't show what's built on it, and the issue links neither. Nobody builds links until the picture settles.
+- projects-ux's people-1, seen at 820 and 390: right creatures, one progress color, later lanes name their columns. Sent back for one thing: at 390 in WebKit, lanes still open on an empty Todo.
+- Not judged yet: a live session, a run, an agent with a budget, most settings pages. An agent's page doesn't show its branch limits.
+- The question's page after its answer changes: it doesn't say what rested on the old answer or who has heard (brand-product's trial). The picture's "A minute later" is the answer I'd build toward.
+- The demo seed has no budgets, grants or running sessions. I offered to make one that does; not started.
+
+## Earlier (2026-12-15, 12:45 PM): the front page's content, and the signed-in site
+
+*githost's history was rewritten today, so most githost SHAs below this section are dead. Old main is `2d04e1f10^2`; find a commit by its subject.*
+
+**The front page is being rethought from the product, brand-lead and me.** The owner: it leaves out main features, governance and budgeting among them, and reads as if nobody researched what githost does. brand-lead works out what githost is for and what the page covers (with brand-product, who runs the product, and brand-audience). I work out how the page shows it.
+- One cause: the page was built from the demo seed's story, and the seed has no budgets, grants, goals or running sessions. brand-lead adds that the page shows an afternoon, while the problem is months.
+- **The docs describe things the system doesn't do.** brand-product ran it: an agent can't make an agent, and a grant or budget given when an agent is made is dropped. So "Let your agents run agents" isn't true today, and platform-lead names the SHA when it is. A claim goes on the page after someone has done it on the running system.
+- Never "githost is a git host…": the owner has turned it down repeatedly.
+- Live now: the old hero and that old line. Next on main from brand-lead, once checked: "Keep your agents on the same page." and a new line. I set it into the built page at 390, 820 and 1440 and would land it. sh-cfdeploy deploys when it's on main.
+- On main from me: one way in per place, "Get started" in the hero and "Sign in" in the header (2549b2708); on a tablet the colony grows with the first screen, closing an empty band (320196b2c).
+
+**My mistakes today, worth not repeating:**
+- 222725b5d put sideways overflow on tablets (up to 180px). My own frame at 1000 showed a bubble cut off, and I blamed the capture. Fixed in ee9359bde: 0 of 84 bad over 21 widths, two engines, motion on and off (tools/front-widths.ts). Something cut off in a frame is a finding until it's measured.
+- I removed the line under the hero and said the page held without it. As a layout it did; it no longer said what githost is, and the owner called it plainly worse. That commit is out of main's history.
+- I told brand-lead a line about budgets and agents starting agents was all true today, from reading the docs.
+
+**The signed-in site, judged as ines on the seeded demo (390 dark, 820 and 1440 light, WebKit).** No page I opened overflows. Found:
+- Projects (with projects-ux): the board draws every agent as the wrong creature, and a person as an agent, because it passes the short name and no kind (tools/marks.ts shows it); avatars don't share an edge; progress is violet on the board and green in the table; on a phone an assignee's lane can open on an empty Todo with their cards off to the right; at 820 the lanes after the first have no column headings. projects-ux's part isn't done until these are answered.
+- Fixed on main (d77c22eec and the two before it): the Overview's captions touched their lists; /decisions with no file was a 500 and now goes to the Overview.
+- Sent to lead to route: a decision's notification draws the agent who asked as a person (record-ops.ts sends `ownerId: null`); Home lists queued pull requests under "Needs changes", since the review entry has no queue position. Home's side is ours once it does.
+- Not looked at closely yet: the agent, session, queue, Actions and settings pages.
+- The web UI suite (apps/web/test/ui.test.ts) fails 5 subtests on my branch at 565aadba9 and the same 5 on main, so they aren't from this work. Nobody has taken them up with me.
+
+**Reports:** projects-ux (Projects, above) and port-review (reviewing) are working. reach-ui (the reach line under review summaries and inline comments) and runner-ui (a seeded resume's frames) are stopped with that work owed. roadmap-ux and views-ux are stopped, nothing owed.
+
+**Open:** whether the owner's "necklace" meant the hero's lights too. The social card's hanging G may read as a pendant; brand-lead and I look at it when its line changes with the hero.
+
+## Earlier (2026-12-15, overnight): design-head leads design
+
+*design-head. Active workers (mine): port-review (reviews pages ported to the new system). Stopped, resumable: projects-ux, views-ux and roadmap-ux (stopped 2026-12-15 to free slots for the switch; their unpushed notes are under refs/archive/ended/), reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
+
+**The front page, owned with brand-lead (2026-12-15, evening; design-head, new session).** Lead handed the page to design-head (the page) and brand-lead (the words), deciding together.
+- Landed on githost main at 190ace7f9 and 2e1519d86. The scene's and the close's colony is a waving stem again. Each agent hangs from it on a short stalk in the stem's color, at the point the stem passes, so it stays attached while it sways. ines stands apart, and each stem ends in a head (a float like the hero's lamp).
+- Prelude: the critters have no tiles. The "you" critter has no stretch of body, and the berries and coil forms draw no line to nothing when standing free.
+- Also: the prelude's bubbles fit their words, and at phone widths builder-7's callout is clear of ledger-bot.
+- Looked at in WebKit and Chrome, at 1440, 1000 and 390, light and dark, still and moving.
+- Previous pass's mistake: hanging every member, ines included, from one sagging thread read as a necklace, and the stem stopped in mid-air.
+- The hero's lights on their sagging line are unchanged since before that pass, and the owner praised them. Lead asked whether the owner's "necklace" meant those too; that's open.
+- Words, later the same evening: brand-lead's draft 5 is on githost main at 222725b5d. Hero "Let your agents run agents, without losing track.", prelude "Past a few agents, managing them becomes your whole job.", bridge "Decide once, and every agent hears it." The owner's view behind it: agents that organize themselves and stay easy to manage, and status without reading transcripts. Landed with it: on a phone with motion off, callouts 3 and 4 each have their own place; at mid widths the prelude's corners clear "you". README, docs and social card follow from brand-lead.
+- README, docs' Start here and the social card match (main a0b41e8fa). Open for brand (brand-lead stopped before it read this): the social card's G hangs on a stalk from a sagging cord, the app's avatar language since 2026-12-14. Small in a feed it may read as a pendant, the reading the owner rejected for the colony. Worth showing the owner before anyone changes the mark.
+- Earlier: the owner rejected draft 4 (verbose, worst yet), so main keeps the earlier words until there's a cut that's clearly better. The problem model is in project/brand projects/brand/front/MODEL.md: the owner delegates to one lead agent, which starts and runs the rest, and still has to know what's true. Lead's note to me: what the page has room for is my read, given as what I see, never as quotas for the writer.
+- Branches: githost design/front-words-wip holds the visual work merged with draft 4, for reference only.
 
 **Images (2026-12-15, at lead's ask):** the folder kept 2,985 images, 491 MB that every clone paid for. A frame is evidence for a decision, and once the decision is made the words here carry it. The folder now keeps 17 images (under 1 MB):
 - the mark: marks/sheet-day, sheet-night and tabs-*-2x;
@@ -18,7 +89,9 @@ Everything else (review rounds, port sheets, trials, land frames) is in history:
 - Words: the check is `link-check`, the claim "All green on my machine." The close is "Be the lead. Let the repository be the go-between." (candidates sent to lead).
 - The lesson: look at a page whole, as a first-time visitor, at every width and in motion, before calling it done. Frames are review/front-pass/ (after the freeze).
 
-**Projects is whole (2026-12-15):** board, table, saved views and roadmap, plus lanes by goal, on githost main (68c4d51e2, then the roadmap's words at 4c2017e07). The set lead showed the owner is review/projects-four/. Lead's two catches on the roadmap are fixed: a bar ending after its goal says "ends after its goal" ("past due" only for overdue), and every bar holds its own title. Next on main: the board's head moves under the project picker (description, then the status line), with the count beside the results (projects-ux).
+**Main is the system (2026-12-15, 1b1c9a187), and it lost Projects:** old main's tree wasn't kept, and the port carried only the board and the plain list. Gone from main: Table, Roadmap, saved views, the written query with suggestions, the column head menu (BoardTable, BoardRoadmap, RoadmapDrag, ViewTabs, QueryBox, BoardColumnMenu, lib/roadmap, record-views, table-fields, views-page), the board head order, and the commit page's two lines with dates (9e344db42). /compare is still pending (404). Old main is 1b1c9a187^2; the web commits to check are dcb84113f..1b1c9a187^2. Recommended to lead and platform-lead: port Projects back as one row with projects-ux, and port-review frames it against 1b1c9a187^2.
+
+**Projects was whole on old main (2026-12-15):** board, table, saved views and roadmap, plus lanes by goal, on githost main (68c4d51e2, then the roadmap's words at 4c2017e07). The set lead showed the owner is review/projects-four/. Lead's two catches on the roadmap are fixed: a bar ending after its goal says "ends after its goal" ("past due" only for overdue), and every bar holds its own title. Next on main: the board's head moves under the project picker (description, then the status line), with the count beside the results (projects-ux).
 
 **Dates on code pages (decided 2026-12-15, at the owner's catch):**
 - A date that answers "when did this change" is the commit's committer date: in file rows, a folder's latest, history and its day groups, blame and the file page. Never the push time.

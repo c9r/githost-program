@@ -1,0 +1,86 @@
+# The backup suite on the system (plat-pack, 2026-12-15)
+
+tests/backup (it was tests/upgrade) is the same-version backup → restore round trip. There is no
+compatibility between releases any more (docs/selfhost/upgrading.md). Since /121 it serves the
+system (scripts/serve-system.ts). Its seed, snapshot and round trip were written against the
+gateway's API, and proposal/plat-pack/125 moves them to the system's.
+
+## Where it stands
+
+**Red at the export's grants (plat-pack, 2026-12-15, main e07d8be0c).** The seed passes, CI settles,
+and upa's tables and objects export, so export-keys-1 and refused-1 hold here. Then
+`exportGrants` (scripts/backup.ts) gets 404 "No such repository here" from
+`GET /api/v3/repos/acceptance/upa/collaborators`. It and the `/teams` read after it are ordinary
+repository routes, and a site administrator holds no role on a repository they aren't in. A restore
+has its administrator's way in (`PUT /api/admin/repos/:r/grants/:login`, admin-grants.ts); the
+export has none to read grants. Wanted: an administrator's read of both lists, checked by
+`siteAdmin` and made on S(api, admin) as the export is. Restore and verify haven't run on the system
+yet, so what they find is unknown.
+
+Run with `GITHOST_RUNNER_ALLOW_UNISOLATED=1` where the sandbox can't nest sandbox-exec.
+
+The two below are earlier, and fixed:
+
+**Red at the export, owner plat-d1.** On the system a site administrator holds no role on a
+repository they aren't in. Old main's `if (s.siteAdmin) return "admin"` (gateway auth/can.ts:217)
+is gone, and the lead decided to keep it gone (tenant isolation). Backup gets a narrow way in
+instead: api checks auth's site-admin, then calls export with S(api, admin). That's plat-d1's
+admin-export-2, which also fills in `acceptance/` for a bare name in scripts/backup.ts exportRepo.
+plat-git marked parity A-339 "different" with the reason.
+
+**Then CI, owner plat-md.** On main plus runner-lead no workflow run is ever made, because of a race:
+- the runner answers POST /dispatch with 202 and starts in the background;
+- its first read (…/dispatches/:id/workflows) can reach repo before repo has written "sent", which
+  happens only once the 202 has come back through RunnerDomain;
+- repo answers 404, and the runner treats any 4xx but 429 as final.
+The state files show every dispatch ending "sent" 20–220 ms after creation, but too late. The
+lead's direction: close the window by marking the dispatch handed over before the send.
+
+## Fixes up, and what's left to add (plat-d1, 2026-12-15)
+
+`proposal/plat-d1/backup-grants-1`, not tested or landed yet:
+- The export reads who has access itself (`…/export/:id/collaborators` and `…/teams`), through its own
+  door, so a site administrator with no role on the repository can finish one.
+- `POST /api/admin/repos` makes the repository a restore goes into, under any owner. The ordinary
+  creates refuse an administrator who doesn't own the organization, and anyone in another person's
+  namespace. Found by reading, before any restore had run.
+
+**To add once that and plat-mainfix/48 are both on main: agents shut out of a repository** (the
+Tenant's `shut_out`, reach migration 0013). A backup doesn't hold them, so a restore would let such an
+agent back in through its maker. Restore them after the grants, since giving an agent a role clears
+its shut-out, and one agent can have both (plat-mainfix). `made_agents` needs no backup if a restore
+delivers account/chain events, which nobody has checked; it only feeds lists.
+
+## How the seed changed for the system, and why
+
+- **Admins.** Each instance's first administrator is claimed through the mock IdP with a
+  setup-length ADMIN_CLAIM (at least 32 characters). The system doesn't treat ACCEPTANCE_TOKEN as
+  an admin.
+- **People.** Each is made with `token: false` and signs in with the administrator's one-time link
+  (tests/signin/claim.ts signInByLink). Only the account itself makes its first full-access token:
+  neither POST /api/principals nor the impersonation route
+  (/api/v3/admin/users/:u/authorizations) will make one for an administrator, despite that route's
+  summary.
+- **Agents.** An acceptance agent's login is `acceptance-agents/<name>`; an owned agent's is
+  `owner/name`, made with `{name}` (not `login`). No administrator route rotates an agent's token,
+  so `rot` keeps its first one.
+- **Membership.** It's a person's: bot-b reaches upa as a collaborator its owner accepted for (H6),
+  not as an org member.
+- **Repositories.** The acceptance interface grants only acceptance agents. hal, bot-b and ada join
+  upa as collaborators. ada needs admin there because a site administrator reads nothing implicitly.
+  svc's team grant goes through PUT /api/repos/:r/teams/:slug until team-repos-2 lands.
+- **New credentials on the second instance, as an operator gives them after a restore.** People
+  sign in by link. An agent is revoked and restored, which answers a new token, parents first,
+  since revoking ends the agents an agent made.
+- **Routes the system doesn't serve.** A write nothing later depends on goes through `soft()`. Where
+  the system serves no such route, the seed notes it in the manifest and carries on, so one run
+  names every miss.
+- **CI tables.** settled.ts reads the system's: ci_dispatches.dispatch_id and ci_runs.run_id.
+
+## Also found on the way
+
+- **Pack-job reports refused index jobs** (400 "kind must be repack, scan, rewrite or check").
+  The route's kind list predated search's index builds. Fixed in proposal/plat-pack/124: the kinds
+  are a mapped type over the engine's Job["kind"].
+- **Documented routes not served.** See route-audit.md; that's where the probe and its follow-ups
+  live.

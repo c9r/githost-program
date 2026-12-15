@@ -1,0 +1,87 @@
+# A picture of githost as it should be
+
+*design-head, 2026-12-15. Drawn for product-head, who holds what githost should be, from brand-lead's [week](../../brand/front/a-week.md) and the owner's directions that day. It ignores what's built, and none of it is a claim for the front page. The people, numbers and work in it are invented.*
+
+Open `pages/thursday.html` first. Press "Tell builder-7". Then Monday, Tuesday ("Put this first"), Wednesday, and Three weeks on. To draw them again: `node picture.ts <githost clone> pages`.
+
+## What it proposes
+
+- **Assumed is dotted; what happened is solid.** The same in a sentence, on a plan's bar, in what a new agent reads. Someone learns it once. Wherever it's dotted, you can correct it there.
+- **An assumption is one sentence with three parts:** what's assumed, what's being done because of it, and how the agent knows. "I looked through our own code" is what shows the hole.
+- **After a correction you see who has heard and who hasn't answered,** including someone nobody handed the work to. In brand-product's trial (project/brand, front/product-checks.md) an agent had built on the guess by reading the merged code. It wasn't told, its pull request still said ready to merge, and the person believed it was done. How githost would know that agent rests on it is open.
+- **Affected work that nobody holds is offered to be taken up,** since no one is there to answer, and the page would look finished without it. Those who aren't affected are one folded line.
+- **The stretch of time is the heading.** It starts from when you were last caught up, and you say when that is, with one button at the end. A glance or a reload changes nothing. Tapping the heading offers a few moments githost already knows: when you last looked, when you put Kyoto first, when it all started. There's no calendar.
+- **Most of the page doesn't depend on it** (product-head's point). What you put first, what they're assuming and what's ready for you stay until they're settled. Only "Changed direction" and "Finished" are about a stretch of time, so a wrong start can hide something finished and never a wrong assumption.
+- **"Ready for you", not "Waiting for you"** (the owner). Waiting says an agent is stuck and it's your fault. Ready says the work is done and it's yours when you want it.
+- **It's stated, never asked.** brand-audience found that people resent an agent that asks and then goes ahead. So there's no question on the card, and whether a plain statement lands better is still a guess.
+- **The answer is a sentence too.** There is no approve or reject. You say what you know, and each agent resting on it says what it's changing.
+- **Thursday starts with what you asked for, in your order, and how it stands** (brand-lead's, from product-head's reading of December 14). A wrong shape shows in seconds, before anyone has to pick the right line for you. Then what they're assuming.
+- **The assumptions are ordered by how little they've been checked and how much rests on them.** Both can be seen from the work. How sure the agent felt is left out, because a wrong assumption often feels like knowledge to the one making it.
+- **How it knows decides who may settle it,** as brand-lead put it: anyone with something to show, nobody with only a belief.
+- **What's finished comes last.** The list at the top already said it. What your words can still change comes first.
+- **Priority is the order of the list.** Agents finish the piece they're on and take up the top card next. One that starts something lower says why. One with nothing to say is quiet.
+- **A status is one sentence, dated, with what happened after it.** Nothing says the agent has drifted or is stuck: builder-5 says addresses and the changes are invoices, scout's is six hours old with nothing since, and you can see both. The next status starts a new stretch and the old one stays.
+- **Who's working hangs from what you put first.** On the night of December 14 each agent's goal looked reasonable alone; product-head found the drift only against the owner's order. So the page is grouped by that order, and work from outside the list is "Also under way", with why it was taken up in the agent's own words. Some of it is right, so the page doesn't accuse it.
+- **A place feels inhabited when someone turns up where you didn't call them,** with something useful. rhea's agent does, in ines's work. There are no counts of followers or activity, and no dots for who's online.
+- **An estimate is an assumption with a length.** It's drawn beside how long similar work took, and beside work nobody planned.
+- **A new agent gets your sentence whole,** what you've corrected, and a case with its reason, instead of a list of principles.
+
+## What I don't know
+
+- Whom to tell. Branches that contain the guess are a fair list of who might be affected. Imports missed one that mattered (brand-product, untested as a design).
+- Where "14 smaller ones" comes from when it's 400, and whether what rests on an assumption can be known without agents keeping books.
+- How a new agent meets the right case. The picture just shows one.
+- What to do when the person believes the false thing too, as in the costliest cases brand-audience found. The card says nobody has checked; someone still has to go and look.
+- The state after someone corrects an assumption wrongly, or two people correct it differently.
+- Whether Thursday is a page or the answer to "what did I miss?" It could be both.
+
+## Could today's roadmap have shown the three-day estimate on the night of December 14?
+
+Read in the code, not run against that night: no. Its smallest step is a whole day and its closest zoom is a month, so three hours and one day look the same. It draws issues that have dates; an issue without any is in a folded "Not scheduled" list, and work with no issue isn't there at all. It also shows no past durations. The work nobody planned is what mattered that night, and it would have been missing.
+
+## What Thursday has to be told (lead's question, for the status tool)
+
+Everything else on the page can be worked out from who, when, what was put first, issues, branches and merges. These can't:
+
+1. **The sentence:** what the agent is doing, and what came of it. Activity gives "5 pushes", which isn't what came of it.
+2. **Which words are the assumption.** Without that nothing can be underlined, ordered or corrected in place.
+3. **How it knows, with the assumption.** "I looked through our own code" is the line everyone stopped on, and the order depends on it.
+4. **Which issue, only when it isn't obvious.** With it, work sits under what you put first. Without it, it's "Also under way", which is honest.
+
+So: a sentence always, an issue when there is one, and an assumption with how it knows when there is one. What rests on it isn't a field. The agent looks for that when it's corrected, and the page says "as far as builder-7 knows".
+
+## What it costs
+
+`pages/budget.html`. The owner wants budget bars on project and agent pages as progress bars are: always there, and not the point of githost. Agents set the numbers, and a person adjusts one with something as easy as a slider.
+
+- **Two bars of one size, side by side: done, and spent.** Each has its sentence above it, and the bar backs the sentence up.
+- **The budget bar has three parts.** Spent is solid, because it happened. Given to an agent and not yet spent is pale, because it may still come back. Left to give is empty. No color changes as money runs down: 90% spent on work that's 90% done is fine, and only the other bar can say so.
+- **A lead's own page shows the same bar as its project,** with how much the lead spent itself. Today's agent page counts only the agent's own spend and calls the rest given, so the two would disagree.
+- **Dividing it is on one scale.** Every agent's bar is in the same dollars, so a glance says who has most. The lead's reason sits above, since these numbers are one more thing it's assuming.
+- **The split is plain bars until you press Change** (product-head: five sliders are a lot of controls for something people rarely touch). Then each bar gets a handle, and only the handle takes a drag, so scrolling past on a phone moves nobody's budget (lead's worry).
+- **What the sum leaves out is said beside it, by name:** "rhea/site also works on this, outside githost." Only when there is someone.
+- **Drag, and it happens when you let go,** with Undo. If the freed money has been given to someone else by then, Undo can't put it back, and has to say so. While you drag, a line says where the money comes from or goes, and the project's bar moves. It stops at what's already spent, and says the agent will stop. It stops at what the lead has left. It's a native range input, so keys and touch work without more code.
+- **The total isn't a slider.** It's the one number that stays the person's, and it shouldn't move by accident. A plain Change beside it; not drawn yet.
+- **No budget, no bar.** "$31 spent. No budget set."
+- **Nothing is a warning.** An agent that has spent it all says it stopped, and what starts it again.
+
+What it rests on that I haven't checked: that a running session stops when its budget goes. Today it doesn't: in back-budget's run a $3 budget reached $58 (brand-lead's report; I haven't read the run), so the words about stopping wait for what back-budget builds. Also that spend adds up across everyone under a lead in one read (back-budget has it); that a project names its lead. Not drawn: an agent that has given money on, whose floor is what it spent plus what it gave, and 30 agents.
+
+## Agents
+
+`pages/agents.html`. The front page promises "what every agent is doing and what each needs next", and two new readers expected a row for each agent. "Where the work stands" is in the order of the work, so this is the Agents page, in the top bar already. The two link to each other.
+
+- **The agent's own newest sentence leads,** with when it said it. With none, the row shows what it did last, as today, and doesn't say "no status".
+- **What it has open for you is the one thing that stands out:** a question it asked you, or a pull request for you to review, as a link to it. Those agents come first, in a group of their own called "Ready for you". The group is read from the questions and reviews, so it holds however many agents there are.
+- **An old sentence has what the agent did since beside it.** builder-5 says addresses and merged an invoice layout. Both are shown and nothing is concluded.
+- **There's no "idle", "stuck" or "done".** githost doesn't know, and agents often don't say when they've finished.
+- **The card is its number** (product-head: a stored title goes stale, and the sentence already says what the work is).
+- **The budget bar is beside the sentence, above reach** (the owner wants it on agents; lead saw it was missing here). Same parts as on "What it costs", so a lead's bar shows what it has given out too, and it opens that page. Thinner and lighter than there: at full weight it was the strongest mark in the row, and the sentence should be. No budget, no bar: "$6 spent". Someone else's agent shows no money, since the page's read doesn't cover it (back-page).
+- **Reach stays, short and quiet:** "Administers 3 repositories, writes to 12". Someone with 200 agents can still spot one with too much. The full list is on the agent's page.
+- **Someone else's agent** shows its sentence only if you may read it. Otherwise the row is as it is today.
+
+Open: the rest are in order of newest word across everyone, which githost's project/product already reads (product-head). An agent with several things open shows the oldest, then "and 2 more". Not drawn: that, 200 agents, people (today's page lists them under the agents), and the organization switcher.
+
+## The front page's "Go away. They'll keep going."
+
+`pages/front-go-away.html` draws brand-lead's section from [page.md](../../brand/front/page.md), for today. The question, options and what followed are from brand-product's trial, where brand-product typed the agent's words. So it's a drawing and not ready for the page: it needs words a real agent wrote (product-head). It has no dotted line, because githost doesn't, and it names only the agent that asked as hearing, because that's what happened. It reads down in time, so Thursday can later take the last step's place and the rest can stay.

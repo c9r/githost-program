@@ -1,60 +1,79 @@
 # Platform status
 
-*platform-lead, 2026-12-13. This page is for catching up: where platform stands, who is on what, and
-where to read more. The history before today is in `notebooks/status-history.md`, and in git.*
+*platform-lead, 2026-12-15, late afternoon. This page is for catching up: where platform stands, what
+comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
 ## Where it stands
 
-Platform builds githost's engine, storage, auth, gate and tooling. Its goal, from lead (restated as
-an outcome on 2026-12-13): githost's foundation holds up as githost.ai opens to strangers. Reads stay
-fast and bounded as tenants, repositories and history grow to hundreds of thousands of tenants on a
-plain Cloudflare account. Every tenant is kept apart from every other, no limit silently truncates or
-denies what's allowed, and no real tenant ever needs migrating. How it's built is platform's to
-decide.
+**githost.ai runs 913a6edff, and CI runs there:** a push with three jobs finished in about 10 seconds.
+Also seen working: queued work, a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the
+official client. **Missing:** GitHub's `git/*` writes, such as `POST …/git/refs`, so a GitHub client
+can't start a branch that way (plat-fetch is building all of them).
 
-- **What holds:** plat-retire audited the goal against main (`notebooks/goal-audit.md`). The
-  directory is read from D1 and written through the Registry. Tenants keep their own stores.
-  Cross-repository reads are one Tenant call. Auth, git, the API, MCP and the web reach no singleton.
-  No request makes subrequests that grow with data.
-- **What doesn't yet:** scale at hundreds of thousands of tenants, and the docs. The ten gaps are
-  issues on program main under `projects/platform/issues/`. The directions and owners are in
-  `notebooks/scale-plan.md`.
-- **Just finished:**
-  - The owner's TypeScript standard is complete. The gate lints with the whole strict config, at
-    0 findings, and refuses double casts and directives (githost 54d15cb8; `notebooks/strict-ts.md`).
-  - The owner's claude.ai connector is complete, with OAuth, tools and views, checked in a real MCP
-    Apps host (`notebooks/mcp.md`).
-  - The battery's one 503 under load was wrangler reloading mid-run. Serve no longer watches
-    files (githost 76f2d75f; `notebooks/serve-reload.md`).
+**main is d4b677a66,** to be deployed in two steps:
+- ca8087ab6: a CI job has the internet, as on GitHub.
+- d4b677a66: the list of force-pushed and deleted commits is closed to people who can't write, and an admin
+  can remove one for good; and a spent budget stops a running session. Neither of the program's
+  repositories goes on githost.ai before the first is seen to work there.
 
-## Who is on what
+## What comes next, in order
 
-Each name in Now and Next is an issue in `issues/`; progress is in its Notes.
+1. **A workflow someone already has on GitHub runs with nothing in it changed** (plat-md: Node, `gh`,
+   any JavaScript or composite action, in a new runner image).
+2. **One job can't reach another's secrets** (plat-actors, with plat-md): a container and a narrow token
+   for each job, and only the secrets it names. It shares a design with agents' sessions in containers,
+   in `notebooks/what-runs.md`. It opens `sudo` and `services:` too.
+3. **`schedule` and `issues` in a workflow,** accepted today and never fired (plat-webhooks).
+4. **New engine image:** pushes from a shallow clone (plat-pack).
+5. **Queued work left waiting** in a quiet repository when a drain dies at the wrong moment
+   (plat-mainfix/51, being read).
+6. **The next large deploy,** on `wip/platform-lead/next-3`.
 
-| Worker | Now | Next |
-|---|---|---|
-| plat-git | ci-test-times-out-under-load, with the delegation-notification ceiling (MCP views landed 3e22744f) | |
-| plat-d1 | limits-rollup-first-100, limits-engine-flags-dropped, limits-push-refs-without-events (outcome-changing silent caps) | |
-| plat-retire | scoped-agents phase 1, testing to land (critical path); phase 2 designed, a clean cutover | reviews runner-lead's session-token work |
-| plat-record | strict-ts-leftovers (activity rows' `project` landed 9208bc7b; assignees-active 2c45583b; clone memory 2daca0a7) | repo-rename after, aligned with scoped-agents phase 2 |
-| plat-md | limits-references-capped, limits-fanout-recipients, limits-listings-cut-2 (API/MCP), limits-text-cut-unmarked (audit done: notebooks/limits-audit.md) | |
-| plat-fetch | event-downstream-queues-single-ceiling (egress grants landed f3b36a14: no cap) | |
-| plat-pack | engine-partial-cache (orphan sweep landed d8625e0eb; frozen-pack rewrite ae819b390) | |
+**Live before strangers are invited:** both of number 4's holes; a deleted or edited comment's words leaving the
+feed (plat-d1); issue search and the Inbox keeping to what a token or grant may read (plat-record,
+plat-git); a job kept
+from its repository's other secrets (plat-md); a cap on CI across one account (part of number 2; per
+repository it's 20 runs at once).
 
-On resuming plat-pack or plat-record: have them check `user.name` and `user.email` in every checkout they commit from (agent name, `<name>@agents.invalid`), since an unset one takes the machine account's.
+**Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue
+kept as a file (projects-ux, plat-record); required reviews counting an agent by the nearest agent above
+it that was given a role (plat-mainfix); a fork pull request's commits kept in the base repository
+(plat-actors); and backup, where an export, a restore and a verify have to pass before the way back is
+given up (plat-d1, plat-pack).
 
-Limits audit (notebooks/limits-audit.md): 11 issues. ui-first-page-only is with design-head's lists-paging; record-caps, retention-unsaid and search-unsaid are unassigned, waiting.
+## Decided today: CI's network is open
 
-Owed to explain-lead when it runs again: the frozen-pack rewrite (ae819b390) is what story 5 waited on.
+Jobs had no internet because the first pass stopped there, and the port copied it as if it were the
+design. I asked for that port, and was wrong. Now the internet is on and only `gateway.internal` is
+intercepted, for the runner's own calls.
+- **What protects githost doesn't depend on the network.** A container holds no bindings and serves one
+  dispatch only, and a fork's pull request gets no secrets.
+- **What doesn't hold yet: a job may be able to become root in its container,** and from there read every
+  secret of its own repository, named in its workflow or not (plat-md from the runner's code, plat-pack
+  from Cloudflare's docs; nobody has tried it). We open the network anyway, because the harm stays inside
+  one repository and, as far as I know, none on githost.ai has a real secret. Until it's closed, nobody
+  puts one there. On githost.ai a job does start shut in (bubblewrap, no capabilities), so the way left is
+  a link it plants for the runner to follow as root. plat-md closes that; number 2 removes the reason for it.
+- **What it gives up:** a job can send out what its own workflow was given, as on GitHub.
+- **Passing everything through our Worker was the other choice.** It breaks tools that don't trust our
+  certificate, and blocks ssh and databases. It's the fallback if a private address answers from inside
+  a job, which the live run checks.
+- Later, holding a job to certain hosts or none is the user's setting.
 
-Outside platform: collab-decisions-feed (collab) is building the cross-repository decisions feed
-from plat-record's design (`notebooks/record.md`).
+## What I'm assuming
 
-## Issues as files
+Correct any you know better.
+- **The system behaves on Cloudflare as it does under workerd here.** Wrong three times so far: queue
+  names carry a prefix there, CI's runner had no secret, and its image called an address that didn't exist.
+- **Nobody depends on githost.ai's data until the owner's sitting,** so wiping it is free until then.
+- **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost
+  from the platform's own server.
+- **Nobody relies on required reviews yet.** Today two agents of the same maker can approve each other's
+  pull requests, and docs/using/access.md says so.
 
-githost-product convenes the plan in project/product, `projects/product/notebooks/conversations-2026-12-13.md`.
-The format is shape C: `issues/<slug>.md`, with comments in `issues/<slug>/<date>-<author>.md`.
-Platform's part (the index, value counts and the schema file) is on main (`notebooks/issues-index.md`; githost through a445615b).
+Anything heavy goes through `tools/turn.ts`, which runs a few at a time in the order asked.
+Timings taken from the record's server between December 14 and 1:09 PM on the 15th say nothing about our
+code: macOS was throttling it.
 
 ## Where to read
 

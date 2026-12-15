@@ -445,3 +445,22 @@ Current: access-3@147749f3 (approved); gate: by plat-d1 under the lock; next: la
 - Not measured: the large phase (largePush, largeShallow). The engine's large path is unchanged between the two except the streamed repack write, which runs after the push, not in it.
 
 Method: projects/platform/tools/battery-ab.ts (each checkout's own tests/battery/run.ts --serve, BATTERY_KEEP=1, serve.log kept, temp dir removed), separate CARGO_TARGET_DIRs so neither reused the other's engine. Server times are wrangler's request durations for the `many-*` repository.
+
+## ee728bd2 vs cfe30480 vs 08b58a98: closed as load (2026-12-14, plat-record)
+
+platform-lead asked whether githost's share of a push or of startup grew, given historyPushes at
+632 s and then 483 s (381 s earlier) and largePush at 67 s (12.8 s). It didn't. On a quiet machine
+after the socket leak, the outside battery on 1a06a87 gave historyPushes 195 s and largePush 5.9 s, so
+the slowdowns were machine load (1-min load 200–520 through the day) and the leak.
+
+What was measured before the runs were stopped:
+- **Startup, alternating, 3 runs each, at load 190–220:** time to `ready` was 17.6–19.1 s on
+  ee728bd2 and 14.2–27.1 s on cfe30480. No growth beyond the spread (tools/pushbench/startup-ab.ts).
+- **One battery run (ee728bd2, load 203→317):**
+  - wall 3635 ms per push;
+  - server p50/p90 per push: 401 6/17 ms, info/refs 10/31 ms, POST receive-pack 61/193 ms.
+
+  So the server's share was about 77 ms of 3.6 s at p50, and the rest was the client under load
+  (tools/battery-ab.ts, tools/pushbench/batan.ts).
+- **The rest:** the cfe30480 and second ee728bd2 runs never got a server up (port exhaustion) and
+  were stopped when lead asked. Nothing was measured on 08b58a98.

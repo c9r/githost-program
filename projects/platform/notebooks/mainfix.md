@@ -1,0 +1,385 @@
+# mainfix: production-safety fixes to the gateway on githost main
+
+plat-mainfix, 2026-12-14. Brief from platform-lead: githost.ai deploys from `main`, which runs the
+gateway, so each fix lands on main by itself. plat-actors handles the webhook SSRF switch and the
+silent queue skips.
+
+## 1. A missing AnonLimiter fails closed (branch proposal/plat-mainfix/1)
+
+**Before.** Five sites skipped the anonymous per-address limit whenever `env.AnonLimiter` was
+undefined:
+- authorize.ts `limitIp`: anonymous API callers;
+- index.ts `anonymousPageView`: signed-out page views;
+- oauth.ts `withinLimit`: authorize and token;
+- signin/api.ts `signInInfo`: `/api/instance`;
+- signin/flow.ts `allowed`: sign-in and sign-up.
+
+**Now.** They all go through one helper, `auth/client.ts withinAnonLimit(env, key)`:
+- **No binding:** it refuses (returns false).
+- **Limiter call fails:** it lets the request through. That's unchanged and deliberate, so that
+  a limiter outage doesn't take the host down.
+
+`Env.AnonLimiter` is now required. The helper's parameter type still admits an unbound limiter,
+because a deploy whose config drops the binding still runs. That type also lets the unit test
+(test/anon-limit.test.ts) pass `{}` without a cast.
+
+**Bindings.** Every config already binds the limiter: `resources.ts` → `cloudflare.config.ts`,
+used by serve, the tests and production. selfhost's `render.ts` binds it too. Nothing else
+needed binding.
+
+**Also changed:** `/api/instance` now keys IPv6 callers by their /64 (`clientKey`), like the API
+limit it shares the `ip:` key with. Before, it used the raw address.
+
+**Left as is:** the no-IP exemptions. A request without CF-Connecting-IP is the web UI's own call
+through its binding.
+
+## 2. Hooks have one mode (branch proposal/plat-mainfix/2)
+
+**Removed.** The gateway's HOOKS_OFF path is gone:
+- push.ts no longer skips registered hooks or refuses a new register.ts;
+- pushed.ts no longer marks reactions skipped;
+- callLoader's unbound check is gone.
+
+`Env.HookLoader` is now required, and `cloudflare.config.ts` binds it unconditionally.
+
+**Same as plat-md's change on project/platform**, cut down to what exists on main (there's no
+apps/hooks or config/ there):
+- scripts/selfhost drops the `hooks` config field, its check and the instance's flag;
+- tests/selfhost drops the default assertion and the `{hooks:false}` instance;
+- docs/selfhost (deploy.md section, index.md table row) and docs/using/hooks.md drop the off
+  switch.
+
+**Coordination.** selfhost-lead handed over the selfhost files. sh-cfdeploy is editing
+scripts/selfhost.ts and tests/selfhost/run.ts in parallel, so whoever lands second rebases. Both
+of us keep to our own hunks.
+
+**If HookLoader is unbound at runtime:** `loader.get` throws inside callLoader. Its callers
+already handle a throw as "threw" or a refusal, so it fails closed.
+
+## R2 leaks: the uploads' owners (plat-mainfix, 2026-12-15)
+
+**Goal:** nothing githost writes to R2 outlives its use, on main and on project/platform.
+
+**Fetch packs.** main has written none since plat-pack's /60. On project/platform, plat-pack's
+/62 removes the engine's `tmp/<repo>/fetch-*.pack` write.
+
+**Multipart uploads.** The Workers API can't list a bucket's open uploads, so whatever starts an
+upload has to record it. Each repository has one owner:
+- On the gateway, the Repo DO keeps an `r2_uploads` row per upload: engine packs through
+  /internal/packs (the storage key is looked up in D1), imports and restores by parts, release
+  assets, CI artifacts and caches. Completing or aborting an upload forgets its row. The
+  "uploads" retention pass aborts rows past their deadline, 10 a turn. Releases also abort
+  uploads that are taken over or deleted.
+- In the split system (apps/engine), the only multipart site is EngineEgress. The repository's
+  EngineDomain (same Worker) owns each upload until the egress token that started it expires;
+  its new alarm runs the same sweep. Egress POST and DELETE now make 2 subrequests.
+- Tests count what's left after a served, a failed and an abandoned upload (the Container dies
+  mid-upload), plus a 13-upload sweep: gateway `test/r2-uploads.test.ts`, engine
+  `test/egress-uploads.test.ts`.
+
+**Lifecycle rules (the backstop).** `abort-multipart` (2 days, landed by selfhost), plus a new
+`expire-ci` rule (`ci/`, 90 days), are named in docs/selfhost/deploy.md step 3. Retention is
+already capped at 90 days (MAX_RETENTION_DAYS). One caveat: a CI cache entry older than 90 days
+is deleted even if it's still in use, so the next restore misses.
+
+**Proposals:** /15 (main), /16 (RepoSide's missing RefList import; root tsc only), and /17
+(project/platform: the gateway owner cherry-picked, plus the engine's owner). Not run:
+tests/selfhost, engine-domain.test (it needs cargo), serve:system's subrequest recording.
+
+## Engine disk leftovers, and v0.10.6 (plat-mainfix, 2026-12-15)
+
+**What leaked.** At 03:06, the dogfood's R2 held tmp/ fetch packs. They came from an engine
+older than the streamed fetch (v0.10.3 and before); v0.10.4 and later write none. The engine's
+disk was at 6.9 GB against 1.25 GB of live packs: 68 `*.idx.retired` among 77 packs.
+
+**Why.** A retired pack's deletion waits in memory (`InUse.doomed`) for the requests that could
+still see it, so an engine that restarts first leaves the pack behind for good.
+
+**The fix (/18, main ffd8fdcc8).** The first time a process uses a repository, the engine, under
+the in-use lock, deletes:
+- `*.idx.retired` files and their packs;
+- pack files no marker names, if they are an hour old or more.
+
+It never deletes a name that a marker, or this process's doomed or unmarked lists, still hold. At
+startup it also deletes `<data>/tmp` entries an hour old or more.
+
+**v0.10.6** is release/v0.10.6-sweep (d3cbd7ca2): 2333758b1 plus /18 only.
+- The multipart owner stays out: it needs a DO migration, and v0.10.x patch releases carry none.
+- Aborting uploads by listing them isn't possible from a Worker, because the R2 binding can't
+  list multipart uploads.
+
+**Lesson.** Never run `cargo fmt` here: it reformats the whole crate.
+
+## githost.ai push hang, search pile-up, stalled readers (plat-mainfix, 2026-12-15)
+
+**The hang.** On 2026-12-15, 11:00–11:51 UTC, a push to githost/githost (repository r17) on
+githost.ai hung for 51 minutes.
+- r17's engine filled its packs, then its receive waited on the pushed pack's PUT to the
+  gateway's egress. The PUT never reached the gateway.
+- The engine's ureq calls went through the default agent, which has no timeouts. The gateway
+  awaited the engine with no deadline. The Worker used 2 ms of CPU in 51 minutes.
+- Fixed by /20 (main b1055f13c):
+  - Every engine call to the gateway goes through `gateway_http()`: a 30 s connect timeout, and
+    120 s per read and per write.
+  - The gateway holds a push's engine call to progress (`push-deadline.ts`). Each body chunk
+    the engine takes re-arms a 10-minute timer, and after the body the engine has 10 minutes to
+    answer. Otherwise git gets report-status naming every ref: "nothing was changed. Push again."
+  - Each receive logs its start, the pack received, and its end, with the repository and the key.
+
+**Search pile-up.** About 30 concurrent index builds of r18 queued behind the engine's
+process-wide lock, then died together.
+- /21: one build per repository at a time (`IndexFlight`). A second request gets 409 at once,
+  and the consumer retries it after 60 s.
+- Repo DO logs don't get a line per call: the receive lines already trace a push.
+
+**Stalled readers.** upload-pack holds its Using while it streams, and the engine had no write
+timeout.
+- /19: the connection gets SO_SNDTIMEO of 120 s.
+- macOS doesn't copy a listener's SO_SNDTIMEO to accepted sockets (it reads back None), while
+  Linux does. So the socket is found by its peer address: /proc/self/fd on Linux, proc_pidinfo
+  on macOS.
+
+**Overlap (open, plat-pack's design).** r1 stores 2.46 GB of live packs for 1.16 GB of content.
+Repack never merges a pack past GITHOST_REPACK_MAX_BYTES, so the big pack sits beside newer
+packs that overlap it. To confirm it's live overlap, list `packs` and `garbage` with
+`GET /api/repos/<o>/<r>/forks/network` (admin) and sum their sizes from R2.
+
+## 2026-12-15 (later): the dogfood fetch crawl, githost.ai's 400s, the stream path's CPU (plat-mainfix)
+
+**The dogfood fetch "hang" (04:18, 12:20) was a crawl, and it was the gateway.**
+- A timed shallow fetch of r1 (12:22–12:31) received 117 MiB at a steady 150–220 KiB/s.
+- The engine's own writer builds that pack (748 MB) in 5.5 s in release, 72 s in debug, on a
+  local copy of r1. So the engine wasn't the bottleneck; the delta-cache idea is dropped.
+- agent-programs' capture: the engine had 0.6–1.2 MB queued to send, workerd held 1–3 MB of it
+  unread, the client sockets were empty, workerd was nearly idle, and five streams each ran at
+  the same 111 KB/s.
+- Cause: workerd hands a fetch body to JS in about 4 KiB pieces, and engineStream stepped once
+  per piece. Under miniflare, with a 300 MB stream: piped through 251 MB/s, per-piece loop
+  3–4.5 MB/s, the same loop on 1 MiB slices (`sliced()`) 67 MB/s.
+- Fix /24, main 9851ce47b: engineStream reads through `sliced(body, headBytes)` (the protocol
+  lines first, exact, then 1 MiB), and receive-pack slices the push body before the cap and the
+  stall watch. The micro-benchmark is a worker that fetches a Node origin, run under miniflare
+  configured as scripts/workers.ts does (not kept in the repo).
+
+**githost.ai's 400s at b470c199f (fixed by /23, main 5660134e5).**
+- /20's stall watch made receive-pack's body chunked. tiny_http drains an unread Content-Length
+  body on drop, but not a chunked one, and a receive reads only up to the pack trailer. The
+  leftover `0\r\n\r\n` became the next kept-alive request's first bytes, so tiny_http answered
+  any kind of call with its own empty 400.
+- Engine: every answer goes through `answer`/`writer`, which drain the body first. tiny_http
+  ignores a handler's Connection header, so closing the connection isn't an option.
+  `keepalive_tests` gives 400 without the fix and 200 with it.
+- Gateway: watchedEngineCall passes a declared body through `FixedLengthStream(length)`, which
+  also keeps engines still on the old image safe. ARCHITECTURE.md "Across a deploy" has the rule.
+- Local workerd → native engine didn't reuse connections, so the acceptance shard passed with
+  /20 as well. The engine test is what reproduces it.
+
+**The stream path's CPU (/22, main 893d5bf4a).**
+- Measured per GiB in V8: wasm SHA-1 plus copy 1.98 s, side-band 0.17 s, native SHA-1 0.57 s.
+- Production had no cpu_ms (30 s default), so a streamed clone past about 14 GiB would be cut
+  off mid-stream.
+- Now: DigestStream SHA-1, `limits.cpuMs` 300000 (resources.ts WORKER_CPU_MS), and
+  MAX_STREAM_BYTES 32 GiB (larger goes to the engine). test/stream-cost.test.ts holds the bound
+  by counting: caps × 0.75 s/GiB × 4 ≤ cpuMs.
+
+**The fetch hole: a client a few commits behind got a 1.1 GB pack (/26, main 92853c740).** (plat-mainfix, 2026-12-15)
+- A program fetch took 166 s on v0.10.7 and received 1.1 GB. `merge-base --is-ancestor` showed
+  the client's tip was an ancestor of the server's, so the cause was planStream, not a history rewrite.
+- planStream bounded the redundant bytes of packs whose cut it could read. A full repack's
+  output has an empty bottom: it reaches the root, so everything in it counts as wanted, and the
+  bound never saw it.
+- Fix: the packs chosen with an empty bottom are summed too. Past MAX_REDUNDANT_BYTES the fetch
+  goes to the engine, which sends only what the client lacks. fetch-plan.test.ts has the case.
+- Backported to release/v0.10.8 (bbf2b8470).
+
+**v0.10.8's kept-tips failure was a test race (main 31b4968a2 via /27; release c61339cdc).**
+- v0.10.6 fails it too, as does `reclaim.ts` run alone, so it isn't E1. The expiry's cutoff is
+  the gateway's clock, so it runs on the real clock. The test moved the clock 20 min behind only
+  afterwards.
+- A rewrite that finished first stamped its garbage on the real clock: 15 min of grace against
+  a 60 s wait. A rewrite that ran after the move waited 20 min on its alarm. Those are the two
+  timeouts that were seen.
+- Fix: wait for the rewrite on the real clock, then move the clock 20 min ahead until the pack
+  is gone, then back. Moving the clock behind before the expiry can't work, because its cutoff
+  would then predate the tips.
+- The v0.10.7 failure "a frozen pack pushed with duplicates" was a real defect (plat-pack/89).
+
+**Production (sh-cfdeploy).**
+- A shallow clone of program takes 136 s cold and 47 s on a warm engine. The cold engine
+  filling its packs dominates, not CPU.
+
+**v0.10.8 tagged (c61339cdc), the hooks walk (/29), the engine ports (/28).** (plat-mainfix, 2026-12-15)
+- v0.10.8 = v0.10.7 + the reachability check + plat-pack/89 + the fetch-hole fix + the
+  kept-tips test fix. The whole forks shard passed 21/21 on it.
+- The 32 s deletion push was the push-hooks walk (/29, merged to main as f8a93232a).
+  - githost/program's noHomePaths matches `**` with content and partial. Past its 1,000-path
+    cap the walk still read every directory (up to BUDGET, 20,000 trees) just to learn which
+    matchers lost paths, and it read every deletion's text.
+  - Now, past the cap, only matchers not yet cut are matched and steer the walk. It stops once
+    all are cut. Unmatched deletions kept for renames are bounded at PATHS × 4. A deletion's
+    text is never read.
+  - A narrow non-partial hook untouched by a big push stays uncut. Cutting every matcher at the
+    cap would make it refuse unrelated pushes.
+  - Test: 2,000 deletions read 53 trees (102 before). The hooks shard passes 28/28, with a new
+    case for a deletion seen as its path and oldOid.
+- Engine ports to project/platform (/28, merged):
+  - Picked: trees 7 MB, header-sized reads, leftover sweep, cached-pack retirement, egress
+    timeouts, slow reader, drain.
+  - Conflicts were mechanical: platform's `authed` calls now go through `gateway_http()`.
+  - Skipped 65fe8252a (main's one diff budget): platform already has its own `held` budget with
+    Load diff, and porting main's would add a second mechanism.
+
+## 2026-12-15: the freeze, then the switch (plat-mainfix)
+
+**Main before the freeze.** /32 (the merge over-send: per-path intersection of tree additions
+over a merge's parents; a dogfood fetch of all branches went from 17,128 objects to 32) landed as
+cd7d78ff6 and shipped as v0.10.10; /34 (memory.rs: an engine fetch streams its pack) as
+dc0c9a141. Then the owner froze main and v0.10.x. /30 (405 with Allow) and /35 (the cold fill
+overlapped with receive, FILL_THREADS=4) are pushed as records only; the fill overlap waits until
+after the switch.
+
+**E-59 (bounded diffs).** My /31 was superseded by plat-pack's /116, main's own bounds, which is
+merged. The 3 engine failures in my run were the full disk, not the change.
+
+**Runners, on the system (now githost main).** Three branches, merge in order:
+- /36: api serves the runner protocol `/api/runner` (main's wire, so githostd runs unchanged).
+  The credential is verified at auth's /runner/verify; a bad one charges the address (429 past
+  it). Calls go to the runner's RunnerQueue or the session's agent on the runner seal, with input
+  bounded at the edge. A waiting take listens on the queue's channel WebSocket: 7 subrequests at
+  most. Fakes can't open that socket, so the wait is untested end to end; without a socket the
+  take answers null at once and githostd asks again. A-227..A-233, G-232 and G-240..G-246 are same
+  (web's settings pages already constructed, sized and revoked the queue; the rows were stale).
+- /37: the tag reads (GET tags, git/refs/tags, git/matching-refs/tags, git/ref/tags, git/tags/:sha):
+  refs from the Repo's GET /refs on the caller's seal, cursor pages like the system's REST, and a
+  new code read `gitTag` over the engine's tags action. G-166, G-439, G-466 and G-467 are same.
+  I tried page-number paging (an offset on GET /refs) and dropped it: the system's REST pages by
+  cursor on purpose (api refuses `page`).
+- /38: v3 runner registration (`/user/runners`, `/orgs/:org/runners`), which `githostd register`
+  calls.
+
+**Left open.** A-545 (record commits judged by push hooks) waits for plat-actors' hooks to run in
+CommitsOps.commitFiles. config/check fails on main: admin-signin imports directory/d1 (plat-d1's).
+After a main merge, a clone needs `pnpm install --offline` before new workspace packages resolve.
+
+## 2026-12-15: live githostd against serve:system (plat-mainfix)
+
+At main 8891f20e0, with githostd built from the same tree and the fake claude, the run went end to end. Steps:
+- claim the first admin (the code must be at least 32 characters, or the claim page answers "didn't match");
+- create an agent with POST /api/v3/user/agents;
+- `githostd register`;
+- `githostd run`;
+- MCP start_agent.
+
+Results:
+- The runner took the start job about 1 s after start_agent, using the take wait over the channel.
+- It acked the job, and the session went running in 1.1 s, then asleep in 4.1 s.
+- The transcript was appended over /api/runner, and MCP `transcript` read it back.
+
+Gotcha: githostd's `claude` setting must be an absolute path, because it is spawned from the agent's workdir.
+
+Still missing on main: the agent sessions REST surface (/api/v3/users/:agent/sessions, tokens, retire) that docs/api/runners.md and tests/runner/githostd.ts use.
+
+## 2026-12-15: an agent's sessions, tokens and retire over REST (plat-mainfix)
+
+The live run showed that api on main served none of docs/api/runners.md's agent routes. MCP's supervisor tools reached auth directly. Landed in two pieces:
+- /39 (on main as bc7023c56): /api/v3/users/:agent/sessions (list, start), PATCH, renew, stop, wake, transcript and usage, plus /api/v3/user/sessions/:id/usage. auth's session list now answers prunedBefore.
+- /40: /api/v3/user/tokens and /api/v3/users/:login/tokens, and POST /api/v3/users/:agent/retire.
+
+Decisions:
+- These are thin calls to auth's clients on the caller's seal, as MCP's are; auth decides who may.
+- auth acts on the agent's live session, so each route that names a session reads it first and answers 404 unless the id is the live one. That costs one more call, but a stale id never acts on another session.
+- A token's repositories are looked up through repo's readable on the caller's seal, so a private repository the caller can't see is refused the same as a missing one.
+
+Known differences from main:
+- A renew with goal:null answers 422, because auth carries the goal over. Clear it with PATCH first.
+- The transcript page has no -bytes or -start headers.
+- The usage answer has no `repeats`.
+- An agent's token with no expiry gets 90 days, because auth's null means the default.
+- Retire answers 202 every time.
+
+Route-table gotcha: routes.test's exact bound can't be reached for principal routes on a cold fake. The caller's worst case is a cached seal that no longer opens, so those cases are exact: false and come in exactly one under their bound.
+
+## 2026-12-15: token expiry, budget, adopt, messages, and /join (plat-mainfix)
+
+- /41 (on main): auth's token create takes `expires: {kind: "default" | "at" | "never"}` instead of overloading null. "never" is only for an agent (422 for a person). An agent's token with no `expires_at` over REST never expires, as on old main. This replaces the 90-day difference noted above.
+- /42 (proposal/plat-mainfix/42-r, cut after the rewrite): GET/POST /api/v3/users/:agent/budget, POST /api/v3/users/:agent/adopt, and POST /api/v3/users/:login/messages. Each is a thin call to auth's BudgetClient, auth's AgentsClient.setCreator, or the recipient's InboxClient, on the caller's seal. The docs' adopt bound goes from 6 to 7 subrequests: the owner, the agent, PUT /creator, and the names.
+- A person's own /users/<you>/sessions was left alone: old main 404s it too, since only a Bot has sessions.
+- /43 (proposal/plat-mainfix/43-r): signed out with no pending provider identity, web's /join now redirects 303 to /signin (design-head's call).
+  - Gotcha: over plain http, auth scoped the join and claim cookies to Path=/signin, so web's /join never saw them locally. Both now use Path=/ over http, as over https (__Host-), and are cleared there.
+  - Checked live on serve:system with the mock IdP.
+- plat-web moved signin-service/oauth-service to accept web's `on` seal (personActedFor). At my suggestion, unlink takes only web's claim, since a seal can't tell a browser session from a full token but the issuer can.
+
+## 2026-12-15: nothing written to R2 outlives its use (plat-mainfix)
+
+Goal: every temporary fetch pack and every multipart upload has an owner that ends it, each case tested. Proposal: proposal/plat-mainfix/44-r (engine, then repo and docs).
+
+The survey on main (after the rewrite):
+- Fetch packs: none are written. The engine streams them (main.rs upload_pack). Egress still took `<repo>/fetch-*.pack` into tmp/, writable by a read token, so it now refuses that key. Old main wrote them; plat-pack's open branches don't.
+- Engine uploads: already owned by EngineDomain (engine_uploads, swept by its alarm). The one gap was own() failing after createMultipartUpload; startOwned (uploads.ts) now aborts it.
+- Imports: owned by the imports row and imports/expire (+24 h). The gap was RepoService's delete after success failing silently; commit now also queues releases/delete-objects.
+- Restore: _r_uploads were dropped with the staging, and nothing aborted them. Now there's a cap of 8 open (the Repo's alarm budget is 12, and alarms.test checks it), and drop, expire, commit and replace all abort them.
+- CI artifacts and caches: nothing aborted an abandoned upload. Artifacts waited for retention (≤ 90 days); caches relied on the lifecycle rule only. Now each queues ci/abandon-artifact or ci/abandon-cache at reservation, due once JOB_GRANT_MS (6 h, the dispatch claims) has passed.
+
+Testing: miniflare's R2 can't list open multipart uploads (its S3 ListMultipartUploads isn't implemented). So the tests probe with resumeMultipartUpload(...).uploadPart(9, "probe"), which throws once the upload has been aborted. egress-uploads.test already used that trick. engine's node test tsconfig can't import egress.ts (DOM vs workers stream types), which is why startOwned lives in the pure uploads.ts.
+
+Left as is: archives under tmp/ are a cache the engine rebuilds, so they stay under the 1-day tmp/ rule. A dropped restore's completed objects stay until the repository goes, as before.
+
+Gotcha: oxfmt reformats whole markdown files and some test files that main doesn't keep formatted. Run it only on files you created or that are already oxfmt-clean, and check `git diff --stat` before committing.
+
+## An agent an agent made acts with its maker's role (plat-mainfix, 2026-12-15)
+
+platform-lead's decision, built on `proposal/plat-mainfix/48`. Before it, a lead could make and start
+a worker, but a person had to give the worker a role on each repository. Now its link in the chain
+takes nothing away unless it holds a role itself (the lower counts) or was shut out there.
+The rule is one SQL expression, `linkRank` in the Tenant's `reach-sql.ts`; everything that ranks
+goes through it.
+
+- **A request carries its chain; a list doesn't.** Lists, an inbox's settle turn and the
+  collaborators page have only an id. So `made_agents` keeps each such agent's chain: at its home from
+  `account/chain`, elsewhere from its last request there (a day stale at most, kept 30 days). It's a
+  record for reading, never what decides a request.
+- **What that can't show:** in another owner's repository, a worker that has never been there isn't
+  listed on its Access page. It appears at its first request. The Tenant there isn't told about
+  workers any other way, and asking their home would be a call for each home.
+- **Shutting out is DELETE on the collaborator, letting back in is PUT with a role.** No new route.
+  The cost: one let back in then holds a role of its own, which doesn't rise if its maker's does.
+- **When the maker retires and a person takes its place in the chain**, the agent is person-made and
+  holds nothing until it's given a role. That fails closed, and accounts.md says so.
+- **SQLite:** `INSERT OR IGNORE` inside a trigger loses its IGNORE when the statement that fired it is
+  an upsert's update, so a duplicate fails the whole write. Use `WHERE NOT EXISTS` in a trigger that
+  fires on update. The older reach-count triggers fire only on insert and delete, and don't hit it.
+- **DO SQL binds at most 100 parameters.** Nine links at six each is 54, so a query can hold one
+  whole-chain rank and little else. The tests rank an eight-link chain in every list for this.
+- **Fixed on the way:** an agent's repository list filtered by the viewer's token after its SQL
+  limit, which could skip repositories between pages. The filter is in the query now.
+- **Seen, not changed:** the Users list (`GET /reach/users`) still says an owner's agent has `admin`
+  everywhere, which hasn't been so since A-339.
+
+`tests/system/agents.test.ts` is the proof: 11 steps as the agents themselves, with no role given to
+either worker, and an administrator shutting one out and letting it back in.
+
+## Alarms that show as "canceled", and the message a dead drain leaves (plat-mainfix, 2026-12-15)
+
+**What it means.** An alarm's delivery is `canceled` when the object's stored alarm is no longer the one being
+delivered: it was moved or deleted since. The handler never runs. This is from workerd's source (`armAlarmHandler` in
+`io/actor-sqlite.c++`, `runAlarm` in `api/global-scope.c++`, `scheduleAlarm` in `io/worker.c++`); Cloudflare's docs define
+`canceled` only for invocations in general.
+
+**What githost.ai showed** (sh-cfdeploy, Observability, 12 small pushes to one object): each canceled alarm had 0 ms of CPU
+and was logged mostly about 12 ms after an alarm that ended ok. That fits a request setting an alarm during a drain, and
+the drain's tail then moving or deleting it because it had done the work. The events carry no scheduled time, so the match
+is by timing and CPU, not by the alarm's own time.
+
+**Lost?** Not by the cancellation itself. But the same rule left a gap when a drain dies (a deploy, a reset, out of memory)
+with a message claimed: the runtime retries the dead alarm only if the stored one is unchanged. If a request set, moved or
+deleted it meanwhile, the retry is canceled, and the claimed message waits for whatever next sets an alarm, perhaps never
+in a quiet repository. Reproduced on workerd 1.20261208.1 with a small object that aborts in its alarm: untouched, the
+alarm ran again after 2.7 s; after a set and delete, or a move to an hour later, it hadn't run again 9 s later. Not seen in
+production.
+
+**Run twice?** Not by the cancellation. By a drain that dies after a message's effects and before its row is deleted, yes:
+the queue is at least once, and receivers have to allow for it.
+
+**The fix** (`proposal/plat-mainfix/51`): a claim keeps an alarm 10 s after it, and a request leaves an alarm that's already
+due alone instead of moving it to now, trusting it for 10 s. Harmless `canceled` lines go on appearing: the drain's tail
+still replaces alarms that were set while it ran. The old gateway's own copy of the queue has the same gap and isn't changed.

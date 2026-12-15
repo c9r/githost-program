@@ -1,7 +1,7 @@
 // serve-pair.ts: serve today's main and a port side by side, seed both the same way, run one command
 // against them, then stop both (SIGTERM, and wait). One script starts and stops both servers.
 //
-//   node serve-pair.ts --main <githost tree> --port <port tree> --out <dir> [--seed <script>] [--seed-args '<flags>'] [--stand-in] [--no-seed-port] [--hold] -- <cmd...>
+//   node serve-pair.ts --main <githost tree> --port <port tree> --out <dir> [--seed <script>] [--seed-args '<flags>'] [--stand-in | --demo-system] [--no-seed-port] [--hold] -- <cmd...>
 //
 // Without --main, only the port is served (to check its seed alone). main serves with scripts/serve.ts, the port with `scripts/serve-system.ts`, each on a free port and its own
 // state dir under <out>. --stand-in serves the port with apps/web/test/review-serve.ts (web's build beside the
@@ -52,6 +52,8 @@ async function start(name: string, tree: string, script: string, argv: string[] 
   mkdirSync(join(dir, "state"), { recursive: true });
   const port = await freePort();
   const review = script.endsWith("review-serve.ts");
+  // demo-system.ts serves the system and seeds it (seed-system.ts, its mock SSO) in one process: ready once seeded.
+  const demo = script.endsWith("demo-system.ts");
   const log = createWriteStream(join(dir, "serve.log"));
   const child = spawn(process.execPath, [join(tree, script), ...(review ? [String(port)] : argv)], {
     cwd: tree,
@@ -63,6 +65,9 @@ async function start(name: string, tree: string, script: string, argv: string[] 
       GITHOST_DEV_CLOCK: "1",
     },
     stdio: ["ignore", "pipe", "pipe"],
+    // Its own process group: stop() signals the whole tree (serve-system, workerd, the engine), which outlives a
+    // leader that exits by itself (demo-system when its seed fails).
+    detached: true,
   });
   const exited = new Promise<number | null>((ok) => child.on("exit", (c) => ok(c)));
   child.stderr!.pipe(log);
@@ -72,7 +77,7 @@ async function start(name: string, tree: string, script: string, argv: string[] 
       log.write(l + "\n");
       const m = /githost_session=(\S+)/.exec(l);
       if (m) { standInSession = m[1]; ok(); }
-      else if (l.includes("ready") && !review) ok();
+      else if (demo ? l.includes("is seeded") : l.includes("ready") && !review) ok();
     });
     void exited.then((c) => bad(new Error(`${name} serve exited (${c}); see ${dir}/serve.log`)));
   });
@@ -85,9 +90,15 @@ async function start(name: string, tree: string, script: string, argv: string[] 
 }
 
 async function stop(s: Server | undefined) {
-  if (s === undefined || s.child.exitCode !== null) return;
-  s.child.kill("SIGTERM");
-  const c = await s.exited;
+  if (s === undefined) return;
+  const gone = s.child.exitCode !== null || s.child.signalCode !== null;
+  try { process.kill(-s.child.pid!, "SIGTERM"); } catch { /* the group is already empty */ }
+  const c = gone ? s.child.exitCode : await s.exited;
+  // Wait for the rest of the group to end too (signal 0 throws once nobody's left), up to 30 s.
+  for (let i = 0; i < 60; i++) {
+    try { process.kill(-s.child.pid!, 0); } catch { break; }
+    await new Promise((ok) => setTimeout(ok, 500));
+  }
   say(`${s.name} stopped (${c})`);
 }
 
@@ -104,10 +115,15 @@ const onSignal = () => void Promise.all([stop(main), stop(port)]).then(() => pro
 process.on("SIGTERM", onSignal);
 process.on("SIGINT", onSignal);
 try {
-  [main, port] = await Promise.all([
-    opt("--main") === undefined ? Promise.resolve(undefined) : start("main", MAIN, "scripts/serve.ts"),
-    start("port", PORT, opts.includes("--stand-in") ? "apps/web/test/review-serve.ts" : "scripts/serve-system.ts"),
+  // Each side is kept as soon as it's up, so a failed start of one still stops the other in finally.
+  const started = await Promise.allSettled([
+    opt("--main") === undefined ? Promise.resolve(undefined) : start("main", MAIN, "scripts/serve.ts").then((s) => (main = s)),
+    (opts.includes("--demo-system")
+      ? start("port", PORT, "scripts/demo-system.ts", [join(OUT, "port", "seed")])
+      : start("port", PORT, opts.includes("--stand-in") ? "apps/web/test/review-serve.ts" : "scripts/serve-system.ts")).then((s) => (port = s)),
   ]);
+  for (const r of started) if (r.status === "rejected") throw r.reason;
+  if (port === undefined) throw new Error("port didn't start");
   const seeds: Record<string, string> = {};
   for (const s of [main, port]) {
     if (s === undefined) continue;
@@ -120,6 +136,7 @@ try {
       seeds.port = join(OUT, "port", "seed", "seed.json");
       continue;
     }
+    if (s.name === "port" && opts.includes("--demo-system")) { seeds.port = join(OUT, "port", "seed", "seed.json"); continue; }
     if (s.name === "port" && opts.includes("--no-seed-port")) continue;
     const into = join(OUT, s.name, "seed");
     const tree = s.name === "main" ? MAIN : PORT;

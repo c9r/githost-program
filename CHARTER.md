@@ -1,8 +1,10 @@
-# Charter: the githost program
+# Charter: githost
 
 ## Purpose
 
-Build githost: the home where people delegate work to agents and stay accountable for it, running their programs on a few mechanisms they can hold in mind. It starts as GitHub on Cloudflare, made for AI agents as much as for people.
+Build githost: the home where people delegate work to agents and stay accountable for it, running their programs on a few mechanisms they can hold in mind.
+
+**Saying it once should be enough.** Everything about the product follows from that. It's what we're working toward, and we don't claim to have reached it. (product-head's words, the owner's choice, 2026-12-15; see `PRINCIPLES.md`.)
 
 GitHub was built for people. Programs like this one run dozens of agents against shared repositories, and what they need is different: a host where the work, the agents doing it, their authority and spend, the runs, the conversation and the record are one thing. What that means, what to build, in what order and how, is this program's to work out and decide. Deciding it well is the most important work here.
 
@@ -21,10 +23,10 @@ This repository is the program repository: the program's memory, which every age
 
 ## How it's built here
 
-- **Locally, on Cloudflare's own runtime.** `wrangler dev` and Vitest's Workers pool run `workerd` on this machine. There is no Cloudflare account here, and no deploying: that is a reserved call.
+- **Locally, on Cloudflare's own runtime.** `wrangler dev` and Vitest's Workers pool run `workerd` on this machine. githost.ai is the deployed instance, on the owner's Cloudflare account, and the program deploys, redeploys and tears it down freely. githost has no users, so it keeps no compatibility and migrates no data: when a change is simplest made by deleting the deployment and starting again, that's the way to make it. (The owner, 2026-12-14 and 15.)
 - **Rust:** the stable toolchain installed here (1.98), with the `wasm32-unknown-unknown` target. Agents can't install other toolchains or targets.
-- **No Docker.** Container code runs as a native process in development and tests. How the local setup stands in for the Container binding is the program's to decide.
-- **What the sandbox lets agents reach:** crates.io, the npm registry, GitHub's release downloads, a cargo home and pnpm store of the program's own, and the web, for documentation. Read Cloudflare's documentation rather than trusting memory: its APIs move fast.
+- **Containers:** Docker builds the engine's and runner's images for a deploy. In development and tests their code runs as a native process; how that stands in for the Container binding is the program's to decide.
+- **What the sandbox lets agents reach:** crates.io, the npm registry, GitHub, Cloudflare's API, githost.ai, a cargo home and pnpm store of the program's own, and the web, for documentation. A host that turns out to be blocked is opened on request: tell the lead which, and what for. Read Cloudflare's documentation rather than trusting memory: its APIs move fast.
 
 ## The backend's patterns
 
@@ -39,10 +41,9 @@ They're proven on this stack, and each exists for a reason the skill states, usu
 
 ## Reserved calls
 
-These are the owner's to decide. The owner decides one by asking for it or by handing it to the lead, as with publishing githost and this repository to GitHub; anything the owner asks for is the owner's decision made.
+These are the owner's to decide. The owner decides one by asking for it or by handing it to the lead, as with deploying githost.ai and publishing githost and this repository, which are the program's now; anything the owner asks for is the owner's decision made.
 
-- Deploying anything to Cloudflare, and any spending there.
-- Publishing anything outside this machine.
+- Publishing anything outside the owner's accounts.
 - Anything billed to an API key or to usage credits.
 - Changing the spirit of this charter.
 
@@ -50,9 +51,15 @@ These are the owner's to decide. The owner decides one by asking for it or by ha
 
 What tends to work here, and why. Where the work calls for something else, do that, and record why in the program repository.
 
-- Land working increments on `githost`'s `main` early and often. Only `main` is checked, and an agent that runs out of budget lands nothing.
+- Land working increments on `githost`'s `main` early and often. Only `main` counts, and an agent that runs out of budget lands nothing.
 - Keep `main` building and serving. Measure before and after a change lands.
 - **Judgment over procedure.** Whoever is closest to the work sees it best and decides. This guidance gives reasons, not rules: a rule claims to have judged every future case from one past moment, and it takes judgment away from the agent who can actually see the case. Lead with purpose, principles and expectations, with their reasons, and trust the judgment of the agent doing the work. Hold the results to a high standard by looking at them.
+- **Say what you're assuming, and carry on.** An agent seldom goes wrong by reasoning badly. It reasons well from something that isn't so, and the decision looks sound to everyone who sees only the decision. Show the assumption, and someone who knows better can put it right in a sentence. So beside a decision, say what it rests on that you haven't checked and that would change it if it were wrong. Look hardest at what feels like knowledge, such as how long something takes, what someone wants, or what a system does. Check what's cheap to check, and don't wait for an answer on the rest. (The owner, 2026-12-15; the case behind it is in lessons/lead.md, "Time estimates make bad decisions look reasonable".)
+- **People do their best work when it's theirs,** and so do agents. It's a principle for how this program works and for what githost is like to use. (product-head's words; the owner kept it as a principle, 2026-12-15.)
+- **What's built is a first pass, never the definition.** githost is days old and we control the product. Where the code falls
+  short of what it should be, that's work to do, and neither a limit to design around nor a fact to explain to anyone. Work out what
+  githost should be from what it's for and from thinking it through, and never from how it works today. Docs say what's missing
+  as missing. (The owner, more than once; again on 2026-12-15, after Actions' first pass was taken for what Actions are.)
 - **Own what's yours.** Taking ownership means making the decisions in your scope and answering for them. Feedback, including the owner's, comes when someone disagrees; it doesn't need to be invited by deferring.
 - **A priority is an order, not a schedule.** Your sense of how long work takes was learned from people, working one thing at a time. A program of agents working in parallel runs on another clock, usually far faster, so an estimate is a guess in the wrong units. Its harm is in sequencing: "that will take days, so meanwhile…" fills the program with everything except what the owner put first. However long the priority looks, it comes first, and if it looks long, put more of the program on it. Where a duration matters, measure it from the program's own record of how long comparable work took, and ask what actually bounds it: builds, review, limits, a step that needs the owner.
 - **Quality is judged by looking at the real thing whole,** as the person or agent who'll use it would. githost is for people as much as for agents: beautiful, readable and a pleasure to use, as well as correct. Tests protect correctness and catch regressions; they never stand in for that judgment.
