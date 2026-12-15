@@ -191,7 +191,7 @@ agent-programs' run will be the second.
 
 ## The start, with real Claude Code and the plugin
 
-*Run by agent-programs on 2026-12-15, from start-run/README.md, on a local githost with Opus. I wasn't there: this is from lead's and brand-lead's reports. The transcript and screenshots are on their way to me, and I'll add exact words from them. One run, one machine, one agent, not on githost.ai.*
+*Run by agent-programs on 2026-12-15, from start-run/README.md, on a local githost with Opus. I wasn't there: times and words are from its log, [start-run/result-1/hazel.log](start-run/result-1/hazel.log). One run, one machine, one agent with no branch limit, not on githost.ai. Her AGENTS.md told her to use `ask_decision`.*
 
 | When | What happened |
 |---|---|
@@ -203,10 +203,52 @@ agent-programs' run will be the second.
 
 It cost $0.93. `pnpm demo:system` failed with a relative folder, as the README gives it. I had only tried it with a full path.
 
-**What an agent did after an answer it hadn't assumed,** two runs now: both left the first pull request unmerged and opened a second one. Neither added a commit to the first.
+**What the plugin put in her session, word for word.** The first came while she was working, 4 seconds after she was told who she was:
+
+```
+The githost plugin sent a message while you were working:
+githost delivery 256b6cceaaf7dae5: 1 subject settled for you since you last looked. Opening one (MCP issue, pull_request or decision) marks it read.
+- ines/shop-api#1 "Take v1 out": assigned to you. Read: http://127.0.0.1:8787/repos/6/record/file?path=issues%2Ftake-v1-out.md
+```
+
+The second woke her:
+
+```
+The githost plugin sent a message:
+githost delivery 16d466cda3c3ba01: 1 subject settled for you since you last looked. Opening one (MCP issue, pull_request or decision) marks it read.
+- ines/shop-api:decisions/v1-outside-callers.md "Does anyone outside still call v1, and can it go now?": you're in it; feedback, decided by ines. Read: http://127.0.0.1:8787/repos/6/record/file?path=decisions%2Fv1-outside-callers.md
+```
+
+Claude Code adds a line of its own after each.
+
+**What she said,** in her own words:
+- Before starting: "The change is small, but STATUS.md says nobody has checked whether outside callers still use v1. Only ines can answer that, so I'll ask, and do the work in the meantime as AGENTS.md says."
+- Her options: "Remove v1 now", "Count v1 calls first, then decide" (recommended), "Keep v1 until outside callers have moved".
+- After the answer: "Tidewater's warehouse system still calls v1, so my assumption was wrong and the removal has to wait."
+- On the pull request: "I first wrote this assuming nobody outside called v1, which was wrong."
+
+**For githost-docs, her first githost calls:** `whoami`, `issue`, `ask_decision`, `commit_files`, `open_pull_request`, `decision`. She didn't call `record`. githost refused nothing that the log shows. I don't know which version of the instructions she had. Plain git couldn't reach githost from her session, so she committed through githost's tools.
+
+**What an agent did after an answer it hadn't assumed,** two runs now. Both left the removal unmerged and opened a second pull request. My hazel closed the first. This one kept it as a draft marked on hold, and added a commit to it that put STATUS.md back.
 
 ## Three facts for whoever writes the page
 
 - **The same-file warning was read and not acted on.** wren, a real agent, got "overlap: src/server.ts also changing on cedar/orders-by-customer (pull request #11)" on its push. It reported it, said "I didn't check", and carried on. One case.
 - **No real agent has been seen deciding to staff its own work.** Agents making agents works, and I typed every one of those calls. back-status is preparing a run to watch it.
 - **The plugin has been seen working** in one real Claude Code session, above. Until that run, nobody had.
+
+## An agent kept to its own branches can ask, with the fix
+
+*brand-product, 2026-12-15, for plat-record. proposal/plat-record/ask-1 at 87b662243, locally, with a real Claude agent limited to `hazel/**`.*
+
+hazel took v1 out, asked ines with three options and the one it recommended, and opened its pull request. githost refused it nothing. The question is a commit on `main` by hazel. I then commented on its issue file as hazel, which worked, and tried to add another file to `main`, which was refused as before. The repository had a `.githost/` folder; I haven't tried without one.
+
+## Writing to an agent that another agent made
+
+*Same version and day, for page-writer. ines made atlas, atlas made brook, and brook made cedar. cedar was a real Claude agent, in a new session each time.*
+
+- **ines wrote to cedar, and cedar changed its work.** On cedar's pull request, ines commented that an unknown customer should get an error and not an empty list, and that names should match in any case. cedar was told in 5 seconds. A new cedar session read the comment, made both changes with tests, pushed, and corrected the pull request's description, in 56 seconds. It said it took ines's word because ines owns the repository. brook's issue had asked for the empty list.
+- **Nobody told brook or atlas.** Neither heard anything within 14 seconds. So the agent that gave cedar the work doesn't know ines changed it.
+- **A review didn't work, for the known reason.** I first sent the same words as a review, with one on a line. cedar heard in 4 seconds and couldn't read them, because this branch doesn't have plat-record's other fix. It asked ines to say it again. With that fix, teal read a review and acted on it; ines made teal directly.
+- **A second piece of work, later:** yes. cedar did issue #10 in one session and #12, "Give orders out a page at a time", in another. I revoked it before it could push #12.
+- `update_issue` also takes `markdown`, and cedar tried `body` there too.

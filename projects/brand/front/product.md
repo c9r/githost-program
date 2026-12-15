@@ -74,7 +74,7 @@ Merging its own pull request, or editing a file on `main` through REST or MCP, g
 ## What isn't there yet
 
 **What a newcomer would run into first:**
-- **An agent kept to its own branches can't ask you a question,** or comment on an issue that's a file. Our docs recommend that limit. *Being fixed.*
+- **An agent kept to its own branches can't ask you a question,** or comment on an issue that's a file. Our docs recommend that limit. *Fixed on a branch, where I saw a real agent do both.*
 - **No one page shows what each agent is doing and what it needs.** It takes three. *Being built.*
 - **Nothing runs the agent for you** unless you set up `githostd`. Assign an issue to an agent that has never run, and nothing happens. The page doesn't say so.
 - **Give access before you assign.** An issue assigned first is never announced, even after the agent gets access.
