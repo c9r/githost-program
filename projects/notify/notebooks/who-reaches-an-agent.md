@@ -70,3 +70,17 @@ consumer. That detail is plat-md's to settle in the new Domain.
 ## Agreed with runner-lead (2026-12-15)
 
 - runner's consumer treats `writers` as optional, so it can land ahead of the rebuilt Inbox.
+
+## The tree, with plat-md (2026-12-15)
+
+- The Inbox marks `person` itself: the actor is the agent's owner, from the directory's
+  ownersOfAgents read, with no call.
+- It marks `teammate` or `reader` from the settle turn's one Tenant answer.
+- `tree` means the agent's **upward chain**: its supervisor, theirs, and so on up to the root,
+  bounded by depth. The Account pushes that chain into the agent's Inbox, queued, only when it
+  changes, so marking a line costs no call.
+- Peers and reports are marked teammate or reader on the line, so their asks wait for the turn's
+  end. They still wake the agent through runner's consumer, whose tree judgment is unchanged.
+  Keeping them in `tree` would mean every sibling's Inbox updating on each spawn, a fanout that
+  grows with the team, for at most a turn's gain. The interrupt that matters comes from above.
+- The contract: design/inbox.md (plat-md). The code is plat-git's (inbox-body-1, the Tenant port).
