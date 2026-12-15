@@ -534,3 +534,17 @@ For GitHub Projects' table, roadmap and saved views (design-head's plan, project
 - Decided by lead (planning DIRECTION §4): `start` sits beside `due`; any number field in schema.yaml sums wherever it appears, with `estimate` the conventional name; "My work" is a shared view with `assignee:@me`.
 - The record aspect's board read serves views.yaml and the new keys, read beside schema.yaml. They arrive with the port, not on the old Repo.
 - The filter box's query language (`is:open assignee:@me label:bug has:due`) is collab's to parse for the issue list and the board, following search's qualifiers wherever they overlap.
+
+## Web gaps closed from the Repo (collab-port, 2026-12-15)
+
+platform-lead's gap list (apps/web src/lib/gaps.ts) had eight entries that were ours. Where each stands:
+
+- comment-reach (/45) and decision-pusher (/46): merged. /48 (decided decisions in the web stand-in) and /50 (the oxlint fix in record-ops plus naming.md's options in the stand-in) are merged too.
+- pending-comments (/47): in review. ui.test passes. Its tests/web check, "a pending review from the files tab", couldn't run in my checkout. The prebuilt engine came from the bin cache, but the served host refused sign-in (401) and answered /ada/plaza with a 500, so platform-lead is running it.
+- pull-suggestions (/49, stacked on /47): in review. `can_apply_suggestion` is true when the pull is open, its head is in this repository, and the viewer is a writer or the pull's author.
+- pull-revision (/51): in review. `Pulls.ReviewVal.revision` is the revision of the head the review was given at. For an older head it comes from one indexed read of pull_revisions. It's null while pending, and null for a head the pull never recorded. Both `pulls.synchronized` payloads now carry `revision`, the forced push's (`head_ref_force_pushed`) as well. Activity reads "pushed revision N to".
+- milestone-search: next. A state filter on /milestones?q=.
+- issue-files: the biggest, and not started.
+- cross-repo-titles: plat-d1 took it and has merged it.
+
+These fail on the tip of project/platform without our changes: apps/repo's forks, merge and replication tests ("no such table: pack_work"), and web's axe test and 6 others. plat-actors and plat-md are on them.
