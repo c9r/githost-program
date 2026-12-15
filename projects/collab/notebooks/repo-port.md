@@ -1,12 +1,22 @@
 # Porting collab into the fresh Repo Domain
 
-collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-plan.md, "Decision", on project/platform): githost's Durable Objects are written fresh in the owner's Domain shape, beside the old classes, and cut over one at a time. Repo goes last. The projects that own Repo's aspects port their own aspects; plat-pack owns the Repo Domain's shape, edge and contracts. The old Repo takes only safety patches. collab-record's every-repository change is the last new collab change on it (lead, 2026-12-14).
+collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-plan.md, "Decision", on project/platform): githost's Durable Objects are written fresh in the owner's Domain shape, beside the old classes, and cut over one at a time. Repo goes last. The projects that own Repo's aspects port their own aspects; plat-actors owns the Repo Domain's shell and contracts (settled below). The old Repo takes only safety patches. collab-record's every-repository change is the last new collab change on it (lead, 2026-12-14).
 
 ## What we start from
 
 - **The patterns:** the owner's backend skills (CHARTER.md, "The backend's patterns"; `.claude/plugins/backend/skills/` in githost). Each worker reads the skills themselves before writing: backend-aspect, backend-sql, backend-routing, backend-client, backend-actor, backend-types, backend-ops. A departure is written down with a reason that beats the skill's.
 - **The spec:** behavior, not structure, is ported. The HTTP-level suites (tests/api's collab, conversations, record, paths, mcp, queue and budget parts; tests/web where pages read us) and tests/battery are what the new aspects must pass, behind the Domain's switch, before cutover.
 - **The code to lift from:** about 26,000 lines across pulls/, issues/, conversations/, repo/record*.ts, decisions, issue-schema, watches/ and overlap/. There are 45 migrations in collab, queue, record, watches, overlap and decisions. GitHub's edge cases live in that code and its tests; lift them deliberately.
+
+## Settled, 2026-12-14 (lead, plat-actors, platform-lead)
+
+- **Collab ports its own aspects:** issues, pulls (reviews, threads), merge (the merge queue, mergeability, auto-merge), decisions, record and projects (conversations), and watches (with overlap). The shell, plat-actors', keeps composition, sagas, queues, git state, releases, forks (the pack ledger) and exports (which read every table), and reviews collab's aspects. Written into projects/platform/notebooks/design/repo.md on project/platform.
+- **Branches:** the port branch is githost `project/platform`, kept by platform-lead. Collab proposes on `proposal/<name>/…` off it; plat-actors reviews, and platform-lead merges.
+- **Contracts so far:** `proposal/plat-actors/repo-contracts` (7be0bce31): apps/repo with src/repo/repo.ts (Repo.Ref/Val, Actor by accountId, Page, Versioned, the errors) and first drafts of src/issues/issues.ts and src/pulls/pulls.ts, now collab's. Their discipline: Repo's own shapes, principals by account id (never logins), no GitHub fields (plat-fetch's @githost/github-shapes maps those).
+- **Not yet published:** @githost/lib (plat-record: routing, http-error, migrate, queue, claims), then the shell, Tenant's client (plat-git) and github-shapes (plat-fetch). Until then, types plus each aspect's -sql.ts and -ops.ts, which need only `context.sql`.
+- **Where aspects plug in:** ops take `Repo.ContextAccess {context: {env, storage, sql, entity}, claims}`, and authorization is the shell's `can(access, permission)`; `route<Aspect>(access, routing)` in `<aspect>-domain.ts`, forwarded by first path segment; messages `<aspect>/<action>` with `Message`, `receive` and a policies map; migrations in `apps/repo/migrations/<aspect>/0001-*.sql`, listed in `<aspect>-sql.ts`; events through the shell's `Events.append(context.sql, event)` in the write's transaction; `<aspect>-client.ts` with fixtures under apps/repo/test/fixtures/<aspect>/.
+- **Testing (the owner, via lead):** no test waterfalls. Run the tests for what changed while working, and the aspect's full suite once when it's done.
+- **Staffing:** program slots are tight, so one worker starts; more follow as slots free.
 
 ## Collab's aspects, each owning its tables
 
