@@ -64,8 +64,13 @@ program's claims instead (carrier.md, "Signing and claims"):
 - **Who verifies:**
   - EngineDomain verifies the grant on every call, against `repo`'s public key from config;
   - EngineService verifies it on every stream, delete and list;
-  - EngineEgress verifies it on every `/internal` call the Container makes. The Container sends back the
-    grant it was handed, so the Container holds no secret of its own.
+  - EngineEgress checks the engine's own egress token, which EngineDomain mints once the grant has verified
+    (plat-pack, 2026-12-15; apps/engine/src/egress-auth.ts). It is the gateway's per-call token and
+    per-prefix read grants (engine-auth.ts), keyed from the engine Worker's own `SERVICE_KEYS` instead of
+    `INTERNAL_SECRET`: the token names the repository and is fixed in size, and each prefix the grant's
+    `read` allows besides its own gets a grant in the call's JSON body. So the Container and the native
+    engine are unchanged, no list rides a header, and the Container holds no key that opens anything but
+    itself.
 - **Size:** the grant travels in the body, never a header, so no repository meets the 128 KB header
   limit (platform-lead: the ~2,300-pack cap goes). JSON calls carry it as a field. Calls whose body is a
   git request (receive-pack, upload-pack) send a framed body: a length-prefixed JSON envelope holding
@@ -254,7 +259,7 @@ and then forwards to the Container.
 - `/internal/imports` GET;
 - `/internal/jobs` POST, which goes to the queue.
 
-It checks the grant the Container forwards, and that the grant's `repo` equals the props' `repo`.
+It checks the egress token the Container forwards (above), and that its repository equals the props' `repo`.
 Writes go only under the grant's `write` prefix, reads only under its `read` prefixes. Each call makes
 1 R2 call or 1 queue send.
 
