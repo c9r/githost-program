@@ -63,9 +63,9 @@ The quotes are exact text from the page, read on 2026-12-15. "GH" is an issue in
 
 ## Why they put an agent in charge, and that it helps
 
-> "None of them needs me all the time. Every one of them needs me sometimes." This is what kills flow. [...] The solution for us has been to scale up. These days we can each manage on the order of 100 agents, working in different projects. I only talk to five or so coordinators [...] Which means that I get to think, and pause, and focus again.
+> "I have several agents running in parallel [...] None of them needs me all the time. Every one of them needs me sometimes." This is what kills flow. [...] The solution for us has been to scale up. These days we can each manage on the order of 100 agents, working in different projects. I only talk to five or so coordinators [...] Which means that I get to think, and pause, and focus again.
 
-— juanre, quoting the article under discussion, [HN, 2026-10-27](https://news.ycombinator.com/item?id=50262104). May be connected to an agent-messaging project, so possibly not neutral.
+— juanre, quoting the article under discussion, [HN, 2026-10-27](https://news.ycombinator.com/item?id=50262104). Builds aweb, a messaging tool for agents, so not neutral.
 
 > the longer you multi-Claude this way, the more it feels like the UX is not good enough: it is hard to manage the complexity and context switch. It feels bad to fragment your attention like that.
 
@@ -211,7 +211,7 @@ All read live in a browser on 2026-12-15, except where marked. This replaces mes
 |---|---|---|---|
 | **Claude Code Projects** ([docs](https://code.claude.com/docs/en/projects)), relaunched September 17, beta | "one ongoing conversation where Claude coordinates a stream of related work for you" | A coordinator and parallel threads, shared instructions and memory, an Overview with "Waiting on you" | Lost decisions, unverified reports, approvals that don't reach threads, nothing above a project. Claude only |
 | **Cursor Projects** ([post](https://cursor.com/blog/projects)), September 10 | "Direct thousands of agents through one coordinator"; "maintains context over months of work" | The same shape, plus watching Slack and pull requests | Leonhardt's account above |
-| **Paperclip** ([site](https://paperclip.ing/)), open source, since March, 122,000 stars | "A team of agents for every person."; "Manage business goals not pull requests." | Org chart, goals, tickets, approvals, audit log, and "Monthly budgets per agent. When they hit the limit, they stop." Any agent | Mostly breakage: stuck tasks, lost wake-ups, budgets that halt the whole company or never count. Its own page says running work can overshoot a cap |
+| **Paperclip** ([site](https://paperclip.ing/)), open source, since March, 122,000 stars | "A team of agents for every person."; "Manage business goals not pull requests." | Org chart, goals, tickets, approvals, audit log, and "Monthly budgets per agent. When they hit the limit, they stop." Any agent | Mostly breakage, from the titles of its busiest issues: stuck tasks, lost wake-ups, budgets that [halt the whole company](https://github.com/paperclipai/paperclip/issues/22127) or never count. Its own page says running work can overshoot a cap |
 | **ThinkingMach** ([site](https://thinkingmach.com/)) | Paperclip's page, nearly word for word | The same | Not looked into |
 | **Gas City** ([site](https://gastownhall.ai)), Gas Town's successor | "Agent work that lasts. A factory your team can improve." | Durable work records (Beads) and an orchestrator you configure | Gas Town's history |
 | **J5 Agent Fleet** ([site](https://www.j5agentfleet.com/home)) | "A fleet of AI agents you can actually put to work." | Approval gates and cost limits, on your machines or theirs | Not looked into |
