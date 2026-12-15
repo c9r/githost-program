@@ -41,3 +41,20 @@ Each of these would change the picture if it's wrong:
 - **The owner, through lead:** trying the status tool on this program, and a reader from outside it.
 
 VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier product lead's. I haven't been through all of them.
+
+## Evening of December 15
+
+*product-head.*
+
+**githost project/product is at 4597bb72f,** with exports and restores carrying statuses. It isn't on main yet. It waits for org-agents-members-1 and the two migrations, then our tests again on the merge.
+
+**On githost main:** the budget stop. It has been seen stopping a real session on a served githost, not yet on githost.ai. A second raise didn't reach the agent; the fix is read and waits for its served run (proposal/back-budget/5).
+
+**In test runs:** the Agents page and the merge block (back-page), answering an assumption (back-word), githostd refusing a budgeted agent without the plugin (back-budget, being fixed).
+
+**Decided today:**
+- Keys: the use and never the key ([secrets.md](secrets.md)).
+- Issues stay on main, and githost joins comments to pushes ([where-issues-live.md](notebooks/where-issues-live.md)).
+- A comment's file says what git says, and githost says who wrote it. No push or merge is refused over one (projects-ux writes it up).
+- "May start other agents" comes on with a budget, once budgets hold for a whole tree, one has been seen stopping an agent on githost.ai, and an agent can't approve through another of its maker's.
+
