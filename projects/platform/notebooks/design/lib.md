@@ -1,11 +1,12 @@
 # The shared library and Ed25519 claims (plat-record, 2026-12-14)
 
-**Status:** first cut built on proposal/plat-record/lib (see "The first cut" below), on architect's
-answers to the questions at the end. Not yet landed: it needs architect's API review and the gate. The
-items under "Agreed since the proposal" (the secrets.md key rings, nested service claims, `aud` naming
-Workers, `packs`, siteAdmin out of claims, `ratelimit`) are not in it yet. System-design.md wins where
-they differ. This piece comes first on the path to the Worker split: every port codes against it
-(platform-lead, 2026-12-14). It starts from the HMAC seal on proposal/plat-record/edge-auth.
+**Status:** second pass built on proposal/plat-record/lib-2, on githost project/platform (see "The second
+pass" below): the package alone, with apps/gateway untouched. It folds in "Agreed since the proposal"
+except the agent's grant and `grantVersion` (open: the seal's size, below) and the versions helper (still
+proposed). Not yet landed: it needs architect's API review and the gate. The sections before "The second
+pass" are the proposal and the first cut on gateway main (proposal/plat-record/lib), kept for their
+reasons; where they differ, the second pass and system-design.md win. This piece comes first on the path
+to the Worker split: every port codes against it (platform-lead, 2026-12-14).
 
 ## The package
 
@@ -215,6 +216,148 @@ and run with `node --test` (54 tests; tests/build/claims-keys.test.ts is 1 more)
   rerun couldn't rebuild the list from them. The three are made and rotated together, so a rotation drops
   the old key at once, with no overlap. plat-d1's runbook replaces this.
 
+## The second pass (2026-12-14)
+
+On proposal/plat-record/lib-2, from project/platform 2bedcc7c: f331a531 (the first cut's package in the
+workspace), bbeff451 (reconciled with repo's copies), d2b3fcf4 (claims second pass), 937cfb42 (ratelimit,
+inbound), 9076c97e (runtime.d.ts and its workerd test), d26b3fc6 (vitest-globals.d.ts). apps/gateway is
+untouched: ports copy from it, and it goes at the switch.
+
+**What's implemented.** `packages/lib`, `@githost/lib`, in `pnpm-workspace.yaml` (`packages/*`), so the
+root's `pnpm -r typecheck` and `test` reach it, and `pnpm lint` and `fmt:check` cover it. Imports carry
+`.ts`; `tsconfig.base.json` now sets `allowImportingTsExtensions` for every project (all are noEmit).
+`.oxlintrc.json` holds lib below the Workers. Subpaths, each a module:
+
+| Subpath | Contents |
+|---|---|
+| `bytes` | `b64url`, `unb64url`, `utf8Length` |
+| `http-error` | `HttpError`, `toHttpErrorResponse`, `fromHttpErrorResponse` |
+| `routing` | `Routing<E>`, `nextPathSegment`, `isPathEnd` |
+| `route-table` | a Worker's route table: `Route` (`aspect, method, path, accepts, subrequests, summary`), `Accepts` (anonymous, principal, raw, runner, job, packs, or service with `Accept`), `Consumer`, the helpers `anonymous`, `principal`, `raw`, `runner`, `job`, `packs`, `service(iss, purpose)`, `FRONTS`, `maxSubrequests`. auth's and repo's table shapes, unified |
+| `domain-fetch` | `DomainStub`, `fetchDomain`, `formatAuthorization`, `isNamed`, `statusOf` |
+| `migrate` | `Migration`, `MigrationRef`, `applyAspectMigrations`, `checkMigrations` and the rest |
+| `queue`, `queue-sql`, `queue-ops` | the actor queue; `budgetLeft` and `retryAfter` are drain parameters |
+| `claims` | the verifier (below) |
+| `claims-sign` | `signClaims(key, {sub, aud, exp, rid})`, `importSigningKey(json, {iss, ring})`, `readPrivateRing` |
+| `claims-cache` | the seal and service-claim caches |
+| `ratelimit` | apps/auth/src/ratelimit/ratelimit.ts as it stands: `Meter`, `Bucket`, `State` and the rest, `bucketOf` |
+| `inbound` | apps/auth/src/inbound/inbound.ts: the wake and session-moved messages, `isWakeQueueMessage`, `isSessionMovedMessage`; its fixtures in test/fixtures/inbound.ts |
+| `runtime` (types) | the runtime's globals, one copy |
+| `vitest-globals` (types) | the names the vitest plugin's `cloudflare:test` file uses, one copy |
+
+ratelimit and inbound are pure, so each moved whole. auth's copies stay until plat-retire switches auth.
+
+**Claims.**
+- **Keys are secrets.md's rings.** `importSigningKey(json, {iss, ring})` reads a `PRINCIPAL_KEYS` or
+  `SERVICE_KEYS` secret, `[{kid, privateJwk: {kty: "OKP", crv: "Ed25519", d, x}}]`, and signs with the
+  first entry. It refuses (500 `claims-config`) an empty ring, a repeated kid, a non-Ed25519 or public JWK,
+  and a principal ring held by anyone but auth. A ring names no issuer: the Worker passes its own role.
+  `importIssuerKeys(PRINCIPAL_PUBLIC_KEYS, SERVICE_PUBLIC_KEYS)` reads the two vars, `{kid: publicJwk}` and
+  `{issuer: {kid: publicJwk}}`, and refuses a private JWK in a var. CLAIMS_SIGNING_KEY and CLAIMS_ISSUERS
+  are gone.
+- **One table, `KIND_KEYS`:** principal and runner from auth's principal ring; job and packs from repo's
+  service ring; service from its issuer's own service ring. Each row has its lifetime: 60 s for principal,
+  runner and service; 24 h for a job (`MAX_JOB_CLAIMS_MS`); 6 h for packs; each with 5 s of skew. The kind
+  picks the ring before the key is looked up, so a principal signed with any service key fails at the
+  issuer check or the signature, whatever its kid.
+- **Service claims nest the principal:** `sub = {kind: "service", purpose}` plus exactly one of `on`,
+  `anonymous: true` or `for`. The verifier opens `on` against the principal ring at the same callee and
+  time, so the inner seal must be unexpired and its `aud` must name the callee too. It returns
+  `{iss, claims: {kind: "service", purpose, acting}}`, where `acting` is `{kind: "on", claims, seal}`,
+  `{kind: "anonymous"}` or `{kind: "for", id}`. The seal is kept so a callee can pass it on. `on` may hold
+  a runner's seal as well as a principal's: both are the principal ring's.
+- **`aud` names Workers:** 1 to 7 roles, each once, typed as `IssuerName`; `self` is the callee's role. A
+  pack grant's `aud` is exactly `["engine"]`. `OBJECT_NAME` and `MAX_SEAL_AUD_NAME` are gone.
+- **`packs`:** `{kind: "packs", purpose: "fetch"|"push"|"code"|"job", for, repo, write, digest}`, repo
+  and write at most 1,024 bytes (R2's key cap), digest the 43-character b64url of a SHA-256.
+- **No authority in a principal:** siteAdmin is gone, and every claim has a fixed key set. The parser
+  refuses any other key, so `siteAdmin`, `role`, `member`, `admin`, `grants` and the like are refused
+  with 401 `claims-invalid`, on the principal, its token and the payload. A test also checks
+  `keyof Principal` at compile time. `session` is `null` on the wire when absent.
+- **Errors:** 401 `claims-version`, `claims-invalid`, `claims-issuer`, `claims-expired`,
+  `claims-audience`, `raw-token`; `requireService(opened, accept)` is 403 `service-refused`, or 401
+  `claims-missing` when there are no claims.
+- **`Accept = {iss: readonly IssuerName[]; purpose}`** is what a route-table entry declares
+  (`service(iss, purpose)`) and what the handler passes to `requireService`.
+- **Size:** `MAX_PRINCIPAL_SEAL_BYTES` is 88,333 (a principal at every cap, `aud` all seven roles), and
+  `MAX_SEAL_BYTES`, which bounds the header, is 118,856: a service claim on that seal. A test holds it
+  under 120 KiB. A typical principal seal is 320 bytes, and a service claim on it 686.
+- **Caches** (`claims-cache`): `createCache(max)`, `getCached(cache, key, now)`, `putCached(cache, key,
+  {token, exp}, now)`, with `CACHE_MARGIN_MS` 10 s: an entry is handed out only while `now < exp - 10 s`,
+  and when full the stale go first, then the least recently used. `sealCacheKey(credential)` is the
+  credential's sha256; `serviceCacheKey({callee, purpose, acting})` keys a caller's claim, with an `on`
+  seal by its sha256. `sealExpiry(seal)` reads a seal's `exp` unverified, for a front caching auth's answer.
+- **Fixtures:** 27 in packages/lib/test/fixtures/claims, regenerated for the new shapes: each kind, each
+  way a service claim acts, and the refusals (version twice, invalid signature, expired, audience, an
+  object's name in `aud`, principal from auth's service ring, principal from repo, job from auth, packs
+  from api, an unlisted key, two of on/anonymous/for, inner seal expired, inner aud mismatch, siteAdmin,
+  a raw token).
+- **Job claims take repo's shape:** `{kind: "job", repoId, run, job, attempt, perms}`, as repo's interim
+  copy has it.
+
+**Reconciled with repo's and auth's copies.** auth has no util copies. apps/repo/src/lib, file by file:
+- `http-error.ts`, `migrate.ts`, `queue.ts`, `queue-sql.ts`: lib's is a drop-in (same code; comments
+  differ). The actor queue's SQL is byte-identical.
+- `routing.ts`: drop-in, with `Routing<Env>` for repo's `Routing`.
+- `queue-ops.ts`: drop-in for `drain` and `scheduleNextAlarm`, the same `DrainParams` (`budgetLeft`,
+  `retryAfter`); only an internal helper's parameters differ.
+- `crossed.ts`: its `isNamed` is lib's `domain-fetch` `isNamed`.
+- `domain-fetch.ts`: drop-in, plus `isNamed` and `statusOf`.
+- `claims.ts`: not a drop-in. `importIssuerKeys(principal, service)` keeps its signature, but `IssuerKeys`
+  is now `{principal, service}`, `self` is a role (not `r<id>`/`t<id>`), service claims carry `acting`
+  where repo reads `for`, `requireService` takes `undefined` (401) as repo's does, and principals have
+  `session: null` and no `siteAdmin`. repo's `mint.ts` becomes `importSigningKey` + `signClaims`, and its
+  test `seal.ts` can use the same.
+- What lib took from repo: its migrations practice (one .sql file per entry under
+  `migrations/<aspect>/`, append only, expand then contract, bounded), now in migrate.ts's header, and
+  repo's job claim shape. Repo's route-types.ts and auth's routes.ts types are lib's `route-table`.
+
+**How a Worker adopts it.**
+- `package.json`: `"@githost/lib": "workspace:*"`, then `pnpm install`.
+- Imports: `@githost/lib/<subpath>` for each module above.
+- tsconfig: `"types": ["@githost/lib/runtime"]` in place of including `../gateway/src/runtime.d.ts`.
+  TypeScript resolves the types entry through the exports map under bundler resolution. Each Worker
+  still includes `../gateway/src/runtime-modules.d.ts` for `cloudflare:workers` (open, below).
+- A workerd test tsconfig: `"types": ["@cloudflare/vitest-plugin/types", "@githost/lib/runtime",
+  "@githost/lib/vitest-globals"]` in place of its own copy.
+- The vitest pool and wrangler bundle lib's modules as source; the actor queue's .sql needs the Text rule
+  for `**/*.sql`, which config/wrangler-config.ts already has (a vitest config adds it to `modulesRules`).
+- Config: secrets `SERVICE_KEYS` (and auth `PRINCIPAL_KEYS`), vars `PRINCIPAL_PUBLIC_KEYS` and
+  `SERVICE_PUBLIC_KEYS`, as config/resources.ts already declares them. Tests use
+  packages/lib/test/fixtures/keys.ts (every role's ring, auth's principal ring after one rotation).
+- Per Worker: auth, repo, api, git, mcp, engine, hooks and router change their tsconfig's include and add
+  the dependency; repo and auth also switch the imports of their interim copies (their owners do).
+
+**Key generation.** `scripts/claims-keys.ts` exports `claimsKeys(roles = all seven)`, which returns
+`{PRINCIPAL_KEYS, SERVICE_KEYS: {role: ring}, PRINCIPAL_PUBLIC_KEYS, SERVICE_PUBLIC_KEYS}`, every ring one
+new key at kid `k1`, and `workerClaimsConfig(keys, role)`, which returns the `{secrets, vars}` one Worker
+is given (its own SERVICE_KEYS, auth's PRINCIPAL_KEYS too, and both vars). serve calls `claimsKeys()` at
+each start and selfhost once per instance; their owners (plat-md, sh-cfdeploy) wire it in.
+tests/build/claims-keys.test.ts signs with each ring and opens with the vars.
+
+**Tests.** lib: 86 under `node --test` (27 of them the fixtures) and 2 in workerd (vitest's Workers pool);
+tests/build/claims-keys.test.ts: 2.
+
+**Departures, with reasons.**
+- **The route table is its own subpath, `route-table`,** beside `claims`'s `Accept`. A table imports no
+  crypto, and auth's and repo's tables were already one shape.
+- **`requireService` takes `undefined`** and refuses it with 401 `claims-missing`, as repo's copy did: an
+  endpoint then needs no branch for a caller with no claims.
+- **Every claim's key set is fixed,** not just the principal's: one rule, and an unknown key is refused
+  rather than silently dropped. A new field therefore deploys to verifiers before signers, as any change
+  of shape does.
+- **The runtime's globals are checked in workerd.** lib hosts one cheap vitest Workers-pool suite
+  (test/workerd/globals.test.ts) at config/worker-config.ts's compatibility date and flags: every
+  declared global exists in workerd, and every global workerd has that workers-types exports is declared
+  or listed as left out with its reason (service-worker syntax, nodejs_compat's Node globals, classes
+  reached only through an instance).
+- **vitest-globals.d.ts is checked with skipLibCheck off** (test/vitest-globals/), the only way a gap in
+  it shows. That found two errors in the gateway's copy that skipLibCheck hid: `BodyInit` declared twice,
+  and `Service`'s constraint written with `never`. lib's copy fixes both.
+- **The queue's stored payload is still cast** (`JSON.parse(row.payload) as M`, queue-sql.ts), as in the
+  gateway and repo: it's the object's own SQL, written by `enqueue` from the Domain's union. A guard would
+  change the drain's API for every Domain, so it's left for architect.
+
 ## Measured
 
 How: each version opens a typical principal seal, a user with a full credential and one `aud`. The
@@ -239,7 +382,23 @@ numbers are inflated, and the paired runs, which alternate v1 and v2 in one proc
 - **To re-measure:** apps/gateway/test/claims.test.ts logs the workerd v2 number on every run, as "claims v2
   open, workerd".
 
+**Second pass, Node** (2026-12-14, Node 26.15, 10 cores, load average 150 to 183 throughout, so
+inflated as before). The same method, three rounds; µs per call:
+
+| Call | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|
+| open a principal seal (1 verify) | 839 | 2,093 | 1,892 |
+| open a service claim on it (2 verifies) | 3,341 | 4,493 | 4,583 |
+| sign that service claim | 1,537 | 1,899 | 1,551 |
+
+The nested open costs about 2.2 to 4 times a principal open in Node: two verifies, two parses, and a
+payload twice as long. Under this load Node's thread-pool WebCrypto dominates, so these are upper bounds;
+the first cut's paired workerd numbers (0.1 to 0.16 ms a verify) are the better guide, at about twice that
+per nested open. The seal cache and the service-claim cache spare the repeats.
+
 ## Agreed since the proposal, to fold in after the first cut
+
+*The second pass folded in all of these but the agent's grant and `grantVersion` (open, below).*
 
 - **`siteAdmin` leaves the principal claims** (architect, system-design.md's claims section). Site admin is
   authority, not identity, so it's never sealed. Admin routes ask auth (`signin.admins`) on each call.
@@ -363,3 +522,18 @@ by its own policy.
 
 **Deleted repositories** aren't rows in an aspect's table. They follow the same window, and their
 mechanism is the Repo delete saga's (tombstone, 204, drain after `RESTORE_WINDOW_MS`).
+
+## Open questions after the second pass
+
+- **The agent's grant doesn't fit the header.** A grant under the same caps as a token's lists adds about
+  64 KB of JSON to the longest principal. The longest principal seal would grow from 88,333 to about
+  174,000 bytes, and a service claim on it to about 232,000, past Cloudflare's 128 KiB of headers. So the
+  grant and `grantVersion`, `checkGrantVersion`, 401 `grant-expired` and `grant-stale`, and the seal
+  cache's `forget` aren't in lib-2. Options: one shared cap on a token's and a grant's lists together,
+  sealing only their intersection, or smaller caps. Architect's call.
+- **`cloudflare:workers`'s declaration** (the gateway's runtime-modules.d.ts) has no home after the
+  switch. lib could carry it as a third types entry, `@githost/lib/runtime-modules`.
+- **The queue's payload cast** (departures above): keep it, or give the drain a guard per Domain.
+- **The pack-job report** has no kind: it goes unsigned by queue (repo-packs.md), so the table's
+  "engine only" row has nothing to check.
+
