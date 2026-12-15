@@ -76,9 +76,22 @@ Old code: peak 498 MiB, rounds 324/411/407/497, so it fails. Fix: peak 149 MiB, 
 Left as is: the two other `thread_limit: None` sites, the index traverse of a pushed pack and
 `count()` (chunk 50). Counting measured 22-39 MB.
 
+## The gateway's workerd (2026-12-14, later)
+
+Measured on githost main efcf2e115 with `tools/memory/gateway-load.ts`: the real serve, real git
+clients, a 100 MB repository, 12 agents.
+
+- 12 concurrent full clones: workerd's footprint peaked at 1942 MB (the dogfood's 1.9 GB), while
+  the engine stayed at 74 MB. Full clones of stored packs stream without the engine (git.ts
+  streamPacks). It's a separate growth, about 140 MB per concurrent clone, more than the pack.
+- After that, rounds of a push, 12 fetches and one full clone: workerd held 670-870 MB.
+- The gateway's own path streams: streamPacks pulls with highWaterMark 1, and readPack reads 1 MiB
+  BYOB slices of a ranged R2 get.
+- Miniflare's local R2 on its own (`tools/memory/r2-bench.ts`): 12 concurrent ranged reads of
+  100 MiB, read through inside the worker, peaked at 309 MiB. So that isn't it.
+- Next: R2 bodies streamed out as the response, read from outside workerd, fast and slow. Then the
+  router and front hops between git and the gateway.
+
 ## Open
 
-- The gateway workerd's 1.9 GB on the dogfood. Not measured yet: the harness uses a fake gateway.
-  Each clone uploads its whole pack to the gateway's /internal/packs in 16 MiB parts, which the
-  fix doesn't change, so whether workerd holds those parts is a question about the gateway, not
-  about the engine's memory.
+- Find the gateway buffer, then land a defect fix with a resident-memory test.
