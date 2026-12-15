@@ -184,3 +184,38 @@ platform-lead and plat-mainfix own the cause.
 Next: 6011b4349 (namespace 1003 checked free: the account has only githost-gateway and githost-web, and they used only 1001), then 271dc9303.
 
 A small fix to land: when an instance sets `rateLimitNamespace`, render.ts gives that one namespace to both limiters, so they would share counts. githost.ai doesn't set it.
+
+### 2026-12-15, sh-cfdeploy: 6011b4349, 271dc9303 and 5d710ff08 on githost.ai; forks, reachability, the git limit, the contract check
+
+**Deploys.**
+- 6011b4349 (13:44–13:58 UTC): every check passed; battery 51/51. Rate-limit namespace 1003 was checked free first: the account has only githost-gateway and githost-web, and they used only 1001.
+- 271dc9303 went live at 14:05. Its first checks passed (small push, import, CI secrets, subrequests, shallow clone). I then stopped the run, so the urgent fork-visibility fix wouldn't wait about 12 minutes for the battery. 5d710ff08 carries everything 271dc9303 does.
+- 5d710ff08 (the fork fix, 14:06–14:18): every check passed; battery 51/51. Push: small 2.2 s, about 90 MB 37.9 s, over 100 MB refused with 413. Subrequests unchanged (clone refs 2, push refs 4, page 1).
+
+**Forks (read-only, as the built-in admin).**
+- GET /api/admin/repos lists names only. Each repository's fork, parent and visibility come from its v3 repository; an acceptance repository's v3 name carries the `acceptance/` prefix.
+- All 168 repositories read: none is a fork. The only public ones are githost/githost and githost/program.
+- Nothing exposed; nothing to make private.
+
+**Reachability** (GET /api/admin/repos/{r}/check, polled by ?id=):
+- githost/githost: complete, 0 missing, 92,629 objects, 1,727 roots.
+- githost/program: complete, 0 missing, 44,105 objects, 37 roots.
+
+**Clones after 5d710ff08** (bare, from this machine; noisy link):
+- githost/githost: full 35.6 s, `--depth 1` 12.3 s.
+- githost/program: full 74.8 s, `--depth 1` 136.2 s cold.
+- A second shallow clone of program straight after took 46.7 s. So most of a cold shallow clone is the engine filling its packs, not CPU.
+
+**Anonymous git limit** (GitLimiter, 200 per 10 s):
+- 20 signed-out `git ls-remote` in a row: all fine. 260 parallel info/refs: all 200.
+- 600 parallel in 4.3 s: 393 got 200 and 207 got 429, with Retry-After 9 and "This host serves at most 200 anonymous git requests in 10 s from one address." Cloudflare's counting is approximate.
+- git, when limited, prints "error: RPC failed; HTTP 429 …" and "fatal: expected flush after ref listing". It doesn't show the body on a refused protocol-v2 POST. Whether to refuse on the info/refs GET instead, where the message would show, is plat-fetch's call.
+
+**The contract check in `pnpm selfhost`** (merged on main as 8d3af5120, with 7a03fb0ef):
+- After the preflight, it runs `scripts/contract.ts --other <the commit in the instance's own deploy record>` and refuses on failure.
+- It skips with a line on a first deploy, the same commit, a dry run, a checkout without the script, or `--no-contract`.
+- After the deploy, it pushes `deployed/<host>/<YYYYMMDD-HHMM>-<sha9>` to origin, only ever adding, and never fails the deploy over it.
+- I seeded `deployed/githost.ai/20261215-1418-5d710ff08` by hand, for CI.
+- Also fixed in render.ts: a set rateLimitNamespace had given both limiters one id (shared counts); now it's N and N + 2.
+
+zsh note for whoever scripts this: `"$c:refs/..."` applies zsh's `:r` modifier. Write `"${c}:refs/..."`.
