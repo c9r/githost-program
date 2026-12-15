@@ -188,3 +188,26 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
       - mcp's protected-resource metadata.
   - **Proposed `auth-agents-accepts-1`:** POST /agents takes S(front, "agents") on the person's seal.
 - Next: assembly on the one-Miniflare serve (plat-d1 is assembling git with auth), then the tree work, plan and billing.
+- 2026-12-14 (plat-retire, evening):
+  - **Merged at 6eb458f93:**
+    - auth-connector-cascade-1. AccountOps.endAccount revokes or retires the account together with every connector grant and token, in one transaction.
+      - verify and the token endpoint already refused an ended account at read time, so there was no live hole. This makes the end durable across a restore.
+      - Nothing calls endAccount yet. The tree's POST /revoke and /retire are only declared in routes.ts, and their port must go through it.
+    - auth-connections-view-1. GET /service/connections adds redirectUri and endsAt.
+  - **Proposed `auth-upgrading-1`:** the directory's or signin D1's schema-guard refusal ("upgrading") is answered 503 with Retry-After, through one errorResponse shared by auth's three entries.
+    - Before this it was a 500.
+    - The signin catches that treated any Refused as full, lost or changed now rethrow it.
+  - **Assembly (serve:system on 6eb458f93, battery with the large repo skipped):** 1 passed, 12 failed.
+    - The battery's first step stops at POST /acceptance/agents. auth's takeIdBlock gets Refused("upgrading") because serve:system applies no D1 migrations.
+    - That's plat-md's, and platform-lead has asked for it from config/workers.ts's D1 list.
+    - **Lesson:** run assembly on a fresh fetch. My first run was on a stale tip, and its api stub's 503 looked like a serve bug.
+  - **Connector interop (plat-record writes it, I review):**
+    - A `ghu_` token is limited by who verifies it (the service claim's iss must be mcp), not by aud ["mcp"] only. That aud limit broke repo's nested-seal check.
+    - The resource comes from MCP_ORIGIN, the same setting mcp's metadata uses.
+  - **/agents summary:** listAgents joins runner-server's SessionListed (one row per agent at the owner, generation-guarded, pushed from the agent's queue). It's a LEFT JOIN in the same DO, with no OwnedAgent columns.
+  - **runner-server/session:** I approved its runner seal's aud widening to ["repo","auth"], since only three auth routes accept runner claims and each checks runner and owner against the session row. The full review is running.
+- Next:
+  - the SessionListed join once session merges;
+  - the tree port (revoke, retire, restore, creator, children), through endAccount;
+  - rerun the battery on serve:system when D1 migrations land;
+  - plan and billing.
