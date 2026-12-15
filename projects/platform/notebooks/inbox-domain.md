@@ -211,4 +211,37 @@ What the notifications port settled:
   overview marks `record:<repoId>/<project>`, and the old pattern 404ed it, so "new since you last
   looked" never moved.
 
-All of it is in proposal/plat-git/notify-1, waiting for review.
+All of it is on main.
+
+## The agents' channel (plat-git, 2026-12-15)
+
+The web suite's messages check found four faults in a row, each hidden by the one before:
+
+- **Web's inbox page lost its messages and account notices.** Web reads the list through rest, not the
+  Inbox, so limiting rest's `listNotifications` to `repository` threads took them off the page. rest's
+  `listInboxThreads` lists both kinds for web.
+- **An agent's take answered a shape nobody read.** The plugin, docs/api/mcp.md and REST's `?wait=` all
+  name `{"delivery": {id, lease_s, lines, more}}`; the system answered the Inbox's own
+  `{deliveries: [...]}`, which the plugin drops. The unit tests passed because each compared the answer
+  with the code's own types. mcp's test now reads it with the plugin's `parseDelivery`: a wire shape
+  needs its real reader in the test.
+- **REST's ack refused every real id** (it wanted 16 hex digits, the Inbox made `t5r3`), so a taken line
+  came back when its lease ended.
+- **`wait` was ignored and nothing opened `GET /channel`.** The plugin takes again a second after each
+  answer, so it asked about once a second; and since only an open channel counted as listening, no
+  agent was ever woken.
+
+How it works now:
+
+- The Inbox leases what's ready (at most 20 threads, `more` past them) as one delivery under one id, a
+  64-bit FNV-1a of its slots and rings. It's synchronous because it's computed in the lease's
+  transaction, and it names a delivery within one Inbox; it guards nothing. The ack takes the whole
+  delivery, within the token's scope.
+- With `wait`, the front holds the Inbox's hibernating channel (repo/inbox `waitForDelivery`): one
+  Inbox call whether it waits or not, and the object sleeps meanwhile. A plain take counts as
+  listening too.
+
+Not carried over: a mention's `reach` (`now` or `send`) on a line. The plugin reads it, and the Inbox
+has nowhere to keep it yet.
+
+In proposal/plat-git/messages-1 and take-wait-1 (on top of it), waiting for review.
