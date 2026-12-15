@@ -117,3 +117,10 @@ Every check `main` makes on its request paths is named, with where the system ma
   - collab-port /64 and plat-web /48 merged.
   - plat-fetch api-parity-1 merged (`1c59e83be`).
 - **Decisions:** A-213 stays declined (platform-lead). A-180 goes to plat-actors (enablerOf uncached) and A-243 to collab-port (repo refuses a revoked account).
+- **Merged, each read by rev-authority:**
+  - owner-agent-1 (A-339 no implicit role; A-180 different, since writes judge the enabler fresh);
+  - auth-adopt-2 (descendants' chains follow, so A-181 and A-182 hold);
+  - strangers-2 (A-111, A-620);
+  - collab-port /66 (A-243, the decision-recipient rows) and /67 (main's caps);
+  - plat-gql graphql-1 (GraphQL's limits back).
+- **Merging now outruns citations:** a merge that moves code breaks other rows' anchors. That is the gate working, but the re-pointing costs platform-lead time.
