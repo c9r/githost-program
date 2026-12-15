@@ -539,7 +539,10 @@ mechanism is the Repo delete saga's (tombstone, 204, drain after `RESTORE_WINDOW
 
 - **Clients are typed structurally, so they compile under DOM and Workers alike** (plat-web, 2026-12-14).
   - `DomainResponse { ok, status, headers.get, json<T>(), text() }` and
-    `DomainStub.fetch(input, { method?, headers?: Record<string,string>, body?: string | Uint8Array })`.
+    `DomainStub.fetch(input: string, init?: { method?: string | undefined; headers?: Record<string, string> |
+    undefined; body?: string | undefined })` (platform-lead's decision: string bodies only; binary and
+    streamed bodies go through `domain-fetch-stream`).
+  - lib's tests typecheck the client modules under a DOM-lib tsconfig, so this can't regress.
   - `fromHttpErrorResponse` takes a DomainResponse.
   - `toHttpErrorResponse` moves to the server-only `http-error-response`.
   - Streaming clients use the server-only `domain-fetch-stream`.
