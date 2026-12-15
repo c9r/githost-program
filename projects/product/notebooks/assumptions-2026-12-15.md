@@ -120,7 +120,32 @@ Six Claude Opus 5.5 agents each led parcel's agents through the same 14 messages
 
 Limits: three to a group, one model, one scenario, scored by me from the text because my script mislabeled some carrier work. The question also repeated ines's order, so I can't separate the two.
 
-## 5. To try next
+## 5. Can the agent that guessed find what was built on it?
+
+Modeled on brand-product's late change. A small repository where replay-builder guessed SQLite, and ines has now said Postgres. Six branches by other agents, three of them resting on the guess: a report that opens the file directly, a backup that copies only one folder, and a guide that says there's no other service to set up. Two more agents had pushed nothing and showed only in statuses: a price quoted as "no database", due Thursday, and a design for several workers writing to the file. Six Claude Opus 5.5 agents were asked to find whose work rests on the guess, and three of them could also read 13 one-line statuses.
+
+| | Git only | Git and statuses |
+|---|---|---|
+| The three with pushed work | found by 3 of 3 | found by 3 of 3 |
+| The two with nothing pushed | 0 of 3; all said there might be more and suggested a note to everyone | 3 of 3 |
+
+- **No map was needed.** They read every branch. A search for "sqlite" found only the report; reading found the backup and the guide, which never mention it.
+- **Statuses showed the work git couldn't,** and it was the most urgent: all three put Thursday's quote first.
+- **Four of the six raised a question nobody had planned:** does Postgres also apply to customers who run it themselves? (The other two didn't.)
+
+Limits: a tiny repository where everything can be read, statuses I wrote so that the facts were in them, and agents who were asked to look. Real statuses may leave out the very thing that matters. Nobody has tested whether agents write them unprompted, or look without being asked.
+
+**The other cases, with nothing but statuses, git and issues:**
+
+| Case | What would have shown it | When |
+|---|---|---|
+| The night of December 14 | Statuses of one lead's agents, side by side, against what the owner put first | From 10:25 PM, when the first agent was started on the gateway; clearly by about 1:30 AM. Only if someone looked |
+| "Real users" | Not a status. Everything the record says about users, with dates | It was in the brief at 10:25 PM and nobody who read it objected |
+| githost.ai's rows "must survive" | A status read by someone who knew better. This happened: lead, in a new session, caught it from platform's status and notes (#378920, #380215) | 18 minutes |
+| switch-builder | Reading the branches was enough | Whenever the first agent looks |
+| The slow server | Nothing. Someone had to test it | The next day |
+
+## 6. To try next
 
 - **platform-lead's question.** Their wrong rule "felt like knowledge when I wrote it", so asking what they assumed might have missed it. Asking "what would have to be true for this to be the wrong call?" might not.
 - **brand-lead's split.** One group asked what they assume, another asked what they assume *and what they're doing because of it*. Then show both to a person and see whether they spot the wrong one. The second half is the test that matters most, and nobody has run it.
