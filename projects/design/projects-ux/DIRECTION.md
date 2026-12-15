@@ -51,7 +51,11 @@ Forward lookups are live; reverse lookups in review. builder-7 · 2h ago · Stat
     rest" and filters on the server (an API ask: `q` on `GET …/projects`).
 - **Board | List** is a segmented control (SubNav). ui.md calls this "views of one thing", which this is.
 - **The status line** under the picker is the current project's, with "Status and plan →" leading to its Overview. You
-  see where a project stands without leaving its work.
+  see where a project stands without leaving its work. **On Every project there is none:** no single project's line
+  speaks for all of them, and the picker's rows carry each one.
+- **One count.** The picker counts open issues, and the page says the same number: "10 open issues and 3 done in every
+  project." A state the scope's own schema doesn't list says so for the scope: "A state only some projects use" on
+  Every project.
 - **Filter, Display and New issue** sit at the right. On a phone, the picker and Board | List take the first row and
   the tools wrap onto a second.
 
@@ -112,7 +116,7 @@ One interaction, the same on the board and in the list, built on pointer events 
 audit):
 
 - **Mouse and pen:** press anywhere on a card and move 4px to lift it, so a click without movement still opens the
-  card. The card follows the pointer, tilted 2° with a lifted shadow. Where it would land, a placeholder opens at the
+  card. The card follows the pointer with a lifted shadow. Where it would land, a placeholder opens at the
   card's height, and the column under the pointer is tinted. Near the board's edges it auto-scrolls: sideways for
   columns, up and down for the page.
 - **Touch:** a long press of 350ms, with 8px of tolerance, lifts the card, so swiping still scrolls the board. Once
@@ -131,16 +135,37 @@ audit):
 
 **Each move is one commit, shown at once, and honest under concurrency:**
 - Dropping leaves the card where it was dropped. The card shows "Saving…" in its footer, and the page sends one form
-  POST: `{path, column, after}`. The board page gains a placed move: after that card, or at the top. It's
+  POST: `{path, into, after}`. The board page gains a placed move: after that card, or at the top. It's
   `place()`'s existing slot logic over a target index, and it writes one file, or a few renumbered neighbors in the
   same commit as today.
 - The redirect answers with the board as it stands. The script swaps the columns in, keeps the `w` carry in the URL
   (`history.replaceState`), and marks the card with the landing edge that eases out (design's convention).
 - **When someone moved first:** the page reads the board fresh before it writes. If the card's neighbor has left that
   column, or the file changed (the commit's `base` oid), nothing is written. The board as it stands swaps in, the
-  card visibly returns, and a danger flash says why: "'Settle the launch date' moved since you looked. 'Write the
-  announcement' is where it was." Nobody's move is silently rebased onto another's.
+  card visibly returns, and a flash says what happened and what to do. It's styled as **attention, not danger**,
+  because nothing broke: "'Settle the launch date' moved since you looked, so 'Write the announcement' stayed put.
+  Drop it again." Nobody's move is silently rebased onto another's.
+- **A drop is refused only for what it depended on:** the card's own file (its blob oid) or the neighbor it was
+  dropped after. Other cards moving in the column don't refuse it; the card lands after its neighbor, wherever that
+  neighbor now is.
+- **Drops are serialized.** Each drop's POST waits for the one before it, and the board swaps in only when nothing is
+  pending and no card is lifted. So under load a dropped card stays where it was dropped and stays usable, and two
+  quick drops don't fight over the board.
+- **A known limit:** the "neighbor moved" check is only as fresh as the board read, and the index trails a commit by
+  about 2 seconds. A neighbor moved in that window isn't caught, and the drop lands by the ranks it read. Nothing is
+  lost: the card's own file is still guarded by its oid, and the result is an ordinary order someone can fix by
+  dragging again.
+- **No tilt.** The lifted card carries a shadow only (decided with design-head). The tilt read as playful and made
+  titles harder to read in motion.
 - **Without JavaScript,** the Move menu posts and redirects, as it does today.
+
+## 6a. The board on a phone
+
+At 390 the board shows **one column at a time**, at 86% of the width so the next column's edge shows there's more.
+Columns snap as you swipe (`scroll-snap`). Above them, a **column strip** lists every state with its count, marks the
+one in view (`aria-current`), and jumps to a column when tapped. Touch drag works across columns: hold a card, drag it
+to the edge, and the board scrolls to the next column. The tools row scrolls sideways in one line rather than wrapping
+into three, and the status line clamps to two lines.
 
 ## 7. A project versus every project
 
@@ -173,4 +198,14 @@ same POST the Move menu makes. Nothing fans out per card.
 4. The list view, grouped and sorted.
 5. Filters (Assignee, Label, Project, Mine, text) and Display (group, swimlanes, sort).
 
-Frames: light 1440 and dark 390, in Chrome and WebKit, including a drag in progress, a keyboard lift and a conflict.
+Frames: light 1440 and dark 390, in Chrome and WebKit, including a drag in progress, a keyboard lift and a conflict,
+in [../frames/projects-ux/](../frames/projects-ux/). Named `<engine>.<width>.<scheme>.<scenario>.png`.
+
+**Swimlanes** share one row of column heads (the first lane's), as Linear's do. Later lanes keep the heads for
+screen readers only. An empty cell in a later lane is just the gap, and Done is a narrow rail in every lane, so the
+cells line up.
+
+design-head's frame review (a727a51) asked for eight fixes, all made on the prototype: scope honesty on Every
+project, one count, Done fitting the content box, the ghost's avatar (its SVG ids now get their own suffix), one
+focus ring, the page's spacing (`stack-md` never existed), the phone's filter row fading at its end, and lighter
+empty lane cells.
