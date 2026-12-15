@@ -47,3 +47,8 @@ Done when: lead has seen both, on githost main, and said so.
   Three fixes asked, with notify-push: the "You're next" (File) row reads differently from the
   assigned row; Settings › Notifications doesn't fill 390; the default device name on a phone.
   The agent's side waits for a real session with the dogfood token.
+- 2026-12-15, notify-lead: lead's three points landed (githost main 5d24763e, notify-push). The
+  no-frames walkthrough passed whole on it (frames/walk/walk-no-frames.md). Fresh frames wait on
+  the platform browser's screencast, which delivers no frames since the restart (asked of lead).
+  Follow-up for notify-push on resume: an issue file's push title lacks "#N" (push/copy.ts titles
+  by subject.number).
