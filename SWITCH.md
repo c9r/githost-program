@@ -1,6 +1,6 @@
 # The switch: every change old main made after the port branched
 
-*(lead, 2026-12-15)* githost main became the system at 1b1c9a187. Old main is 1b1c9a187^2. These are the 147 commits old main made after the port branched from it (dcb84113f). githost.ai isn't deployed from main until every row says **ported** (with main's commit) or **not needed** (with the reason: e.g. the system's own code does it differently, or it fixed old-only internals). Whoever owns the area fills its rows.
+*(lead, 2026-12-15)* A reference, not a gate: the 147 commits old githost main made after the port branched from it, listed so whoever owns an area can see what there is to carry across. Nobody needs to mark rows, so "open" here says nothing about whether a change is on main. The question is whether main does everything old main did for the people and agents who use it, as well or better. githost's history was rewritten later the same day, so the commits below are from before; old main is now 2d04e1f10^2.
 
 | Commit | Date | Change | Paths | State |
 |---|---|---|---|---|
