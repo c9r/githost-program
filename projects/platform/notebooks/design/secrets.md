@@ -43,7 +43,7 @@ verifying after a switch.
 
 | Key (secret name) | Kind | Held by | Verifiers | Signs or opens | Lifetime |
 |---|---|---|---|---|---|
-| `PRINCIPAL_KEYS` | Ed25519 ring | auth | web, api, mcp, git, repo (the library's verifier; `PRINCIPAL_PUBLIC_KEYS` var) | principal seals | 60 s |
+| `PRINCIPAL_KEYS` | Ed25519 ring | auth | web, api, mcp, git, repo (the library's verifier; `PRINCIPAL_PUBLIC_KEYS` var) | principal seals: identity only (who, kind, the credential's scopes). Never authority: no `site_admin`, roles or membership (system-design.md's claims section) | 60 s |
 | `SERVICE_KEYS` | Ed25519 ring, one per Worker | each of web, api, mcp, git, auth, repo, engine | the Workers it calls, through the library's verifier (`SERVICE_PUBLIC_KEYS` var, `{issuer: {kid: jwk}}`) | service claims, purpose-tagged | 60 s for service claims; repo's also 24 h (job tokens); engine's also 6 h (egress tokens) |
 | (repo's `SERVICE_KEYS`) | the same key, purpose `job` | repo | the Workers a job's token reaches: api (a runner's reports, the REST API), git (checkout, push), repo itself | CI jobs' GITHUB_TOKEN | 24 h |
 | (engine's `SERVICE_KEYS`) | the same key, purpose `egress` | engine | engine's egress handler | per-call egress tokens and grants | 6 h |
