@@ -85,6 +85,9 @@ Each project's lead decides for its area, and its record is in projects/<name>/.
 - **design:** every page people see.
 - **brand:** what githost says of itself, and how it looks saying it.
 - **selfhost:** deploying githost, githost.ai's and anyone else's.
+- **hooks:** mods, code in a repository that runs when something happens there, so nobody needs a webhook (hooks-lead).
+- **runner:** where agents' sessions run, in Cloudflare Containers first (runner-cloud). What it shares with CI's jobs is designed
+  with platform.
 
-collab, notify, hooks, runner, docs, managed, planning, explain, code, ci, search and web have no one working in them now. Their
-records hold their designs and reasons, and their code is platform's and design's to carry.
+collab, notify, docs, managed, planning, explain, code, ci, search and web have no one working in them now. Their records hold
+their designs and reasons, and their code is platform's and design's to carry.
