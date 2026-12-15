@@ -59,3 +59,11 @@ So that's what should work: `fetch`, with its answer, and nothing new to learn.
 - **Which run is calling (3 above):** load a fresh sandbox for each run of a mod that calls out, and keep the warm one for the rest. An id handed to the code could be kept and used by a later run. What a fresh one costs is unmeasured.
 - **Retries (1 above):** agreed. A run that has made a call that isn't a read isn't repeated by githost.
 - What a mod causes through the API starts no other mod, until workflows.md's "Where we depart" closes that.
+
+## Secrets and the shared door (December 15)
+
+product-head's direction, being tried before it's decided: code gets the **use** of a key and never the key. It finds a stand-in under the secret's name, and githost swaps in the real one only on a request to the host the secret names.
+For a mod, that happens at this door.
+
+- **The swap must work in the address too.** An incoming webhook for chat is a URL whose path is the key. So the run records the host of a call and not its full address, which changes "where to" above.
+- **One door with runner-hosted's:** what comes after a call arrives (who's calling, which secret, which host, add it, send, record) should be one piece of code with two ways in. Theirs will exist first, and we use it.
