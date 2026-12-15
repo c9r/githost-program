@@ -41,9 +41,18 @@ within 90 days (plat-actors), in the existing schema. One window everywhere, `RE
 collab's and ci's kept versions use plat-record's "Versions" convention (design/lib.md) and come with the
 port. design-head owns the restore UI, on main against the gateway's routes.
 
-**In flight:** lib-2 (plat-record: Ed25519 claims, grant version, the shared shims), the bodies (auth,
-Tenant, Repo's can() narrowing and commits), `@githost/rest` and the directory read (plat-fetch), git
-(plat-d1), resources.ts's provider pairs (plat-md), and web's transport.
+**Since then on `project/platform`:** @githost/lib through lib-3 (Ed25519 claims, grantVersion, the
+DOM-safe DomainResponse, runtime types, versions with RESTORE_WINDOW_DAYS = 90), with every Worker but web's
+gateway transport off the gateway's types; auth's AccountDomain (account, rate limits, credentials,
+sessions, tokens) and service verify; the Tenant, Inbox and RunnerQueue bodies; Repo's route table, can()
+and refs; an agent's grant whole at its home Tenant (the seal carries grantVersion only, architect's
+decision on header size); @githost/directory with its single-writer check, @githost/github-shapes, and
+@githost/rest's users, orgs and repos; web's identity, code reads, raw (sandboxed, nosniff, no-cache) and
+push devices on the new clients. main has no known platform reds.
+
+**In flight:** kept tips (gating on main), then a deleted repository's owner restore on main, which ships
+the undo line; git (plat-d1); the engine port; Repo's bodies; mcp (plat-record); rest's next areas; web's
+transport.
 
 **Owners:** library and mcp plat-record; auth plat-retire; repo's Tenant, Inbox and RunnerQueue plat-git,
 Repo's shell and contracts plat-actors, and Repo's collab aspects collab's own worker (lead's decision,
