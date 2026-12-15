@@ -48,3 +48,12 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - Typed service routes are under /service.
   - Logins and RESERVED moved into auth, with "billing" and "connect" added. routes.test.ts holds the patterns against RESERVED.
   - Sign-in client IDs and secrets are all secrets: GITHUB_/GOOGLE_/OIDC_CLIENT_ID/_SECRET, required. plat-md declares them in resources.ts.
+- 2026-12-14 (plat-retire): lib-2 is on project/platform (f081c19b8). `proposal/plat-retire/auth-lib-1` is auth on lib, and it replaces auth-clients-1:
+  - the typed clients;
+  - fixtures as keyed entries that `satisfies Fixture<Body, Answer>`, replayed with no cast: `test/client-cases.ts` gives each fixture its typed call, so a missing case is a compile error;
+  - an Organization's construction carries `firstOwner` for plat-git's Tenant.Construct;
+  - ratelimit and inbound come from `@githost/lib`, and auth's copies are gone.
+
+  `proposal/plat-retire/auth-bodies-2` stacks the DO SQL for account, credential and ratelimit on top. tsconfigs keep the gateway's runtime declarations until lib-3: with lib's runtime beside node's types, node's Response wins and `json<T>()` goes (reported to plat-record).
+- The grant left the seal (architect, 40491094). Seals carry `grantVersion` (null for people). auth delivers the whole grant `{version, scopes, repos, refs, paths, expiresAt} | null` on `account/grant` to the home Tenant: at the agent's construction with version 0, and before answering each NARROWING route. The Account row stays authoritative.
+- Next: the AccountDomain class and the account, credential and ratelimit ops and domain. Then verify's minting on lib claims v2, with grantVersion from lib-3.
