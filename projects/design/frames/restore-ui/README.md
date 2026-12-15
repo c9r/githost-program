@@ -10,7 +10,7 @@ ran one after the other on the same host, so WebKit's history shows Chrome's res
 
 | id | what |
 |---|---|
-| 01-history | feature/checkout's history of tips (`/log?ref=`): who, when, force push, Kept until, Restore… |
+| 01-history | feature/checkout's history of tips (`/log?ref=`): who, when, force push, Kept until, Restore…. Retaken after design-head's review: no Ref column or chip, both shas link, no caption |
 | 02-confirm | Restore… asked: what happens, who replaced it, the branch or a new branch |
 | 03-restored | done: the flash, and the restore as a new row (its replaced tip kept in turn) |
 | 04-refused-403 | scout can't push feature/checkout: the sentence, and the new-branch offer |
