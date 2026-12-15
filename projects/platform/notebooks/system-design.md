@@ -112,13 +112,14 @@ the DAG.
 | router → web, git | call (service) | the public request, unchanged | nothing to check: router holds no key and adds nothing; web and git authenticate the request themselves |
 | web, api, mcp, git → auth | call (AuthService) | `POST /credentials/verify` (a token, Basic or OAuth bearer, giving a principal seal), `POST /sessions/resolve` (an opaque cookie, giving a seal), `/sessions/open\|end`; web also forwards `/signin/*` and `/oauth/*` through its checked route table | a service claim from that front, with purpose `verify`, `session`, `signin` or `oauth`. For `verify` and `resolve`, the credential is the authority |
 | web, api, mcp → AccountDomain | call (DO) | profile, tokens, sessions list, billing, agents | a service claim from that front, `on` a principal seal whose subject may act on this Account |
-| git → RepoService | call (service) | `/git/refs`, `/git/fetch` (streams the answer back), `/git/receive/start` (streams the pack in), `/git/receive/commit` | a service claim from git only, `on` a seal or `anonymous`. RepoService resolves `owner/repo` in D1 (directory.md) |
+| git → RepoService | call (service) | `/git/refs`, `/git/fetch` (streams the answer back), `/git/receive` (streams the pack in, returns report-status) | a service claim from git only, `on` a seal or `anonymous`. RepoService resolves `owner/repo` in D1 (directory.md) |
 | api, web, mcp → RepoDomain, TenantDomain, InboxDomain | call (DO), after their own D1 resolve | reads and writes; code reads through `/code/*`, which repo answers through the engine | a service claim from that front, `on` a seal or `anonymous`. Each Domain checks the seal's authority from its own rows |
 | auth → TenantDomain | call (DO) | the Account stream (deliver, with "resend from N" in the answer), construct, usage reads, listing repos for deletion | a service claim from auth, purpose `account`, `for` the account id |
 | auth → RepoDomain | call (DO) | `transfer` (retire's hand-back), if plat-retire doesn't keep the message | a service claim from auth, purpose `account` |
+| repo → hooks | call (service) | the sandbox's JSON routes `/register`, `/push`, `/pushed`: hook code ids and the proposed ref updates in, verdicts out. Called by RepoService for a push, and by RepoDomain for every other ref update (a merge, a web edit, an API write) | a service claim from repo only, purpose `hook`, `for` the principal making the update. hooks holds no key of its own to check anything else with: it binds only the Loader |
 | repo → EngineService, EngineDomain | call | streamed fetches, receive-pack, code reads, jobs | a **pack grant** from repo (repo-packs.md): purpose, prefixes, keys, `for`. Grant keys travel in the JSON body or as a manifest reference, never in a header (platform-lead's #5) |
 | engine Container → EngineEgress | Container outbound, intercepted | R2 reads and writes for one job or call | the pack grant the Container was handed, sent back. The Container holds nothing of its own |
-| runner → api (public) | HTTPS | job status, logs, artifacts, caches, checkout | the job token, a claim from repo with kind `job`. api verifies it with repo's public key, and the RepoDomain endpoint refuses a token whose job has ended |
+| runner → api (public) | HTTPS | job status, logs, artifacts, caches, checkout; log and artifact bodies stream through api and RepoService into repo's R2 after a Repo grant | the job token, a claim from repo with kind `job`. api verifies it with repo's public key, and the RepoDomain endpoint refuses a token whose job has ended |
 | repo → auth | **queue** `githost-account-notes`, consumed in auth | RunnerQueue's session/moved, Inbox's wake, and any settle left over | the binding: only repo produces to it (root check) |
 | engine → repo | **queue** `githost-pack-jobs`, consumed in repo | finished job reports | the binding, plus `ENGINE` service claims verified at `/packs/jobs/:id` |
 | any Worker → itself (consumer, alarm → its own DOs) | call (DO) | background work | a service claim from that Worker, `for` the principal the work is for, whose authority the Domain checks *now* (the pushed consumer acts as the pusher, and is refused if write was revoked since) |
@@ -172,7 +173,7 @@ One header carries everything a callee checks:
 
 ### Depth and subrequests, by construction
 
-- **A request's chain is at most four Worker invocations** (router → front → RepoService → engine),
+- **A request's chain is at most four Worker invocations** (router → front → RepoService → engine or hooks),
   against Cloudflare's 32.
 - **Every route's subrequests are a fixed number**, declared in its route table entry. Production's
   `limits.subrequests` for each Worker is its worst route plus a margin, not Cloudflare's default of
@@ -228,14 +229,24 @@ the seal. The router and git shed it first.
 | Request | Invocation | Calls | Subrequests | Claims |
 |---|---|---|---|---|
 | `GET …/info/refs?service=git-receive-pack` | router, git, RepoService | as for a clone; RepoDomain prewarms the engine at most once a minute | 1; ≤ 2; 2 (+ DO: ≤ 1) | S(git, push) on seal |
-| `POST git-receive-pack` | git | auth (cached); RepoService `/git/receive/start` (pack streamed in); HookLoader (≤ 2, when the repo has push hooks); RepoService `/git/receive/commit` | ≤ 5 | S(git, push) on seal; the `receive` handle passed back |
-| | RepoService (start) | D1; RepoDomain `/git/receive/start` (authorize; Tenant `/usage/reserve`; issue the push grant); EngineDomain receive-pack with the body piped | 3 | push grant from repo, `write` its one prefix |
+| `POST git-receive-pack` | git | auth (cached); RepoService `/git/receive` (pack streamed in, report-status streamed back) | ≤ 2 | S(git, push) on seal |
+| | RepoService | D1 resolve; RepoDomain `/git/receive/start` (authorize; Tenant `/usage/reserve`; record the receive and issue the push grant); EngineDomain receive-pack with the body piped; hooks `/push` (when the repo has push hooks); RepoDomain `/git/receive/commit` | ≤ 5 | S(repo, hook) for the pusher; push grant from repo, `write` its one prefix |
 | | RepoDomain (start) | the payer's TenantDomain `/usage/reserve` | 1 | S(repo, usage) for the pusher |
 | | EngineDomain | Container parses and indexes the pack and writes it to R2 through EngineEgress (one put, or one part per egress call) | 1 | grant |
-| | RepoService (commit) | RepoDomain `/git/receive/commit`: ref CAS and pack insert in one `transactionSync`, then events | 1 | the `receive` handle: a claim from repo, aud repo, naming the pack key, the reservation and the commands, so git can carry it but not forge it |
-| | RepoDomain (commit) | events queue send | 1 | |
+| | hooks | the Loader, ≤ 2 (plat-md's count) | ≤ 2 | |
+| | RepoDomain (commit) | ref CAS, pack insert and usage settle in one `transactionSync`, then the events queue send | 1 | the receive id, internal to RepoService's invocation |
 
 If a hook refuses, or a CAS fails, commit records the pack as garbage and releases the reservation.
+git never relays a hook verdict: Repo runs hooks from its own Worker for every ref update, so a merge,
+a web edit and an API write pass the same hooks as a push.
+
+**A receive that never commits expires.** If RepoService's invocation dies between start and commit (a
+client gone, an eviction, a deploy), start's row in `receives(id, pack_key, reservation, exp)` is all
+that's left. Start sets the wake mark `receive.due_at` to the earliest `exp`: the engine's receive limit
+plus the hooks' budget. The message `packs/receive-expire` is must-not-be-lost. It releases each
+expired receive's reservation in the Tenant and moves its pack to `pack_garbage`, where collect
+deletes it after the grace. A commit arriving after `exp` is refused, with the same cleanup. So a
+dead push costs at most its reservation, held until `exp`, and never leaves a pack in storage.
 Report-status says why. Notifications, CI triggers, webhooks and search indexing follow on the events
 queue, each in its own consumer invocation with a bounded count.
 
