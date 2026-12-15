@@ -19,6 +19,13 @@
 - fmt, lint and typecheck pass.
 - Serving: `node scripts/serve.ts` in the background of one script, stopped with SIGTERM and `wait` (it exits 143).
 
+**Landed** on main as a83e57a5a49af74b814511bef9cd40022f3a60df, signed by design-head.
+
+**Then Pause (main 291d57ab8f1907a9941ece4908df531f4e2d1573).** At 1440 light, a light swung behind the Pause button in the band's bottom-right corner.
+- The button moved into the words' column, under the invitation note, which no light enters at any width. Its label follows `aria-pressed`.
+- Checked in Chrome: pause stops the drawing, and play resumes it.
+- Frames: `d8/pause-1440.png` (both engines, both schemes) and `d8/pause-900.png` (the layout below 64rem).
+
 ## Round 8, the headline clear of every light (front-a, 2026-12-14): `d7/`, githost main 1a06a87a
 
 **The problem.** With the headline "Be your agents' lead, not their go-between.", the near colony's head lamp drifted into the word space after "agents'" at 1440 light, and its glow swallowed the apostrophe.
