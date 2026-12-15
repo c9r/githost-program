@@ -27,7 +27,7 @@
   - The overlap feed row: proposal/collab-port/44, stacked on /43.
     - Event `overlap.found` on the push's ref, payload {ref, otherRef, paths, pathsTotal, pull, otherPull, other}, once per new overlap.
     - web's Activity doesn't show it yet (SHOWN_KINDS); web-collab has been told.
-  - Names in titles: not done, put to collab-lead.
+  - Names in titles: decided against in the Repo (collab-lead, repo-port.md); the reader names `actor`.
     - The Repo knows ids, not logins, and a login is a D1 read the synchronous fold can't make.
     - Each delivery carries its `actor`. Recommended: the reader shows "by <actor>".
   - Done: plat-actors' 20-ref cap on pushLines, merged with /40.

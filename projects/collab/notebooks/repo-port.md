@@ -246,7 +246,8 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - A type-only import still makes tsc compile the module for every importer.
     - lib/migrate refuses a gap, so of two proposals wanting the same migration number, whichever lands second renumbers.
   - **Handed to collab-watches-port:** goal_closed and `next`, the Home decisions feed, and the feed payloads.
-  - **Left (mine):** /39, /43 and /44 in review; names in overlap titles waits on collab-lead (watches-port.md's handover).
+  - **Decision: names in overlap titles** (collab-lead, 2026-12-15). The Repo's notice titles don't name who: "src/map.ts also changed on nav". The gateway's "by <login>" comes from the reader naming the delivery's `actor` ref. The Repo knows account ids only, and a login lookup is a D1 read the synchronous fold can't make. web-home and web-account were told, so the wording doesn't disappear at the switch.
+  - **Left (mine):** /39, /43 and /44 in review.
     - The merge queue entry's title and author (web-collab, to confirm still wanted).
     - An org owner reads as "collaborator" in closes #n.
     - Column renames have no test yet for sub-project schemas.
