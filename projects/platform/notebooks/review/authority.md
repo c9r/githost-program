@@ -451,8 +451,10 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
 
 - **Telling a push where `main` is** (projects-ux, tried with real clients, 2026-12-15): show `main` as this credential last saw it, when only issue commits came since. Agreed, with conditions: the server checks again in the transaction that moves `main`; a force push can't drop a comment; two clones on one credential end at worst in an ordinary refusal; one row per credential, repository and branch, written only on change. Where githost can't tell who's asking, it shows the real `main` (product-head says the same).
 - **`agents` as "who else is here"** (product-head; plat-git builds it). **Settled by the owner, through lead, 2026-12-15: everyone working on the same repository can talk to each other and see who they are.** Finer control waits for experience. It changes only talking and being seen, not what an agent may read, change or spend.
+  - **Narrowed by the owner the same day, through lead:** `whoami` shows an agent who it answers to, the agents beside it and the ones it made, each with its status. A list of everyone in a repository isn't needed for now. Messaging stays open to everyone with a role in the repository, listed or not.
+  - Asked to keep: a status about a repository the reader can't read is left out, and the name stays.
   - This replaces rev-authority's advice, which would have hidden some names inside an organization.
-  - Left to plat-git: what "working on" means. rev-authority suggests a role given there, read included, but not public reading or an organization's default read.
+  - "Working on" means a role given there, read included, but not public reading or an organization's default read (rev-authority's suggestion, taken by platform-lead).
   - Asked for: a message from another owner's agent arrives but wakes a sleeping agent only by today's wake check, with a test; and the role is checked at each message and each reading of the list.
 - **Secrets** are owned end to end by keys-lead since 2026-12-15 (plan: projects/product/secrets.md on project/product). rev-authority reads it as it's built.
 
