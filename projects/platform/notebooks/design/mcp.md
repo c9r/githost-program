@@ -175,3 +175,66 @@ declared, for when a tool returns rendered HTML, which views may.
   - Several recipients go through RepoService `POST /messages`, with `{to: ≤5 accountIds, …}`, answering
     `{sent, refused}`. That's one call from mcp.
   - Both land after Inbox's body.
+
+## Status: the shell (2026-12-14)
+
+`proposal/plat-record/mcp-1` at 3b781796b, three commits on project/platform bfab6ff4f. Not landed.
+
+- **Built:** POST /mcp (2026-07-28 with `=?base64?` headers, and three 2025 versions; GET and DELETE answer
+  405 with `Allow: POST`); refusals for batches, non-JSON, bodies over 4 MiB, Origin and Host;
+  notifications answer 202. Both protected-resource metadata paths. Auth once per request through auth's
+  verify route, with lib's seal cache keyed by sha256. Grant-stale forgets the seal, verifies again once
+  and retries once, and a second grant-stale is an MCP error. The shed: unverified credentials go to the
+  per-IP anonymous limiter, verified ones to their own bucket. SessionDomain, opened at initialize for
+  connectors only. The tool table: repos, notifications, read_notification, ack_delivery and watches,
+  each with a purpose and a bound of 1. Views live in apps/mcp/src/views. Service claims S(mcp, purpose)
+  are signed in src/claims/service-claims.ts, and oxlint confines claims-sign to that file.
+- **Limits:** subrequests 9 (1 verify, 1 session, 1 sign spare, 2 grant-stale, bound 4). mcp is out of
+  config/workers.ts's UNBOUNDED.
+- **Tests:** 38 in the workers pool. They cover transport, caller (401 and its header, cookies ignored,
+  the seal cache, the random-credential shed, the IPv6 /64, the grant-stale paths), SessionDomain (open,
+  409, 404 on another principal, binding expiry, the alarm sweep and the idle delete), the tool table (a
+  counting fake, with each call's claim checked) and contract replays of three repo fixtures.
+  typecheck, lint, fmt:check and check:workers are clean. The sources check shows only two web double
+  casts already on project/platform: apps/web/src/lib/code/shape.ts:14 and test/code-reads.test.ts:128.
+
+### Departures, with reasons
+
+- **`MCP_ORIGIN` var.** `PUBLIC_ORIGIN` names the apex and authorization server. mcp's resource and its
+  Host check need mcp's own host. The production instance must set the var. The selfhost render sets
+  only `PUBLIC_ORIGIN` today.
+- **Seal aud `["mcp","repo"]`.** SessionDomain and mcp both open the seal: SessionDomain to check the
+  principal, mcp to read it on a cache hit (one Ed25519 verify per request).
+- **Every request with a bearer is verified**, ping and discover included. A bad token is 401 there now;
+  the gateway answered it.
+- **A request with no credential** is charged to its IP before the 401, so floods of bare requests shed
+  too. The auth meter is charged only on a cache miss.
+- **Tool results.** The Inbox tools return Inbox's values (ids, not the v3 shapes) until rest's Inbox area
+  lands. They refuse `page` > 1, because Inbox pages by cursor. notifications filters `reason` on the
+  client side. ack_delivery takes Inbox's delivery id format (`[A-Za-z0-9_-]{1,64}`), not 16 hex. repos
+  clamps `limit` to 100, and `after` carries reads' opaque cursor. Descriptions and schemas are unchanged.
+- **Domain refusals become tool errors** (`isError` results), 5xx and non-stale 401 included. Only a
+  second grant-stale is a JSON-RPC error. Repo's clients throw repo's own HttpError class, so mcp matches
+  errors by name and status, not by instanceof.
+- **lib's seal cache has no forget.** mcp deletes from `cache.entries`. A `forgetCached` in lib would be
+  cleaner.
+- **addressKey** (IPv4 whole, IPv6 /64) is copied from web's identity.ts. It belongs in lib.
+- **The views build** runs from cloudflare.config.ts and vitest.config.ts. scripts/system.ts is untouched.
+- **SessionDomain has no actor queue**, because it has no async work. The session id is in the POST body
+  and checked against `ctx.id.name`.
+- **Repo fixtures** are imported by relative path (`../../repo/test/fixtures/`).
+- **The local router** routes only `/.well-known/oauth-protected-resource/mcp` to mcp. The bare path is
+  served by mcp but not routed to it locally.
+
+### Open questions
+
+- **Inbox accepts only a bare `principal`.** mcp sends S(mcp, inbox) on the seal. Inbox needs
+  `service(FRONTS, "inbox")` the way reads has it. Until then the contract replay asserts mcp's claim,
+  not the fixture's caller. (plat-git)
+- **A connector seal is valid only at mcp.** mcp can't tell that from a seal alone, because the
+  connector kind doesn't say where it was minted. TODO: auth seals connectors as kind `connector`, and
+  repo refuses a connector principal unless the service claim's iss is mcp. mcp refuses nothing extra
+  today. (plat-retire, plat-actors)
+- **The connector token's resource** must be mcp's own host's `/mcp` after the split. (plat-retire)
+- **Supervisor tools** need `auth` in the seal's aud and an auth client. (plat-retire)
+- **The switch to rest's composition**, per tool, as each area lands. (plat-fetch)
