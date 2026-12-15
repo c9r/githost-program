@@ -1,7 +1,7 @@
 # Read caches kept by the owning DO: which read paths get one
 
-plat-record, 2026-12-15, for platform-lead (from lead and the owner). A proposal: platform-lead
-decides, and folds what survives into system-design.md and the port.
+plat-record, 2026-12-15, for platform-lead (from lead and the owner). **Decided** (platform-lead,
+2026-12-15): all three open points accepted; folded into system-design.md, "Read caches kept by the owning DO".
 
 ## The owner's point, and what KV can and can't do
 

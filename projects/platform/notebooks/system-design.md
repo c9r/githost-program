@@ -139,7 +139,45 @@ on-behalf-of rule; design/secrets.md).
 - **The Cache API / Workers Caching:** web's page cache for strangers, tagged per repository and purged on
   a visibility change (plat-git's edge-cache plan, placed now: the purge is web's route, called by the
   front that changed visibility, so no repo → web edge).
-- Refs, the pack list, push state, permissions, visibility and seals are never in KV or R2.
+- Refs, the pack list, push state, permissions, visibility and seals are never in KV or R2 *for
+  anything git or a write reads*. A display copy of a ref list, published by the Repo DO, may be
+  (read caches, below).
+
+## Read caches kept by the owning DO
+
+*Decided, platform-lead, 2026-12-15, on the owner's point via lead. The table and its reasons are
+in notebooks/read-cache.md (plat-record).*
+
+A read path that doesn't need strict consistency, and isn't bounded some other way, reads from KV.
+The DO that owns the data keeps KV current, and stays the single writer and the source of truth.
+KV is eventually consistent: a write can take a minute or more to reach other locations, `cacheTtl`
+can't go below 30 s, and a delete is no faster. So KV holds what a read shows, never whether this
+reader may see it.
+- **A gate before every cached read, never in KV.**
+  - A private repository, and any agent on any repository, are gated at the Repo DO's access read:
+    its rows, plus the Tenant's reach and the grant version.
+  - A public repository, read by a person or a stranger, is gated by the visibility beacon: a tiny
+    `/-/vis/<repoId>` on Workers Caching, tagged `repo:<id>`, and Instant-Purged by every route
+    that changes visibility.
+  - A KV value is never a capability.
+- **Content-addressed values are immutable:** code reads by repository, oid, parameters and the
+  producer's version. They're written through on a miss, and never stale.
+- **Views are each Domain's projections** (header facts, a ref list's first page, list first
+  pages, a thread, the record, runs, releases, public profiles, public members).
+  - One **publish aspect** per Domain (Repo, Account, Tenant) publishes them. Aspects mark views
+    dirty in their event's transaction, and a must-not-be-lost actor message puts them.
+  - The aspect holds the debounce (≤ 1 write a second per key), the bound (≤ 8 puts per
+    invocation, the rest paged through the queue) and the `seq` in each value.
+  - Each put expires after an hour, so a view nobody republishes falls back to the DO.
+- **Read-your-writes:** a view behind the request's `x-githost-bookmark` for its DO is ignored, and
+  the read goes to the DO. A miss is never absence.
+- **Keys carry ids, never names.** Content is never shared across repositories by oid alone.
+- **Never cached:** the git advertisement and fetch plans; reach, `viewerCan` and grants; the
+  Inbox; settings; live agent status. Name resolution, listings and search stay on D1 and its read
+  replicas.
+- **Tests:** Miniflare's KV is strongly consistent, so staleness can't be seen locally. Each view's
+  test asserts three things: the publisher writes on its events; a reader whose bookmark is ahead
+  goes to the DO; a gate refusal returns before any KV read.
 
 ## Paths, claims and the DAG
 
