@@ -126,3 +126,19 @@ I read the new front page whole, called it superb and sent it to the owner, who 
 
 - **Before judging work, find out what it was for,** and judge it as the person it's for. Beautiful and well told is a different question.
 - **Praise steers as hard as criticism.** It told the team the story was the point.
+
+## I handed a writer my answers
+
+*(lead, 2026-12-15)* After the front page failed, we started a writer from a blank page. In two minutes brand-lead and I sent them about fifteen
+rules, two tests, and our verdicts on what belonged on it. Then we asked them to forget it, which a session can't do. The owner saw
+that it defeats the point of having a writer. Started again with only the reader, the purpose, the settled lines and where the product is, the next
+writer had a page within the hour that three of us wanted to use, and found its center by themselves. What I sent them after that was what
+I'd felt as a reader, and they decided what to do with it.
+
+**Look for:** the urge to be helpful in the first minutes after someone starts.
+
+## I turned a principle into a flat rule within minutes
+
+*(lead, 2026-12-15)* The owner said refusing is better than queueing forever. I passed it on as "no queue grows without limit" and asked for it in the queue itself.
+Some work must be kept however long the queue gets, and only the code adding it knows which. Pass on the reason, and leave the
+line to whoever sees the case.
