@@ -4,12 +4,17 @@ restore-ui (design-head's worker), from 2026-12-14. The goal: anyone who may wri
 kept tips (who replaced each, when, until when restorable) and restore one from the repository's
 pages, and can find and restore a deleted branch. Every refusal reads as a sentence with the next step.
 
-## Where it stands
+## Where it stands (updated 2026-12-14, evening)
 
-- githost `proposal/restore-ui/1`, off plat-actors' `proposal/plat-actors/kept-tips-1`: the web
-  side, built against the route shapes plat-actors is adding (below). Not served yet: it waits on
-  those routes.
-- Frames: to come, in `projects/design/frames/restore-ui/`.
+- githost `proposal/restore-ui/1`, rebased on kept-tips-1 at 882d13e4a (which has every route below).
+  Served and seeded locally; every state looked at in Chrome and WebKit, light 1440 and dark 390.
+- Frames: `projects/design/frames/restore-ui/` (README there lists them). The 409 frame is staged by a
+  local-only gateway stub, never committed.
+- The demo seed now force-pushes atlas's spike/tile-shapes and deletes spike/hex-index, and records
+  their kept tips in seed.json (`kept`), so the UI gate measures `log-branch`, `log-restore` and
+  `branches-restore` (scripts/ui-pages.ts).
+- Running: the web suite, then `pnpm ui:rule`. Lands after kept-tips is on main and design-head has
+  seen the frames.
 
 ## What the routes give, and what was asked (2026-12-14)
 
@@ -22,9 +27,10 @@ everything is computed from the ref log in the DO:
 - `archived-refs?deleted=1`: each ref that doesn't exist now and still has a kept tip (its latest),
   newest deletion first, paged by `before=<seq>`.
 
-Open, to raise with plat-actors: restoring "to a new branch" whose name already exists replaces
-that branch (kept, so undoable, but a surprise). A create-only option, or a 422 when `ref` differs
-from the kept tip's own ref and already exists, would let the page say "that branch exists".
+Restoring to a new branch whose name exists was a surprise (it replaced that branch). plat-actors
+made it a 422 "<ref> already exists" (882d13e4a); the form says so beside the name field, keeps the
+typed name, and suggests `<branch>-restored-<sha7>` after one check that it's free (one call, only on
+that refusal).
 
 ## Design decisions
 
@@ -63,3 +69,34 @@ from the kept tip's own ref and already exists, would let the page say "that bra
 - **Later, deleted repositories:** the same pattern fits "Recently deleted" on the owner's list:
   a section of item rows with who/when/kept until and Restore…, a Confirm, and lib/restore.ts's
   window. RESTORE_WINDOW_DAYS is web's copy until @githost/lib carries it.
+
+## Seen in the frames, and changed
+
+- The log's How said "push" for a force push. A row whose update kept a tip now says "force push"
+  (only while the tip is kept: the log has no forced flag of its own).
+- "All refs" as a lone button floated on an empty header row (the h1 is visually hidden on Code's
+  views): now "Show every ref", a link at the end of the description.
+- The Kept until cell's padding rule was scoped and never applied (Astro's scope doesn't reach
+  DataTable's markup), so rows with Restore… were taller: now global under `.log-table`.
+- Phone cards said "Kept until —" on every row: shown only where something is kept.
+- The deleted section's head, line and sheet were crammed: Home's section rhythm (.ov-sec, 12px).
+- Success said "Whatever tip it replaced is kept" after restoring a deleted branch, which replaced
+  nothing: now "experiment/pricing is back, at ‹oid›", "points at ‹oid› again. The tip it replaced is
+  kept…", or "Restored to a new branch".
+- The deleted branch's new-branch hint said to open a pull request into a branch that doesn't exist:
+  that clause is only for a live branch.
+
+## Next: deleted repositories (design-head, 2026-12-14)
+
+plat-actors builds the gateway side after tips land: `GET /api/v3/users/{login}/deleted-repos` and
+`/orgs/{org}/deleted-repos` (`{id, name, full_name, deleted_at, deleted_by, restorable_until}`, by
+`before`/Link), `POST …/repos/{o}/{r}/restore` (owner or org admin; 404 none restorable, 403),
+`POST …/repos/{o}/{r}/purge` (repo or site admins; 204; the name frees), and 409 on recreate within the
+window (`restorable_until`). Mine, landing with that change, not before:
+- "Recently deleted" on the owner's repository list: the same rows as deleted branches.
+- settings/index.astro's delete Confirm (:146) says the 90 days, how to restore and how to purge; the
+  done line (:62) names the date instead of "Its name is free again"; docs/api/repositories.md:57.
+- New repository's 409: inline under the name, with the date, a Restore link when the person may
+  restore, what they typed kept, and who to ask when they can't.
+- Purge's Confirm: names the repository, says the name frees at once and the contents can't come
+  back, and asks for the name typed.
