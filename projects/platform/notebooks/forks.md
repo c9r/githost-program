@@ -181,7 +181,11 @@ rev-git found that reads through a fork didn't check who was reading. The guards
   Limit: can() keeps a Tenant role for 60 s, so a just-removed reader's loan can last a minute. `/forks/readers` isn't cached.
 - **F2** (forks-review-2). A deleted head gives its packs to bases only if it's public. A private head's pulls are only marked, and they lose their heads at its purge.
 
-  The real fix is main's adopt-only: copy into the base only what a pull's head reaches beyond it. The native engine has `adopt`, but the engine Worker and repo's engine port have no route for it yet.
+  The real fix is main's adopt-only: copy into the base only what a pull's head reaches beyond it. It landed later the same day (forks-adopt-1):
+  - EngineDomain now has `POST /adopt`, which forwards to the native engine's adopt.
+  - `forks/head-gone` carries `lent`. A private head's packs are held in the ledger for the base but never listed there.
+  - `forks/adopt` then adopts each unmerged pull's head, one pull a step, and at the end releases the head's packs and deletes those no one else holds.
+  - Untested end to end: engine-domain.test needs the native engine, which only cargo builds.
 - **F3** (forks-review-2). `GET /forks/refs` takes the fork's visibility. It refuses (403) a fork more widely read than the parent is now, and the copy then stops.
 - **F4** (forks-review-2). merge-upstream now checks what a push of its result would:
   - a path-limited writer, or the hooks rule on the default branch, gets the engine's paths dry run, as pull merges do;
@@ -190,3 +194,9 @@ rev-git found that reads through a fork didn't check who was reading. The guards
   Gap: a fast-forward that brings in the parent's own merge commits isn't checked for linearity.
 
 Also from that review round, rev-authority's C1 (job-live-1): can() gives a job's claims write only while main's `jobLive` holds. The job must be its run's current attempt, and neither the job nor the run completed.
+
+### Later the same round (plat-actors, 2026-12-15)
+
+- **Org creation** (org-create-1, merged): only the org account itself or an org owner may create or fork into an org, as on main (`members_can_create_repositories` false). Members and the org's own agents are refused.
+- **merge-upstream on a diverged branch** makes a merge commit, as GitHub's API does, where main answers 409. platform-lead agreed. The merge commit gets the checks a push of it would, so it brings nothing a push couldn't. The departure is written in forks-upstream.ts's header.
+- **The hooks rule in merge-upstream** (#5): F4's paths check covers it, and it's tested for a non-admin writer whose sync would bring in `.githost/register.ts`.
