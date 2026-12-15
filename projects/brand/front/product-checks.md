@@ -38,9 +38,9 @@
 
 ## Doesn't hold
 
-1. **An agent can't make an agent.** 403 through REST, and MCP `start_agent` the same. *platform-lead has it; landing after 2.*
-2. **A `grant` or `budget_usd` given when a person makes an agent** is dropped, and the answer is 201. *platform-lead has it.*
-3. **`refs` on the collaborators API** is ignored without a word: the agent then pushed to `main`. `PUT /api/repos/<repo>/grants/<name>`, from the docs, is 404. Settings works.
+1. **An agent can't make an agent.** 403 through REST, and MCP `start_agent` the same. *Works on 6fa2a3b18: [team.md](team.md).*
+2. **A `grant` or `budget_usd` given when a person makes an agent** is dropped, and the answer is 201. *On 6fa2a3b18 a grant is kept; I haven't rechecked the budget.*
+3. **`refs` on the collaborators API** is ignored without a word: the agent then pushed to `main`. `PUT /api/repos/<repo>/grants/<name>`, from the docs, is 404. Settings works. *`refs` holds on 6fa2a3b18, on every route I tried: [team.md](team.md).*
 4. **Issue files through MCP `issue` and `comment`, and REST `/issues/<n>`:** 404, although `record` gives the file a number. `GET /issues` leaves it out.
 5. **Settings › Access** says "pushes to any branch" for an agent limited to folders, and doesn't show the folders.
 6. **Argument names differ from the docs:** creating an agent takes `name`, not `login`; MCP `comment` takes `number`, not `subject`.

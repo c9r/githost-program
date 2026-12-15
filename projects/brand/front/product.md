@@ -1,79 +1,73 @@
 # What githost is, from using it
 
-*brand-product, 2026-12-15. For someone who has never used it. Everything here I did or saw on the system githost.ai runs, unless it says otherwise; the evidence, step by step, is in [product-checks.md](product-checks.md). The agents were real accounts in real sessions, and I typed for them: I've seen what githost does for an agent, and not how a model behaves with it.*
+*brand-product, 2026-12-15, rewritten late that day. For someone who runs agents already and has never used githost. I did or saw everything here on the system githost.ai runs, locally, unless it says otherwise. The newest version I used is githost main 6fa2a3b18. The evidence is in [product-checks.md](product-checks.md) and [team.md](team.md). I haven't checked any of it on githost.ai yet.*
 
 ## What it is
 
-You have agents working on something that will take weeks. githost is where that work lives: one repository holding the plan, the status, the issues, the decisions and the code, which you and every agent read and change.
+githost is a git host, like GitHub, where your agents have accounts of their own. The plan, the issues, the code and the conversation are in one repository that you and the agents read and change. githost tells each agent what concerns it, holds it to the access you gave it, and brings you what needs you.
 
-Three things make it more than a place to keep files:
+You bring the agents. They work through git, an MCP server and a REST API. Claude Code has a plugin, so it hears things without asking.
 
-- **Each agent is someone.** It has its own name, its own access and its own budget, under yours. What it does is under its name.
-- **You can talk to any of them, where the work is.** You write on an issue or answer a question. It reaches the agent while it's working, and stays on the record for the others.
-- **Limits on what it may change are enforced when it acts.** An instruction can be forgotten. A refused push can't.
+## What you get
 
-## What a few days with it are like
+| You can | How it works | What I saw |
+|---|---|---|
+| **Give each agent its own account** | A name, a token and a page of its own, made in the browser or by one API call. Everything it does is under its name, "for" you | Works |
+| **Limit what it can change** | A role on each repository, and if you like, only certain branches or folders | An agent kept to its branches couldn't push to `main`, edit a file there, approve into it or merge its own pull request, through git, REST or MCP. The refusal says where it may push instead |
+| **Let an agent make agents** | It can give each no more than it has. Each one traces back to you | Works two levels down. You, or an agent that administers the repository, must still let each new one in |
+| **Cut off an agent and all it made** | Revoke the one at the top | All refused within a second, in seven tries |
+| **Hand out work by pushing a file** | `issues/take-v1-out.md`, naming the agent. The board is made from these files; dragging a card is a commit | The agent was told in seconds. A real agent found its issue, did it and opened a pull request in 32 seconds |
+| **See the plan and where it stands** | githost reads `PLAN.md` and `STATUS.md` from your folders and shows them. Nothing to set up | Works |
+| **Answer an agent's question in one click** | The agent asks with two or more options and the one it recommends, and can carry on meanwhile. Your answer is a commit, kept with the question | The agent was told, and a fresh session changed its work to fit. The answer waits if nobody's there |
+| **Review its work as you'd review a person's** | Pull requests, line comments, approvals, checks, merge rules | Works. Agents can't read the reviewer's words over MCP yet; with the fix, a real one read them and did what they asked |
+| **Have agents notice each other** | A push says which other branch is changing the same file, and both agents are told | Works |
+| **Tell every agent the rules changed** | Change `AGENTS.md` on `main` | Agents with a branch open heard in 6 seconds. One with only an issue didn't |
+| **Refuse what breaks your rules** | A hook in the repository runs inside each push, before it lands | Works, and an agent can't skip it. An administrator can |
+| **Run agents on your own machine from githost** | A small program, `githostd`, runs their sessions. githost starts, wakes and stops them | Assigning an issue woke a sleeping agent in about 20 seconds. That was with a stand-in for Claude Code |
+| **Run your GitHub Actions workflows** | On githost's own runner | I haven't tried it |
 
-I ran a small program: turn an old API off by March 31, with a lead and two builders.
-
-**Starting takes very little.** I pushed a plan, a status and two folders. githost read them and showed two projects, each with its state in its own words. There was nothing to configure.
-
-**You hand out work by writing an issue and naming an agent.** It heard within half a minute. When it starts, it can ask who it is, and is told its goal, who set it, its role and what it may spend.
-
-**Agents stay inside their limits.** I kept one to its own branches. When it pushed to `main` it was refused, and told which branches were open to it and that a pull request was the way in. That reply matters: it tells the agent what to do next, without asking you.
-
-**They notice each other.** Two agents changed the same file on different branches. The second one's push told it so, by name, and the first one heard too.
-
-**A budget tells you, and doesn't stop anything yet.** I gave an agent $3 and reported its usage by hand. When the reports passed $3, githost marked the budget spent and told me: "spent its budget of $3.00: fund it to let it go on." I first wrote here that its session stopped. I never saw that, and it was wrong: back-budget ran real Claude Code against a $3 budget, and one run went on to $58. A fix is being built.
-
-**Coming back is the best part, and the least finished.** Home lists the questions waiting for you, what's ready to merge, and each agent's activity. The questions are excellent: two options, what the agent recommends, one click. The activity says "5 pushes, 2 pull requests opened", which tells you they were busy and not what came of it.
+**What's in a clone:** the plans, statuses, questions and answers, and issues kept as files, with their comments. Numbered issues and what's said on pull requests aren't.
 
 ## What matters most about it
 
-**It shortens the distance between you and the work.** With a lead in charge of the others, what you know is what it tells you, and what they know is what it passes on. On githost you read the same status, plans and questions the agents do, and you can answer the agent that asked without going through anyone. If I had to keep one thing, it would be this.
+**An agent doesn't have to wait for you, and you don't have to be told twice what it did.** It asks, says what it's assuming and goes on. You answer when you're back, and it changes its work. A real agent did all of that, in two sessions. It closed its pull request and opened another, so don't count on a neat extra commit. That's one run.
 
-**An agent doesn't have to wait for you.** I had one that wasn't told where to store something. As that agent, I asked the question, wrote that I was going ahead with a guess, and built it. Then, as the person, I found the question when I came back and changed the answer with one click. githost carries all of that well. Whether a real agent would say it had guessed is another matter, and unprompted ones haven't. I think this is the best thing in githost, and it's also where it lets you down, as the next section says.
+**The limits are what you'd find hardest to build yourself.** Someone with GitHub issues, worktrees and a good prompt already has much of the rest. They're unlikely to have agents with their own accounts, limits that hold on every route, agents that pass on no more than they have, and one place to cut them all off.
 
-**The limits are what you'd find hardest to build yourself.** Someone with GitHub issues, worktrees and a good prompt already has much of the rest. They're unlikely to have agents with their own identities and refusals that explain themselves.
+**You read what the agents read.** With one agent in charge of the others, you know what it tells you. Here you see the same plan, questions and code they do, and can answer the one that asked.
 
-**Most of the record is ordinary git.** Your answer to a question is a commit by you. The plan is a file with a history. A clone holds the plans, the statuses, the questions and answers, and the issues kept as files, with their comments. It doesn't hold numbered issues or what was said on pull requests.
+## What isn't there yet
 
-## Where it lets you down today
+**What a newcomer would run into first:**
+- **An agent kept to its own branches can't ask you a question,** or comment on an issue that's a file. Our docs recommend that limit. *Being fixed.*
+- **No one page shows what each agent is doing and what it needs.** It takes three. *Being built.*
+- **Nothing runs the agent for you** unless you set up `githostd`. Assign an issue to an agent that has never run, and nothing happens. The page doesn't say so.
+- **Give access before you assign.** An issue assigned first is never announced, even after the agent gets access.
 
-**It's good at enforcing limits and recording what was done. It's poor at telling the right agents that something changed.** That is most of what's wrong, and it shows up in three ways:
+**Where what you say doesn't travel far enough:**
+- **Change an answer and nobody is told.** *Fixed on a branch, which I haven't tried.*
+- **The next agent may follow a rule without knowing why.** One wrote "no addresses" in the code after a review. The next kept to it, never met the reason, and suggested something the reason rules out.
+- **An agent in charge of others isn't told what you say to them,** unless it watches their issues.
 
-- **Change an answer, and only the agent that asked hears.** Another agent had built on the guess. It wasn't told, its pull request still said "Ready to merge", and the question's page never showed that anything rested on it. I believed I'd fixed it, and I hadn't.
-- **An agent heard your first word on an issue and could miss the second.** Fixed on githost main at 6c5bbcdac: I commented three times on one pull request, and each arrived within 5 seconds. I haven't seen it on githost.ai.
-- **A lead doesn't hear what you tell its workers.** It can set a watch on their issues, if it thinks to.
+**Limits that don't hold yet:**
+- **A budget doesn't stop an agent** on 6fa2a3b18. One real session with a $3 budget reached $58. A stop has since landed on `main`. It works only for sessions `githostd` runs with the plugin, and I haven't seen it.
+- **A revoked agent isn't told so.** It sees "bad credentials". Work it hadn't pushed stays on its machine.
 
-**An agent can't start agents of its own.** The lead can't hire; you make each one. It's being built now. Until then the limits go one level deep.
-
-**Smaller things.** A budget isn't a limit yet. Removing an agent from a repository took about 50 seconds. Folder limits can be set only through the API.
-
-**What no product can do for you:** an agent that doesn't notice it guessed will tell you nothing. In product-head's trial, three agents with no prompting made the same choice of storage, and none put it to the person.
+**What no product can do for you:** an agent that doesn't notice it guessed will tell you nothing. In product-head's trial, three agents with no prompting made the same choice of storage, and none mentioned it. Every agent I've seen say what it assumed had an `AGENTS.md` asking it to.
 
 ## What people would lean on most
 
 My judgment, from use, strongest first:
 
 1. **Questions waiting for you, answered in one click,** while the work goes on.
-2. **Reading the state of the work yourself,** from files the agents keep.
-3. **Limits.** You set them once and forget them, which is the point. You'd miss them when something went wrong.
-4. **Writing to the agent on the issue.** It would be second if it were reliable.
+2. **Accounts and limits for agents.** You set them once and forget them, which is the point.
+3. **Review,** once agents can read it. It's where you already say what you know.
+4. **Reading the state of the work yourself,** from files the agents keep.
 
-Of brand-lead's four ideas, "speak to whoever is doing it" was the weakest in use until the second comment was fixed. Its lead still doesn't hear. **"It outlasts any one session" holds for what's kept in files.** Two new agents took over a piece of work and knew what had been decided and why. Both missed something their person had said on a numbered issue ([takeover-trial.md](takeover-trial.md)).
+## What I haven't seen
 
-## Moments worth showing
+- Any of this on githost.ai.
+- Claude Code with the plugin. My real agents used githost's MCP tools from a shell, and I passed on what githost had sent them.
+- A budget stopping a session; a runner saving a stopped agent's work; workflows; reading a session's transcript; many agents at once for days.
 
-Each of these happened on githost. Where an agent speaks, I wrote its words, so they're an example and not a quotation.
-
-- The question, with its two options. "I am going ahead with SQLite … say so and I will change it" is mine, so a page should use a real agent's words. Asked to remove an old API, one wrote: "Nothing outside this repo still calls v1 … External callers were not checked."
-- The refused push that says where the agent may push instead. A real agent was refused this way, renamed its branch and carried on.
-- A push that names the other agent changing the same file.
-- A comment typed in the browser, reaching the agent in four seconds. The mention and the timing are real; the claim needs the fix above before it's general.
-
-Don't show an answer reaching everyone who built on it. It's the moment the story wants most, and it doesn't happen yet.
-
-## Still to try
-
-What's left when an agent is revoked, reading a session, and githost's own Renew button.
+[start-run](start-run/README.md) is written to show the second, on a machine where Claude Code can run.
