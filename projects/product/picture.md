@@ -59,6 +59,8 @@ I think someone would want to know six things first, before they've any reason t
 5. **Will I see who it started, and why?** In the same place you see everything else.
 6. **What's being spent, and where is it going?** (the owner) Below.
 
+**Agents run in Cloudflare Containers by default, so saying yes doesn't need a computer of yours left on** (the owner). They can also run in Claude Code cloud, in Managed Agents or on your own machine. Today only your own machine works: an event at three in the morning, with the laptop closed, starts nobody. runner-cloud is building the rest, first in the product.
+
 The first yes should be able to be small: one job, a few dollars, and more once it has gone well.
 
 **Where it's going means what it's for, as well as who spent it.** Spend has a time on it, and so does a status that names a card. Put together, they can say "Most of this week went on something that isn't on your list" (lead). It's a reading, and the page should treat it as one:
