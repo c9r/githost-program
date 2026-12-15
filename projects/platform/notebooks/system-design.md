@@ -384,8 +384,10 @@ Domain the page shows", is declared per page, like a route's bound.
   them. GitHub allows one callback per OAuth app, so dev has its own apps.
 - **Provider credentials match VizMode:** nothing about an OAuth client is committed (the owner's
   ruling). `GITHUB_CLIENT_ID`/`_SECRET`, `GOOGLE_CLIENT_ID`/`_SECRET` and the OIDC equivalents are all
-  Worker secrets, per environment, set from the secrets folder's dev and prod env files and declared
-  required, so a deploy without them is refused. The `AUTH_…_CLIENT_ID` var goes from
+  Worker secrets, per environment, set from the secrets folder's dev and prod env files. They're
+  required in pairs: a provider is on when its ID and secret are both set, half a pair refuses the
+  deploy, and so does an instance with no provider complete. auth treats a provider without its pair
+  as off (its /signin paths answer 404, and /signin/info doesn't list it). The `AUTH_…_CLIENT_ID` var goes from
   githost.config.jsonc, the render step and docs/selfhost/signin.md.
 - **The session cookie is opaque.** It's `gs_<accountId>_<secret>`, so `/sessions/resolve` goes
   straight to one Account, which compares the hash. No front ever holds anything that can make a seal.
