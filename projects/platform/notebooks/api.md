@@ -934,3 +934,27 @@ Every route that starts from an account name in its URL now reads the name's key
 | `PUT /api/orgs/{org}/teams/{t}/members/{u}` | 3 | 4 |
 | `PUT /api/v3/orgs/{org}/teams/{t}/memberships/{u}` | 4 | 5 |
 | `PUT /api/v3/orgs/{org}/teams/{t}/repos/{o}/{r}` | 5 | 6 |
+
+## Git's writes, page numbers, plan refusals and limits (plat-fetch, 2026-12-15)
+
+What's left of the old api suites is in [api-suites.md](api-suites.md). The four branches below are pushed, and none has landed.
+
+**`git/*` writes (git-writes-1).** The routes were missing, not refused: refs, blobs, trees, commits and tags all answered 404.
+- **A ref write is a push with an empty pack**, judged by the same code as any push, so protection, path limits,
+  hooks and the ref log can't differ between the two.
+- **A commit can be named only if it's this repository's own:** one of its refs, kept tips, pull requests or
+  made objects is at it or reaches it. Forks share storage, so a commit that's merely stored answers exactly as
+  a missing one does. The same rule now covers parents, `base_tree`, a tag's target and `POST …/files`' `from`, which had the hole before this.
+- **Objects nobody refers to** last 7 days, count toward the payer's storage, and stop at 50,000 objects or 1 GiB per repository.
+- **A body stops at 6 MiB** (about 4 MiB of file), where GitHub takes 100 MB. The JSON is held several times over in api and
+  in the one Repo object, which has 128 MB, and bots send blobs in parallel. Piping the raw body to the Container is the way to GitHub's limit.
+
+**Page numbers (page-numbers-1).** `?page=N` works to 10,000 rows deep, and less on lists whose rows cost more to
+skip (1,000 where several sources merge). Past that, and on the lists that can't count rows at all (timeline, review threads,
+repository events, webhook deliveries, invitations, rollup), it's refused in words, never ignored.
+
+**Plan refusals (plans-1).** Each carries `plan_limit` (code, account, plan, used, included, refused_at) and `hint`. CI
+minutes ran out silently; now they say so. `engine_minutes` is gone, because nothing records it.
+
+**Permission limits (permission-limits-1).** A collaborator's permission read said `write` for an agent kept to one branch. `limits`
+beside the role lists each limit on it or its chain, and a write has to pass every one.
