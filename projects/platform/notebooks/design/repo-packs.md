@@ -10,6 +10,12 @@ platform-lead's draft in `carrier.md` "The Worker layout", and the backend skill
 
 *Revised after platform-lead's answers and system-design.md (580f7d11), which wins where they differ. The DAG is final: router → {web, git}; {web, api, mcp, git} → {auth, repo}; auth → repo; repo → engine. So git and the other surfaces reach the engine only through repo, and engine calls nothing in the platform.*
 
+*Queue messages between Workers go unsigned (plat-d1, design/secrets.md; system-design.md's queue
+paragraph). The binding authenticates them, and the root check tests each queue's producers. So the
+engine's job report carries no signature and `ENGINE_SIGNING_KEY` goes. repo's consumer rechecks the
+report's `job_id` against its own `pack_jobs` row (state, deadline). The engine holds R2 and its service
+key only.*
+
 ## The Workers, and why
 
 | Worker | Defines | Holds | Why here |
