@@ -254,3 +254,12 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - The battery's 429s were anonymous probes draining the per-IP bucket that credential checks also used: plat-md's no-router-5.
   - plat-d1 confirmed 80/80 sequential pushes on the merge.
   - Platform restarts have kept a full battery run from finishing.
+
+## 2026-12-15, night (plat-retire)
+
+- **auth-org-owner-1 (51539a9b4):** an org's owners make its agents (whichMembers, 1) and become each agent's creator; the child is recorded at the creator's Account before the agent counts as made. Revoke, restore and retire admit an owner of the agent's org (1), asked after the free checks. Bounds: /revoke, /restore and /retire 3; POST /agents 6.
+- **auth-agents-fronts-1 (14c33034f, stacked on the above):** GET /agents?creator= (agents migration 0005, an index by creator); a caller may read its own creations. Revoke, restore and retire accept S(FRONTS, "agents").
+- **Retire's name collisions:** plat-actors' transfer-relist renames a colliding repo inside Repo (`<name>-<agent>`, then -2 to -10). auth's hand-back needs no change; a 409 now means only a non-live owner.
+- **Verified email (gateway main):** the behavior held on all four points. The GitHub refusal now says how to fix it on GitHub, with a unit test of GitHub's email handling (main-verified-email-1 10c9fbfd0) and the same message plus a flow test on the port (web-verified-email-1 9d59546c6). Main defaults the setting on when the operator opens sign-up (SIGNIN_JOIN=open) until an admin sets a policy; the port defaults off. That difference is flagged to platform-lead.
+- **Reviews:** approved runner-server/blockers (same-owner wake, session/line, usage and budget in the owner's list), with two nits.
+- **Next:** plan and billing; Cloudflare Email Sending for invitations and account mail (owner-enabled); usage and budget in listAgents once blockers lands.
