@@ -15,14 +15,15 @@ gateway in parallel, and switched in one go when unit, the battery and acceptanc
 | **web** | pages, sign-in and OAuth URLs (forwarded to auth through a checked route table), `/-/img/` | nothing | its service key; the image-proxy MAC key | auth, repo (services and DOs); D1 `directory` and `facts` (read); KV `assets`; the rate limiter |
 | **api** | REST (`/api/v3`, `/api/graphql`, `/api/*`) and `/acceptance/*` | nothing | its service key; the acceptance token | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **mcp** | the MCP endpoint | `SessionDomain` (MCP sessions) | its service key | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
-| **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | repo; HookLoader (when `hooks`) |
+| **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | repo |
 | **auth** | none | `AccountDomain` | the principal private key, its service key, sign-in client secrets, token and session hashes, OAuth server keys, Stripe | repo; D1 `signin`, D1 `directory` (accounts' writer); R2 `transcripts`; its queues |
-| **repo** | none | `RepoDomain`, `TenantDomain`, `InboxDomain`, `RunnerQueueDomain` | its service key; the data ring (CI secrets, webhook secrets); VAPID | engine; D1 `directory` (repos' writer), D1 `facts` (writer, from Tenant's alarm); R2; KV `rendered`; its queues |
-| **engine** | none | `EngineDomain`, `RunnerDomain`, their Containers and egress | its service key | R2 (packs, archives, logs, artifacts) |
+| **repo** | none | `RepoDomain`, `TenantDomain`, `InboxDomain`, `RunnerQueueDomain` | its service key; the data ring (CI secrets, webhook secrets); VAPID | engine, hooks; D1 `directory` (repos' writer), D1 `facts` (writer, from Tenant's alarm); R2 (CI logs, artifacts, release assets, which it streams in through RepoService after a Repo grant); KV `rendered`; its queues |
+| **engine** | none | `EngineDomain`, `RunnerDomain`, their Containers and egress | its service key | R2 (packs, archives) |
+| **hooks** | none | nothing | nothing | HookLoader (when `hooks`), nothing else |
 
-**The DAG.** router → {web, git}; {web, api, mcp, git} → {auth, repo}; auth → repo; repo → engine. auth binds
-nothing that binds it back, repo never calls auth, and engine calls nothing in the platform. Deploys run
-from the leaves (engine, repo, auth, then the fronts, then the router), so there is no staged first deploy.
+**The DAG.** router → {web, git}; {web, api, mcp, git} → {auth, repo}; auth → repo; repo → {engine, hooks}. auth binds
+nothing that binds it back, repo never calls auth, and engine and hooks call nothing in the platform. Deploys run
+from the leaves (engine and hooks, repo, auth, then the fronts, then the router), so there is no staged first deploy.
 The root binding check asserts this graph and that every DO class has one defining Worker.
 
 **Why each line is where it is.**
@@ -41,8 +42,13 @@ The root binding check asserts this graph and that every DO class has one defini
   untrusted packs, so their egress handlers run in a Worker holding nothing but R2 and its service key.
   engine calls nothing in the platform: a runner reports through the public api with its job token, as a
   GitHub runner does, so there is no engine → repo edge.
-- **git** holds HookLoader, so hook code and the pack parser's host isolate hold no data ring and no
-  principal key. A push's CPU is spent in the Repo DO and the engine, which define it.
+- **hooks** is a leaf holding only HookLoader, so a Loader escape lands beside nothing: no key, no data,
+  no binding (plat-actors, 2026-12-14). repo calls it for every ref update, whatever its entry: a push,
+  a merge, a web edit or an API write all run the same hooks, and Repo never takes another Worker's
+  word that they passed. The hook sandbox's three JSON routes (`/register`, `/push`, `/pushed`) are its
+  surface.
+- **git** holds nothing but its service key and the protocol. A push's CPU is spent in repo and the
+  engine, which define it.
 - **api and mcp** keep GitHub's REST shapes and MCP's protocol out of the core (the owner). Each maps onto
   repo's and auth's typed clients. Where today's code mixes v3 shapes into Domain ops, the port separates it.
 - **web** owns pages and the public sign-in URLs, forwarding sign-in and OAuth to auth (auth holds both
@@ -314,7 +320,8 @@ one-Miniflare serve with every Worker. It then replaces the gateway in one switc
 | git | plat-d1 |
 | api | plat-fetch |
 | mcp | plat-record, after the library |
-| web | a new worker, briefed with design-head |
+| hooks (the leaf, the sandbox's JSON routes, the `hooks` flag) | plat-md |
+| web | plat-web, with design-head |
 | router, config, the serve | plat-md, with plat-pack on the serve |
 
 ## Already built, placed
