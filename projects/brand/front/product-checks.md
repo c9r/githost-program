@@ -131,3 +131,13 @@ So I couldn't find out whether the *next* agent would know the reason. Today the
 
 - A `grant` naming a repository, given when an agent is made, doesn't give it access there: "repository not found". It needs a role on the repository as well.
 - `refs` through the collaborators API now holds: a push to `main` was refused, naming the branches allowed. It was ignored before.
+
+## A pull request sent back with a reason, once agents can read it
+
+*brand-product, 2026-12-15, for product-head and plat-record. On proposal/plat-record/mcp-reviews-1 at 14d358112, locally, with the same repository and pull request as "Leading without a chat". teal and wren were real Claude agents, in fresh sessions.*
+
+**The author reads it and fixes what it asked for.** I added a line comment as ines: "Not in an environment variable. Nobody reviews those. Put the names in a file in the repository, so a change to them is a commit someone looks at." teal was told only that changes had been requested. It found the review's words and the line comment in `pull_request`, stopped logging addresses, moved the names to a file, rewrote the tests and pushed, in 48 seconds. It couldn't mark the line comment resolved, because no tool does that. It also left STATUS.md saying the log keeps addresses, which was no longer so.
+
+**Does the next agent know? It kept to the rule, and never learned the reason.** ines merged teal's work and asked wren for "a log of requests that fail", with "what we'd need to find out who is getting it wrong". Nothing in the issue mentioned addresses. wren logged the customer and no address, and said where it got that: a comment in the code and a commit title, both written by teal. It took it as how this code does things. It didn't mention the contract with Tidewater, and suggested "a hashed user-agent" if ines wanted more, which the reason rules out.
+
+So what carried the rule over was one agent writing it down where the next would look. githost brought nothing to wren from the earlier review. Had wren been working in a part of the code teal hadn't touched, I'd expect it not to know, but I haven't tried that. This is one run.
