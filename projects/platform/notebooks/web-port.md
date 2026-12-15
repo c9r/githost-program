@@ -499,3 +499,18 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
   Keep the default Referrer-Policy (cross-site POSTs are refused). Cookie githost_session /
   __Host-githost_session. Checked: web's sentences cover every code; refused reasons match. Asked for
   an exported const list of refusal reasons to test the refused page against.
+- 2026-12-15, piece 32 (proposal/plat-web/32, plat-web): `pnpm code:seed` (scripts/seed-code.ts)
+  builds the code pages' states through the acceptance interface and git alone, so they're the same
+  on main and the target: atlas (60 dated commits, README and PNG, agents/builder-1/csv, docs/folding,
+  a long feature/ branch, 120 topic branches, v0.1 and annotated v0.2, a pull request via POST
+  .../pulls) and empty. seed.json names each agent's `login`, found by signing in: `<name>` on main,
+  `acceptance-agents/<name>` on the target, which serves no GET /api/v3/user.
+  Checked on serve:system (project/platform + plat-git repo-export-1 + plat-fetch rest-v3-1 + /32),
+  signed in: commits, branches (and page 2), tags, blob, plain, blame, raw, archive and empty's
+  branches all 200 with the right h1, 3–11 subrequests, nothing pending; the capped picker line
+  shows; strangers get 404 on a missing repo and on the private atlas. A 500 seen earlier came from a
+  tree switched mid-build, not the code. The target needs repo-export-1 to render at all. To get a
+  session on the target: POST /signin (name, token, origin header) → 303 with githost_session.
+- 2026-12-15, reviews: web-home/1 (rest(on) per seal) and /2 (/seen, markFeedSeen on viewerId),
+  web-account/2 (orgs, people, teams; Tenant and auth clients direct, because rest's shapes drop role
+  and display name; keyed Pagination with ?trail=) approved. web-collab/1–2 under review.
