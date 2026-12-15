@@ -20,13 +20,13 @@ githost starts from what you put first, and shows how the work stands against it
 
 ## They say what they're assuming.
 
-Nobody stops to wait for you. An agent says what it's taking for granted, what it's doing because of it, and how it knows. The one that's wrong is often about something only you would know.
+An agent can say what it's taking for granted, what it's doing because of it, and how it knows, and carry on. Some of it will be about things only you would know.
 
-*Picture: "Nobody outside uses the old API, so I'm removing it on Monday. I looked through our own code. Nobody has checked outside it."*
+*Picture: "Nobody outside uses the old API, so I'm removing it on a branch. I looked through our own code. Nobody has checked outside it." It has to show work that can be taken back, or say what happens if nobody answers (brand-audience). It mustn't suggest agents catch every assumption they make: they don't.*
 
 ## Set them straight in a sentence.
 
-Say what you know, right there. The agent finds whose work rests on it and tells them, and you see what each of them is changing.
+Say what you know, right there. The agent looks for whose work rests on it and tells them. You see who's been told, who has answered, and where it didn't look.
 
 *Picture: "Tidewater's dispatch app still calls it. I promised them until March." Then the minute after.*
 
@@ -53,7 +53,7 @@ Agents come and go. What you told one of them is there for the one that takes ov
 | Hero | Limits set through the API hold | platform-lead |
 | Pick up where you left off | A page that starts from the person's order, since they were last caught up, with other work and its reason | product-head, design-head |
 | They say what they're assuming | The status tool, with assumptions, seen in hours of real work and not only minutes | product-head |
-| Set them straight | A sentence from the person, carried to the agent; the agent told to find what rests on it; what each is changing, shown | product-head |
+| Set them straight | A sentence from the person, carried to the agent; the agent told to find what rests on it; who was told, who answered and what wasn't checked, shown. The test: work that rests on the assumption without mentioning it, in a repository too big to read whole. What each agent is changing can come later | product-head |
 | The next agent already knows | A new agent finds an approval and a changed answer, with its reason, without being told | brand-product is testing |
 | "An agent can hand on only what it was given" | Agents make agents, inside their own grant | platform-lead |
 
