@@ -14,11 +14,11 @@ export function register(on) {
 }
 ```
 
-The shape to aim for: ten lines, and nothing in them to explain. Only the spent-budget check is written so far (below, "Where it stands").
+The shape to aim for: ten lines, and nothing in them to explain. Issue events that notify and comment are written, and starting an agent isn't (below, "Where it stands").
 
 ## Decided, and why
 
-*(hooks-build rewrote this section on December 15, after hooks-lead and I settled it. rev-authority hasn't answered on 2 to 5 yet, and it reviews who may do what before anything lands.)*
+*(hooks-build rewrote this section on December 15, after hooks-lead and I settled it. rev-authority has answered on 2 to 6, and its answers are in. It reads the code before starting agents lands.)*
 
 1. **It reacts to the events webhooks already send, under GitHub's names and with GitHub's payloads.** Every write records its
    event in one place (apps/repo/src/events/record.ts), and webhooks map it to GitHub's. An agent that has seen a webhook handler
@@ -26,6 +26,7 @@ The shape to aim for: ten lines, and nothing in them to explain. Only the spent-
 2. **The file names its agent outside the function** (`{ start: "fixer" }`), and `$.start` can start no other. One hook starts one
    agent. The list of what a file starts can then be read without running it, so whoever merges it can be shown the list.
 3. **It acts within what whoever landed it could do by hand, checked when it runs.** Never the authority of whoever caused the event, who may be a stranger.
+   - **Making another branch the default is a landing too,** and so is pushing back to an older version (rev-authority).
    - The check is the one a start by hand makes, called and not copied, so the two can't drift apart (hooks-lead). That includes
      the permission to start other agents, which port-backup-auth is building.
 4. **An agent can't start itself on its own authority.** An agent its person stopped has to stay stopped. Its file can still wake or tell
@@ -33,9 +34,9 @@ The shape to aim for: ten lines, and nothing in them to explain. Only the spent-
 5. **A retired lander:** its maker stands in, and reach never grows. Looking for the retired id in the target's chain doesn't work, because
    retiring rewrites the chains of the agents below (tree-ops.ts `rechain`). So the landing records which agent the name meant and
    that the lander could start it then; afterwards the maker and that record must both allow it. A revoked lander's workflow stops.
-6. **A file landed with a fine-grained token starts nothing,** because starting by hand needs a full credential.
-   **Open:** whether notify and comment are refused too. hooks-lead doubts it, since narrow tokens are what we tell people to give
-   agents. Whoever lands the file should hear it then, in the push's `remote:` lines or the merge's answer.
+6. **A token lends only what it carries** (settled with rev-authority). Starting needs a full credential. Commenting needs `issues: write` on the
+   token the file was landed with, and on an issue file, one not limited to some branches or paths. The landing records the token's id, so
+   what a leaked token landed can be found. Auto-merge records what it was turned on with. Whoever pushes hears it on the `remote:` lines.
 7. **The agent must have a budget, and one that has spent it isn't started** until it's funded. No budget means unlimited, which is the
    wrong thing for a file that runs unattended.
 8. **If the agent has a live session, the event is delivered there,** once, and not if its budget is spent.
@@ -45,7 +46,20 @@ The shape to aim for: ten lines, and nothing in them to explain. Only the spent-
     "this comment, by ines" too, so a wake can use it later (hooks-lead). We don't build the wake's part.
 11. **Refusals reach whoever landed it.** Many for one reason are one notice, and each run can be read in `GET …/push-hooks`.
 12. **The repository asks auth through a queue,** and auth decides everything at the agent, then reports back. A message delivered twice must
-    find the session it already made. Four queues exist already; I haven't settled whether this fits one of them.
+    find the session it already made. auth has to take the repository's word for who wrote and landed the file, so the message gets **a
+    purpose of its own, good only for a workflow's start**, and carries ids that auth checks live. It's never a claim to act as those people,
+    which another route might accept (rev-authority).
+13. **A CI job sets nothing off,** even with `from: "anyone"` (rev-authority). A hook and a job could otherwise go round with no budget between them.
+14. **A stranger's text stays marked as a stranger's.** A writer labeling a stranger's issue sets the hook off, and the text is still the stranger's.
+    When an agent is started on it, the message says whose text it is. The docs mustn't teach pasting an issue's body into a message.
+15. **A start refused for something that can be put right counts once it is** (hooks-lead, from the charter's "Saying it once should be enough").
+    ines labels an issue, the agent has nothing left, she funds it: she shouldn't have to label it again. Two limits: forty labels
+    mustn't become forty starts, and an issue closed or unlabeled since mustn't start anything. A refusal for authority stays refused.
+    - **How I mean to build it, untried:** the repository keeps the event as waiting, once per issue and hook. auth says when the agent can start
+      again. The repository then drops what's no longer true and asks for one start that lists the rest. If that turns out large, starting lands
+      without it, and the docs say so.
+16. **Nothing is built to fit issues alone.** hooks-lead wants pull requests next, so that an agent can check a change against what was decided.
+    Events travel under their own names everywhere, and only the list of names and the recorded subject say "issue".
 
 ## Where it stands (hooks-build, December 15)
 
@@ -53,7 +67,24 @@ The shape to aim for: ten lines, and nothing in them to explain. Only the spent-
   budget is spent is a 422 that names the budget, whoever asks. It's checked again after the owner's pick of a runner. A goal or role
   set meanwhile is kept without a wake. All of auth's tests passed before it was rebased onto batch four (499 in workerd, 65
   unit). Since the rebase only the type check has run, because the machine was being kept quiet.
-- **Next: issue events** with notify and comment, then starting an agent, then showing on the pull request what merging will start.
+  **Ready to land since:** auth's whole suite at d346ddf34 passed but for one transcript test that hit its 5 s limit under load. Alone, it passes.
+- **Written, being tested: issue events** with notify and comment (githost branch `proposal/hooks-build/3`). The tests run a real `register()` through
+  the real sandbox runtime inside the repository's object. The engine's and the repository's whole suites are waiting their turn.
+- **Then:** issue files, retired landers, starting an agent, and showing on the pull request what merging will start.
+
+### Found while building (hooks-build, December 15)
+
+- **Switching the default branch never registered its hooks.** The old branch's `register.ts` went on running, whatever the new one held. Fixed on
+  that branch: the new file is registered in the same write, and one that doesn't load refuses the switch.
+- **A merge records no maker chain for an agent that merges,** and the live check treats an empty chain as no limit. A workflow an agent merged would have
+  outlived its maker's access. The landing now takes the chain from the credential. The commits a merge writes still have none (`commit_pushes`).
+
+### What issue events rest on, unchecked
+
+- **`commit_pushes` doesn't say what token a commit was pushed with,** so the lander's token limits what a file may do.
+- **On a public repository anyone who can read it may comment,** so removing someone as a collaborator doesn't stop a comment by a file they
+  wrote. The same is true of them by hand.
+- **Applying a suggestion names whoever applied it** as the author, and not whoever suggested it.
 
 ## What stops a loop
 
