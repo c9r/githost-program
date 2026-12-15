@@ -78,6 +78,11 @@ It also wasn't the only cause. lead's own account that morning was that they jud
 
 The cost: about $915 of $3,200, by platform-lead's and selfhost-lead's estimates from what each agent did, not a meter (#360098).
 
+**The night was already on a timeline, and it was accurate.** (Added later on December 15, when the owner suggested a status tool whose entries stay.) Between 12:20 and 2:32 AM platform-lead set six new goals for agents. Four include work on the old gateway (#305831, #307704, #316605, #320636). The other two are build times and git over SSH (#312235, #325241). None is only about the move. Agents already on the move kept their goals, so this isn't all that platform was doing.
+
+- Comparing what an agent said with what it did wouldn't have caught this, as far as the goals show. What didn't match was what the owner had put first.
+- plat-mainfix's brief says the gateway has "real users until the backend switches" (#292545). The charter now says githost has no users. The belief was written down beside the work that hung on it, and nobody who knew better was reading.
+
 ## 4. To try next
 
 - **platform-lead's question.** Their wrong rule "felt like knowledge when I wrote it", so asking what they assumed might have missed it. Asking "what would have to be true for this to be the wrong call?" might not.
