@@ -75,3 +75,55 @@ plat-d1, 2026-12-15.
 - At load average ~60, 40 MB takes ~10 s. At 100–230, it takes 40–60 s.
 - This only happens locally, and it depends on load. sys-battery records the load average next to
   every timing.
+
+## The split system's push and import limits, against main (plat-d1, 2026-12-15)
+
+This round came from rev-git's parity pass and an audit of the paths I ported. Each item below is
+a proposal branch on project/platform unless it names main.
+
+**Push size.** A push reserves what its Content-Length declares, or a 16 MiB guess when it's
+chunked. Its window is max(10 min, bound at 32 KiB/s); the grant stays a call's 10 minutes, since
+the engine refuses a longer one.
+- A stored pack bigger than its reservation reserves the rest at the Tenant before any ref moves.
+  If that's refused, nothing applies ("storage limit"). This is main's storage-left check
+  (receive-overrun-1). Without it, chunked pushes, which git sends for anything past postBuffer,
+  were never held to the quota.
+
+**What a push fans out to (push-fanout-1).**
+- A push of more than 3 tags records no events for its tags.
+- Past the first 20 refs, the default branch apart, events start no workflow runs.
+- plat-md caps in-flight dispatches per repository.
+
+**Stalls (receive-stall-1).** The engine call is held to progress, as in main's push-deadline.ts:
+10 minutes with no chunk taken and no answer ends the push, and no ref moves.
+
+**Refusals in git's terms (receive-report-1).** A bad ref name is refused for that ref alone, and
+an over-long command list is answered in report-status.
+
+**Imports.**
+- At most 5,000 ref updates (main and platform).
+- At most 4 open imports per repository, counted again in the transaction that records one
+  (imports-start-race-1).
+- complete's body is read within 2 MiB.
+- The upload is kept until the import applies; its window follows its size.
+- An import gets a push's protected-branch and path-grant checks (I6). On main this failed open
+  before the fix.
+- A purge ends a repository's open imports (imports-purge-1).
+
+**Refusal wording.** By the owner's rule, a refusal states the limit and tells the client nothing
+to do. docs/using/troubleshooting.md carries the what-to-do (refusal-words-1 on main).
+
+**Declined, with reasons.** Sent to rev-git and platform-lead.
+- G-git-16: the per-IP charge before verify stays. It bounds what one address can make git spend
+  on auth.
+- G-git-17: git keeps its own per-credential limit and doesn't charge core on every request, as
+  GitHub counts git apart from REST.
+- G-git-13: the ~60 s revocation window is the accepted design (account-domain.md).
+
+**Open.**
+- G-git-11 is resolved by git-job-seal-1. A job's token on the system is a repo-signed seal, not
+  a ghs_ string. git forwards a seal whose kind reads as job to repo, which verifies it and holds
+  it to its live job. A push as a live job isn't yet tested end to end.
+- Push hooks aren't ported. Their `-o githost.hooks` validation and the admin-only guard on
+  `.githost/register.ts` have to come with the port.
+- can.ts hasn't been diffed line by line against main.
