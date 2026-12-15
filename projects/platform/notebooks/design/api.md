@@ -224,6 +224,19 @@ pulls, CI and protection, repos, grants and invitations, then the rest.
 - **Issues (proposal/plat-fetch/demo-seed-1):** `@githost/rest/issues` and the eight routes under
   `/api/v3/repos/:o/:r/{issues,labels,milestones}`. GET's ETag is `updated_at` plus the comment
   count, so a new comment counts as a change.
+- **Pulls (same branch):** list, read, edit, merge, reviews with line comments, line comments
+  and replies, and the merge queue. The queue routes (`PUT …/pulls/:n/queue`,
+  `GET …/merge-queue?branch=`) are ours, because GitHub's merge queue is GraphQL-only. The merge
+  answer is GitHub's `{sha, merged, message}`. A new base in PATCH is refused until rest reads
+  the base's tip.
+  - A reply now takes its parent's line in Repo itself, since GitHub's `/replies` takes only a
+    body. collab-port was told.
+  - The seed keyed pull rows by `topic` (from `refs/for` pushes), which GitHub's shape doesn't
+    carry. The seed will key on `head.ref` instead.
+- **Public repositories signed out (checked for platform-lead):** gateway main serves REST reads
+  of a public repository to a stranger (tests/api/v3.ts, run.ts). GraphQL stays
+  authenticated-only, as GitHub's is (platform-lead agreed). githost.ai has no public
+  repository yet to check against.
 - **People:** the seed acts as its people with GitHub Enterprise's impersonation token,
   `POST /api/v3/admin/users/:u/authorizations`. It's auth's own Account `POST /tokens` on the
   administrator's seal (plat-retire), so it needed no new auth route. The token is full, because
