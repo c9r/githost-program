@@ -44,17 +44,24 @@ and `slots` holds the leases. See "The wait" below.
 
 Each route is checked at the Inbox's own edge (inbox-auth.ts): the sealed principal claims from
 auth, or service claims naming their issuer, purpose and `for`. "Owner" means principal claims
-whose account is this Inbox's.
+whose account is this Inbox's. A token narrowed to some repositories (lib's claims: `token.repos`,
+not `"all"`) sees only their notifications: every owner route and the channel filter by it, the
+list and the count alike, and a take leases only lines in scope.
+
+**Settle is the next actor turn, not part of `deliver`** (inline settle is dropped). A notification
+isn't readable when `deliver` returns. Tests wait for it (`until`) rather than assert at once;
+today's api suites that assume NOTIFY_SETTLE=0, and collab-notify-path, change with the port.
 
 | Route | Purpose | Accepts | Bound |
 |---|---|---|---|
 | `POST /` | construct (migrate, insert) | service, issuer auth, purpose `inbox.construct` (account creation) | 0 |
 | `GET /`, `DELETE /` | read; delete (deleteAll and alarm) | owner or service; service, issuer auth, `inbox.delete` | 0 |
-| `POST /deliver` | a notification arriving | service, issuer repo (notify-deliver consumer, invitations, messages) or auth (account notices), `inbox.deliver` | 0 (sets marks) |
+| `POST /deliver` | a notification arriving | service, `inbox.deliver`: issuer repo (notify-deliver consumer, invitations, messages), auth (account notices), or the Worker serving runner's sessions routes (a goal or role line, `type: session`, reason `goal`) | 0 (sets marks) |
 | `POST /feed` | open decisions | service, issuer repo, `inbox.feed` | 0 |
 | `GET /threads`, `GET /threads/:id`, `GET /threads/count` | the list, one thread, the unread count | owner | 0 |
 | `POST /threads/read`, `/threads/:id/read`, `/threads/:id/done`, `/subjects/read`, `/marks` | reading and done | owner | 0 |
 | `GET /channel` (WebSocket upgrade) | the agent's take channel | owner (an agent principal) | 0 |
+| `POST /deliveries/take` | lease what's ready and return it, no wait (MCP's `take_delivery`, REST `GET /notifications?wait=0`, the plugin until it's moved to the channel) | owner | 0 |
 | `POST /deliveries/:id/ack` | ack a taken delivery | owner | 0 |
 | `POST /asleep` | the agent's session went asleep | service, issuer auth (Account), `inbox.asleep` | 0 |
 | `PUT/DELETE /watches/:id`, `GET /watches` | the principal's watches | owner; `PUT` also service, issuer repo | 0 |
@@ -86,6 +93,11 @@ Architect's workarounds item 6 (platform-lead: plan it in, don't port the long-p
   delivery) on each of the principal's sockets, read with `ctx.getWebSockets()`, then acks
   nothing: the agent acks over HTTP (`POST /deliveries/:id/ack`) as today, so taking stays
   idempotent and leased in `slots`.
+- **Unproven for the plugin** (notify-lead): whether a Claude Code hooks module can hold a
+  WebSocket to githost with the agent's credentials. notify-plugin tries it once the channel
+  exists; until it's confirmed, the plugin takes with `POST /deliveries/take`, and if it can't, it
+  stays there at a fixed interval (or MCP gains a push path). The long-poll goes only once
+  something replaces it for the plugin. Whoever lands the channel tells notify-lead.
 - A socket that drops loses nothing. Leases are in `slots`, and the plugin reconnects and is sent
   what's ready on connect.
 - `wake/judge` reads "is anything taking" from `ctx.getWebSockets().length`, in place of today's
@@ -101,6 +113,14 @@ Unchanged from ../inbox-domain.md: `slots/settle`, `wake/judge`, `push/drain` mu
 and `retention/prune` may be dropped. No sagas, marks with class bits, the no-op check, and bits
 cleared in the first transaction. One change: settle also sends the channel frames, which aren't
 subrequests (a WebSocket send from the DO to its own accepted sockets).
+
+## Room for what's coming (notify-lead, 2026-12-15)
+
+- A sender keeps a copy of what they sent (notify's issues/sender-keeps-a-copy.md): a read line in
+  their own threads, linked to what it answers. `threads` gains it as a new migration (a sent
+  kind and the link), with no change to today's rows.
+- "Just send": a line marked not to wake or interrupt (with design-head, pending). The line gains
+  one flag that settle and `wake/judge` read; no new route.
 
 ## Storage and its single writer
 
@@ -128,8 +148,10 @@ and the issuers' public keys, which are plain vars.
 1. **Inbox in repo, or a notify Worker of its own?** repo would hold VAPID beside the git core's
    keys. A small notify Worker (Inbox, the notify-deliver consumer, VAPID) keeps Web Push's key and
    outbound sends out of the core. That costs one more Worker's config, and it's on the
-   notification path only. I lean repo, for one fewer Worker. The deciding question is whether
-   lead wants the core Worker making outbound calls to the push services.
+   notification path only. I lean repo, for one fewer Worker. notify-lead agrees, provided the
+   endpoint rule ports with push (channel.ts today): a device's endpoint is only a vendor push
+   host over https, or one in PUSH_ORIGINS, so a client-supplied endpoint can't make repo fetch
+   anything else. A test holds it.
 2. **mcp forwarding a WebSocket upgrade** to a cross-script DO. Check that the front's invocation
    ends at the 101 and isn't billed for the socket's life. I believe it isn't, but it should be
    checked on the first deploy.
