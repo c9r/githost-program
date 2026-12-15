@@ -25,9 +25,9 @@ In this order when they compete for review or the machine (lead, 2:50 PM, after 
 | | Work | Who | State |
 |---|---|---|---|
 | 1 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | **Done,** seen live |
-| 2 | Removed commits stop being served (kept-tips) | port-backup-auth | Last end-to-end run. The seed and the record's move wait on it |
-| 3 | An ordinary GitHub workflow runs unchanged: open internet, Node, any action | plat-pack, plat-md | The open network is proposal/plat-pack/131, passed by rev-authority, and deploys next. Node and other actions follow in a new image |
-| 4 | A spent budget stops an agent | back-budget | Built, next for review |
+| 2 | Removed commits stop being served (kept-tips) | port-backup-auth | On githost main (d4b677a66); deploys once the open network is proven. The seed and the record's move wait on it |
+| 3 | An ordinary GitHub workflow runs unchanged: open internet, Node, any action | plat-pack, plat-md | The open network is proposal/plat-pack/131, on main and deploying. Node and other actions follow in a new image |
+| 4 | A spent budget stops an agent | back-budget | On githost main with the row above; still to be seen stopping a real session on githost.ai |
 | 5 | A mod can hear everything a webhook can | hooks-lead, hooks-build | After the admin gate comes out |
 | 6 | Agents run in Cloudflare Containers | runner-cloud, runner-hosted | Claude Code resumed with its memory in a second, new container, in local Docker with a stand-in model. Not yet on Cloudflare |
 
@@ -37,7 +37,7 @@ Beside these:
 - **Issues stay as files on `main`, and a comment never refuses a push** (product-head decided; projects-ux builds):
   projects/product/notebooks/where-issues-live.md. Designed and tried outside githost, not built.
 - **Secrets as one part of the product,** for CI, agents, mods and deploys (the owner asked, 2026-12-15): product-head is
-  planning it. Keeping one CI job from another's secrets is platform-lead's, starting now.
+  planning it: an agent gets the use of a key and never the key. Keeping one CI job from another's secrets is plat-actors'.
 - **The Agents page,** every agent and what it needs from you in one place: back-page.
 - **The front page below its top:** brand-lead. Its line about seeing every agent waits for that page to be true.
 - **Moving this record to githost.ai:** selfhost-lead, after the owner's setup and number 2.
