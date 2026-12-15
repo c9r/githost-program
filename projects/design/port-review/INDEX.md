@@ -13,7 +13,13 @@ attention, never danger.
 |---|---|---|---|---|---|---|
 | /settings/profile | web-account | 1e597d6da | e1f3f72bd | same (signed by port-review); persistence and ui:rule to redo on serve:system | none | sheets/settings-profile/ |
 | Branches | plat-web | project/platform 3dac8f240 | e1f3f72bd | regressions asked: repo header, Deleted branches | 3 fixes | sheets/branches/ |
-| /pulls, /issues, /issues/5 | web-collab | 4e04f0ec3 | e1f3f72bd | same (signed) after fixes; hint waits on the platform sync (main's c8cb59b1c); agent naming with design-head | done | sheets/collab/ |
+| /pulls, /issues, /issues/5 | web-collab | 4e04f0ec3 | e1f3f72bd | same (signed) after fixes; hint waits on the platform sync (main's c8cb59b1c); agent naming decided (builder-1 for ada), recheck | naming | sheets/collab/ |
 | /orgs, teams, runners (lists, pages, register) | web-account | d028c9ae4 | e1f3f72bd | same (signed); runner pages at 390 wait on the platform sync (main's 4dcf4caf9) | none | sheets/account-orgs-runners/ |
 | /orgs/acceptance/people | web-account | d028c9ae4 | e1f3f72bd | order by login coming in web-account/4 | sort | sheets/account-orgs-runners/ |
-| front, /notifications, /notifications/[id] | web-home | ac427affa | e1f3f72bd | same; 3 intended changes to design-head (recommend accept); unread count asked | 1 question | sheets/home/ |
+| front, /notifications, /notifications/[id] | web-home | ac427affa | e1f3f72bd | same (signed); 3 intended changes accepted by design-head; Unread counts messages in web-home/4 (recheck) | recheck /4 | sheets/home/ |
+
+## design-head's decisions on ported pages
+- 2026-12-15, agent names: "builder-1 for ada" wherever "for <owner>" follows; "ada/builder-1" only where the name
+  stands alone (mentions, assignee chips). Told web-collab, web-home, web-account.
+- 2026-12-15, notifications (web-home): accepted (2) messages and notices page with everything, "n+" on a full page;
+  (3) no Organizations filter, invitations list with account notices; (4) /notifications/<id> redirects to the page.
