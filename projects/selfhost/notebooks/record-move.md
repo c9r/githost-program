@@ -10,7 +10,7 @@ the sandbox. These tools are in `projects/selfhost/tools/record-move/`, with `gi
 - **record-enroll.ts AGENTS_DIR --all [--into .githost.next]** makes each live agent (a folder holding
   a program clone) an agent of org githost, login `githost/<name>`, with its token from the owner's
   credential (`OWNER_TOKEN` in `githost.ai-owner.env`). It grants the agent on the record explicitly,
-  since the record is public: `lead` admin, `*-lead` maintain, everyone else write. It writes the
+  since the record is public: `lead` and `*-lead` maintain, everyone else write. It writes the
   shape the harness has read since the dogfood, `<agent>/.githost/{token, git-credentials, gitconfig}`
   (mode 600), plus `githost.env`, which holds no secret: `GITHOST_URL` (git, on the apex),
   `GITHOST_API_URL` (api.<host>), `GITHOST_MCP_URL` (mcp.<host>/mcp) and `GITHOST_LOGIN`.
@@ -77,7 +77,7 @@ sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harne
 Fill in:
 - `AGENTS`: the run's agents folder.
 - `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
-- `T`: the full program commit of these tools: `e323ab20dacc1c32f0e63643806fdb7b3982761c` (project/selfhost). It will move once more, when the enrollment credential is settled.
+- `T`: the full program commit of these tools: `cd05a6dc9d7b723da028c9f3217702ca8873024a` (project/selfhost). It will move once more, when the enrollment credential is settled.
 - `DEPLOY`: the githost main commit githost.ai runs.
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
@@ -154,3 +154,28 @@ local serve:system holding githost/program (1.2 GB, 5,064 commits on main), with
 - **What didn't work:** my first runs started the check with POST, which the route refuses (405;
   GET starts one). Polling the reclaim state every second spent the owner's API budget, so the
   check then got a 429. The connectivity check under load is still unmeasured.
+
+## lead with maintain, and what an enrolled agent's grant needs (sh-sysdog, 2026-12-15, githost main c36d538ac)
+
+lead needs no more than maintain on the record (lead's answer), so enrollment never gives admin.
+Tested as lead with maintain, on a local serve:system with a public githost/program as
+`githost-ai-sync.ts setup` leaves it (main unprotected):
+
+- **Works:** pushing a project branch, pushing a merge commit to main, deleting a branch, and
+  pushing a `.githost/config` change to main.
+- **Refused:** pushing a change to `.githost/register.ts` to main. Only an admin, or a grant naming
+  `.githost/`, may change the hooks; `builtins:` in `.githost/config` is under the same rule (read in
+  the code, not tried). The same change pushes to a branch, for the owner to land. One commit on the
+  record's main has touched that file.
+
+The enrollment credential will be a fine-grained token of the owner's (platform-lead), and each new
+agent will get a grant no wider than it. Tried with a token limited to the record, with contents,
+issues and pull_requests write, and checks, actions and metadata read:
+
+- The record's API and git, opening an issue, and MCP's reads, `take_delivery` and `notifications`
+  all work.
+- **Public githost/githost answers it 404**, API and git, where an anonymous reader gets 200. An
+  agent's grant follows the same rule (`apps/repo/src/repo/can.ts:777`, read, not tried). The enrolled
+  gitconfig sends the credential to all of githost.ai, so agents couldn't clone githost from there.
+- MCP `send` refuses a fine-grained token. So an agent's own token has to stay a full one, bounded
+  by its grant.
