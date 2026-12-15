@@ -311,9 +311,9 @@ ${wrong}<p class="acts"><button class="btn primary">Save</button></p><p class="m
 page("key-claude", "The Claude key", `
 <header class="top"><p class="over"><span><a href="#">Your keys</a></span></p><h1>Claude</h1><p class="lede">Runs your agents on githost.</p></header>
 <section><h2>Before there is one</h2>${claudeForm("")}</section>
-<section><h2>A subscription’s sign-in, pasted by mistake</h2>${claudeForm("sk-ant-oat-example", '<p class="k-why" id="why"><b>That’s the sign-in for a Claude subscription, not an API key.</b> <a href="#">Anthropic’s terms</a> don’t let githost keep one, so it wasn’t saved. An API key works, and is billed apart from your subscription.</p>')}</section>
+<section><h2>A subscription’s sign-in, pasted by mistake</h2>${claudeForm("sk-ant-oat-example", '<p class="k-why" id="why"><b>That’s the sign-in for a Claude subscription, not an API key.</b> <a href="https://code.claude.com/docs/en/legal-and-compliance">Anthropic’s terms</a> don’t let githost keep one, so it wasn’t saved. An API key works, and is billed apart from your subscription.</p>')}</section>
 <section><h2>Saved</h2><p class="cap">The same page as any other key.</p>
-<div class="sheet rows"><div><p class="k-host">api.anthropic.com</p><p class="plain">Only to talk to Claude. You added it on December 12.</p><p class="acts"><button class="btn">Replace it</button><button class="btn">Remove it</button></p><p class="meta">Remove it, and agents running on githost stop at their next turn.</p></div>
+<div class="sheet rows"><div><p class="k-host">api.anthropic.com</p><p class="plain">Only to talk to Claude. You added it on December 12.</p><p class="acts"><button class="btn">Replace it</button><button class="btn">Remove it</button></p><p class="meta">Remove it, and agents running on githost stop at their next request to Claude. They keep their files and conversation.</p></div>
 <div><p class="rest-t k-sub">Who uses it</p><ul class="k-l">
 ${user("ines/planner", "On githost", "$38 spent")}
 ${user("ines/builder-7", "On githost", "$54 spent")}
@@ -325,12 +325,12 @@ page("new-agent", "New agent", `
 <header class="top"><h1>New agent</h1></header>
 <form class="sheet lead na" onsubmit="return false">
 ${kfield("Name", '<input id="na-n" value="builder-10" autocomplete="off">', "In commits, reviews and messages. It can’t be changed later.")}
-${kfield("What should it do first?", '<textarea rows="2">Take issue #21: make Japanese addresses read the way people there write them.</textarea>', "It starts on this as soon as you create it. Leave it empty to start it later.")}
+${kfield("What should it do first?", '<textarea class="grow" rows="2">Take issue #21: make Japanese addresses read the way people there write them.</textarea>', "It starts on this as soon as you create it. Leave it empty to start it later.")}
 <div class="k-f"><p class="na-l">Where it works</p><ul class="na-c"><li>ines/maps <button type="button" aria-label="Take out ines/maps">×</button></li><li><button type="button" class="btn quiet">Add a repository</button></li></ul></div>
 <fieldset class="k-w"><legend>What it may do there</legend>
-${level("read", "Read", "Read the code, issues and pull requests, and comment.")}
-${level("propose", "Propose", "Also push to branches of its own, and open issues and pull requests.", true)}
-${level("write", "Write", "Also push to any branch that isn’t protected, and merge.")}
+${level("read", "Read", "Read the code, issues and pull requests, comment, and open issues.")}
+${level("propose", "Propose", "Also push to branches of its own, and open pull requests.", true)}
+${level("write", "Write", "Also merge, and push to any branch that isn’t protected, main included.")}
 </fieldset>
 <div class="na-2">${kfield("Budget", '<span class="na-m"><input id="na-b" inputmode="decimal" value="50"></span>', "The most it can spend on its model, at Anthropic’s list prices. githost doesn’t charge you for it.")}
 <label class="k-r na-k"><input type="checkbox" id="na-s" checked><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label></div>
@@ -339,8 +339,8 @@ ${level("write", "Write", "Also push to any branch that isn’t protected, and m
 <p class="acts"><button class="btn primary">Create and start</button><button class="btn">Cancel</button></p>
 <p class="meta">It runs on githost, with your Claude key. <a href="#">Run it on your own computer</a></p>
 </form>`, `const q=(s)=>document.querySelector(s),R="ines/maps";const f=()=>{const n=q("#na-n").value||"It",v=q("[name=may]:checked").value,b=q("#na-b").value.trim(),s=q("#na-s").checked;
-const can={read:"can read "+R+", comment",propose:"can read "+R+", push to its own branches, open issues and pull requests",write:"can push to "+R+", merge pull requests"}[v];
-const not={read:"push anything or change settings",propose:"push to main, merge, or change settings",write:"push to protected branches or change settings"}[v];
+const can={read:"can read "+R+", comment, open issues",propose:"can read "+R+", comment, open issues, push to its own branches, open pull requests",write:"can push to "+R+", merge pull requests"}[v];
+const not={read:"push anything or change settings",propose:"push to main, approve, merge, or change settings",write:"push to protected branches or change settings"}[v];
 q("#na-can").textContent=n+" "+(s?can+", and start other agents.":can.replace(/, ([^,]*)$/," and $1")+".")+" "+(b?"It stops when "+(s?"they have together":"it has")+" used about $"+b+", and keeps its work.":"There’s no limit on what it spends"+(s?", or on what agents it starts spend.":"."));
 q("#na-not").textContent="It can’t "+not+"."};document.addEventListener("input",f);f()`);
 

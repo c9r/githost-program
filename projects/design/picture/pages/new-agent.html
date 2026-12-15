@@ -770,18 +770,21 @@ summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
 .top+form{margin-top:2rem}.plain+.k-f{margin-top:1.25rem}
 .na-p{margin-top:.5rem;font-size:var(--text-md)}a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .na-w{margin-top:1.25rem}.na-code{margin:.5rem 0;padding:.75rem .875rem;border-radius:var(--radius-control);background:var(--bg-subtle);font:400 var(--text-sm) var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* A box that grows with what's written in it. */
+textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 </style>
 <nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="new-agent.html" aria-current="page">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
 <main>
 <header class="top"><h1>New agent</h1></header>
 <form class="sheet lead na" onsubmit="return false">
 <div class="k-f"><label>Name<input id="na-n" value="builder-10" autocomplete="off"></label><p class="meta">In commits, reviews and messages. It can’t be changed later.</p></div>
-<div class="k-f"><label>What should it do first?<textarea rows="2">Take issue #21: make Japanese addresses read the way people there write them.</textarea></label><p class="meta">It starts on this as soon as you create it. Leave it empty to start it later.</p></div>
+<div class="k-f"><label>What should it do first?<textarea class="grow" rows="2">Take issue #21: make Japanese addresses read the way people there write them.</textarea></label><p class="meta">It starts on this as soon as you create it. Leave it empty to start it later.</p></div>
 <div class="k-f"><p class="na-l">Where it works</p><ul class="na-c"><li>ines/maps <button type="button" aria-label="Take out ines/maps">×</button></li><li><button type="button" class="btn quiet">Add a repository</button></li></ul></div>
 <fieldset class="k-w"><legend>What it may do there</legend>
-<label class="k-r"><input type="radio" name="may" value="read"><span><b>Read</b><span>Read the code, issues and pull requests, and comment.</span></span></label>
-<label class="k-r"><input type="radio" name="may" value="propose" checked><span><b>Propose</b><span>Also push to branches of its own, and open issues and pull requests.</span></span></label>
-<label class="k-r"><input type="radio" name="may" value="write"><span><b>Write</b><span>Also push to any branch that isn’t protected, and merge.</span></span></label>
+<label class="k-r"><input type="radio" name="may" value="read"><span><b>Read</b><span>Read the code, issues and pull requests, comment, and open issues.</span></span></label>
+<label class="k-r"><input type="radio" name="may" value="propose" checked><span><b>Propose</b><span>Also push to branches of its own, and open pull requests.</span></span></label>
+<label class="k-r"><input type="radio" name="may" value="write"><span><b>Write</b><span>Also merge, and push to any branch that isn’t protected, main included.</span></span></label>
 </fieldset>
 <div class="na-2"><div class="k-f"><label>Budget<span class="na-m"><input id="na-b" inputmode="decimal" value="50"></span></label><p class="meta">The most it can spend on its model, at Anthropic’s list prices. githost doesn’t charge you for it.</p></div>
 <label class="k-r na-k"><input type="checkbox" id="na-s" checked><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label></div>
@@ -790,7 +793,7 @@ summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
 <p class="acts"><button class="btn primary">Create and start</button><button class="btn">Cancel</button></p>
 <p class="meta">It runs on githost, with your Claude key. <a href="#">Run it on your own computer</a></p>
 </form></main><script>const q=(s)=>document.querySelector(s),R="ines/maps";const f=()=>{const n=q("#na-n").value||"It",v=q("[name=may]:checked").value,b=q("#na-b").value.trim(),s=q("#na-s").checked;
-const can={read:"can read "+R+", comment",propose:"can read "+R+", push to its own branches, open issues and pull requests",write:"can push to "+R+", merge pull requests"}[v];
-const not={read:"push anything or change settings",propose:"push to main, merge, or change settings",write:"push to protected branches or change settings"}[v];
+const can={read:"can read "+R+", comment, open issues",propose:"can read "+R+", comment, open issues, push to its own branches, open pull requests",write:"can push to "+R+", merge pull requests"}[v];
+const not={read:"push anything or change settings",propose:"push to main, approve, merge, or change settings",write:"push to protected branches or change settings"}[v];
 q("#na-can").textContent=n+" "+(s?can+", and start other agents.":can.replace(/, ([^,]*)$/," and $1")+".")+" "+(b?"It stops when "+(s?"they have together":"it has")+" used about $"+b+", and keeps its work.":"There’s no limit on what it spends"+(s?", or on what agents it starts spend.":"."));
 q("#na-not").textContent="It can’t "+not+"."};document.addEventListener("input",f);f()</script></html>

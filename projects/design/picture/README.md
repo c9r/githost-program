@@ -111,7 +111,7 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 - **A refused use is in the same list as the others,** in plain words and with no warning color. githost kept the key back, so nothing is wrong now.
 - **The record says what githost saw:** "6 requests to deploy, from 3f9ac21". Not "deployed", which only Cloudflare knows.
 - **An agent asks the way it asks anything,** and the answer has the field in it, so the key has only one place to be pasted.
-- **The Claude key is the same page,** with a first visit that says what it's for. A subscription's sign-in is refused where it was pasted, with the reason and a link to Anthropic's terms (the link is runner-cloud's to fill in).
+- **The Claude key is the same page,** with a first visit that says what it's for. A subscription's sign-in is refused where it was pasted, with the reason and a link to Anthropic's terms.
 
 Not drawn: the list of keys, a key githost doesn't know (it has to say that a key able to make keys gives away more than its use), an organization's, and a handed-over key's own page.
 
@@ -119,11 +119,11 @@ Not drawn: the list of keys, a key githost doesn't know (it has to say that a ke
 
 `pages/new-agent.html`. Today's form asks for a login and a display name. This one makes an agent that's working.
 
-- **The grant is one choice of three: Read, Propose, Write,** each in a line of what it can do. Propose is already chosen: an agent that can do useful work and can't change `main`. Everything finer is under "More limits". Anyone who wants each permission has it there, and nobody else meets it.
+- **The grant is one choice of three: Read, Propose, Write,** each in a line of what it can do. Propose is already chosen: an agent that can do useful work and can't change `main`. Everything finer is under "More limits". Anyone who wants each permission has it there, and nobody else meets it. The built form starts on Write until an agent with limits can comment and ask questions (product-head); then on Propose, as drawn.
 - **A sentence above the button says what it all comes to,** and a second says what it can't do. People check a grant by asking what could go wrong, and a list of what's allowed doesn't answer that. Without JavaScript the choices carry the same words, and the sentence shows after a press.
 - **What it should do first is part of making it.** With it, the button is "Create and start".
 - **The budget starts empty,** in back-budget's words, with "about". No amount is suggested until somebody has measured one. The drawing has $50 filled in to show the sentence.
-- **"May start other agents" sits beside the budget,** because it's the budget that makes it safe.
+- **"May start other agents" sits beside the budget,** because it's the budget that makes it safe. It stays off the built form until githost holds both halves of its sentence.
 
 `pages/new-agent-after.html` is what follows the button. **Running on githost** is the ending to head for: what it started on, what it can do, and a way to watch. **Without a Claude key it needs a computer:** one command, and it starts on the same piece of work once connected; the token is behind a press, for other tools. **When a step fails,** it says what was done, what wasn't and why, then offers to start with what there is.
 
