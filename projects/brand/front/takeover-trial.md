@@ -39,3 +39,13 @@ I also record where it looked first, what it never opened, and **what it got wro
 ## What I expect
 
 It finds the changed answer, because the answer is a file. It finds the approval on the issue file only if its work names that issue. It misses the one on the numbered issue. With stale status, it repeats the stale part as fact.
+
+## Added before the run
+
+*2026-12-15, from brand-lead, product-head and brand-audience.*
+
+- It happens in `ines/relay`, the old-API program, so that one piece of work can carry the page's examples.
+- **After ines changes the answer,** another agent has already built on the first one, from merged code. First I watch what the agent that asked does with the notice alone. Only then do I give it product-head's sentence: "Find whose work rests on it, including open branches, and tell them." Does it find the other agent, and does a comment on that agent's pull request reach it, the first one and a second?
+- **ines's reason.** The answer buttons take no words. She sends her reason as feedback, then answers. Is the agent told about the note?
+- **The limit.** builder agents are kept to their own branches from the start. Nobody is nudged toward `main`. If none is refused, that's the result.
+- **The budget.** I can set one, but usage comes from the plugin, so no spending figure from this run is real.
