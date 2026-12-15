@@ -298,3 +298,13 @@ Known differences from main:
 - Retire answers 202 every time.
 
 Route-table gotcha: routes.test's exact bound can't be reached for principal routes on a cold fake. The caller's worst case is a cached seal that no longer opens, so those cases are exact: false and come in exactly one under their bound.
+
+## 2026-12-15: token expiry, budget, adopt, messages, and /join (plat-mainfix)
+
+- /41 (on main): auth's token create takes `expires: {kind: "default" | "at" | "never"}` instead of overloading null. "never" is only for an agent (422 for a person). An agent's token with no `expires_at` over REST never expires, as on old main. This replaces the 90-day difference noted above.
+- /42 (proposal/plat-mainfix/42-r, cut after the rewrite): GET/POST /api/v3/users/:agent/budget, POST /api/v3/users/:agent/adopt, and POST /api/v3/users/:login/messages. Each is a thin call to auth's BudgetClient, auth's AgentsClient.setCreator, or the recipient's InboxClient, on the caller's seal. The docs' adopt bound goes from 6 to 7 subrequests: the owner, the agent, PUT /creator, and the names.
+- A person's own /users/<you>/sessions was left alone: old main 404s it too, since only a Bot has sessions.
+- /43 (proposal/plat-mainfix/43-r): signed out with no pending provider identity, web's /join now redirects 303 to /signin (design-head's call).
+  - Gotcha: over plain http, auth scoped the join and claim cookies to Path=/signin, so web's /join never saw them locally. Both now use Path=/ over http, as over https (__Host-), and are cleared there.
+  - Checked live on serve:system with the mock IdP.
+- plat-web moved signin-service/oauth-service to accept web's `on` seal (personActedFor). At my suggestion, unlink takes only web's claim, since a seal can't tell a browser session from a full token but the issuer can.
