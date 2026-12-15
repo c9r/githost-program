@@ -57,3 +57,25 @@ The plan, with platform-lead's agreement on 2026-12-14:
   90 days, both run today's wipe.
 - **Copy.** design-head wants the copy changed in the same commit, and to review the wording first.
   The strings are at settings/index.astro:62 and :146, and docs/api/repositories.md:57.
+
+### Deleted repositories: what the code says, and the plan (plat-actors, 2026-12-14)
+
+All paths are in githost's apps/gateway/src.
+
+- **One gate for every route.** `readMeta(sql)` (repo/access.ts) feeds `accessInfo()`, and that is how auth reads the repository. If readMeta answers undefined while the `meta` row `deleted_at` is set, every route already answers 404, with no per-route change.
+  - A few places read `access_meta` directly and must check the same mark: `logIfExists` (repo.ts), plans/plans-ci.ts, and events/emit.ts. export.ts reads it to restore exports.
+- **Delete** (accounts/create.ts `deleteRepo`, then RepoDO.deleteRepo, then Registry.deleteRepo) becomes:
+  - uncount storage, as today;
+  - emit `repository/deleted`, as today;
+  - set meta `deleted_at` and `deleted_by` (JSON actor);
+  - arm a 90-day purge pass with `retainBy("repo_purge")`.
+  It no longer runs deleteAll, the R2 sweeps or the Registry delete.
+  - The Registry keeps the `repos` row, so the name and id stay held. It still drops `repo_facts`, `repo_vis` and `repo_tenants`, so the repository leaves the public listings and the D1 mirror.
+  - **Open:** the plan's repository limit counts `repos WHERE owner`, so tombstones count until purged. Decide whether that's acceptable, or whether the count should exclude rows without `repo_vis`.
+- **Tenant (tenant.ts).** `applyDeleted` sets `deleted = 1`, deletes the access, team_grants and review_index rows, and nulls `created_at` and `updated_at`. Nothing ever sets `deleted = 0`. A restore needs a `repository/restored` event: it sets `deleted = 0`, and `resyncRepo` (it already exists, paged by `accessPage`) brings the access rows back.
+  - The deleted-repos list can be the Tenant's rows with `deleted = 1` for an owner. To give it a time, applyDeleted could keep `updated_at` as the deletion time instead of NULL. That's an existing column.
+  - Who deleted it: the deleted event's actor in the Tenant's feed, or meta in the Repo DO (one call per listed row; not bounded, so avoid).
+- **Restore** (owner or org admin) clears the meta, re-inserts the Registry's facts, vis and tenants, emits `repository/restored`, then runs `touchState` and `flush`, as `recovered()` does after a point-in-time recovery.
+- **Purge** (a site admin or repo admin, recorded), and the purge pass at 90 days, both run today's wipe tail: deleteAll, sweeps and pack releases, then Registry.deleteRepo. plat-pack keeps the packs in R2 until then.
+- **Create over a tombstone** answers 409 with `restorable_until`. Registry.createRepo already refuses a taken name, so it needs only the tombstone's date, which is one DO read on the refusal path.
+- **Copy:** settings/index.astro:62 and :146, and docs/api/repositories.md:57. design-head reviews the wording first.
