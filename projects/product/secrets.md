@@ -69,7 +69,9 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 
 **A hole I found in the door's log, which nobody used.** The door checked the path after tidying it, then passed on the path as it was written: `/v1/debug/request/../../me` was let through as `/v1/me`. The test's service tidies paths the same way, so nothing came of it. A real service that reads it differently would have served the page that repeats the request. **So the door must send exactly what it checked,** rebuilt from the parts, and refuse a path it would have to tidy.
 
-**Ordinary tools with a stand-in:** curl, Node, npm and git's extra-header setting all had theirs swapped. Git asking for a password, and Node without `NODE_EXTRA_CA_CERTS`, failed here. Node refuses the certificate. For git, the password never reached the door, and I haven't found out why.
+**Ordinary tools with a stand-in:** curl, Node, npm and git's extra-header setting all had theirs swapped. Git asking for a password, and Node without `NODE_EXTRA_CA_CERTS`, failed here. Node refuses the certificate. Git failed because my test's service answered 401 without a `WWW-Authenticate` header, and git sends a password only when asked for one. With the header it works (keys-lead).
+
+**Since then (keys-lead, December 15):** all 18 programs they tried get through Cloudflare's own interceptor, run locally, when the container's start adds its certificate to the system store and sets seven variables. With the store alone, 10 do. Not yet tried on Cloudflare itself. See projects/keys/notebooks/intercept.md on project/keys.
 
 **What it doesn't show:** it isn't Cloudflare, and the door was a test and not our code. The attackers shared one pair of containers for each kind of door. Real services have pages we don't know about. Not tried: Python, Docker inside a job, `gh`, `wrangler`, publishing, or tools that insist on their own certificates.
 
