@@ -208,3 +208,12 @@ main is either the stand-in (`run`, as before) or, for Projects and the demo sto
   wraps one word later than on old main.
 - History rewrite pending (author addresses, names removed): every githost SHA above changes. Update this record's
   SHAs from agent-programs' map when it comes, the switch section first.
+- Record pages on the real seed (main 020e5df60), with an unticked checklist and a both-sides change added identically
+  to each side ($TMPDIR tool record-extra.ts, run before compare). Same as old main: the Overview (/record 301s to
+  it), both decisions, the board's diverged card word for word, the issue page's checklist, sidebar and comment box,
+  and the signed-out 404. Sent to projects-ux:
+  - An agent named by its full login in an issue file isn't resolved: "Opened by ines/planner" with no agent chip
+    and a person's default avatar; Children mix "ines/builder-7" and "builder-7". Old main has "planner [agent]".
+  - Convert to issue never renders, on either side. withConvert matches a literal checkbox string and returns the
+    HTML untouched when it doesn't match. Not a port regression, but the feature is unreachable.
+- compare.ts takes a "hover" step.

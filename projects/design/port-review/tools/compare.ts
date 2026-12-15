@@ -43,7 +43,7 @@ async function clickOrPress(page: { locator(s: string): { first(): { click(o: { 
 }
 
 /** A step after the page loads: fill a field, click (and wait for the navigation it starts), go to a path, or wait. */
-type Step = { fill: [string, string] } | { click: string } | { wait: number } | { goto: string } | { text: [string, string] } | { type: [string, string] } | { press: [string, ...string[]] };
+type Step = { fill: [string, string] } | { click: string } | { wait: number } | { goto: string } | { text: [string, string] } | { type: [string, string] } | { press: [string, ...string[]] } | { hover: string };
 // stepsOn: "port" runs the steps on the port only; main just loads the path (a form main can't submit alike).
 // portPath/portAs: where the two sides' fixtures differ (old main's acceptance/orbit against a fixture's ines/orbit).
 // views: shoot only these viewports (a phone-only menu has nothing to open at 1440).
@@ -165,6 +165,8 @@ async function shoot(b: Browser, engine: string, s: Side, r: Route, v: (typeof V
       else if ("type" in st) { await page.locator(st.type[0]).first().click(); await page.keyboard.press("ControlOrMeta+A"); await page.keyboard.press("Backspace"); await page.locator(st.type[0]).first().pressSequentially(st.type[1], { delay: 60 }); }
       // press: focus an element, then press keys in turn (a keyboard path: Space, ArrowRight).
       else if ("press" in st) { await page.locator(st.press[0]).first().focus(); for (const k of st.press.slice(1)) { await page.keyboard.press(k); await page.waitForTimeout(120); } }
+      // hover: rest the pointer on an element (a time's title, a tooltip), then the frame holds what it shows.
+      else if ("hover" in st) await page.locator(st.hover).first().hover();
       else if ("text" in st) await page.locator(st.text[0]).first().evaluate((e, t) => { e.textContent = t; }, st.text[1]);
       else await page.waitForTimeout(st.wait);
     }
