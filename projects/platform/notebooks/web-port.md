@@ -601,6 +601,27 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
   - Every row that cites `system` carries an `anchor` since parity-4. Rebase onto the tip and run
     `node --test test/gaps.test.ts` before sending.
   - Still mine: /compare, after main's compare (65fe8252a on) is synced into project/platform.
+- 2026-12-15 (plat-web), the last round before the switch: /compare, then the last three gaps.
+  githost's main is where everything lands now; project/platform is retired.
+  - /compare (/51, merged): main's page on repo's clients. Its "Load diff" and "more than N files"
+    need the engine half of main's 65fe8252a (plat-pack /116, merged). /51 dropped compare's `path`
+    in web's code reads (lib/code/reads.ts), so ?file= listed every file: fixed in /53 with a ui
+    case. A spread `...(file ? { path } : {})` escapes TypeScript's excess-property check, which is
+    how it got past tsc.
+  - uploading-assets (/52, merged): repo's release reads list an uploading asset to a writer only
+    (the write answer they already have); the release page shows it as "Uploading", no link. Main
+    listed it to everyone as a link that 404'd.
+  - agent-repos: /agents names each of the owner's agents' repositories again, from the Tenant's
+    /feed/agents (the call web already made), as main did, at most 10 and "and more". An agent's own
+    page keeps its repositories from anyone but the agent, its chain and its home's owners: A-721,
+    "different (stronger)", platform-lead's call. Opening it would have shown strangers the agent's
+    role on public repositories.
+  - admin-principals (/53): directory 0008 adds agents.repos, like main's account_reach. The home
+    keeps it: triggers on every row the count reads (views 0008) mark the agent, and
+    views/agent-reach writes a page of the home's own agents in one D1 batch. Triggers rather than
+    calls at each write site, because there are a dozen write sites and a new one would otherwise
+    have to remember.
+  - The gaps left in lib/gaps.ts are others' (ci-live, person-repos, and the parity inventories).
 
 ## The release pages (plat-actors, 2026-12-15)
 
