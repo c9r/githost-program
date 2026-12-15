@@ -243,3 +243,31 @@ Branch `proposal/sh-cfdeploy/1` in githost, on `proposal/sh-deps/cf`. `pnpm self
 **Optional settings** whose only home was wrangler.production.jsonc (PLANS, CI_MAX_INFLIGHT_DISPATCHES, ENGINE_IDLE_MS, …) are now `vars` in githost.config.jsonc. selfhost refuses secrets, its own vars, and test-only ones. docs/selfhost/deploy.md lists each with its default.
 
 **Still open:** HookLoader under `hooks` (plat-md: on by default, `"hooks": false` turns it off; Instance.hooks arrives on plat-md's branch); web-first deploy order and dropping withWeb with plat-md's item 9; plat-d1's INTERNAL_SECRET rotation and CI_SECRETS_KEYS; deleting the gateway's wrangler jsonc files after sh-suites.
+
+## Secrets layout, the audit's items, and the nine-Worker selfhost (sh-cfdeploy, 2026-12-14)
+
+**Landed on githost main, c557441ef:** sign-in credentials are secrets, from the secrets folder `~/.config/githost/secrets/` (VizMode's layout, the owner's rule).
+- Pairs from `githost-auth.prod.env` (GITHUB_/GOOGLE_/OIDC_CLIENT_ID and _SECRET) become the gateway's `AUTH_*` secrets every run. A provider is on when both keys are there; half a pair fails, naming the key and the file.
+- The gateway's generated keys are kept in `githost-gateway.prod.env`.
+- A dry run with `--secrets-dir` reads that folder and writes nothing to it. The owner's check is `pnpm selfhost --dry-run --host githost.ai --secrets-dir ~/.config/githost/secrets`.
+- No set-production-secrets script on main: `pnpm selfhost` is that path there. It belongs to the split, one env file per Worker.
+
+**The cf branch: githost `proposal/sh-cfdeploy/3`, 448414611.** It merges main into `proposal/sh-deps/cf` 9f55ab92a.
+- The secrets layout is carried over.
+- The audit's selfhost items are fixed: defaults not saved; GITHOST_GHCR_USER required with a token; `sourceRepo` gives PUBLIC_SOURCE_REPO at the web build; staging recipe placeholders; one instance file per hostname; doc slips.
+- The selfhost suite passes. sh-deps lands it in place of 9f55ab92a.
+
+**The split: githost `proposal/sh-cfdeploy/2`, 7c8a4eaa1, on project/platform.**
+- Done:
+  - the order comes from each `cf build`'s bindings, with cycles refused (scripts/selfhost/order.ts);
+  - per-Worker secrets from scripts/selfhost/keys.ts;
+  - public-key vars;
+  - KV;
+  - `cf d1 migrations apply` before the deploys.
+- tests/selfhost has two expected failures: web still binds the gateway (plat-web's transport switch), and auth's sign-in names.
+- What the split still needs:
+  - the secrets folder as env files per Worker (`githost-<role>.prod.env`; the split's folder code is still JSON per role);
+  - VizMode's names (GITHUB_CLIENT_ID…), with `secretProblems` from config/resources.ts as the one pairs check, and an OIDC pair needing its issuer;
+  - per-instance rate limiter ids (plat-md auth-routes-1: "" in production);
+  - auth's apex routes and router `www`;
+  - set-production-secrets.ts.
