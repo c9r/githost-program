@@ -4,6 +4,19 @@
 
 *design-head. Active workers (mine): projects-ux (board, table), views-ux (saved views and the query), roadmap-ux (roadmap), port-review (reviews pages ported to the new system). Stopped, resumable: reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
 
+**The owner's front-page pass (2026-12-15)**, "80% exquisite, 20% absolutely baffling". The 20% was small things the owner shouldn't have been the one to find. design-head went through the whole page at 390, 1000 and 1440, in both themes, with motion running and paused, in WebKit, and landed the fixes on githost main at 05e08d381:
+- Strands: every member, ines and the people too, hangs from one thread on its own string and sways about where it hangs. The thread runs past the edges, behind the phone in the scene. The close has its own cast of other kinds (triage, rhea, reviewer, pat, release-bot). colony.ts gained an opt-in `hung` option.
+- Motion: one pause for the page's motion, a quiet round control on the corner of each thing that moves (the first screen, the scene's window bar), instead of bare buttons.
+- Demo: page height constant through the 20-second loop, measured at 390, 1000 and 1440. The feed is sized by its last frame and stays full; the board's columns fit three cards; the moving card lands below Doing's existing card; the counts change as it lands. WebKit doesn't animate padding-block, which made the gaps on iPad.
+- Words: the check is `link-check`, the claim "All green on my machine." The close is "Be the lead. Let the repository be the go-between." (candidates sent to lead).
+- The lesson: look at a page whole, as a first-time visitor, at every width and in motion, before calling it done. Frames are review/front-pass/ (after the freeze).
+
+**Signed today:**
+- /organizations/new (web-account; main 3051fd971), with three changes: the field marks a name error, a plainer hint, and an empty /orgs offers creating one.
+- Signed-out /<login>, /agents/<login>, /<org> and the 404 (plat-web, platform-lead's access rule): the rule holds. Five changes asked: the 404's sign-in returns to the asked-for path (it returned to /404), repo rows get description and updated, an agent's profile names its person, the Members tab is hidden when its page isn't public, and empty Issues signed out says "Sign in to open one".
+- Port decisions: an agent reads "builder-1 for ada" where "for <person>" follows, and the full "ada/builder-1" only where the name stands alone. Notifications' three behavior changes are accepted. Search pages don't switch until issue search returns results (platform-lead agrees).
+- Board heads over cards align their trailing control's box to the cards' outer edge, not to text symmetry (trailRule gains that case; design-system).
+
 **Priorities, from the owner via lead:** Projects views are design's first priority, alongside reviewing the switch's ported pages. Plan: projects-views/PLAN.md. Issues: issues/projects-*.md.
 
 **The owner, on githost.ai in production** (iPad, dark): "Glorious!" for the front page, the line, the hung critters and the lights. Credit to front-a, front-b, brand-lead and design-system.
