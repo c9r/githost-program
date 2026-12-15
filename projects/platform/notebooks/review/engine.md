@@ -156,7 +156,13 @@ Failure: a large repository with steady pushes, or force-pushes, whose container
 Suggested fix: delete the replaced segments' files and MemCache entries when an index run replaces
 them. A request holding the Arc keeps its mapping.
 
-Sent to plat-pack. Outcome: pending.
+Sent to plat-pack. Outcome: fixed on proposal/plat-pack/88 (67e213725), which I've reviewed and
+found correct; it's pending merge.
+- After each index run, `keep_only` deletes the repository's segment files and MemCache entries
+  that the answer doesn't name. Downloads in flight and other repositories' segments stay.
+- Every early return of index() answers the live list, so no live segment is dropped.
+- One race remains, as churn only: a search that read the list before the run can download a
+  dropped segment again, and that file stays until the next run.
 
 ## Looked at and found sound
 
