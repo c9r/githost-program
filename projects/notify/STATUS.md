@@ -73,6 +73,11 @@ Started today. The plan, the seams and the decisions on the thesis's open questi
 
 ## Open work
 
+**From the owner (via lead, 2026-12-15), for whoever resumes:** what the teams built is amazing,
+alongside the hard feedback, which stands. The owner singled out at-mentioning a running agent as a
+killer feature: notify-core's mention reason and wake, notify-plugin's delivery at the next step,
+and notify-push's person's view of it.
+
 **Landing (the owner, 2026-12-15):** land once the checks that can catch a real break in your
 change pass: types, lint, and the change's own tests. Don't sit idle on long suites. Work on
 while they run, and if one fails after landing, fix it forward on main promptly: main may be red
