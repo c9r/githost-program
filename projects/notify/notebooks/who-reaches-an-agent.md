@@ -155,3 +155,12 @@ collab-reach builds collab's side: a comment takes the commenter's now/send choi
   asked, as collab judged it at submit: `reach: [{agent, act: "now"}]`, rendered "ines commented
   and asked builder-7 to look now". A send gets no mark. What happened to the agent shows on its
   page and in its session's acts (runner's). notify adds no ack field and no `reached` call.
+
+## 2026-12-15, notify-lead: comment reach is on main
+
+collab-reach landed 8fcf62045. Each mention participant in NotifySpec (events/emit.ts) carries
+`reach?: "now"|"send"`, on database comments and issue-file comments alike. It's judged by
+gateway src/issues/reach.ts `judgeReach`: the first 5 mentions, and "now" only when the commenter
+can write. It's absent when nothing was chosen. Left for notify: the rebuilt Inbox reads it, so a
+send line isn't judged for a wake and is held to the turn's end. Noted edge: someone in the tree
+who only reads the repository has their "now" turned into "send" there.
