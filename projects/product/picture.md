@@ -38,6 +38,21 @@ Agents check what can be checked. Anyone can settle an assumption by showing som
 
 Two things keep that honest. Everything settled below you stays visible, with the name of whoever settled it. And an agent's answer never reads as yours.
 
+## Saying yes the first time
+
+**Fear of what agents might start is why many people go on starting every agent themselves** (the owner). They don't ask for a spending limit. They just never hand over, so it doesn't show up in what they say. A budget is what lets them say yes.
+
+I think someone would want to know five things first, before they've any reason to trust it:
+1. **What's the most this can cost, and the most it can touch?** One amount and one reach, for the agent and everything it starts, however deep.
+2. **What happens at the limit?** Work pauses, what's done is kept, and you're asked. Nothing is lost and nothing more is spent.
+3. **What can't happen at all without me?** Whatever can't be undone.
+4. **Can I stop all of it at once?** One action, which says who it stops, and leaves their work on its branches.
+5. **Will I see who it started, and why?** In the same place you see everything else.
+
+The first yes should be able to be small: one job, a few dollars, and more once it has gone well.
+
+**What we can't promise yet:** a budget covers what githost can measure. It stops sessions githost runs. An agent running somewhere else with a token isn't stopped by it, and even a stopped session's token still worked in brand-product's trial. The number has to say what it covers. This list is my reasoning, and nobody has tested it with someone saying yes for the first time.
+
 ## After you correct something
 
 **You see who has been told, who has answered, and where the agent looked.** A tidy list of three looks complete, and you'd believe it. So the agent also says what it didn't check, the same way an assumption says nobody has checked it: "I read every open branch. I haven't looked at anything outside this repository." (brand-audience)
