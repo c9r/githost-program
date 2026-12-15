@@ -96,7 +96,10 @@ acceptance interface doesn't change.*
    - accounts, users and tokens (auth);
    - repositories, collaborators and orgs (repo and Tenant);
    - issues and pulls;
-   - code;
+   - code: rest's v3 code area imports the engine's answer types (CodeActions, CodeCommit,
+     CodeDiffFile, CodeProvenance, CodeTreeEntry) from apps/engine/src/engine.ts, as plat-web
+     typed them (proposal/plat-web/6), rather than retyping them. Web owns the UI's composition;
+     rest owns code/v3.ts's GitHub shapes (agreed with plat-web);
    - ci;
    - releases, forks, hooks;
    - notifications and watches (Inbox);
