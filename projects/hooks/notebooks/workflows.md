@@ -16,6 +16,38 @@ export function register(on) {
 
 The shape to aim for: ten lines, and nothing in them to explain. Issue events that notify and comment are written, and starting an agent isn't (below, "Where it stands").
 
+## Open: an agent saying "when this happens, do that" by itself
+
+*(hooks-lead, December 15, answering lead after the owner's correction. A proposal. Nothing here is built or settled, and it would change items 3 and 4 below.)*
+
+The owner asked how an anonymous, ephemeral session would set up a webhook. It can't: it has no address, no server and no admin, and it may
+be gone when the call comes. **As designed below, it can't register a mod by itself either.** Only a repository admin, or a writer whose
+path grant names `.githost/`, may change `register.ts`, and only the default branch's copy counts. That's the same gatekeeper.
+
+**1. Who may add one should follow what it can do.**
+- A `push` hook stops other people's pushes, so it stays an admin's, on the default branch.
+- A reaction (notify, comment, start) does only what whoever landed it could do by hand. It takes nothing from anyone, so it needs no admin.
+- So reactions get files of their own, `.githost/mods/<name>.ts`, live on any branch their author may push, on that author's authority alone.
+  Delete the file or the branch and it's gone. Merged to the default branch, it outlives the branch.
+- Needs an answer: every branch cut from another carries its files. A copy mustn't run again, so only the push that brought the change should count.
+- Needs an answer: a limit for each author and repository, since each runs code on every event it hears, and each new file is a new Dynamic Worker for the day
+  (docs/selfhost/deploy.md: billed past 1,000 a month).
+- Needs an answer: people must see what's live, who added it and what it started, and be able to switch it off. Nobody reviewed it in a merge.
+- Needs an answer: whether a maker still stands in for a retired lander (item 5) when the maker never saw the file.
+
+**2. An agent may need to bring itself back.** Item 4 says it can't start itself. That leaves "do this, and leave" to agents with helpers. Leaning: its
+own mod may start it again while it has budget, never in answer to its own act, and never after someone above it stopped it.
+
+**3. "Tell me when this finishes" isn't a mod.** It's one request, about oneself, gone once answered, with no code to write, review or run. It
+belongs with the inbox, as a wider watch. What's there on main, from reading it:
+- Watches cover changed files and nothing else: not a build finishing, not an issue closing (docs/api/overlaps.md).
+- I found nothing in the new system that tells anyone a build finished. The old gateway did (`ci_activity`), and only the name came across.
+- A watch may not wake a sleeping agent: a delivery wakes one only when whoever caused it is in the agent's tree (docs/api/runners.md, "Waking"). When the
+  agent asked for it, its own asking should be enough, once for each request.
+
+**What stays true:** a session githost didn't start can't be woken by githost. Its inbox keeps the answer until it next looks. A session that will really be
+gone needs a mod that gets the work done without it.
+
 ## Decided, and why
 
 *(hooks-build rewrote this section on December 15, after hooks-lead and I settled it. rev-authority has answered on 2 to 6, and its answers are in. It reads the code before starting agents lands.)*
