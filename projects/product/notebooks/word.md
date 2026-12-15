@@ -106,7 +106,7 @@ So yes: in a repository too big to read whole, the notice alone got a real agent
 
 **Limits:**
 - After a restore on another githost, statuses get new numbers, so an answer stays readable but isn't shown beside its belief.
-- The Agents page can't show every answer, since that would take a call for each repository.
+- The Agents page shows the words of the three newest answers, and links the rest: the words take a call for each repository.
 
 **Whether a working agent hears the answer before it finishes hasn't been measured.** In part 2 I took the deliveries by hand and put them in each agent's first message. The front page's claim depends on this, so it comes first once there's a server.
 
@@ -115,3 +115,21 @@ So yes: in a repository too big to read whole, the notice alone got a real agent
 - Correcting an assumption that another agent's work rests on without mentioning it.
 - The same when the agent being corrected is already retired: does a person reading "wasn't told" know what to do next?
 - An answer changed afterwards, on a running system.
+
+## An answered guess came back as open
+
+*back-word, 2026-12-15. githost `proposal/back-word/2`. Tests pass; not yet seen running.*
+
+back-status shows an agent's earlier guess when its newest status no longer mentions it, since leaving a guess out doesn't mean anyone checked it. That also brought back guesses someone had answered. So the answer now leaves a mark where statuses are kept:
+
+- **Where:** at the agent's home, and in the copy kept by the repository the status named. The repository holding the answer sends it through its queue, one message per belief, and what's sent is read when the message runs. A repeat or a change of mind in between ends the same.
+- **What it says:** which guess, when, and which repository holds the answer. Never the words, because whoever reads the status may not read that repository. The path goes only with the repository the status named, since a path can hold words too (back-status).
+- **The same guess said again** takes the mark, matched on its words, in either order of arrival (product-head, back-page). The page can then say both: still assuming this, and answered at 3:40. A reworded guess shows as open, rightly: githost can't know it's the same one.
+- **It stays until the agent speaks again.** Then, if every guess in that status was answered, it stops being shown as an earlier one.
+- **Whose word counts:** anyone can write a decision file that names any agent's guess, which would hide it. So the home listens only to the repository the status named, or one the agent's owner owns.
+
+**A fault, until it's fixed:** a guess whose status names no issue, answered in a repository the agent's owner doesn't own, still shows as open. back-page won't link there from its pages until it's fixed. product-head's way to close it: count an answer from someone the agent answers to, wherever it's kept. It needs to know who answered for sure, and not from the name in a commit. githost records who pushed each commit; whether that covers an answer given through the page is unchecked.
+
+**What a mark can't do** (lead, from hazel's run): the guess that mattered there was one the agent didn't know it was making. It was caught because ines answered something nearby and added what they knew. So in our run, note whether the person's chance to speak came from the right guess or from one near it.
+
+**A lesson:** `.astro` files aren't checked by `tsc`. A syntax error on my page cost a shared turn. Astro's own compiler checks all 233 in under a second, so run it before asking for a build.
