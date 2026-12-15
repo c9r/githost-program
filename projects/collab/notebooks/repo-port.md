@@ -409,6 +409,6 @@ This plan is from a map of the old gateway: `repo/record.ts` is 4.2k lines, and 
 For GitHub Projects' table, roadmap and saved views (design-head's plan, projects/design/projects-views/PLAN.md on project/design):
 - A view is a URL query. Save commits it to `<issues folder>/views.yaml` (an ordered list = tabs: {name, layout, query, fields, group, sort}), through the board's commit path, credited to whoever saved it, with `base` so a concurrent save gets a 409. Unsaved changes stay URL-only.
 - Column color, description and limit go in schema.yaml.
-- New default-schema keys, likely `start` beside `due` and a number key for sums. The names are lead's call (planning has no lead), and collab serves them once named.
+- Decided by lead (planning DIRECTION §4): `start` sits beside `due`; any number field in schema.yaml sums wherever it appears, with `estimate` the conventional name; "My work" is a shared view with `assignee:@me`.
 - The record aspect's board read serves views.yaml and the new keys, read beside schema.yaml. They arrive with the port, not on the old Repo.
 - The filter box's query language (`is:open assignee:@me label:bug has:due`) is collab's to parse for the issue list and the board, following search's qualifiers wherever they overlap.
