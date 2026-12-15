@@ -163,3 +163,24 @@ Ranked by harm. Each entry gives its owner and the outcome.
   whose text git prints.
 - **Ref names** are checked by git before repo sees them; duplicate refs and `refs/for/*` are
   refused per ref.
+
+## Does main (the gateway githost.ai runs) share F1 and F2?
+
+Checked against githost `main` at 9851ce47b, at platform-lead's request on 2026-12-15. Neither hole is
+on main.
+
+**F1:**
+- main's merge-upstream (`apps/gateway/src/forks/routes.ts:241`) authorizes the caller on the
+  parent with the caller's own request. It requires `contents:read`, and checks that the parent's
+  id still matches.
+- main's pull head-following (`apps/gateway/src/pulls/forks.ts` syncForkPulls) checks `readersOf`
+  for each pull's author on every sync. That is hardening.md M1, tested in tests/api/collab.ts.
+- So project/platform lost a hardening main already had.
+
+**F2:**
+- main never lends whole packs. A fork pull adopts into the base only what its head reaches beyond
+  the base (`forks/adopt.ts`, using `have`).
+- When a head fork is deleted, main marks the base's pulls and unlinks; no packs move.
+
+platform-lead: F1 blocks the switch. plat-actors fixes F1 first, then F2 and F3, and was pointed at
+main's code as prior art.
