@@ -10,11 +10,15 @@
 
 **Monday night.** Nobody waits for you. Where an agent isn't sure, it says what it's assuming and what it's doing because of it, on the work itself, and goes on. Things that can't be taken back, such as a deploy, a payment or an email, are the ones that wait.
 
-**Wednesday.** You've been away two days. You open githost and it reads like a good colleague catching you up: what got finished, what changed direction, what they're unsure of, and the one thing only you can settle. It takes five minutes. One line stops you: *"Assuming the old API has no outside users, so removing it Friday."* You know of one. You say so, right there.
+**Tuesday.** A customer calls, and something else matters more now. You don't rewrite a plan or message anyone. You drag one card to the top. The agents working below it feel it: one finishes what's nearly done, one puts its work down where it can be picked up again, two move over. Each says which, on its own card. Anyone about to start something lower sees that it isn't the top card, and says why it's starting it anyway. You lead them the way you'd lead a team: by what you put first, who you give it to, and what you send back.
+
+**Tuesday night** you go away for two days.
+
+**Thursday.** You open githost and it reads like a good colleague catching you up: what got finished, what changed direction, what they're unsure of, and the one thing only you can settle. It takes five minutes. One line stops you: *"Assuming the old API has no outside users, so removing it on Monday."* You know of one. You say so, right there.
 
 **A minute later.** The agent removing it has heard you. So has the one writing the migration guide, and their lead. Each says what it's changing. You didn't have to know who they were.
 
-**Thursday.** Something looks off, and you want to know why. From the line of code you get to the change, to the reasoning on it, to the assumption under it, to who made it and what they'd been asked to do. If it was wrong, you take it back, with what was built on it, and keep the rest.
+**Friday.** Something looks off, and you want to know why. From the line of code you get to the change, to the reasoning on it, to the assumption under it, to who made it and what they'd been asked to do. If it was wrong, you take it back, with what was built on it, and keep the rest.
 
 **Three weeks on.** None of the agents from Monday is still running. A new one picks up the API, and the first thing it knows is that there's an outside user, because you said so once.
 
@@ -23,13 +27,15 @@
 - **You're never who it's waiting for,** and never who finds out last.
 - **You know agents by their work:** the issue they took, the card that moved, the question they left. You don't read their thoughts, and they don't write reports for you.
 - **What you say once stays said,** and reaches whoever it matters to, including agents that don't exist yet.
+- **Putting something first is one act, and everyone below feels it.** It's what you do, not something you write.
 - **What's a guess looks like a guess, and what's settled looks settled.** To agents as much as to you.
 - **Changing your mind is ordinary.** It costs a sentence, and not an apology.
 - **The agents are better off too.** They aren't idle, they know why they're doing something, and they hear it when it changes.
 
 ## What I'm least sure of
 
-- Whether it stays short. A real program makes hundreds of assumptions a day. What picks the one line that stopped you on Wednesday? Everything rests on that.
+- Whether it stays short. A real program makes hundreds of assumptions a day. What picks the one line that stopped you on Thursday? Everything rests on that.
 - Whether "take it back with what was built on it" can ever be as clean as it sounds.
+- How principles travel. Priorities you can drag. Principles, people learn from cases: what you sent back, and why. This program turned the owner's reactions into rules, and the owner traced its failures to those rules (#379360). So perhaps a new agent should meet the case itself, with the reason still attached, when it's about to do something like it.
 - How it feels with five people, each with their own agents, who disagree.
 - Whether someone would rather just ask their lead "what did I miss?", and whether that should be how all this is reached.

@@ -12,6 +12,7 @@ About the problem, in their words or as lead passed them on:
 - They have never relayed messages between their agents.
 - Part of what githost solves is being able to manage agents without having to micromanage them. They added that we shouldn't over-rotate on any one idea too early, so it's one more thing in the mix (2026-12-15, via lead).
 - They'd like agents to have more of a presence outside their transcripts, which are unwieldy: what they're up to, whether they're blocked or blocking someone. A thought still forming, they said, and one among several (2026-12-15, via lead).
+- They want to lead agents as they lead human engineers: managing the program, prioritizing and assigning issues, setting goals. Reacting to what agents do is easy; getting priorities and principles down to them means rewriting charters and plans, which is slow and burdensome (2026-12-15, via lead).
 
 About the page: it's beautiful, and there's a narrative under it that a visitor doesn't receive (#373623). It leaves out main features, governance and budgeting among them (#379057). The language is weak (#378618).
 
