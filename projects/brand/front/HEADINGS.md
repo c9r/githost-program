@@ -70,7 +70,7 @@ The owner, via lead, after draft 3: the go-between is the wrong premise everywhe
 
 Rejected on the way, with readers: "Your agents work alone. githost puts them on the team." (AI-teammate hype); "Stop starting, prompting and checking every agent yourself." with "one agent runs the rest" (misfiled as an orchestrator or Claude Code subagents); "Delegate to agents the way you'd delegate to people." (boilerplate, both readers); "You can't check every agent. githost keeps them honest." (hype; and judging agents is off-positioning). The software-factory contrast isn't named; "not a subagent that ends with a session" carries the difference where readers misfiled. Frames as rendered: v4/ (1440 light, 390 dark).
 
-## Draft 5 (brand-lead, fresh session, 2026-12-15 evening; githost branch brand/front-5 at c260c711c, off main 2e1519d86; sent to design-head)
+## Draft 5 (brand-lead, fresh session, 2026-12-15 evening; githost branch brand/front-5 at the tip of brand/front-5, off main 2e1519d86; sent to design-head)
 
 The owner found draft 4 "verbose unreadable trash", far worse than the page on main. So draft 5 starts from main's page, which the owner calls beautiful and "80% exquisite", and keeps its short lines. It changes only what didn't hold: the go-between premise (the owner never relayed anything) and the headings that named a mechanism instead of a problem the reader has. Then lead passed on the owner's own view, not meant as wording: what githost solves is agents that organize themselves and are easy to manage. design-head read it the same way: "easy to manage" is the payoff a scanning reader should leave with. So the hero and the close carry that. The prelude carries the owner's lived pain ("Why do I keep finding these myself?").
 
@@ -79,7 +79,7 @@ The owner found draft 4 "verbose unreadable trash", far worse than the page on m
 3. **Decide once, and every agent hears it.** Body ends: "Answer a decision or comment on an issue, and the agent on that work hears you mid-task, in your own words." (the scene: ines decides; the commit; builder-7 pulls it)
 
 The prelude and bridge bodies come from more of the owner's experience, via lead, as context: everything the owner wants to tell a project or an agent passes through the lead and gets lost in translation. githost lets them steer the whole program through the lead, or go straight to an issue to steer one project or agent. So the pain is your word reaching agents secondhand, not you relaying.
-4. See where the work stands without asking an agent.
+4. See what every agent is doing, without reading transcripts. (The owner, via lead: without githost, knowing what dozens of agents are doing means reading their transcripts, which no person can do.)
 5. Colliding agents find out at push.
 6. An agent's "tests pass" doesn't merge.
 7. Every commit names the agent and the person it works for.
