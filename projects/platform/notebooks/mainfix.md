@@ -143,3 +143,41 @@ timeout.
 Repack never merges a pack past GITHOST_REPACK_MAX_BYTES, so the big pack sits beside newer
 packs that overlap it. To confirm it's live overlap, list `packs` and `garbage` with
 `GET /api/repos/<o>/<r>/forks/network` (admin) and sum their sizes from R2.
+
+## 2026-12-15 (later): the dogfood fetch crawl, githost.ai's 400s, the stream path's CPU (plat-mainfix)
+
+**The dogfood fetch "hang" (04:18, 12:20) was a crawl, and it was the gateway.**
+- A timed shallow fetch of r1 (12:22–12:31) received 117 MiB at a steady 150–220 KiB/s.
+- The engine's own writer builds that pack (748 MB) in 5.5 s in release, 72 s in debug, on a
+  local copy of r1. So the engine wasn't the bottleneck; the delta-cache idea is dropped.
+- agent-programs' capture: the engine had 0.6–1.2 MB queued to send, workerd held 1–3 MB of it
+  unread, the client sockets were empty, workerd was nearly idle, and five streams each ran at
+  the same 111 KB/s.
+- Cause: workerd hands a fetch body to JS in about 4 KiB pieces, and engineStream stepped once
+  per piece. Under miniflare, with a 300 MB stream: piped through 251 MB/s, per-piece loop
+  3–4.5 MB/s, the same loop on 1 MiB slices (`sliced()`) 67 MB/s.
+- Fix /24, main 9851ce47b: engineStream reads through `sliced(body, headBytes)` (the protocol
+  lines first, exact, then 1 MiB), and receive-pack slices the push body before the cap and the
+  stall watch. The micro-benchmark is a worker that fetches a Node origin, run under miniflare
+  configured as scripts/workers.ts does (not kept in the repo).
+
+**githost.ai's 400s at b470c199f (fixed by /23, main 5660134e5).**
+- /20's stall watch made receive-pack's body chunked. tiny_http drains an unread Content-Length
+  body on drop, but not a chunked one, and a receive reads only up to the pack trailer. The
+  leftover `0\r\n\r\n` became the next kept-alive request's first bytes, so tiny_http answered
+  any kind of call with its own empty 400.
+- Engine: every answer goes through `answer`/`writer`, which drain the body first. tiny_http
+  ignores a handler's Connection header, so closing the connection isn't an option.
+  `keepalive_tests` gives 400 without the fix and 200 with it.
+- Gateway: watchedEngineCall passes a declared body through `FixedLengthStream(length)`, which
+  also keeps engines still on the old image safe. ARCHITECTURE.md "Across a deploy" has the rule.
+- Local workerd → native engine didn't reuse connections, so the acceptance shard passed with
+  /20 as well. The engine test is what reproduces it.
+
+**The stream path's CPU (/22, main 893d5bf4a).**
+- Measured per GiB in V8: wasm SHA-1 plus copy 1.98 s, side-band 0.17 s, native SHA-1 0.57 s.
+- Production had no cpu_ms (30 s default), so a streamed clone past about 14 GiB would be cut
+  off mid-stream.
+- Now: DigestStream SHA-1, `limits.cpuMs` 300000 (resources.ts WORKER_CPU_MS), and
+  MAX_STREAM_BYTES 32 GiB (larger goes to the engine). test/stream-cost.test.ts holds the bound
+  by counting: caps × 0.75 s/GiB × 4 ≤ cpuMs.
