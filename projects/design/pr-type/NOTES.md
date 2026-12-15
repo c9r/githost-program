@@ -331,3 +331,27 @@ so the conversation keeps its shape.
   the file. Passed to collab-record.
 
 Frames: frames/file-timeline/.
+
+## The Code page's file list: each entry's last commit (pr-type, 2026-12-14)
+
+What a reader gets from GitHub's file list, and ours lacks: for each entry, the last commit that
+changed it (its headline, linked) and how long ago. It tells which parts are alive and which are
+settled, and where to look for a change. Ours shows names and sizes.
+
+It must come from one bounded engine read, never a `log?path=` per row (a folder of 40 entries
+would be 40 subrequests). The engine has no such read today: `log` takes one path.
+
+The ask (to platform-lead): an engine action `tree-commits`:
+- In: `ref`, `path` (the folder, "" at the root).
+- Walk first-parent history from `ref`, comparing the folder's tree in each commit with its
+  parent's; each entry whose oid changed and isn't yet attributed takes that commit. Stop when
+  every entry has one, or at a cap (commits walked, e.g. 2,000, or a time budget).
+- Out: `{ entries: { [name]: { sha, headline, date } }, complete: boolean }`. Entries the cap
+  didn't reach are absent, and the row shows nothing for them rather than guessing.
+- One engine call from the page, so the Code page stays at its subrequest ceiling plus one.
+  Cacheable by (folder tree oid, ref head), since the answer for a head never changes.
+
+The row (frames/code-page/rows-mock.*, a mock): name, then the headline (muted, linked to the
+commit, cut with an ellipsis), then the age at the right. At 390 the headline drops, and name
+and age stay, as GitHub sets it. The size moves to the file's own page: ages say more in a list
+than sizes do.
