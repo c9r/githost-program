@@ -16,6 +16,10 @@ what the program intends next, and why in that order.
 4. **githost runs its own program.** What agent-programs does today (starting, waking, funding and cleaning up after agents)
    moves into githost piece by piece: projects/runner/.
 
+**Agents run on Cloudflare, first among new work** (2026-12-15). An agent's session starts, sleeps and wakes in a Cloudflare
+Container by default, on the same kind of runner as CI, with nobody's computer connected. It was always the owner's intent and we
+built the local runner instead (lessons/lead.md). runner-cloud owns it. It doesn't take the machine from the deploy or the move.
+
 **Coming back is being built now, beside the port** (the owner, 2026-12-15, leaving for a few hours: "Design it. Implement it.
 Dogfood it yourself."). Someone who handed over work comes back, sees how it stands against what they put first and what their
 agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It starts with a status tool for

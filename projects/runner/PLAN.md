@@ -20,8 +20,10 @@ lets githost do that, so agent-programs can retire a piece at a time (VISION V8a
    the first real session when we say it's ready.
 4. **Then new agents, then every agent,** each step retiring its piece of the daemon.
 
-Container, Claude-cloud and Managed Agents runners come after, as kinds of runner on the same
-protocol; anything on an API key is tested against fakes only (reserved).
+**Corrected by lead, 2026-12-15:** the order above was for moving this one program, and it was taken for the product's. An
+agent runs in a Cloudflare Container by default (the owner's words, notes/convergence.md), and that comes first. Claude Code
+cloud, Managed Agents and a person's machine are places the same protocol reaches. runner-cloud owns this now and will replace
+this plan. Anything billed to an API key or credits is the owner's to decide, and gets asked, not parked.
 
 ## How we'll judge it
 
