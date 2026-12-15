@@ -141,3 +141,34 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - Bounds raised to the real calls: start 2, callback 6 (GitHub is 3 external calls; OIDC up to 4), join 5.
   - Tests: a fake GitHub (test/fake-github.ts) in the pool's outboundService; a code `fixture:<id>:<login>:<email>` says who signs in. The pool has limiters.
 - Next: auth-signin-3, the first-administrator claim. It needs PUT /site-admin ported, writing signin.admins.
+- 2026-12-14 (plat-retire): merged into project/platform since:
+  - **auth-signin-3** (6f30ece36): the first-administrator claim.
+    - PUT /site-admin and POST /signin/claim. The claim is signed in, with the code typed or proven at the start (a sealed `githost_claim` cookie).
+    - signin's claimQuery is repeat-safe for the same person.
+    - JOIN_REFUSALS is exported for web.
+  - **auth-acceptance-2** (a4e66b238): acceptance agents.
+    - They are owned agents of the built-in org 1, with login `acceptance/<name>`: POST /acceptance/agents on org 1's Account, and POST /service/acceptance/agents for api.
+    - The org is constructed on first use, with firstOwner null.
+    - **auth-ownerless-1** later added `ownerless: true` to its Tenant construct, after plat-git's tenant-ownerless-1.
+  - **auth-joinkey-1** (d9c55b1dd): the unused-login gap is closed.
+    - A join stamps a signin `joins` row and claims the login with that row's key.
+    - The same identity's next join takes a stopped claim over (takeJoinClaim). Recovery is 6; join is now 7 with the signed-in check.
+    - The sweep is a cron that deletes stale joins rows first, then releases their claims. A crash between the two leaves those claims held.
+  - **auth-sweep-1**: the sweep runs every minute, one batch of 100 per run (6,000 an hour).
+    - platform-lead asked that a backlog not outrun the sweep. I built a queue follow-up first (a full run sends the next run). plat-md's every-minute cron is simpler and within the bound, so I dropped the queue.
+    - A test frees 205 claims in three runs.
+    - plat-md added CronResource.subrequests, and check:workers holds crons to the Worker's limit.
+  - **auth-session-accepts-1**: Account's /session writes accept service(FRONTS, "session"), as the fronts will seal them.
+- Handed over (runner-lead's call): runner-server ports the session, runner, transcript, budget and usage aspects, plus the two inbound consumers.
+  - I gave them the shape: aspect files, routes and fixtures first, RunnerQueue only through repo's client, minting only through credential/.
+  - I reviewed usage-reach. It had two accounting bugs on the child return, both fixed forward. Pruning the usage rows waits for the session's retention.
+- Proposed `auth-signin-links-1` (6aec134f2): sh-signin's 060234459 carried into auth.
+  - **Links:**
+    - signin D1 `links` (0003): the hash only, one per account. POST/DELETE /service/signin/links (admin, 3).
+    - GET /signin/link (2) seals the hash into `githost_link` and goes on to web's /join/link?for=.
+    - intent=account's callback links the identity to the link's account and uses the link in one batch (refusals: stale → `link`, admission → `linked_full`). An identity linked elsewhere is `linked_other` and keeps the link usable.
+  - **Signed-in browsers:** a start, callback or join from a signed-in browser goes to /signin. Only intent=link connects. This adds a session check, only when there's a cookie, so callback and join are 7.
+  - **error=host:** a start whose Origin is the request's own origin, but not PUBLIC_ORIGIN, goes to PUBLIC_ORIGIN/signin?error=host.
+  - **Not carried:** "a link on an admin's account claims the instance". In auth only the claim makes an administrator.
+  - **Owed by others:** web's /join/link page (plat-web), and api's /api/admin/signin/links.
+- Next: assembly on the one-Miniflare serve; the remaining tree work (org owners creating agents, POST /tree/children, cascades, retireAgent); plan and billing; connector/OAuth.
