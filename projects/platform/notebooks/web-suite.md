@@ -59,7 +59,8 @@ Run 4 had no 429s. What fails now is the system's, each with an owner (list belo
 - **plat-retire:** search index route. Release downloads are fixed.
 - **plat-md:** Actions, in `runner-1`, which also edits this file's Actions checks.
 - **rev-git:** the fork 403.
-- **plat-fetch:** `/api/instance` is fixed; `/user/push` and memberships are next.
+- **plat-fetch:** `/api/instance` and `/user/push` are fixed on main; both were the system's, not the
+  tests'. Memberships went to port-backup-auth with the org routes. (plat-fetch, 2026-12-15)
 - **plat-web:** agent pages and the org page, invitations on Access, revoke confirmation, tokens shown as revoked.
 - **plat-d1:** `PUT /api/admin/signin` keeps `verifiedEmail` when it's omitted.
 - **No owner yet:**

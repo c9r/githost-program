@@ -282,3 +282,20 @@ These are the central rules in api, each ported from main's parity rows (tests/p
 Declined as GitHub's contract:
 - **G-367:** PUT on an existing collaborator changes the role at once.
 - **G-159:** an asset is one request of up to 2 GiB; the zone's Maximum Upload Size is the production ceiling.
+
+## The caller's own routes, and who they say they are (plat-fetch, 2026-12-15)
+
+- **Two reads of the caller, on purpose.** `GET /api/v3/user` is GitHub's shape, for gh and Octokit.
+  `GET /api/me` is githost's: ids for an agent's owner, creator and chain, its current session, and
+  `git`, the commit identity docs/start/agent.md has agents set first. Nothing githost-only goes
+  into `/user`.
+- **One rule for a commit identity:** github-shapes' `gitIdentity`, under PUBLIC_ORIGIN's host. api
+  uses it, and mcp does from mcp-git-identity-1 (proposed). auth's session-ops still builds a
+  runner job's identity with its own copy.
+- **Where they live:** rest `me.ts`, `push.ts`, `agents.ts` and `plans.ts`, each with its BOUNDS,
+  which apps/api/test/routes.test.ts holds the route table to. Web's push is a wrapper over
+  rest's.
+- **Left out of `/api/me`:** main's `plans` and `billing` flags. No reader in the port asks for them.
+- **Push is on only with both halves:** repo signs with VAPID_KEYS, while api and web hand out
+  VAPID_PUBLIC_KEY. Unset is "", and push then reads as off with no error, so a deploy that forgets
+  one shows only as `enabled: false`.
