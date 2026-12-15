@@ -113,9 +113,11 @@ async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => document.querySelectorAll('[aria-busy="true"]').length === 0, undefined, { timeout: 20_000 }).catch(() => {});
   await page.addStyleTag({ content: "html{scrollbar-width:none}html::-webkit-scrollbar{display:none}*{caret-color:transparent!important}" });
-  // Times differ by clock, not by design: one fixed label, same width on both sides.
+  // Past times differ by clock, not by design: one fixed label, same width on both sides. Future and
+  // absolute dates (a token's "Expires Mar 14", "Expires in 6 days") are left as they are: they're the design.
   await page.evaluate(() => {
-    for (const t of document.querySelectorAll("time")) t.textContent = "3 hours ago";
+    for (const t of document.querySelectorAll("time"))
+      if (/\bago\b|just now|yesterday/i.test(t.textContent ?? "")) t.textContent = "3 hours ago";
   });
   await page.waitForTimeout(150);
 }

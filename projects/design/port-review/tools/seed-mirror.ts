@@ -1,11 +1,12 @@
 // seed-mirror.ts <workdir>: make today's githost main hold the web port's stand-in fixture
 // (apps/web/test/mock/repo.ts and auth-worker.ts in the port), so main and the port can be compared
 // page for page. Standalone (node built-ins only); the calls are scripts/seed-demo.ts's.
-//   BASE=http://127.0.0.1:8911 ACCEPTANCE_TOKEN=… node seed-mirror.ts [--inbox] [--org] [--runners] <workdir>
+//   BASE=http://127.0.0.1:8911 ACCEPTANCE_TOKEN=… node seed-mirror.ts [--inbox] [--org] [--runners] [--ci] <workdir>
 // Writes <workdir>/seed.json: { base, human, token, agents: [{ name, token }], repos: { atlas, "empty-repo" } },
 // with --inbox or --org, others: [{ name: "grace", token }] (and hopper's with --org), with --inbox,
 // threads: { pull, mention } (the ids of ada's two threads), with --org, org: { login, agents, teams },
-// and with --runners, runners: { mine, org } (laptop's and rack's ids).
+// with --runners, runners: { mine, org } (laptop's and rack's ids), and with --ci, ci: { run, queued,
+// job, check }.
 //
 // What it makes: ada (a human site administrator, "Ada Lovelace", bio "Writes the first programs."),
 // her agent builder-1, and acceptance/atlas ("A CSV toolkit written by agents.") with branches main,
@@ -93,6 +94,43 @@
 //   so a report at now-1h reads offline, "reported" a date, as the fixture's (at now-1h) does.
 // - Ids: sessions, jobs and runners have main's ids (the fixture's s0/s1, j1/j2, r1/r2).
 // - Session native ids: the fixture's is null; main's ack leaves it null too when none is given.
+//
+// --ci: atlas's CI as the fixture's (repo.ts ciWorkflow, ciRuns, ciJobs, ciCheck), for
+// /acceptance/atlas/actions, …/actions/runs/<id> and …/actions/jobs/<id>. Played as main's own CI
+// seed does (scripts/seed-ci.ts): the runner's side of the contract through /internal/ci/*, with
+// the gateway's INTERNAL_SECRET. So --ci needs serve started with INTERNAL_SECRET=<the same, at
+// least 32 characters> in the environment of both serve and this script, and with RUNNER_URL set
+// to a loopback port nothing listens on (serve then starts no runner of its own: one that took
+// ada's dispatch would end the queued run). seed.json: ci: { run, queued, job, check }, main's ids.
+// - The failed run (fixture 11): workflow CI, push to main by builder-1, "Parse quoted fields",
+//   registered at now-4h on the commit that was main's tip then (the squash of #1, main~1), jobs
+//   build (Check out, Build: success) and test (needs build; Check out success, Run tests failure),
+//   each from now-4h for 40 s, steps 10 s; the run's last update at now-4h+90s. job: test's id.
+// - The queued run (fixture 12): ada dispatches CI on main (POST …/actions/workflows/ci.yml/
+//   dispatches); no runner answers, so it stays queued with waiting_for_runner.
+// - check: the fixture's check run 30, lint (not a job): builder-1 posts it (POST …/check-runs),
+//   success, on the same commit at now-4h.
+// Not mirrored:
+// - The workflow's path: main runs only .github/workflows/*.yml, so .github/workflows/ci.yml, not
+//   the fixture's .githost/workflows/ci.yml. No workflow file is pushed (the fixture's tree has
+//   none either, and a commit would change the code pages); main's registration doesn't read it.
+// - The head commit: the fixture's is a made-up ccc…c; here, main~1 for the failed run (it shows
+//   on the commits page, not on main's tip) and main's tip for the queued one.
+// - The queued run's event and title: main makes a queued run that waits for a runner only for a
+//   workflow_dispatch (a push's run exists only once a runner registers it), so its event is
+//   workflow_dispatch, not push, and it has no head-commit title ("Read headers"). Its
+//   waiting_for_runner says main's own words (tries, last_error "runner unreachable: …"), not the
+//   fixture's tries 2, "no runner".
+// - The queued run's time: on the real clock, an hour back, not the fixture's (now-1h): main fails
+//   a run no runner took within 6 hours, and the fixture's now is days behind the real clock. It
+//   reads queued for 5 hours after seeding; reseed after that.
+// - The failed run's dispatch id is made up (a push's comes from the events queue, which this seed
+//   doesn't wait on); nothing shows it.
+// - Run numbers: main's are 1 (failed) and 2 (queued); the fixture's 4 and 5. Ids are main's (the
+//   fixture's 11, 12, jobs 21, 22, check 30).
+// - Logs: the fixture's say "stored" and its pages show no lines; main's job page reads the log,
+//   so each job gets a short one (its steps' markers, and test's failure line).
+import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -103,12 +141,18 @@ const ARGS = process.argv.slice(2),
   ORG = RUNNERS || ARGS.includes("--org"),
   AGENTS = ARGS.includes("--agents"),
   TOKENS = ARGS.includes("--tokens"),
-  WATCHING = ARGS.includes("--watching");
+  WATCHING = ARGS.includes("--watching"),
+  COLLAB4 = ARGS.includes("--collab4"),
+  CI = ARGS.includes("--ci");
 const BASE = process.env.BASE ?? "",
   ADMIN = process.env.ACCEPTANCE_TOKEN ?? "",
   WORK = ARGS.find((a) => !a.startsWith("--")) ?? "";
 if (BASE === "" || ADMIN === "" || WORK === "")
-  throw new Error("usage: BASE=… ACCEPTANCE_TOKEN=… node seed-mirror.ts [--inbox] [--org] [--runners] <workdir>");
+  throw new Error("usage: BASE=… ACCEPTANCE_TOKEN=… [INTERNAL_SECRET=…] node seed-mirror.ts [--inbox] [--org] [--runners] [--ci] <workdir>");
+// --ci: the gateway's INTERNAL_SECRET, which serve was started with (see the note at the top).
+const SECRET = process.env.INTERNAL_SECRET ?? "";
+if (CI && SECRET.length < 32)
+  throw new Error("--ci needs INTERNAL_SECRET (at least 32 characters), the one serve was started with, and serve's RUNNER_URL at a port nothing listens on");
 
 interface Who {
   name: string;
@@ -390,6 +434,86 @@ if (RUNNERS && scout !== undefined) {
   };
 }
 
+// --- CI (--ci) ---------------------------------------------------------------------------------------
+// The runner's side through /internal/ci/* (docs/contributing/ci-runner.md), as scripts/seed-ci.ts
+// plays it. Before the Inbox, so with --inbox what the run tells ada lands while atlas is muted.
+const V3 = "/api/v3/repos/acceptance/atlas";
+const WORKFLOW = ".github/workflows/ci.yml";
+/** A call to the gateway's /internal/ci door, as the runner (the gateway's own secret: any dispatch). */
+async function internal<T = unknown>(method: string, path: string, body?: unknown, raw?: string): Promise<T> {
+  const r = await fetch(BASE + path, {
+    method,
+    headers: { "x-githost-secret": SECRET, ...(body !== undefined ? { "content-type": "application/json" } : {}) },
+    body: raw ?? (body !== undefined ? JSON.stringify(body) : null),
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`${method} ${path} -> ${r.status} ${t}`);
+  return (t !== "" ? JSON.parse(t) : null) as T;
+}
+let ci: { run: number; queued: number; job: number; check: number } | undefined;
+let ciFailed: { run: number; job: number; check: number } | undefined;
+if (CI) {
+  // The commit that was main's tip at now-4h: #1's squash (the last push to main came at now-1.5h).
+  const sha = git(A, "rev-parse", "main~1");
+  const SEC = 1 / 3600;
+  await clock(4);
+  const reg = await internal<{ runId: number; jobIds: Record<string, number> }>("POST", "/internal/ci/runs", {
+    dispatchId: randomUUID(),
+    repo: "acceptance/atlas",
+    workflowPath: WORKFLOW,
+    workflowName: "CI",
+    sha,
+    ref: "refs/heads/main",
+    event: "push",
+    actor: builder.name,
+    title: "Parse quoted fields",
+    jobs: [
+      { key: "build", name: "build", needs: [] },
+      { key: "test", name: "test", needs: ["build"] },
+    ],
+  });
+  const JOBS: [string, [string, string, string][]][] = [
+    ["build", [["Check out", "git checkout", "success"], ["Build", "./build.sh", "success"]]],
+    ["test", [["Check out", "git checkout", "success"], ["Run tests", "npm test", "failure"]]],
+  ];
+  for (const [i, [key, steps]] of JOBS.entries()) {
+    const id = reg.jobIds[key];
+    if (id === undefined) throw new Error(`run ${reg.runId}: no job ${key}: ${JSON.stringify(reg)}`);
+    const J = `/internal/ci/jobs/acceptance/atlas/${id}`;
+    const shaped = steps.map(([name, , conclusion], n) => ({
+      number: n + 1, name, status: "completed", conclusion, startedAt: at(4), completedAt: at(4 - 10 * SEC),
+    }));
+    await internal("POST", J, {
+      status: "in_progress",
+      startedAt: at(4),
+      steps: shaped.map((s) => ({ ...s, status: "in_progress", conclusion: null, completedAt: null })),
+    });
+    // A short log in the runner's shape: each step's group, and the failing step's error line.
+    const log = steps
+      .flatMap(([, run, conclusion]) => [
+        `${at(4)} ##[group]Run ${run}`,
+        `${at(4)} ${run}`,
+        `${at(4)} ##[endgroup]`,
+        ...(conclusion === "failure" ? [`${at(4 - 10 * SEC)} ##[error]Process completed with exit code 1.`] : []),
+      ])
+      .map((l) => `${l}\n`)
+      .join("");
+    await internal("PUT", `/internal/ci/logs/acceptance/atlas/${id}`, undefined, log);
+    // The last job's end is the run's last update: now-4h+90s, the fixture's updatedAt.
+    if (i === JOBS.length - 1) await clock(4 - 90 * SEC);
+    const failed = steps.some(([, , c]) => c === "failure");
+    await internal("POST", J, { status: "completed", conclusion: failed ? "failure" : "success", completedAt: at(4 - 40 * SEC), steps: shaped });
+  }
+  // The fixture's check run 30: lint, an agent's own (not a job), on the same commit.
+  await clock(4);
+  const lint = await api("POST", `${V3}/check-runs`, {
+    name: "lint", head_sha: sha, status: "completed", conclusion: "success", started_at: at(4), completed_at: at(4 - 40 * SEC),
+  }, builder.token);
+  const run = await api<{ status: string; conclusion: string | null }>("GET", `${V3}/actions/runs/${reg.runId}`, undefined, ada.token);
+  if (run.status !== "completed" || run.conclusion !== "failure") throw new Error(`CI run ${reg.runId}: ${JSON.stringify(run)}`);
+  ciFailed = { run: reg.runId, job: reg.jobIds.test!, check: lint.id };
+}
+
 // --- ada's Inbox (--inbox) ------------------------------------------------------------------------
 interface Thread {
   id: string;
@@ -442,11 +566,12 @@ if (AGENTS) {
   await api("DELETE", "/api/v3/user/agents/old-bot", undefined, ada.token);
 }
 // --tokens: web-account's /settings/tokens seed. ada's own token from /api/principals stands in for
-// "laptop (full)": the API mints only fine-grained ones. ci reads atlas's contents; old-laptop is
+// "laptop (full)": the API mints only fine-grained ones. ci reads atlas's contents and expires six
+// days from the real now (the stand-in's does too, to show the warning); old-laptop is
 // revoked; builder-1 has deploy.
 if (TOKENS) {
   await clock(26);
-  await api("POST", "/api/v3/user/tokens", { name: "ci", permissions: { contents: "read" }, repositories: ["acceptance/atlas"] }, ada.token);
+  await api("POST", "/api/v3/user/tokens", { name: "ci", permissions: { contents: "read" }, repositories: ["acceptance/atlas"], expires_at: new Date(Date.now() + 6 * 86_400_000 + 3_600_000).toISOString() }, ada.token);
   const old = await api<{ id: string | number }>("POST", "/api/v3/user/tokens", { name: "old-laptop", permissions: { contents: "write" }, repositories: "all" }, ada.token);
   await api("DELETE", `/api/v3/user/tokens/${old.id}`, undefined, ada.token);
   await api("POST", "/api/v3/users/builder-1/tokens", { name: "deploy", permissions: { contents: "write" }, repositories: ["acceptance/atlas"] }, ada.token);
@@ -463,6 +588,28 @@ if (WATCHING) {
   await api("PUT", "/api/v3/repos/ada/gone/watches/docs", { paths: ["docs/"] }, ada.token);
   await api("DELETE", "/api/v3/repos/ada/gone", undefined, ada.token);
 }
+// --collab4: web-collab/4's stand-in: main's merge queue with #2 in line (queued by ada, now-1h), and
+// one open decision at the root project, decisions/release.md, from ada (now-2h), asked of no one.
+if (COLLAB4) {
+  await clock(2);
+  git(A, "checkout", "-q", "main");
+  git(A, "pull", "-q", "origin", "main");
+  commit(A, SIG.ada, "decisions: ship 0.2 this week?", {
+    "decisions/release.md": "---\noptions: [Ship, Wait]\nrecommend: Ship\n---\n# Ship 0.2 this week?\n\n## Ship\nRelease what's on main now.\n\n## Wait\nHold until the quoting fixes land.\n",
+  }, 2);
+  // main is protected by now: lift it for the push, then put it back with the merge queue on.
+  await api("PUT", "/api/repos/atlas/protected", { patterns: [] });
+  git(A, "push", "-q", "origin", "main");
+  await api("PUT", "/api/repos/atlas/protected", { patterns: ["main"] });
+  await api("PUT", "/api/v3/repos/acceptance/atlas/branches/main/protection", {
+    merge_queue: {
+      check_response_timeout_minutes: 60, grouping_strategy: "ALLGREEN", max_entries_to_build: 5,
+      max_entries_to_merge: 5, min_entries_to_merge: 1, min_entries_to_merge_wait_minutes: 0, merge_method: "MERGE",
+    },
+  }, ada.token);
+  await clock(1);
+  await api("PUT", `/api/v3/repos/acceptance/atlas/pulls/${p2.number}/queue`, {}, ada.token);
+}
 await clock(null);
 // --org: hopper's invitation, on the real clock: an invitation lasts 7 days (repo/access.ts
 // INVITATION_TTL_MS) and lists only until then, so one dated by the fixture's clock (2026-12-09)
@@ -472,6 +619,19 @@ if (ORG && hopper !== undefined) {
   if (inv.state !== "pending") throw new Error(`hopper's membership: ${JSON.stringify(inv)}`);
   const held = await api<{ login: string }[]>("GET", `${O}/invitations`, undefined, ada.token);
   if (held.map((i) => i.login).join() !== "hopper") throw new Error(`acceptance's invitations: ${JSON.stringify(held)}`);
+}
+// --ci: the queued run (fixture 12), on the real clock an hour back (see the note at the top): ada
+// dispatches CI on main and no runner takes it.
+if (CI && ciFailed !== undefined) {
+  await clock((NOW - Date.now()) / HOUR + 1);
+  await api("POST", `${V3}/actions/workflows/ci.yml/dispatches`, { ref: "main" }, ada.token);
+  await clock(null);
+  const { workflow_runs } = await api<{ workflow_runs: { id: number; event: string; waiting_for_runner: unknown }[] }>(
+    "GET", `${V3}/actions/runs?status=queued`, undefined, ada.token);
+  const q = workflow_runs.find((r) => r.event === "workflow_dispatch");
+  if (q === undefined || q.waiting_for_runner === null)
+    throw new Error(`CI: the dispatched run isn't waiting for a runner (is serve's RUNNER_URL a port nothing listens on?): ${JSON.stringify(workflow_runs)}`);
+  ci = { run: ciFailed.run, queued: q.id, job: ciFailed.job, check: ciFailed.check };
 }
 
 writeFileSync(
@@ -489,6 +649,7 @@ writeFileSync(
       repos: { atlas: `${BASE}/atlas.git`, "empty-repo": `${BASE}/empty-repo.git` },
       ...(threads !== undefined ? { threads } : {}),
       ...(runners !== undefined ? { runners } : {}),
+      ...(ci !== undefined ? { ci } : {}),
       ...(scout !== undefined
         ? {
             org: {
@@ -506,3 +667,4 @@ writeFileSync(
 console.log("seeded ada, builder-1, atlas: pulls #1 merged, #2 mergeable, #3 conflicting; issues #4 closed, #5 open");
 if (scout !== undefined) console.log(`seeded acceptance: ada (owner), grace, ${scout.login}; hopper invited; teams core, reviewers`);
 if (runners !== undefined) console.log(`seeded runners: laptop ${runners.mine} (ada's), rack ${runners.org} (acceptance's)`);
+if (ci !== undefined) console.log(`seeded CI: run ${ci.run} failed (job ${ci.job}), run ${ci.queued} queued, check ${ci.check}`);

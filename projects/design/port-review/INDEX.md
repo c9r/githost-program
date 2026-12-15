@@ -35,3 +35,11 @@ attention, never danger.
   full (no auth change). An agent is githost's unit of reach, its token is bounded by its grants, and a narrow first
   token only makes the person mint a second at the first grant. A leak is bounded by the 90-day expiry and by
   revoking the agent. Condition: the flash says "It can do whatever <agent> is granted. Expires <date> · change it in Tokens."
+- 2026-12-15, tokens (web-account/6–7), design-head verbatim: "Agent tokens have no 'No expiration' option: accepted by
+  design-head, 2026-12-15, on condition that every token row and the agent's Credentials card show the expiry date, that
+  the date reads as an attention warning in the token's last two weeks, and that the docs or the row's hint say to
+  generate the new token before revoking the old one." Also accepted: a token's deleted repositories read "a deleted
+  repository" / "N deleted repositories"; Watching groups in the Inbox's order.
+- 2026-12-15, Actions (web-home/6): the run page's switch waits on gap ci-control (Re-run, Cancel), the job page's on
+  ci-logs (no log on the web at all). The Actions list, Home and Activity aren't held. Told platform-lead.
+- 2026-12-15, issues/new (web-collab/3): held until gap repo-record closes (plain issues aren't issue files).

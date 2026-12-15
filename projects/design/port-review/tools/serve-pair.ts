@@ -116,7 +116,7 @@ try {
       mkdirSync(join(OUT, "port", "seed"), { recursive: true });
       writeFileSync(join(OUT, "port", "seed", "seed.json"), JSON.stringify({ base: s.base, human: "ada", sessions: { ada: standInSession }, repos: { atlas: `${s.base}/acceptance/atlas.git` },
         // The stand-in fixture's own ids (apps/web/test/mock), where main's seed records its own.
-        runners: { mine: "r1", org: "r2" }, logins: { builder: "ada/builder-1" }, threads: { pull: "41", message: "42", mention: "43", notice: "44" } }, null, 2));
+        runners: { mine: "r1", org: "r2" }, logins: { builder: "ada/builder-1" }, ci: { run: "11", queued: "12", job: "22", check: "30" }, threads: { pull: "41", message: "42", mention: "43", notice: "44" } }, null, 2));
       seeds.port = join(OUT, "port", "seed", "seed.json");
       continue;
     }
