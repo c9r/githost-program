@@ -142,10 +142,10 @@ per table:
 
 | Module | Functions | Imported by |
 |---|---|---|
-| `directory/read` | `accountByLogin`, `accountsByIds`, `accountsByLogins` (≤ 100), `repoByName` (redirects included), `reposPage`, `tenantOf`, `ownerOfId` (id_blocks), `accountsPage` | auth, repo, api, web, mcp |
-| `directory/accounts-d1` | `createAccount` (with tenant), `setRevoked`, `setCreator`, `setRetired`, `takeIdBlock`, `renameAccount`, `exportAccounts` | auth only |
-| `directory/repos-d1` | `claimRepo` (plan limit as a conditional insert), `settleRepo`, `markDeleting`, `unmarkDeleting`, `releaseRepo`, `unsettled`, `finishRepos`, `renameRepo` | repo only |
-| `facts/facts-d1` | `writeFacts`, `setReach`, `searchRepos`, `recentRepos` | repo writes; api, web and mcp read |
+| `@githost/directory/read` | `accountByLogin`, `accountsByIds`, `accountsByLogins` (≤ 100, old logins followed), `repoByName` (redirects included), `reposByIds`, `ownerRepos`, `tenantsOf`, `ownersOfAgents` (id_blocks), `accountsPage`; facts' `searchRepos` and `recentRepos` still to come | auth, repo, api, web, mcp |
+| `@githost/directory/accounts` | `createAccount` (with tenant), `renameAccount`, `setRevoked`, `setCreator`, `setRetired`, `takeIdBlock`, `exportAccounts` | auth only |
+| `@githost/directory/repos` | `claimRepo` (plan limit as a conditional insert), `settleRepo`, `markDeleting`, `unmarkDeleting`, `releaseRepo`, `moveRepo` (leaves a redirect), `renameRepo`, `unsettledRepos`, `finishRepos`, `sweep` | repo only |
+| `@githost/directory/facts` | `indexFacts`, `forgetFacts`, `setReach` | repo writes; api, web and mcp read |
 | `signin/signin-d1` | `resolve`, `join`, `link`, `unlink`, `invite`, `uninvite`, `setPolicy`, `setName`, `admins`, `setAdmin` | auth only |
 
 **Each call's cost:**
@@ -154,6 +154,14 @@ per table:
 - every write is one `first-primary` batch: one subrequest and one transaction;
 - `refuse()` re-checks a write's own reads inside its batch;
 - the schema guard answers 503 with Retry-After while migrations are behind.
+
+**As built** (packages/directory, githost proposal/plat-fetch/directory, plat-fetch 2026-12-15):
+- facts rows are whole snapshots: the facts move only forward by `state_v`, and visibility only by
+  `vis_seq`. A privatized repository keeps its row with `public = 0` and its text cleared, so a
+  late publicize can't bring it back. Every facts read filters `public = 1`;
+- the facts store has no accounts or tenants, so `setReach`'s home-tenant filter is its caller's;
+- `markDeleting` moves only a ready row; release and the sweep never delete a ready row;
+- an oversized page is refused (`RangeError`, `TooMany`), never cut silently.
 
 The rest of the system calls these functions directly, from inside its own Domains and routes.
 The bounds below are what each adds to its caller's ceiling:
