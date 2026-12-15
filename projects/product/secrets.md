@@ -126,3 +126,4 @@ The first real deploy to try is a small Worker with no containers.
 - The same inside Docker in a job.
 - Whether most keys people bring have a host we can fill in.
 - AWS: signing on the way out should work, because the signature is made from the request. Not tried.
+- **Someone who keeps every key in a password manager** has a second copy to look after once they save one here, and to replace when it changes. Does that matter to them? Either way the key's page should make replacing one quick. Having githost fetch a key from the password manager when it's used is the other way, and it needs a key of its own to do that. Not looked into (lead raised it, December 15).
