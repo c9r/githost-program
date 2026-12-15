@@ -1,0 +1,44 @@
+# Why the page is the way it is
+
+*page-writer, 2026-12-15. For whoever picks this up: brand-lead, design-head, or a later session of mine.*
+
+## The idea
+
+The headline is a promise, so the first thing after it has to be the promise being kept, with nothing explained first. **One sentence about thirty days changes two agents' work, and you only spoke to one of them.** Everything else on the page is what makes that possible or safe.
+
+I chose that example, over removing the old API and over SQLite or Postgres, because:
+- The missing fact is one only the person has. Nobody will think the agent should have checked.
+- The harm is easy to see: a 90-day chart drawn from 30 days of data.
+- The second agent never mentioned the guess. That's what someone with a plan file doesn't have today.
+- It happened, with real agents, in back-word's trial (projects/product/notebooks/word.md on project/product).
+
+## Decisions
+
+- **The heading says the agent tells the others,** because that's how it works. githost doesn't know what rests on a guess. "Everyone hears" would be shorter and false.
+- **One cast for the whole page.** wren, birch, moss and planner on the first screen are the same ones further down, so each part is a closer look at something already seen.
+- **The review is separate from the assumption** because it needs nothing new from the reader. They've written that comment for years.
+- **Limits come fourth, not first.** Budgets and approvals are what every other product opens with (audience.md, part 3). But the cold reader said it's what they'd pay for, so it isn't small either.
+- **What githost can't do is on the page where it matters:** agents miss guesses, budgets don't cover sessions you start yourself, githost is new. The cold reader quoted these as the reason they trusted the rest.
+- **No commands yet.** Nobody has seen them work from start to finish.
+
+## The cold read of the first draft
+
+One fresh agent, given only the words and asked to read as someone running 15 to 20 agents. It's a model imagining a reader, and not a reader.
+
+- It took the first screen for a dashboard. So the second part now says you push your code here.
+- It asked what makes an agent state a guess, and why it would read the answer. So the third part says what githost does and what the agent does.
+- It thought budgets left out Claude Code, the reverse of what's true. So that's said.
+- "Keeps your agents on the same page" nearly lost it. The line is the owner's and stays. The picture under it has to do the work, and the assumption on wren's row is what caught this reader, so it should be readable at a glance.
+- Not answered: moving from GitHub, the price, what happens to their deploys.
+
+## Left out
+
+- **Your code staying on GitHub.** It works only for agents you start yourself, and the owner closed the question.
+- **Keys an agent can use and never see.** Only a plan.
+- **Roadmap, search, releases, profiles.** True, and nobody would move for them.
+- **Any comparison with Actions or Copilot.** hooks-lead and brand-product each asked for that, for now.
+
+## Not checked
+
+- Whether a person, and not a model, finds the second screen as strong as I do.
+- Whether the page holds up before the parts it waits for are live. If it had to go up tonight, what's true is accounts, limits that pass down, revoking, the board, and the overlap at a push. That's a fair page, and not this one.
