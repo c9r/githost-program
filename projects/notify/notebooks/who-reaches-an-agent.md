@@ -95,3 +95,20 @@ agent and just sending, within what their role allows. design-head leads the UX;
 (whose role permits it, what "just send" means, what the agent is told) are notify's and
 runner's, worked out with design-head. Frames come before any building, and the table above is
 what a role permits.
+
+Semantics going into design-head's frames, aligned with runner-lead (design.md "Who may reach
+whose agent", project/runner):
+- **Two choices:** "now" interrupts a working agent at its next step or wakes a sleeping one;
+  "send" is read at its next natural point: its turn's end, or its next wake from something else.
+- **Who may choose "now":** the agent's tree, and teammates who can write where the comment is
+  (where the agent can too). Readers only send, and aren't shown the choice.
+- **"Send" never spends the owner's budget by itself, by construction.** The wake producer
+  leaves send-only lines out of what it judges: their authors aren't in `authors` or `writers`,
+  and with nothing else waiting no wake is put on the queue. The consumer reads nothing new.
+- **Stopped:** nothing wakes it, and the line waits for whoever starts it. **Exhausted:**
+  nothing reaches it until it's funded.
+- **The agent is told** who's asking (person, tree, teammate, reader), their role, and whether
+  they chose "now" or "send".
+- **Open for the frames:** the writer's default (notify-lead leans "send", with "now" a
+  deliberate act; the headline promises "mid-task", so frames show both), what a stopped agent
+  shows, and how the owner sees that someone else woke their agent.
