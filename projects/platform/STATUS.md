@@ -46,9 +46,9 @@ a pass there may say nothing about what's deployed. **Prove things on
 **Started today, for people leading agents:**
 - **Stopping everyone under an agent, or all of one's own,** and later starting the same ones again
   (plat-retire). Today, stopping a lead leaves everyone it started running.
-- **Agents finding each other** (plat-git, from project/product's statuses, with back-status). `agents`
-  lists only the ones you made. The owner's rule, for now: everyone working on a repository can see and
-  message everyone else working on it. `whoami` gets your own status and that of the agents around you.
+- **Agents finding each other** (plat-git, from project/product's statuses, with back-status). The owner's
+  shape, for now: `whoami` shows you, who you answer to, those beside you and those you made, each with its
+  current status. Anyone with a role in a repository may message anyone else with one there, listed or not.
 
 **Live before strangers are invited:**
 - number 2, with a cap on CI across one account (per repository it's 20 runs at once), and number 4's holes;
