@@ -43,7 +43,7 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 
 | status | route | caller (first hit) |
 |---|---|---|
-| 405 | `DELETE /api/v3/orgs/X/members/X` | web(apps/web/src/lib/orgs.ts:1) |
+| 405 | `DELETE /api/v3/orgs/X/members/X` | web(apps/web/src/lib/orgs.ts:1) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): Tenant DELETE /reach/members/:id on the caller's seal, ≤ caller + 2.
 | 404 | `DELETE /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
 | 404 | `DELETE /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) |
 | 404 | `DELETE /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) |
@@ -51,8 +51,8 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `GET /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) |
 | 404 | `GET /api/v3/notifications/count` | web(apps/web/src/components/AppHeader.astro:10) |
 | 404 | `GET /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
-| 404 | `GET /api/v3/orgs/X/plan` | web(apps/web/src/lib/account/billing.ts:3) |
-| 404 | `GET /api/v3/orgs/X/teams/X/repos` | web(apps/web/src/pages/orgs/[org]/teams/index.astro:30) |
+| 404 | `GET /api/v3/orgs/X/plan` | web(apps/web/src/lib/account/billing.ts:3) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): auth's GET /plan/usage in rest's planShape, ≤ caller + 2.
+| 404 | `GET /api/v3/orgs/X/teams/X/repos` | web(apps/web/src/pages/orgs/[org]/teams/index.astro:30) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): rest orgTeamRepos over a new Tenant read, GET /reach/team-slugs/:slug/repos (members only, paged by repository id; docs/api/v3.md updated), ≤ caller + 2.
 | 404 | `GET /api/v3/repos/X/X/actions/runs` | web(apps/web/src/components/ChecksSummary.astro:15) |
 | 404 | `GET /api/v3/repos/X/X/actions/runs/X` | web(apps/web/src/components/ChecksSummary.astro:15) |
 | 404 | `GET /api/v3/repos/X/X/actions/runs/X/jobs` | web(apps/web/src/components/states.ts:46) |
@@ -72,12 +72,12 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `GET /api/v3/users/<agent>/budget` | web(apps/web/src/lib/sessions.ts:207) | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 404 | `GET /api/v3/users/<you>/sessions` | web(apps/web/src/lib/sessions.ts:365) | **Not a regression:** main 404s it too, since only an agent has sessions (gateway account.ts:4592 sessionList answers null unless the account is a Bot; auth's requireReader agrees). The doc means an agent's login (plat-mainfix).
 | 404 | `PATCH /api/v3/notifications/threads/X` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:58) |
-| 405 | `PATCH /api/v3/orgs/X` | web(apps/web/src/components/InvitationForm.astro:5) |
-| 404 | `PATCH /api/v3/orgs/X/agents/X` | web(apps/web/src/components/AgentsPanel.astro:4) |
+| 405 | `PATCH /api/v3/orgs/X` | web(apps/web/src/components/InvitationForm.astro:5) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): {default_repository_permission}: Tenant PUT /reach/base, then getOrg's answer, ≤ caller + 6.
+| 404 | `PATCH /api/v3/orgs/X/agents/X` | web(apps/web/src/components/AgentsPanel.astro:4) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): {rate_limit: {core, graphql}}: auth's PUT /rate, which now also lets the owners of the agent's org set its caps. ≤ caller + 2.
 | 404 | `PATCH /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) |
 | 404 | `PATCH /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) |
 | 404 | `POST /api/v3/notifications/read` | web(apps/web/src/lib/api.ts:1564) mcp(apps/mcp/src/tools/inbox-tools.ts:1) |
-| 405 | `POST /api/v3/orgs/X/teams` | web(apps/web/src/lib/format.ts:211) |
+| 405 | `POST /api/v3/orgs/X/teams` | web(apps/web/src/lib/format.ts:211) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): Tenant POST /reach/teams, in GitHub's team shape, ≤ caller + 2.
 | 404 | `POST /api/v3/repos/X/X/actions/runs/X/cancel` | web(apps/web/src/components/ChecksSummary.astro:112) |
 | 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun` | web(apps/web/src/lib/api.ts:1270) |
 | 404 | `POST /api/v3/repos/X/X/actions/runs/X/rerun-failed-jobs` | web(apps/web/src/lib/api.ts:1277) |
@@ -96,22 +96,22 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 
 | status | route | caller (first hit) |
 |---|---|---|
-| 404 | `DELETE /api/v3/orgs/X/invitations/X` | - |
-| 405 | `DELETE /api/v3/orgs/X/teams/X/memberships/X` | - |
-| 404 | `DELETE /api/v3/repos/X/X/invitations/X` | - |
-| 404 | `DELETE /api/v3/user/memberships/orgs/X` | - |
-| 404 | `DELETE /api/v3/users/X/repository_invitations` | - |
+| 404 | `DELETE /api/v3/orgs/X/invitations/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): Tenant DELETE; a wire id that isn't the org's is 404, ≤ caller + 2.
+| 405 | `DELETE /api/v3/orgs/X/teams/X/memberships/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): teamsWhich, then the Tenant's DELETE, ≤ caller + 3. PUT is served too.
+| 404 | `DELETE /api/v3/repos/X/X/invitations/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): at the owner's Tenant, ≤ caller + 2.
+| 404 | `DELETE /api/v3/user/memberships/orgs/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): declines the caller's invitation at the org's Tenant, ≤ caller + 3.
+| 404 | `DELETE /api/v3/users/X/repository_invitations` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): PATCH and DELETE …/:id for an agent at the inviting Tenant, ≤ caller + 2. GET lists an agent's invitations from its home, for whoever answers for it (new ?accountId= on the Tenant's GET /views/invitations), ≤ caller + 3.
 | 404 | `GET /api/v3/admin/users/X/notification-stats` | - |
-| 404 | `GET /api/v3/orgs/X/invitations` | - |
-| 404 | `GET /api/v3/repos/X/X/invitations` | - |
-| 404 | `GET /api/v3/user/memberships/orgs` | - |
-| 404 | `GET /api/v3/user/memberships/orgs/X` | - |
-| 404 | `PATCH /api/v3/user/memberships/orgs/X` | - |
+| 404 | `GET /api/v3/orgs/X/invitations` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): GitHub's org invitation shape, plus our expires_at, ≤ caller + 3.
+| 404 | `GET /api/v3/repos/X/X/invitations` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): GitHub's repository invitation shape, ≤ caller + 3.
+| 404 | `GET /api/v3/user/memberships/orgs` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): pending invitations (with inviter), then memberships, ≤ caller + 3.
+| 404 | `GET /api/v3/user/memberships/orgs/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): active, or pending while invited, ≤ caller + 4.
+| 404 | `PATCH /api/v3/user/memberships/orgs/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): {state: active} accepts at the org's Tenant, ≤ caller + 3.
 | 404 | `POST /api/v3/notifications/deliveries/X/ack` | - |
 | 404 | `POST /api/v3/search/reindex` | - |
 | 404 | `POST /api/v3/user/sessions/<session>/usage` | - | **Served** since /39 (sessions-ops.ts ownUsage); the probe's session `1` isn't a session id, so 404 is right (plat-mainfix).
 | 404 | `POST /api/v3/users/X/adopt` | - | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
-| 405 | `PUT /api/v3/orgs/X/memberships/X` | - |
+| 405 | `PUT /api/v3/orgs/X/memberships/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): Tenant PUT /reach/members/:id: pending while it's an invitation, ≤ caller + 2.
 
 ### Every answer (first run, then the agent re-run)
 
