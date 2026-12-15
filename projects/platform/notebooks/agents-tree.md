@@ -444,7 +444,7 @@ Current: githost main 11b8c34e (V2-2 landed); gate: full, green; next: plat-d1's
 
 ## An agent makes agents (port-backup-auth, 2026-12-15)
 
-Branch `proposal/port-backup-auth/agents-make-agents-1`, with rev-authority, plat-mainfix (MCP
+On githost main at e07d8be0c (batch four). Built with rev-authority, plat-mainfix (MCP
 `start_agent`, budgets coming back) and plat-retire (an owner sets a grant).
 
 **What holds.** An agent makes one on its own full credential, its session's included. A grant is
@@ -470,5 +470,6 @@ it again. Recording first always recovers.
 **Paths.** Two path lists can share more entries than either has (one holds `a/` and folders in `b/`,
 the other the reverse). Over 64 that wrote a grant row the child couldn't read back. It's no access now.
 
-**Not checked:** the retirement fix has run in workerd tests only; serve:system's agents test passed
-10 of 10 on the commit before it.
+**Checked:** rev-authority passed the retirement fix. serve:system's agents test passed 11 of 11 on
+plat-mainfix/48, which contains it; whether that test covers a maker retiring before it passes a
+narrowing on isn't known, and the workerd tests do (`agents-making-agents.test.ts`).
