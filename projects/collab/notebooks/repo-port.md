@@ -231,16 +231,22 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - Issue and comment lines from the engine now always carry `oid` (plat-pack's engine change). README and schema lines carry none, so RecordFile.oid is null for those two kinds only.
     - A noted write stores the blob its commit wrote, so a second write before the pass has its base.
     - IssueKeys.state.open is what a reopen writes.
+  - **/32 and /33 landed.** /33 is plat-record's fixes forward: a landed commit's file with no blob is left to the pass instead of answering 500, and parsed front matter is narrowed instead of cast. Folding the board's family read into its first read is deferred until a measurement asks for it.
+  - **Landed since: /34 to /38.**
+    - /34: assigned_by. record_assigned (record 0009) holds who assigned each assignee: the pusher, else the author. The confirmer order and collab-lead's two rules are in tellsOf. Also Conversation.commentsTotal.
+    - /35: a moved issue file keeps who assigned whom, and the move tells only whom it adds. Also merge-queue entries' title and author.
+    - /36: a column top that only moved to a new path tells no one `next`.
+    - /37: promote takes a base, and a changed issue is a 409. The web form sends it.
+    - /38: collab-lead's parent rule. The link from the file is tried first, else the same path from the repository's top. A parent in neither place is shown as written. Both candidates are stored (record 0010) and settled after every pass and noted write, so children, the board, the list and goal_closed all follow the parent in use.
+  - **On githost main, the parent rule is read-time only** (d502a3fcc). The owner rules out new columns in the old Repo DO, so children and rollups there still follow the link from the file. proposal/collab-port/main-parent-2 updates the web check that expected the joined path.
+  - **/39, in review:** GET /pulls/:n carries `queueEntry`, the whole queue entry, for web-collab's merge box.
   - **Lessons:**
     - A test that calls compute itself can't see that nothing arms compute in production.
     - Mixing `?N` and `?` parameters in one SQLite statement binds the wrong values.
     - A type-only import still makes tsc compile the module for every importer.
     - lib/migrate refuses a gap, so of two proposals wanting the same migration number, whichever lands second renumbers.
   - **Handed to collab-watches-port:** goal_closed and `next`, the Home decisions feed, and the feed payloads.
-  - **Left (mine):**
-    - assigned_by: a record migration storing who assigned each assignee, the pusher from commit_pushes, else the author.
-    - The confirmer is assigned_by, then the filer, then the parent's first assignee. Never the assignee, and each confirmer once.
-    - A close with no assignees tells the filer goal_closed, and a reopen tells each assignee state_change (collab-lead's rules).
+  - **Left (mine):** nothing queued beyond /39 and main-parent-2.
     - The merge queue entry's title and author (web-collab, to confirm still wanted).
     - An org owner reads as "collaborator" in closes #n.
     - Column renames have no test yet for sub-project schemas.
