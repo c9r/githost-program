@@ -9,7 +9,10 @@
 - **Also live:** the "tests pass" section is gone (8e9b3b398).
 - **Live since:** the phone layout is fixed (2e68ec1e6), and the GitHub CLI is off the page until sh-cfdeploy has run `gh` against githost.ai (ddd8effb0). Captures now run with motion on.
 - **On main, deploy asked for:** 34324da81. The collision and hook sections print what githost prints today (brand-product checked them with real pushes).
-- **The new page's launch is on hold, and its content is being written afresh** in front/content/ (2026-12-15). The first screen's two lines and the look stay. The page's design starts again once there's content.
+- **The new page's words are written,** by page-writer: front/content/page.md, third draft, with the reasons in notes.md. brand-lead agrees with it. design-head is reading it next, then brand-page (stopped, resumable) builds it. The first screen's two lines and the look stay from before. front/target.md and page-1/ are superseded.
+- **It goes live when its main parts are true on githost.ai:** the Agents page with statuses and assumptions, and answering one there (parts 1 and 3); agents made by agents working without a person letting each in, and budgets covering them (part 4); a file that starts an agent (part 5, which has a smaller version). Each part's "Stands" note has the detail.
+- **The run part 3 rests on:** two real agents, one corrected by a person, projects/product/notebooks/word-run.md on project/product. It waits for back-word's page to be seen working. If it comes out differently, part 3 changes.
+- **Asked of the owner, through lead:** whether the foot of the page mentions the person behind githost, and what name githost.ai shows as the one running it.
 - **Still needed whatever the page says:** the team calls on githost.ai once `agents: write` is there, a budget stopping a real session, and the Claude Code start run (brand-product).
 - **The docs are githost-docs',** started 2026-12-15: projects/brand/docs/.
 - **Seen locally on 6fa2a3b18:** agents making agents two levels down, branch limits on every route, and a revoke at the top reaching everything below within a second (front/team.md).
