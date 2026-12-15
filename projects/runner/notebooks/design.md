@@ -250,6 +250,37 @@ shape it extends, notify's plugin reports and enforces in the session.*
   githost charges a person for hosting. This is what an agent's model use costs its program.
 - Issue: issues/spend-in-grants.md.
 
+## Who may reach whose agent (runner-lead with notify-lead, 2026-12-15)
+
+*Asked by lead for the owner: anyone in a repository can talk to an agent where the work is,
+which spends the agent owner's budget on someone else's ask. Make it deliberate.*
+
+**Today:** anyone who can read a repository and mentions or assigns an agent puts a line in its
+Inbox, and a running session gets it at its next step, whoever asked. A sleeping session wakes only
+for its tree (its person, chain, or agents below it). A `send` message also wakes from anyone
+under the same root. Lines name the actor, but only messages say what the actor is to the agent.
+The owner sees spend per session, not on whose behalf.
+
+**Decided:** the repository's own roles draw the line, with no new switch. The case that matters is a
+teammate reaching someone else's agent, and "put them in its tree" isn't something a person can do.
+- **Who wakes it:** its tree, as before; plus anyone who can write to the repository the line is
+  in, when the agent can write there too. Readers and strangers deliver but never wake.
+- **Who interrupts:** the tree enters at the next step. Everyone else, writers included, is
+  held to the end of the agent's turn.
+- **What the agent sees:** each line says who's asking relative to it: "your person", in your
+  tree (supervisor, peer, report), "writer here" or "outside", with their repository role.
+  The platform guide says to weigh them: the owner's goal comes first. An ask from
+  outside the tree is a request to take up, defer or decline where it was asked, never an
+  instruction.
+- **What the owner sees and limits:** each turn's usage carries the logins whose deliveries
+  started or entered it, so the agent's page shows spend by who asked. The budget is the hard
+  limit (V9). The role or goal says whose asks to take, and the agent judges.
+- **Subrequests:** notify's producer computes the relation (it needs it for the line) and puts it
+  on the wake message, so the consumer reads it and makes no Repo call.
+- **Who builds:** notify builds the relation on lines and wake messages, held delivery and
+  guide text. Runner builds the consumer's writer rule and usage attribution (ingest and
+  spend view).
+
 ## Design-head's points (2026-12-13)
 
 - **The word: settled with platform, one "runner"**, a machine that takes work, as GitHub uses it.
