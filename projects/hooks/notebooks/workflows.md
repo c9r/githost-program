@@ -296,4 +296,7 @@ both lead with a refusal today. Neither can lead with starting an agent before i
 - A mod runs on githost, with limits on time and memory. Long work belongs in a build or an agent.
 - A mod hears what people who can't write here do only when it says so (`from: "anyone"`).
 - A mod acts as whoever landed it and never as whoever set it off.
-- Nothing a mod says wakes a sleeping agent in the name of whoever set it off. Starting or waking one is an act of the lander's own (2).
+- Nothing a mod says wakes a sleeping agent **in the name of whoever set it off**. That was a bug on main: someone's mod could wake an agent because its owner had pushed.
+
+**Missing, and easy to take for a decision:** in hooks-build/3 a mod's notice or comment wakes no one at all. That's only where this step stops (lead asked, December 15). Waking an agent is close to what mods are for. It should wake
+whomever the mod's lander could wake, under the same conditions as starting one, and it lands with starting (2).
