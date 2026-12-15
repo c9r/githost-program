@@ -43,3 +43,29 @@ So that's what should work: `fetch`, with its answer, and nothing new to learn.
 - **Others on the internet,** by traffic from githost's addresses. The limits, the name on each request, and being able to turn one account's calls off.
 - **The repository's readers-only text leaving:** whoever can push can read it and nearly always has a network of their own. A mod that hears a stranger's issue and is careless with it is the likelier way. Not specific to calling out.
 - **githost itself:** the door must not reach our own internal Workers. It has only the public network and the public API, never a binding.
+  - **The Worker that holds the door needs `global_fetch_strictly_public`** (rev-authority, December 15, found in webhooks by reading). Without it, a request to a host on the Worker's own zone goes straight to that zone's
+    origin, past the Workers and protections in front of it, and the address still looks public to webhooks-target.ts. With a mod it would be worse than with a webhook, since anyone who can push could do it. Only a deployed
+    instance with a second hostname on the zone can show it, so test it there before the door opens.
+
+## rev-authority's review (December 15, against Cloudflare's docs; nothing run). Agreed, and part of the design
+
+- **One door is fine if it picks one of two paths by exact host, and they share nothing after that.**
+  - *To githost:* by service binding, as whoever landed the mod, only on the mod's own repository, with the lander's role checked on each call. Any `Authorization` or identity header the mod set is dropped.
+  - *Anywhere else:* nothing of githost's goes along but the line saying who's calling.
+  - This corrects "never a binding" above: the door holds one, to the public API's Worker, and the mod can't name it.
+- **Rebuild each request from its URL, method, headers and body.** The mod's own `Request` can carry Cloudflare's `cf` options, some of which change where it goes.
+- **Refuse `connect()` and WebSocket upgrades outright.** Cloudflare sends `connect()` through the door too.
+- **Limit the answer's size** as well as the request's, and always `redirect: "manual"`.
+- **Which run is calling (3 above):** load a fresh sandbox for each run of a mod that calls out, and keep the warm one for the rest. An id handed to the code could be kept and used by a later run. What a fresh one costs is unmeasured.
+- **Retries (1 above):** agreed. A run that has made a call that isn't a read isn't repeated by githost.
+- What a mod causes through the API starts no other mod, until workflows.md's "Where we depart" closes that.
+
+## Secrets and the shared door (December 15)
+
+product-head's direction, being tried before it's decided: code gets the **use** of a key and never the key. It finds a stand-in under the secret's name, and githost swaps in the real one only on a request to the host the secret names.
+For a mod, that happens at this door.
+
+- **The swap must work in the address too.** An incoming webhook for chat is a URL whose path is the key. So the run records the host of a call and not its full address, which changes "where to" above.
+- **One door with runner-hosted's:** what comes after a call arrives (who's calling, which secret, which host, add it, send, record) should be one piece of code with two ways in. Theirs will exist first, and we use it.
+- **rev-authority, the same day:** a secret says where in a request it goes, usually one header, and is swapped only there, or a mod could post its stand-in somewhere readable and read the key back. For a chat address, the person saves the
+  whole address and the mod holds a stand-in for exactly that. A stand-in works only for the mod it was given to. The rest is in product-head's plan.

@@ -1,21 +1,33 @@
-# Hooks: plan (hooks-lead, 2026-12-13)
+# Mods: plan
 
-**Goal (lead's, rewritten as an outcome 2026-12-13):** a repository's own code takes part in its git workflow on githost's server: it can refuse a push with a message the pushing agent sees, and react after one lands. It runs safely and boundedly enough for strangers sharing an instance; a broken hook never locks owners out; an agent can write one from the docs alone. On githost main with the acceptance battery passing. The design is ours.
+*(hooks-lead, December 15. Replaces the December 13 plan, which put refusing a push first, let only admins change a mod, and left starting agents for later.)*
 
-**Order now (hooks-lead, 2026-12-13):** refusing is on main (round 1) and covers every write route (push-2, landing). What the goal still needs: (1) `pushed` reactions that see who pushed and what changed and can act, starting with the effects the first real hooks need; (2) a hard look at safety for strangers sharing an instance, by someone who didn't build it; (3) the cold test. Staged effects inside `push` (atomic with the CAS) are a stronger guarantee than the goal asks; they wait until a real hook needs an effect that must not survive a refused push.
+**What it's for:** something happens in your repository, your code runs, and there's no webhook, no server and no secret. A mod is that code. You commit it to `.githost/register.ts` like any other file. It does what whoever landed it may
+do, and no more. Refusing a push is one small use of it.
 
-**Why:** the server is the one place every agent's work meets. A rule held there holds for all of them, sees what the others are doing, runs inside the push so nothing races past it, and is code the agents write and review themselves. And (lead, 2026-12-13) it makes git the dispatcher: a change triggers work inside the host, matched by path glob, with before/after content and the exact ref update and pusher at hand, which webhooks can't give at agent volume. It also keeps githost's built-in mechanisms few.
+**The measure:** whatever githost can tell a webhook, it can tell a mod, and whatever a webhook's handler can do, a mod can do.
 
-**Design we build from:** project/product `projects/product/notebooks/hooks-2026-12-12.md` (the shape, conditions, smallest landing, product's use pass) and project/platform `projects/platform/notebooks/hooks.md` (runtime: Dynamic Workers via a Worker Loader, matchers in the Repo DO, change list from the engine, caps). Where they conflict, the product notebook's register shape wins (it's the later one). Our own decisions are in `notebooks/design.md`.
+The reasons and the details are in notebooks/workflows.md. Where the work stands is in STATUS.md.
 
-## Rounds
+## Order
 
-1. **`push` (the smallest first landing).** register.ts compiled by type strip and registered when `.githost/` changes on the default branch; matchers in the Repo DO; engine returns a bounded change list with content only for content-matched paths; one Loader call when something matches, none otherwise; refusals on `remote:` lines naming the hook; fail closed on throw; admin-only `.githost/` changes, which skip today's hooks (the recovery path); keep-comments built-in beneath `next`; each run recorded. Worker: hooks-push.
-1b. **Admin override (lead, 2026-12-13):** an administrator can push without the repository's hooks, `git push -o githost.hooks=skip` (spelling the builder's), refused for anyone else; each use is recorded as witnessed (who, which push, why if given) and said on `remote:`. Built-ins and host checks still run. This is beside the `.githost/`-only recovery push, for when the hook itself isn't the thing being fixed.
-1c. **Staged effects** with the race test (design.md "Phases").
-2. **The platform as typed calls on `$` (lead, 2026-12-13: "the simplest killer use").** A hook already runs inside githost as an identity with grants, so it orchestrates with plain function calls: no API keys, secrets, public addresses or registrations. The effects start with what the first real hooks need (likely notify and comment) and grow as hooks ask; candidates, each staged in the chain and committed atomically with the push, delivered after, at least once, idempotent: message or notify an agent or person (notify-lead's delivery path, a "said to you" reason, settled and superseded like any other), comment, open or move an issue (collab), request a review, start a CI run (ci). Later, start an agent (e.g. a review agent on a push) once githost starts sessions. This is what makes hooks something agents set up for themselves in a minute, where bots and webhooks are set up once per project, heavily. It also answers the agent-side plugin's limit: glob watches depend on each agent remembering to watch; a hook lets the program decide server-side who hears about what.
-2b. **`pushed` (react).** Runs after the CAS from the events queue, off the push path, same sandbox and matchers; sees pusher, ref update, changed paths and content; effects through a narrow, credited `$` (start with what a real hook needs: a comment/issue file by commit, a notification via notify-lead's delivery). Recorded as witnessed.
-3. **Docs and the cold test.** docs/using/hooks.md for agents; a fresh agent with only the docs writes a hook (e.g. "nothing under a path without a grant" for product's grants-as-hooks, and a dispatcher-style `pushed`); lead's live demo.
-4. **Then, as real use asks:** `$.read` at the tip (bounded, counted), the record's index and board in `e`, collab's protection check as a built-in through `next`, decision-file shape built-in.
-5. **Later, not built now (lead, 2026-12-13):** installable plugins of hooks, so repositories reuse common patterns. Design so it can come: the chain is a list of modules, each with its own identity and grants (the repository's register.ts is the first and, for now, only one), so an installed module slots in as another layer with its own bot. The docs (round 3) say plainly that these are server-side hooks, a different thing from git's client-side hooks: they run on the host where every agent's work meets, judged by the default branch's registration, not by whatever each clone has installed.
-6. **Later (planning-lead, 2026-12-13; project/planning projects/planning/DIRECTION.md):** an issue's "Done when" line could name a check githost runs. A hook is the natural carrier (a `pushed` reaction that checks and closes, or a named check), so keep that in mind when round 2's effects include moving an issue.
+1. **Issues' events, with notify and comment.** hooks-build/3.
+2. **The admin gate comes out.** If you may push a file to a branch, you may push this one. `pushed` acts as whoever landed it in the same change, or any writer's code would speak as the next admin who pushes.
+3. **Every event a webhook gets,** from the same list, so neither falls behind.
+4. **Issues that are files** raise the same events as the rest.
+5. **A branch's own copy** is live for what happens on that branch.
+6. **githost's API as whoever landed the mod:** label, close, assign, request a review, merge, start a build. One of those calls **starts or wakes an agent,** which is the goal's main case. It waits on the conditions in workflows.md, "Needs from others".
+7. **Calls to other services,** through one door githost holds (notebooks/calls-out.md), with secrets as product-head settles them.
+8. **A mod hears what another mod did,** within a small limit. It goes with 6.
+9. A new agent for each event; a schedule; more than one file, and imports.
+
+Beside these, hooks-watch is building **"tell me once when this finishes",** which needs no code at all.
+
+6 may move ahead of 4 and 5 if what starting an agent waits for is ready first, since it's what the goal is about.
+
+## How we'll know
+
+- Someone who didn't build it attacks it.
+- An agent with only the docs writes one that starts an agent.
+- It's seen on githost.ai: an issue changes, and an agent starts work on it.
+- The docs say what's missing, as missing.

@@ -5,10 +5,14 @@
 **Goal, new today:** an agent writes a workflow in a file, and githost starts an agent when something happens, such as an issue changing.
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
-**Now:** designed in notebooks/workflows.md. hooks-build is building it. The spent-budget check (proposal/hooks-build/2) is approved and with platform-lead for the next deploy. Hooks that notify and comment when an issue changes (proposal/hooks-build/3, at 8d07bf369) have passed my read and rev-authority's, and wait on the engine's and repository's whole suites. Next is the same events from issue files. Nothing is landed yet. Starting agents waits for back-budget's stop to be on main and seen working.
-
-**Changed today, by the owner:** a mod is just code in the repository. The admin gate on `.githost/` comes out right after /3 (hooks-build), then a branch's copy becomes live for what happens on that
-branch. See the top of notebooks/workflows.md. "Tell me when this finishes" is a one-time watch in the inbox, after the webhook list, or beside it. hooks-watch is briefed, but every session place is taken, so nobody has started.
+**Now:**
+- hooks-build/2 (an agent with a spent budget isn't started) is approved and in platform-lead's next branch, `wip/platform-lead/next-3`. Not on main yet.
+- hooks-build/3 (issue events, notify and comment; 93686780f) is approved by hooks-lead and rev-authority. The engine's and repository's whole suites are running.
+- hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 22755b9f6) is approved by hooks-lead and rev-authority. It waits on the whole suite and a system test.
+- Next: every event a webhook gets, then issues that are files.
+- hooks-watch is building "tell me once when this finishes". Its design is agreed with rev-authority.
+- Starting agents: the budget stop is on main (d4b677a66). What else it waits for is in workflows.md, "Needs from others".
+- Calls to other services are designed and reviewed, and not built (notebooks/calls-out.md).
 
 **What it's for** (the owner, through lead): something happens in your repository, your code runs, and there's no webhook, no server and no secret. Next after the gate: a mod hears every event a
 webhook does. Refusing a push is a footnote.

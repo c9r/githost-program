@@ -185,6 +185,37 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
   the real sandbox runtime inside the repository's object. The engine's and the repository's whole suites are waiting their turn.
 - **Then:** issue files, retired landers, starting an agent, and showing on the pull request what merging will start.
 
+### Where each branch is (hooks-build, December 15, just after the restart)
+
+- **`/3`** (issue events): approved. Two bugs turned up after review, both fixed on the branch. An alarm covered 12 calls and a hook's comment on an issue file
+  declares 15, so it would never have run and would have blocked the repository's queue; the alarm now covers 15, of a ceiling of 16. And one of my engine tests could never pass, because its own `git merge` conflicted.
+  `tests/api` runs the old gateway, so a change to what the new system's hooks say doesn't belong there.
+- **`/6`** (the gate's removal), on top of `/3`: approved by hooks-lead and rev-authority.
+- **`/4`** (issue files): pushed, unfinished, third in line. It has the limit per push that the event list will want too.
+- **No result yet:** the restart cut off the repository's whole suite on `/3`, and on `/6` the same suite and `tests/system/hooks.test.ts`, a new test that pushes the docs' own examples through the whole local system and has never run.
+  All are queued again, with the engine's whole suite. Passed: the engine's `code::` tests, and the 11 suites `/6` touches (561 tests; one needed its setup changed, and passed in a rerun of its own suite).
+- **Next: the whole event list.** Nothing is written yet. The design is below.
+
+### What the gate's removal decided (hooks-build, December 15)
+
+- **Repairs.** A `register.ts` that no longer loads at all can be repaired by anyone's push that changes only `.githost/`, because no push can make a stored one fail. One that loads but throws or times out on a push still refuses it, since somebody
+  could break it on purpose; an admin gets past it.
+- **The merge queue takes hook changes,** and registers them as they land, not when a group is built. The queue doesn't keep what its enqueuer's credential allowed, so a file landed that way can't comment until it's landed another way.
+
+### The whole event list: the design (hooks-build, December 15, from reading; nothing built)
+
+- **One path for every event.** `pushhooks/event` already builds a webhook's payload with `eventBody`. Taking the webhooks' own mapping (`githubEvents`) in place of the issue filter gives all 17. The names a hook may use come from that
+  same list, handed to the sandbox, so a new webhook event reaches mods the day it's added.
+- **It fits the alarm as it is:** the payload at most 3 calls, the sandbox 1, a notice's readers 5, so 9. A push also reads its changed paths, so 10. Counted from the code, not measured.
+- **`push` becomes the webhook's event,** with the changed paths and open pull requests that `pushed` has today, and `pushed` goes. Refusing becomes **`pre-receive`**, git's own name for the server hook that runs before refs move and can refuse. A
+  `push` handler that returns a refusal is an error naming `pre-receive`. githost's own repository has a `.githost/register.ts` to change with it.
+- **Whether whoever did it can write here travels with the event.** Only issues carry it today. A ref that moved was a writer's. An issue closed by a commit or a merge carries no role, so a hook without `from: "anyone"` never hears it:
+  a bug on `/3`, to fix with this.
+- **Builds:** the act of whoever began the run, and a stranger's when it ran a fork's pull request, whoever approved or re-ran it. What a job does with its own token sets nothing off.
+- **A mod could now set itself off, and mustn't.** Its comment becomes an `issue_comment` event, and its commit on an issue file may start a build whose finish it hears. The event has to say that a mod made it, and so does the run.
+  Whether a hook's commit starts a build today is unchecked.
+- **Drafts of releases** are heard only while the lander can write.
+
 ### Found while building (hooks-build, December 15)
 
 - **Switching the default branch never registered its hooks.** The old branch's `register.ts` went on running, whatever the new one held. Fixed on
@@ -224,15 +255,17 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
 
 - **Starting agents waits to land on main** (product-head, lead), because githost.ai deploys from main. *(hooks-lead, December 15, after back-budget's
   first runs of the stop.)* It waits for:
-  - ~~back-budget's stop on main~~ Done: githost d4b677a66. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.00, and 40 helpers from $72 to $9.00. Nobody has seen a
-    runner's session stop on a served githost; back-budget is doing that run next.
+  - ~~back-budget's stop on main~~ Done: githost d4b677a66. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.00, and 40 helpers from $72 to $9.00. back-budget has since seen
+    a runner's session stop on a served githost (stand-in model, `-p`), sleep, and carry on when its budget was raised. **A second raise never reaches the agent:** the inbox sees no change. back-budget is fixing that, and it matters to
+    item 15 too, since a start refused for budget comes back when the budget does.
   - ~~that stop run under `claude --bg`~~ Done once each way (agent-programs, real Claude Code and Haiku, plugin at 21db7f6a7): warned at $1.25 and
     stopped at $1.50 of $1.50, also when told to carry on. Not run: helpers under `--bg`, and raising the budget afterwards.
     The stopped session stays open. Reading githostd (main), it should put it to sleep after 5 quiet minutes like any idle one, which frees its
     place, and `githostd trust` at register and join covers "Workspace not trusted". Neither was seen with a spent session.
   - a session with no plugin refused at its start when the agent has a budget. Without the plugin nothing stops it, and githostd's
     `plugin_dir` is unset by default. Written by back-budget, about to go to review. A plugin that dies partway comes later; until then the docs say it isn't covered.
-  - two that were open and I haven't seen closed, asked back-budget: a budget covering agents made before it was set (rev-authority's condition for an agent starting itself), and a lead that handed on its whole budget.
+  - **agents made before a budget was set: open** (back-budget). They have no limit and don't count against the new one. Until that's closed, an agent's own mod could refuse to start it again while any agent below it has no
+    budget, and say which. That would meet rev-authority's condition without waiting. An idea, not checked against how auth reads the tree.
   - The stop keeps an honest agent inside its budget. It doesn't hold one that sets out to get round it, and it's close, not exact.
 - Issue events with notify and comment can land before any of that, and so can the check on starting.
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
@@ -295,4 +328,7 @@ both lead with a refusal today. Neither can lead with starting an agent before i
 - A mod runs on githost, with limits on time and memory. Long work belongs in a build or an agent.
 - A mod hears what people who can't write here do only when it says so (`from: "anyone"`).
 - A mod acts as whoever landed it and never as whoever set it off.
-- Nothing a mod says wakes a sleeping agent in the name of whoever set it off. Starting or waking one is an act of the lander's own (2).
+- Nothing a mod says wakes a sleeping agent **in the name of whoever set it off**. That was a bug on main: someone's mod could wake an agent because its owner had pushed.
+
+**Missing, and easy to take for a decision:** in hooks-build/3 a mod's notice or comment wakes no one at all. That's only where this step stops (lead asked, December 15). Waking an agent is close to what mods are for. It should wake
+whomever the mod's lander could wake, under the same conditions as starting one, and it lands with starting (2).
