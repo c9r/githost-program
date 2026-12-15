@@ -50,10 +50,15 @@ const VIEWS = [
   { name: "dark-390", width: 390, height: 844, scheme: "dark" as const },
 ];
 
-/** A seed's repos' web paths, as {path.<repo>}: the clone URL's path less ".git" (main's flat form, the
- *  port's /acceptance/<name>). */
+/** A seed's repos' web paths, as {path.<repo>}: the clone URL's path less ".git" (both /acceptance/<name>:
+ *  main's flat clone URL is the acceptance org's). */
 function paths(seed: { repos?: Record<string, string> }) {
-  return Object.fromEntries(Object.entries(seed.repos ?? {}).map(([k, u]) => [k, new URL(u).pathname.replace(/\.git$/, "")]));
+  // A bare name (main's flat clone URL) is the built-in acceptance org's: its pages are /acceptance/<name>.
+  const web = (u: string) => {
+    const p = new URL(u).pathname.replace(/\.git$/, "");
+    return p.split("/").length === 2 ? `/acceptance${p}` : p;
+  };
+  return Object.fromEntries(Object.entries(seed.repos ?? {}).map(([k, u]) => [k, web(u)]));
 }
 const fill = (p: string, seed0: Record<string, unknown>) => {
   const seed = { ...seed0, path: paths(seed0) };

@@ -1,7 +1,7 @@
 // serve-pair.ts: serve today's main and a port side by side, seed both the same way, run one command
 // against them, then stop both (SIGTERM, and wait). One script starts and stops both servers.
 //
-//   node serve-pair.ts --main <githost tree> --port <port tree> --out <dir> [--seed <script>] [--stand-in] [--no-seed-port] [--hold] -- <cmd...>
+//   node serve-pair.ts --main <githost tree> --port <port tree> --out <dir> [--seed <script>] [--seed-args '<flags>'] [--stand-in] [--no-seed-port] [--hold] -- <cmd...>
 //
 // Without --main, only the port is served (to check its seed alone). main serves with scripts/serve.ts, the port with `scripts/serve-system.ts`, each on a free port and its own
 // state dir under <out>. --stand-in serves the port with apps/web/test/review-serve.ts (web's build beside the
@@ -122,7 +122,8 @@ try {
     const into = join(OUT, s.name, "seed");
     const tree = s.name === "main" ? MAIN : PORT;
     const script = opt("--seed") !== undefined ? resolve(opt("--seed")!) : join(tree, "scripts/seed-demo.ts");
-    const c = await run([process.execPath, script, into], {
+    const extra = (opt("--seed-args") ?? "").split(" ").filter((a) => a !== "");
+    const c = await run([process.execPath, script, ...extra, into], {
       BASE: s.base,
       ACCEPTANCE_TOKEN: TOKEN,
     }, tree);
