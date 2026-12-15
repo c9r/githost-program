@@ -494,7 +494,7 @@ below is a case where a sleep or retry makes a test pass over behavior a user or
 | `web/run.ts:5220,5149` (refetch loops) | The redirect after Close renders from a pending index, so users don't see their own write; a page mixes two index versions. | Render from the committed write or one snapshot. |
 | `plugin.ts:232` (1.1 s) | A role recast within one second is never announced to the session. | A role version, as goals already have. |
 | `web/run.ts:4510` (1.5 s) | "New since your last visit" compares client-set one-second commit dates with `>`: a same-second push or a skewed client never shows as new. | Order by the ref log's sequence. |
-| `web/run.ts:1245,3879`, `conversations.ts:477` (1.1 s) | An edit within a second of posting never shows "edited". | An edit counter. |
+| `web/run.ts:1245,3879`, `conversations.ts:477` (1.1 s) | An edit within a second of posting never shows "edited". | An edit counter. **Fixed** on githost main b2ab23af4 (collab-honest-tests): the index keeps a changed row's time just past its add's (`record.ts` putIssueFile), and the three sleeps are gone. **For the port:** the honest fix is the last-changing commit's sha in `record_issues`, a column the old Repo class couldn't take. |
 | `oauth.ts:1703,1732` (re-press up to 3×) | If the view drops taps while redrawing, real users' taps drop too. | A view-ready signal, then one press. |
 | `web/run.ts:7495` (15 s) | A repository made private keeps serving its cached public page for the TTL. | Purge on visibility change. |
 
