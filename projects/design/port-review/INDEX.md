@@ -89,5 +89,8 @@ attention, never danger.
 - 2026-12-15, restore pages: signed by design-head from sheets/restore/.
 - 2026-12-15, commit rows, design-head: blame's order everywhere, port and main: "Rhea Moon · 21 d ago · pushed by
   builder-1" (date beside the author, so it never reads as the push date). plat-web (port), pr-type (main); fix forward.
+- 2026-12-15, agent profile Credentials card (web-account/12), design-head: "Manage tokens…" to /settings/tokens?for=<agent>
+  accepted, with each token's expiry on the card (warning in its last two weeks) and "Revoke <agent>…" beside it, straight to
+  revoking the agent behind Confirm (main's emergency stop stays one click away). Revoked card links to Restore.
 - Tooling note: compare.ts masks past relative times as "3 hours ago" on both sides. design-head read the mask on
   legacy's c5 row as a bug. Date reviews now run with TIMES=real, and frames sent for a date call go out unmasked.
