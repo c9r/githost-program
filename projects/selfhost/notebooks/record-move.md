@@ -124,6 +124,7 @@ The stop:
     - the sandbox's network allowlist: githost.ai, api.githost.ai and mcp.githost.ai, in place of 127.0.0.1:7800.
 13. Restart the harness.
 14. `node $TOOLS/record-move/record-check.ts $AGENTS/lead <a temp folder> --push`. All 8 lines should read `ok`.
+    - Then send one enrolled agent a message and assign it an issue on githost/program. Each should arrive once in its session; tell plat-git. The rehearsal runs no real Claude Code session, so this is the first check of that.
 
 Later:
 
