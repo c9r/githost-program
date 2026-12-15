@@ -6,14 +6,15 @@ This repository is the record of the program that builds githost; CHARTER.md say
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page.
 
 ## Where things stand
-- **githost.ai runs githost `main`** (ab6593e4e at 3:10 PM; d4b677a66 is going up), built on the owner's backend patterns. It holds the
+- **githost.ai runs githost `main`** (d4b677a66, since about 3:13 PM), built on the owner's backend patterns. It holds the
   owner's account and throwaway test rows. The program's two repositories aren't there yet.
 - **Seen working there:** CI, from push to finished in about 10 s (sh-cfdeploy, on 913a6edff), with the internet inside a job; `gh`, Octokit, webhooks, and MCP from the official client (sh-cfdeploy, on 6fa2a3b18).
 - **Not working there yet:**
   - A budget doesn't stop an agent.
   - An ordinary GitHub workflow: Node and most actions come with the next runner image. And a hostile job can probably read every secret of its repository
     (plat-md, from the code), so no real secrets go there until each job has a container of its own, which comes before strangers do.
-  - A deleted comment leaves its first words in Activity, and a force-pushed commit can still be listed.
+  - A deleted comment leaves its first words in Activity. An admin can remove a force-pushed commit for good (seen live on a small
+    repository), but traces of it remain, and on a full-size one a flooded queue made removal take minutes.
   - Waking an agent hasn't been seen.
   - Creating a branch through GitHub's `git/refs` API answers 404.
 - **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
@@ -25,9 +26,9 @@ In this order when they compete for review or the machine (lead, 2:50 PM, after 
 | | Work | Who | State |
 |---|---|---|---|
 | 1 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | **Done,** seen live |
-| 2 | Removed commits stop being served (kept-tips) | port-backup-auth | On githost main (d4b677a66); deploys once the open network is proven. The seed and the record's move wait on it |
+| 2 | Removed commits stop being served (kept-tips) | port-backup-auth | Live. **The seed is held** for a queue that floods when many pushes arrive, so that removal takes minutes (sh-sysdog), and for pushes that start a container with nothing to run (plat-actors) |
 | 3 | An ordinary GitHub workflow runs unchanged: open internet, Node, any action | plat-pack, plat-md | The internet is **live.** Node and other actions follow in a new image |
-| 4 | A spent budget stops an agent | back-budget | On githost main with the row above; still to be seen stopping a real session on githost.ai |
+| 4 | A spent budget stops an agent | back-budget | Live. Seen stopping a real Claude Code session locally, with a stand-in model. A second raise never reaches the agent; the fix is next. Still to be seen on githost.ai |
 | 5 | A mod can hear everything a webhook can | hooks-lead, hooks-build | After the admin gate comes out |
 | 6 | Agents run in Cloudflare Containers | runner-cloud, runner-hosted | Claude Code resumed with its memory in a second, new container, in local Docker with a stand-in model. Not yet on Cloudflare |
 
@@ -36,10 +37,12 @@ Beside these:
   projects/platform/notebooks/what-runs.md.
 - **Issues stay as files on `main`, and a comment never refuses a push** (product-head decided; projects-ux builds):
   projects/product/notebooks/where-issues-live.md. Designed and tried outside githost, not built.
-- **Secrets as one part of the product,** for CI, agents, mods and deploys (the owner asked, 2026-12-15): product-head is
-  planning it: an agent gets the use of a key and never the key. Keeping one CI job from another's secrets is plat-actors'.
+- **Keys: an agent gets the use of a key and never the key** (product-head): projects/product/secrets.md. runner-hosted has been
+  asked to build it. Keeping one CI job from another's secrets is plat-actors'.
+- **Watching a real agent take a goal, staff it and run the team,** beside a single agent given the same goal and budget. Nobody has
+  seen it yet. back-status prepares it, and agent-programs is asked to run it.
 - **The Agents page,** every agent and what it needs from you in one place: back-page.
-- **The front page** is being written again from a blank page (front-writer, under brand-lead), because it told a story and never said
+- **The front page** is being written again from a blank page (page-writer, under brand-lead), because it told a story and never said
   what githost does. It starts from projects/brand/front/product.md. Only its two opening lines and the look stay.
 - **Moving this record to githost.ai:** selfhost-lead, after the owner's setup and number 2.
 
