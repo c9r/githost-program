@@ -433,21 +433,55 @@ and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's
 
 | What | Who notices | Where | How known | Owner |
 |---|---|---|---|---|
-| `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | read; that the push is accepted, ran | rev-engine |
-| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine |
-| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine, seam agreed with plat-mainfix |
+| `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | ran | rev-engine: fixed, on main in e07d8be0c |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: proposal/rev-engine/role-guides-2, waiting for its last test run |
+| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: proposal/rev-engine/start-repos-1, not run yet |
 | `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
 | `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
 | An organization's owner can't message its agent (A-257) | organization owners | packages/directory/src/read.ts messageRoot | ran | plat-git |
 | `promote` refuses a database issue's checklist (A-710) | agents | apps/mcp/src/tools/board-tools.ts | ran | plat-record |
 | Agents can't be organization members (A-319, A-376) | accounts.md promises it | reach-ops.ts putMember | ran | rev-git |
 | A site administrator's POST /api/orgs without `owners` makes an organization nobody owns | administrators | apps/api/src/rest/legacy-accounts-ops.ts | ran | rev-git |
-| A comment's `reach` ignored over REST, even malformed | an agent asked to look now | the API's comment route | ran | reported |
-| No REST route for suggestions, review threads (list, resolve), dismissing a review, review comment reactions, submitting a pending review. No GraphQL mutation for suggestions, resolving a thread, dismissing or submitting either | agents reviewing: POST /reviews starts a pending review that can't be sent | the Repo serves most of them; apps/api/src/routes.ts doesn't | ran | reported |
-| Auto-merge over REST 404 (GraphQL has it) | scripts | apps/api/src/routes.ts | ran | reported |
-| Deleting a team over REST 405 | scripts | org-v3-ops.ts | ran | reported |
-| `writers` at repository creation ignored (A-64, A-288) | scripts | repo-messages.ts parseCreate | ran | reported |
-| About 25 documented `/api/*` routes 404 | anyone following docs/api | design/api.md decided not to port them; the docs weren't changed | ran | being split into real losses and wrong docs |
+| A comment's `reach` ignored over REST, even malformed | an agent asked to look now | the API's comment route | ran | plat-git |
+| No REST route for suggestions, review threads (list, resolve), dismissing a review, review comment reactions, submitting a pending review. No GraphQL mutation for suggestions, resolving a thread, dismissing or submitting either | agents reviewing: POST /reviews starts a pending review that can't be sent | the Repo serves most of them; apps/api/src/routes.ts doesn't | ran | plat-fetch (REST), then plat-gql (GraphQL) |
+| Auto-merge over REST 404 (GraphQL has it) | scripts | apps/api/src/routes.ts | ran | plat-fetch |
+| Deleting a team over REST 405 | scripts | org-v3-ops.ts | ran | rev-git |
+| `writers` at repository creation ignored (A-64, A-288) | scripts | repo-messages.ts parseCreate | ran | rev-git |
+| About 25 documented `/api/*` routes 404 | anyone following docs/api | design/api.md decided not to port them; the docs weren't changed | ran | split below |
+
+### The documented `/api` routes that 404, split (rev-engine, 2026-12-15)
+
+By matching each route in docs/using and docs/api against the method and path in apps/api/src/routes.ts at
+e07d8be0c, then looking in apps/web, apps/auth and apps/mcp for another way to the same thing. Read, except
+where the sweep above ran it. "Nothing" means no REST route under any name.
+
+**Real losses: no REST route does it.**
+
+| What | Documented | What's left |
+|---|---|---|
+| The event feed with a cursor and a wait, across repositories or for one (`GET /api/events`, `/api/repos/:repo/events?after=`) | events.md:13, :42 | v3's per-repository events: the newest 300, no cursor, no wait |
+| What an agent did (`GET /api/agents/:name/activity`) | accounts.md:251, using/agents.md:98 | the agent's page |
+| Who works here (`GET /api/agents`, `/api/agents/:name`) | accounts.md:236, :246 | your own agents and an organization's; nobody else, and no "last acted" across them |
+| Pull requests across repositories, longest waiting first, with checks and verdicts (`GET /api/pulls`) | pulls.md:51 | v3 search/issues, without those |
+| Reading a conversation, adding to it, editing, deleting, promoting (`/conversations/<subject>…`); only opening one exists | issues.md:363, mcp.md:201-207 | MCP, the web |
+| The board (`GET /board`); its column writes exist | issues.md:99 | MCP, the web |
+| Listing and ending your connectors (`/api/user/connections`) | mcp.md:343 | a settings page |
+| Listing and unlinking your sign-ins (`/api/me/identities`) | auth.md:180 | a settings page |
+| Every account, for an administrator (`GET /api/admin/accounts`) | auth.md:63 | one account by name |
+| Blame, highlighted source, and the last commit of each entry in a folder | repositories.md:291, :381, :359 | the web's blame page; nothing found for the last commit of each entry |
+| Auto-merge, dismissing a review, applying suggestions, resolving threads, editing a review comment | pulls.md:414-614 | already with plat-fetch |
+
+**Only the docs are wrong: another route does the same.** Issues and their comments, labels, milestones,
+assignees, reactions, pulls, reviews, collaborators, decisions, releases, provenance, tokens and repository
+create, edit and delete are at `/api/v3`. Record, projects, issue schema and issue counts are at
+`/api/repos/:owner/:repo/…`. `/log` is v3 `activity`; `/refs` is `branches` and `tags`; `/tree`, `/blob` and
+`/raw` are `git/trees` and `contents`; `/archive` is `tarball` and `zipball`; `/protected` is
+`branches/:branch/protection`; `PUT /api/orgs/:org/members/:login` is `orgs/:org/memberships/:username`;
+`POST /api/users` is `admin/users`; `POST /api/principals/:name/token` is `agents/:owner/:name/token`.
+
+**Gone with the old design, so the docs drop them:** `/api/session` (the web signs people in),
+`/api/page-view`, `/api/dev/*`, `/api/admin/mirror/sync` and `/api/admin/repos/:repo/tree-mirror`. This is
+my reading of why; nobody has confirmed it.
 
 ### Read only, not yet settled
 

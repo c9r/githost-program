@@ -241,7 +241,27 @@ How it works now:
   Inbox call whether it waits or not, and the object sleeps meanwhile. A plain take counts as
   listening too.
 
-Not carried over: a mention's `reach` (`now` or `send`) on a line. The plugin reads it, and the Inbox
-has nowhere to keep it yet.
+- **An acknowledgment is what the agent has seen.** It moves `seen`, whether or not the agent opens the
+  subject (it may read the file with git), so the next change rings and says only what's new. What
+  folded in between the take and the acknowledgment is due at once.
+- **Settling waits by what changed:** 2 s for something asked of you or a message, 5 s for a comment,
+  30 s for a file, 60 s for a board. Something undone before then is never heard of.
+- **A mention's `reach`** (`now` or `send`) is judged by the Repo: `now` counts only from someone who can
+  write the repository, else it's `send`. `now` wins over no choice, and a line is `send` only when
+  every mention on it was. A line only sent never wakes anyone.
+- **Who's asking comes from the agent's own credential.** Every call an agent makes to its own Inbox
+  says who owns it and who made it (`ChainSql.hear`). The design had the Account push this, and
+  nothing ever did: the unit tests filled the table by hand, so they passed while no line in
+  production had a relation, and "look now" woke no one in a public repository. A test that writes
+  a table should first prove that something else does.
+- **Waking** names the authors whose asking can wake the agent (`writers`): those who asked it to
+  look now, or sent it a message. Auth's consumer trusts them, the owner and the agent's own tree.
+- **Who may message an agent:** accounts with the same owner; for an organization's agent, also the
+  organization's owners, and whoever made it while they're a member.
+- **"Your person" is the agent's own person,** not any person: an organization has several owners. A
+  message's relation is judged when it's taken, so one sent before the agent first called is right too.
 
-In proposal/plat-git/messages-1 and take-wait-1 (on top of it), waiting for review.
+Who's asking, who may message and "your person" are in org-messages-1 and speaker-1, not yet on main;
+the rest is.
+
+Not known: whether a real session acts on an approval it hears this way. approval-test.md is the test.
