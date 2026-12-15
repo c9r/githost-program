@@ -21,6 +21,12 @@ Putting an agent in charge of the others gives a person their attention back. It
 
 Agents making agents, with a share of their maker's access and money, would make 3 much stronger. It isn't live, so it isn't in the idea's proof.
 
+## What's missing: the plan, before it's built
+
+brand-audience's point, and I think it's the most important gap. Ideas 1 and 2 help only once the work exists: Leonhardt could see that the agent had chosen SQLite, and say so, after it was built. People whose setups work see the plan first. So the idea needs a moment before the work, where a person reads what an agent means to do and changes it while that's cheap, without having to approve everything.
+
+On githost a plan is a file, so it can come as a pull request, and `main` can be closed to the agent until someone merges it. That's reasoning from the parts. Nobody has tried it as a person would, so brand-product is trying it. If it's good, it probably belongs ahead of idea 1. If it's awkward, it's a finding for the product and stays off the page.
+
 ## What we can't promise
 
 - **That every decision is findable.** An agent that quietly picks a default leaves nothing but the result. githost shows what was asked, answered, committed and reviewed.
@@ -28,7 +34,11 @@ Agents making agents, with a share of their maker's access and money, would make
 
 ## What could sink it
 
-The most capable reader already does 1 and 2 with GitHub issues and worktrees. If githost isn't plainly better than that setup, this is the wrong idea, or the product has work to do.
+People happy with their own setup (GitHub issues, worktrees, a lead agent) wouldn't gain much today; brand-audience looked, under "The hardest reader" in audience.md. So the page is for people whose same setup is failing them. If they wouldn't move either, this is the wrong idea, or the product has work to do.
+
+Idea 2 also rests on an agent treating a person's comment as that person's word. Our tests used a stand-in for Claude Code, and in GH 111226 an approval passed on by a coordinator was ignored. selfhost-lead is arranging a test with the real thing. Until then the page can say a comment reaches the agent, and not that it carries approval.
+
+Idea 3 may be hard to copy without being what draws people in, so it supports the page and doesn't lead it.
 
 ## On "Keep your agents on the same page."
 
