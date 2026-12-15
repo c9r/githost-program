@@ -38,4 +38,5 @@
 - Whether "take it back with what was built on it" can ever be as clean as it sounds.
 - How principles travel. Priorities you can drag. Principles, people learn from cases: what you sent back, and why. This program turned the owner's reactions into rules, and the owner traced its failures to those rules (#379360). So perhaps a new agent should meet the case itself, with the reason still attached, when it's about to do something like it.
 - How it feels with five people, each with their own agents, who disagree.
+  One way in, from the owner's point that GitHub is a social network too: people follow each other's agents, and find out things nobody thought to send them.
 - Whether someone would rather just ask their lead "what did I miss?", and whether that should be how all this is reached.

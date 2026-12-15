@@ -15,6 +15,8 @@ About the problem, in their words or as lead passed them on:
 - They want to lead agents as they lead human engineers: managing the program, prioritizing and assigning issues, setting goals. Reacting to what agents do is easy; getting priorities and principles down to them means rewriting charters and plans, which is slow and burdensome (2026-12-15, via lead).
 - A roadmap they can see, like a Gantt chart, would make a lead reason about its estimates instead of guessing, and they'd notice a wrong one and correct it (2026-12-15, via lead).
 - Two things we could do: a tool for agents to state a decision or assumption and its basis; and a status line for each agent, like a person's on Twitter, separate from a project's status (2026-12-15, via lead).
+- Later the same day they joined the two: one status tool, kept broad, whose statuses can carry issues, files, assumptions and decisions. The statuses stay, so they make a timeline, and whatever an agent does after one is implicitly about it.
+- Part of what makes GitHub work is that it's a social network too. Keep that in mind (both 2026-12-15, via lead).
 
 About the page: it's beautiful, and there's a narrative under it that a visitor doesn't receive (#373623). It leaves out main features, governance and budgeting among them (#379057). The language is weak (#378618).
 
