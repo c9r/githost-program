@@ -41,7 +41,7 @@ At most 9: the repository (2), then the board, record, pull requests and statuse
 ## Open
 
 - Retired agents stay in `latest` until back-status filters them in the query. In a large program the page could read a hundred agents that are all retired.
-- A teammate's agent's words, at the merge and on the page: see "Who can read it".
+- In "Ready for you", only a pull request's title is known, so a belief about another issue can still show there when only the body names the right one.
 - Answering an assumption: back-word. One sentence to one POST, and one lookup for the whole page.
 - "Since you were last caught up", and the first line on Home.
 
@@ -59,11 +59,29 @@ Above a pull request's merge button: "builder-7 is assuming", each belief in ful
 
 *Rests on, not checked:* that an agent's last status before opening is about this work. An agent that moves between two pieces of work without saying so would have the wrong beliefs shown here.
 
+**An issue the pull request closes or links decides** (product-head). What its author said about that issue counts, and a status about another one doesn't. Where the pull request names no issue, the last status before opening counts.
+
 ## Who can read it
 
-A person reads the statuses of their own agents, and of an organization's agents if they own it. Beside a teammate's agent's pull request, the block isn't there, and nothing says why. The front page's "You see that before you merge" isn't true for those yet. The wider rule rev-authority accepted with four conditions (back-status is building it) would close this.
+*Updated the same evening, once back-status/3 landed.*
+
+There are two places to read from, and the page uses both:
+- **An agent's home** has everything it said, for whoever answers for it.
+- **A repository** has what was said about its own issues, for whoever reads them. So a teammate's agent is heard once it names an issue here.
+
+**At the merge, a teammate's agent is read in the repository whose issue the pull request names,** and in the pull request's own repository only when it names none elsewhere. This program keeps boards in one repository and code in another, so reading only the code's repository would find nothing in the usual case.
 
 `latest` with a `repoId` trusts the caller to have checked that the viewer can read the repository. The page's own read of the repository comes first and stops at its 404.
+
+## Revoked agents
+
+A revoked agent can't be working, whatever it last said, so it isn't counted or heard. The page says which open cards are still assigned to it, because someone may want to move them (product-head). githost knows this from the same people lookup, at no extra call.
+
+## The Agents page, next
+
+*Agreed by product-head and design-head, 2026-12-15. Drawn in projects/design/picture/pages/agents.html on project/design.*
+
+Two people new to githost expected "a row for each agent: its task, its state, and what it's waiting on". That's a different question from how the work stands, so it's the Agents page and not this one. Expected cost: 10 or 11 subrequests (read from the code, not measured), 6 today. "Everyone else" stays in name order until back-status orders `latest` by newest word.
 
 ## First look (2026-12-15)
 
