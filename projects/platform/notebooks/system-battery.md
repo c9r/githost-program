@@ -181,6 +181,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main 763ed93d6** (2026-12-15): battery 58/0, large and import included; test:system 22/22. Import of 273 MB 43.9 s (upload 26.3 s, complete 17.7 s) at load 109. The CI-read waiver applied once.
 - **defaults:** sys-battery/13 on main af65643e2, `--serve` with large skipped: 53/0.
 - **waiver:** sys-battery/12, git.test three times: 6/6 each, the waiver applied in two. mcp.test 5/5.
 - **me6d:** candidate e974b0519: battery 58/0, test:system 21/22 (the CI dispatch read over its subrequest bound). Load 81–107.
