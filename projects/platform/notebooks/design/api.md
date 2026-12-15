@@ -192,15 +192,27 @@ The gh suite will tell whether any of these matters.
   - the Tenant's `bulkAccess`, tried once more if it fails. A second failure is a 502 naming the
     repository, never a 2xx for a repository its writers can't push to.
   - The bound is 4.
-- **`/acceptance/repos/<name>/log`:** being moved to repo's streamed `acceptanceLog` (plat-d1's
-  log-stream-1): one call at any size, the agents named from ref_log's own `login`. The paging
-  and the `namedByIds` batch go, and no log is ever capped.
-- **serve:system** applies every D1's migrations before "ready" (`scripts/d1-migrations.ts`,
-  recorded in `d1_migrations` as the directory's schema guard counts them), and gives each Worker
-  `PUBLIC_ORIGIN` = the port served. Without the first, every directory write refused
-  "upgrading" and the battery failed 12 of 13 from its first request.
-- **Not yet:** REST v3 and GraphQL routes over `@githost/rest`, `/api/*`, Link/ETag/rate-limit
-  headers.
+- **`/acceptance/repos/<name>/log`:** streams repo's `GET /log?format=acceptance` through, in 2
+  calls at any length. repo names each update's agent, the holder's `acceptance-agents/<name>`
+  bare. Acceptance repositories are ordinary `acceptance/<name>`, at `/acceptance/<name>.git`;
+  git no longer takes a flat path.
+- **serve:system** applies every D1's migrations before "ready", and gives each Worker
+  `PUBLIC_ORIGIN` = the port served.
+- **REST v3 (rest-v3-1):** `/api/v3/users/:u` (and `/repos`), `/user/repos`, `/user/orgs`,
+  `/orgs/:org` (and `/repos`, `/members`, `/teams`), `/repos/:owner/:repo`, and
+  `POST /repos/:owner/:repo/pulls`.
+  - Each is one `@githost/rest` function on the caller's seal; anonymous callers are charged to their
+    address.
+  - api adds only `?cursor=&per_page=`, with `page` past 1 refused because every list is keyset.
+    It also adds `Link rel="next"`, ETag and 304 from Repo.View's version, 301 for an old name,
+    and X-GitHub-Media-Type.
+  - Each bound is the caller's 3 plus rest's BOUNDS, and routes.test.ts checks the two agree.
+  - Deps gained `collab`: the Repo objects for issues and pulls.
+- **Decided:** the gateway's legacy `/api/*` (legacyRole) is not ported, since web calls the typed
+  clients (architect, 2026-12-14).
+- **Not yet:** `/repositories/:id` (the 301's target), X-RateLimit headers, a fork's head on POST
+  pulls, @mentions on writes, the rest of v3 (issues, comments, reviews, contents, git data),
+  and GraphQL.
 
 ## Reads web asked for, and whose they are (plat-web's list, 2026-12-14)
 
