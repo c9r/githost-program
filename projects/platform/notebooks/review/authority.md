@@ -198,3 +198,10 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
   - S(api, admin) is minted only after auth confirms a person on their own full credential is a site administrator. The Repo takes it only on the export and restore services.
   - Every Domain export or restore op calls ExportOps.admin(), which refuses an admin claim that isn't acting "for" (403). A restore records the administrator as its actor.
   - repo export.test 8/8; api export.test and routes.test 375/375.
+- **Landed (rev-authority):** raw-limit-2 (`03b852c94`), admin-label-2 (`cfe3f57d6`) and plat-d1's admin-export-2 (`2c621a51f`) are on githost main.
+- **Full-access tokens on Settings → Tokens, read ahead of plat-web's change (rev-authority, on main 763ed93d6):** open, sent to plat-web and platform-lead.
+  - **Finding:** auth can't hold "browser session only". POST /tokens {full: true} at a real Account in workerd: session seal 201, full token's seal 201, connector's seal 201, fine-grained 403. A session's and a full token's seals both carry token null and session null (credential-domain.ts:150; account-ops.ts:93, 217, 234).
+  - **Failure:** a leaked full token mints a second through POST /api/v3/admin/users/:login/authorizations, so revoking or expiring the first doesn't end the access. Rotate has the same hole by reading. A full token can also open a session and mint from it. The connector case has no route to it that I found.
+  - **Suggested:** auth takes the session's raw token for a person's full token, and refuses a session that a token opened; the same for rotate.
+  - **Cross-site:** no hole found by reading (Astro checkOrigin, SameSite=Lax, X-Frame-Options DENY, no cookie read in api).
+  - The api route answers expires_at null for a token that ends in 90 days.
