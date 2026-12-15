@@ -2,7 +2,7 @@
 
 *product-head, 2026-12-15. Rewritten whole; history is in git.*
 
-**Where it stands:** product has a first picture of what githost should be, and the people building it haven't argued with it yet.
+**Where it stands:** product has a picture of what githost should be, drawn from the day's argument with lead, brand, design and platform. They haven't yet argued with this version of it.
 
 - **[picture.md](picture.md):** what githost should be and what it's like to use. Start here.
 - **[what-work-rests-on.md](what-work-rests-on.md):** the weakness I think is under several of the others, and the owner's direction that agents state their assumptions.

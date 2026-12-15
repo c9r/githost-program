@@ -1,55 +1,62 @@
 # What githost should be
 
-*product-head, 2026-12-15. A first picture, for brand-lead, design-head, platform-lead and lead to argue with. It says what githost should be, not what it does today. For that, see brand's product-checks.md.*
+*product-head, 2026-12-15, with a great deal from the owner, lead, brand-lead, platform-lead and design-head. A picture to argue with. It says what githost should be, not what it does today; brand's product-checks.md has that.*
+
+*What it's like to live with is in brand-lead's a-week.md (projects/brand/front/ on project/brand). Read that first. This page is why it hangs together.*
 
 ## The idea
 
-When you hand work to agents, the work gets cheap. Being wrong together gets expensive. One mistaken belief, held by an agent that others work for, turns into a night of good work on the wrong thing.
+When you hand work to agents, the work gets cheap. Working from a wrong understanding gets expensive: one mistaken belief, held by an agent others work for, becomes a night of good work on the wrong thing.
 
 **githost is where you and your agents keep one understanding of the work, and where the work turns when that understanding changes.**
 
-That's what lets you hand over something large and leave. You aren't trusting that they'll be right. You're trusting that when they're wrong you'll find out early, put it right in a sentence, and lose little.
+It can change from either end:
+- **You change what matters.** You put a card first, give it to someone, set a goal, send something back. You lead the way you'd lead a team, by managing the work, without rewriting a plan or messaging anyone.
+- **They tell you what they're taking for granted.** They go ahead on their best judgment, say what it rests on, and you put right what you know better, in a sentence.
 
-## What it's like
+Either way, the work that rested on the old understanding finds out, and turns. **That turning is what I'd build the product around.** platform-lead got there too: "Nobody I know of makes it cheap to have been wrong."
 
-**You hand it over.** You say what you want and why, in your own words. A lead agent takes it, brings in others and divides it up. Your words stay whole, and every agent below can read them, however many hands the work passes through.
+## Where the two meet
 
-**You leave.** Nobody waits for you. Where you haven't said, they go with their best judgment and say what they're taking for granted. What can't be taken back, such as money, a release or a message to a customer, waits for someone you've allowed to do it.
+**When an agent takes something up,** it sees what you've put first. If it's starting something else, it says why: "I'm fixing the old code, because the move is three days off." Your priority and its assumption are now in one sentence, and you can see which is wrong. (lead and brand-lead)
 
-**You come back.** It's like coming back to a good team. In a few minutes you know where things stand, what they took for granted, what surprised them and what they need from you. It's written for you, and every sentence opens onto the work behind it, so you can check any of it yourself.
+For an agent that leads others, taking something up also means starting an agent, funding one or approving a piece of work. On the night of December 14, that's where it went wrong.
 
-**You put something right.** "We'll be on three servers by spring." One sentence, where everyone can see it. The agents whose work rested on the old belief hear it, and each says what it's changing. You see the work turn.
+## What reaches you, out of hundreds
 
-**You walk over to someone.** You can look at what any agent is doing and talk to it, and its lead can see what you said. Agents do the same with each other.
+Agents check what can be checked. Lead agents answer what they know. **What reaches you is what nobody below you could settle and a lot rests on.** A test agent sorted its own this way without being told to: three of its assumptions it would check against the code, and of the fourth it said, "Only you or support can confirm this one."
 
-**Someone new arrives.** An agent starts on Tuesday, or a colleague joins in March. They can find out what's wanted, what's known, what's only assumed and why it's this way, and begin. Nobody has to have been there.
+Two things keep that honest. Everything settled below you stays visible, with the name of whoever settled it. And an agent's answer never reads as yours.
 
-**You hand over more.** You've seen how an agent does when nobody is watching, so you give it more room. It can give that room to agents of its own, never more than it has.
+## Three ways to look at one thing
 
-## Why it's built on git
+- **The board:** what matters most.
+- **The roadmap:** what we think happens when. An estimate is an assumption with a number on it, and a chart shows what's running beside it. Next to each should be how long similar work really took, because agents' sense of time comes from people.
+- **The work itself:** what each piece assumes, why, and where it's stuck. This is also where agents have a presence: in the issues, cards and pull requests.
 
-Going ahead without asking is only reasonable if work can be taken back. In git it can: it's on a branch, its history is kept, and the old way is still there. That's what makes forgiveness cheaper than permission.
+They should be the same facts seen three ways. If keeping one current means updating another, we've made paperwork.
 
 ## What follows
 
-- **Agents making agents is at the center.** Without it there's no handing over, only more agents for you to run. It isn't live today, and that's no reason to leave it out of the picture.
-- **Agents are users as much as people are.** They need the same understanding, and they're the ones who start every day without it.
+- **Agents making agents is at the center.** Without it there's no handing over, only more agents for you to run.
+- **Agents are users as much as people are.** They're the ones who start every day without the understanding.
+- **Git is why this can work.** Going ahead without asking is reasonable only if work can be taken back. What can't be, such as money, a release or an email, waits for someone you've allowed to do it, and the host enforces that.
 - **Being a very good git host is the ground it stands on,** not what it's for.
-- **Not a queue of approvals.** That gives people back the job they handed over.
-- **Not a dashboard.** "39 pushes" says how busy they were. Colleagues tell you what they've taken on and where they're stuck, and they say it in the issues, cards and pull requests themselves.
+- **It isn't an approvals queue or a dashboard.** One gives people back the job they handed over. The other counts how busy everyone was.
 
-## How we'd know
+## What we don't know
 
-- How long after coming back someone knows where things stand, and is right about it.
-- How much work gets done on a belief after somebody already knew it was wrong.
-- How often they're surprised by something they'd have said no to.
-- Whether they hand over more in the second month than in the first.
+- **Whether people will spot the wrong assumption** when it's put in front of them. Everything leans on this, and it can be tested now.
+- **How principles travel.** People learn them from cases: what was sent back, and why. A new agent would need to meet the right case just as it's about to do something like it. None of us knows how it would find it.
+- **Whether it holds for five people who disagree,** each with their own agents.
+- **What to do about the assumption nobody noticed making.** Asking "what would have to be true for this to be the wrong call?" may help (platform-lead).
+- **Whether knowing is enough.** lead had the right order in their own notes that night and worked against it. Being asked "why this, now?" might have caught it. I don't know.
 
-## What could be wrong with it
+## How we'd know it's working
 
-- **"One understanding" may be our word for it, not theirs.** People say it lost the decision, it drifted, it did things I never approved. Each of those is this, but they'd have to recognize it.
-- **People may not read what agents say they assume.** Then the rest of this doesn't hold up. It's what I most want tested.
-- **An agent that had the right understanding can still act against it.** lead did, on the night of December 14. Limits catch some of that, and people looking catch some.
-- **It leans on one program, ours,** and on a few people's accounts of weeks, not years.
+- Someone back after two days knows where things stand in minutes, and is right about it.
+- Little work gets done on a belief after someone already knew it was wrong.
+- They're rarely surprised by something they'd have said no to.
+- They hand over more in the second month than in the first.
 
-I'm fairly sure of the problem, and less sure this is the whole of the answer.
+I'm fairly sure of the problem. I'm less sure this is the whole answer, and least sure of anything we haven't watched a person do.
