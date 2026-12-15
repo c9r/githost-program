@@ -51,7 +51,10 @@ try {
   const ownerFile = join(I.root, "secrets/owner-token");
   const o = await api<Account>("GET", `/api/admin/accounts/${owner}`, undefined, { ok: [200, 404] });
   if (o.status === 404) {
-    const t = (await api<{ token: string }>("POST", "/api/principals", { name: owner, kind: "human", admin: true })).json.token;
+    // A person's kind is "user" in githost since 15064cff, "human" before it: try the new name first.
+    let made = await api<{ token: string }>("POST", "/api/principals", { name: owner, kind: "user", admin: true }, { ok: [200, 201, 400] });
+    if (made.status === 400) made = await api<{ token: string }>("POST", "/api/principals", { name: owner, kind: "human", admin: true });
+    const t = made.json.token;
     writeFileSync(ownerFile, `${t}\n`, { mode: 0o600 });
     say(`${owner}: made, a site administrator; their token is in ${ownerFile} (sign in with it, then link a provider)`);
   } else {

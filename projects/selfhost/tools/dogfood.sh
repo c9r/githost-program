@@ -26,6 +26,7 @@
 #        Run ROOT's dogfood as a macOS LaunchAgent: up at login, restarted if it stops. A master
 #        needs this; a view doesn't. Upgrades: service stop, start ROOT TAG SHA --install-only, service start.
 #   sh ROOT/tools/dogfood.sh tools SHA
+#   sh ROOT/tools/dogfood.sh signin       which providers sign-in offers, from ~/.config/githost/secrets/githost-auth.dev.env
 #        Take these tools from the program repository at commit SHA (full 40 hex). A start says when
 #        program main's differ from ROOT's, with this line; it's yours to run, as a release is.
 #
@@ -57,6 +58,26 @@ release_script() { for x in ts mjs; do [ -f "$R/release/scripts/$1.$x" ] && { ec
 # first start, so later starts from ROOT's copy check it too.
 area_of() { # DIR: the agents' area DIR is inside, or nothing
   case "$1/" in */runs/*/agents/*) echo "${1%%/runs/*}" ;; */agents/*) echo "${1%%/agents/*}" ;; esac
+}
+# Sign-in with real providers: the owner's Dev OAuth apps, in the auth Worker's dev env file
+# (~/.config/githost/secrets/githost-auth.dev.env, the same folder the deploy reads; VizMode's
+# layout). DOGFOOD_SECRETS_DIR overrides the folder. Values are read here and handed to the
+# serve; they're never printed or written anywhere else.
+signin_file() { echo "${DOGFOOD_SECRETS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/githost/secrets}/githost-auth.dev.env"; }
+envval() { # FILE KEY: KEY's value from an env file (KEY=value, optional quotes), not sourced
+  sed -n "s/^[[:space:]]*$2[[:space:]]*=[[:space:]]*//p" "$1" 2>/dev/null | tail -1 | sed 's/[[:space:]]*$//; s/^"\(.*\)"$/\1/; s/^'"'"'\(.*\)'"'"'$/\1/'
+}
+signin_on() { # ROOT: prints the providers that are on; fails naming what's missing for half a pair
+  F=$(signin_file); [ -f "$F" ] || return 0
+  on=
+  for P in GITHUB GOOGLE; do
+    i=$(envval "$F" "${P}_CLIENT_ID"); s=$(envval "$F" "${P}_CLIENT_SECRET")
+    if [ -n "$i" ] && [ -n "$s" ]; then on="$on $(echo "$P" | tr 'A-Z' 'a-z')"
+    elif [ -n "$i" ]; then echo "dogfood: sign-in: ${P}_CLIENT_SECRET is missing or empty in $F, and ${P}_CLIENT_ID is set. Set both, or neither to turn it off." >&2; return 1
+    elif [ -n "$s" ]; then echo "dogfood: sign-in: ${P}_CLIENT_ID is missing or empty in $F, and ${P}_CLIENT_SECRET is set. Set both, or neither to turn it off." >&2; return 1
+    fi
+  done
+  echo "$on"
 }
 refuse_inside() { # ROOT AREA: checked as given and once resolved (symlinks)
   [ -n "$2" ] || return 0
@@ -277,16 +298,18 @@ start)
   ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
   curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "something already answers on 127.0.0.1:$PORT: is dogfood running in another terminal?"
 
-  # Serve in the background of this shell; everything it starts goes when we stop it.
+  # Serve in a process group of its own, so stopping it stops everything it started (workerd,
+  # the git server, the containers) and nothing outlives this script holding ports. The group's
+  # id is the serve's pid; dogfood: serve pid N in the log lets a test check the group is gone.
   SERVE= LOOP=
   stop() { # STATUS
     trap - INT TERM HUP EXIT
     say "stopping"
     [ -z "$LOOP" ] || kill "$LOOP" 2>/dev/null || true
-    if [ -n "$SERVE" ] && kill -0 "$SERVE" 2>/dev/null; then
-      kill -TERM "$SERVE" 2>/dev/null || true
-      for _ in $(seq 1 30); do kill -0 "$SERVE" 2>/dev/null || break; sleep 1; done
-      kill -0 "$SERVE" 2>/dev/null && { say "serve didn't stop in 30 s; killing it"; kill -KILL "$SERVE" 2>/dev/null || true; }
+    if [ -n "$SERVE" ] && kill -0 -"$SERVE" 2>/dev/null; then
+      kill -TERM -"$SERVE" 2>/dev/null || true
+      for _ in $(seq 1 30); do kill -0 -"$SERVE" 2>/dev/null || break; sleep 1; done
+      kill -0 -"$SERVE" 2>/dev/null && { say "serve didn't stop in 30 s; killing it and everything it started"; kill -KILL -"$SERVE" 2>/dev/null || true; }
     fi
     wait 2>/dev/null || true
     say "stopped; nothing left running"
@@ -294,16 +317,35 @@ start)
   }
   trap 'stop 130' INT; trap 'stop 143' TERM; trap 'stop 129' HUP; trap 'stop $?' EXIT
   SERVE_SCRIPT=$(release_script serve) || exit 1
+  signin_on "$R" >/dev/null || exit 1; ON=$(signin_on "$R")
+  [ -z "$ON" ] || say "sign-in with:$ON (Dev apps, from $(signin_file))"
+  set -m # the next background job leads its own process group
   (
     cd "$R/release"
-    export PORT GITHOST_STATE_DIR="$R/state"
+    # Sign-in callbacks are built from PUBLIC_ORIGIN. The owner's Dev OAuth apps (GitHub, Google)
+    # register http://localhost:7800/signin/{github,google}/callback: localhost rather than
+    # 127.0.0.1, which Google may refuse. dogfood.env can set PUBLIC_ORIGIN for another port.
+    PUBLIC_ORIGIN=${PUBLIC_ORIGIN:-http://localhost:$PORT}
+    export PORT PUBLIC_ORIGIN GITHOST_STATE_DIR="$R/state"
     ACCEPTANCE_TOKEN="$(cat "$R/secrets/acceptance-token")"; AUTH_SECRET="$(cat "$R/secrets/auth-secret")"
     export ACCEPTANCE_TOKEN AUTH_SECRET
+    # The auth Worker's names (VizMode's) onto the ones this release's gateway reads (AUTH_*).
+    F=$(signin_file)
+    case " $ON " in *" github "*)
+      AUTH_GITHUB_CLIENT_ID=$(envval "$F" GITHUB_CLIENT_ID); AUTH_GITHUB_CLIENT_SECRET=$(envval "$F" GITHUB_CLIENT_SECRET)
+      export AUTH_GITHUB_CLIENT_ID AUTH_GITHUB_CLIENT_SECRET ;;
+    esac
+    case " $ON " in *" google "*)
+      AUTH_GOOGLE_CLIENT_ID=$(envval "$F" GOOGLE_CLIENT_ID); AUTH_GOOGLE_CLIENT_SECRET=$(envval "$F" GOOGLE_CLIENT_SECRET)
+      export AUTH_GOOGLE_CLIENT_ID AUTH_GOOGLE_CLIENT_SECRET ;;
+    esac
     exec node "$SERVE_SCRIPT"
   ) &
   SERVE=$!
+  set +m
+  say "serve pid $SERVE"
   until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null; do
-    kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped before it was ready (its log is above)"; }
+    kill -0 "$SERVE" 2>/dev/null || { die "githost stopped before it was ready (its log is above)"; }
     sleep 2
   done
   # The record, you and the mirror: made the first time, checked every time (dogfood-setup.ts).
@@ -313,13 +355,13 @@ start)
   if [ -s "$R/secrets/owner-token" ] && command -v pbcopy >/dev/null && pbcopy < "$R/secrets/owner-token" 2>/dev/null; then where="on your clipboard (also $where)"; fi
   echo
   say "serving githost ${TAG:-} ($SHA) from $R/release, dogfood's own copy at that commit${CHECKOUT:+: your edits in $CHECKOUT do not change what runs}."
-  say "ready: http://127.0.0.1:$PORT/githost/program, sign in as $OWNER_LOGIN with your token, $where."
+  say "ready: ${PUBLIC_ORIGIN:-http://localhost:$PORT}/githost/program, sign in as $OWNER_LOGIN with your token, $where. (Use this host in the browser: sign-in returns to it.)"
   if [ "${MIRROR:-in}" = out ]; then say "this githost is the record's master; every minute it mirrors out to ${MIRROR_ORIGIN:-${RECORD_ORIGIN:-7711}}."
   else say "the mirror follows ${RECORD_ORIGIN:-7711} every minute."; fi
   [ "${DOGFOOD_SERVICE:-0}" = 1 ] && say "running as a service: sh $R/tools/dogfood.sh service stop stops it" || say "Ctrl-C stops everything."
   echo
   while :; do
-    kill -0 "$SERVE" 2>/dev/null || { SERVE=; die "githost stopped (its log is above)"; }
+    kill -0 "$SERVE" 2>/dev/null || { die "githost stopped (its log is above)"; }
     mirror "$R" || true
     # Backups on a schedule: every BACKUP_HOURS (dogfood.env; 24 while this is the master, else off).
     . "$R/dogfood.env"; H=${BACKUP_HOURS:-}; [ -n "$H" ] || { [ "${MIRROR:-in}" = out ] && H=24 || H=0; }
@@ -424,5 +466,13 @@ tools)
   fi
   say "tools now at $T_SHA; a running dogfood takes them at its next start (Ctrl-C, then start)"
   ;;
-*) sed -n '2,35p' "$0"; exit 2 ;;
+signin)
+  # Which providers the dogfood's sign-in will offer, from the auth Worker's dev env file, without
+  # starting anything or printing a value. Exits 1 naming what's missing for half a pair.
+  F=$(signin_file)
+  [ -f "$F" ] || { say "sign-in: no $F, so tokens only (no GitHub or Google sign-in)"; exit 0; }
+  ON=$(signin_on "") || exit 1
+  [ -n "$ON" ] && say "sign-in with:$ON, from $F; register the callbacks at http://localhost:${DOGFOOD_PORT:-7800}/signin/<provider>/callback" || say "sign-in: $F has no complete provider (GITHUB_ or GOOGLE_CLIENT_ID and _SECRET), so tokens only"
+  ;;
+*) sed -n '2,36p' "$0"; exit 2 ;;
 esac

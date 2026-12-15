@@ -229,3 +229,30 @@ The program's record moves from 7711 (agent-programs' daemon) to a githost as ma
 **Tested** by dogfood-cutover.test.sh, 21/21 on v0.7.20, against a bare repository standing in for 7711. The run that found a bug: `master` used the shell variables FROM and TO, which a mirror pass also sets, so the flip wrote a URL into MIRROR. They're renamed now.
 
 **Not tested:** loading the LaunchAgent for real. The test renders and lints it, and a test mustn't install a service on this machine. The owner's first `service start` is its first run.
+
+## 2026-12-14 (selfhost-lead): dogfood on scoped agents (githost 9a7cfa98)
+
+Platform's scoped agents (phase 1) makes an owned agent's login `owner/name`: `POST /api/v3/user/agents` always scopes. Agents made before keep their bare logins and tokens. Run against 9a7cfa98 (not yet in a release, so cloned from a local checkout through DOGFOOD_ORIGIN), dogfood needed three fixes:
+- **Mint and join use the login githost answers with.** That's `githost/w1` where agents are scoped, the bare name before. Paths encode it as one segment. Renew and revoke look up `githost/<name>` first, then the bare name. Join accepts either for its worker, and the folder stays the bare name.
+- **Setup makes the owner with kind "user".** A person's kind is "user" since 15064cff, and "human" is refused with 400. Setup falls back to "human" for older releases.
+- **Stored git credentials are percent-encoded.** A token ends with its agent's login, so `githost/w1`'s token holds a `/`, which ended the user part of `http://name:token@host` in git's credential store: "could not read Password". Fixed in join and in enroll (dogfood-lib). I told plat-retire, and phase 2's token format is URL-safe as a tested property (`gh<k>_<43 base64url>.<id>`).
+
+Results on 9a7cfa98: mint test 24/24. Cutover test 20 of 21: the one failure expected the push's actor to be `w1`, and githost rightly says `githost/w1`. The check now accepts either.
+
+Enroll stays on bare names until phase 2 (2–3 days). Its cutover renames lead and its workers to `githost/<name>`, makes `mirror` an ownerless instance agent, and reissues tokens. The record then moves to master right after, so agents' credentials change once (issues/program-record-on-githost.md).
+
+## The serve stops as a group (selfhost-lead, 2026-12-14)
+
+The machine's loopback ports ran out today: serves whose children outlived the command that started them, across several agents. dogfood.sh used to stop only the serve's own pid, with TERM and then KILL after 30 s. On the KILL path, workerd and the rest were left running. It now starts the serve with `set -m`, so the serve leads a process group of its own, and stop signals the whole group (TERM, then KILL after 30 s). It also keeps the serve's pid while waiting, so a serve that died on its own still has its group stopped. It logs `dogfood: serve pid N` so tests can check that group.
+
+Why not walk the process tree: in the agents' sandbox, `pgrep` and `ps` can't list processes, but signaling a group works. A separate group also means killing dogfood.sh's group alone no longer reaches the serve. So every test now has a `reap` on exit that stops dogfood.sh's group and every serve group named in its logs, and the Ctrl-C checks fail if the serve's group outlives dogfood. Cutover test on v0.7.20: 21/21, serve group gone after stop.
+
+## PUBLIC_ORIGIN is http://localhost:PORT (selfhost-lead, 2026-12-15)
+
+The owner registered Dev OAuth apps for GitHub and Google with callbacks at `http://localhost:7800/signin/{github,google}/callback`. They use localhost because Google may refuse 127.0.0.1. Callbacks are built from PUBLIC_ORIGIN, so dogfood.sh now serves with `PUBLIC_ORIGIN=http://localhost:$PORT` (override it in dogfood.env for another port), and its ready line points the browser at localhost. Sign-in's state cookie is set on the host the browser used, so the browser has to use the same host the callback returns to.
+
+Git and the REST API aren't host-checked, so agents' remotes and DOGFOOD_URL stay on 127.0.0.1. **MCP is host-checked**: apps/gateway/src/mcp/mcp.ts refuses a Host other than PUBLIC_ORIGIN's ("wrong host", its DNS-rebinding guard). So an MCP client pointed at the dogfood must use `http://localhost:7800/mcp`, not 127.0.0.1.
+
+## Sign-in from the owner's secrets folder (selfhost-lead, 2026-12-14)
+
+The dogfood now reads GitHub and Google sign-in from `githost-auth.dev.env` in the owner's secrets folder (`~/.config/githost/secrets/`, VizMode's layout; `DOGFOOD_SECRETS_DIR` overrides it). It parses `KEY=value` lines and doesn't source the file, and it never prints a value. A provider is on when both its `*_CLIENT_ID` and `*_CLIENT_SECRET` are set. Half a pair stops `start` with the missing key named, because it's always a mistake. A missing file means tokens only. Until the Worker split, the serve maps the file's names onto what main's gateway reads (`AUTH_GITHUB_CLIENT_ID` and so on). At the split, auth reads VizMode's names itself and the mapping goes. `dogfood.sh signin` reports what start would turn on. I tested it on fake files only: no file, half a pair, both providers, an empty value, and quoting.
