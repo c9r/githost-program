@@ -211,3 +211,25 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - the tree port (revoke, retire, restore, creator, children), through endAccount;
   - rerun the battery on serve:system when D1 migrations land;
   - plan and billing.
+
+## 2026-12-14, later (plat-retire)
+
+- **Writer refused under the acceptance holder (fixed, auth-holder-owner-1).**
+  - The cause: an acceptance agent's chain is [holder], its creator, and repo's can() takes an agent's role as the lowest over the agent and each chain link. The holder had no standing in ownerless org 1, so every agent's role was none, and a private repo reads as 404 ("repository not found").
+  - The grants themselves were right. Granting the holder on each repo wouldn't fit either: api allows up to 100 grants and repo's bulkAccess caps at 100.
+  - The fix: auth constructs org 1 with the holder as its first owner.
+  - Verified on serve:system: writer push OK, reader read OK, reader push 403, outsider 404, and the log names "w2".
+  - Lesson: whoever makes an agent becomes a link in its chain, and every link caps the agent's role.
+  - The same run found that repo's RepoService threw on every call under serve:system ("no RepoService in ctx.exports", from selfOf). plat-git fixed that, and the views homeOf noise, in reads-events-1.
+- **Tree, first piece (auth-tree-1):**
+  - What it does:
+    - revoke and restore;
+    - the tree aspect (TreeChild, and TreeState with its cascade cursor and backoff);
+    - PUT /agents/revoked, which marks the owner's listing;
+    - a revoked agent keeps its name.
+  - **Why the step costs 9:** the cascade step must fit the alarm's drain budget (maxSubrequests). It makes 1 listing call plus a page of 8.
+  - **Still to come:**
+    - the /retire saga (tokens, sessions, children rechained, repos transferred);
+    - PUT /creator;
+    - a front's claim on /retire and /revoke (plat-record's ask);
+    - a creator-scoped GET /agents.
