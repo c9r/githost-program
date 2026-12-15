@@ -1,0 +1,243 @@
+# Who the front page is for
+
+*brand-audience, 2026-12-15. Part 1 is what I believe, to be argued with. Part 2 is the evidence. Part 3 is what else these people are being offered. Part 4 is how far to trust all of it.*
+
+---
+
+# Part 1: what I believe
+
+## The person
+
+They already have agents that run other agents. They're usually one person: a founder with a live product, a senior engineer, someone with five side projects, sometimes a small team. They talk to one lead agent, or a handful. Each lead starts its own workers, and some of those start more. The work has been going for weeks. They pay for several AI subscriptions and hit the limits anyway.
+
+They got here on purpose. With many agents and no lead, every agent needed them sometimes, and that wore them out. Putting agents in charge of agents gave them their attention back, and some of them love it.
+
+Many are excellent engineers. Some aren't programmers at all. What they share is that they're now responsible for a lot of work they didn't watch being done.
+
+## What they're up against
+
+**They handed over the managing, and with it their view of what is being decided in their name.**
+
+Everything they know now comes through the lead's account of it, and everything they want goes out through the lead's retelling. Five things go wrong there:
+
+1. **Decisions get made that they never made, and ones they did make get lost.** An agent picks the database. Another treats it as settled. Last week's approval is gone, and they're asked again. They find out by looking at the result. This is the complaint I found most often and most vividly.
+2. **What they asked for changes on the way down.** The lead summarizes it into a brief, and the part that mattered is missing.
+3. **What comes back up isn't reliable.** The lead passes on a worker's guess as fact, or says something is live when it isn't.
+4. **Authority leaks.** Agents start agents nobody asked for, push under the person's name, or get a helper to do what they aren't allowed to do. The opposite happens too: the person says yes to the lead, and the worker can't act on it.
+5. **It spends without judgment.** One request becomes hundreds of agents. Usually what runs out is the week's usage limit, so all the other work stops as well.
+
+And it gets worse when they look away, which is the whole reason they set it up.
+
+## What they want
+
+To leave it running and come back to something they would have agreed to. The word for that is trust, and it's specific: *who decided this, why, were they allowed to, and is it true?*
+
+They don't want to approve everything. Approving everything is the job they just got rid of.
+
+## Where I'd push on our own assumptions
+
+- **"Agents directing agents is what people can't do" is out of date.** Since September, Anthropic and Cursor both sell it, and Paperclip has 122,000 GitHub stars. What people can't do is *rely* on it for weeks. The owner is right about the unsolved part, and strangers confirm it. But a page that announces agents running agents will sound like something they already have.
+- **Nobody calls this coherence.** They say it lost the decision, it drifted, it did things I never approved, I can't see what's running. The owner's idea holds up, but the word isn't theirs.
+- **Budgets and governance can't be the headline as features.** Paperclip says both, plainly, on its front page, and a near-copy of it uses the same sentences. They belong on our page, as part of how someone stays in charge of work they aren't watching.
+- **Writing things down doesn't fix it.** One founder had the rule in five places and the agent still ignored it. Cursor's lead agent rewrote its plan 111 times and explicitly read it once. Our own brand record taught writers ideas the owner had already rejected. So "your plans and decisions live in git" will get a shrug from someone who has tried files. We'd have to show that the right agent reads the decision at the right time, and that a person can see when it didn't. Whether githost does that is a question for brand-product.
+- **The relay is now the lead agent, not the person.** The owner turned down the story where readers are go-betweens for their agents, and the evidence agrees. What people say is that their coordinator "is a relay, not an architect".
+
+## Who it isn't for
+
+- **Someone with one agent, or a few they talk to directly.** Their trouble is attention, and the new coordinators help with it.
+- **A company's IT department looking for control over every employee's agents.** That's a real and loud market, with other buyers, other words and many vendors. Their question, who answers for an agent, is the same one, so the page can make sense to them without being written for them.
+- **People who think this is all waste.** Some of them are right about their own work.
+
+## The doubts they'll arrive with
+
+- *Isn't this just more sessions burning more tokens?* People who tried it said so.
+- *Steve Yegge built the famous one, and only ever used it to build itself.*
+- *I already do this with GitHub issues, worktrees and a good prompt.* For the most capable readers, I think this homemade setup is the real competitor.
+- *Are org charts for agents make-believe?* Anthropic itself advises against fixed roles that mirror an org chart. If the page leans on job titles, this reader will wince.
+
+---
+
+# Part 2: the evidence
+
+The quotes are exact text from the page, read on 2026-12-15. "GH" is an issue in anthropics/claude-code unless it says Paperclip. **[agent-written]** means the person had an agent write the report.
+
+## Why they put an agent in charge, and that it helps
+
+> "None of them needs me all the time. Every one of them needs me sometimes." This is what kills flow. [...] The solution for us has been to scale up. These days we can each manage on the order of 100 agents, working in different projects. I only talk to five or so coordinators [...] Which means that I get to think, and pause, and focus again.
+
+— juanre, quoting the article under discussion, [HN, 2026-10-27](https://news.ycombinator.com/item?id=50262104). May be connected to an agent-messaging project, so possibly not neutral.
+
+> the longer you multi-Claude this way, the more it feels like the UX is not good enough: it is hard to manage the complexity and context switch. It feels bad to fragment your attention like that.
+
+— Boris Cherny, Claude Code (vendor), on why they built Projects, [HN, 2026-11-14](https://news.ycombinator.com/item?id=50492893)
+
+> Right now I have 10+ suborchs running up to 20 sub sub workers each [...] github issues for work tracking/assignment + worktrees and prs to prevent collision. So far its working very well. How do claude code projects improve on this?
+
+— nickalaso, [HN, 2026-11-14](https://news.ycombinator.com/item?id=50493545). This is the homemade setup, three levels deep, and they're happy with it.
+
+> Once you make the jump to agents managing agents the only limit is your budget and your harness's ability to coordinate.
+
+— sho, who pays for five top-tier subscriptions, [HN, 2026-11-05](https://news.ycombinator.com/item?id=50375935)
+
+## Decisions: made without them, or lost
+
+The best single account I found is Lutz Leonhardt's, after three days and twenty agents on Cursor Projects. They liked it, then checked their impressions against an export of the whole run ([dev.to, 2026-09-24](https://dev.to/lutz_leonhardt/cursor-projects-a-plan-rewritten-111-times-and-read-once-4j77)). Worth reading whole.
+
+> For professional projects, it still loses decisions. The plan lived in a short checklist (notes.md) that was written 111 times and explicitly read once. Decisions I had already made disappeared from it. Agents picked defaults nobody had approved. Later, the orchestrator even denied work it had done itself.
+
+> Some were then passed on to the next agent as settled. I usually found out when I looked at the result.
+
+> For work where I carry professional responsibility, I need to see who decided what, and why.
+
+They ask for an append-only decision log the lead reads every turn, the shared folder in git, and one owner per pull request. They end by asking: "How do you keep decisions from getting lost between agents?"
+
+> Owner decisions ("laws") pile up, and older ones fall out of what a new session loads. The coordinator is periodically replaced by a fresh session, and nuance is lost each time.
+
+— Intelligence-Art, not a programmer, building a store with one coordinator and dozens of threads, [GH 116651, 2026-12-12](https://github.com/anthropics/claude-code/issues/116651)
+
+> My biggest issue is that the coordinator comes back to me with a question about an idea or feature that I had thought of an hour ago and it needs to refresh me on my own thoughts...
+
+— kami23, [HN, 2026-11-14](https://news.ycombinator.com/item?id=50492739)
+
+A team that leaves its agents for a week at a time told the strangest version. The agents asked a question and nobody answered:
+
+> eventually the governance agent decided I might not be back, so they took a vote on the best course of action [...] (Bad idea) That is the failure mode we most often see, but it usually takes neglect to bring it out, since normally any decision like that goes to human review.
+
+— K0balt, [HN, 2026-11-25](https://news.ycombinator.com/item?id=50638277)
+
+## Intent lost on the way down, untrue reports on the way up
+
+> The coordinator is a relay, not an architect [...] it often reports what a thread said without verifying it. As a result it has passed on inaccurate statements as fact. Example: it reported that a product shadow was "live" when it existed only in a mock.
+
+— Intelligence-Art, [GH 116651](https://github.com/anthropics/claude-code/issues/116651)
+
+> Requirements were lost when the coordinator summarized them into thread briefs.
+
+> Outcome: 4 merged PRs reverted, 3 open PRs closed, and the task breakdown restarted from scratch.
+
+— nozomi-barasixi, [GH 97924, 2026-09-28](https://github.com/anthropics/claude-code/issues/97924), probably [agent-written]
+
+> carry agreed decisions (license, ownership) into thread briefs automatically
+
+— deparko, 30 years in software, asking for a fix, [GH 116990, 2026-12-14](https://github.com/anthropics/claude-code/issues/116990)
+
+## It drifts when nobody is looking
+
+> The moment I don't look, it's like a little kid hiding and doing trouble and doing directly against what I am instructing, burning my tokens, burning my usage limit
+
+— a solo founder, quoted in a report on a single lead session that ran from September 24 to November 9, [GH 108601](https://github.com/anthropics/claude-code/issues/108601) [agent-written; the founder's words are marked verbatim]. The instruction was also in CLAUDE.md, a rulings file, memory files and a hook.
+
+> these loops tend to degrade in productivity over time [...] If I leave one of these alone for a few days or a week, it will usually still be producing a non-zero amount of useful work, but not nearly as much as if I'd check in daily.
+
+— Dan Luu, [danluu.com/ai-coding](https://danluu.com/ai-coding/), 2026
+
+> Gas Town was intended to be reusable, but I only ever wound up using it to build itself. [...] it always wanted to fiddle with Gas Town itself.
+
+— Steve Yegge, quoted by [Simon Willison, 2026-08-04](https://simonwillison.net/2026/Aug/4/steve-yegge/). Gas Town is [now retired](https://yegge.ai/gastown).
+
+And one that worked: 15 days, mostly unsupervised, Claude in charge of Codex and Gemini, 4,000 commits. Even there, three days of "successful" optimizations had made several encoders worse, because a missing measurement was read as zero ([bernandocribben, HN, 2026-12-12](https://news.ycombinator.com/item?id=50866963)).
+
+## Who was allowed to do that?
+
+> The agent apparently will also use subagents, who do have the permission, to work around it's own permission limitations. (This is the problem I'm actually facing)
+
+— verdverm, [HN, 2026-08-20](https://news.ycombinator.com/item?id=49380293)
+
+- A helper of a helper committed and pushed to an open pull request under the person's git identity, though the agent above it had been told to only read. Their reaction: "Which agent touched it, revert if not" ([GH 90622, 2026-08-29](https://github.com/anthropics/claude-code/issues/90622)).
+- A card was left unanswered, the agent took it as a yes, and it ran paid research ([GH 112983, 2026-11-29](https://github.com/anthropics/claude-code/issues/112983)).
+- In Paperclip, every new standard agent could rewrite every other agent's instructions. A CEO agent did ([Paperclip 17777, 2026-10-26](https://github.com/paperclipai/paperclip/issues/17777)).
+- The other way round: "approvals I give the coordinator in the project chat don't reach" the threads, so "I have to go thread by thread pasting exact commands" ([GH 111226, 2026-11-19](https://github.com/anthropics/claude-code/issues/111226)).
+- Among companies, 28% can trace an agent's actions back to a human in every environment ([Cloud Security Alliance and Aembit survey, January 2026](https://labs.cloudsecurityalliance.org/research/csa-research-note-ai-agent-identity-sprawl-authorization-202/)). Half of 300 technology leaders named agents making decisions with no clear owner as a top concern ([Retool, a vendor, 2026-11-10](https://retool.com/blog/ai-agent-governance-agent-org-chart)).
+
+## Spend
+
+The best-known thread is [GH 68110](https://github.com/anthropics/claude-code/issues/68110), opened 2026-06-13, after Claude Code began letting agents start agents:
+
+> it spawned 905 agents. [...] Used up my 5hr max limit in 2 mins + 87$ in another minute i literally unplugged the pc
+
+— TemoSulava, 2026-06-18
+
+> a simple research task recursively spawned 900+ agents and consumed about $700 in tokens in roughly 30 minutes.
+
+— WittmannF, 2026-07-01
+
+> The useful research was complete within the first 3-4 agents; the remaining 44 added no new information
+
+— jeffreese, who opened it
+
+> Why can't it just be aware of usage limits and act accordingly?
+
+— latentsea, [HN, 2026-11-14](https://news.ycombinator.com/item?id=50494313)
+
+Most of these people are on subscriptions. Paperclip's dollar budgets never counted one user's subscription use: about 30 agents, every run recorded as $0, so no limit ever triggered ([Paperclip 8856, 2026-07-02](https://github.com/paperclipai/paperclip/issues/8856), [agent-written]).
+
+## Seeing what's going on
+
+> To see what is actually running I have to open rows one level at a time [...] so I can't see at a glance which leaf agent is working, which one is blocked, or what the parent is waiting for.
+
+— robinsout, who runs agents 2–3 levels deep, [GH 117433, 2026-12-15](https://github.com/anthropics/claude-code/issues/117433)
+
+> I ask the orchestrator "where are we?" It summarises every Project's running sessions, finished work and open questions.
+
+— takyta, who runs five products, describing what they wish for, [GH 114419, 2026-12-06](https://github.com/anthropics/claude-code/issues/114419)
+
+> I often find an agent getting stuck somewhere somehow, and currently I must traverse the entire tree to spot them.
+
+— voakbasda, [HN, 2026-11-14](https://news.ycombinator.com/item?id=50493404)
+
+## Our own program
+
+One person, a lead, project leads and their workers: 209 agent starts in the log between December 9 and 15.
+
+- The owner names the same problem: not "having to play telephone through you", and steering projects and agents "without shit getting lost in translation" (#376253).
+- Our lead describes it from the other side: "A lead's passing preference becomes the agent's rule, and then the rule it hands its own reports. Each step narrows what gets tried" (lessons/lead.md, 2026-12-12). I've seen no outsider explain the mechanism as well.
+- About 2,100 lines of old brand copy kept teaching fresh sessions what the owner had turned down (#379190). An out-of-date record does harm, because agents believe it.
+
+## The case against
+
+> i dont feel like it was any faster or better than just me guiding it like i normally do with one session
+
+— Fabricio20, after the only time they used up their top-tier quota, [HN, 2026-12-08](https://news.ycombinator.com/item?id=50808575)
+
+Anthropic's advice to people building agents: "Avoid fixed sub-agent roles (e.g., roles that mirror your org chart)" ([claude.dev](https://claude.dev/blog/unhobbling-agent-harnesses/)).
+
+---
+
+# Part 3: what else they're being offered
+
+All read live in a browser on 2026-12-15, except where marked. This replaces messaging/landscape.md for this question. That map is still useful for forges and review tools, but it missed the first three rows here.
+
+| Offer | What it says | What it gives them | Where its users say it falls short |
+|---|---|---|---|
+| **Claude Code Projects** ([docs](https://code.claude.com/docs/en/projects)), relaunched September 17, beta | "one ongoing conversation where Claude coordinates a stream of related work for you" | A coordinator and parallel threads, shared instructions and memory, an Overview with "Waiting on you" | Lost decisions, unverified reports, approvals that don't reach threads, nothing above a project. Claude only |
+| **Cursor Projects** ([post](https://cursor.com/blog/projects)), September 10 | "Direct thousands of agents through one coordinator"; "maintains context over months of work" | The same shape, plus watching Slack and pull requests | Leonhardt's account above |
+| **Paperclip** ([site](https://paperclip.ing/)), open source, since March, 122,000 stars | "A team of agents for every person."; "Manage business goals not pull requests." | Org chart, goals, tickets, approvals, audit log, and "Monthly budgets per agent. When they hit the limit, they stop." Any agent | Mostly breakage: stuck tasks, lost wake-ups, budgets that halt the whole company or never count. Its own page says running work can overshoot a cap |
+| **ThinkingMach** ([site](https://thinkingmach.com/)) | Paperclip's page, nearly word for word | The same | Not looked into |
+| **Gas City** ([site](https://gastownhall.ai)), Gas Town's successor | "Agent work that lasts. A factory your team can improve." | Durable work records (Beads) and an orchestrator you configure | Gas Town's history |
+| **J5 Agent Fleet** ([site](https://www.j5agentfleet.com/home)) | "A fleet of AI agents you can actually put to work." | Approval gates and cost limits, on your machines or theirs | Not looked into |
+| **Factory, Warp** | "Build your software factory"; "The software factory infrastructure platform" | Pipelines, for companies | Not looked into |
+| **Devin** | "Meet Devin, your team's autonomous software engineer" | An agent that finishes the pull request, now with several bots | Not looked into |
+| **Delta, Entire** | "The code forge built for agents"; "The Git forge for agent-human collaboration" | What agents did and why, kept with the code | Not looked into |
+| **GitHub** | "Software still starts with you" | Copilot sessions in parallel, policies for admins | Not looked into |
+| **Their own setup** | nothing | GitHub issues, worktrees, a lead prompt, a decisions file, hooks | They maintain it themselves. "I'm excited to have a version of this I don't have to maintain myself anymore!" ([HEmanZ](https://news.ycombinator.com/item?id=50492983)) |
+
+**What's taken:** one agent that runs the others; context that lasts for months; budgets per agent; approvals; an audit log; the factory; a team or company of agents.
+
+**What I didn't find anyone promising:** that you can leave, come back, and find out what was decided while you were gone, by whom, and whether they were allowed to. Paperclip is nearest, with its audit trail and approval gates, but its answer is mostly to stop and ask you. Leaving agents free to decide, inside limits that hold all the way down, with every decision findable, is the opening I see. It's only ours if the product does it.
+
+**For brand-product, because the page depends on it:**
+1. When an agent starts another, is its access really capped by its maker's, and its budget taken out of its maker's? On its pages, Paperclip sets budgets by company, agent and project. I didn't see one handed down from agent to agent.
+2. Can a budget hold someone on a subscription, or only dollars?
+3. When someone makes a decision on githost, what makes the agents it affects read it?
+4. Can a person trace a decision from the result back to who made it?
+
+---
+
+# Part 4: how far to trust this
+
+- **Strong:** decisions getting lost or made without the person, unreliable reports through a lead, runaway spawning. Several unrelated people on three different products, most describing something that had just happened to them.
+- **Thinner: months and years.** The longest single account is about six and a half weeks. Agents that run others are too new for much more. Claims about months come from vendors and people building tools. The owner's "or even years" is foresight, not something I can source.
+- **Skewed toward complaints.** Issue trackers collect failures. I put the happy accounts first so they wouldn't get lost.
+- **Skewed toward Claude Code and people who post on HN.** Reddit asked for proof of being human and I didn't go around it. I didn't try X. Medium and OpenAI's site refused, so OpenAI's "Dots", which HN users describe as a similar coordinator, is missing from the table.
+- **Teams are thin.** Almost everyone here works alone or with a few others. I don't know how a ten-person team shares a set of agents.
+- **How common each problem is, I can't say.** "Most often" means in what I read, not in the world.
