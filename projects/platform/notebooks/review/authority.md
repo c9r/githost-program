@@ -6,12 +6,42 @@ Scope: `apps/auth` (accounts, credentials, sessions, agents and their creator ch
 
 ## Status
 
-In progress: reading.
+In progress. Auth, claims and directory read; findings sent to plat-retire and plat-git. The web leaks are waiting on platform-lead to name their owner. The Tenant, reach and `can()` read is still running.
 
 ## What was read
 
+How the reading was done: four parallel read-only passes, one per sub-area, each told what harm to hunt for. Every finding below was then checked by rev-authority against the code before it was sent.
+
+- **Claims and the seal:** `packages/lib/src/claims.ts`, `claims-sign.ts`, `claims-cache.ts`; the route guards in auth (`route-guard.ts`, `routes.ts`), repo, api, mcp and engine; auth's `index.ts` split between service and public routes.
+- **auth:** `account/`, `credential/`, `session/`, `agents/`, `tree/`, `signin/` (OIDC), `oauth/` and `connector/`, `runner/`, `budget/`, `transcript/`, `billing/`, `service/`.
+- **The directory:** `packages/directory/src/*` and its migrations; its callers in `apps/repo/src/tenant/directory/`, `apps/web/src/lib/repo`, `apps/web/src/lib/search`, `packages/rest`.
+- **The Tenant and `can()`:** `apps/repo/src/tenant/` (reach, directory, routes, auth) and `apps/repo/src/repo/can.ts`, `mint.ts`.
+
 ## Findings
 
-Ranked by harm. Each one was sent to its owner, who decides the fix.
+Ranked by harm. Each one was sent to its owner, who decides the fix. Line numbers are at `5e343e3c0`.
+
+| # | Harm | Owner | Finding | Outcome |
+|---|---|---|---|---|
+| A1 | severe | plat-retire | Any fine-grained token mints its owner a full token with a year's expiry (`credential-domain.ts:145` postTokens never checks `principal.token`). The path is api `POST /api/v3/admin/users/<self>/authorizations`. A site administrator's narrow token does it for any user, i.e. impersonation. The minted token has `openedBy: null`, so revoking the leaked token doesn't end it. Delete and rotate tokens, agent creation (`agents-ops.ts:331`) and `account-service.ts:44` creatorOf (orgs, and users for an administrator) have the same gap. `putSiteAdmin` and `requireBiller` already refuse `token !== null`. | sent |
+| A2 | high | plat-retire | A person removed from an org keeps authority over the org agents they created. `chain.includes(principal.id)` is never checked against membership: `session-ops.ts:316,327`, `transcript-ops.ts:236`, `budget-ops.ts:353`, `tree-ops.ts:165`. They keep reading transcripts (the org's private content), starting sessions billed to the org, funding, and retiring or restoring. `agents-ops.ts:636` hard-codes `creatorLeft: false`. | sent |
+| T1 | high | plat-git | A repository list's cursor leaks a private repository's id and name. `directory-ops.ts:155-183` builds `next` from the last row *scanned* (SQL doesn't filter rank); at MAX_SCAN on an org with 2000 or more private repositories, a signed-out `GET /orgs/:org/repos` gets `name.asc.<id>.<private-name>`, base64'd only. | sent |
+| W1 | high | (owner asked) | An old name of a private repository 301s a stranger to its new name and owner. `apps/web/src/lib/repo/read.ts:146` returns `moved` before asking Repo; REST (`packages/rest/src/repos.ts:44-65`) already waits for Repo for exactly this reason. | verified, owner pending |
+| W2 | medium | (owner asked) | Issue search is a yes/no oracle on private repository names. `apps/web/src/lib/search/read.ts:270` lists `repo:x` as unknown only when the directory lacks it; the page says "nothing here goes by that name", and a private one gets an empty result instead. | verified, owner pending |
+| A3 | medium | plat-retire | A chain member can undo an owner's or administrator's revoke and receive the agent's new token: `tree-ops.ts:163` requireRestorer admits chain members, while requireRevoker doesn't. | sent |
+| T2 | medium | plat-git | `GET /reach/assignable` (`reach-ops.ts:1027`) lists an org's members to any signed-in stranger on a public repository, against `packages/rest/src/orgs.ts:118` "no membership is public here". Matches GitHub; this is a call on intent. | sent |
+| A4 | low-medium | plat-retire | auth never checks `grantVersion`, so an agent's narrowed or revoked seal keeps working at its own Account for up to the 50 s front cache. | sent |
+| T3 | low, latent | plat-git | `POST /directory/accounts/which` (`tenant-routes.ts:93`) accepts any principal, so an org's Tenant would answer private membership; no front calls it yet. | sent |
+| C1 | latent | plat-actors | Job claims (GITHUB_TOKEN) are never checked for liveness: `can.ts:185` gives write whenever `repoId` matches, though `mint.ts:116` says routes check the attempt is current and not completed. A token outlives its job by up to 24 h once a front opens job seals itself (none does yet). | to send |
 
 ## Found sound
+
+- **Seal verification** (`claims.ts:1114-1170`): it verifies over `"v2." + payload` exactly as received and parses fields only after the signature passes. The ring comes from the claim kind (`KIND_KEYS`), so a service key never verifies a principal seal or the reverse. There is no default-kid fallback, and private JWKs are refused in public vars. `exp` has 5 s of skew and is capped at each kind's lifetime. `aud` must include the receiving Worker. A nested `on` is fully re-verified with its own kind, `aud` and `exp`. A service claim carries exactly one of `on`, `anonymous` or `for`, and `for` is accepted only from named issuers and purposes. `anonymous` is never taken as signed in.
+- **Exposure:** `workersDev` and `previewUrls` are off, so repo, engine, hooks and git have no public hostname.
+- **Credentials:** stored as SHA-256 hashes and looked up by hash. The token's account tail must match its object. Revoke and retire end PATs, web sessions and connector grants in one transaction and bump the grant version.
+- **Sign-in:** state, PKCE and nonce are checked, as are the ID token's iss, aud, azp and exp. Only verified emails count, and an account is never linked by email. The admin claim code is compared in constant time.
+- **The OAuth connector:** codes are single-use, `redirect_uri` is matched exactly, PKCE is S256, and refresh rotation has reuse detection.
+- **Site administrator** status is read from the caller's own Account row, never from claims or email.
+- **Agent creation:** the chain is set by the server, a grant only narrows (`excessOf`), and cascade revoke is checked one level at a time.
+- **The directory's SQL:** every value is bound, LIKE is escaped, every lookup is capped, and every read filters `state = 'ready'`. Tenant search puts visibility and the agent's grant in the SQL, its count included.
+- **Load:** no global Durable Object. Each account has its own, and per-owner lists are capped and paged. Directory D1 writes happen once per action, never per request.
