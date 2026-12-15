@@ -62,7 +62,7 @@ ${bar("Move to the new map data", "ines/planner", null, [13, 75], "Expected. The
 ${bar("Fix ferry routes in the old data", "ines/builder-7", [4, 9], [13, 34], "Not in the plan. Goes when the old data does.")}
 ${bar("Fix bridge heights in the old data", "ines/builder-9", [7, 6], [13, 52], "Not in the plan. Goes when the old data does.")}
 </ol></div>
-<form class="tell"><label for="m">Is that right?</label><div><textarea id="m" rows="2" placeholder="Tell them what you know"></textarea><button type="button" class="btn primary">Tell them</button></div><p class="meta">Or drag the end of the bar.</p></form>
+<form class="tell"><label for="m">If you know otherwise</label><div><textarea id="m" rows="2" placeholder="Tell them what you know"></textarea><button type="button" class="btn primary">Tell them</button></div><p class="meta">Or drag the end of the bar.</p></form>
 </article></section>`);
 
 /* ---- Tuesday: one card goes to the top */
@@ -117,10 +117,10 @@ const RESTS: [string, string, string, string][] = [
 ];
 const rests = (said: boolean) => `<div class="rests"><p class="rests-h">${said ? "What each is changing" : "What rests on it"}</p><ul>${RESTS.map(([l, what, state, reply], i) => `<li style="--i:${i}">${mark(l, 28)}<div><p class="rest-t">${what}</p><p class="${said ? "rest-r" : "rest-s"}">${said ? `<b>${short(l)}</b> ${reply}` : `${short(l)} · ${state}`}</p></div></li>`).join("")}</ul></div>`;
 const main1 = (said: boolean) => `<article class="sheet lead${said ? " said" : ""}" id="one">
-${says("ines/builder-7", said ? `<p><s>Nobody outside uses the old API</s>, so I’m removing it on Monday.</p>` : `<p>${guess("Nobody outside uses the old API")}, so I’m removing it on Monday.</p>`, '<p class="meta">I looked through our own code and found no other callers.</p>', "big")}
+${says("ines/builder-7", said ? `<p><s>Nobody outside uses the old API</s>, so I’m removing it on Monday.</p>` : `<p>${guess("Nobody outside uses the old API")}, so I’m removing it on Monday.</p>`, '<p class="meta">I looked through our own code. Nobody has checked outside it.</p>', "big")}
 ${said ? says("ines", "<p>Tidewater’s dispatch app still calls it. I promised them until March.</p>", "", "big you") : ""}
 ${rests(said)}
-${said ? `<p class="kept">Kept with the old API. Whoever works on it next will start out knowing.</p>` : `<form class="tell" id="tell"><label for="t">Is that right?</label><div><textarea id="t" rows="2" placeholder="Tell them what you know">Tidewater’s dispatch app still calls it. I promised them until March.</textarea><button class="btn primary">Tell them</button></div></form>`}
+${said ? `<p class="kept">Kept with the old API. Whoever works on it next will start out knowing.</p>` : `<form class="tell" id="tell"><label for="t">If you know otherwise</label><div><textarea id="t" rows="2" placeholder="Tell them what you know">Tidewater’s dispatch app still calls it. I promised them until March.</textarea><button class="btn primary">Tell them</button></div></form>`}
 </article>`;
 const small = (l: string, words: string, rest: string) => `<article class="row">${says(l, `<p>${words}</p>`, `<p class="meta">${rest}</p>`)}<button class="btn quiet">Correct this</button></article>`;
 const asked = (what: string, stands: string, who: string) => `<div class="asked"><p class="rest-t">${what}</p><p class="rest-s">${stands}</p><span class="on">${mark(who, 24)}<span>${short(who)}</span></span></div>`;
