@@ -14,11 +14,26 @@ site-admin) is read from rows on every call. Each Worker is ported from the gate
 onto githost's `project/platform` branch, and the result replaces the gateway in one switch when unit, the
 battery and acceptance:serve pass.
 
-**On githost `project/platform` so far:** the cf move (sh-deps, merged ahead of main), web's first piece
-(web imports nothing from the gateway), and plat-md's skeleton (54469302): config/workers.ts, a config per
-Worker, stubs, and `pnpm check:workers` holding the graph. **In flight:** plat-record's library and claims
-(everything codes against it), auth's contract (plat-retire, proposal/plat-retire/auth-1), repo's contracts
-(plat-git, plat-actors), api's plan (design/api.md), and engine and the serve (plat-pack).
+**On githost `project/platform` so far:**
+- **Skeleton:** the cf move (merged ahead of main), config/workers.ts with a config per Worker and
+  `pnpm check:workers` holding the graph, and the one-Miniflare system with every finished Worker.
+- **router:** dispatch by path, credential shed, www → apex. auth's apex routes come from auth's own
+  PUBLIC_PATTERNS (VizMode's way). The `hooks` leaf has its three JSON routes and client.
+- **auth (contract):** routes with accepts and bounds; verify after plat-d1's review (narrow principal,
+  aud names Workers, refused shapes before lookup); the display-only viewer hint; the agent grant and
+  its version, delivered to the home Tenant before a narrowing answers; sign-in providers on by
+  complete pair. The security docs say a person's revoked token can work for 60 s.
+- **repo (contracts and clients):** Repo's shell, sagas and the refs aspect (CAS, attributed log);
+  Tenant, Inbox and RunnerQueue contracts, typed clients replayed against fixtures, the service-scope
+  reads, grant versions in `/reach/role`, and web's gaps. engine and git contracts, with code reads
+  through RepoService `/code/:action`.
+- **web:** imports nothing from the gateway; `/-/img/` with signing at serve time; identity through
+  auth (not wired until the transport switch); reserved names and sign-in codes from auth's lists.
+- **On gateway main:** the claims seal (9231b0ed2, plat-record).
+
+**In flight:** lib-2 (plat-record: Ed25519 claims, grant version, the shared shims), the bodies (auth,
+Tenant, Repo's can() narrowing and commits), `@githost/rest` and the directory read (plat-fetch), git
+(plat-d1), resources.ts's provider pairs (plat-md), and web's transport.
 
 **Owners:** library and mcp plat-record; auth plat-retire; repo's Tenant, Inbox and RunnerQueue plat-git,
 Repo's shell and contracts plat-actors, and Repo's collab aspects collab's own worker (lead's decision,
