@@ -29,15 +29,17 @@ exportName })`), and other Workers as `bindings.worker`. Calls go one way:
 router → web, git
 web, api, mcp, git → auth, repo
 auth → repo
-repo → (none)
+repo → engine
+engine → (none in the platform)
 ```
 
-(platform-lead, 2026-12-14.) repo never calls auth, so pushes and reads don't depend on auth being
+(platform-lead, 2026-12-14, final; system-design.md wins where this differs.) repo never calls
+auth, and engine calls nothing in the platform, so pushes and reads don't depend on auth being
 up. repo verifies seals with auth's public key. Whatever repo has to tell Account goes by a
 Workers Queue that auth consumes: `githost-wake` (the Inbox's wakes and takes) and
 `githost-session-moved` (the RunnerQueue's moves). A queue binding isn't a script edge, so the
-check counts producers and consumers apart from the DAG. Because no Worker binds one that binds it back, a deploy in order
-from the leaves (repo, auth, then the fronts, then the router) never names a script that doesn't
+check counts producers and consumers apart from the DAG. Because no Worker binds one that binds it
+back, a deploy in order from the leaves (engine, repo, auth, then the fronts, then the router) never names a script that doesn't
 exist yet. That ends the staged first deploy and its `-first` config: the
 `withWeb`/`instance.web` switch goes once the router exists.
 
@@ -53,8 +55,9 @@ exist yet. That ends the staged first deploy and its `-first` config: the
 Each Worker states `limits: { subrequests, cpuMs }` in its config, sized from what its own routes
 declare:
 - the fronts, at the sum of their worst route's bound plus the claims verify (fixed);
-- repo, from Repo's push (hooks 2, storage, notify enqueue);
-- auth, small.
+- repo, from Repo's push (usage reserve, hooks 2, the engine, notify enqueue);
+- auth, small;
+- engine, from its Containers' calls and R2.
 
 plat-record holds the per-route numbers. The config takes them from one exported table per Worker
 that the routes' own bound tests read too, so a route's declared bound and the limit can't drift
@@ -63,8 +66,9 @@ a bill.
 
 ## Containers
 
-The engine and the runner container (`githost-engine`, `githost-runner`) belong to the repo Worker,
-which defines their DO classes (`EngineDomain`, `RunnerDomain`). They're production-only. Locally
+The engine and the runner container (`githost-engine`, `githost-runner`) belong to the **engine**
+Worker, which defines their DO classes (`EngineDomain`, `RunnerDomain`) and their egress. It holds
+only R2 and its own service key. repo binds it. They're production-only. Locally
 the native processes stand in at `ENGINE_URL` and `RUNNER_URL`. Images are built by CI and pinned
 by reference in the instance file, so `cf build` needs no Docker.
 
@@ -79,8 +83,9 @@ as `bindings.queue`. The root check asserts one consumer per queue.
 ## Secrets
 
 Secrets follow the DO classes whose code reads them (carrier.md), as `bindings.secret` in that
-Worker's config only. auth: AUTH_SECRET, the principal key, OAuth clients. repo: VAPID_KEYS,
-JOB_TOKEN_KEYS, INTERNAL_SECRET for the engine. Each Worker: its own service-claim private key.
+Worker's config only. auth: AUTH_SECRET, the principal key, OAuth clients. repo: VAPID_KEYS and
+the CI job-token key (repo mints job tokens: issuer repo, purpose job). engine: only its own
+service key. web: the image-proxy signing key. Each Worker: its own service-claim private key.
 Public keys are plain vars.
 
 ## What moves, and what's dropped
