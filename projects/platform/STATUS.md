@@ -5,7 +5,55 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
-**Latest (platform-lead): project/platform at b618208fe.**
+**Latest (platform-lead, 2026-12-15 late): main at 4ce21f63f, project/platform at 0078614b1, with
+proposal/platform-lead/hold-2 @ 09d4e2bc3 waiting on one web fix.**
+
+- **The dogfood stall is fixed on main** (plat-pack):
+  - one fill lock per pack key, and a forget that never waits (/59);
+  - engine-built fetches stream their pack as it's written (/60);
+  - a rewrite is never thrown away when a root moves, and survives a lost connection (/61, 4ce21f63f);
+  - repack and rewrite log wait and work separately.
+
+  The cause was measured: small repacks take 0.13–0.68 s of their own work, and the dogfood's 13 s median was
+  waiting on the process-wide fill lock. The rewrite reruns were confirmed from the dogfood's log: 4 of 5 runs
+  were refused with "a root moved". Next: timings against `git repack -adf`/`git gc`, then the engine half into
+  project/platform.
+- **Choke points** (plat-limits2, `notebooks/choke-points.md`):
+  - fixed on main at 3c5c8f768: the shared "r0" search Container, a refused start answering 503 with
+    Retry-After, and the FTS trigger;
+  - can.ts on the system (limits2/8) is in plat-actors' review;
+  - the runner `ops` mutex is plat-d1's.
+
+  Instance caps were reversed (lead): there is no app-level max_instances, and every Container class uses the
+  durable_object scheduling policy.
+- **Read bounds:** plat-mainfix's items 8–15 are on main (`notebooks/read-bounds.md`). git/trees is capped
+  at 7 MB as well (da83cc6fb).
+- **Storage:**
+  - The dogfood went from 34.2 GB to 8.1 GB (selfhost-lead's dogfood-storage.ts, run by agent-programs).
+  - The pre-rewrite kept tips and their 844 MB pack go through plat-mainfix's admin expire action in the next
+    dogfood release.
+  - The leaks themselves (temporary fetch packs, unaborted multipart uploads) are plat-mainfix's, on main and
+    on the system, with R2 lifecycle rules (incomplete multipart uploads; ci/ at 90 days) named in the deploy
+    docs.
+- **Read caches** (decided, `notebooks/read-cache.md`, plat-record): KV caches only where reads funnel.
+  - Content-addressed code reads and rendered markdown.
+  - The repository header view.
+  - A public-visibility beacon purged by tag.
+  - Only RepoDomain publishes. Everything else is listed with why not.
+- **On project/platform since b618208fe:**
+  - collab-port /11–/26: record writes, reach, suggestions, verdicts;
+  - plat-actors: CI re-run and cancel, timeline keyset, issue timeline bounds;
+  - plat-record: pull provenance, api commits/provenance, mcp retire_agent;
+  - plat-git: repository row facts, repo-people, token-repo-check;
+  - collab-watches-port: the decisions feed;
+  - web-collab/4, web-account/7, web-home/6–8.
+- **Pushes over 100 MB:** Cloudflare's edge refuses them with its own text/html 413 before the Worker sees the
+  body (measured by sh-cfdeploy). Imports by parts are the way in. Enterprise's larger limit is the owner's
+  call, and I recommend not now.
+- **Validation:** /acceptance retires at the switch. The battery moves to real flows: the first admin through
+  the mock IdP, users, agents, repositories, collaborators, and attribution from the activity read (sys-battery).
+
+**Earlier (platform-lead): project/platform at b618208fe.**
 - **Eight Workers:** router is gone. web's entry sends git paths to git, and each Worker sheds its own traffic (no-router-5).
 - **Battery on serve:system:** every small phase has passed in pieces. That covers writers, readers, outsiders, the log, shallow, filter, duplicates, concurrency, and 80/80 sequential pushes. The fixes that got it there: the push hang, the side-band, the acceptance holder as org owner, the RepoService export, and the 429 split. No uninterrupted full run yet, because platform restarts kill long runs. sys-battery owns the run and the scoreboard (notebooks/system-battery.md). The large repo is cached in the shared cache.
 - **Reads:** repos, reviews (kind filter), events (tail, repo/actor filters), assignable and search are served through RepoService (plat-git).
