@@ -621,7 +621,7 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
     views/agent-reach writes a page of the home's own agents in one D1 batch. Triggers rather than
     calls at each write site, because there are a dozen write sites and a new one would otherwise
     have to remember.
-  - The gaps left in lib/gaps.ts are others' (ci-live, person-repos, and the parity inventories).
+  - The gaps left in lib/gaps.ts are others': code-search, ci-live, and the parity inventories.
 
 ## The release pages (plat-actors, 2026-12-15)
 
