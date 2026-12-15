@@ -39,6 +39,7 @@ const DAYS = [
   ["later", "A minute later"],
   ["weeks", "Three weeks on"],
   ["budget", "What it costs"],
+  ["agents", "Agents"],
 ] as const;
 const page = (file: string, title: string, main: string, script = "") => {
   writeFileSync(
@@ -207,6 +208,28 @@ let l=show();if(l<0){i.value=String(+i.value+l-((+i.value+l)%5));l=show()}
 const d=+i.value-+r.dataset.was;say.textContent=d===0?"":l<5&&d>0?"That’s all planner has left.":+i.value-spent(r)<5?"That’s what "+w+" has already spent, so it stops when this turn finishes.":d>0?"$"+d+" more, from what planner has left.":"$"+-d+" goes back to planner."});
 i.addEventListener("change",()=>{const was=r.dataset.was;if(i.value===was)return;const stop=+i.value-spent(r)<5;r.dataset.was=i.value;say.textContent=(stop?w+" stops when this turn finishes. ":w+" has $"+i.value+" now. ")+"planner knows. ";
 const u=document.createElement("button");u.className="btn quiet";u.textContent="Undo";u.onclick=()=>{i.value=was;r.dataset.was=was;show();say.textContent="";i.focus()};say.append(u)});}`);
+
+/* ---- Agents: what each is up to. Those with something open for you, then the newest word. */
+interface Row { who: string; when: string; says?: string; did?: string; card?: string; open?: [string, string]; reach: string }
+const agentRow = (r: Row) => `<article class="ag">${mark(r.who, 36)}<div class="ag-m"><p class="ag-n"><a href="#"><b>${short(r.who)}</b></a> <span>${r.when}</span></p>
+${r.says ? `<p class="words">${r.says}</p>` : ""}${r.open ? `<p class="ag-o"><a href="#">${r.open[1]}</a><span>${r.open[0]}</span></p>` : ""}
+${r.card || r.did ? `<p class="meta">${[r.card ? `On <a href="#">${r.card}</a>` : "", r.did ?? ""].filter((x) => x !== "").join(" · ")}</p>` : ""}</div><p class="ag-r">${r.reach}</p></article>`;
+const OPEN: Row[] = [
+  { who: "ines/builder-7", when: "2 hours ago", says: `Taking the old API out, on a branch. ${guess("Nobody outside uses it")}; I only checked our own code.`, open: ["A question for you", "Does anyone outside still use the old API?"], card: "#14", did: "pushed to remove-old-api 10 minutes ago", reach: "Writes to 1 repository" },
+  { who: "ines/builder-9", when: "50 minutes ago", says: "List search is ready. It takes a thousand addresses in about nine seconds.", open: ["Ready for your review", "Search a whole list of addresses at once"], card: "#9", reach: "Writes to 2 repositories" },
+];
+const REST: Row[] = [
+  { who: "ines/planner", when: "20 minutes ago", says: "Dropping our own postcode index. The public one covers everywhere we deliver.", card: "#11", reach: "Administers 3 repositories, writes to 12" },
+  { who: "ines/scout", when: "6 hours ago", says: "Writing the guide to moving off the old API.", card: "#14", did: "pushed to main 5 hours ago", reach: "Writes to 1 repository, reads 4" },
+  { who: "ines/builder-5", when: "Yesterday", says: "Making Japanese addresses read the way people there write them.", card: "#21", did: "merged “A new invoice layout” 3 hours ago", reach: "Writes to 2 repositories" },
+  { who: "ines/old-indexer", when: "", did: "Pushed to main 3 days ago", reach: "Writes to 6 repositories" },
+  { who: "rhea/ledger", when: "", did: "Commented on “Totals a cent off” an hour ago", reach: "Reads 1 repository" },
+];
+page("agents", "Agents", `
+<header class="top"><h1>Agents</h1></header>
+<section><h2>Ready for you</h2><div class="sheet rows">${OPEN.map(agentRow).join("")}</div></section>
+<section><h2>Everyone else</h2><div class="sheet rows">${REST.map(agentRow).join("")}</div></section>
+<p class="ag-end"><a href="thursday.html">Where the work stands</a>, in the order you put it.</p>`);
 
 /* ---- The front page's "Go away. They'll keep going.": today's githost, in the words of brand-product's trial */
 const when = (t: string, body: string) => `<li><p class="when">${t}</p>${body}</li>`;

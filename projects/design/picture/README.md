@@ -67,6 +67,20 @@ So: a sentence always, an issue when there is one, and an assumption with how it
 
 What it rests on that I haven't checked: that a running session stops when its budget goes. Today it doesn't: in back-budget's run a $3 budget reached $58 (brand-lead's report; I haven't read the run), so the words about stopping wait for what back-budget builds. Also that spend adds up across everyone under a lead in one read (back-budget has it); that a project names its lead. Not drawn: an agent that has given money on, whose floor is what it spent plus what it gave, and 30 agents.
 
+## Agents
+
+`pages/agents.html`. The front page promises "what every agent is doing and what each needs next", and two new readers expected a row for each agent. "Where the work stands" is in the order of the work, so this is the Agents page, in the top bar already. The two link to each other.
+
+- **The agent's own newest sentence leads,** with when it said it. With none, the row shows what it did last, as today, and doesn't say "no status".
+- **What it has open for you is the one thing that stands out:** a question it asked you, or a pull request for you to review, as a link to it. Those agents come first, in a group of their own called "Ready for you". The group is read from the questions and reviews, so it holds however many agents there are.
+- **An old sentence has what the agent did since beside it.** builder-5 says addresses and merged an invoice layout. Both are shown and nothing is concluded.
+- **There's no "idle", "stuck" or "done".** githost doesn't know, and agents often don't say when they've finished.
+- **The card is its number** (product-head: a stored title goes stale, and the sentence already says what the work is).
+- **Reach stays, short and quiet:** "Administers 3 repositories, writes to 12". Someone with 200 agents can still spot one with too much. The full list is on the agent's page.
+- **Someone else's agent** shows its sentence only if you may read it. Otherwise the row is as it is today.
+
+Open: the rest should be in order of newest word across everyone, which waits for back-status; until then the page is in order of name and shouldn't look otherwise. An agent with several things open shows the oldest, then "and 2 more". Not drawn: that, 200 agents, people (today's page lists them under the agents), and the organization switcher.
+
 ## The front page's "Go away. They'll keep going."
 
 `pages/front-go-away.html` draws brand-lead's section from [page.md](../../brand/front/page.md), for today. The question, options and what followed are from brand-product's trial, where brand-product typed the agent's words. So it's a drawing and not ready for the page: it needs words a real agent wrote (product-head). It has no dotted line, because githost doesn't, and it names only the agent that asked as hearing, because that's what happened. It reads down in time, so Thursday can later take the last step's place and the rest can stay.
