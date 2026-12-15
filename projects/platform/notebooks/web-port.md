@@ -112,6 +112,16 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   front in at most 3 calls (link facts, the directory batch, one /code markdown render).
 - plat-web/19 (582e438ca, proposed, on 18 plus plat-fetch's agent-names): bodies link owned agents'
   `@owner/name` (and the owner's bare `@name`) through the directory's agents index, in the same batch.
+- plat-web/20 (cdc59f36b, proposed): the switch's first commit. web is workerConfig("web"), binding auth
+  and repo only (no gateway); identify() wired, seal on locals.services, unread from the inbox,
+  strangers' repo reads charged on AnonLimiter. A page that still reaches locals.api is pending: it
+  renders /404 with `x-githost-pending: <route>`. apps/web/src/lib/pending-pages.ts lists 76, and
+  test/pending-pages.test.ts holds it equal to the import graph, so the list only shrinks as areas port.
+  RepoHeader is props-only (detail, openPulls). ui.test runs web in front with a stand-in auth
+  (test/mock/auth.ts, from auth's fixtures); the gateway mock is out of the harness, and its files go
+  when the last area ports. config/cf-build.ts: Astro builds in development mode locally, telemetry off;
+  web's config is local unless the build names an instance (Astro hands every build and sync
+  `production`).
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
@@ -165,6 +175,20 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
 - **Missing, auth (plat-retire):** agent restore, a session by id (renew, wake, stop, goal), rotate and
   end sessions, notices as a list, profile agent_owner/stopped.
 - Partial fields and paging per area sent to each owner (2026-12-15). Web adapts page→cursor itself.
+
+## Pending areas and their owners (2026-12-15, after piece 20)
+
+What a pending page waits on before it ports, and who owns the missing reads:
+- code pages (tree, blob, commits, compare, raw, archive): web's own (lib/code over /code, ready);
+  RepoHeader's detail and openPulls from rest getRepo and plat-actors' open-pulls count.
+- repo, user and org pages: rest (ready), then cursor paging per design-head's ruling.
+- conversations (issues, pulls, merge box, files): collab-port / plat-actors; bodies via rest/bodies.
+- dashboard and activity: plat-git's feed.
+- runners and budget: plat-git.
+- account settings: plat-retire; repo settings: plat-actors.
+- sign-in pages (/signin, claim, username, signout, link): auth takes its own paths by route (the
+  sign-in map above); web's pages carry sh-signin's changes when they port.
+- CI, decisions, record: asking platform-lead for an owner.
 
 ## Open questions (sent 2026-12-14)
 
