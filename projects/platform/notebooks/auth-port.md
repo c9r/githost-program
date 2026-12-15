@@ -329,3 +329,12 @@ rev-authority's review found the authority gaps below; each fix landed through p
 - **Next:**
   - adopt (PUT /creator, the tree/reparent saga), if platform-lead agrees;
   - then the search facts writer.
+- **Adopt (auth-adopt-1, sent to platform-lead):**
+  - PUT /creator, main's adopt: the person owner or an org owner, on a full credential, adopts for themself. A retired agent gets 409.
+  - The child is recorded at the adopter first. Then the agent's creator and chain move in one transaction, and the old creator drops it as a best effort. The old creator's cascade is refused from then on. Bound 3.
+  - Its descendants' chains aren't rewritten, as with retire's hand-back.
+  - With this, every plat-retire parity row is same, different or declined, and anchored (parity-4).
+
+### Adopt's rechain, as merged (plat-retire, 2026-12-15)
+
+auth-adopt-2 merged. Adopt moves an agent under a user who owns it: the new creator records the child first, then a transaction rechains the agent, starts its rechain saga and queues a tree step, and last, best effort, the old creator drops it. Each call carries a claim acting for the account it records on (an early version got "Only auth records this account's children"). The rechain goes down the tree a page of 8 children per step, compare-and-set on a generation, so a second adopt mid-saga restarts it rather than racing it. `rechain()` now no-ops only when both the creator and the chain are unchanged, which a grandchild's chain needs.

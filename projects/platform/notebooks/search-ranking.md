@@ -173,3 +173,13 @@ round. At F = 1 there's no approximation at all.
 2. The leaf query and the tree in repo's service scope, with the global rescoring and its tests
    (a two-store world where local and global IDF disagree).
 3. web and rest read it; the gap closes.
+
+## Step 1, the writer: as built (plat-retire, 2026-12-15)
+
+On `proposal/plat-retire/facts-writer-1`, for plat-git's review. What it does and why:
+
+- **An outbox, not a write per event.** Ingest's deliver loop marks a repository in the Tenant's `facts_out` on each event that changes what search shows (repo/created, renamed, visibility, facts, deleted, removed). A mark holds the highest version seen: epoch × 2³² + seq, so a transfer, which restarts the stream's seq under a new epoch, still orders after what came before. It is also the row's `state_v` and `vis_seq` in D1, which is what keeps `indexFacts` from going backward.
+- **One message, coalesced.** `facts/write` is queued 2 s after the first mark. It sends a page of 100 to the store (index and forget batches: ≤ 2 subrequests) and clears only the marks whose version is still the one it wrote. A full page, or a running backfill, queues the next at once.
+- **The store is recorded at the first write** (`facts_state.store`, only 0 = `env.facts` today), and that first write starts a backfill over every repository the Tenant already holds, 200 marks a page. A Tenant that existed before the writer therefore fills its rows without a migration step.
+- **Priority below background.** The first version queued `facts/write` at background and broke six tenant-domain tests: those tests drain an alarm with all scheduled times set to 0, and the extra message took a slot of the Tenant's alarm budget (4). Search freshness isn't worth delaying the work it follows, so it runs at BACKGROUND + 1.
+- **What isn't in yet:** the tokenizer pin, `fts_stats` and the rebuild (the rest of step 1).

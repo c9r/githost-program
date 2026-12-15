@@ -581,6 +581,26 @@ No page calls these, so drop them rather than port them: `issues`, `issue`, `iss
   - The "axe" sweep's failures are mostly pages that fail to render, not axe findings: its h1 check
     reports "Page not found" or "Something went wrong". Branches and Tags were the stand-in missing
     /refs/kept, fixed by plat-actors' stand-in-kept-1. Read the sweep's h1 lines before chasing axe.
+- 2026-12-15, parity (plat-web): rev-authority's rows for web, in /48 (merged), and G-164 in /49
+  (merged).
+  - Form writes: every web request but GET/HEAD is verified with a write meter (core 1 and the
+    secondary write limit; identity.ts pageMeter). Before /48, web's writes were charged nothing.
+    A-49, A-146, A-159, A-195 and A-571 are *declined* as parity. Main charged each gateway call
+    its UI made; web charges once per post, at verify, before the page runs. Per-write parity
+    would need a per-form table, or a charge at each write call. That's platform-lead's call if
+    it's ever wanted.
+  - The AnonLimiter fails closed now (429, Retry-After, the address not held), as main's did. The
+    sign-in pages (/signin, /join/*) are charged to the address (A-117); they're kept out of the
+    profile cache, which keys on `read`, not `charged`.
+  - Runners (A-200, A-201): nothing constructed a runner's RunnerQueue, so a runner registered from
+    web had none. Register constructs it, capacity sizes it, remove revokes it. runnersPost is 2.
+  - Home (A-566): one readable read, by id, drops decision cards from repositories the viewer lost.
+    Home now uses BUDGET's spare: 20 of 20 at worst, and the feed's depth gives way first.
+  - G-164 (G-release-25): a private release asset's browser link stays 404 to a token. web takes
+    only the session; api's asset URL serves tokens, as GitHub directs.
+  - Every row that cites `system` carries an `anchor` since parity-4. Rebase onto the tip and run
+    `node --test test/gaps.test.ts` before sending.
+  - Still mine: /compare, after main's compare (65fe8252a on) is synced into project/platform.
 
 ## The release pages (plat-actors, 2026-12-15)
 

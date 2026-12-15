@@ -16,6 +16,52 @@ The import took 144.4 s at a load of 85, more than twice a seal's 60 s life, and
 which is what imports-expiry-1 fixed. The other timings were taken at load 62–65 and are not for
 comparing: 220 pushes at 1,250 ms each, and the clone after them at 630 ms (v2) and 892 ms (v0).
 
+## The large import's time is the machine's load
+
+final4's import took 144.4 s, against 17.6 s in final1 and 27.3 s in final2. To check whether
+something merged since caused it (platform-lead, 2026-12-15), the import was run alone
+(`BATTERY_PHASES=large,import`, proposal/sys-battery/9), one run after another:
+
+| Tip | Total | Upload | complete | Load |
+| --- | ----- | ------ | -------- | ---- |
+| 5e343e3c0 | 24.4 s | 6.5 s | 17.9 s | 20 |
+| 5e343e3c0 | 51.0 s | 14.9 s | 36.0 s | 28 |
+| 5e343e3c0 | 59.6 s | 24.9 s | 34.7 s | 73 |
+| 5e608d021 (final1's tip) | 43.7 s | 17.1 s | 26.6 s | 49 |
+| 5e343e3c0 | 59.3 s | 21.4 s | 37.9 s | 64 |
+| 5e343e3c0 | 39.4 s | 14.6 s | 24.8 s | 26 |
+
+At like load the two tips match. final1's own tip can't reproduce its 17.6 s today, and upload and
+complete both grow with contention. So nothing merged cost it: final4's 144 s was a load of 85 or
+more. Load spiked past 128 during these runs.
+
+The 1-minute load average, sampled once, is a rough guide: 24 s and 51 s came at loads of 20 and
+28. Compare import timings only between runs taken one after another.
+
+An earlier old-tip run in the same series failed 3 import checks while load spiked to 128, most
+likely during its cold rebuild. Its log was overwritten, so which checks and why is unknown.
+
+## tests/web doesn't run on project/platform
+
+`pnpm test:web` (tests/web/run.ts `--serve`) starts `pnpm acceptance:serve`, which runs the gateway
+and web in one Miniflare. On project/platform, web is a system Worker: it binds auth, repo and git
+(config/workers.ts, "No router Worker"), and acceptance:serve runs none of them. So before any case
+runs, a human's token sign-in is a 401, a signed-out repository page is a 500, and the docs island
+answers 200 with an empty body (collab-port, 2026-12-15). It's broken by design on this branch, not
+by a regression, and nobody should depend on it here.
+
+Pointing it at serve:system instead isn't a switch of script. tests/web sets up through the
+gateway: about 287 `/acceptance/` calls and 68 of the gateway's `/api/repos` calls. It would have to
+move to the real flows the battery uses (a claimed admin, people and agents over `/api/v3`, a
+signed-in session from `tests/signin/claim.ts`).
+
+What covers web on project/platform today:
+- apps/web's own ui.test, against mocked services;
+- tests/system, against the real system: cache.test for strangers' pages, start.test for serve;
+- the battery's real flows, for everything under the pages.
+
+On main, tests/web keeps running as it always has, until the switch.
+
 ## How a run is made
 
 From githost's root, on the tip, or on the tip plus named proposals, as each run below says:
@@ -25,6 +71,8 @@ From githost's root, on the tip, or on the tip plus named proposals, as each run
 BATTERY_FLOWS=real BATTERY_SERVE_SCRIPT=serve:system node tests/battery/run.ts --serve
 # The /acceptance interface, the default, which main keeps until the switch.
 BATTERY_SKIP_LARGE=1 node tests/battery/run.ts --serve
+# One phase alone, for timing it (setup always runs; import needs large).
+BATTERY_PHASES=large,import BATTERY_FLOWS=real BATTERY_SERVE_SCRIPT=serve:system BATTERY_STRICT=1 node tests/battery/run.ts --serve
 pnpm test:system      # one file at a time; each file starts its own serve
 ```
 
@@ -41,6 +89,7 @@ githost remote. Run nothing in parallel with it, and only in your build wave.
 
 | Run | Tree | Mode | Battery | Large | tests/system |
 | --- | ---- | ---- | ------- | ----- | ------------ |
+| oa3 | project/platform 0e05fc4f7 + plat-actors' owner-agent-3 (c97e0ea0a, A-339) | real flows, STRICT | running | | |
 | **final4** | **project/platform 1e28dc457** (plat-d1's imports-expiry-1) | real flows, STRICT | **58 pass, 0 fail** | **import of 273 MiB: 5 parts, 144.4 s (load 85); clone, fsck and commit pass** | **22/22 (sys12), same tip** |
 | final3 | project/platform 760799564 (plat-retire's verify-key fix) | real flows, STRICT | 55 pass, 3 fail (the import's complete: the seal expired, below) | **import failed**: complete answered 401 claims-expired after 79.6 s | cache.test 4/4 on /ada/kiosk (sys-battery/8, on 50a831e70) |
 | final2 | project/platform 486eaa97c (plat-pack /76, /77) | real flows, STRICT | 56 pass, 2 fail (the owner's activity reads get a 429, below) | **import of 273 MiB: 5 parts, 27.3 s, 10.0 MB/s (load 46); clone, fsck and commit pass** | cache.test 4/4 (sys-battery/7, merged 9b3a6f901, on the README's blob page) |
@@ -105,6 +154,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **imp1–3, ab1–4:** the large import alone, at 5e343e3c0 and 5e608d021: 24–60 s, by load. See "The large import's time is the machine's load".
 - **final4 / sys12:** 1e28dc457: battery 58/0 (real flows, STRICT, large), then test:system 22/22. The goal's run.
 - **sys11:** 6c734f453 (sys-battery/8): test:system 22/22.
 - **final3:** 760799564, real flows, STRICT, large: 55/3, all three from the import's complete getting a 401 (seal expired). many pushes passed: 220 pushes at 779 ms each, and the 1,500-branch log read in pages.

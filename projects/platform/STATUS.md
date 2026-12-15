@@ -5,6 +5,24 @@ where to read more. The history before today is in `notebooks/status-history.md`
 
 ## Where it stands
 
+**Update (platform-lead, later that morning): main at f8a93232a, project/platform at 0e05fc4f7.**
+- **githost.ai** deployed 7a03fb0ef, the first deploy under the contract check, which held both ways against 5d710ff08. Next is f8a93232a: plat-mainfix/29 stops the hooks diff at its cap and never reads a deletion's content. That was the 32 s deletion push on the dogfood.
+- **The dogfood** runs v0.10.8 (c61339cdc): the reachability check, /89, and the fetch-hole fix. Fetches are clean since. A v0.10.9 with /29 is next.
+- **On the system:**
+  - GraphQL (plat-gql);
+  - mcp's code tools and commit_files, the rate charge and the 8 MiB cap (plat-record);
+  - adopt with descendant rechain, auth's token and limit rows (plat-retire);
+  - A-627 default-closed for fine-grained tokens, the stranger scrub (plat-fetch);
+  - the inbox rows (plat-git);
+  - decision recipients and collab caps (collab-port);
+  - E2 closed by polling, main's engine fixes ported, the engine test flake (a shared build directory) fixed (plat-pack, plat-mainfix);
+  - CI retention, notices and caps (plat-md).
+- **Parity:**
+  - Rows carry anchors (rev-authority's parity-4), and `scripts/parity-repoint.ts` follows moved code.
+  - Engine is at 18 missing. Authority and git are closing daily, each row owned.
+  - A-339 (no implicit role for an owner's agent) waits on sys-battery's run.
+  - Open with owners: E-97/98, where the system's Workers run at 30 s of CPU with wasm hashing (plat-pack), and config/check.ts's two import failures (plat-record, plat-pack).
+
 **Update (platform-lead, the morning after): main at 31b4968a2, project/platform at 1c59e83be.**
 - **githost.ai runs 5d710ff08** with the battery at 51/51. It carries:
   - the fork-visibility fix: on main, a legacy PATCH could make a fork of a private repository public;

@@ -158,3 +158,48 @@ A port of main's apps/gateway/src/api/graphql into apps/api, on githost branch p
   - Per-operation ceilings (deliberately replaced by the single bound).
   - A fork head's visibility and description: the directory doesn't carry them, so a fork head answers private with a null description.
   - `expectedHeadOid` on enablePullRequestAutoMerge is ignored, as it is on main.
+
+## What gh 2.107.0 drives through GraphQL that we don't serve (plat-gql, 2026-12-15)
+
+**Method.** I took the pinned binary (`tests/gh/fetch-gh.ts`, checksum-verified) and listed its GraphQL in two ways:
+- the named operation texts: `strings` for `query|mutation Name`, 35 found;
+- the `graphql:"field("` struct tags, which is how gh builds most mutations.
+
+I then compared those against the schema the system serves (graphql-schema.ts: mutations createRepository, createIssue, addComment, closeIssue, reopenIssue, closePullRequest, createPullRequest, addPullRequestReview, mergePullRequest, enable/disablePullRequestAutoMerge, enqueue/dequeuePullRequest; queries repository, viewer, node) and against tests/gh/catalog.json (recorded from `tests/gh/cmd-*.ts`). docs/api/gh.md's "Not supported" list is partly stale: it still lists pr checkout, which is now recorded.
+
+Which command sends which operation comes from my reading of gh's behavior, not from a recording. Recording is the check.
+
+**A. Served by the schema but never recorded: probably working, untested.**
+- `gh issue reopen` (reopenIssue)
+- `gh pr close` (closePullRequest)
+- `gh pr comment` (addComment)
+- `gh pr review --request-changes` / `--comment`
+- `gh pr merge --disable-auto`
+- `gh pr merge` onto a merge-queue branch (enqueuePullRequest)
+
+Cost: record and test them. Building is only needed if a text differs.
+
+**B. Everyday collaboration that agents hit (recommended next, in this order).**
+1. **A clone with several remotes** (a fork plus its upstream). gh resolves remotes with `RepositoryNetwork` / `MapRepositoryNames`: aliased `repository(...)` per remote, with `parent`. `RepositoryFindFork` runs on `pr create` from a fork. Every command in such a checkout goes through this. Check our MAX_REPOS 3 against more remotes.
+2. **Metadata on create and edit.** Covers `issue/pr create --label --assignee --reviewer --milestone` and `gh issue edit` / `gh pr edit`. Reads needed: repository labels, milestones, assignableUsers/suggestedActors, teams. Mutations needed: addLabelsToLabelable, removeLabelsFromLabelable, replaceActorsForAssignable, requestReviewsByLogin, updateIssue, updatePullRequest. These would also lift `createIssue`'s refusal of assigneeIds.
+3. **`gh pr ready` and `--undo`**: markPullRequestReadyForReview, convertPullRequestToDraft. **`gh pr reopen`**: reopenPullRequest.
+4. **`gh issue/pr comment --edit-last` / `--delete-last`**: updateIssueComment, deleteIssueComment.
+5. **Lists with filters**, via `Query.search` (IssueSearch, PullRequestSearch): `gh issue list` / `gh pr list` with `--author --label --assignee --mention --milestone --search`. Also `gh pr status` (PullRequestStatus) and `gh issue status` (IssueStatus); check the latter against the bound, since three `issues` reads may plan past 10.
+6. **`gh pr update-branch`**: updatePullRequestBranch.
+
+**C. Repositories.**
+- `gh repo list`: RepositoryList, an owner's repositories.
+- `gh repo edit`: UpdateRepository.
+- archive/unarchiveRepository.
+- `gh repo create --template`: CloneTemplateRepository.
+- `gh label list`: LabelList.
+- `gh release list`: GraphQL repository.releases.
+
+**D. Lower value, or no data here.**
+- issue lock/unlock, pin/unpin, delete, transfer (`IssueNodeID`), develop (createLinkedBranch)
+- pr lock, pr revert (revertPullRequest)
+- sub-issues and blocked-by, issue types (RepositoryIssueTypes, updateIssueIssueType)
+- Projects v2 (UpdateProjectV2Items)
+- discussions, gists, `gh org list` (OrganizationList)
+- rulesets (RepoRulesetList, OrgRulesetList)
+- `gh status` (AssignedSearch)
