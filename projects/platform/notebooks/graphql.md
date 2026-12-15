@@ -277,6 +277,22 @@ On githost `proposal/plat-gql/reviews-1`, after the rewrite. Each item was compa
 - hale is a site admin with no grant on atlas. A site admin on the system reads only the private repositories it's granted, so hale needs the same grant ada gets (adaAdministers).
 - The issues check's "Only people with write access can set labels" was main's imprecise wording. Main's rule is triage, as is the system's, and the system says triage.
 
-**Open at the time of writing:**
-- The front page's blocked list.
-- "checks pass" in Signals.
+**Open then, settled since (next entry but one):** the front page's blocked list was the test's timing; "checks pass" is fixed.
+
+## 2026-12-15: CI on merge queue groups, the rest of the web suite's reviews, and GraphQL @mentions (plat-gql)
+
+**CI on a group (githost `proposal/plat-gql/queue-ci-2`).** Nothing started CI on a group, so a queue whose required check came from githost's CI waited until its timeout.
+- The queue makes the dispatches itself when it builds a group (CiDispatchOps.groupBuilt): `push` on the group's ref and `merge_group`, as the enqueuer. The queue's refs still record no `refs.pushed`, so the feed and the push webhook never show them.
+- `ci_dispatches.group_ref` (ci/0020) finds a group's dispatches in one index range. groupGone cancels them when the group is rebuilt, removed or landed. Main canceled only its merge_group runs.
+- A workflow that registers after its group went gets a 404. The runner then reports it couldn't start, and that report isn't recorded as a failed run. Someone's re-run of a gone group's run is allowed.
+- `tests/system/merge-queue.test.ts` checks it on the running system, the failing group included.
+- One pull's JSON has its whole queue entry. A list's row has the short form.
+
+**Web suite (githost `proposal/plat-gql/web-reviews-1`).** Real and fixed: `merge_blockers` and `mergeable_state` from the gate on GET pull, a line comment's diff hunk, checks rolled up and the queue on Home's rows, a repository's events for any reader, the pulls list's link to a failing check.
+- Test-side: "a burst of pushes" (the push that creates the branch is a CreateEvent), and the front page's blocked list (read once, before mergeability is recomputed, about a second after the base moves).
+- `tsc` doesn't check `.astro` files. A wrong argument in one passed every check here and was a 500 on the page; only the web suite caught it.
+- A filtered web run skips the checks that set up later ones. The blocked list needs "reject, then approve" and "merge through the UI".
+
+**@mentions (githost `proposal/plat-gql/graphql-mentions-1`).** The Repo tells only the ids a write gives it, and GraphQL's writes gave none, createPullRequest apart (it goes through REST's code).
+- They resolve as REST's do: one more directory call, none when the text names no one.
+- `@owner/name` also told the owner, in REST and mcp too. `candidates` keeps the owner for linking; `told` is who a write tells.
