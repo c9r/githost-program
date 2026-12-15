@@ -153,7 +153,23 @@ So the beacon is the one thing purged, and web's pages are gated by it rather th
   after that.
 - Locally, where Workers Caching doesn't run, `ctx.cache` is absent and the purge answers true.
 
-**web's stranger pages.**
+**web's stranger pages. Built: proposal/plat-record/edge-cache-2.**
+- As built: `Pages` is an object export with a fetch handler, not a WorkerEntrypoint class. Both are
+  named entrypoints, and the object form keeps web's lib.dom Request and Response types.
+- The marker is the `x-githost-cached-render` header. Pages sets it on the request it renders, and
+  the default entry deletes it from every request that arrives, so no client can claim a cached
+  render.
+- The pure parts are in apps/web/src/lib/stranger-pages.ts: the beacon check, the forward, and the
+  kept cache-control. apps/web/test/stranger-pages.test.ts tests them.
+- Images are signed in the default entry as the page passes through, never in the kept copy.
+- The forwarded response carries `x-githost-cache: pages`, plus `x-githost-pages-subrequests` (the
+  render's own count). tests/web/budget.ts holds the default entry to 3 and the render to its
+  page's ceiling.
+- Workers Caching sits in front of `ctx.exports` fetches: a hit returns without running Pages
+  (Cloudflare's "Workers Caching examples"). It bypasses requests carrying `Authorization` and
+  responses carrying `Set-Cookie` on its own as well.
+
+**web's stranger pages, as designed.**
 - web splits:
   - the default entrypoint stays uncached. It runs `receive()` and the middleware's page-view
     charge, as today.
