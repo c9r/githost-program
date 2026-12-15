@@ -239,3 +239,47 @@ found correct; it's pending merge.
   egress refuses a lasting write anyway.
 - **Retire and unmark** under requests in flight: hidden index, deferred delete, `unmarked` kept
   for `listed_index`, and a retired index put back when a marker names the pack again.
+
+## Parity pass (2026-12-15)
+
+platform-lead made parity a condition for the switch. My area is the engine, packs, storage, and
+the administrators' repository routes. Its rows live in githost tests/parity/engine.ts, on
+proposal/rev-engine/parity-1, at a0f273330 when proposed.
+- There are 96 rows; 40 are missing.
+- I checked every main line at d9bd88c9f, and every system line on the tip, by reading the code at
+  each.
+- Two subagents drafted the inventory. I verified each row they marked missing or different
+  against both trees before recording it.
+- Push and import admission went to rev-git, and the merge path gate to rev-authority, so neither
+  is repeated in engine.ts.
+
+What it found beyond E1–E4:
+- **Missing admin routes.** The system serves none of main's /api/admin repository or storage
+  routes:
+  - plat-record owns repos, grants, pitr, export and mirror. scripts/backup.ts still calls these
+    routes.
+  - plat-pack owns kept/expire, check, reclaim state, tree-mirror and dev/r2.
+- **E5 (E-63, medium; plat-pack).** git-receive passes the answer's `used`, the packs the check
+  relied on, as insertPack's `known`. Main passes the packs sent. So most pushes into a repository
+  with two or more packs are flagged duplicates: their cut is dropped, clones go to the engine, and
+  a repack follows nearly every push.
+- **E6 (E-55..E-60; plat-pack, with plat-mainfix proposed).** Fixes made on main's engine never
+  reached the system's crate, which forked at dcb84113f. Of the 24 main engine commits since then,
+  these weren't carried:
+  - draining the request body before answering (5660134e5: githost.ai's random 400s);
+  - egress timeouts and the slow-reader timeout;
+  - the start sweep of leftovers;
+  - the diff and tree byte caps.
+- **Other missing rows (plat-pack):**
+  - E-48: a failed Container start answers a bare 500, not a 503 with Retry-After.
+  - E-61/E-62: a missing `used` or `duplicates` fails open.
+  - E-69: a repack can start between a rewrite's re-collect steps.
+  - E-72: planClone has no byte bound.
+  - E-82: there is no orphan sweep.
+- **Sent to rev-git and verified:** a chunked push isn't checked against the storage plan's
+  remainder, so it can land about 84 MB over quota.
+
+Reviews:
+- /91 (kept/expire, repo half) is correct. One nit sent: a malformed body expires everything,
+  where main answered 400.
+- /89 (main) and /90 (E2 (1)) are correct.
