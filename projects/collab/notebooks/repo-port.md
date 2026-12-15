@@ -96,7 +96,25 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
     - team mentions (waiting on team-mentions-4);
     - R3's rest: promote, board columns, and closes #n on push and merge; the batch form of POST /conversations; a new project noted into the index at once (it appears after the record pass for now).
     - **watches:** tell collab-lead before starting.
-  - **R3 writes, in review:** `proposal/collab-port/12` @ 7a180aa74, on /11 with project/platform merged in (the merge keeps the record router beside platform's commits router in repo-domain.ts).
+  - **plat-actors' review of /9–/12 (2026-12-15), fixed. Each fix has a test that fails without it:**
+    - /9 @ 74781fac5:
+      - clearFiles keeps history, and a finished rebuild prunes subjects no file holds.
+      - Every rebuild pins its tips (build_tips) to its last page, then a diff catches up and tells.
+      - The first build's snapshot is taken while no index has been built, so a default branch that arrives after another branch is built at its own push.
+      - A push's history entries are stored oldest first.
+      - SQL is concatenated, not built from templates.
+    - /10 @ ca558b0e8: /9 merged in.
+    - /11 @ 03f90f6b0:
+      - A schema key that can't be a JSON path reads as its default (it was a 500).
+      - The board reads at most BOARD_SCAN 2,000 issue files, a key range under the project, and sets `truncated` when there are more.
+      - Similar issues use an index (kind, changed_at, path) and the schema's state key.
+      - A decision's asker is told when the file says `decided:`, not when the walk finds the commit.
+      - An old summary reads as having no issue folder.
+      - **Why not columns for state, rank and due:** the schema that names them can change in one diff, and storing them would make that diff rewrite every issue below it, so it would grow with the project. A capped read is bounded instead.
+    - /12 @ f774d55b1: /11 merged in; record_noted is now migration 3. Full suite: 684 passed, 1 skipped.
+  - **Closes #n: not in the new Repo at all, for database issues either.** The push path has no closing-keyword pass. Main's lives in the gateway's pulls consumer (commitRefs) and in conversations/close.ts for files. It needs commit messages from the engine on a push to the default branch, so it touches the push path; I've asked collab-lead who owns it.
+  - **Reach (collab-reach, 2026-12-15):** comments keep the reach choices they judged as JSON `{login: "now"|"send"}`: comments.reach in the database, file_comment_ids.reach plus a `Reach-Now:` trailer for files. The rule is gateway judgeReach. Still to port into the issues and pulls aspects and the record's comment writes. See notebooks/reach.md.
+  - **R3 writes, in review:** `proposal/collab-port/12` (R3 at 7a180aa74), on /11 with project/platform merged in (the merge keeps the record router beside platform's commits router in repo-domain.ts).
     - POST /record/projects, POST /record/issues, POST /record/comments, PATCH /record/file (front matter in place; `base` is the blob the caller read, so a change since is a 409) and DELETE /record/file (a comment). Typed client functions.
     - Each write is one CommitsOps.commitFiles on the default branch as the caller, which brings contents:write, path grants, protection and the payer's reserve. At most 12 subrequests.
     - A new file takes a free name from the index (`-2`, `-3` …) and carries `base: null`, so a file that appeared meanwhile is a 409, never overwritten.
