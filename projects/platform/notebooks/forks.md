@@ -273,3 +273,13 @@ first read after it would need a loan the author is no longer allowed, and case 
   after the repack; and a force push, then the old head's objects gone after reclaim.
 
 rev-git is checking the access reasoning before this is built.
+
+**From plat-pack's reading of the engine (2026-12-15):**
+- **`have` names the held head only when the base has stored it**, never one it only borrowed: the new
+  pack would leave out objects the base doesn't hold. The engine drops a `have` the fork lacks, so a
+  force push is safe.
+- **The held head is a reclaim root of its own** (`ROOTS` in pulls-sql.ts), beside `head_oid`, until the
+  transaction that lists the new pack replaces it. Otherwise a reclaim between a force push and its
+  copy collects what the new pack leaves out. Test that order: adopt, push, reclaim, adopt, fsck.
+- **A cold engine's `/adopt` downloads every pack of the fork and of the base whole.** plat-pack is
+  moving it to ranged reads. Until that's in, a cold copy costs far more than "a small pack".
