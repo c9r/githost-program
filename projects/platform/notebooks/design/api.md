@@ -120,3 +120,38 @@ at api/v3.ts (`ROUTES` at 293, `dispatch` at 660), GraphQL at api/graphql/index.
 
 The integration suites that pin api's behavior: tests/api (55 files), tests/gh, tests/battery
 and tests/api/acceptance.ts.
+
+## github-shapes: where it stands (2026-12-14)
+
+On githost `proposal/plat-fetch/github-shapes`, 1522e229. It covers ids, etag, paging, permissions,
+time, users, repos, people, issues, pulls, ci, releases and webhooks, with 61 node:test tests. The
+shapers read Repo's values structurally (one `*Facts` interface per value, with Repo's field names,
+from plat-actors' repo-contracts at c02c4bc20) and take a `Shaping`: the origin, the repository's
+names, and `people(id)` from the front's one bulk directory read.
+
+**Changes from the gateway's wire output:**
+- times drop milliseconds, as GitHub writes them;
+- actors are full simple users;
+- the repository's fork, homepage, has_* and archived, and a label's default, come from the values;
+- a delivery's repository_id is the real id.
+The gh suite will tell whether any of these matters.
+
+**Gaps that need Repo's types** (sent to plat-actors and collab):
+- **Events:**
+  - Review comments and issue comments share the subject kind `comment`, so the webhook event can't
+    be told apart.
+  - No `suite` kind, so no `check_suite` webhook.
+  - No global event id: the delivery GUID takes `<repoId>:<seq>`.
+  - Event `type` values aren't defined, so the mapping goes by subject kind.
+- **CI:**
+  - A job's `key` and `needs`, and its log's parts and expiry, are missing.
+  - It's unclear whether `annotations` counts only stored ones.
+- **Pulls:**
+  - The head names only a repoId, so the front resolves the fork's names (`PullShaping.forks`).
+  - rebaseable, additions, deletions and changed_files are missing.
+  - `author_association` exists only on pulls (issues, comments and reviews say COLLABORATOR).
+  - The issue part carries no `merged_at`, so the front passes it.
+  - Issue events' data keys are unsettled, so they're not shaped yet.
+  - Reactions are counts only.
+- **Releases:** the node_id keeps the gateway's `RE_`/`RA_` scheme. An uploading asset shows as
+  `starter`, as the gateway had it.
