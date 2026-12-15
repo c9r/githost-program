@@ -283,3 +283,18 @@ rev-git is checking the access reasoning before this is built.
   copy collects what the new pack leaves out. Test that order: adopt, push, reclaim, adopt, fsck.
 - **A cold engine's `/adopt` downloads every pack of the fork and of the base whole.** plat-pack is
   moving it to ranged reads. Until that's in, a cold copy costs far more than "a small pack".
+
+**From rev-git's check of the access reasoning (2026-12-15): it holds; build it.** The base stores only
+a tip the fork itself answered while the author could read it, and the copy walks from that head alone.
+- **A choice, written down:** if a private base is later made public, its pulls' heads become public
+  with it, where today the fork would refuse the loan. Accepted: they're the base's content by then.
+- **Older heads.** `pushedPaths` reads `before` and `after`, and a burst's `before` may never have been
+  copied. So the loan is skipped only when every commit being read is held, and a refused loan falls
+  back to what's held. The plan's "borrows only until that's the current head" was wrong.
+- **Size.** Whoever can fork a public repository could fill the base owner's storage with one large head:
+  `hold()` reserves 0 bytes. Past a limit, or when the payer's plan refuses, the head stays borrowed
+  and the step ends without retrying for ever. The engine should stop at the limit before it uploads;
+  the number is still to choose.
+- **Tests to add:** a force push with reclaim between the follow and the copy; a burst with a comment on
+  a line only the middle push changed; an author removed between the follow and the copy (the pull
+  keeps its new head, nothing is stored, the held head still reads).
