@@ -113,6 +113,16 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `POST /api/v3/users/X/adopt` | - | **Served** in proposal/plat-mainfix/42 (plat-mainfix).
 | 405 | `PUT /api/v3/orgs/X/memberships/X` | - | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): Tenant PUT /reach/members/:id: pending while it's an invitation, ≤ caller + 2.
 
+### Found later, outside docs/api (plat-pack, from tests/backup's seed on the system)
+
+These weren't in the probe because docs/api doesn't list them; the seed calls GitHub's routes.
+- `POST /api/v3/repos/:o/:r/pulls/:n/requested_reviewers` → 405: service.ts:1057 takes only GET.
+  It's GitHub's "request reviewers" (`gh pr create --reviewer`, `gh pr edit --add-reviewer`,
+  Octokit). DELETE is presumably missing too. Assigned to rev-git.
+- `PUT|GET|DELETE /api/v3/orgs/:org/teams/:t/repos/:o/:r` → 401 "This route takes other claims"
+  for an org owner. api sent the Tenant a service claim, and the Tenant's team-slug routes accept
+  only a principal. Fixed in plat-fetch's team-repos-2: api now hands over the caller's seal.
+
 ### Every answer (first run, then the agent re-run)
 
 ```
