@@ -33,3 +33,41 @@ Landed on githost main at 188bbbb27, together with plat-actors' archive write an
 A deleted repository's 90-day restore, purge's forced rewrite, and the R2 drain waiting out the window
 are Repo-only and ship with the switch (platform-lead, 2026-12-15). Nothing on main claims repository
 restore.
+
+# Removing a kept tip for good (port-backup-auth, 2026-12-15)
+
+Rewriting history is how people take a secret out, so nothing should point at what they removed, and an
+administrator must be able to end its 90 days now.
+
+**On main and githost.ai (d4b677a66).** `DELETE …/archived-refs` (one, or `?all=1`) for an administrator;
+the list of kept tips is for who can write. sh-cfdeploy's proof on githost.ai, on a tiny private
+repository: the commit was gone 14.5 s after removal.
+
+**Ahead of background work (proposal kept-priority-1, passed, landing when repo's suite is green).** On the
+full-size record a removal took over 6½ minutes behind 13,453 queued `ci/dispatch` messages. Reclaim asked
+for by a person now runs in the foreground until it settles (`askReclaim`, the `reclaim-asked` mark). The
+flood itself is sh-sysdog's fix (proposal/sh-sysdog/4).
+
+**Part two (proposal kept-tips-2, being finished).**
+
+- *404, not 502,* for an id the caller named that isn't there (`code-missing.ts`). Only when the
+  caller's own parameters name it: anything else missing is still our fault, a 502.
+- *SHAs taken back are left out for who can't write,* as null: the ref log by `ref_log.replaced`, the
+  feed by `feed_replaced`.
+  - Hiding only a forced push's old id is half a fix: it's also the earlier push's new id.
+  - "Forced" may be unknown (null), and the repository keeps the tip then too. So the rule everywhere is
+    `RefsSql.keeps`, never `forced === true`.
+  - A push of more than 3 tags records no event for any of them, and that is what a history rewrite looks
+    like. It sends the Tenant one `repo/tags-replaced`, which covers every earlier tag event.
+  - The feed can't ask whether a branch still reaches a commit, so it may hide one that does. The ref log
+    keeps a current tip and a pull's head.
+- *The push says it:* until when the old commits are served, and the ref log's address, where an
+  administrator has Remove….
+- *Who removed what,* without the SHA: `GET …/archived-refs/removed`.
+
+**Not covered:** a pull request's page still shows earlier revisions' SHAs after a forced push, and a CI
+run shows the commit it ran on. The pull keeps its commits reachable, so there it's no dead pointer, but
+a secret in a pull's old revision isn't removed by any of this.
+
+**Dead ends.** Suspecting `expireKept` stopped at 500 rows: it doesn't (1,201 went in 3 passes). A flood
+test only works inside one `inRepo` visit, since the object's own alarm drains the queue between visits.
