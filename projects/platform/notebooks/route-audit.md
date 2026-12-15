@@ -44,7 +44,7 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | status | route | caller (first hit) |
 |---|---|---|
 | 405 | `DELETE /api/v3/orgs/X/members/X` | web(apps/web/src/lib/orgs.ts:1) | **Served** in proposal/port-backup-auth/orgs-v3b (port-backup-auth): Tenant DELETE /reach/members/:id on the caller's seal, ≤ caller + 2.
-| 404 | `DELETE /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
+| 404 | `DELETE /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** on main e974b0519 via routes-2 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
 | 404 | `DELETE /api/v3/user/agents/X` | web(apps/web/src/lib/agents.ts:37) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest revokeOwnAgent, by name or owner/name; another owner's 404, an agent caller 403; ≤ caller + 3.
 | 404 | `DELETE /api/v3/user/mutes` | web(apps/web/src/lib/api.ts:55) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): the caller's Inbox; ≤ caller + 1.
 | 404 | `DELETE /api/v3/user/push/devices/X` | web(apps/web/src/lib/api.ts:44) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest push; ≤ caller + 1.
@@ -57,9 +57,9 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `GET /api/v3/repos/X/X/actions/runs/X` | web(apps/web/src/components/ChecksSummary.astro:15) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
 | 404 | `GET /api/v3/repos/X/X/actions/runs/X/jobs` | web(apps/web/src/components/states.ts:46) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
 | 404 | `GET /api/v3/repos/X/X/actions/workflows` | web(apps/web/src/lib/api.ts:1218) | **Served** on main since 798b76e59 (actions-1, plat-record): rest actions.ts, GitHub's shapes, ≤ caller + 5.
-| 404 | `GET /api/v3/repos/X/X/overlaps` | mcp(apps/mcp/src/tools/overlap-tool.ts:4) | **Served** in proposal/rev-git/overlaps-1 (rev-git), main's shape, ≤ caller + 3. mcp's tool calls the Repo directly; the hit is its comment.
-| 404 | `GET /api/v3/repos/X/X/pulls/X/view` | web(apps/web/src/lib/collab.ts:139) | **Doc corrected** in proposal/rev-git/overlaps-1 (rev-git). Main's gateway route assembled REST bodies for its own GraphQL. Here GraphQL reads the Repo's view directly, and the web hit is only a comment. The view holds less than main's answer did (no review comments, check runs or judged required checks), so serving it would add Repo reads with no reader. docs/api/graphql.md now says what GraphQL reads.
-| 404 | `GET /api/v3/repos/X/X/watches` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2. GET …/watches/X too.
+| 404 | `GET /api/v3/repos/X/X/overlaps` | mcp(apps/mcp/src/tools/overlap-tool.ts:4) | **Served** on main e974b0519 via routes-2 (rev-git), main's shape, ≤ caller + 3. mcp's tool calls the Repo directly; the hit is its comment.
+| 404 | `GET /api/v3/repos/X/X/pulls/X/view` | web(apps/web/src/lib/collab.ts:139) | **Doc corrected** on main e974b0519 via routes-2 (rev-git). Main's gateway route assembled REST bodies for its own GraphQL. Here GraphQL reads the Repo's view directly, and the web hit is only a comment. The view holds less than main's answer did (no review comments, check runs or judged required checks), so serving it would add Repo reads with no reader. docs/api/graphql.md now says what GraphQL reads.
+| 404 | `GET /api/v3/repos/X/X/watches` | web(apps/web/src/lib/account/watching.ts:3) | **Served** on main e974b0519 via routes-2 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2. GET …/watches/X too.
 | 404 | `GET /api/v3/search/index/X` | web(apps/web/src/lib/code/reads.ts:593) |
 | 405 | `GET /api/v3/user` | web(apps/web/src/components/AccountRepos.astro:19) | **Served** on githost main (viewer-1, plat-fetch): rest getViewer, GitHub's authenticated user; an agent with its agent_owner.
 | 405 | `GET /api/v3/user/agents` | web(apps/web/src/lib/agents.ts:37) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): rest listOwnAgents: a person's with what each reaches (their Tenant's feed), an agent's those it made; ≤ caller + 3.
@@ -89,8 +89,11 @@ calls among the misses are GET /user (gh auth status, gh api user), and actions/
 | 404 | `PUT /api/v3/notifications` | web(apps/web/src/sw/sw.ts:54) mcp(apps/mcp/src/views/bridge.ts:6) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
 | 404 | `PUT /api/v3/notifications/threads/X/subscription` | web(apps/web/src/lib/api.ts:1591) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
 | 404 | `PUT /api/v3/repos/X/X/notifications` | web(apps/web/src/lib/api.ts:1549) | **Served** on main since notifications-1 (rest notifications.ts, api notifications-ops.ts; each route's bound is the caller's 3 plus rest's BOUNDS) (plat-git).
-| 404 | `PUT /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** in proposal/rev-git/watches-1 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
+| 404 | `PUT /api/v3/repos/X/X/watches/X` | web(apps/web/src/lib/account/watching.ts:3) | **Served** on main e974b0519 via routes-2 (rev-git): rest repoWatches, readRepoWatch, putRepoWatch, deleteRepoWatch, ≤ caller + 2.
 | 404 | `PUT /api/v3/user/marks/X` | web(apps/web/src/components/collab/MergeBox.astro:198) | **Served** on githost main e974b0519 (viewer-routes-1, plat-fetch): `{at}` (ms or ISO, capped at now) at the caller's Inbox, answering {thing, at, previous}; ≤ caller + 1.
+
+**Found later (plat-pack), not in the probe:** `POST` and `DELETE /api/v3/repos/X/X/pulls/X/requested_reviewers`
+answered 405, because api's dispatch took only GET. Both are **served** on main e974b0519 via routes-2 (rev-git), `team_reviewers` included: the org's Tenant names the teams on the caller's seal, ≤ caller + 6. `requested_teams` in pull answers is filled in proposal/rev-git/teams-shape-1.
 
 ### Misses that are only documented (docs to correct, or routes to serve)
 

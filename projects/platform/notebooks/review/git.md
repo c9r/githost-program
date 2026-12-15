@@ -366,3 +366,33 @@ githost `main` replaced `project/platform`. What I built:
     judged required checks). Serving main's shape would add Repo reads for a route with no reader.
   - docs/api/graphql.md now says what GraphQL reads. This departs from the lead's "delete a doc
     only where the route was never real", for the reason above.
+
+## After the rewrite (rev-git, 2026-12-15 night)
+
+On main e974b0519:
+- **routes-2:** watches, overlaps, the pulls/:n/view doc correction, and POST/DELETE
+  requested_reviewers. The lead agreed on the view doc.
+  - team_reviewers: slugs, bare or `org/slug`, go to the org Tenant's teams/which on the caller's
+    own seal, as team-repos-2 does. api gets no claim for it.
+- **agent-creator-2:** the web suite's 403 "You can't create repositories under this account" on a
+  fork was the system's fault.
+  - fork-owner-1 put the fork in the owner's account, but RepoService named the agent as the
+    creator. The owner's Tenant mayCreate lets in only the account itself or an org's owner.
+  - An owned agent's plain repository create in its owner's account failed the same way.
+  - `creatorUnder` (repo/creator.ts) skips the creator check under the caller's own account and,
+    for an owned agent, under its owner's.
+
+Proposed:
+- **teams-shape-1:** pull answers' `requested_teams` was always `[]`.
+  - teams/which now takes ids and answers names.
+  - rest seenOf names the page's requested teams (≤100) in one Tenant call on the caller's seal,
+    which is +1 on each pull answer's bound.
+  - A caller outside the org, or an anonymous one, gets the teams left out, as GitHub leaves out a
+    team the reader can't see. I asked the lead whether outsiders of a public repository should
+    see them; that needs the Repo, not the caller's seal, to vouch.
+
+How the rewrite went:
+- I moved held work with `rebase --onto <new main> <old base>`.
+- Where main's route table had moved, a line-by-line union merge broke the objects. Taking main's
+  file and re-inserting my commits' added blocks before their following context worked. The
+  script that did it is in the transcript, not kept.
