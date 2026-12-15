@@ -142,3 +142,7 @@ attention, never danger.
 - Tooling note: a magenta strip under a frame is the capture padding a page shorter than the viewport, not the page.
 - Tooling: compare.ts route steps can be port-only ("stepsOn": "port"), and take "goto" and "text" (replace an
   element's text to check wrapping). seed-mirror has --releases and --kept.
+- 2026-12-15, design-head signed from 16e849ea1: plat-actors stand-in-kept-1 (deleted-branch row, no-notes
+  release); web-account/16 (fix after: top-align the avatar with the name at 390); plat-retire org-new-1 (fix after,
+  port only: '"settings" is reserved: choose another name.' and '"x y" can't be an organization's name: use letters,
+  digits, ".", "-" and "_", starting with a letter or digit.'; never echo the validator's "login: …").
