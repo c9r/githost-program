@@ -65,7 +65,17 @@ This gives diff, files and mergeability one more subrequest than a same-reposito
 - a release is ≤ 1000 keys;
 - nothing walks the network.
 
-It's written at fork creation, at collection of borrowed keys, and at deletion, never on a push. The choke-points row for "a big fork network's ledger" (plat-limits2) isn't pushed yet: I've asked for it, and will read it before building the ledger, judging the hot key with plat-pack, who judges the others.
+It's written at fork creation, at collection of borrowed keys, and at deletion, never on a push.
+
+plat-limits2's choke-points row 10, "fork-network ledger", sent to me on 2026-12-15 because the table isn't pushed yet:
+- The ledger is shared across owners and tenants. Its load grows with forks × repacks in one network: background work, and only that network's own.
+- Verdict: fine for now.
+- What the port keeps from it:
+  - **Off the read and push paths.** Fork reads borrow the head's key list from the head's Repo DO (`packs/lend`), never from the ledger.
+  - **One bounded call per batch.** A fork's collection sends its due keys in one release of ≤ 1000, never a call per pack.
+  - **Room to shard by pack key later.** Every ledger call names its keys, and none asks "every pack of the network". So `pack_holders` can split across objects by a hash of the key without changing a caller.
+
+If a big network makes it hot, the first fix is batching releases per holder with a delay, then sharding.
 
 **Refs at creation.** The gateway copied every head and tag in one call, which grows with the parent's ref count. Here:
 - the snapshot carries HEAD, the default branch, and the first 1000 refs;
