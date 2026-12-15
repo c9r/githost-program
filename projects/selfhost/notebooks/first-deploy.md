@@ -334,3 +334,22 @@ The repositories were pushed whole through githost-ai-sync (setup, then a pass f
   - `/releases` returns 404 on both;
   - a few small packs took 12–40 s to index during the import.
 - **Lost mid-run:** most of `$TMPDIR` was cleared, probably by disk reclamation, taking the clones and the serve's state. The serve itself was left running until the platform stopped it. Next time: keep the state and clones in a folder the platform doesn't reclaim, and run the serve in a command that stops it.
+
+### The hosting proof, both repositories, green (sh-cfdeploy, 2026-12-15)
+
+This ran on githost main at "Merge plat-retire code-walk-1" (cited by subject until the history rewrite's map arrives), with tools/hosting-proof on a local serve:system. Both repositories were public. githost came from the platform's githost.git, and program from the dogfood's master.
+
+| | githost/githost | githost/program |
+|---|---|---|
+| seed pass (stepped, 64 MB or less per push) | 401 s | 362 s |
+| refs, identical to the source | 1,871 | 28 |
+| reachable objects, source = clone | 100,104 | 45,207 |
+| pack | 268 MiB | 1.13 GiB |
+| fresh anonymous mirror clone | 17.8 s | 18.7 s |
+| `fsck --full --strict` | clean (6.7 s) | clean (11.0 s) |
+| plain clone | 9.1 s | 21.5 s |
+| push of a new commit / fetch back | 0.1 s / 0.2 s, same commit | 0.2 s / 0.1 s, same commit |
+
+All 34 pages checked returned 200 with content, as an anonymous visitor: overview, issues, pulls, projects, commits, compare, branches, tags, releases, log and tree, five of the tree page's own folder links in each repository, and a commit. The program's overview shows STATUS, its issues list loads, and its board shows the projects. The serve's log had no errors, and the run took 3.2 GB of state.
+
+Fixed on the way here (all on main): `ref=HEAD` in code reads, /tags and /releases for anonymous readers, the branch picker's tag links, a delete of an already-deleted ref, an empty repository's Projects page returning 500, and a revert of the change that refused every credentialed git request after the first. Not blocking, and with platform-lead: anonymous readers are limited to 60 requests a minute and README images count, and the 429 page's wording is wrong for anonymous visitors.
