@@ -113,7 +113,7 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - **The default** is product-head's. Recommended: Write until an agent kept to its own branches can comment and ask, then Propose.
 - **The budget isn't saved with a grant.** A grant is checked against a version and funding adds money, so one Save could half work. plat-web builds "Add a budget…" on the agent's page. Nothing about budgets goes live until githostd refuses to run a budgeted agent without the plugin. `fund` only adds: we found no way back to no budget, so the form says so.
 - **The grant page knows the grant and not the role,** so its sentences say what the agent may do at most. The form sets both, so there they can be exact (plat-web).
-- **A repository added on the grant page** comes with "Also give it the Write role there", ticked, when the person administers it; otherwise the page says who can give one. They're added one at a time, because each role is a separate write. plat-web builds it this way unless product-head says otherwise.
+- **A repository where the agent has no role** is named on the grant page with a link to giving it one, for those under the agent's own owner only. The page doesn't set the role: that needs admin there, and checking every owner would make calls that grow. plat-web considered a ticked "Also give it the Write role there" and withdrew it: the link does the job with one thing fewer to learn.
 - **The form does set roles,** one call for each repository, at most 10. With the shell, the create and the start that may come close to web's 20. Count it before building.
 - **The older create forms** at /settings/agents and an organization's agents page go, and tests/web, which makes its agents there, moves in the same change.
 
