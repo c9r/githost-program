@@ -16,7 +16,7 @@ It can change from either end:
 
 Either way, the work that rested on the old understanding finds out, and turns. **That turning is what I'd build the product around.** The sooner a wrong belief is found, the less rests on it, so what githost should promise is finding out early. (brand-audience's research and our own log agree.)
 
-**Sometimes nobody knows better.** In the costliest accounts brand-audience found, the person believed the false thing too. Saying it aloud doesn't help there; someone has to go and look. So an assumption also says what it rests on. "Nobody has checked this, and a lot rests on it" is worth acting on even when everyone agrees with it. (lead)
+**Sometimes nobody knows better.** In the costliest accounts brand-audience found, the person believed the false thing too. Saying it aloud doesn't help there; someone has to go and look. So an assumption also says what it rests on. "Nobody has checked this, and a lot rests on it" is worth acting on even when everyone agrees with it. (lead) We had one ourselves: the program's server was slow, everyone believed the code was to blame, and nothing in the record said otherwise. A test showed it was the machine, which was throttling that one service.
 
 ## Where the two meet
 
