@@ -76,3 +76,17 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - PUT /site-admin's body, together with signin.admins;
   - an agent's whoami, with session and budget.
 - Next: the credential aspect (verify minting, tokens, sessions) and ratelimit.
+- 2026-12-14 (plat-retire): auth-domain-1 was merged into project/platform (fd98b021) with the ratelimit and credential aspects:
+  - verify signs the seal with the only principal key;
+  - tokens mint, rotate and revoke;
+  - a session records the token that opened it (`openedBy`), so rotating or revoking that token ends its sessions;
+  - retention is an actor message the alarm drains.
+- lib-3 landed underneath and turned auth red. `proposal/plat-retire/auth-lib3-1` (a5069040f) fixes it:
+  - auth takes lib's runtime and runtime-modules, and nothing from the gateway;
+  - a Job in `on` is never a principal;
+  - grantVersion is null for people and 0 for agents, until the agents aspect holds the grant;
+  - the clients use the structural fetchDomain, and only the transcript-bytes call uses fetchDomainStream, with `AccountStreamAccess`;
+  - the client replay moved to `test/workerd/`, because Node's `Response.json()` isn't generic, so a Node fake can't be a DomainResponse without a cast;
+  - lib's DomainRequestInit drops `| undefined`, without which no real binding is a DomainStub. plat-git carries the same fix.
+- Sends work again.
+- Next: deliver `account/grant` per plat-git's tenant-grant-1: `{type, seq, at, accountId, version, grant}`, where grant is `{scopes, repos, refs, paths, expiresAt} | null`. It goes at every agent's construction with version 0, and on every change; an agent the home has no row for is refused with 403 `no-grant`. Then the service scope (`/service/credentials/verify` → Account `/verify`) and the directory writes.
