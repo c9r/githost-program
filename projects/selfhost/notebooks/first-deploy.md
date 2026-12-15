@@ -274,3 +274,41 @@ githost main and v0.10.x are frozen (lead, through selfhost-lead). Nothing more 
 **Credentials:** all in `~/.config/githost/secrets` (the gateway's env file, the R2 S3 token's id and hash, and deploy outputs). None is in any agent folder, log or commit.
 
 **Next for selfhost:** getting `pnpm selfhost` ready to deploy the system that replaces main, on switch day. Waiting for platform-lead's answer on where it lives and how settled its deploy configuration is.
+
+### 2026-12-15, sh-cfdeploy: the switch's deploy, `pnpm selfhost` for the system
+
+The owner moved the switch to this morning (lead). githost main became the system at 1b1c9a187. The system's deploy landed on main at b1d480fda.
+
+**Why a new script.**
+- On the system, the old `pnpm selfhost` deploys only a gateway and web.
+- It fails building web: "AnonLimiter has no namespace id". The system's Workers read their resources from the instance file's `workers` map, which it never writes.
+- My split work from the 14th (proposal/sh-cfdeploy/2) assumed a router Worker and host labels, which the design has since dropped. It also conflicted with the per-environment secrets folder.
+- So I wrote `scripts/selfhost-system.ts` on top of the existing libraries, and pointed `pnpm selfhost` at it.
+
+**What it does.**
+- Provisions every Worker's production resources (config/all-resources.ts) under a prefix: D1 and their migrations, R2, KV, queues and dead-letter queues, and CI's images pinned by digest.
+- Keeps the key set (config/keys.ts) and the instance's own secrets in `githost-system.<env>.env` before any upload. Sign-in comes from `githost-auth.<env>.env`. R2's S3 credentials are a bucket-scoped token.
+- Writes the `workers` map: web on the host and www; api on api.<host>; mcp on mcp.<host>.
+- Deploys leaves-first by the production bindings: hooks → engine → repo → auth → git → web → api → mcp.
+- Gives each Worker only the secrets it has values for (cf refuses a declared secret it isn't given).
+- `--plan` does all the reads and builds every Worker for the instance, writing nothing. It ran green on both de02dc53c and b1d480fda.
+- No version record, stops, contract check or rollback floor: the owner dropped compatibility.
+
+**Hosts.**
+- Git stays at https://githost.ai/<owner>/<repo>.git: web takes the apex and hands `.git` paths to git.
+- The GitHub-style API moves to api.githost.ai.
+
+**The seed on the system.**
+- ACCEPTANCE_TOKEN authorizes only /acceptance/*; it isn't a site admin.
+- The org, agent and collaborator routes act as the caller. So the owner claims the instance and makes a token at /settings/tokens, kept as OWNER_TOKEN in `githost.ai-owner.env`.
+- `githost-ai-sync.ts setup` then makes:
+  - org githost, with the owner as first owner (`POST /api/v3/admin/organizations`);
+  - both repositories, public;
+  - the org's agent `githost/mirror` (an agent's login is owner/name) with admin grants. There are no team routes on the system.
+- Rehearsed end to end on a local serve:system claimed through the stand-in IdP: setup, setup again (idempotent, fresh token), pass, and an anonymous clone.
+- `GET /api/v3/user` isn't routed on the system (405), so setup doesn't ask who the owner is.
+- Program's source stays the published copy (lead: publishing the raw record would be a reserved call).
+
+**The wipe:** `cf workers delete` for githost-web and githost-gateway (`--delete-with-references`, with their containers), which frees githost.ai. The new instance uses prefix `gh`. The old githost-* D1s, queues and R2 are deleted once it passes.
+
+**Waiting on:** CI's images for main (engine src-fa9fcea4ed6f08f29dae18c4, runner src-f4c2874325926fdab449dd75 as of b1d480fda), and the battery on serve:system at the tip to deploy.
