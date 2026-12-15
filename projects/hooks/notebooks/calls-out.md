@@ -67,3 +67,5 @@ For a mod, that happens at this door.
 
 - **The swap must work in the address too.** An incoming webhook for chat is a URL whose path is the key. So the run records the host of a call and not its full address, which changes "where to" above.
 - **One door with runner-hosted's:** what comes after a call arrives (who's calling, which secret, which host, add it, send, record) should be one piece of code with two ways in. Theirs will exist first, and we use it.
+- **rev-authority, the same day:** a secret says where in a request it goes, usually one header, and is swapped only there, or a mod could post its stand-in somewhere readable and read the key back. For a chat address, the person saves the
+  whole address and the mod holds a stand-in for exactly that. A stand-in works only for the mod it was given to. The rest is in product-head's plan.
