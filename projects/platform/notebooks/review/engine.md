@@ -407,3 +407,67 @@ platform-lead asked for these before the switch, secrets first.
   - exported: ci_variables and ci_cache_policy, as settings;
   - left out: ci_secrets and ci_secrets_key, sealed to this instance and repository like webhook secrets, and ci_caches, a cache.
   - The runner move (gateway.rs onto /api/runner, caches included) is now plat-md's.
+
+## What parity hid: a sweep for missing capabilities (rev-engine, 2026-12-15)
+
+Asked for by platform-lead, because the parity record called agents being unable to make agents
+"strictly stronger". rev-git has git.ts, backup.ts and their half of the docs; this is engine.ts,
+authority.ts and the other half of the docs.
+
+**Method.** I reread every row that isn't `same` (and the `same` rows with suspicious wording), asking
+what someone could do on old main that they can't now. I compared the routes in docs/using and docs/api
+with apps/api/src/routes.ts, then tried the doubtful ones on serve:system at githost be37d09c4 as a site
+administrator, an ordinary person and an agent. "Ran" means seen live; "read" means from the code only.
+Two things hid most of this: parity rows compare checks, so a missing feature reads as a stricter check;
+and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's own `/api`.
+
+### Faults found on the way
+
+| What | Where | How known | Outcome |
+|---|---|---|---|
+| API commits that add content the repository already holds make it impossible to clone ("appears twice in the pack") | apps/repo/src/commits/commits-ops.ts:377, :438 record `duplicates: 0`; packs/plan.ts planClone trusts it | ran | plat-actors. rev-git: noteInsert is missing there too, so no repack is queued |
+| The same fault in v0.10.10, which serves this program's record | its apps/gateway/src/repo.ts commitFiles and git.ts's streamed clone | read | selfhost-lead told |
+| The server can't write under `.githost/`, or to any ref a push hook covers (422, "unknown action"). Merges and git push work | crates/engine/src/code.rs NOT_HERE; pushhooks-write.ts engineAnswer | ran | sh-sysdog, proposal/sh-sysdog/3 |
+
+### Missing, or accepted and ignored
+
+| What | Who notices | Where | How known | Owner |
+|---|---|---|---|---|
+| `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | read; that the push is accepted, ran | rev-engine |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine |
+| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine, seam agreed with plat-mainfix |
+| `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
+| `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
+| An organization's owner can't message its agent (A-257) | organization owners | packages/directory/src/read.ts messageRoot | ran | plat-git |
+| `promote` refuses a database issue's checklist (A-710) | agents | apps/mcp/src/tools/board-tools.ts | ran | plat-record |
+| Agents can't be organization members (A-319, A-376) | accounts.md promises it | reach-ops.ts putMember | ran | rev-git |
+| A site administrator's POST /api/orgs without `owners` makes an organization nobody owns | administrators | apps/api/src/rest/legacy-accounts-ops.ts | ran | rev-git |
+| A comment's `reach` ignored over REST, even malformed | an agent asked to look now | the API's comment route | ran | reported |
+| No REST route for suggestions, review threads (list, resolve), dismissing a review, review comment reactions, submitting a pending review. No GraphQL mutation for suggestions, resolving a thread, dismissing or submitting either | agents reviewing: POST /reviews starts a pending review that can't be sent | the Repo serves most of them; apps/api/src/routes.ts doesn't | ran | reported |
+| Auto-merge over REST 404 (GraphQL has it) | scripts | apps/api/src/routes.ts | ran | reported |
+| Deleting a team over REST 405 | scripts | org-v3-ops.ts | ran | reported |
+| `writers` at repository creation ignored (A-64, A-288) | scripts | repo-messages.ts parseCreate | ran | reported |
+| About 25 documented `/api/*` routes 404 | anyone following docs/api | design/api.md decided not to port them; the docs weren't changed | ran | being split into real losses and wrong docs |
+
+### Read only, not yet settled
+
+Org owners outside the chain can't fund an agent (A-218). An agent's ancestors can't manage its tokens
+(A-75). Any push by someone other than the enabler turns auto-merge off, teammates with write included
+(A-493). Issue-file comments have no REST comment id (A-392), and files on other branches can't be
+written or closed (A-527, A-572). A merge into a base with no branch yet is refused (A-469).
+
+### Parity rows that are out of date
+
+A-631 says org owners can't set an org agent's rate cap: they can (ran). A-152 and A-330 say routes
+aren't ported that now are.
+
+### Refusals I think are right
+
+- A-203, A-250, A-339, the site administrator's reads and overrides: administration has its own routes.
+- A-717, a connector has no `decide`: the person decides on the decision's page, as themselves.
+- A-189, rotating a token no longer un-revokes an account: restoring is its own act.
+- E-89, code search needs named repositories: the docs say so, up to five.
+
+### Not looked at yet
+
+docs/api/issues.md, decisions.md, projects.md and mcp.md haven't been checked promise by promise.
