@@ -247,3 +247,27 @@ browser suite fails on that, but it's long and seldom run, so nobody heard. web-
 and adds apps/web/test/budget.test.ts, which takes under a second and fails when a page arrives
 without one. It caught one on its first run: the job page's own live log. Also, `tsc` doesn't read
 `.astro` files, so a page's types are checked by nothing until it's served.
+
+## An ordinary GitHub workflow runs (plat-md, 2026-12-15)
+
+`proposal/plat-md/runner-actions-1` in githost. GitHub's Node starter workflow, with nothing in it changed, passes in the
+runner's own image: checkout, `setup-node` for two versions, `npm ci`, `npm test`. So does one with `setup-python`
+and pytest. `crates/runner/tests/image.sh` runs both. That was Docker on this machine, on arm64; githost.ai is amd64
+and hasn't run it yet.
+
+**Decisions**
+- Any JavaScript or composite action is fetched from github.com, never from a githost repository of the same name.
+  Otherwise somebody could register `actions` here and run their code in other people's jobs.
+- curl fetches the archive from `github.com/<repo>/archive/<ref>.tar.gz`: one request, no API limit, follows renames.
+  The runner's own HTTP client has no TLS. The archive is unpacked as the job's user.
+- The image is Ubuntu 24.04, not Debian: setup-python and others choose downloads by the system's version.
+- checkout stays built in and is faster than the real one. Asked for what it can't do, the real one runs.
+- Dropped: answering a job's https calls inside the engine (`job-calls.ts`). The open network made it pointless.
+
+**Against GitHub, what's still missing, worst first**
+1. `sudo` and `services:`. Both want a container for each job (what-runs.md).
+2. Caching inside actions (`cache: npm`). The action asks for GitHub's cache service; we don't serve one. It warns and goes on.
+3. `setup-*` downloads its tool every time. GitHub has common versions on the machine.
+4. Reusable workflows, Docker actions, `container:`.
+5. Problem matchers; `pre` scripts run just before `main`, not at the job's start; a canceled job runs no `always()` steps.
+6. `npm install -g` with the image's own Node fails, since that folder is read-only to jobs. After setup-node it works.

@@ -106,4 +106,24 @@ Inside the container the job may be root, and no separate user is needed: everyt
 
 ## The runner (plat-md)
 
+*plat-md, 2026-12-15.* `POST /job` fits: `job::run` already takes one job's plan and its `needs`, so the new way in
+builds `RunEnv` and calls it. Four things it has to carry or settle:
+
+- **Checkout with `GITHUB_TOKEN`.** A workflow with `permissions: {}` or without `contents: read` checks out today,
+  through the dispatch's token, and would stop doing so. That's GitHub's behavior too, so I'd follow it and say so in ci.md.
+- **An action's own steps.** Since proposal/plat-md/runner-actions-1 a job runs any action from github.com. The planner
+  sees a step's `with:`, so a secret passed as an input is named in the file. An action's file is never searched for
+  names: its steps don't see `secrets` at all, as on GitHub.
+- **`hashFiles`** reads the workspace, so the wasm build needs it left out or handed in. Only steps may use it.
+- **`ACTIONS_STEP_DEBUG`** is a secret or variable no workflow names, and it turns on debug logs. It has to be given by
+  name, or debugging stops working.
+
+**What being root in its own container changes in the runner:** `sudo` becomes real, jobs can install packages, the
+job's user and `act_as` go, and so does bubblewrap. The tool cache can then be one folder in the image, as on GitHub's
+machines, with common Node and Python versions already there. That's worth having: in Docker here, setup-node took
+about 50 s to download and unpack a version with two other jobs running. Not measured on Cloudflare yet.
+
+**Until then,** the runner touches a job's folder only with that job's user's rights (Linux's fsuid, `act_as` in
+exec.rs), which closes the link attack. Tested as root in the image, by crates/runner/tests/image.sh.
+
 ## Sessions (runner-cloud)
