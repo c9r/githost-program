@@ -222,7 +222,10 @@ One header carries everything a callee checks:
   It's a limit the agent's owner set on the credential holder, never membership, a role or a verdict.
   So narrowing a grant, like revoking a token, takes effect within 60 s, while anything granted *to*
   the principal by others' rows (membership, collaborators, visibility) takes effect on the next
-  request. The grant counts toward `MAX_SEAL_BYTES` under the same caps as a token's lists. Anything
+  request. The grant counts toward `MAX_SEAL_BYTES` under the same caps as a token's lists. `null`
+  means only "no grant" (a person, or an unrestricted agent). An expired grant is refused at verify
+  (401 `grant-expired`), never sealed as `null`, and every grant field is required, so a missing one
+  fails closed. Anything
   that would widen what a principal may do never goes in a seal (plat-record, plat-actors; architect's
   decision).
   *One display hint, not a precedent:* for a web session, verify also answers `viewer: {siteAdmin}`.
