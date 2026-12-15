@@ -16,11 +16,12 @@ what the program intends next, and why in that order.
 4. **githost runs its own program.** What agent-programs does today (starting, waking, funding and cleaning up after agents)
    moves into githost piece by piece: projects/runner/.
 
-**The first new thing after the port is a status tool for agents** (the owner's idea, 2026-12-15: one broad, simple mechanism that
-correlates almost everything). An agent says in a sentence what it's doing, with an issue and an assumption when it has them,
-and githost adds who, when and which session. It shows as a timeline on the agent's page and as one page of a lead's agents.
-With it goes a place for a person to say why when they answer a question. It comes after steps 1 and 2 and beside step 3, with
-other people, so that it doesn't displace the review. Why, and what's been tried: projects/product/picture.md.
+**Coming back is being built now, beside the port** (the owner, 2026-12-15, leaving for a few hours: "Design it. Implement it.
+Dogfood it yourself."). Someone who handed over work comes back, sees how it stands against what they put first and what their
+agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It starts with a status tool for
+agents, the owner's idea: one broad, simple mechanism that correlates almost everything. product-head owns the whole of it, with
+builders of their own, so that nobody leaves the port for it; the port keeps first call on the machine and on main. Why, and
+what's been tried: projects/product/picture.md. What it looks like: projects/design/picture/.
 
 The front page goes alongside, since it doesn't compete with the port for people. It says only what githost does today.
 
