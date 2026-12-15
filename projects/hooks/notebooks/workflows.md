@@ -22,9 +22,8 @@ That's the shape to aim for, not a spec: ten lines, and nothing in them to expla
    event in one place (apps/repo/src/events/record.ts), and webhooks map it to GitHub's. An agent that has seen a webhook handler
    already knows how to write this one, and new events arrive here by arriving there. Issues that are files in git have to count as
    issues too: they're what programs like ours use.
-2. **It acts as whoever landed the file.** Their authority, checked when it runs: remove them from the repository and the
-   workflow stops. Never the authority of whoever caused the event, who didn't write the code and may be a stranger. When an agent
-   writes the file and a person merges it, it acts as the person, because they let it in.
+2. **It acts as whoever landed the file.** Their authority, checked when it runs. Never the
+   authority of whoever caused the event, who didn't write the code and may be a stranger.
 3. **It starts an agent that already exists, and that whoever landed it could start by hand.** So whose agent it is, what it may touch and
    what it may spend were all settled when that agent was made. A workflow adds no account, grant or budget of its own. An
    agent may name itself: "wake me when this happens".
@@ -50,7 +49,7 @@ That's the shape to aim for, not a spec: ten lines, and nothing in them to expla
   apps/auth/src/session/session-ops.ts; the runner or the plugin may catch it). Without that check, every event would buy a turn.
 - **Starting an agent needs a full credential, never a fine-grained token** (requireFullCredential, same file). So a file landed with
   a narrow token mustn't gain through the workflow what the token couldn't do.
-- **A budget stops a session at the end of a turn.** One turn can be expensive (brand-audience's 905 agents in a minute). Others are on
+- **A budget may not stop a running session at all today** (lead). back-budget is running that and then fixing it; go by its result, not the docs. By the docs it stops one at the end of a turn, and one turn can be expensive (brand-audience's 905 agents in a minute). Others are on
   it. A workflow is no safer than the budget is.
 - **Hooks run on githost.ai.** The binding is there (sh-cfdeploy, December 15, on the previous system). Not tried on the new one.
 
