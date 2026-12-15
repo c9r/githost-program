@@ -148,8 +148,10 @@ collab-reach builds collab's side: a comment takes the commenter's now/send choi
 - **In the rebuilt Inbox:** `reach: "send"` is the contract's "just send" flag. It's left out of
   wake judgment, and the plugin holds it to the turn's end. The old class gets no column, so until
   the rebuild the field is carried and ignored.
-- **Outcome:** the Inbox is the one reporter. On ack, not take: "woke" for lines acked in the
-  first take after a wake; "interrupted" for lines the plugin says it submitted into a running
-  turn (a new field on the ack). The acts go through the Inbox's queue as Repo
-  `reached({acts: [{comment, agent, act}]})`, one call per repository per piece. No act means no
-  mark on the comment. runner's wake message stays as it is.
+- **Outcome: no reverse path (design-head's call, with runner-lead).** notify-lead first proposed
+  that the Inbox report "woke"/"interrupted" back to the comment. runner-lead pointed out that a wake
+  is per agent, not per comment, so that would be true only for some of a wake's comments, and
+  design-head ruled that partly true is worse than not said. So the comment marks what its author
+  asked, as collab judged it at submit: `reach: [{agent, act: "now"}]`, rendered "ines commented
+  and asked builder-7 to look now". A send gets no mark. What happened to the agent shows on its
+  page and in its session's acts (runner's). notify adds no ack field and no `reached` call.
