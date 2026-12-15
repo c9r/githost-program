@@ -110,7 +110,7 @@ Typed client (`packs-client.ts`): `refs`, `fetchPlan`, `receive`, `grant`, `impo
 
 | Route | Purpose | Accepts | Calls |
 |---|---|---|---|
-| `POST /git/fetch` (framed: a JSON head of the parsed negotiation, then the client's upload-pack request bytes) | The whole fetch, for git: RepoDomain `/git/fetch` (plan and grant), then EngineService `concat`, or EngineDomain upload-pack and EngineService `tmp`, piped back as NDJSON head lines (`{error}`, `{stream: {acks, ready, shallowInfo}}` or `{engine: {lines, sideband}}` and the engine's git-encoded lines, `{progress}`, `{pack: true}`) and the raw pack. The grant never leaves repo's invocation. | git, for a principal (system-design's clone table; settled with plat-d1, 2026-12-14) | ≤ 3 |
+| `POST /git/fetch` (framed: a JSON head of the parsed negotiation, then the client's upload-pack request bytes) | The whole fetch, for git: RepoDomain `/git/fetch` (plan and grant), then EngineService `concat`, or EngineDomain upload-pack and EngineService `tmp`, piped back as NDJSON head lines (`{error}`, `{stream: {acks, ready, shallowInfo}}` or `{engine: {bytes, sideband}}` and the engine's git-encoded lines, `{progress}`, `{pack: true}`) and the raw pack. The grant never leaves repo's invocation. | git, for a principal (system-design's clone table; settled with plat-d1, 2026-12-14) | ≤ 3 |
 | `POST /code/:action` `{grant, …}` | Code reads: EngineDomain `code` | a `code` grant, used by api, mcp, web | 1 |
 
 `/code/:action` checks the grant itself (issuer repo, purpose, expiry) before passing it on, so a surface can't use RepoService to reach the engine without one. `/git/fetch` gets its grant from the Repo DO in the same invocation, so git holds no pack authority.
