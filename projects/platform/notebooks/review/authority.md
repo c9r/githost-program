@@ -371,6 +371,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - The person is told in their Inbox and can take it back.
   - Approving the app says that it can answer decisions for you.
   - rev-authority also asked that the app's name be shown as one the app may have chosen, with the address it returns to, and that taking an answer back tell the asker.
+- **An agent adding its own reactions, with no admin** (hooks-lead asked; a proposal, nothing settled). Refusing a push stays an admin's. rev-authority's answers:
+  - Not from any branch: merging a stranger's branch and pushing it would run their file on the pusher's authority. A place for each author, such as `refs/mods/<author>/<name>`, makes adding one a deliberate act and leaves no copies.
+  - The lander's authority isn't enough alone, because a reaction lasts after the session that added it. Also: a role and permission to read checked at each event, the adding token's permissions, an end date, the maker told, and limits over the whole tree.
+  - A retired author's reaction pauses until the maker takes it on.
+  - An agent may start itself within a budget, never after someone above it or an admin stopped it. **This changes an earlier no.** It needs a budget to cover agents made before it was set.
+  - A request to be told once may wake the agent whoever caused the event. It names one thing, is used up as it fires, and reading is checked again then.
+- **A CI job's token reaching githost** (plat-md, for next-2): the runner's handler checks that the token is a job's, for this dispatch's repository. Better than matching paths, since it covers GraphQL. Exactly one credential in the request, and a call with none may only read.
 - **Telling a revoked agent that it was revoked** (plat-retire; platform-lead asked): no harm, if it takes an exact match with a token githost issued, stays a 401 under the same limits, says when but not who or why, and doesn't name an agent above that was revoked.
 
 ### signed-in-rules-1 (rev-authority as builder)
