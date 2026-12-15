@@ -32,7 +32,19 @@ For keys we recognize, githost fills in the host, the header and the safe paths,
 
 ## Who may use it
 
-No new kind of permission: **a grant can include the use of a key.** It narrows on the way down like everything else. A lead can pass the use on to its agents, never more than it has, and cutting off the lead cuts off those below.
+No new kind of permission: **a grant can include the use of a key.**
+
+**A key stays with whoever you gave it to, unless you say they may pass it on.** (The owner raised this on December 15: "you may do this" and "you may let others do this" are different kinds of trust. What follows is product-head's answer.)
+
+- **What a person sees:** they choose who may use the key. Only if that agent may start others is there one more line, not ticked: "planner may pass it on to agents it starts." Leaving it alone is the safe answer, so nobody has to think about it to be safe.
+- **Passing on is a choice the agent makes,** for each agent it starts, by naming the key in that agent's grant. Starting an agent never carries keys along.
+- **It goes one step.** The one who receives it can't pass it on again unless the giver says so, and only someone who may pass it on can say so.
+- **An agent without it can ask.** The question goes to a person, as any request for a key does, or the agent asks its lead to do that part.
+- **The key's page shows how each one got it:** "builder-7, from planner". Taking it from planner takes it from those who got it through planner.
+
+**Why keys and not everything:** an agent that starts others has to give them some of its repositories and its budget, or they can't work. Those narrow on the way down, and a stop or a revoke undoes them. What's done with a key happens outside githost, where nothing here can undo it. So access to repositories stays as it is, with no new choice. If a case turns up there, such as merging to `main`, the same line could be used for it.
+
+**What it can't do:** an agent that may use a key can still do with it what another agent asks. The record shows who used it, and that's who answers for it.
 
 - **A key belongs to** a repository, an organization or a person.
 - **A job gets only the keys its workflow names** (plat-actors is building this now).
@@ -89,6 +101,8 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 - **It uploads image layers,** which can pass the 100 MiB cap on intercepted requests. A registry has to stay outside the door.
 
 The first real deploy to try is a small Worker with no containers.
+
+**Who may deploy githost.ai** is a good first use of "may not pass it on" (lead). Today every agent on this machine can, because the sign-in is a file here, and nobody decided that. githost can hold this only once the key is taken off the machine. Until then, saying who holds it would be a label and not a limit. And githost.ai must stay deployable when githost.ai is down, so a person keeps a way in that doesn't go through githost.
 
 ## What others do
 
