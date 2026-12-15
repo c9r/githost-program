@@ -147,3 +147,22 @@ attention, never danger.
   release); web-account/16 (fix after: top-align the avatar with the name at 390); plat-retire org-new-1 (fix after,
   port only: '"settings" is reserved: choose another name.' and '"x y" can't be an organization's name: use letters,
   digits, ".", "-" and "_", starting with a letter or digit.'; never echo the validator's "login: …").
+
+## The switch: main against old main (from 2026-12-15, after 1b1c9a187)
+
+Frames before the trim are at 241e74b42 (the sheets/ paths above resolve there). From now on frames stay in $TMPDIR.
+
+How: old main is the githost clone at dc0c9a141 (1b1c9a187^2) served by scripts/serve.ts and seeded by seed-mirror;
+main is either the stand-in (`run`, as before) or, for Projects and the demo story, the real system via
+`serve-pair --demo-system` (main's scripts/demo-system.ts serves and seeds itself), against old main's own seed-demo.
+
+- Blocker: main's `pnpm demo:system` fails. At b1d480fda seed-system 403s minting rhea's full-access token; plat-fetch's
+  seed-link-1 (f9f866830) fixes that and then 404s at POST /api/v3/orgs/geo/repos (seed-system.ts:246). Sent back.
+- Walk 1 (stand-in, 18 routes, both engines). Same as old main: tags, commits, blob, blame, branches with the kept
+  tip, releases, signed-out 404 with Sign in, a stranger on an org (Overview only), /atlas for readers.
+  Gaps, sent to platform-lead (web-account and web-collab aren't running):
+  1. "revoked" where old main capitalized "Revoked" (e39d8a3b3): /agents, an agent's chip, /settings/tokens.
+  2. A revoked agent's Session block ("It's revoked, so it can't start a session.") is gone (b739de5fd).
+  3. A revoked token reads its expiry, not "Revoked 7 d ago".
+  4. builder-1 "joined Jan 1" on /agents (a zero time?) where its profile says Nov 3.
+  5. Issue timeline "ada assigned ada/builder-1" (old: "builder-1").
