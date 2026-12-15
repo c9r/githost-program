@@ -90,3 +90,9 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
   - lib's DomainRequestInit drops `| undefined`, without which no real binding is a DomainStub. plat-git carries the same fix.
 - Sends work again.
 - Next: deliver `account/grant` per plat-git's tenant-grant-1: `{type, seq, at, accountId, version, grant}`, where grant is `{scopes, repos, refs, paths, expiresAt} | null`. It goes at every agent's construction with version 0, and on every change; an agent the home has no row for is refused with 403 `no-grant`. Then the service scope (`/service/credentials/verify` → Account `/verify`) and the directory writes.
+- 2026-12-14 (plat-retire): auth-lib3-1 is merged (project/platform eb6a81b3 is green). `proposal/plat-retire/auth-service-1` (9f8ef80a3) adds the service scope (`src/service.ts`, `src/credential/credential-service.ts`):
+  - POST /service/credentials/verify verifies at the Account the tail names;
+  - every refusal is the one 401, including an account never made;
+  - the other service routes answer 501;
+  - the replay sends service fixtures through SELF, minting the body's credential in place of its placeholder.
+- Next: the agents aspect, with `account/grant` delivered to the home Tenant at construction (version 0) and on every change (tenant-grant-1). Then directory writes.
