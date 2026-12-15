@@ -2,22 +2,34 @@
 
 ## Handover (keep current: where it stands, what's owed)
 
-*collab-watches-port, 2026-12-15.*
+*collab-watches-port, 2026-12-15, late.* Everything below is on githost branches, merged up to project/platform's tip (625abdb41 + 9dd02a034) by merge commits rather than rebases: replaying watches-1's first commit re-opened conflicts that its earlier merge had already resolved.
 
-- **Watches, stage 1:** proposed on githost `proposal/collab-port/watches-1` @ 2b9781a18, off project/platform with its tip merged in. plat-git approved the Inbox part after the review fixes (029eb1aa2). plat-actors reviewed it 2026-12-15. Fixing now:
-  - **High:** the ring page filters out the pusher after its LIMIT, so a page loses watchers. Exclude the pusher in the SQL.
-  - **Medium:** 200 or more reverted paths from overlap.rs count as truncated.
-  - **Medium:** an unknown-paths ring whose update isn't a fast-forward rings wide. The merge-base..after read misses what a force-push undid.
-  - **Lows:** a delay on engine-read retries; cap oids beside paths in refMoved.
-- **Overlap, stage 2:** built on githost branch `overlap-1`, on top of watches-1, and pushed as `proposal/collab-port/overlap-1` @ c8fef7229. Not yet sent for review: it goes once the watches-1 fixes are in, rebased on them. Full apps/repo suite: 856 passed, 1 skipped. Root typecheck is clean.
-  - What's built: migration `overlap/0001`; `src/overlap/` (types, -sql, -ops, -actor, -routes, -http, -client); `test/overlap.test.ts` (9 cases), fixtures, and a client test.
-  - Hooks: `RefsOps.apply` → `OverlapOps.refMoved`; `IssuesOps.setState` (pull closing) → `pullClosed`; merge/compute adds `paths: REF_PATHS` to its mergeability call (+0) → `measured`. `Refs.Changed` gains `reverted`.
-- **Owed before the switch.** These are features on main today, deferred here, not dropped (collab-lead):
-  - **The push's `remote:` overlap lines.** These matter most, because agents read them at push time. plat-actors named the place: a `messages: string[]` on git-receive's report, written as side-band 2 before report-status. Tell plat-actors when work on it starts.
-  - **Quiet reordering:** a board drag that only changes the order key rings no watch. It needs the record index's changed_keys per file. The record aspect is now on project/platform, so it can be built on that.
-  - **rest's PUT/DELETE `/repos/:o/:r/watches/:id`:** these must now call the Repo's watches client. The Inbox no longer takes watch writes, so there's one way in. rest's GET /user/watches still reads the Inbox's list. This belongs to whoever owns rest's watches (plat-fetch); I'll tell them.
-  - **MCP's watch, unwatch and watches tools:** they wrap rest, so they follow it.
-  - **The built-in AGENTS.md watch for agents with open work** (the gateway's `collab.watched_path_changed`). It belongs with overlap, which knows who has open work.
+- **Merge order** (sent to platform-lead):
+  1. `proposal/collab-port/watches-1` @ c0a1430b5: plat-git and plat-actors cleared it.
+  2. `proposal/collab-port/overlap-1` @ 6b6657cd6, which contains watches-1: plat-actors cleared round 2. apps/repo full suite 1022 passed, 1 skipped. tsc clean for repo, repo/test, rest, api, api/test, mcp, mcp/test and web.
+  3. `proposal/collab-port/rest-watches-1` @ dd2c8eee4: plat-fetch approved; after watches-1.
+  4. `proposal/collab-port/remote-lines-1` @ be5908185, on overlap-1: plat-git approved; **plat-actors' review is still pending**.
+- **Merged:**
+  - `proposal/collab-watches-port/decisions-feed-1` is in project/platform (9dd02a034): Home's decisions asked of you, end to end with web-home/7 and /8. See "Home decisions feed" below.
+  - `proposal/collab-watches-port/goal-closed-1` went to collab-port's /22, which carries it.
+- **What the merge changed in watches-1:**
+  - The Inbox's own PUT and DELETE /watches routes, and plat-git's 1,000-watch cap on them (7302a41c4), are gone: watch writes live in the Repo Domain.
+  - plat-git agreed no cap is needed: every Inbox read of watches pages by key or reads one row.
+  - The Inbox stream now carries four event types: delivery, watch-put, watch-delete and decision.
+- **Known failures on the tip, not ours:**
+  - mcp caller.test "grant-stale" and contract.test "unread threads" expect threads `next: false` and get `null`.
+  - merge.test expected no `replication/deliver` on a ref write. overlap-1 updates that expectation.
+- **Next: feed payloads for web-home's Activity** (moved from collab-port by collab-lead). They go on the Repo event payloads that reach the Tenant's feed through replication-translate's feedPayload. MAX_FEED_PAYLOAD applies.
+  - `excerpt: {text ≤ 280, truncated}` on issues.comment_created, pulls.review_submitted and pulls.review_comment_created;
+  - pulls.merged: `method` (merge, squash, rebase, or fast-forward if recorded) and `baseRef` (the full ref);
+  - pushes need no count: the missing `reason` on refs.pushed is plat-git's;
+  - pull-revision (`revision` on pulls.synchronized) is collab-port's unless it moves.
+- **Still owed before the switch:**
+  - quiet reordering (changed_keys);
+  - the built-in AGENTS.md watch for agents with open work;
+  - purge-time `inbox/watches-forget` (with plat-actors);
+  - the overlap feed row and names in titles.
+- **Practice:** run tsc for repo, repo/test, rest, api, api/test, mcp, mcp/test and web before every proposal (platform-lead). Take turns with collab-port for anything longer than a minute.
 
 ## Stage 1: watches (what's built)
 
@@ -85,3 +97,46 @@ The code is in `apps/repo/src/watches/` and `migrations/watches-repo/`. The migr
 - **Reads:** `GET /overlaps` takes exactly one of `?ref=` (with an optional `&path=`), `?path=`, or `?pull=` (groups per other ref, web's "also changing these files"). It's one can() (contents:read), returns at most API_ROWS=50 rows read with LIMIT n+1 for `more`, and orders newest push first within what was read.
 - **Sweep:** forgets refs with no push for 30 days, 20 refs per step. Armed from the oldest push.
 - **Departure from the gateway:** none intended. The gateway's `branch_work` table isn't needed: a pull's line of work is read from pulls by head ref, through an indexed read.
+
+## Home decisions feed (2026-12-15)
+
+Taken over from collab-port's queue. Merged into project/platform at 9dd02a034; plat-record reviewed it.
+
+- **File decisions** (`record-feed.ts`):
+  - A record pass marks each decision file its diff touches (`record_feed_pending`); a rebuild, or a lost index, marks all of them. It then arms record/feed.
+  - Each step takes ≤ 20 marked paths whose `for:` names fit one directory batch (0–2 subrequests). In one transaction it compares them with `record_feed_told` and puts a new or changed card, or a withdrawal, on each account's Inbox stream as `inbox/decision`.
+  - A change to the time alone tells no one, so a rebuild is quiet.
+  - If the directory fails, the step re-arms at +60 s.
+  - An empty `for:` feeds no one, as on main: the owner is an organization's account as often as a person's, and would collect every unnamed decision (collab-lead).
+  - Record migration 0006 (0002–0005 were taken by collab-port's /13).
+- **Held decisions** (review, merge, ask, run; `decisions-feed.ts`):
+  - Hooked in `DecisionsOps.said`, which every state or holder move goes through.
+  - A decision has one holder, so each move is O(1): at most 2 outbox puts, a withdrawal from the old holder and a card to the new one.
+  - Keyed `decision/<id>`; `decisions_feed_told` (decisions-repo migration 0002) keeps the holder, the card and `v`.
+  - Closing an issue or pull withdraws its decisions through `said`. A future delete or transfer route must do the same.
+- **Why the outbox rather than POST /feed:** per-destination order, retries and give-up for free, one subrequest per delivery. POST /feed stays, uncalled.
+- **Cards:**
+  - file: `{kind: "file", title, project, options ≤ 10, recommend, askedBy {accountId|null, name}, updatedAt}`;
+  - held: `{kind, title, question, subject {kind: pull|issue|run, number}, askedBy {accountId, name: null}, handedBy, updatedAt}`. Home resolves the name by account id.
+
+## Review rounds since the last handover (2026-12-15)
+
+- **watches-1:**
+  - plat-actors' findings (pusher excluded before the LIMIT, ≥ 200 reverted counts as truncated, a rewrite with unknown paths rings wide, a retry delay, the oid cap) are fixed and verified;
+  - tests for the reverted cap and the oid cap.
+- **overlap-1:**
+  - Round 1: forget and measure became rows, so the push transaction does O(1) work; each row folds in its own transaction; a pull close keeps a branch another open pull still uses; a branch that became the default isn't live; notices capped; `Groups.more`.
+  - Round 2: rows fold strictly in order. An unfinished forget ends the step, because its next page would have wiped a later push to the recreated ref.
+  - foldAll is capped at 1,000 steps in tests.
+  - A dropped forget leaves its told pairs, which could suppress one notice if the name is reused. Accepted: a forget is dropped only when its SQL throws.
+- **remote-lines-1:**
+  - The receive report's `messages` (≤ 4 lines of ≤ 200 characters) and `link {text, path}`.
+  - apps/git writes them on side band 2 before report-status, even to a quiet client, as `<text>: <origin>/<owner>/<name><path>`.
+  - C0, DEL and C1 control characters show as "?".
+- **goal-closed-1** (on /22):
+  - goal_closed goes to the closed issue's confirmer; a reopen is state_change; `next` goes to a column's new and old top cards' assignees.
+  - The before tops are read once, and only for boards whose top can move; the schema is read once a pass.
+  - collab-port owns the follow-up: assigned_by first, plus collab-lead's rules (a) and (b).
+- **headMoved** was already wired on project/platform (`pushedHead`). /23's explicit call after commitFiles was removed by collab-port.
+- **main a1d3796c6:** the gateway's POST /conversations takes `state` and `parent`, for projects-ux.
+
