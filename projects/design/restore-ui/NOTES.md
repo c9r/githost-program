@@ -16,7 +16,7 @@ pages, and can find and restore a deleted branch. Every refusal reads as a sente
 - Frames: `projects/design/frames/restore-ui/` (README lists them; 409 is staged by a local-only stub).
 - To serve and seed my scenario again: `$TMPDIR/seed-restore.ts` and `$TMPDIR/frames.ts` are not
   committed; the frames' README says what the seed does, if they need remaking.
-- Then: deleted repositories (below), when plat-actors' gateway change arrives.
+- Deleted repositories are **deferred** (below): after branch tips land, restore-ui is done.
 
 ## What the routes give, and what was asked (2026-12-14)
 
@@ -88,7 +88,14 @@ that refusal).
 - The deleted branch's new-branch hint said to open a pull request into a branch that doesn't exist:
   that clause is only for a live branch.
 
-## Next: deleted repositories (design-head, 2026-12-14)
+## Deferred: deleted repositories (design-head, 2026-12-14)
+
+**Not to build now.** platform-lead's change, decided by lead: restoring deleted repositories is built
+only in the new Repo and ships with the switch, not on the gateway. Until Repo's routes exist, nothing
+on main offers or claims a repository restore: no "Recently deleted", and the delete dialog and its
+done line keep "Its name is free again", which stays true until then. What follows is the plan as it
+stood, for whoever builds it against Repo's routes (which may differ from these).
+
 
 plat-actors builds the gateway side after tips land: `GET /api/v3/users/{login}/deleted-repos` and
 `/orgs/{org}/deleted-repos` (`{id, name, full_name, deleted_at, deleted_by, restorable_until}`, by
