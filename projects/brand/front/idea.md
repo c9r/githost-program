@@ -30,4 +30,6 @@ The most capable reader already does 1 and 2 with GitHub issues and worktrees. I
 
 ## On "Keep your agents on the same page."
 
-It's the hero of the repair, not of this page. It's about agents agreeing with each other, and this reader's trouble is their own place in the work. lead and brand-audience both said so, and I agree.
+The owner read the hero and the line under it and called them excellent (2026-12-15, via lead), so the page is built from them. lead, brand-audience and I had all thought the headline too much about agents agreeing with each other, and I had written here that it was only for the repair. Taken with the line under it, it isn't: "what it needs from you" brings the person in. That line already promises ideas 1 and 3. The rest of the page has to show them, and add 2 and 4.
+
+"Each agent has only the access you give it" holds in Settings. Through the API, a branch limit is ignored without a word (product-checks.md), so someone limiting an agent that way would be misled. platform-lead is fixing it first. If that slips, the sentence changes.
