@@ -20,7 +20,7 @@ import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { dropSteps, errorMessage, gitEnv, say, stepPush } from "./dogfood-lib.ts";
+import { dropSteps, errorMessage, say, stepPush } from "./dogfood-lib.ts";
 
 const HOST = process.env.GITHOST_AI_URL ?? "https://githost.ai";
 const ORG = "githost";
@@ -91,7 +91,10 @@ async function setup(owner: string): Promise<void> {
 
 function pass(only: string[]): boolean {
   if (!existsSync(HEADER_FILE)) throw new Error(`no ${HEADER_FILE}: run setup first`);
-  const env = gitEnv();
+  // The caller's environment whole, GIT_CONFIG_* included: run from an agent's sandbox, that is how
+  // git reaches the network (the sandbox's proxy login). Its credential for githost.ai is the
+  // header file's, through an include, never in this environment or argv.
+  const env: NodeJS.ProcessEnv = { ...process.env };
   mkdirSync(SYNC, { recursive: true, mode: 0o700 });
   let ok = true;
   for (const { name, source } of REPOS.filter((r) => only.length === 0 || only.includes(r.name))) {
@@ -103,9 +106,9 @@ function pass(only: string[]): boolean {
       // The credential comes from the secrets folder through an include: never argv or environment.
       execFileSync("git", ["-C", m, "config", "--replace-all", "include.path", HEADER_FILE], { env });
       execFileSync("git", ["-C", m, "fetch", "-q", "--prune", source, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
-      stepPush(m, dest);
+      stepPush(m, dest, env);
       execFileSync("git", ["-C", m, "push", "-q", "--force", "--prune", dest, "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
-      dropSteps(m, dest);
+      dropSteps(m, dest, env);
       // What githost.ai now has: the next pass's steps start from here.
       const refs = execFileSync("git", ["-C", m, "for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/tags"], { encoding: "utf8", env });
       const now = new Map(refs.split("\n").filter((l) => l !== "").map((l) => { const [sha, ref] = l.split(" "); return [`refs/synced/${ref.slice("refs/".length)}`, sha]; }));

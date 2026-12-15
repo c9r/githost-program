@@ -100,13 +100,14 @@ export function instance(): Instance {
 export const say = (s: string): void => console.log(`dogfood: ${s}`);
 
 /**
- * The environment git runs in here: the caller's, unchanged. These tools put no credential in it:
- * the mirror's live in ROOT/mirror.git's own config (mirrorAuth), never in git's environment or
- * argv. What the caller's GIT_CONFIG_* carries is the caller's own, such as a sandbox's proxy
- * login, which git needs to reach anything outside, so it is passed through rather than stripped.
+ * The environment git runs in here: the caller's, without any GIT_CONFIG_* entries. The mirror's
+ * credentials live in ROOT/mirror.git's own config (mirrorAuth), never in git's environment or argv,
+ * and nothing the caller's environment carries reconfigures the dogfood's git.
  */
 export function gitEnv(): NodeJS.ProcessEnv {
-  return { ...process.env };
+  const out: NodeJS.ProcessEnv = {};
+  for (const [k, v] of Object.entries(process.env)) if (!/^GIT_CONFIG_(COUNT|KEY_\d+|VALUE_\d+|PARAMETERS)$/.test(k)) out[k] = v;
+  return out;
 }
 
 /** A config file's quoted value or subsection: backslashes and double quotes escaped. */
@@ -170,8 +171,7 @@ export function importRecord(mirror: string, origin: string, pushUrl: string): n
  * `mirror`; a run after an interruption carries on from them. The caller pushes the real refs
  * afterwards, then dropSteps.
  */
-export function stepPush(mirror: string, pushUrl: string): void {
-  const env = gitEnv();
+export function stepPush(mirror: string, pushUrl: string, env: NodeJS.ProcessEnv = gitEnv()): void {
   const git = (...a: string[]): string => execFileSync("git", ["-C", mirror, ...a], { encoding: "utf8", env, maxBuffer: 1 << 28 }).trim();
   const maxBytes = Number(process.env.DOGFOOD_PUSH_MAX_MB ?? "64") * 1024 * 1024;
   const not = (): string[] => {
@@ -205,8 +205,7 @@ export function stepPush(mirror: string, pushUrl: string): void {
 }
 
 /** Deletes stepPush's step refs on the instance and forgets them here. */
-export function dropSteps(mirror: string, pushUrl: string): void {
-  const env = gitEnv();
+export function dropSteps(mirror: string, pushUrl: string, env: NodeJS.ProcessEnv = gitEnv()): void {
   const refs = execFileSync("git", ["-C", mirror, "for-each-ref", "--format=%(refname)", "refs/imported"], { encoding: "utf8", env }).split("\n").filter((l) => l !== "");
   if (refs.length === 0) return;
   execFileSync("git", ["-C", mirror, "push", "-q", pushUrl, ...refs.map((r) => `:refs/heads/import/${r.slice("refs/imported/".length)}`)], { stdio: "inherit", env });
