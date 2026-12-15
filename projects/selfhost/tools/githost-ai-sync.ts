@@ -13,7 +13,7 @@
 //          may change those; the system has no team routes, so a grant to the agent stands where the
 //          team did). Its token goes to the secrets folder as githost.ai-mirror.gitconfig, an
 //          extraHeader git reads through an include, never argv or the environment, and as
-//          GITHOST_AI_MIRROR_USER and _TOKEN in githost.ai-mirror.env, its other lines kept.
+//          GITHOST_MIRROR_USER and _TOKEN in githost.ai-mirror.env (the owner's loop reads those), its other lines kept.
 //   pass   For each repository: fetch the source into SYNC_DIR/<name>.git, push what's new in
 //          steps that fit under the edge's 100 MB cap, then make githost.ai's branches and tags
 //          exactly the source's (forced, pruned). refs/synced/ remembers what githost.ai has.
@@ -96,10 +96,18 @@ async function setup(): Promise<void> {
   const basic = Buffer.from(`${login}:${token}`).toString("base64");
   writeFileSync(HEADER_FILE, `[http "${HOST}/"]\n\textraHeader = Authorization: Basic ${basic}\n`, { mode: 0o600 });
   chmodSync(HEADER_FILE, 0o600);
-  // The same credential as NAME=value lines, for the owner's push loop.
+  // The same credential for the owner's push loop, which reads GITHOST_MIRROR_USER and
+  // GITHOST_MIRROR_TOKEN: replaced in place, every other line (the URLs, the comment) kept.
   const envFile = join(SECRETS, "githost.ai-mirror.env");
-  const keep = existsSync(envFile) ? readFileSync(envFile, "utf8").split("\n").filter((l) => l !== "" && !l.startsWith("GITHOST_AI_MIRROR_USER=") && !l.startsWith("GITHOST_AI_MIRROR_TOKEN=")) : [];
-  writeFileSync(envFile, [...keep, `GITHOST_AI_MIRROR_USER=${login}`, `GITHOST_AI_MIRROR_TOKEN=${token}`, ""].join("\n"), { mode: 0o600 });
+  const lines = existsSync(envFile) ? readFileSync(envFile, "utf8").split("\n") : [];
+  const set = (key: string, value: string) => {
+    const i = lines.findIndex((l) => l.startsWith(`${key}=`));
+    if (i >= 0) lines[i] = `${key}=${value}`;
+    else lines.splice(lines.length > 0 && lines.at(-1) === "" ? lines.length - 1 : lines.length, 0, `${key}=${value}`);
+  };
+  set("GITHOST_MIRROR_USER", login);
+  set("GITHOST_MIRROR_TOKEN", token);
+  writeFileSync(envFile, lines.join("\n").replace(/\n*$/, "\n"), { mode: 0o600 });
   chmodSync(envFile, 0o600);
   say(`mirror (${login}): admin on ${REPOS.map((r) => `${ORG}/${r.name}`).join(" and ")}; its token kept in ${HEADER_FILE} and githost.ai-mirror.env`);
 }
