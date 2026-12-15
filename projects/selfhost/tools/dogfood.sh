@@ -20,6 +20,8 @@
 #        ROOT/backups/<time>, keeping the newest 7 (BACKUP_KEEP).
 #   sh ROOT/tools/dogfood.sh mirror
 #        While it runs, from another terminal: one pass of the mirror now, without waiting a minute.
+#   sh ROOT/tools/dogfood.sh cutover
+#        The record's move, in one: dogfood as a service, every agent enrolled, then master on.
 #   sh ROOT/tools/dogfood.sh master on|off
 #        Make this githost the record's master (on: it mirrors out to the origin), or hand it back
 #        (off). Refuses unless both sides match after a last pass: stop writes to the old master first.
@@ -169,28 +171,67 @@ mirror() { # ROOT: one pass; returns 1 if it failed or was refused
 mirror_pass() { # ROOT
   . "$1/dogfood.env"
   case "${MIRROR:-in}" in off) return 0 ;; in|out) ;; *) echo "dogfood: MIRROR=$MIRROR: in, out or off"; return 1 ;; esac
-  OLD=${MIRROR_ORIGIN:-${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}}; NEW="http://127.0.0.1:$PORT/githost/program.git"
+  OLD=${MIRROR_ORIGIN:-${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}}; NEW=${DOGFOOD_MASTER_URL:-http://127.0.0.1:$PORT/githost/program.git}
   M="$1/mirror.git"; [ -d "$M" ] || git init -q --bare "$M"
-  # Either way the follower becomes an exact copy of the master: rewritten and deleted branches
-  # included. Nothing may write to the follower; `master on|off` checks that before it flips.
+  # Either way the follower becomes a copy of the master: rewritten and deleted branches included.
+  # Going out, a write to the follower since the last pass (an agent not yet repointed) is carried
+  # to the master when it fast-forwards, and otherwise left on the follower for a person; it is
+  # never overwritten (carry_out).
   if [ "$MIRROR" = in ]; then FROM=$OLD TO=$NEW; else FROM=$NEW TO=$OLD; fi; FORCE="--force --prune"
   (
     mirror_auth "$1" "$OLD"
     git -C "$M" fetch -q --prune "$FROM" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*' || { echo "dogfood: mirror $MIRROR: fetch from $FROM failed"; exit 1; }
+    KEEP=
+    if [ "$MIRROR" = out ]; then carry_out "$1" || exit 1; fi
     # shellcheck disable=SC2086
-    if git -C "$M" push --porcelain $FORCE "$TO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' > "$1/logs/mirror.last" 2>&1; then
+    if git -C "$M" push --porcelain $FORCE "$TO" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' $KEEP > "$1/logs/mirror.last" 2>&1; then
       u=$(grep -cE '^[-*+]' "$1/logs/mirror.last" | tr -d ' ')
       [ "$u" = 0 ] || echo "dogfood: mirror $MIRROR: $u refs updated"
+      if [ "$MIRROR" = out ]; then
+        git -C "$M" ls-remote "$TO" 'refs/heads/*' 'refs/tags/*' | grep -v '\^{}$' | sort -k2 > "$1/logs/mirror.out.pushed.new" && mv "$1/logs/mirror.out.pushed.new" "$1/logs/mirror.out.pushed"
+      fi
     else
       echo "dogfood: mirror $MIRROR: refused, left for a person:"; grep -E '^!|error' "$1/logs/mirror.last"; exit 1
     fi
   )
 }
 
+# Going out: what was written to the follower since the last pass (logs/mirror.out.pushed holds
+# what the follower had after it). A new branch or tag, or a branch moved forward from the
+# master's, is pushed to the master first, so the follower's copy loses nothing. Anything else
+# (diverged, or deleted on the master meanwhile) is kept off this pass's push (KEEP, negative
+# refspecs) and named in logs/mirror.held, for a person.
+carry_out() { # ROOT; uses M, OLD, NEW; sets KEEP
+  git -C "$M" fetch -q --no-tags --prune "$OLD" '+refs/heads/*:refs/follower/heads/*' '+refs/tags/*:refs/follower/tags/*' || { echo "dogfood: mirror out: fetch from $OLD failed"; return 1; }
+  B="$1/logs/mirror.out.pushed"; [ -f "$B" ] || git -C "$M" for-each-ref --format='%(objectname) %(refname)' refs/heads refs/tags | sort -k2 > "$B"
+  : > "$1/logs/mirror.held"; CARRY=
+  git -C "$M" for-each-ref --format='%(objectname) %(refname)' refs/follower > "$1/logs/mirror.follower"
+  while read -r f fr; do
+    r=refs/${fr#refs/follower/}
+    last=$(awk -v r="$r" '$2 == r { print $1 }' "$B")
+    [ "$f" = "$last" ] && continue
+    m=$(git -C "$M" rev-parse -q --verify "$r" 2>/dev/null || true)
+    [ "$f" = "$m" ] && continue
+    if [ -z "$m" ] && [ -z "$last" ]; then CARRY="$CARRY $f:$r"
+    elif [ -n "$m" ] && case "$r" in refs/heads/*) git -C "$M" merge-base --is-ancestor "$m" "$f" ;; *) false ;; esac; then CARRY="$CARRY $f:$r"
+    elif [ -n "$m" ] && git -C "$M" merge-base --is-ancestor "$f" "$m" 2>/dev/null; then :
+    else KEEP="$KEEP ^$r"; echo "$r follower $f master ${m:-deleted}" >> "$1/logs/mirror.held"
+    fi
+  done < "$1/logs/mirror.follower"
+  if [ -n "$CARRY" ]; then
+    # shellcheck disable=SC2086
+    git -C "$M" push -q "$NEW" $CARRY 2>> "$1/logs/mirror.last" || { echo "dogfood: mirror out: carrying the follower's new commits to the master failed; nothing pushed out"; return 1; }
+    for c in $CARRY; do git -C "$M" update-ref "${c#*:}" "${c%%:*}"; done
+    echo "dogfood: mirror out: carried $(echo $CARRY | wc -w | tr -d ' ') refs written to the follower over to the master"
+  fi
+  [ -s "$1/logs/mirror.held" ] && { echo "dogfood: mirror out: left on the follower for a person (diverged from the master):"; sed 's/^/  /' "$1/logs/mirror.held"; }
+  return 0
+}
+
 # The refs (heads and tags) of the record's two sides, each sorted: "<sha> <ref>" per line.
 refs_of() { # ROOT WHICH(old|new)
   . "$1/dogfood.env"
-  OLD=${MIRROR_ORIGIN:-${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}}; NEW="http://127.0.0.1:$PORT/githost/program.git"
+  OLD=${MIRROR_ORIGIN:-${RECORD_ORIGIN:-http://127.0.0.1:7711/git/program.git}}; NEW=${DOGFOOD_MASTER_URL:-http://127.0.0.1:$PORT/githost/program.git}
   (
     mirror_auth "$1" "$OLD"
     if [ "$2" = old ]; then U=$OLD; else U=$NEW; fi
@@ -201,6 +242,10 @@ refs_of() { # ROOT WHICH(old|new)
 # The LaunchAgent that keeps ROOT's dogfood running (macOS): rendered from ROOT, never committed.
 LABEL=ai.githost.dogfood
 plist_path() { echo "${DOGFOOD_LAUNCHAGENTS_DIR:-$HOME/Library/LaunchAgents}/$LABEL.plist"; }
+service_running() { # is ROOT's LaunchAgent loaded and running?
+  [ "${DOGFOOD_NO_LAUNCHCTL:-0}" = 1 ] && return 1
+  launchctl print "gui/$(id -u)/$LABEL" 2>/dev/null | grep -q 'state = running'
+}
 render_plist() { # ROOT
   # launchd starts with a bare PATH: keep the one this was installed from, where node, pnpm and cargo are.
   cat <<PLIST
@@ -371,6 +416,8 @@ start)
   while :; do
     kill -0 "$SERVE" 2>/dev/null || { die "githost stopped (its log is above)"; }
     mirror "$R" || true
+    # While this is the master, an agent spawned since gets its credentials within a minute.
+    [ "${MIRROR:-in}" = out ] && { node "$R/tools/dogfood-enroll.ts" --all --new-only || true; }
     # Backups on a schedule: every BACKUP_HOURS (dogfood.env; 24 while this is the master, else off).
     . "$R/dogfood.env"; H=${BACKUP_HOURS:-}; [ -n "$H" ] || { [ "${MIRROR:-in}" = out ] && H=24 || H=0; }
     if [ "$H" -gt 0 ] && [ -z "$(find "$R/backups/latest/" -maxdepth 0 -mmin -$((H * 60)) 2>/dev/null)" ]; then
@@ -414,21 +461,46 @@ master)
   i=0; until mirror "$R"; do i=$((i + 1)); [ $i -lt 30 ] || die "the last pass failed or stayed busy for a minute (logs/mirror.last); nothing changed"; sleep 2; done
   refs_of "$R" old > "$R/logs/master.old" || die "couldn't list the origin's refs; nothing changed"
   refs_of "$R" new > "$R/logs/master.new" || die "couldn't list this githost's refs; nothing changed"
-  if ! cmp -s "$R/logs/master.old" "$R/logs/master.new"; then
+  # Going out, writes to the origin after this pass don't block: the first pass out carries them over
+  # (carry_out), measured against what this githost holds now, which is what the origin held then.
+  if [ "$MTO" = out ]; then
+    cmp -s "$R/logs/master.old" "$R/logs/master.new" || say "the origin moved since the last pass ($(diff "$R/logs/master.old" "$R/logs/master.new" | grep -c '^<') refs); the first pass out carries those over"
+    cp "$R/logs/master.new" "$R/logs/mirror.out.pushed"
+  elif ! cmp -s "$R/logs/master.old" "$R/logs/master.new"; then
     say "the two sides differ after the last pass, so something is still writing to one of them:"
     diff "$R/logs/master.old" "$R/logs/master.new" | head -20
     die "nothing changed. Stop the writes, then run master $WANT again."
+  else
+    say "both sides hold the same $(wc -l < "$R/logs/master.new" | tr -d ' ') refs"
   fi
-  say "both sides hold the same $(wc -l < "$R/logs/master.new" | tr -d ' ') refs"
   grep -v '^MIRROR=' "$R/dogfood.env" > "$R/dogfood.env.new" || true; echo "MIRROR=$MTO" >> "$R/dogfood.env.new"; mv "$R/dogfood.env.new" "$R/dogfood.env"
   if [ "$MTO" = out ]; then
     say "this githost is now the master: http://127.0.0.1:$PORT/githost/program.git. Every minute it mirrors out to the origin, which only follows now."
-    say "for the owner's side: point each agent's remote here, with its own token (dogfood-mint.ts makes one per agent):"
-    say "  git remote set-url origin http://127.0.0.1:$PORT/githost/program.git   (credentials: the agent's login and its token)"
+    say "agents repoint themselves, each in its own clone, with the credentials enrollment put in its folder:"
+    say "  sh projects/selfhost/tools/dogfood-repoint.sh"
+    say "until then, what they push to the origin is carried here every minute (or held for a person if it diverged)."
     say "the way back: stop agents' writes here, then: sh $R/tools/dogfood.sh master off"
   else
     say "the origin is the master again; this githost follows it every minute. Point agents' remotes back at the origin."
   fi
+  ;;
+cutover)
+  # The owner's one command to make this githost the record's master: run as a service, enroll
+  # every agent (credentials in its own folder), then master on. Rerunning is safe.
+  [ -f "$SELF_DIR/../dogfood.env" ] || die "run ROOT/tools/dogfood.sh cutover"
+  R=$(cd "$SELF_DIR/.." && pwd -P); . "$R/dogfood.env"; mkdir -p "$R/logs"
+  [ "${MIRROR:-in}" = out ] && { say "this githost is already the master"; node "$R/tools/dogfood-enroll.ts" --all || exit 1; exit 0; }
+  if ! service_running; then
+    curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && die "a dogfood is running in a terminal: Ctrl-C it, then run cutover again (it starts dogfood as a service)"
+    sh "$R/tools/dogfood.sh" service install || exit 1
+    sh "$R/tools/dogfood.sh" service start || exit 1
+  fi
+  say "waiting for the service's dogfood to be ready (logs/dogfood.log)"
+  i=0; until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null && [ -s "$R/secrets/mirror-token" ]; do
+    i=$((i + 1)); [ $i -lt 300 ] || die "not ready after 10 minutes; see $R/logs/dogfood.log"; sleep 2
+  done
+  node "$R/tools/dogfood-enroll.ts" --all || die "enrolling the agents failed (above); nothing else changed"
+  sh "$R/tools/dogfood.sh" master on || exit 1
   ;;
 service)
   # Keep ROOT's dogfood running as a macOS LaunchAgent: started at login, restarted if it stops.
@@ -482,5 +554,5 @@ signin)
   ON=$(signin_on "") || exit 1
   [ -n "$ON" ] && say "sign-in with:$ON, from $F; register the callbacks at http://localhost:${DOGFOOD_PORT:-7800}/signin/<provider>/callback" || say "sign-in: $F has no complete provider (GITHUB_ or GOOGLE_CLIENT_ID and _SECRET), so tokens only"
   ;;
-*) sed -n '2,36p' "$0"; exit 2 ;;
+*) sed -n '2,39p' "$0"; exit 2 ;;
 esac

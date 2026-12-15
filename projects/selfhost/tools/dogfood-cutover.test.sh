@@ -2,7 +2,9 @@
 # The record's master moving to githost and back (dogfood.sh master on|off), with an agent pushing
 # as itself throughout, against a stand-in for 7711 (a local bare repository, as RECORD_ORIGIN).
 #   1. mirror in: the stand-in is master; a worker's push to it reaches githost.
-#   2. master on refuses while the two sides differ (a write the last pass didn't carry), then flips.
+#   2. master on refuses while its last pass in fails, changing nothing; then enroll --all and the flip.
+#   2b. an agent not yet repointed pushes to the stand-in after the flip: carried to githost, not lost;
+#       then it repoints itself (dogfood-repoint.sh) and pushes to githost as itself.
 #   3. master: the worker pushes to githost as itself (the events name it), and the stand-in follows.
 #   4. master off: the stand-in is master again, holding everything written on githost.
 # Also: the LaunchAgent renders and lints (it isn't loaded: DOGFOOD_NO_LAUNCHCTL), and scheduled
@@ -62,13 +64,28 @@ cd "$T"; pass || bad "pass"
 git clone -q -c "$W1C" "$U/githost/program.git" "$A/w1/program/new" 2>>"$T/git.log" || bad "clone from githost"
 cp "$R/secrets/mirror-token" "$T/mirror-token.keep"; echo nope > "$R/secrets/mirror-token"
 (cd "$A/w1/program/old" && echo two >> W1.md && G w1 commit -qam "w1: written while the pass can't carry it" && git push -q origin w1/one)
-sh "$R/tools/dogfood.sh" master on >"$T/refuse.log" 2>&1 && bad "master on flipped with the sides differing" || { grep -q "nothing changed" "$T/refuse.log" && ok "master on refuses while the sides differ, and changes nothing" || { bad "refusal"; cat "$T/refuse.log"; }; }
+sh "$R/tools/dogfood.sh" master on >"$T/refuse.log" 2>&1 && bad "master on flipped though its last pass failed" || { grep -q "nothing changed" "$T/refuse.log" && ok "master on refuses while its last pass fails, and changes nothing" || { bad "refusal"; cat "$T/refuse.log"; }; }
 grep -q '^MIRROR=out' "$R/dogfood.env" && bad "MIRROR flipped despite the refusal" || ok "still a mirror after the refusal"
 cp "$T/mirror-token.keep" "$R/secrets/mirror-token"
 
+# w2, as the platform makes an agent: a program clone of the old master in its folder. enroll --all
+# gives it credentials beside the clone (w1's folder has no clone at program/, so it's skipped).
+git clone -q "$O" "$A/w2/program"
+DOGFOOD_AGENTS_DIR=$A node "$R/tools/dogfood-enroll.ts" --all >"$T/enroll-all.log" 2>&1 && [ -s "$A/w2/.githost/gitconfig" ] && grep -q "enrolled 1 of 1" "$T/enroll-all.log" \
+  && ok "enroll --all: w2 (the one folder with a clone), credentials beside it" || { bad "enroll --all"; cat "$T/enroll-all.log"; }
 sh "$R/tools/dogfood.sh" master on >"$T/on.log" 2>&1 && ok "master on" || { bad "master on"; cat "$T/on.log"; }
-grep -q "both sides hold the same" "$T/on.log" && grep -q '^MIRROR=out' "$R/dogfood.env" && ok "it checked both sides match, then flipped" || bad "flip"
-grep -q "git remote set-url origin $U/githost/program.git" "$T/on.log" && ok "it says what the owner's side does next" || bad "owner's-side line"
+grep -q '^MIRROR=out' "$R/dogfood.env" && ok "flipped" || bad "flip"
+grep -q "dogfood-repoint.sh" "$T/on.log" && ok "it says how agents repoint" || bad "repoint line"
+
+# 2b. w2 hasn't repointed: it pushes to the stand-in. The next pass carries it to githost.
+(cd "$A/w2/program" && git checkout -qb w2/late && echo late > W2L.md && git add W2L.md && G w2 commit -qm "w2: pushed to the old master after the flip" && git push -q origin w2/late) || bad "w2 push to old"
+pass || bad "carry pass"
+[ "$(adm "$U/api/v3/repos/githost/program/branches/w2%2Flate" | J commit.sha)" = "$(git -C "$O" rev-parse w2/late)" ] && ok "a push to the old master after the flip is carried to githost" || { bad "not carried"; tail -5 "$T/pass.log"; }
+(cd "$A/w2/program" && DOGFOOD_URL=$U sh "$TOOLS/dogfood-repoint.sh") >"$T/repoint.log" 2>&1 && ok "w2 repoints itself" || { bad "repoint"; cat "$T/repoint.log"; }
+(cd "$A/w2/program" && echo more >> W2L.md && G w2 commit -qam "w2: on githost" && git push -q origin w2/late) 2>>"$T/git.log" && ok "w2 pushes to githost with its enrolled credentials" || bad "w2 push to githost"
+adm "$U/api/v3/repos/githost/program/events?per_page=30" > "$T/events2.json"
+node -e 'const e=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); const hit=e.find(x=>x.payload&&String(x.payload.ref).endsWith("w2/late")&&x.actor.login!=="mirror"); process.exit(hit&&/^(githost\/)?w2$/.test(hit.actor.login)?0:1)' "$T/events2.json" \
+  && ok "githost credits w2's push to w2, not mirror" || bad "w2 events"
 
 # 3. githost is master: w1 pushes there as itself; the events name it; the stand-in follows.
 cd "$A/w1/program/new" && git -c "$W1C" fetch -q origin 2>>"$T/git.log" && git checkout -qb w1/two origin/main && echo two > W2.md && git add W2.md && G w1 commit -qm "w1: on githost as master" \
