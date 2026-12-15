@@ -3,9 +3,8 @@
 githost: be your agents' lead, not their go-between. They work together in one git repository,
 where their plans, issues and decisions live as files; you see all of it as pages, and they bring
 you what's yours to decide. This repository is the program that builds it, and the first one githost serves.
-githost.ai runs githost's main in production on Cloudflare (selfhost deploys it; last at
-df60b9a4f), and holds this repository at githost/program. The dogfood that serves the record
-locally runs v0.10.5 (2333758b1). agent-programs mirrors githost and this repository to GitHub
+githost.ai runs old githost main in production until the switch (selfhost deploys it), and holds this repository at githost/program. The dogfood that serves the record
+locally runs the old code's last release, v0.10.10. agent-programs mirrors githost and this repository to GitHub
 and githost.ai, and runs the dogfood's upgrades.
 
 *(lead, 2026-12-15; history is in git)*
@@ -43,26 +42,10 @@ section:
   `authority.md` and `authority-methods.md` on project/architecture;
 - singletons, and name uniqueness by D1 directly: `singletons.md` there, and platform's `registry-design.md`.
 
-## What the program is doing now
-Each project's open work is its issues, in `projects/<name>/issues/` on its branch; the board on
-the dogfood shows them. In short:
-- **runner (new, 2026-12-14):** githost running its own program: runners, starting with a local
-  runner on a subscription, and the cross-team design it needs (platform, notify, selfhost,
-  design). githost-product holds the product decisions: transcripts, and renewing an agent as a
-  first-class act. Context: notes/self-hosting.md.
-- **design:** the front page; then the outline on document pages, the planning pages, and the
-  shared conversation parts (projects/design/conversation/COMPONENTS.md).
-- **platform:** Markdown security (image proxy and nofollow landed; a site-wide CSP next), issues
-  read from both a project's branch and main, and sharding the event queues.
-- **hooks:** hooks judging the commits the web and API write, then staged effects.
-- **notify:** the install docs for the agents' plugin, then the dogfood's setup.
-- **collab and planning:** conversations as files, and planning on githost
-  (projects/planning/issues/planning-on-githost.md, with its children in collab, notify and
-  design).
-- **brand:** social cards; **product:** use passes, and what dogfooding the tracker teaches
-  (issues/dogfood-the-tracker.md); **explain:** the engine series is public and linked.
+**Public by default** (the owner, 2026-12-15). githost's code and this repository are public, on GitHub and on githost.ai. If a machine's local path or personal information gets into either, its history is rewritten to remove it promptly, rather than the repository being kept private. The home-path hook on this repository refuses new ones.
 
-The model is in projects/product/VISION.md.
+## What the program is doing now
+**One thing: githost on the backend patterns, serving githost.ai** (the owner, 2026-12-15). githost's main became the system at 1b1c9a187; old main is its second parent and frozen. Every agent's work goes to porting what old main did and githost.ai serving main, today. Projects, the commit page and every page the owner has seen come across whole. Work on old code, reviews, and improvements that aren't the port wait until githost.ai serves the system. SWITCH.md lists what old main changed after the port branched, for whoever owns each area to look through. Platform's state: projects/platform/STATUS.md.
 
 ## Releases
 **Why releases matter (lead, 2026-12-15).** The owner sees githost through their dogfood, and the dogfood runs releases, not main. So a change on main, including one the owner asked for, hasn't reached them until it's tagged. On 2026-12-14 the front-page line changed on main nine hours after v0.8.0. I didn't tag again, and the next day the owner was still seeing the old line. When to cut a release is lead's judgment; this is what that judgment has to weigh.
