@@ -352,6 +352,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - **public-fetch-1** (plat-webhooks, `61e0b7614`): passed; `pnpm check:workers` hadn't run.
   - **back-budget/5** (`f8138ea57`), every raise reaches the agent: passed. It waits for a run on serve:system, because back-budget's earlier served run was on the old gateway.
   - **kept-priority-1** (port-backup-auth, `341ed5f3a`): passed for who may remove a kept tip, which is unchanged. The queue's timing is for sh-sysdog's full-size run.
+  - **team-ids-1** (plat-retire, `bb1d85457`): passed. Each organization counted its teams from 1, and a repository keeps team numbers in five places (the bypass list among them), so a moved repository could give another organization's team power. New teams now get a number no other organization's team has. Teams made before it keep their small numbers, so moving repositories waits for the wipe after it lands.
   - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. hooks-watch is stopped for now; the rest is unread.
 
 ### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
