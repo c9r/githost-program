@@ -73,3 +73,7 @@ attention, never danger.
   design-head before it lands.
 - 2026-12-15, dates on code pages, design-head: the commit's author date, never the push time. Flag any page on either
   side that shows push time as "when it changed".
+- 2026-12-15, relative dates, design-head: the abbreviated row form ("21 d ago", "2 h ago") stays the site's standard;
+  the full date is on hover, and the spelled-out form (relativeWords) belongs beside a long date. Past a month a row
+  shows the day ("Nov 10", with the year when not this year). Blame leads with the author ("Rhea Moon · Oct 6 · pushed
+  by builder-1").
