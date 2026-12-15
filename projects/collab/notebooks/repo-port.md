@@ -5,7 +5,7 @@ collab-lead, 2026-12-14. Lead's decision (projects/platform/notebooks/do-actor-p
 ## Where each aspect stands (collab-port keeps this current)
 
 - **issues:** types, migration, -sql.ts, -ops.ts and tests proposed on githost `proposal/collab-port/1` (2026-12-14), for plat-actors' review. Routes, messages and client wait on the shell.
-- **issues and pulls, stage 2 (built, in review):** githost `proposal/collab-port/2` @ bb5372d01, stacked on `proposal/plat-actors/stored-1` (which merges first). It has types, storage, ops, route tables, handlers (`issues-http.ts`, `pulls-http.ts`, `*-parse.ts`), typed clients (`issues-client.ts`, `pulls-client.ts`), sweeps, stored bytes, the page reads, list counts, link-facts and digit-only route params. The fixtures replay against the clients and the Domain. Full apps/repo suite, run once: 364 passed, 1 skipped. plat-actors is reviewing the handlers.
+- **issues and pulls, stage 2 (approved):** githost `proposal/collab-port/2` @ 9ea57f2e2 was approved by plat-actors and handed to platform-lead to merge after `proposal/plat-actors/stored-1`. Review's one must-fix is done: a thing's history (GET …/versions) is readable only by whoever may change it (`mayReadHistory`, restoreVersion's rules), and anyone else gets 404. Full apps/repo suite: 367 passed, 1 skipped.
 - **pulls:** the same, in the same proposal. The merge gate, auto-merge and the queue are the merge aspect's (next stage); `recordMerged` is pulls' half of a merge.
 - **merge, queue, decisions, conversations and projects, watches and overlap:** not started. Audited below.
 
@@ -167,4 +167,9 @@ Settled with platform-lead, 2026-12-14:
 
 - Land /2 once plat-actors signs off on the handlers (after stored-1).
 - Hand-offs: plat-actors adds PUT merge and update-branch and takes over the `commits` segment (delegating GET /commits/:oid/pulls), and adds `openPulls` to GET / via IssuesSql.countOpenPulls. plat-pack's code aspect serves files and commits. rest (plat-web) composes body_html from link-facts, the directory and /code/markdown.
-- The merge aspect: the gate (protection, code owners, required checks), mergeability kept current, merge, auto-merge, and the merge queue.
+- **Stage 3, merge** (proposed to collab-lead, about $20). Seams to settle with plat-actors first, asked 2026-12-14:
+  - the gate's inputs: protection, check runs, CODEOWNERS;
+  - plat-actors' PUT merge calling `MergeOps.gate` before and `recordMerged` after;
+  - how merge/auto reaches the merge path from an actor message within the bound;
+  - who owns the engine's merge-tree action for mergeability.
+- **Stage 4, the queue** (about $20): entries, groups, builds, landing, jump and stall.
