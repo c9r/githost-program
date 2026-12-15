@@ -23,6 +23,8 @@ attention, never danger.
 | /pulls, /[org], issue search, repo search | web-home | 0ac6250cb | cd3b3cf4a | both engines. Search signed, design-head's hold lifted (WebKit clean). /[org] signed (strangers see the public face; /no-such-org 404 on both). /pulls signed once agentShown fixes "ada/builder-1 for ada". /grace waits on the profile port | agentShown | sheets/home/ |
 | /settings/agents (/6), /settings/watching, /settings/tokens | web-account | cd7429c0c | cd3b3cf4a | both engines: footer fixed, flash says the reach (signed); nit: "Expires in 90 days" should be a date. Watching signed (Deleted repositories better than main). Tokens same; no "No expiration" and no Rotate sent to design-head, recommend accept | design-head: (1) (2) | sheets/settings-agents/ |
 
+| pull/3 (Conversation, Files, Commits), queue, decision | web-collab | e48797c8f (/4) | cd3b3cf4a | both engines; fixes asked: diff syntax highlighting missing, agent full name in sentences; decision option bodies to check | web-collab: 1–3 | sheets/collab4/ |
+| Home, Activity, Actions list/run/job | web-home | a0a1530c4 → c68136a19 (/6) | cd3b3cf4a | Home, Activity, Actions list same or better; run page held on ci-control, job page on ci-logs (design-head); naming with agentShown; c68136a19 being checked | | sheets/home6/ |
 ## design-head's decisions on ported pages
 - 2026-12-15, agent names: "builder-1 for ada" wherever "for <owner>" follows; "ada/builder-1" only where the name
   stands alone (mentions, assignee chips). Told web-collab, web-home, web-account.
