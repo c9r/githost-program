@@ -6,9 +6,12 @@ Built on `tenant-domain.md` (aspects, queue, construction), `org-views-design.md
 "The Worker layout". Today's agreements are folded in: principals are keyed by accountId, and the
 org's Tenant is the only writer of membership.
 
-A Tenant is one account's hub: one per account, user or org, named `t<accountId>`. It holds what that
-account owns as an owner: its repositories' directory, its feed, the reach facts every authorization
-of its repositories reads, its invitations, and its members' views.
+A Tenant is an owner's hub, one per User or Organization, named `t<accountId>`. Agents (kind Bot)
+have no Tenant. An agent's home, and the Tenant of the repositories it owns, is its owner's,
+`t<ownerId>`, read from the seal with no lookup, as today's `homeOf` does. So every repository a
+payer pays for, its agents' included, sits in the payer's Tenant. The Tenant holds what its owner
+owns: the repositories' directory, the feed, the reach facts every authorization reads, invitations,
+members' views, and the plan limits and usage that admit a push.
 
 ## Which Worker defines it: repo
 
@@ -41,9 +44,13 @@ Only the owning aspect writes its tables. Others read through its `-sql.ts` read
 | `feed` | `feed(tenantId, seq, at, repoId, actorId, type, payload)`; `feedWindow` | The tenant's events; the fed-views pull, ranked per reader; the head |
 | `reviews` | `reviewIndex` | Pull requests and issues, for review pages |
 | `notify` | `notifyOut(tenantId, rowId, seq, recipientId)`; `notifyCursor(tenantId, sent, wakeDueAt, attempts, lastError)` | Recipients computed at ingest, in ingest's transaction, from local reach rows; sent to the notify queue |
+| `usage` | `limits(tenantId, plan, storageBytes, repoCount, ciSeconds, seq)`; `usage(tenantId, storageBytes, reservedBytes, repoCount, ciSeconds)`; `reservations(tenantId, reservationId, repoId, bytes, createdAt)` | The payer's counters, written synchronously by Repo (same Worker). Plan limits come from Account's stream (`account/plan`, by seq). Admission is local: reserve before a push, settle on its event. Account reads usage for billing and display |
 | `views` | Home side: `sources(tenantId, sourceId, sig, epoch)`, `views`, `viewRepos`, `hides`. Org side: `outbox(tenantId, itemId, homeId, item)`, `viewHomes(tenantId, homeId, cursor, wakeDueAt, attempts, lastError)` | Direct grants to non-members are pushed to the reader's home. Everything membership reaches is pulled at read time. A home's `sources` lists the orgs it reads, with the signature cache's `(sig, epoch)` |
 
-**Invariants in the same transaction** (reach's writes refuse them):
+**Invariants in the same transaction** (reach's and usage's writes refuse them):
+- A reservation is refused when `storageBytes + reservedBytes + bytes` would pass the limit, or a new
+  repository when `repoCount` is at it. Concurrent pushes to two repositories of one payer serialize
+  on that one row. A reservation not settled within its TTL is released by `retention/prune`.
 - The last owner can't be removed or demoted.
 - A member must be a User (`directory.accounts.kind`, which never changes). An org is never a member.
 - A team member is an org member. Leaving the org leaves every team in that transaction.
@@ -73,6 +80,10 @@ Every route below makes **0 subrequests** unless the table says otherwise. They'
 | `POST /directory/repos/by-name` | directory | ≤100 names to repositories | the reader | 0 |
 | `GET /directory/search?q=&cursor=` | directory | Search | the reader | 0 |
 | `DELETE /directory/repos/:repoId` | directory | Unlist. 204 when already gone; a newer repoId under the same name is untouched | service `unlist`, from Repo | 0 |
+| `POST /usage/reserve` | usage | `{repoId, bytes}` to `{reservationId}`, or 403 `over-limit`, in one transaction | service `admit`, from Repo | 0 |
+| `POST /usage/settle` | usage | `{reservationId, actualBytes}`, or the counter change of a repack, a create or a delete (uncount), idempotent by reservation or event id | service `usage`, from Repo | 0 |
+| `POST /usage/ci` | usage | CI compute seconds charged, checked against the limit | service `usage`, from Repo (ci) | 0 |
+| `GET /usage` | usage | Counters and limits | service `usage`, from Account; or an owner or org owner | 0 |
 | `GET /reach/role?repoId=&accountId=` | reach | `{role, epoch}` for `can()` | service `authorize`, from Repo | 0 |
 | `POST /reach/members/which` | reach | `{ids ≤ page size}` to `{members, owners}`. 422 over the cap, never truncated | service `members`, from Account | 0 |
 | `PUT`/`DELETE /reach/members/:accountId` | reach | Add, change or remove a member | the principal, an org owner by the rule | Removal or demotion: 1 (clears the member's `sources` row at their home, synchronously). Otherwise 0 |
@@ -107,8 +118,9 @@ addresses `t<tenantId>`.
 
 | Client | Caller |
 |---|---|
-| `create`, `remove`, `deliver`, `listRepos`, `whichMembers` | Account |
-| `deliver`, `role`, `unlist` | Repo |
+| `create`, `remove`, `deliver` (including `account/plan`, delivered synchronously so a plan change is in force when its request returns), `listRepos`, `whichMembers` | Account |
+| `deliver`, `role`, `unlist`, `reserve`, `settle`, `chargeCi` | Repo |
+| `usage` | Account (billing view, Stripe metering) |
 | `receive` | another Tenant (views/deliver) |
 | `pull`, `head`, `setSource` | the merge (service scope) |
 | Member, team, grant and invitation writes; `people`, `roles`, `principals`, `reviews`, `search` | api, mcp, web, through RepoService |
@@ -176,7 +188,10 @@ saga, and `DELETE /` is idempotent.
 1. **No cycle.** repo never calls Account. Admission happens at the surface, which presents a raw
    token to auth and gets back a seal. repo only verifies seals, with auth's public key, without a
    call. auth binds repo (Account's create, delete, deliver, list and which into Tenant), and repo
-   binds nothing in auth. So the DAG is surfaces → auth → repo, plus surfaces → repo.
+   binds nothing in auth. The DAG: router → {web, git}; {web, api, mcp, git} → {auth, repo};
+   auth → repo. repo never calls auth, so pushes and every repo read keep working while auth is
+   down. Plan limits and usage live in the payer's Tenant (the `usage` aspect, decided with
+   plat-retire). Anything repo-side that must reach Account goes by Workers Queue, consumed in auth.
 2. **`can()` starts exact,** with no cache. Epoch-keyed relief comes only if a count shows it's
    needed.
 3. **Site admin rides in auth's seal.** It's on a session or full token only, never forwarded, so
