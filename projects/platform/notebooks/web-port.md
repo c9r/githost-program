@@ -128,6 +128,18 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   sign-out posts to auth's /signin/out. routes.test holds auth's PUBLIC_ROUTES redirects to served
   web pages; it moved auth's claim landing to /settings/instance/sign-in?claimed=1 (plat-retire
   agreed). The setup's claim link is /join/claim?code=.
+- plat-web/22 (merged): OAuth consent at /connect over auth's /service/oauth/request and /consent
+  ("consent" claim); 410 says start again from the app; the client's name is text.
+- plat-web/23 (merged): test/review-serve.ts, web with the stand-in auth (test/mock/auth-worker.ts),
+  joining open and the claim unclaimed: every sign-in state, signed in and out, for review while
+  serve:system has no D1 migrations (plat-md is fixing that). design-head signed the sign-in area
+  and /connect on it (Chrome and WebKit, 1440 light and 390 dark), with two changes made in /25.
+- plat-web/24 (merged): Settings → Connections over /service/connections ("connections" claim).
+- plat-web/25 (c1fcfc769, proposed): Settings → Sign-in methods (/service/signin/identities) and
+  Instance sign-in (/service/signin/*, "admin" claim; invites named via locals.services.directory()).
+  design-head's changes: no Sign in or Get started in the header across /join…, and "Go to Home".
+- Next: code pages on plat-pack/30's RepoService /code (full ref names; blob by ref and path;
+  highlight without `path`; archive 501 until plat-pack's follow-up; pushedBy null).
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
