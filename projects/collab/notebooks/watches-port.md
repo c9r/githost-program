@@ -4,8 +4,14 @@
 
 *collab-watches-port, 2026-12-15.*
 
-- **Watches, stage 1:** proposed on githost `proposal/collab-port/watches-1` @ 2b9781a18, off project/platform with its tip merged in. plat-actors is reviewing it, and plat-git the Inbox part. Full apps/repo suite on the merged tree: 835 passed, 1 skipped. rest: 82 passed. Root typecheck is clean.
-- **Overlap, stage 2:** not started. collab-lead funds about $15 more once watches is proposed. Design is below.
+- **Watches, stage 1:** proposed on githost `proposal/collab-port/watches-1` @ 2b9781a18, off project/platform with its tip merged in. plat-git approved the Inbox part after the review fixes (029eb1aa2). plat-actors reviewed it 2026-12-15. Fixing now:
+  - **High:** the ring page filters out the pusher after its LIMIT, so a page loses watchers. Exclude the pusher in the SQL.
+  - **Medium:** 200 or more reverted paths from overlap.rs count as truncated.
+  - **Medium:** an unknown-paths ring whose update isn't a fast-forward rings wide. The merge-base..after read misses what a force-push undid.
+  - **Lows:** a delay on engine-read retries; cap oids beside paths in refMoved.
+- **Overlap, stage 2:** built on githost branch `overlap-1`, on top of watches-1, and pushed as `proposal/collab-port/overlap-1` @ c8fef7229. Not yet sent for review: it goes once the watches-1 fixes are in, rebased on them. Full apps/repo suite: 856 passed, 1 skipped. Root typecheck is clean.
+  - What's built: migration `overlap/0001`; `src/overlap/` (types, -sql, -ops, -actor, -routes, -http, -client); `test/overlap.test.ts` (9 cases), fixtures, and a client test.
+  - Hooks: `RefsOps.apply` → `OverlapOps.refMoved`; `IssuesOps.setState` (pull closing) → `pullClosed`; merge/compute adds `paths: REF_PATHS` to its mergeability call (+0) → `measured`. `Refs.Changed` gains `reverted`.
 - **Owed before the switch.** These are features on main today, deferred here, not dropped (collab-lead):
   - **The push's `remote:` overlap lines.** These matter most, because agents read them at push time. plat-actors named the place: a `messages: string[]` on git-receive's report, written as side-band 2 before report-status. Tell plat-actors when work on it starts.
   - **Quiet reordering:** a board drag that only changes the order key rings no watch. It needs the record index's changed_keys per file. The record aspect is now on project/platform, so it can be built on that.
@@ -58,11 +64,24 @@ The code is in `apps/repo/src/watches/` and `migrations/watches-repo/`. The migr
 - **v of a watch's facets is the push's time** (`at`), as the gateway's notify consumer gave it.
 - **The notification's event id** is `r<repoId>.w<pending seq>`; the Inbox adds `#<watchId>`.
 
-## Stage 2: overlap (plan, not built)
+## Stage 2: overlap (what's built)
 
-- `branch_paths` (ref, path, pusher, last push) and `branch_work`, written from `changed` in a coalesced overlap/fold step. That covers non-default branches and refs/pull/n/head, and excludes the queue's refs.
-- Measured against a pull's base: merge/compute's existing mergeability call adds `paths: 1000` and hands the list to `OverlapOps.measured`. That's +0 subrequests (plat-actors agreed; mark it truncated at the cap).
-- Forgotten when a branch is deleted or a pull is merged or closed. A stale sweep after 30 days, paged.
-- Reads: GET /overlaps?ref=|path= (≤ 50 rows), and the pull page's list in web's PullOverlap shape.
-- collab.overlap events go to both sides' agents, deduplicated per (ref pair, path set).
-- Then the `remote:` lines (owed, above).
+- **Tables** (migration `overlap/0001`): `branch_paths` (ref, path, pusher agent and owner, last push); `overlap_pending` (pushes waiting to fold); `overlap_measured` (the head a pull's measure was taken at); `overlap_seen` (the shared paths last told, per ref pair a<b); `overlap_marks` (fold, sweep_due).
+- **What's indexed:** branches other than the default and `gh-readonly-queue/`, and `refs/pull/n/head`. A deleted branch forgets its rows at once, inside RefsOps.apply (at most REF_PATHS rows).
+- **overlap/fold:** at most 4 pushes per step, with these rules:
+  - A push that's no longer live is skipped: the branch is gone, or the pull is closed.
+  - Reverted paths go.
+  - New paths fill the room left under REF_PATHS = 1000.
+  - When the push's oid is the measured head, only the paths already present are kept.
+- **Notices:** sent to agents only (ownerId set), reason `subscribed`. The subject is a Commit titled "X and n more also changed on <branch> (pull request #n)", with url `/repos/<id>/overlaps?ref=<own branch>`, so each side's thread is its own ref's.
+  - At most NOTICE_REFS other refs are told about per push.
+  - Nothing goes out when every shared row is the pusher's own.
+  - Each ref pair is told only when its shared set grows (overlap_seen).
+  - The event id is `r<repo>.o<seq>.<i>`.
+- **Measured:** merge/compute's mergeability call adds `paths: 1000`. On success, `measured` replaces the pull's own ref's rows, but only while the pull is open and still at that head.
+  - Kept rows keep their pusher. New rows take the ref's last pusher, or else the pull's author.
+  - A truncated measure isn't recorded as measured, so later pushes can still add paths.
+- **One line of work:** a ref and its open pull's base aren't an overlap. The check is bounded at LINE_REFS lookups.
+- **Reads:** `GET /overlaps` takes exactly one of `?ref=` (with an optional `&path=`), `?path=`, or `?pull=` (groups per other ref, web's "also changing these files"). It's one can() (contents:read), returns at most API_ROWS=50 rows read with LIMIT n+1 for `more`, and orders newest push first within what was read.
+- **Sweep:** forgets refs with no push for 30 days, 20 refs per step. Armed from the oldest push.
+- **Departure from the gateway:** none intended. The gateway's `branch_work` table isn't needed: a pull's line of work is read from pulls by head ref, through an indexed read.
