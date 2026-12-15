@@ -233,3 +233,24 @@ Goal (platform-lead, 2026-12-14): `apps/auth` on githost's `project/platform` br
     - PUT /creator;
     - a front's claim on /retire and /revoke (plat-record's ask);
     - a creator-scoped GET /agents.
+
+## 2026-12-14, evening (plat-retire)
+
+- **Retire (proposal auth-retire-1):**
+  - POST /retire answers 202. A session's principal may retire: retiring mints nothing, and an agent retiring its own helpers is the usual case.
+  - The tree/step saga does the listing call (1) plus one page of work per step, so STEP_COST stays 9.
+  - **Listing:** PUT /agents/listed replaces /agents/revoked and carries {revoked, retired, creatorId, at}. The owner marks the D1 agents row first, then frees the name.
+  - **Children:** they move up 4 per step: POST /tree/children at the creator first, so no child is ever without a parent that cascades to it, then POST /tree/rechain at the child.
+  - **Repos:** handed back 7 per step, from the owner's Tenant listing, through Repo's guarded transfer.
+  - Generation: the retirement's time. Repo's guard (`from` must still be the owner) makes a repeat a no-op, and a timestamp stays newer than any counter a user transfer bumps.
+- **Known gaps:**
+  - grandchildren keep the retired agent in their chains: it only caps, never widens;
+  - org owners (whichMembers) aren't in retire's or revoke's permission checks yet;
+  - retire's reason isn't recorded yet.
+- **Token bounds (auth-token-bounds-1):** the /tokens routes now count the administrator check (1). An administrator's POST /tokens on a person is GitHub Enterprise's impersonation token, so plat-fetch needs no new route.
+- **Assembly:**
+  - The writer refusal was the holder having no standing in the org (fixed).
+  - RepoService's missing named export: plat-git's repo-export-1.
+  - The battery's 429s were anonymous probes draining the per-IP bucket that credential checks also used: plat-md's no-router-5.
+  - plat-d1 confirmed 80/80 sequential pushes on the merge.
+  - Platform restarts have kept a full battery run from finishing.
