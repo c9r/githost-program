@@ -485,6 +485,9 @@ Not checked against GitHub itself: what it answers to a sync of a branch the for
 - *A stale 304:* a conditional GET of an issue compared its `updated_at`, and of a repository its version, so after a label was renamed or the caller's role changed it answered 304 with the old answer. No other route had a tag, though v3.md says every one does, so each poll cost a request. Fixed: one weak tag over the finished body (`tagged` in rest-http.ts), which costs no subrequest and can't be stale.
 - *A push with a malformed Agent-Session trailer said nothing:* it now prints `provenance: sessions_ignored=<n>`.
 - *Docs quoting what isn't printed:* troubleshooting.md, overlaps.md, notifications.md and billing.md's upload holds now say what the code has.
+- *gh, CI, rate limits, connections:* pages corrected against the code. Two claims there are real gaps, not wording, and are with their owners:
+  - a person's connection lacks `record`, `decision`, `search` and `decide`: rev-engine is building it (platform-lead's assignment, plat-record says), so connect.md keeps promising them. A-673's "same" isn't true until that lands.
+  - the CI runner's container has open internet (apps/engine/src/runner-domain.ts:197), where ci.md says main's reached only the gateway: sent to plat-pack and platform-lead, unanswered. Read from the code, not tried on a deployed instance.
 
 A name that's gone from the code isn't a behavior that's gone. Search for what it did as well as what it was called.
 
