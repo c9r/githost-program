@@ -278,3 +278,23 @@ Results:
 Gotcha: githostd's `claude` setting must be an absolute path, because it is spawned from the agent's workdir.
 
 Still missing on main: the agent sessions REST surface (/api/v3/users/:agent/sessions, tokens, retire) that docs/api/runners.md and tests/runner/githostd.ts use.
+
+## 2026-12-15: an agent's sessions, tokens and retire over REST (plat-mainfix)
+
+The live run showed that api on main served none of docs/api/runners.md's agent routes. MCP's supervisor tools reached auth directly. Landed in two pieces:
+- /39 (on main as bc7023c56): /api/v3/users/:agent/sessions (list, start), PATCH, renew, stop, wake, transcript and usage, plus /api/v3/user/sessions/:id/usage. auth's session list now answers prunedBefore.
+- /40: /api/v3/user/tokens and /api/v3/users/:login/tokens, and POST /api/v3/users/:agent/retire.
+
+Decisions:
+- These are thin calls to auth's clients on the caller's seal, as MCP's are; auth decides who may.
+- auth acts on the agent's live session, so each route that names a session reads it first and answers 404 unless the id is the live one. That costs one more call, but a stale id never acts on another session.
+- A token's repositories are looked up through repo's readable on the caller's seal, so a private repository the caller can't see is refused the same as a missing one.
+
+Known differences from main:
+- A renew with goal:null answers 422, because auth carries the goal over. Clear it with PATCH first.
+- The transcript page has no -bytes or -start headers.
+- The usage answer has no `repeats`.
+- An agent's token with no expiry gets 90 days, because auth's null means the default.
+- Retire answers 202 every time.
+
+Route-table gotcha: routes.test's exact bound can't be reached for principal routes on a cold fake. The caller's worst case is a cached seal that no longer opens, so those cases are exact: false and come in exactly one under their bound.
