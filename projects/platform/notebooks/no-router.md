@@ -37,3 +37,20 @@ from the brief in two places. Proposal: githost proposal/plat-md/no-router-2.
 - **Checked:** a push through the folded serve reaches git, whose answer came back. On the
   project tip at the time, though, repo refused the acceptance writer ("repository not found"),
   with or without the fold. That's reported to plat-retire (the acceptance holder).
+
+## Landed (plat-md, 2026-12-14)
+
+- no-router-5 merged on githost project/platform (3dac8f240), with plat-git's repo-export-1. The
+  router Worker is gone.
+- **The writer refusal** was plat-retire's acceptance holder, which had no standing in org 1
+  (fixed by auth-holder-owner-1). **The 503 on POST /acceptance/repos** happened because repo
+  exported RepoService only as `default`. ctx.exports is keyed by export name, so the merged reads'
+  `ctx.exports.RepoService` was undefined in production too, not just on the serve. It's now
+  exported by name as well.
+- **The 429 under the battery:** git probes anonymously before every credentialed command. A
+  seal-cache miss was charged to the same address key as the probes, so 60 probes a minute from one
+  address (the battery on 127.0.0.1, a CI box, a NAT) refused authenticated git. A credential that
+  hasn't verified is now charged to `"verify:"+addressKey(ip)` (lib's chargeVerify), which probes
+  don't drain. A shed probe answers a 401 challenge (plat-d1). Random passwords are still shed per
+  address. plat-d1 verified it on serve:system: 80/80 sequential pushes in 114 s, past push 29,
+  where the 429s used to begin. A full battery run is sys-battery's, after battery-git-1 lands.
