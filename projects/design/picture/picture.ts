@@ -114,8 +114,9 @@ const RESTS: [string, string, string, string][] = [
   ["ines/builder-7", "Removing the old API", "Half done, on its own branch", "Stopped. I’m keeping the two calls Tidewater makes, and removing the other nine on Monday."],
   ["ines/scout", "The guide to moving off it", "Written for our own apps", "Adding a part for Tidewater. It’ll be ready a day later."],
   ["ines/planner", "A smaller server", "Booked for Monday", "Keeping the bigger one until March. That’s $38 a month."],
+  ["rhea/site", "The page for new customers", "Already live, built on the new API", ""],
 ];
-const rests = (said: boolean) => `<div class="rests"><p class="rests-h">${said ? "What each is changing" : "What rests on it"}</p><ul>${RESTS.map(([l, what, state, reply], i) => `<li style="--i:${i}">${mark(l, 28)}<div><p class="rest-t">${what}</p><p class="${said ? "rest-r" : "rest-s"}">${said ? `<b>${short(l)}</b> ${reply}` : `${short(l)} · ${state}`}</p></div></li>`).join("")}</ul></div>`;
+const rests = (said: boolean) => `<div class="rests"><p class="rests-h">${said ? "What each is changing" : "What rests on it"}</p><ul>${RESTS.map(([l, what, state, reply], i) => `<li style="--i:${i}">${mark(l, 28)}<div><p class="rest-t">${what}</p><p class="${said ? "rest-r" : "rest-s"}">${said ? reply === "" ? `<span class="quiet-r">${short(l)} has heard, and hasn’t answered yet.</span>` : `<b>${short(l)}</b> ${reply}` : `${short(l)} · ${state}`}</p></div></li>`).join("")}</ul></div>`;
 const main1 = (said: boolean) => `<article class="sheet lead${said ? " said" : ""}" id="one">
 ${says("ines/builder-7", said ? `<p><s>Nobody outside uses the old API</s>, so I’m removing it on Monday.</p>` : `<p>${guess("Nobody outside uses the old API")}, so I’m removing it on Monday.</p>`, '<p class="meta">I looked through our own code. Nobody has checked outside it.</p>', "big")}
 ${said ? says("ines", "<p>Tidewater’s dispatch app still calls it. I promised them until March.</p>", "", "big you") : ""}

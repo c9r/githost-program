@@ -15,6 +15,7 @@
 - The pages don't know each other: a pull request says it went ahead on a guess, the decision doesn't show what's built on it, and the issue links neither. Nobody builds links until the picture settles.
 - projects-ux's people-1, seen at 820 and 390: right creatures, one progress color, later lanes name their columns. Sent back for one thing: at 390 in WebKit, lanes still open on an empty Todo.
 - Not judged yet: a live session, a run, an agent with a budget, most settings pages. An agent's page doesn't show its branch limits.
+- The question's page after its answer changes: it doesn't say what rested on the old answer or who has heard (brand-product's trial). The picture's "A minute later" is the answer I'd build toward.
 - The demo seed has no budgets, grants or running sessions. I offered to make one that does; not started.
 
 ## Earlier (2026-12-15, 12:45 PM): the front page's content, and the signed-in site

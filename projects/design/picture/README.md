@@ -8,6 +8,7 @@ Open `pages/thursday.html` first. Press "Tell them". Then Monday, Tuesday ("Put 
 
 - **Assumed is dotted; what happened is solid.** The same in a sentence, on a plan's bar, in what a new agent reads. Someone learns it once. Wherever it's dotted, you can correct it there.
 - **An assumption is one sentence with three parts:** what's assumed, what's being done because of it, and how the agent knows. "I looked through our own code" is what shows the hole.
+- **After a correction you see who has heard and who hasn't answered,** including someone nobody handed the work to. In brand-product's trial (project/brand, front/product-checks.md) an agent had built on the guess by reading the merged code. It wasn't told, its pull request still said ready to merge, and the person believed it was done. How githost would know that agent rests on it is open.
 - **It's stated, never asked.** brand-audience found that people resent an agent that asks and then goes ahead. So there's no question on the card, and whether a plain statement lands better is still a guess.
 - **The answer is a sentence too.** There is no approve or reject. You say what you know, and each agent resting on it says what it's changing.
 - **Thursday starts with what you asked for, in your order, and how it stands** (brand-lead's, from product-head's reading of December 14). A wrong shape shows in seconds, before anyone has to pick the right line for you. Then what they're assuming.
