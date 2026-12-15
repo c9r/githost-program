@@ -358,6 +358,8 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - **erase-words-main-1** (plat-d1, `cf2405d24`): erase-words by itself on main, for landing ahead of the batch. Compared commit by commit with `8e39d4373`, which passed: only its views migration's number (0009 here) and the lines around it differ, outside parity. The pass stands.
   - **runner-actions-2** (plat-md, `7ec1bf3aa`): passed; it fixes the finding that held runner-actions-1. An action's file sees only what GitHub lists. The image test hadn't run.
   - **pull-base-fix-1** (plat-gql, `4240b17aa`): the base-change fix passed, its tests queued. An approval survives a new base only if the new rule keeps approvals, its giver may approve there, and nothing unseen comes in. Small, sent: kept tips can be removed early, a rewritten new base isn't noticed, and `refs` should be required. It and plat-mainfix/50 both use pulls migration 0013.
+  - **back-budget/7** (`24cf10f33`): passed. A refused wake no longer makes githost ask again at once, without end.
+  - **team-ids-1** with main merged in (`346b60d9f`): the pass stands.
   - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. hooks-watch is stopped for now; the rest is unread.
 
 ### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
@@ -471,7 +473,13 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
   - Sealed to the engine; in no log, backup, export, transcript or snapshot. Removing it stops the next call, in running containers too.
   - A budget and a stop hold for agents in containers first. The owner enters the token themselves, signed in.
   - **First runs, settled by the owner the same day, through lead:** the token may go into a Cloudflare container secret now, without asking again. They've weighed the risk, and their tokens are rotated often. The conditions above stay for the finished thing. For a first run rev-authority asked for five: only the agents' container gets it, for agents the owner owns; a private repository; it's kept out of the image, transcripts and saved files; one container with a time limit and a tried stop; and the steps to take it away known beforehand. The builders needn't wait for rev-authority if all five hold. The door is preferred if it's a day or less away.
-  - Read so far: only `apps/engine/src/door.ts` at `27c9ce805`. Asked for: compare the finished URL's origin with the place's, since a path starting with `//` would go to another host with the key.
+  - **Read at `a502ad92f`** (runner-hosted/1), the whole path, nothing run: the design passed, and the door can carry the owner's token from the first run. The `//` hole is fixed there. To fix first: a removed container can still call Claude, because `spend()` in claude-ops.ts doesn't check the runner's `revokedAt`. Missing for a first run: a time limit. Recommended: the token as a secret of the engine Worker, for one account named by id. Later: giving a Claude key should need a signed-in session, or a leaked token could swap in a stranger's key.
+
+- **Stopping an agent and everyone under it** (plat-retire, stop-everyone.md; product-head, 2026-12-15). Agreed: the stop applies to the agent and all its tokens, which may then only read and save work to `ended/<agent>/<time>`. Asked for:
+  - a push to `ended/*` starts no workflow or mod. Nothing found in the code prevents it today, so a stopped agent could run a changed workflow with secrets. By reading, to be tested;
+  - an organization owner's stop is undone only by an organization owner;
+  - someone removed from the organization can neither stop nor start its agents;
+  - what it set going earlier (auto-merge, a queue place, CI runs) is turned off or refused, or the page says otherwise.
 
 ### signed-in-rules-1 (rev-authority as builder)
 
