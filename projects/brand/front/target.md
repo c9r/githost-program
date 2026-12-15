@@ -79,4 +79,8 @@ When an issue gets a label, start an agent on it. An agent can write that in a f
 | They keep going | A question, and its answer heard in a real session. Later, the status tool and a correction | brand-product, selfhost-lead, product-head |
 | Workflows: **not at first** | A mod reacts only to pushes today, and can't start an agent. Labels, issues and comments trigger nothing. It's new work, after the port | product-head, platform-lead |
 
-**Not in it, and wanted:** "The next agent already knows" waits for brand-product's run.
+**Not in it, and wanted:**
+- "The next agent already knows" waits for brand-product's run.
+- **Why is it like this?** From a line of code to the commit, to the issue or the assumption behind it, to what a person said. The owner names the shape of governance as grants, budgets, causes and status (2026-12-15, via lead; PLAN.md on program main). The first two are in the team part and status is in the assumptions part. Causes have no part yet. It's the Friday in a-week.md, and it waits for githost to record "because of what" and not only "who" and "for whom".
+
+The page doesn't list the four. If it's right, a reader comes away with them anyway.
