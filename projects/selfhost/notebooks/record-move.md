@@ -111,3 +111,35 @@ Later:
 15. `sh $DOGFOOD/tools/dogfood.sh service remove`, then delete `$DOGFOOD`, then each agent's `.githost.dogfood`.
     - Until then, the way back is: stop agents, `record-swap.ts --back`, set the remotes back to 7800, and `service start`. Anything written to githost.ai in the meantime would need carrying back.
     - repos/program.git stays the fallback, as of the dogfood's last mirror-out.
+
+## Concurrency on one repository (sh-sysdog, 2026-12-15, githost main 95316fa14)
+
+The question was whether a big request holds up the others, given that a Durable Object takes its
+next request only once the last has returned. It was measured with `record-move/load.ts` on a
+local serve:system holding githost/program (1.2 GB, 5,064 commits on main), with 25 enrolled agents.
+
+| what | info/refs | ls-remote | push | fetch |
+|---|---|---|---|---|
+| idle, one client (median) | 9–26 ms | 78–107 ms | 0.18–0.40 s | 0.11–0.15 s |
+| during a full mirror clone (46–137 s), one client (median) | 14–35 ms | 85–147 ms | 0.31–0.53 s | 0.12–0.20 s |
+| 25 agents at once, idle (median) | 0.3 s | 0.4–0.75 s | 1.1–2.1 s | 0.9–2.1 s |
+| during a repack (median) | 0.24 s | 0.65 s | 1.1 s | — |
+| 25 pushes at once on a cold engine cache | — | — | **26.6 s** (worst 26.7) | — |
+| the same burst, warm | — | — | 1.3 s | — |
+
+- **The Durable Object doesn't serialize git.** The code agrees: pack bytes never pass through
+  RepoDomain on info/refs, upload-pack or receive-pack. Each commit is guarded: refs by
+  compare-and-swap (refs-sql.ts:201), a repack's swap by checking its inputs are still listed
+  (jobs-ops.ts:268), and a reclaim rewrite by staleOf.
+- **The 27 s pushes come from the engine's cold cache.** receive fills every live pack first
+  (crates/engine/src/main.rs:1764), so the first push after a cold start downloads and indexes the
+  whole repository, and concurrent pushes wait on the per-key fill lock. On githost.ai that happens
+  at each Container cold start, and it grows with the record. Sent to platform-lead.
+- **Maintenance in RepoDomain's alarm does long awaits.** reclaim's and the check's putRoots
+  upload, the commit walk's engine `log`, and R2 list and delete pages. This came from reading the
+  code; I didn't measure it. Sent to platform-lead.
+- **Per-address anonymous limit.** Explained above under credentials up front; also sent to
+  platform-lead.
+- **What didn't work:** my first runs started the check with POST, which the route refuses (405;
+  GET starts one). Polling the reclaim state every second spent the owner's API budget, so the
+  check then got a 429. The connectivity check under load is still unmeasured.
