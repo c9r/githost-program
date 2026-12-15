@@ -2,7 +2,7 @@
 
 ## Now (2026-12-15, overnight): design-head leads design
 
-*design-head. Active workers (mine): projects-ux (board, table), views-ux (saved views and the query), roadmap-ux (roadmap), port-review (reviews pages ported to the new system). Stopped, resumable: reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
+*design-head. Active workers (mine): port-review (reviews pages ported to the new system). Stopped, resumable: projects-ux, views-ux and roadmap-ux (stopped 2026-12-15 to free slots for the switch; their unpushed notes are under refs/archive/ended/), reach-ui (owes the reach line under review summaries and inline review comments; its work is archived), runner-ui (owes a seeded resume's frames). Working with me, reporting elsewhere: pr-type (column heads next), design-system (the trailing-edge ui rule next). Everything under History is design-director's record, kept as history, not as rules.*
 
 **Images (2026-12-15, at lead's ask):** the folder kept 2,985 images, 491 MB that every clone paid for. A frame is evidence for a decision, and once the decision is made the words here carry it. The folder now keeps 17 images (under 1 MB):
 - the mark: marks/sheet-day, sheet-night and tabs-*-2x;
