@@ -58,12 +58,14 @@ record aspect (collab-port/11), so they may go in with gaps.
 
 Every collaboration page is off web's PENDING list on project/platform: issues and issue files,
 pulls and pull/[n] with its commits and files, decisions, projects with the board and overview,
-the merge queue, watch. Merged: /4–/9 (the issue file /7, projects /8, gaps /9).
+the merge queue, watch. Merged on project/platform: /4–/13 (the last, /13, in 33942d039: pull/[n]
+draws its queue entry from PullVal.queueEntry; the dequeue check prefers the entry's enqueuer, as
+main's viewer.ts; the board stand-in has a reader, builder-1's seal, and an empty Review column).
 
-In review: /11 (agents by their own name in an issue file's sentences; the board reads
-description → status → count, which design-head signed for main too, and projects-ux brings main
-to it; design-head's failed-move copy), /12 (a pull's revision from repo), /10 approved (a fork
-pull's files and commits name the pull on code reads).
+Open: `pull-queue` stays on /pulls only (web-home's page), owner plat-git, closing when Reviews'
+pull items carry the queue place. port-review is framing the reader and empty-column boards.
+The stand-in gives the queue rule only to #2; repo gives it to every pull into main (noted in the
+mock), so the other pulls' tests can still merge directly.
 
 What I learned this round:
 - Repo's record history comes oldest first (record-sql.ts reverses); the engine tracks state,
