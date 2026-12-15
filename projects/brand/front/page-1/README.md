@@ -1,9 +1,11 @@
 # The front page as built: what was decided, and why
 
-*brand-page, 2026-12-15, second round. githost branch `proposal/brand-page/1`; the page is `apps/web/src/pages/-/front.astro`, with one helper in `lib/front-colony.ts`. The pictures are of that branch, in Chrome, with motion on: [desk](page-1440.png), [tablet](page-820.png), [phone](page-393.png). Words: [target.md](../target.md).*
+*brand-page, 2026-12-15, third round: the new first screen. githost branch `proposal/brand-page/1`; the page is `apps/web/src/pages/-/front.astro`, with one helper in `lib/front-colony.ts`. The pictures are of that branch, in Chrome, with motion on: [desk](page-1440.png), [tablet](page-820.png), [phone](page-390.png). The first screen alone, as a visitor gets it: [desk](first-screen-1440x900.png), [phone](first-screen-390x660.png). [The link preview](social-card.png). Words: [target.md](../target.md).*
 
 **Order:** hero, the opening, the plan, the team, the night, how to start, plans (only where an instance sets them), the close.
 
+- **The first screen is design-head's setting:** one headline, the second line close under it at about two fifths of its size (nearer half on a phone), medium weight and full ink, then one sentence, the buttons, and the line that says what githost is, in full ink too. On a 390 by 660 phone the button ends at 380. The second line may change once more: it's `HERO.line` in front.astro, `second` in brand/mark/social.ts (then `pnpm brand`), and README.md.
+- **The front page had no link-preview tags,** so a shared link to it never showed the card. It has them now.
 - **One page for everyone, in daylight.** Night and day are both inside it, so there's no separate dark version.
 - **The night is the page's one big gesture.** Dusk, night and dawn are the ground itself, and one thread runs down it with whoever acts sitting on it. No words stand on the dusk or the dawn, so contrast holds. It takes other moments without a new layout.
 - **The opening is four lines with the weight in two places:** "External callers were not checked.", said once and then gone, and the customer's line, the largest. The heading is one line in the file (`#why-title`), to swap for the new reader.
@@ -16,7 +18,7 @@
 
 ## Checked
 
-Chrome and WebKit at 1440, 820 and 393, looked at whole. Web typecheck and oxlint pass.
+Chrome at 1440, 820 and 390, looked at whole, and the first screen and the team at 360. WebKit at 1440, 820 and 393 on the round before this one; this round only its first screen and the team were captured there. Web typecheck, oxlint and the brand file tests pass.
 
 ## Not checked, and it matters
 
