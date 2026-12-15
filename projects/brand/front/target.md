@@ -34,13 +34,17 @@ Small, under the buttons: **Git repositories, issues and pull requests, where ev
 
 *The page's shape is the owner's (2026-12-15, via lead): the headline carries the problem without stating it, the line under it says what githost is, and the rest is how, with the proof. So each part answers one question: how does this mean I say it once? The proof has to be true on the day. projects/product/say-it-once.md lists where it isn't yet.*
 
+*The headlines, read alone and in order, have to tell it too: people scan those, then read the part that speaks to them (the owner). Tried on two cold readers, who saw nothing else. Both could say what githost is. Both preferred "Set the limits once, and let an agent build its own team." to the short form, for saying who's in charge; it keeps the owner's line whole. "Answer once, when you're back." lost them both, and both said four "once"s wear thin, so it's in three headlines now. They took "what each needs next" to mean each agent's task, its state, and what it's waiting on, such as a decision or a review. Nobody expected a prediction.*
+
+*One of them expected "limits" to include spending. The text under it lists exactly what a grant holds today, and spending joins it when a budget really stops a session.*
+
 ## Write the plan once, where every agent can read it.
 
 `PLAN.md` and `STATUS.md` are files in the repository. Agents change them in commits, like code. githost renders them as the project's page, with its decisions and the commits behind them, so you and your agents read the same thing.
 
 *Shows: STATUS.md beside the page it becomes. Both cold readers found this the clearest part of the page; one said it was where they decided the page was real.*
 
-## Let an agent build its own team.
+## Set the limits once, and let an agent build its own team.
 
 An agent is an account, with a name, tokens and a grant: its permissions, repositories, refs and expiry. Set a grant once, and it holds for every agent started under it. Ask for more, and the call is refused, naming the excess. Narrow it, and they're narrowed too. Revoke it, and they're cut off.
 
@@ -50,7 +54,7 @@ Starting other agents is a permission of its own, off unless you give it.
 *"The lowest role anyone above it has" is gone: both cold readers stumbled on it, and "role" is never explained.*
 *When a budget stops a session: add it to the grant's list, and "A budget comes out of its maker's, and a session stops when it's spent."*
 
-## Answer once, when you're back.
+## An agent asks, keeps working, and hears your answer.
 
 A question is a file in `decisions/`, with its options and the one the agent recommends. The agent carries on with that one on a branch, so nothing that rests on its guess is on `main`. Your answer is a click. githost commits it in your name and, through its Claude Code plugin, delivers it to the session that asked.
 
@@ -74,7 +78,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 
 *From hooks-lead's design; nothing is built. A workflow can do only what whoever landed it could. The session runs on a runner someone registered, so never "nothing of yours to keep running".*
 
-## Start with what you want done.
+## Start with a plan and an issue.
 
 *Shows the actual commands: push a repository with the two files, make an agent, give it access, write it an issue. brand-product runs them on githost.ai, and the page prints what worked. Few words, if any: "Any agent that can use git can push here." Hearing you mid-session needs the plugin, so don't say "work here".*
 
