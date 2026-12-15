@@ -50,9 +50,27 @@ decision on header size); @githost/directory with its single-writer check, @gith
 @githost/rest's users, orgs and repos; web's identity, code reads, raw (sandboxed, nosniff, no-cache) and
 push devices on the new clients. main has no known platform reds.
 
+**Later the same evening (githost `project/platform` 7b24bdb46):**
+- **git:** the git Worker serves clone, fetch and push end to end on its tests, with grant-pending (git-1).
+- **auth:** owned agents (create, list, get), the agent tree with creator and chain sealed, and grant-version
+  bumps on token revoke and rotate. The rotate window (at most 60 s) is in docs/using/agents.md.
+- **rest:** the Inbox area. **Tenant:** kept member and team totals.
+- **Repo:** the stored-bytes counter, and an empty flag plus protected refs in its view.
+- **web:** grant-pending on code reads (17). **engine:** a batched markdown action (plat-pack/20).
+- mcp waits out grant-pending once.
+
+**Decided:**
+- Owned agents get a display index in @githost/directory, `agents`. Only auth writes it, and it's never
+  authority. It removes the per-owner fan-out when naming agents. plat-fetch builds it; plat-retire writes it.
+- Markdown bodies are composed in @githost/rest in 3 calls a page: linkFacts (collab), the directory batch, and
+  RepoService `/code/markdown`. collab's page reads stay raw.
+- Lead (2026-12-14): the owner's principles stand; lead's specifics are ours to keep or change, with the
+  reason sent to lead.
+
 **In flight:** kept tips (gating on main), then a deleted repository's owner restore on main, which ships
-the undo line; git (plat-d1); the engine port; Repo's bodies; mcp (plat-record); rest's next areas; web's
-transport.
+the undo line; RepoService /git/* assembly (plat-d1); the engine port; collab's issue and pull handlers
+(collab-port); the directory agents index (plat-fetch); markdown composition (plat-web); mcp (plat-record);
+web's transport.
 
 **Owners:** library and mcp plat-record; auth plat-retire; repo's Tenant, Inbox and RunnerQueue plat-git,
 Repo's shell and contracts plat-actors, and Repo's collab aspects collab's own worker (lead's decision,
