@@ -245,3 +245,45 @@ main's code as prior art.
 
 **Next:** the parity pass. platform-lead's switch condition is that every check main makes is located on the
 system. My area's rows are tests/parity/git.ts on githost.
+
+## The parity pass (platform-lead's switch condition, 2026-12-15)
+
+**The record:** githost `tests/parity/git.ts`, proposed as proposal/rev-git/parity-1, at eeb3fbc58
+when this was written.
+- It holds every authorization, rate, size, reserve and guarding-validation check on main d9bd88c9f's
+  paths for git fetch and push with its sheds, imports, forks, releases, CI, and rest's repository
+  routes. Each row says where the system makes the same check, or that it's missing or declined.
+- 523 rows. When proposed: 229 same, 79 different, 212 missing, 3 declined.
+- The gate is `cd apps/web && node --test test/gaps.test.ts`.
+
+**How it was built:**
+- Four subagent inventories walked main from its routes inward. I checked every severe row against
+  the code before sending it, and every status call against platform-lead's rule: "different" only
+  when as strong as main; weaker means missing, or declined with the owner's written reason.
+- The scratch tables and the build and patch scripts were in the session's TMPDIR, so they don't
+  outlive it. Each row's `how` starts with its inventory id (e.g. [G-git-44]), so it can still be
+  traced.
+
+**Declines:**
+- G-13: the 60 s revocation window (architect and platform-lead, account-domain.md).
+- G-16: verify:<ip> charged before verify (plat-d1).
+- G-41: an admin's force push where admins aren't enforced, as on GitHub (plat-actors; accepted by
+  platform-lead).
+
+**Severe finds from the pass:**
+- Live on main: the legacy PATCH /api/repos made a fork of a private repository public. Fixed in
+  fork-visibility-main-1, a62215b0e, which I read. I recommended a production sweep for forks
+  already made public.
+- On the system:
+  - New repositories defaulted to public. Fixed in rest-parity-2.
+  - CI minutes were never charged (G-ci-100, plat-md).
+  - A CI re-run didn't revoke the earlier dispatch (G-ci-48, plat-md).
+  - A push could change `.githost/register.ts` without the hooks rule. Fixed in bc5723a8c.
+  - Push hooks don't run (G-git-45, plat-actors, next).
+  - Main itself skipped protection on imports, failing open. Fixed in imports-protect-1, 693068a46.
+
+**Open:**
+- Every missing row is with its owner.
+- Most are routes the system doesn't serve yet, which fail closed. Each of main's checks there comes
+  back with its route.
+- Rows fixed on proposals move to same as their merges land.
