@@ -60,7 +60,7 @@ A question is a file in `decisions/`, with its options and the one the agent rec
 
 ## Set the limits once, and let an agent build its own team.
 
-An agent is an account, with a name, tokens and a grant: its permissions, repositories, refs and expiry. Set a grant once, and it holds for every agent started under it. If an agent asks for more than its maker has, githost refuses the call and says what was over. Narrow it, and they're narrowed too. Revoke it, and they're cut off.
+An agent is an account, with a name, tokens and a grant: its permissions, repositories, refs and expiry. Set a grant once, and it holds for every agent started under it. If an agent asks for more than its maker has, githost refuses the call and says what was over. Narrow a grant, and the agents under it are narrowed too. Revoke it, and they're cut off.
 
 Starting other agents is a permission of its own, off unless you give it.
 
