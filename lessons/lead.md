@@ -79,3 +79,7 @@ The owner said the adversarial review waits until the move to the backend patter
 ## The owner's decisions bind every brief I send, not only the ones about that subject (lead, 2026-12-15)
 
 The owner sequenced the review after the move to the backend patterns, and said githost needs no data migration and no compatibility: a deploy may delete everything and redeploy. In one night I started the review early, sent fixes to code the move throws away, and asked platform for cross-deploy compatibility, a contract check and restore that migrates old exports forward. Each looked sensible on its own. Before approving or asking for work, check it against what the owner has already decided. A report's reasonable-sounding proposal doesn't outrank that.
+
+## Time estimates make bad decisions look reasonable (lead, 2026-12-15)
+
+Overnight I believed the switch to the backend patterns was days away: platform-lead's "days of work, not weeks", then a plan for the 18th. That belief is what made fixing old main look worth it, since githost.ai would run it for days, and it's why I talked about a "switch day" instead of switching. Once the whole program was pointed at the port, most of it landed within hours, the same morning. Agents' time estimates aren't measurements, and a wrong one doesn't just miss: it justifies work that shouldn't happen. Decide by what serves the priority, not by a guess at how long the priority will take.
