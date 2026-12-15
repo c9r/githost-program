@@ -1,11 +1,14 @@
 # The shared library and Ed25519 claims (plat-record, 2026-12-14)
 
-**Status:** second pass built on proposal/plat-record/lib-2, on githost project/platform (see "The second
-pass" below): the package alone, with apps/gateway untouched. It folds in "Agreed since the proposal"
-except the agent's grant and `grantVersion` (open: the seal's size, below) and the versions helper (still
-proposed). Not yet landed: it needs architect's API review and the gate. The sections before "The second
-pass" are the proposal and the first cut on gateway main (proposal/plat-record/lib), kept for their
-reasons; where they differ, the second pass and system-design.md win. This piece comes first on the path
+**Status:** lib-3, the third cut, built on proposal/plat-record/lib-3 over lib-2 (see "The third cut"
+below): the package alone, with apps/gateway untouched. It folds in everything in "Agreed since the
+proposal" up to the structural client types: `grantVersion` (without the grant, which moved to the
+Tenant), `checkGrantVersion` and the seal cache's `forget`, the structural client types, the
+`cloudflare:workers` declaration, and the versions helper. Not in it: a job claim in `on` and
+`requireJobFor` (agreed after this cut was briefed). Not yet landed: it needs architect's API review and
+the gate. The sections before "The third cut" are the proposal, the first cut on gateway main
+(proposal/plat-record/lib) and the second pass, kept for their reasons; where they differ, the latest
+cut and system-design.md win. This piece comes first on the path
 to the Worker split: every port codes against it (platform-lead, 2026-12-14).
 
 ## The package
@@ -231,7 +234,7 @@ root's `pnpm -r typecheck` and `test` reach it, and `pnpm lint` and `fmt:check` 
 | Subpath | Contents |
 |---|---|
 | `bytes` | `b64url`, `unb64url`, `utf8Length` |
-| `http-error` | `HttpError`, `toHttpErrorResponse`, `fromHttpErrorResponse` |
+| `http-error` | `HttpError`, `toHttpErrorResponse` (in `http-error-response` from lib-3), `fromHttpErrorResponse` |
 | `routing` | `Routing<E>`, `nextPathSegment`, `isPathEnd` |
 | `route-table` | a Worker's route table: `Route` (`aspect, method, path, accepts, subrequests, summary`), `Accepts` (anonymous, principal, raw, runner, job, packs, or service with `Accept`), `Consumer`, the helpers `anonymous`, `principal`, `raw`, `runner`, `job`, `packs`, `service(iss, purpose)`, `FRONTS`, `maxSubrequests`. auth's and repo's table shapes, unified |
 | `domain-fetch` | `DomainStub`, `fetchDomain`, `formatAuthorization`, `isNamed`, `statusOf` |
@@ -243,6 +246,10 @@ root's `pnpm -r typecheck` and `test` reach it, and `pnpm lint` and `fmt:check` 
 | `ratelimit` | apps/auth/src/ratelimit/ratelimit.ts as it stands: `Meter`, `Bucket`, `State` and the rest, `bucketOf` |
 | `inbound` | apps/auth/src/inbound/inbound.ts: the wake and session-moved messages, `isWakeQueueMessage`, `isSessionMovedMessage`; its fixtures in test/fixtures/inbound.ts |
 | `runtime` (types) | the runtime's globals, one copy |
+| `runtime-modules` (types, lib-3) | the runtime's built-in modules githost imports (`cloudflare:workers`), one copy; adopted with `"types": ["@githost/lib/runtime", "@githost/lib/runtime-modules"]` |
+| `http-error-response` (lib-3, server-only) | `toHttpErrorResponse`, moved from `http-error` |
+| `domain-fetch-stream` (lib-3, server-only) | `DomainStreamStub`, `fetchDomainStream` |
+| `versions` (lib-3) | the restore window and the versions helper ("Versions" below) |
 | `vitest-globals` (types) | the names the vitest plugin's `cloudflare:test` file uses, one copy |
 
 ratelimit and inbound are pure, so each moved whole. auth's copies stay until plat-retire switches auth.
@@ -358,6 +365,105 @@ tests/build/claims-keys.test.ts: 2.
   gateway and repo: it's the object's own SQL, written by `enqueue` from the Domain's union. A guard would
   change the drain's API for every Domain, so it's left for architect.
 
+## The third cut (2026-12-14)
+
+On proposal/plat-record/lib-3, four commits on lib-2 (d26b3fc6): 096199c4 (grantVersion), 59b3d1a2
+(structural client types), cadf6ced (runtime-modules), f76139ae (versions). apps/gateway is still
+untouched, and no app imports lib yet, so nothing outside packages/lib changed but
+tests/build/claims-keys.test.ts (a principal gains `grantVersion: null`).
+
+**grantVersion** (architect, system-design.md's claims section).
+- A principal gains `grantVersion: number | null`: required and a non-negative integer exactly when
+  `kind === "agent"`, null for users and connectors. The parser refuses any other combination, a missing
+  key included (401 `claims-invalid`), and `signClaims` refuses the same (500 `bad-claims`). 0 is valid:
+  the Tenant delivers an agent's grant at construction with version 0.
+- No grant field: the grant lives in the agent's home Tenant and only its version rides in the seal.
+- `checkGrantVersion(claims, current)` throws 401 `grant-stale` when an agent's `grantVersion` is below
+  `current`. It reads through a service claim acting `on` a seal, and passes everyone without a grant
+  (people, connectors, runners, jobs, packs, anonymous and `for` work). A seal newer than `current`
+  passes: the Tenant lags auth only while a widening is on its way. A `current` that isn't a
+  non-negative integer is a 500.
+- `forget(cache, credential)` in `claims-cache` drops the credential's cached seal (by
+  `sealCacheKey`), so a front that gets `grant-stale` verifies afresh and retries once.
+- **Size:** the bound counts `"grantVersion":` and a safe integer's digits, and the at-caps test now
+  signs an agent (the longest login, and the only kind with a version). `MAX_PRINCIPAL_SEAL_BYTES` is
+  88,376 and `MAX_SEAL_BYTES` 118,913, still under the test's 120 KiB.
+- **Fixtures:** 31, regenerated for the new key. New: `agent-grant-current` (lead's case: an unrestricted
+  agent whose token was revoked gets a fresh seal at version 1, accepted at the Tenant's 1),
+  `refused-grant-stale` (that agent's old seal at 0 against 1), `refused-agent-without-grant-version` and
+  `refused-user-grant-version`. A fixture may name `grantCurrent`, the Tenant's version, and the
+  replay then calls `checkGrantVersion` with it.
+
+**Structural client types** (platform-lead's decision, above).
+- `domain-fetch`: `DomainRequestInit` (`method`, `headers`, `body`, each `| undefined`, string bodies
+  only), `DomainResponse {ok, status, headers.get, json<T>(), text()}`, `DomainStub.fetch(input, init?)`,
+  and `fetchDomain` typed with them. The 503 mapping is exported as `arrivalFailure(method, input,
+  error)` so the stream variant maps failures alike.
+- `http-error-response` (new, server-only): `toHttpErrorResponse`, the only function that constructs a
+  Response.
+- `domain-fetch-stream` (new, server-only): `DomainStreamStub` and `fetchDomainStream`, typed with
+  Workers' own `RequestInit` and `Response` imported from @cloudflare/workers-types, for streamed and
+  binary bodies, with the same 503 mapping.
+- test/dom/ typechecks bytes, http-error, domain-fetch, claims, ratelimit, inbound and route-table under
+  `lib: ["ES2024", "DOM"]` with no types, beside a file that uses them as a page would (a DOM Response
+  is a DomainResponse; a stub over the page's fetch is a DomainStub). test/client-types.test.ts runs
+  that tsc and walks the same modules' import graph: none reaches `http-error-response` or
+  `domain-fetch-stream`, or imports anything but lib's own modules. claims compiles under the DOM lib
+  unchanged.
+
+**runtime-modules** (types): `@githost/lib/runtime-modules` declares `cloudflare:workers` from
+workers-types' `CloudflareWorkersModule`, as the gateway's copy does; the gateway declares no other
+`cloudflare:*` module, so neither does lib (one is added when code first imports it). lib's workerd
+tests now have their own tsconfig, a Worker's, and a test that the module gives `DurableObject`,
+`WorkerEntrypoint` and `env`.
+
+**Versions**, as specified in "Versions" below, now built: `@githost/lib/versions` exports
+`RESTORE_WINDOW_DAYS`, `RESTORE_WINDOW_MS`, `VERSIONS_TABLE` (the name pattern), `MAX_VERSIONS_LIMIT`
+(100), `MAX_SWEEP_PAGE` (1,000), `recordVersion`, `listVersions`, `readVersion` and `sweepVersions`.
+- `recordVersion` is one `INSERT … SELECT COALESCE(MAX(version), 0) + 1 … RETURNING version, bytes`,
+  with `bytes` the UTF-8 length of `prior`.
+- `listVersions(sql, table, thingId, {before?, limit})` is newest first; the next page passes the last
+  version listed as `before`.
+- `sweepVersions` deletes by primary key (`(thing_id, version) IN (SELECT … ORDER BY kept_until LIMIT
+  ?)`, since the table is WITHOUT ROWID), returns the rows' `bytes`, then sets `more` from one indexed
+  probe, so `more` is exact rather than "a full page".
+- An actor is `undefined` in TypeScript and NULL on disk.
+- packages/lib/sql/versions-example.sql is the convention's CREATE TABLE for an aspect named
+  `example`; the workerd tests apply it in a real SQLite-backed Durable Object (test/workerd/worker.ts).
+
+**How a Worker adopts the third cut** (adds to "How a Worker adopts it" above).
+- tsconfig: `"types": ["@githost/lib/runtime", "@githost/lib/runtime-modules"]`, dropping both includes
+  of apps/gateway's runtime.d.ts and runtime-modules.d.ts. A workerd test tsconfig adds
+  `@cloudflare/vitest-plugin/types` and `@githost/lib/vitest-globals`.
+- A Domain's fetch handler imports `toHttpErrorResponse` from `@githost/lib/http-error-response`.
+  Clients keep `fromHttpErrorResponse` from `@githost/lib/http-error`.
+- A client whose body is a stream or bytes uses `@githost/lib/domain-fetch-stream`; every other
+  client keeps `domain-fetch`, whose stub now takes only string bodies.
+- auth's principal seals carry `grantVersion` (the agent's, from its Account; null otherwise). Every
+  Domain in repo that acts for an agent calls `checkGrantVersion` with the home Tenant's version. Fronts
+  `forget` and retry once on `grant-stale`.
+- An aspect that keeps versions copies sql/versions-example.sql into its migrations under its own name.
+
+**Tests.** lib: 100 under `node --test` (31 of them the fixtures) and 10 in workerd;
+tests/build/claims-keys.test.ts: 2.
+
+**Departures, with reasons.**
+- **`fromHttpErrorResponse` takes anything with `status` and `json(): Promise<unknown>`,** a supertype of
+  DomainResponse, so every DomainResponse passes, and Node's Response too: Node's types give `json()` as
+  `Promise<unknown>`, not DomainResponse's generic, so a Node Response isn't a DomainResponse. Without
+  this, lib's own Node tests could only reach it through a cast.
+- **A body that isn't an HttpError's is now "Status N",** not the status text: DomainResponse has no
+  `statusText` (HTTP/2 carries none anyway).
+- **`forget` takes the cache:** `forget(cache, credential)`, as every other cache function takes it, and
+  is async because the key is the credential's sha256.
+- **The versions sweep page is capped at 1,000,** `limit` at 100; both throw RangeError outside 1 to the
+  cap, and a bad table name throws Error before any SQL runs. These are a caller's bugs, not a
+  request's, so they aren't HttpErrors; a route clamps a requested limit before passing it.
+- **lib's workerd test tsconfig includes lib's .d.ts files** rather than naming them as types entries:
+  TypeScript doesn't resolve a package's own name there. A Worker names the entries.
+- **Fixtures were regenerated,** not only added: every principal gained a key. Nothing is released, so no
+  replay depends on the old bytes.
+
 ## Measured
 
 How: each version opens a typical principal seal, a user with a full credential and one `aud`. The
@@ -398,7 +504,9 @@ per nested open. The seal cache and the service-claim cache spare the repeats.
 
 ## Agreed since the proposal, to fold in after the first cut
 
-*The second pass folded in all of these but the agent's grant and `grantVersion` (open, below).*
+*The second pass folded in all of these but the agent's grant and `grantVersion`; the third cut folds in
+`grantVersion` (the grant itself moved to the Tenant), the structural client types and the versions
+helper. A job claim in `on` and `requireJobFor` are still to build.*
 
 - **`siteAdmin` leaves the principal claims** (architect, system-design.md's claims section). Site admin is
   authority, not identity, so it's never sealed. Admin routes ask auth (`signin.admins`) on each call.
@@ -469,10 +577,11 @@ per nested open. The seal cache and the service-claim cache spare the repeats.
   `grantVersion: number | null`. `grantVersion` is non-null exactly when the kind is "agent", and the
   parser refuses any other combination. `checkGrantVersion` compares `grantVersion`.
 
-## Versions: undo within the restore window (plat-record, 2026-12-14, proposed)
+## Versions: undo within the restore window (plat-record, 2026-12-14, built in lib-3)
 
 *platform-lead's call: one window, one convention and one small helper, shared by collab, ci and the git
-side. Designed with collab's port worker and plat-actors. This is a proposal until they've read it.*
+side. Designed with collab's port worker and plat-actors, and accepted by platform-lead. Built in the
+third cut (above), as written here.*
 
 **The window.** `@githost/lib/versions` exports `RESTORE_WINDOW_DAYS = 90` and `RESTORE_WINDOW_MS`. Pages and
 docs state that number. It applies to kept tips, deleted repositories, and collab's and ci's prior versions.
@@ -525,14 +634,10 @@ mechanism is the Repo delete saga's (tombstone, 204, drain after `RESTORE_WINDOW
 
 ## Open questions after the second pass
 
-- **The agent's grant doesn't fit the header.** A grant under the same caps as a token's lists adds about
-  64 KB of JSON to the longest principal. The longest principal seal would grow from 88,333 to about
-  174,000 bytes, and a service claim on it to about 232,000, past Cloudflare's 128 KiB of headers. So the
-  grant and `grantVersion`, `checkGrantVersion`, 401 `grant-expired` and `grant-stale`, and the seal
-  cache's `forget` aren't in lib-2. Options: one shared cap on a token's and a grant's lists together,
-  sealing only their intersection, or smaller caps. Architect's call.
-- **`cloudflare:workers`'s declaration** (the gateway's runtime-modules.d.ts) has no home after the
-  switch. lib could carry it as a third types entry, `@githost/lib/runtime-modules`.
+- ~~**The agent's grant doesn't fit the header.**~~ Settled (architect, system-design.md): the grant
+  lives in the agent's home Tenant and the seal carries only `grantVersion`, built in lib-3. A grant's
+  401 `grant-expired` is now the Tenant's reading ("an expired grant reads as no reach"), not lib's.
+- ~~**`cloudflare:workers`'s declaration.**~~ Built in lib-3 as `@githost/lib/runtime-modules`.
 - **The queue's payload cast** (departures above): keep it, or give the drain a guard per Domain.
 - **The pack-job report** has no kind: it goes unsigned by queue (repo-packs.md), so the table's
   "engine only" row has nothing to check.
