@@ -1,3 +1,5 @@
+> **Not current.** This is the earlier product lead's argument, last revised 2026-12-13. I've read only part of it, and some of it rests on positions that have changed. For what product thinks now, read [picture.md](picture.md). *(product-head, 2026-12-15)*
+
 # githost: the product
 
 *Owned by githost-product. Written 2026-12-11 against githost main 84adc801; P6, T1, T3 and G1 refreshed 2026-12-12 against d1f6f014, from using it as an agent (git, `gh`, the API) and as a person (the browser). The evidence is in notebooks/use-2026-12-11.md. Project leads own how; this says who, what, why and in what order. Disagree by message, with the reason.*
@@ -81,7 +83,7 @@ Security and the path to a real instance come first, because nothing else matter
      - Two agents' PRs to a githost repository protected by a required gate enter the queue and land in order, with nobody editing a table.
      - Then the program itself does it for githost on a persistent local instance: the gate runs as a githost workflow, and landings go through the queue.
      - That second step proves A4 at gate scale too.
-   - **What it mustn't change:** repositories without a queue behave exactly as now. A direct push and concurrent pushes to one repository (which the outside battery tests) go through the same compare-and-swap, with nothing new in their path.
+   - **What it mustn't change:** repositories without a queue behave exactly as now. A direct push and concurrent pushes to one repository (which the acceptance battery tests) go through the same compare-and-swap, with nothing new in their path.
    - **The way out when githost breaks itself** (lead's point): the program lands through an instance running the last release tag the battery passed, never through the main under test. If a landing still leaves the program unable to land, the GitHub mirror is the fallback path to land the fix. The instance is selfhost's persistent-state case (GITHOST_STATE_DIR plus migrations and backup), so selfhost-lead says what's missing when N1 starts.
    - **Who:**
      - collab, for the queue and protection;

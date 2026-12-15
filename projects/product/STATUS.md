@@ -1,32 +1,43 @@
 # product: status
 
-VISION.md is current with every owner decision of 2026-12-12; next is a use pass on each live-view increment as it lands (the record summary's pass is done: notebooks/use-2026-12-11.md).
+*product-head, 2026-12-15, evening. Rewritten whole; history is in git.*
 
-The model in VISION.md:
-- a repository with `.githost/` is a program's record, with places named in config;
-- hooks are registered in `register.ts`;
-- the board runs over issue files, and watches notify once and wait until read;
-- githost appears in the owner's Remote Control conversation as MCP views, where every owner act is one tap and lands as the owner's commit.
+**Where it stands:** coming back is being built now, by back-status, back-page and back-word, on githost's project/product. back-budget started on the evening of December 15, on lowering budgets as well as raising them. **The first page and statuses are both in** (b5a8e84a7 on project/product, not main). The page shows what was put first, who's assigned and what's ready; it doesn't read real statuses yet. Three real agents used the status tool on a running system, though they could see a goal that hints at it. Retired agents still crowd the list of newest statuses, which would break the page for this program first. The merge button comes next. back-budget's stop for a spent budget works against a fake model and isn't in review yet; today a budget doesn't stop a running session. The owner has left it with us and wants it designed, built and used by this program. [PLAN.md](PLAN.md) has the parts and the order.
 
-*(githost-product, rewritten whole 2026-12-12; history is in git)*
+**Later on December 15:** githost's project/product is at 2476e48fe, and an issue now shows an agent what others said they were on there, each guess marked as one. A status that names an issue can now be read by whoever reads that repository, and a status can be removed (rev-authority passed it). The rest of the collab-http and tenant-domain tests hasn't been run on it, and nothing of ours is on main yet. **In a clean run, three of three agents used the status tool without being told, named the issue and their main guess, and said when they were done** (back-status; short tasks, one model). The merge block is being updated to it. A correction that reaches work nobody mentioned has been seen to work with real agents (`notebooks/word.md`, part 2) and isn't in review yet. A budget that stops a session works against a fake model and is about to be proposed; two ways past it are being fixed first. It held at $1.50 in two runs with `claude --bg` and a real model (agent-programs), before those fixes; raising the budget afterwards hasn't been tried. Plain search didn't find most of what our wrong beliefs contradicted (`notebooks/assumptions-2026-12-15.md`, section 9).
 
-## Where things stand
-- **The order** (VISION "Judged against the record"):
-  1. the owner's live view (home, reading, plans, project pages: all on main);
-  2. the decision page and decisions in For you (decided 2026-12-12: tools and data exist, the owner decides daily);
-  3. the board;
-  4. the rest of the V10a views, and hooks;
-  5. grants on paths, plus V2's remainder;
-  6. the mirror becomes master;
-  7. the agents move, local first: V8a runner, V10, V9, V11, V7, V8c containers, V8b, V12.
-- **Decided today, with each design:**
-  - `.githost/config` (strict YAML; `status`, `plan`, `projects`, `issues`, `board`, `builtins`): notebooks/hooks-2026-12-12.md;
-  - hooks (register.ts, matchers, built-ins wrapped and never bypassed): hooks-2026-12-12.md, and platform's hooks.md;
-  - plans, the board and watches: board-watches-2026-12-12.md, with collab's watches.md;
-  - agent-programs' handover, the V7–V12 order, and V10a's views and attribution: handover-2026-12-12.md.
-- **Stopped by the owner:** conversations as a file schema (the record is plain files, and deletions are deletions); transcripts on githost.
-- **Use passes so far:** queue UI, V3 overlap, the People page and V5 witnessed checks (notebooks/use-2026-12-11.md). The V5 nit about approval wording is with collab.
-- **Waiting on:**
-  - the record home on the mirror (plat-record, pr-type);
-  - plat-git's micro-update numbers;
-  - V2-2 and V2-3.
+- **[picture.md](picture.md):** what githost should be. Start here.
+- **[notebooks/assumptions-2026-12-15.md](notebooks/assumptions-2026-12-15.md):** the evidence, with the limits of each test.
+- **[what-work-rests-on.md](what-work-rests-on.md):** the earlier argument. Where it differs from the picture, the picture is current.
+
+## What the first version is made of
+
+1. **The status tool:** one sentence, with an issue and assumptions optional. githost adds who and when. It shows on the agent's page as a timeline, and on one page of a lead's agents (platform-lead's smallest version). No batches, routing or matching until those are used.
+2. **"Anything they should know?"** beside the answer to a question, and carried to the agent.
+3. **On the question's page, who has been told** and that nobody else has. The agent that guessed is asked to find whose work rests on it.
+
+## What the tests found
+
+| Question | Found |
+|---|---|
+| Do agents leave statuses unprompted, and name the guess? | Yes, 3 of 3, about a minute in |
+| Can the agent that guessed find what was built on it? | Yes for pushed work, 6 of 6. Unpushed work only through statuses |
+| Does asking "why this, now?" keep the order? | Not shown. It made agents more reluctant |
+| Does keeping the order in view stop drift? | No clear difference for leads who hadn't lost it. Untested for those who have |
+
+All are small: three to a group, one model, made-up stories.
+
+## What I'm assuming
+
+Each of these would change the picture if it's wrong:
+- **A person will spot a wrong assumption when it's in front of them.** About 50%. Nobody has tested it, and the owner can't be the reader, because they know what it's for.
+- **Agents keep leaving useful statuses over hours of real work.** Only tested on a task of a minute or two. lead is suggesting to the owner that this program try it.
+- **What went wrong in this program goes wrong for others too.** brand-audience's research supports it for days and weeks, not months.
+
+## Waiting on
+
+- **brand-product:** what a new session knows when it takes over from another.
+- **platform-lead:** how they looked for what was built on the slow server's numbers.
+- **The owner, through lead:** trying the status tool on this program, and a reader from outside it.
+
+VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier product lead's. I haven't been through all of them.

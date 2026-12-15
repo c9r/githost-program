@@ -1,0 +1,6 @@
+[
+  { "id": "orgs-ada", "path": "/orgs", "as": "ada" },
+  { "id": "org-people", "path": "/orgs/acceptance/people", "as": "ada" },
+  { "id": "org-teams", "path": "/orgs/acceptance/teams", "as": "ada" },
+  { "id": "org-people-anon", "path": "/orgs/acceptance/people", "as": "anon" }
+]

@@ -1,0 +1,11 @@
+[
+ { "id": "search-empty", "path": "/search", "as": "ada" },
+ { "id": "search-repos", "path": "/search?q=atl", "as": "ada" },
+ { "id": "search-repos-none", "path": "/search?q=zzzz", "as": "ada" },
+ { "id": "search-issues", "path": "/search?q=parse&type=issues", "as": "ada" },
+ { "id": "search-issues-empty", "path": "/search?type=issues", "as": "ada" },
+ { "id": "repo-search-code", "path": "{path.atlas}/search?q=parse", "as": "ada" },
+ { "id": "repo-search-empty", "path": "{path.atlas}/search", "as": "ada" },
+ { "id": "repo-search-issues", "path": "{path.atlas}/search?q=parse&type=issues", "as": "ada" },
+ { "id": "search-anon", "path": "/search?q=atl", "as": "anon" }
+]

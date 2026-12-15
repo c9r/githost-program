@@ -56,7 +56,7 @@ An agent's tools never draw a view. They return data, and a link to githost's pa
 - **Bind tokens to one canonical resource,** and pick the MCP endpoint's URL once. Moving it signs everyone out.
 - **Session handles:** VizMode needs them because it keeps state per conversation, and Claude Code shares one grant across conversations. githost's tools name their repository and path, so they don't, except `ask_lead`, whose handle is already explicit.
 - **Annotations to the Connectors Directory's criteria:** a title, `readOnlyHint`, and `destructiveHint` on every tool; no tool that both reads and writes; and descriptions that don't order Claude to call tools.
-- **No public reads through a Durable Object** (platform-lead has this for plat-d1's public reads).
+- **Public reads go around the Durable Objects** (platform-lead has this for plat-d1's public reads). A stranger's or a crawler's read would otherwise wake the object that serves a repository's writers, so anonymous traffic would slow the people and agents doing the work.
 - **An inline view on a phone is about 200 px tall and can't scroll,** so design it for paging. For design-director's `show_decision`.
 
 *Revised 2026-12-12 (the owner, via lead): githost designs nothing around how Claude's clients behave or which sessions install its connector. Client-side mechanics and guards are out of V10a and this note.*

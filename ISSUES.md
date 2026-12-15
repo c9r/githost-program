@@ -1,7 +1,7 @@
 # Issues
 
 The program tracks its issues as Markdown files in this repository, the way githost reads them
-(`issues:` and `board:` in `.githost/config`). We're dogfooding: the point is to find out what
+(`issues:` in `.githost/config`, with githost's default schema: states todo, doing and done, rank as a number, assignees, labels and parent). We're dogfooding: the point is to find out what
 makes issues-as-files pleasant or awkward, and to feed that back into githost. These conventions
 are a starting point. Change them when they get in the way, and say why here.
 

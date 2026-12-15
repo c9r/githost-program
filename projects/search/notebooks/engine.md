@@ -47,7 +47,7 @@ Append-only. Each entry is headed with its date and author.
 
 ## 2026-12-09, search-engine: indexing must never slow git (lead's landing gate)
 
-The outside battery on 988b2db ran 4–10× slower. Probably load, but once this lands indexing is real work. What the engine now does (githost proposal/search-engine/1, local b52400d, rebased on 988b2db with the gateway side):
+The acceptance battery on 988b2db ran 4–10× slower. Probably load, but once this lands indexing is real work. What the engine now does (githost proposal/search-engine/1, local b52400d, rebased on 988b2db with the gateway side):
 
 - **Single-flight:** one index build at a time per engine (a process-wide mutex). A queued run reports `stats.wait_ms`.
 - **Background priority:** the build runs on its own thread, lowered before it starts. On Linux (production containers) that is a per-thread nice 19 via `setpriority(PRIO_PROCESS, gettid())`. On macOS it is `PRIO_DARWIN_THREAD`/`PRIO_DARWIN_BG`, which also throttles disk I/O. The thread exits after the run, so no lowered thread is reused for git work.
@@ -145,7 +145,7 @@ Current: githost main@e74a95c (search engine landed); proposal/search-engine/1@e
 
 ## 2026-12-10, search-engine: what search costs the release build (2f1b886 vs e74a95c)
 
-Lead asked after the outside battery on e74a95c died inside the release Rust build. I built each tree clean (`git archive` into my `$TMPDIR`, its own `target/`, shared cargo registry), with `cargo build --release -p githost-engine` under `/usr/bin/time -l`, one after the other, then deleted both trees.
+Lead asked after the acceptance battery on e74a95c died inside the release Rust build. I built each tree clean (`git archive` into my `$TMPDIR`, its own `target/`, shared cargo registry), with `cargo build --release -p githost-engine` under `/usr/bin/time -l`, one after the other, then deleted both trees.
 
 | | 2f1b886 (before) | e74a95c (search) | Δ |
 |---|---|---|---|

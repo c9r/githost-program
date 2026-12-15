@@ -1,0 +1,20 @@
+[
+  { "id": "agents", "path": "/settings/agents", "as": "ada" },
+  { "id": "agents-new", "path": "/settings/agents?new=1", "as": "ada" },
+  { "id": "agents-create", "path": "/settings/agents?new=1", "as": "ada", "steps": [
+    { "fill": ["#agent-login", "scribe"] },
+    { "fill": ["#agent-name", "Scribe"] },
+    { "click": "button[name=action][value=create]" } ] },
+  { "id": "agents-revoke", "path": "/settings/agents", "as": "ada", "steps": [
+    { "click": "a[aria-label^=\"Revoke \"]" } ] },
+  { "id": "agents-revoke-done", "path": "/settings/agents", "as": "ada", "steps": [
+    { "click": "a[aria-label^=\"Revoke \"]" },
+    { "click": "button[value=revoke]" } ] },
+  { "id": "agents-restore", "path": "/settings/agents", "as": "ada", "steps": [
+    { "click": "a[aria-label^=\"Restore \"]" } ] },
+  { "id": "agents-restore-done", "path": "/settings/agents", "as": "ada", "steps": [
+    { "click": "a[aria-label^=\"Restore \"]" },
+    { "click": "button[value=restore]" } ] },
+  { "id": "agents-anon", "path": "/settings/agents", "as": "anon" },
+  { "id": "org-people", "path": "/orgs/acceptance/people", "as": "ada" }
+]

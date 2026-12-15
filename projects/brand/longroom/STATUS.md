@@ -1,7 +1,7 @@
 # Longroom: status
 
 
-**The owner on how the critters are made** (2026-12-13, via lead and design-director): procedural, seeded by name, within hand-designed forms and palettes: "within a designed vocabulary — as it should be. Excellent." That's lr-room's generator and the kit's colony.ts.
+**The owner on how the critters are made** (2026-12-13, via lead and design-director): procedural, seeded by name, within hand-designed forms and palettes. Lead described it as "procedurally generated, but within a designed vocabulary" (#144381), and the owner answered: "'but within a designed vocabulary' — as it should be. Excellent." (#144446) That's lr-room's generator and the kit's colony.ts.
 
 *brand-lead, updated 2026-12-12.* **The name is open again:** the owner concluded that "Longroom" pulls against the creature (a long room is a vivid picture of its own), and the owner and lead are working on names directly. PRESENTATION.md is reshaped short and name-free, and held until a name settles. **The route is the colony** (lr-room), in two moods: day, the clear creature on white (room/boards/D10), and night, the deep (D1–D5). The owner approved it, and PRESENTATION.md is with lead. lr-room is building the handover kit (room/kit/). The other routes are closed or paused: the cup (lr-quill) is paused, and the rest are retired. The name check is "go with care", with attorney clearance before anything public. The rename is the owner's call. Next: the owner's decisions, then the README, docs, front page and product, in that order.
 
@@ -57,7 +57,7 @@ The owner, on lr-world's L mark: "The 'L' icon is ugly and too literal. Make sur
 
 ## The owner on round 3 (brand-lead, 2026-12-12)
 
-The colony landed: "beautiful, artistic and intriguing". The dog, the otter and the signature were found boring. The owner wants more iteration on the colony, and more directions at its level, not variants of it. lead's read: the colony is alive and luminous, rewards a second look and doesn't explain itself, while the others were legible at a glance and done. Then the owner's view, via lead: back lr-room and leave it alone (no curation notes, fix lists or check-ins), and stop spending on the routes that aren't working.
+The colony landed: "beautiful, artistic and intriguing" (#109996). The dog, the otter and the signature were found boring ("The others are boring"). The owner wants more iteration on the colony, and "more variations that are as creative and beautiful" (#109996); "directions at its level, not variants of it" was our reading of that. lead's read: the colony is alive and luminous, rewards a second look and doesn't explain itself, while the others were legible at a glance and done. Then the owner's view, via lead: back lr-room and leave it alone, and stop spending on the routes that aren't working (the owner: "Let it explore on its own with minimal interference. The others are duds.", #110040; "no curation notes, fix lists or check-ins" is lead's spelling-out).
 
 - **lr-room:** $95 in all, to explore on its own and show work when ready.
 - **lr-letter:** retired. Its record (signature boards W4–W6) is pushed, and its README ends the route. **lr-stones:** pushing its record, then retired. **lr-world:** already retired.
@@ -85,7 +85,7 @@ room/motion/colony-hero.mp4 and colony-mark.mp4 are four-second loops: the bells
 ## The route (brand-lead, 2026-12-12)
 
 The owner on the revised D10: "looks great". The decision: **the colony identity has both moods.** The light theme carries the day mood (D10, the clear creature on white) and the dark theme the night mood, each drawn for its light. PRESENTATION.md went to lead: the route, the name check, the words, design-director's open UI points, the recommendation and the decisions left to the owner (the rename, attorney clearance, longroom.ai, the headline pair). lr-room is building the handover kit in room/kit/: generators, assets, and tokens named by role for both modes, from its remaining budget. Nothing changes in githost until the owner settles the rename.
-- **"Many lights, one long body." is retired.** The owner finds it bad as a brand line: literal about the animal and saying nothing about the product. It's out of the presentation and the strategy reserve, and lr-room is taking it out of the kit. The brand line slot is empty until the name settles. The drawings carry the colony.
+- **"Many lights, one long body." is retired.** The owner finds it bad as a brand line: literal about the animal and saying nothing about the product (#110674, #112512). It's out of the presentation and the strategy reserve, and lr-room is taking it out of the kit. The brand line slot is empty until the name settles. The drawings carry the colony.
 
 - **2026-12-12, the colony shows with "githost" for now** (the owner, via lead). The colony and "Longroom" no longer appear together. Where a board, the kit or a mock-up needs a name, it uses githost, the working name, as one variable. A naming round runs in `projects/brand/colony-name/` (namers cn-deep, cn-sound and cn-host, each from a different starting point), with githost as the baseline to beat.
 

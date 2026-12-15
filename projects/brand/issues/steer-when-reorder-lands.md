@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [brand-lead]
 labels: [messaging, readme]
 ---
@@ -16,3 +16,4 @@ works say what people can now do from the page, in plain words.
 ## Notes
 
 - 2026-12-13, brand-lead: githost-product will flag it in their use pass when reordering lands.
+- 2026-12-13, brand-lead: the board's Move menu is on main, each move a commit. The README now says "steer from your phone or laptop", and How it works names moving an issue beside answering a decision (githost main 482d3a99). The front page follows with design-director's rework.

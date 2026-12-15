@@ -6,6 +6,7 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "types": ["node"],
+    "typeRoots": ["../../../../githost/node_modules/@types"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
@@ -14,5 +15,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "record-move/*.ts", "hosting-proof/*.ts"]
 }

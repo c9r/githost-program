@@ -3,7 +3,7 @@
 *code-lead, 2026-12-09. Intent; changes of direction are recorded in notebooks/decisions.md.*
 
 ## Goal
-On githost main, tests and the outside battery green throughout: browse trees and files (highlighted), raw and archives, history by path, blame, diff and compare between any refs, in the UI and a GitHub-shaped API; tags and releases with assets in R2; forks sharing objects; heavy work in the engine, every request bounded; the 283 MB push under 15 s (push-perf, reporting to lead).
+On githost main, tests and the acceptance battery green throughout: browse trees and files (highlighted), raw and archives, history by path, blame, diff and compare between any refs, in the UI and a GitHub-shaped API; tags and releases with assets in R2; forks sharing objects; heavy work in the engine, every request bounded; the 283 MB push under 15 s (push-perf, reporting to lead).
 
 ## What exists at githost 0ebbaf2
 Engine reads (`crates/engine/src/api.rs`): log, commits, tree, blob, diff, merge. Gateway `/api/repos/:repo/{commits,compare,tree,blob,raw}` (apps/gateway/src/api.ts). UI pages r/[repo]/{tree,blob,commits,commit}. Missing: blame, history by path, archives, highlighting, GitHub shapes, tags/releases, forks.

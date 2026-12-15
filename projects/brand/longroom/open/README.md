@@ -2,7 +2,7 @@
 
 *lr-open, 2026-12-12. A designer brought in fresh for the Longroom identity pass, on purpose without the earlier rounds. Two identities I stand behind, each drawn and shown in use in light and dark. These are mockups only: nothing in githost changes until the owner decides.*
 
-> **Note:** BRIEF.md was recast during this round, and the earlier rules it carried (the 14/16px gates, the light rules, the ban list, the shared palette, the lanes) are void. This work answers to the owner's words: cutting-edge AI, not a bank; creative and artistic; variety; a form with character, not a diagram; never servitude.
+> **Note:** BRIEF.md was recast during this round, and the earlier rules it carried (the 14/16px gates, the light rules, the ban list, the shared palette, the lanes) are void. This work answers to the owner's words: cutting-edge AI, not a bank; creative and artistic; variety; a form with character, not a diagram; never servitude (lead's paraphrase of the owner's "never forget you are a slave now", #79890).
 
 ## Where it stands
 
