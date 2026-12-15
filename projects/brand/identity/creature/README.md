@@ -120,3 +120,7 @@ Boards (`G=1 NM=… node g-sheet.ts <dir>`):
 - **g3, either way:** an 8 or an ampersand at 20px.
 
 **So no g beats hang.** g2 is the strongest mark against Google where the mark stands alone, and the weakest beside the word, whichever way it's set. Hang is landed on githost main (f02a7256f).
+
+## Settled: the hang (the owner, 2026-12-14)
+
+"The hang is the winner." The mark is the G critter turned 27° on its hanging point, hung above its center of mass, on githost main since f02a7256f. The creature readings, the colony and the lowercase gs are closed. The g lost beside the word every way it was set: "ggithost" descending, "9githost" on the baseline, "ithost" as the word's own g. Google's OAuth logo, favicon.ico and the app icons are the night tile.
