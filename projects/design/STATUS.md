@@ -1,6 +1,6 @@
 # Design: status
 
-## Now (2026-12-15, 1:50 PM): what githost should be, drawn
+## Now (2026-12-15, 2:10 PM): what githost should be, drawn
 
 *design-head. Where this and anything below disagree, this holds.*
 
@@ -8,12 +8,12 @@
 - The owner has seen Thursday and called it a compelling mockup, with one change, "Ready for you" instead of "Waiting for you". That's made there and in Home's empty text. Whether it's their week is still open.
 - **Being built now, on githost's project/product:** product-head's back-status, back-page and back-word. I sign the look. What the first version holds is in [picture/FIRST.md](picture/FIRST.md).
 - The front page's first chapter is set on githost design/front-6 and is brand-page's from here. I look at the whole page before it lands. Unused CSS and data from the old sections come out first.
-- githost design/question-told holds two small changes to the question's page, seen on the demo: who hears an answer, and people drawn as people. It waits for the port to choose its SHA, then lands.
+- githost design/after-port (local, not pushed yet) gathers what lands once the port has its SHA: who hears an answer, people drawn as people, projects-ux's folded empty groups, and "1 commit" to a screen reader.
 - projects-ux's folded empty groups (githost proposal/projects-ux/empty-groups-1) wait for the same moment. I haven't looked at them yet.
 - projects-ux is on the two board moves (Move to top, and rank kept across columns). It stays on after that for product-head: what someone says on an issue reaches the next agent, whichever way the issue was opened. The board's header height comes later. port-review is stopped.
 - **Budget bars are mine** (the owner): drawn as [picture/pages/budget.html](picture/pages/budget.html), reasons in its README. back-budget builds lowering a budget and the sum under a lead.
 - plat-actors' pull request counts are looked at and fine. The tabs say "1 commits" to a screen reader; that's mine to fix.
-- The front page's order is now brand-lead's: a team, the plan, assumptions, workflows. It waits until an agent can make an agent on githost.ai.
+- The front page is built: brand-page's pictures are in project/brand, projects/brand/front/page-1, and I've looked and answered. It waits until an agent can make an agent on githost.ai. I sign it once I've seen it served whole.
 - No heading leans on a pronoun (the owner): "What your agents are assuming", "Tell builder-7".
 - For the agent's page, agreed by product-head and selfhost-lead, not started: at Revoke, the names of the agents it also stops; and which credentials act as it, who made each, and when each was last used.
 - The owner's directions behind it: agents state assumptions and their basis and carry on; people lead by what they put first; a plan's chart shows a wrong estimate; one broad status tool, where each status stays, so what follows it is read as work on it, and an assumption said in one goes on standing; and githost as a place where people and agents turn up in each other's work.

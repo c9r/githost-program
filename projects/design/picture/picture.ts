@@ -183,11 +183,11 @@ const givenAll = MONEY.reduce((n, [, , s, b]) => n + b - s, 0);
 page("budget", "The right door, anywhere", `
 <header class="top"><h1>The right door, anywhere</h1><p class="lede">Led by planner</p></header>
 <section class="two"><div><p class="m-k"><b>6 of 14 done</b></p><div class="m-bar done" aria-hidden="true"><i style="width:${(100 * 6) / 14}%"></i></div></div>
-<div><p class="m-k"><b>$${spentAll} of $${TOTAL} spent</b></p><div id="all">${money(spentAll, givenAll, TOTAL)}</div><p class="meta" id="all-w">$${givenAll} more is with five agents, and planner has $${TOTAL - spentAll - givenAll} left to give.</p></div></section>
-<section><h2>How planner divided it</h2><article class="sheet lead">
+<div><p class="m-k"><b>$${spentAll} of $${TOTAL} spent</b></p><div id="all">${money(spentAll, givenAll, TOTAL)}</div><p class="meta" id="all-w">$${givenAll} more is with five agents, and planner has $${TOTAL - spentAll - givenAll} left to give.</p><p class="meta">rhea/site also works on this, outside githost, so what it spends isn’t here.</p></div></section>
+<section class="split"><div class="m-h"><h2>How planner divided it</h2><button class="btn" id="change">Change</button></div><article class="sheet lead">
 ${says("ines/planner", "<p>I’ve given the builders $120 each, going by what the last move cost. <span style='white-space:nowrap'>builder-4</span> has $150, because the import is the biggest piece.</p>", "", "big")}
 <ul class="m-list">${MONEY.map(([l, what, s, b]) => `<li data-who="${short(l)}" data-spent="${s}" data-was="${b}"><div class="m-t">${mark(l, 28)}<div><p class="rest-t">${short(l)}</p><p class="rest-s">${what}</p></div><p class="m-n"><b>$<output>${b}</output></b><span>$${s} spent</span></p></div>
-<div class="m-row" style="--spent:${(100 * s) / SCALE}%;--end:${(100 * b) / SCALE}%"><i class="m-line"></i><i class="m-given"></i><i class="m-spent"></i><input type="range" min="0" max="${SCALE}" step="5" value="${b}" aria-label="${short(l)}’s budget, in dollars"></div><p class="m-say" role="status"></p></li>`).join("")}</ul></article></section>
+<div class="m-row" style="--spent:${(100 * s) / SCALE}%;--end:${(100 * b) / SCALE}%"><i class="m-line"></i><i class="m-given"></i><i class="m-spent"></i><input type="range" hidden min="0" max="${SCALE}" step="5" value="${b}" aria-label="${short(l)}’s budget, in dollars"></div><p class="m-say" role="status"></p></li>`).join("")}</ul></article></section>
 <section><h2>On an agent’s page</h2><div class="sheet rows">
 <div><p class="m-k"><b>$54 of $120 spent</b></p>${money(54, 0, 120)}</div>
 <div><p class="m-k"><b>$${spentAll} of $${TOTAL} spent</b></p>${money(spentAll, givenAll, TOTAL)}<p class="meta">$${OWN} by planner, and the rest by the five agents it gave money to. $${TOTAL - spentAll - givenAll} left to give.</p></div>
@@ -195,6 +195,7 @@ ${says("ines/planner", "<p>I’ve given the builders $120 each, going by what th
 <div><p class="m-k"><b>$31 spent</b></p><p class="meta">No budget set.</p></div>
 </div></section>`,
 `const T=${TOTAL},OWN=${OWN},S=${SCALE},rows=[...document.querySelectorAll(".m-list li")];
+document.querySelector("#change").onclick=(e)=>{const on=document.querySelector(".split").classList.toggle("changing");e.target.textContent=on?"Done":"Change";for(const r of rows){r.querySelector("input").hidden=!on;if(!on)r.querySelector(".m-say").textContent=""}};
 const val=(r)=>+r.querySelector("input").value,spent=(r)=>+r.dataset.spent;
 const draw=()=>{const s=OWN+rows.reduce((n,r)=>n+spent(r),0),g=rows.reduce((n,r)=>n+val(r)-spent(r),0),l=T-s-g;
 document.querySelector("#all .m-given").style.width=100*g/T+"%";

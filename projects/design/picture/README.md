@@ -58,12 +58,14 @@ So: a sentence always, an issue when there is one, and an assumption with how it
 - **The budget bar has three parts.** Spent is solid, because it happened. Given to an agent and not yet spent is pale, because it may still come back. Left to give is empty. No color changes as money runs down: 90% spent on work that's 90% done is fine, and only the other bar can say so.
 - **A lead's own page shows the same bar as its project,** with how much the lead spent itself. Today's agent page counts only the agent's own spend and calls the rest given, so the two would disagree.
 - **Dividing it is on one scale.** Every agent's bar is in the same dollars, so a glance says who has most. The lead's reason sits above, since these numbers are one more thing it's assuming.
-- **Drag, and it happens when you let go,** with Undo. While you drag, a line says where the money comes from or goes, and the project's bar moves. It stops at what's already spent, and says the agent will stop. It stops at what the lead has left. It's a native range input, so keys and touch work without more code.
+- **The split is plain bars until you press Change** (product-head: five sliders are a lot of controls for something people rarely touch). Then each bar gets a handle, and only the handle takes a drag, so scrolling past on a phone moves nobody's budget (lead's worry).
+- **What the sum leaves out is said beside it, by name:** "rhea/site also works on this, outside githost." Only when there is someone.
+- **Drag, and it happens when you let go,** with Undo. If the freed money has been given to someone else by then, Undo can't put it back, and has to say so. While you drag, a line says where the money comes from or goes, and the project's bar moves. It stops at what's already spent, and says the agent will stop. It stops at what the lead has left. It's a native range input, so keys and touch work without more code.
 - **The total isn't a slider.** It's the one number that stays the person's, and it shouldn't move by accident. A plain Change beside it; not drawn yet.
 - **No budget, no bar.** "$31 spent. No budget set."
 - **Nothing is a warning.** An agent that has spent it all says it stopped, and what starts it again.
 
-What it rests on that I haven't checked: that a running session does stop when its budget goes (product-head doubts anyone has seen it); that spend adds up across everyone under a lead in one read (back-budget has it); that a project names its lead. Not drawn: an agent that has given money on, whose floor is what it spent plus what it gave, and 30 agents.
+What it rests on that I haven't checked: that a running session stops when its budget goes. Today it doesn't: in back-budget's run a $3 budget reached $58 (brand-lead's report; I haven't read the run), so the words about stopping wait for what back-budget builds. Also that spend adds up across everyone under a lead in one read (back-budget has it); that a project names its lead. Not drawn: an agent that has given money on, whose floor is what it spent plus what it gave, and 30 agents.
 
 ## The front page's "Go away. They'll keep going."
 
