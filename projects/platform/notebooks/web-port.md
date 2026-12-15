@@ -87,6 +87,22 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   connect checked); every code in auth's SIGNIN/JOIN/CLAIM_ERRORS has a sentence in lib/signin.ts,
   held by test/signin.test.ts. Two new sentences (join `state`, claim `session`) sent to design-head.
 
+- plat-web/5 (merged): oxfmt on api.ts and signin.test.ts.
+- plat-web/6 (a19328b2e, proposed): web's code reads (src/lib/code/) over RepoService /code via
+  CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
+
+## Code reads (agreed with plat-pack and plat-fetch, 2026-12-15)
+
+- web owns the UI composition (the gateway's code/routes.ts) in src/lib/code/; rest owns v3.ts's
+  GitHub shapes for api; whoever ports an engine action first types it in engine.ts.
+- One /code call per read. The Repo DO resolves refs by name (`ref`, compare's `base`/`head`; absent
+  means HEAD; 404 `{message}` "repository is empty" / "unknown ref X"), adds `ref` and `commit`,
+  fills branch and tag tips, `default` and `protected`, joins `pushedBy` and `provenance`, and
+  computes an archive's prefix. Streams carry `oid`, `size` and `ref`; archive takes `head: true`.
+- web's own joins: emails→accounts (directory accountsByLogins), branch page→open pulls (collab),
+  tag page→releases. Bounds: 1; blame 2; branches 3; tags 2.
+- Moved URL: a README's raw image links go to `/<o>/<r>/raw?ref=…&path=…` (were /api/repos/…/raw).
+
 ## Call map (2026-12-15, against project/platform 2bedcc7c and plat-git's reads)
 
 Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's routes. In short:
@@ -143,3 +159,9 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   PublicView.ownerId and revokedAt (= stopped); plans and billing from /signin/info. login→accountId
   is the D1 directory read (plat-fetch's module), and owner/name for agents is the directory, then
   GET /agents/:name at the owner's Account. verify answers 401 `grant-expired`.
+- 2026-12-15: piece 6, the code reads. Gaps closing: plat-git closed Tenant/Inbox gaps (team
+  members, repo teams, received invitations, messages, invites as membership, team create, Mute
+  label, device quiet/renews, marks with previous); plat-actors owns ref log (open to readers,
+  `before`), refs and counts, commit pulls, POST /commits; collab owns page reads, merge queue,
+  record/board/decisions; directory read is plat-fetch's `@githost/directory/read`
+  (proposal/plat-fetch/directory).
