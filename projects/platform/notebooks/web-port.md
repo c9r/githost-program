@@ -97,9 +97,13 @@ of what design-head reviews, except where a URL a browser follows has to move (b
 - plat-web/11 (0e78dc0a merge): structural DomainResponse in repo's interim lib; push devices and
   marks over InboxClient (src/lib/inbox/push.ts).
 - plat-web/12 (bfab6ff4 merge): web uses @githost/lib/bytes; its own copy deleted.
-- plat-web/13 (6d103a13d, proposed): commit authors resolved through @githost/directory/read
+- plat-web/13 (6d103a13d, merged in eb6a81b3): commit authors resolved through @githost/directory/read
   (src/lib/directory/people.ts); repo's CodeStreamed body is a structural CodeBytes, so the two
   double casts are gone.
+- plat-web/14 (2777996f6, proposed): repo's own stream passes to raw and archive responses
+  untouched (plat-pack), so workerd pipes it; streamFrom only for peeked text and stand-ins.
+- plat-web/15 (22f089dfe, proposed, on 14): identify() over @githost/auth/credential-client; web's
+  auth-client, auth-contract and domain modules gone; cloudflare:workers from lib's runtime-modules.
 - plat-web/6 (4a9e03e1 merge): web's code reads (src/lib/code/) over RepoService /code via
   CodeClient, and the code actions' answers typed in apps/engine/src/engine.ts. Not wired to pages.
 
@@ -214,3 +218,6 @@ Every web call (api.ts, collab.ts, adapters) checked against repo's and auth's r
   emails. Found on project/platform after lib-3: auth's account-domain still imports
   toHttpErrorResponse from @githost/lib/http-error, so root lint and check:workers fail. Reported to
   plat-retire. Next: auth's clients in web, replacing services/auth-client.ts.
+- 2026-12-15: pieces 14 and 15. A CodeBytes that's the runtime's ReadableStream (a type guard, no
+  cast) goes straight into Response. Web now calls auth only through auth's own clients. Left:
+  test/mock/cloudflare-workers.d.ts (the api.ts mock), which goes with the gateway transport.
