@@ -157,3 +157,12 @@ platform-lead's call: every missing parity row is closed by 18:30 UTC. My piece 
 - **Rows by citation alone:** A-113, A-331 and A-416 same. A-116, A-288 and A-328 different and stronger: tree-mirror isn't served, no creation route takes grants, and another login's role needs push access.
 - **Left:** A-615, git's cached-seal charge, is plat-git's half. The authority area stood at 17 missing when builds-1 was sent: runners (plat-mainfix), A-417 (plat-gql), A-510 and A-511 (plat-git), A-473 (plat-actors), and collab-port's five.
 - **What helped:** the clone had no node_modules, so I couldn't type-check before. `pnpm install --frozen-lockfile --prefer-offline --ignore-scripts` from the shared store takes about 10 s, and after it tsc, vitest, oxfmt and oxlint all run locally.
+- **Rebased twice, and A-615 taken (rev-authority, 2026-12-15 ~17:05 UTC):**
+  - Each time main moved, its repoints of tests/parity/authority.ts conflicted with my rows. builds-1 became builds-2, and then **builds-3** (`da73cbecf`), on main 75875a6f8. The code commits are unchanged. The rows are reapplied from data and re-pointed, rather than merged by hand.
+  - platform-lead gave me **A-615**. git holds no Account binding, by design (config/workers.ts). So auth gains `POST /service/rate/charge`, which accepts S(git, rate) acting on the seal and forwards that same claim to the Account's `POST /rate/charge`; auth adds no authority of its own. git's cached-seal path (apps/git/src/serve.ts identify) now charges every request:
+    - a rate refusal is 429 with the account's Retry-After;
+    - a credential revoked since git cached its seal gets 401, and git drops the seal and challenges.
+  - git's subrequest bound is unchanged: the charge and verify are exclusive paths.
+  - Tests: three auth contract fixtures, run through workerd (charged, revoked 401, and 403 for a claim that isn't on a principal's seal), and three git serve tests.
+  - Row A-615 reads **different**: as strong as main, but git sends no X-RateLimit headers.
+  - **Authority stands at 10 missing, none of them mine:** plat-fetch's runners A-227..233, and collab-port's A-524, A-534 and A-545.
