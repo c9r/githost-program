@@ -6,13 +6,24 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-actors ci-notify-3 (a failed run notifies): asked for GitHub's shape** (2026-12-16 22:50).
+  `ci_activity` and `CheckSuite` match. GitHub tells only the run's triggering actor, not the
+  authors of its pulls; its title reads "<workflow> workflow run failed for <branch> branch"; and a
+  CheckSuite subject's `url` is null on the wire. From knowledge of GitHub, not a live call.
+  Changed at 5b0dd349e: passes.
+- **plat-retire agents-words-1 (githost#11): passes.** The create answer's `name` is the display
+  name (null without one), as the list and GitHub's `name` mean it; nothing on main read the old
+  short name. Reserved names say so; a revoked or retired agent's mint is 409 "agent revoked".
 - **plat-actors pushed-merged-1 (a pull merged by a push to its base): passes, with asks**
   (2026-12-16 22:40). It goes through the same `recordMerged` as a githost merge, so state, events
   and the closed webhook match, and a merged or closed pull is untouched. Fix: `merged_at` should
   be the push's ref_log time, not the compute's. Check: a head force-pushed *into* the base also
   counts no commits, and would be merged by the base's last pusher. Merge only when the base's push
   is newer than the head's move. Also confirm a pull can't be opened with nothing to carry (GitHub's
-  422 "No commits between").
+  422 "No commits between"). Fixed at 6ed5bc411, passes: `merged_at` is the push's ref_log time, the
+  merger is the later move by log seq (base's or head's; a fork head falls back to the base's), and
+  only a move after the pull was opened merges it. The 422 for a head behind its base at open is
+  left as its own change (needs the engine's ahead count in openPull).
 - **plat-d1 fork-name-code: asked to use GitHub's shape.** A taken name is 422 "Repository creation
   failed." with errors `[{resource: Repository, code: custom, field: name, message: "name already
   exists on this account"}]`; `code` is `custom`, not `already_exists` (docs/api/releases.md to
