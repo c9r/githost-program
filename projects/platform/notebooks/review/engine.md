@@ -1331,3 +1331,4 @@ plat-pack's branch: passed. The engine builds the pack from the wait's own head 
 ## flight-count: git's "Counting objects" during a clone's count (rev-eng, 2026-12-16)
 
 plat-git's branch: one must. The pack line now comes from `followAnswer` only once the first byte arrives. A follow that fails before any byte (a failed build, the cap, the engine lost) therefore errors while git's Worker is still reading lines with `engined` set, and the Worker throws instead of sending band 3. git prints "early EOF". Fix: the Worker treats `engined && max > 0` like `sectioned` (cutShort), with protocol and follow tests for an error after a count. The rest passes: counts are said only before the first byte and only as they grow, and there are no new subrequests.
+- Fix: passed. Both git Worker paths now take cutShort when `(sectioned || engined) && max > 0`, `followAnswer` puts out the pack line before erroring, and the protocol and follow band-3 tests are in. Landing.
