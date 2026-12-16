@@ -491,12 +491,18 @@ create, edit and delete are at `/api/v3`. Record, projects, issue schema and iss
 `/api/page-view`, `/api/dev/*`, `/api/admin/mirror/sync` and `/api/admin/repos/:repo/tree-mirror`. This is
 my reading of why; nobody has confirmed it.
 
-### Read only, not yet settled
+### Read only, sent to their owners 2026-12-15 (rev-engine)
 
-Org owners outside the chain can't fund an agent (A-218). An agent's ancestors can't manage its tokens
-(A-75). Any push by someone other than the enabler turns auto-merge off, teammates with write included
-(A-493). Issue-file comments have no REST comment id (A-392), and files on other branches can't be
-written or closed (A-527, A-572). A merge into a base with no branch yet is refused (A-469).
+The parity record goes when apps/gateway does (plat-d1), so each needs an answer of its own here.
+
+| Row | What's different from the old gateway | Suggested | Sent to | Outcome |
+|---|---|---|---|---|
+| A-218 | An organization's owner outside an agent's chain can't fund it | Change | plat-retire | Waiting |
+| A-75 | An agent can't manage the tokens of agents it made | Keep | plat-retire | Waiting |
+| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-gql | Waiting |
+| A-469 | A merge into a base with no branch yet is refused | Keep | platform-lead | Waiting |
+| A-527, A-572 | Issue files are written and closed only on the default branch | Keep | platform-lead | Waiting |
+| A-392 | Issue-file comments had no REST comment id | | | Done: they can be edited and deleted by it (record-numbers.ts) |
 
 ### Parity rows that are out of date
 
