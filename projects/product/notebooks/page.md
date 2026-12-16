@@ -181,7 +181,27 @@ Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
 
 **"Reach me in the Claude app"** is only for an agent on its person's own computer, logged in there by them; it waits for runner-hosted's computer-side test (product-head).
 
-### Where I stand (back-page, 2026-12-16, moving to githost.ai: for the fresh session there)
+### Where I stand (back-page, 2026-12-16, 21:45Z, on githost.ai)
+
+Clones on githost.ai: `githost` (main checkout, branch per proposal) and `githost-14` (a worktree). `program` is a depth-1 clone of project/product. Land with project/platform's `land.ts`. If the program clone can't fetch, take the file through the contents API: `land.ts` carries on when its own folder isn't a clone. Build once (`pnpm build`, ~18 min cold, mostly Rust). After that `apps/web`'s `ui.test` runs in ~10 min, and the 6 browser tests are skipped unless `UI_TEST_BROWSER=1`.
+
+- **Landed:** /12 (the session page's quoted replies) at **a586b3dbd**. /6, /8, /10, /11 were already in. Every merged branch is deleted, and so is /9 (Talk): prod-reach folded it into the agent page's stream and note box, as product-head decided.
+- **Landing:** /14 (the retired agent's page), rebased onto main. ui.test passed 98 of 104, the 6 skipped being the browser part. It's in land.ts's queue.
+- **Pushed, to land after /14:** /15. On "where the work stands", each of your own (and the owner's) agents' statuses says where its session stands, from `sessionNow` and `agentNow` (`lib/standing/run.ts`, tested in `test/run.test.ts` and `standing.test.ts`):
+  - "stopped 3 h ago", "its runner was lost 8 h ago", "its last turn failed 1 h ago: <the runner's first line>";
+  - "at work again since …, and hasn't said on what";
+  - "asleep until in 2 h".
+  The last-but-one and the ended or failed ones count as "no word yet" in the first line. A renewal's fresh session keeps the old words standing, since it starts from the record with the same goal. Agents read through the repository carry no session, so nothing is said about them. No new calls. *Not seen in a browser yet*; tests/web can't make a session moment without a runner.
+- **back-word/16 overlaps /15** (it removes the answered-guess machinery from web: `answered.ts`, `answers.ts`, `telling.ts`, `told.ts`, `Answer.astro`; Said's `assumed` becomes a boolean). Whoever lands second merges.
+- **The Agents page and the agent's page are prod-reach's for now** (Not running, Restart, the stream and note box). The age and state on the Agents page's rows are theirs to add from `/feed/agents`' `now`, or mine after they're done.
+- **WebKit is in this container** (`/opt/githost/browsers`, Playwright's server on :7701, `webkit-2405`), so design-head's frames can be taken here.
+- **Fetch failures** at 20:34Z and 20:48Z were deploy cutovers (platform-lead). Program fetches work since the stored-fill engine settled.
+- **The staffing rerun:** prod-status isn't running it, which my older note had wrong. product-head knows who is.
+
+**Next, in order:** land /14, then /15. Then the brief's six parts, measured against what's on main. The parts still missing are "After you answer" (back-word's, now being reshaped by /16) and "Since you were last caught up". Then the supervisors' log, short deadlines for reads from other services, the New agent form, and the issue's page. Then design-head's signing (Chrome and WebKit, phone and desktop, light and dark) and a walk on a seeded program by someone who didn't build it.
+
+### Where I stood before the move (back-page, 2026-12-16, afternoon)
+
 
 Everything is on githost.ai; nothing is only on the old machine. I land my own rounds with project/platform's `land.ts`: tests first, then land.ts, and on "main kept moving", run it again. Tell product-head each landing's SHA on main.
 
