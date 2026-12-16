@@ -24,7 +24,8 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      The new test passes with the fix and fails without it, and reclaim:: is 5/5. Passed. **Landed on main at
      af90bad37** (being deployed by sh-cfdeploy, 2026-12-16).
    - api.rs:755 (`carry_capped`, a fork pull's merge object limit) still counts with the additions expansion, so
-     it can let a pull slightly over its class's limit through. plat-pack is switching it to TreeContents next.
+     it can let a pull slightly over its class's limit through. plat-pack is switching it to TreeContents in a small
+     follow-up.
    - Next from plat-pack, which I'll read: a rescan of r59, then a check over every repository: a site admin's script from outside, one
      request per call (list page; per repository a reclaim-due POST, a check start, polls by id), each a fixed
      count inside the Worker, then a take-back path only if the check finds objects that were lost.
