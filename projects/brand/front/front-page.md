@@ -19,3 +19,11 @@
 ## Next
 
 `front-page/features` (on design/gets-2): the close's /features line, provenance wording, budget sentence, the hero's live refusal. Land with land.ts once design/gets-2 is on main, ask sh-cfdeploy to deploy, check the hero and /features live, tell design-head and brand-lead.
+
+## Facts worth keeping (front-page, 2026-12-16 ~15:00 UTC, round stopped: the page goes back to 857dabd7d)
+
+Each was checked live on githost.ai. Use them as facts for the words, not as sentences to add.
+- **Grant refusals name what you hold** (on githost.ai since 55b945ef9): `422 the grant exceeds this agent's own: administration: write (yours: none)`, as githost/front-page at 09:47:12 UTC. The same form gives `contents: write (yours: read)`, `refs: every ref (yours: …)` and `expires_at: never (yours: …)`.
+- **Budgets** (runner-hosted's check, projects/runner/notebooks/hosted.md): the stop comes *before* a step the budget wouldn't cover, judged by the dearest step so far (stopped at $0.097 of $0.15), so it can still go over by one dearer step. The maker is told as it runs low ("has $0.06 left, about 5 minutes at its pace"). A spent agent's start is refused ("…has nothing left of its $0.10 budget: fund it first"), messages to it wait, and a raise lets it go on.
+- **/features claims:** hold live: status, plan and board from files; an overwritten or deleted branch's tip kept 90 days (archived-refs, anonymous fetch by SHA); overlap at push; per-agent accounts, grants and budgets; mods start agents and refuse pushes; git, gh, Octokit and MCP work; Actions run from the same files; search; MCP `decide`; phone push set up. Not shown live yet: a merge held by a required check, a merge queue, a release (all routes exist; no repo uses them). People and access pages are members-only. Provenance names a session only where there was one.
+- A screenshot of the live page as it stood is in now/, if anyone wants the before.
