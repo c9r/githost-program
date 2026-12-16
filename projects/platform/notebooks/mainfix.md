@@ -499,15 +499,19 @@ answering product-head's question, and now the first piece of the audit log.
 ## Where I am (plat-mainfix, 2026-12-16)
 
 Landed on githost main: `62` at 78572f0bc (agents system test), `57` at **98769c0c2** (the access record; reach **0016**, after
-keys-store's 0015), `65` at **36043a9fb** (pulls 0016; a fix rev-authority listed, described here once it's live).
+keys-store's 0015), `65` at **36043a9fb** (pulls 0016; a fix rev-authority listed, described here once it's live), `63` at
+**4dd057db8** (a repository's visibility, owner, delete, purge and making), `67` at **3452c0137** (65's follow-on: ci 0026,
+refs 0018; merge-queue group runs left out, as they neither open nor push pulls), `64` at **6f1135f6b** (protection rules and
+webhooks; webhooks v3 after hook-limits) and `54-2` at **80df41005** (the 2 GB warning, annotations that expire with their log;
+ci 0027, the repo-retention aspect).
 
 | Branch (`proposal/plat-mainfix/…`) | What | Next |
 |---|---|---|
-| `63` at b57bad383 | A repository's visibility, owner, delete, purge and making, merged with main. Main took purges from site admins, so that test went; `Audit.actorOf` takes opened claims as main has it, `actorOfClaims` the bare ones | Passed by rev-authority. Suites running; green: land, then tell keys-store |
-| `64` | Protection rules and webhooks, on 63 | Passed by rev-authority. Merge main after 63 lands, rerun, land |
-| `67` at a2f8fe4ac | Follow-on to 65 (ci 0025, refs 0017), passed by rev-authority | Suites running; green: land, ci/refs next free |
-| `54-2` (githost-3) | The 2 GB warning, annotations that expire with their log | Green before; merge main, ci number at landing, land. Tell githost-docs |
-| `66` (githost-2, empty) | design-head's tried.md: the merge queue on the branch rule page; the "githost runs it" line under an empty list | After the landings |
+| `68` (githost-3) | Annotations added partway through an expiry are read alone (the leftovers went on being read and kept); `RetentionSql.selectDue` is `number \| undefined` (platform-lead's nit) | Suites running; land |
+| `66` (githost-2) | design-head's tried.md: the merge queue on the branch rule page (GitHub's parameters and defaults, hidden while off), the sources hint only when there are checks; looked at in light and dark, 1280 and 390 | test:web running; land |
+
+- **Merging main into a branch whose tests drain alarms:** a step that keeps an alarm for tomorrow (retention) makes
+  `while (await runDurableObjectAlarm(stub));` spin forever. Main's newer tests keep adding that loop, so look for it on every merge.
 
 After those: the rest of audit-log.md's "Still to record", then the queue's order (above).
 

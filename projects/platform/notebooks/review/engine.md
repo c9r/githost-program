@@ -831,3 +831,17 @@ mentions-left-out. REST counts the summary (given now, or the draft's) and every
 from. Web counts the same texts it resolves, and its form notice skips a pending submit, so nothing is said twice. Noted, not
 blocking: web's list starts from the summary given at submit, and never from one kept in the draft as REST's does. Web keeps no
 draft summary today, so nothing differs.
+
+## plat-record/mcp-lines-edits: read_file by lines, commit_files by replacements (rev-engine, 2026-12-15)
+
+Read at d4e99d6cd; nothing run. Not passed: two must-fixes, sent to plat-record.
+
+1. **A `replace` rewrites the whole file from lossy text.** The engine's `blobs` answers `to_str_lossy()`, and the edit sends
+   that back as the file's content: a Latin-1 file with "café" comes back with é as U+FFFD, outside the replacement.
+   Suggested: `blobs` says whether the blob was valid UTF-8, and a replace in one that isn't is refused.
+2. **`numbered` can overflow the result, and the cursor then skips lines.** The raw text is fitted to half the room, but a
+   number grows an empty line up to 8 times. 60,000 empty lines numbered come to about 300k characters, which the result
+   cuts to 90k while `end_line` and `next_offset` still claim all of them.
+
+Sound: `blobs` takes ≤ 100 paths, de-duplicated; a given base must match the blob read; one path edited twice is refused
+by the Repo; the read is at `from` for a new branch; the bound of 3 with the code purpose.
