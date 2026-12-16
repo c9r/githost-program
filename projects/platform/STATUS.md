@@ -234,6 +234,8 @@ end-to-end test still run on it, so a pass there may say nothing about what's de
    only open work is told (an open pull request, or a push within 7 days), as 9292daf29. The same landing
    applies the mirror aspect's migrations in the repo test fixtures and leaves `mirror` out of exports (main's
    repo suites had been red since the mirror landed).
+   A stopped agent's saved work (`ended/`) is never open work, never indexed, told or told of, as 6836dc276
+   (product-head's report of stops ringing overlap watches).
 
 **Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
 selfhost-lead's, once the record has moved.
