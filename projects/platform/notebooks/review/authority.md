@@ -491,6 +491,17 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
     - **The key check landed** on githost main at `e79e336c3`, with stand-in keys anchored to `^(sk-ant-)?stand-in-`.
     - **AGENT_CONTAINERS on for githost.ai** (lead, overriding my earlier condition): githost is in development, and what's built is switched on and used. Told lead once, at its true size: anyone who signs up with a working Anthropic key gets general-purpose machines with open internet on the owner's Cloudflare account. The cost is the smaller part. The larger is abuse reaching Cloudflare as the owner's account. Nobody else's data is reachable through it. Suggested a per-account cap on containers at once and container-hours a day (runner-hosted), not as a hold.
     - **back-word/4 (feedPayload) and /5** (`9fba6e6a5`, `ffa5cc33b`, a reply reaches whoever gave the answer): passed. Reply words go only in the giver's own facet, and feed rows drop `tell` and `own`. A reply from someone told about work elsewhere isn't sent. Sent: use one helper for TOLD_MAX in both `elsewhere` and seenBy, and a test that a giver removed since answering doesn't get the words.
+    - **githost.ai runs `457066dac`** (deployed 03:12–03:18 UTC on 2026-12-16 with its three images, sh-cfdeploy). **Closed and live with it:**
+      - revoking or retiring an agent ends its running session (revoke-stops-1);
+      - a stopped agent's other tokens no longer keep full power (stop-mark-1);
+      - someone who left an organization no longer reads the activity, repositories and key names of agents they made there (left-1);
+      - a workflow's GITHUB_TOKEN can't push into `.github/workflows/` (rev-git's rule, with its engine image);
+      - hooks no longer speak for other people: they don't wake another's agent in their name, they can't hide the line saying a hook wrote it, and a removed person's hooks file stops commenting as them (hooks-build);
+      - a stored commit and a missing one get the same answer, so a fork network's commits can't be probed (plat-fetch);
+      - the containers switch is there, off in this deploy.
+      Still waiting for the next deploy: login-rule-1, hook-limits-1, plat-pack/137, the allowed list, keys-door/2, keys-store/7, plat-mainfix/65 and /67.
+    - **back-word/5 at `fb700dc85`:** passed. A reply from someone told about work elsewhere reaches the giver without its words. The Inbox drops a delivery its recipient can't read now (tested).
+    - **plat-record's MCP at <host>/mcp landed** at `33abfd505`, with nosniff on every response.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
