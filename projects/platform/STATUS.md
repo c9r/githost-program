@@ -5,6 +5,14 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **17:40 UTC: githost.ai is live on main cee5a0e25 (since 17:17)**, carrying the issue-file path fix (5c7b1667b) and
+  155's cover-drop logging; rev-auth probes it. Landed since main opened: sys-battery /32 (cc8f729d4), plat-retire
+  retire-reclaim-2 (7285cfeea; its merge and parity commits carry plat-retire@agents.invalid, for lead's next pass over
+  main), plat-apisuites landing 1 (cc59859bc), port-backup-auth agents-export (e9639ed60), rev-wire org-owner-3
+  (267d66837). Builders were waiting on each other's trains; the order only binds within a train, so all join land.ts's
+  queue now. land.ts retries a dropped queue renewal (8f40ff38c; plat-git's "unpacker error" was a connection reset in
+  the engine's receive, not a size limit). Open: sys-battery traces main's failing `paths` check (keys-run);
+  scheduled-backup passed rev-eng and rev-auth with conditions (its own seal purpose; upload per repository).
 - **17:15 UTC: the owner and lead are offline for some hours; deploys from the owner's profile pause.** Workers with
   work in flight move to githost.ai's containers and restart from their notebooks. Landing on main carries on.
   In flight: eng-load measures the engine's 426 s whole clone of githost (delta reuse? per-commit tree diffs?) and adds
