@@ -3,33 +3,41 @@
 *runner-hosted, 2026-12-15. The container's inside (githostd, the image, the saved folder's format) is
 runner-cloud's.*
 
-## Now (runner-hosted, 2026-12-15, late)
+## Now (runner-hosted, 2026-12-15, night)
 
-- **Landing on main:** runner-cloud has it, on githost `runner-cloud/land` (my `runner-hosted/land` plus
-  main). Tell back-budget when it's in: they rebase onto it, and both of us add a migration 2 to the
-  runner's table.
-- **The first run is done, with a stand-in for Claude** (sh-cfdeploy, run.githost.ai at 26208f3cc, which is
-  72120354a plus deploy scripts). An agent cloned, committed and pushed; worked 7 minutes without a
-  break; slept, woke, stopped and resumed; and was stopped by a $5 budget, at $5.60, since a step's cost is
-  known only after it. Before the owner's token: `CLAUDE_API` back at Anthropic and read from the live
-  engine, then the stand-in Worker deleted (sh-cfdeploy, after the restart).
-- **The session left at `stopping` in that run is fixed,** on githost `runner-hosted/kept` (one commit on
-  the landing), sent to runner-cloud. auth dropped the "ended" message whenever the stopped session's
-  folder held a repository: the queue left out the empty fields of what was kept, and auth wants them
-  null. It was on main too, for any runner. The types were declared twice, once on each side, so nothing
-  caught it; the queue now sends auth's own. Shown by a test, not from run.githost.ai's logs.
-- **`runner-hosted/2` has the follow-ups,** merged onto the landing, tests passing, sent to runner-cloud for
-  review; rev-authority reads it after. Next on it:
-  1. auth's half of `why` on "asleep", which is back-budget's `proposal/back-budget/8`;
-  2. the report's `warnings` kept by the queue and shown ("the work isn't being saved");
-  3. each computer's list of who may start agents on it (product-head's runners.md, "Where a new agent
-     runs, and who decides"). Starts, resumes after a stop and renewals are refused to anyone off the list;
-     a sleeping session there may still wake. The person is always on it. Record who, through what, when,
-     and before and after, so the history can move to the record of access (who-gave-access.md).
+- **Containers are on githost main** (runner-cloud's landing, 5a29ef7e6), with my fix for a session left at
+  `stopping`. run.githost.ai stays at 26208f3cc for the first real run.
+- **The containers switch is on main at f54a7eee4:** auth's `AGENT_CONTAINERS`, which turns containers on
+  only when it's exactly `on`. Off, no key is taken (501), no start picks a container, `containers: false`
+  in GET /claude-key, and `/claude/spend` refuses every container, the operator's token included. It
+  matters because a deploy sets CLAUDE_PUBLIC_KEYS: without the switch, anyone who signed up on a deployed
+  main could start containers on the owner's account on their own key. githost.ai (d6d1f1518) predates
+  containers, so it was never exposed. rev-authority's terms: githost.ai unset; run.githost.ai on
+  (invite-only); try.githost.ai on only for the joint run below, with sign-up closed and no
+  CLAUDE_TOKEN_ACCOUNT.
+- **`runner-hosted/2` (834c58b77) passed rev-authority and runner-cloud.** It lands with
+  `runner-reliable/save` after the two have run together on try.githost.ai (sh-cfdeploy deploys). What I
+  asked to see in that run: a cut woken, three cuts leaving it asleep, a spent budget's container asked
+  to stop and no new one started, `/api/runner/ended` refused from inside, and a stop's 10 minutes.
+- **Next, in order:** (1) each computer's list of who may start agents on it (lead: right after the
+  switch; product-head's design below); (2) the key checked with Anthropic when it's given, and again at
+  each boot, which keys-web's Settings page waits on; (3) the report's `warnings`.
+- **keys-web owns the web path** (giving the key in Settings, Start a session offering the container). It
+  builds on `containers` and on PUT's refusal types: `subscription-token`, `key-refused` and
+  `anthropic-away`, the last two still to build in (2). A start takes no budget: the form sets the agent's
+  budget first.
 
 ## After the first run: `runner-hosted/2`
 
-*runner-hosted, 2026-12-15, night. Built and tested on this machine, not reviewed, not run on Cloudflare.*
+*runner-hosted, 2026-12-15, night. Reviewed and passed (runner-cloud, rev-authority); not yet run on Cloudflare.*
+- **Only the engine says a container ended** (rev-authority found it): `cut` was in the report, which code
+  in the container can send, so a spent agent could have itself started again with a fresh 30 minutes.
+  Now `POST /api/runner/ended` is the engine's alone (api answers it only on the engine's claim, and it
+  isn't in agent-egress's list), and every boot refuses an agent whose budget is spent unless it's being
+  stopped or retired. That's checked where containers start rather than in the wake, so a lapsed job or a
+  path not thought of yet is covered too.
+- **A 401 counts as a closed account only three times in a row,** at the check, when telling githost of an
+  end, and at boot, where the third gives up. One alone may be a deploy mid-change.
 - **A retired agent's saved folder is deleted** when its retire job ends: at once if its work was kept,
   after 30 days if not. Not yet when an account closes, or when the agent last ran on a person's computer.
 - **An agent cut off mid-work is woken,** with `cut` on the wake saying how. The engine reports how a
