@@ -274,3 +274,26 @@ Only a writer's act sets a start off. The start is made as the lander, and the l
 Added:
 - **No self-picking.** An assignment or review request made by the matched agent itself, or by an agent in its chain, doesn't count. Otherwise agents assign each other in a loop.
 - **A fork's pull request:** with `{reviewer}`, the line githost adds says "a fork's pull request". A test shows that a fork author's own review request sets nothing off; only a writer's does.
+
+### Build plan (hooks-build, December 16; approved by hooks-lead and rev-authority, nothing built yet)
+
+One githost branch, `proposal/hooks-build/21`, built in this order. What I found in the code:
+
+**(a) The repository's half**
+- **Matcher:** in `apps/hooks/src/sandbox.ts`, the matcher check (about lines 120–170) accepts `start` as a login, `{assignee: globs}` or `{reviewer: globs}`, where globs is a string or a list over whole logins (`owner/*`). A bare word is refused. `$.start` takes an optional `agent`. Type `RegisteredHook.start` in `apps/hooks/src/types.ts` (string | {assignee} | {reviewer}).
+- **Both parsers:** `apps/repo/src/pushhooks/pushhooks-check.ts` `hookProblem`/`checkRegistered`, and `pushhooks-messages.ts` `hook()`. Update `apps/repo/test/pushhooks-shape.test.ts` (Required<RegisteredHook>) for each shape. `planStart` reads `reg.hooks[].start` (pushhooks-events.ts, about line 454).
+- **Keeping the assigner's standing:**
+  - Database issues: `issue_assignees` is `(number, account_id)`. A migration (issues 0013, numbered at landing) adds `assigned_by INTEGER` and `standing TEXT`. Write them in `apps/repo/src/issues/issues-ops.ts` at the `insertAssignee` call (about line 332), with `standingOf(acting)` from `repo/acting.ts`. Pull requests' assignees share this table.
+  - Issue files: `record_assigned (path, assignee, assigned_by)` is written in `record-ops.ts` (about line 1069). The assigner comes from the commit's push row. A migration adds `standing`, taken from that row as record-events' `standingOfPush` does (writer, stranger, mod or limited).
+  - Review requests: `pull_reviewers` has `requested_by`. A migration adds `standing`, written at `insertReviewer` (pulls-sql about line 1094; callers in pulls-ops about lines 1057, 1131, 2660, 2669) from `standingOf(acting)`.
+  - A row with no standing is from before the migration and is refused: "#12's assignment of acme/x was made before githost kept who made it: assign it again".
+- **The pick** happens in `planStart` (pushhooks-start.ts), inside the run's transaction, from local tables only.
+  - Candidates are the subject's assignees or requested reviewers that are agents (logins with "/") matching the glob.
+  - Only those assigned by a `writer` count, and none assigned by the agent itself.
+  - Exactly one: take it. More than one: `ask.agent`, if it's among them, else refuse, listing them. None: refuse, naming the glob and the subject.
+  - The pick's assigner rides in the start message for (b).
+- **A fork's pull request:** with `{reviewer}`, when the pull request's head is in a fork, the cause carries `fork: true`, and auth's `modLine` adds "on a fork's pull request". Test that a fork author's own review request sets nothing off (not a writer).
+
+**(b) auth:** `Inbound.ModStartMessage` gains an optional `picker` ({id}), which is additive and safe. In `modStart`, refuse when the picker is the agent, or is an agent in the agent's chain, or the agent is in the picker's chain. auth knows the agent's chain; the picker's takes one more call, a fixed count. The refusal: "acme/x was assigned by an agent in its own chain, and a mod doesn't start an agent its own chain picked".
+
+**(c)** mods.md's `$.start` section and matcher keys, the CHANGELOG, and the record.
