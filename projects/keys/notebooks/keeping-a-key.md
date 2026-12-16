@@ -8,13 +8,13 @@
 |---|---|---|
 | Save, change, give, take away, and the question a use asks | githost main, af30932c4 | reviewed, landed |
 | The way in through api, a type for each refusal, versions | githost main, cb8bf089c | reviewed, landed |
-| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; what an agent holds | `proposal/keys-store/3` | with rev-authority; lands after stop-mark-1 |
+| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; what an agent holds | `proposal/keys-store/3` @ e88216286 | passed by rev-authority; waits for platform-lead to lift the hold on landings |
+| The engine's list of an agent's keys; entries for the audit log; waiting requests share a question; up to 32 uses in a call; an agent's keys across repositories | `proposal/keys-store/7` @ a3fcc952c (holds /4, /5 and /6) | sent to rev-authority; its suites are running |
 
 Nothing asks for a real key yet. What has to be true first is in [STATUS.md](../STATUS.md).
 
-**Next, in this order:** api passes on "which keys does this agent hold"; one agent's keys across repositories; the load
-test; entries for githost's record of access; jobs; the record of use; an agent asking for a key; transfers; one person's
-keys and uses.
+**Next, in this order:** land both; the audit log's copies, and who made a transfer, once plat-mainfix's /57 and /59 are on
+main; jobs; the record of use; an agent asking for a key; transfers; one person's keys and uses.
 
 ## What a use asks
 
@@ -78,9 +78,8 @@ GraphQL, because one address there does everything and "where it may go" would s
   id. The end time is a backstop: `JOB_LIMIT_MS` in the engine's `runner-start.ts`.
 - **Transfers:** keys are removed unless the person sends them along, and the answer names what was removed. Workflow
   secrets do the same. When a retired agent's repositories go back to its owner, the keys stay and the uses end.
-- **Each change to a key goes in githost's record of access,** in plat-mainfix's format (`audit-log.md`, project/platform).
-  It has to be there before a real key is given: today a use taken away leaves no trace. Each *use* is a separate record,
-  mine.
+- **The audit log's copies.** See "Entries in the audit log" below.
+- **Each use** gets a record of its own, separate from the audit log.
 
 ## Where one repository's keys object gives out
 
@@ -107,6 +106,35 @@ is 1,000 requests a second for one object, and past it the object answers "overl
 packages from a registry that needs a key, at a guess of 1,000 requests each, would take at least 100 seconds and meet
 those errors. An error never lets a key through, so this costs speed and failed installs, not safety.
 
-**What would fix it** is fewer, larger questions from the engine: one call for all of a container's waiting requests, by the
-same rule. With keys-door to agree. Not worth doing: splitting a repository's keys over several objects, since taking a key
-away would then have to reach all of them.
+**What fixes it** is fewer, larger questions from the engine, below. Not worth doing: splitting a repository's keys over
+several objects, since taking a key away would then have to reach all of them.
+
+## One call carries many uses
+
+`POST /api/runner/keys/use` takes 1 to 32 uses and answers each, in order (`proposal/keys-store/7`). Agreed with keys-door.
+
+- **Each answer stands alone.** A key that's gone, or an address it may not go to, refuses that use only.
+- **A call that fails refuses everything in it.** Nothing goes out with a key.
+- **One repository's keys, and one agent.** A call reaches one object, and the agent is the one the engine's claim names.
+- The waiting has to happen in the container's own Durable Object, since each request it makes gets a separate Worker
+  invocation that can't wait on another's. keys-door will measure that extra hop on Cloudflare before building it.
+- Needed before 100 agents, not before the first. How much it helps isn't measured yet.
+
+## Entries in the audit log
+
+Every change to a key, or to who may use it, writes an entry in the same transaction, in plat-mainfix's format
+(`audit-log.md`, project/platform). Triggers write them, so no code path can skip one.
+
+- **An entry has** the key's number, version, hosts, who saved or gave it and when, and who made the change. **It never has**
+  the sealed key, or the description, which is a person's own words. Changing only the description isn't recorded.
+- **Revoking an agent isn't written here.** The keys object isn't told. The entry is at the agent's home, with the revoke.
+- **A transfer ends every use** and writes an entry for each, for both owners. It can't yet say who made the transfer.
+- **Missing:** copies sent to the owner's Tenant. Until then a purge deletes the keys' entries with the keys. I'm waiting
+  for plat-mainfix's side to land, because both of us would edit the same files. Open with them: the copies need an origin
+  that isn't the repository object's own `r<repoId>`, or one set is dropped as a duplicate of the other.
+
+## One agent's keys, across repositories
+
+`GET /reach/agent-keys/:id/uses` reads the agent's home for which repositories gave it a key, then asks each one's keys
+object, at most 8 a page. It's what start-again.html needs. `mayTakeAway` is null where the repository belongs to another
+owner, because this Tenant can't say.
