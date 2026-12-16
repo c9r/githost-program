@@ -14,10 +14,11 @@
 | An agent's session asks for its keys across repositories (`GET /api/runner/keys`, no repo; 10 calls at most) | githost main, 20bf08e6f | reviewed, landed |
 | CI jobs: `PUT`/`DELETE /jobs/<jobId>` from Repo's pump, the engine's `job-key` question | githost main, c7b904b70 | reviewed, landed |
 | The audit log outlives a purge: copies to the owner's Tenant, `audit-not-sent`, `cause` | githost main, 7b71d0608 | reviewed, landed |
+| The record of use: who used a key and when, an hour a row by who, host and call, sent or refused; never the path; `lastUsedAt`; kept 90 days | githost main, cbfa39211 | reviewed, landed |
 | The API by name for programs (`/api/repos/{o}/{r}/keys/{name}`, `/agents/{login}`); a value sealed as gh seals one; a token its person made signed in may give keys (`madeSignedIn` on the claim) | githost main, 759ca163c | reviewed, landed |
 
-**To pick up from here** (*2026-12-15, night*): /11 and /12 (the API) landed; keys-door saves the first real key with OWNER_TOKEN once githost.ai runs main. plat-actors wires the pump to jobs
-(startJob, endJob, `everyKey`). Then: the record of use (who used a key and when), an agent asking for a key it lacks,
+**To pick up from here** (*2026-12-15, night*): /11, /12 (the API) and /13 (the record of use) landed; keys-door saves the first real key with OWNER_TOKEN once githost.ai runs main. plat-actors wires the pump to jobs
+(startJob, endJob, `everyKey`). Then: an agent asking for a key it lacks,
 transfers that remove keys unless sent along, one person's keys and uses, and agent_keys ordered by when each was given
 (rev-authority's note; a migration on the home). lead has dropped holds and switches: land when green.
 
@@ -165,6 +166,21 @@ arise for a person. "session" isn't accepted: a person never holds a runner sess
 - Deploy: auth mints the new claim field in the same release its readers learn it, so for a few minutes of a deploy
   such tokens get 503 from Workers not yet updated. Accepted: no users, and no switch.
 - Not done: GitHub's `PUT actions/secrets` saving a key for known names. product-head said no: a secret stays a secret.
+
+## The record of use (/13)
+
+`keys_used` in the keys object, written by both use paths after the answer, only for a key that exists here
+(an agent nobody gave it to is written down as refused). A row is (key, agent or job, hour, host, call), counting
+sent and refused, with the last time, the last sent time, and the last refusal's reason. Up to 32 rows a call;
+50 rows past 90 days pruned a write; a key's rows go with it (the audit log keeps the key's own history). Read by
+secrets:write, a page of 100 latest first, cursor `<lastAt>.<rowid>` (one call writes many rows at one time, so time
+alone loses rows at a page's edge).
+
+**Never the path** (rev-authority): a path can carry another credential (`/bot<token>/sendMessage`). `call` is the
+place's call name, or the method alone; a refusal for the call is kept as "<NAME> isn't for this call", though the
+agent is told the whole of it. Host is kept.
+
+Not done: the key's page showing it (keys-web has the shapes).
 
 ## Names a key may not have
 
