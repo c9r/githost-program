@@ -14,6 +14,13 @@
 
 **Open questions, not decisions (2026-12-16, design-head):** the owner reframed it. githost has no question or decision mechanism. An open question is an issue, statuses carry assumptions, and comments and mentions answer. No page makes a person a blocker. Front page and /features: done by design-head (landing). Web app wording and the removal of decision pages: open-words (worker, $60), in step with back-word and projects-ux. Notebook: notebooks/open-words.md. Next for design: the per-agent stream (statuses plus notes people sent it) and its note box, once prod-status gives the read's shape. The night scene's phone still shows a question with options, and gets redrawn after the re-aim. The front page's mod switches `.path` to `.project` in projects-ux's piece 4.
 
+**To land (2026-12-16, evening, design-head):** githost branch `design/no-decisions` (pushed). It holds two commits. The decisions-wording change for front and /features was in the land queue, run from the local session. Then brand-lead's ch1 line ("…without reading its transcript") and close line ("Every agent has its own account, and works in the issues and pull requests your team already uses."), both judged served. If main doesn't contain the branch tip, land it with land.ts from a checkout of that branch. After the deploy, judge front, /features and /pricing live.
+
+**Issues and Projects (owner, via lead and product-head):** GitHub's structure and behavior, githost's own look; design-head judges the views whole against GitHub's Projects. projects-ux owns the model and the order (ISSUES-DB.md); idb-projects builds the core, then board and table. roadmap-ux (resumed, $60) puts the roadmap onto Due and Start after that. Differences checked against GitHub's docs:
+- **Same as GitHub, kept:** column limits (advisory, per view); Status option colors and descriptions; group-by sections.
+- **Dropped:** undo after a drop, and the badge for children due after their parent.
+- **Kept on purpose:** Move to top and Move to bottom. It's one menu item, changes no model, and ranks without dragging on phones and with a keyboard.
+
 **The move:** runner-cloud has told agent-programs to start design-head on githost.ai with image "web" (WebKit at $GITHOST_PLAYWRIGHT with header `x-playwright-browser: webkit`, playwright-core@$GITHOST_PLAYWRIGHT_VERSION; Chrome too). When that session pushes, this one is stopped. Then re-make projects-ux there (image "web"), from projects/design/projects-ux/STATUS.md: its one-issue-page is signed and waits for main to open, then githost/githost#16. settings-ink is stopped; its next piece is in notebooks/settings-ink.md.
 
 **Signed since the last round:** keys-web's Settings › Mirror (lands with keys-lead), and projects-ux's one issue page for both kinds (1336e70d7).
@@ -298,7 +305,6 @@ Now (2026-12-13, night):
 
 - **Workers:** pr-type (decision page fixes, Watch), design-system (the review's system section), critter-preview (front page identity; owns the shooting tool). Issues: projects/design/issues/ on program main.
 - **Rule:** every visual landing updates the README screenshots (PLAN.md).
-
 
 ## 2026-12-11: code pages (land-3 candidate)
 
