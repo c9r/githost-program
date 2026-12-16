@@ -23,8 +23,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 - **try's restore drill is done** (sh-sysdog, 08:47 UTC 2026-12-16; restore-plan.md): delete 4.4 min, redeploy 13 min,
   all 25 repositories back, the 14 re-exportable ones matching table by table. What didn't come back is #366 for
   port-backup-auth: agents never exported, 11 restored repositories that can't be backed up again (agent rows in
-  `people`), ids moving, the acceptance path. backup.ts stall and row-page fixes accepted (backup-stall), landing when
-  main is green. Next for sh-sysdog: break-it.
+  `people`), ids moving, the acceptance path. backup.ts stall and row-page fixes landed on main 7d46972cf;
+  test:selfhost runs tests/backup. Next for sh-sysdog: break-it.
 - **The relief deploy** of main 55b945ef9 to githost.ai is under way (sh-cfdeploy, ~08:50 UTC): pack-cut-2, pump-cost-1,
   /api/instance `version`. plat-pack/145 (repack relief) isn't in it; the record cleared itself, so 145 is about
   recurrence and goes in a later deploy.
