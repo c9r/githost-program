@@ -11,26 +11,33 @@ a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the official clie
 `git/*` writes, such as `POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch is
 building all of them).
 
-**githost.ai ran d4b677a66 at last word,** and e6d754e5f (the queue fix), then 5966fe8fc, are being deployed.
-5966fe8fc carries what makes a budget hold: the agent stops when it's spent, and every raise reaches it,
-asleep or awake. Both were seen on `serve:system` with a stand-in model. It isn't seen yet on githost.ai, or
-with Claude Code's `--bg`, so nobody starts agents there. It also closes two ways around a required review
-(a pull request whose base changed, and approving through a decision).
+**githost.ai ran d4b677a66 at last word.** The next deploy (sh-cfdeploy) carries the queue fix, what makes a
+budget hold, and removals going ahead of background work (38a7d79a2 or later). The agent stops when its
+budget is spent, and every raise reaches it, asleep or awake: seen on `serve:system` with a stand-in model,
+not yet on githost.ai, or with Claude Code's `--bg`, so nobody starts agents there. Budgets still undercount a
+little: a cache write kept an hour costs more than githost charges (back-budget/10, being read).
 
 **githost's code goes up on githost.ai next, then the record** (selfhost-lead's order). The queue fault
 sh-sysdog found is fixed on main (e6d754e5f) and being deployed: a full-size copy had filled its queue with
 13,453 messages, and a removed commit could still be read 6½ minutes later. The record follows one proof on
 the code repository: a commit forced away and removed is missing from a fresh clone.
 
-**A CI job is killed after five minutes.** sh-cfdeploy saw it on githost.ai: Cloudflare stops a container it
-thinks is idle. The fix is plat-pack/132, with one change asked, and needs no new image.
+**A CI job was killed after five minutes** on githost.ai. The fix is on main (dab6770f4, plat-pack), and isn't
+proven until sh-cfdeploy runs a 12-minute job there. One checkout longer than five minutes can still be cut
+off; that needs a new runner image.
 
 **One repository's database only grows, and nothing warns us** (githost-docs, from the code). Cloudflare stops
 an object at 10 GB. plat-mainfix measures how fast one fills, adds the warning, then moves or deletes what
 the numbers call for.
 
-**A clone carries every stored commit,** one forced away included, though that list is for writers only.
-plat-pack is planning it: what no ref reaches moves to a pack that clones leave out.
+**A clone carries commits no branch has.** Two cases, in `notebooks/design/clone-carries.md` (plat-pack):
+- *A push with some branches refused and others accepted* sent the refused commits to everyone who cloned. The
+  fix is being read (plat-pack/134).
+- *A commit forced away or deleted* is still in new clones, though the list of them is for writers only. It's
+  the next step, and needs an engine image.
+
+**Removing a commit for good** has a design (`notebooks/design/remove-commit.md`, port-backup-auth): today old
+pull requests keep a forced-away secret, and nothing a person can do lets it go.
 
 **Suites run on GitHub's machines now:** `node $CARGO_HOME/../away.ts` (tools/away.ts), each command on its
 own. About 20 run at once for all of us, so there's a line there too when everyone asks together. The web and
@@ -53,7 +60,8 @@ a pass there may say nothing about what's deployed. **Prove things on
 4. **New engine image:** pushes from a shallow clone (plat-pack).
 5. **Queued work left waiting** in a quiet repository when a drain dies at the wrong moment
    (plat-mainfix/51, passed; its last suite is running).
-6. **The next large deploy,** on `wip/platform-lead/next-3`.
+6. **The next large deploy,** on `wip/platform-lead/next-5`. It waits for a deleted comment's words leaving the
+   feed (plat-d1) and plat-mainfix/50 to land under it.
 
 **Started today, for people leading agents:**
 - **Stopping everyone under an agent, or all of one's own,** and later starting the same ones again
@@ -65,8 +73,7 @@ a pass there may say nothing about what's deployed. **Prove things on
 **Live before strangers are invited:**
 - number 2, with a cap on CI across one account (per repository it's 20 runs at once), and number 4's holes;
 - a deleted or edited comment's words leaving the feed (plat-d1; in the large deploy);
-- issue search and the Inbox keeping to what a token or grant may read (plat-record, plat-git; reviewed,
-  their checks on the running system are queued);
+- issue search, the event feed and the Inbox keeping to what a token or grant may read: on main, not deployed;
 - webhooks, outside images and OAuth clients' documents going out by the public internet. Without that they
   may reach other sites on the operator's own domain past Cloudflare's protection (plat-webhooks; read
   from the code and Cloudflare's docs, not tried).
@@ -76,7 +83,7 @@ a pass there may say nothing about what's deployed. **Prove things on
 first pass stopped.
 - Being built: branches and commits over REST (plat-fetch); changing a pull request's base, then bringing
   one up to date with it (plat-gql).
-- Next for someone: commenting on a line from MCP (plat-record); moving a repository to another owner
+- Commenting on a line from MCP is on main (4ef8bcdff). Next for someone: moving a repository to another owner
   (plat-retire, a plan first).
 - Then, in product-head's order: LFS (plat-pack, a plan first), organization-wide secrets (in product-head's
   secrets plan), signed commits, rulesets. Not planned: wikis, discussions, stars, topics and
@@ -84,8 +91,13 @@ first pass stopped.
 - **SSH waits on Cloudflare:** a Worker can't take public connections other than HTTP yet. The way round it
   needs an Enterprise plan, so it's the owner's decision (`notebooks/ssh-remote.md`).
 
-**Being looked into:** a first push to a new repository refused with "missing object", seen once
-(projects-ux saw it, plat-pack has it).
+**Being looked into:** a first push to a new repository refused with "missing object", seen twice with the
+same object (projects-ux saw it, plat-pack is reproducing it).
+
+**Promised in the docs and not done** (sys-battery, from test:web): retiring an agent doesn't hand back its
+assignments, review requests or open pull requests (plat-retire); "Fixes #3" in the same repository left nothing
+on #3 (plat-record, fixed, landing). Changing an issue kept as a file starts no `issues` workflow or webhook
+(plat-webhooks).
 
 **Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue
 kept as a file (projects-ux, plat-record); required reviews counting an agent by the nearest agent above
