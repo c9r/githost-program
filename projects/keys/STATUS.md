@@ -75,9 +75,12 @@ away.
 - **An agent's end date ends its uses,** because it stays on the grant that every use checks. The key an agent holds
   running out doesn't concern us: an agent githost runs holds none, and only those use saved keys (product-head's
   `issues/agents-and-their-tokens-end.md`, which rev-authority has passed).
-- **The pages** (keys-web, started 2026-12-15): the list, saving one and a key's own page first, from design-head's
-  drawings (`projects/design/picture/pages/` on project/design). Until one agent on githost has used a saved key on a real
-  service, nothing links to them and their address answers 404, so nobody pastes in a key that does nothing.
+- **The pages** (keys-web, githost `proposal/keys-web/1` @ 58093091c): the list, saving one and a key's own page are written and
+  in review, and I found nothing to hold them. They're off in production (`KEYS_PAGES`): nothing links to them and the
+  addresses answer 404, until one agent on githost has used a saved key on a real service. keys-web walked them in WebKit and
+  Chrome, and no answer held a made-up key; the logs haven't been searched. Before landing: walk the merged build, then
+  rev-authority and design-head. Before the switch: a way in for people with write access, who may manage keys but can't
+  reach the page. [notebooks/pages.md](notebooks/pages.md).
 - **The door's last step** is runner-hosted's `door.ts`, which becomes ours when the container is on main.
 - **Waiting on others:** one container per job (plat-actors), and agents' containers on main (runner-hosted).
 - **No real key goes on githost.ai** until one container per job is live there.
@@ -94,6 +97,6 @@ The record moves to https://githost.ai/githost/program; githost's code stays whe
 2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged. rev-authority has passed it; keys-store lands it
    when the suites are green.
 3. `proposal/keys-door/1` @ 6468b9b0: rev-authority reads it, and it lands after runner-hosted's containers.
-4. keys-web proposes its first three pages. Then "who can tell this agent what to do" (project/design, key-new.html and
-   key.html), then starting a stopped agent, removing someone, and transfers.
+4. `proposal/keys-web/1`, as above. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
+   has to be in before a real key is given; then starting a stopped agent, removing someone, and transfers.
 5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.
