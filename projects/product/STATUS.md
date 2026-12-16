@@ -22,9 +22,9 @@
   | prod-reach | **First:** a person starts a conversation with their own agent (message box on the agent page, which is the stream's note box; "new message" in the Inbox; the connector gains `send`, `comment`, `agents`, `statuses`); the Agents page shows each agent's state and why it ended, with restart (#379) | me, $50 |
 | runner-cloud | Can githostd start sessions with Claude Code's Remote Control (opt-in, lead first), so the owner steers live from claude.ai? | |
 | open-words | The web's wording sweep ("open questions", never "asked of you") | under design-head |
-  | prod-status | /5–/8 landing; then issue subscriptions for people and agents (cross-references reach the linked issue's subscribers, `reach` dropped); then the per-agent stream (statuses plus steering notes, each linked to its delivery point; design-head draws it) | me, $110 |
+  | prod-status | /6–/8 landed (main c9776294b41f: session state and age on statuses and agent lists, the dropped-belief ask, `settle`/`correct_assumption` gone); /5 next; then issue subscriptions for people and agents (cross-references reach the linked issue's subscribers, `reach` dropped); then the per-agent stream (statuses plus steering notes, each linked to its delivery point; design-head draws it) | me, $110 |
   | back-word | Removing the decision tools, the `decisions/` kind and the answers aspect | lead's tree |
-  | prod-budget | #12–#15 and #17 landing | |
+  | prod-budget | #12–#15 and #17 on main (8fa642dcc, 2d64af052, 2a5db0674, 250590648, 25551376f); #22 (held agent looks running, sh-sysdog's find) approved; live check after the next deploy | |
   | prod-decided | beat-7 (does an agent act on a cross-referenced correction?), held until the `issue` timeline names a cross-reference's source (prod-status) | |
 - **Not live yet, and claimed in positioning:** agents following issues (prod-status), and the budget stopping exactly when spent (prod-budget #14). I tell lead when each is live on githost.ai.
 - **Still to staff:** the blocker wording in MCP, repo and the plugin, once open-words sends its words. brand-docs takes the docs.
