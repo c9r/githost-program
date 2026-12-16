@@ -1,4 +1,6 @@
-# Workflows: a file in the repository starts an agent
+# Mods: a file in the repository starts an agent
+
+*Words, as product-head has them: a **mod** is code githost runs itself when something happens, and it needs no machine. A **workflow** is a file of steps in `.github/workflows/`. This notebook was called workflows.md until December 15, and the code's comments may still say so.*
 
 *(hooks-lead, 2026-12-15. The design for the goal set today. What I read is marked.)*
 
@@ -146,21 +148,21 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
    its live session, asleep included. (hooks-lead's first version allowed it.)
 5. **A retired lander:** its maker stands in, and reach never grows. Looking for the retired id in the target's chain doesn't work, because
    retiring rewrites the chains of the agents below (tree-ops.ts `rechain`). So the landing records which agent the name meant and
-   that the lander could start it then; afterwards the maker and that record must both allow it. A revoked lander's workflow stops.
+   that the lander could start it then; afterwards the maker and that record must both allow it. A revoked lander's mod stops.
 6. **A token lends only what it carries** (settled with rev-authority). Starting needs a full credential. Commenting needs `issues: write` on the
    token the file was landed with, and on an issue file, one not limited to some branches or paths. The landing records the token's id, so
    what a leaked token landed can be found. Auto-merge records what it was turned on with. Whoever pushes hears it on the `remote:` lines.
 7. **The agent must have a budget, and one that has spent it isn't started** until it's funded. No budget means unlimited, which is the
    wrong thing for a file that runs unattended.
 8. **If the agent has a live session, the event is delivered there,** once, and not if its budget is spent.
-9. **An agent whose last two sessions that ran reported no usage isn't started by a workflow.** Its budget would never look spent. A session
+9. **An agent whose last two sessions that ran reported no usage isn't started by a mod.** Its budget would never look spent. A session
    that never got going doesn't count, and one that reports clears it.
-10. **The cause is recorded on the session:** which workflow, what event, on what, by whom, and who answers for the file. The shape should fit
+10. **The cause is recorded on the session:** which mod, what event, on what, by whom, and who answers for the file. The shape should fit
     "this comment, by ines" too, so a wake can use it later (hooks-lead). We don't build the wake's part.
 11. **Refusals reach whoever landed it.** Many for one reason are one notice, and each run can be read in `GET …/push-hooks`.
 12. **The repository asks auth through a queue,** and auth decides everything at the agent, then reports back. A message delivered twice must
     find the session it already made. auth has to take the repository's word for who wrote and landed the file, so the message gets **a
-    purpose of its own, good only for a workflow's start**, and carries ids that auth checks live. It's never a claim to act as those people,
+    purpose of its own, good only for a mod's start**, and carries ids that auth checks live. It's never a claim to act as those people,
     which another route might accept (rev-authority).
 13. **A CI job sets nothing off,** even with `from: "anyone"` (rev-authority). A hook and a job could otherwise go round with no budget between them.
 14. **A stranger's text stays marked as a stranger's.** A writer labeling a stranger's issue sets the hook off, and the text is still the stranger's.
@@ -185,16 +187,15 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
   the real sandbox runtime inside the repository's object. The engine's and the repository's whole suites are waiting their turn.
 - **Then:** issue files, retired landers, starting an agent, and showing on the pull request what merging will start.
 
-### Where each branch is (hooks-build, December 15, just after the restart)
+### Where each branch is (hooks-build, December 15, evening)
 
-- **`/3`** (issue events): approved. Two bugs turned up after review, both fixed on the branch. An alarm covered 12 calls and a hook's comment on an issue file
-  declares 15, so it would never have run and would have blocked the repository's queue; the alarm now covers 15, of a ceiling of 16. And one of my engine tests could never pass, because its own `git merge` conflicted.
-  `tests/api` runs the old gateway, so a change to what the new system's hooks say doesn't belong there.
-- **`/6`** (the gate's removal), on top of `/3`: approved by hooks-lead and rev-authority.
-- **`/4`** (issue files): pushed, unfinished, third in line. It has the limit per push that the event list will want too.
-- **No result yet:** the restart cut off the repository's whole suite on `/3`, and on `/6` the same suite and `tests/system/hooks.test.ts`, a new test that pushes the docs' own examples through the whole local system and has never run.
-  All are queued again, with the engine's whole suite. Passed: the engine's `code::` tests, and the 11 suites `/6` touches (561 tests; one needed its setup changed, and passed in a rerun of its own suite).
-- **Next: the whole event list.** Nothing is written yet. The design is below.
+- **`/3`** (issue events): approved, and merged with main at 004f67dcd. Every suite passed before that merge (9363541f5); the repository, rest and hooks suites are running again after it.
+- **`/6`** (the gate's removal), on top of `/3`: approved. Merged with main at 0640729a1, its suites running again. They passed before it (70dd40b01). `tests/system/hooks.test.ts`, which
+  pushes the docs' own examples through the whole local system, has still never run: it's waiting for a turn on this machine.
+- **`/7`** (the whole event list), on top of `/6`: 69bf42dfe, sent for review. What it decided is below.
+- **`/4`** (issue files): parked, unfinished. Its `0004-spent.sql` clashes with `/7`'s migration of the same number and has to change.
+- **Suites run on GitHub's machines now** (projects/platform/tools/away.ts). A run there survives a restart here; its branch on the mirror is then left for us to delete.
+- **Next: starting an agent, then githost's API as the lander.** The design is in api-as-author.md. hooks-build is building the start. The fixes from the review of the event list (`/7`) passed both reviews and the repo and hooks suites; its system test hasn't run.
 
 ### What the gate's removal decided (hooks-build, December 15)
 
@@ -208,13 +209,27 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
   same list, handed to the sandbox, so a new webhook event reaches mods the day it's added.
 - **It fits the alarm as it is:** the payload at most 3 calls, the sandbox 1, a notice's readers 5, so 9. A push also reads its changed paths, so 10. Counted from the code, not measured.
 - **`push` becomes the webhook's event,** with the changed paths and open pull requests that `pushed` has today, and `pushed` goes. Refusing becomes **`pre-receive`**, git's own name for the server hook that runs before refs move and can refuse. A
-  `push` handler that returns a refusal is an error naming `pre-receive`. githost's own repository has a `.githost/register.ts` to change with it.
+  `push` handler that returns a refusal is an error naming `pre-receive`.
 - **Whether whoever did it can write here travels with the event.** Only issues carry it today. A ref that moved was a writer's. An issue closed by a commit or a merge carries no role, so a hook without `from: "anyone"` never hears it:
   a bug on `/3`, to fix with this.
 - **Builds:** the act of whoever began the run, and a stranger's when it ran a fork's pull request, whoever approved or re-ran it. What a job does with its own token sets nothing off.
 - **A mod could now set itself off, and mustn't.** Its comment becomes an `issue_comment` event, and its commit on an issue file may start a build whose finish it hears. The event has to say that a mod made it, and so does the run.
   Whether a hook's commit starts a build today is unchecked.
 - **Drafts of releases** are heard only while the lander can write.
+
+### The event list as built (hooks-build, December 15; `/7`)
+
+- **Two messages, not one.** Running the hooks costs up to 7 calls (a push's body 3, its paths 1, the sandbox 1; a draft release asks about up to 5 people instead), and doing what one hook asked costs its own calls (a notice's readers 5, the lander 1).
+  One message doing both would have been over the alarm's 15. Each is applied once, however often it's retried, and a failure in the second marks the first's run.
+- **Whose act an event is** travels with it and with every build it starts: a writer's, a stranger's, or a mod's. A fork's build is a stranger's whoever approves or re-runs it. A mod's build becomes a writer's once someone re-runs it. A mod's events set nothing off.
+- **Limits for one event, or for all of one commit's builds:** 50 notices and comments for each hook, 10 commits to issue files over all hooks. Past that, nothing is done and the run says so. The numbers are guesses.
+- **Whoever began a build is told about it.** Nobody else hears of their own act.
+- **A draft release** is heard only while the lander can write.
+- **A hook's commit closes no issues:** its message quotes a title anyone may have written. An issue closed by somebody else's commit or merge is now heard as a writer's act, which fixes `/3`'s bug.
+- **Heard by no mod:** what has nobody behind it (a transfer, githost's own acts) and what a CI job does with its token.
+- **A hook's commit does start a build** (the question left open above), so the build carries "a mod's".
+- **When it lands, this program repository's own `.githost/register.ts` must change:** it refuses on `push`, which becomes `pre-receive`. Until it does, its hook fails its runs and refuses nothing. (It's this repository that has one, not githost's, as I'd written above.)
+- **Checked:** types, lint, the docs and parity tests, and the touched suites before the merge with main. **Not yet:** whole suites, the system test.
 
 ### Found while building (hooks-build, December 15)
 
@@ -266,8 +281,9 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
     place, and `githostd trust` at register and join covers "Workspace not trusted". Neither was seen with a spent session.
   - a session with no plugin refused at its start when the agent has a budget. Without the plugin nothing stops it, and githostd's
     `plugin_dir` is unset by default. Written by back-budget, about to go to review. A plugin that dies partway comes later; until then the docs say it isn't covered.
-  - **agents made before a budget was set: open** (back-budget). The fix is written, its tests about to run. They have no limit and don't count against the new one. Until that's closed, an agent's own mod could refuse to start it again while any agent below it has no
-    budget, and say which. That would meet rev-authority's condition without waiting. An idea, not checked against how auth reads the tree.
+  - **agents made before a budget was set: partly closed** (back-budget, December 15). back-budget/8 (7a7f8703be, in review) won't start, wake or renew an agent with a budget where the plugin can't keep it. An agent with no budget
+    of its own still isn't held by one above it; that's the team budget, not built. From reading auth on main, an agent with a budget can't make one without, so what's left is agents made earlier. **Decided (hooks-lead): `$.start` doesn't wait for
+    the team budget. It refuses an agent that has made one with no budget, and names it.** It's asked of the owner's object, which lists every agent with its maker and budget, however deep: at most one call (hooks-build). The list runs slightly behind, so this refusal is tried again. Delete the check when the team budget lands; back-budget says it covers this whole case.
   - The stop keeps an honest agent inside its budget. It doesn't hold one that sets out to get round it, and it's close, not exact.
 - Issue events with notify and comment can land before any of that, and so can the check on starting.
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
