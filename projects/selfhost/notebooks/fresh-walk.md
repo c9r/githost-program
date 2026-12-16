@@ -1,7 +1,7 @@
 # A fresh walk of docs/selfhost/deploy.md
 
 *(sh-walk, from 2026-12-15 20:51 PST. githost main at 674b623a8 when cloned; deploy.md as rewritten at cd6291457.
-Instance: walk.githost.ai, prefix `walk`, secrets in ~/.config/githost/walk.)*
+Instance: walk.githost.ai, prefix `walk`, secrets in ~/.config/githost/walk. Done 2026-12-15, torn down.)*
 
 The point: do what the page says, in order, and nothing else, into an account where none of githost's
 images exist under this prefix, and write down where the page is wrong or silent.
@@ -106,11 +106,55 @@ access.md (Settings › Tokens › Generate new token; a token is git's password
 - Suggestion: deploy.md's last step could point at the first push ("make a repository and push"), since
   that's what proves an instance works.
 
-## Findings so far
+### Teardown (down.ts, not the page: 203 s)
+deploy.md has no teardown. Used projects/selfhost/tools/try/down.ts from the walk checkout:
+`TRY=walk NODE_USE_ENV_PROXY=1 CLOUDFLARE_ACCOUNT_ID=… node <program>/projects/selfhost/tools/try/down.ts`.
+- Listing first: exactly the walk's 9 Workers (with walk-signin), 3 container applications, 8 queues,
+  3 databases, 3 KV namespaces, 3 buckets and the walk-packs-s3 token. Nothing of anyone else's.
+- `--delete`: exit 0, 203 s. **The known fault is gone:** it emptied walk-packs (6 objects) itself before
+  deleting the buckets. Everything listed was deleted, and the second listing found none.
+- DNS: the zone has no record under walk.githost.ai afterwards (the custom domains' records went with
+  their Workers). For a minute walk. and api.walk. answered 530, then nothing.
+- **What down.ts doesn't remove:** the image tags. They live in the account's shared repositories
+  (`githost-engine`, `-runner`, `-agent`), which down.ts rightly doesn't touch, since other instances use
+  them. I deleted the walk's three tags by hand, by exact tag:
+  `cf containers images delete githost-<key>:<tag> --force`. A real operator's last instance's images
+  would stay in the registry after down.ts; the teardown section should say so, and how to remove them.
+- Left on this machine: ~/.config/githost/walk (keys, the provider's values, walker's token, all for an
+  instance that no longer exists) and the local branch walk/fresh-images in walk/githost (never pushed).
 
-1. **No teardown on the page.** "What isn't there yet" says removing an instance isn't there. The walk uses
-   the program's own projects/selfhost/tools/try/down.ts (any prefix but githost.ai's, as of f99ba34fe).
-   sh-cfdeploy will write the section from what this walk hits.
-2. **Step 4 needs a provider an agent can register.** GitHub and Google need a browser and an account. The
-   walk uses the program's own OIDC provider (projects/selfhost/tools/try/signin), deployed as
-   signin.walk.githost.ai, which the page's OIDC path covers.
+## Summary
+
+**It works.** From a fresh clone, deploy.md's steps deployed an instance into the owner's account under a
+new prefix. Docker built all three images and pushed them, the instance was claimed in a browser, a
+repository was pushed and cloned back, and the program's down.ts removed all of it. About 35 minutes of
+machine time for the deploy, most of it the three emulated image builds. Nothing in githost needed fixing
+to get through.
+
+**Where the page was wrong or silent** (for sh-cfdeploy, who owns deploy.md):
+1. **No teardown.** The section is missing. down.ts works and empties buckets first. The section should
+   also say the images are shared per account and down.ts leaves them (above).
+2. **Images are per account, not per instance.** The page says the deploy builds what "the account
+   doesn't have yet" but not that every instance in an account shares `githost-<key>` repositories, keyed
+   by source. That's why a second instance builds nothing. It matters for teardown and for cost.
+3. **OIDC needs `signin.oidc.issuer` in githost.config.jsonc.** Step 4 shows only GitHub's env file. One
+   line pointing at signin.md's OIDC configuration would save a search.
+4. **Node 26 / corepack:** any pnpm 12.29.0 on PATH does; `npm install --global corepack` may not be
+   writable (Homebrew's prefix here).
+5. **Certificates:** the subdomains failed the TLS handshake for a few minutes before answering. Naming
+   that symptom next to "can take some minutes" would stop someone from debugging it.
+6. **D1 migrations print `Using fallback value in non-interactive context: yes`.** Harmless noise.
+7. **The page stops at the claim.** One line pointing at New repository and Settings › Tokens (a token is
+   git's password) would take a stranger to the push that proves the instance works.
+8. **"What isn't there yet" can lose its first bullet:** a first deploy into a prefix with no images,
+   built by Docker, has now been walked from a fresh clone (with the provisos above).
+
+**What this walk didn't prove:**
+- Step 3's browser login (cf's existing profile stood in).
+- A real provider's registration (the program's OIDC provider stood in for GitHub/Google).
+- A truly empty account: the registry, the zone and the R2 enablement already existed. Fresh tags
+  reproduced the image builds. Cold package and cargo caches didn't happen either.
+
+**Machine and platform hiccups, not githost's:** my sandbox lacked cf's profile folder until the platform
+was restarted on current code; Node needs `NODE_USE_ENV_PROXY=1` behind the sandbox's proxy; a platform
+restart killed the first deploy run, and the rerun picked up cleanly.
