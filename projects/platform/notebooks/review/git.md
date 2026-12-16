@@ -18,6 +18,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 - **plat-d1 export-hold (57da0e113): passes.** A snapshot is held 30 minutes past its last read
   (manifest, page or keys; objects read the manifest first), and expire re-queues at a later hold.
   To check: whether reclaim's grace before deleting unpinned packs outlasts one long object download.
+  It doesn't (plat-d1): COLLECT_GRACE_MS counts from when a pack became garbage, so a long-pinned
+  one can go at the unpin. Recommended the server half too: a drop arms collection at now + grace;
+  backup.ts checks lengths and reads the manifest every 10 minutes.
 - **plat-git cover-follow, the wire half (postFetch's wait branch, `coverFollowed`): passes, one
   question** (2026-12-16 23:15). The stream line comes first, so progress is band 2 inside the
   section; the pack line precedes the bytes; any follow error, `ownPrefix`'s included, reaches git
