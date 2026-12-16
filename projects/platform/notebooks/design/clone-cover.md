@@ -88,11 +88,19 @@ waits with progress, and the Worker makes a fixed number of calls however long i
   2. zero or more `{progress: "…"}`, one every 5 s while it waits. For example: "githost: building a pack
      for this clone (61 packs, 1.2 GB): 3 min"; with the job's counters once §2 has them. And "waiting for
      the repository's pack job" when the cover's slot is held;
-  3. one final line: `{concat: {grant, scope, packs, objects}}`, or `{error: "…"}` for a failed build.
-- The Worker sends git the negotiation and the `packfile` section at once (after the NAK in v0). It relays
-  each progress line on band 2, as `renderFetch` does, then makes the one concat call and pipes it as band
-  1. Calls per request: D1, RepoDomain (held open while it waits), EngineService concat = **3, fixed**,
-  however long the wait.
+  3. one final line: `{concat: {grant, scope, packs, objects, bytes}}`, or `{error: "…"}` for a failed
+     build. `bytes` is the concatenated pack's length, 12 + Σ(each pack's size − 32) + 20, from the pack
+     rows (and the cover's row).
+- **RepoService** (not the git Worker, which has no EngineService binding: plat-d1) reads that line
+  stream:
+  - it passes `{stream}` and `{progress}` on as they come;
+  - on `{concat}` it makes the one concat call, then writes `{pack, bytes}` and the pack.
+- The git Worker's `renderFetch` already relays `stream`, `progress` and `pack`: the negotiation and
+  `packfile` section at once (after the NAK in v0), progress on band 2, the pack on band 1. It counts the
+  pack against `bytes` and sends band 3 for a stream cut short or an upstream read that fails, never a
+  clean end (plat-d1's pack-cut check; `bytes` is optional there, so the two land in either order).
+- Calls, all fixed however long the wait: RepoService makes 3 (D1, RepoDomain held open while it waits,
+  EngineService concat), and the git Worker makes 1 (RepoService).
 - A fetch that needs no wait gets the same stream with line 3 straight after line 1. One format.
 - In the Repo DO, the request handler takes a waiter on the cover job: an in-memory resolver the swap
   resolves after its transaction commits, plus a 5 s interval that writes the progress line.
@@ -119,7 +127,8 @@ waits with progress, and the Worker makes a fixed number of calls however long i
 
 | Request | Calls | Grows with |
 | --- | --- | --- |
-| git Worker → RepoService fetch | D1 1, RepoDomain 1, concat 1 | nothing |
+| git Worker fetch | RepoService 1 | nothing |
+| RepoService fetch | D1 1, RepoDomain 1, concat 1 | nothing |
 | concat | ≤ 8 R2 gets (MAX_CONCAT) | nothing |
 | cover start | roots put 1, job start 1 | nothing (the roots go in an object) |
 | cover poll/swap | as the other jobs | nothing |
