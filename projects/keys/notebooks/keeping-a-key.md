@@ -14,8 +14,9 @@
 | An agent's session asks for its keys across repositories (`GET /api/runner/keys`, no repo; 10 calls at most) | githost main, 20bf08e6f | reviewed, landed |
 | CI jobs: `PUT`/`DELETE /jobs/<jobId>` from Repo's pump, the engine's `job-key` question | githost main, c7b904b70 | reviewed, landed |
 | The audit log outlives a purge: copies to the owner's Tenant, `audit-not-sent`, `cause` | githost main, 7b71d0608 | reviewed, landed |
+| The API by name for programs (`/api/repos/{o}/{r}/keys/{name}`, `/agents/{login}`); a value sealed as gh seals one; a token its person made signed in may give keys (`madeSignedIn` on the claim) | githost main, 759ca163c | reviewed, landed |
 
-**To pick up from here** (*2026-12-15, night*): /11 landed. plat-actors wires the pump to jobs
+**To pick up from here** (*2026-12-15, night*): /11 and /12 (the API) landed; keys-door saves the first real key with OWNER_TOKEN once githost.ai runs main. plat-actors wires the pump to jobs
 (startJob, endJob, `everyKey`). Then: the record of use (who used a key and when), an agent asking for a key it lacks,
 transfers that remove keys unless sent along, one person's keys and uses, and agent_keys ordered by when each was given
 (rev-authority's note; a migration on the home). lead has dropped holds and switches: land when green.
@@ -146,6 +147,24 @@ Every change to a key, or to who may use it, writes an entry in the same transac
 - **A purge** (`DELETE /`) deletes every key and use under the purge's act, so each has its entry, then answers 409
   `audit-not-sent` until every copy has arrived; Repo's purge asks again every 5 seconds. A repeat deletes nothing and
   writes nothing. Only then is the object emptied, its alarm too.
+
+## Who may give a key, by API (/12)
+
+keys-lead decided programs need an API, since nobody in the program can sign in as a person to save the first real key.
+rev-authority's rule, in their words: a person chose to make a token that may set secrets, and answers for where they put
+it. So save, change and give take a user principal that is either signed in, or on a token whose claim carries
+`madeSignedIn`. auth sets that only when the token's madeBy is its own account and madeWith is "signed-in". A full
+token counts (rev-authority withdrew the exclusion: a full token can already do worse). An agent's token, one an admin
+made, a connector's, never. auth already makes a person's own tokens only signed in, so "made with a token" can't
+arise for a person. "session" isn't accepted: a person never holds a runner session.
+
+- A value may come sealed to the repository's CI public key. Repo opens it (ci-secrets-ops `openSecretPut`), and only
+  the plain value goes on to the keys object. Bad seal: 422, never echoed or kept.
+- By name, Repo finds the number in the list (which carries `version` now) and calls the number routes. Numbers
+  aren't reused, so a race lands on 404.
+- Deploy: auth mints the new claim field in the same release its readers learn it, so for a few minutes of a deploy
+  such tokens get 503 from Workers not yet updated. Accepted: no users, and no switch.
+- Not done: GitHub's `PUT actions/secrets` saving a key for known names. product-head said no: a secret stays a secret.
 
 ## Names a key may not have
 
