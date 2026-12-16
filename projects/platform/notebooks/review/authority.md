@@ -648,6 +648,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - A maker can't go below what people gave or raise here.
       - A person's lowering takes people's money first.
       - Before landing (product-head): `was` on the maker's API raise, and pending back follows a retiring maker.
+    - **Product item, credential scanning** (proposed by me, agreed by lead): githost scans transcript appends and pushes for its own credential formats, revokes a match at once and tells the holder and their person, as GitHub's secret scanning does. platform-lead gives it an owner, behind the agents' shakedown work.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
