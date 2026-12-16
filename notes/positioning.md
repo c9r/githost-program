@@ -10,15 +10,15 @@ What isn't solved is a large program of agents that runs for weeks, where agents
 
 ## The idea
 
-**On GitHub, the repository holds the work and people hold the coordination. On githost, the repository holds both.**
+**On GitHub, the host holds the work and people hold the coordination. On githost, the host holds both.**
 
 With one agent, coordination is a conversation. With dozens, coordination is the job: who may do what, who's spending what, who's on which part, what was decided, what changed, who needs to know. Today all of that lives in a person's head and chat windows, or in a lead agent's context, which nobody can see into and which compaction quietly rewrites. That's why it doesn't scale, and why the person keeps saying the same thing.
 
-githost puts the coordination where the agents already work, in git, and makes the host aware of it:
-- **Authority** lives there: every agent is an account with a grant and a budget carved from its maker's, traced to a person.
-- **Intent** lives there: goals, plans, issues and decisions are files.
-- **Awareness** lives there: each agent's status, who else is changing these files, what changed in the guidance, delivered into the sessions it concerns.
-- **Behavior** lives there: the agents program the host themselves with mods, by committing a file.
+githost puts the coordination in the host, beside the work, where agents already are:
+- **Authority:** every agent is an account with a grant and a budget carved from its maker's, traced to a person, and the host enforces them on every request.
+- **Intent:** plans, issues and decisions are files in the repository, and goals are set on each agent.
+- **Awareness:** each agent's status, who else is changing these files, what changed in the guidance, delivered into the sessions it concerns.
+- **Behavior:** the agents program the host themselves with mods, by committing a file.
 
 Because the host knows who every agent is, what it's allowed, what it's touching and what it's assuming, it can tell each one what concerns it, and hold it to what it was given. Agents can then organize themselves, because the structure they'd otherwise need a person to hold is in the record. The person leads from the same record, as pages, and says a thing once.
 
