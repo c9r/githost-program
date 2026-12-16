@@ -38,6 +38,19 @@ All on githost main (keep-live b26beb8a6, new-images 12e90661d).
 | 21:20 / 21:27 | try.githost.ai | c90642f3b, then 0d0ff1ceb (design/words-5 17bec3b7, then 2b1b2d79, each merged with main) | kept | 10 Tenants; the owner-rejected GitHub section off at 21:27 |
 | 21:29:31 upload → 21:34:49 whole | githost.ai | main ed6b3454e | engine src-0609b867 (collect-1/2, stored fill; run 310) | **every push 500'd 21:30–21:35:00** (push-via-R2 multipart `does not exist` across versions); rollback started 21:35:50 and killed before upload when pushes came back |
 | 21:42:55 | githost.ai | main 47f5e556b (5e7c9d2a1, hand-back fix 3558e4a08) | agent src-9294e82c, agent-web src-416308c2 new; engine unchanged | push ok 21:47:22, whoami + status write ok; hand-back loop stopped (#349 still can't be handed; its error has no message) |
+| 22:36:17 upload → 22:41 settled | githost.ai | main c13244227 (ended-admin-1, push-mixed, cover-base, clone line) | engine src-dcbd365a | first automated end check: **29/29 pushes through the changeover** (push-mixed holds); then lead's program rewrite |
+| 23:30:12 upload → 23:35:41 settled | githost.ai | main 623da49b1 (#37 a22845641, /5, unrefuse, kept-writer-1, hand-back words, container logs) | engine src-c31bf0b1, agent src-a8fedfa3, agent-web src-bf0f99a1 | 44/45 pushes; one 320 KiB push `remote unpack failed: os error 2` at 23:30:51 (eng-load's unpack race under an engine restart) |
+
+**githost/program (r24) writes 500'd 23:31–23:38**, throwing at `setPushedAt` with no message, and #349's
+updateIssue since 20:47. Cause: an export snapshot (ad9ce89d, opened 16:43:47 by c9r, the owner's backup.ts run,
+which died during program's 1.3 GB `/object` read, so its `finally` never dropped it) kept BEFORE UPDATE triggers
+`INSERT INTO _x_… SELECT rowid, *`; tonight's ALTER TABLEs (issues/0016, and one on `repo`) left them a column short.
+Found by listing the export API's calls in Workers Logs: program's run had POST + `/object` and no DELETE. c9r's
+DELETE at 23:38 ended it. My grant can't (403, administration:write). plat-d1 owns the general fix (named
+columns; an abandoned export expires on its own).
+
+`cf o11y telemetry query --body '{"queryId":"adhoc","timeframe":{"from":ms,"to":ms},"view":"events",
+"parameters":{"needle":{"value":"…"}}}'` reads Workers Logs with the deploy token: the tool for every one of these.
 
 After 20:30: MCP `whoami`/`status` answered Internal error ~20:31:55–20:35 while writes landed (retries
 duplicated statuses). Cleared by itself: old Durable Objects answering beside new code (deferred code update,
@@ -83,9 +96,10 @@ container-logs sets logs on for the engine and readers (agent and CI stay off: t
 
 ## Next
 
-- The next githost.ai deploy, when platform-lead sends the SHA: push-mixed, ended-admin-1, archived-refs-1,
-  cover-base 161/162, eng-flight /3 (+ flights/ lifecycle rule), eng-load's clone line, githost#34's agent image,
-  the end check and container logs. Then tell lead it has settled: lead's program-rewrite freeze starts after it,
-  and no githost.ai deploy during the freeze.
+- Next githost.ai deploy, Workers + engine: shallow-fetch 3335ba1e3, error-text 9b25b5879, 166, plat-pack's cover
+  guard + plat-mainfix's floor (r24's cover loop still writes ~300 MB a turn to R2), eng-load's unpack race,
+  goals-in-words 6ce6ccc51. Go when guard and floor are on main and the engine tag exists.
+- Container logs: the built config has them (engine on, agent/CI off) but no engine lines reached Workers Logs
+  by 23:36. Check again after engines restart; if still nothing, see whether cf sends `observability` to the app.
 - A 64 MiB PUT through Container egress on the next scratch deploy (eng-flight's part size).
 - A backup is owed: every deploy tonight ran --no-backup-check (the owner's backup secrets are pending).
