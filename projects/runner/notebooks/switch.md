@@ -60,9 +60,10 @@ renew of everyone, one project at a time, with each project lead writing its sta
 
 Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
 
-1. **githost.ai on today's main** (selfhost: sh-cfdeploy). Blocked on plat-actors' RunnerDomain fix (the engine keeps a refusing
-   stub one release). Then a deploy whenever main has a fix the shakedown needs, several overnight. Carries: the wake memory and
-   transcript fix, the role guide fix, the door's count, minutes, places, image with Rust, pnpm, gh and Chrome, the kit.
+1. **Done: githost.ai on today's main** (sh-cfdeploy). ea216f9a6 at 23:00, then main f6c92b84d at 07:28 UTC on 2026-12-16, with the size
+   per agent, Rust and pnpm in the image, and the front page. Places: githost 120, c9r 50 (agent-programs). Deploys continue as main
+   gets fixes. Seen on run.githost.ai: wakes keep memory and transcript, a standard-4 container builds githost (runner-box), starts
+   beyond the places wait rather than fail, and the engine's count is the spend (runner-hosted).
 2. **githost's suites in githost.ai's CI** (platform: plat-md), so an agent in a container tests and lands without this machine.
    Rust tests pass in a CI container on try; push trigger, concurrency and the 1.98.1 pin ready. Left, all needing jobs-apart
    live (the same deploy as 1): bubblewrap in the job's container for test:system, test:system's memory and time on its instance
@@ -74,6 +75,14 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    full suites come with 2 (no away.ts, so no GitHub credential; lead). hooks-build finishes here first, then restarts there.
    hooks-lead would miss the program's log most (the supervisor-log row), but says transcripts and its own messages are enough to start.
    If hooks truly needs away.ts before 2: runner-cloud's call, with agent-programs saving the gh login as a key under keys-lead's door limits (lead).
+   **How a move goes** (lead, 2026-12-16): the lead writes its status; agent-programs starts its githost identity on githost.ai with
+   c9r's token from runner-cloud's call, with budget_usd = what it has left here; once runner-cloud sees it working, lead stops its
+   session here, its workers write status and stop, their budget goes to the lead on githost, and the lead re-makes those it needs
+   as its own (start_agent with a grant). reassign (runner-tree) would keep workers' identities once deployed.
+   **State, 08:00 UTC:** hooks-lead's start (session 6d9a1fd6, 07:34) hung in githostd: harness.rs run() waits on `claude --bg`'s
+   pipes with no limit after it exits, and something it started holds them. Claude Code ran, but the start never acked and stays
+   "starting". runner-reliable fixes it (pipes read for 3 s at most; a log line at each step), runner-hosted reproduces the shape on
+   run, and a start that never acks gets a limit and an ended_why (runner-hosted). hooks-lead carries on here until the fix is on githost.ai.
    Next after hooks: **product** (offered; its workers' workerd suites need milestone 2 or the bigger containers). product's checks
    also need Chrome and WebKit in the container, standing in for `$PROGRAM_BROWSER`/`$PROGRAM_WEBKIT` (product-head, back-word). Its
    tools are in the record now (projects/product/tools/astrocheck.ts). back-word's beat-2 fixtures go to trial/beat-2 before it's renewed. **design** needs
