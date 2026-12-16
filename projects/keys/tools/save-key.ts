@@ -1,7 +1,8 @@
 // Save a real key on a githost repository, and give one agent its use, without the key's value ever being printed,
 // written or passed on a command line (keys-door, 2026-12-16; keys-lead's constraints).
 //
-//   node save-key.ts --repo <owner/name> --name <NAME> --agent <login> --owner-env <file> <source>
+//   node save-key.ts --api <https://api.host> --repo <owner/name> --name <NAME> --agent <login>
+//     --hosts <h1,h2> --how <bearer,basic> --owner-env <file>:<VAR> <source>
 //
 // <source> is where the value comes from, read in this process only:
 //   --from-env <file>:<VAR>   a line VAR=value in a mode-600 file (try.githost.ai's get.ts writes one)
@@ -9,7 +10,9 @@
 //                             `cf accounts tokens create` (needs CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_AUTH_PROFILE and
 //                             CF_PERMISSION_GROUP in the environment): one read permission, a day's expiry
 //
-// --owner-env names the file holding OWNER_TOKEN, the githost.ai credential the save is made with. Every answer is
+// --hosts and --how say where it may go (any call): each host, with an authorization header in each form named.
+// --owner-env names the file and variable holding the token the save is made with: a person's own, made while signed
+// in, with secrets:write on the repository (keys-store's rule). Every answer is
 // printed as its status and, at most, its body with both values replaced, so a service echoing either shows nothing.
 //
 // The route is keys-store's, shaped like GitHub's Actions secrets: PUT /api/repos/{owner}/{repo}/keys/{name}, then the
@@ -17,7 +20,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 
-const API = process.env.GITHOST_API ?? "https://api.githost.ai";
 
 function arg(name: string): string | undefined {
   const at = process.argv.indexOf(name);
@@ -76,9 +78,18 @@ function fromCloudflare(): { value: string; id: string } {
   return { value, id };
 }
 
-/** What the save sends: the value, and where it may go (left to githost's known services where it knows one). */
+/** What the save sends: the value, and where it may go (keys-store's KeyPlace shape; no calls: any call). */
 function saveBody(value: string): unknown {
-  return { value };
+  return {
+    value,
+    where: {
+      hosts: need("--hosts").split(","),
+      headers: need("--how")
+        .split(",")
+        .map((how) => ({ header: "authorization", how })),
+    },
+    about: "Test key (keys-door): delete after the test",
+  };
 }
 const usePath = (repo: string, name: string, agent: string): string =>
   `/api/repos/${repo}/keys/${encodeURIComponent(name)}/agents/${encodeURIComponent(agent)}`;
@@ -91,7 +102,7 @@ async function call(
   hidden: readonly string[],
   body?: unknown,
 ): Promise<boolean> {
-  const r = await fetch(API + path, {
+  const r = await fetch(need("--api") + path, {
     method,
     headers: {
       authorization: "Bearer " + token,
@@ -109,7 +120,8 @@ async function call(
 const repo = need("--repo");
 const name = need("--name");
 const agent = need("--agent");
-const owner = fromEnvFile(need("--owner-env"), "OWNER_TOKEN");
+const ownerAt = need("--owner-env").lastIndexOf(":");
+const owner = fromEnvFile(need("--owner-env").slice(0, ownerAt), need("--owner-env").slice(ownerAt + 1));
 const fromEnv = arg("--from-env");
 const made = fromEnv !== undefined
   ? (() => {
@@ -125,5 +137,5 @@ if (made.id !== undefined) console.log(`Cloudflare token made: id ${made.id} (de
 const hidden = [made.value, owner];
 const saved = await call("PUT", `/api/repos/${repo}/keys/${encodeURIComponent(name)}`, owner, hidden, saveBody(made.value));
 if (!saved) process.exit(1);
-const given = await call("PUT", usePath(repo, name, agent), owner, hidden, {});
+const given = await call("PUT", usePath(repo, name, agent), owner, hidden, { until: null });
 process.exit(given ? 0 : 1);
