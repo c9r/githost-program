@@ -25,10 +25,11 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 | **Setup** | What's put on a runner before the work starts | "Environment" |
 | **Mod** | A small piece of code githost runs itself when something happens. It needs no runner | |
 
+- **"Runs on githost" only beside a choice of machines.** Alone, it can be heard as the account and the work being here. In a sentence: "on one of githost's machines" (brand-lead).
 - **"Where does it run?" is the only question a person has to answer,** and the answer is githost or a name. Nobody meets the word "runner" until they add a machine of their own (lead asked whether they should). Then it's in Settings › Runners, with the meaning GitHub and GitLab already gave it.
 - **In the API,** where one word has to cover both: `kind: "hosted"` and `"self-hosted"`. Today there's only `"local"`.
 - **A mod decides and a workflow does.** A mod reacts in a moment, and starts an agent when there's real work. If it needs a machine, it isn't a mod.
-- **"CI" goes,** as the owner suggested, except where someone looks for it: docs search, and the page for people coming from GitHub. The docs page and the tab become **Workflows**. An "action" is a step somebody packaged, so "Actions" was never the right name for the page. Links that say `/actions` keep working, because GitHub's do. "500 CI minutes" becomes "500 workflow minutes".
+- **"CI" goes,** as the owner suggested, except where someone looks for it: docs search, and the page for people coming from GitHub. The docs page and the tab become **Workflows**. An "action" is a step somebody packaged, so "Actions" was never the right name for the page. Links that say `/actions` keep working, because GitHub's do. The plan's "500 CI minutes" waits until somebody decides whether a session uses them too. If it does, it's "500 minutes on githost's machines" (brand-lead, design-head).
 - **"Environment" keeps GitHub's meaning:** production, staging, who approves. Claude Code and Codex use it for a saved setup. We can't have both.
 - **"Container" and "sandbox"** stay in the pages about security and how githost is built.
 
@@ -43,7 +44,7 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 - **A workflow gets it by asking: `runs-on: githost`.** `ubuntu-latest` stays as close to GitHub's machine as we can make it, with no setup of ours. An ordinary workflow has to run unchanged, and a hidden script would change what its result means.
 - **On a machine of yours, githost doesn't run it.** You prepare your own computer, and a script that runs as root there would be a surprise.
 - **No key is ever handed to it,** because whatever it leaves on the disk is saved. It can use a key the way an agent does, by the door ([secrets.md](../secrets.md)).
-- **A disk saved from a branch is used only by that branch.** Otherwise a pull request could leave something behind for `main`. Ones saved from `main` can be used by all.
+- **A disk saved from a branch is used only by that branch.** Otherwise a pull request could leave something behind for `main`. Ones saved from `main` can be used by all. A fork's pull request may start from one and never saves one (plat-actors).
 - **If the script fails,** the session starts anyway and the agent is told, with the end of the log. It can fix the script. A job that asked for it fails.
 
 ## What others do
