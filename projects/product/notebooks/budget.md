@@ -77,11 +77,23 @@ still hold.
   - Auth's Account reads never refused a retired account. The 404 came from the fronts' login lookup
     (`agentsByLogins` defaulting to live).
   - back-page builds the page (proposal/back-page/14) on this, and lands after it.
+- **The ledger's arithmetic: githost#13** (`proposal/prod-budget/8`), approved by product-head and held
+  with main.
+  - auth's `GET /budget` gives each row that isn't a spend `before`, the state after the row older
+    than it. For a spend this would be wrong: a spender's run is one row moved to the top, so the row
+    under it isn't the one before it.
+  - A set reads "Lowered to $X by Y" or "Raised to $X by Y", with what it moved in the amount column.
+  - A child's return says what the child spent of what it was given.
+  - A `returned` row's amount is now what came back to this agent, `min(gave, headroom)`. Before, it
+    was the child's whole headroom, which overstated it when others had funded the child too.
+  - The agent page's Budget card follows the money rule.
+  - The parity anchors in tests/parity move with budget-ops.ts lines. gaps.test.ts catches that, so
+    re-point them in any change that moves those lines.
 - **Next, in order** (product-head, 14:4xZ, at full pace):
-  1. Land #12 when landings resume. 
-  2. Returns arithmetic and "Lowered to $X by Y" on the ledger.
-  3. Spend by what it bought.
-  4. #2 once agent-admin-1 lands.
+  1. Land #12, then #13, when landings resume. 
+  2. Spend by what it bought (being mapped, 15:3xZ). picture.md's "What it bought" is the brief: told
+     by the issue, not the commit; "not said" where nobody said; undone work stays in the count.
+  3. #2 once agent-admin-1 lands.
   - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
     $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
     as githostd's state reporting.
