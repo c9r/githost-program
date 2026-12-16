@@ -20,14 +20,19 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   fails 18, the same 18 as main. `test:system`
   fails 7 names, all on main's list. One of them, the subrequest bound, doesn't say which route here: check it on
   the merged branch, since main's failure (`POST /git/refs`) could hide one of ours.
-- **Nothing of ours has run as a whole on Cloudflare yet.** runner-reliable is measuring bare containers there.
+- **The first agent started in a container on run.githost.ai** (sh-cfdeploy, stand-in Claude, 2026-12-15 evening): up
+  in 20 s, slept after two idle minutes, stopped when asked, its folder saved and restored. **It did no work:**
+  githostd took MCP for `<githost>/mcp`, but a deployed githost serves it on a host of its own, so the plugin
+  couldn't read the budget and let nothing through. Fixed on `runner-cloud/mcp-address`, being tested; it needs api
+  and the agent image deployed. Still to see there: real work, five minutes alive, the budget stopping a session.
 
 **Before the owner's token is set on `run-engine`** (rev-authority's order)
 1. The joined branch deployed to run.githost.ai (sh-cfdeploy), with the stand-in Claude (runner-reliable).
 2. One agent run through, stopped once, and its container seen alive well past five minutes.
 3. `CLAUDE_API` back to Anthropic's, read from the live Worker; the stand-in Worker deleted.
-4. agent-programs sets `CLAUDE_TOKEN`. No agent handles it. One agent, no right to make others, a private
-   throwaway repository, `AGENT_MAX_MINUTES=120`.
+4. agent-programs sets `CLAUDE_TOKEN`. No agent handles it. One agent with a $5 budget, in a private throwaway
+   repository, `AGENT_MAX_MINUTES=30`, a task that needs no helpers, somebody watching. (rev-authority: nothing
+   can stop an agent making others, but they'd share its budget. If anything looks wrong, remove the token.)
 
 **Who's on what:** runner-hosted, the engine's side and the first run. runner-reliable, what interrupts a session
 and what it costs (`notebooks/reliability.md`). sh-cfdeploy, run.githost.ai. keys-lead takes the door over once
