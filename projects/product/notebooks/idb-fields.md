@@ -257,3 +257,30 @@ Other rules that came with the ruling:
 for c9r is `notebooks/issues-import/mapping-draft.md`. The dry run's earlier report had mapped
 twins by name, which is now ruled out; it's corrected, and the report has a twin section (156
 lines, comments included).
+
+## Piece 5: the import route, first landing (githost/idb-fields, 2026-12-16, late)
+
+Branch `proposal/idb-fields/8` on githost (ecbff2835), sent to rev-auth and projects-ux for review
+before landing.
+- `POST /api/v3/repos/:o/:r/issues/import {path}` → Repo `POST /issues/import`. Only a repository
+  admin may call it.
+- The importer sends nothing but the path. The Repo reads the front matter now, the text at the
+  adding commit, the comment files and the record's front-matter history, and credits each part by
+  its commit (`issues-import.ts` `creditor`).
+- **Credit:** a real account only where the commit's noreply id equals its verified pusher; anything
+  else is ghost, with the identity kept in `issue_import_credits`.
+- **Idempotent:** a re-import answers 200 and writes nothing.
+- **Bounds:** Repo 6, REST 3. Past 100 commits or comments, 413.
+- An imported path keeps its `issue_numbers` row as kind 'issue', so the record never renumbers it.
+
+**Still to build:**
+- others' later text → their comments, and rewrites → versions: one bounded call per commit
+- `imported_from` in the API and timeline
+- an audit entry per run
+- resolver steps 2 (owner mapping) and 3 (placeholders)
+
+The driver will be the dry-run tool grown a `--write` mode that calls the route once per file,
+parents first.
+
+A test I couldn't run: the route itself against the live engine's `history` on a folder path (for
+comments). The unit test fakes it. *Assumption:* the engine's history takes a directory path.
