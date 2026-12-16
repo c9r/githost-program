@@ -16,7 +16,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   the owner's year-long setup-token on gh-engine for the githost org (CLAUDE_TOKEN_ACCOUNT=4). Known fault:
   mcp.githost.ai/mcp redirects to githost.ai/mcp and clients drop Authorization. Agents are being pointed at
   githost.ai/mcp; plat-record's fix (serve both, no redirect) goes out first when it lands.
-- **run.githost.ai** ran the first real agent on Cloudflare (2026-12-16 03:35 UTC, 26208f3cc): running in 11 s, pushed
+- **run.githost.ai** runs ea216f9a6 (2026-12-16 22:48 local; the plan check's first use passed), sign-up open.
+  It ran the first real agent on Cloudflare (2026-12-16 03:35 UTC, 26208f3cc): running in 11 s, pushed
   a word-count CLI with 8 passing tests 32 s later, told its person over MCP, $0.30. A stop stuck at `stopping`
   (fixed on main, not on 26208f3cc).
 - **try.githost.ai** runs 8eed808db.
@@ -44,9 +45,10 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 4. **A whole restore,** then the dogfood goes (step 17).
 5. **Someone else's install works** (sh-walk, 2026-12-16, notebooks/fresh-walk.md): a fresh clone, following only
    docs/selfhost/deploy.md, deployed walk.githost.ai with Docker building all three images, was claimed in a browser,
-   served a push and a clone, and was torn down by down.ts (which now empties buckets). No code fix needed. Not
-   exercised: the browser `cf` login and a real GitHub/Google provider. sh-cfdeploy is folding the walk's doc notes into
-   deploy.md: a teardown section, that images are shared per account, and where the OIDC config goes.
+   served a push and a clone, and was torn down. Removal is now one command, `pnpm selfhost --remove --confirm <prefix>`
+   (1f1996572; proven on rmt.githost.ai), and deploy.md says so. No code fix needed. Not
+   exercised: the browser `cf` login and a real GitHub/Google provider. The walk's doc notes landed at 258fbaa33.
+   `pnpm selfhost --plan` now stops before any upload that would drop a Durable Object class still bound (cc67690a8).
 
 ## Known and open
 - A clone can carry commits that no ref reaches any more (plat-pack/134). Docs shouldn't promise that
