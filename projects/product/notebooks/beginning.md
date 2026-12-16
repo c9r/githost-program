@@ -22,6 +22,12 @@ What follows jumps from one sentence to a charter. "Is any of it wrong?" catches
   Step 3 below is then short: the lead reads it and says what it still takes to be a guess.
 - **The box on githost is the second way in,** for someone who has done their thinking, with or without an AI, and pastes or writes it. It should take a page as happily as a sentence. If all it gets is a spark, the page
   can say that talking it over with Claude first makes a better start, and let her go on anyway.
+- **From the box to a chat and back** (the owner's idea, through lead). She types her spark on githost and gets a chat that's already briefed. She talks it through there, and the charter comes back.
+  - **What always works:** a brief she can copy into whatever she talks to, and a box that takes the charter back as a page of text. That isn't tied to Claude.
+  - **What's nicer where it works:** a button that opens Claude with the brief filled in, for her to send. Anthropic documents that for the desktop app (lead had it read; nobody has tried a link). On the web and on a phone it isn't documented.
+  - **What's nicest:** with githost connected, Claude brings the charter back itself. She has to connect it in Claude; no link was found that does.
+  - The brief is the same text that githost's tools would give Claude, so back-decided's trial is what writes it.
+- **"Talk it through" beside a hard question** could be the same thing later. A link carries what's in it into browser history and somebody else's product, so it should hold a link to the question and not the words of a private repository.
 - **After that the dialogue doesn't stop, it slows down.** The lead asks, she answers when she likes, and what she corrects reaches the work. That part is what we're building now.
 - **What githost can add to the chat** is what its tools tell Claude when she says she wants something made: how to have that conversation, and what a charter needs from it. What helps is the next trial.
 

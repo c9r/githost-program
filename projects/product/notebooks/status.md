@@ -112,12 +112,16 @@ The Agents page and Where the work stands show the agent's status and the issue 
 the nearest thing to a goal, for the repository and not for an agent.
 
 **What I'd do:**
-- **Say the goal only when it adds something.** Most of the time the agent is on what it was asked, and "On Warm the tile cache" says both. So a row shows the goal in two cases:
-  - **They've come apart:** "You asked for Cutover runbook", above a status that's on something else. It isn't a warning. The agent may be right, and it's where a person would look.
-  - **The goal is newer than the status:** "Goal changed 10 minutes ago. Hasn't said anything since."
+- **On your own agents the goal is always the row's heading,** with who set it and when, and the agent's newest words under it (design-head; projects/design/picture/pages/goals.html on project/design). I'd have shown it only when the
+  two had come apart. design-head's reason beats mine: then githost decides when that is, and a line that only appears when something looks off sounds like blame.
+  - **When the goal is newer,** the agent's words say "20 minutes ago, before you changed this".
+  - **When the agent is on something else,** nothing is marked. Both are there to read.
+  - **In an organization's list** the agent's name leads, and its goal is on its page.
+- **Only the agents that answer to you directly.** What a lead asked of its own is on the lead's page. As drawn, a row is about 320 pixels tall on a phone, so ten take about four screens, and most people will have one or a few.
+- **A long goal shows its first sentence.** The goals drawn are about ten words. Ours in this program run from 60 words to over 100, so as a heading each would fill a phone.
 - **The agent's own page shows the two as one history:** what it was asked and what it said, in order.
 - **A goal has the same shape as a status:** a sentence, and the issue when there is one. Today it's an issue with a message beside it. Every goal in this program is a sentence, and few name an issue.
 - **A goal is replaced more often than it's finished.** So nothing on a page calls one done unless the agent said so and the person agreed, and an old goal reads as "until December 14", not as unfinished.
 - **A guess is where the two meet:** it's the agent filling in what the goal didn't say. So answering a guess often means the goal could have said it. I wouldn't change the goal by itself when somebody answers. The answer is kept beside it already.
 
-**What it rests on:** that an agent's status names the issue it's on often enough to compare. Where it names none, only the second case works. And nobody has tried whether "You asked for" reads as blame.
+**What it rests on:** nobody has tried it with real goals, or with ten agents.
