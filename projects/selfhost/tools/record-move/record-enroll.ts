@@ -12,7 +12,7 @@
 // `githost.env` (no secret: the three addresses and the login, for the harness's MCP and plugin):
 //   GITHOST_URL=https://githost.ai           git, on the apex: <GITHOST_URL>/githost/program.git
 //   GITHOST_API_URL=https://api.githost.ai   the GitHub-style REST API
-//   GITHOST_MCP_URL=https://mcp.githost.ai/mcp
+//   GITHOST_MCP_URL=https://githost.ai/mcp
 //   GITHOST_LOGIN=githost/<name>
 //
 // --into DIR: write <name>/DIR instead of <name>/.githost (DIR is .githost-something). For the move,
@@ -43,7 +43,7 @@ import { mcpCall } from "./mcp.ts";
 const ORG = "githost";
 const HOST = (process.env.GITHOST_AI_URL ?? "https://githost.ai").replace(/\/+$/, "");
 const API = (process.env.GITHOST_AI_API_URL ?? HOST.replace("://", "://api.")).replace(/\/+$/, "");
-const MCP = process.env.GITHOST_AI_MCP_URL ?? `${HOST.replace("://", "://mcp.")}/mcp`;
+const MCP = process.env.GITHOST_AI_MCP_URL ?? `${HOST}/mcp`;
 const RECORD = process.env.RECORD_REPO ?? `${ORG}/program`;
 const ENROLL_FILE = enrollFile(API);
 /**
