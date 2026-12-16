@@ -33,7 +33,10 @@ Send each main SHA to lead, and to whoever is named below. Delete the proposal b
    rev-auth passed it at 64e2bb5de and wants the main SHA. Tests: git-fetch.test.ts,
    ci-dispatch.test.ts, contract.test.ts, and `cargo test a_lent_pack` in crates/engine. Other branches
    fix the same ci-dispatch test: keep whichever version lands first, plus this branch's two
-   personSeal lines. plat-pack has branches on git-fetch.ts, git-sql.ts and git-routes.ts.
+   personSeal lines. plat-pack's 156 rewrites `selectAdvertised` with numbered parameters, each value
+   bound once (?1 the repository, MAX_PREFIXES 49), so a fetch stays within a Durable Object's 100 SQL
+   variables. Bind the `forks` flag once as a numbered parameter too. Their cover-base changes
+   `CoverOps.ask` to return `{jobId, waits}`.
 5. **commit-turns-1** (#20): commits to one branch take turns in the Domain (commits-ops.ts
    inTurn), so eight at once to different files all land. Test: commits.test.ts "lands every one
    of many commits…". Comment on #20 once it's on main.
