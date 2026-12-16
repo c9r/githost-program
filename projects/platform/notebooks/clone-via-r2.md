@@ -61,7 +61,7 @@ A DO stub call from RepoService may count as one more invocation in the chain. I
 
 - **Part 0 is small: 1 MiB.** The first pack byte reaches git once 1 MiB is built and stored, not a 40 MiB part. Before that, git has the head and keepalives.
 - **The rest:** P − 1 = 31 parts of `max(8 MiB, ceil((estimate − 1 MiB) ÷ 31))`. The estimate is the flight's `Plan.bytes`, which plat-d1's plan already sends.
-- **A pack bigger than its estimate:** once the planned parts are used, the part size doubles for each further part. That's a few more parts in the worst case, not an unbounded number: an estimate 16× low adds 4 parts. Part count is capped at **P_MAX = 40**, and the 40th part takes the rest, however large. A larger last part is fine; rev-eng's point is the count, and the count is fixed. The table above already counts P_MAX.
+- **A pack bigger than its estimate:** once the planned parts are used, the part size doubles for each further part. That's a few more parts in the worst case, not an unbounded number: an estimate 16× low adds 4 parts. Part count is capped at **P_MAX = 40**, and **every part at 64 MiB**, the engine's gateway `PART` (see Settled, 1). So a followed pack is at most 2.5 GiB. The table above already counts P_MAX.
 - **A pack smaller than part 0:** the commonest case, an agent's fetch with haves. The follow's first event carries its bytes **inline** (≤ 1 MiB) when the build ended within part 0, so a small fetch costs 2 calls and no R2 at all. The DO carries those bytes, but only in an event the Worker can have again by reopening: it writes them to git only once the event is whole, and the engine keeps them until the flight lingers out.
 
 ## Keys, grants and I3 (rev-eng 3)
@@ -87,6 +87,31 @@ eng-flight and platform-lead agree, and so do I. A build that isn't shared (have
 
 - **The container stopping mid-build:** the parts already stored stay. The next wait finds the flight unknown and no `done` part, and ends with the band-3 error, as today. `/busy` and stale-idle make that rare. Resuming from the stored parts is possible later (a new build's bytes are the same only if the pack is deterministic, which gix's isn't promised to be), but it isn't in scope.
 - **The Worker itself:** a Worker in flight keeps its version across a deploy (documented), and nothing else holds the response.
+
+## Settled with rev-eng (2026-12-16)
+
+rev-eng agreed with the revised design and asked for five things before building. Here is how each is settled.
+
+1. **Part size has a ceiling: 64 MiB,** the engine's gateway `PART` (main.rs, "Most bytes one request to the gateway carries"). A Worker request body has its own cap. So a followed pack is at most **P_MAX × 64 MiB = 2.5 GiB**.
+   - **At the head:** an estimate past that refuses with git's ERR, "githost: this repository's pack is larger than githost can send in one clone (2.5 GiB); …".
+   - **At the 40th part:** if the pack outgrows the limit anyway, the engine writes the failed marker with that reason, and the Worker ends with band 3 and the same words.
+   - The program's repository is 1.3 GB today. **The lever is P_MAX:** each part is one R2 GET, so 100 parts (6.4 GiB) is still a fixed 116 subrequests. Raise it when a repository needs it; the design doesn't change.
+2. **Nothing reaches git while the head waits for admission.** flight::begin can hold the head for up to WAIT_CAP = 120 s, and in v2 nothing, not even band 2, may come before the `packfile` section.
+   - **The Worker returns its Response at once:** 200, `application/x-git-upload-pack-result`, with a body that stays empty until the head arrives. So no edge timeout waits on response headers.
+   - **A refusal after that** (busy, too large, the gate) is git's `ERR` pkt-line in the body, which v2 allows before any section. The internal statuses that drive reader spill and last-choice routing (503 `reader-busy`, 507) are RepoService's and the Worker's own, and don't change.
+   - **Unchecked:** whether anything at the edge closes a response body idle for 120 s. That can't be seen locally. runner-cloud's proof should hold a head for 110 s on githost.ai, and a vitest test holds one 110 s in fake time.
+3. **The Worker streams each part, never buffers it.**
+   - It checks a part's length from the GET's `size` before relaying it, and counts relayed bytes against that size as it goes.
+   - It **prefetches** part n+1: the GET starts as soon as the follow says n+1 is stored, while n relays. The unread body waits under backpressure, so the memory is two streams, not two parts.
+4. **FOLLOW_CAP counts from the head's answer,** not from the request's start, so the gate's wait doesn't eat into it. rev-eng's cold whole clone of program was 426 s before stored-fill. With stored-fill, the fill is about 6 s. Re-measure after the deploy that carries stored-fill, before choosing to keep 10 min.
+5. **Who shares a flight:** only a request whose bytes depend on nothing but (repository, view packs, wants, the byte-changing capabilities). Each of these takes a unique id and is followed by its one request alone:
+   - a judged grant (path-restricted, pathgrant.rs);
+   - a borrowed grant (a fork reading its network's packs under another repository's grant);
+   - a fetch with haves;
+   - a shallow or deepen request;
+   - a filter.
+
+   These are eng-flight's rules already. A shared flight's bytes are read under another request's grant, so I3 holds only if every joiner could have built the same bytes itself. **Reader egress PUT** checks the key's shape, not just the prefix: `flights/<grant's repo>/<hash>/<n>`, with `<hash>` 64 hex characters, and `<n>` either an integer below P_MAX or `failed`.
 
 ## Assumptions not checked
 
