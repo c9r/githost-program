@@ -147,7 +147,9 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      is eng-flight's in-process gate, not the reader DO's memory, which a deploy resets while builds go on;
      (2) I3: a reader reads only through a View of the grant's keys (153's lesson, now across tenants); (3) the
      no-`.idx` fallback is a fill and goes under the gate. Also: the cap counts from the grant's exp, and route
-     an oversized build to the writer, not refuse it.
+     an oversized build to the writer, not refuse it. **All taken at 9de703caf; agreed from my side (§3–§5).**
+     rev-wire still has §2 and §6. Read step 3's code when it comes: the gate survives a DO reset, I3's
+     forgotten-key test.
    - **Queued for reading: engine-reads.md (eng-load, after the fill steps).** Reads served apart from the
      repository's writer: a pool of read-only engines reading stored indexes and packs by range. What I'll hold
      it to:
