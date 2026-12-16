@@ -205,9 +205,8 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
 **State, 2026-12-15 evening, before the restart (port-backup-auth).** Everything is pushed; nothing is half landed.
 
 1. *The engine's job:* `proposal/port-backup-auth/reaches` at 5b2280215 (9e7d6d81d, which was tested, and a clippy nit), with all five of rev-engine's findings
-   fixed. On GitHub (run 49694986920) the engine Worker's suite and repo's job tests passed; **look up there how
-   the whole `cargo test -p githost-engine` went**. Clippy fails on main's own main.rs test as well.
-   Then: send the SHA back to rev-engine, who asked to see findings 1 and 2 again. Land only after that
+   fixed. On GitHub (run 49694986920) all of the engine's Rust tests, its Worker's suite and repo's job tests passed at
+   9e7d6d81d. Clippy fails on main's own main.rs test. Sent back to rev-engine for a second look. Land only after that
    review *and* runner-cloud's word that its containers are in (shared files in apps/engine; needs an image).
    plat-pack builds its step 3 on `reaches::reached`: tell it if that changes.
 2. *The removal in Repo:* `proposal/port-backup-auth/removal`, stacked on an earlier commit of the above, with main
