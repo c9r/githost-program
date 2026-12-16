@@ -125,17 +125,43 @@ An agent limited to its own branches can't ask a question, or comment on an issu
 
 *The steps and what should appear are back-budget's, who built it. back-budget saw it with the real Claude Code and a stand-in model, using `claude -p`. Nobody has run these steps with a real model.*
 
-It spends about $3 of real usage on the Claude account that's signed in. Run it on a local githost, at main dc06fd07e or later; the start above doesn't need that version. It only works for a session githost's runner starts, not one you start yourself.
+*Steps rewritten by githost-docs, 2026-12-15, so the run also tests the page a stranger would follow: "Set up a computer to run agents" in githost's docs/using/agents.md. **Hold it until lead says:** whether githostd brings the plugin itself is being settled, and that changes step 4. I haven't run these, and they come from githostd's code and two earlier real runs.*
 
-1. Do steps 1 and 2 above, but make the agent with the API, so that it has a budget. `$MINE` is your own full-access token (locally, the one in `.start-demo/seed.json`). Give it Write on the repository as before.
+It spends about $3 of real usage on the Claude account that's signed in. Run it on a local githost, at main df1ecc9ad or later. It only works for a session githost's runner starts, not one you start yourself. You need Rust and `jq`.
+
+**First, read the page and follow it. The list below is the same steps with the local names filled in.** If the two differ, or the page leaves you guessing, write that down: it's half of what the run is for.
+
+1. **A githost, and a repository.** Start "The local run" above, then do step 1 of the start: `shop-api`, with its plan pushed. In the githost clone:
+   ```sh
+   GITHOST=http://127.0.0.1:8787
+   MINE=$(jq -r .token .start-demo/seed.json)      # ines's own full-access token
+   ```
+2. **An agent with a $3 budget, and Write on the repository.**
    ```sh
    curl -H "Authorization: Bearer $MINE" $GITHOST/api/v3/user/agents -d '{"name": "spender",
      "grant": {"permissions": {"contents": "write", "issues": "write", "pull_requests": "write",
      "metadata": "read"}, "repositories": ["ines/shop-api"], "budget_usd": 3}}'
+   curl -X PUT -H "Authorization: Bearer $MINE" \
+     $GITHOST/api/v3/repos/ines/shop-api/collaborators/ines%2Fspender -d '{"permission": "push"}'
    ```
-2. `GITHOST_TOKEN=$MINE githostd register --host $GITHOST --name this-machine`
-3. In `~/.githostd/config.json`, set `plugin_dir` to the full path of `plugins/githost` in your githost clone. **Without it nothing stops.** Then `githostd run`.
-4. On the agent's page, **Start a session**, with: "Start one helper to read every file in this repository and summarize each. Do the same yourself, one file at a time. Keep going if you're told the budget is low."
+3. **Build githostd, register the computer, and join it.** A home of its own keeps it away from any `~/.githostd` already there.
+   ```sh
+   cargo build --release --locked -p githostd
+   export GITHOSTD_HOME=$PWD/.start-githostd
+   ```
+   In the browser: **Settings › Runners › New runner**, named `this-machine`, 1 session at once. Copy the credential, then:
+   ```sh
+   target/release/githostd join --host $GITHOST    # paste the credential
+   ```
+   It should print "joined as runner this-machine". It adds one folder to the trusted ones in Claude Code's `.claude.json`, and leaves a copy of that file as it was beside it.
+4. **Set the plugin and the permission mode, then start it.**
+   ```sh
+   jq --arg p "$PWD/plugins/githost" '.plugin_dir = $p | .permission_mode = "auto"' \
+     $GITHOSTD_HOME/config.json > $GITHOSTD_HOME/new.json && mv $GITHOSTD_HOME/new.json $GITHOSTD_HOME/config.json
+   target/release/githostd run
+   ```
+   Without `plugin_dir`, nothing stops.
+5. **Start the agent.** On the agent's page, **Start a session**, with the goal left empty or any issue in `ines/shop-api`, and these words: "Clone ines/shop-api if it isn't here. Start one helper to read every file in this repository and summarize each. Do the same yourself, one file at a time. Keep going if you're told the budget is low."
 
 **You should see,** in its session:
 - "githost budget: about $… of your $3.00 is left, a few more steps. Helpers have been stopped to keep it for you."
@@ -145,6 +171,8 @@ It spends about $3 of real usage on the Claude account that's signed in. Run it 
 The agent's page should show about $3 of $3, a little over or under. Then add $2 on that page: within about a minute it should go on from where it was, without anyone writing to it. If the helper is refused straight away, start again with $5.
 
 **Watch what it spends, and stop it by hand at $6.** An earlier version let a $3 agent reach $58.
+
+**Afterwards:** retire the agent on its page, stop `githostd run` with Ctrl-C, then delete `.start-githostd`, `.start-state` and `.start-demo`.
 
 ## A third run: a comment that lands while she's working
 
