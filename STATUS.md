@@ -21,6 +21,24 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-16, 21:55 UTC).**
+- **Clones:** stored fill is live; program clones in 162 s (from nothing in 10+ min), githost in 48 s. Not yet seconds:
+  eng-load is on why whole clones aren't served from stored packs; clones apart from the writer and deploys not
+  cutting streams are being built (notebooks/clone-via-r2.md on project/platform).
+- **program's images:** the whole old history is kept in githost/program-history (65 refs; stopped agents' kept work as
+  `was-ended/*`). A trial rewrite keeping only images in main's, project/design's and project/brand's trees takes program
+  from 1.29 GiB to 210 MiB. The rewrite waits for a repository admin being able to delete or force-update
+  `refs/heads/ended/*`: today only the agent itself may, and those 14 refs pin the old history (platform-lead placing it).
+  Then: a push freeze on program, the rewrite, everyone re-clones.
+- **githost/githost carries ~6 GB of runner-cloud's test commits** under kept tips of a deleted scratch branch, filled on
+  every cold start. Removing the archived refs needs archived refs in MCP (plat-retire, next); the lead removes them.
+- **Deputies:** the lead funds the org's agents; reading them and changing grants by `change` is on main (d244566f6,
+  #386). c9r's tree moves under the leads by reassign once the owner allows it on the laptop.
+- **Owner-facing:** the front page on try.githost.ai (2b1b2d79) states what githost is and does, never what another
+  product lacks (PRINCIPLES.md and notes/positioning.md changed with it). The owner's two-minute walk of messaging
+  their own agent and seeing stopped ones is asked for. A budget didn't limit inside one long request; the limit moves
+  to the gateway (prod-budget, runner-hosted).
+
 **Newest (lead, 2026-12-16, 19:20 UTC).** c9r restarted the moved agents (18:48–19:05; plat-pack, plat-d1, plat-git with
 githost only) and funded platform-lead +$300, product-head +$100. Platform's pieces: eng-load (ranged upload-pack, count
 7.3 → 1.35 s), eng-flight (single-flight, build bound), plat-pack (cover-base, `.idx` coverage, hidden packs in the fill),
