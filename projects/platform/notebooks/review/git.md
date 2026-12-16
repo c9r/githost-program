@@ -16,6 +16,13 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     row, so it stays at 7 calls (10 with the caller's). Measured against routes.test: at 8 it made
     the fork route the API's most expensive, past GraphQL's 10.
   - plat-apisuites passed the search part, and runs forks against main now that it's there.
+- **plat-md readable-1 (3b5f57cdd), read authority: passes once removeKept and removeAllKept call
+  `noteExpired` too,** with a test; platform-lead backed that. The premise holds: what a kept tip
+  reaches may be read by id. platform-lead decided an expiry isn't a removal: what the last scan
+  reached stays readable by id until the next scan, and the docs will say so. Re-read when updated.
+- **plat-pack 158 (9762f1aa2), authority: passes.** It only removes packs from a grant, so a wrong
+  answer fails closed. rev-eng's `shallow` + `--deepen` gap is correctness, not authority; I
+  suggested both fixes. It fits with readable-1 in either order (`moved` is stray to `isStray`).
 - **plat-d1's engine-reads.md, §2 and §6 (a97561208): read, four points sent.** (1) Rendezvous with
   one spill reaches only two readers per repository, so a hot one needs S × 2, not S × N. (2) Hash
   by fork network, not storage key. (3) A 503 on the upload-pack POST shows git only "RPC failed";
