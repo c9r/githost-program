@@ -69,10 +69,22 @@ already holds (and staged pushes, which a fetch can only see once listed, and li
 The reader gets everything from RepoDomain's plan, which RepoDomain reads from its own SQL (refs, the pack
 list). It never calls EngineDomain. That holds as long as:
 
-- **(I1) Every listed pack has its `.pack` and its `.idx` in R2 before it's listed.** Receive uploads the pack
-  before RepoDomain's `/git/receive/commit` lists it; jobs (repack, rewrite, cover, rest) store before the swap.
-  cover-base already stores a v2 `.idx` beside the base. eng-load confirms every writer path stores the `.idx`;
-  any that doesn't is fixed at the writer, never filled at the reader (that fill is the cold cost we're removing).
+- **(I1) Every listed pack has its `.pack` and its `.idx` in R2 before it's listed.** The `.pack` half holds:
+  receive stores it before answering `stored: true`, and RepoDomain lists it only after (eng-load, main.rs
+  ~2367). **The `.idx` half doesn't, today** (eng-load, 2026-12-16): `ranged::store_index` is best effort (a
+  failed put is logged and the push succeeds, main.rs ~2093), and packs from before indexes were stored have
+  none. So:
+  - **Writers make it true going forward:** a failed index put is retried, then fails the push or the job, so
+    nothing is listed without its `.idx`. (Engine change; eng-load's or plat-pack's.)
+  - **Old packs are backfilled** by plat-pack's backfill (a `.pack` with no `.idx` beside it gets one, by a
+    writer job).
+  - **Until both are done, a reader keeps `ranged::open`'s fallback for that one pack:** it downloads and indexes
+    it whole, locally, and *doesn't* store the index (a reader never writes). It logs
+    `reader: no idx: <key>` so the backfill's progress is visible and the fallback's use goes to zero. Answering
+    "go to the writer" instead would put that fetch back on the cold path we're removing.
+- **Nothing else from the writer** (eng-load): no loose objects, no commit-graph. Packs staged by the writer's
+  receives and a fork's links into its owner's cache are writer-local shortcuts; a reader reads the same keys
+  from R2, a fork's owner's with the grant.
 - **(I2) A listed key never changes content.** Keys are named once and never reused (packstore.ts), so a
   reader's cached range of key K is good for as long as K exists.
 
@@ -106,10 +118,20 @@ arrive resolved, and the engine's own check is "in the listed packs".
 
 - **Keyed by rendezvous hash of the storage key** over N readers (above). Not by account (one busy account
   would own a reader), not random (no cache reuse, no single-flight), not per repository (that's today).
-- **Admission, in the reader DO:** a count of builds in flight, at most S, held in memory. The DO is single
-  threaded, so the count is exact; it's reset when the DO restarts, which is also when its Container's builds
-  die. S = floor(the instance's memory / eng-load's per-build bound). Beyond S: a short queue (Q, say 2·S)
-  that waits for a slot with a deadline of 20 s, then `503`. The spill (step 2) is only for a full queue.
+- **What a reader keeps** (eng-load): indexes on disk under `data/<repo>/indexes`, about 28 B an object plus
+  fanout (program's ~125k objects: a few MB), swept after 24 h unused; reach sets; and one process-wide
+  in-memory cache, 64 MiB of 64 KiB blocks plus 64 MiB of decoded objects. Any reader is correct for any
+  repository; keying by repository saves a cold reader one parallel round of index gets and keeps the block
+  cache warm for repeated small fetches. That's the reason for the hash, and nothing depends on it.
+- **Admission by memory, not by a slot count**, in the reader DO, held in memory. A build's cost depends on the
+  repository: eng-flight's bound is 100 MiB + 400 B × objects per build, plus 128 MiB shared once per instance
+  (eng-load will replace it with the ranged path's measured peak). The plan already knows the listed packs'
+  object counts (`objectsOf`), so the head carries `objects`, and the DO admits a build while the sum of
+  admitted estimates stays under the instance's memory less the shared 128 MiB and a margin. The DO is single
+  threaded, so the sum is exact; it's reset when the DO restarts, which is also when its Container's builds die.
+  Beyond it: a short queue that waits for room with a 20 s deadline, then `503`. The spill (step 2) is only for
+  a full queue. A build larger than a whole empty reader is refused with the reason (it's a whole clone, which
+  is cover-base's), never admitted to be OOM-killed.
 - **N:** configured, not computed. Start with N = 4 on githost.ai: today one repository (program) has had ~30
   concurrent clones, so S × N must cover a burst of that size spread over two choices. Measure: builds in
   flight, waits, spills, and the `.idx` range hit rate per reader, logged per request; raise N when spills
@@ -168,8 +190,11 @@ Jobs (repack, rewrite, covers) stay on the writer: they write, and one place ser
 
 ## What this rests on that I haven't checked
 
-- **Every writer path stores the `.idx` in R2 before listing (I1).** True for receive and cover-base by their
-  notes; not checked for repack, rewrite, import and fork adoption. eng-load to confirm.
+- **I1's `.idx` half is not true yet** (eng-load). The reader's local fallback covers it until the writers'
+  strict put and plat-pack's backfill land. Repack, rewrite, import and fork adoption: whether each stores the
+  `.idx` at all is still to check, with the same fix if not.
+- **Memory per ranged fetch is not measured.** eng-load is measuring peak RSS; admission uses eng-flight's bound
+  until then.
 - **A Container's calls to EngineEgress are separate Worker invocations,** each with its own subrequest count,
   not charged to the DO request that's running the build. That's how a service entrypoint in `ctx.exports`
   behaves for outbound Container traffic as I understand it; to check in Cloudflare's current Containers docs
