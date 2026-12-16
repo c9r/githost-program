@@ -18,7 +18,7 @@ githost's, and the `durable_object` scheduling policy.*
 | githost's storage away as a session sleeps | Was: everything since the last save. Now nothing (Docker) | githost `runner-reliable/save` |
 | githost away while a session works (Docker) | 1 min: nothing. Longer than about 3 min 20 s: the turn died and the session looked asleep. Now 6 min costs nothing: it went on within 11 s | `runner-reliable/save`: Claude Code tries for about an hour |
 | Claude refusing for good (400) as it works (Docker) | The turn ends halfway, and it looked like any other sleep | githost is now told why. 401, 403, 429 and 503 are retried |
-| Everything in a container killed mid-turn on githost.ai (`kill -9 -1`, rr-kill1) | Home folder and conversation kept: the last line written 30 s before the kill was there. One tool call's result lost (it had run). But **githost didn't notice for 22 minutes**: "running" and nobody told, until a message's wake failed and it slept; the next message woke it, told it was cut | runner-hosted's `silent-container`: a githostd silent 20 min is ended and its session woken. Why the platform still said "running" is open (Workers Observability) |
+| Everything in a container killed mid-turn on githost.ai (`kill -9 -1`, rr-kill1) | Home folder and conversation kept: the last line written 30 s before the kill was there. One tool call's result lost (it had run). But **githost didn't notice for 22 minutes**: "running" and nobody told, until a message's wake failed and it slept; the next message woke it, told it was cut | runner-hosted's `silent-container` (live 21:34). Retested at 21:42: still asleep, "wake refused" at 22 min, and not woken until a message came. With runner-hosted. Why the platform still said "running" is open (Workers Observability) |
 | Cloudflare losing a container by itself | Not known yet. A fleet of 20 has been up since 2026-12-16 00:47 UTC, and 3 others longer: none lost by 02:11 UTC | `node fleet.ts` |
 
 ## Real agents on run.githost.ai (2026-12-16, from 03:42 UTC)
@@ -311,6 +311,15 @@ everything but tini, githostd (PID 2) included.
   because `-1` took its own processes in the VM. That needs Workers Observability (sh-cfdeploy or the owner). rr-kill1 is
   left asleep for that. To retest once it's deployed: the same probe should come back cut and woken in about 21 minutes with
   nobody writing. A kill of githostd alone (`sudo kill -9 $(pgrep -x githostd)`) would tell the two causes apart.
+
+**Retest with silent-container live (run 6, githost.ai at ed6b3454e, live 21:34:49).** The go-ahead was read at 21:41:28, the
+last line was `105 21:42:17`, and the kill came at about 21:42:30. **No message was sent afterwards.** At **22:04:48** githost set
+the session asleep, with `wake-refused: "its runner took it and never answered"`, the same words and the same 22 minutes as
+run 5. No container started. Only my message at about 22:05 brought one (22:05:37). That session was told it was cut, kept its
+home through n=105, lost the one result in flight, and saw no earlier wake. **So a killed session still isn't woken by
+itself: it ends asleep, "wake refused", and only its creator is told.** Something queued a wake at about 22:02, perhaps
+silent-container's cut, and it was "taken" with no container to run it. Or the 22 minutes is a lease or unheard timeout that
+has nothing to do with the fix. With runner-hosted (22:07).
 
 The kill took five tries, which is worth knowing for the next one. Under `sudo`, `kill` is procps-ng 4.0.4's
 `/usr/bin/kill`, and it refuses `-KILL -1` ("failed to parse argument") and `-s KILL -- -1` (it prints its usage). The
