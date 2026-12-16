@@ -98,7 +98,14 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - waits.ts without the gateway;
   - serve-system.ts's test receivers for apps/repo;
   - the nine gateway-only audits deleted.
-- A GitHub run of those parts at that SHA was started with away.ts. Its result goes here.
+- **GitHub run at that SHA:** [run 49856622234](https://github.com/c9r/githost/actions/runs/49856622234), with 3 machines, each failing. No machine is green. Every failure but the four called out below is a filed gap whose fix is waiting to land, or landed after the SHA:
+  - core/accounts/code/search/limits: 64 pass, 10 fail (#8, #9). Fixes waiting: rev-wire search-wire-1 (search Link and anonymous 404), port-backup-auth acceptance-events (repos lists, merge's one closed event), plat-mainfix's merge blockers.
+    - New, unsettled: read API, c1's `pushed_by` undefined.
+  - v3/acceptance/tokens/agents: every failure is #6, #7 or #11, with fixes waiting from plat-fetch orgs-rest-1, plat-git invites-1, plat-retire and projects-ux.
+  - ci: 27 pass, 15 fail. Most are #10 and #7, with fixes from plat-fetch ci-rest-1, plat-actors ci-rest-1 and ci-notify-1, and plat-md (on main at 26d10c451).
+    - The administrator-routes check gets 422 "credential: the raw…", which is the long-credential item on #10.
+    - **New on GitHub's Linux machine:** a real-runner job "ran unisolated", so the isolation check fails. Sent to runner-cloud.
+    - Unsettled: two checks crash on an undefined response, concurrency groups (`.map`) and GITHUB_TOKEN (`[0]`). Locally they passed, so look at what the Linux runner answered.
 - Lesson: land from a checkout with its own `pnpm install`. A node_modules symlinked from another clone breaks lint, because astro's types come out as any.
 
 **Landing 2: `proposal/plat-apisuites/3`, built off main after landing 1, in land.ts.**
