@@ -31,7 +31,9 @@ still hold.
     plugin's `$.fs` write under githostd's home.
   - A first run with a $5 budget passed without testing anything: near a small budget the plugin
     reports at almost every request, so nothing was left to lose. Use a large budget to test this.
-  - Up for review as githost/githost#3.
+  - **On githost main at bd93afb24** (githost#3, approved by product-head, landed with land.ts), not
+    deployed. After product-head's review, a note is on disk before anything it names is sent, so a
+    turn merged under an older id (more than a report's worth waiting) counts once.
   - In githost's own containers the engine counts every call at its door (UsageMetered), so nothing is
     lost there. This matters for people's own runners.
 - **Seeing a spent budget stop a session on githost.ai:** `budget-probe-1`, $0.60, made 08:36Z in a
