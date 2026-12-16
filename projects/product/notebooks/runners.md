@@ -81,6 +81,30 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 
 **The owner's impression is that others' cloud sessions are mostly one task each.** Nobody has checked. This doesn't rest on it: it follows from our agents sleeping and waking, whatever others do.
 
+## Where a new agent runs, and who decides
+
+*product-head, 2026-12-15, from questions the owner was thinking aloud about, through lead. lead split it in two: what the work needs, and what I allow. rev-authority hasn't judged it.*
+
+**Today nobody is asked.** Whoever may start an agent may name any of its owner's runners, and with none named githost picks the online one with the most room (docs/api/runners.md). So an agent in the cloud that may start others can start one on its person's laptop. A container is the agent's own and is thrown away. A laptop has somebody's files and logins on it. Someone who allows "start other agents" with containers in mind hasn't agreed to that.
+
+**What I allow: a computer of yours is given like a key.**
+- "May start other agents" comes with the places: **githost's machines, and each of your computers by name.** A computer is ticked only by a person, and never by default. Someone who has only a computer sees that one box, with why it's needed.
+- **It isn't passed on** unless that's allowed too, as with keys. So an agent started on your laptop can't fill it with others.
+- **Taking it back** is on the computer's own page, which lists the agents that may start others there. It holds for the next start; the ones running there are listed, to stop or leave.
+- You can always start an agent there yourself.
+
+**What the work needs: said in words, and githost picks** among the places allowed.
+- The computer reports its system and processor by itself: `macos`, `linux`, `arm64`. Its person adds others in their own words, such as `gpu` or `desktop`. githost can't check those, and the page says they're the person's.
+- **Its name is one more word,** so a particular machine can be asked for, and nothing else is needed for that.
+- **Nothing said means githost's machines,** where there are any. Today's pick, the one with the most room, would choose a laptop over the cloud.
+- **Nothing that fits is refused at once,** with what's missing: "This needs macos. ines-mac has it, and planner may not start agents there. ines can allow it." One that fits and is offline is waited for, and the answer says so, as today.
+
+**Workflows ask with the same words,** in `runs-on`: `[self-hosted, macos]` is how GitHub writes it. What a person allows there is a repository and not an agent, and never a fork's pull request.
+
+**Why words for the need and names for the permission:** a need is the same wherever it's met, so the work doesn't break when the laptop is replaced. A permission is about one machine with one person's things on it. "Any Mac" would cover the next one before anybody had thought about it.
+
+**Not settled:** what an agent can reach on a person's computer, which the page should say before the tick. githostd runs sessions there inside Claude Code's sandbox; how tight that is hasn't been looked at for this.
+
 ## What others do
 
 *Read for me by four subagents on December 15. I haven't read the pages myself. ~ marks what came from a summary of a page and not its text.*
