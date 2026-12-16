@@ -38,20 +38,29 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 - **Left out,** with design-head: "Into a job" (the API keeps only keys that go to an address), the column for use,
   and where an agent runs (a session has a machine, an agent doesn't).
 
-## Where this stands (2026-12-15, evening, before the restart)
+## Where this stands (2026-12-15, night)
 
-- `proposal/keys-web/1` is pushed, with the evening's main merged. keys-lead and rev-authority have been asked to read it,
-  and design-head has pictures (`keys-web/pictures` in this repository; delete it when they're done with).
-- **In a browser,** `projects/keys/pages-walk/run.ts` does every action and every refusal that can be caused, and
-  searches each answer for the made-up keys. All 8 walks (WebKit and Chrome, 1440 and 390, light and dark) came out
-  clean, and `keyboard.ts` saves, gives, takes away and removes without a mouse in both. That was the build before the
-  merge and the last fixes to words, so **walk it again on a fresh build before landing.** Nobody has searched the
-  Workers' logs for a key yet.
-- **Rebuilding web under a running server mixes old pages with new styles:** the pages kept their old words and ran 71-82 px
-  wide at 390. Restart the server; check that the width is right then.
-- **On GitHub,** the keys check passed on the afternoon's merge. Both suites fail tests that main fails too (6 web and 19
-  end-to-end then), so compare with main's list.
-- **Next:** the walk, the suites, the two readings, land. Then, on a second branch, known services and `agent-ended`.
+- `proposal/keys-web/1` @ 225d22a0e has been read: keys-lead found nothing to hold, rev-authority passed it once two
+  sentences were fixed (they are), design-head says it can land. **Before landing:** walk it on a fresh build
+  (`pages-walk/`), search the server's log for `made-up-key`, and compare both suites with main's.
+- **Then, on a second branch:** the Settings tab for anyone with a page in it (agreed with design-head and keys-lead),
+  known services with keys-store's few words for a long list of requests, and `agent-ended`.
+- **After landing:** a handful of fresh pictures go beside this notebook, and the branch `keys-web/pictures` goes.
+
+## What the words may promise
+
+- **A saved key is sealed to its addresses and headers,** so any change to them needs the key, taking one out included.
+  "It could do more than before" was false there. Allowing more requests needs it too, unless you saved it.
+- **"Never gets the key" holds only where the requests are named.** With any request allowed, whoever uses it may be able to
+  get the key, so the page says so to whoever is giving it. (rev-authority, both)
+- **Up to five requests are shown outright;** they're what someone checks before letting an agent use a key (keys-lead).
+
+## Open before the switch
+
+- A writer's way in: the Settings tab, above.
+- Whether a browser offers to keep the service's key as the person's githost password, and syncs it. The field is
+  `type="password"`, and a headless browser doesn't show the offer. Somebody has to try it in a real window.
+- "Who can tell this agent what to do". The key's page makes 10 of its 10 subrequests, so load it when it's pressed.
 
 ## Looking at them in a browser
 
