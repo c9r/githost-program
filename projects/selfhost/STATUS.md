@@ -7,6 +7,13 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **githost.ai runs main 623da49b1** (settled 23:35:41 UTC 2026-12-16; #37, /5, unrefuse; end check passed;
+  44 of 45 pushes through the changeover, the one failure an engine restart under a receive, with plat-git).
+- **Program's writes 500'd ~23:25–23:45:** `setPushedAt` on r24 threw with no message. The cause was a backup export of
+  program left open since 16:43 (agent-programs' first whole backup, stopped partway), closed by hand. A backup we
+  started blocked the record's writes seven hours later. Asked: an abandoned export closes itself (a lease that
+  expires without a client), with a test that kills a backup mid-export and then writes (sh-sysdog, port-backup-auth).
+  Also seen: r24's cover loop rebuilding ~300 MB every 20–40 s (plat-pack's guard, 51f535301).
 - **githost.ai runs main 47f5e556b** (settled 21:42:55 UTC 2026-12-16; prod-status/16 and the hand-back loop fix; engine
   unchanged, agent and agent-web images new). Checked by hand: a probe push and MCP whoami and a status write. Lead's
   freeze for the history pass starts after it. Still owed: githost.ai's first backup (the owner's BACKUP_R2_* secrets).
