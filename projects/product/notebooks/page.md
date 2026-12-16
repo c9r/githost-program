@@ -152,6 +152,16 @@ Everything githost needs is on main now: stop-mark-1 (`POST /api/v3/users/<agent
 - **Start it again** lifts the stop, which resumes its conversation.
 - **Calls:** the shell's 2, the agent, its stop and sessions, `stopLeft`, the repositories named, the agents it started. To count when built.
 
+### Built (back-page, 2026-12-16): proposal/back-page/8
+
+- **Stop is the agent's stop** (`SessionClient.stopAgent`), from the card on its page and its session's page, one press. The session-level Stop… confirm is gone: the agent stop ends the session too, and holds for an agent with no session.
+- **The panel's heading is the state:** "Asking ines-mac to stop." until the computer calls after the stop; "Stopping on ines-mac." once it has; "ines-mac hasn't answered yet." two minutes after its last call (or the stop); "Stopped." with no live session. The computer's last call is the runner's `lastUsedAt` from the owner's runner list, which the page already read.
+- **"What it hadn't pushed is saved"** only from the ended session's `kept` (a ref, result null), in a repository the reader reads; "See what it saved" opens that branch.
+- **Start it again** resumes the session the stop ended (`resume`, with that session's goal passed back, since auth's resume keeps no goal, and an optional first word); with none to resume it lifts the stop. Its confirm follows design's start-again drawing without keys (not on main yet).
+- **The agents it started** are those listed by `creator` whose session is live and not stopping; the read is shared with Revoke's (one call, 20 a page).
+- **Calls:** +1 on the overview (`stopLeft`, 404 when not stopped), +1 when stopped (the agents it started): ceiling 16 → 18. Measured 16 before, 17 after Stop on the seed.
+- **Not yet:** Stop them too (waits for tree stop), Cancel beside each CI run (the run's page has it), keys.
+
 ## The Agents page, first seen (2026-12-15)
 
 Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
