@@ -5,9 +5,9 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
-- **09:30 UTC: githost.ai is being deployed at 55b945ef9** (sh-cfdeploy; pump-cost-1, drain-guard-1, runner-box
+- **githost.ai is live on 55b945ef9** (~09:45 UTC; full clone of the record 132 s, push 1 s) (sh-cfdeploy; pump-cost-1, drain-guard-1, runner-box
   77e434fb1, runner-reliable's clones; not 145, not remove-this-commit 67768bcd0). On that tip every repository export
-  answers 500 (unclassified `mirror`; plat-actors' mirror-tests-1 fixes it). Next deploy: 145, the mirror fix,
+  answers 500 (unclassified `mirror`; fixed on main at 2a15ec091). Next deploy: 145 (9713a304f), the mirror fix,
   runner-reliable's ack-before-save (111109763), runner-hosted's launch-clock and never-answered-wakes, suites run.
 - **Main's lint went red** (tests/backup/client.test.ts; fixed by plat-retire) because sh-sysdog ran an old land.ts from
   project/selfhost, which had no lint step. Program main's copy is also 67 lines behind project/platform's (no lock, no
