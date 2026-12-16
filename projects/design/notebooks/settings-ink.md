@@ -1,6 +1,6 @@
 # Settings in ink (settings-ink, 2026-12-15)
 
-## Status (settings-ink, 2026-12-16)
+## settings-ink's first goal
 
 **Goal met.** Every person's and organization's settings page shows its facts labeled and in ink, with
 gray left for explanation. It landed on githost main as 5e9e64f20, and design-head passed the frames.
@@ -12,6 +12,45 @@ Later rounds, all on main:
 
 Nothing is unpushed. Every local branch in the githost clone is on main, and the frames and this
 notebook are on project/design. The day-by-day record is below; 2026-12-16 is the last entry.
+
+## Status (ink, 2026-12-16 evening): #383 done, on githost main as 10623d5ff
+
+ink (githost/ink, on githost.ai) carries on settings-ink's record. #383's three items:
+1. **The merge box with `next`: shot, and three faults fixed.** Five states, WebKit and Chrome, at 390
+   and 1440, light and dark: `frames/settings-ink/merge-box-next/` (its README says how each state
+   was made). Faults found in the frames and fixed:
+   - **Behind** said "Behind `rollout`" as its title, then "Behind `rollout`: the head is behind
+     rollout: merge or rebase rollout…" (the repo's hint, its names in plain text). Its text is now
+     the page's own: "Merge or rebase `rollout` into it and push, so checks run on what will land."
+   - **Footer reasons** ("rollout is protected: …", the queue's and dequeue's) set the base name as
+     code where it stands as a word of its own (`named()` in MergeBox: not inside a longer name, a
+     path or `next.js`). Assumed: no reason uses a branch's name as an ordinary word ("the next
+     push" on a branch called `next` would be set as code). None does today.
+   - **A conflict on a queue base** ended with the queue's refusal ("It conflicts with next; rebase it
+     first."), repeating the subline. It now ends as on any base, with "Ask … to rebase", and that
+     button isn't offered to the pull request's own author (the subline tells them; before, ines was
+     offered "Ask ines to rebase" on her own pull request, on any base).
+   - "Behind" can't be shown on `next`: a queue base leaves it out by design. It's shot on `rollout`.
+2. **A revoked agent's row: already right.** auth's revoke tells the owner's list before it answers
+   (`tellListedNow` in apps/auth/src/tree/tree-ops.ts, plat-retire's). Checked on the served demo in
+   WebKit: three agents revoked through Settings › Agents, and each time the row the 303 lands on read
+   "Revoked … No token works, and none can be made, until it's restored. Restore…". Nothing to change.
+3. **Every agent's full name wraps** in its place in a row, with or without "for …": Who sets
+   `.who-agent` on an agent and the wrap rule keys on that, not on `.who-for`. A person's login keeps
+   its ellipsis (short, and the link's title has it). Full ui gate (`node tests/ui/run.ts --serve
+   --rule all --every-page`, Chrome and WebKit, 684 page views): overflow and csp clean, one baseline
+   failure, not this change: `/notifications/new` (div.nm > section.note-box 464px short of its column),
+   prod-reach's page landed today, which has no `.who`; prod-reach told. apps/web tests pass (549).
+   Left as is: the Branches page's last-commit cell truncates its author on purpose (page-local
+   rule, a dense table cell, full name in the title), and passes no kind for an agent there, so its
+   name isn't marked as an agent's.
+
+Not yet seen on githost.ai itself: it shows main after the next deploy.
+
+**Next:** design-head's axe failure: a `btn-outline-danger` whose visible label and accessible name
+differ, on /settings/repositories, /orgs/…/settings/repositories and a repository's /log.
+
+## Status before (settings-ink, 2026-12-16)
 
 **What I'd pick up next, most worth it first:**
 1. Retake the merge box frames with a branch named `next` (`frames/settings-ink/`). The code-set names
