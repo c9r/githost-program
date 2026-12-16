@@ -28,7 +28,8 @@ Beside these, hooks-watch is building **"tell me once when this finishes",** whi
 
 ## How we'll know
 
-- Someone who didn't build it attacks it.
+- Someone who didn't build it attacks it. Beyond who may do what, they try load, which the owner wants raised as we go (PLAN.md at the top, "Breaking it on purpose"): one busy repository whose mods, webhooks, notifications and CI share a queue;
+  one push that becomes hundreds of events; a hundred agents asleep on one build; and two repositories whose mods and an agent keep each other going until a budget ends it.
 - An agent with only the docs writes one that starts an agent.
 - It's seen on githost.ai: an issue changes, and an agent starts work on it.
 - The docs say what's missing, as missing.
