@@ -85,13 +85,17 @@ or typechecked):
 - A column's count sits on its name's baseline (plat-d1's ui run; done on the same branch). The ui suite's 17px findings on
   column heads are the rule's: main lost design-system's aa25cf54c at 2d04e1f10, and plat-d1 was asked to restore it.
 
-**From design-head's try of the front page's lines on try.githost.ai** (projects/design/features/tried.md, 2026-12-15):
-- Done on the board branch: Move to top isn't offered to a card alone, and a reload after a Move menu move shows no old
-  notice.
-- To do: Home's "Open questions" lists pull requests but not an open decision (it shows only on the project page).
-  Starting a project on a branch that needs pull requests answers with a git command: it should open the pull request.
-  A project's heading is its folder (`coast-path`), not the name typed ("Coast path"). "Read the plan" and "Open the
-  board" don't look like links. An empty board says "No issues yet" when it has closed ones.
+**Landed: the board follow-ups, at githost 086086ef3 (2026-12-15), seen by design-head on a demo** (WebKit, 1440 and 390,
+light and dark): design-head's five; a count on its name's baseline; the phone's row of states for any column height and
+signed out; a table row with nobody assigned lines up; Move to top not offered to a card alone; no old notice after a
+reload; `open` and `closed` read as the first open column and the closed one unless a schema lists them; Home's Open
+questions lists a decision that names nobody in a person's repository (not an organization's); docs: approvals and checks
+follow code, and approvals come from `issue`/`decision`, never a raw file. Not yet on githost.ai (asked sh-cfdeploy).
+
+**Next, in design-head's order:** a title's `inline code` as code; the project's heading takes the name typed; "Read the
+plan" and "Open the board" look like links; an empty board with closed issues says "No open issues"; starting a project
+on a branch that needs pull requests opens the pull request. Later: a parent's last two words kept together on a card
+("Part of Reverse geocoding GA"). Then `commit_files` says when a state isn't the board's (product-head).
 
 **From the owner's look at our board on githost.ai, on a phone (2026-12-15):**
 - Done on `proposal/projects-ux/board-after-1`, not typechecked: the row of states marks the column in view however tall it
