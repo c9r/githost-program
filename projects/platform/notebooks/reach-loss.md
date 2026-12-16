@@ -86,3 +86,31 @@ the rewritten pack that sat under a tree some commit put back as it was. A rever
 - **Dropped outright:** the site admin's `GET /api/admin/repos/:repo/check` lists them. It walks every listed pack,
   hidden ones included. To be run over every repository once 150 is live. A path to take objects back from someone's
   copy gets written only if the check finds any.
+
+## Running the sweep (projects/platform/tools/check-all.ts)
+
+Who runs it: a person who is a site administrator, on their own full credential (the admin routes refuse agents and
+tokens with 403). Here, that's the owner's, through runner-cloud. `--rescan` needs 151
+(`POST /api/admin/repos/:repo/reclaim`) live on the instance.
+
+```sh
+GITHOST_ADMIN_TOKEN=<the site administrator's token> node projects/platform/tools/check-all.ts --rescan > check-all.jsonl
+# one repository: --only owner/name; another instance: --base https://…; how many at once: --parallel 4 (the default)
+```
+
+It writes one JSON line per repository to stdout, and a summary to stderr. What each `state` means:
+
+| state | meaning | what to do |
+| --- | --- | --- |
+| `ok` | every object the roots reach is in a listed pack | nothing |
+| `empty` | the repository stores nothing | nothing |
+| `missing` | `missing_total` objects reached and stored nowhere. Up to 500 are listed with the root they hang from (`is_root`: the root itself is gone) | lost from storage: send the list to plat-pack (the take-back path) |
+| `error` | not checked: why is in `error` | run again with `--only` for that repository. A 409 is retried for 10 minutes before it's reported |
+
+What `--rescan` does and doesn't do:
+- It makes each repository's scan due. With 150 deployed, that scan sees what a hidden pack holds that a ref
+  reaches, and the rewrite that follows puts it back where clones and pushes see it.
+- The check runs right after and doesn't wait for that rewrite. That's fine, because the check reads every listed
+  pack, hidden ones included. An object set apart shows `ok`; only one dropped outright shows `missing`.
+- To confirm that a set-apart object really came back, clone the repository whole after its rewrite. For r59:
+  `git clone` with no `--depth`.
