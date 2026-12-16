@@ -132,7 +132,31 @@ In the gap (23:05; sh-sysdog: the rest rebuilt at 23:04:14 was stale 18 s later,
 On the rewritten program a gap clone starts in 3–10 s, not minutes: the engine builds 283 MiB (what the clone
 wants), and the second clone joined the first's flight, where at 1.3 GiB every clone was `alone (disk)`.
 
-**Where it stands (23:00):** cover-base meets the bar for githost/program when its cover is whole: a whole clone
+On 623da49b1 (Workers out right after 23:30:12, all 8 on it by about 23:31; with unrefuse c63eaed91 and 162
+708c4d8d1). githost/githost's 23:33 rows were still refused: its Repo DO hadn't changed over yet (up to about
+300 s; plat-d1 found no refusal text left in 623da49b1), so they aren't the code's reading.
+
+| when (UTC) | version | repository | operation | path | first line | first pack byte | total | received | exit |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 23:33 | 623da49b1 | githost/program | clone | stream | 0.7 s | 0.7 s | 9.7 s | 284.40 MiB | 0 |
+| 2026-12-16 23:33 | 623da49b1 | githost/program | clone 2 | engine | 0.6 s | 0.9 s | 17.7 s | 283.97 MiB | 0 |
+| 2026-12-16 23:33 | 623da49b1 | githost/program | fetch (20 behind) | engine | 0.5 s | never | 0.8 s | – | 0 |
+| 2026-12-16 23:38 | 623da49b1 | githost/githost | clone | engine | 10.1 s | 10.2 s | 36.7 s | 462.78 MiB | 0 |
+| 2026-12-16 23:38 | 623da49b1 | githost/githost | clone 2 | stream | 1.0 s | 1.0 s | 25.1 s | 466.57 MiB | 0 |
+| 2026-12-16 23:38 | 623da49b1 | githost/githost | fetch (20 behind) | engine | 1.2 s | 1.3 s | 3.0 s | 34.88 MiB | 0 |
+
+- program clone 2: `githost engine 2074: cache warm; gate 0.0 s; flight joined; first pack byte 0.0 s after it`
+- githost clone: `githost engine 6805: cache warm; gate 0.0 s; flight led; first pack byte 9.3 s after it`
+- githost fetch: `githost engine 6805: cache warm; gate 0.0 s; flight alone (a fetch with haves); first pack byte 0.7 s after it`
+
+**Where it stands (23:40):** with its cover ready, a whole clone of either repository streams its first byte in
+about a second: program 0.7 s, 284 MiB, 9.7 s in all (162 took refs/pull/* out of the rest); githost 1.0 s,
+467 MiB, 25 s. Without one the engine builds it in about 10 s, and a second clone joins the first's flight. A
+fetch takes 1–3 s. Against 19:48's baseline (githost 563 s to the first byte), what's left is the gap clone's
+10 s (plat-pack's 165, then cover-flight) and an honest early refusal from deduplicated figures (plat-pack,
+later).
+
+**Where it stood (23:00):** cover-base meets the bar for githost/program when its cover is whole: a whole clone
 streams its first byte in half a second (`x-githost-path: stream`), against 82–125 s on the engine path at
 22:41. Still open, and whose:
 - the gap between a base being dropped and its rest being ready (about 3.5 minutes here), when a clone is an
