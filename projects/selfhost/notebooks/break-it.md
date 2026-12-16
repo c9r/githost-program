@@ -158,7 +158,7 @@ My container ran `git ls-remote` on sd-scratch every 15 s for 25 minutes (97 cal
    seconds later. **Expected:** when the plugin refuses, it reports what it counted, so githost shows
    `exhausted: true` (and the creator is told it stopped, not "about 5 minutes left"). `fund`'s
    `resumed` says whether a held session went on.
-   **Cause and fix (prod-budget, githost#22, proposal/prod-budget/13, in review):** githost.ai's
+   **Cause and fix (prod-budget, githost#22, on main at 2b4b2e936; the plugin now refuses only once githost has heard all it used):** githost.ai's
    cee5a0e25 predates #14 (the plugin stopped without reporting first; fixed on main). Also on main,
    `flush()` after a missed report sent only that one and held back the open request's use; it now
    sends both. With githost counting it all, `exhausted`, the `spent` notice (#15) and `fund`'s
@@ -174,7 +174,8 @@ My container ran `git ls-remote` on sd-scratch every 15 s for 25 minutes (97 cal
 3. **`activity` stays `working` after a turn ends, even asleep.** `agents` showed ld-ts `working`
    since 18:01:14 well after its last request (18:02:30), and still `working` once `asleep` (from
    18:04:52); ld-sleep the same after its wake. Others in the same state showed `idle`. A person
-   reads it as busy. → prod-budget (who last changed the usage report), with the round's report.
+   reads it as busy. → prod-budget: githost#24 (in review) makes an asleep or ended agent whose last
+   report said `working` read `idle`. Why the turn's end went unheard is still open.
 
 **Cost:** $4.04 for all eight (ld-kill2's fresh start the dearest at $0.86). All eight PRs (#1 to #8)
 are open on githost/sd-scratch, unmerged, as the round's evidence.
