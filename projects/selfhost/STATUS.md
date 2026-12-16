@@ -31,8 +31,10 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
    they aren't there, anyone who can push main does it: replace the `try`/`catch` around the registration with
    `on("pre-receive", matcher, noHomePaths);` and push only that file, which still gets through.
 3. **New keys before launch, all at once** (the owner, 2026-12-15): githost.ai's keys, the owner's own tokens and the
-   sign-in providers' secrets. Since 2026-12-15 githost.ai's keys are where only sh-cfdeploy can read them
-   (~/.config/githost-prod); what new keys break is rehearsed on try (notebooks/second-githost.md).
+   sign-in providers' secrets. Until then the lead is a privileged agent
+   (decisions/privileged-lead.md): githost.ai's env files, OWNER_TOKEN included, are back in
+   ~/.config/githost/githost.ai/, and the lead and the agents it delegates to may use them. Deploy logs and the claim
+   file stay in ~/.config/githost-prod. What new keys break is rehearsed on try (notebooks/second-githost.md).
 4. **A whole restore,** then breaking it on purpose on try.githost.ai (PLAN.md).
 5. **Someone else's install:** sh-cfdeploy follows docs/selfhost/deploy.md from a fresh clone.
 
