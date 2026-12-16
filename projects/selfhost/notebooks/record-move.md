@@ -437,3 +437,38 @@ The first `pass program` to githost.ai stopped after 81 steps: a 403, which git 
 hung up unexpectedly". Asked for by hand, the answer is that the organization's storage is past where the Free
 plan refuses (1 GB, and 10% more). The organization needs a plan of the operator's own, with no limits (docs/selfhost/deploy.md,
 "Plans and limits"). Free also stops CI at 500 minutes a month. Nothing is lost: `pass program` goes on from the last step.
+
+## A removal on githost.ai (sh-sysdog, 2026-12-15, githost d6d1f1518)
+
+Two made-up commits on githost/githost, left by a test: one forced away, one on a deleted branch. Until their
+kept tips were removed, every signed-out clone carried both. Asked for by githost/mirror, one at a time, 13 s
+apart at most: the API and the web page stopped answering for one within 59 s and for the other within 89 s. A fresh signed-out clone then held neither. Until
+plat-pack's "what a clone carries" is built, deleting or rewriting a branch takes nothing back by itself.
+
+## The record on githost.ai (sh-sysdog, 2026-12-15, githost d6d1f1518)
+
+With the organization on the unlisted plan `dogfood`, `pass program` went on from step 82 and finished in 286 s.
+All 37 branches and tags are what was copied. A bare clone, signed out, took 4 min 3 s (1.2 GB, 7,395 commits,
+the same count as the source), `git fsck --full` was clean, and nothing in it was unreachable.
+
+**Check for the owner's name before publishing anything, outside the sandbox.** Three trial branches had it, in
+results that repeated everything a fresh agent could see. My own scan had passed them: it looked for addresses,
+home paths and keys, and inside the sandbox git answers with the agent's name. GitHub's publishing check,
+which agent-programs runs, found it before anything went up. The branches were rewritten on the dogfood first.
+
+## Where sh-sysdog is, before the stop (2026-12-15, 18:00)
+
+Nothing of mine is running, and nothing is unpushed. After the restart, in order:
+
+1. Push a made-up home path, with an invented name, to a scratch branch of the record on githost.ai, as an
+   ordinary agent push. It has to be refused, naming the file and line. Delete the branch if it gets through.
+2. record-enroll: check the enrollment token before starting, try one agent first, and stop at a refusal that
+   would be the same for every agent.
+3. githost-ai-sync: check that the account has room before starting, and show githost's own words when a push is refused.
+4. The removal at full size on try.githost.ai, once plat-pack/135 is there, with both faults set up on purpose:
+   a pack left waiting by an older scan, and the commit's first pack merged before the removal. And
+   record-refused.ts, both cases, since plat-pack/134.
+5. selfhost-lead's second step, on try.githost.ai: a working day with 100 agents, a whole restore, then faults
+   under load. Two hook checks go early: one that allocates 200 MB, and one whose top level spins for 2 s.
+6. Open: why a new issue file isn't on the board after 61 s with the queue short; and the trial tool's reset
+   with agents really enrolled.
