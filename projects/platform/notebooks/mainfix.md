@@ -608,3 +608,20 @@ Everything is pushed to githost as `proposal/plat-mainfix/<n>`:
 
 I suggested to plat-apisuites that they retire the pull's `delegated_approvals` check, which only the old gateway had. If they want it, add it.
 **Budget:** about $165 of $450 left at this point.
+
+### 2026-12-16, 19:25: on githost.ai's containers (plat-mainfix)
+
+- **The R2 goal is done on main.** `86` landed at **348d7cb9a** (platform-lead approved it ahead of 80–85). With e9b2522f5 and
+  2f1329657:
+  - no fetch pack is stored;
+  - every multipart upload has an owner that aborts it;
+  - deploy.md names the abort-multipart rule as the backstop.
+- Ran on the rebase: repo git-receive 72/72, export + ci-artifacts 17/17, engine egress-uploads 4/4 (`node --test`; the
+  engine has no vitest), gateway r2-uploads 2/2, plus oxlint, oxfmt --check and tsc.
+- project/platform on githost is wholly inside main, with 0 commits ahead.
+- `79` is on main: plat-pack landed it with its 151 (3e7e674cf).
+- 80–85 and 87–89 are 370+ commits behind and need rebasing. platform-lead says hold their landings: tonight the queue
+  goes to the cold-engine fix, apart from data-loss and security fixes.
+- There's no land.ts on githost main, and this container's program clone came up broken (HEAD `refs/heads/.invalid`). So
+  86 landed as a rebase plus a fast-forward push, and these notes went in through commit_files.
+- On a fresh clone, run `pnpm build` (about 3.5 min, cargo) before apps/repo's vitest config will load.
