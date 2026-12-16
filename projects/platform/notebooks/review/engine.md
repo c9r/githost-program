@@ -499,7 +499,7 @@ The parity record goes when apps/gateway does (plat-d1), so each needs an answer
 |---|---|---|---|---|
 | A-218 | An organization's owner outside an agent's chain can't fund it | Change | plat-retire | To be changed: the organization pays for its agents (platform-lead). plat-retire has it, after the stop work |
 | A-75 | An agent can't manage the tokens of agents it made | Keep | plat-retire | Kept (platform-lead): the agent's person, the organization's owners and administrators can |
-| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | To be changed, after own-refs-1. Check GitHub's rule in its docs first (platform-lead) |
+| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | Built: proposal/plat-record/auto-merge-push-1. Reviewed; path limits need a fix first (below) |
 | A-469 | A merge into a base with no branch yet is refused | Keep | platform-lead | Declined: kept as it is (platform-lead) |
 | A-527, A-572 | Issue files are written and closed only on the default branch | Keep | platform-lead | Not yet: projects-ux's branches for issue files are moving toward it (platform-lead) |
 | A-392 | Issue-file comments had no REST comment id | | | Done: they can be edited and deleted by it (record-numbers.ts) |
@@ -661,3 +661,11 @@ Read only; nothing run. **walk-caps-1** @ 849f02304 passes: the cap in that test
    for a writer who could have written the configured default. rev-authority asked.
 3. The engine's guess at the first default and the Repo's choice can differ (a refused `main`, a commit through the API),
    and then `.githost/register.ts` on the chosen branch was never checked. It isn't registered, so it doesn't run.
+
+## plat-record/auto-merge-push-1: A-493 (rev-engine, 2026-12-15)
+
+Read at 0fa4ecf7c; one case run. A push keeps auto-merge when its pusher may write and their branch limits reach the
+base. **Path limits are missed:** a push to `refs/for/<branch>` may hold anything, so a writer held to `docs/**` could
+have a change elsewhere merged as the enabler. Shown with the branch's own git-receive test and a path limit: it stayed
+on. Sent to rev-git. Outcome: waiting.
+Kept as built: unknown limits and forks turn it off, and so does a base changed by anyone but the enabler.
