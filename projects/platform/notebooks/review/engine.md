@@ -499,7 +499,7 @@ The parity record goes when apps/gateway does (plat-d1), so each needs an answer
 |---|---|---|---|---|
 | A-218 | An organization's owner outside an agent's chain can't fund it | Change | plat-retire | To be changed: the organization pays for its agents (platform-lead). plat-retire has it, after the stop work |
 | A-75 | An agent can't manage the tokens of agents it made | Keep | plat-retire | Kept (platform-lead): the agent's person, the organization's owners and administrators can |
-| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | Built: proposal/plat-record/auto-merge-push-1. Reviewed; path limits fixed on the branch (below) |
+| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | Built: proposal/plat-record/auto-merge-push-1. Landed at b238d9bb1, path limits included (below) |
 | A-469 | A merge into a base with no branch yet is refused | Keep | platform-lead | Declined: kept as it is (platform-lead) |
 | A-527, A-572 | Issue files are written and closed only on the default branch | Keep | platform-lead | Not yet: projects-ux's branches for issue files are moving toward it (platform-lead) |
 | A-392 | Issue-file comments had no REST comment id | | | Done: they can be edited and deleted by it (record-numbers.ts) |
@@ -668,13 +668,14 @@ Read at 0fa4ecf7c; one case run. A push keeps auto-merge when its pusher may wri
 base. **Path limits are missed:** a push to `refs/for/<branch>` may hold anything, so a writer held to `docs/**` could
 have a change elsewhere merged as the enabler. Shown with the branch's own git-receive test and a path limit: it stayed
 on. Sent to rev-git. Outcome: fixed so on
-the branch, with tests inside, outside and with unread paths; I read the fix and it's right. Landing when its suite is green.
+the branch, with tests inside, outside and with unread paths; I read the fix and it's right. Landed on main at b238d9bb1.
 Kept as built: unknown limits and forks turn it off, and so does a base changed by anyone but the enabler.
 
 ## plat-mainfix/54-2: the daily retention step (rev-engine, 2026-12-15)
 
-Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Not passed yet: 1 and 2 come back,
-since they change the schema. Sent to plat-mainfix; outcome: waiting.
+Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Outcome: all four fixed on the branch
+(`annotations_at`, set by our clock; `ensure`; a mark a day overdue counts as lost). Read again at b28f28070: passes.
+Waiting to land.
 
 1. **Annotations go early.** A check still running is counted from its last update, so with a day's retention one quiet
    for two days lost its annotations, and those it added afterward can't be read (`annotations_gone_at` is never
@@ -687,3 +688,23 @@ since they change the schema. Sent to plat-mainfix; outcome: waiting.
 
 Restore is right: the export takes both tables at one moment and carries columns by name. Its ci migration 0022 has the
 same number as one in platform-lead's batch.
+
+## plat-record/team-mentions-1 (rev-engine, 2026-12-15)
+
+Read at 4e7fbf179; only `newlyMentioned` run. Passes: teams are expanded before the hunks' head check, each route makes
+one more call however many teams are named, and a pending review's mentions are sent at submit. Outcome: 1 fixed on the branch, with tests; waiting to land. 2 is
+plat-record's, after telling the rest of a team past 50.
+
+1. **An edit can miss a team.** `newlyMentioned` counts `@x/slug` in the old text even in code or under another owner, so
+   turning a quoted `@acme/core` into a real mention tells no one. Suggested: blank code first, as rest's `prose` does.
+2. Not from this change: a note given with a decision becomes a review's body, and whoever it names isn't told.
+
+## rev-git/pull-base-1: a pull request's base over REST and GraphQL (rev-engine, 2026-12-15)
+
+Read at 6e19c5c66; nothing run. Passes once 1 is fixed. Sent to rev-git; outcome: waiting.
+
+1. **Two proposals can end up on one base and topic.** The new refusals skip proposals (`refs/for`). A push updates the
+   author's newest open one with that base and topic, and the topic is empty by default, so moving a second onto the
+   first's base leaves the first never updated again. Suggested: 422, as for a branch.
+2. An edit that changes nothing still moves `updated_at`, now also for someone who may not change the base.
+3. Conflicts with team-mentions-1 in GraphQL's `updatePull`: mentions are to be resolved before the first write.

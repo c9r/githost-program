@@ -1,8 +1,8 @@
 # The audit log: its shape
 
 plat-mainfix, 2026-12-15. What it must answer is product-head's (`projects/product/issues/who-gave-access.md`). This is how it's
-built. **Nothing here is built yet.** The entry's format and the writing function are settled, so keys and others can write the same
-entries from the start. Tell me if something can't be said in them.
+built. The module and the Tenant's entries (roles, members, teams, the base role, invitations) are on `proposal/plat-mainfix/57`, not yet on
+main. Everything else here isn't built. Tell me if something can't be said in an entry.
 
 ## In short
 
@@ -24,7 +24,6 @@ JSON text, stored once and never rewritten. Every key is always there; `null` me
   "by": { "kind": "agent", "id": 4183, "owner": 12, "chain": [12, 4100] },
   "admin": false,
   "through": { "kind": "token", "id": "tok_…", "session": null },
-  "request": "…",
   "from": null,
   "what": "role",
   "who": { "kind": "account", "id": 5120 },
@@ -41,35 +40,25 @@ JSON text, stored once and never rewritten. Every key is always there; `null` me
 | `by` | Who, as the seal has it. `chain` is an agent's, creator first. `null`: nobody, for a date passing or what stood at the start |
 | `admin` | They acted as a site administrator |
 | `through` | The seal's `credential` (`signed-in`, `token`, `session`, `connector`), with the token's id and the agent's session. Never a token's value |
-| `request` | The request's id (the seal's `rid`), to find it in the logs |
-| `from` | `{"act", "why"}` when it followed from another act. `why` is a short fixed word: `repository-purged`, `left-organization`, `revoked-above`. `{"act": null, "why": "already-there"}` for what stood when recording began |
-| `what` | What kind of change: `role`, `member`, `base-role`, `team`, `team-member`, `invitation`, and later `grant`, `token`, `key-use`, `rule`, `webhook`, `visibility`, `owner` |
+| `from` | `{"act", "why"}` when it followed from another act. `why` is a short fixed word (`AuditWhy` in audit.ts): `repository-purged`, `repository-transferred`, `key-deleted`, `revoked-above`. `{"act": null, "why": "already-there"}` for what stood when recording began |
+| `what` | What kind of change: `role`, `shut-out`, `member`, `base-role`, `team-member`, `invitation`, and later `grant`, `token`, `key`, `key-use`, `rule`, `webhook`, `visibility`, `owner` |
 | `who` | Whose access: `account`, `team`, or `everyone` in the organization. `null` when it's nobody's in particular (a rule) |
 | `on` | To what: `repository`, `organization`, `team`, `key`, `computer` |
-| `before`, `after` | The whole thing on each side, not the part that moved. `null` before: given. `null` after: taken away. Never a secret, and no words a person typed (a token's name, a team's, an email address): those go in the names table |
+| `before`, `after` | The whole thing on each side, not the part that moved. `null` before: given. `null` after: taken away. What the access *is* goes in, though a person typed it (branches, folders, a key's hosts). Names go in the names table. Secrets and free text (what something is for) go nowhere |
 
 ## Writing one
 
-`Audit.act(storage, act, change)` runs `change` in one transaction, with `act` (who, how, why) in force. Two ways to make the entries
+`AuditSql.act(storage, {actor, now, …}, change)` runs `change` in one transaction, with `act` (who, how, why) in force. Two ways to make the entries
 inside it:
 
 - **A table that is the access itself gets triggers** that write the entry on insert, update and delete. Then no code path can miss
   one, including those written later. This is the one to use where a row is the grant (`access`, `members`, `team_grants`).
-- **`Audit.entry(sql, {what, who, on, before, after})`** where a row doesn't map to one change.
+- **`AuditSql.entry(sql, {what, who, on, before, after})`** where a row doesn't map to one change.
 
 Both refuse when no act is in force, so the change fails too: an entry is written with the change, or the change doesn't happen.
 
-```sql
-CREATE TABLE audit_log (
-  seq INTEGER PRIMARY KEY AUTOINCREMENT,
-  origin TEXT NOT NULL DEFAULT '',     -- '' here; else the object a copy came from, and its seq there
-  origin_seq INTEGER,
-  entry TEXT NOT NULL,
-  hash TEXT                            -- the second step's
-);
-CREATE TABLE audit_act (…);            -- the act in force; empty outside a transaction
-CREATE TABLE audit_names (kind, id, name, since, until);
-```
+The tables are in `packages/lib/migrations/audit/0001-log.sql`: `audit_log`, `audit_act` (the act in force), `audit_out` (copies still
+to send) and `audit_names`.
 
 Lists are read by `who` and by `on`, from indexes on `json_extract(entry, …)`.
 
@@ -84,19 +73,39 @@ is dated up to a day late.
 person it doesn't hold. Until something removes those names everywhere, the promise is not kept. **That's missing, and needed before
 a page shows names.**
 
+A removed name leaves when and why (rev-authority), so a name somebody blanked doesn't pass for a deleted account.
+
 ## Objects that go away
 
 A purged repository, its keys and a retired agent's object take their logs with them. So an entry written there is also put in that
 object's outbox to the owner's Tenant, in the same transaction, and stored there with its `origin` and `origin_seq` (unique together, so
-a repeat does nothing). The purge waits for the outbox to empty. A repository's delete already waits that way for its events.
+a repeat does nothing). The purge waits for the outbox to empty. Each copy keeps the Tenant it was written
+for (`home`), so what came before a transfer goes to the old owner (keys-store). A repository's delete already waits that way for its events.
 
 ## Altered by whom
 
 - **An owner or a site administrator:** no route edits or deletes an entry, and the table's triggers refuse it.
-- **Us, with the database in hand:** we could drop the triggers. That takes the second step:
-  a hash for each entry over the previous hash and the entry's stored text, per log, and copies somewhere with a retention
-  lock (R2 bucket locks; not checked). The chain protects entries from when it's computed. It's over the stored text, so nothing has to agree
-  on how to order JSON keys. rev-authority has the question.
+- **Us, with the database or a deploy:** we could drop the triggers, so the most we can promise is "you could tell", never "we
+  can't" (rev-authority). Until the second step is built, not even that.
+
+**The second step, not built:** a hash for each entry over the previous hash, `seq`, `origin`, `origin_seq` and the entry's stored text, so
+entries can't be renumbered or a copy's origin changed. It's over the stored text, so nothing has to agree on how to order JSON
+keys. It protects entries from when it's computed. A chain only we hold proves little (product-head), so the owner holds links of it: each copy they take
+carries the newest entry's number and hash, and the same pair goes out regularly unasked, such as by email to an organization's
+owners. R2's bucket locks can be removed by whoever runs our Cloudflare account (rev-authority, from Cloudflare's page), so
+they guard against accidents only.
+
+## Still to record
+
+In the order I'd take them, after the Tenant's:
+
+1. A repository made public or private, and transferred, with `act` and who sent on to keys (keys-store waits on this).
+2. Protection rules, with the rule before and after, webhooks, and skipping a rule.
+3. In auth: agents' grants, stops and revokes, tokens, connected apps, ways to sign in and an administrator's sign-in links,
+   site administrators, runners.
+4. CI secrets saved, changed and deleted, never their values. A `register.ts` that landed, since its hooks act as whoever landed it.
+
+Keys write their own (keys-store). When an agent is revoked, keys aren't told: the revoke's entry says it, so a key's history reads both.
 
 ## What I rejected
 
