@@ -267,5 +267,5 @@ It posts to the decision's page, and the page sends it the way `tell_about_decis
 - `tell_about_decision` requires a reason. Here it's optional, so that has to change, with wording for a comment that has none.
 - The page already makes most of its calls. Count them before choosing where the list of pull requests comes from, and read it only when the form is opened.
 
-**To check first:** what a reader who can't read the other repository sees for a row about it. rev-authority read that the repository's name and the reason are hidden. Whether the agent's name still shows, as "sol", I haven't checked, and product-head's condition covers that too.
+**First:** settle with rev-authority what other readers see of a row about work elsewhere.
 
