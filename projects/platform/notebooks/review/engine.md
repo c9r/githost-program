@@ -162,6 +162,9 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      fallback's gate. Asked for: a `wait_timeout` on `fill_stream`, and a write-progress deadline so an
      admitted build whose response isn't read drops its permit. Tonight's stalls on program ran on the old
      engine (cee5a0e25).
+   - **eng-flight/2's follow-up (9a59849d8), passed:** `fill_stream` waits under the fill's deadline; SO_SNDTIMEO is
+     60 s, so a stalled reader drops its build's permit; build weight is 100 MiB + 2 KiB per object (fetches
+     with haves keep the fixed 64 MiB `FETCH_WEIGHT`; an oversized build still runs alone).
    - **Gate weight is too low (eng-load's bench):** a clone peaks at about 2 KB per object above the 100 MiB
      base, 5x flight.rs's 400 B, so admission is about 5x too generous. Asked eng-flight and plat-d1 to use
      the measured figure. Ranged upload-pack shelved (27.6 s first byte vs 1.2 s with the parallel fill).
