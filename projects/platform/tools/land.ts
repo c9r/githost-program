@@ -9,7 +9,8 @@
 // - Checked: the types of every package the change touches, and of the packages that depend on them
 //   (pnpm's `...[origin/main]`), web's .astro pages included; the root's types; the parity record; the
 //   changed files' format; when crates/ changed, `cargo clippy --workspace --all-targets -D warnings`; and the whole
-//   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s).
+//   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s); when apps/repo is
+//   reached, its alarm budgets (test/alarms.test.ts, seconds).
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
@@ -187,6 +188,9 @@ const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HE
 // `reach` never includes it: run it whenever web is reached.
 const reached = spawnSync("pnpm", ["-s", ...reach, "ls", "--depth", "-1", "--parseable"], { encoding: "utf8" });
 const pages = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/web"));
+// A Domain's alarm budget is checked by one quick test: a message type costing more than its budget is
+// never run, and nothing else catches that before production (main carried 21 against 17, 2026-12-16).
+const repo = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/repo"));
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
@@ -198,6 +202,7 @@ const fast = (): boolean[] => [
   rootTypes(),
   check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
   !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  !repo || check("alarm-budgets", "pnpm", ["-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts"]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
   // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
   !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
