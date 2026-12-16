@@ -271,7 +271,7 @@ notebooks/switch.md, in the deploy-interrupts row.
 - **Next:** case (c), the next image deploy after /busy, from main 488769ee2, which also carries silent-container.
 
 Found while building the probe: githost's ls-refs leaves HEAD out when the client asks for `ref-prefix HEAD`, so `git fetch
-origin HEAD` fails with "couldn't find remote ref HEAD" (`ls-remote` shows it). Sent to plat-git.
+origin HEAD` fails with "couldn't find remote ref HEAD" (`ls-remote` shows it). Fixed by plat-git (6718e21d2); live and checked at 21:0x.
 
 **To measure once (1) lands:** on run.githost.ai, deploy a Worker-only change during a slow clone and a push. Five
 minutes later, neither should have failed.
