@@ -88,6 +88,9 @@ async function newToken(name: string): Promise<{ token: string; how: "made" | "n
     if (made.json.token === undefined) throw new Error("made, but the answer held no token");
     return { token: made.json.token, how: "made" };
   }
+  // A refusal of the grant (wider than the token, an expiry the token has and the grant doesn't) is the
+  // same for every agent: stop at the first rather than try each one (43 refused alike, 2026-12-15).
+  if (/grant/i.test(made.text)) throw new Refused(`githost refused the grant this tool gives every agent: ${made.text.slice(0, 300)}. The enrollment token has to allow it: no expiry, limited to ${RECORD}, with the org permission "Agents: write"`);
   if (!made.text.includes("already_exists")) throw new Error(`githost refused the new agent (422): ${made.text.slice(0, 300)}`);
   return { token: await replaceToken(name), how: "new" };
 }
@@ -226,7 +229,18 @@ if (all.length === 0) {
   console.error(`enroll: no agent in ${agentsDir}: --all takes each folder that holds a program clone`);
   process.exit(1);
 }
+// The token first, once: a wrong, expired or revoked one stops here, before any agent is touched.
+try {
+  const me = await api<{ login?: string }>("GET", "/api/me");
+  say(`the enrollment token answers on ${API}${me.json.login === undefined ? "" : ` as ${me.json.login}`}`);
+} catch (e) {
+  console.error(`enroll: ${errorMessage(e)}`);
+  console.error("enroll: stopped before any agent: nothing was written");
+  process.exit(1);
+}
 let failed = 0;
+/** The last error and how many agents in a row met it: the same one three times is the token's, not theirs. */
+let same = { message: "", times: 0 };
 const counts = { kept: 0, made: 0, new: 0, skipped: 0 };
 for (const n of all) {
   try {
@@ -238,6 +252,12 @@ for (const n of all) {
       process.exit(1);
     }
     failed++;
+    const message = errorMessage(e).replace(/githost\/[A-Za-z0-9-]+/g, "<agent>");
+    same = message === same.message ? { message, times: same.times + 1 } : { message, times: 1 };
+    if (same.times >= 3) {
+      console.error(`enroll: stopped at ${n}: three agents in a row met the same error, so the rest would too. Agents before them are as the lines above say`);
+      process.exit(1);
+    }
   }
 }
 say(`${String(all.length - failed)} of ${String(all.length)} agents on ${HOST}, in <agent>/${into} (made ${String(counts.made)}, new token ${String(counts.new)}, kept ${String(counts.kept)}, skipped ${String(counts.skipped)})`);

@@ -133,6 +133,11 @@ function pass(only: string[]): boolean {
     } catch (e) {
       ok = false;
       console.error(`sync: ${ORG}/${name} from ${source} failed after ${((Date.now() - t0) / 1000).toFixed(0)} s: ${errorMessage(e)}`);
+      // git shows githost's refusal only as a dropped connection. A 403 on a push is most often the
+      // account's storage limit (2026-12-15: the organization on the Free plan's 1 GB): its words are on
+      // the organization's billing page, and an administrator moves it to the operator's unlisted plan.
+      if (/HTTP 403/.test(errorMessage(e)))
+        console.error(`sync: githost.ai refused the push (403). If ${ORG} is past its plan's storage, its billing page says so; an administrator puts it on a plan with room, and this pass goes on from the last step`);
     }
   }
   return ok;
