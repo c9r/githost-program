@@ -91,39 +91,34 @@ repositories (G-286); `/<name>.git` (G-6); the guide read for a role (A-212); a 
 
 Goal: tests/api runs entirely on serve:system. Every check either passes there on GitHub (via away.ts, with the run linked here) or is retired on purpose with its reason. Nothing under tests/api imports apps/gateway. All of it is landed on main, and platform-lead has each SHA.
 
-**Landing 1: `proposal/plat-apisuites/2`** (tip 4e7edd71c), rebased on main cc8f729d4.
+**Landing 1: on main at cc59859bc895d0e8b044735c6b22cc7cb7f2bb2d** (2026-12-16).
 - Contents:
   - run.ts's own checks, with on-system.ts, system.ts and types.ts;
   - v3, acceptance, tokens, agents, ci, witnessed and fake-runner;
   - waits.ts without the gateway;
   - serve-system.ts's test receivers for apps/repo;
   - the nine gateway-only audits deleted.
-- Status: land.ts passed its checks, after the lint fix. It was waiting third in line for the lock when the laptop went offline. If it isn't on main, run land.ts again from a checkout of that branch, with its own `pnpm install`: a node_modules symlinked from another clone breaks lint, because astro's types come out as any.
-- Then:
-  1. Run `projects/platform/tools/away.ts --ref <main sha> -- 'pnpm test:api'` and link the run here.
-  2. Send the SHA to platform-lead and to sys-battery.
+- A GitHub run of those parts at that SHA was started with away.ts. Its result goes here.
+- Lesson: land from a checkout with its own `pnpm install`. A node_modules symlinked from another clone breaks lint, because astro's types come out as any.
 
-**Landing 2: everything else on `proposal/plat-apisuites/1`** (tip 67b571f15, pushed).
-- It holds every other group:
+**Landing 2: `proposal/plat-apisuites/3`, built off main after landing 1, in land.ts.**
+- Contents: every other group, taken from /1 at c5e1c47c7:
   - collab;
   - delegation, provenance, retire, record and conversation(s);
   - graphql, releases, forks, archive, files, path-grants and scoped-agents;
-  - mcp, plugin, oauth, messages, roles and hooks.
-- It also holds run.ts and ci.ts before /2's lint fix.
-- Build it as a fresh branch off main once /2 is on main: take /1's versions of the tests/api files /2 doesn't have (`git checkout origin/proposal/plat-apisuites/1 -- tests/api/<files> plugins/githost/test/live.ts`), keep main's run.ts, ci.ts, settle.ts and engine-size.ts, and re-apply anything in /1's run.ts that /2 lacks (the collab block's `COLLAB_ONLY`).
-- Lint and format: done on /1 (67b571f15). `oxlint tests/api` is clean except run.ts and ci.ts, whose fixes are /2's. The `/1-wip` branch is obsolete.
-- The mcp group's verification run (2026-12-16):
-  - mcp+plugin: 16 pass / 3 fail. The fails:
-    - `from` naming no branch answers 422, where the test wants 404. Unsettled.
-    - The watch thread's shape is a gap.
-    - Auto-merge: the test now turns auto-merge on first. Not re-run.
-  - oauth+messages+roles: 15 pass / 3 fail. The fails:
-    - The owner's second connection tapping a view drawn for the first isn't refused (`isError` undefined). Unsettled: same owner, so no wider authority, but docs say a binding is the connection's. Check before calling it a gap.
-    - `show_for_you` 401 is a gap (apps/repo/src/reads/reads-service.ts:109).
-    - The browser decision view gets 404 on `contents/projects/alpha/STATUS.md`. Unsettled, likely the test's seeding.
-  - hooks: 19 pass / 2 fail. Both fails are one authority item, held privately with rev-auth and plat-git until it's fixed.
-  - Filed as #21: the MCP watches and thread shape; MCP `waiting_on.who`; the forged session id 404 (apps/mcp/src/transport/transport-ops.ts `sessionOf`); `show_for_you` refusing connectors. Stale docs: docs/api/mcp.md:266 `text_matches`, docs/using/mods.md:422 "admin's".
-- sys-battery's gateway deletion (`proposal/sys-battery/33`) waits on this landing's SHA. After it lands, no file under tests/api imports apps/gateway: graphql.ts's is gone on /1, and settle.ts and engine-size.ts are main's, already moved.
+  - mcp, plugin, oauth, messages, roles and hooks;
+  - types.ts's `keeper`;
+  - live.ts's writer assignee.
+- Checks: typecheck, lint and format are clean, and no file under tests/api imports apps/gateway. settle.ts and engine-size.ts were already moved on main.
+- When it's on main:
+  1. Send the SHA to platform-lead and sys-battery. Their /33, the gateway deletion, waits on it.
+  2. Run its parts on GitHub with away.ts.
+- If land.ts didn't finish: rebase /3 on main and run land.ts again.
+
+**Follow-ups on /1, not in landing 2:**
+- e38a525cc: oauth's forged session id expects 404 and a JSON-RPC error, as plat-fetch settled on #21.
+- Re-run the hooks part with the reworked `.githost/` checks. rev-auth settled the rule on #21: a writer may change hooks; a path grant to other folders may not. Its run (v-hooks-2) was in progress.
+- To land these: put /1's files onto main as before, or cherry-pick.
 
 **After both land:**
 - Run `pnpm test:api` on GitHub with away.ts and link the run here.
