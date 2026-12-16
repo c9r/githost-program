@@ -60,3 +60,12 @@ operator's side writes the public halves and the instance's non-secret config to
 nothing, a new key ring, a rotation) stays with agent-programs or the operator, never in the container, which is
 stricter than point 3 above. The public halves aren't secret but need integrity: whoever changes KEYS_PUBLIC_KEYS there gets every key sealed afterwards. So only those who could deploy anyway write to that
 repository.
+
+## CI's registry token is a workflow secret, not a key (runner-cloud, 2026-12-16)
+
+It's in githost/githost's Actions secrets, sealed under DATA_KEYS and opened for a job that names it. Two stores is by
+design for now (product-head: an unchanged workflow expects a secret's value in its job). The bridge is a key given to
+"Workflows in this repository", which reaches `secrets.X` as a stand-in. A registry login is basic auth in a header,
+which the door can swap. So the registry token could move to a key given to workflows, which keeps the value out of
+the job. Worth doing once CI on githost.ai runs that job routinely. keys-web's later offer to keep a secret that looks
+like a known service's key as a key is the general bridge.
