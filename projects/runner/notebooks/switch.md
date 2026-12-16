@@ -203,7 +203,7 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    reach its supervisor; runner-reliable makes githostd report a limit as passing, not failed. design moves (web image, main 27e955a08) once
    it's deployed.
    Gaps found by moved leads, each with an owner: set_grant (plat-retire's agent-admin-1); create_repository (projects-ux); a goal
-   as plain text (runner-tree with plat-retire); a goal set on a running agent dropped after its first session (runner-tree, landing);
+   as plain text (runner-tree: **built**, on githost main 6ce6ccc51, 2026-12-16 ~23:15Z; `{text}` alone or beside an issue or file, in start_agent, set_goal, REST and the web form; the plugin quotes the words as the goal; key `"…"`; not yet seen on githost.ai, waits for a deploy); a goal set on a running agent dropped after its first session (runner-tree, landing);
    a worker's old identity sits in c9r's tree, so leads re-make it under a new name or wait for reassign (runner-tree, after
    plat-retire's grant-cover-1 and agent-acts-1).
    **Deploys from a container** (selfhost): keys-lead decided the keys (projects/keys/notebooks/deploy-keys.md). githost.ai's own
