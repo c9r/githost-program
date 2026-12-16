@@ -228,12 +228,14 @@ before the engine uses it. One test drives the binary over HTTP, against a stand
 - **Cancel** is `POST /cancel {repoId, jobId}`, or `cancel: true` in a report's answer. Then `always()` steps and posts
   run, five minutes in all. `running: false` can also mean the job was accepted a moment ago, so keep answering `cancel`.
 
-**Built on top of it** (plat-md, 2026-12-15), each branch holding the one before. None is on main as I write:
+**Built on top of it** (plat-md, 2026-12-15), each branch holding the one before:
 
-- **proposal/plat-md/runner-own-1**, passed by rev-authority: `GITHOST_RUNNER_ISOLATION=job`. One job, then 409. Steps
+- **runner-own-1**, on main at de39f5bfc: `GITHOST_RUNNER_ISOLATION=job`. One job, then 409. Steps
   are `runner` (uid 1001) with a real `sudo`, and the job's folder has the same path every time.
 - **proposal/plat-md/runner-docker-1**, in review: `services:`, `container:` and Docker actions, in a container of the job's own
   only. Docker starts when something first connects to its socket. Its test passed in the image on GitHub's x86 machines.
+  **Docker sends a registry mirror the password it has for Docker Hub,** if the mirror answers 401 (rev-authority suspected it;
+  tried with Docker 28.5.2). So the runner stands between Docker and mirror.gcr.io and passes on no sign-in (`dockerd.rs`).
 - **proposal/plat-md/runner-caches-1**, tested here, its image test still to pass: GitHub's cache service.
   - GitHub's cache library decides by the server's name which protocol to speak, and to a host like ours it's the first
     version, at `ACTIONS_CACHE_URL`. Without that variable every setup action quietly caches nothing. The runner now
@@ -241,6 +243,8 @@ before the engine uses it. One test drives the binary over HTTP, against a stand
   - A part has to be exactly the size githost gives (64 MiB), because githost takes only as many parts as that makes.
     The library sends 32 MiB pieces, so a large save holds a few parts in memory: up to about 250 MB, by arithmetic.
   - Only actions get the address, as on GitHub, not `run:` steps.
+  - Only in a container of the job's own. The library files an entry under its full paths, and where jobs share a container each
+    has another folder: setup-node saved npm's cache there every time and never found it again.
   - Also there: `rustup` without a toolchain; a browser's system libraries and fonts; and the runner ends once it
     has reported, so the container doesn't wait, paid for, to be destroyed.
 
