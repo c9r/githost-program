@@ -113,7 +113,7 @@ sd-scratch, in stages, with a push after each stage and a pull request at the en
 | ld-long | one 10-minute foreground command | runs past five minutes |
 | ld-sleep | `wc` clone, Python | ends its turn, sleeps, woken by a message with a question about its first task |
 
-My container ran `git ls-remote` on sd-scratch every 15 s throughout. It answered in 0.6 to 0.75 s.
+My container ran `git ls-remote` on sd-scratch every 15 s for 25 minutes (97 calls, none failed): p50 0.55 s, p95 0.67 s, max 1.4 s.
 
 ### What held
 
