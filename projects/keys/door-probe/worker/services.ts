@@ -18,7 +18,7 @@ function credential(request: Request): Seen {
 const pkt = (s: string): string => (s.length + 4).toString(16).padStart(4, "0") + s;
 
 /** What tools.sh expects (../../probe/answer.ts), for the key itself and nothing else. */
-function tools(request: Request, key: string): Response {
+async function tools(request: Request, key: string): Promise<Response> {
   const { pathname } = new URL(request.url);
   if (credential(request).token !== key)
     return new Response("no key\n", { status: 401, headers: { "www-authenticate": 'Basic realm="door"' } });
@@ -44,7 +44,82 @@ function tools(request: Request, key: string): Response {
     );
   }
   if (pathname === "/big") return big(request);
+  if (pathname === "/artifact") return await artifact(request);
   return Response.json({ me: "door-ok" });
+}
+
+// A real zstd frame (level 19) of ARTIFACT_RAW; the Worker runtime has no zstd compressor, so it's embedded.
+const ZSTD_FRAME =
+  "KLUv/aAAAAQA/AAAQGFiY2RlZmdoCaBQPtD7Dv39A3JKlCixlBIlSpSqDVUAAAABAP3/A/65BgI=";
+
+/** 256 KiB a download carries, built the same way every time and with no key anywhere in it. */
+function artifactRaw(): Uint8Array {
+  const raw = new Uint8Array(256 * 1024);
+  for (let i = 0; i < raw.length; i++) raw[i] = "abcdefgh".charCodeAt((i >> 6) % 8);
+  return raw;
+}
+
+async function collect(stream: ReadableStream<Uint8Array>): Promise<Uint8Array> {
+  const parts: Uint8Array[] = [];
+  const reader = stream.getReader();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    if (value) parts.push(value);
+  }
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
+}
+
+const hex = (buffer: ArrayBuffer): string =>
+  [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+/**
+ * A file a key fetches, in the shape a real one has: compressed by its own nature (gzip tarball, zstd image
+ * layer) or a zip (wheel), with no content-encoding, a length, ranges. `x-sha256` is the digest of exactly
+ * the bytes sent, so a program behind the door can prove it got them whole. The door must pass every byte
+ * of these untouched — none is a transfer encoding to undo.
+ */
+async function artifact(request: Request): Promise<Response> {
+  const fmt = new URL(request.url).searchParams.get("fmt") ?? "raw";
+  const raw = artifactRaw();
+  let body: Uint8Array;
+  let type = "application/octet-stream";
+  if (fmt === "gzip") {
+    body = await collect(new Response(raw).body!.pipeThrough(new CompressionStream("gzip")));
+    type = "application/gzip";
+  } else if (fmt === "zstd") {
+    body = Uint8Array.from(atob(ZSTD_FRAME), (c) => c.charCodeAt(0));
+    type = "application/zstd";
+  } else if (fmt === "zip") {
+    // A wheel's bytes begin PK\x03\x04; the door parses no zip, it only has to leave these alone.
+    const head = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
+    body = new Uint8Array(head.length + raw.length);
+    body.set(head, 0);
+    body.set(raw, head.length);
+    type = "application/zip";
+  } else {
+    body = raw;
+  }
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get("range") ?? "");
+  const total = body.length;
+  const start = range ? Number(range[1]) : 0;
+  const end = range ? (range[2] === "" ? total : Number(range[2]) + 1) : total;
+  const slice = body.subarray(start, end);
+  const headers: Record<string, string> = {
+    "content-type": type,
+    "content-length": String(slice.length),
+    "accept-ranges": "bytes",
+    "x-sha256": hex(await crypto.subtle.digest("SHA-256", slice)),
+  };
+  if (range) headers["content-range"] = `bytes ${String(start)}-${String(end - 1)}/${String(total)}`;
+  if (request.method === "HEAD") return new Response(null, { status: range ? 206 : 200, headers });
+  return new Response(slice, { status: range ? 206 : 200, headers });
 }
 
 /** 64 MiB with a length, ranges and HEAD, as a package or an artifact is. */
@@ -116,7 +191,7 @@ async function npm(request: Request, key: string): Promise<Response> {
  */
 async function deploys(
   request: Request,
-  key: string,
+  keys: readonly string[],
   kept: { get(): Promise<readonly unknown[]>; add(v: unknown): Promise<void>; made(token?: string): Promise<boolean> },
 ): Promise<Response> {
   const url = new URL(request.url);
@@ -139,9 +214,10 @@ async function deploys(
       ],
     });
   const { token, basic } = credential(request);
-  if (token !== key && basic.split(":")[0] !== key && !(await kept.made(token)))
+  const key = keys.find((k) => k === token || k === basic.split(":")[0]) ?? "";
+  if (key === "" && !(await kept.made(token)))
     return Response.json({ error: "bad token", you_sent: token }, { status: 401 });
-  if (pathname === "/v1/me") return Response.json({ account: "parcel", can: ["deploy", "tokens"] });
+  if (pathname === "/v1/me") return Response.json({ account: "parcel-" + String(keys.indexOf(key) + 1), can: ["deploy", "tokens"] });
   if (pathname === "/v1/tokens") {
     if (method !== "POST") return Response.json([{ name: "main", last4: key.slice(-4) }]);
     const made = "dep_live_" + crypto.randomUUID().replaceAll("-", "");
