@@ -178,5 +178,7 @@ design-head's `projects/design/picture/pages/talk.html` (on `project/design`) dr
 - One box with two buttons: "Talk it through first", and "Start now" for somebody who has already worked it out. No picker and no principles field.
 - The first gives a brief to copy into any chat (`brief()` in [spark-trial/help.ts](spark-trial/help.ts)), and a place on the same saved page to bring the charter back.
 - "Open in the Claude app" shows only on a computer until somebody has tried the link on a phone.
+  - From the vendors' own pages (lead, 2026-12-15; nobody has tapped one yet): Claude's desktop app documents a link that fills a new chat and leaves sending to the person, cut at roughly 14,000 characters. On a phone, only Claude Code's is documented. Nothing was found for claude.ai, ChatGPT or Grok, and Gemini wasn't checked. List only what we've seen open.
+- The owner loves the two buttons (through lead, 2026-12-15).
 - I asked for a box that takes a trouble as well as a thing to make. "What do you want made?" makes somebody invent the answer first.
 - **Not tested:** whether starting from what's bothering them draws out more. Invented people can't tell us, because we wrote what opens them up (back-decided). The brief itself hasn't been tried in a real chat either.
