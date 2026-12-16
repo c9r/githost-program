@@ -8,14 +8,16 @@
 
 ## Taking the branches, in this order
 
-githost's `project/product` is at 06b1aa495.
+githost's `project/product` is at 90b3e45aa.
 
-1. **`proposal/back-word/2`,** at 90b3e45aa: an answer reaches whoever asked and whoever its work rests on. I've read it. repo, api, mcp, the plugin, shared packages and Rust pass. **Web doesn't yet:** at 34286c8b1, six web tests and 19 page checks failed (GitHub run 49694302014). Run 49695658841 is the same two suites on 06b1aa495, to show which are new. The decision page's check was ours, and 90b3e45aa should fix it. Take it when nothing else is new.
+1. **back-word/2 is in** (90b3e45aa, 02:40Z on the 16th): an answer reaches whoever asked and whoever its work rests on. repo, api, mcp, the plugin, shared packages and Rust passed on GitHub. Its web failures are the shared branch's own, compared by name against 06b1aa495, but for two:
+   - The parity record: 16 rows point at lines that moved. back-status fixes them in /15.
+   - The decision page's check, corrected in 90b3e45aa. **The corrected check hasn't run yet.** Look for it in back-page/4's run.
 2. **`proposal/back-page/4`,** at 137d055cc, with back-word/3 inside it: correcting a guess where you read it, and the Agents page. It waits for its two corrected checks, and for a check of the pull request page's worst case, which makes exactly the 20 calls a page may make.
 3. **`proposal/plat-git/whoami-1`,** at cf26b3195, green. plat-git merges again after the first two and adds `answered`.
 4. **back-status/15:** a merge of `main` at 1ba0c6636. back-status may start from back-word/2.
 
-Then one request to `main`, after the containers and the access record. My own githost clone's `project/product` is locally ahead, at 34286c8b1, and that's on purpose: it isn't pushed.
+Then one request to `main`, after the containers and the access record.
 
 After those: "Delete for good…", then the New agent form (back-page), and "Tell someone else" on an answer's page (back-word).
 
@@ -44,7 +46,7 @@ A spent budget stops a session on the system we deploy, run locally, with a stan
 
 ## Waiting on
 
-- The comparison run, then back-page's checks.
+- back-page's checks.
 - Round 2 of the spark trial (lead has asked agent-programs).
 - The restart, then the clean rerun.
 - The owner, through lead: the two pictures of the Issues page, and two links to tap on a phone.
