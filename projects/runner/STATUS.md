@@ -27,7 +27,9 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   evening, on 72120354a, with the stand-in for Claude, which only passes on the command it's given: the plumbing, not a
   model's work). Also seen there: up in 20 s, sleep after two idle minutes, stop in 9 s, resume, githost's tools, the
   budget read and counted. The first try did nothing, because githostd took MCP for `<githost>/mcp`; githost now says where
-  it is. Still to see: past five minutes, and the budget stopping a session.
+  it is. It worked seven minutes without a break and pushed, and a $5
+  budget stopped it (at $5.60: a step's cost is known only when it's over). **The stand-in run is done;** next is step 3
+  below, after the restart. One fault: a session stopped just before a new one started stayed `stopping` (runner-hosted).
 
 **Before the owner's token is set on `run-engine`** (rev-authority's order)
 1. The joined branch deployed to run.githost.ai (sh-cfdeploy), with the stand-in Claude (runner-reliable).
