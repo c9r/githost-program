@@ -17,8 +17,15 @@ the gateway waits on this page going green at a tip SHA.
 - /29 at 0468c2d37: scripts/selfhost.ts (the gateway's deployer) and the nine scripts/selfhost
   modules only it reached are gone; the Instance file holds `host` and `workers`; tests/gh and
   tests/paths take the live constants.
+- /32 at cc8f729d4, for #19's record lines (below).
 
-**Pushed, waiting to land:** /32, for #19's record lines. MCP's board card says `past_due`,
+**Pushed, waiting to land:** /33, the gateway's deletion: apps/gateway, scripts/serve.ts,
+scripts/old-gateway.ts, their build, wasm staging, gate-reach and lint blocks. Rebased onto cc8f729d4.
+It lands after plat-apisuites' last landing, which moves tests/api's imports off the gateway (tests/api
+still imports it on main). Merged with plat-apisuites/1, typecheck, paths/build, selfhost, web-unit and
+test:web pass on GitHub. Lint and format failed only in /1's tests/api files, which plat-apisuites is fixing.
+
+**/32, landed.** For #19's record lines. MCP's board card says `past_due`,
 `children` (with `late`) and `diverged`, as docs/api/issues.md gives a card, and the docs say `write_to`,
 as REST and MCP answer it. mcp 158/158 on GitHub. Anonymous on a private record stays 404, which is
 GitHub's answer, and `assignees_active` was the gateway's. Both are test changes, plat-apisuites'.
