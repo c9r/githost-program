@@ -31,6 +31,9 @@ audit-seen, 2026-12-16. Supervisor: platform-lead. Reviewer for who may read wha
 - **3896ca775**: Tenant `POST /audit/copies` takes auth's `audit` claim, origin bound to `a<acting.for>` (403 otherwise). auth's
   Accounts' copies were all refused 401 and lost (plat-md, CI run 180). Landed before rev-auth's pass, which was wrong; its review
   is asked after the fact.
+- **2cc666c95** (rev-auth passed first): an Account's copies are kept only at its home (the Tenant's own account, an agent it
+  owns, or an origin it already took; a deleted agent's row goes but its last copies still come), and repo's claim may not write
+  an `a…` origin. An agent's first copies can beat `account/created`: 403, retried with backoff.
 - **Rule (platform-lead):** anything that changes who may call what waits for rev-auth before land.ts.
 - Lesson: never symlink a worktree's node_modules to the clone's. pnpm re-pointed 529 hoisted links into the worktree, and
   removing it broke lint's types (`@astrojs/react` resolving no `astro`).
