@@ -108,7 +108,15 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
     - Unsettled: two checks crash on an undefined response, concurrency groups (`.map`) and GITHUB_TOKEN (`[0]`). Locally they passed, so look at what the Linux runner answered.
 - Lesson: land from a checkout with its own `pnpm install`. A node_modules symlinked from another clone breaks lint, because astro's types come out as any.
 
-**Landing 2: `proposal/plat-apisuites/3`, built off main after landing 1, in land.ts.**
+**Landing 2: on main at 4fc860650acb0fcd42763c36a061f8a7107088dd** (2026-12-16, from githost.ai's containers). `/3` rebased on main as `proposal/plat-apisuites/4`, with:
+- record.ts: #380's `issues.for_you` → `issues.assigned` (the rebase's one conflict);
+- /1's follow-ups e38a525cc (oauth's forged session id: 404 and a JSON-RPC error) and 77c6f782f (overlap); c5e1c47c7 (pushhooks' `.githost/` rule) was already in /3;
+- header comments that named apps/gateway files now name the system's (apps/mcp, apps/auth's oauth and connector, apps/repo's overlap, record, watches, record-guide; apps/api's messages-ops). `git grep apps/gateway -- tests/api` is empty at that SHA; sys-battery told, for /33;
+- graphql: "fork create plans 10" got 9 on the system. Its exact count is the planner's to keep (apps/api/test/graphql.test.ts), so the check holds the fork's plan within the bound (PLAN_BOUND, 10) instead. graphql then passed whole locally on serve:system.
+- **GitHub run: blocked.** In githost.ai's containers `gh` isn't signed in, so away.ts can't reach the c9r/githost mirror; asked platform-lead. Meanwhile the whole `node tests/api/run.ts --serve` runs locally at 4fc860650, with results to follow here, marked local.
+- Lesson: from a container, cloning githost/program can hang on a cold engine; the tools read fine through `GET /api/v3/repos/githost/program/contents/<path>?ref=project/platform` with `Accept: application/vnd.github.raw` (land.ts's hash matched project/platform's).
+
+*What follows was written before landing 2:* **`proposal/plat-apisuites/3`, built off main after landing 1, in land.ts.**
 - Contents: every other group, taken from /1 at c5e1c47c7:
   - collab;
   - delegation, provenance, retire, record and conversation(s);
