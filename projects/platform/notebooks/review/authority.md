@@ -661,9 +661,8 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - rate limits keyed by owner, so one owner's agents share one bucket (`85ba468c2`);
       - one object's alarm work no longer holding up another's (queue lanes, `41c6304cb`);
       - an agent elsewhere starting one on its owner's computer unasked: the computer's allowed list (`635e9f00a`, `22bbd7032`).
-      Still waiting:
-      - **tokens in Workers Logs:** invocation logs are off; this closes when a log taken after the deploy shows no authorization header or cookie (sh-cfdeploy is checking);
-      - **plat-pack/137:** it needs the new engine image; I've asked whether it shipped.
+      - **tokens in Workers Logs:** invocation logs carried request headers. They're off now. sh-cfdeploy scanned all 8 Workers' logs from 05:09:21 to about 05:20 UTC for authorization, cookie and egress fields, and for bearer, `gh*_` and `sk-ant-` values. The only hits were 10 invocation events on gh-repo between 05:09:22 and 05:09:31, from old isolates still running out after repo's upload. Those carried 60-second service seals, long expired. Nothing after 05:09:33 carries a credential. Logs from before the deploy can't be purged and age out in 7 days. The long-lived tokens they may hold are on the before-launch rotation;
+      - **a deleted branch's leftover pack** still served to readers (plat-pack/137): the engine, runner and agent images live on githost.ai are 7dcaf2573's own, pinned by digest. A pack Container that was already running keeps its old image until it next starts.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
