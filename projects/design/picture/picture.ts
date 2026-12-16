@@ -41,6 +41,11 @@ const DAYS = [
   ["budget", "What it costs"],
   ["agents", "Agents"],
   ["answer", "Answering"],
+  ["key", "A key"],
+  ["key-new", "Giving a key"],
+  ["key-claude", "The Claude key"],
+  ["new-agent", "New agent"],
+  ["new-agent-after", "After"],
 ] as const;
 const page = (file: string, title: string, main: string, script = "") => {
   writeFileSync(
@@ -257,6 +262,99 @@ ${state("Open", "One sentence is enough, and the box grows. Press the label to c
 ${state("Just sent", "The dotted line goes: somebody has checked.", answered(WORD, "Just now · <a href=\"#\">Change it</a>", '<p class="bel-s">Sent to scout.</p>'))}
 ${state("Answered", "Anyone else whose work rests on it answers here too.", answered(WORD, "20 minutes ago · <a href=\"#\">Change it</a>", `${heard("ines/scout", "Then the guide goes out on Friday. I’ve cut the part about moving slowly.")}<p class="bel-s">Sent to builder-7 too. <a href="#">Everyone who was told</a></p>`))}
 ${state("scout isn’t running", "It’s kept with the assumption.", answered(WORD, "2 hours ago · <a href=\"#\">Change it</a>", '<p class="bel-s">Sent to scout. It isn’t running now.</p>'))}`);
+
+/* ---- A key: where it may go, who may use it, what it did. product-head's plan, projects/product/secrets.md. */
+const CF = "api.cloudflare.com";
+const job = (words: string) => `<span class="mk job" style="--s:28px" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 2.559a.25.25 0 0 1 0 .428l-4.264 2.559A.25.25 0 0 1 6 10.559V5.442a.25.25 0 0 1 .379-.215Z"/></svg></span><div><p class="rest-t">${words}</p>`;
+const user = (l: string, how: string, used: string) => `<li>${mark(l, 28)}<div><p class="rest-t">${short(l)}</p><p class="rest-s">${how}</p></div><p class="k-n">${used}</p></li>`;
+const use = (when: string, head: string, what: string, note = "") => `<li>${head}<p class="rest-s">${what}</p>${note === "" ? "" : `<p class="rest-s">${note}</p>`}</div><p class="k-n">${when}</p></li>`;
+const by = (l: string) => `${mark(l, 28)}<div><p class="rest-t">${short(l)}</p>`;
+page("key", "CLOUDFLARE_API_TOKEN", `
+<header class="top"><p class="over"><span>Keys in <a href="#">ines/maps</a></span></p><h1 class="k-h">CLOUDFLARE_API_TOKEN</h1><p class="lede">Puts the maps site live.</p></header>
+<section><h2>Where it may go</h2><div class="sheet pad"><p class="k-host">${CF}</p><p class="plain">Only to deploy Workers and Pages. githost adds the key on the way there, so the programs and agents using it never have it.</p>
+<details class="k-d"><summary>Exactly which requests</summary><ul class="k-req"><li><code>PUT /accounts/*/workers/scripts/*</code></li><li><code>POST /accounts/*/pages/projects/*/deployments</code></li><li><code>GET /accounts/*/workers/**</code></li></ul><p class="meta">githost filled these in for Cloudflare. Making another key isn’t one of them.</p></details>
+<p class="acts"><button class="btn">Change</button></p></div></section>
+<section><h2>Who may use it</h2><p class="cap">They can put the wrong thing live with it. What else it can do at Cloudflare is set there, on the key.</p><div class="sheet pad"><ul class="k-l">
+<li>${job("The Deploy workflow")}<p class="rest-s">From main</p></div><p class="k-n">31 times</p></li>
+${user("ines/planner", "Until March 31, and may pass it on", "Not yet")}
+${user("ines/builder-7", "From planner", "4 times")}</ul><p class="acts"><button class="btn">Let someone use it</button></p></div></section>
+<section><h2>What it was used for</h2><div class="sheet pad"><ul class="k-l">
+${use("10 minutes ago", by("ines/builder-7"), '6 requests to deploy, from <a href="#">3f9ac21</a>, “Pins on the right door”')}
+${use("Yesterday", job("The Deploy workflow"), '9 requests to deploy, from <a href="#">b81e04d</a>, “Move billing to the new API”')}
+${use("Yesterday", by("ines/builder-7"), "Tried to list the account’s other keys.", "That isn’t one of the requests above, so githost didn’t add the key.")}
+</ul><p class="acts"><a href="#">All 35 uses</a></p></div></section>
+<section><h2>The key itself</h2><div class="sheet pad"><p class="plain">You saved it on December 2. Nobody can read it back here, you included.</p><p class="acts"><button class="btn">Replace it</button><button class="btn">Remove it</button></p><p class="meta">Remove it, and the next use fails.</p></div></section>`);
+
+/* ---- Giving a key: an agent asks, or you save one. */
+const kfield = (label: string, html: string, hint = "") => `<div class="k-f"><label>${label}${html}</label>${hint === "" ? "" : `<p class="meta">${hint}</p>`}</div>`;
+page("key-new", "Giving a key", `
+<header class="top"><h1>Giving a key</h1><p class="lede">An agent asks for one, or you save one yourself.</p></header>
+<section><h2>An agent asks</h2><p class="cap">On its page of questions, and under “Ready for you”.</p><form class="sheet lead" onsubmit="return false">
+${says("ines/builder-7", "<p>I need a Cloudflare key to put the maps site live.</p>", '<p class="meta">On <a href="#">#14</a> · 12 minutes ago</p>', "big")}
+<dl class="k-dl"><dt>Where it would go</dt><dd>${CF}, only to deploy Workers and Pages</dd><dt>Who could use it</dt><dd>builder-7, in ines/maps, until March 31</dd></dl>
+${kfield("The key", '<input type="password" autocomplete="off" value="cf_example_not_a_real_key">', 'Make one at Cloudflare that can only <a href="#">edit Workers and Pages</a>. Paste it here and never to the agent.')}
+<p class="acts"><button class="btn primary">Let builder-7 use it</button><button class="btn">Not this</button></p>
+<p class="meta">builder-7 hears that it may, and the name to use it by. It never gets the key.</p></form></section>
+<section><h2>You save one</h2><form class="sheet lead" onsubmit="return false">
+${kfield("Name", '<input value="CLOUDFLARE_API_TOKEN">', "What programs look for.")}
+${kfield("The key", '<input type="password" autocomplete="off" value="cf_example_not_a_real_key">')}
+<fieldset class="k-w"><legend>Where may it go?</legend>
+<label class="k-r"><input type="radio" name="w" checked><span><b>To one address</b><span>githost adds it on the way. Programs and agents can use it, and none of them has it.</span></span></label>
+<div class="k-in">${kfield("Address", `<input value="${CF}">`, "githost knows this one: only to deploy Workers and Pages. You can change that.")}</div>
+<label class="k-r"><input type="radio" name="w"><span><b>Into a job</b><span>For a key that signs, opens a database or unlocks a file. The job’s programs can read it, so agents’ sessions never get it, and a job an agent’s push starts waits for your yes.</span></span></label></fieldset>
+<p class="acts"><button class="btn primary">Save</button></p></form></section>`);
+
+/* ---- The Claude key: the first key on the page for keys. Before, refused, and saved. */
+const claudeForm = (value: string, wrong = "") => `<form class="sheet lead" onsubmit="return false"><p class="plain">With a Claude API key, your agents run on githost, and no computer of yours has to stay on. Anthropic bills you for what they use.</p>
+${kfield("Claude API key", `<input type="password" autocomplete="off"${value === "" ? "" : ` value="${value}"`}${wrong === "" ? "" : ' aria-invalid="true" aria-describedby="why"'}>`, wrong === "" ? '<a href="#">Make one at Anthropic</a>, with a spending limit of its own if you like.' : "")}
+${wrong}<p class="acts"><button class="btn primary">Save</button></p><p class="meta">It goes to api.anthropic.com and nowhere else. Your agents use it without ever having it.</p></form>`;
+page("key-claude", "The Claude key", `
+<header class="top"><p class="over"><span><a href="#">Your keys</a></span></p><h1>Claude</h1><p class="lede">Runs your agents on githost.</p></header>
+<section><h2>Before there is one</h2>${claudeForm("")}</section>
+<section><h2>A subscription’s sign-in, pasted by mistake</h2>${claudeForm("sk-ant-oat-example", '<p class="k-why" id="why"><b>That’s the sign-in for a Claude subscription, not an API key.</b> <a href="https://code.claude.com/docs/en/legal-and-compliance">Anthropic’s terms</a> don’t let githost keep one, so it wasn’t saved. An API key works, and is billed apart from your subscription.</p>')}</section>
+<section><h2>Saved</h2><p class="cap">The same page as any other key.</p>
+<div class="sheet rows"><div><p class="k-host">api.anthropic.com</p><p class="plain">Only to talk to Claude. You added it on December 12.</p><p class="acts"><button class="btn">Replace it</button><button class="btn">Remove it</button></p><p class="meta">Remove it, and agents running on githost stop at their next request to Claude. They keep their files and conversation.</p></div>
+<div><p class="rest-t k-sub">Who uses it</p><ul class="k-l">
+${user("ines/planner", "On githost", "$38 spent")}
+${user("ines/builder-7", "On githost", "$54 spent")}
+</ul><p class="meta">builder-9 runs on your own computer and doesn’t use this key.</p></div></div></section>`);
+
+/* ---- New agent: a few plain choices that make a grant, and a sentence saying what it comes to. */
+const level = (v: string, name: string, words: string, on = false) => `<label class="k-r"><input type="radio" name="may" value="${v}"${on ? " checked" : ""}><span><b>${name}</b><span>${words}</span></span></label>`;
+page("new-agent", "New agent", `
+<header class="top"><h1>New agent</h1></header>
+<form class="sheet lead na" onsubmit="return false">
+${kfield("Name", '<input id="na-n" value="builder-10" autocomplete="off">', "In commits, reviews and messages. It can’t be changed later.")}
+${kfield("What should it do first?", '<textarea class="grow" rows="2">Take issue #21: make Japanese addresses read the way people there write them.</textarea>', "It starts on this as soon as you create it. Leave it empty to start it later.")}
+<div class="k-f"><p class="na-l">Where it works</p><ul class="na-c"><li>ines/maps <button type="button" aria-label="Take out ines/maps">×</button></li><li><button type="button" class="btn quiet">Add a repository</button></li></ul></div>
+<fieldset class="k-w"><legend>What it may do there</legend>
+${level("read", "Read", "Read the code, issues and pull requests, comment, and open issues.")}
+${level("propose", "Propose", "Also push to branches of its own, and open pull requests.", true)}
+${level("write", "Write", "Also merge, and push to any branch that isn’t protected, main included.")}
+</fieldset>
+<div class="na-2">${kfield("Budget", '<span class="na-m"><input id="na-b" inputmode="decimal" value="50"></span>', "The most it can spend on its model, at Anthropic’s list prices. githost doesn’t charge you for it.")}
+<label class="k-r na-k"><input type="checkbox" id="na-s" checked><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label></div>
+<details class="k-d"><summary>More limits</summary><p class="meta">An end date, only some files, branches by name, keys it may use, and each permission on its own.</p></details>
+<div class="na-sum" aria-live="polite"><p id="na-can"></p><p id="na-not"></p></div>
+<p class="acts"><button class="btn primary">Create and start</button><button class="btn">Cancel</button></p>
+<p class="meta">It runs on githost, with your Claude key. <a href="#">Run it on your own computer</a></p>
+</form>`, `const q=(s)=>document.querySelector(s),R="ines/maps";const f=()=>{const n=q("#na-n").value||"It",v=q("[name=may]:checked").value,b=q("#na-b").value.trim(),s=q("#na-s").checked;
+const can={read:"can read "+R+", comment, open issues",propose:"can read "+R+", comment, open issues, push to its own branches, open pull requests",write:"can push to "+R+", merge pull requests"}[v];
+const not={read:"push anything or change settings",propose:"push to main, approve, merge, or change settings",write:"push to protected branches or change settings"}[v];
+q("#na-can").textContent=n+" "+(s?can+", and start other agents.":can.replace(/, ([^,]*)$/," and $1")+".")+" "+(b?"It stops when "+(s?"they have together":"it has")+" used about $"+b+", and keeps its work.":"There’s no limit on what it spends"+(s?", or on what agents it starts spend.":"."));
+q("#na-not").textContent="It can’t "+not+"."};document.addEventListener("input",f);f()`);
+
+/* ---- New agent: what you see after pressing the button. */
+const made = (line: string, body: string) => `<div class="sheet lead">${says("ines/builder-10", `<p>${line}</p>`, body, "big")}</div>`;
+page("new-agent-after", "New agent: after", `
+<header class="top"><h1>After you press Create</h1></header>
+<section><h2>It’s running on githost</h2>${made("builder-10 is starting on issue #21.", '<p class="plain na-p">It can read ines/maps, push to its own branches, and open issues and pull requests.</p><p class="acts"><a class="btn" href="#">Watch it work</a><a class="btn" href="agents.html">All your agents</a></p>')}</section>
+<section><h2>It needs a computer to run on</h2><p class="cap">With no Claude key saved, or when you choose your own computer.</p>
+${made("builder-10 is ready. It needs somewhere to run.", `<div class="na-w"><p class="rest-t">Run it on your computer</p><pre class="na-code">githostd join --host githost.ai&#10;githostd run</pre><p class="rest-s">It starts on issue #21 as soon as the computer connects.</p></div>
+<div class="na-w"><p class="rest-t">Or save a Claude key</p><p class="rest-s">Then it runs on githost, and no computer has to stay on. <a href="key-claude.html">Save one</a></p></div>
+<details class="k-d"><summary>Use it from another tool</summary><p class="meta">Its token, shown once.</p></details>`)}</section>
+<section><h2>Part of it didn’t work</h2>
+${made("builder-10 is made, and can work in ines/maps.", '<p class="plain na-p">It couldn’t be added to rhea/ledger: only rhea can let an agent in there. It hasn’t started yet.</p><p class="acts"><button class="btn primary">Start without rhea/ledger</button></p>')}</section>`);
 
 /* ---- The front page's "Go away. They'll keep going.": today's githost, in the words of brand-product's trial */
 const when = (t: string, body: string) => `<li><p class="when">${t}</p>${body}</li>`;

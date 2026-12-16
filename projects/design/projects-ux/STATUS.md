@@ -81,52 +81,30 @@
 - **Issues, step 1:** `proposal/projects-ux/issue-files-1`, 5b2b4d3b0, on top of agent-mark-1. Left for both: typecheck,
   the system tests, and a look on the demo.
 
-**Now: what someone says on an issue is found by the next agent on that work, however it was opened.**
-The rule (product-head, design-head): in a repository that keeps issues as files, what anyone with access says on an
-issue is in a file.
-1. **Every way of opening one writes a file.** The Repo's `POST /issues` decides, so MCP, `gh`, REST and GraphQL all
-   follow. A repository keeps files when it has an issue file or a project, or names `issues:`. The folder's name alone
-   can't be the test: every repository has the default one. Someone who can't commit to the default branch still gets
-   a numbered issue.
-   - From the code: a file sends no `issues.opened` event, so a webhook for one hears only a push. The browser's New
-     issue offers a file in nearly any repository; product-head is asked whether it should follow the rule.
-   - plat-gql: an issue file that's only on a project's branch probably can't be changed by number. Being tested.
-2. **githost commits for someone who has a role but can't push there.** Built: githost
-   `proposal/projects-ux/issue-files-2` (13095693b), on step 1 and `commit-mark-1`. rev-authority is reading it. Left:
-   typecheck, system tests, a look in a browser.
-   - `writerOf` in record-numbers.ts decides who may: a role somebody gave them, with no more than on a numbered issue.
-     Whose a comment is comes from who githost saw commit it, never the commit's author line.
-   - A comment that opens with `---` is written with `***`, so it can't carry front matter. The commit builder already
-     refused a link or a file in the folder's place, and base null never writes over a file.
-   - `commit-mark-1` (f945e4987) is for hooks-build, who raises the issue-file events: each `commit_pushes` row keeps
-     `as` ("issue"), `hook` and the role. A marked commit starts no push workflow and no `pushed` hook.
-   - Asked of rev-authority: a first line naming the author inside each comment file (design-head's idea), and whether
-     a pusher's own comments count as issue events too. product-head says yes to the second, landing with the events.
-   - Step 1 reaches main only with the issue-file events, so webhooks don't go quiet.
-3. **Strangers' issues stay numbered.**
+**Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
+product-head, 2026-12-15).
+1. **The four issue branches are one tip:** `proposal/projects-ux/board-branch-1` (34ee57354), with issue-files-2,
+   plat-record's ask-1 and issue-branch-2, the one-rank board, and main. They land together. rev-authority has passed the
+   first three, apart from issue-files-2's last commit (a front matter value stays on one line), and is asked to read that
+   and the board's moves.
+   - **Issues:** every way of opening an issue writes a file where the repository has a `.githost/` directory, and
+     githost commits for someone with a role who can't push. A repository without `.githost/` keeps numbered issues. A
+     locked branch takes nothing. The words in an issue's title close nothing.
+   - **Board:** anyone with triage moves cards, on a project's own branch too. githost commits it where they can't push,
+     and a move changes only column, order, dates and assignees. A card that can't move says why: on the card, in the
+     Table's number column, or once above the board when one reason holds them all.
+   - Left: the suites (running on GitHub's machines), the mcp and agents system tests (in line here), and the demo.
+     Nobody has seen any of this in a browser. design-head wants a board locked whole, one where only some cards are, and
+     a person who can't push answering on a phone.
+2. **Issues stay on `main`, and a comment never refuses a push** (product-head decided; projects/product/notebooks/
+   where-issues-live.md on project/product). What a push is told, tried with real clients, is in `joining/README.md`.
+   Still to write: your commit is the one that counts, how the push is recorded, linear history, force pushes, "Fixes #n".
+3. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
+   wrote it. Find out early whether the index can remember versions by content without growing with every merge.
+4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it.
 
-**Then, on the same path: questions from an agent limited to its own branches.** Same conditions, and (rev-authority):
-- It sends the question, its options and who it's for. A field for an answer, a decider or a state is refused.
-- A question whose text is a complete forged answer must not read as answered. Test that.
-- Asking only makes a new question.
-- Who may answer is unchanged, and a question can't authorize a merge or carry a review.
-- If the person it's for can't read the repository, the agent is told.
-
-**Then: an issue assigned to an agent that has never run** (product-head). Today nothing happens and the page says
-nothing. Whoever assigned it should see that it hasn't started, and start it or see who can. First find out whether the
-web can start an agent, and what it needs without a runner.
-
-**After steps 1 and 2: a write-up on where issue files live** (product-head, 2026-12-15). Files by default is the
-direction, and it waits for this. On the default branch, every comment moves the branch people push code to: their push
-is refused, a pull request that must be up to date falls behind (read in merge-gate.ts, not run), and the tip has no
-checks of its own. In the program repository 586 of a week's 6,021 commits touched issue files, with one comment file
-among them. It has to answer:
-- Where do issues and comments live so a comment never moves that branch? The owner expects many people to keep the
-  program and its code in one repository, so "is it a program's?" can't decide it.
-- How does an agent that clones it and knows nothing find them? Try it with a fresh agent.
-- What happens to a project's plan and status, which people want beside the code?
-- Start from why `refs/conversations`, decided on 2026-12-12, became plain files the same day:
-  projects/product/notebooks/convergence-2026-12-12.md.
+Others have: questions from a limited agent, and the author line in a comment's file, plat-record; a changed answer,
+back-word. Still mine: a pusher's own comments count as issue events, landing with hooks-build's.
 
 **The tests that say the issues piece is done:** an agent opens an issue, ines approves something on it, and a new agent
 that wasn't told uses the approval; a person answers on a phone and sees no sign of two kinds; the approval is on an
