@@ -542,3 +542,21 @@ After those: the rest of audit-log.md's "Still to record", then the queue's orde
 (apps/auth/src/audit/audit-acts.ts). `78` (agent made, grant, an agent's end, goal) is landing. Both are in audit-log.md, "In auth".
 - **When a message changes, look for tests that pin it in other packages.** front-dev's "(yours: none)" grant message left
   agents-making-agents.test.ts failing on main, and auth's tests aren't in land.ts. `78` fixes the test.
+
+2026-12-16, later. `78` landed at **bb9e68ec0**. Pushed and waiting to land:
+- `79`: the merge queue and auto-merge judge an agent with the chain it armed them with. An organization's agent holds a role
+  only through the person in its chain, and the Tenant's role() gives an all-agent chain nothing. The queue's group, landing
+  and merge/auto passed `[]`, so prod-gate's queued pull was removed at landing ("the enqueuer … Not Found"). The entry keeps
+  `enqueuer_chain` (merge-queue migration 4). merge/auto reads its enabler's chain from `enabled_with`.
+- `80`: the same gap in record/close (issue files closed by a push; issues migration 14 keeps the mover's chain) and in a push
+  hook's comment-file (the writer carries the chain register.ts was landed with).
+- `81`: githost/githost#8 and #11, my parts. A refused merge is 405 with `merge_blockers` and `conflicts` (merge-client's
+  MergeRefusedError, shaped in rest). A review that only comments or is pending is open to readers; a verdict and a dismissal
+  still need write. PATCH /user trims name and bio.
+- `82`: a queue group's check timeout runs from when its jobs get a runner (ci_job_plans.placed_at), and not while one waits
+  for a place or its concurrency group. The pump re-arms the queue's tick on placement, and the queue page says "Waiting for a
+  runner". This is condition 2 for gating githost on its own queue.
+- **Before fixing one `canFor(…, [] /*chain*/ …)`, look for every caller.** Four passed an empty chain. Each was wrong for an
+  organization's agent the same way, and none of their tests used one.
+- **A stopped land.ts can leave `refs/land/lock` held.** Let it go as land.ts does: a delete leased on your own lock's SHA.
+- **Never switch the branch of a clone a land.ts is running in.** It lands that clone's HEAD. Use another clone.
