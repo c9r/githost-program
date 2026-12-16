@@ -101,10 +101,11 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
+| Start an agent when something happens: an issue labeled `bug` starts the fixer, with the issue as its goal, with no server and no secret | using/hooks | hooks-lead saw it start an agent on githost.ai (githost/hk-docmod-hooks), 2026-12-16 |
 | Refuse a push that breaks your rules | using/hooks | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | Protect a branch | using/access | |
 | Write a rule as a file in the repository | using/hooks | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
-| Have something happen when a push lands or an issue changes | using/hooks | |
+| Hear everything a webhook would, in a mod githost runs itself | using/hooks | |
 
 ### Use the tools you have
 
