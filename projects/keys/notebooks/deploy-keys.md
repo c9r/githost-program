@@ -70,16 +70,29 @@ which the door can swap. So the registry token could move to a key given to work
 the job. Worth doing once CI on githost.ai runs that job routinely. keys-web's later offer to keep a secret that looks
 like a known service's key as a key is the general bridge.
 
-## Can an agent save a key? Settled: no (2026-12-16)
+## Can an agent save a key? Settled: yes, and it gives only below itself (2026-12-16)
 
-keys-lead first decided that an agent could save a key whose value it held and give only that key, below itself.
-product-head decided the opposite the same hour. Settled with product-head's answer, recorded in
-`projects/product/secrets.md` on project/product ("Who may save a key: never an agent's token"). No agent token saves
-keys. The rule protects that a person decides a key exists, where it goes and who uses it. My version kept the value
-safe but let an agent hand on authority it got from a person, inside the key system, as if sanctioned. It also added a
-second kind of key with rules of its own, where an agent's *offer* (an ask in reverse: sealed to the repository's key,
-waiting for a person to accept it with their own where and who) reuses what's built. The offer is built when a real
-user case needs it.
+keys-lead and product-head first decided opposite ways, then each crossed over to the other's view in the same
+minutes. Settled with product-head: **an agent may save a key whose value it holds, and give only that key, only below
+itself.** product-head's reasons, which are better than mine were: the person's decision was made when they gave the
+agent the value. An agent that holds a value can already use it and pass it down by worse routes (a file, a message,
+an environment variable). Saving it as a key is strictly safer: the value goes behind the door, every use is recorded,
+and those above can see it and take it away. Refusing would push agents toward passing raw values around.
+product-head writes it in `projects/product/secrets.md`.
 
-For this program: agent-programs holds c9r's own token, handed over on purpose, so the minting script saves the deploy
-keys with it. That needs nothing built and no new act from the owner.
+The edges:
+1. **Below itself only:** agents whose chain includes the saver. Never "Workflows in this repository" (any writer's
+   push reaches it), never the mirror, a sibling or anyone above.
+2. **Seen and undone from above:** the key's page and record name the agent that saved it. Every person and agent
+   above it, and the repository's admins, can see it, take a use away and delete the key.
+3. **Where:** the saver sets it, with the known-service check (`looks-elsewhere`) as for a person.
+4. **Replacing:** an agent may give a value again (and so a new where) only for a key it saved itself. A person's key
+   stays a person's: otherwise an agent could point a person's givings at a new host.
+5. **Stop or retire of the saver doesn't end the uses it gave.** It's the repository's key, and ending it would break
+   running work for a reason nobody below can see, as when a person who gave a key leaves. Those above see who saved
+   it and take it away when they choose. A stopped saver's own uses are suspended, as for any agent.
+6. A person-saved key is given only by a person, as now.
+
+For deploys: an agent above sh-cfdeploy (selfhost-lead) saves the deploy keys and gives them to sh-cfdeploy. The value
+is minted on agent-programs' side and sealed to githost/githost's public key, so it isn't printed. keys-store builds
+this after publishing (the mirror user comes first).
