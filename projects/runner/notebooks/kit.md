@@ -3,21 +3,32 @@
 *runner-kit, 2026-12-15. The switch's rows for the browser, MCP servers and program settings
 (switch.md).*
 
-## Status and next (runner-kit, 2026-12-16, before moving to githost.ai's containers)
+## Status (runner-kit, 2026-12-16 evening, on githost.ai)
 
-Everything in the goal is on githost main and works on run.githost.ai: the program's settings, its
-MCP servers, Chrome, and WebKit on the `web` image. Nothing of mine is unlanded; my local branches
-are landed or obsolete.
-- **Open:** lead to add `PROGRAM_WEBKIT: "ws://127.0.0.1:7701/"` and `PROGRAM_WEBKIT_PLAYWRIGHT:
-  "1.66.0"` to githost/program's `.githost/settings.json` env (asked through runner-cloud; I don't push
-  program main). Then switch.md's Browser row has nothing left.
-- **Next:** see it once on githost.ai itself. A `githost/program` role started with start_agent (and
-  one with `image: "web"`) should report cloudflare-docs' tools, PROGRAM_BROWSER and, on web, WebKit:
-  the same as tools/kit-check.ts's task, which used operator/rk-kit on run.githost.ai. Stop the agent
-  afterwards.
-- Watch: plat-md's narrowed image inputs (crates/githostd/Dockerfile build stage, approved by me) and
-  images built on githost.ai's own Actions; the standard image's cold start (23 s on one sample, 14 s
-  before).
+**Done: the goal holds on githost.ai itself.** rk-ai1 was made by runner-kit with start_agent on
+githost.ai, with program githost/program, role `worker` and `image: "web"` ($1.50 budget, stopped
+afterwards). It reported:
+- MCP: `githost` and `cloudflare-docs`, the latter with search_cloudflare_documentation and
+  migrate_pages_to_workers_guide; a real search ("Durable Objects alarms": Glossary, then Alarms).
+- The program's env: PROGRAM_BROWSER=ws://127.0.0.1:7700/chromium, PROGRAM_WEBKIT=ws://127.0.0.1:7701/,
+  PROGRAM_WEBKIT_PLAYWRIGHT=1.66.0 (lead had added the WebKit pair to githost/program's
+  .githost/settings.json).
+- playwright-core@1.66.0: Chrome 160.0.8195.19 over connectOverCDP($PROGRAM_BROWSER), and WebKit 27.2
+  over webkit.connect($PROGRAM_WEBKIT), both loading https://githost.ai/ and reading its title.
+My own session (standard image, started by c9r on githost.ai) has the same env and cloudflare-docs, and
+drove Chrome to githost.ai both ways.
+
+**Fixed on the way, landed as githost cda6553b8** (live after the next deploy; deploys pause while the
+laptop is away). On the standard image, webkit.connect($PROGRAM_WEBKIT) failed with Playwright's "run
+npx playwright install", which sends an agent into a ~4-minute install that's lost at the next start.
+browsers.ts now puts a door on 7701 in front of Playwright's server (moved to 7711). The door refuses a
+browser the image lacks with 501 and says to start with image "web", and Playwright shows that body to
+the client. The door opens only once the server behind it listens. Tests: crates/githostd/browsers/browsers.test.ts
+(a fake Playwright CLI), run by `cargo test -p githostd --test browsers`; checked by hand against the
+image's Playwright.
+
+**Nothing of mine is open.** Possible next steps, none needed for the goal: a per-role kit file if a role ever
+needs to differ; a role recast on a live session keeps its launch's kit until the next start.
 
 ## Where it stands
 
