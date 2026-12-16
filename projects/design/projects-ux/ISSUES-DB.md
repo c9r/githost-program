@@ -155,6 +155,16 @@ Each piece lands on main separately, with main serving. Sizes are in GitHub surf
        idb-fields drafts; product-head asks when the route and placeholders are ready.
      - An unchecked option: whether `<name>@agents.invalid` should resolve on commit pages too (an org's legacy
        commit domain). It's separate from the import.
+   - **Import route, first landing** (idb-fields, `proposal/idb-fields/8`, in review): the importer sends `{path}`
+     only, nothing is announced, and the body is taken at its adding commit for now.
+   - **Guard (rev-auth and projects-ux):** no import into a real repository until all of these are in, and the
+     route refuses until then, because idempotence makes the first run final:
+     - the body walk: the opener's edits move the body forward as versions; others' appended text becomes their
+       comments; others' rewrites become their versions. Each is credited per commit through `creditor`, and
+       nobody's words are folded into the opener's;
+     - `imported_from`;
+     - the audit entry;
+     - steps 2–3: the owner's mapping, and placeholders.
    - **Building:** the Repo's admin-only, idempotent import route (one issue per call, kept number, author, times,
      comments, versions, events; sequence past the highest number), idb-fields, rev-auth before landing.
 6. **Delete the file kind.** Built on back-word's landing 2.
