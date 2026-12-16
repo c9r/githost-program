@@ -5,6 +5,13 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **09:30 UTC: githost.ai is being deployed at 55b945ef9** (sh-cfdeploy; pump-cost-1, drain-guard-1, runner-box
+  77e434fb1, runner-reliable's clones; not 145, not remove-this-commit 67768bcd0). On that tip every repository export
+  answers 500 (unclassified `mirror`; plat-actors' mirror-tests-1 fixes it). Next deploy: 145, the mirror fix,
+  runner-reliable's ack-before-save (111109763), runner-hosted's launch-clock and never-answered-wakes, suites run.
+- **Main's lint is red** (tests/backup/client.test.ts, sh-sysdog fixing; selfhost-lead is checking how land.ts's
+  lint passed it), so every landing waits.
+
 - **2026-12-16 08:40 UTC, platform-lead now runs on githost.ai.** The record's clone outage cleared on its own
   about 08:00 UTC (r24 is 3 packs; a full clone takes ~455 s, bandwidth-bound; plat-pack-now.md). githost.ai's next
   deploy (selfhost-lead holding on f6c92b84d) waits for: pack-cut-2, on main (efd79f725, 8afea1e76); plat-pack/145,
