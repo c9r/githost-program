@@ -21,6 +21,7 @@
 - **The docs are githost-docs',** started 2026-12-15: projects/brand/docs/.
 - **Seen locally on 6fa2a3b18:** agents making agents two levels down, branch limits on every route, and a revoke at the top reaching everything below within a second (front/team.md).
 - **Joining it later, each once seen on githost.ai:** budgets, when one stops a session; assumptions, when they show before a merge for a teammate's agents too; and workflows, shown by what they start and not by what they refuse.
+- **How a program begins isn't on the page, and nothing there should suggest one sentence is enough to start one.** The owner (through lead, 2026-12-15): the first sentence is a spark, and what it means comes out in conversation with an AI, which is how a charter gets built. "Saying it once should be enough" is about not having to repeat yourself to agents; it doesn't say the first sentence is the whole of it. product-head is working out the beginning (projects/product/issues/start-by-talking.md on project/product). The page gets a line when there's something true to say.
 - **Kept for later:** a blog post about the night of December 14 (front/blog-december-14.md).
 - **The idea being argued:** front/idea.md.
 - **Parked:** githost branch brand/front-6, a rewording of the same thin content. It isn't for landing.
