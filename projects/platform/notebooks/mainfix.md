@@ -642,3 +642,25 @@ I suggested to plat-apisuites that they retire the pull's `delegated_approvals` 
 - **Next (platform-lead):** the `.idx` coverage, taken from plat-pack: a strict `store_index` (crates/engine/src/ranged.rs,
   best effort today, with 4 callers: api.rs make, forks.rs adopt, main.rs receive and the writer), a diff of stored packs
   that have no `.idx` in R2, and a backfill in bounded pieces. I'm agreeing the seam with plat-pack.
+
+### 2026-12-16, 20:00: the `.idx` coverage (plat-mainfix)
+
+- **The split (agreed with plat-pack):** `store_index`, the diff and the backfill are mine. cover-base is plat-pack's,
+  including a stored v2 `.idx` for a rest (plat-d1 asked for that).
+- **`proposal/plat-mainfix/90` (0332a8c40):** a pack is stored with its index, or not at all.
+  - `store_index` tries twice and answers the error. Receive, the writer, make and adopt each fail and delete the pack
+    (the egress delete takes the `.idx` too).
+  - Receive joins the pack's upload before deleting.
+  - The heal in `ranged::open` stays best effort.
+  - Engine suite 255 + 1 in release, plus two new ranged tests (a refused `.idx` put on a push and on a repack).
+  - platform-lead sent it to rev-eng before it lands.
+- **Backfill: heal on fill (platform-lead).** When a cold fill downloads a pack whole for lack of an `.idx`, it stores
+  the index it built: bounded to that pack, best effort. Receive's `ranged::open` already does this. eng-load's new fill
+  (not on main yet) needs the same few lines, and I've sent them the snippet.
+- **The `indexes` job I designed, then dropped.** The Repo would start it with its live packs. The Container would probe
+  each `.idx` with a ranged GET of 0-0 (the egress has no HEAD, and a HEAD counts as a write), then fill and store a
+  capped batch. Its trigger would be `/api/admin`, which needs a site-admin token that no agent holds. The round-trip
+  map, if it's wanted: model it on `check` (check-ops.ts → engine-domain startJob/jobOf/native/jobResult → main.rs
+  job_of → jobs.rs → pollJob → PackJobQueue → jobs-routes/jobs-ops parseResult/swap). Two kind lists don't fail to
+  compile when a kind is missing: the `native` ternary chain and the `swap` if/else.
+- **Uncovered packs show in plat-d1's `reader: no idx: <key>` log.**
