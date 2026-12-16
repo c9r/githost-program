@@ -70,7 +70,28 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   - **Short:** an agent lowered to what it has spent can't act on being told, by design. Only the
     transcript says who. A goal PATCH carrying only words reached nothing in the session, so the
     script uses a message. I didn't look into why.
-  - Not served yet: funding by an organization's agent outside the chain (workerd tests only).
+- **Funding from outside the chain, seen served on /23** (2026-12-16, back-budget; step 7 of the same
+  script, `ONLY=7` runs it alone). An organization's `fixer` was made by ines with $2.00. Its `lead`
+  and `qa` (agents: write, $10.00 each) ran as real sessions on the organization's own runner.
+  - Both funded the fixer through MCP `fund`, $5.00 and $3.00, to $10.00.
+  - With $2.60 spent (past its own $2.00, into lead's part), qa, asked by a message, lowered it by
+    $2.00 through MCP `set_budget` 3 s later. qa got its own $2.00 back, and the fixer heard "Budget:
+    lowered to $8.00 … by …/qa-…" 5 s after qa was asked.
+  - Frames of the fixer's Sessions tab ("Paid for by", and "Returned to …/qa-…" on the ledger) and of
+    lead's ("Returned by …/fixer-… +$3.80"), at 1440 and 390, light and dark: `frames/budget-23/`.
+  - **Short: a stop from outside loses the session's last turns.** The model answered 18 requests,
+    all 18 in the transcript, and githost counted 16 ($0.40 short). The plugin reports use in
+    batches from inside the session. When githostd ends the session (stop, retire), the turns not yet
+    reported go with it. Unsent turns kept on disk wait for that agent's next session, and a retired
+    agent has none. It never shows when the plugin
+    stops the session itself (steps 1–6 count every request). The fix I see: githostd's `end()` already
+    uploads the final transcript, so it (or githost, reading that transcript) reports the turns past
+    the last report before it lets the session's token go. Not built. Not mine alone: githostd and the
+    meter.
+  - **Short:** a retired agent's page and `GET …/budget` are 404, so after a retire its own ledger
+    can't be read.
+  - The ledger is a page of ten, newest first, and a working agent writes a "Spent in session" row
+    every few seconds. A return or a lowering is off the page within a minute.
 - **Seen on a deployed githost:** w4 on run.githost.ai, a $0.40 budget, stopped and told plainly, 7%
   over (fixed in /16).
 - **To watch once the alert is deployed** (product-head): the first agent of ours funded because an
@@ -85,8 +106,9 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   - Who paid: `funded_by` in `GET /api/v3/users/<agent>/budget`, and "Paid for by" on the agent's
     Sessions tab. The ledger's `return` rows name who it went back to. Docs in runners.md and in the
     MCP fund and set_budget descriptions.
-  - Before landing: the full auth suite, rerun after the last two fixes; review by rev-authority and
-    product-head; then a served rerun of `scripts/budget-set-served.ts` from the branch.
+  - Served on the branch, every money check passing: steps 1–7 above (2026-12-16). rev-authority
+    passed the authority part. product-head judges the page from the frames, and design-head signs.
+    It lands after agent-admin-1.
 - **Next, in order:** land /23, then run it served. Then spend by what it bought (product-head: what a
   goal's or issue's agents spent beside what came of it). Then removing a budget. Then model and
   effort. Then watching sh-sysdog's shakedown and the first alert-funded agent (#304). Close
