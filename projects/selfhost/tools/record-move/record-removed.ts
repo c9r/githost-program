@@ -14,7 +14,7 @@
 // kept tip there. Each round's scratch branch, `removed-…`, holds made-up text and is deleted at the end.
 // Node built-ins only. sh-sysdog, 2026-12-15.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -30,7 +30,9 @@ const rounds = (waysArg ?? "one,one").split(",");
 if (!local && rounds.some((w) => w !== "one")) throw new Error("on githost.ai, only `one`: the others take every kept tip");
 const api = local ? base : base.replace("://", "://api.");
 const work = resolve(workArg);
-const secrets = process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets");
+const secrets =
+  process.env.GITHOST_SECRETS_DIR ??
+  (!local && existsSync(join(homedir(), ".config/githost/githost.ai/githost.ai-mirror.env")) ? join(homedir(), ".config/githost/githost.ai") : join(homedir(), ".config/githost/secrets"));
 const [file, key] = local ? ["githost.ai-owner.env", "OWNER_TOKEN="] : ["githost.ai-mirror.env", "GITHOST_MIRROR_TOKEN="];
 const admin = readFileSync(join(secrets, file), "utf8").split("\n").find((l) => l.startsWith(key))?.slice(key.length).trim() ?? "";
 if (admin === "") throw new Error(`no ${key.slice(0, -1)} in ${file}`);
