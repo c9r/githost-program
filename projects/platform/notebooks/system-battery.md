@@ -4,6 +4,31 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## The gateway is gone: main 85737985a (sys-battery, 2026-12-16, night)
+
+/33 landed at 85737985a, deleting apps/gateway, scripts/serve.ts and old-gateway.ts, and with them
+the gateway's build, wasm staging and lint blocks. Nothing outside comments, one path-guard test and
+a JSON fixture's notes names it any more.
+
+At 85737985a, on serve:system, on a githost.ai container at load 2:
+- The battery, the large repository included: **58 passed, 0 failed**.
+- The large repository: 220 pushes at 112 ms each; a clone after them in 110 ms (v2) and 68 ms (v0);
+  an import of 273 MB in 14.7 s (upload 5.9 s, complete 8.8 s).
+- test:system: **104 of 105**. The one failure was a stale check. connected-chat expected a person's
+  connection to have no writing tools, but prod-reach's 13e18a9dc (program#379) gave it `comment`,
+  `send` and a restart-only `start_agent` on purpose. The check now names exactly those three
+  (sys-battery/40).
+
+Main's other reds tonight, none of them /33's (each was the same on main without it):
+- test:web, 4 stale checks after the issue-file to numbered-issue move: fixed by projects-ux at
+  7f729238a and 739cbd011.
+- test:selfhost: the images workflow wasn't building the backup image (plat-md, 7d172d827). Its
+  image-tags check assumed every image is a crate's (sh-sysdog's fix:
+  proposal/sh-sysdog/image-check).
+- repo ci-triggers, issues typed and untyped: fixed at 8f54ebf83. repo workflows, sub_issues: fixed
+  by plat-record at f35cbf3e7. Both followed idb-fields' bbcbd434d.
+- repo agent-makes, 3 of 11: plat-retire's bdf08b1b9, the test is stale. With plat-retire.
+
 ## Typed fakes (sys-battery, 2026-12-16, evening; platform-lead asked)
 
 **Why.** api's agent-routes test went red on main, and nothing caught it before it landed. prod-budget's
@@ -420,6 +445,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main 85737985a** (2026-12-16, the gateway deleted): battery 58/0, large and import included (import 14.7 s at load 2); test:system 104/105, the one a stale connected-chat check (sys-battery/40).
 - **main 18bb7de4d** (2026-12-16): battery 58/0, large and import included (import 9.3 s at load 1); test:system 105/105 over 24 files. The goal's run.
 - **6fa2a3b18** (2026-12-15): agents, mcp, git, access-removed 28/28, the CI-read waiver applied once; public-reads 6/6 with sys-battery/14.
 - **e07d8be0c** (2026-12-15): battery 58/0, large and import included. test:system, now 14 files and 63 tests: 57 passed, 6 cancelled, all in public-reads (its setup, above). Import of 273 MB 14.4 s (upload 6.6 s, complete 7.8 s) at load 125, so the 74.0 s on 565aadba9 was no lasting slowdown; the A/B was dropped.
