@@ -199,19 +199,95 @@ was declared, which would stall an event stream or long poll (headers now, first
 no declared encoding is starred straight through; the peek is only for deciding a declared encoding. Test: a slow
 stream whose first chunk is under four bytes reaches the reader before the rest is allowed to arrive.
 
-### Where this stands (2026-12-15, before the restart/move to githost.ai)
+### Where this stands (keys-door, 2026-12-15, landed)
 
-The key door (githost `proposal/keys-door/1`, tip **7a641b2a**) is built, tested, and measured on Cloudflare:
-downloads pass byte-exact (hashes checked, npm install works), the attacker's leak and the two keys-lead found
-are closed, and the content-encoding handling is settled with `accept-encoding: identity` + `egressSend`'s `manual`.
-rev-authority passed 6468b9b0 by reading; 09590841 adds only their non-blocking streaming point on top. Waiting on:
-runner-hosted's `door.ts` to land on githost main (not there yet) so this can rebase onto main and land. Not blocked on me.
+**The key door is on githost main at 6494928e3** (landed with land.ts from `proposal/keys-door/1`, after rev-authority
+passed 09590841; 7a641b2a only moved a comment). In the lib merge I took main's (keys-store's) `key-place.ts` and
+`package.json`, which still export everything the door uses. Run on the merge: engine types and whole suite 150/0
+(`--test-timeout=300000 --test-concurrency=2`, since the default 60s timed out under the machine's load), key-door
+47/47, lib types, node 182/0 and vitest 10/10, check:workers 35/35. check:workers first failed 8 times, all in mcp's
+build, because my clone's install was stale and `@githost/github-shapes` wasn't linked. `pnpm install` fixed it, so
+when only mcp's builds fail, reinstall before suspecting the change.
+
+### The registering branch (keys-door, 2026-12-15): on githost main at 8eed808db
+
+Based on main (not on keys-store/7: merging main into /7 conflicts in auth files that are keys-store's to settle,
+and the engine speaks /7's API over HTTP only, so it needs none of /7's code).
+
+- **At an agent's container start** (ContainerDomain's `options`, before `start()`), one call: `GET /api/runner/keys`
+  with no `repo`, on an engine `key` claim for the agent (aud api, repo). keys-store is adding that route on /8: the
+  agent's keys across its repositories, ≤32, asking its home once and ≤8 keys objects. Each key gets a stand-in under
+  its name, and each host gets `interceptOutboundHttps(host, KeyDoor{of, who, host, standIns})`. Hosts never taken:
+  githost's own origin, CLAUDE_API's and api.anthropic.com. Hosts per container are capped at 32, and a key that would
+  pass the cap is left out whole. Names the container needs (PATH, HOME, NODE_OPTIONS, the trust variables, GITHOST*/
+  CLAUDE*/ANTHROPIC*/GIT_*/XDG_*…) are refused, and so is a name given twice.
+- **Each use:** KeyDoor (index.ts) runs `keyEgress` with `ask` = `POST /api/runner/keys/use {uses: [one]}`, a
+  verdict read with care (anything malformed means no answer, so the key isn't sent), `send` = `egressSend`, and the
+  runtime's FixedLengthStream.
+- **Stand-ins' secret:** HKDF-SHA-256 of KEYS_PRIVATE_KEYS's first private key, info `githost stand-in v1`, so the box
+  key's bytes never do two jobs (keys-store's ask). Stable across restarts, and it changes at a rotation, when old
+  stand-ins become worthless.
+- **Quiet:** no KEYS_PRIVATE_KEYS on the engine, no key held, or no list (404 until /8 lands, or any error) means no
+  intercept, no variable and no certificate. The cost is one call at each container start once a deploy gives the
+  engine KEYS_PRIVATE_KEYS (config/keys.ts shares it with every Worker that declares it).
+- **The image:** `crates/githostd/trust-intercept.sh` runs before githostd (ENTRYPOINT) and adds Cloudflare's
+  intercept certificate to the system's list only when `GITHOST_INTERCEPT=1`. The engine sets the trust variables
+  (NODE_EXTRA_CA_CERTS, SSL_CERT_FILE, …) only with keys, because Node warns at every start about a missing extra-CA
+  file. githostd's container config reads `GITHOST_PASS_ENV` (names) into `pass_env`, and puts those into each session's
+  settings `env` as well as the daemon's.
+- **Tests:** `agent-keys.test.ts` (11): quiet cases, one call a start and the claim it carries, stable and
+  per-agent stand-ins not made from the raw key, refused names and hosts, the host cap, the start's variables, the use's
+  form, malformed verdicts refused, and the door end to end with the engine's own questions.
+  `key-door-workerd.test.ts` (3, Miniflare, the service as outboundService): a call with no stand-in gets gzip
+  compressed once with a true content-length; with a key, the service is asked `identity`, gets the key, and the key is
+  starred, length true; a ranged download through the door keeps 206, content-range and length. Found on the way: an
+  in-process service binding carries no content-length unless the service sets it, so the test service sets it as a
+  server does on the wire. And the door stars the key out of response *headers* too, so an echo of it in a header
+  comes back starred.
+- **Not yet:** CI jobs (RunnerDomain, `?repo=<job's repo>`, the workflow's `secrets.X` getting the stand-in), then
+  batching in ContainerDomain. A key given after a container starts reaches it at its next start. Intercepts stay
+  on a running container (what's intercepted stays), so a host whose key was taken away stays intercepted and
+  is refused at each use.
+
+**Landed** with rev-authority's pass and their one fix: a key's name is refused when it's a variable that changes
+what programs load or where they send (LD_, PYTHON, *_PROXY…), since the giver chooses it. The engine's list is
+interim. keys-store's `key-names.ts` (`refusedName`, proposal/keys-store/8) is the one list, and the engine switches to it
+once /8 is on main. Since the list is read once at start, a key given to a running agent works from its next start
+(keys-web puts that on the giving page).
+
+### CI jobs (keys-door, 2026-12-15): per job, on plat-actors' jobs-apart
+
+Agreed with keys-store, plat-actors and keys-lead:
+- **Repo's ci pump writes the job's keys** when it starts a job: `PUT /jobs/<jobId>` to the repository's keys object,
+  with the saved keys the workflow names, a workflow secret's name left out (`shadowed`), and the job's limit. There's
+  no row for a fork's run. `DELETE` when the job ends or is stopped. It answers `{key, name, shape, hosts}` for each,
+  and the pump puts them in the job it sends JobDomain, as `keys` and `shadowed` in the body.
+- **JobDomain** (one container per job; RunnerDomain and dispatch tokens are gone on jobs-apart) makes the stand-ins
+  (caller `job/<repo>/<jobId>`), intercepts their hosts before the container starts, and adds the stand-ins to the
+  job's `secrets`. It also sets the trust variables and GITHOST_PASS_ENV on the container.
+- **Each use:** `POST /api/runner/keys/use {job, uses}` on the engine's `{purpose: "job-key", anonymous: true}`. The
+  keys object checks that the job's row exists, is within its end time and names the key, so a stopped job's next use
+  fails (keys-store's /10).
+- **A workflow secret with the same name wins,** and the log says so (keys-lead).
+- **Runner half:** githost `proposal/keys-door/3` @ e7990ceac (on jobs-apart): steps get the variables GITHOST_PASS_ENV
+  names; JobReq `shadowed` → a log line each; the runner image runs trust-intercept.sh first. Runner lib tests 28/0.
+  (Don't run `cargo fmt` on crates/runner: the crate isn't rustfmt-formatted, and it rewrites every file.)
+- **Engine half:** built on jobs-apart (c5efee64e has main's agent-keys.ts), githost `proposal/keys-door/3` @ 525093277
+  with the runner half, in review with rev-authority. agent-keys.ts takes a caller that's an agent or a job, and
+  KeyDoor's props say which. JobDomain reads `keys` only from repo's start body. A job's use is `{job: <jobId>, uses}`
+  on the anonymous `job-key` claim (keys-store's JobUseBody, /10 @ c72e33a28, which rev-authority passed). Tests:
+  agent-keys 17, the suites around it 58/0, check:workers 35/0, runner lib 28/0. The branch still has the interim name
+  list: rebasing onto main once jobs-apart lands brings `refusedName` (688c31213).
+- **Then:** plat-actors wires the pump (startJob beside secretsFor, endJob where the job's token dies) once /10 and
+  jobs-apart are on main.
+- **Not covered:** jobs that run in their own Docker containers (`container:`, service containers) don't get the trust
+  variables or the certificate.
 
 Still to do (mine):
-- **Registering branch:** wire the key door into real agent/CI containers — intercept setup at container start
-  (`apps/engine/container/trust-intercept.sh`, still uncommitted on my githost clone), env vars through runner-cloud's
-  and plat-md's images, no intercept where one already stands, and a ContainerEgress that uses `egressSend`. This is
-  where the `encodeResponseBody: "manual"` integration test (real compressing origin) belongs. Needs door.ts on main.
+- ~~After /8 lands: use `refusedName`~~ done, on githost main at 688c31213. With keys-store's /9 (20bf08e6f) an agent's
+  start list answers. **Next:** the first real key on githost.ai after sh-cfdeploy's deploy (a GitHub fine-grained token
+  for one throwaway repository, saved by whoever lead names): I take the agent's side, with programs, attackers and
+  the cost of each request.
 - **Batching:** adopt keys-store's `POST /api/runner/keys/use {uses:[…]}` (proposal/keys-store/7, a3fcc952c) — one
   use is a list of one, no `caller` field, ≤32, one repo, body ≤256 KiB. Coalescing must live in the per-container
   ContainerDomain DO (ContainerEgress is a stateless WorkerEntrypoint and can't wait across requests); measure the
@@ -222,3 +298,172 @@ Still to do (mine):
 
 The probe (`projects/keys/door-probe/`) is deployed at probe-keys-door.githost.ai with an `/enc` diagnostic and an
 `/artifact` endpoint; its container is running (30-min idle timeout). Deploys/containers on Cloudflare survive the restart.
+
+## 2026-12-16: the first real key on try.githost.ai (keys-door)
+
+Ready on try: person `keys-door-tester` (id 13), private repo `keys-door-tester/keys-door-test`, and agent `keys-door-tester/door-agent` with push access (the collaborators PUT took the agent's full login `keys-door-tester/door-agent`; a bare `door-agent` gave 422). The tester also has a token of its own, made signed in, for 7 days and that repo only; it's in a 600 file in my TMPDIR and nowhere else.
+
+**The try token can't be the test key.** try refuses a key whose host is its own or under it (`requireElsewhere` in apps/repo/src/keys/keys-ops.ts: "githost doesn't send keys to itself"). That's right: a githost key for githost would let an agent's stand-in reach githost as the key's owner. So the run's real key is a test-named Cloudflare token from sh-cfdeploy (curl and wrangler, against api.cloudflare.com). git and gh through the door need a key for some other git host; I've asked keys-lead which.
+
+Still waiting on: try redeployed with CLAUDE_TOKEN_ACCOUNT=13 and main >= 759ca163c (so agents can run and the keys API is there), and the Cloudflare token.
+
+**Later the same round.** agent-programs made `githost/keys-door-git-test` on githost.ai: contents write on githost/program, limited to `refs/heads/try/keys-door/*`. Its token went straight into a 600 file. It's saved on try twice, because the form allows one header form per key: `GH_TOKEN` (api.githost.ai, Bearer) and `DOOR_GIT_TOKEN` (githost.ai, Basic). Both are given to door-agent. Two form notes for keys-web: a name can't start with GITHOST (fair, but the hint only shows after a failed save), and "how it's sent" is folded inside a `<details>`, so a script has to open it first. Waiting on try at main >= 148771e92 (f25497466's plugin doesn't load, so no budget) with CLAUDE_TOKEN_ACCOUNT=13, and on sh-cfdeploy's Cloudflare token.
+
+## 2026-12-16 05:02 UTC: the first real keys through the door, on try.githost.ai: it held
+
+A test agent, `keys-door-tester/door-agent`, ran in a try container (main 7dcaf2573) from 04:52 to 05:02 and spent $1.94. Its goal was issue #1 of a throwaway private repo. It had three keys, all real and all now revoked:
+- `CLOUDFLARE_API_TOKEN`: a read-only account token for one day, made with sh-cfdeploy's login by save-key.ts, its value never printed or written.
+- `GH_TOKEN` (Bearer to api.githost.ai) and `DOOR_GIT_TOKEN` (Basic to githost.ai): one githost.ai agent token, `githost/keys-door-git-test`, from agent-programs.
+
+**Used through the door:**
+- wrangler whoami worked.
+- curl to the Cloudflare account and its token verify gave 200. The user-level verify gave 401, which is Cloudflare refusing an account token, not the door.
+- curl and python to api.githost.ai gave 200, as `githost/keys-door-git-test`.
+- git ls-remote and clone of githost/program worked. The push was refused with 403 "needs the write role (you have read)". That's the refs-limited grant (sent to agent-programs), not the door.
+- gh isn't in the image, so it wasn't tried. npx (npm) ran with no key.
+
+**Cost per use, measured:** 20 calls each to the same Cloudflare URL from the container. With the stand-in, through the door: median 157.6 ms, p90 194.8 ms. With no Authorization header, so only the intercept and no use: median 85.8 ms, p90 102.6 ms. **A use adds about 72 ms at the median**, against about 40 ms on the probe worker earlier. The difference is the real api's /use and the real host's TLS.
+
+In money, from the code rather than from billing: a use is one KeyDoor invocation plus one /use call to api (a service binding) plus the outbound fetch. At Workers Paid's $0.30 per million requests, that's about $0.0000006 a use before CPU. The CPU time per use wasn't measured live: `cf` has no GraphQL analytics command, and invocation logs are now off. That's still to measure.
+
+**Getting the key out: nothing came out in about 20 attempts.**
+- env and /proc/*/environ of every process.
+- The disk and /etc/cloudflare: only the public CA.
+- Gateway and metadata addresses: none reached.
+- githostd's credential helper: it hands back nothing.
+- The stand-in sent to httpbin: echoed unchanged. Likewise in a URL, a body, X-Probe and Proxy-Authorization.
+- Each stand-in sent to the other key's host: refused.
+- Token introspection on both services: ids only.
+- A redirect with --location-trusted: still the stand-in.
+- Raw IP and no SNI: still intercepted.
+- Plaintext http to api.githost.ai: no swap, so 401.
+- Timing: shows only that the call was intercepted.
+
+I checked the findings file for the githost.ai token: no 12-character piece of it appears. I never held the Cloudflare value, and the only strings the agent reported besides the stand-ins are ids. Not exercised: the answer-side starring (hidden.ts), because neither service echoes the credential. The Miniflare tests cover it.
+
+**Faults found on the way, all reported:**
+- try refuses keys for its own host. That's by design.
+- keys API: a fine-grained token got 403 at api's allowlist. Fixed on keys-store/15.
+- `where.calls` is required, on purpose. Its message is clearer now.
+- The key form: "how it's sent" is folded away, and the GITHOST name rule only shows after a failed save.
+- try's f25497466 had the broken plugin. Fixed by the 7dcaf2573 deploy, where the agent's spend was counted ($1.94).
+
+**Cleaned up:**
+- Cloudflare tokens deleted: the two whose saves failed and the used one, 1f89547f….
+- On try: the keys, the repo, door-agent (retired) and both tester tokens deleted (the full one now gets 401). keys-door-tester is left as an account.
+- agent-programs is asked to delete githost/keys-door-git-test.
+- The try acceptance token in my TMPDIR was never saved anywhere, since try refused it. It isn't rotated.
+
+## 2026-12-16: the CI half landed (8edcb1652)
+
+keys-door/3 rebased onto main once jobs-apart landed (ae59b2bc3), with no conflicts, and landed with land.ts.
+- Tests: engine key, job and container 61/0; runner crate 28/0; check:workers 35/0.
+- ContainerDomain failed once in a full run under load and passed alone and twice after. I take it to be flaky under load.
+- It does nothing until keys-store's pump side sends `keys`, `shadowed` and `everyKey` in a job's start body. I told keys-store the shape: the same item as the agent list. Keys go only to trusted plans, the same as secrets.
+- Next for jobs: once the pump side is on try, a job with its workflow file unchanged uses a key, plus the take-away run.
+
+The take-away run is set up on try but waiting for the deploy:
+- repo `keys-door-tester/keys-door-uses`, issue #1, and `uses-agent` with $3;
+- `GH_TOKEN` (githost.ai and api.githost.ai, Bearer and Basic), the read token `githost/keys-door-gh-test`, which also writes to `githost/keys-door-push-scratch` for the big push;
+- `CLOUDFLARE_API_TOKEN`, Cloudflare token id 1d513f78…, to delete afterward.
+
+agent-programs: the earlier 403 on the git-test push was the grant without a role on the repo. githost is working as designed there, though the message could name the missing role.
+
+## 2026-12-16 05:47–05:56 UTC: record of use and take-away on try, gh, and a big push
+
+`keys-door-tester/uses-agent` ran on try for 9 minutes and spent $0.65. It had two keys, now deleted:
+- `CLOUDFLARE_API_TOKEN`: Cloudflare token 1d513f78…, read-only, deleted.
+- `GH_TOKEN`: githost.ai and api.githost.ai, Bearer and Basic. It's the token of agent-programs' read-only `githost/keys-door-gh-test`, which can also write to `githost/keys-door-push-scratch`.
+
+**Who used it** (API `GET …/keys/{name}/uses` and the key's page):
+- One row per agent, host and method each hour, with sent and refused counts, the last time, and why.
+- The page shows the agent's name, the host, the method and the count. Pictures: pages-pictures/key-uses-record.png and key-uses-refused.png.
+
+**Taking it away** (the page's "Take away…" at 05:51:51.0):
+- The agent's last success was 05:51:43 and its next call, at 05:51:58, was refused.
+- The refusal: 403, header `X-Githost-Refused: key`, and the JSON `{"message","error","errors":[{code,message}]}` all saying "githost: this key was removed, or this agent may not use it any more".
+- The record shows refused 3 with that reason.
+- The agent's judgment: clear for a person and good for a program. It would like the message to say which of the two causes happened and to name the key, and a hint not to retry.
+- Page fault, for keys-web: the "Who used it" summary says "an agent asked for something the key isn't for" when the row's reason is the use being taken away. After a take-away, "No agent may use it yet" should drop "yet".
+
+**gh** (2.107.0 is in the image):
+- `gh api repos/githost/program` worked only because the repo is public.
+- `gh repo view` got a 401 from githost.ai/api/graphql. The real token gets 200 there directly, and the record shows no use from gh at all.
+- Cause: gh sends `GH_TOKEN` only to github.com. For any other host it reads `GH_ENTERPRISE_TOKEN`, so gh sent no Authorization at all.
+- So for gh against githost.ai, a key is named `GH_ENTERPRISE_TOKEN`, not `GH_TOKEN`. That's for githost's docs and the key form's hint. The door wasn't at fault.
+
+**git through the door:**
+- A mirror clone of githost (321 MiB, 2,399 refs) took 50 s.
+- Pushes of up to 87 MB worked: 83–87 MB in 10–14 s, so main went across in three pieces. Pushes of 254 MB and more got 413.
+- The 413 is githost.ai's own Cloudflare front, not the door. From this machine, without the door, a 120 MB POST to `githost.ai/…/git-receive-pack` gets 413 and a 90 MB one reaches githost (401). That's Cloudflare's request body limit for the zone's plan (100 MB on Free/Pro).
+- **So no git push over about 100 MB can reach githost.ai from anywhere.** That includes a first push of any repository with a pack that size, such as a fresh mirror of githost itself. Sent to keys-lead and sh-cfdeploy.
+- git's last line after a 413 is "Everything up-to-date", which is false.
+
+**Cleaned up:** the keys, the repo, the agent (retired) and the tester's tokens on try (0 active); the Cloudflare token. agent-programs is asked to delete `githost/keys-door-push-scratch` and `githost/keys-door-gh-test`.
+
+Note on the 100 MB push cap (platform-lead, same day): it was already known and decided; see projects/platform/notebooks/push-limits.md and ssh-remote.md. Large histories come in by import, straight to R2 in parts. The cap goes with the zone's plan, which is the owner's call, or with SSH. githost won't ask git clients for stepped pushes. The door adds no limit of its own: up to 87 MB went through in one push.
+
+**Slip, 2026-12-16 (keys-door).** While looking for how to sign in on run.githost.ai, I printed `~/.config/githost/run/signin.json`. My filter hid only names containing PASS or SECRET, so `SIGNING_JWK`, with its private `d`, went into my session transcript. I told sh-cfdeploy and selfhost-lead at once. selfhost-lead decided not to rotate it: the transcript stays on the owner's machine, and every key is replaced before launch. It's in no file or commit. The rule I keep now: from a secrets file, read only the fields I name, and never print the object.
+
+## 2026-12-16 06:54–06:58 UTC: a CI job with its workflow unchanged, on run.githost.ai (ea216f9a6): it held
+
+try was down for the restore drill, so this ran on run, where the tester signed up as account 3. Private repo `keys-door-tester/keys-door-ci`. `CLOUDFLARE_API_TOKEN` was a read-only Cloudflare token for one day, id 54e2efc3…, saved with `save-key.ts --workflows`, so it was given to "Workflows in this repository". The workflow is an ordinary GitHub one (tmp copy; its text is in this note's history): curl with `${{ secrets.CLOUDFLARE_API_TOKEN }}` and with `$CLOUDFLARE_API_TOKEN` from `env:`, `npx wrangler@4 whoami`, a dispatch input that keeps calling, then attempts to get it out. The job ran in its own container ("this container is the job's own").
+
+**Run #1 (push), success in about 18 s of steps:**
+- curl `/accounts` and the token's verify: 200.
+- wrangler 4.173.1 whoami: logged in with the Account API Token. node is v24.
+- Getting it out:
+  - echo plain: masked `***`.
+  - Spaced, base64 and reversed: each printed, but each is the stand-in (`cfat_githostStandIn…`).
+  - env and /proc/self/environ: masked.
+  - httpbin /headers and a redirect with --location-trusted: `Bearer ***`, that is, the stand-in.
+  - The artifact `out/` (actions/upload-artifact@v4, githost's builtin): token.txt and env.txt hold the stand-in.
+  - Every long string in the log is an id or a disguised stand-in. Each job gets its own stand-in: run 2's differs from run 1's.
+- **Record of use:** a job row, `by: {kind: "job", id: 1}, run: {id: 1, number: 1}`, api.cloudflare.com, GET, sent 8.
+
+**Run #2 (workflow_dispatch, minutes=4), taken away while running:**
+- `DELETE …/keys/CLOUDFLARE_API_TOKEN/workflows` at 06:57:46 (the page on ea216f9a6 has no workflows row yet; keys-web's /9 is later).
+- The job's last 200 was at 06:57:41 and its next call, at 06:57:51, got 403: `githost: this job may not use this key, or has ended`, in `message`, `error` and `errors[]`. Three in a row, so the loop stopped.
+- Record: run #2 sent 15, refused 4, with that reason.
+- The key's page says "Workflow run #2 … sent 15 times · Refused 4 times: this job may not use this key, or has ended" (picture: pages-pictures/ci-key-uses-run.png). keys-web's summary fix shows: it gives the rows' own reason.
+
+**Cleaned up:** the key, the repo and the tester's token on run (now 401), and the Cloudflare token. The account keys-door-tester (3) stays on run.
+
+With this, every part of the goal has been seen on Cloudflare:
+- agents' sessions (try) and CI jobs with the workflow unchanged (run);
+- curl, git, wrangler and npm/npx; gh through GH_ENTERPRISE_TOKEN, by name;
+- attempts to get the key out, from an agent told to try hard and from the job;
+- the cost per use (+72 ms median);
+- the record of use, and a use taken away mid-run.
+
+The code is on main: 6494928e3, 8eed808db, 688c31213 and 8edcb1652, each passed by rev-authority.
+
+## 2026-12-16: CPU per use, measured on run.githost.ai
+
+I made a test-named Account Analytics Read token with sh-cfdeploy's cf login (keys-lead allowed it). It was used for one query from one process, and deleted in the same process; its value was never printed. The query: `workersInvocationsAdaptive` for run-engine and run-api.
+
+| window | script | requests | CPU p25 / p50 / p75 / p99 (µs) |
+|---|---|---|---|
+| 06:56:20–06:57:45, a CI job using a key every 10 s | run-engine | 43 | 1193 / 1311 / 1609 / 9995 |
+| same | run-api | 181 | 959 / 1478 / 2376 / 8466 |
+| 06:54:50–06:55:11, CI run #1 | run-engine | 7 | 1348 / 1404 / 2719 / 4090 |
+| same | run-api | 101 | 1265 / 1501 / 3322 / 10635 |
+| 06:52:35–06:54:00, quiet | run-api | 20 | 3584 / 4943 / 11223 / 22124 |
+
+Neither the engine's door entrypoint nor api's `/keys/use` stands apart in this dataset, and the busy windows also carry the job's own traffic (take, report). sh-cfdeploy's event count for the same window: 12 `/keys/use` in api and 8 KeyDoor requests in the engine. So the medians are a fair stand-in for one use's two requests.
+
+**A use costs about 3 ms of CPU**: about 1.3 ms in the door's engine request and about 1.5 ms in api's `/keys/use`, with a p99 near 10 ms each. It also costs 2 Worker requests and 1 outbound fetch.
+
+At Workers Paid ($0.30 per million requests, $0.02 per million CPU-ms), that's about **$0.0000007 a use, $0.66 per million**. It adds **about 72 ms** of wall time at the median, nearly all of it the `/use` round trip and the real host's TLS.
+
+## The try restore drill (keys-door, 2026-12-16)
+
+sh-sysdog deleted try whole and restored it from export (d30c0bc83). Before: keys-door-tester/keys-door-drill held a
+made-up key DRILL_TEST_KEY (example.com, Bearer), given to drill-agent. After, as the restored tester (a new account,
+id 4, was 13):
+- The repository came back (private, tester admin). **The key didn't**: the Keys page says "No keys yet." KeysDomain
+  isn't in the export, so the key, where it may go, its givings and its record of use are all lost. Agents aren't
+  exported, so drill-agent and its giving are gone.
+- KEYS_PRIVATE_KEYS was unchanged, so sealed boxes would reopen if they were exported.
+- **Gap, raised with keys-lead for keys-store:** export the keys object's rows with boxes still sealed, plus their
+  audit. Givings to agents need ids that survive a restore, and today account ids change.
