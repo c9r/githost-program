@@ -56,6 +56,16 @@ on GitHub, and `cargo test --workspace` more than 100 s.
 - **`POST /user/repos` with `auto_init: false`** answered 422 "auto_init isn't supported yet" on try.
   main's packages/rest takes a `false` as no ask, so the answer came from some other path. Not chased
   yet, and it doesn't block anything.
+- **Two engine tests failed on githost's machine and pass on GitHub's** (try, runs 11 and 13, main
+  f25497466). `drop_merged_tests::a_listed_pack_whose_index_is_retired_is_found_in_its_replacement`
+  depended on readdir order: plat-pack fixed it on main at 6f6a4833b2.
+  `upload_tests::concurrent_streams_each_hold_and_send_at_most_one_upload_part` (ten 80 MB uploads at
+  once) timed out reading and writing on the smaller machine: with plat-record. Every other crate's
+  tests passed.
+- **GitHub's runners moved to Rust 1.100, whose clippy flags lints 1.98's doesn't.** suites.yml now
+  installs 1.98.1, the program's own toolchain (githost `proposal/plat-md/rust-pin-1`). It's pinned in
+  the workflow, not in a rust-toolchain.toml, because a toml would send every local cargo looking for
+  a toolchain under that exact name, which agents here can't install.
 
 ## Measurements
 
@@ -67,6 +77,12 @@ try.githost.ai, f25497466, a job in a shared container (run 9, 2026-12-16):
 | pnpm/action-setup@v6 | 7 s |
 | actions/setup-node@v7, node 26 downloaded | 9 s |
 | rustup: stable 1.100.1 with wasm32, clippy, rustfmt | 16 s |
+
+Runs 11 and 13 (try, f25497466, shared container, no cache, `cargo test --workspace --locked
+--no-fail-fast`): Install 31 s, **Build (`pnpm build`) 802–840 s cold**, Run 736 s. GitHub's warm
+run of the same steps: Build 8 s, its cache restoring in 14 s (rust 1.1 GB, pnpm 248 MB compressed).
+So on githost the cache decides how long CI takes. githost's builtin cache takes at most 65,000 files
+and 4 GiB per entry, and whether `target/` fits that is the first thing to measure once jobs-apart is on try.
 
 Logs: `GET /api/v3/repos/:o/:r/actions/jobs/:id/logs` answers the whole job's log as text, with a
 token and curl, without GitHub. Each step's state and times come from `GET …/actions/runs/:id/jobs`.
