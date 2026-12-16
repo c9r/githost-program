@@ -12,9 +12,10 @@ plat-pack for the system, plat-mainfix for the engine on main.
 
 Nothing of mine is running or unpushed. The details of each are in its own section below.
 
-**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/empty-default-1; plat-pack/132; and plat-record's stack, in this order once platform-lead lifts the hold:
-team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (all four at 3a81574d0). Not all of them
-need me again: check main for each, then write its SHA here.
+**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/empty-default-1; plat-pack/132. Not all of them need me again: check main for each, then write its SHA here.
+
+**Landed:** plat-record's four team-mention pieces, on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046 (each
+section below says so). rev-git/pull-base-1 at 9474e06a35b026cee01b06dc2177df9d35472117.
 
 **Passed since, waiting for its SHA too:** port-backup-auth/reaches (5b2280215). Nothing is due back to me.
 
@@ -713,6 +714,9 @@ same number as one in platform-lead's batch.
 
 ## plat-record/team-mentions-1 (rev-engine, 2026-12-15)
 
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
 Read at 4e7fbf179; only `newlyMentioned` run. Passes: teams are expanded before the hunks' head check, each route makes
 one more call however many teams are named, and a pending review's mentions are sent at submit. Outcome: 1 fixed on the branch, with tests; waiting to land. 2 is
 plat-record's, after telling the rest of a team past 50.
@@ -734,6 +738,9 @@ mentions read before anything is written (3). rev-git ran the real gh and the re
 3. Conflicts with team-mentions-1 in GraphQL's `updatePull`: mentions are to be resolved before the first write.
 
 ## plat-record/team-pages-1: everyone on a mentioned team is told (rev-engine, 2026-12-15)
+
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
 
 Read at 14ac32053; nothing run. Passes. The write tells the first 100; each later page is a queue message that commits
 its notifications and the next page together, so running twice tells no one twice. Checked: paging over several teams
@@ -759,6 +766,9 @@ removal itself: a lost commit under a searched root isn't counted in `copies_unr
 
 ## plat-record/decision-note-mentions (rev-engine, 2026-12-15)
 
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
 Read at 8ab940399; nothing run. The second find under team-mentions-1: a note that answers a review request now tells whom
 it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, passes. Waiting to land.
 
@@ -767,6 +777,9 @@ it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, p
    delegate.
 
 ## plat-record/mentions-left-out: a write says whom it didn't tell (rev-engine, 2026-12-15)
+
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
 
 Read at 880ac9b4e; 1 and 2 run with its own functions. Outcome: both fixed. The four pieces are merged
 with main at 3a81574d0; I read that merge's own fixes too, and it passes. Waiting to land. Still open: submitting a
