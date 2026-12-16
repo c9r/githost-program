@@ -113,6 +113,16 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      on githost.ai; it needs a deploy during a 50 MB push and a clone. `code_update_strategy.max_delay` doesn't
      help an object that's never idle.
 
+   - **A cold engine's clone waits on the fill (c9r and the owner's bar: streaming within seconds, whatever the
+     size).** Read on main: `.idx` files are already stored in R2 for receives, repacks, rewrites, covers, forks
+     and api writes (store_index), but the fill (`fetch_and_index`, main.rs:1012) ignores them. It downloads
+     each pack and re-indexes it on all cores, serially, under each key's lock. Fix: download `.pack` and
+     `.idx` in parallel and re-index only when there's no `.idx`. That's also the heavy part of #372's memory.
+     `write_counts` already copies stored entries (no re-deltifying), so the 426 s is the fill plus the count
+     walk, which eng-load measures. A Container R2 credential, if added, lives only in the engine Container,
+     read-only and scoped to packs; rev-auth reads it. On a cold engine only stored-byte streams (cover-base)
+     meet "seconds".
+
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
    likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
