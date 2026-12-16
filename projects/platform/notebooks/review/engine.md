@@ -46,6 +46,10 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
    - Lesson for reading: gix's ObjectExpansion modes have different seen-set meanings. Additions is right for
      *sending* (the client holds the parent), and wrong for *reachability*, where every object must be walked.
 
+   - **152 (plat-pack, 20a578559), passed 2026-12-16:** test only. In ci-dispatch, an id nobody pushed goes to the
+     engine's judge (since 144) with `scope.keys: [OWN_PACK]`, never the fork's packs. The array match is exact.
+     I ran ci-dispatch.test.ts: 25/25. Pushed, waiting to land.
+
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
    likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
