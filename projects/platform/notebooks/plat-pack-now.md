@@ -2,7 +2,37 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Now: the record's full clone (r24), 2026-12-16
+## Now: lost objects after a rewrite (githost/gate-scratch, r59), 2026-12-16 afternoon
+
+- **What happened:** r59 lost the empty blob e69de29 (entries/.keep, in every commit). From 09:58Z every clone and push
+  failed with "missing object". Reading it by id still answered 200, size 0, because gix-object's `find_blob`
+  makes up the empty blob for any `Find`.
+- **Cause (reproduced):** `reclaim::reachable`, the reach set behind every scan and rewrite, counted with gix-pack's
+  `TreeAdditionsComparedToAncestor`.
+  - That count shares one seen set across commits.
+  - Its diff delegate marks a *modified* subtree's id as seen but counts only the changed entries below it.
+  - So when a commit puts a directory back to an earlier tree, it's walked before the root. The root's full walk
+    then skips that tree, and everything inside it is missing from the set.
+  - The rewrite then set e69de29 apart into the hidden pack c943ed1c, because a queue group reached it. Pushes and
+    clones don't see hidden packs.
+  - An object that no kept root reaches would have been dropped from storage outright.
+  - Evidence: sh-cfdeploy's logs are at projects/selfhost/notebooks/evidence/r59-2026-12-16.txt (project/selfhost).
+- **Fix: proposal/plat-pack/150.** Count with `TreeContents` (each commit's whole tree, where a tree is seen only once
+  it has been walked). Test `a_directory_put_back_as_it_was_still_reaches_what_it_holds`. In land.ts's queue; rev-eng
+  is reading it. The engine's other walks are sound: `new_objects` has no shared seen set, and `walk_missing` is plain.
+- **Repair:**
+  - Set apart: once 150 is deployed, reclaimPick's step 2 rewrites the hidden pack and the object comes back
+    visible. That needs a scan due on r59: a deletion there, or a site admin's `POST …/kept/expire`.
+  - Dropped outright: a site admin's `GET /api/admin/repos/:repo/check` over every repository finds them. Bringing
+    one back needs a holder's copy and a path to take it in; I'll write that if any turn up.
+- **The engine memory bound (try's 137)** went to eng-load, with my start on proposal/plat-pack/149 (an admission gate,
+  sized from the cgroup, and rss on every fill line).
+- **148 landed at 5d4716df6:** repack freezes a cover's packs; a restore makes a scan due. 147 lands after 150.
+- **§6:** the second cover came from a *rewrite* replacing a pack the cover was built from (the setup's forced pushes,
+  collected). On 146 now, a rewrite's swap re-points the cover at its output (`CoverSql.replaceCoverPack`) instead of
+  dropping it, with a test in cover.test.ts. §6 is rerunning.
+
+## Earlier: the record's full clone (r24), 2026-12-16
 
 - **What happened:** githost/program reached 61 packs, with one 87.6 MB pack holding 7,224 duplicates. So no full
   clone could stream, and each one was the engine's live build: about 14 min to the first byte, 17–18.5 min in all.
