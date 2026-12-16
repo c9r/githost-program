@@ -52,3 +52,9 @@ No trial repository could be made: hooks-flows' grant can't make one, and nobody
 - **Held** until githost.ai runs a build with `schedule` and `e.work`. A register.ts the deployed build doesn't know would refuse everyone's pushes to main.
 
 mainMoved hit that at first: githost.ai, still on 55b945ef9, refused it with `matcher key "work"`. A line in mods.md about it rides on proposal/hooks-flows/1. land.ts used to say "main kept moving" for any refused push; platform-lead fixed it on project/platform.
+
+## Who lands the record's register.ts (December 16, a mistake caught)
+
+When hooks-flows landed routeIssue (49793c9c, then bad75a20), they became the file's lander. modStart (auth session-ops.ts) starts an agent only if the lander could start it by hand. For an agent, that counts only when it's in the started agent's chain. hooks-flows isn't in docs-reader's chain, so from then until hooks-lead re-landed the file as their own commit (8ad4f9d47), a `try-from-docs` label would have been refused. This is read from the code; the refusal wasn't seen live. push-hooks now says `landed: {by: githost/hooks-lead}`.
+
+**Rule since then, in the file's header:** whoever lands it must be in the chain of every agent it starts, in a commit of their own. Today that's hooks-lead. So staleStatus (proposal/hooks-flows/2, goal #368, the clerk's standing issue) is landed by hooks-lead, not by hooks-flows. It's a sharp edge for anyone copying the record's register.ts. A mod that only notifies can be landed by anyone; one that starts an agent quietly stops working when someone outside that agent's chain edits the file. Possible githost improvement: say it in the push's `remote:` lines when a landing makes a start hook's agent unstartable. Not filed yet.
