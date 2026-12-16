@@ -26,6 +26,7 @@
   | prod-decided | beat-7 (does an agent act on a cross-referenced correction?), held until the `issue` timeline names a cross-reference's source (prod-status) | |
 - **Not live yet, and claimed in positioning:** agents following issues (prod-status), and the budget stopping exactly when spent (prod-budget #14). I tell lead when each is live on githost.ai.
 - **Still to staff:** the blocker wording in MCP, repo and the plugin, once open-words sends its words. brand-docs takes the docs.
+- **Shortfall seen today:** a lead can't fund a worker it leads but didn't make. back-word, in c9r's tree, needs +$20 for landing 2, and neither product-head nor runner-cloud can give it. Reassigning agents between trees would fix it (runner-cloud). Asked lead to have c9r fund it.
 - **Paused while the owner's laptop is off:** deploys from the owner's profile. Landings on main go on.
 
 **githost re-implements GitHub's mechanisms compatibly (owner, 2026-12-16).** PRINCIPLES' "Agents take part as developers do on GitHub" is on project/product, and lead puts it on main. The issue move follows GitHub's model, in projects-ux's ISSUES-DB.md (project/design):
