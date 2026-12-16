@@ -1,0 +1,79 @@
+# Settings in ink (settings-ink, 2026-12-15)
+
+**The principle** (design-head's brief, from the token page the owner misread): a fact about this
+particular thing (a date, a count, a permission, a state, who did something) has its name beside it
+and is in ink. Gray is for explanation that would read the same for everyone. Tokens already did this
+(`.set-facts` in `apps/web/src/styles/components.css`); this round takes it to every person's and
+organization's settings page. Frames: `projects/design/frames/settings-ink/`.
+
+## The shared fix
+
+- **`.set-facts` everywhere a row had facts in a gray `.set-row-d` sentence.** One `dl`, each fact a
+  `div` of `dt` (gray name) and `dd` (ink value), so the name is tied to the value for a screen reader
+  too. Its name column is now as wide as the row's longest name (`max-content`, the rows a subgrid)
+  instead of a fixed 5rem: "Restorable until", "Last heard from" and "Last notified" didn't fit 5rem,
+  and a fixed column wide enough for them would push "Expires" values far right on tokens.
+- **Links inside a fact** get the ink, hairline-underlined link style `.set-row-d a` had.
+- **`.set-kind` (user / agent / team beside a name) is ink**, normal weight; the name's medium weight
+  separates them. Whether a member is a person or an agent is a fact you come for. This also reaches
+  the repository Access page, which shares it.
+- **A state is a `Label`**, not gray words: instance invites' "pending", providers' "enabled", a
+  sign-in provider "No longer enabled here", an invitation "Expired" (beside the name, as tokens do).
+
+## Page by page
+
+- **Profile.** "ines · works with X · joined …" was one gray line. Now Login (mono), Works with, Joined.
+- **Agents** (yours and an org's, `AgentsPanel`). "3 repositories · active 1 min ago" → Reaches,
+  Last active (or Last push; "Never"; "Not in the last 90 days"); a revoked one: Created, values gray
+  with the rest of the revoked row as on tokens. The display name beside the login is ink now. The
+  sentence "No token works … until it's restored" stays gray: it reads the same for every revoked agent.
+- **Runners** (yours and an org's, `RunnerList`). State label, "last heard from …", "up to 4 sessions at
+  once" were a gray dotted line → Status, Last heard from, Capacity. **A runner's page** (`RunnerView`):
+  "reported …" beside Status, "not reported" disk, and the sessions' "since", folders' "reported",
+  jobs' state and time were `.muted` → ink (each is named by its own word, "since", "reported", or a
+  column). Not framed: no jobs run locally.
+- **Notifications.** Devices: Last used, Quiet hours (the time zone is part of the value, ink). Mutes:
+  Covers ("The whole repository", "Issue #5 in geo/atlas"), Muted (when).
+- **Sign-in methods.** The account (email) was gray beside the provider; Linked and last used were a gray
+  sentence → Account, Linked, Last used; a disabled provider is a Label. "Your only sign-in method"
+  (why there's no Unlink) is ink; "It can't be unlinked while it's the only one" below the sheet stays
+  gray: explanation.
+- **Watching.** "On the default branch · No notifications yet" → Branch, Last notified. A one-time wait:
+  Why, Waits until, then the gray explanation "You're told once: when it happens, or that it hasn't by
+  then." "Its repository was deleted" at the row's side is ink.
+- **Deleted repositories** (yours and an org's, `DeletedRepos`): Deleted (when, by whom), Restorable until.
+- **Tokens.** The agents a token made: First changed. **Tokens → ending**: "Made …, used …" is ink, with
+  its words as names (a `dl` can't sit inside the label that ticks the row).
+- **Connections.** "From host, returning to host" was gray above the facts → From, Returns to. Not
+  framed: the local demo can't connect an app.
+- **Instance sign-in.** Invites: Pending label, Invited (when, by whom), Joined. Providers: Enabled label.
+- **Org Settings.** Members: Role in ink ("Owner", "Member") with its explanation after it in gray
+  (": its settings, members and teams"); the separate "owner" label went, since Role says it. "The only
+  owner" is ink. Invited (`InvitedRow`, shared with repository Access): Role, Invited, Expires. Teams:
+  Members, a number.
+- **Org Members tab.** The role ("Owner") and "agent" beside a login were gray; now ink. The role word
+  names itself, so it needs no label.
+- **Org Teams tab.** "1 member, 2 repositories" at the row's side was gray; now ink. Counts named by
+  their nouns need no other label.
+- **Billing / plan (`PlanUsage`).** "of 2,000", "used, no limit", "up to" and the price were gray →
+  ink. Not framed: a local host has no plans.
+
+## Left gray, and why
+
+- **Section counts** (`.set-count`: "1 active", "5 active agents, 1 revoked", "2 teams"). They sum up the
+  rows right below them, which carry every fact; the approved token page keeps its count gray too.
+- **Page descriptions, field hints, sheet foot notes, empty states**: explanation, the same for anyone.
+- **Org Settings' Base role / Runners / Deleted repositories lines** ("Teams and direct grants add to
+  it…", "Machines that run geo's agents' sessions.", "…restorable for 90 days."): explanation.
+- **A team's description** on the Teams tab (`box-row-meta`): it's the team's own words about what it's
+  for, read as description; GitHub shows it the same way. Judgment call: say if you'd have it in ink.
+- **"(UTC)"** after the plan's reset date: how to read the date, not a fact.
+- **A plan's description** (`BillingBox`, `PlanUsage` `set-sub`): describes the plan the same for all.
+- **A revoked agent's facts** stay gray with its name: the row is dead, as revoked tokens are.
+
+## How to look again
+
+`pnpm demo:system .demo` (PORT=… if 8787 is taken), sign in through Orbit SSO, then add the rows the seed
+leaves empty (see the frames' README). To restart on the same state with a code change, serve:system
+needs the mock IdP's env too, or Sign-in methods shows the provider as no longer enabled: claimIdp from
+`tests/signin/claim.ts` and pass its env to `scripts/serve-system.ts`, as demo-system does.
