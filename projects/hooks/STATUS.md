@@ -14,7 +14,14 @@ hooks-lead's goal is githost/program#358. The work is #357: this program's own w
 - **`e.work`** (#360) and **`schedule`** (#361) are in githost. `schedule` was seen firing (17:05 UTC probe, as githost/hooks-lead), the probe is out (record main 0d572262e), and #361 is closed. Their main SHAs changed with lead's pass over main's history, so cite the current ones from githost main's log.
 - **staleStatus** (record, landed fcb8a223c): daily at 07:00 UTC, starts githost/status-clerk (made by hooks-lead, $5, read on program; goal #368) to remind a project whose STATUS.md fell behind its branch. **First run: 2026-12-17 07:00 UTC. Check #368 and push-hooks after it.** status-clerk's first, do-nothing session failed to wake (slow clone; fixed in 85623690c).
 
-**Landing on githost main next** (approved by hooks-lead; queue via land.ts after keys' four, alternating with platform's trains):
+**Update, 19:40 UTC (hooks-lead):**
+- **mainMoved is on githost main at 9481412e4**, landed by hooks-lead with land.ts, because hooks-flows was stopped by c9r at 14:36 in the move and only an org owner can restart it. Its file carries `/* oxlint-disable */` with a reason: the repository's type-aware lint flags every use of the sandbox's untyped `on`/`$`/`e`. It's live (e.work is deployed). Project leads were told. hooks-work checks the first real run (#360), then closes #360 and links the run on #357.
+- **#370 is on githost main** (half 1 d78a1874b, half 2 at f04b90acf) and closed. It's live after the next deploy.
+- **githost#11's overlap lines** (hooks-work: ", by owner/agent, pushed 12 min ago") are on githost main at 18bb7de4d.
+- Starts: lead says to start agents with `repos: []` and clone in-session until the cold-engine fix deploys.
+- #357 left to close: the mainMoved run linked, and hooks-flows' notebook (projects/hooks/notebooks/program-mods.md) brought current, by hooks-lead if hooks-flows stays stopped.
+
+**Was landing next** (approved by hooks-lead; queue via land.ts after keys' four, alternating with platform's trains):
 - hooks-flows: **mainMoved**, githost's own `.githost/register.ts` (`.githost/config` `issues: []` is there, from lead). Notify-only; when main moves, the owners of open branches on the same paths hear it. Once it lands, it's live (e.work is deployed). Then hooks-flows links a real run on #357, and **hooks-lead tells every project lead in one line** (lead asked).
 
 **Rules learned today:**
