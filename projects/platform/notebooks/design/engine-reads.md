@@ -285,7 +285,8 @@ review. With `ENGINE_READERS` "" or 0 (the default everywhere) nothing changes.
   produces the R2 object; its admission held until the flight ends); strict `store_index` is on main (25b465bfb), and fills heal missing indexes.
 - **The day ENGINE_READERS turns on, check first** (platform-lead): one reader started on a scratch deploy, its
   /health saying reader mode, which is the one link no test covers: that the Container receives
-  `GITHOST_ENGINE_READER=1` from EngineReader's start options (`containerEnv`).
+  `GITHOST_ENGINE_READER=1` from EngineReader's start options (`containerEnv`). And rev-eng's live check: one
+  reader on githost.ai answers a code read with 404 (reader mode refuses everything but upload-pack and flights).
 - **Not yet:** forget still goes as its own call (2 subrequests, within FORWARD); the gate-survives-a-DO-reset test
   waits for eng-flight's gate; what a real git prints for the busy ERR line is untested (RepoService's line is).
 - **The engine's own busy answer** (eng-flight's `/3`, landing as e66e0602a): a reader started with
