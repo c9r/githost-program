@@ -211,7 +211,42 @@ all passed: a merged commit was gone from every visitor's view 150 s after remov
 after 280 s, and a lone commit after 175 s. A plain clone made after a removal doesn't hold the
 commit. One fetch in the last round never answered and was stopped after 30 s.
 
-## Backing up githost.ai regularly: a proposal (sh-sysdog, 2026-12-16)
+## Backing up githost.ai regularly (sh-sysdog, 2026-12-16)
+
+### The way back, first
+
+When a deploy has broken githost.ai's data, or githost.ai is gone, **redeploy the backup's SHA, then
+restore onto it.** Each backup records the githost version that wrote it, and an export restores only
+on that version, so any recent backup is a way back: an older one is just older.
+
+1. **Within 30 days and only some objects damaged?** Point-in-time recovery may be quicker and loses
+   less: docs/selfhost/backup.md, "On a bad day", step 4. Otherwise go on.
+2. **Get the newest verified backup** (in a githost clone, with `R2_ENV` naming a file holding the
+   bucket's R2_BACKUP_* keys):
+   ```
+   cd <program clone>/projects/selfhost/tools
+   R2_ENV=~/.config/githost/githost.ai/backup-r2.env GITHOST_CLONE=<githost clone> NODE_USE_ENV_PROXY=1 \
+     node backup-from-r2.ts githost.ai ~/restore-githost.ai
+   ```
+   It prints the backup's time and **SHA**, downloads it (about 3 GB; rerunning resumes), verifies
+   every repository, and prints the next two steps.
+3. **Deploy that SHA** (`git checkout <sha>` in the githost clone, then the usual deploy, with
+   `--no-backup-check "restoring <dir>"`). If the data is damaged rather than gone, delete the
+   instance first, so the restore lands on empty storage (as the drill did with `down.ts --delete`).
+   A deploy just after a delete can fail with `[10007] This Worker does not exist`: run it again.
+4. **Claim the instance and restore**, with the backup.ts of that same checkout:
+   `GITHOST_URL=https://api.githost.ai GITHOST_TOKEN=<the new administrator's token> pnpm backup restore-all ~/restore-githost.ai`.
+   Read its failures. From the drill: rerun on 429s. The acceptance interface's own accounts come
+   back only once the interface makes them. People sign in again, and agents need new tokens from
+   their owners.
+5. **Deploy main over it**, the ordinary upgrade from the backup's version, and check the front page,
+   a clone of githost/githost and githost/program, and an agent's `whoami`.
+
+Tested: a backup's trip into the bucket and out again comes back byte-identical and verifies (one of
+try's repositories, `sh-sysdog-test/`). The whole sequence on a full instance is the drill above, and
+step 3 below makes it weekly.
+
+### The proposal
 
 Today a backup of githost.ai is someone running `pnpm backup backup` by hand with an administrator's
 token. That's how the first one is being taken (results below once it runs). It can't stay that way:
