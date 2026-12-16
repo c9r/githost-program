@@ -8,25 +8,27 @@ in the way is with its owner, fixed on main or named below.
 
 ## Where it stands
 
-(plat-md, 2026-12-16, after the rehearsal's failures were run down)
+(plat-md, 2026-12-16, after the first main-push run and its GitHub comparison)
 
-- **A full rehearsal has run on run.githost.ai** (ea216f9a6, one container per job), in
-  plat-md-ci/githost run 9, with suites.yml as on githost `proposal/plat-md/own-ci-1`.
-  `cargo test --workspace` passed but for two githostd e2e tests, and `test:system` 93 of 103. Every
-  one of those failures is now explained and fixed on main (see the gaps below): githostd's were
-  zombies with no init in the job image (tini, c0ec963da), and mcp.test.ts's were its serve's port
-  taken between picking and binding (318831689).
-- **Main went red on serve:system's real runner for a few hours** (ci/pump cost past RepoDomain's alarm
-  budget, so no job started; plat-actors' pump-cost-1). At 808c40b7d those suites pass 9/9 again on
-  GitHub. githost.ai is deploying 55b945ef9, which carries it.
-- **Next:** own-ci-1 brought up to main, a green run on run or githost.ai so the cache saves, the cache
-  and warm times measured, onhost.ts on a real run, then own-ci-1 landed and a push to main seen
-  running on githost.ai/githost/githost, and compared with GitHub's suites at the same SHA.
-- **Live on githost.ai, checked:** an ordinary workflow with marketplace actions runs unchanged
-  (githost/plain-actions, run 1). One container per job holds (rev-authority closed item 17 on run 2).
-  A job's token can't write `.githost/config` (403 path_limit, run 12; the control write to a plain file
-  succeeded). `run-name` is live (f6c92b84d). `github.event.repository.default_branch` landed at
-  4033e58cd and rides the next deploy.
+- **The goal's core holds.** suites.yml runs on a push to main on githost.ai/githost/githost
+  (own-ci-1, cabb96e39; one group per ref and no cancelling, own-ci-2, 4880693d9). Run 86, the first
+  push-to-main run (3532ef044), passed both suites. GitHub's suites at the same SHA (run 49834852707)
+  passed both too: same result. Times are below. Run 69 (own-ci-1 dispatched through onhost.ts) was
+  the first green whole run, and it saved the caches.
+- **Reading a run from a container:** onhost.ts dispatches, waits, and prints each job's result and
+  failed step's log using githost's REST API and the clone's own credential. Nothing needs `gh`.
+- **The three images build and push on githost's own Actions** (images.yml, on
+  `proposal/plat-md/images-on-githost-1`, waiting for main to reopen after lead's history rewrite).
+  When it has pushed from main, GitHub's images.yml skips.
+- **Narrower image inputs** (`proposal/plat-md/image-inputs-1`): each image is tagged from the
+  crates it actually builds, so a change to githostd no longer rebuilds the engine or the runner.
+  Also waiting for main.
+- **Next:** land those two, a warm main run measured, and githost/githost#10's two CI items
+  (a re-run's carried job losing its log; the fork-PR approval stand-in).
+
+Live on githost.ai, checked: an ordinary workflow with marketplace actions runs unchanged
+(githost/plain-actions, run 1); one container per job; a job's token can't write `.githost/config`
+(403 path_limit); `run-name` and `default_branch` are live.
 
 ## The plan, and why
 
@@ -112,6 +114,30 @@ on GitHub, and `cargo test --workspace` more than 100 s.
   it forever. plat-actors fixed it (pump-cost-1, 808c40b7d) and is making a message that can never fit
   a budget fail loudly. I first suspected 90c9fba92; jobs.test.ts at it and its parent cleared it.
 
+- **`cancel-in-progress: true` cancelled main's own runs** (runs 80–84): every push to main
+  cancelled the one before, so a busy main never finished one. And on githost `github.run_id` is
+  empty when a run's concurrency group is worked out, so dispatched runs fell into one group. own-ci-2
+  (4880693d9) groups pushes per ref without cancelling and dispatches by sha and title. The empty
+  run_id is a gap in githost's Actions, not yet with an owner: named here.
+- **A dispatched run shows up about 2 minutes after the 204.** onhost.ts waits for it. Worth a
+  look by whoever owns dispatch (runner-hosted), not blocking.
+- **docker/build-push-action warns "Cannot parse GitHub Actions Runtime Token: missing part #2"**:
+  githost's runtime token isn't a JWT. Harmless where the gha cache isn't used, which is how
+  images.yml runs on githost. Named here.
+- **The runner image's apt step got 404s twice** (images runs 107 and 111) for .debs the index
+  listed. A probe from a githost job (githost/plain-actions run 20) showed a direct connection,
+  no cache or proxy, and the same .deb answering 200 an hour later: Ubuntu's security mirrors lagged
+  their index. images.yml retries a failed build once; runner-hosted keeps the Dockerfile as is,
+  since apt's own retries act in seconds and the lag lasts hours.
+- **The image builds need Docker in a job:** `sudo dockerd --iptables=false --ip6tables=false
+  --bridge=none` (overlay2, falling back to vfs), and buildx's `network: host`, since there's no
+  bridge. images.yml starts it on any host that isn't GitHub.
+- **The plans page showed 12 CI minutes for a run that used 11** (mine, found from plat-apisuites'
+  suite): a refused run's "Not started" job was charged a minute. The charge now counts only jobs a
+  machine was asked for (`proposal/plat-md/charge-ran-1`, waiting for main).
+- **No per-job machine size.** Every job gets standard-2 (1 vCPU, 6 GiB, 12 GB). The suites fit;
+  the agent image build died once on it and didn't do so again. Measure before asking for sizes.
+
 ## Measurements
 
 run.githost.ai, ea216f9a6, standard-2 (1 vCPU, 6 GiB, 12 GB), cold, no cache (run 9, 2026-12-16):
@@ -142,3 +168,18 @@ and 4 GiB per entry, and whether `target/` fits that is the first thing to measu
 
 Logs: `GET /api/v3/repos/:o/:r/actions/jobs/:id/logs` answers the whole job's log as text, with a
 token and curl, without GitHub. Each step's state and times come from `GET …/actions/runs/:id/jobs`.
+
+githost.ai, run 86, 3532ef044, the first push to main, standard-2, caches present but from a
+dispatch branch (so effectively cold):
+
+| Job | build | run | whole |
+| --- | --- | --- | --- |
+| cargo test --workspace | 924 s | 825 s | 2,004 s |
+| pnpm test:system | 828 s | 1,371 s | 2,340 s |
+
+GitHub at the same SHA (run 49834852707, 4 vCPU, warm cache): cargo test about 728 s whole (run
+about 650 s, build 10 s); test:system about 950 s whole (run about 887 s). Both green on both hosts.
+The warm githost run is still to be measured (run 86 saved main's caches).
+
+Images on githost.ai, standard-2, build only, cold (run 83): engine 989 s, runner 727 s, agent 442 s,
+agent-web 953 s.
