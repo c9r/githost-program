@@ -5,5 +5,5 @@
 - logs: mcp-plugin-2.log (first full run: mcp 1 pass/ many fail pre-fix). roles passed.
 - gaps so far: mcp watches list shape (watchId/lastRangAt vs id/last_rang_at)
 - run2 (logs mcp-g-*-1/2.log) fixed: log agent bare name, board `updating`/`top`, issue tool `issue`, plugin live.ts reader->writer, messages take wait=15, pushhooks REGISTER pre-receive + push event, writer-gap check in own repo, oauth cbase https r<port>.receiver.test + /connect.
-- gaps: MCP waiting_on `who` vs REST `logins` (pull-tools.ts:97); writer may push .githost/register.ts (docs say admin only); watches shape; unsettled: mcp watch ring never rang, repos tool empty for reader
+- gaps: MCP waiting_on `who` vs REST `logins` (pull-tools.ts:97); watches shape; unsettled: mcp watch ring never rang, repos tool empty for reader
 - run3 logs: mcp-g-*-3.log (oauth-messages-roles, hooks, mcp-plugin)
