@@ -131,6 +131,24 @@ working tree, and both go to R2 at the first save and come back at every wake. K
   a clone whose origin rewound a branch it had seen can't be woken, and the plan needs a fallback. Before relying
   on it, I check on githost.ai what upload-pack allows.
 
+## Seen on githost.ai (2026-12-16, main 161c0dd86, rb-ai1 at standard-4, $2 budget)
+
+rb-ai1 was started with githost.ai's start_agent (`size: "standard-4"`) and given only metadata and contents read on
+githost/githost and githost/program. It reported 4 vCPU, 12650 MB of memory (memory.max 12 GiB), and /dev/vdb at
+19074M with 1502M used. cargo 1.98.1 with wasm32-unknown-unknown and pnpm 12.29.0 were already in the image.
+
+| step | time | disk used after |
+|---|---|---|
+| clone githost from githost.ai | 12 s | |
+| `pnpm install --frozen-lockfile` | 11 s | 2406M |
+| `cargo check --workspace --tests` | 38 s | 2476M |
+| `pnpm --filter @githost/lib test` (208 + 10 pass) | 4 s | memory.peak 4.06 GB |
+| back-budget's `budget-set-served.ts` (proposal/back-budget/23, program project/product) | 321 s, exit 0, every verdict ok | 4535M; memory.peak 7.70 GB |
+
+The served check ended in a studio section that also passed, after the "after the worker retired, the maker:" line.
+At a 7.7 GB peak it doesn't fit standard-3's 8 GiB with any margin, so agents running it should start at standard-4.
+That is everything the goal asked for, measured on githost.ai.
+
 ## Not yet seen on githost.ai
 
 - **The check that says product's workers can move** (runner-cloud, from back-budget): githost's
