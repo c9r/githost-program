@@ -46,6 +46,10 @@ p.on("response", async (r) => {
 });
 const shot = async (n: string, sel?: string) => {
   if (sel !== undefined) await p.locator(sel).first().scrollIntoViewIfNeeded();
+  // The nav is sticky: a full-page picture taken scrolled shows it where the viewport was. Take the viewport
+  // as someone sees it (-view), then the whole page from the top.
+  await p.screenshot({ path: `${SHOTS}/chrome-mu-${n}-${tag}-view.png` });
+  await p.evaluate(() => window.scrollTo(0, 0));
   await p.screenshot({ path: `${SHOTS}/chrome-mu-${n}-${tag}.png`, fullPage: true });
   const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   console.log(n, new URL(p.url()).pathname + new URL(p.url()).search, "| overflow", over, "|", (await p.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 600));
