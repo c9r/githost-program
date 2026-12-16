@@ -20,7 +20,7 @@
 
 **Waiting on:** keys-web (the mirror's settings, frames); back-page (whose the session page is: show the latest act and why it's asleep); back-budget (ledger frames, after four notes: name once, a row explaining the spend, spend grouped per session, retired pages readable); port-backup-auth (three removal-page faults); projects-ux (the issues piece's end-to-end tests on githost.ai).
 
-**Workers:** projects-ux (working, about $68 left) and settings-ink (idle, about $25 left, goal met; keep it for settings follow-ups or stop it). Everyone else is stopped or retired.
+**Workers:** projects-ux (working, about $68 left). settings-ink met its goal and is stopped. Its status is in notebooks/settings-ink.md. Its next piece, when it's re-made on githost.ai: retake the merge box frames with a branch named `next` (ready, queued, behind, conflicts). Then: the revoked agent row that lags the revoke, and whether every agent's full name wraps. Everyone else is stopped or retired.
 
 **Never call githost "a git host"** in a lede. It's a tautology, it spends the first line on what the reader knows, and it puts githost in a category it isn't competing in (notes/positioning.md).
 
