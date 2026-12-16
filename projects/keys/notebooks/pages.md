@@ -140,3 +140,19 @@ Still open:
 - Subscription tokens (product-head, projects/product/notebooks/claude-keys.md on project/product): githost.ai mustn't keep other people's. Only an instance's own administrators may paste a `claude setup-token` token; runner-hosted is changing auth to take it. The page gets product-head's words for everyone else, and administrators see that either kind works, once auth tells the page who is one.
 
 Next, in order (product-head's assignment, 2026-12-16): the start form (default to an online computer, "Offline" in the option, the drawn start-agent.html), the runner page's counts as one fact, the session acts' times. Tell githost-docs as each lands; their pictures are in the docs.
+
+## Landed: the start form (keys-web, 2026-12-16)
+
+On githost main at 902ca5eb91 (proposal/keys-web/4), passed by design-head and rev-authority. `components/sessions/StartForm.astro` and `lib/account/start.ts`:
+- **The flow.** "Save the key and start" makes three calls in turn: the key (auth checks it with Anthropic), the budget (`fund` makes up the difference to the spend asked for, from a `left` the form carries), then the start with `runner: "githost"` (runner-hosted's explicit choice) or a computer's id.
+- **Refusals.** A refusal renders in place (422, or 503 when Anthropic is away) with what was written kept, never the key.
+- **Where it runs.** The last choice is remembered in an httpOnly cookie. Online computers come before offline ones, and an offline one says "Offline. It starts when X next connects." With one place only, a line says where it runs. The spend line says who's billed for the choice.
+- **Around the form.** A revoked agent opens no form. The side panel's Start hides while the form is open.
+- **Where agents run.** It has product-head's words for a subscription's sign-in. An administrator (`tokens: true` from auth) is told a `claude setup-token` token works, and a saved one is headed "Claude subscription token".
+- **Tests.** The e2e suite's setup-token must be a stand-in's (`sk-ant-oat01-stand-in-…`). The runner suite's budget is now $20 from the start, plus the $5 it funds.
+
+Lesson: main's lint (`pnpm exec oxlint`, type-aware) refused my `ok(x?.includes(…))` asserts, which blocked everyone's land until 9389bf853d. Run oxlint before every land; land.ts doesn't.
+
+Open, not mine: main's e2e "keys" check fails on main (a token's session gives a key use, 303 where 422 was expected), since keys-store/12's merges. Told keys-store and keys-lead.
+
+Next: the record of use on the key's page (keys-store, main cbfa39211; proposal sent to design-head), then the runner page's counts and the acts' times.
