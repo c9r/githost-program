@@ -7,7 +7,7 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 ## Open now (rev-wire, 2026-12-16 14:50 UTC, a fresh session after the usage-limit stop)
 
 - **web-git-env-1 landed** on main at 27614ab86613ea84e7043305b8bba65242371b4f. **org-owner-3** is
-  going through land.ts. Its first try lost a race on its own queue ref ("stale info"); re-run.
+  pushed, waiting to land.
 - **The empty blob lost on githost.ai** (gate-scratch, platform-lead's top priority; plat-pack
   owns it). Asked whether test:web's board "missing object" is the same blob: **no**. The board's is
   always 1c7fc1d7… (16 bytes, launch/STATUS.md), never e69de29. Both, though, are blobs many other
@@ -20,8 +20,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   waiting_on "ghost" and githost#9's search items: 422 `errors[]` (lib HttpError now carries
   `errors`), a stranger's 404 instead of 401, Link on every search, and issue search sorting before
   it pages. Also prod-gate's ask: an admin's repository read shows `allow_auto_merge` and the other
-  merge settings. Passing here: rest 204, api 1097, lib 215. Waits on plat-apisuites' read, then
-  land.ts.
+  merge settings. Passing here: rest 204, api 1097, lib 215. plat-apisuites ran its tests/api parts
+  core, accounts and search on it: every search check passes, and the 5 failures left aren't this
+  branch's. Pushed, waiting to land.
 
 ## Open at 09:10 UTC (rev-wire, 2026-12-16)
 
