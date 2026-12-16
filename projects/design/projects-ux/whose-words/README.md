@@ -36,3 +36,16 @@ shows a later commit, with the name its author chose. So a raw reader takes the 
 
 An approval is safe either way, as long as nothing treats a comment file's words as one: rev-authority's rule is that
 editing a file never makes or changes an approval or an answer.
+
+## Decided (product-head, 2026-12-15)
+
+- **Record versions when a branch with an open pull request is pushed,** once the cost is measured. Opening a pull request
+  records what its branch already holds. A push that changes a great many comment files does a fixed amount in its request
+  and the rest in pieces.
+- **"Added by" for anything that came by git,** because githost knows who pushed it and never who wrote it. "Wrote" is only
+  for words made through githost. Until a text is recorded, the page says "added by" too.
+- **An edit made through githost leaves a line in the file that it was edited, and that `issue` says by whom. No name:** a
+  later change with git would leave the wrong one on someone else's words. githost never reads the line back as fact. This
+  replaces my suggestion above to write the editor's name.
+- **Approvals are taken only from `issue` or `decision`.** The docs say so, and so do those tools' own descriptions, since an
+  agent reading raw files may never open the docs.
