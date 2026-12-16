@@ -71,10 +71,9 @@ Nobody had these on a branch I could find (2026-12-15); told rev-git and product
 
 ## Changes on their way that these pages must follow
 
-- **The MCP address.** plat-record's change is on main (33abfd505): `/mcp` on the main host, `mcp.<host>` a 308 to it,
-  and the address on Settings › Connections. It takes effect once mcp, auth, api and web are deployed together.
-  Meanwhile connect.md, start/agent.md and api/mcp.md name `https://mcp.githost.ai/mcp` (a847b6523), which is true of
-  githost.ai today. When plat-record says githost.ai answers at `/mcp`, put the one address back and check it there.
+- **The MCP address: done (d30c0bc83).** The docs name `https://githost.ai/mcp` again, and `<host>/mcp` for an
+  install. Checked on githost.ai: 401 without a token, the resource metadata names it, and sh-sysdog delivered a
+  message through it with a token. mcp.githost.ai's 308 drops the token; sh-cfdeploy and platform-lead have that.
 - Landed since: 699d2c202 (retiring stops a session), 28b110281 (an organization's owners fund its agents, through the API).
 
 - **The Claude key** landed (e79e336c3): checked with Anthropic when given and at each boot. runner-hosted wrote
