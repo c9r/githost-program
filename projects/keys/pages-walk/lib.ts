@@ -1,5 +1,6 @@
 import { webkit, chromium } from "playwright-core";
 import { writeFileSync } from "node:fs";
+import { PNG } from "pngjs";
 import type { Page } from "playwright-core";
 export const BASE = process.env.BASE ?? "http://127.0.0.1:8941";
 export const SHOTS = process.env.TMPDIR + "/shots";
@@ -27,7 +28,12 @@ export async function frame(p: Page, path: string): Promise<void> {
   const c = await p.context().newCDPSession(p);
   const got = new Promise<string>((ok) => c.once("Page.screencastFrame", (e) => ok(e.data)));
   await c.send("Page.startScreencast", { format: "png" });
-  writeFileSync(path, Buffer.from(await got, "base64"));
+  // Headless Chrome's window is at least 500 wide, and the frame is the window: crop it to the page's viewport.
+  const png = PNG.sync.read(Buffer.from(await got, "base64"));
+  const w = Math.min(png.width, p.viewportSize()?.width ?? png.width);
+  const out = new PNG({ width: w, height: png.height });
+  PNG.bitblt(png, out, 0, 0, w, png.height, 0, 0);
+  writeFileSync(path, PNG.sync.write(out));
   await c.send("Page.stopScreencast");
   await c.detach();
 }

@@ -14,6 +14,9 @@ p.on("pageerror", (e) => console.log("pageerror", e.message));
 const shot = async (n: string, sel?: string) => {
   if (sel !== undefined) await p.locator(sel).first().scrollIntoViewIfNeeded();
   if (engine === "webkit") await p.screenshot({ path: `${SHOTS}/mi-${n}-${tag}.png`, fullPage: true }); else await frame(p, `${SHOTS}/chrome-mi-${n}-${tag}.png`);
+  const m = await p.evaluate(() => ({ inner: innerWidth, client: document.documentElement.clientWidth, body: document.body.getBoundingClientRect().width, right: Math.max(...[...document.querySelectorAll("body *")].map((e) => e.getBoundingClientRect().right)) }));
+  const png = engine === "webkit" ? null : (await import("node:fs")).readFileSync(`${SHOTS}/chrome-mi-${n}-${tag}.png`);
+  console.log("measure", JSON.stringify(m), "frame", png === null ? "-" : `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
   const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   console.log(n, new URL(p.url()).pathname, "| overflow", over, "|", (await p.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 400));
 };
