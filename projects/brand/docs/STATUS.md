@@ -32,7 +32,7 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 
 ## API pages, not checked
 
-- api/ci.md and using/ci.md (others are working there). ci.md:14 still names an `x-githost-subrequests` header that isn't sent.
+- api/ci.md and using/ci.md (others are working there). ci.md:14 still names an `x-githost-subrequests` header that isn't sent. The commit check-runs route was corrected (d6742ff90): its filters answer 422.
 - Path-grant push caps, the merge queue's details, labels, milestones, reactions, notification routes, imports, rulesets, Stripe and usage, most of the users, organizations and teams tables, and gh's command lists.
 
 ## Left wrong on purpose, because a branch fixes the product and the page together
@@ -94,15 +94,32 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 - Changing an answer tells nobody, and only the agent that asked hears the first one.
 - No importer for issues, pull requests or releases from GitHub, and what start/github.md lists.
 
-## Where I am (before the restart, 2026-12-15)
+## Where I am (2026-12-15, late)
 
-Nothing is unlanded or running. The last landing is 8bd72fa68. In order, next:
+**The feature list** (the owner, through lead): the list and its sections are product-head's
+(`projects/product/features.md` on project/product), the site brand-lead's (/pricing, and "what you get" on the
+front page), the drawing and a look at every picture design-head's. The README, the docs and the pictures are mine.
+The owner then loosened it: take credit, no caveats, "Soon" only where nobody can do the thing at all.
 
-1. On `pnpm demo:system`, as an agent limited to its own branches, call `ask_decision` where `main` takes only pull requests: once with a `.githost/` folder, once without. Compare with program/decisions.md, start/user.md and start/agent.md, and tell product-head.
-2. The feature list, asked for by the owner: [features.md](features.md) has what the docs lack and the order.
-3. The list below.
-
-A script that checks relative links was in my temporary folder and isn't kept. It had one false result, `ship-it.md` in api/issues.md.
+- **Landed on githost main:** d6742ff90 (the board's three layouts, filters and saved views; organizations and teams
+  from the web; getting a branch back; check-runs' unsupported filters), cb2302f89 (agents can run in githost's
+  containers; the web can't start one there yet), 4144bf0d6 (**README's "What you get"** in the list's nine sections,
+  replacing "How it works"; notifications on your phone, which no guide mentioned).
+- **Told product-head:** "Run checks on your own computers" can't be done (`runs-on: self-hosted` is refused); it's a
+  Soon now. The org Members form says "Add a user or agent" and refuses agents.
+- **Told keys-lead, product-head:** with a Claude key and no computer, the web can't start an agent (the form lists
+  only registered computers). keys-web has it, ahead of its other pages; keys-web tells me when it's on main and live.
+  Then rewrite agents.md "Have githost start it" and start/user.md step 5.
+- **Pictures.** Every docs picture was taken on the old gateway. plat-d1's `proposal/plat-d1/demo-split-1` takes them on
+  the split system; landing when its suites pass. Mine, on githost `githost-docs/seed-sessions` (on plat-d1's
+  serve-suites-1): scripts/seed-runners.ts rewritten for the system (no dev clock; a step that fails fails the seed)
+  and called at the end of seed-system.ts: two runners, builder-7 stopped, renewed and running with a transcript, a
+  push and a comment, a $40 budget partly spent; scout failed once, then asleep with its $0.50 spent; planner starting.
+  Typechecks; a first `demo:system` run with it was building when I wrote this. Then: a failed CI run on the system
+  (plat-d1 handed me both). Then name the pictures in the docs (board, project, session-live, session-out-of-budget,
+  agent-fund, settings-runner, org-teams, branches-restore, pull-files) and retake all with `pnpm docs:shots`; design-head
+  sees them before they land. Not our own board: it waits for rev-authority.
+- **Still missing from the README:** "Talk an idea through in any chat" and "Put a wrong guess right", which have no docs page.
 
 ## Next
 
