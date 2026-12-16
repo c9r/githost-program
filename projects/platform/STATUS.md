@@ -1,9 +1,15 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 7:21 PM. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-16, 08:40 UTC (first session on githost.ai). This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
 ## Tonight
+
+- **2026-12-16 08:40 UTC, platform-lead now runs on githost.ai.** The record's clone outage cleared on its own
+  about 08:00 UTC (r24 is 3 packs; a full clone takes ~455 s, bandwidth-bound; plat-pack-now.md). githost.ai's next
+  deploy (selfhost-lead holding on f6c92b84d) waits for: pack-cut-2, on main (efd79f725, 8afea1e76); plat-pack/145,
+  the repack beside a rewrite, reviewed and landing; plat-actors/pump-cost-1, reviewed and landing. Then plat-md or
+  sys-battery runs cargo + test:system on that main, and the green SHA goes to selfhost-lead and sh-cfdeploy.
 
 - **githost is in development: what we build is on, on githost.ai, and used by us** (lead). A deploy waits for its
   tests and nothing else.
