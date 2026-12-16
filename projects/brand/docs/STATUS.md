@@ -69,6 +69,13 @@ Nobody had these on a branch I could find (2026-12-15); told rev-git and product
 
 ## Changes on their way that these pages must follow
 
+- **The Claude key** (runner-hosted, a branch for rev-authority): an operator switch `AGENT_CONTAINERS` (off by default:
+  GET /claude-key says `containers: false`, PUT 501, a start with no runner never picks a container); PUT checks the key
+  with Anthropic's `GET /v1/models` and saves nothing it refuses (`subscription-token`, `key-refused`, `anthropic-away`);
+  each boot checks again, so a refused key fails the start before any container. Then api/runners.md "Run agents in
+  githost's containers", and agents.md (a budget is set before a start; an agent without one runs unlimited). The web
+  half is keys-web's, which tells me when it's on main and when it's live.
+
 - **A budget on your own computer.** back-budget/8: an agent with a budget is refused on a runner without the plugin, and told why. Then githostd brings the plugin itself (back-budget or runner-cloud). Each changes step 3 of "Set up a computer to run agents" in using/agents.md, the runner note in claude-code-plugin.md, `plugin_dir` in api/runners.md, and step 4 of "A second run" in front/start-run/README.md. After the second, tell lead the steps are ready to run, and brand-lead, who is holding the front page's sentence on budgets.
 - **Asking where the default branch takes only pull requests** is on main. Still to do: run it on the demo.
 - **A download for githostd.** Planned by product-head, and nobody has it.
