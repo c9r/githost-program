@@ -133,9 +133,17 @@ still hold.
   - Open questions: site administrators are left out; the replicated chain may be stale; a chain
     member may have left the organization.
   Built after rev-authority settles the rule.
+- **Landed 2026-12-16 ~18:00Z on githost main:**
+  - #12 at 8fa642dcc
+  - #13 at 2d64af052
+  - #14 at 2a5db0674
+  - #15 at 250590648
+  - #17 at 25551376f
+  Two fakes written against the old tree shape broke api tests when #12 landed: the admin export
+  gained mona/gone, and a fake `/tree` still said `retiredAt`. Both were fixed in #13's and #17's
+  merges. A fake's body is untyped, so tsc didn't catch it. Run api's whole suite after merging main.
 - **Next, in order:**
-  1. Land #12, #13, #14, #15 and #17 when landings resume.
-  2. Part 2 above, once the read rule is agreed. (Background from before part 1:) picture.md's "What it bought" is the brief: told by the issue, not the
+  1. Part 2 above, once the read rule is agreed. (Background from before part 1:) picture.md's "What it bought" is the brief: told by the issue, not the
      commit; "not said" where nobody said; undone work stays in the count. What's recorded today (an
      Explore pass, 15:3xZ):
      - A session keeps only its current goal: `setGoal` overwrites it and bumps `goalVersion`. No
@@ -144,7 +152,7 @@ still hold.
        `session` set. auth can't read them without a subrequest.
      - So: either record the session's goal with each turn at report time (in auth, no subrequest), or
        join spend to statuses by session and time where the page is drawn.
-  3. #2 once agent-admin-1 lands.
+  3. #2: agent-admin landed at 6110e8a32 (plat-retire), so it can merge now.
   - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
     $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
     as githostd's state reporting.
