@@ -169,3 +169,38 @@ made 13 accounts (2 were already there: operator, and the built-in `acceptance` 
   CLAUDE_TOKEN_ACCOUNT) has to be set again.
 - **Saved keys** live in their own Durable Object (`KeysDomain`, apps/repo/src/keys/), not in the
   repository's tables, so neither the keys nor their audit are exported.
+- **Re-running the 4 that hit 429 worked.** For the 12 acceptance repositories (the org bootstrapped as
+  above), 8 restored at once. acceptance/githost then hung 40 minutes on one upload. backup.ts set
+  no limit on any request, and its 429 retry skipped uploads. After that it failed with
+  `400 "a page is at most 10000 rows"`, because the restore paged tables by bytes only, and
+  `commit_pushes` has 11,915 small rows. All three are fixed on githost
+  `proposal/sh-sysdog/backup-stall`, with tests (accepted by selfhost-lead; lands when main is green).
+  With that patch, githost (121 s), program (371 s) and record (351 s) restored, so **all 25 were
+  back by 08:47:50 UTC**, about 1 h 40 min after the delete. Most of that went on the failures above.
+
+**5. Compare: a second export of the restored try (08:50 to 09:10).**
+- **11 of the 25 can't be exported again:** `table people: N-1 rows read, the snapshot has N`. They
+  are exactly the 11 whose `people` table held an agent's row (each acceptance repository's agent,
+  and keeps-*'s `worker`). The 14 with no agent in `people` exported. So after a restore, **every
+  repository an agent ever touched can't be backed up again** until this is fixed.
+- **The 14 that did export match the originals table by table,** except for two rows the restore
+  adds: one `people` row (the restoring `operator`) and one `repo_events` row (the restore). refs,
+  issues, comments, pulls, releases and ref logs are byte-identical, except that account-id columns
+  are rewritten to the new instance's ids (githost-testing 10→3, plat-md-ci 14→5). That's better
+  than docs/selfhost/backup.md:82, which says the old ids stay.
+- The restore's own row counts for the three big ones came in under the export's (githost 21,483
+  against 21,497, program 8,941 against 8,952). Those three can't be re-exported, so I can't yet
+  say whether rows were dropped or only counted differently.
+
+**The probes.** All 8 old credentials answer 401 (session, full, enrolling, fine-grained, agent,
+connected app, web session 404, MCP). The webhook list is `[]`. keys-door found DRILL_TEST_KEY gone
+("No keys yet") and filed #364.
+
+**Main has the agents gap too.** At main b349f52 the accounts export still reads only the
+directory's `accounts` table (packages/directory/src/read.ts `exportQuery`). Agents live in their
+own table (migrations/directory/0002-agents.sql), so they're never exported, while backup.md:113
+and :122 say restore-all rebuilds them with their creators and grants.
+
+**Times.** Export 23.5 min, delete 4.4 min, deploy 13 min, restore of 21 repositories about 15 min,
+and the 4 big ones about 14 min once fixed. A clean run with the fixes would be about an hour for
+2.9 GB.
