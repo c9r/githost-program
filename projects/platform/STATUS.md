@@ -9,12 +9,12 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
   objects under a tree put back as it was, so a forced update could set them apart into a hidden pack or drop them
   (gate-scratch lost e69de29). Deploys, in order: c02b81343; then main with whole-wake 3532ef044, whole clones
   475191701 and 150; then /79 (the merge queue judging agents by their chain).
-  Queued to land next: unstarted-1 (plat-actors), /79 /80 /81 /82 /83 (plat-mainfix; /82 starts the check clock when a job gets a runner, gating condition 6), retire-reclaim-1 and
+  Queued to land next: unstarted-1 (plat-actors), /79 to /84 (plat-mainfix; /84 gives the slow auth transcript test its own limit, gating condition 4; /82 starts the check clock when a job gets a runner, gating condition 6), retire-reclaim-1 and
   agent-admin-1 (plat-retire), 151, 152, 153 and 147 (plat-pack; 153 makes the check see only listed packs), verify-limit-1, git-refuse-1, orgs-rest-1 (plat-fetch),
   agents-export (port-backup-auth). Repair after 150 is live: r59 by a branch delete; then 151's reclaim-due + check
   over every repository. rev-eng (2026-12-16) found the check can't yet see r59's loss: it reads the engine's whole
   cache, hidden packs included, not a view of the listed packs, and `--rescan` races the scan it asks for. plat-pack
-  fixed both (153, and check-all.ts waiting for each scan to swap); rev-eng is reading 153. The sweep needs 150, 151
+  fixed both (153, and check-all.ts waiting for each scan to swap); 153 and check-all.ts passed rev-eng. The sweep needs 150, 151
   and 153 live.
 - **New workers on githost:** eng-load (#372, the engine's memory under load), audit-seen (#373, a bypass is seen and
   the audit log readable).
