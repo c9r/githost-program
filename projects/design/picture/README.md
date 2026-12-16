@@ -222,13 +222,24 @@ These pictures jump from one sentence to a charter. "Is any of it wrong?" catche
 
 **One list of both, tried and dropped.** Drawn with this program's own 124 open issues (main, 2026-12-15) and three made-up reports by strangers, newest first and 50 to a page. A report from five hours ago was 10th, one from yesterday 23rd, and one from two days ago 103rd, on the third page. It lost what that page is for. product-head had proposed the list and dropped it for the same reason.
 
-**For the owner to choose** (`pages/issues-elsewhere.html`, and the two phone pictures): the line alone (`issues-link-phone.png`), or the line with the three newest titles under the code's own issues (`issues-both-phone.png`). I'd take the titles. The page is never blank, the strangers' reports still come first, and what's newest is often what she came for. It costs a little more to read and to build.
+**Decided (design-head, 2026-12-16): the line with the three newest titles** (`issues-both-phone.png`), from `pages/issues-elsewhere.html`. It was parked for the owner to choose; nothing waits on the owner but what's billed (lead). Why the titles over the line alone (`issues-link-phone.png`): the page is never blank, the strangers' reports still come first, and what's newest is often what the reader came for. It costs a little more to read and to build, and that's worth it.
 
 Not drawn: a codebase with fifty reports of its own, where the titles from the work end up below all of them (product-head). Then the line at the top of the first picture is there as well, and opens the work's list.
 
 Not settled: which issues are about which code, when one repository of work makes several things. Until somebody has that, the count is all open issues.
 
 Rests on: an issue file and an issue opened by hand being able to live side by side, which main's Issues page already shows.
+
+## Starting an agent
+
+`pages/start-agent.html` (design-head, 2026-12-15), for keys-web, who builds the path where somebody new gives a Claude key and starts their first agent from the web (keys-lead, product-head).
+
+- **What it should do comes first,** then where, then what it may spend. The words are why they came. The rest is the cost of saying them.
+- **With no key, the key is asked for inside the form,** in a quiet box with the two steps from `begin.html`. One button saves it and starts: "Save the key and start, up to $20". Nobody leaves and comes back, so nothing typed can be lost.
+- **"The most it may spend" is always there, with an amount in the button.** It's their money from the first minute (product-head). $20 is a placeholder.
+- **With a key and no computer, there's no choice of where,** and one line says it's on githost. With both, githost is chosen and the last choice is remembered.
+- **A key Anthropic refuses is said where it's typed,** and one that couldn't be checked isn't saved and nothing starts.
+- **An organization's agent with no key:** only its owners can give one, so somebody else isn't shown the box. They're told why and can ask the owners. What they wrote is kept.
 
 ## Goals in, status out
 
