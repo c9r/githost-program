@@ -64,7 +64,8 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
    - **155 (plat-pack, 459d40c69), passed:** logs why a cover is dropped or not served (cover-ops.ts `covered`,
      `drop`). Logging only. Asked that the ref-moved-away line name the ref and how it moved: done in 3bb6d5cd9
      (`movedAwaySince` returns the first row, ORDER BY seq LIMIT 1; deleted, forced, or a queue ref moved),
-     passed. plat-pack takes all seven cover-base conditions; build order 1, 2, 3, 4, 6, then 5 measured.
+     passed. **Landed on main at 43ea7384f.** plat-pack takes all seven cover-base conditions (building on
+     proposal/plat-pack/cover-base); build order 1, 2, 3, 4, 6, then 5 measured.
    - **cover-base.md (plat-pack), agreed 2026-12-16 with conditions:** a whole clone = base (what one ref, the
      default branch, reaches) + remainder (what the other refs reach beyond it, built per ref state as a job).
      Conditions sent: (1) key the base to a ref *name* and drop it when that ref moves away or the default
