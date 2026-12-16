@@ -32,7 +32,9 @@ The second and third need every change, with none missing. One left out makes ev
   a repository transferred, a date passing. It points to the act that caused it, so one press that cuts off 40 agents reads as one act with 40
   results, and each of the 40 can say why.
 
-Names are kept as they were then, beside the ids, because a retired agent's name is freed and somebody else may take it.
+An entry holds ids. Names as they were then are in a table beside the log, because a retired agent's name is freed and somebody else may
+take it, and because a person who deletes their account can have theirs removed without touching an entry (lead's point; agents' names too,
+since they're often built from a person's). An invitation's email address, a token's name and a team's name are kept the same way.
 
 There's no "reason" to fill in. A reason belongs where the change was talked about.
 
@@ -45,7 +47,9 @@ There's no "reason" to fill in. A reason belongs where the change was talked abo
 - A token made, its end date moved, ended. What it may do is access too.
 - Protection rules and webhooks. A webhook sends what's in a repository somewhere else. Never its secret.
 - Site administrators.
-- When they're built: who may use a key, and who may start agents on a computer. They should start out with this, not get it later.
+- Keys, from the day they ship (keys-lead's list): one saved, pasted again or deleted; where it may go, made wider or narrower; an agent given the
+  use of it, its end date, and the use taken away or ended by something else. Never its value.
+- Who may start agents on a computer, from the day that ships.
 
 Budgets have a ledger of their own; I haven't checked that it says who and through what. Using access isn't here either:
 pushes are in the ref log, and uses of a key are in [secrets.md](../secrets.md).
@@ -63,5 +67,4 @@ pushes are in the ref log, and uses of a key are in [secrets.md](../secrets.md).
 
 - Where it lives and how it's stored is platform's. Roles are kept with the owner and agents' grants with the agent, so it may be one
   shape in two places, as long as one question can be answered without knowing which.
-- What an entry shows after a person deletes their account. My guess is the id and "someone who deleted their account".
 - The page. Probably a history on the page where the access is set, and one line under a grant: "ines gave this on December 15".
