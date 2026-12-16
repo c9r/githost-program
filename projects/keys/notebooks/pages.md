@@ -45,7 +45,7 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
   (`pages-walk/`), search the server's log for `made-up-key`, and compare both suites with main's.
 - **Then, on a second branch:** the Settings tab for anyone with a page in it (agreed with design-head and keys-lead),
   known services with keys-store's few words for a long list of requests, and `agent-ended`.
-- **After landing:** a handful of fresh pictures go beside this notebook, and the branch `keys-web/pictures` goes.
+- **After landing:** a handful of fresh pictures go beside this notebook (the branch `keys-web/pictures` is deleted: built on an older main, it raised overlap notices).
 
 ## What the words may promise
 
