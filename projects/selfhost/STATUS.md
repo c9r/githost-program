@@ -96,6 +96,12 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   kept on `ended/…`, resumed with memory), a fresh start that found its own work, a 10-minute command, sleep and wake with
   memory. Broke: an agent held at its budget shows `running`, `exhausted: false` with money left (prod-budget, githost#22
   in review); no pytest, uv or `python` in the agent image (runner-kit, runner-box); `activity` stuck at `working` (prod-budget).
+- **break-it run 3** (sh-sysdog, githost.ai, 2026-12-16 20:26–20:50 UTC, notebooks/break-it.md "Run 3"): hosted agents
+  working through both of tonight's deploys (Workers-only 24254482f, then the engine image d3f09e6a3). Agents' pushes,
+  starts, stops, wakes and 48 container clones all held. Broke: MCP `status`/`whoami` 500s for ~3 min after the Workers
+  deploy while writes landed (DO changeover; platform-lead, prod-status), and 503/500s on githost/githost and the record
+  ~4 min after the engine deploy while sd-scratch was fine (plat-pack, plat-git, sh-cfdeploy). Also: the low-budget notice
+  stops agents with 30–50% unspent (prod-budget); agents keep clones in the job folder, lost on a wake (runner-box).
 - **Main's lint broke** on tests/backup/client.test.ts from backup-stall (fixed, plat-retire): sh-sysdog ran a stale
   land.ts from a program clone. Program main's copy is stale too; land from project/platform's until lead merges it.
 - **try.githost.ai** runs main c71fd5f9f (09:42:08–09:44:57 UTC 2026-12-16, deployed inside sh-sysdog's 40-agent

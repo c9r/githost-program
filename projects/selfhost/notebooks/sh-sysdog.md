@@ -82,6 +82,14 @@ pytest missing from the image to runner-kit and runner-box, and `activity` stuck
 selfhost-lead was copied on the first two. Left open: a load heavy enough to strain githost
 itself, and a deploy under the agents. Both wait for the owner's machine (try's keys, sh-cfdeploy).
 
+## 2026-12-16, 20:24–20:55 UTC: break-it run 3 (done)
+
+I ran hosted agents through sh-cfdeploy's two githost.ai deploys (break-it.md, "Run 3"). The faults
+went to their owners at 20:55. Before that, I retired the finished shakedown agents (sd-*, pd-tryall),
+which returned ~$43 of budget. The ld-* agents are kept, asleep, for the next round. Their PRs on
+sd-scratch are the evidence, unmerged. That leaves my goal with one open item: githost.ai's first
+scheduled backup restored into try. It waits for the backup's secrets (the owner) and try's keys.
+
 ## Credentials: what I had on the old machine, and what a container lacks
 
 **Update (selfhost-lead):** none could be given to a container. githost won't save a key for
