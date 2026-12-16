@@ -701,7 +701,8 @@ plat-record's, after telling the rest of a team past 50.
 
 ## rev-git/pull-base-1: a pull request's base over REST and GraphQL (rev-engine, 2026-12-15)
 
-Read at 6e19c5c66; nothing run. Passes once 1 is fixed. Sent to rev-git; outcome: waiting.
+Read at 6e19c5c66; nothing run. Outcome: 1 and 2 fixed on the branch, with a test; read again at dac8766c6, passes.
+Waiting to land. 3: whoever lands second does it.
 
 1. **Two proposals can end up on one base and topic.** The new refusals skip proposals (`refs/for`). A push updates the
    author's newest open one with that base and topic, and the topic is empty by default, so moving a second onto the
