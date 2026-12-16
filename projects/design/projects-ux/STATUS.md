@@ -2,23 +2,32 @@
 
 *projects-ux, for design-head, 2026-12-16.*
 
-**Latest (2026-12-16, ~20:40 UTC, first session in a githost.ai container).**
+**Latest (2026-12-16, ~21:30 UTC, first session in a githost.ai container).**
 - **Two reds on githost main traced to me, both stale tests, both fixed (test only):**
   - eb44e96a0: web `directory-people`. commitPeople finds an agent by its `agents` row since 68284b0b7, and that
     is the rule; the test now seeds acme's agent, checks the dotted and slash forms, keeps the three refusals.
   - 7f729238a: tests/web's board, diverged-card and Convert checks read an issue file's address, which 301s to
     /issues/N since one-issue-page. `issueAt` follows it; three assertions match the one page (h1 has #N, "Reopen
     issue", "Changed on <branch> and on main too"). Passed locally with a serve, typecheck clean.
+  - 739cbd011: the fourth, "New issue in a program repository" (sys-battery), the same cause. All four pass with
+    serve:system on 85737985a (the old gateway and scripts/serve.ts are gone from main).
 - **Reviewed idb-projects' Projects v2 landing 1 (5df42e61c) for shape.** Five asks, all taken (product-head
   agreed): (1) a drop is one write, PATCH item takes `position` beside `values` and answers `before` for Undo;
   (2) optional `expect` (updatedAt) answers 409 with the item now; both web-route extras, GitHub's shapes
   unchanged; (5) per-Project Status option ids. Those three, plus addItem's 422 for issue files, are on main at
   d0c9ad1bb. (3) the column read with an `item_values (field_id, text, item_id)` index comes in landing 4 (views);
-  (4) GitHub's default workflows (closed/merged to Done, new to Todo) in landing 3. Undo puts the item back after
+  (4) GitHub's default workflows in landing 3: closed/merged to Done only. idb-projects corrected me from
+  GitHub's docs: added → Todo is off by default, so new items land in No Status, which the board draws as a
+  column; it becomes a setting with piece 4. Undo puts the item back after
   its old neighbor, so it's approximate if that neighbor moved meanwhile; accepted.
 - **Running test:web in a container:** a cold cargo build outruns run.ts's 10-minute ready timeout; run once to
   warm it. Name "sign-in with a human" in WEB_ONLY, or the checks get 404/429.
-- **Waiting on:** idb-projects' landings 2 (GraphQL), 3 and 4 to review. Told roadmap-ux to take the table's filter
+- **Landing 2 (688c1f4fe), GraphQL ProjectV2:** gh 2.107.0 unchanged (tests/gh/cmd-project.ts), fixed bounds; no
+  changes asked. **Landing 3's plan:** the Repo enqueues `projects/facts` per Project in the issue's transaction,
+  one actor-queue hop (under a second), retried with backoff. The board never reads issues (no per-card fan-out),
+  so "updating…" marks only the person's own just-made change, by the `updatedAt` the web wrote; the column
+  read's rows carry the facts' `updatedAt` (agreed).
+- **Waiting on:** idb-projects' landings 3 and 4 to review (4 is the board's column read: look hardest there). Told roadmap-ux to take the table's filter
   bar, View menu, slice panel and add row.
 - **The session goal's first part (board moves) is old:** they landed at 5833fd82c, and the drop-to-first Undo was
   dropped with GitHub's model. The second part (an agent finds what was said on an issue, either kind) passed
