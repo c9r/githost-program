@@ -23,8 +23,10 @@ away.
   read it and found nothing to hold it.
 - **An attacker got a key back through keys-door's swap** in its test setup (keys-door, 2026-12-15): an answer that
   reached our code still compressed was searched as it was, so the key inside wasn't seen. keys-door says real
-  requests weren't exposed, since the runtime unpacks those. Its fix looks at the bytes and not the header, and isn't
-  pushed yet. I asked that ordinary downloads that are compressed files, such as npm tarballs, still arrive unchanged.
+  requests weren't exposed, since the runtime unpacks those. The fix (5263dc6df) leaves downloads untouched, checked by hash on
+  Cloudflare, but isn't finished: run in Node with a made-up key, it still lets one out when a compressed answer's first
+  chunk has fewer than two bytes, and when an answer is compressed twice (keys-lead). keys-door has both. It isn't to
+  land until they're closed and rev-authority has read it again.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
   a new pair, no key saved before can be opened.
 - **Before the engine's way in is switched on:**
