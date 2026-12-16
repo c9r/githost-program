@@ -43,7 +43,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   isn't covered: it still gets the 409 "gone".
 - **plat-d1 engine-deadline (f803c4452, on main): passes.** Asked whether `applyIssues` is
   idempotent when settle's pass and the armed pass overlap (engine slower than 1.5 s; this predates
-  the change).
+  the change). It wasn't. plat-d1's record-race fixes it: `compute` notes the index's base before
+  the engine call and drops an answer whose base moved, then arms again. It passes. Nit: the
+  refusal branch's unpin isn't guarded, which can cost a rebuild restart but no duplicate.
 - **plat-d1 readers-1 (dc55baa82), repo side: passes.** Asked for an `egress()` test with
   `readOnly` and a real token (writes and an ungranted prefix refused), since locally nothing runs
   the reader's composition. Asked whether `objects` (the repository's whole count) is meant: it sends
