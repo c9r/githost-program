@@ -127,7 +127,16 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      Phase timings are logged per upload-pack. Test gap sent: the equivalence test still passes with the 150
      bug (Additions) swapped into the fast path, so it should add 150's exact history shape.
    - **eng-flight** (new) has single-flight for identical whole-clone builds and the per-Container build bound
-     (#372). I sent it the findings so far.
+     (#372). I sent it the findings so far. **Its design (flight.rs), agreed 2026-12-16:**
+     - The gate is one weighted FIFO semaphore per process, its budget 60% of the cgroup's memory.max. Weights:
+       100 MiB plus 400 B/object for a build, plus 200 B/object for a fill. Admission waits while anon is over
+       80%. No nesting. `thread_limit` is cores/2.
+     - Single-flight covers whole clones keyed by (repo, wants, include-tags), tailing one file, which lingers
+       10 min.
+     - Changes sent: (1, must) leave path-restricted readers (`judge`) and borrowed grants out of flights;
+       (2) gate pushes' indexing or give pushes a reserved slice; (3) log and cap the silent queue wait with a
+       clear error until git keepalives are framed; (4) check disk against the sum of flights held. Also log
+       each build's estimated weight against its actual anon.
    - **Queued for reading: engine-reads.md (eng-load, after the fill steps).** Reads served apart from the
      repository's writer: a pool of read-only engines reading stored indexes and packs by range. What I'll hold
      it to:
