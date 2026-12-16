@@ -218,6 +218,6 @@ Open:
 - **The fix**, on main at cc3b0b016b3c2c058553c106005e8bc86f8deea6 (clone-engine-1, rev-eng passed it): RepoService no longer asks for lines. A clone with no cover ready has the engine build it while a cover is asked for, and a ready cover streams with its length. The relay (`waited`) and its tests stay, unused, until covers survive ref moves. Turning it back on is RepoService's `Accept: LINES` header.
 - **Still open:**
   - Every whole clone of program is now an engine build taking minutes, with nothing bounding how many run at once (eng-load, #372: single-flight per repository and tip set).
-  - githostd's 180 s fetch bound doesn't fit such a clone (runner-cloud).
+  - githostd's fetch bound (600 s for a whole clone, see below; runner-cloud).
   - Covers that survive ref moves (plat-pack, rev-engine, with 155's drop-reason logging).
-- **Live (sh-cfdeploy, 2026-12-16):** githost.ai runs cc3b0b016. A fresh bare clone of githost/githost completed in 426 s, built by the engine as expected. That is well past githostd's 180 s fetch bound, so the bound, not the host, is now what fails a whole clone from githostd. A bound on progress (no bytes for N seconds) rather than on total time would fit such a clone.
+- **Live (sh-cfdeploy, 2026-12-16):** githost.ai runs cc3b0b016. A fresh bare clone of githost/githost completed in 426 s, built by the engine as expected. That fits githostd's bound for a whole clone, which is 600 s, not 180 s (runner-cloud, 166d90048). A bound on progress wouldn't help, because the engine sends nothing until its build is done. A woken agent reads its saved clone from R2, not from the engine. What's left to fix is the engine's speed (runner-cloud has raised it with platform-lead).
