@@ -1,0 +1,67 @@
+# What a program gives its agents on githost: MCP servers, settings, browsers
+
+*runner-kit, 2026-12-15. The switch's rows for the browser, MCP servers and program settings
+(switch.md).*
+
+## Where it stands
+
+- Built, tested, not yet on githost main: githost commit 960f6a203 (rebased on main), held because
+  runner-kit's push to githost.ai/githost/githost is refused (403, its grant lacks the repository).
+  Asked runner-cloud.
+- Not yet seen on githost.ai: needs the land, sh-cfdeploy's deploy (image rebuild), then an rk-* agent
+  started with a role in githost/program.
+- The program's own files are on project/runner: `.githost/mcp.json` (cloudflare-docs) and
+  `.githost/settings.json` (PROGRAM_BROWSER and friends pointing at the image's browsers). They take
+  effect once on the program repository's main, which is what a role is read from.
+
+## Decided, and why
+
+**A program's additions are two files in its repository, in Claude Code's own formats:**
+`.githost/settings.json` (settings) and `.githost/mcp.json` (`{"mcpServers": …}`). Read with the role's
+guide (record-guide.ts), at the same commit, in the same engine call, so no new subrequest. They ride
+the start/renew/resume job as `kit`; githostd keeps it on the session (state.json, which survives
+sleeps) and lays it under its own settings at every launch (crates/githostd/src/kit.rs).
+- Not the program's `.claude/settings.json` / `.mcp.json`: those configure a session *in* that
+  repository (here: agent-programs' program-mod plugin and cloud.sh), which isn't what a githost agent
+  is. A separate pair keeps "what my agents on githost get" its own decision.
+- Program-wide, not per role: one place, and nothing yet needs a role to differ. A per-role file
+  would be easy to add beside `roles/<role>.md` if one does.
+- A file that doesn't parse refuses the start (422), as a `.githost/config` that doesn't parse does.
+
+**githost's settings win.** env, sign-in (`apiKeyHelper`, login settings, `ANTHROPIC_*`,
+`CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CODE_USE_*`), `GITHOST_*`, sandbox, and githost's own MCP server
+can't be replaced. `permissions.allow` is a union; `defaultMode` is dropped (bypass asks a person to
+accept a disclaimer). Each program server's tools are allowed (`mcp__<name>`), since dontAsk would
+otherwise deny them.
+
+**Safe for anyone's agents.** Nothing in a kit is a secret (it's in a repository and the agent can
+read the session's files). A server needing a key writes `${NAME}` in its headers: Claude Code expands
+it from env, where a saved key is the door's stand-in. On a person's registered machine only network
+MCP servers (http/sse, no headersHelper) are taken: settings, hooks and stdio servers would run
+commands outside the sandbox the person set. A role names no more than its starter can read, as
+before, so a kit is no more than what the guide's text could already ask of the agent.
+
+**Browsers live in the agent image**, not a Container of their own or Browser Rendering:
+- Web work drives servers on the container's loopback (wrangler dev, astro), which neither a separate
+  Container nor Browser Rendering can reach; and Browser Rendering has no WebKit.
+- Playwright 1.66's chrome-headless-shell + WebKit with their apt deps: about 1.4 GB in one layer
+  (browsers ~570 MB, the rest WebKit's libraries). runner-box agreed the layer order (after gh, before
+  Claude Code; Rust after). If size bites, WebKit's deps are the thing to look at.
+- `browsers.ts` (crates/githostd/browsers), started and restarted by githostd with a cleared env:
+  `ws://127.0.0.1:7700/chromium` is DevTools, a fresh Chrome per connection (connectOverCDP from any
+  Playwright version, as $PROGRAM_BROWSER is today); `ws://127.0.0.1:7701/` is `playwright run-server`,
+  a browser per connection for `webkit.connect` at the image's version. Sessions get GITHOST_BROWSER,
+  GITHOST_WEBKIT, GITHOST_WEBKIT_PLAYWRIGHT. Chrome runs `--no-sandbox` (the container is the boundary;
+  its namespaces sandbox can't start in one).
+- Seen working in a Linux container built from the same layer (Chrome twice, fresh each time; WebKit
+  27.2). Navigation to the web wasn't checkable here (this machine's proxy breaks TLS in Docker).
+
+## Open
+
+- The program's settings.json repeats the image's Playwright version (PROGRAM_WEBKIT_PLAYWRIGHT
+  1.66.0); bump both together, or move the program's scripts to read GITHOST_* and drop the aliases.
+- "The network a program allows": a container has the internet, and keys go through the door, so
+  there's no allowlist to carry; nothing built.
+- A role recast on a live session keeps its launch's kit until the next start.
+- Skills (the program's `.claude/plugins/backend/skills`) aren't part of this; an agent that clones
+  the program repository has them as files but Claude Code doesn't load them from there.
