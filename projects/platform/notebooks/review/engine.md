@@ -1355,3 +1355,11 @@ The shape is agreed: a whole cover built first and followed, the base only after
   - v2 will be the cover plus since-packs with new headers.
 - cover-flight's engine half (2026-12-16; plat-pack and eng-flight to settle): a job-led cover flight must be `kept`. /3's idle expiry deletes a lingering flight's parts through `Parts::delete`, and with `CoverParts` that would delete a ready cover 10 min after its last follower. Only RepoDomain's garbage path may delete a cover. The cover job's build should also take its permit through `fly`'s Lead (`build_weight`).
 - Lanes (eng-flight): jobs share `builds()` at `build_weight`, waiting up to JOB_WAIT_CAP (30 min). That's one memory bound, which is right. Raised: in a FIFO, a queued heavy job holds up every request behind it past their 120 s WAIT_CAP. Proposed for /4: a request that fits passes queued jobs, with requests still FIFO among themselves.
+
+## Shallow clients' haves (plat-pack's diagnosis; rev-eng, 2026-12-16)
+
+A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a shallow client (githostd clones at depth 50) lacks history below its shallow lines. So a commit beyond the client's depth that a want now reaches is never sent: the client asked for bb3b0872f and didn't get it. Fix (plat-pack): when `client_shallow` is non-empty, compute the client's set by walking its haves down to its shallow commits, and stop the want walk there. Plus a guard: every want must be in the sent set or the client's set, or the answer is an error. Review points sent:
+- the walk is bounded by the client's held history, not its depth, so cap it and fall back to sending more;
+- `new_objects` is right on that boundary, and a test should cover it;
+- packs below the shallow line get bigger, as with git;
+- fold in 158's `--deepen` gap (shallows only in hidden packs).
