@@ -101,10 +101,12 @@ they guard against accidents only.
 
 On githost main: the Tenant's access (`57`, 98769c0c2); a repository made, made public, transferred, deleted or purged, with copies
 to its owner's Tenant and the act sent on to its keys (`63`, 4dd057db8); protection rules and webhooks (`64`, 6f1135f6b).
-A rule skipped is on `proposal/plat-mainfix/69`: `what: "bypass"`, `who: null`, `before` the ref and its old tip, `after` the
+A rule skipped is on main too (`69`, d5308259b; `72`, decfd9228): `what: "bypass"`, `who: null`, `before` the ref and its old tip, `after` the
 ref, its new tip, `skipped` (GitHub's rule names: `pull_request` for a push can() let past, `non_fast_forward` for an admin's
 force push where admins aren't held to the rule, a merge's blocker rules) and `pull` (null for a push). It's written in the
-transaction that moved the ref, as the caller. An auto-merge never bypasses, so it writes none.
+transaction that moved the ref, as the caller. An auto-merge never bypasses, so it writes none. A push (git or REST `PATCH
+/git/refs`, which is a push with no pack) names its skips from `skippedRules`; a server-side commit, a restore and a release's
+tag from can()'s `skipped`.
 
 - A webhook is written by its host, events and settings, with a version that climbs: its path may be its receiver's secret.
 - A rule's bypass teams are there by id, not by slug.
@@ -120,7 +122,7 @@ transaction that moved the ref, as the caller. An auto-merge never bypasses, so 
 
 In the order I'd take them:
 
-1. Skipping a rule: on `69`, above.
+1. ~~Skipping a rule~~: done, above.
 2. In auth: agents' grants, stops and revokes, tokens, connected apps, ways to sign in and an administrator's sign-in links,
    site administrators, runners.
 3. CI secrets saved, changed and deleted, never their values. A `register.ts` that landed, since its hooks act as whoever landed it.

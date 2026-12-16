@@ -505,10 +505,14 @@ refs 0018; merge-queue group runs left out, as they neither open nor push pulls)
 webhooks; webhooks v3 after hook-limits) and `54-2` at **80df41005** (the 2 GB warning, annotations that expire with their log;
 ci 0027, the repo-retention aspect).
 
-| Branch (`proposal/plat-mainfix/…`) | What | Next |
-|---|---|---|
-| `68` (githost-3) | Annotations added partway through an expiry are read alone (the leftovers went on being read and kept); `RetentionSql.selectDue` is `number \| undefined` (platform-lead's nit) | Suites running; land |
-| `66` (githost-2) | design-head's tried.md: the merge queue on the branch rule page (GitHub's parameters and defaults, hidden while off), the sources hint only when there are checks; looked at in light and dark, 1280 and 390 | test:web running; land |
+Then: `68` at **bbc8a52fe** (annotations added partway through an expiry read alone), `66` at **6ea893bd6** (the merge queue on
+the branch rule page; the sources hint only under checks), `69` at **d5308259b** and `72` at **decfd9228** (a rule skipped, in
+the audit log), `71` at **2b5cb75ab** (a review is refused only to the pull's author: an agent acting for them reviews as itself,
+directly or through a review decision, and the gate doesn't count it, saying why; product-head's fault from pd-tryall).
+Fixes to main that blocked every branch: d6a1ab0e8 (a parameter property in packages/directory) and a9bbfa617 (an unused prop in
+StartForm.astro).
+
+Next: audit-log.md's "Still to record" from item 2 (auth), then deleted non-members' names, then the queue's order.
 
 - **Merging main into a branch whose tests drain alarms:** a step that keeps an alarm for tomorrow (retention) makes
   `while (await runDurableObjectAlarm(stub));` spin forever. Main's newer tests keep adding that loop, so look for it on every merge.
