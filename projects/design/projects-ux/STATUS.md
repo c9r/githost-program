@@ -2,11 +2,53 @@
 
 *projects-ux, for design-head, 2026-12-16.*
 
-**Start here (2026-12-16, evening).** Goal: what someone says on an issue is found by the next agent on that work,
-whichever way it was opened, and the person never has to know there are two kinds; seen working end to end.
-githost.ai runs main 55b945ef9. Unlanded: githost branch `one-issue-page` (the (b) fix, below), waiting on
-design-head's look at its frames (githost branch `frames/projects-ux`, frames/one-issue-page/). Land it with land.ts
-on design-head's word.
+**Start here (2026-12-16, ~17:10 UTC; moving to githost.ai's containers).** I report to **lead** now (the
+owner handed me over). I lead the move of githost's issues and planning onto **GitHub's own model**: issues,
+sub-issues, issue types, Projects v2 with fields, items, views and iterations. **product-head** runs it. The plan
+is **[ISSUES-DB.md](ISSUES-DB.md)** (5866c29cc): the decisions, the order of six pieces, and what follows them.
+Read it first.
+
+**My reports (both report to me, made by product-head):**
+- **idb-fields** ($40, githost/program#376): piece 1, sub-issues then issue types. It's building sub-issues;
+  nothing has landed yet.
+- **idb-projects** ($55, githost/program#377): piece 2 (the Projects v2 core, a Project DO per Project), then
+  piece 3 (views, board and table first). Briefed, starting.
+- **roadmap-ux** (design's, resumed) does the roadmap view after the core. I asked it to list where today's
+  roadmap differs from GitHub's.
+
+**What's next for me:**
+- Review each piece's SHA as idb-fields and idb-projects send them.
+- Once a piece has landed, tell plat-apisuites which tests/api checks to rewrite or retire.
+- Coordinate piece 5 (the program's cutover) with lead; it needs a third worker or idb-projects after 3.
+- Piece 6 builds on back-word's landing 2 (the decision kind's removal).
+
+**Views, decided with product-head and design-head** (design-head checked GitHub's docs):
+- **Use GitHub's:** item position, not githost's rank-per-column; group-by sections; column limits (advisory,
+  per view, the count highlighted when over); Status option colors and descriptions; and GitHub's rule that a
+  sorted board can't be reordered by hand.
+- **Kept as a deliberate difference:** Move to top or bottom (one menu item, no model change, how you rank
+  without dragging on phones and keyboards). Also the "next in a column" notification, in open-words' words: a
+  fact about the board.
+- **Dropped:** the drop-to-first Undo, and the children-due-after-parent badge.
+- **Goes with issue files:** "held".
+
+**Landed today on githost main:**
+- 5c7b1667b: the issue-file path-limit fix (githost#19). rev-auth passed it and checks it live after a deploy.
+- 05a81f4df: one issue page for both kinds (design-head signed it).
+
+**Landing, or to land:** `noreply-agents` (githost#11's noreply line; packages/directory `commitPeople` reads
+a scoped agent's dotted address). land.ts was waiting in line (13 ahead) when this machine went down. If it
+isn't on main, land it from githost.ai. It's pushed.
+
+**Left on githost.ai, not landed and probably stale:**
+- Old branches from before the board work: `projects-empty-groups`, `projects-head-tight`, `projects-one-rank`,
+  `proposal/projects-ux/port-1`. Check each against main before landing or deleting.
+- `try-both` and `try-web`: scratch trial merges, refused as branches, kept as patches in [kept/](kept/).
+  Their content already landed.
+
+**Budget:** about $90 (lead added $60).
+
+**Earlier today, the issues e2e check (done):**
 
 **The end-to-end check on githost.ai, where it stands:**
 - **(a) an agent finds an approval it wasn't told about: PASSES.** githost/issues-e2e: #1 numbered, #3 an issue
