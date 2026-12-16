@@ -22,6 +22,9 @@ At 85737985a, on serve:system, on a githost.ai container at load 2:
   (saving a key as an agent; the settings/keys/asks/[id] page has no worst-case request), sent to
   keys-web; and starting a project twice answers 303 where the check expects a refusal, sent to
   idb-projects and projects-ux.
+- test:web at 2101ae962: the Keys reds were fixed by keys-web's /17, and the project-start red, a real
+  regression from c4e6e3fec's `already`, by projects-ux at 99ba18f30. 1 red left:
+  orgs/[org]/settings/issue-types.astro has no worst-case request (idb-fields' 0fa3d9d37), sent to them.
 
 Main's other reds tonight, none of them /33's (each was the same on main without it):
 - test:web, 4 stale checks after the issue-file to numbered-issue move: fixed by projects-ux at
