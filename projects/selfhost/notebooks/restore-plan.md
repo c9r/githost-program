@@ -14,11 +14,10 @@ try.githost.ai, run by sh-sysdog.
   pnpm@12.29.0; corepack is there), no wrangler/cf, no cargo, no docker. So nothing here was built or
   tested, even locally.
 
-## Where it stands (budget nearly spent, 2026-12-16): a first draft, NOT done
+## Where it stands (2026-12-16, after sh-sysdog's extra $5)
 
-Not yet checked: that every route scripts/backup.ts calls is served by the split Workers, and the full
-list of state the backup leaves out. I had readers on both when my budget ran out. **Those two checks
-are what's left before this plan is trustworthy.**
+Both checks are done: the routes (below), and what the backup leaves out (the last section), read from
+the code. Neither has been run. Before the drill, read the last section's two corrections to backup.md.
 
 ### The draft order (from docs/selfhost/backup.md, scripts/backup.ts, tools/try/up.ts and down.ts)
 
@@ -65,3 +64,65 @@ restore routes are at apps/api/src/routes.ts:2703-2910. They allow a site admin 
 the token isn't a site admin's, has no route on the new system. It exists only in the old gateway
 (apps/gateway/src/api.ts:133). With the operator's site-admin token the backup lists repos through
 `/api/admin/repos` (routes.ts:94), so try's drill shouldn't hit it. None of this has been run.
+
+## What the backup leaves out, from the code (githost main b471b2cd5)
+
+### One repository's export: `NOT_EXPORTED`, apps/repo/src/export/export-tables.ts:182-345
+
+Each entry carries its reason. Most of it is work in flight or derived state the restore rebuilds:
+actor queue, pack jobs, receives, imports, sagas, search/FTS, overlap, ref_facts and so on. Nothing
+there is lost for good. **What a restore does lose for good:**
+
+- **Webhooks and their delivery log:** `webhooks` (:324) and `webhook_deliveries` (:326). They aren't
+  exported at all. Each hook's secret is sealed to the instance's DATA_KEYS and the repo's id. **This
+  corrects docs/selfhost/backup.md:43,65,81**, which say hooks come back switched off with their secrets
+  scrubbed. In fact every hook has to be made again by hand.
+- **The merge queue:** `merge_queue_entries` (around :270, "the pulls stay open and leave the queue").
+  **This corrects backup.md:85**, which says queues are kept and their groups rebuilt. In fact every
+  queued pull has to be queued again.
+- **Actions secrets and their key:** `ci_secrets` and `ci_secrets_key` (:301-304). They're sealed to the
+  instance and the repo, so they're set again by hand.
+- **The dependency cache:** `ci_caches`. Its archives aren't exported, so the first runs are cold.
+- **Fork links:** `fork_network`, `forks`, `fork_outgoing` and `pull_outgoing`. A restored fork is a
+  repository of its own.
+- **Overlap notices already sent:** `overlap_seen`. At worst one is sent again.
+- **Watch notices in flight:** `watch_pending`. The watches themselves are exported.
+- **Stored-bytes accounting:** `stored`. The target counts its own.
+- **R2:** an export carries the packs (through the `packs` table), `ci/{key}/logs/` and
+  `releases/{id}/` (apps/repo/src/export/export-ops.ts:30). Nothing else under the repository travels.
+
+### The accounts export: apps/api/src/admin/admin-account-backup.ts:1-12, 100-181
+
+What it carries: login, type, name, bio, siteAdmin, revoked, createdAt, a person's rate caps and sign-in
+identities, an agent's owner, creator and grant (repos by name), and the plan. Sign-in settings and
+invites go in the header.
+
+Nothing in that file or in scripts/backup.ts reads any of apps/auth's other stores, so **all of the
+following is lost**. For each, I looked in its folder for an export or restore route and found none. I
+didn't open every file, so treat "none" as strong but unproven:
+
+- **Agents' budgets and the spend ledger** (apps/auth/src/budget). After a restore every agent has no
+  budget. The plugin won't call the model without one (second-githost.md), so **no restored agent can
+  work until it's funded again.**
+- **Agents' sessions, goals, their last conversation and transcripts** (apps/auth/src/session and
+  transcript). Saved agent folders in R2 aren't under any exported prefix.
+- **Runners and their registrations** (apps/auth/src/runner, the Runner and RunnerQueue DOs). Every
+  runner has to enroll again.
+- **Credentials of every kind** (credential, oauth, connector): tokens, connected apps, saved Claude
+  keys. backup.md:96 says this is by design. The cost is PLAN.md's item 3: every agent is re-tokened by
+  hand.
+- **Inboxes:** notifications, their read state, and messages (`send`). These are the Inbox DO's, and no
+  route exports them.
+- **Billing:** Stripe linkage (backup.md:109) and usage counters (apps/auth/src/usage).
+- **The claim:** the target has its own first administrator (backup.md:96).
+- **Derived, rebuilt by the restore:** the Tenant DO (cross-repo lists), the D1 mirrors, and search.
+  durability.md and backup.md:20 cover these.
+
+### What that means for the drill
+
+- Before the export, record the counts that will be lost: webhooks per repo, queued pulls, agents'
+  budgets, runners and unread notifications. Afterwards, check that each is lost and nothing more.
+- After restore-all, the restored agents can't run until each gets a new token and a new budget.
+  Script both, or pick a few agents to bring back.
+- backup.md needs the two corrections above (webhooks, merge queue). It should also name the agents'
+  state as lost, which it doesn't mention at all.
