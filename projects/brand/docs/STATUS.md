@@ -2,7 +2,7 @@
 
 *githost-docs, 2026-12-15.*
 
-The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). The whole set hasn't been read through yet. The routes the API pages name are checked by a test; what the pages say each route does mostly isn't.
+The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). I've read the start, using and program guides through once, except ci.md; not selfhost/deploy, signin, push and backup, nor the API pages. The routes the API pages name are checked by a test; what the pages say each route does mostly isn't.
 
 ## Landed on githost main
 
@@ -19,6 +19,8 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 
 - **The API pages (d00b87a34).** Corrected from next-5's pages, less what main can't do. A test in apps/web/test/docs.test.ts checks every `METHOD /api/...` in docs/ against api's route table. apps/web/test/docs-dead-routes.tsv holds the seven not served yet, all in pulls.md, and can only shrink: the test fails on a new dead route and on a line that has come right. It doesn't see routes written short (`GET …/x`) or ones other Workers serve. Checked: docs.test.ts, and the crawl of the built pages before the final rebase. Not looked at in a browser.
 
+- **The read-through (ed2c5e2d7).** Wrong and fixed: anyone can read a public repository's pages; a chat decides with a tap only; `open_issue` over MCP opens a numbered issue, never a file. apps/mcp/test/docs.test.ts now holds api/mcp.md's table to each tool's real arguments (nine rows were wrong). Looked at in a browser: api/pulls, api/mcp, using/connect, at desktop width.
+
 ## Found on main while doing it, and said on the pages
 
 - A session's role does nothing: it's recorded, but its file is never read, a missing one isn't refused, and resuming forgets it (api/runners.md). next-5 fixes it.
@@ -30,7 +32,7 @@ When next-5 lands: delete those "not yet" notes, and the lines in docs-dead-rout
 
 ## Not true of main yet, and known
 
-- **The event feed.** notifications.md, evals.md and api/events.md describe `GET /api/events`, which apps/api doesn't serve. plat-record's event-feed-1 brings it back. If it doesn't land, those parts must go.
+- **The event feed** is back: api serves `GET /api/events`. I haven't run it since.
 - **The connected chat.** connect.md and part of api/mcp.md wait on rev-engine's chat-reads-1. rev-engine is editing those pages.
 - **selfhost/deploy.md** describes the old system, under a note saying so. signin.md, push.md and backup.md carry notes too.
 
@@ -59,5 +61,5 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 
 ## Next
 
-1. Read the built pages whole, as a new person and as a new agent, and cut.
+1. Read the API and self-hosting pages whole, and cut. Follow the plugin's install and the MCP half of the agent quickstart, which nobody has.
 2. When next-5 lands, take out the notes above. Then check what each API page says its routes do.
