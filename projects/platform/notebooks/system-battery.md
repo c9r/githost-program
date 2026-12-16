@@ -19,8 +19,18 @@ checks against the real Worker), a fake starts from those.
 /revoke's `{accountId, revokedAt}` (the fake had `{started}`), token views (one had kind "pat"),
 PATCH /'s Account.Val, /rate's state, and whoami's session and grant.
 
-**Next, in landed pieces:** the rest of api's fakes.ts (repo, RepoService, tenant, directory), then
-mcp's fakes.ts, then api's agent, session and token fakes and web's.
+**Landed too:** the rest of api's fakes.ts at 9bcbc7d4f: code reads, CI, directory rows, RepoService,
+Tenant, and the Repo object's record, refs, pulls and issues. It corrected about 25 more stale shapes,
+listed in its commits, and ci.test.ts had asserted one of them. Left untyped: bytes and raw-Response
+pass-throughs, void answers, three directory queries with no exported typed query, and the Tenant's
+`/statuses` (next).
+
+**A real bug it found:** REST statuses' `answered[].decision` is always null in production. api's
+statuses-ops.ts reads a `path` the Tenant hasn't given since back-word's 88b6906fb, and the fake
+still gives it. I sent it to prod-status and back-word to decide: fetch the path from the
+repository, or drop `decision`.
+
+**Next:** mcp's fakes.ts, then api's agent, session and token fakes and web's (in progress).
 
 ## Green at githost main 18bb7de4d (sys-battery, 2026-12-16, 18:20 UTC)
 
