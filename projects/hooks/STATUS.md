@@ -13,7 +13,8 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 - **Landing next, in order:**
   1. proposal/hooks-build/7 (a mod hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; the admin gate is gone). Approved by hooks-lead and rev-authority. It waits for platform-lead's batch, then takes ci migration 0023.
   3. Issue files raise the same events (hooks-build, from proposal/hooks-build/4). To review: whose standing an issue commit has when githost makes it for someone who can't push.
-  4. `$.start` (hooks-watch; design in notebooks/api-as-author.md). What else it waits for is in mods.md, "Needs from others".
+  4. "Wait for one thing" for issue files (hooks-watch). Today asking to hear when one closes is refused with a 422 that says so.
+  5. `$.start` (hooks-watch; design in notebooks/api-as-author.md). What else it waits for is in mods.md, "Needs from others".
 - **Straight after the deploy that carries /7,** change this repository's .githost/register.ts to only `on("pre-receive", matcher, noHomePaths)` and push just that. A rule registered before that deploy refuses every push until its file changes.
 - **Not seen yet:** any mod on Cloudflare; a real Claude session restarting on a wake; Settings → Watching in a browser (hooks-watch is looking).
 - **Open, for a mod calling githost's API only:** a mod waiting on a call holds up the repository's other queued work.
