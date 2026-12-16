@@ -258,6 +258,23 @@ kernel.apparmor_restrict_unprivileged_userns` is Ubuntu's own setting, so it wil
 Our built-in `actions/cache` zips on one core, which a whole `target/` may show up. With the cache service there, GitHub's
 own action could run instead (tar and zstd), and the built-in one go. Time both before deciding.
 
+### Where plat-md is, for whoever picks it up (2026-12-15, about 6 PM)
+
+Nothing of this round is on githost's main. Both branches go in with `wip/plat-actors/jobs-apart`, which waits for
+runner-cloud's word that runner-hosted's containers are in.
+
+- **`proposal/plat-md/runner-one-job-1`**: the runner without dispatches. Its unit and end-to-end tests passed. Its image
+  test is run 49695271671 of `suites.yml` in c9r/githost on GitHub, result not seen yet. plat-actors merges once it passes;
+  rev-authority hasn't read it.
+- **`proposal/plat-md/plan-marks-1`**: marks for a new run's id and number (plan.rs, `RUN_ID`). plat-actors may merge it now.
+  The engine's plan.ts wasn't typechecked.
+- **Next, in order:** the planner, Repo and the runner together in tests/system, once plat-actors says Repo's side passes.
+  After the deploy, the start times with the new image, for runner-cloud and product-head. Then one suite of our own
+  `suites.yml` on try.githost.ai through sh-cfdeploy, with its size, time and cost. Reusable workflows come after.
+- **Queued on the machine and lost at a restart:** `gh`, `git push` and github-script from a job against a real githost
+  (`$TMPDIR/ghwalk.sh`, in runner-actions-2's clone). Queue it again with turn.ts; the result goes to runner-cloud and
+  platform-lead.
+
 ### The runner after dispatches (plat-md, 2026-12-15, on `proposal/plat-md/runner-one-job-1`, not on main)
 
 - **It runs jobs and nothing else.** `POST /job`, `POST /cancel {repoId, jobId}`, and calls for that one job. dispatch.rs is
