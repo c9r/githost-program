@@ -124,7 +124,7 @@ Counting, not timing: a bound is a count (subrequests, calls, rows), never a dur
 |---|---|---|---|
 | setup | run.ts main(), on-system.ts | plat-apisuites | moved: agents, persons, repo R, protection |
 | core, accounts, code, search; run.ts's inline checks | run.ts | plat-apisuites (porter) | moved: code 12/0, accounts 7/0, limits and fetch all pass; core 18/5 and search 18/5, every failure a filed gap (#8, #9). The tree at the cap asserts G-447's 7,000,000-byte bound. With rev-wire's search-wire-1, search passes whole |
-| ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | in progress: the real-runner end to end passes on serve:system but for two gaps; the fake runner now speaks JobDomain's /job and /cancel |
+| ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | moved: ci 24 pass, with 14 gaps on #10 and #7; witnessed 2 pass, with 1 gap. The fake runner speaks JobDomain's /job and /cancel. GITHUB_TOKEN works on REST |
 | v3, acceptance, tokens, agents | v3.ts, acceptance.ts, tokens.ts, agents.ts | plat-apisuites (porter) | moved: v3 23/31, acceptance 4/4, tokens 7/7, agents 4/6; every failure left is a gap below (2026-12-16) |
 
 ### v3, acceptance, tokens, agents on serve:system (2026-12-16)
@@ -160,7 +160,7 @@ Gaps (the check stays and fails; owners to be named):
 Fixed in the harness: scripts/serve-system.ts gave the test receivers (`r<port>.receiver.test`) to auth only, so repo's
 webhook deliveries to a test's receiver failed to connect; repo has them now.
 
-| collab | collab.ts, pulls-engine.ts, protection.ts, queue.ts, pending.ts, bypass-teams.ts, overlap.ts, mergeable.ts, watches.ts, decisions-feed.ts | plat-apisuites (porter) | in progress: all off the old routes and typechecking; collab-audit's call retired |
+| collab | collab.ts, pulls-engine.ts, protection.ts, queue.ts, pending.ts, bypass-teams.ts, overlap.ts, mergeable.ts, watches.ts, decisions-feed.ts | plat-apisuites (porter) | moved: 60/32 (2026-12-16). Retired: the subrequests header and audit log, pull `revision` and per-method mergeability, the viewer and `/pulls/:n/page` and `/view` bundles, `/protected`, `/api/pulls`. The gaps are on #8, #11 and #18. Four checks are still being settled: lazily filled counts on a 120-file pull, null authors for noreply addresses, the stale approval, the issue mention |
 | engine-size | engine-size.ts | sys-battery | moved, on main at 68a71d9b0, 4/4 on GitHub: its own serve:system with tiny classes; serve-system passes GITHOST_ENGINE_CLASS_OBJECTS/_BYTES to the engine Worker (it already declared them). The log check reads the system's `/acceptance/repos/:r/log`, the disk check its native engine's `state/engine` |
 | settle | settle.ts | sys-battery | moved, on main at 68a71d9b0, 2/2 on GitHub: its own serve:system with production's waits (the board's minute), so a few minutes a run and no knob. Nothing else covers the board's "you're next": apps/repo/test/inbox-domain.test.ts settles assignment and state only |
 | forks-gc | forks-gc.ts | sys-battery | retired: it needed the gateway's dev clock to pass the 15-minute collection grace, and the system has no clock (tests/signin/run.ts notes it). Covered by apps/repo/test/collect.test.ts "in a fork network, deletes only what the ledger lets go", forks.test.ts (the ledger keeps a borrowed pack past its owner's release), pack-jobs.test.ts (a repack covers only the repository's own packs); its CI-cleanup check by ci-retention.test.ts and repo-domain.test.ts. Parity E-81 |
@@ -169,6 +169,7 @@ webhook deliveries to a test's receiver failed to connect; repo has them now.
 | repack-cap | repack-cap.ts | sys-battery | retired: its knob is the cap declined in parity E-68. Stored packs are self-contained (no thin packs), so out-of-order packs stream whole; apps/repo/test/stream-plan.test.ts, apps/engine/test/stream-cost.test.ts and apps/repo/test/pack-jobs.test.ts hold the plan, and tests/system/kept-removed.test.ts and git.test.ts fsck streamed clones on the system |
 | limits | limits.ts | plat-fetch | moved: 10/10 on serve:system here (2026-12-16) |
 | plans | plans.ts | plat-fetch | gap: "CI minutes" fails here too, plans.ts:816: used 12 after one 1-job run at 10, want 11. Owner asked of platform-lead |
+| mcp, plugin, oauth, messages, roles, hooks | mcp.ts, plugins/githost/test/live.ts, oauth.ts, messages.ts, roles.ts, pushhooks.ts | plat-apisuites (porter) | moved, still being settled: mcp+plugin 12/7, oauth+messages+roles 10/8, hooks 18/6 (2026-12-16). Retired: the subrequest-cost checks and `/api/pulls` (G-372, A-267). Gaps: MCP watches' shape (`watchId`/`lastRangAt` vs docs' `id`/`last_rang_at`); MCP `waiting_on.who` vs REST `logins` (apps/mcp/src/tools/pull-tools.ts:97); a writer may change `.githost/register.ts` (docs: admin only; apps/repo/src/repo/path-gate.ts:35). `set_grant` joins mcp.ts's lists when plat-retire's agent-admin-1 lands |
 
 Partial work is saved on githost proposal/plat-apisuites/1 as it goes. A platform restart stopped the first porters partway through, and they carried on from there.
 
