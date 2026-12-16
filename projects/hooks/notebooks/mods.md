@@ -379,3 +379,9 @@ Landed at eafeff431. Merging main brought in issue- and comment-started workflow
 ## 2026-12-15 (hooks-build): issue files' events are on main
 
 Landed at e0a31204b, with hooks-lead's and rev-authority's approval. Issue and comment files raise `issues.*` and `issue_comment.*`, commit by commit, as whoever brought each commit, with the standing their row kept (refs 0017). A fork's commit, and a squash of it, are the pull request's opener's, as a stranger's; an index of merges into a branch (pulls 0017) finds the opener. Anything githost can't tell is the branch's mover's, as no writer; a mod's own commit stays a mod's. A project branch's issue files raise events too, tested, with that branch's own mover as the fallback. Not yet: the "wait for one thing" fix for issue files (hooks-watch) and `$.start` (hooks-watch). What's left of the goal is `$.start`: starting an agent, plus its tests (authority, budget, strangers, loops) and the docs for it.
+
+## 2026-12-15 (hooks-build): one source for issue files' events
+
+plat-webhooks' issue-files-2 also raised issue-file acts (`record.issue_action`), for webhooks and workflows. Mine, from record-events.ts, already reach workflows, webhooks, hooks and watches through events/record.ts, so both together would have sent every webhook and started every workflow twice. Agreed with plat-record and platform-lead: mine is the one source; plat-webhooks drops `record.issue_action` and brings its shaping (CI's assignee as an account, github-shapes fields) onto these events. No "only when something hears it" filter.
+
+Fixed on main at db4d26aa3: a title-only change is `issues.edited`, and a comment added in the push that moves its issue is a new comment. Still not done: a deleted issue file raises no `issues.deleted`; an issue moved between projects with different closed values may read as closed or reopened.
