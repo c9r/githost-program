@@ -1315,3 +1315,9 @@ Passed, with one must before deploying: **no R2 lifecycle rule covers `flights/`
   - Checked: /3 isn't on main yet. The order must stay follow-bound, then /3.
 - eng-flight/3 at 7924135d2, the diff from e66e0602a (2026-12-16). Held until follow-bound lands.
   - The `begin` merge with clone-line's `Alone` passes: same admissions, tagged with why. Settle's early return passes.
+
+## reader-hold: a reader keeps a flight's room until it ends (rev-eng, 2026-12-16)
+
+plat-d1's branch: passed. EngineReader holds the admission from a flight's head until a follow through it sees `done`, `inline` or `failed`, or FOLLOW_CAP_MS passes. A second request for the same flight gives its room back at once. Holds and admission are in memory together, so a reset forgets both.
+- Nit: `watchingFollow` re-concatenates the partial line on every chunk, which is quadratic on an inline line of about 1.4 MiB. Suggested checking only each line's prefix.
+- Before readers go on: a live check that a reader's Container got `GITHOST_ENGINE_READER=1`, for instance that a code read on a reader returns 404.
