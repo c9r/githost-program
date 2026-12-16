@@ -35,6 +35,19 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   - Put to sleep and raised: woke after 67.9 s, from two bugs since fixed in /8 and not rerun served.
   - githost counted all 20 requests. An agent with 40 helpers stopped at $4.00 of $5.00.
   - The team budget, the raise waking a team, and stopping under have run only in workerd tests so far.
+- **Setting a number, seen served** (2026-12-15, main after the move; `scripts/budget-set-served.ts`,
+  real githostd, plugin and Claude Code, a stand-in model at $0.20 a request, 1.5 s each):
+  - A person set it from $3.00 to $1.60 with $1.00 spent: 200. The plugin heard the new number within
+    a second, from report_usage's answer, and warned "about $0.40 of your $1.60 is left, a few more
+    steps… save your work now". It took one more step and stopped at $1.40, under the number.
+  - **Short:** githost's own notice ("Budget: lowered to $1.60 … by whom") arrived as a delivery 2 s
+    after the set, when the plugin had already stopped sending, so the model never saw who lowered
+    it. With only a few steps left, the agent hears *that* it was lowered and what's left, never
+    *who*. The fix I see: report_usage's answer says who last set the budget, so the plugin's own
+    warning names them. Not built yet.
+  - The rest of the run (a stale `was`, raising by a number, lowering below spent, a maker lowering
+    through MCP and the money going back) didn't run: the script waited for the notice and failed
+    there. Rerun pending.
 - **Seen on a deployed githost:** w4 on run.githost.ai, a $0.40 budget, stopped and told plainly, 7%
   over (fixed in /16).
 - **To watch once the alert is deployed** (product-head): the first agent of ours funded because an
