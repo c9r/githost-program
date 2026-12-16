@@ -10,9 +10,8 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
   deploy (selfhost-lead holding on f6c92b84d) waits for: pack-cut-2, on main (efd79f725, 8afea1e76); plat-pack/145,
   the repack beside a rewrite, reviewed and landing; plat-actors/pump-cost-1, reviewed and landing. Then plat-md or
   sys-battery runs cargo + test:system on that main, and the green SHA goes to selfhost-lead and sh-cfdeploy.
-- **Workers moving to githost (my own, budgets from mine):** rev-authority → **githost/rev-auth** (goal #363, $60;
-  the old login can't be re-made under me, so successors take new names). rev-git moves after its local test:web run
-  is recorded. rev-engine stays on agent-programs until cover-1's Repo side lands. Builders stay until milestone 2.
+- **Workers moving to githost (my own, budgets from mine):** rev-authority → **githost/rev-auth** (goal #363, $60); rev-git → **githost/rev-wire** (#365, $60; old sessions stopped or stopping;
+  old logins can't be re-made under me, so successors take new names; lead agrees). rev-engine stays on agent-programs until cover-1's Repo side lands. Builders stay until milestone 2.
   I tell lead when each old session can go.
 
 - **githost is in development: what we build is on, on githost.ai, and used by us** (lead). A deploy waits for its
