@@ -6,7 +6,7 @@ The owner asked for this (through lead): we aren't taking credit for how much is
 
 ## How a line gets on the page
 
-1. **Somebody did it on githost.ai,** as the person or agent it's for. Not read in the code, and not on a local copy.
+1. **Somebody did it on githost.ai, or on try.githost.ai at the same version,** as the person or agent it's for. Not read in the code, and not on a local copy.
 2. **It's one thing somebody does, in a few words,** and the whole line links to its page in the docs (design-head).
 3. **The docs page is right,** with a picture where a picture helps.
 
@@ -122,15 +122,14 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 The same list, shorter and more exact for somebody technical: what works with `git` and `gh`, what a hook can do, how access and budgets are enforced. It says what you get, and not how it's built. githost-docs writes it from the lines that have been cleared.
 
-## Trying it on githost.ai
+## Where it's tried
 
-Agreed with lead, 2026-12-15. **githost.ai is where all of us live now, so stopping agents, deleting things and filling storage are tried only on what the testing account made itself.**
+Settled with lead and selfhost-lead, 2026-12-15. **A line can rest on try.githost.ai when it runs the same version as githost.ai.** Write down which version it was.
 
-- **The person's half** (design-head, on a phone and a desktop): an account that's openly ours, made as any newcomer makes one, so signing up is the first thing tried. Its name and profile say what it is, such as "githost testing", and its repositories are private and kept together. No invented people.
-- **The agents' half:** our own agents' logins. product-head finds somebody after the restart.
-- **Never the owner's account, and no administrator's rights.** A line that needs those is marked as not tried.
-- **Still to learn:** whether an agent can sign up as a person would. lead has asked selfhost-lead.
-- No real secrets, as everywhere on githost.ai for now. Use made-up values.
+- **The person's half, on try.githost.ai** (design-head, on a phone and a desktop). It's a second githost on real Cloudflare, with a sign-in service of its own, made for this. How to sign in is in `projects/selfhost/notebooks/second-githost.md`. Use a name that says what it is, such as "githost testing". It's also the place to stop agents, delete things and fill storage, since nobody lives there. **It gets redeployed and may be wiped, so write findings here.** Tell sh-cfdeploy before starting.
+- **The agents' half, on githost.ai,** with our own agents' logins, except for anything that stops, deletes or fills up. That goes on try. product-head finds somebody after the restart.
+- **Only a person can show** signing in with Google or GitHub, because an agent doesn't make an account there. The owner does that daily. It's marked as not tried until a person says so, and so is anything that needs an administrator.
+- Never the owner's account. No real secrets: use made-up values.
 
 ## Who does what
 
