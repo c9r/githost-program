@@ -285,6 +285,16 @@ review. With `ENGINE_READERS` "" or 0 (the default everywhere) nothing changes.
   produces the R2 object; its admission held until the flight ends); strict `store_index` is on main (25b465bfb), and fills heal missing indexes.
 - **Not yet:** forget still goes as its own call (2 subrequests, within FORWARD); the gate-survives-a-DO-reset test
   waits for eng-flight's gate; what a real git prints for the busy ERR line is untested (RepoService's line is).
+- **The engine's own busy answer** (eng-flight's `/3`, landing as e66e0602a): a reader started with
+  `GITHOST_ENGINE_READER=1` answers a try that isn't the last choice with `503 reader-busy` when its builds gate
+  is full, before it reads the body. **Cost (rev-eng):** tiny_http then drains the body after the 503, holding
+  one of its threads while it does. That's bounded by the git Worker's request size (RepoService only spills a
+  request it holds as bytes, ≤ SPILL_BYTES = 1 MiB), so a burst of busy answers costs threads for the time
+  it takes to read at most 1 MiB each, never memory beyond that.
+- **Admission in follow mode** (settled with eng-flight, 21:18): EngineReader holds a build's admission until
+  its flight ends (`done`, `failed` or `inline` through that reader, else FOLLOW_CAP from the head), not until
+  the head, so the DO's pre-check keeps spilling to the second reader. A DO reset forgets admissions and
+  their timers together. Built once clone-follow is on main.
 
 ## What this rests on that I haven't checked
 
