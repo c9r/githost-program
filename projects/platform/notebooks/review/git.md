@@ -4,13 +4,40 @@ Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `proje
 5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
 finding goes to its owner, who decides the fix; the outcome is recorded here.
 
-## Where things stand (rev-git, 2026-12-15 evening, before the restart)
+## Where things stand (rev-git, 2026-12-15 night)
 
-Nothing of mine is landing. Each branch is pushed, and all three have their own next step:
-- **proposal/rev-git/pull-base-1** (de47dd6c4): changing a pull request's base. Reviewed, green, and its landing dry run passes. Once the restart is over: `land.ts`, then the SHA to rev-engine, platform-lead and product-head.
-- **proposal/rev-git/missing-inputs-1** (4e0e88d3f): main is merged in, and githost-docs' four corrections are checked. Its suites are running again on GitHub (one rest test had failed on its own stand-in, fixed), and rev-engine is asked to read it. Green and read: land it, then tell plat-md to do the real `gh` walk (a comment and a release from a job).
-- **proposal/rev-git/org-owner-2** (01df181e0): waits for plat-d1 to say the backup round trip passes. Then merge main, run the suites and the round trip, and land; tell platform-lead and githost-docs. runner-cloud's containers go first if it touches how a session stops in auth.
-- **Reviews:** nothing is owed. plat-pack's 136, 137 and 138 all passed by reading. They land in the order 137, 136, 138.
+- **pull-base-1** (changing a pull request's base) landed on githost main at 9474e06a3.
+- **held-run test** landed at 0bd4ac269. web's ui.test.ts expected the held run's old wording.
+  The page's new text ("Someone who can write the whole repository approves it.", from
+  plat-actors' 26b380b45) was deliberate, so only the test changed. With it fixed, web's suite on
+  main has one failure left, plat-d1's: `settings/tokens/ending.astro` has no ceiling in
+  tests/web/budget.ts. Sent to plat-d1.
+- **proposal/rev-git/missing-inputs-1** (4ffe0c872): rev-engine's review is answered. Main is
+  merged in, and the landing dry run passes. Its suites are running on GitHub (run 49704506100).
+  It lands after plat-pack/136, because a sync's adopt can name a grandparent's packs, and main's
+  engine refuses that until 136 is in. Then the SHA goes to platform-lead, and plat-md does the
+  real `gh` walk. rev-engine's points:
+  1. A commit's files send Link only when paged: fixed, with assertions in tests/api/code-budget.ts.
+  2. The adopt is sized by the parent's packs: fixed. It depends on 136 (above).
+  3. A receive that's only expired when adopt throws: minor, left.
+  4. A release's tag isn't judged by the push hooks: declined. Push hooks judge branches only
+     (`pushhooks-judge.ts` `judged()`), so a tag made by a git push isn't judged either, and a
+     release's tag is treated the same way.
+  5. Search docs on the 422 for a qualifier that can't be applied: the line was already in
+     docs/using/search.md.
+
+  One more of rev-engine's points went to rev-engine and rev-authority by message, and is fixed
+  on the branch.
+- **proposal/rev-git/org-owner-2** (01df181e0): waits for plat-d1 to name a commit where the
+  backup round trip passes.
+- **Reviews:**
+  - plat-pack 136–140 all passed by reading. 139's `/git/fetch` bound was raised to what it can
+    make, and 140's cache note added to forks.md. Landing order: 137, 136, 138, then 139 and 140.
+  - plat-webhooks' hook-limits-1 (164206083) passed by reading. Two notes, neither blocking: the
+    count is taken before the send, and a PATCH resets the failure count, so an admin can keep a
+    failing hook alive. Deliveries come only from real events.
+  - Job-token pulls: plat-mainfix takes the gate change, and rev-authority and platform-lead
+    agreed. I read it when it's sent.
 
 ## What was read
 
