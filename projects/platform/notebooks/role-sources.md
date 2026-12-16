@@ -45,7 +45,8 @@ nothing saying so. Removing them as collaborators shut them out.
 
 Three branches on githost, all pushed, in this landing order:
 
-1. `proposal/plat-retire/retire-reclaim-2`: pushed, waiting to land (land.ts queued). A retired
+1. `proposal/plat-retire/retire-reclaim-2`: pushed, waiting to land (land.ts queued; if this
+   session ended before a landing, run land.ts again from that branch). A retired
    agent's sessions get a retire job, and the newest session's runner gets `session/retire` with
    backoff. Auth tsc clean; session and tree tests 96/96.
 2. `proposal/plat-retire/agent-admin-2`: pushed, waiting to land (land.ts queued). This is the
@@ -55,12 +56,9 @@ Three branches on githost, all pushed, in this landing order:
    tell prod-budget (githost/githost#2 can merge) and product-head (set_grant is in). Tests: deputy,
    session and tree 102/102; mcp 158/158.
 3. `proposal/plat-retire/maker-only-1`: rev-auth passed it on authority. It lands after
-   agent-admin. **Half-done:** before it lands, docs/using/agents.md around :222–239 needs two
-   lines (rev-auth and platform-lead asked for them):
-   - in a repository an agent made, the agents above it neither cap it nor reach it through it,
-     and only the person at the root does;
-   - shutting out an ancestor doesn't cut off a repository its descendant made; to do that, shut
-     out the maker.
+   agent-admin, and is queued in land.ts behind it. docs/using/agents.md ("The chain above an agent")
+   now states the exception rev-auth asked for: in a repository an agent made, the agents above it
+   neither cap it nor reach it through it, and to cut it off you shut out the maker.
 
    What it does:
    - ReachOps.made gives the maker alone its role and made_repos row.
