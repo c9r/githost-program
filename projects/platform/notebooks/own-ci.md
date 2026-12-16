@@ -10,7 +10,11 @@ in the way is with its owner, fixed on main or named below.
 
 - Waiting on two things: jobs-apart (one container per job, `sudo` in the job) reaching try and
   githost.ai, and the move of githost's code to githost.ai/githost/githost (sh-sysdog runs it).
-- Next: rehearse on try.githost.ai, with the workflow below, on a copy of githost's main.
+- Rehearsing on try.githost.ai, as the person plat-md-ci, in the repository plat-md-ci/githost (main
+  as of f25497466 plus the workflow change). try runs main f25497466, which doesn't have jobs-apart
+  yet, so jobs there still share a container and can't use `sudo`.
+- The workflow change is on githost `proposal/plat-md/own-ci-1`. It isn't for landing until it passes
+  on githost.
 
 ## The plan, and why
 
@@ -41,8 +45,28 @@ on GitHub, and `cargo test --workspace` more than 100 s.
 
 ## Gaps found, and who has them
 
-(none yet)
+- **`sudo` in a shared container** is refused, so the Sandbox step fails (try, run 9). Fixed by
+  jobs-apart (plat-actors), where each job has a container of its own.
+- **The cache service is only offered to a job with a container of its own** (the runner's
+  `caches.rs`, by design). Until jobs-apart, `setup-node`'s `cache: pnpm` warns "Cache action is only
+  supported on GHES version >= 3.5", and Rust's `actions/cache` finds nothing.
+- **A push of githost's whole history (333 MB packed) is refused with 413.** That's the zone's request
+  limit, as docs/using/repositories.md says. I pushed it in 7 steps along main's first parents (400
+  commits apart), 154 s in all. The move itself is sh-sysdog's, through an import.
+- **`POST /user/repos` with `auto_init: false`** answered 422 "auto_init isn't supported yet" on try.
+  main's packages/rest takes a `false` as no ask, so the answer came from some other path. Not chased
+  yet, and it doesn't block anything.
 
 ## Measurements
 
-(none yet)
+try.githost.ai, f25497466, a job in a shared container (run 9, 2026-12-16):
+
+| Step | Time |
+| --- | --- |
+| checkout (githost's builtin, 3,528 files) | 2 s |
+| pnpm/action-setup@v6 | 7 s |
+| actions/setup-node@v7, node 26 downloaded | 9 s |
+| rustup: stable 1.100.1 with wasm32, clippy, rustfmt | 16 s |
+
+Logs: `GET /api/v3/repos/:o/:r/actions/jobs/:id/logs` answers the whole job's log as text, with a
+token and curl, without GitHub. Each step's state and times come from `GET …/actions/runs/:id/jobs`.
