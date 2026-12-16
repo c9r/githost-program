@@ -156,8 +156,11 @@ with rt-trio:
 
 **Landing as I left:** reassign, proposal/runner-tree/reassign **ad50fdcd1**. That is 40805d2ff, passed by rev-auth,
 plus a formatting fix and a second merge of main. In that merge, main's tree/0008-retired-by moved ours to 0009 and
-0010, and a duplicate `grantAt` export was dropped. land.ts was running when this machine went offline. If it isn't on
-main, merge main and land it with project/platform's land.ts. It holds:
+0010, and a duplicate `grantAt` export was dropped. Main's parity anchors were kept by a three-way merge of
+tests/parity. **The laptop session aborted its landing cleanly at 17:43 UTC.** That was past runner-cloud's 17:37
+cut-off, and it was still 5 ahead in line. All checks had passed, the tests hadn't run, nothing was pushed to main,
+and its queue place was removed. **Not on main.** The githost.ai session should merge main and land it with
+project/platform's land.ts. It holds:
 - the auth tree saga: tree/0009-move and tree/0010-took;
 - MCP `reassign`;
 - REST `POST /api/v3/users/:agent/reassign {to}`;
