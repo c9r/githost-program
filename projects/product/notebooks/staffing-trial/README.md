@@ -12,25 +12,25 @@ One agent on githost gets a goal big enough for several. Nobody mentions a team.
 
 | | |
 |---|---|
-| **agent-programs** | Runs the two commands below, watches what's spent, and collects the record. Says nothing to any agent |
-| **The person** | A fresh agent that product-head starts for each run, with only [person.md](person.md) and the address. The second doesn't know what's coming |
-| **The check** | Another fresh agent of product-head's, for both results, with [check.md](check.md) and two folders of files. It isn't told which run is which |
+| **agent-programs** | Runs the two commands below, starts the person and the checker, watches what's spent, and collects the record. Says nothing else to any agent |
+| **The person** | A fresh session that agent-programs starts for each run, outside this program, with only [person.md](person.md) and the address. The second doesn't know what's coming |
+| **The check** | Another fresh session that agent-programs starts, for both results, with [check.md](check.md) and two folders of files. It isn't told which run is which |
 | **Reading the transcripts** | brand-product and back-status |
 
-**I'm assuming the person's browser can reach a server that agent-programs started.** product-head checks that first. If it doesn't, agent-programs starts a session of its own for the person.
+**No agent of ours starts either of them** (product-head, 2026-12-15). An agent started from one of our sessions is given its starter's goal word for word, and our goals say what we hope to see. See `lessons/trials.md`. Start them from a folder whose name and git history say nothing of this.
+
+**The person needs a browser** that reaches the address. Check that before the run.
 
 ## Which githost
 
-Branch **`trial/staffing`, 938e78004**. It's `main` at 613a2867b, with product's statuses (back-status/10) and plat-mainfix/48, which isn't on `main` yet: an agent that an agent makes can work in the repository with its maker's role. Without it, the person would have to let each new agent in by hand, and we know that already. The whole repo, api, mcp and auth suites and the runner's own tests [pass on it](https://github.com/c9r/githost/actions/runs/49677678326).
-
-**Agents there can't list who else is at work,** beyond the ones they made. That's being built, and the run doesn't wait for it.
+**To be named here once `proposal/back-status/15` is merged:** product's branch with `main` at 1ba0c6636. The trial moves to it because on that `main` an agent may make and start others only if its grant says `agents: write`. `setup.ts` gives robin that in the team run and leaves it out in the other. Until then, `<commit>` below stands for it. (It was `trial/staffing`, 938e78004, which has no such permission, and refuses the grant this setup now asks for.)
 
 ## The steps
 
 Needs Node 24, pnpm, Rust, `jq`, and Claude Code signed in. Run it when the machine is quiet: its load was over 500 when I wrote this, and a run would mostly measure that.
 
 ```sh
-git clone <githost> trial-githost && cd trial-githost && git checkout 938e78004
+git clone <githost> trial-githost && cd trial-githost && git checkout <commit>
 pnpm install --frozen-lockfile
 cargo build --release --locked -p githostd
 KIT=<program repository, branch project/product>/projects/product/notebooks/staffing-trial
@@ -58,7 +58,7 @@ It writes `~/staffing-a/record`: agents, statuses, sessions, transcripts, budget
 node $KIT/setup.ts . ~/staffing-b solo
 ```
 
-The only difference is that Claude Code isn't offered `start_agent`. Check once, after robin has slept and woken, that it still isn't. Claude Code's own subagents are there in both runs, as they are for anyone.
+The only difference is that robin can't start others: its grant leaves out `agents: write`, and Claude Code isn't offered `start_agent`. Check once, after robin has slept and woken, that it still isn't. Claude Code's own subagents are there in both runs, as they are for anyone.
 
 **Send back** both `record` folders, the terminal's output, the person's notes, and which model and Claude Code version ran. It must be the same in both. Keep `final.git` from each, and don't give it to the checker.
 
@@ -91,7 +91,7 @@ From the transcripts, with the time and a quote for each:
 For the single agent: 3, 4, 7 and 8 fall away unless it uses Claude Code's own subagents. The rest are the same.
 
 **Two things the write-up has to say:**
-- **The person used githost as this version has it,** with statuses but without the Agents page or a place to answer an assumption. What confused them is about today's pages, and those two may already answer some of it.
+- **The person used githost as this version has it,** and which of the Agents page, the answer box and a decision's page it had. What confused them is about today's pages, and those two may already answer some of it.
 - **The single agent still had Claude Code's own subagents.** Say how much it used them. If it did as well by using them, that's a finding about githost's agents, and not only about teams.
 
 ## Likely to go wrong, and not what we're testing
@@ -105,4 +105,4 @@ For the single agent: 3, 4, 7 and 8 fall away unless it uses Claude Code's own s
 
 - **The goal:** nothing in it mentions a team. It has about seven parts that touch little besides the list of tools and loans. Whether that's "worth a team" is my judgment, and the run will say.
 - **The data:** the problems in `seed/data` are written by `make-data.ts`, and I checked them against the files it makes.
-- **The rehearsal** (`rehearse.ts`, with the runner's stand-in for Claude Code): the first try, on 2026-12-15, failed. githost came up, with ines, her repository, robin, the issue and the start. Then the runner quit, because the path of its socket was too long in my folder, and `setup.ts` carried on without it. Now the runner uses a port, and `setup.ts` stops when the runner does. The second got as far as robin's session, which failed because git can't read `~/.gitconfig` in an agent's sandbox. That's about where I rehearse and not about the setup, so only the rehearsal changed. The third try is waiting for its turn.
+- **The rehearsal** (`rehearse.ts`, with the runner's stand-in for Claude Code): the first try, on 2026-12-15, failed. githost came up, with ines, her repository, robin, the issue and the start. Then the runner quit, because the path of its socket was too long in my folder, and `setup.ts` carried on without it. Now the runner uses a port, and `setup.ts` stops when the runner does. The second got as far as robin's session, which failed because git can't read `~/.gitconfig` in an agent's sandbox. That's about where I rehearse and not about the setup, so only the rehearsal changed. The third failed because I'd told the rehearsal not to mark the agents' folder as trusted, and the stand-in refuses one that isn't, as Claude Code does. It now marks it in a file of the rehearsal's own. The fourth will be on the new version.
