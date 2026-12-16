@@ -96,23 +96,12 @@ or typechecked):
 
 **Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
 product-head, 2026-12-15).
-1. **Step one: a comment leaves the code's checks and approvals alone.** githost `proposal/projects-ux/step-one-1`, passed
-   by plat-actors and rev-authority. Main with platform-lead's batch (1ba0c6636) is merged into the branch, at refs 16,
-   pulls 15 and merge 5. **Next:** typecheck, then the repo, web, mcp and api suites and the engine's `review::` tests by
-   away.ts, then land. None of them has run since the merge. Then a look at the merge box on the demo.
-   - System tests before that merge: mcp and agents passed, but for a race in agents.test.ts that plat-mainfix fixed on
-     their branch 62.
-   - hooks-build builds issue-file events on their /7 with this branch merged in, so a pusher's comment stops firing
-     `pushed` when their events land.
-   - A commit an issue route makes, of nothing but Markdown in an issue or decision folder, stores the code commit it
-     stands for (`commit_pushes.stands_for`). Checks are read and counted there. A pull request's head follows it at the
-     same revision, so approvals, auto-merge, a merge decision and the queue place stay.
-   - The page judges an approval by revision, not by commit id, and says how many issue updates came since.
-   - "Must be up to date" passes when the base gained only such commits. The engine returns the merge base for that.
-   - **Not covered:** a fork's branch. And a comment on `main` still rebuilds the merge queue's groups and reruns their
-     checks, which could starve a slow queue. Asked rev-authority whether a rebuilt group may stand for the one before it.
-   - **Not measured:** a comment on `main` also recomputes mergeability for every open pull request into it, as any push
-     does: one engine call each, a page at a time.
+1. **Step one is on githost main at 9acacc68f (2026-12-15):** a comment leaves a pull request's checks, approvals,
+   auto-merge and queue place alone. Commits githost makes of only issue or decision Markdown record the code commit they
+   stand on (`commit_pushes.stands_for`), and everything that judged a commit id judges that. Migrations refs 16, pulls 15,
+   merge 5. Parity A-466 is "different". Tests passed before the last merge of main (100 commits, types only). The web
+   suite has main's 20 failures. Not covered: a fork's branch; a comment on main rebuilds queue groups (follow-up).
+   Still to see: the merge box's new line on a demo.
 2. **What each credential last saw, and the answer to a push** (with plat-d1), then the join, its record and force
    pushes: `joining/README.md`.
 3. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
