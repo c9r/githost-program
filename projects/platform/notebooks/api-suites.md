@@ -117,7 +117,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
 
 **Follow-ups on /1, not in landing 2:**
 - e38a525cc: oauth's forged session id expects 404 and a JSON-RPC error, as plat-fetch settled on #21.
-- Re-run the hooks part with the reworked `.githost/` checks. rev-auth settled the rule on #21: a writer may change hooks; a path grant to other folders may not. Its run (v-hooks-2) was in progress.
+- Re-run the hooks part with the reworked `.githost/` checks. rev-auth settled the rule on #21: a writer may change hooks; a path grant to other folders may not. Run v-hooks-2: 22 pass, 2 fail. The `.githost/` checks pass now. The two that fail are the reaction hooks' effects: a run is recorded (`docsChanged` passes; `crowd` throws its 50-recipient cap as it should), but no notice or comment from the hook ever appears, on the pull or as an issue-file comment. Unsettled: read apps/repo/src/pushhooks (where a reaction's `notify`/`comment` effects are applied) before calling it a gap.
 - To land these: put /1's files onto main as before, or cherry-pick.
 
 **After both land:**
