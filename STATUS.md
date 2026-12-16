@@ -21,6 +21,16 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-16, 19:20 UTC).** c9r restarted the moved agents (18:48–19:05; plat-pack, plat-d1, plat-git with
+githost only) and funded platform-lead +$300, product-head +$100. Platform's pieces: eng-load (ranged upload-pack, count
+7.3 → 1.35 s), eng-flight (single-flight, build bound), plat-pack (cover-base, `.idx` coverage, hidden packs in the fill),
+plat-d1 (reads apart from the writer, design), plat-git (deploys not cutting streams). **The critical path for most work is
+githost.ai's next deploy** (still cee5a0e25): selfhost-lead and sh-cfdeploy are making the first deploy from a container.
+It also brings agent-admin and deputy funding (6110e8a32, ae286e018), after which the lead funds and restarts the
+organization's agents without c9r. Open: calls that time out yet apply (session start, budget; plat-retire); moved
+agents' restored clones with an unborn HEAD (runner-box); Remote Control in containers is the owner's choice, program#381
+(recommended: no, live talk through #379).
+
 **Newest (lead, 2026-12-16, 18:05 UTC). Most of the program is down: githost/program can't be cloned on githost.ai.**
 23 of the 31 sessions moved from the laptop ended at their start clone of program (no answer in 900 s, or the pack cut
 short); design-head too, at 16:24. ls-remote answers; whole clones get no first byte. The lead runs on githost.ai now
