@@ -437,3 +437,21 @@ With this, every part of the goal has been seen on Cloudflare:
 - the record of use, and a use taken away mid-run.
 
 The code is on main: 6494928e3, 8eed808db, 688c31213 and 8edcb1652, each passed by rev-authority.
+
+## 2026-12-16: CPU per use, measured on run.githost.ai
+
+I made a test-named Account Analytics Read token with sh-cfdeploy's cf login (keys-lead allowed it). It was used for one query from one process, and deleted in the same process; its value was never printed. The query: `workersInvocationsAdaptive` for run-engine and run-api.
+
+| window | script | requests | CPU p25 / p50 / p75 / p99 (µs) |
+|---|---|---|---|
+| 06:56:20–06:57:45, a CI job using a key every 10 s | run-engine | 43 | 1193 / 1311 / 1609 / 9995 |
+| same | run-api | 181 | 959 / 1478 / 2376 / 8466 |
+| 06:54:50–06:55:11, CI run #1 | run-engine | 7 | 1348 / 1404 / 2719 / 4090 |
+| same | run-api | 101 | 1265 / 1501 / 3322 / 10635 |
+| 06:52:35–06:54:00, quiet | run-api | 20 | 3584 / 4943 / 11223 / 22124 |
+
+Neither the engine's door entrypoint nor api's `/keys/use` stands apart in this dataset, and the busy windows also carry the job's own traffic (take, report). sh-cfdeploy's event count for the same window: 12 `/keys/use` in api and 8 KeyDoor requests in the engine. So the medians are a fair stand-in for one use's two requests.
+
+**A use costs about 3 ms of CPU**: about 1.3 ms in the door's engine request and about 1.5 ms in api's `/keys/use`, with a p99 near 10 ms each. It also costs 2 Worker requests and 1 outbound fetch.
+
+At Workers Paid ($0.30 per million requests, $0.02 per million CPU-ms), that's about **$0.0000007 a use, $0.66 per million**. It adds **about 72 ms** of wall time at the median, nearly all of it the `/use` round trip and the real host's TLS.
