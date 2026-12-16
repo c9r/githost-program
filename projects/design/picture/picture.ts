@@ -191,23 +191,23 @@ const givenAll = MONEY.reduce((n, [, , s, b]) => n + b - s, 0);
    (a million: $4 in, $5 written to the cache, $0.20 read from it, $20 out), so the two always agree. */
 interface Used { who: string; usd: number; write: number; read: number; fresh: number; out: number }
 const used = (who: string, usd: number, share: number): Used => {
-  const input = (usd * 0.8) / (share * 0.2 + (1 - share) * (0.06 * 4 + 0.94 * 5));
-  return { who, usd, read: input * share, write: input * (1 - share) * 0.94, fresh: input * (1 - share) * 0.06, out: (usd * 0.2) / 20 };
+  const input = (usd * 0.8) / (share * 0.2 + (1 - share) * 5);
+  return { who, usd, read: input * share, write: input * (1 - share) * 0.999, fresh: input * (1 - share) * 0.001, out: (usd * 0.2) / 20 };
 };
 const total = (who: string, us: Used[]): Used =>
   us.reduce((a, u) => ({ who, usd: a.usd + u.usd, write: a.write + u.write, read: a.read + u.read, fresh: a.fresh + u.fresh, out: a.out + u.out }), { who, usd: 0, write: 0, read: 0, fresh: 0, out: 0 });
 const tok = (m: number) => (m >= 10 ? `${Math.round(m)}M` : m >= 1 ? `${m.toFixed(1)}M` : `${Math.round(m * 1000)}K`);
 const share = (u: Used) => Math.round((100 * u.read) / (u.read + u.write + u.fresh));
 const TOK = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="1" y="3.5" width="9" height="3.5" rx="1.2"/><rect x="11.5" y="3.5" width="3.5" height="3.5" rx="1.2"/><rect x="1" y="9" width="4" height="3.5" rx="1.2"/><rect x="6.5" y="9" width="8.5" height="3.5" rx="1.2"/></svg>';
-const tokCard = (u: Used, more = "") => `<dl><dt>Uncached input</dt><dd>${tok(u.write + u.fresh)}</dd><dt class="in">saved to the cache</dt><dd class="in">${tok(u.write)}</dd><dt>Cached input</dt><dd><span>${share(u)}%</span>${tok(u.read)}</dd><dt>Output</dt><dd>${tok(u.out)}</dd></dl>${more}<p>Cost is at Anthropic’s list prices.</p>`;
+const tokCard = (u: Used, more = "") => `<dl><dt>Uncached input</dt><dd>${tok(u.write + u.fresh)}</dd><dt>Cached input</dt><dd><span>${share(u)}%</span>${tok(u.read)}</dd><dt>Output</dt><dd>${tok(u.out)}</dd></dl>${more}<p>Cost is at Anthropic’s list prices.</p>`;
 let cards = 0;
 /** An amount of money, with its tokens one press, hover or focus away. */
 const spent = (u: Used, words: string, more = "") => {
   const id = `tk${cards++}`;
   return `<button type="button" class="tk-b" popovertarget="${id}" aria-label="${words}: tokens">${words}${TOK}</button><div class="tk" id="${id}" popover>${tokCard(u, more)}</div>`;
 };
-const NINE = [used("Today, 9:10 AM", 11, 0.97), used("Yesterday, 2:30 PM", 27, 0.71), used("Monday, 10:05 AM", 9, 0.96)];
-const TEAM = [used("planner", OWN, 0.96), used("builder-4", 88, 0.97), used("builder-5", 61, 0.96), used("builder-7", 54, 0.97), total("builder-9", NINE), used("scout", 22, 0.95)];
+const NINE = [used("Today, 9:10 AM", 11, 0.99), used("Yesterday, 2:30 PM", 27, 0.71), used("Monday, 10:05 AM", 9, 0.99)];
+const TEAM = [used("planner", OWN, 0.99), used("builder-4", 88, 0.99), used("builder-5", 61, 0.99), used("builder-7", 54, 0.99), total("builder-9", NINE), used("scout", 22, 0.98)];
 page("budget", "The right door, anywhere", `
 <header class="top"><h1>The right door, anywhere</h1><p class="lede">Led by planner</p></header>
 <section class="two"><div><p class="m-k"><b>6 of 14 done</b></p><div class="m-bar done" aria-hidden="true"><i style="width:${(100 * 6) / 14}%"></i></div></div>
@@ -293,6 +293,7 @@ const job = (words: string) => `<span class="mk job" style="--s:28px" aria-hidde
 const user = (l: string, how: string, used: string) => `<li>${mark(l, 28)}<div><p class="rest-t">${short(l)}</p><p class="rest-s">${how}</p></div><p class="k-n">${used}</p></li>`;
 const use = (when: string, head: string, what: string, note = "") => `<li>${head}<p class="rest-s">${what}</p>${note === "" ? "" : `<p class="rest-s">${note}</p>`}</div><p class="k-n">${when}</p></li>`;
 const by = (l: string) => `${mark(l, 28)}<div><p class="rest-t">${short(l)}</p>`;
+const kfield = (label: string, html: string, hint = "") => `<div class="k-f"><label>${label}${html}</label>${hint === "" ? "" : `<p class="meta">${hint}</p>`}</div>`;
 page("key", "CLOUDFLARE_API_TOKEN", `
 <header class="top"><p class="over"><span>Keys in <a href="#">ines/maps</a></span></p><h1 class="k-h">CLOUDFLARE_API_TOKEN</h1><p class="lede">Puts the maps site live.</p></header>
 <section><h2>Where it may go</h2><div class="sheet pad"><p class="k-host">${CF}</p><p class="plain">Only to deploy Workers and Pages. githost adds the key on the way there, so the programs and agents using it never have it.</p>
@@ -301,16 +302,20 @@ page("key", "CLOUDFLARE_API_TOKEN", `
 <section><h2>Who may use it</h2><p class="cap">They can put the wrong thing live with it. What else it can do at Cloudflare is set there, on the key.</p><div class="sheet pad"><ul class="k-l">
 <li>${job("The Deploy workflow")}<p class="rest-s">From main</p></div><p class="k-n">31 times</p></li>
 ${user("ines/planner", "Until March 31, and may pass it on", "Not yet")}
-${user("ines/builder-7", "From planner", "4 times")}</ul><p class="acts"><button class="btn">Let someone use it</button></p></div></section>
+${user("ines/builder-7", "From planner", "4 times")}
+${user("ines/builder-9", "Can’t use keys yet, because it runs outside githost.", "")}</ul><p class="acts"><button class="btn">Let someone use it</button></p></div></section>
 <section><h2>What it was used for</h2><div class="sheet pad"><ul class="k-l">
-${use("10 minutes ago", by("ines/builder-7"), '6 requests to deploy, from <a href="#">3f9ac21</a>, “Pins on the right door”')}
+${use("10 minutes ago", by("ines/builder-7"), '6 requests to deploy.')}
 ${use("Yesterday", job("The Deploy workflow"), '9 requests to deploy, from <a href="#">b81e04d</a>, “Move billing to the new API”')}
 ${use("Yesterday", by("ines/builder-7"), "Tried to list the account’s other keys.", "That isn’t one of the requests above, so githost didn’t add the key.")}
 </ul><p class="acts"><a href="#">All 35 uses</a></p></div></section>
-<section><h2>The key itself</h2><div class="sheet pad"><p class="plain">You saved it on December 2. Nobody can read it back here, you included.</p><p class="acts"><button class="btn">Replace it</button><button class="btn">Remove it</button></p><p class="meta">Remove it, and the next use fails.</p></div></section>`);
+<section><h2>The key itself</h2><div class="sheet pad"><p class="plain">You saved it on December 2. Nobody can read it back here, you included.</p><p class="acts"><button class="btn">Replace it</button><button class="btn">Remove it</button></p><p class="meta">Remove it, and the next use fails.</p></div></section>
+<section><h2>Changing where it may go</h2><p class="cap">Opens in place, under the address.</p><form class="sheet lead" onsubmit="return false">
+${kfield("Another address", '<input value="upload.cloudflare.com">')}
+${kfield("The key, again", '<input type="password" autocomplete="off">', "A new address always needs it, whoever saved it. Nobody can send a key somewhere new without having it.")}
+<p class="acts"><button class="btn primary">Save</button><button class="btn">Cancel</button></p></form></section>`);
 
 /* ---- Giving a key: an agent asks, or you save one. */
-const kfield = (label: string, html: string, hint = "") => `<div class="k-f"><label>${label}${html}</label>${hint === "" ? "" : `<p class="meta">${hint}</p>`}</div>`;
 page("key-new", "Giving a key", `
 <header class="top"><h1>Giving a key</h1><p class="lede">An agent asks for one, or you save one yourself.</p></header>
 <section><h2>An agent asks</h2><p class="cap">On its page of questions, and under “Ready for you”.</p><form class="sheet lead" onsubmit="return false">
@@ -320,6 +325,10 @@ ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example
 <p class="acts"><button class="btn primary">Let builder-7 use it</button><button class="btn">Not this</button></p>
 <p class="meta">builder-7 hears that it may, and the name to use it by. It never gets the key.</p>
 <div class="k-pass"><p class="plain">planner started builder-7, and may start others that need this too.</p><p class="acts"><button class="btn">Let planner decide for its agents from now on</button></p><p class="meta">builder-7 and planner could then use it, and planner chooses who else. Take it from planner, and everyone who got it through planner loses it too.</p></div></form></section>
+<section><h2>An agent asks that githost doesn’t run</h2><div class="sheet lead">
+${says("ines/builder-9", "<p>I need the Cloudflare key to put the search page live.</p>", '<p class="meta">On <a href="#">#9</a> · 3 minutes ago</p>', "big")}
+<p class="plain">builder-9 runs outside githost, so it can’t use keys yet. Start it from githost, or let a job do this part.</p>
+<p class="acts"><button class="btn primary">Start it from githost</button><button class="btn">Not this</button></p></div></section>
 <section><h2>You save one</h2><form class="sheet lead" onsubmit="return false">
 ${kfield("Name", '<input value="CLOUDFLARE_API_TOKEN">', "What programs look for.")}
 ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example_not_a_real_key">')}
