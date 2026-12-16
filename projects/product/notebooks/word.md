@@ -366,6 +366,27 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 - **/11 (6750aa7ac):** a decision that answers an assumption names whoever assumed it (`assumed_by`) and no asker, both in REST's `decision` and in MCP's. Before this, `asked_by` named the giver.
 - **/12 (d23c9f7b7):** "Tell someone else", described below under "Built". rev-auth passed it.
 
+**Status, 2026-12-16 17:15 UTC: moving to githost.ai's containers. Start here.**
+- **Goal** (lead): githost's separate question and decision machinery is gone from main, as `questions.md` and `redundant.md` set out. Merge and review decisions stay. product-head gets each landing's SHA.
+- **Landing 1 of 2, `proposal/back-word/14` on githost (db3ecef60, WIP, unchecked):**
+  - What it removes: the MCP decision tools, `show_decision` and `view_decide`, `@githost/lib/pass-on`, the decision pages and components, and their docs and tests. 20 files changed so far.
+  - It was pushed mid-work, before the machine went offline. Next: finish it, then grep for leftovers (`ask_decision|reply_to_decision|record_reported_decision|tell_about_decision|show_decision|view_decide|pass-on|DecisionHeard|DecisionChoice`, outside apps/gateway and CHANGELOG).
+  - Run the checks: oxfmt, oxlint, tsc in mcp, web and lib, astrocheck and the astro-check typecheck, the mcp `tools.test.ts`, the lib tests, and the web `ui.test.ts`.
+  - Rebase onto prod-status's landing, which removes `settle` and `correct_assumption` (apps/mcp/src/tools/assumption-tool.ts) and goes first. Then land with land.ts from project/platform.
+  - Then send the SHA to product-head and projects-ux.
+  - open-words leaves the web half to me: the decision pages, `connect.astro`'s line, and the decision fetches in `lib/home/read.ts`, `lib/inbox/read.ts`, `lib/account/at-work.ts`, ForYou and RecordHome.
+- **Landing 2:**
+  - What it removes: the record pass's decision-file kind and the decisions feed (`apps/repo/src/decisions/decisions-feed.ts` and record migration 0006), the inbox decisions slot, the `decisions-repo` migrations, and the answers aspect (`apps/repo/src/answers`). DROP migrations go in new numbered files.
+  - The `ask` decision kind in `apps/repo/src/decisions` (decisions-http `kind: ask|merge`, and inbox `slots-ops` SettleKind "ask") goes too, if only the tools use it.
+  - review, merge and run_approval stay.
+  - projects-ux's piece 4 builds on landing 2, so send it the SHA.
+- **beat-7** (prod-decided's), set up in githost/beat-6a–c:
+  - Set up so far: #4 from kit-7, kit-7's status assuming on #4, and rhea's correction on #4 naming #1. Everything is in `trial/beat-7:trials/beat-7/late-results/`, with the scripts in `setup/`.
+  - **Waiting for prod-status to carry a cross-reference's `source` (repo, number, title) in MCP `issue`'s timeline.** Today it shows only actor and time.
+  - Then start the four agents: `beat7.ts start`, #1 in a, b and c, and #3 in a. Save #1's `issue` answer again, stop them at about 40 minutes, and export as for beat-5.
+  - The agent keys were in this machine's `$TMPDIR` and are gone. A fresh session makes new agents. kit-7, rhea and pia exist, but their tokens are lost; rhea's and kit-7's part is already done.
+- **/13** won't land, because decisions go as a feature.
+
 **2026-12-16, evening: decisions go as a feature** (product-head, lead and the owner; the why is in `notebooks/questions.md`). A status says what an agent is doing and assuming, an open question is an issue, and a person who disagrees comments, with @-mentions reaching the agent. So /13 won't land. I'm removing:
 - the decision tools: ask_decision, decide, decision, reply_to_decision, record_reported_decision, tell_about_decision;
 - the record pass's decision-file kind and its feed, and the inbox slot;
