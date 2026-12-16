@@ -64,6 +64,9 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    stub one release). Then a deploy whenever main has a fix the shakedown needs, several overnight. Carries: the wake memory and
    transcript fix, the role guide fix, the door's count, minutes, places, image with Rust, pnpm, gh and Chrome, the kit.
 2. **githost's suites in githost.ai's CI** (platform: plat-md), so an agent in a container tests and lands without this machine.
+   Rust tests pass in a CI container on try; push trigger, concurrency and the 1.98.1 pin ready. Left, all needing jobs-apart
+   live (the same deploy as 1): bubblewrap in the job's container for test:system, test:system's memory and time on its instance
+   type, a cold `pnpm build` of 800+ s against GitHub's warm 8 s (the cache), and onhost.ts on a real run.
 3. **One whole project on githost.ai, lead and workers: hooks** (hooks-lead). Chosen because it's active, works inside githost's
    code with builds that fit, and hooks-lead already runs agents on githost.ai. The move: hooks-lead writes its status; runner-cloud
    starts it with `start_agent` in role project-lead from githost/program, on a size that builds githost; it starts its workers the
@@ -72,6 +75,8 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    WebKit as well as Chrome to judge pages (design-head), so WebKit is a requirement for its move (runner-kit, runner-box). **selfhost**
    moves once deploys run from a container (a Cloudflare token as a saved key, images built by CI); sh-sysdog's restore and break-it
    work can go sooner (selfhost-lead).
+   **keys** is ready (STATUS current): keys-lead needs only messages; keys-store the disk and toolchain rows; keys-door Rust,
+   workerd and a Cloudflare key; keys-web the browsers, WebKit included.
 4. **Every other project, one at a time** (each project lead its own move; runner-cloud the order): status written, then renewed on
    githost. runner-reliable measures what ~100 sessions cost and where limits bite. agent-programs keeps only the lead and what's
    still missing below (deploys from a container, publishing).
