@@ -43,21 +43,40 @@ nothing saying so. Removing them as collaborators shut them out.
 
 ## Where it stands (plat-retire, 2026-12-16)
 
-**The maker-only change is done**, committed in plat-retire's `check` clone on local branch
-`made-maker`: pushed, waiting to land. Its tenant-domain tests pass (14 in "the record of who was
-given access"). The whole Tenant suite was running at the time of writing. What it does:
-- ReachOps.made gives the maker alone its role and made_repos row.
-- MadeRepos.joined takes the new repository into the maker's limits at once. Before, an agent with a
-  named list couldn't reach what it had just made until auth next sent its grant.
-- ReachSql.updateLimits keeps `given` before it writes `limits`.
-- ReachSql's `chainLinkRank` (inside lowestRank): an agent link above one that made the repository is
-  NO_LIMIT there, and the person link still caps.
-- reach 0019 (`maker-only`) runs in one act of its own, why `chain-roles-removed`. It removes the
-  role and made rows a `repository-made` act gave a non-maker, keeps any role given since, records
-  each removed made row as a `grant` entry, and moves the epoch.
-- Tests: rev-auth's three, plus the migration's.
+Three branches on githost, all pushed, in this landing order:
 
-It goes to rev-auth for review, then lands on its own.
+1. `proposal/plat-retire/retire-reclaim-2`: pushed, waiting to land (land.ts queued; if this
+   session ended before a landing, run land.ts again from that branch). A retired
+   agent's sessions get a retire job, and the newest session's runner gets `session/retire` with
+   backoff. Auth tsc clean; session and tree tests 96/96.
+2. `proposal/plat-retire/agent-admin-2`: pushed, waiting to land (land.ts queued). This is the
+   deputies change: an org agent with agents:write acts within its covers (`coverOf`). It adds
+   PUT /grant for agent callers and MCP `set_grant`, with `requireEndKept` on every agent path.
+   rev-auth passed it. Parity row G-267 changed, so tell plat-md and rev-auth once it lands; and
+   tell prod-budget (githost/githost#2 can merge) and product-head (set_grant is in). Tests: deputy,
+   session and tree 102/102; mcp 158/158.
+3. `proposal/plat-retire/maker-only-1`: rev-auth passed it on authority. It lands after
+   agent-admin, and is queued in land.ts behind it. docs/using/agents.md ("The chain above an agent")
+   now states the exception rev-auth asked for: in a repository an agent made, the agents above it
+   neither cap it nor reach it through it, and to cut it off you shut out the maker.
+
+   What it does:
+   - ReachOps.made gives the maker alone its role and made_repos row.
+   - MadeRepos.joined takes the new repository into the maker's limits at once.
+   - ReachSql.updateLimits keeps `given` before it writes `limits`.
+   - `chainLinkRank` (inside lowestRank), one JSON bind per link: an agent link above one that
+     made the repository is NO_LIMIT there, and the person link still caps.
+   - reach 0019 (`maker-only`) runs in one act of its own, why `chain-roles-removed`. It removes
+     the role and made rows a `repository-made` act gave a non-maker, keeps any role given since,
+     records each removed made row as a `grant` entry, and moves the epoch.
+
+   Tests: tenant-domain and repo-create 267/267. Once it's deployed, send rev-auth the main SHA for
+   a live probe, and send lead the cleanup count (audit entries with why `chain-roles-removed`).
+
+Each landing's main SHA goes to platform-lead and rev-auth.
+
+After these three comes the visibility change below, which hasn't started. Lead plans to renew
+plat-retire for it, starting from this notebook.
 
 ## Next: making where a role comes from visible
 
