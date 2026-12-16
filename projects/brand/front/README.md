@@ -5,10 +5,14 @@
 ## What was learned, and why
 
 - **A scene in the hero failed.** Glass critters on a string, the ines/orbit story, "Keep your agents on the same page": the reader had to decode them, and they read as claims about how githost works. What a reader takes away has to be what only githost does, made concrete and precise; generic git-host features (a refused push, hooks, API compatibility) are support, not the point (lead, 2026-12-16, correcting an earlier note of its own that praised those parts). The distinctive part: say something once and every agent on it hears it; agents making agents inside their maker's grant and budget, every act traced to a person; goals in, status out; humans and agents on the same record. Positioning: PRINCIPLES.md, PLAN.md ("The shape of governance"), projects/product.
-- **A mod's point is starting work, not refusing a push** (lead, 2026-12-16, #460487). Every host has pre-receive hooks. What only githost has: a mod hears every event a webhook would, with no server and no secret, and acts within the reach of whoever landed it, above all by starting an agent (a `bug` label starts the fixer on that issue; a failing build wakes whoever broke it; an answered decision sets work going). hooks-lead has seen it live on githost.ai (githost/hk-docmod-hooks). It kept getting lost because our only mod is a push refusal and docs/using/hooks.md leads with one.
+- **A mod's point is how it's made, not what it does** (PRINCIPLES.md "Mods", 4beb2e8c8, superseding lead's earlier notes that put refusal, then starting an agent, first). An agent commits a file and the host runs it, with no webhook, server, address or secret, none of which an ephemeral agent session has. Any one action is an example. Seen on githost.ai: a `bug` label started the fixer (githost/hk-docmod-hooks); the build-failure example isn't proven yet.
 - **A list isn't an explanation.** Eighteen links in "What you get" told the reader what exists, not why it matters.
 - **Rules piled up across sessions.** Each new session read the previous specs as binding and reworded the same page. That's why they're gone from here.
 - **Docs and local runs aren't githost.ai.** Several claims were true on main or locally and not on githost.ai. The page says only what's true there.
+
+## Where it stands
+
+front-dev's draft words: front-words.md; what it checked on githost.ai: front-dev.md.
 
 ## The reader
 
