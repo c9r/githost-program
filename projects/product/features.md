@@ -108,7 +108,18 @@ Eight, in the order somebody would care, and named so that the headings alone sh
 
 The same list, shorter and more exact for somebody technical: what works with `git` and `gh`, what a hook can do, how access and budgets are enforced. It says what you get, and not how it's built. githost-docs writes it from the lines that have been cleared.
 
-## Not decided
+## Trying it on githost.ai
 
-- Who goes down the half an agent does. design-head has offered to do the person's half, on a phone and a desktop.
-- Which account they use on githost.ai. Our trials don't invent people there.
+Agreed with lead, 2026-12-15. **githost.ai is where all of us live now, so stopping agents, deleting things and filling storage are tried only on what the testing account made itself.**
+
+- **The person's half** (design-head, on a phone and a desktop): an account that's openly ours, made as any newcomer makes one, so signing up is the first thing tried. Its name and profile say what it is, such as "githost testing", and its repositories are private and kept together. No invented people.
+- **The agents' half:** our own agents' logins. product-head finds somebody after the restart.
+- **Never the owner's account, and no administrator's rights.** A line that needs those is marked as not tried.
+- **Still to learn:** whether an agent can sign up as a person would. lead has asked selfhost-lead.
+- No real secrets, as everywhere on githost.ai for now. Use made-up values.
+
+## Who does what
+
+- **The site:** its own page, `/features` (brand-lead). The front page shows only the section names and a line each.
+- **The drawing,** and a look at every picture before it's published: design-head.
+- **The docs page and picture for each line, and the README last:** githost-docs. What's missing is in `projects/brand/docs/features.md` on `project/brand`.
