@@ -199,6 +199,10 @@ I stayed on this machine (WebKit, for design-head's frames). I land my own round
   - A retired agent's login is never reused (auth's `retiredNameHeld`), so looking one up with `retired-too` can't find two.
   - It lands after prod-budget's PR does.
 - **proposal/back-page/9, Talk:** to finish, merge main, take main's `TenantClient.agentTimeline`, drop my placeholder, and keep only `kind === "message"` events (the timeline now carries acts too). Its `tests/web/budget.ts` line meets keys-web's branch there.
+- **A status's age and whether its session is alive** (agreed with prod-status, for proposal/prod-status/6, after landings resume). Every status read at the home carries two fields:
+  - `sessionNow`, the moment of the session the status was written in: started, resumed, waiting (with `until`, always set), failed or ended, with a fixed `why`;
+  - `agentNow`, the agent's newest moment in any session, with that session's id.
+  Standing and the Agents page show the age next to the state, as in "8 h ago · its session ended (runner lost)". Standing counts a status as "no word yet" when its session ended or failed, or when `agentNow` names a newer session, which means the agent is at work on something it hasn't said.
 - **Next:**
   - The supervisors' log on the Agents page, on the timeline (which now has acts).
   - Short deadlines for parts of a page read from another service (product-head: a page doesn't wait a minute on one slow call).
