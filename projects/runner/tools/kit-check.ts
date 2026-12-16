@@ -1,7 +1,7 @@
 // runner-kit's check that a program's kit reaches an agent on a githost (notebooks/kit.md): a repository
 // with a role and `.githost/settings.json` + `.githost/mcp.json`, an agent started in that role, and the
 // agent's own report of what it has. No value is printed.
-//   node kit-check.ts setup <agent> | start <agent> | show <agent>
+//   node kit-check.ts setup <agent> | start <agent> | show <agent>   (IMAGE=web starts it on the web image, with WebKit)
 // FOLDER (~/.config/githost/run, holding operator.env) and HOST (run.githost.ai).
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -51,6 +51,11 @@ const TASK = [
   "2. Call cloudflare-docs' search tool for 'Durable Objects alarms' and quote the first result's title.",
   "3. In Bash: `echo PROGRAM_BROWSER=$PROGRAM_BROWSER GITHOST_BROWSER=$GITHOST_BROWSER GITHOST_PLAYWRIGHT=$GITHOST_PLAYWRIGHT GITHOST_PLAYWRIGHT_VERSION=$GITHOST_PLAYWRIGHT_VERSION`.",
   "4. In Bash: `mkdir -p $TMPDIR/pw && npm install --silent --prefix $TMPDIR/pw playwright-core@$GITHOST_PLAYWRIGHT_VERSION`, then a .ts script that connects with chromium.connectOverCDP($PROGRAM_BROWSER), sets a page's content to <h1>kit</h1>, prints the browser version and the h1's text; and the same through chromium.connect($GITHOST_PLAYWRIGHT). Run them with node and quote the output.",
+  ...(process.env.IMAGE === "web"
+    ? [
+        "4b. The same, with webkit.connect($GITHOST_PLAYWRIGHT, { headers: { 'x-playwright-browser': 'webkit' } }): print the browser version and the h1's text, and quote the output.",
+      ]
+    : []),
   "5. In Bash: `df -h / /home/agent` and quote it.",
   "Then stop: end your turn.",
 ].join("\n");
@@ -72,7 +77,12 @@ if (what === "setup") {
   });
   say(`agent operator/${name}: ${a.status}${a.status > 299 ? ` ${a.text.slice(0, 300)}` : ""}`);
 } else if (what === "start") {
-  const r = await call("POST", `/users/operator%2F${name}/sessions`, { role: "checker", program: REPO, message: TASK });
+  const r = await call("POST", `/users/operator%2F${name}/sessions`, {
+    role: "checker",
+    program: REPO,
+    message: TASK,
+    ...(process.env.IMAGE ? { image: process.env.IMAGE } : {}),
+  });
   say(`${r.status} ${r.text.slice(0, 800)}`);
 } else {
   const r = await call("GET", `/users/operator%2F${name}/sessions`);

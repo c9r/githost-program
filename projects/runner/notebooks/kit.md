@@ -6,7 +6,12 @@
 ## Where it stands
 
 - On githost main: 489b08362 (kit read with the role, kit.rs, browsers.ts, Chrome in the image).
-  WebKit held by runner-cloud's call until cold start and disk are measured (below).
+- WebKit, as a second image an agent asks for at start (`image: "web"`), is on githost main as
+  f162c434d (landed with land.ts 2026-12-16, sh-cfdeploy reviewed). **Works on run.githost.ai** on f162c434d: rk-kit1 started with `IMAGE=web
+  tools/kit-check.ts start` cold-started in 27 s, webkit.connect($GITHOST_PLAYWRIGHT, header
+  x-playwright-browser: webkit) gave WebKit 27.2, Chrome both ways 160.0.8195.19, / 1.9G used of
+  7.5G. A standard agent (rk-kit2) on the same deploy: 23 s cold start (14 s on ad369cb12; one sample,
+  likely the first pull of the standard image's changed tag), 1.5G used. Both stopped.
 - **Works on run.githost.ai** (2026-12-16, main ad369cb12, agent image 2.53 GB, standard-1):
   `tools/kit-check.ts` made operator/rk-kit with a role and both kit files, and started rk-kit1 in
   that role ($0.30). The agent reported:
@@ -106,5 +111,9 @@ before, so a kit is no more than what the guide's text could already ask of the 
   (Dockerfile stages `agent`/`web`, a class listed once per image with a build `target`, the tag
   folding a target only when set, CI and selfhost building the stage). The deploy half waits on
   `workflows: write` for runner-kit's grant (images.yml).
-- **Then:** sh-cfdeploy reviews and deploys; design's agents start with `image: "web"`; the program's
-  .githost/settings.json adds PROGRAM_WEBKIT=ws://127.0.0.1:7701/ and PROGRAM_WEBKIT_PLAYWRIGHT.
+- **Done** (2026-12-16): sh-cfdeploy reviewed it, it landed as f162c434d, and run.githost.ai deployed it
+  without trouble (the two-image engine application applied in place). Measured above. design-head has
+  been told. Asked runner-cloud to have lead add PROGRAM_WEBKIT=ws://127.0.0.1:7701/ and
+  PROGRAM_WEBKIT_PLAYWRIGHT=1.66.0 to the program's .githost/settings.json. Those variables mean
+  something only on the web image; on the standard one, port 7701 still serves Chrome, but WebKit isn't
+  installed.
