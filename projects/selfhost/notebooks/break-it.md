@@ -244,7 +244,9 @@ sh-cfdeploy had all 8 Workers and both org Tenants on it at 20:30:53.
   clone or a Python venv under `$CLAUDE_JOB_DIR/tmp`. That folder is new on every wake, so each
   remade it. The runner's own clone sits in the agent's folder, and none of them used it. Part of
   this is pytest's absence (runner-box is adding it). The rest is that the agent isn't told where
-  its clone is. → runner-box, with this write-up.
+  its clone is. → runner-box: githost#32 (proposal/runner-box/kept-folder) names the kept folder in a
+  session's first words, and says temporary folders and build caches come back empty. The cargo
+  registry stays unkept on purpose: keeping it costs every wake about 380 MB from R2.
 - **Claude Code refuses a foreground `sleep`**, so the agents' timed waits ran in the background.
 
 ### The engine-image deploy (20:40 to 20:45 UTC)
@@ -281,7 +283,14 @@ Then 5 to 16 s on the new engine (stored-fill) from 20:45:22, then 30 to 62 s ag
    big repositories, not the edge or the Workers. Both answers came in the middle of git's
    conversation, so git printed nothing a person can act on (fault 3 of run 1, again). This looks
    like the engine filling a big repository's packs after its image changed. That's a guess:
-   I haven't seen the engine's logs.
+   I haven't seen the engine's logs. **That guess was wrong. platform-lead's cause, from sh-cfdeploy's
+   Workers tail:** the engine image swapped at ~20:48 to 20:49 ("Durable Object reset because its code
+   was updated"), with 15 cuts on `/git/fetch` (`Container port connection closed unexpectedly`) and
+   jobs lost in the restart. The deploy cut streams; there was no refill. On the settled engine,
+   plat-fetch measured githost's cold clone at 18 s to the first pack byte (563 s before) and a fetch
+   at 1.1 s. The fix underway takes a clone's bytes out of the Durable Object: the engine writes the
+   pack to R2 in parts and the Worker streams them, so a changeover can't cut a clone (plat-git
+   designs it; eng-flight and plat-d1 build it; rev-eng reviews).
    → plat-pack, plat-git, sh-cfdeploy (logs) and platform-lead. **plat-git saw it too:** pushes to
    the record's project/platform failed three times (~20:45 to 20:50) with the same disconnect, and a
    fetch of githost/githost main at ~20:49 got `HTTP 503 … expected 'acknowledgments'`. Its
@@ -297,5 +306,15 @@ Then 5 to 16 s on the new engine (stored-fill) from 20:45:22, then 30 to 62 s ag
 - **A wake loses the cargo registry cache.** ld-kill1's `cargo test --offline` failed after its
   wake ("no matching package named `serde_json` found"), and an online build fixed it. The
   container is new on a wake, and the registry isn't kept. It costs a fetch per wake, nothing more.
+
+4. **Retiring my agents started a hand-back loop that never ends** (sh-cfdeploy's Workers tail).
+   From 20:47, gh-auth's `tree/step: handing back work in 24` failed at about 60 a minute, and it was
+   still going at 20:54. Its other end, gh-repo `POST /hand-back`, throws at `updateIssue ←
+   setAssignees ← handBack`. It began when I retired ten finished agents (20:47:16–21). Three had
+   goals on **issue files** in githost/program (repository 24): #346, #347 and #348 under
+   projects/selfhost/issues/. Most likely setAssignees fails on an issue file, or on a closed one,
+   and the step retries forever. An ordinary issue's hand-back (pd-tryall-scratch#5) worked.
+   → plat-actors, sh-cfdeploy and platform-lead at ~21:00, with the repro: retire an agent whose
+   goal is an issue file.
 
 **Cost of run 3:** about $5 across the agents, plus refunds from mid-run budget stops.
