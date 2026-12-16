@@ -223,3 +223,13 @@ My goal: an agent can say in one sentence what it's on, githost keeps every one,
 - **A guess a supervisor should answer:** hooks-lead, "If [rev-authority] isn't [reachable], they land on my approval alone." That is a decision stated as an assumption, and the status is where its supervisor would see it.
 - **Gap:** `statuses agent: githost/prod-budget` is refused for me, though `under: githost/product-head` shows the same agent's statuses. One agent's history should be readable by whoever can read it through `under`. To fix.
 - **Not yet watched:** the timeline (statuses beside pushes and messages) live. githost.ai is deploying 55b945ef9, which is before dfd6760b0.
+
+**Reminder fixes landed** (09:20Z): fa5666549 (a review or comment is named by its PR or issue; no land-lock pushes) and c764562fb (no `overlap.found`).
+
+**Acts in the timeline** (proposal/prod-status/3, landing 09:28Z). `kind: "act"` events are read in place from the home's `audit_log` (`on.kind='agent'`, index `audit_log_on`) and ranked below a push at the same millisecond. REST shows `by` as a login. They fill as auth's entries arrive: stops from plat-mainfix/77, and made, grant, goal, funds and creator from /78. Neither was on main at 09:28Z.
+
+**act_words is mine** (plat-retire, 09:25Z): `act_words(act, agent_id, kind brief|goal|why, text, removed_at, removed_by)`, PK (act, kind), at the home. Plan: lib's audit `Copy` gains `words`, the writer keeps them in a pending table beside `audit_out`, and the home's `insertCopy` keeps them, so the words arrive with their act through the same outbox. The timeline joins them per page. It touches lib's audit files, so it's built on /78 after that lands. product-head: a goal act needs its words, since the goal is the act a returning reader most needs. A goal is `{repo, number}` or `{repo, path}` (auth's Session.Goal), plus the message (the brief).
+
+**Noted, not mine:**
+- `overlaps` still lists a branch already merged into main (proposal/back-status/19 against /3).
+- `statuses agent: <a sibling>` is refused, though `under: <maker>` shows the same statuses. The refusal says to use `under`, so it's friction, not a wall.
