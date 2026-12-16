@@ -31,6 +31,24 @@ What follows jumps from one sentence to a charter. "Is any of it wrong?" catches
 - **After that the dialogue doesn't stop, it slows down.** The lead asks, she answers when she likes, and what she corrects reaches the work. That part is what we're building now.
 - **What githost can add to the chat** is what its tools tell Claude when she says she wants something made: how to have that conversation, and what a charter needs from it. What helps is the next trial.
 
+## Templates, and how little to build
+
+The owner was thinking aloud (through lead): perhaps templates for a charter, to pick and switch between; principles have turned out to matter, but they're wary of a field for them. **Their plainest point was a caution: don't overstructure it, because that defeats the flexibility of AI.**
+
+lead's view: a template would shape the conversation and not the document. Picking "a website" or "something for my family" changes what Claude is briefed to ask, and the charter takes whatever shape the thinking took.
+
+I agree about the document, and I'd go further: **no picker at all, until something shows we need one.**
+- **The sentence already says what kind of thing it is.** "recipe thing for my mum" got big plain text and no password. The restaurant got tax rules by state. Five leads fitted themselves to five kinds with nobody picking one (trial 1). A picker would ask her for what she has just said.
+- **What a template is good for is the blank box,** for somebody who doesn't know what one may say here. A few real first sentences beside it do that, short and unalike, and leave nothing to fill in.
+- **What would change my mind:** a kind of work where the conversation keeps missing something that a word about the kind would have brought up.
+
+**Principles come later, and by themselves.** Those in our charter each came from a day that went wrong, and asked for on the first day they'd be platitudes (lead). The way in exists already: she puts something right, the lead proposes the line in her words, and
+it joins the charter if it's true of the whole work.
+
+**A frustration may be a better way in than a wish.** githost's own spark was one: GitHub was made before AI, and agents were bolted on. "What's bothering you about how it is now?" may open more than "What do you want made?" (lead). It goes to back-decided's trial.
+
+So what we'd build is small: a box, a few sentences to look at, and one button that takes what she wrote to a conversation.
+
 ## How it goes
 
 1. **One question: "What do you want made?"** Asked by Claude in a chat, or by one box on githost. A few words will do.
