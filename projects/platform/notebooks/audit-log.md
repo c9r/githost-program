@@ -69,9 +69,11 @@ id give the name as it was then. The person acting comes with their login in the
 hears renames of the accounts it holds (itself and its agents). It reads other people's logins from the directory once a day, so their rename
 is dated up to a day late.
 
-**When a person deletes their account,** their names go and the entries stay. A Tenant isn't told about the deletion of a
-person it doesn't hold. Until something removes those names everywhere, the promise is not kept. **That's missing, and needed before
-a page shows names.**
+**When a person deletes their account,** their names go and the entries stay. A Tenant isn't told about the deletion of a person it
+doesn't hold, so for members and people given a repository directly, the daily read of logins finds it: the directory was asked for that
+account before and no longer has it. The first read doesn't count, because a D1 copy can lag behind an account just made and a removed name never
+comes back. **Missing, and needed before a page shows names:** anyone else named here, such as an administrator who acted without being
+a member, or someone who left the organization before deleting their account.
 
 A removed name leaves when and why (rev-authority), so a name somebody blanked doesn't pass for a deleted account.
 
