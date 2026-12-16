@@ -19,6 +19,11 @@ web's unit tests passed there.
 2. `proposal/sys-battery/18` (pushed, on top of /16) makes that search work. Types and lint are
    clean. Its new tests in repo and web's ui.test.ts, and its page ceiling of 9, haven't run yet.
    Run the same suites, then land it.
+   When merging, the pull request page's ceiling is back-page's 20, with their reasons, not /16's 15.
+   **Then, before the rest:** web's retries. `middleware.ts` enforces the page's limit of 20 in every
+   mode, and a retry on a stale or pending seal counts against it, so a page at its full 20 fails for
+   an agent whose grant has just changed. Count retries apart, with a cap for the whole page, and
+   test a full page meeting `grant-stale` and one meeting `grant-pending` (found by back-page).
 3. Then the battery and test:system on the next commit platform-lead names.
 4. Behind /16 and /18 (platform-lead, 2026-12-15): check the 20 `projects/platform/issues/do-*` against
    githost main. Fixed ones are done, with the test or code that shows it; gateway-only ones are

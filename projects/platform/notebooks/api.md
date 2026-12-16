@@ -985,3 +985,23 @@ whatever names it: a ref lands on the commit, never on its tree or blobs.
 Left: budget and grant refusals. They're decided in repo's `can.ts` and auth's tree and agents, which the large batch
 changes, so they're built on top of it. A code should say which of four things to do: wait, ask for access, ask for money,
 or fix the request.
+
+### Where plat-fetch is, 2026-12-15 6:10 PM
+
+Landing order: page-numbers-1, permission-limits-1, rest-conventions-1 (it contains permission-limits-1). name-races-1 stands alone.
+Each is on `proposal/plat-fetch/<name>`, pushed, with its suites running on GitHub. If a restart cut that off, start it again with away.ts.
+
+- **git-writes-1 landed** at aee6e697c, and its full suites passed on GitHub (run 49696818122).
+- **page-numbers-1:** run 49697085552. When green: merge main, types, land. A new list takes `limitOf`, which refuses a page number, unless
+  it can count rows (`spanOf`). Tell plat-git that the pull request events route takes `reach`.
+- **permission-limits-1:** merged with main of aee6e697c, run 49697980927. When it lands, tell back-page (who adds "Delete for good…") and
+  selfhost-lead: totals already wrong on githost.ai stay wrong, because main's delete dropped the row they'd be released from.
+  - `openReceive` hands back a storage refusal, and only git's push (`startReceive`) turns it into a report. A REST ref write or object stays
+    403 with `plan_limit`.
+  - A push that only deletes refs now reserves 0 bytes with `deletes: true`, which the Tenant never refuses for storage. Before, an account
+    past its limit couldn't delete a branch. A reservation of 0 bytes alone isn't enough to tell: merges reserve 0 too, and stay refused.
+- **rest-conventions-1:** docs and tests are written, with `tests/api/conventions.ts --serve` for the running system.
+- **name-races-1** (issue registry-singleton): the directory's own tests already race two claims at one login and at one repository name
+  (packages/directory/test/accounts.test.ts and repos.test.ts). `tests/api/name-races.ts --serve` adds creates and renames on the running
+  system. ARCHITECTURE.md says how the directory decides.
+- **Then:** budget and grant refusal codes; what's left in api-suites.md.
