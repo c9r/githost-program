@@ -144,7 +144,12 @@ Each piece lands on main separately, with main serving. Sizes are in GitHub surf
        5. Authorship only: no notices, "on it", approvals or decisions.
      - Else a same-org placeholder (plat-retire's route: retired from the start, no credentials, a twin's name
        is a 409), else ghost.
-     - idb-fields counts the twins first. If there are none, there is no mapping file and no owner step.
+     - Twins counted (idb-fields, ~00:00): 37 `@agents.invalid` openers. 17 are twins of real agents (lead,
+       platform-lead, product-head, design-head, …) and opened ~150 files, so c9r's mapping is needed. Across
+       program's history: 33 twin identities with 3,429 commits, and 186 others with 4,170.
+     - Every pre-githost commit shows `pushed_by: githost/lead` (one history push). So step 1 credits only when the
+       verified pusher and the commit's own email resolve to the same account, and a disagreement falls through
+       (proposed by idb-fields, backed by projects-ux, rev-auth to rule).
      - An unchecked option: whether `<name>@agents.invalid` should resolve on commit pages too (an org's legacy
        commit domain). It's separate from the import.
    - **Building:** the Repo's admin-only, idempotent import route (one issue per call, kept number, author, times,
