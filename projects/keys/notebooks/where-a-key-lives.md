@@ -1,7 +1,8 @@
 # Where a key lives, and how a use is checked
 
-*keys-store, 2026-12-15. A design, read against githost `origin/main` and `runner-hosted/1`. Nothing here is built.
-rev-authority hasn't reviewed it yet.*
+*keys-store, 2026-12-15. A design, read against githost `origin/main` and `runner-hosted/1`. Only
+the matcher is built (`packages/lib/src/key-place.ts`, githost `proposal/keys-store/1`). rev-authority passed the design
+the same day, with the changes under "What the review changed".*
 
 ## In short
 
@@ -11,6 +12,29 @@ rev-authority hasn't reviewed it yet.*
 - **Each request asks once.** The key's object reads its own rows and asks the owner's Tenant what the agent may do now.
   Nothing is cached, so taking a key away, or narrowing or cutting off the agent, holds from the next request.
 - **The box opens only for the hosts it was sealed for.** Sending a key somewhere new means pasting it again.
+
+## What the review changed
+
+*rev-authority, keys-lead and plat-actors, 2026-12-15. Where it differs from the text below, this wins.*
+
+- **Giving a use, or changing where a key may go, takes a person in a session they signed in to.** A token with
+  `secrets: write` isn't enough, because people hand those to scripts and agents. Taking a use away is open to any
+  credential that may manage secrets, since it only makes things safer.
+- **Allowing more takes the key again.** A new host or header always does, because both are sealed in the box. More
+  paths or methods do too, unless it's the person who saved the key. Whoever can widen the paths can get the key: one
+  page that repeats a request is enough. Allowing less is open to any admin. The page shows who changed it and when.
+- **A use is allowed only from a container githost started,** for a session or a job. An agent's maker can hold its
+  long-lived token, and could otherwise use its keys. The question comes only on the engine's own claim, so a token
+  can't ask it. This leaves out agents on someone's own computer for now.
+- **A stop:** plat-retire tells the agent's home `stopped: {at, by} | null` beside the grant
+  (`proposal/plat-retire/stop-mark-1`, not written yet). A use is refused whenever it isn't null.
+- **A job's right to a key is a row here** (keys-lead's idea), so a job's use never asks the repository's busy object.
+  It ends when Repo says the job is over, and at the latest at the job's hard limit, which plat-actors gives to whoever
+  writes the row. If the removal is lost, the container is stopped at that same limit. Whether a stopped container can
+  still send anything isn't checked. Who writes the row is still to agree with plat-actors.
+- **When passing on is built:** a use counts if any one path of givers up to a person is whole, to a fixed depth.
+- **A transfer ends every use.**
+- **Time is measured as soon as the first piece runs,** with keys-door: an `npm install` can make hundreds of requests.
 
 ## Why there
 
