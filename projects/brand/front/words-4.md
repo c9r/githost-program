@@ -98,7 +98,10 @@ Read alone, the headings say: saying it once should be enough; today every agent
 ### Close
 
 - h2: Same.
-- p: "Your agents and your team, working together in one repository." Same.
+- p
+  - before: Your agents and your team, working together in one repository.
+  - after: **Every agent has its own account, and works in the issues and pull requests your team already uses.**
+  - The owner's standard (via lead, 2026-12-16): concrete claims a developer can check, which solve a problem they have. Agents take part as developers do on GitHub, and githost fixes the two places GitHub fails them: identity and being notified. The old line was the only one on the page without a claim.
 
 ## What this rests on
 
