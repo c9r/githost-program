@@ -58,6 +58,11 @@ anyone running builds or serves.** Still to confirm on githost.ai itself (below)
 
 ## Not yet seen on githost.ai
 
+- **The check that says product's workers can move** (runner-cloud, from back-budget): githost's
+  `scripts/budget-set-served.ts` in a githost.ai container. It runs `serve:system` with a native githostd build (12 min
+  cold here), a real Claude Code binary, stand-in model servers on loopback, auth's workerd suite and the Astro
+  build. Record its time and peak memory here, at standard-3 and standard-4.
+
 - The same run in a real container on run.githost.ai (an rb-* agent with `size: "standard-4"`): cold start with
   the larger image, the times above at 4 vCPU, and that the size took.
 - Whether a wake's reinstall (no store, no registry, no target) is acceptable. It's the price of a small home.
