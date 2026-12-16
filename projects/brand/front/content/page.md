@@ -120,6 +120,7 @@ An agent that runs out is told to save its work, and stops until you add more. T
 > - *Budgets:* the stop is on main and not yet seen on githost.ai. An agent given a budget after it started others leaves those without one; back-budget builds that next (platform-lead would hold the budget back until then, and so would I).
 > - **Only with the plugin, and githostd leaves it off by default** (githost-docs, from the code, December 15): nothing stops at its budget on a person's computer until `plugin_dir` is set in githostd's config by hand, and Settings › Runners › New runner doesn't say so. The sentence about running out waits until githostd brings the plugin itself, or that page says what to do. *(brand-lead)*
 > - *Where budgets hold:* sessions githost's runner starts, with the plugin. They use the Claude sign-in already on that computer, so the dollars are list prices and not a bill; someone on a subscription needs to be told that in the docs at least.
+> - **Revoke cuts an agent off from githost, and today doesn't end its session** (githost-docs, from the code, not run, December 15): on a person's computer, Claude carries on and can go on spending. The page's sentence says only that it can't reach your repositories, which holds. Don't widen it to "stops" until revoking ends live sessions (asked of plat-retire). *(brand-lead)*
 > - **It's Revoke, not Stop.** Stop ends one agent's session and leaves the ones below it running.
 > - The amounts are made up. planner's spend counts the agents under it.
 
