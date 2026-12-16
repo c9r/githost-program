@@ -203,6 +203,10 @@ I stayed on this machine (WebKit, for design-head's frames). I land my own round
   - `sessionNow`, the moment of the session the status was written in: started, resumed, waiting (with `until`, always set), failed or ended, with a fixed `why`;
   - `agentNow`, the agent's newest moment in any session, with that session's id.
   Standing and the Agents page show the age next to the state, as in "8 h ago · its session ended (runner lost)". Standing counts a status as "no word yet" when its session ended or failed, or when `agentNow` names a newer session, which means the agent is at work on something it hasn't said.
+  More from prod-status, on /7 and /8 (waiting to land):
+  - The home's `/feed/agents`, which `lib/account/agents.ts` already reads, gives each agent `now`, its newest session moment, with `detail`, the runner's own words. The Agents page can say "asleep: last turn failed: API Error: 529 overloaded" or "waiting until 15:40" at no extra cost.
+  - `sessionNow` and `agentNow` carry `detail` too.
+  - A status can carry `settled` [{n, as: confirmed|wrong|moot, how, at}], the agent's own word on a belief it dropped. Show it beside the belief, as `answered` is.
 - **Next:**
   - The supervisors' log on the Agents page, on the timeline (which now has acts).
   - Short deadlines for parts of a page read from another service (product-head: a page doesn't wait a minute on one slow call).
