@@ -218,3 +218,15 @@ Where each instance stands, and what the night's deploys taught:
 - **tools/try/down.ts** empties each bucket before deleting it.
 - **The deploy walk:** docs/selfhost/deploy.md is a procedure from a fresh clone (main cd6291457).
   The fresh walk to a throwaway prefix, with Docker building every image, is still to do.
+
+### Owed after githost.ai's next deploys (sh-cfdeploy)
+
+- Free plan 2,000 CI minutes and 5 GB is in githost.ai's config; check `/api/instance` after the
+  deploy and tell product-head and brand-page.
+- Tell product-head and githost-docs when githost.ai runs ≥ 902ca5eb9 (keys-web's start form), and
+  product-head when it runs ≥ 309234071 (coming back, putting one thing right).
+- A day after ≥ e86da853f (plat-fetch's request log) is on githost.ai: requests per owner per hour
+  from it; send plat-fetch the busiest owner's hour.
+- Tell hooks-lead when ≥ 1def42608 ($.start) is on githost.ai.
+- Key rotation rehearsal on run.githost.ai: --plan, then principal through publish/switch/retire, and
+  an engine rotation with a push in flight.
