@@ -107,7 +107,10 @@ Also since the last entry, on `proposal/back-status/10`: `earlier`, what an agen
 - **The issues a status names are read with it, as they stand now:** the API asks repo for up to 50 at once (`SaidClient.issues`), each with its title and whether it's open. A title is never copied into the status, since it would go on saying the old one. Not tested: an issue file closed by its project's own schema.
 - **A revoked agent leaves the lists of agents,** and so does one with no permission at all. Auth already told its home that it's allowed nothing; the home now notes when (`revoked_at`), and clears it on restore.
 - **project/product is at 06b1aa495,** with main as it was at 3fa28bcb1. Every web failure there is main's too, compared by name.
-- **`proposal/back-status/15` merges main at 5833fd82c,** where a project's issues can be files on its branch. Our lookup by number read only the default branch, so such an issue would have had no title. It now reads whichever branch the file is on. Its suites are running.
+- **`proposal/back-status/15` is product's branch at 90b3e45aa (with back-word's answers) and main at 1ba0c6636.** Where it stands at 02:30Z on December 16: pushed at 47eb95771, types clean, and the whole set running on GitHub's machines for 36263cd79, the commit before its last. Still to do: compare its failures by name with main's at 1ba0c6636; take in back-page/4 if that lands first; back-word looks at the decision page.
+  - Issues can be files on a project's branch on main. Our lookup by number read only the default branch, so such an issue had no title. It now reads whichever branch the file is on.
+  - main and back-word each had a notification change called `answered`. main's, an app recording this as your answer, is now `recorded`. The asker's line says which app an answer came through.
+  - The tool that moves parity rows takes the nearest line with the row's text. Where that text appears more than once, it can land on another check: A-393 pointed at deleting a comment, and not a reaction. Read the rows it moves.
 - **The engine's `log_and_compare_stop_at_their_caps`** failed once in a full run on GitHub's machines and passed by itself. We changed no Rust. If it fails again, it's worth someone's look.
 
 ## Goals in, status out

@@ -97,7 +97,14 @@ git("push", `http://${PERSON}:${token}@127.0.0.1:${port}/${REPO}.git`, "main");
 await rest("POST", "/api/v3/user/agents", {
   name: AGENT,
   grant: {
-    permissions: { contents: "write", issues: "write", pull_requests: "write", metadata: "read" },
+    permissions: {
+      contents: "write",
+      issues: "write",
+      pull_requests: "write",
+      metadata: "read",
+      // What lets an agent make agents and start them.
+      ...(arm === "team" ? { agents: "write" } : {}),
+    },
     repositories: [REPO],
     budget_usd: BUDGET_USD,
   },
@@ -105,10 +112,9 @@ await rest("POST", "/api/v3/user/agents", {
 await rest("PUT", `/api/v3/repos/${REPO}/collaborators/${PERSON}%2F${AGENT}`, { permission: "push" });
 
 const home = join(work, "githostd");
-const trust = process.env.TRIAL_NO_TRUST === "1" ? ["--no-trust"] : [];
 execFileSync(
   githostd,
-  ["register", "--home", home, "--host", base, "--name", "this-machine", "--capacity", "8", ...trust],
+  ["register", "--home", home, "--host", base, "--name", "this-machine", "--capacity", "8"],
   { env: { ...process.env, GITHOST_TOKEN: token }, stdio: "inherit" },
 );
 const configPath = join(home, "config.json");
