@@ -30,11 +30,9 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
    0004, which turns a stored `push` into `pre-receive` (and `pushed` into `push`), so the record's
    `.githost/register.ts` keeps working untouched. It also brings the login rule, the webhook limits and plat-pack's
    137. hooks-lead checks pushes and the home-path rule after it.
-3. **New keys before launch, all at once** (the owner, 2026-12-15): githost.ai's keys, the owner's own tokens and the
-   sign-in providers' secrets. Until then the lead is a privileged agent
-   (decisions/privileged-lead.md): githost.ai's env files, OWNER_TOKEN included, are back in
-   ~/.config/githost/githost.ai/, and the lead and the agents it delegates to may use them. Deploy logs and the claim
-   file stay in ~/.config/githost-prod. What new keys break is rehearsed on try (notebooks/second-githost.md).
+3. **New keys before launch, all at once,** done by the owner (decisions/rotate-before-launch.md). Until then every
+   agent may use the Cloudflare and full-access tokens (decisions/privileged-lead.md), and we do no work on key
+   access. githost.ai's keys are in ~/.config/githost/githost.ai/.
 4. **A whole restore,** then breaking it on purpose on try.githost.ai (PLAN.md).
 5. **Someone else's install:** sh-cfdeploy follows docs/selfhost/deploy.md from a fresh clone.
 
