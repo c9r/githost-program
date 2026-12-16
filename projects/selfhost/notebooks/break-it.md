@@ -282,7 +282,12 @@ Then 5 to 16 s on the new engine (stored-fill) from 20:45:22, then 30 to 62 s ag
    conversation, so git printed nothing a person can act on (fault 3 of run 1, again). This looks
    like the engine filling a big repository's packs after its image changed. That's a guess:
    I haven't seen the engine's logs.
-   → plat-pack, plat-git, sh-cfdeploy (logs) and platform-lead.
+   → plat-pack, plat-git, sh-cfdeploy (logs) and platform-lead. **plat-git saw it too:** pushes to
+   the record's project/platform failed three times (~20:45 to 20:50) with the same disconnect, and a
+   fetch of githost/githost main at ~20:49 got `HTTP 503 … expected 'acknowledgments'`. Its
+   clone-bytes-via-R2 design (program project/platform, notebooks/clone-via-r2.md) covers git being
+   unable to print the refusal: the head is buffered whole before anything is written, retried if
+   cut, and after that a failure ends only in band 3.
 
 ### Smaller things
 
