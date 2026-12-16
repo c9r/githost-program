@@ -159,10 +159,9 @@ succeeds. githostd doesn't use partial clones anyway: on that repository they sa
 
 ## Where this is (2026-12-16 17:10 UTC, moving to githost.ai)
 
-- **Landing:** `runner-reliable/limits-2` on githost: the limit sleep with `until`, worktrees kept, a start's clone retried,
-  and the e2e flake fix (`a_session_with_a_budget_that_woke_without_the_plugin_is_stopped`: the first start's plugin
-  had 3 s). It was in land.ts's queue when this machine went offline. If it isn't on main, land it with
-  project/platform's current land.ts, then tell runner-cloud and sh-cfdeploy.
+- **Landed** on githost main as 5105b5089 (17:2x UTC): the limit sleep with `until`, worktrees kept, a start's clone
+  retried, and the e2e flake fix (`a_session_with_a_budget_that_woke_without_the_plugin_is_stopped`: the first start's
+  plugin had 3 s). runner-cloud and sh-cfdeploy told; it needs the next githost.ai deploy.
 - **Next retests**, once limits-2 and plat-pack's busy-repository fix are deployed:
   - a start with githost/program (`start_agent`, read-only, a $0.5 grant: rr-start2's shape);
   - rr-g on run.githost.ai: start it again, let it sleep, stop it, and check its `ended/` branch has the unpushed commit;
