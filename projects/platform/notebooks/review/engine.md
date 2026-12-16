@@ -1307,3 +1307,9 @@ Passed, with one must before deploying: **no R2 lifecycle rule covers `flights/`
   - RepoDomain's alarm budget at 35, its costliest message being pushhooks/comment-file. I checked it: fixed, nothing growing.
 
   clone-follow and then follow-bound go into land.ts next.
+
+## clone-follow and eng-flight/3 (rev-eng, 2026-12-16)
+
+- **clone-follow landed on githost main at c19e21a86** (2026-12-16).
+  - Main still has the DO follow's `new Response(rest)` (engine-domain.ts:2072), which fails every follow. It's dormant until eng-flight/3 makes the engine answer flights. follow-bound fixes it and lands first.
+  - Checked: /3 isn't on main yet. The order must stay follow-bound, then /3.
