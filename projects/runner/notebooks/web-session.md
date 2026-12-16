@@ -34,3 +34,9 @@ reviews both before either lands.
 a person's own sign-in shared with agents (a person's authority in an agent's hands, the thing the gates exist to stop);
 a cookie set by githostd straight into Chrome over CDP (works, but githostd would mint web credentials itself, and the
 cookie format would become githostd's business).
+
+**Not covered** (product-head, 22:05Z). An agent signed in as itself sees its own view: its agents, its inbox, its repositories.
+The pages the owner most needs judged are the owner's own (where the work stands, Inbox, the stopped agents, the note box), and
+an agent can't see them as the owner does. So this unblocks judging pages as an agent uses them (repositories, issues, pull
+requests, agent pages), not the owner's own walk, which stays the owner's. Lending a person's view to an agent, read-only and at
+the person's word, would be a new mechanism; not needed yet.
