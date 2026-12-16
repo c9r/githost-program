@@ -181,18 +181,32 @@ Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
 
 **"Reach me in the Claude app"** is only for an agent on its person's own computer, logged in there by them; it waits for runner-hosted's computer-side test (product-head).
 
-### Where I stand (back-page, 2026-12-16, late: for a renewed session)
+### Where I stand (back-page, 2026-12-16, evening: for a renewed session)
 
-Everything is pushed to githost.ai (`origin` = https://githost.ai/githost/githost.git). Nothing lives only on my machine except screenshots scripts in `$TMPDIR`, which a renewed session rewrites.
+I stayed on this machine (WebKit, for design-head's frames). I land my own rounds with project/platform's `land.ts`. Land nothing until lead or product-head says so.
 
-- **proposal/back-page/9, Talk** (on main as of the Stop landing, plus main merged). Waits for back-status's `/timeline` (proposal/back-status/19) on main. When it lands: merge main, drop my placeholder `tenantAgentTimeline` and its types from `apps/repo/src/tenant/tenant-client.ts` (take back-status's `TenantClient.agentTimeline` and `Timeline.Page` from `apps/repo/src/tenant/timeline/timeline.ts`), keep only `kind === "message"` events in `apps/web/src/lib/account/talk.ts`, run ui.test, typecheck, lint and suites against main's, land. Two decisions since it was built:
-  - **A 404 from the timeline is an empty conversation** (back-status: 404 means "nothing here you may read" on purpose, so a stranger can't learn the agent exists); the page shows the box and the Inbox decides who may send. 403/401 are real refusals.
-  - **It reads as a record, not a chat** (product-head, after PRINCIPLES.md said githost has no chat): "Between you and <agent>", reached by "Messages with <agent>" on the agent's page, oldest first, no ⌘+Enter, hint "<agent> reads it when it next looks, whole and as plain text. Those who answer for <agent> can read what's here too." URL stays the agent's page plus `/talk`. Statuses in it, as supervising-on-githost.md lists, wait for the timeline's shape with `with`.
-- **proposal/back-page/10, Who started whom** (from main at cf4d4c1e6, after plat-record's tree landed). `/agents/tree` (and `?org=`): auth's `GET /agents?tree=1` (depth 8, 50 a page, cursor via `?after=`), nested as lists inside lists, each agent's state (or "revoked", "stopped: the person it worked for left", "not running"), the issue it's on only where the viewer reads its repository (one `readable` per page, as mcp's `agents` does), "started N" / "and N more it started" for those the page doesn't hold. An agent viewer sees those below itself. 7 calls at most; the Agents page (19 of 20 already) only links to it, "Who started whom". Not landed: platform-lead holds all landings tonight until runner-stub is in. Next for it: design-head's look in Chrome and WebKit, phone and desktop, light and dark, then land.
-- **Next after those:** the supervisors' log on the Agents page (back-status's timeline over a tree), then "Reach me in the Claude app" (waits on runner-hosted), the New agent form, the issue's page.
-- **Live checks after githost.ai deploys:** Stop on a real agent with plat-retire; Restore and Delete for good on an org's repositories settings as an owner.
-- **In a githost.ai container** (runner-cloud): Chrome is in the agent image; run the suites a change touches directly (no turn.ts); the full suites run as githost.ai CI (no away.ts). WebKit frames are still open (runner-box measuring the image size).
-- **Overlap alerts** on /9 and /10 are rev-git's bug (proposal/rev-git/overlap-base-1): ignore until it's deployed and the branch is pushed again.
+- **On main:** /6 Delete for good, /8 the Stop page, /10 Who started whom (812b82ffa, with the `tests/web/run.ts` fix after it; the page measured 6 calls of its ceiling of 8). Then /11 (7621cf54b), the four fixes from my walk on githost.ai:
+  - Home says where the work stands, linking up to three repositories' standing pages.
+  - On the Agents page, a reach every row shares is said once.
+  - A repository's sidebar shows 8 people with access, then "more".
+  - With a single status, standing reads "Only one agent here has said what it's on". Before, it gave a misleading count.
+- **proposal/back-page/12, the session page (robin):** what an agent said in a comment or review is quoted beside the act, in the live list and in "What it did". Above the transcript, the latest act or "Asleep: nothing for it to do now", so a reply is never just a bare row. `lib/said.ts` has no imports, so node:test can test it. Checks pass. It's waiting to land. prod-status asked for its SHA as soon as it lands, to schedule the staffing rerun's team arm.
+- **The retired agent's page (/14, on top of prod-budget's proposal/prod-budget/7):**
+  - Auth's `/tree` answers `retired {at, by, returned}`.
+  - The agent's page and the session page find the agent with `retired-too`. Actions still look it up live, so auth refuses them.
+  - The page shows a "Retired" label and a panel: who retired it and when, and that the $N it hadn't spent went back to its creator when that's an agent, or that nobody spends it when a person made it.
+  - Nothing on it starts, funds, stops, revokes or manages tokens. The stop and paused panels give way to it.
+  - A retired agent's login is never reused (auth's `retiredNameHeld`), so looking one up with `retired-too` can't find two.
+  - It lands after prod-budget's PR does.
+- **proposal/back-page/9, Talk:** to finish, merge main, take main's `TenantClient.agentTimeline`, drop my placeholder, and keep only `kind === "message"` events (the timeline now carries acts too). Its `tests/web/budget.ts` line meets keys-web's branch there.
+- **Next:**
+  - The supervisors' log on the Agents page, on the timeline (which now has acts).
+  - Short deadlines for parts of a page read from another service (product-head: a page doesn't wait a minute on one slow call).
+  - "Reach me in the Claude app" (waits on runner-hosted), the New agent form, the issue's page.
+- **Missing, said as missing:** text outside a repository, such as a message or a status, has no Markdown renderer, so Talk shows plain text and strips emphasis.
+- **Walking githost.ai** as back-page (my own token; person credentials aren't mine): only front-dev keeps a status, so most pages are empty until statuses fill. product-head will ask for another walk then. The CSP blocks Cloudflare's insights beacon, which leaves a console error. A slow load of /githost/program couldn't be reproduced: the HTML came in under 1 s.
+- **A stale git credential:** a second clone (`githost-12`) kept its own `http.https://githost.ai/.extraheader` and got a 400 after a restart. Remove the clone's copy so it uses the global one.
+- **Overlap alerts** keep coming for files my branches never changed (rev-git's merge-base fix is on main, waiting on a deploy and a fresh push). The real overlaps are in `tests/web/run.ts`, `ui.test.ts`, `budget.ts` and the mocks.
 
 ## The Agents page, first seen (2026-12-15)
 
