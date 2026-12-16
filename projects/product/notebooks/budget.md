@@ -77,8 +77,8 @@ still hold.
   - Auth's Account reads never refused a retired account. The 404 came from the fronts' login lookup
     (`agentsByLogins` defaulting to live).
   - back-page builds the page (proposal/back-page/14) on this, and lands after it.
-- **The ledger's arithmetic: githost#13** (`proposal/prod-budget/8`), approved by product-head and held
-  with main.
+- **The ledger's arithmetic: githost#13** (`proposal/prod-budget/8`), approved by product-head, waiting
+  to land.
   - auth's `GET /budget` gives each row that isn't a spend `before`, the state after the row older
     than it. For a spend this would be wrong: a spender's run is one row moved to the top, so the row
     under it isn't the one before it.
@@ -89,10 +89,43 @@ still hold.
   - The agent page's Budget card follows the money rule.
   - The parity anchors in tests/parity move with budget-ops.ts lines. gaps.test.ts catches that, so
     re-point them in any change that moves those lines.
-- **Next, in order** (product-head, 14:4xZ, at full pace):
-  1. Land #12, then #13, when landings resume. 
-  2. Spend by what it bought (being mapped, 15:3xZ). picture.md's "What it bought" is the brief: told
-     by the issue, not the commit; "not said" where nobody said; undone work stays in the count.
+- **No early stop: githost#14** (`proposal/prod-budget/9`), up for review. The owner's call (through lead
+  and product-head, 15:3xZ):
+  - The plugin lets any request go, the main conversation's or a helper's, while anything is left, and
+    none once it's spent. The last request, and any already out beside it, can take it a little over.
+    Whoever wants a margin sets a lower budget.
+  - Why: nobody can know what the next request costs, so stopping short was a guess. It left "stopped
+    with money left" in the numbers (runner-hosted saw $0.097 of $0.15), so "spent" never reliably
+    became true.
+  - The helpers' reservation for the main conversation went too (my call, asked for): it was the same
+    guess about cost. What stays is the once-said "save your work now", as words only.
+  - auth's `exhausted` is unchanged: headroom ≤ 0. The plugin now reaches it. It still reports before
+    refusing, so a raise is heard and the spend is counted.
+- **A spent budget told to whoever can fund it: githost#15** (`proposal/prod-budget/10`), up for review.
+  product-head asked whether the funder hears when a budget fills. Before this, the creator alone heard,
+  inline and once, even when the creator was itself spent or stopped. Now the spend that uses it up
+  queues `budget/low` with horizon `spent`, walked up the chain as running low is, to a person when no
+  agent can cover it. There's no new kind of notice.
+- **A `budget.exhausted` mod event: not built** (product-head: not until someone has a real case). If
+  it comes back, hooks-lead had already answered:
+  - Name `budget`, actions `exhausted` and `funded`.
+  - Heard by the goal's repository only.
+  - No dollar figures in `e`, because a mod's effects can be public. `e` carries `action`, `agent`,
+    `holder`, `session {id, goal}`, `sender` and `exhausted_at`.
+  - Raising a budget from a mod would be a later `$.fund`.
+  - Also send it to webhooks.
+  - Build it in pushhooks (`isHookEvent`, mods.md "The events"). hooks-sched built the last new event.
+- **Next, in order:**
+  1. Land #12, #13, #14 and #15 when landings resume.
+  2. Spend by what it bought. picture.md's "What it bought" is the brief: told by the issue, not the
+     commit; "not said" where nobody said; undone work stays in the count. What's recorded today (an
+     Explore pass, 15:3xZ):
+     - A session keeps only its current goal: `setGoal` overwrites it and bumps `goalVersion`. No
+       history of goals is kept.
+     - Statuses, each with its issue and time, are in repo's Tenant `status` table, append-only, with
+       `session` set. auth can't read them without a subrequest.
+     - So: either record the session's goal with each turn at report time (in auth, no subrequest), or
+       join spend to statuses by session and time where the page is drawn.
   3. #2 once agent-admin-1 lands.
   - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
     $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
