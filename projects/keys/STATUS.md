@@ -25,6 +25,11 @@ away.
 - **When someone who gave a key leaves the repository, the agent keeps the use** and the page still says who gave it
   (product-head, 2026-12-15). The key may be to that person's own account, so the page for removing someone should list
   the keys they saved and the uses they gave. Nothing ends by itself. Not started; keys-web's after the first three pages.
+- **A spent budget doesn't end a use** (read in the code, not run): the session stops at its next step, and a command
+  already running can finish with its key. I'd keep that, since cutting a deploy off halfway may do more harm, provided a
+  paused agent's container doesn't run on for long. Asked runner-cloud how long it does, and product-head if they differ.
+- **An agent's end date ends its uses,** because it stays on the grant that every use checks. A person's token running out
+  doesn't: product-head's `issues/agents-and-their-tokens-end.md`, waiting for rev-authority.
 - **The pages** (keys-web, started 2026-12-15): the list, saving one and a key's own page first, from design-head's
   drawings (`projects/design/picture/pages/` on project/design). Until one agent on githost has used a saved key on a real
   service, nothing links to them and their address answers 404, so nobody pastes in a key that does nothing.
