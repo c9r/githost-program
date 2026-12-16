@@ -1,5 +1,7 @@
 {
   "env": {
-    "PROGRAM_BROWSER": "ws://127.0.0.1:7700/chromium"
+    "PROGRAM_BROWSER": "ws://127.0.0.1:7700/chromium",
+    "PROGRAM_WEBKIT": "ws://127.0.0.1:7701/",
+    "PROGRAM_WEBKIT_PLAYWRIGHT": "1.66.0"
   }
 }
