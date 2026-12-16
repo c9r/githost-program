@@ -6,14 +6,18 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
-- **org-owner-3 and search-wire-1 are in land.ts's queue,** in that order. search-wire-1 now also
+- **Landed:** org-owner-3 at 267d66837746c51e56fe1fdf8b2947428f05d194, search-wire-1 at
+  ae31616745a50cb44c48cb0e3a62458fa72f8e8d. Their proposal branches, and the landed web-log-1 and
+  web-git-env-1, are deleted. search-wire-1 also
   has githost#20's two fork items: a fork's repository carries `parent` and `source`, and the
   `fork` webhook's `forkee` its `default_branch`.
   - The Repo's view gives a fork's `sourceId`, its network's id, which is the root repository's id.
   - createFork reads the fork's view and its parent's together, and reuses the parent's directory
     row, so it stays at 7 calls (10 with the caller's). Measured against routes.test: at 8 it made
     the fork route the API's most expensive, past GraphQL's 10.
-  - plat-apisuites passed the search part, and runs forks against main once it lands.
+  - plat-apisuites passed the search part, and runs forks against main now that it's there.
+- **Next for me:** review plat-git's fix for receive's "unpacker error" (pushes of whole packs to
+  githost.ai, platform-lead's ask), when it comes.
 - **plat-pack 156 (ls-refs binds each prefix once): passed,** and its git.test ran here (10 pass).
   Past 49 prefixes (a fetch of nine or more refs) the answer is the whole advertisement, which
   protocol v2 allows: served, nothing missing. The bug is live: my own fetch of four refs from
