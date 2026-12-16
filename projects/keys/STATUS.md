@@ -89,10 +89,10 @@ Next: [PLAN.md](PLAN.md).
 ## Picking this up after the restart (2026-12-15, night)
 
 The record moves to https://githost.ai/githost/program; githost's code stays where it is. In order:
-1. `proposal/keys-store/left-1` @ ea4cfb2de lands first, once rev-authority has read it and the suite passes: people who left an
-   organization could still read its agents' activity.
-2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged: rev-authority reads its last two commits, the
-   suites pass, and keys-store lands it whole.
+1. Done: people who left an organization can't read its agents' activity any more (main, 1dfc29908). githost.ai has it from
+   its next deploy.
+2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged. rev-authority has passed it; keys-store lands it
+   when the suites are green.
 3. `proposal/keys-door/1` @ 6468b9b0: rev-authority reads it, and it lands after runner-hosted's containers.
 4. keys-web proposes its first three pages. Then "who can tell this agent what to do" (project/design, key-new.html and
    key.html), then starting a stopped agent, removing someone, and transfers.
