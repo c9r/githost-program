@@ -17,7 +17,7 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   rev-authority first.
 - **Suites at e317e378e, on GitHub's machines:** repo, api, auth, git, mcp, engine, hooks, packages,
   check:workers and the Rust workspace pass. web's unit tests fail 5, all failing on main too. `test:web`
-  and `test:system` fail; being rerun to see which tests.
+  fails 18, the same 18 as main. `test:system` fails; being rerun to see which tests.
 - **Nothing of ours has run as a whole on Cloudflare yet.** runner-reliable is measuring bare containers there.
 
 **Before the owner's token is set on `run-engine`** (rev-authority's order)
@@ -33,7 +33,8 @@ it's on main.
 
 **Open**
 - A session cut off mid-turn isn't woken or told to go on. The engine's half is built on `runner-hosted/2`,
-  not yet run with githostd; githostd's half is runner-reliable's, on `runner-reliable/save`.
+  not yet run with githostd; githostd's half, `runner-reliable/save`, is reviewed and accepted. They land together
+  after the first run, once run together and on Cloudflare.
 - A failed save is swallowed, and an inactivity stop leaves under five seconds to save in (same branch).
 - When an agent's budget runs out, its container usually ends within minutes, but a command that never finishes
   can hold it up to the longest stretch (a day), using saved keys meanwhile. Decided: githost stops it 30
@@ -41,6 +42,8 @@ it's on main.
 - No cap on containers, and no budget checked in front of Claude. plat-actors' lease fits sessions too.
 - Before more than a handful of agents run on the owner's token: the account should be the owner's own, signed
   in by them, and not our administrator's (lead and rev-authority).
+- For a container's whole life an old githostd may talk to a new githost (`notebooks/reliability.md`). Before our
+  agents move in for good: a guard on the saved folder's format (runner-reliable), and "orders" renamed.
 - docs/api/runners.md calls a runner's orders "jobs", which workflows need for their own: they become "orders".
 - githostd trusts only public certificate authorities; self-hosters behind their own need the system's.
 
