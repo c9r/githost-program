@@ -32,6 +32,9 @@ short); design-head too, at 16:24. ls-remote answers; whole clones get no first 
   1.3 s cold push); fetch never moved onto it. Every deploy empties the cache, so it comes back each time. The bar: a
   clone streams within seconds on a cold engine, whatever the repository's size. Durable Objects coordinate; they don't
   process. While the laptop is offline, a deploy from githost.ai itself (keys' saved Cloudflare key) is part of this.
+  Its last part: reads served from R2 or read-only Containers apart from the repository's single writer, so many
+  agents starting at once cost that Container nothing. Platform-lead owns the whole fix. Everything else platform
+  had queued waits behind it, except reviewed data-loss and security fixes and whatever a deploy from githost.ai needs.
 - **program's history sheds its images** (lead, with platform on timing). Its 1.26 GiB is 1,026 MB of PNG and 120 MB of
   WebP review frames (design 607 MB, archive/design-failure 278 MB, brand 121 MB); the tip is small (projects/design is
   11 MB). Plan: keep today's whole history as githost/program-history, rewrite program's refs without images not at a
