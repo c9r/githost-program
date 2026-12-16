@@ -165,6 +165,11 @@ owner's Google and GitHub client secrets, and OWNER_TOKEN, which are the owner's
   the owner's account and `githost` with `PUT /api/v3/admin/accounts/<login>/places` (fields in its deploy notes).
 - A deploy that changes the token seal gives every login 500s for about three minutes while Workers change over
   (457066dac, 03:17 to 03:20:47 UTC); plat-d1 has the fix. Warn everyone first until it's in.
+- The engine runs agents on the owner's Claude token: `CLAUDE_TOKEN` on gh-engine, set from stdin, kept across
+  deploys. `CLAUDE_TOKEN_ACCOUNT=4` (the `githost` org), so anyone who can start agents in that org spends it. After
+  each deploy, read back `CLAUDE_API` (exactly https://api.anthropic.com) and `CLAUDE_TOKEN_ACCOUNT` with
+  `tools/live-claude.ts githost gh-engine`, and the same on gh-auth once auth reads `CLAUDE_API` (after 457066dac).
+  run.githost.ai is the same with account 2.
 
 ## Next on try: the upgrade to 1ba0c6636 or later (not started)
 
