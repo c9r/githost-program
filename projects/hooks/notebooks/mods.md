@@ -192,10 +192,17 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
 - **On main:** issue events (63a08cb97) and the spent-budget check (a2dd17208, the auth Worker only, no migration).
 - **Seen working through the whole local system,** on GitHub's machine (`tests/system/hooks.test.ts` on main's code, run 49692876963): a push refused with the hook's words, a comment once a push lands, and a comment when an issue is labeled, each as the right author. The test itself ends red:
   it expected `cy`, and an agent's login is `acceptance-agents/cy`. The docs' first example had the same mistake, so its notice would have reached nobody. The notice hasn't been seen yet. Nothing has run on Cloudflare.
-- **`/7`** (the event list, with `/6`, the gate's removal, inside it): approved by both reviewers, then merged with main at a2dd17208. Every suite is running on the merge. It waits for platform-lead's large batch to land, and then takes **ci migration 23** (the batch has 22).
+- **`/7`** (the event list, with `/6`, the gate's removal, inside it): approved by both reviewers, merged with main through 8bd72fa68, which has the large batch. Its ci migration is 0023 as it stands; check main's list just before landing.
+  Suites are running on GitHub (run 49696990844: hooks, api, mcp, packages, repo in two halves, two system tests). One web test fails, "the Actions tab lists repo's runs": it's main's own, where the page's wording changed and the test didn't.
+  **To land it:** merge main, run what the merge touched, then land.ts on `proposal/hooks-build/7`. Tell hooks-lead the SHA, because the record's own `register.ts` has to change right after it's deployed.
 - **What that merge decided:** a CI job's token still can't change `register.ts`, on any branch (main's rule, newer than the gate's removal). An issue or comment githost writes as a commit sets off no `push` mod.
-- **`/4`** (issue files): parked, unfinished. Its `0004-spent.sql` clashes with `/7`'s migration of the same number and has to change. **`/9`** is dropped: `/7` has its test.
-- **Next:** starting an agent, designed in api-as-author.md, section 1.
+- **Next for hooks-build: issue files** (`/4`, parked at 33cda4743, to be rebuilt on `/7`). It matters more than it looked. A repository that has a `register.ts` has a `.githost/`, and there every new issue by someone with a role is a file, which no mod hears.
+  hooks-lead found it by reading, and the code agrees (`keepsIssueFiles`, record-ops.ts). Our system test passed only because it opened its issue before the record had read `.githost/`; it now sets `issues: []`, and the docs say to.
+  - **Standing** (settled by hooks-lead, hooks-watch and rev-authority): taken from `standingOf` when the person acts, kept on the commit's row, passed on as it is. An issue commit whose row doesn't say is a stranger's. A mod's own comment stays a mod's.
+  - **Who an issue file from git is put down to:** whoever githost saw push the commit here, else the pull request's opener (never with a writer's standing), else whoever moved the branch. A squash's own row is the merger's and mustn't count. The docs say "brought".
+  - **Tests asked for:** a mod that answers every comment, on an issue file, runs once; a stranger's issue commit gives a `push` that says stranger; a fork's pull request merged by a writer, and the same squashed; a row with no standing; and a system test that opens an issue through the API after the record knows `.githost/`.
+  - projects-ux's step-one-1 changes the same commits (`Commits.Request.noCode`), and wants to land together with this.
+- **`$.start` is hooks-watch's,** from api-as-author.md, section 1. "Wait for one thing" needs issue files' `closed` event too.
 
 ### What the gate's removal decided (hooks-build, December 15)
 
