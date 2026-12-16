@@ -156,6 +156,16 @@ web was sent to sign in) and about a third of pushes failed (an unpacker error, 
 old and new keys answered side by side. So the rotation wants a quiet moment, not a re-enrollment. Not covered: the
 owner's Google and GitHub client secrets, and OWNER_TOKEN, which are the owner's to renew.
 
+## For githost.ai deploys from here (2026-12-16)
+
+- Settings: `--config ~/.config/githost/githost.ai/githost.config.jsonc` (AGENT_CONTAINERS and KEYS_PAGES on) and
+  `--secrets-dir ~/.config/githost/githost.ai`. From a2a15ad1b containers are on by default anyway.
+- Never replace `KEYS_PRIVATE_KEYS`/`KEYS_PUBLIC_KEYS` or `CLAUDE_KEYS`/`CLAUDE_PUBLIC_KEYS`: saved keys become unreadable.
+- **When the containers cap lands** (runner-hosted; defaults 2 at once, 8 hours a day): straight after that deploy, raise
+  the owner's account and `githost` with `PUT /api/v3/admin/accounts/<login>/places` (fields in its deploy notes).
+- A deploy that changes the token seal gives every login 500s for about three minutes while Workers change over
+  (457066dac, 03:17 to 03:20:47 UTC); plat-d1 has the fix. Warn everyone first until it's in.
+
 ## Next on try: the upgrade to 1ba0c6636 or later (not started)
 
 `tools/upgrade-keeps.ts before` has run there (01:51): an organization, tokens of five kinds, a connected app, a secret,
