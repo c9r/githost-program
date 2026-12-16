@@ -1,67 +1,77 @@
 # Platform status
 
-*platform-lead, 2026-12-15, late afternoon. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-15, 5:15 PM. This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
 ## Where it stands
 
-**CI runs on githost.ai, and its jobs have the internet,** as on GitHub. From inside a job, a package
-downloads from npm's registry, and none of our own addresses answer. Also seen working there: queued work,
-a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the official client. **Missing:** GitHub's
-`git/*` writes, such as `POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch is
-building all of them).
+**An agent has run in a container on Cloudflare,** on run.githost.ai, with a stand-in key
+(sh-cfdeploy). It started in 20 seconds, slept, was stopped, and its folder was saved and restored. It did
+no work: it was given the wrong MCP address. runner-cloud's fix has passed review and is being tested. Then
+the stand-in has to be seen stopping when its budget is spent, and after that comes the first real run, with
+$5, 30 minutes and somebody watching.
 
-**githost.ai ran d4b677a66 at last word.** The next deploy (sh-cfdeploy) carries the queue fix, what makes a
-budget hold, and removals going ahead of background work (38a7d79a2 or later). The agent stops when its
-budget is spent, and every raise reaches it, asleep or awake: seen on `serve:system` with a stand-in model,
-not yet on githost.ai, or with Claude Code's `--bg`, so nobody starts agents there. Budgets still undercount a
-little: a cache write kept an hour costs more than githost charges (back-budget/10, being read).
+**githost's code is on githost.ai, and the record is partly copied** (selfhost-lead). The copy met the
+organization's storage limit, and waits for the owner to agree to put it on the plan with no limits.
+githost.ai stays on 38a7d79a2 until the record has moved. New main is tried on try.githost.ai first.
 
-**githost's code goes up on githost.ai next, then the record** (selfhost-lead's order). The queue fault
-sh-sysdog found is fixed on main (e6d754e5f) and being deployed: a full-size copy had filled its queue with
-13,453 messages, and a removed commit could still be read 6½ minutes later. The record follows one proof on
-the code repository: a commit forced away and removed is missing from a fresh clone.
+**A CI job can run for 20 minutes and outlive a deploy:** seen on try.githost.ai. Before, it was killed
+after five.
 
-**A CI job was killed after five minutes** on githost.ai. The fix is on main (dab6770f4, plat-pack), and isn't
-proven until sh-cfdeploy runs a 12-minute job there. One checkout longer than five minutes can still be cut
-off; that needs a new runner image.
+**githost's main has, since this afternoon** (none of it on githost.ai yet):
+- JavaScript and composite actions, pushes from shallow clones, and the closed holes by which a
+  writer limited to some folders could get CI to run with the repository's secrets (47f306ea3);
+- a container of its own for a job, with `sudo`, `services:`, `container:` and Docker actions. The runner's
+  side is in (9fd2cdab8); the repository's side isn't (plat-actors), so no job gets one yet;
+- a job's token that can't
+  change workflows or approve a run (a71c22283; its engine image goes out before the Worker);
+- a stop that holds on every token an agent has, inside githost or out (1abcf7eec). What it started, such as
+  auto-merge and CI runs, isn't stopped yet, and revoking or retiring an agent doesn't end its running session
+  (plat-retire, both next);
+- "tell me when this build finishes", which wakes a sleeping agent (f1cd4e615), and issue events for mods
+  (63a08cb97);
+- a deleted comment's words leaving the feed (3fa28bcb1), and keys an agent can use and never see, saved but
+  with no way to use them yet (keys-store);
+- the first push to an empty repository setting its default branch (65173db92), and the queue no longer piling
+  up copies of the same work (bcfc7cf12).
 
-**One repository's database only grows, and nothing warns us** (githost-docs, from the code). Cloudflare stops
-an object at 10 GB. plat-mainfix measures how fast one fills, adds the warning, then moves or deletes what
-the numbers call for.
+**The next large batch** is `wip/platform-lead/next-5b`. Its types pass, and its suites are running on GitHub.
+On the way in I fixed a fault from main: an agent with no budget could be woken by a stranger's act, with nothing
+to bound the cost, once it had reported any spend.
 
-**A clone carries commits no branch has.** Two cases, in `notebooks/design/clone-carries.md` (plat-pack):
-- *A push with some branches refused and others accepted* sent the refused commits to everyone who cloned. The
-  fix is being read (plat-pack/134).
-- *A commit forced away or deleted* is still in new clones, though the list of them is for writers only. It's
-  the next step, and needs an engine image.
+**githost can't say who gave someone access, or when** (plat-mainfix found it). That's being recorded first,
+as the first piece of an audit log: `notebooks/audit-log.md` has the shape, and product-head's
+`projects/product/issues/audit-log.md` says what it has to answer.
 
-**Removing a commit for good** has a design (`notebooks/design/remove-commit.md`, port-backup-auth): today old
-pull requests keep a forced-away secret, and nothing a person can do lets it go.
+**A repository's 10 GB is years away from pushes alone,** and about six months in the worst case, with CI on
+every push (`notebooks/mainfix.md`). The owner is at ease with that. Site administrators get a warning at each
+2 GB, and CI annotations expire with their logs (both reviewed, landing). Nothing more is planned.
 
-**Suites run on GitHub's machines now:** `node $CARGO_HOME/../away.ts` (tools/away.ts), each command on its
-own. About 20 run at once for all of us, so there's a line there too when everyone asks together. The web and
-system suites don't pass there yet (sys-battery). On this machine, each turn now gets its share of the cores.
+**Suites run on GitHub's machines:** `node $CARGO_HOME/../away.ts`, each command on its own. About 20 run at
+once for all of us, so stop a run you no longer need. When a failed job's log can't be downloaded, its
+annotations name the tests: `gh api repos/c9r/githost/check-runs/<job id>/annotations`.
 
-**The old gateway is leaving main** (plat-d1). `pnpm acceptance:serve` starts the new system now. Still on the old one:
-`test:api`, `test:ui` with its screenshots, and githostd's end-to-end test (back-budget, from the code), so
-a pass there may say nothing about what's deployed. **Prove things on
-`pnpm serve:system`.** Next the suites move, and `apps/gateway` goes.
+**The old gateway is leaving main** (plat-d1), after the batch. Until then `test:api`, `test:ui` and githostd's
+end-to-end test still run on it, so a pass there may say nothing about what's deployed. **Prove things on
+`pnpm serve:system`.**
 
 ## What comes next, in order
 
-1. **A workflow someone already has on GitHub runs with nothing in it changed** (plat-md: Node, `gh`,
-   any JavaScript or composite action, in a new runner image). It waits on one fix: an action's input
-   defaults could read secrets its step never gave it.
-2. **One job can't reach another's secrets** (plat-actors, with plat-md): a container and a narrow token
-   for each job, and only the secrets it names. It shares a design with agents' sessions in containers,
-   in `notebooks/what-runs.md`. It opens `sudo` and `services:` too.
-3. **`schedule` and `issues` in a workflow,** accepted today and never fired (plat-webhooks).
-4. **New engine image:** pushes from a shallow clone (plat-pack).
-5. **Queued work left waiting** in a quiet repository when a drain dies at the wrong moment
-   (plat-mainfix/51, passed; its last suite is running).
-6. **The next large deploy,** on `wip/platform-lead/next-5`. It waits for a deleted comment's words leaving the
-   feed (plat-d1) and plat-mainfix/50 to land under it.
+1. **An agent of the owner's doing real work in a container** (runner-cloud, runner-hosted, runner-reliable),
+   and whatever the record's move needs.
+2. **One job can't reach another's secrets** (plat-actors, with plat-md): `wip/plat-actors/jobs-apart`, written
+   and in its first tests. Left: moving the older CI tests, taking out the old way, one run of the real planner,
+   repository and runner together, and rev-authority's reading.
+3. **Our own suites as the first real project on try.githost.ai** (plat-md), with the cost per minute to
+   product-head. It needs 2 and a runner image with caches.
+4. **The record of who was given access** (plat-mainfix).
+5. **An agent's token that ends when the one it came from does,** with a warning before agents stop (plat-d1).
+6. **What a clone carries** (plat-pack): a refused branch's commits (134), commits no branch has (135), and with it
+   CI on a fork's pull request, which works today only by luck.
+7. **`schedule` and `issues` in a workflow** (plat-webhooks), right behind the batch.
+
+**Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
+selfhost-lead's, once the record has moved.
 
 **Started today, for people leading agents:**
 - **Stopping everyone under an agent, or all of one's own,** and later starting the same ones again
@@ -71,9 +81,10 @@ a pass there may say nothing about what's deployed. **Prove things on
   current status. Anyone with a role in a repository may message anyone else with one there, listed or not.
 
 **Live before strangers are invited:**
-- number 2, with a cap on CI across one account (per repository it's 20 runs at once), and number 4's holes;
-- a deleted or edited comment's words leaving the feed (plat-d1; in the large deploy);
-- issue search, the event feed and the Inbox keeping to what a token or grant may read: on main, not deployed;
+- number 2, with a cap on CI across one account (per repository it's 20 runs at once);
+- new keys for githost.ai;
+- what's on main and not deployed: deleted words leaving the feed, and issue search, the event
+  feed and the Inbox keeping to what a token or grant may read;
 - webhooks, outside images and OAuth clients' documents going out by the public internet. Without that they
   may reach other sites on the operator's own domain past Cloudflare's protection (plat-webhooks; read
   from the code and Cloudflare's docs, not tried).
@@ -81,8 +92,8 @@ a pass there may say nothing about what's deployed. **Prove things on
 **Missing for someone arriving from GitHub,** beyond CI, in rev-engine's order (the whole list is in
 `notebooks/review/engine.md`, "Where it stops because the first pass did"). Nobody decided on these; the
 first pass stopped.
-- Being built: branches and commits over REST (plat-fetch); changing a pull request's base, then bringing
-  one up to date with it (plat-gql).
+- Being built: branches and commits over REST (plat-fetch); changing a pull request's base (rev-git); a push
+  refused for storage saying so in words, and refusals a program can act on (plat-fetch).
 - Commenting on a line from MCP is on main (4ef8bcdff). Next for someone: moving a repository to another owner
   (plat-retire, a plan first).
 - Then, in product-head's order: LFS (plat-pack, a plan first), organization-wide secrets (in product-head's
@@ -92,7 +103,7 @@ first pass stopped.
   needs an Enterprise plan, so it's the owner's decision (`notebooks/ssh-remote.md`).
 
 **Being looked into:** a first push to a new repository refused with "missing object", seen twice with the
-same object (projects-ux saw it, plat-pack is reproducing it).
+same object. It didn't happen again on GitHub's machines (plat-pack), and the cause isn't known.
 
 **Promised in the docs and not done** (sys-battery, from test:web): retiring an agent doesn't hand back its
 assignments, review requests or open pull requests (plat-retire); "Fixes #3" in the same repository left nothing
