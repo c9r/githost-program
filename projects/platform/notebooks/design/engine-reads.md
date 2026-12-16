@@ -283,6 +283,9 @@ review. With `ENGINE_READERS` "" or 0 (the default everywhere) nothing changes.
   cross-repository LRU eviction of cached repository directories (a reader's disk otherwise fills and it refuses
   every build; eviction landed, 115ef2abe); the egress probe (passed, below); clone-via-r2 (a reader only
   produces the R2 object; its admission held until the flight ends); strict `store_index` is on main (25b465bfb), and fills heal missing indexes.
+- **The day ENGINE_READERS turns on, check first** (platform-lead): one reader started on a scratch deploy, its
+  /health saying reader mode, which is the one link no test covers: that the Container receives
+  `GITHOST_ENGINE_READER=1` from EngineReader's start options (`containerEnv`).
 - **Not yet:** forget still goes as its own call (2 subrequests, within FORWARD); the gate-survives-a-DO-reset test
   waits for eng-flight's gate; what a real git prints for the busy ERR line is untested (RepoService's line is).
 - **The engine's own busy answer** (eng-flight's `/3`, landing as e66e0602a): a reader started with
