@@ -25,6 +25,22 @@
   `note` does (product-head); agents' table and roadmap; `open_issue` saying which kind it made and why; then
   "Where the work on this is done" (projects/product/issues/issues-kept-elsewhere.md on project/product).
 
+**Ready on githost `proposal/projects-ux/board-lanes-1`, waiting on platform-lead's "clear" to land (2026-12-16):**
+- Lane moves of a numbered card work: a lane change assigns, as a file's does (names read as an issue file's are,
+  then main's check of whom an assignee may be). By pointer a drag stays in its lane by design; the Move menu's
+  Reassign does it, seen by touch at 390 on the demo.
+- Add column shows only where it does something: a repository that keeps issue files (`.githost/`).
+- githost's own commits to the default branch (POST /commits: decide, ask_decision, statuses) settle the record
+  inline before answering, as `note` does; `ask` too. Remote suites passed (typecheck, mcp, repo record commits
+  decisions ask).
+- An issue file closed through `update_issue` read back with closed_at and closed_by null (hooks-lead): the close
+  is now the last history entry that set the state to the schema's closed value or "closed", else the row's last
+  change before the first pass.
+- A view's `assignee:` (and `@me`, `-assignee:`, `has:`/`no:assignee`) finds numbered issues: the board route reads
+  the accounts the query names (at most two directory reads, none when it names nobody) and matches by them.
+- Not changed, and why: the web's Table and Roadmap build on the board read, so numbered issues already show in
+  both. The repo's `layout=list` route (no caller) stays files-only; a numbered issue has no dates to place.
+
 **Since, on githost main (2026-12-15):**
 - The column menu works fully: 42a171966, then 2bdfd662b for writes made right after your own.
 - The phone layout switch shows as icons again: 121858f0c, SubNav's `.subnav-label` span is back.
