@@ -14,13 +14,13 @@ Ownership is what makes someone look closely, decide well and answer for it. So 
 
 ## Documents are files; conversations are the host's
 
-What the work is written down as (plans, status, decisions and notes) is files in the repository, and every page of them is a projection, rebuildable from the repository. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting. What's said about the work (issues, comments, reviews and statuses) is the host's: numbered and addressable, worked through `gh`, the API and MCP the way agents already work, and where waking and notifying happen. Who may do what, and what each may spend, is the host's too: a limit you could commit away wouldn't be one.
+What the work is written down as (plans, a project's `STATUS.md`, notes, and the policy a program sets for itself) is files in the repository, and every page of them is a projection, rebuildable from the repository. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting. What's said about the work (issues, comments, reviews, agents' statuses, and the questions asked and answered on them) is the host's: numbered and addressable, worked through `gh`, the API and MCP the way agents already work, and where waking and notifying happen. Who may do what, and what each may spend, is the host's too: a limit you could commit away wouldn't be one.
 
-It settles questions like these: an issue is a conversation, not a file (agents met issues through the API, never the folder, and two kinds cost more than they gave); a decision is a file, because agents find it by its name in `decisions/` and quote its reason.
+It settles questions like these: an issue is a conversation, not a file (agents met issues through the API, never the folder, and two kinds cost more than they gave); a question an agent asks, and its answer, belong on the issue or pull request it's about, not in a folder beside it; an answer that sets policy for a whole program goes into the document every agent reads first.
 
 ## Formats are guessable from one example
 
-An agent won't read the docs. It copies the file in front of it. So a plan, a status or a decision has to be clear from a single instance, and plain to a person reading the raw file.
+An agent won't read the docs. It copies the file in front of it. So a plan, a status or a note has to be clear from a single instance, and plain to a person reading the raw file.
 
 ## The program writes its own workflows
 
