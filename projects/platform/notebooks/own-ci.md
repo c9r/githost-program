@@ -90,17 +90,32 @@ a removal's let-go) marks `unknown`. None of those is a removal of commits; the 
   0cf6a0d0f, 9875fc5a7) are still refused at 20:47, because their packs carry pre-deploy `unknown`
   marks (merged forward by repacks) and no scan has swapped since. The first swapped scan serves them
   all, and is the live proof that scans get their turn.
+- **A scan swapped live between 20:47 and 20:56:** all three were served at 20:56, 17–26 min after the
+  deploy (before it, none had swapped in 70+ min). Images run 276 shows the turn: its checkouts of
+  superseded bab5bf461 failed at 20:48 and passed at 20:51. Still served at 21:39 on the 21:34 deploy
+  of ed6b3454e (Workers and engine `src-0609b867…`, with collect-1/2 and the stored fill).
+- **Open, needs the owner:** whether a rewrite's swap completes on a busy repository. Its swap still
+  refuses on any moved root. githost/program moved 1 of 67 refs in a 90 s sample at 21:10. Whether it
+  converges depends on production's collect-again step time, which only the admin reclaim route shows.
+  lead's history rewrite of program rests on this (told platform-lead "unknown"; suggested the owner
+  read the route once after, or a ~10 min pause in pushes).
 
 **Deploy images (done):** images.yml now builds the backup image too (7d172d827). GitHub's images run
 49893726665 pushed `githost-engine:src-97a796d1c23cd30692354c17` and
 `githost-backup:src-368911aee3025bfa7a27bdc8`; sh-cfdeploy has been told. githost.ai's own images
 run 270 (of 24254482f, green) built and pushed every image, including the stored-fill engine
 `src-86cbf10860354e5a01bd10df` (20:38), which sh-cfdeploy deploys. Its checkouts came before main
-moved, so they don't yet show a superseded SHA checking out.
+moved, so they don't yet show a superseded SHA checking out. Runs 276 (from 20:51) and 286 did.
 
-**Next:** once readable-1 is live and a githost images run has checked out a superseded SHA, set GitHub's copy of images.yml to skip with
-`if: github.server_url != 'https://github.com'` and tell sh-cfdeploy (whether githost.ai has the
-registry secrets isn't checked yet). Then machine size, measured before anything is built for it.
+**GitHub's images.yml builds only by hand since main b1d89bee7** (job-level
+`if: github.server_url != 'https://github.com' || github.event_name == 'workflow_dispatch'`).
+githost.ai has the registry secrets and builds every image. Run 310's jobs ran under the job-level
+`if`, and it pushed engine `src-0609b867ea02a8ef14c1fbf4` for 0c33d4f2e, which sh-cfdeploy deployed.
+Images runs share one concurrency group per ref, so a pending run is replaced by each newer push that
+touches image paths. The first commit with a pushed engine is whichever run follows the one in
+progress, so a deploy takes that commit rather than chasing the tip.
+
+**Next:** machine size, measured before anything is built for it.
 A new GitHub comparison needs a GitHub token, which a githost.ai container doesn't have; run 86's
 stands.
 
