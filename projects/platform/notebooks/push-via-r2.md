@@ -114,6 +114,53 @@ The Container's egress makes the ranged GETs, one subrequest each, from its own 
 - The engine's index of a pack read from R2 runs at about the speed of today's index from the request, since R2's
   ranged GETs are fast inside Cloudflare. Not measured.
 
+## Built (2026-12-16, plat-git): githost `proposal/plat-git/push-r2`
+
+- **RepoService** (git-service.ts `received`, push-parts.ts):
+  - A pack goes straight to the engine when git declares 256 KiB or less (`MAX_DIRECT`). It's held in memory for a retry, per push and outside the pool, so 40 pushes at once hold 10 MiB at most.
+  - A larger pack, or one git sent chunked, is written to R2 at `packs/<key>` in 5 MiB parts drawn from the pool of 6.
+  - The engine is called up to 3 times, from the held bytes or from R2. A 4xx answer isn't retried.
+  - Both paths are held to the push's stall watch.
+- **Who owns the upload** (rev-eng's and plat-mainfix's finding, after a first version where the Worker owned it):
+  - The receive's `start` makes the upload, in RepoDomain, and records it on the receive row (packs migration 12). That adds no subrequest: the create call moves from the Worker into the DO.
+  - RepoService aborts the upload when a write fails.
+  - The receive's expiry aborts it when the client went away mid-pack. In that case the Worker invocation was cancelled before its own abort could run.
+  - The commit takes the row.
+  - docs/selfhost/deploy.md lists this upload among the owners.
+- **Engine:**
+  - `x-githost-stored` reads the pack from R2 and never uploads or deletes it. A stored pack's index failing fails the receive, and the retry writes the index again.
+  - `ReceiveTurn` lets one receive of a key run at a time, each from a clean start. So a retry answers as the cut call would have, in direct mode too.
+- **Commit:** a staged key is garbage ("not taken") unless the commit lists it, in the same transaction. A refusal's own reason is kept.
+- **Tests:**
+  - push-parts: the pool, an abort mid-part, a failed put, the cap, one part against several.
+  - git-receive: staged and listed; staged, refused and garbaged; a cut then a retry, large and small; an abandoned upload aborted at the receive's expiry.
+  - cargo: `a_stored_pack_is_received_from_r2_and_answers_the_same_when_asked_again`.
+- **The first real run caught a bug the fake engine couldn't:** the R2 key needs the `packs/` prefix.
+
+## Measured (2026-12-16, plat-git): main 8c56a7297 against the branch
+
+The run used `tools/push-r2-bench.ts` on serve:system, on this machine (4 CPUs, 12 GB, local R2 on disk). Each push is one commit of one incompressible file, 3 pushes per size. The crowd is 20 pushes of 50 MB at once to one repository, each to its own branch. Every push succeeded on both. Wall ms per push, p50 (max):
+
+| | main | push-r2 | change |
+|---|---|---|---|
+| 5 MB | 323 (387) | 348 (365) | +25 ms |
+| 50 MB | 2241 (2263) | 2608 (2655) | +367 ms, +16% |
+| 95 MB | 4054 (4569) | 4767 (4853) | +713 ms, +18% |
+| 20 × 50 MB at once: p50 / p99 / wall | 30282 / 31106 / 31237 | 32331 / 39367 / 39760 | +7% / +27% / +27% |
+
+These numbers are from the first version, where the Worker owned the upload. The owner change moves only the upload's create call, so the costs are the same. A re-run of single pushes after it gave 0.1 MB in 122 ms, 5 MB in 354 ms and 50 MB in 2493 ms.
+
+**Reading.**
+- The cost is the one the design named. On main, the engine indexes the pack while it arrives. On the branch, it starts only after the last part is in R2, and then reads the pack back: about 7 ms per MB here.
+- The crowd's tail comes from the pool. Its 6 buffers hold back 14 of the 20 pushes at a time, which is what the memory bound costs.
+- What it buys: once git has sent a push, a deploy's reset, a Container stop or a cut connection no longer loses it.
+- Not measured: production R2 is a network service, not a local disk, and the engine runs as a Container, not a local process. Both paths pay R2 there (main's push uploads during the check), so I expect the gap to stay about the size of the read back.
+- platform-lead accepted the cost. rev-eng: keep the pool at 6 until the live tail says otherwise.
+
+**Cheaper options, if needed later:**
+- Overlap the engine's index with the upload. R2 can't read an incomplete upload, so this needs a second stream from the Worker to the engine.
+- Raise the pool to 10 buffers (50 MiB).
+
 ## Not in scope
 
 Whole clones and other fetches through R2 are plat-pack's (cover-base, then built packs written to R2).
