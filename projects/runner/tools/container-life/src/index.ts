@@ -170,6 +170,11 @@ export default {
     const url = new URL(request.url);
     const [, name = "", what = ""] = url.pathname.split("/");
     if (name === "") return new Response(env.VERSION);
+    // Whether an address answers from Cloudflare, whatever this machine's resolver remembers.
+    if (name === "reach") {
+      const r = await fetch(url.searchParams.get("url") ?? "", { method: "POST", body: "{}" });
+      return new Response(`${String(r.status)} ${(await r.text()).slice(0, 200)}`);
+    }
     if (what === "") return Response.json(await env.Log.getByName(name).read());
     if (what === "away") {
       await env.Log.getByName(name).away(url.searchParams.get("on") === "1");
