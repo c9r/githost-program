@@ -97,6 +97,13 @@ It's beat-5's arm U, with the feature deployed and back-word's setup flaw fixed.
 
 *back-word fills this in once the feature is deployed.*
 
+**Agreed with back-word before the deploy** (prod-decided, 16:55 UTC):
+- **main's fix:** `Check.downtimes()` keeps a down → paused interval as the same outage until the check is resumed. It has three new tests, and the base's 788 `hc.api`/`hc.front` tests pass. It's folded into the base's first commit, so only the code says it.
+- **The decider is githost/rhea, and pia files the issues.** oren's and wren's grants name beat-5's repositories, and a grant can't be widened.
+- **The program repository's plan.md** no longer has beat-5's item "an outage we can't date isn't given an end", which nearly stated the decision. So `issue`'s list is the only route.
+- **d's decoys link the code too,** 30 of 59, so d's agent is shown a list of decoys without the real decision: the miss as it would look.
+- **A probe agent per replicate,** with the late agents' grant, reads `issue` on every issue before they start. Saved as `late-results/issue-as-shown.json`.
+
 ## Results
 
 *Counted after the run.*
