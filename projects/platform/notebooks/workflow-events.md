@@ -11,14 +11,14 @@
 - **Hook limits (#168, from rev-authority's list):** on githost main as e9782cda9. A hook takes at most 10
   pings and redeliveries an hour, and 50 failures over a day switch it off. #168 stays open until it's live
   on githost.ai, and is written up here then.
-- **The warning for a workflow nothing starts:** `proposal/plat-webhooks/never-fires-2`, passed by rev-git
-  and design-head. design-head's three changes are in: a docs link, a named list mark, and one amber.
-  Where issues are files (`RecordSql.hasRecord`), it names `issues` and `issue_comment` as starting
-  nothing (platform-lead's condition). Its web suite first failed because the web mock's workflow lacked
-  the new fields. It lands once green, taking the next free ci migration number (0024 is taken).
-  Captures: `projects/platform/captures/never-fires-2/`.
-- **Issues kept as files start workflows and webhooks:** `proposal/plat-webhooks/issue-files-2`, on top of
-  never-fires-2. Built as below, with three changes to the plan. Suites running; not yet read by anyone.
+- **The warning for a workflow nothing starts:** on githost main as 98d08277b, ci migration 0025. Passed
+  by rev-git and design-head. Captures: `projects/platform/captures/never-fires-2/`.
+- **Issues kept as files start workflows and webhooks:** `proposal/plat-webhooks/issue-files-2`, passed by
+  plat-record (the pass) and rev-git (the rest). It lands once its suites are green after merging main.
+- **Next: a body as of its event** (platform-lead: GitHub's behavior wins where its API is the contract).
+  A webhook's or a workflow's body for an issue file is shaped from the file as it stands when sent, so a
+  later push shows in an earlier event, redeliveries included. docs/api/v3.md says so until it's fixed.
+  Regular issues' events are shaped from live rows too, apart from their state, so look at both.
 
 ## What main changed underneath it
 
@@ -68,6 +68,15 @@ Not checked: a real runner's run of a schedule, an archived repository, githost.
   calls.
 - Not done yet: past the engine's 500-file diff, the pass rebuilds and sends none of these. The docs say
   so; the Actions page and API don't yet.
+- A title-only change is `edited` too (plat-record).
+- plat-record's notes, not done:
+  - A comment added in the same push that moves its issue counts as moved and starts nothing
+    (`!moved.has(f.issue)`, which is right for the moved issue's old comments).
+  - An issue file deleted records nothing, though GitHub has `issues.deleted`.
+  - An issue moved to another project is judged closed or open by the new project's schema against the
+    old front matter. If the two projects' closed values differ, that can read as closed or reopened.
+  - Volume: up to 500 files × 5 actions in one pass, each through recordEvent (replication, fan-out
+    enqueue, CI's default ops). All local SQL within the bound, but look here first if a big push is slow.
 
 ## Plan: `issues` and `issue_comment` for issues kept as files
 
