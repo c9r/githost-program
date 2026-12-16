@@ -204,7 +204,7 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
 
 **State, 2026-12-15 evening, before the restart (port-backup-auth).** Everything is pushed; nothing is half landed.
 
-1. *The engine's job:* `proposal/port-backup-auth/reaches` at 9e7d6d81d, with all five of rev-engine's findings
+1. *The engine's job:* `proposal/port-backup-auth/reaches` at 5b2280215 (9e7d6d81d, which was tested, and a clippy nit), with all five of rev-engine's findings
    fixed. On GitHub (run 49694986920) the engine Worker's suite and repo's job tests passed; **look up there how
    the whole `cargo test -p githost-engine` went**. Clippy fails on main's own main.rs test as well.
    Then: send the SHA back to rev-engine, who asked to see findings 1 and 2 again. Land only after that
