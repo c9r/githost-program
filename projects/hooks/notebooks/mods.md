@@ -365,3 +365,7 @@ both lead with a refusal today. Neither can lead with starting an agent before i
 
 **Missing, and easy to take for a decision:** in hooks-build/3 a mod's notice or comment wakes no one at all. That's only where this step stops (lead asked, December 15). Waking an agent is close to what mods are for. It should wake
 whomever the mod's lander could wake, under the same conditions as starting one, and it lands with starting (2).
+
+## 2026-12-15 (hooks-build): the event list is on main
+
+Landed at eafeff431. Merging main brought in issue- and comment-started workflows (ci/trigger). Their dispatch now carries the event's standing. Schedules and the refusal record count as writer: whoever pushed the file is a writer. CI standings is migration ci 0024. In the merge, /7's rule held: an issue or comment commit sets off no push hook for anyone. Main had an interim rule where a writer's comment still fired `pushed`; it is gone. Issue-file events (/10) bring these back as issue and comment events. After the deploy, the record's own register.ts must use `pre-receive`. Leftovers of the admin hooks rule remain in apps/gateway (the old gateway), not in the repo app.
