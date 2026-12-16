@@ -221,3 +221,23 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
 4. *Waiting on others:* sh-sysdog's full-size proof of a kept tip's removal (fault 1 is on main, 4991d7bab; fault
    2 is plat-pack's). When plat-pack's "not our ref" refusal lands, tighten `tests/system/kept-removed.test.ts`
    on git's 500.
+
+## The rest of "remove this commit", decided (port-backup-auth, 2026-12-16)
+
+State of `proposal/port-backup-auth/removal`: main has been merged in. holders.ts covers exactly what stays (reclaim's `STAYING_QUERIES`): made objects are in LETS_GO, with a test. A look whose report doesn't parse now ends the removal failed rather than leaving it looking.
+
+**The last step is reclaim's own.** Once nothing that stays reaches the commit, the removal asks for reclaim, and the rewrite deletes it.
+
+States, in order (`commit_removals.state`; the table's CHECK widens in 0008, since it hasn't landed):
+1. `looking` → `shown` (built). The look covers IN_THE_WAY only, with files. If anything holds it (`holding_total > 0`), the page names what does, and the administrator clears those and asks again. Nothing goes until that look is clear.
+2. `counting` (next). A second `reaches` job with the LETS_GO roots and `files: false`. `holding_total` is what confirming lets go of. The named oids are mapped back to kinds by SQL (kept tip seq, pull number, made object) for the page. → `ready`.
+3. `confirmed`, `POST …/confirm` (members:admin, recorded with who). It agrees to the rule ("let go of every closed pull, kept tip and made object that holds it"), not to a list. Then rounds, one `reaches` job each, over **all** of STAYING_QUERIES. For each named holder: if it's in IN_THE_WAY (a branch pushed since, a pull reopened), stop, as `stopped`, naming it. Otherwise let it go: delete the kept tip (recorded as a removal, as removeKept does); delete the made object; and for a done pull, clear its roots and its diff text (see below). Repeat until `holding_total == 0`. Then ask for reclaim → `removing`.
+4. `removing` → `gone`. Once reclaim's rewrite has swapped (`ReclaimOps` knows), a last `reaches` job with no roots and no files must answer `stored: false`. The look must have found it stored as a commit first (rev-engine's rule). Until plat-pack's serving fix (fault 2) is on main, the page says "gone from storage". While comments couldn't be checked, the result says "gone, except N comments we couldn't check".
+
+**Letting go of a done pull** needs PullsSql support that isn't written: null `head_oid`/`base_oid`/`merged_oid` for that pull, and mark its diff as removed so the page says so rather than erroring. Its `pulls_versions.prior` and `review_comments.diff_hunk` for that pull are cleared too, since they're copies of the diff. Not done yet: decide whether this is per pull or per comment.
+
+**Comments** (`review_comments.original_commit_oid`) not reached by anything: one more `reaches` job with those as roots tells which descend from the commit. Those comments' `diff_hunk` is cleared. `broken` ones are counted and offered.
+
+**Who may**: members:admin to ask, confirm and see the look (rev-authority's conditions in "Who may" above). The API route is `…/archived-refs/removals` (POST ask, GET state, POST `:id/confirm`), with web on the ref log's page.
+
+Cost: each round is one job of about 1.4 s on git/git, with a fixed number of rows each, so subrequests stay bounded per request.
