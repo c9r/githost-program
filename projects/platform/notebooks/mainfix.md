@@ -575,3 +575,36 @@ After those: the rest of audit-log.md's "Still to record", then the queue's orde
   retire, GET of a retired agent) are with platform-lead to place. lead put the R2 goal first.
 - plat-pack confirms that nothing on its branches (150 to 155) writes to R2 for a fetch or a read. The cover pack is an ordinary
   pack key, and a dropped cover goes to garbage (cover-ops.ts drop(), PacksSql.insertGarbage). The R2 goal holds once `86` lands.
+
+### 2026-12-16, evening: where plat-mainfix stands (for a fresh session)
+
+**Main is open.** platform-lead's landing order: keys' four, then plat-actors (unstarted-1), then mine,
+`79` → `84`, then plat-retire, plat-pack, plat-fetch. I've asked plat-actors to tell me when unstarted-1 is on main.
+After `84`, land `85` → `89` (join the queue after those named). Send platform-lead main's SHA after each landing.
+Land each with project/platform's current land.ts, rebased on main's tip, from a clone nothing else is using.
+Everything is pushed to githost as `proposal/plat-mainfix/<n>`:
+- `79`: queue and auto-merge judge an agent with the chain it armed them with (merge-queue migration 4).
+- `80`: the same for record/close and a push hook's comment-file (issues migration 14). projects-ux says land it as it is;
+  their piece 4 (issues into the database) removes its closing half for issue files.
+- `81`: githost/githost#8 and #11: a refused merge is 405 with `merge_blockers`; a reader may comment in a review; PATCH /user trims.
+- `82`: built on `79`. The queue's check timeout starts when its jobs get a runner ("Waiting for a runner").
+- `83`: #10: a required check reported by another source names its reporter (ci migration 30).
+- `84`: auth's transcript test gets a 30 s timeout.
+- `85`: #18: wildcard protection reads, the merge box's bypass, a code-owner hint that names owners.
+- `86`: R2 goal: deploy.md names each upload's owner and the bucket's lifecycle rules again; imports count what's left in R2.
+  With e9b2522f5 and 2f1329657 already on main, the R2 goal holds once `86` lands. plat-pack confirms its fetches write
+  nothing to R2.
+- `87`: #19: a retired agent keeps its page (GET /users/<owner>/<agent>), and retiring it again is the same 202
+  (auth `GET /agents/:name?retired=1`).
+- `88`: #19: `"@asker"`, the full `ref`, a REST review's `delegated_by`, and `decision_<action>` timeline events with the
+  chain as it stood. rev-auth passed its stranger part (apps/api/src/rest/strangers.ts).
+- `89`: #19: a review count's blocker carries the approvals it counted (`Blocker.counted`, ids with delegators), and REST
+  names them in the hint: "Counted so far: ana (delegated by lee)".
+
+**Still mine on #19, not started:**
+- a merged pull's review decision should become `taken_back` (apps/repo/src/decisions);
+- after the author of an approved merge decision pushes, auto-merge should clear when the new head shows (docs/api/decisions.md: "a new
+  commit … turns its auto-merge off and opens the decision again").
+
+I suggested to plat-apisuites that they retire the pull's `delegated_approvals` check, which only the old gateway had. If they want it, add it.
+**Budget:** about $165 of $450 left at this point.

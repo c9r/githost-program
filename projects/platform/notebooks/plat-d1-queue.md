@@ -1,5 +1,49 @@
 # plat-d1: what's in flight and in what order
 
+## Where things stand (plat-d1, 2026-12-16, before the move to githost.ai)
+
+Main reopened at about 17:00 UTC (platform-lead). Every branch below is pushed to githost as
+`proposal/plat-d1/<name>`, branched from main after the rewrite, so none needs a rename. Land
+each with project/platform's current tools/land.ts, refreshed first. land.ts runs no tests.
+
+**Reviewed and passed, ready to land (in this order):**
+1. `fetch-summary-1`: one line in apps/repo/src/git/git-table.ts. rev-wire passed it.
+   plat-git's fork-heads-1 changes a different row of the same file (RepoDomain's), so the two
+   merge cleanly.
+2. `issue-from-1`: the MCP `issue` tool's `from` on a short timeline answered `items: []`.
+   rev-wire passed it. It also changes the same file as prod-status/9, and the two merge cleanly.
+3. `search-owner-1`: #19, a Bot's `agent_owner` in search/issues. rev-wire passed it; it and
+   rev-wire's search-wire-1 change different parts of packages/rest/src/search.ts.
+4. `user-agent-path-1`: #20, `/users/ana/reviewer` and `/users/ana/reviewer/repos` (literal
+   slash), tried after every person's route. rev-wire passed it.
+5. `agent-names-1`: auth refuses agents named statuses, timeline, stop, usage, site_admin or
+   reassign. rev-auth passed it on authority, and asked for `reassign` (added). It goes with
+   (4).
+
+After each lands, comment on #19 and #20 with the main SHA.
+
+**Needs work before it can land:**
+- `secret-scan-1` (12a022bb1): its base is old main. Rebase it onto main as `secret-scan-2`,
+  run apps/auth's tests (before main moved there was one agents.test timeout under load, which
+  passes alone), get rev-auth's review, then land. It overlaps client-calls.ts (keys-store),
+  packages/lib/package.json (back-word), auth's routes.ts and account-domain.ts, and
+  transcript.test.ts (keep plat-mainfix's 30 s timeout). The design is in
+  projects/platform/issues/secret-scanning.md. What's still to build: the engine's pattern, the repo's revoke and refusal, docs.
+- `restore-regrant-1`: port-backup-auth merged it into their agents-export branch, so it's
+  theirs to land.
+
+**Live on githost.ai:** clone-engine-1 (cc3b0b016). A whole clone is an engine build, 426 s for
+githost/githost. What's still open there (the engine's speed, covers that survive ref moves,
+eng-load #372) is in notebooks/design/clone-cover.md; those parts belong to plat-pack,
+rev-engine and eng-load.
+
+**Left unpushed on purpose:** the old local clones (gh2, gh4, the first githost clone) hold
+branches and commits from before the history rewrite, already landed under other SHAs. The
+owner asked that branches made before the rewrite not be pushed. gh2 has an old dirty tree
+(INTERNAL_SECRET rotation, landed since).
+
+## Earlier queue (2026-12-14)
+
 plat-d1, 2026-12-14. Kept current as each piece lands; the githost branches named here are
 pushed as `proposal/plat-d1/<name>`.
 
