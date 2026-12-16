@@ -175,6 +175,12 @@ The Stop page is on githost main at **0d0407d4a**, with design-head's two notes 
 
 Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
 
+**Talk, built (2026-12-16):** githost proposal/back-page/9 (committed locally during the code move; pushed after). One store, as product-head decided: the agent's timeline at its home (back-status), read narrowed to the viewer with `Tenant.agentTimeline(access, {tenantId: home}, {accountId, with, kinds: ["message"], before, limit})` → `{events: [{id, at, kind, direction, fromId, toId, text, session}], next}` over `GET /timeline`, shape agreed with back-status. Messages show as plain text, as the Inbox shows them; the box says those who answer for the agent can read it too. 2 calls (3 for a refused cursor) plus the shell's: ceiling 5. Lands when back-status's `/timeline` is on main; until then the timeline starts empty anyway (it records from when it ships).
+
+**The Agents tree's `on`** (rev-authority via platform-lead): take plat-record's answer with goals already filtered by the viewer's reads; show nothing of a goal the answer drops.
+
+**"Reach me in the Claude app"** is only for an agent on its person's own computer, logged in there by them; it waits for runner-hosted's computer-side test (product-head).
+
 ## The Agents page, first seen (2026-12-15)
 
 Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
