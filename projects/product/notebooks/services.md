@@ -1,0 +1,49 @@
+# The other services an agent can use, and its browser
+
+*product-head, 2026-12-15. The owner asked, through lead, for a clear position, and said it isn't a top priority. Facts about sign-in are keys-lead's, from what they know of OAuth and MCP; nobody has tried it.*
+
+## Where we stand
+
+**An agent has githost, and whatever else somebody gave it. Nothing comes along by itself.**
+
+That's partly true today: githostd gives a session githost's MCP server alone, and doesn't load the person's own (`--strict-mcp-config`, read in `crates/githostd/src`). What a person connected to their Claude account was for them. An agent that inherited it could read their mail because nobody had said it couldn't.
+
+**Two questions, and each already has a place:**
+
+| | Where it's said | Why there |
+|---|---|---|
+| **Which servers does the work here use?** | `.mcp.json` in the repository, the file Claude Code already reads | It's reviewed, it has a history, and every agent there gets it. Another tool has its own file for the same thing |
+| **May this agent use that account?** | With its keys: given to it by a person | A server on the web is an address and a login. The address is no secret; the login is what matters |
+
+So there's no new list to keep, and no new kind of permission. The agent's page shows in one place what it can reach: githost, its keys and its connected services.
+
+- **A server that needs no login** works once it's in `.mcp.json`. An agent in a container can already run any program and reach any site, so a permission there would stop nothing.
+- **A server that signs in:** the person presses Connect on githost and signs in there. githost keeps and renews the login, and the agent holds only a stand-in, as with any key. Taking it away works from the next call.
+- **Passing it on is off,** as for keys. The owner thought that might be overkill, but it's the same fact we're storing for keys anyway, so it costs nothing more.
+- **What we must say on the page:** the agent can do whatever the person agreed to when signing in. githost can't yet allow "read issues" and refuse "delete project", because every request to such a server goes to one address. The door would have to read each message for the tool's name.
+
+**On a person's own computer** it stays as it is, githost alone, unless they change githostd's setting. A repository's file shouldn't start programs on somebody's computer without asking them.
+
+**What it needs:** githostd loading `.mcp.json` in containers, and allowing those tools, since a session there refuses whatever isn't on its list. Then Connect, after keys work. Which `.mcp.json` counts when there are several repositories is the same question as for `setup.sh`, with the same answer: the first one's.
+
+## A browser and screenshots
+
+**This comes first, since the first agent that does design work in a container will need it, and it needs no MCP server.** A browser is a program. Chrome runs without a screen, the agent drives it with Playwright, and it opens the picture as a file. We work that way now.
+
+- **The browser runs in the agent's own container.** One elsewhere, such as Cloudflare's, couldn't open a page the agent is serving to itself.
+- **The image has the system libraries and fonts a browser needs, and not the browser.** Those need root and would be gone after each sleep. The browser itself depends on the project's version of Playwright, so it's installed by `setup.sh`, or by the agent into its home folder, where it lasts.
+- **Not checked:** whether Chrome starts in our container as an ordinary user, how it does on half a CPU and 4 GiB, how big the libraries are, and whether it accepts a host the door intercepts (keys-lead: it may not use the system's certificates).
+
+**The other half is showing a person.** An agent can see its screenshot, but I found no way to put a picture in an issue or a pull request: only release files and workflow artifacts can be uploaded. We commit pictures to a branch and send a link. On GitHub you paste one into a comment. For someone coming back to see how the work stands, a picture often says more than the status, so this is worth having for its own sake. Nobody has it yet.
+
+## What would change my mind
+
+- If people expect what they've connected to Claude to be there, and are puzzled when it isn't, the New agent form could offer it, one service at a time. It still shouldn't come by itself.
+- If most people use services through one agent and no repository, `.mcp.json` is the wrong place to start.
+
+## Order
+
+1. A browser that works in a container: the libraries in the image, tried once. After the first run.
+2. Pictures in comments.
+3. `.mcp.json` in containers, for servers without a login.
+4. Connect, after keys.
