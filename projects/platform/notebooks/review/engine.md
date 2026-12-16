@@ -94,6 +94,13 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      lines off until (5) is measured. Later: base builds count in #372, and a garbage grace for a superseded
      base (not checked).
 
+   - **scheduled-backup (port-backup-auth, 50dc0ade7), Container and engine side, passed 2026-12-16** (rev-auth has
+     the credential side). Cron: 1 DO call. BackupEgress: at most 2 subrequests per request, streamed. The
+     Container gets standard-3, a 60 min idle timeout and a 6 h alarm. Finding sent: the whole instance is
+     exported to the 16 GB disk before upload, so disk grows with the instance. Upload per repository instead,
+     or refuse early. Noted: a single PUT per file is capped at about 5 GiB, and a repository's packs must be
+     downloaded within 15 minutes of its snapshot.
+
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
    likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
