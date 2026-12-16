@@ -274,3 +274,9 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .k-tk > li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .k-l > li:has(> .k-st) { flex-wrap: wrap; }
 .k-st { flex-basis: 100%; margin-left: 2.5rem; }
+/* Stopping: the question about the others comes after the stop, and under it. */
+.st-q { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border-muted); }
+.st-q .kl-w, .st-t .kl-w { margin-top: .5rem; }
+.st-t { display: grid; gap: 1.25rem; }
+.st-t .acts { margin: 0; }
+.st-h { margin: 0; font-size: var(--text-lg); font-weight: 500; }

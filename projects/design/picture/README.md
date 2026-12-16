@@ -167,6 +167,18 @@ The form asks once and sets both the agent's limits and its role on each reposit
 
 What has to be true first: an agent limited to its own branches can ask a question and comment (being built), or Propose is the wrong one to start from; a budget stops an agent wherever it runs; githost runs agents itself. Until then the last line has to say what starts it. Not drawn: several repositories with different choices, an organization's agent, changing one later.
 
+## Stopping an agent
+
+`pages/stop.html`. What Stop promises and the words for a computer that doesn't answer are product-head's ([page.md](../../product/notebooks/page.md), "What Stop says"; plat-retire's [stop-everyone.md](../../platform/notebooks/stop-everyone.md)).
+
+- **It stops on the press and doesn't ask.** People press Stop when something is going wrong, and a question costs them the seconds they wanted to save. It can be undone with Start it again. Today's page asks "Yes, stop it".
+- **The others come after, and under it.** "planner started 4 agents, and they're still working" is a question that needs thought, so it waits until planner is already stopping. Until a whole team can be stopped, the page says they're still working and links to each, with no button.
+- **One line says how far it's got,** and changes by itself: Asking ines-mac to stop, Stopping on ines-mac, Stopped at 4:10 PM, or ines-mac hasn't answered yet. "Stopped" only once githost knows.
+- **A team is grouped by what's holding it up,** not listed agent by agent: whose computer hasn't answered, and who works outside githost and so can't be stopped from here. Those who stopped are behind a press. No red: nothing here is the person's mistake, and the words already say what could still be spending.
+- **Stopping all of yours does ask,** with the number, because it reaches agents that aren't on the screen.
+
+"It can't change anything on githost" goes in only when all of it is true (product-head lists what has to be). Not tried: whether pressing Stop by accident is common enough to want a question after all. An accident costs the turn it was in.
+
 ## Starting a stopped agent again
 
 `pages/start-again.html`. product-head's rule ([secrets.md](../../product/secrets.md)): while an agent is stopped no key works, and when a person starts it again its keys are as they were.

@@ -48,6 +48,7 @@ const DAYS = [
   ["key-claude", "The Claude key"],
   ["transfer", "Giving away a repository"],
   ["remove-person", "Removing someone"],
+  ["stop", "Stopping"],
   ["start-again", "Starting again"],
   ["new-agent", "New agent"],
   ["new-agent-after", "After"],
@@ -491,6 +492,28 @@ page("remove-person", "Remove rhea from ines/maps", `
 <article class="kl"><div><p class="k-name"><a href="key.html">CLOUDFLARE_API_TOKEN</a></p><p class="plain">rhea let planner use this key. You saved it.</p><p class="meta kl-w">${face("ines/planner")}</p></div><p><a class="btn" href="key.html">Open</a></p></article>
 </div></section>
 <section><p class="acts"><button class="btn primary">Remove rhea</button><button class="btn">Cancel</button></p></section>`);
+
+/* ---- Stopping an agent: it happens on the press, then the page says how far it has got. */
+const faces = (...ls: string[]) => `<p class="meta kl-w">${ls.map((l) => face(`ines/${l}`)).join("")}</p>`;
+const ended = (who: string, line: string, under: string, more = "") =>
+  `<article class="sheet lead st">${says(`ines/${who}`, `<p>${line}</p>`, under, "big")}${more}</article>`;
+page("stop", "Stopping planner", `
+<header class="top"><h1>Stopping planner</h1><p class="lede">You pressed Stop, and that was enough. Nothing asks if you’re sure, because you can start it again.</p></header>
+<section><h2>Just after</h2>
+${ended("planner", "Stopping on ines-mac.", '<p class="plain na-p">It can’t change anything on githost now. What it hadn’t pushed is being saved.</p>', `<div class="st-q"><p class="plain">planner started 4 agents, and they’re still working.</p>${faces("builder-4", "builder-5", "builder-7", "builder-9")}<p class="acts"><button class="btn primary">Stop them too</button><button class="btn">Let them work</button></p></div>`)}</section>
+<section><h2>When it has stopped</h2>
+${ended("planner", "Stopped at 4:10 PM.", '<p class="plain na-p">What it hadn’t pushed is saved. <a href="#">See what it saved</a></p><p class="acts"><a class="btn" href="start-again.html">Start it again</a></p>')}</section>
+<section><h2>When its computer doesn’t answer</h2><p class="cap">After two minutes. It changes by itself as soon as the computer is back.</p>
+${ended("planner", "ines-mac hasn’t answered yet.", '<p class="plain na-p">planner can’t change anything on githost. It may still be running on ines-mac, and spending, until that computer is back. Then it stops.</p><p class="meta">ines-mac was last heard from at 3:52 PM.</p>')}</section>
+<section><h2>Everyone it started</h2><p class="cap">By computer, with whoever hasn’t stopped first.</p><article class="sheet lead st-t">
+<p class="st-h">9 stopped, 5 not yet</p>
+<div><p class="rest-t">ines-mac hasn’t answered yet.</p><p class="rest-s">These may still be running there, and spending. They can’t change anything on githost.</p>${faces("builder-4", "builder-5", "builder-7")}</div>
+<div><p class="rest-t">2 work outside githost.</p><p class="rest-s">githost didn’t start them, so it can’t stop them. They can’t change anything on githost.</p>${faces("scout", "auditor")}</div>
+<details class="k-d"><summary>The 9 that stopped</summary>${faces("planner", "builder-9", "builder-10", "builder-11", "builder-12", "builder-13", "builder-14", "builder-15", "builder-16")}</details>
+<p class="acts"><a class="btn" href="start-again.html">Start them again</a></p></article></section>
+<section><h2>All of yours</h2><p class="cap">At the foot of the Agents page. This one does ask, because it reaches agents you aren’t looking at.</p><div class="sheet lead">
+<p class="plain">Stop all 14 of your agents? They keep their work, and you can start the same ones again together.</p>
+<p class="acts"><button class="btn primary">Stop all 14</button><button class="btn">Cancel</button></p></div></section>`);
 
 /* ---- Starting a stopped agent again: the keys it gets back are on the page before the button. */
 const again = (name: string, what: string, from: string, who: readonly string[] = []) =>
