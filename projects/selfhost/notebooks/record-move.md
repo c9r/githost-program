@@ -85,8 +85,8 @@ sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harne
 Fill in:
 - `AGENTS`: the run's agents folder.
 - `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
-- `T`: the full program commit of these tools. **Not named yet:** it's named here once everything below is rehearsed on the commit the move runs on. Runs so far: d4a9dfce9 (see "Enrollment with a token made on the page"), e07d8be0c, and 6fa2a3b18, the commit named for githost.ai's deploy.
-- `DEPLOY`: the githost main commit githost.ai runs.
+- `T`: the full program commit of these tools: **ff0e7ef9d** (sh-sysdog, 2026-12-15). Rehearsed on githost d4a9dfce9, e07d8be0c and 6fa2a3b18, all but two parts: enrollment with `ENROLL_TOKEN_FILE`, whose refusals were tried but which hadn't made an agent when this was named, and a clean pass of record-loop.
+- `DEPLOY`: the githost main commit githost.ai runs: 38a7d79a2 (2026-12-15).
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
 - `COPY`: the platform's repos/program.git.
@@ -100,12 +100,8 @@ Before you start, the following must hold. This part is sh-cfdeploy's and the ow
   made on the page". agent-programs keeps it as `ENROLL_TOKEN=…` in a file of its own (mode 600) that no
   agent can read: not in `~/.config/githost`, which every agent can, and the tool refuses one there. The harness enrolls every new agent at its start, so this token stays on disk for as long
   as the program runs, and it can do that and little else.
-- **Replaced tips are closed on githost.ai, and early expiry has been seen to work** (selfhost-lead).
-  Neither repository is seeded before that: see "What githost keeps of a rewritten or deleted ref".
 - `githost-ai-sync.ts setup` has run, and the first `pass program` from the dogfood's master is done.
   That first pass is the long one: 702 s locally.
-- agent-programs has run the new loop (githost.ai to `COPY`) against a small public scratch
-  repository on githost.ai and into a scratch copy, its hold included: see "The loop's hold".
 - `COPY` holds the same branches and tags as the dogfood, or every difference is understood. Step 13
   compares them in the middle of the stop, and a harmless difference would send us back:
   `git ls-remote http://127.0.0.1:7800/githost/program.git 'refs/heads/*' 'refs/tags/*' > $LISTS/before-dogfood; git ls-remote $COPY 'refs/heads/*' 'refs/tags/*' > $LISTS/before-copy; diff $LISTS/before-dogfood $LISTS/before-copy`
@@ -136,7 +132,7 @@ The stop:
     - git: the include of `.githost/gitconfig`, unchanged in shape;
     - MCP: `{"mcpServers": {"githost": {"type": "http", "url": "<GITHOST_MCP_URL>", "headers": {"Authorization": "Bearer <token>"}}}}`;
     - the sandbox's network allowlist: githost.ai, api.githost.ai and mcp.githost.ai, in place of 127.0.0.1:7800.
-12. Make the switch: the harness's marker that says the record lives on githost.ai (agent-programs' script; its name goes here). From then on the old push from `COPY` to githost.ai can't run. **Until then, push nothing to the record on githost.ai**: the old push would overwrite it. Then start the new loop, which follows githost.ai into `COPY`. The harness stays stopped.
+12. Make the switch: the harness's marker that says the record lives on githost.ai (agent-programs' `move.sh`). From then on the old push from `COPY` to githost.ai can't run. **Until then, push nothing to the record on githost.ai**: the old push would overwrite it. Then start the new loop, which follows githost.ai into `COPY`. The harness stays stopped.
 13. Compare again, now that nothing else writes there. The old push reads `COPY`, up to a minute behind the dogfood, so it could have put old tips back after step 6.
     - `git ls-remote https://githost.ai/githost/program.git 'refs/heads/*' 'refs/tags/*' > $LISTS/githost-2 && diff $LISTS/dogfood $LISTS/githost-2`
     - After the loop's first pass (within a minute): `git ls-remote $COPY 'refs/heads/*' 'refs/tags/*' > $LISTS/copy && diff $LISTS/dogfood $LISTS/copy`
@@ -146,7 +142,7 @@ The stop:
 16. `node $TOOLS/record-move/record-check.ts $AGENTS/lead <a temp folder> --push`. All 8 lines should read `ok`.
     - Then send one enrolled agent a message and assign it an issue on githost/program. Each should arrive once in its session; tell plat-git. The rehearsal runs no real Claude Code session, so this is the first check of that.
 
-**The way back,** until step 17: stop the agents; stop the new loop, and only then remove the switch, or the loop copies githost.ai over what agents write to the dogfood (agent-programs is putting both directions in one script; its name goes here). Then `record-swap.ts $AGENTS --back`, the plugin folders back, the remotes and the harness's addresses back to 7800, `sh $DOGFOOD/tools/dogfood.sh service start`, and restart. After step 15, anything written to githost.ai would need carrying back.
+**The way back,** until step 17: stop the agents; stop the new loop, and only then remove the switch, or the loop copies githost.ai over what agents write to the dogfood (agent-programs' `move.sh back` does both, in that order). Then `record-swap.ts $AGENTS --back`, the plugin folders back, the remotes and the harness's addresses back to 7800, `sh $DOGFOOD/tools/dogfood.sh service start`, and restart. After step 15, anything written to githost.ai would need carrying back.
 
 **If the loop stops and says many branches vanished:** someone checks that the deletions were meant, then lead asks agent-programs to run `touch ~/.agent-programs/githost/githost.ai/allow-many`. It allows one pass. Deleted tips are kept as always.
 
