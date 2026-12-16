@@ -1300,3 +1300,10 @@ Passed, with one must before deploying: **no R2 lifecycle rule covers `flights/`
   - The R2 lifecycle rule on `flights/` (1 day) is in selfhost-system.ts.
   - The count's progress on the follow stream: the thread-local COUNTING is set by a guard in `fly` and cleared on drop, unwind included, so no build inherits another's counter. Non-flight builds get `Discard`.
   - settle: it now drops only flights idle no later than its own. It runs under the map lock, so one of two survives. The residual case is equal Instants. Nit: return early when the flight was already dropped.
+- **push-mixed landed; githost main is green at 3e0c928b0** (2026-12-16). It carries:
+  - the byte-for-byte tests on 6 MiB of patterned data, with a chunked fallback;
+  - the doc comments back on their own functions;
+  - repo routes under a hard cap of 100, each route's fixed count stated;
+  - RepoDomain's alarm budget at 35, its costliest message being pushhooks/comment-file. I checked it: fixed, nothing growing.
+
+  clone-follow and then follow-bound go into land.ts next.
