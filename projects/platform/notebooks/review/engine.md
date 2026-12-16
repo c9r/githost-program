@@ -154,6 +154,25 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      bucket rule; deploy.md's rule that every upload has an owner doesn't hold. Fix: record the upload id
      on the receive, and `expireReceive` aborts it. Measured: +16-18% on 50-95 MB; p99 of 20 at once 31 → 39 s.
    - **stored-fill landed on main at 24254482f**, with fork adopt's verify added.
+   - **evict (eng-load), passed; landed on main at 115ef2abe:** before a fill, while free disk is under a target
+     (a fifth of the disk), LRU repository directories leave the cache. It skips a live `Using`, a running
+     job, `rewrites/` and the repository being filled, under the `in_use` lock. Everything it drops is derived.
+     Readers' disk precondition met.
+   - **eng-flight/2 (9e9f1fae6), passed:** one 120 s deadline per fill covers the key's lock and the
+     fallback's gate. Asked for: a `wait_timeout` on `fill_stream`, and a write-progress deadline so an
+     admitted build whose response isn't read drops its permit. Tonight's stalls on program ran on the old
+     engine (cee5a0e25).
+   - **Gate weight is too low (eng-load's bench):** a clone peaks at about 2 KB per object above the 100 MiB
+     base, 5x flight.rs's 400 B, so admission is about 5x too generous. Asked eng-flight and plat-d1 to use
+     the measured figure. Ranged upload-pack shelved (27.6 s first byte vs 1.2 s with the parallel fill).
+   - **Deploy cuts, round 2 (runner-cloud's proof):** a Workers-only deploy cut every clone the engine was
+     building at the DO changeover, while a 50 MB push survived. platform-lead: clone bytes never flow
+     through a DO; the engine writes to R2 as it builds, and the Worker streams from R2. plat-git designs it,
+     eng-flight builds the engine half. Points I sent first: waiting for parts that aren't written yet must
+     use a bounded number of subrequests; a fixed part count; I3 on flight keys; a length check on each part
+     and the trailer; garbage decided on purpose.
+   - **91, rev-wire:** `lazy` can stay unsigned only if fix 1 (misses are errors) lands with it, since a wrong
+     answer is cached (blame cache, `cachedRead`).
    - **stored-fill fixes (eng-load, 23a9b3f5c), passed:** content-range checked at both ends. Packs filled by
      ranges are marked `.unverified` until `verify_filled` reads them through: repack's merge, rewrite `run` and
      `collect`, and cover do this before writing. Heal on fill stores the index it built (own keys only,
