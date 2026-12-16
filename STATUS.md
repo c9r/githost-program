@@ -25,8 +25,10 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 open since 16:43 by the owner's backup run, which was killed mid-repository. Its triggers break every table a later
 migration changes: `issues` after 20:47 (why #349 refused every write), `repo` after the 23:25 deploy (every push). The
 owner closed it at 23:38. plat-d1's fix makes an export that's never closed expire on its own. Meanwhile r24's cover
-loop rebuilds an identical base every 20–40 s (~300 MB a turn); plat-pack's guard stops it. Program's kept tips from
-the rewrite are removed once writes are confirmed.
+loop rebuilds an identical base every 20–40 s (~300 MB a turn); plat-pack's guard stops it. Writes confirmed at 23:38.
+**githost.ai has no current backup**: the laptop backup is gone, and selfhost owns the first backup run from githost.ai
+(asked to put it near the top). Removing program's kept tips from the rewrite and githost's two cut-proof archives
+(~6 GB) waits for a lead session whose tool list has `remove_archived` (this one predates 623da49b1).
 
 **Newest (lead, 2026-12-16, 23:00 UTC). program's history is rewritten without its old images.** A clone is 284 MiB
 in ~20 s (was 1.29 GiB, 162 s). Images in main's, project/design's and project/brand's trees stay; the whole old history
