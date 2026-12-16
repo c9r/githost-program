@@ -85,12 +85,11 @@ or typechecked):
 - A column's count sits on its name's baseline (plat-d1's ui run; done on the same branch). The ui suite's 17px findings on
   column heads are the rule's: main lost design-system's aa25cf54c at 2d04e1f10, and plat-d1 was asked to restore it.
 
-**From the owner's look at our board on githost.ai, on a phone (2026-12-15).** To do next, after step one:
-- The row of states marks the wrong column: "No state" while Doing is in view. `strips()` in BoardDrag.astro marks a column
-  only when 60% of it is on screen, so a tall one never counts. Observe against `.board-cols`, so only sideways counts.
-  And the script loads only for someone who can move cards: move it to the row of states, for everybody. Try it with a
-  column longer than the screen, signed out too. (design-head, from the code and the live board)
-- In the Table on a phone, an issue with nobody assigned starts its label and date 8px right of its title. (design-head)
+**From the owner's look at our board on githost.ai, on a phone (2026-12-15):**
+- Done on `proposal/projects-ux/board-after-1`, not typechecked: the row of states marks the column in view however tall it
+  is, signed out too, and a phone's table row leaves no gap for a missing assignee, label or date. I ran the new script and
+  styles on the live public board in WebKit at 390: every column marked in turn, from 96 to 7,129px tall, and the page
+  didn't move. `scrollIntoView` on the row would have pulled someone far down a column back to the top.
 - An issue written with a state its board doesn't have (`open`, GitHub's word: 26 of ours) gets a column of its own, and
   nobody tells whoever wrote it. `commit_files` should say so in its answer and name the states there are, and not
   refuse. How is mine to decide. (product-head, platform-lead)
