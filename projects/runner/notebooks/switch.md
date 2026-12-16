@@ -112,6 +112,9 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    plat-d1's clone-engine-1 (f66346375) sends a whole clone with no cover to the engine rather than breaking the stream. Deploy both,
    then wake agents three at a time (sh-cfdeploy). Next: resumable saves that sweep leaked pieces (runner-box); whole-clone builds
    inside the engine's bound and single-flight (eng-load); covers that survive pushes (plat-pack).
+   **Live on cc3b0b016** (sh-cfdeploy): a fresh whole clone of githost through the engine took 426 s, complete and under the 600 s bound.
+   Wakes go three at a time (brand-lead, hooks-work, then failed-restore sleepers), and runner-box measures rb-ai2's wake after. Making
+   the engine's whole-clone build faster is with platform-lead (lead's ask).
    runner-hosted makes a limit a timed wait (the agent sleeps until the reset, then carries on) and has a failed or stopped agent
    reach its supervisor; runner-reliable makes githostd report a limit as passing, not failed. design moves (web image, main 27e955a08) once
    it's deployed.
