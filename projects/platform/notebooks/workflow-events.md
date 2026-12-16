@@ -56,7 +56,12 @@ back (record-ops.ts `tellsOf`). Webhooks and workflows want the same thing in Gi
   assignees, 0 to 2 subrequests, in the fan-out's queue message, not the pass.
 - **Workflows:** `defaultEventOf` reads the same list. One dispatch per action a workflow listens for.
 - **Bounds:** at most 5 actions per file (opened, closed and reopened first), so a fan-out stays within its
-  100 sends (20 hooks × 5). At most 100 files a pass make GitHub events when nobody is told; a bulk push past
-  that says so in the docs, not on each issue.
+  100 sends (20 hooks × 5). No cap of files of my own: every file in the pass's diff gets its events.
+- **What a pass can't see, said plainly** (platform-lead: nothing dropped in silence). The engine's diff
+  lists at most 500 issue files (crates/engine/src/record/issues.rs MAX_FILES). Past that the pass
+  rebuilds the index instead, and a rebuild tells nobody, notifications included. Then the pass keeps the
+  commits it couldn't compare (from, to), and the Actions page and the workflow's API answer say that
+  issue changes between them started nothing. Several pushes between two passes are one diff, so a file
+  opened and closed in between is only closed, as its notifications already are.
 - **What it isn't:** a file on a project branch isn't on the default branch. GitHub's `issues` runs the
   default branch's workflows whatever the issue, so these do too.
