@@ -13,8 +13,9 @@ the seed, once replaced tips are closed to people who can't write; the record's 
 **What our pages explain as if it were decided, and wasn't.** docs/selfhost read through for this, not
 tested. When the pages are rewritten, each is written down as missing until it's built.
 
-1. **There is no backup on the new system.** backup.md describes the old one's. First after the move,
-   since the dogfood can't retire without it.
+1. **No whole instance has been restored on the new system.** It has export and restore routes, with
+   tests (apps/api, apps/repo; githost-docs found them), so the pieces exist and the whole is unproven.
+   Try it on the second githost. The dogfood can't retire without it.
 2. **An export restores only on the version that wrote it.** That's where the first pass stopped. A
    backup is for the day something went wrong, and by then the instance has usually been upgraded.
 3. **A restore lets nobody back in by themselves except through a provider,** and every agent needs a

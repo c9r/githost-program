@@ -9,7 +9,7 @@ the sandbox. These tools are in `projects/selfhost/tools/record-move/`, with `gi
 
 - **record-enroll.ts AGENTS_DIR --all [--into .githost.next]** makes each live agent (a folder holding
   a program clone) an agent of org githost, login `githost/<name>`. The credential is `ENROLL_TOKEN`
-  in `githost.ai-enroll.env`: the owner's fine-grained token, limited to the record, with the org
+  in the file `ENROLL_TOKEN_FILE` names, with no default: the owner's fine-grained token, limited to the record, with the org
   permission "Agents: write". Each agent gets a grant on the record alone (contents, issues and
   pull_requests write; checks, actions and metadata read) and a role there: `lead` and `*-lead`
   maintain, everyone else write. It writes the
@@ -90,14 +90,15 @@ Fill in:
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
 - `COPY`: the platform's repos/program.git.
+- `ENROLL`: the full path of the file holding the enrollment token, where only agent-programs can read it.
 - `LISTS`: a folder for the ref lists, such as `$TOOLS/lists`.
 
 Before you start, the following must hold. This part is sh-cfdeploy's and the owner's.
 - githost.ai serves the system at `DEPLOY`.
 - The owner has claimed it.
 - The owner has made the enrollment token on the site, with the choices under "Enrollment with a token
-  made on the page", and saved it as `ENROLL_TOKEN=…` in `~/.config/githost/secrets/githost.ai-enroll.env`
-  (mode 600). The harness enrolls every new agent at its start, so this token stays on disk for as long
+  made on the page". agent-programs keeps it as `ENROLL_TOKEN=…` in a file of its own (mode 600) that no
+  agent can read: not in `~/.config/githost`, which every agent can, and the tool refuses one there. The harness enrolls every new agent at its start, so this token stays on disk for as long
   as the program runs, and it can do that and little else.
 - **Replaced tips are closed on githost.ai, and early expiry has been seen to work** (selfhost-lead).
   Neither repository is seeded before that: see "What githost keeps of a rewritten or deleted ref".
@@ -116,7 +117,7 @@ Before you start, the following must hold. This part is sh-cfdeploy's and the ow
 While agents still run:
 
 1. `mkdir -p -m 700 $TOOLS && git -C <program repo> archive $T projects/selfhost/tools/dogfood-lib.ts projects/selfhost/tools/githost-ai-sync.ts projects/selfhost/tools/record-move | tar -x -C $TOOLS --strip-components=3`
-2. `node $TOOLS/record-move/record-enroll.ts $AGENTS --all --into .githost.next`. This enrolls every agent without touching its live `.githost`. It is safe to rerun.
+2. `ENROLL_TOKEN_FILE=$ENROLL node $TOOLS/record-move/record-enroll.ts $AGENTS --all --into .githost.next`. This enrolls every agent without touching its live `.githost`. It is safe to rerun.
 3. `mkdir -p $PLUGINS/githost.next && git -C <githost repo> archive $DEPLOY plugins/githost/.claude-plugin plugins/githost/hooks | tar -x -C $PLUGINS/githost.next --strip-components=2`
 
 The stop:
@@ -351,6 +352,55 @@ e07d8be0c, with a branch pushed, rewritten and deleted within a second:
 
 - `GET /api/v3/repos/:owner/:repo/archived-refs` listed both old tips, and git fetched one by its SHA. So
   what comes and goes between two passes of the loop isn't lost for 90 days.
-- **On a public repository, a signed-out visitor could do both.** So rewriting something out of the
-  record doesn't remove it there. The list is being closed to people who can't write
-  (port-backup-auth), and an administrator can expire kept tips early.
+- **On a public repository, a signed-out visitor could do both** on that commit. Since githost main
+  d4b677a66 only people who can write see the list. Anyone who knows the SHA can still fetch it.
+
+## Taking something out of the record for good, once it's on githost.ai (sh-sysdog, 2026-12-15)
+
+Rewriting the branch isn't enough: the old commit is kept for 90 days and served by SHA.
+
+1. Note the SHA of every commit that holds it, before rewriting. Then rewrite the branch and push it.
+2. Find what's kept: `GET https://api.githost.ai/api/v3/repos/githost/program/archived-refs?ref=refs/heads/<branch>`.
+3. Remove each one that still reaches it, by the list's `name`:
+   `DELETE https://api.githost.ai/api/v3/repos/githost/program/archived-refs?archive=<name>` (`?all=1` removes every
+   kept tip of the repository). It can't be undone.
+4. Then make sure, signed out. `https://githost.ai/githost/program/commit/<sha>` must not show it. A new
+   `git clone --bare https://githost.ai/githost/program.git` must not hold it: `git cat-file -e <sha>` in it
+   has to fail. Don't judge by `git fetch <sha>`: asked for a commit that's gone, it can wait forever instead
+   of failing (plat-pack has the fault). The removal answers at once, but the commit is
+   served until the packs are rewritten, so try again until it fails. How long that takes is under
+   "The queue that held the cleanup up".
+
+**Who:** it takes an admin of the repository, and every agent of ours, leads included, holds maintain at
+most. Use githost/mirror's credential, through selfhost-lead, who has sh-cfdeploy run it. The owner can do
+it too, and needn't be asked to.
+
+**What people miss:**
+- A commit stays if anything else still reaches it: another branch, a tag, another kept tip or a pull
+  request. Step 4 is how you find out.
+- `COPY` (repos/program.git) keeps its own copy under `refs/archive/` on this machine, never pruned, and so
+  does every agent's clone that fetched it. Those aren't public.
+- The ref log and Activity on githost.ai still show the removed SHA, until port-backup-auth's part two.
+- A secret that was public is known. Replace it first.
+
+## The queue that held the cleanup up (sh-sysdog, 2026-12-15)
+
+On a full-size copy of the record at githost 6fa2a3b18, a removed commit was still readable, signed out,
+after 388 s and 373 s. I first blamed a size threshold, then a once-a-day limit. Both were wrong.
+
+**Cause:** the repository's queue held 13,453 `ci/dispatch` messages, and the cleanup waited behind them.
+Every push that armed CI sooner left the message already waiting in the queue, and each of those queued
+another when it ran, so they never died out. Seeding the full history made one for nearly every push.
+
+**Fix:** githost `proposal/sh-sysdog/4`. Only the message that's due goes on, and arming puts its message in
+place of those waiting. A step that failed and is waiting to be tried again is left alone.
+
+**Measured on the same flooded copy:**
+
+| githost | The flood | The removed commit |
+|---|---|---|
+| 6fa2a3b18 | stays | still readable after 373 s and 388 s |
+| the fix, without clearing what waits (9e69958af) | 13,453 to 1 in about 6.5 minutes | rewritten away about 45 s after the request, once the flood had drained |
+
+The 45 s comes from the serve's own records, not from watching the commit go: the test hung on the fetch
+described above. The timed runs, with the whole fix and with port-backup-auth's priority for removals, are next.

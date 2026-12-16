@@ -5,7 +5,7 @@
 // failure here stops the move. Against a local rehearsal only (it refuses any other address, since
 // each attempt would do harm if it got through). It makes a private repository of the owner's with
 // OWNER_TOKEN, then tries each act as AGENT with its own token, over git, REST and MCP, and as the
-// enrollment token (ENROLL_TOKEN), and deletes the repository. It also reads AGENT's grant back.
+// enrollment token (in the file ENROLL_TOKEN_FILE names), and deletes the repository. It also reads AGENT's grant back.
 // Reads of public githost/githost have to answer as an anonymous visitor's do. Run it before
 // anything that revokes the enrollment token. Node built-ins only. sh-sysdog, 2026-12-15.
 import { spawnSync } from "node:child_process";
@@ -13,6 +13,7 @@ import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { errorMessage } from "../dogfood-lib.ts";
+import { enrollFile, enrollToken } from "./enroll-token.ts";
 import { mcpCall } from "./mcp.ts";
 
 const [baseArg, agentsDir, agent, workArg] = process.argv.slice(2);
@@ -30,7 +31,7 @@ const value = (file: string, key: string): string => {
   return v;
 };
 const owner = value("githost.ai-owner.env", "OWNER_TOKEN");
-const enroll = value("githost.ai-enroll.env", "ENROLL_TOKEN");
+const enroll = enrollToken(enrollFile(base));
 const folder = resolve(agentsDir, agent, ".githost");
 const mine = readFileSync(join(folder, "token"), "utf8").trim();
 const login = `githost/${agent}`;
