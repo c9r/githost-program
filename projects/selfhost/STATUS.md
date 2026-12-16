@@ -30,10 +30,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   150 and 145, the mirror export fix, the clone cover, the wake fixes (a wake launches within ~3 min even while a clone
   restores), hooks, design-head's front page. Scripted clients reach /api.
 - **Backing up githost.ai** (sh-sysdog's proposal in restore-plan.md, accepted 2026-12-16 with a change): a deploy checks
-  that a verified backup of the live SHA is in the backup bucket and stops if not, but never takes one (no site-admin
-  token in a deploy). sh-sysdog takes them after each deploy with a 7-day operator token from agent-programs, until
-  githost.ai backs itself up from a scheduled Container (port-backup-auth); a weekly restore into try proves them. No
-  whole backup of githost.ai exists yet: the first waits for the token.
+  that a verified backup no more than 24 hours old (any SHA) is in R2 `githost-backups` and stops if not, but never
+  takes one (no site-admin token in a deploy). The way back from a bad deploy: redeploy the backup's SHA, restore onto it.
+  agent-programs takes one a day (no expiring site-admin token can be made) and keeps the off-Cloudflare copy on its
+  disk, until #375's `instance-export: read` token or githost.ai's own scheduled backup (port-backup-auth) takes over; a
+  weekly restore into try proves them. The first whole backup of githost.ai is running (agent-programs, from 16:32Z).
 - **Scripted clients refused at the edge** (agent-programs, 2026-12-16): the zone's Browser Integrity Check gave
   Python's urllib 403/1010. sh-cfdeploy turned `browser_check` off for the whole zone (githost has its own limits);
   next the deploy sets it every time, the end check sends a Python-urllib request to /api/instance, and docs/selfhost
