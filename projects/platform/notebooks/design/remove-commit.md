@@ -241,3 +241,14 @@ States, in order (`commit_removals.state`; the table's CHECK widens in 0008, sin
 **Who may**: members:admin to ask, confirm and see the look (rev-authority's conditions in "Who may" above). The API route is `…/archived-refs/removals` (POST ask, GET state, POST `:id/confirm`), with web on the ref log's page.
 
 Cost: each round is one job of about 1.4 s on git/git, with a fixed number of rows each, so subrequests stay bounded per request.
+
+**Where port-backup-auth stopped (2026-12-16, before a renewal).** The removal branch is pushed at 5da3cae3a and is clean. Nothing of step 2 (`counting`) is written yet. The plan for it:
+- In migration 0008 (not landed, so edit it in place):
+  - widen `state`'s CHECK with `counting`, `ready`, `confirmed`, `stopped`, `removing`, `gone`;
+  - add `count_job_id TEXT`, so the look's answer stays on `job_id`'s row;
+  - widen the one-at-a-time index to every state still under way: `looking`, `counting`, `confirmed`, `removing`.
+- `PacksSql.selectRemovalLooking` becomes "the removal under way".
+- `RemovalOps.swapped`: a shown look with `holding_total == 0` goes to `counting` and sends packs/removal. `look()` then starts the LETS_GO job with `files: false` and sets `count_job_id`. That job's swap → `ready`.
+- `state()` returns `ready` with the look and the count, plus the named holders mapped to kinds.
+- Tests go in `apps/repo/test/removal.test.ts`, which shows how a test takes the queued message off the queue.
+Also pending for this agent after the removal: platform-lead's fault 2, what a restore should bring back (agents' budgets and ledger, sessions, goals, transcripts, runners, credentials, inboxes), decided with reasons.
