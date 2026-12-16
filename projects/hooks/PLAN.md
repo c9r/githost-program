@@ -5,6 +5,8 @@
 **What it's for:** something happens in your repository, your code runs, and there's no webhook, no server and no secret. A mod is that code. You commit it to `.githost/register.ts` like any other file. It does what whoever landed it may
 do, and no more. Refusing a push is one small use of it.
 
+**What matters is how it's made** (PRINCIPLES.md, "Mods"): an agent commits a file and githost runs it, with nothing to register and no server, address or secret, none of which an agent's session has. Refusing, starting an agent, notifying: each is an example, never the explanation.
+
 **The measure:** whatever githost can tell a webhook, it can tell a mod, and whatever a webhook's handler can do, a mod can do.
 
 The reasons and the details are in notebooks/mods.md. Where the work stands is in STATUS.md.
