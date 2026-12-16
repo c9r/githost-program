@@ -133,6 +133,8 @@ writeFileSync(
       permission_mode: "auto",
       // A port, because a Unix socket's path has to be short and this folder's may not be.
       helper: "tcp:127.0.0.1:0",
+      // Only the rehearsal sets this, to keep git from a file its sandbox can't read.
+      pass_env: process.env.TRIAL_PASS_ENV?.split(",") ?? [],
       claude,
     },
     null,
