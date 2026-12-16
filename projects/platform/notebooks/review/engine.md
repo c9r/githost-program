@@ -14,7 +14,7 @@ Nothing of mine is running or unpushed. The details of each are in its own secti
 
 **Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/pull-base-1 (dac8766c6)
 and empty-default-1; plat-pack/132; and plat-record's stack, in this order once platform-lead lifts the hold:
-team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (the last after its two fixes). Not all of them
+team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (all four at 3a81574d0). Not all of them
 need me again: check main for each, then write its SHA here.
 
 **Comes back to me:** port-backup-auth/reaches, findings 1 and 2, each with a test.
@@ -763,7 +763,9 @@ it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, p
 
 ## plat-record/mentions-left-out: a write says whom it didn't tell (rev-engine, 2026-12-15)
 
-Read at 880ac9b4e; 1 and 2 run with its own functions. Passes once both are fixed. Sent to plat-record; outcome: waiting.
+Read at 880ac9b4e; 1 and 2 run with its own functions. Outcome: both fixed. The four pieces are merged
+with main at 3a81574d0; I read that merge's own fixes too, and it passes. Waiting to land. Still open: submitting a
+pending review reports only its summary's names, so an 11th team in a draft comment is dropped without a word.
 Both are reviews: the notice counts each text by itself, and the limits hold across the whole review.
 
 1. **Through MCP, a review looks up 20 people in all,** since it joins its texts first: 15 in the summary and 10 others in
