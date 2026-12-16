@@ -1,6 +1,6 @@
 # Keys: where it stands
 
-*keys-lead, 2026-12-15, evening. The plan is product-head's: `projects/product/secrets.md` on project/product.*
+*keys-lead, updated 2026-12-16. The plan is product-head's: `projects/product/secrets.md` on project/product.*
 
 **Done when:** on githost.ai, a CI job with its workflow file unchanged and an agent's session each use a saved key for
 a real service, without the key ever being where their code runs, and whoever saved it can see who used it and take it
@@ -11,7 +11,7 @@ in the product as we find them. No switches or holds kept to guard against risks
 everywhere, and the lists below of what must hold "before switching on" or "before a real key" are work to do soon, not
 gates. lead dropped "no real key on githost.ai until one container per job", for agents and CI alike.
 
-**Keeping a key is on githost's main; using one isn't.** rev-authority passed both halves by reading.
+**Now (2026-12-16):** everything for agents and CI is on githost's main. The agent half of the goal is seen working with real keys on try.githost.ai (below). What's left for the goal is one CI run on try or run.githost.ai (keys-door). Beside the goal: publishing as githost's mirror to GitHub. The history of how we got here follows; the newest entries are in the bullets that say "Seen working", "Saving and giving keys by API" and "Which keys a CI job gets".
 
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
@@ -25,8 +25,6 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
 - **CI jobs:** keys-store's half on main (c7b904b70); keys-door's on main too (8edcb1652, after jobs-apart). The pump is on main too (keys-store/18, f3dc71588): a trusted run's job gets stand-ins for keys given to "Workflows in this repository" only; taking workflows away fails the next use; keys end at stop independently of the container. Left: the CI run on try (keys-door). As designed: the engine asks keys-store for the keys a dispatch may use, puts a stand-in in `secrets.X`
   for each name the workflow uses, and sends the job's calls through the same door. A workflow secret with the same name
   wins, and the job's log and the key's page say so. Each use checks the run is still live.
-- **Containers are off** wherever runner-hosted's `AGENT_CONTAINERS` switch (main, f54a7eee4) isn't `on`; turning it on
-  anywhere but run.githost.ai is rev-authority's to pass.
 - **Keeping a key** (keys-store): on main up to /7 (754ef1406): stopped and ended agents refused, the token rule, who made each
   token, the known services, the engine's list, up to 32 uses a call, shared questions with a 5-second limit, the record of
   every change, and one agent's keys across repositories. /8 is on main too (b63cbf832): one list of refused names, `GH_TOKEN`, plainer words. /9 too (20bf08e6f): an agent's keys
@@ -115,16 +113,19 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
 
 Next: [PLAN.md](PLAN.md).
 
-## Picking this up after the restart (2026-12-15, night)
+## Picking this up (2026-12-16)
 
-The record moves to https://githost.ai/githost/program; githost's code stays where it is. In order:
-1. Done: people who left an organization can't read its agents' activity any more (main, 1dfc29908). githost.ai has it from
-   its next deploy.
-2. Done: keys-store/7 is on main (754ef1406). /8 next.
-3. Done: the door's swap is on main (6494928e3). The registering branch is on main too (8eed808db); it starts
-   working when /8 lands.
-4. Done: the three key pages are on main (3a8ad0689). Next, ahead of the other pages: **giving a Claude key and starting a first agent, all on
-   the web** (found missing by githost-docs; it's how most people will begin, so it has to be easy). The server's half is
-   on main. It shows only where a githost can really run an agent in a container. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
-   has to be in before a real key is given; then starting a stopped agent, removing someone, and transfers.
-5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.
+The record is https://githost.ai/githost/program, branch project/keys; githost's code is https://githost.ai/githost/githost.
+Workers: keys-store (keeping keys: the keys object, its API, CI's pump), keys-door (using keys: the
+engine's door; runs the real-key tests), keys-web (the pages). In order:
+1. The CI run (keys-door): a saved Cloudflare key given to "Workflows in this repository", a workflow that reads like any
+   GitHub one, uses in the record linked to the run, workflows taken away mid-run, attempts to get it out from the job.
+   Then the goal holds; tell lead.
+2. keys-web: "Workflows in this repository" on the save and key pages (always unticked); the key page's take-away wording
+   (it says "No agent may use it yet" and gives the wrong reason after a take-away); GH_ENTERPRISE_TOKEN as the name for gh
+   against a githost.
+3. The GitHub mirror (switch.md's
+   publishing row on project/runner is keys-lead's).
+4. Moving keys to githost.ai containers (lead's aim for tonight; runner-cloud runs the order).
+5. Open, not urgent: batching a container's waiting requests into one call (before ~100 agents); ordering of `agent_keys`
+   past 8 repositories; CPU per use, unmeasured.
