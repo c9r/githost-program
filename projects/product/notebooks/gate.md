@@ -22,3 +22,10 @@ platform-lead's conditions: (1) own CI matches GitHub's on three mains; (2) a wa
 - **An admin bypass is invisible.** An admin merged past a failing required check, and nothing a person can read says so: the merge answer, /activity, events and the timeline all show an ordinary merge. The code writes a `bypass` audit entry, but nothing reads the audit log. Sent to platform-lead: condition 5 isn't met by a record nobody can read.
 
 **Still to do** (in githost/gate-scratch2, once runner-cloud makes it, and the queue fix): landings an hour, one flaky check, and the cap. The docs say 20 jobs at once per paying account, past which jobs wait `queued`. Whether queued time counts against `check_response_timeout_minutes` is the question: if it does, a busy org would see CI_TIMEOUT removals.
+
+## The cap (gate-scratch2, 14:5xZ)
+
+- **20 jobs at once for the githost org.** A 22-job fill got 16 places (other org CI held the rest), and the rest waited `queued`. Released at 14:55Z.
+- **A queue entry waiting for a place is timed out.** Entry #5 sat 3 minutes with its job `queued`, never started, and was removed with CI_TIMEOUT. Its run was cancelled, and it doesn't come back unless auto-merge put it there. So on a busy org the queue drops entries instead of waiting. **My call (product-head):** the timeout is for a check that hangs, so its clock starts when the job starts. A wait for capacity shows on the queue as "waiting for a runner" and drops nobody. Sent to platform-lead to place.
+- The agents' landing bug reproduces 4 of 4 on gate-scratch2 (14:44–14:48Z). Throughput and the flaky check wait for its fix (/79).
+- prod-gate's full list: githost/gate-scratch2, branch `record`, STATUS.md.
