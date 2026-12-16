@@ -204,11 +204,27 @@ What would settle the first three: the same spark with somebody answering (lead 
 - **What was asked is the row's heading, and the agent's newest words are under it.** On your own agents it's always there, and it takes the place of the "On ..." line at the bottom, so a row grows by about a line.
 - **That differs from product-head's proposal,** which shows the goal only when the two have come apart. Then githost has to decide when that is, and whatever it says about it ("You asked for ...") sounds like blame, because it appears only when something's off. A heading that's always there accuses nobody, and the person sees for herself. Both are guesses until somebody reads a real page of ten agents.
 - **One thing is said, because it's a fact:** the agent's words are older than the goal. "20 minutes ago, before you changed this", and the words before are kept until it answers.
+- **A long goal shows its first sentence, and opens the rest** (product-head: this program's own run from 60 to over 100 words). So the first sentence should say it alone, which is good advice for writing one.
 - **A goal is replaced and not finished.** No tick, no percentage, no state.
 - **A lead's goals for its agents look the same,** on the lead's page. She can read them and needn't.
 - **In an organization's list,** where most agents aren't yours, the agent's name leads, as now, and what it was asked is on its page.
 
 It needs a goal to be a sentence. On main today it's an issue with a message beside it (apps/web/src/lib/sessions.ts). An issue's title works as the heading until then.
+
+### Talk it through first
+
+`pages/talk.html` (design-head, 2026-12-15). The owner's idea: you type your idea on githost, and it sends you to a chat that's already briefed. The charter comes back. product-head and lead on what can work today. Nothing is built, and nobody has tried a link.
+
+- **Two ways on from one box.** "Talk it through first" is the orange one, because it's right for most people who type a sentence. "Start now" is for something already worked out.
+- **Copying always works, so it's first.** Opening Claude's app by a link is documented for the desktop app only (lead), so that button belongs on a computer and not on a phone. It copies too, because githost can't see whether anything opened.
+- **Any chat will do.** The brief is plain text with no githost in it, and can be read before it's taken anywhere.
+- **The charter is pasted back, or comes by itself when githost is connected.** The page is saved, because thinking takes longer than a visit.
+- **The brief starts with what bothers you about how it is now** (lead, from how githost itself began), and asks for one question at a time. back-decided's trial will write a better one.
+- **Beside a hard question, only a link to the question goes,** never its words (product-head): links end up in histories and in other products. A chat that isn't connected couldn't read it, so it isn't offered there.
+- **No templates and no fields.** The owner wondered about templates, and was plainest about not overstructuring it. lead would have a template shape the conversation and not the document. I'd go one further and leave out the choice: "something for my family" is in the sentence already, and the chat can ask accordingly. If the trial shows that different beginnings need different briefs, githost still needn't ask which.
+- **A few first sentences to look at,** under the box, for somebody who doesn't know what one may say (product-head). Nothing to pick, and as unlike each other as we can find. These three are made up, so "How others began" has to wait for real ones that people let us show. Until then it says "For example".
+- **The button says "Talk it through first"** and not "Ask your agent" (the owner's and product-head's words for it). On githost, "your agent" is planner or builder-7, and this goes to a chat somewhere else.
+- **No field for principles.** They come from a day that went wrong, so they join the charter when somebody puts something right and says why.
 
 ## A program a minute old
 
@@ -291,7 +307,7 @@ Build it in this order (product-head): first what to tell it, and Start; then it
 `pages/running-low.html`, from product-head's [issue](../../product/issues/budget-running-low.md).
 
 - **The agent's sentence leads,** because it says what the money is for. Then what's left, as a time on the clock and not a number of hours: the person is deciding whether it lasts the night.
-- **One amount, already filled in with what it asked for,** and the button says it. "Let it run out" is a fair answer, so it's a button too. "The 43 agents go on with what they have" stays only if back-budget says it's true.
+- **The amount starts empty, beside what the last day took** (product-head, back-budget). githost doesn't know how much the agent wants: it's asked to tell you in a message. When it has an amount, that can go in the box. "Let it run out" is a fair answer, so it's a button too. "The 43 agents it started have budgets of their own, and keep going" is there only when each has one (back-budget).
 - **"$12 of its own left",** since a lead's bar counts its whole team's money. "$310 of $900 spent" beside "$12 left" would look like a mistake.
 - **On the Agents page it's a line like those around it.** No color.
 

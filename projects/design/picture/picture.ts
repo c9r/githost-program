@@ -556,9 +556,9 @@ const lowRow = (line: string) => agentRow({ ...REST[0]!, says: "Moving our own r
 page("running-low", "Running low", `
 <header class="top"><h1>When a budget runs low</h1><p class="lede">You hear while there’s still time, and only when no agent can cover it.</p></header>
 <section><h2>What you hear</h2><p class="cap">Once, on your phone and in your inbox.</p><form class="sheet lead" id="add" onsubmit="return false">
-${says("ines/planner", "<p>About $20 more to finish moving the record. 43 agents are waiting on it.</p>", '<p class="plain na-p">planner has $12 of its own left. At today’s pace that’s gone by about 9 PM.</p>', "big")}
-<div class="k-f lo-a"><label>Add<span class="na-m"><input inputmode="decimal" value="20"></span></label></div>
-<p class="acts"><button class="btn primary">Add $20</button><button class="btn">Let it run out</button></p><p class="meta">If it runs out, planner stops with its work saved, and goes on when you add some. The 43 agents go on with what they have.</p></form></section>
+${says("ines/planner", "<p>Moving the record to the new storage. 31 of 40 repositories are across.</p>", '<p class="plain na-p">planner has $12 of its own left. At today’s pace that’s gone by about 9 PM.</p>', "big")}
+<div class="k-f lo-a"><label>Add<span class="na-m"><input inputmode="decimal"></span></label><p class="meta">The last day took $64.</p></div>
+<p class="acts"><button class="btn primary">Add</button><button class="btn">Let it run out</button></p><p class="meta">If it runs out, planner stops with its work saved, and goes on when you add some. The 43 agents it started have budgets of their own, and keep going.</p></form></section>
 <section><h2>On the Agents page</h2><p class="cap">One line, like the others around it.</p><div class="sheet rows">${lowRow("$12 of its own left, about 40 minutes.")}</div></section>`);
 
 /* ---- A token runs out, and an agent doesn't. product-head's agents-and-their-tokens-end.md. */
@@ -655,7 +655,37 @@ ${pair("Twenty streets by Friday, and leave out any we’re not sure of", "You, 
 <section><h2>When an agent is on something else</h2><p class="cap">Nothing marks it. Both are there to read, and the agent may be right.</p><div class="sheet gs">
 ${pair("Write down how we switch over to the new maps", "You, on Monday. <a href=\"#\">Change</a>", "ines/scout", "Making the busiest pages load before the morning. The switch is slow without it.", "10 minutes ago, on <a href=\"#\">Load the busiest pages early</a>")}
 </div></section>
+<section><h2>When what you asked for is long</h2><p class="cap">The first sentence is the heading. The rest opens under it, as you wrote it.</p><div class="sheet gs">
+${[["", "closed"], [" open", "open"]].map(([o]) => `<article class="gs-p"><h3 class="gs-g">Anyone who lives in Lisbon can find what their street was called before, on a phone, standing in it.</h3><details class="gs-m"${o}><summary>The rest</summary><p>It should be quick enough to use while walking, and it should say where each name comes from, so that nobody has to take our word for it. Start with Baixa and Alfama, where the names changed most, and show me those before going further. I’d rather have fewer streets that are right than all of them. Leave out anything that needs an account.</p></details><p class="meta">You, on Monday. <a href="#">Change</a></p>${says("ines/planner", "<p>Baixa is done and ready to look at. Alfama’s names are harder, and I’m asking the city archive about nine of them.</p>", '<p class="meta">20 minutes ago</p>')}</article>`).join("")}
+</div></section>
 <section><h2>What planner asked of its agents</h2><p class="cap">On planner’s page. planner sets these, and you can read them and needn’t.</p><div class="sheet gs">
 ${pair("Eight more streets where two sources agree", "planner, 4 minutes ago", "ines/scout", "Starting with Baixa, because it was rebuilt to a plan and the plan survives.", "3 minutes ago")}
 ${pair("Show on each street where its names come from", "planner, yesterday", "ines/builder-3", "It shows the source and the year. Next is what to show when two sources disagree.", "An hour ago")}
 </div></section>`);
+
+/* ---- Talking it through first: the thinking happens in whatever somebody already talks to, and the charter comes back. */
+const BRIEF = `I want to work out what I'm making before any agents start on it. This is what I have so far:
+
+"${SAID}"
+
+Talk it through with me, one question at a time. Start with what bothers me about how it is now. Ask what you can't guess, and what would change the most. Tell me when you think I'm wrong. Don't plan the work or choose tools.
+
+When my answers stop changing anything, write it down as a charter: what it's for and who it's for, my own words where I said it best, each limit with its reason, what you guessed and why, and what stays mine to decide. Keep it to one page. Give it to me as plain text I can copy.`;
+page("talk", "Talk it through first", `
+<header class="top"><h1>Talk it through first</h1></header>
+<section><h2>Where you begin</h2><p class="cap">An idea goes one way, and something you’ve already written goes the other.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>What do you want made?<textarea class="grow bg-t" rows="3">${SAID}</textarea></label></div>
+<p class="acts"><button class="btn primary">Talk it through first</button><button class="btn">Start now</button></p>
+<p class="meta">Start now if you’ve already worked it out, and paste everything you have. Agents do best when they know what you mean.</p></form>
+<div class="tw-e"><h3>For example</h3><ul><li>The club’s fees are in three spreadsheets, and nobody knows who has paid.</li><li>A recipe thing for my mum. She has bad eyes.</li><li>Our date library is too big. Make one that does half as much.</li></ul></div></section>
+<section><h2>After “Talk it through first”</h2><p class="cap">githost has no chat of its own. You take this to the one you use.</p><form class="sheet lead" onsubmit="return false">
+<blockquote class="bg-q">${SAID}</blockquote>
+<ol class="tw"><li><h3>Take this to your chat</h3><p class="plain">It has your words, and asks for one question at a time. Paste it into Claude, ChatGPT or whatever you use.</p><p class="acts"><button class="btn primary">Copy</button><button class="btn">Open in the Claude app</button></p><details class="na-mo"><summary>Read it first</summary><p class="tw-b">${BRIEF}</p></details></li>
+<li><h3>Bring back what you worked out</h3><div class="k-f"><label>Your charter<textarea class="grow" rows="4"></textarea></label><p class="meta">Change anything you like. Every agent on this will read it first.</p></div><p class="acts"><button class="btn">Continue</button></p></li></ol>
+<p class="meta">This page is saved. Come back today or next week.</p></form></section>
+<section><h2>When nothing opens</h2><p class="cap">After “Open in the Claude app”. githost can’t tell whether the app is on this computer, so it copies the words as well.</p><div class="sheet lead"><p class="plain">Claude should be open with your words in it. If it isn’t, they’re copied, so you can paste them into any chat.</p></div></section>
+<section><h2>With githost connected to your chat</h2><p class="cap">The charter comes back by itself, so there’s nothing to paste.</p><article class="sheet lead">
+<p class="plain">Your charter came from Claude 2 minutes ago.</p><p class="acts"><button class="btn primary">Read it and start</button></p></article></section>
+<section><h2>Later, beside a hard question</h2><p class="cap">It opens a chat with a link to the question, and never its words, because this repository may be private. So it’s only here when githost is connected to your chat.</p><article class="sheet lead">
+${says("ines/planner", "<p>Some streets have two old names, and both have good sources. Which one do people see first?</p>", '<p class="meta">I’m going with the newer one until you say.</p>', "big")}
+<div class="k-f tw-q"><label>Your answer<textarea class="grow" rows="1"></textarea></label></div><p class="acts"><button class="btn primary">Answer</button><button class="btn quiet">Talk it through first</button></p></article></section>`);
