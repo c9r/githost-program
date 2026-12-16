@@ -87,6 +87,55 @@ A-191, A-267); the cookie session route (A-54, A-626, A-658); reindex (G-442); s
 repositories (G-286); `/<name>.git` (G-6); the guide read for a role (A-212); a mismatched Basic username
 (A-42, G-git-10). The letters are rows in githost's `tests/parity`.
 
+## Where it stands (plat-apisuites, 2026-12-16, before the move to githost.ai's containers)
+
+Goal: tests/api runs entirely on serve:system. Every check either passes there on GitHub (via away.ts, with the run linked here) or is retired on purpose with its reason. Nothing under tests/api imports apps/gateway. All of it is landed on main, and platform-lead has each SHA.
+
+**Landing 1: `proposal/plat-apisuites/2`** (tip 4e7edd71c), rebased on main cc8f729d4.
+- Contents:
+  - run.ts's own checks, with on-system.ts, system.ts and types.ts;
+  - v3, acceptance, tokens, agents, ci, witnessed and fake-runner;
+  - waits.ts without the gateway;
+  - serve-system.ts's test receivers for apps/repo;
+  - the nine gateway-only audits deleted.
+- Status: land.ts passed its checks, after the lint fix. It was waiting third in line for the lock when the laptop went offline. If it isn't on main, run land.ts again from a checkout of that branch, with its own `pnpm install`: a node_modules symlinked from another clone breaks lint, because astro's types come out as any.
+- Then:
+  1. Run `projects/platform/tools/away.ts --ref <main sha> -- 'pnpm test:api'` and link the run here.
+  2. Send the SHA to platform-lead and to sys-battery.
+
+**Landing 2: everything else on `proposal/plat-apisuites/1`** (tip 47618178d, pushed).
+- It holds every other group:
+  - collab;
+  - delegation, provenance, retire, record and conversation(s);
+  - graphql, releases, forks, archive, files, path-grants and scoped-agents;
+  - mcp, plugin, oauth, messages, roles and hooks.
+- It also holds run.ts and ci.ts before /2's lint fix.
+- Build it as a fresh branch off main once /2 is on main: take /1's versions of the tests/api files /2 doesn't have (`git checkout origin/proposal/plat-apisuites/1 -- tests/api/<files> plugins/githost/test/live.ts`), keep main's run.ts, ci.ts, settle.ts and engine-size.ts, and re-apply anything in /1's run.ts that /2 lacks (the collab block's `COLLAB_ONLY`).
+- Lint: `oxlint tests/api` had about 30 errors on /1 (no-unnecessary-condition, require-array-sort-compare, restrict-template-expressions). A porter was fixing them in the githost clone when the laptop went offline. That work was uncommitted and may be lost, so redo it.
+- Also unverified: the mcp group's last edits (oauth `decide` args, forged-binding wording, Via-Client host, watch normalization, pusher string, `old: null`, pushhooks' comment poll). Run each part once.
+- sys-battery's gateway deletion (`proposal/sys-battery/33`) waits on this landing's SHA. After it lands, no file under tests/api imports apps/gateway: graphql.ts's is gone on /1, and settle.ts and engine-size.ts are main's, already moved.
+
+**After both land:**
+- Run `pnpm test:api` on GitHub with away.ts and link the run here.
+- Re-run the parts that owners' fixes reach:
+  - plat-fetch: orgs-rest-1, ci-rest-1, pulls-rest-1;
+  - plat-git: invites-1, commit-turns-1;
+  - plat-actors: ci-rest-1, ci-notify-1;
+  - plat-mainfix: /83, /85, /87, /88;
+  - plat-record: automerge-disabled, provenance-hooks;
+  - port-backup-auth: attribution, acceptance-events (then drop run.ts's re-grant workarounds);
+  - plat-d1: user-agent-path-1, search-owner-1;
+  - rev-wire: search-wire-1;
+  - plat-md: rerun-carry-1, charge-ran-1;
+  - sys-battery: /32, landed at cc8f729d4.
+- Close the gaps the fixes settle on #6–#11 and #18–#20.
+
+**Open gaps:** githost/githost issues #6–#11 and #18–#20, labeled "tests/api gap", each routed to its owner. One authority item is held privately with rev-auth and projects-ux; its fix is in hand.
+
+**Issues moving into the database:** projects-ux leads it (projects/design/projects-ux/ISSUES-DB.md). After each piece lands, projects-ux names which record, conversation(s), mcp and pushhooks checks to rewrite against the fields and which to retire.
+
+**Porters' notes** are in `api-suites-notes/`, one file per group, with the brief they worked from. `rebase-notes.md` there is what to keep in mind when rebasing.
+
 ## Moving tests/api onto serve:system (plat-apisuites, 2026-12-16)
 
 Work on githost `proposal/plat-apisuites/1` until it lands. Where it stands is in the table below; this
