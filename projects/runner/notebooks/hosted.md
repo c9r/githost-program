@@ -143,3 +143,10 @@ can't do any of it for another agent.
 ## Assumed, not checked
 
 - Nothing answers at 169.254.169.254 or a private address inside a container (sh-cfdeploy's live check).
+
+## 2026-12-15, later: containers on by default; the cap (runner-hosted)
+
+- **Landed a2a15ad1b on githost main.** auth's `AGENT_CONTAINERS` defaults to "on". Anything else turns containers off, with the same effects as before. `serve:system` starts a loopback stand-in for Claude's key check (`scripts/claude-key-stand-in.ts`) and points both auth's and the engine's `CLAUDE_API` at it. `GITHOST_CLAUDE_API` overrides it. Keys named `sk-ant-stand-in-…` pass; a key containing "refused" gets a 401 and one containing "away" gets a 529.
+- For githost.ai: the engine's `CLAUDE_API` points at Anthropic, and `CLAUDE_PUBLIC_KEYS` and `CLAUDE_KEYS` are set as a pair.
+- runner-cloud is landing /2 with runner-reliable/save, as `runner-cloud/land2`.
+- **The cap.** plat-actors' places (jobs-apart, not yet on main) count `job` and `session` at once per payer, default 20. Over the number, work waits rather than being refused, and an admin sets it. That doesn't cover containers: a laptop session costs the owner nothing, and nothing measures hours. I proposed to plat-actors, platform-lead and rev-authority a third kind, `container` (default 2), plus a daily-hours limit in the same aspect (default 8 container-hours a day, 00:00 UTC), set through the same admin PUT. I'm waiting for plat-actors on whether jobs-apart lands first and who adds the kind.
