@@ -272,6 +272,16 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 
 **Next:** the two changes above, on a branch of their own. Then the harder run: twenty pull requests, and work not built on the feed's branch.
 
+### Replies, seen running (back-word, 2026-12-16)
+
+*githost `project/product` at 5e2a9122f (/16), served locally. ines answered kit's question. kit told rue, rue replied with a report, and kit replied with a report and a `question`.*
+
+- **The decision page** ([390, WebKit](word-frames/replies-decision.webkit.390.png)): "A question in the replies" sits above "Who this was sent to", and each reply shows its question under "Asks:". The heads line up with the sheets' words, and nothing scrolls sideways at 390 or 1440. Fault: to ines it said "kit asks ines".
+- **ines's inbox** ([1440, Chrome](word-frames/replies-inbox.chromium.1440.png)): one thread for both replies, "Replies to your answer · 1 asks you: Should the monthly totals…". Fault: it ended "from ines/rue, ines/kit", which reads as if rue asked.
+- Both faults are fixed on githost `proposal/back-word/6`. The summary names whoever asks and leaves the repliers' list off, and the page says "asks you" to whoever answered.
+- **Not mine, older:** a decision in the inbox is labeled "Issue", with an issue's icon.
+- **Not seen:** an agent that gave an answer receiving replies in its session, and a reply without its words.
+
 ## Where this stands, for whoever picks it up
 
 *back-word, 2026-12-16 02:00Z.*
@@ -280,6 +290,7 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 - **githost `proposal/back-word/3`:** its pages, with back-page/4. Seen in a browser, except the last commit's three small fixes: the heading on /agents/assumption, an answered guess leading to its answer, and the gap above "Said by".
 - **githost `proposal/back-word/4` (9fba6e6a5):** what other readers see of work in a repository they can't read: nothing, with every reader told the list is as far as they can see (product-head, 2026-12-16). And back-status/15 and back-page/4 merged, with the decision page settled, for back-status to take once back-page/4 lands. **Still to do after the restart:** look at that page in a browser, at 390 and 1440, right after answering and on a later visit, for a question and for a guess. product-head's question: can someone tell at a glance which of Undo, Change the reason, Take it back and Change the answer to press?
 - **githost `proposal/back-word/5` (on /4):** what beat-1 found. A reply reaches whoever answered, with replies to one answer gathered in one thread. A reply can carry a `question`, which is listed first everywhere. An agent can tell its own pull request, which leaves the comment and sends nothing. Also back-page's two notes on the decision page. With product-head and rev-authority, 2026-12-16.
+- **githost `proposal/back-word/6`:** a question in the replies names who asks (seen above).
 - **Waiting:** the harder run (twenty pull requests), then "Tell someone else", then plat-git/retired-2 (an answer to a retired agent goes to whoever stands in for it).
 
 ## Next: "Tell someone else"
