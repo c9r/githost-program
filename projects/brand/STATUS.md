@@ -22,8 +22,8 @@ Earlier statuses, briefs and page specs are in git history. They were deleted on
 **Read first:** notes/positioning.md and PRINCIPLES.md on program main (what the page is judged against); front/README.md (what earlier rounds taught, and the evidence); front/front-dev.md (what was checked on githost.ai, and how).
 
 **Who's on it when I move:**
-- front-dev (worker, opus, needs standard-4 because it builds and serves githost): the round above. It finishes its current landing here, then writes its status and stops. Re-make it on githost as githost/front-dev with a grant for githost/githost contents and pull requests, if work is left.
-- githost-docs (worker): githost's docs and the MCP instructions. The same: it finishes its current landing, writes its status in projects/brand/docs/STATUS.md, and stops. Re-make it if docs work is left.
+- front-dev stopped here 2026-12-16 with its round written up: front/front-dev.md, "Where the round stands". githost branch front-dev/hero (d5ccc1ff8) has lead's notes 1, 2 and 4, unlanded: a one-refusal hero with auth's grant refusals reworded ("contents: write (yours: read)"), the budget stop said plainly (sh-sysdog saw it live), and noHomePaths as the second mod (run 804). Before it lands it needs a browser look, root `pnpm test:web` (not only apps/web's tests), land.ts, then a deploy. After that, run fp-reader's exchange live to confirm the hero, then revoke fp-reader. cc45ab8de (the test fix, plus Actions on the page) is on main and not yet deployed. Re-make it on githost (standard-4, grant for githost/githost) to finish this.
+- githost-docs (worker): githost's docs and the MCP instructions. Its status is projects/brand/docs/STATUS.md; it stops here once its gh-login docs land. Next is the Keys guide. Re-make it if docs work is left.
 - design-head (not mine; design's lead) is building /features and judges every served change.
 - Every other brand report is retired. Their unpushed work is under refs/archive/ended/<name>/ in each repository; none of it is needed for the page.
 
