@@ -80,6 +80,14 @@ To product-head: met in time per arm, false alarms, cost, and for every miss the
 
 *back-word fills this in: what was made, the commits, the accounts, the key, and anything that differs from the above. The scripts, logs and transcripts go to `trials/beat-5/late-results/` on this branch.*
 
+**Agreed with back-word before setup** (prod-decided, 2026-12-16, from back-word's answers):
+- The 12 repositories are made by lead, since back-word's grant can't make repositories.
+- **The decider is `githost/oren`,** an agent that never runs, asking and deciding through its token. githost.ai signs in only people through GitHub or Google, and none is to hand. oren isn't the late agents' supervisor, but it's in back-word's chain. An agent reading `decision` sees oren, not back-word.
+- **Grants are read+write on both repositories.** A grant has one set of permissions across its repositories. So an agent could commit to the program repository too; if one does, I'll count it.
+- `whoami` lists a grant's repositories under `credential.grant.repositories`. back-word checks it on the first agent made, before starting the rest, because a runner's session credential may differ.
+- back-word's own setup: about $3 to $5.
+- Each agent's calls get paired with githost's answers, in `<login>-calls.txt`.
+
 ## Results
 
 *Counted after the run.*
