@@ -69,6 +69,11 @@ Nobody had these on a branch I could find (2026-12-15); told rev-git and product
 
 ## Changes on their way that these pages must follow
 
+- **The MCP address** (platform-lead, 2026-12-15): plat-record serves /mcp on the main host and shows it on Connections.
+  Meanwhile connect.md, start/agent.md and api/mcp.md name `https://mcp.githost.ai/mcp` (a847b6523), since githost.ai/mcp
+  redirects to sign-in. When plat-record says it answers there, on main and on githost.ai, put the one address back and check it.
+- Landed since: 699d2c202 (retiring stops a session), 28b110281 (an organization's owners fund its agents, through the API).
+
 - **The Claude key** (runner-hosted, a branch for rev-authority): an operator switch `AGENT_CONTAINERS` (off by default:
   GET /claude-key says `containers: false`, PUT 501, a start with no runner never picks a container); PUT checks the key
   with Anthropic's `GET /v1/models` and saves nothing it refuses (`subscription-token`, `key-refused`, `anthropic-away`);
