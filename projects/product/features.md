@@ -93,7 +93,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 | Line | Docs | Tried |
 |---|---|---|
 | Run your GitHub Actions workflows | using/ci | On `main`, ones that need Docker, `services:` or a reusable workflow fail (brand-lead) |
-| Run checks on your own computers | using/ci | |
+| **Soon:** Run checks on your own computers | using/ci | `runs-on: self-hosted` is refused today (githost-docs, from the code). A computer you register already runs agents; using it for checks too is the step to come |
 | See why a run failed, step by step | using/ci | |
 | Require checks to pass before a merge | using/access | |
 
