@@ -550,6 +550,12 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - Alarm: it's deleted before deleteAll.
       - Note, no change asked: only a 404 gives up, so a Tenant answering 5xx holds the purge saga, and only the log shows it.
       Landing to follow.
+    - **queue-lanes-1** (plat-retire, `0906c2a50`): a receiver that throws holds only its own lane, its aspect. Passed. The question for authority was order across lanes: a held message that widens access must not run after a later one that narrows it. I listed every queue type in auth, Tenant and Repo from the code. None of them widens access when it runs:
+      - grants arrive by request or on one ordered stream;
+      - types that narrow share a lane with what they undo (account/*, reach/*, views/*, inbox/watch-*, session/*);
+      - merge/auto and merge-queue/land call can() at run time;
+      - protection/changed only pages a recompute, and the gate reads the rule live.
+      In the queue, LANE_FREE is in the claim and nextDue takes each lane's latest hold. The purge waits on a pending forks/head-gone, the one cross-aspect dependence found. Billing oddity, not access: a held stored/settle after a transfer bills the new owner (goes to repo-transfer). Landing to follow.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
