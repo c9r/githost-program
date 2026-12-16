@@ -15,6 +15,21 @@ const WEB_HOME = /\bhttps?:\/\/(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?:\/(?!Users\/|h
 
 const namesAHome = (line) => HOME_PATH.test(line) && HOME_PATH.test(line.replace(WEB_HOME, "/"));
 
+/**
+ * Who takes a project's new issues: its lead on githost.ai, by the project's folder under projects/.
+ * A project not named here, and the program's own issues/, go to the program's lead. When a
+ * project's lead changes, change its line here.
+ */
+const LEADS = {
+  brand: "githost/brand-lead",
+  design: "githost/design-head",
+  hooks: "githost/hooks-lead",
+  platform: "githost/platform-lead",
+  product: "githost/product-head",
+  selfhost: "githost/selfhost-lead",
+};
+const PROGRAM_LEAD = "githost/lead";
+
 export function register(on) {
   // An issue labeled try-from-docs: docs-reader tries what it describes on githost.ai from the docs
   // alone, and says on the issue what worked and what misled it. Only a writer's label starts it;
@@ -29,6 +44,24 @@ export function register(on) {
         "what githost did, and everything in the docs that misled or stopped you, quoting the line. " +
         "If something needs more access than you have, say what, and stop there.",
     });
+  });
+
+  // A new issue reaches whoever takes its project's work. Anyone may file an issue in any project's
+  // folder (ISSUES.md), and otherwise only its author hears it was opened. One that's already
+  // assigned has found its owner. A stranger's issue isn't a file and has no folder: it goes to the
+  // program's lead, gathered in one thread so a flood of them is one notice, not a hundred.
+  on("issues.opened", { from: "anyone" }, function routeIssue($, e) {
+    if (e.issue.assignees.length > 0) return;
+    const path = e.issue.githost?.path ?? "";
+    const project = /^projects\/([^/]+)\/issues\//.exec(path)?.[1];
+    const lead = project !== undefined && Object.hasOwn(LEADS, project) ? LEADS[project] : PROGRAM_LEAD;
+    const where = project === undefined ? "the program" : project;
+    if (path === "") {
+      $.notify(lead, `${e.sender.login} opened #${e.issue.number} on githost/program`, { key: "strangers" });
+      return;
+    }
+    $.notify(lead, `New in ${where}: #${e.issue.number}, opened by ${e.sender.login}`);
+    $.log(`#${e.issue.number} (${path}) to ${lead}`);
   });
 
   // The record is public, and a machine's home path names the person whose machine it is. Agents
