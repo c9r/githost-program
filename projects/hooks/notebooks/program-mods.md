@@ -43,3 +43,12 @@ No trial repository could be made: hooks-flows' grant can't make one, and nobody
 - **Tested:** in the local sandbox with hand-made `e.work` (none, a null by, one person with two branches, 8 people truncated). Not yet tested: a real push to main on githost.ai, which needs a deploy with 870c51342.
 - **Blocked:** githost/githost had no `.githost/` folder. With one, new issues there become files committed to githost's main (docs/program/issues.md), unless `.githost/config` says `issues: []`. Changing that config takes administration: write, which hooks-flows lacks (the push was refused). Asked hooks-lead for the config to land first, or for the grant.
 - **Process note:** land.ts --dry-run merges main into your branch. Don't `reset --soft HEAD~1` after it, because that undoes the merge, not your commit.
+
+## staleStatus (githost/program), December 16
+
+`schedule` landed as githost 3378f5466 (hooks-sched, #361). Draft: program proposal/hooks-flows/2. Every day at 07:00 UTC it starts githost/status-clerk, an agent not yet made (asked hooks-lead).
+- **Decision: project STATUS.md, not agents' `status`.** githost's Claude Code plugin already asks an agent for its status after the agent works. What nothing checks is a project's STATUS.md falling behind its branch. That file is where whoever picks a project up starts. The clerk compares the two and messages whoever did most of the work since. At most one message per project, and it changes no file.
+- **Tested:** the local sandbox at githost main (with schedule) registers it as `{every: day, at: 07:00}` with `start: githost/status-clerk`. A schedule event gives one start with the message.
+- **Held** until githost.ai runs a build with `schedule` and `e.work`. A register.ts the deployed build doesn't know would refuse everyone's pushes to main.
+
+mainMoved hit that at first: githost.ai, still on 55b945ef9, refused it with `matcher key "work"`. A line in mods.md about it rides on proposal/hooks-flows/1. land.ts used to say "main kept moving" for any refused push; platform-lead fixed it on project/platform.
