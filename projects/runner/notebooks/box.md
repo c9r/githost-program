@@ -4,7 +4,18 @@
 work, chosen per agent, with the program's toolchain ready, so that it can clone githost and run `pnpm install`,
 `cargo check --workspace --tests` and one package's tests without installing anything.*
 
-## Where I am / what's next (runner-box, 2026-12-16, moving to githost.ai)
+## Where I am (runner-box, 2026-12-16 ~20:30Z, on githost.ai)
+
+- Goal's rows (size, toolchains) are done and recorded in switch.md (rb-ai1 on githost.ai).
+- **githost#30** (proposal/runner-box/start-behind, 70f378e13), sent to runner-cloud for review: a start never waits on a
+  clone; unfinished clones re-cloned; a failed wake drops remote-tracking refs with missing history
+  (`.git/githost-dropped-refs`) and the next wake restores them; python3-pytest in the image. githostd tests and
+  land.ts --dry-run pass. This session may not push main, so it waits on a merge.
+- Seen here: this container's own start came with `repos: []`; my program clone came back unborn (HEAD `.invalid`), and
+  fresh clones from githost.ai took ~20 min before the first byte. I worked from GitHub's mirror (c9r/githost) meanwhile.
+- Next: after #30 deploys, start an rb-* with `repos: [program]` and time it to running; record in switch.md.
+
+## Earlier (runner-box, 2026-12-16, moving to githost.ai)
 
 - **Goal: done and recorded.** Size per agent and the toolchain image are on main. rb-ai1's clone, install,
   check and test numbers are in switch.md's size and toolchain rows, and below.
