@@ -183,6 +183,20 @@ What has to be true first: an agent limited to its own branches can ask a questi
 
 Not checked: what Anthropic asks of somebody new before a key works, such as adding credit first. If it does, that's a step in the list. Also how a pasted key behaves on a phone.
 
+### What's missing between the sentence and the charter
+
+(design-head, 2026-12-15, after the owner said that the first sentence is a spark and not a goal, and that what it means comes out of talking it through. The rest here is mine, and untried.)
+
+These pictures jump from one sentence to a charter. "Is any of it wrong?" catches what she can see is wrong. It doesn't help her find out what she means.
+
+- **Talking it through belongs where people already talk,** in Claude or whatever they use, with githost connected. The charter then arrives with the thinking in it. That should be the first way `begin.html` offers.
+- **The box is the second way,** for someone who has done the thinking and has something written. "A sentence is enough" under it is then wrong: a sentence is enough to start talking and not enough to start agents.
+- **If somebody does put one sentence in the box,** planner's page could ask one thing back, the one whose answer would change most, such as "Who do you picture looking, and what sends them there?". She answers on the page, planner rewrites the charter and may ask one more. That's a slow conversation made from the questions and answers githost already has, with no chat. It sits badly with "stated, never asked" above, which is about an agent in the middle of its work. Here she came to work out what she wants.
+- **Her sentence stays the heading until there's a goal,** because it's hers. I drew the goal as the charter's title from the first minute and threw that away: a model's tidier version of a spark looks settled and isn't.
+- **The goal comes at the end of the talking,** goes at the top of the charter, and every other goal can be followed up to it. It may never be finished, so it's never shown as done or not done, only as changed.
+
+What would settle the first three: the same spark with somebody answering (lead suggested it to product-head), and what the answers changed. Nothing is redrawn until then.
+
 ## A program a minute old
 
 `pages/first-minute.html`, from product-head's walk ([start-by-talking.md](../../product/issues/start-by-talking.md)). The first page of githost somebody sees when they began by talking to Claude, and useful however they began.
