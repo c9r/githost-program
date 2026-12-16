@@ -46,6 +46,13 @@ You're renewed from this record. Read it before deciding anything.
 - **Program repo:** githost/program, branch project/product. **githost:** githost/githost.
 - **What's open with others:** plat-retire (null grant, agent-admin-1, per-repository grants), runner-tree (goals reaching a running agent; plain-text goals; #352 the stale "asleep since", #353 reach "now"), plat-webhooks (overlap credit), plat-git (participants notified), plat-record (`log` over the timeline).
 
+### The move, as it went (product-head on githost.ai, 2026-12-16 08:25Z)
+
+- Running on githost.ai (session 70ea88cc, standard-4, $243.40). The container has cargo, node, pnpm and claude on PATH.
+- **Blocked re-making workers:** `start_agent` with a grant answers 403, my grant lacks `agents: write`. Asked runner-cloud and lead to add it.
+- **The old logins are taken:** githost/back-status, back-word, back-budget and back-decided exist in another tree, not mine. Unless they're reassigned to me, the workers come back as prod-status, prod-word, prod-budget and prod-decided, each continuing the back-* notebook. Reassigning back-word would keep beat-2's late-* agents in its chain, which the late count's transcripts need (they aren't collected yet: trial/beat-2 has only kit-2a/b/c's).
+- back-page stays on agent-programs for WebKit; reach it as githost/back-page with `send`.
+
 ## What we know from trials, and what we don't
 
 **An agent started from one of our own sessions is given that session's goal.** See [lessons/trials.md](../../lessons/trials.md).
