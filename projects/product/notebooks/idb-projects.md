@@ -18,11 +18,12 @@ Design: `projects/design/idb-projects/PROJECTS-V2.md` (project/design).
 
 - **Landing 3:**
   - Repo per-issue memberships, with facts pushed through the actor queue a few per alarm.
-  - GitHub's default workflows (closed or merged → Done, new item → Todo) in the same message.
+  - GitHub's default workflows in the same message: closed or merged → Done. GitHub's docs enable only those two by default ("Using the built-in automations"), so added → Todo stays off until piece 4 makes workflows settings. projects-ux agreed; the board draws "No Status" first.
   - `Issue.projectItems`.
   - The folder link and the path rule.
-  - How stale facts can get, said in the PR, for projects-ux.
+  - How stale facts can get, said in the PR, for projects-ux: one queue hop, normally under a second, and up to the queue's retries (about two minutes) while a Project is unreachable. Label, milestone and login renames reach an item at the issue's next change. The board marks "updating…" only on the person's own edits, from the `updatedAt` it wrote, so column rows carry the facts' `updatedAt`.
+  - Split in two: 3a covers memberships, facts and Done; 3b covers `projectItems`, the folder link and the path rule. An item's id is reserved before the join call, so the Repo's membership row knows it, and `projectItems` never opens a Project.
 - **Landing 4 (piece 3):**
   - A column read with an `item_values (field_id, text, item_id)` index.
   - The view schema with roadmap-ux's settings (`markers` as a tagged list). Ping roadmap-ux once it's in a PR.
-- **Budget:** $27.9 of $55 spent after landing 2. Piece 3 likely needs about $30 more; product-head has been told.
+- **Budget:** product-head funded +$35, for a total of $90. $30.3 was spent after landing 2. Tell product-head again at $15 left.
