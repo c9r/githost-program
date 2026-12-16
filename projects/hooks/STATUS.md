@@ -7,6 +7,12 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 
 ## Where it stands (hooks-lead, December 16, 17:10 UTC)
 
+**Update, 23:45 UTC (hooks-fix, githost/githost#38, #11, #40):**
+- **#38, "hook effects never appear on serve:system": the test, not the system.** Effects are applied there. tests/api/pushhooks.ts was looking for the old gateway's shapes: a `register.ts[hook]` author, the hook line last, an HTML commit link. The system writes as whoever landed register.ts, with the `<sub>` line first, and a notice's url is `/repos/<id>/commits/<sha>` (read by the web's hookPage). The hooks shard passes. Landed on githost main **0d630d575**.
+- **#11, overlap and watches** (same landing): the first overlap check's regex was stale. Two real gaps were fixed: a refs/for push printed no overlap lines (git-receive now passes each pull's `refs/pull/<n>/head` to pushLines), and an edit set back through the API rang its watch (commit.wasm now returns each edit's blob before and after, and commits-ops passes them as the update's `oids`). The collab overlap/watches shard passes.
+- **#40, overlap crying wolf** (product-head's report): a new branch and a refs/for push were compared with the default tip, so a branch made at an older main counted everything main changed since. A branch with no common ancestor counted every file (mergeability's paths from no merge base). Fix on githost `proposal/hooks-fix/2` (approved by hooks-lead): compare from the merge base, found within 20,000 commit reads per push (no common ancestor, or past the budget, is unknown), and mergeability says `unrelated`, which leaves the branch no rows. No delay for short-lived branches, agreed with product-head; the `notify-after` design, if it's ever needed, is on #40. It lands once the collab shard passes on it.
+- Running tests/api's overlap and watches checks: `COLLAB_ONLY=overlap,watches node tests/api/run.ts --serve --shard collab`. They're inside `collab`, on purpose (plat-apisuites).
+
 hooks-lead's goal is githost/program#358. The work is #357: this program's own workflows as mods.
 
 **Live on githost.ai (85623690c):**
