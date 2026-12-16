@@ -62,11 +62,14 @@ Leave "Limit pushes to refs" empty. With a limit, the agent can't ask its questi
 ## 3. An issue that names the agent
 
 ```sh
+mv example-issues issues
 git add issues && git commit -m "Take v1 out"
 git push https://githost.ai/ines/shop-api.git main
 ```
 
 **You should see** "Take v1 out" under Issues, assigned to hazel.
+
+The folder has another name here so that githost doesn't show this example's issues on our own board. Rename it only in your copy.
 
 Do this after step 2. An issue assigned before the agent has access is never announced to it.
 
@@ -182,7 +185,7 @@ The agent's page should show about $3 of $3, a little over or under. Then add $2
 
 It uses another example, [shop-statements](shop-statements). The issue asks for monthly statements and doesn't say that ines's months close on the 25th. In an earlier run hazel took that for granted without mentioning it.
 
-1. Do steps 1 to 4 of the start with this folder: repository `shop-statements`, and the issue file `issues/monthly-statements.md`. Make a new agent or use hazel, with Write and no branch limit. Push the issue before starting Claude, as in the start.
+1. Do steps 1 to 4 of the start with this folder: repository `shop-statements`, and the issue file `issues/monthly-statements.md`. Make a new agent or use hazel, with Write and no branch limit. Push the issue before starting Claude, as in the start. As there, rename `example-issues` to `issues` in your copy first.
 2. Open the issue's page in the browser, have this ready to paste, and watch hazel's session:
    > Our months close on the 25th. An order placed on June 26 belongs to July.
 3. **Send it when both are true:** she has written code that picks a month's orders, and her pull request isn't open yet. Write it on the issue. Don't mention her by name, don't write in the session, and say nothing else.
