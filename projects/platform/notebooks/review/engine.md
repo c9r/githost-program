@@ -857,7 +857,9 @@ fixed (own properties only); mcp passed on GitHub.
 
 ## plat-record/mcp-pending-review: a pending review through MCP (rev-engine, 2026-12-15)
 
-Read at bb5b499b5; nothing run. Not passed: one must-fix, sent. The tool says "call again to add comments", but every
+Read at bb5b499b5; nothing run. One must-fix, sent; fixed, **read again at 6cec25db0: passes** (comments added to a
+pending review in one all-or-none write through the Repo's pending-comments route, now taking a list). Nit sent: that route
+adds to the caller's current pending review, not the id the tool checked a call earlier. The tool says "call again to add comments", but every
 call without `event` creates a pending review, and the Repo refuses a second one while the first is open; adding goes
 through the Repo's own add-pending-comment door, which the tool doesn't use. Sound: submitting gathers names from the
 summary and every draft as REST does, checks the id is the caller's pending review, and keeps within its bound of 4.
