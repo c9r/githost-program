@@ -11,7 +11,7 @@ in the product as we find them. No switches or holds kept to guard against risks
 everywhere, and the lists below of what must hold "before switching on" or "before a real key" are work to do soon, not
 gates. lead dropped "no real key on githost.ai until one container per job", for agents and CI alike.
 
-**Now (2026-12-16):** everything for agents and CI is on githost's main. The agent half of the goal is seen working with real keys on try.githost.ai (below). What's left for the goal is one CI run on try or run.githost.ai (keys-door). Beside the goal: publishing as githost's mirror to GitHub. The history of how we got here follows; the newest entries are in the bullets that say "Seen working", "Saving and giving keys by API" and "Which keys a CI job gets".
+**Now (2026-12-16):** **the goal holds.** Everything for agents and CI is on githost's main, and both halves have been seen with real keys: agents on try.githost.ai, and an unchanged GitHub workflow on run.githost.ai (06:57 UTC), which used a Cloudflare token given to "Workflows in this repository", showed its uses linked to the runs, and got 403 at its next call after workflows was taken away mid-run. Nothing got a key out. Details: [notebooks/door.md](notebooks/door.md). Not yet repeated on githost.ai itself (same code); offered to lead. Beside the goal: publishing as githost's mirror to GitHub. The history of how we got here follows; the newest entries are in the bullets that say "Seen working", "Saving and giving keys by API" and "Which keys a CI job gets".
 
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
@@ -118,9 +118,7 @@ Next: [PLAN.md](PLAN.md).
 The record is https://githost.ai/githost/program, branch project/keys; githost's code is https://githost.ai/githost/githost.
 Workers: keys-store (keeping keys: the keys object, its API, CI's pump), keys-door (using keys: the
 engine's door; runs the real-key tests), keys-web (the pages). In order:
-1. The CI run (keys-door): a saved Cloudflare key given to "Workflows in this repository", a workflow that reads like any
-   GitHub one, uses in the record linked to the run, workflows taken away mid-run, attempts to get it out from the job.
-   Then the goal holds; tell lead.
+1. Done: the CI run (keys-door, run.githost.ai). Left for keys-door: the try restore-drill check for keys, and CPU per use.
 2. keys-web: "Workflows in this repository" on the save and key pages (always unticked); the key page's take-away wording
    (it says "No agent may use it yet" and gives the wrong reason after a take-away); GH_ENTERPRISE_TOKEN as the name for gh
    against a githost.
