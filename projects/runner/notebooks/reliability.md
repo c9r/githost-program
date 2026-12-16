@@ -174,32 +174,59 @@ succeeds. githostd doesn't use partial clones anyway: on that repository they sa
   repository operator/rr-probe. `projects/selfhost/tools/agent-run.ts` drives them (`FOLDER=~/.config/githost/run`); mine
   also had `wake <name>`: POST `/users/operator%2F<name>/sessions/<id>/wake`.
 
-## What a redeploy interrupts (opened 2026-12-16 17:30 UTC, runner-reliable; owner's question through lead)
+## What a redeploy interrupts (2026-12-16, runner-reliable; owner's question through lead)
 
-**Seen:** githost.ai's cut-over to cee5a0e25 at 17:16:49 failed every agent start then cloning githost/program: "the pack
-was cut short (Container port connection closed unexpectedly.)". The agents' own containers weren't what was cut. Their
-clones are upload-packs the engine serves.
+**Measured, the 17:16:49 cut.** githost.ai's deploy of cee5a0e25 failed every agent start then cloning githost/program
+with "the pack was cut short (Container port connection closed unexpectedly.)". What happened, from Workers Observability
+(sh-cfdeploy) and `cf workers list`:
+- gh-engine's new version was deployed at 17:11:36 (gh-repo at 17:11:53, the rest by 17:13:03). The cut came about
+  5 min 13 s later. That is Cloudflare's default Durable Object code update, `deferred` with a `max_delay` of 300 s: an
+  active object keeps its old code until it hibernates or 300 s pass, and then it resets. githost sets no
+  `code_update_strategy`, and its deploy (`cf deploy --mode production`, scripts/selfhost/cf.ts) passes no
+  `--durable-objects-code-update-mode`.
+- The Engine object for githost/program (r24) was never idle, because agents kept cloning and fetching. So it reset at
+  the 300 s mark, in the middle of streams.
+- The engine *container* was not replaced. One container (id 944318ff8a17…, version 1) served r24 from 17:14:00 to
+  17:19:40, with no start, stop or signal logged. A 10-want upload-pack that began at about 17:16:33 failed in the
+  container at 17:17:20 with `Broken pipe (os error 32) … after 47.9s`. Its reader, the reset object's
+  `getTcpPort(PORT).fetch`, had gone, and the container found out only when it next wrote. From 17:17:29 the same
+  container served normally: a 10-want upload-pack was sent whole in 69.1 s.
 
-**Settings, checked:** every Container application (engine, CI runner, agent) is defined with `schedulingPolicy:
-"durable-object"` (config/worker-config.ts:182), with no rollout setting. Measured earlier (above): with that policy a deploy,
-with or without a new image, leaves running containers up on their old image.
+So the cause is the Durable Object reset, not the container. `schedulingPolicy: "durable-object"`
+(config/worker-config.ts:182) did what Cloudflare says it does. It kept every container running, and it covers the engine
+and CI-runner classes as well as the agent class. But the open connection from the object to its container belongs to
+the object, and the object restarts on every deploy of its Worker.
 
-**Hypothesis, unchecked:** a deploy restarts every Durable Object on the new code. The Engine object holds the open
-connection to its container (`container.fetch` on the port) for the clone's stream, and the restart drops that connection,
-so the stream ends in "Container port connection closed unexpectedly" though the container itself lives on. If so, every
-long request through any Durable Object to a container (clones, pushes, CI logs) breaks at a deploy, whatever the image.
+**What a redeploy interrupts today:** any request that passes through a Durable Object to a container and is still open
+when that object resets. For a busy object that is 300 s after the deploy, and for one that hibernates it is sooner.
+- **Clones, fetches and pushes through the engine.** The engine (apps/engine/src/engine-domain.ts:1841) streams every
+  upload-pack *and every receive-pack* this way. On the fetch side that means anything that needs a build: a wake's fetch
+  with haves, or anything shallow, filtered or by id. A **push** cut mid-stream fails at the client, so the agent or person
+  has to run `git push` again.
+- **Wasted work.** The container keeps working on a cut request until its next write, so the work is lost.
+- **What isn't cut.** The agents' own containers and sessions aren't cut. githostd talks to gh-api over plain Worker
+  requests, and the agent's object makes only short calls to its container, bounded by `SEND_MS`. A Worker request in
+  flight finishes on its old version.
+- **Not checked.** I haven't checked whether a whole clone streamed from stored packs passes through a Durable Object. If
+  it does, that is cut too.
 
-**To check next:** sh-cfdeploy's engine logs for 17:16:49 (did the engine container keep running, or was it replaced? its
-instance id before and after); Cloudflare's docs on Durable Object restarts during a deploy and on in-flight `fetch` to a
-container; a reproduction on run.githost.ai: a slow clone, then a deploy with no image change.
+**What it would take for a redeploy to interrupt no running work, in order:**
+1. *No long stream through a Durable Object.* The engine builds a pack into R2, keyed by what was asked, and the Worker
+   streams it from R2 to the client. That is one subrequest, and a Worker request survives a deploy. The object's calls to
+   its container become short ones (start the build, ask whether it's done), each safe to make again after a reset.
+   receive-pack works the same way in reverse: the Worker writes the incoming pack to R2 first, and the engine then
+   indexes it from there. This is the only option that brings the cost to zero. **Handed to plat-pack** (engine and pack
+   serving).
+2. *Until then, the client tries again.* githostd retries a start's clone three times on a cut pack (5105b5089, in the
+   next deploy), and runner-box's wake fetch retries. git doesn't resume a pack, so each retry starts over.
+3. *A longer deferral as a stopgap.* `--durable-objects-code-update-mode deferred <n>`, or `code_update_strategy` in the
+   Workers' config, gives a busy engine longer before it resets. That makes a cut rarer on a quiet repository. But a busy
+   object never hibernates, so a longer deferral only postpones the cut, and old engine code keeps serving in the
+   meantime. It's not a fix; it's for sh-cfdeploy to weigh.
+4. *Not gradual deployments.* They spread out which objects reset when, but each object still resets.
 
-**What would make a redeploy interrupt no running work**, to weigh once the cause is known:
-- the client retries: githostd now tries a start's clone 3 times on a cut pack (5105b5089); git itself doesn't resume a
-  clone, so a retry starts over;
-- streams that don't pass through a restarting object: a clone served from stored packs straight from R2 by the Worker
-  (plat-pack's stream path), with the engine only for what must be built;
-- gradual deployments for the Workers, so old versions finish what they hold (to check what it does to Durable Objects);
-- the engine finishing in-flight streams before it takes the new code, if Cloudflare offers a drain.
+**To measure once (1) lands:** on run.githost.ai, deploy a Worker-only change during a slow clone and a push. Five
+minutes later, neither should have failed.
 
 ## To remove when done
 
