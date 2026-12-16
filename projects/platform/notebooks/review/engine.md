@@ -79,6 +79,21 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      a blob's, tree's or tag's id is answered 404 in the words of an id not here, never naming the kind. One
      header lookup in the read's own View. In main's open train; record its SHA when it lands.
 
+   - **156 (plat-pack, ed4afc19a), passed:** ls-refs binds numbered parameters, 1 + 2 per prefix, MAX_PREFIXES
+     49, so it stays under the Durable Object's 100. A fetch of 4+ refs was a 500 on githost.ai.
+   - **Serving the old cover when only non-default branches moved (platform-lead's question): no.** It breaks
+     clone-carries.md's rule from the moment of the push. The case is a feature branch force-pushed to take out
+     a leaked token, and squash merges leave a deleted branch's commits reachable from nothing. Cover-base is the
+     safe form. Relaxing the rule would be platform-lead's explicit call; I advised against it.
+   - **cover-base (plat-pack, proposal/plat-pack/cover-base at 9726621c0), read 2026-12-16: the rule holds.**
+     The base is dropped when its ref is replaced (`selectLastReplaced`) or by dropAll. A rest is dropped when
+     it isn't beside the serving base, plus the old cover rules. Engine: `retain(!skip)` runs before
+     write_counts, so a delta whose base was skipped is written whole; strict index-pack test. Engine cover
+     tests 4/4. **One change asked first:** a waiting clone still ends in an error after a failed rest or two
+     superseded ones (git-routes.ts:233, the outage's shape). Fall back to the engine plan instead, or land with
+     lines off until (5) is measured. Later: base builds count in #372, and a garbage grace for a superseded
+     base (not checked).
+
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
    likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
