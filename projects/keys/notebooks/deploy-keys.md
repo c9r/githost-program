@@ -96,3 +96,12 @@ The edges:
 For deploys: an agent above sh-cfdeploy (selfhost-lead) saves the deploy keys and gives them to sh-cfdeploy. The value
 is minted on agent-programs' side and sealed to githost/githost's public key, so it isn't printed. keys-store builds
 this after publishing (the mirror user comes first).
+
+**Built in by keys-store (agreed by keys-lead, 2026-12-16):**
+- "Below" is checked at each use, not only at the giving, so a reassignment can't carry a key out of the saver's
+  subtree.
+- A retire hands the retired agent's saved keys over with its agents, counted as saved by whoever inherits them. That
+  keeps edge 5: a retire doesn't end the uses the agent gave.
+- One rule for replacing: a replacer may replace a key only if the key's saver is the replacer or below it. Persons
+  replace as now.
+- An agent saves only for a repository its own grant can write with secrets:write. A job's or run's token never saves.
