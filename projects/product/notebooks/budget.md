@@ -47,7 +47,30 @@ from githost's main), then a budget that can be set to a number, up or down (on 
     warning names them. Not built yet.
   - The rest of the run (a stale `was`, raising by a number, lowering below spent, a maker lowering
     through MCP and the money going back) didn't run: the script waited for the notice and failed
-    there. Rerun pending.
+    there.
+- **Setting a number, seen served on `proposal/back-budget/23`** (2026-12-16, back-budget; the same
+  script, after four runs each found something). Every check passed:
+  - A person sets it from $3.00 to $2.00 with $1.00 spent. 4.6 s later the plugin's warning says
+    "ines lowered your budget to $2.00. About $0.60 … is left … save your work now". It stops at
+    $1.80, under the number.
+  - Set on a stale `was_usd`: 409, nothing moves.
+  - Set up to $3.20: it goes on 2.3 s later, in the same session. Two faults stood in the way, both
+    found here and fixed on /23. githost told a raise only when it ended a spent budget, but the
+    plugin stops just under the number, where githost hasn't counted it spent. And the plugin
+    re-asked githost only at nothing left, so it held on to the old number.
+  - Set to $0 with $2.40 spent: set to $2.40, stopped at once. Nothing more reaches the model, so
+    its transcript says who did it ("ines lowered this agent's budget to $2.40. …"). The request
+    already on its way landed: $2.60 counted, one request over, as the docs now say.
+  - githost counted every request: 13 at $0.20 is $2.60.
+  - A maker with $6.00 made a worker with $3.00 through MCP `start_agent`. Asked by a person's
+    message, it lowered the worker to $1.80 through MCP `set_budget`, 2.3 s after being asked. The
+    worker heard "ines/boss-… lowered your budget to $1.80" 3.9 s later and stopped at $1.60. The
+    maker then held $1.80 handed on, so $1.20 had come back. Once the worker retired: $3.60 left =
+    $6.00 − its own $0.80 − the worker's $1.60. No cent counted twice or lost.
+  - **Short:** an agent lowered to what it has spent can't act on being told, by design. Only the
+    transcript says who. A goal PATCH carrying only words reached nothing in the session, so the
+    script uses a message. I didn't look into why.
+  - Not served yet: funding by an organization's agent outside the chain (workerd tests only).
 - **Seen on a deployed githost:** w4 on run.githost.ai, a $0.40 budget, stopped and told plainly, 7%
   over (fixed in /16).
 - **To watch once the alert is deployed** (product-head): the first agent of ours funded because an
