@@ -8,8 +8,13 @@
 |---|---|---|
 | Save, change, give, take away, and the question a use asks | githost main, af30932c4 | reviewed, landed |
 | The way in through api, a type for each refusal, versions | githost main, cb8bf089c | reviewed, landed |
-| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; what an agent holds | `proposal/keys-store/3` @ e88216286 | passed by rev-authority; waits for platform-lead to lift the hold on landings |
-| The engine's list of an agent's keys; entries for the audit log; waiting requests share a question; up to 32 uses in a call; an agent's keys across repositories | `proposal/keys-store/7` @ a3fcc952c (holds /4, /5 and /6) | sent to rev-authority; its suites are running |
+| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; what an agent holds | `proposal/keys-store/3` | passed by rev-authority before today's main was merged in |
+| The engine's list of an agent's keys; entries for the audit log; waiting requests share a question; up to 32 uses in a call; an agent's keys across repositories | `proposal/keys-store/7` (contains /3) | passed at a3fcc952c with small fixes to make; the fixes and the merge are with rev-authority; suites running |
+| Someone who left an organization no longer reads the agents they made there | `proposal/keys-store/left-1` | passed by rev-authority; lands first, when repo's suite is green |
+
+**To pick up from here** (*2026-12-15, evening*): land left-1, then merge main into /7 and land it as one. Both need green suites
+from `away.ts` (the run may have to be started again after the restart). plat-mainfix's reach migration is also numbered
+0015, as ours is: whoever lands second renumbers.
 
 Nothing asks for a real key yet. What has to be true first is in [STATUS.md](../STATUS.md).
 
@@ -120,6 +125,9 @@ several objects, since taking a key away would then have to reach all of them.
   invocation that can't wait on another's. keys-door will measure that extra hop on Cloudflare before building it.
 - Needed before 100 agents, not before the first. How much it helps isn't measured yet.
 
+A shared question fails after 5 seconds (keys-lead's point: one call that never came back would have held up all of an
+agent's requests). So a request that arrives behind a stuck one waits about 10 seconds at most, then is refused.
+
 ## Entries in the audit log
 
 Every change to a key, or to who may use it, writes an entry in the same transaction, in plat-mainfix's format
@@ -128,10 +136,16 @@ Every change to a key, or to who may use it, writes an entry in the same transac
 - **An entry has** the key's number, version, hosts, who saved or gave it and when, and who made the change. **It never has**
   the sealed key, or the description, which is a person's own words. Changing only the description isn't recorded.
 - **Revoking an agent isn't written here.** The keys object isn't told. The entry is at the agent's home, with the revoke.
+- **The actor must be who Repo's claim acts for,** so an entry and the row it's about never name different people.
 - **A transfer ends every use** and writes an entry for each, for both owners. It can't yet say who made the transfer.
 - **Missing:** copies sent to the owner's Tenant. Until then a purge deletes the keys' entries with the keys. I'm waiting
-  for plat-mainfix's side to land, because both of us would edit the same files. Open with them: the copies need an origin
-  that isn't the repository object's own `r<repoId>`, or one set is dropped as a duplicate of the other.
+  for plat-mainfix's side to land, because both of us would edit the same files. Agreed with them, for mine to do:
+  - copies go to `POST /audit/copies` with the origin `k<repoId>`, since `r<repoId>` is the repository object's own;
+  - `DELETE /` answers 409 `audit-not-sent` until they've arrived, and their purge asks again every 5 seconds. It's
+    repeated, so the deletion's entries are written only the first time. Test it against their side;
+  - give up on a Tenant that has answered 404 for about a day (`apps/repo/src/audit/audit-actor.ts` does it), or the
+    purge of a repository whose owner is gone never ends;
+  - `PUT /owner` and `DELETE /` read `cause`, so the entries say who made the transfer.
 
 ## One agent's keys, across repositories
 
