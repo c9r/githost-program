@@ -664,13 +664,28 @@ ${pair("Show on each street where its names come from", "planner, yesterday", "i
 </div></section>`);
 
 /* ---- Talking it through first: the thinking happens in whatever somebody already talks to, and the charter comes back. */
-const BRIEF = `I want to work out what I'm making before any agents start on it. This is what I have so far:
+/** back-decided's brief(), from product's spark-trial/help.ts. */
+const BRIEF = `I want to start a piece of work that agents will do for me, and I need a charter for it: one page that every agent reads before it starts. Please help me find out what I mean, and then write it.
 
-"${SAID}"
+What I have so far: "${SAID}"
 
-Talk it through with me, one question at a time. Start with what bothers me about how it is now. Ask what you can't guess, and what would change the most. Tell me when you think I'm wrong. Don't plan the work or choose tools.
+Talk with me first. That's only a spark, and I haven't worked all of it out.
+- Ask what you can't guess and what would change the work most. I may forget to say what I already have and what I've already settled.
+- Ask one thing at a time, and let my answer choose the next.
+- Say back what you think I mean, with a concrete case from an ordinary day, so I can tell you where it's wrong.
+- When two things I've said pull against each other, put both to me.
+- Stop when my answers have stopped changing what you'd write. I can put the rest right later.
 
-When my answers stop changing anything, write it down as a charter: what it's for and who it's for, my own words where I said it best, each limit with its reason, what you guessed and why, and what stays mine to decide. Keep it to one page. Give it to me as plain text I can copy.`;
+Then write the charter:
+- What the work is for and who it's for, so that an agent facing something nobody foresaw can still decide well.
+- My first words whole at the top, and my own words wherever you can. Mark each guess as a guess, with what it rests on. If I only wondered about something, keep it as a wondering.
+- Each limit with its reason.
+- What I already have, and what I've settled about how it's made. Leave out plans, the order of work, and tools you'd pick yourself.
+- What you don't know that would change the work, in a line.
+- What stays mine to decide. Leave the rest to whoever does the work.
+- Short enough to read on a phone.
+
+Give it to me in one piece, in markdown, under a line that says only CHARTER, so I can copy it back to where the agents work.`;
 page("talk", "Talk it through first", `
 <header class="top"><h1>Talk it through first</h1></header>
 <section><h2>Where you begin</h2><p class="cap">An idea goes one way, and something you’ve already written goes the other.</p><form class="sheet lead" onsubmit="return false">
