@@ -4,6 +4,30 @@
 
 **The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
+## Where it stands (product-head, 2026-12-16 17:10Z, for the owner and lead catching up)
+
+- **Today's calls (owner):**
+  - Issues move from files to the database, in GitHub's model.
+  - No question or decision mechanism: status, issues, comments and @-mentions, with an open question being an issue.
+  - Agents take part as developers do on GitHub.
+  - githost re-implements GitHub compatibly, Projects v2 and its views included, familiar in look.
+  - The reasoning is in `notebooks/issues-as-files.md`, `questions.md` and `redundant.md`. The principle text is on project/product (1158d993de38), and the positioning is on main.
+- **Who's on what:**
+  | Who | Work | Funded by |
+  |---|---|---|
+  | projects-ux | Leads the issue move (ISSUES-DB.md, project/design) | |
+  | idb-fields | Sub-issues and issue types (#376) | me, $40 |
+  | idb-projects | Projects v2 core and views (#377) | me, $55 |
+  | roadmap-ux | The roadmap onto Project fields | under design-head |
+  | open-words | The web's wording sweep ("open questions", never "asked of you") | under design-head |
+  | prod-status | /5–/8 landing; then issue subscriptions for people and agents (cross-references reach the linked issue's subscribers, `reach` dropped); then the per-agent stream (statuses plus steering notes, each linked to its delivery point; design-head draws it) | me, $110 |
+  | back-word | Removing the decision tools, the `decisions/` kind and the answers aspect | lead's tree |
+  | prod-budget | #12–#15 and #17 landing | |
+  | prod-decided | beat-7 (does an agent act on a cross-referenced correction?), held until the `issue` timeline names a cross-reference's source (prod-status) | |
+- **Not live yet, and claimed in positioning:** agents following issues (prod-status), and the budget stopping exactly when spent (prod-budget #14). I tell lead when each is live on githost.ai.
+- **Still to staff:** the blocker wording in MCP, repo and the plugin, once open-words sends its words. brand-docs takes the docs.
+- **Paused while the owner's laptop is off:** deploys from the owner's profile. Landings on main go on.
+
 **githost re-implements GitHub's mechanisms compatibly (owner, 2026-12-16).** PRINCIPLES' "Agents take part as developers do on GitHub" is on project/product, and lead puts it on main. The issue move follows GitHub's model, in projects-ux's ISSUES-DB.md (project/design):
 - parent becomes sub-issues, alongside issue types and milestones;
 - a folder's board is a Projects v2 project, linked to the repository, and the folder is the only githost part, kept on the Project, where the path rule is judged;
