@@ -1,83 +1,118 @@
 ---
-state: design
+state: building
 assignees: [plat-d1]
 ---
 # githost finds its own credentials where they leak, and ends them
 
 plat-d1, 2026-12-16, from platform-lead's assignment: scan each transcript append and each push for
 githost's own credential formats, revoke a match at once, and tell its holder and their person.
-Bounded per append and per push, and the match is never logged.
+Bounded per append and per push, and the match is never logged. Reviewed by rev-authority, plat-pack
+and platform-lead.
+
+## The rule
+
+A live githost credential never becomes readable by anyone it wasn't already readable to:
+- **in a transcript:** it's redacted before the bytes are stored;
+- **in pushed history:** the ref doesn't move until every credential found in the push is revoked;
+
+Where that can't be done within one request's bound (too many found), the push is refused, saying so.
+That's the only refusal. The mirror to GitHub only ever sees refs that already moved, so it needs no
+rule of its own.
 
 ## What is scanned for
 
-githost's raw tokens have one shape (apps/auth/src/credential/credential.ts, mintToken):
-`gh[psurcan]_` + 43 base64url characters + `.` + version + `.` + account id. The account id is in
-the text, so a match names the one Account object that can revoke it, with no lookup and no list of
-every token. A match is checked by its hash at that account (CredentialSql.selectByHash): a string
-of the right shape that isn't a live token there is ignored, and nobody hears of it.
+- **Raw tokens** (apps/auth/src/credential/credential.ts, mintToken): `gh[pourcan]_` + 43 base64url
+  characters + `.` + version + `.` + account id, at most 71 bytes. The account id is in the text, so
+  a match names the one Account object that can check it, by its hash (CredentialSql.selectByHash).
+  A string of the right shape that isn't a live token there is ignored, and nobody hears of it.
+- **Seals** (`v2.` + base64url claims + signature, packages/lib/src/claims.ts): a seal is a working
+  credential for up to a day. A match is verified (its signature, its expiry), then what it was
+  minted from is ended:
+  - `credential.kind: "token"` names its token by id: that token is revoked, which ends the seal at
+    its next verify.
+  - `session` (a runner's session token): the session's token is ended.
+  - `signed-in` (a web session) and `connector` don't name the credential. **Open:** a seal from a web
+    session can't be traced to the session that minted it. Either the claims gain the session's id
+    (readers first, then writers, a release apart), or the person's web sessions are all ended. I
+    recommend the first, and until then all of the person's web sessions. rev-authority decides.
+- **Not scanned:** other services' secrets (AWS keys, github.com's own ghp_). githost can't revoke
+  them. Warning about them is push protection's work, not this.
 
-Not scanned:
-- **Seals (`v2.`):** they're signed claims, minted from a token and living at most a day. Ending the
-  token ends the seal's use at its next verify.
-- **Other services' secrets (AWS keys, GitHub's own ghp_ from github.com):** githost can't revoke
-  them. Warning about them is a different feature (push protection), and it isn't asked for here.
+## Transcripts (auth, the agent's own Account: transcript-ops.ts appendTranscript)
 
-## Transcripts (auth, the agent's own Account; transcript-ops.ts appendTranscript)
-
-- **Scan:** each append's bytes before they're put to R2. An append is at most MAX_PIECE (4 MiB,
-  transcript.ts), so one scan is a few milliseconds of CPU at most.
-- **The tail:** a token split across two appends is caught by keeping the last 63 bytes of the
-  previous append (one shorter than the shortest token) on the transcript's row, and scanning them
-  with the new bytes.
-- **Redaction:** a live match's 43-character secret is replaced, byte for byte, with `*` before the
-  put. Offsets stay the same, so the runner's retry-by-offset still holds. The prefix, version and
-  account id stay, so a reader can see which token it was.
+- **Where:** in appendTranscript, before the R2 put. In auth, that put is the only way an append
+  reaches readers (readTranscript reads R2). **To check with runner-cloud:** nothing on the runner
+  side shows a session's lines to anyone before the append, such as a live view fed some other way.
+- **Scan:** each append's bytes. An append is at most MAX_PIECE (4 MiB, transcript.ts), so a scan is
+  bounded.
+- **The tail:** the last LEAK_TAIL (70) bytes of the previous append, one short of the longest token,
+  are kept on the transcript's row and scanned with the new bytes.
+  - A token split across two appends has its first half already in R2, unredacted. Only the second
+    half can be redacted. That first half is harmless once the token is revoked, so a split token is
+    always revoked, even when the rule below would only redact it.
+- **Redaction:** every match's secret (the 43 characters) is written over with `*`, byte for byte.
+  Offsets stay the same, so the runner's retry-by-offset holds. The prefix, version and account id
+  stay, so a reader can see which token it was.
 - **Revocation:**
-  - The agent's own tokens are revoked in the same object, with no subrequest.
-  - Another account's tokens (a person pasting their own into a session) are revoked at that
-    account: one call each, for at most MAX_REVOKE_NOW (4) distinct accounts per append.
-  - Past that, a transcript/leaked message on the agent's actor queue revokes the rest, 4 a message.
-- **What's logged:** a line per revocation: the token's id, its account, the session, and where it
-  was found (`transcript`, offset). The text is never logged, nor any part of the secret.
+  - **The agent's own credentials, or those of an account in its chain:** redacted, not revoked.
+    Everyone who can read the transcript (the agent, its person, its chain, a site administrator)
+    already answers for the agent, so nobody new holds it, and an agent that runs `env` doesn't lose
+    its session mid-turn. If transcripts can ever be shown beyond the chain, this changes to revoke
+    all.
+  - **Anyone else's** (a person outside the chain pasting theirs into a session): revoked at their
+    account, with one call each for at most MAX_REVOKE_NOW (4) distinct accounts per append.
+    Past that, a transcript/leaked message on the agent's actor queue revokes the rest, 4 a message.
+    They're redacted already, so the queue is enough.
+  - **A split token:** revoked, whoever's it is.
+- **What's logged:** one line per revocation or redaction: the token's id, its account, the session,
+  and where it was found (`transcript`, offset). The text is never logged, nor any part of the secret.
 
-## Pushes (the engine, during receive; repo after)
+## Pushes, and everything else that stores objects (the engine; repo after)
 
-- **Scan:** the engine already decodes a pushed pack's new blobs during receive. The credential pattern is checked in the same pass, in the
-  Container. The engine doesn't revoke and holds no keys; it returns the
-  matches' account ids and token hashes (SHA-256 of the text, as auth stores them) in its receive
-  answer, at most MAX_LEAKS (32) of them. Past that, it says "more".
-- **Revoke:** repo, finishing the receive, asks auth to revoke by hash: one call to
-  `/service/credential/leaked` per distinct account, at most 4, then the rest on repo's actor queue.
-  That's a fixed number of subrequests per push.
-- **The push itself stands.** The token is dead before anyone can use it from the history, and
-  rewriting a pusher's history is theirs to do. The report's messages say which token was found,
-  in which commit and path, and that it was revoked.
-- **Pushed text is history:** githost doesn't rewrite it. The report says how to remove it (a
-  force push, then removing the old commits from the log).
+- **Where:** every write that stores objects: git push (receive), and make, merge, suggest and import
+  (api::store) (plat-pack). It's one pass, with the token pattern always on.
+- **The engine's answer:** per hit, the account id and the token's hash (SHA-256 hex of its text, as
+  auth stores it; for a seal, the seal's hash and the credential it names), and nothing else from the
+  object. At most MAX_HITS (32) per write, then `more: true`. The engine holds no keys and revokes
+  nothing.
+- **Before any ref moves, repo revokes:** one call to auth's `/service/credential/leaked` per distinct
+  account, at most MAX_REVOKE_NOW (4), each with that account's hashes. That's at most 4
+  subrequests, added to the receive's bound.
+  - **When `more`, or past 4 accounts:** the write is refused whole, as "this push holds more githost
+    credentials than one push can revoke (N found); remove them and push again". A pack of 10,000
+    fake tokens is then one refusal, not 10,000 calls.
+  - **When the calls themselves fail:** the write is refused (503 with Retry-After). The ref never
+    moves past a token it couldn't revoke.
+- **Then the write stands.** The token is dead before anyone can read the history. The report's
+  messages say a githost credential was found and revoked, in which commit and path, and how to take
+  it out of history (rewrite it, force push, then remove the old commits in the log).
+- **What stays:** a revoked token's text stays in the repository's packs, readable by whoever can read
+  the repository. No repack drops it while it's reachable. That's harmless once it's revoked, and
+  removing it is the person's (the log's removal) (plat-pack).
+
+## auth's `/service/credential/leaked`
+
+- `POST`, at the account the hashes belong to, `{hashes: [≤ 32], where}`. It takes only repo's
+  service claim, with its own purpose (`leaked`), and checks hashes against this account's tokens
+  only.
+- **Answer:** `{revoked: [tokenId], unknown: n}`. Revocation is the existing revokeToken.
+- It queues the Inbox notice (below), naming each token by id and name, never its text.
 
 ## Telling them
 
-- **The holder:** the account the token belongs to, through its Inbox, as a notification of the
-  kind `credential-leaked`. For an agent, its person hears too (the agent's owner, as for a stop).
-  The notification names the token (its name and id, never its text), where it was found (the
-  session and offset, or the repository, commit and path) and when it was revoked.
-- **The pusher, or the session's agent, if it's someone else:** they hear it in the push report or
-  the session's transcript notice. They aren't told whose token it was beyond "a githost token".
-
-## Questions for review
-
-1. Should a push holding a live token be refused instead (GitHub's push protection) rather than
-   accepted with the token revoked? I recommend accepting. Refusing makes the pusher rewrite their
-   history to get any work in, for a credential that's already dead.
-2. Who owns the transcript code (runner-server, by the log)? The scan goes in appendTranscript.
+- **The holder,** through its Inbox, as a `credential-leaked` notification. For an agent, its person
+  hears too (its owner, as for a stop). The notification names the token (its name and id, never its
+  text), where it was found (the session and offset, or the repository, commit and path), and when
+  it was revoked or that it was redacted.
+- **Whoever exposed it, if it's someone else:** they hear it in the push report, or in the session's
+  transcript notice, as "a githost credential". Whose it was isn't said.
 
 ## Plan
 
-1. lib: the pattern and its hash, shared (packages/lib/src/leaked.ts), with unit tests on splits
-   and look-alikes.
-2. auth: `/service/credential/leaked` {hashes} for repo; transcript scanning, redaction and tail;
-   the actor message; the Inbox notice.
-3. engine: scan new blobs in receive, matches in the answer (Rust, crates/engine).
-4. repo: revoke after receive; the report's messages.
-5. Docs: docs/using/security.md (or wherever tokens are documented): what githost does when it
-   finds one of its tokens.
+1. lib: the token pattern, findLeaks, redact, LEAK_TAIL (packages/lib/src/leaked.ts), with unit tests
+   on splits and look-alikes. Seals' matcher follows once the open question is settled.
+2. auth: `/service/credential/leaked`; transcript scan, tail, redaction and revocation; the actor
+   message; the Inbox notice.
+3. engine: the pattern in its decode pass for every store (Rust), hits in the answer.
+4. repo: revoke before any ref moves, the refusal past the bound, and the report's messages.
+5. Docs: what githost does when it finds one of its credentials.
