@@ -560,3 +560,16 @@ After those: the rest of audit-log.md's "Still to record", then the queue's orde
   organization's agent the same way, and none of their tests used one.
 - **A stopped land.ts can leave `refs/land/lock` held.** Let it go as land.ts does: a delete leased on your own lock's SHA.
 - **Never switch the branch of a clone a land.ts is running in.** It lands that clone's HEAD. Use another clone.
+- `83`: a required check that some other source reported names who reported it in the merge gate's hint, "ci/test (reported by x)"
+  (githost/githost#10, ci migration 30 keeps `reporter_login`).
+- `84`: auth's transcript test "keeps a session appending for long…" gets a 30 s timeout. It takes about 4 s alone, against vitest's 5 s.
+- `85`: githost/githost#18, my parts. `GET /protection/release%2F1.0` answers the wildcard rule that covers it. The merge box
+  asks can() as a merger (`CanParams.merger`), so a writer on a rule's bypass list sees reviews under `bypassed`. A code-owner
+  hint names the owners as CODEOWNERS spells them: "approval needed from @acme/core (for /src/)".
+- `86`: R2 cleanup, which is my goal. Most of it was on main already: e9b2522f5 (no fetch pack can be stored; an engine upload
+  nobody owns is aborted) and 2f1329657 (every restore, artifact, cache and import upload has an owner). Each has served, failed
+  and abandoned tests. Two things were missing. deploy.md had lost the owners list and the bucket's lifecycle rules when its
+  step-by-step section went, so they're back under "What runs". And imports had no test counting R2: one now counts the objects
+  under tmp/imports and the open uploads after a served, a refused and an abandoned import.
+- githost/githost#19's five items (the merger-approval chain hint, taken_back on merge, auto-merge on an author's push, a second
+  retire, GET of a retired agent) are with platform-lead to place. lead put the R2 goal first.
