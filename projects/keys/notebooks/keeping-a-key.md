@@ -8,13 +8,17 @@
 |---|---|---|
 | Save, change, give, take away, and the question a use asks | githost main, af30932c4 | reviewed, landed |
 | The way in through api, a type for each refusal, versions | githost main, cb8bf089c | reviewed, landed |
-| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; what an agent holds | `proposal/keys-store/3` | passed by rev-authority before today's main was merged in |
-| The engine's list of an agent's keys; entries for the audit log; waiting requests share a question; up to 32 uses in a call; an agent's keys across repositories | `proposal/keys-store/7` (contains /3) | passed at a3fcc952c with small fixes to make; the fixes and the merge are with rev-authority; suites running |
-| Someone who left an organization no longer reads the agents they made there | `proposal/keys-store/left-1` | passed by rev-authority; lands first, when repo's suite is green |
+| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; the engine's list; audit entries; shared questions with a 5 s limit; 32 uses a call; an agent's keys across repositories | githost main, 754ef1406 | reviewed, landed |
+| Someone who left an organization no longer reads the agents they made there | githost main, 1dfc29908 | reviewed, landed |
+| Names a key may not have (`@githost/lib/key-names`, one list for Repo and the engine); `GH_TOKEN`; `fullName` in an agent's list; names at most 128 | `proposal/keys-store/8` | passed by rev-authority; suites running |
+| An agent's session asks for its keys across repositories (`GET /api/runner/keys`, no repo; 10 calls at most) | `proposal/keys-store/9` | suites running; not yet reviewed |
 
-**To pick up from here** (*2026-12-15, evening*): land left-1, then merge main into /7 and land it as one. Both need green suites
-from `away.ts` (the run may have to be started again after the restart). plat-mainfix's reach migration is also numbered
-0015, as ours is: whoever lands second renumbers.
+**To pick up from here** (*2026-12-15, late*): land /8, then /9. Next is jobs (/10), agreed with keys-door:
+Repo's CI writes `PUT /jobs/<dispatchId>` to the keys object at dispatch (the saved keys the workflow names, less any a
+workflow secret shadows, and an end time) and gets `{key, name, shape, hosts}` and `shadowed` back for the dispatch body;
+`DELETE` when the run ends. The engine asks each use on `{kind: service, purpose: "job-key", anonymous}` with
+`{job, uses}`; the object checks the row is live and names the key. Repo's half is plat-actors'. lead has dropped holds
+and switches: land when green, and use it on githost.ai.
 
 Nothing asks for a real key yet. What has to be true first is in [STATUS.md](../STATUS.md).
 
@@ -146,6 +150,16 @@ Every change to a key, or to who may use it, writes an entry in the same transac
   - give up on a Tenant that has answered 404 for about a day (`apps/repo/src/audit/audit-actor.ts` does it), or the
     purge of a repository whose owner is gone never ends;
   - `PUT /owner` and `DELETE /` read `cause`, so the entries say who made the transfer.
+
+## Names a key may not have
+
+A key's name becomes a variable in the agent's container, so a name a program reads for something else (LD_PRELOAD,
+NODE_OPTIONS, HTTPS_PROXY, BASH_FUNC_…) would let whoever saved it choose what the agent's programs load or where they
+connect. `packages/lib/src/key-names.ts` is the one list; Repo refuses at save and the engine at start. A stand-in is
+the giver's prefix plus a random tail they never see, so this is defense in depth, not the only wall (rev-authority).
+Exceptions are exact, beside the prefix they cut, never by suffix alone: `CARGO_REGISTRIES_<NAME>_TOKEN`, uv's index
+and publish credentials, `YARN_NPM_AUTH_TOKEN`, `DOCKER_USERNAME/PASSWORD/TOKEN`. Names are at most 128, as the engine
+takes them.
 
 ## One agent's keys, across repositories
 
