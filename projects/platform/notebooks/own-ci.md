@@ -8,13 +8,21 @@ in the way is with its owner, fixed on main or named below.
 
 ## Where it stands
 
-- Waiting on two things: jobs-apart (one container per job, `sudo` in the job) reaching try and
-  githost.ai, and the move of githost's code to githost.ai/githost/githost (sh-sysdog runs it).
-- Rehearsing on try.githost.ai, as the person plat-md-ci, in the repository plat-md-ci/githost (main
-  as of f25497466 plus the workflow change). try runs main f25497466, which doesn't have jobs-apart
-  yet, so jobs there still share a container and can't use `sudo`.
-- The workflow change is on githost `proposal/plat-md/own-ci-1`. It isn't for landing until it passes
-  on githost.
+(plat-md, 2026-12-16, after the first full runs on githost's own machines)
+
+- **A full rehearsal has run on run.githost.ai** (ea216f9a6, one container per job), in
+  plat-md-ci/githost: run 9, with suites.yml as on githost `proposal/plat-md/own-ci-1`, plus the sandbox
+  step that works on a kernel without AppArmor. `cargo test --workspace`: every crate passes but two
+  githostd e2e tests that depend on timing on 1 vCPU (runner-reliable has them). `test:system`: 93 of
+  103 pass. The ten that fail are all of mcp.test.ts, which failed in 26 s without saying why: being
+  checked against GitHub at the same commit.
+- **Not yet:** the cache saving (actions/cache saves only after success, so it needs a green run),
+  onhost.ts seen on a real run, and the push-to-main trigger landed on githost.ai's githost/githost.
+- **Live on githost.ai, checked (ea216f9a6):** an ordinary workflow with marketplace actions runs
+  unchanged (githost/plain-actions, run 1). One container per job holds: rev-authority closed item 17,
+  the dispatch token's secrets and the shared container on githost/plain-actions run 2 (a secret no
+  workflow names is in no process; another job's log reads with its secrets masked; no shared /tmp,
+  other hosts).
 
 ## The plan, and why
 
@@ -85,6 +93,17 @@ on GitHub, and `cargo test --workspace` more than 100 s.
   a toolchain under that exact name, which agents here can't install.
 
 ## Measurements
+
+run.githost.ai, ea216f9a6, standard-2 (1 vCPU, 6 GiB, 12 GB), cold, no cache (run 9, 2026-12-16):
+
+| Job | setup (checkout, pnpm, node, Rust 1.98.1, sudo apt bubblewrap) | install | build | run | whole |
+| --- | --- | --- | --- | --- | --- |
+| cargo test --workspace | 24 s | 18 s | 660 s | 553 s | 1,260 s |
+| pnpm test:system | 24 s | 18 s | 663 s | 885 s | 1,596 s |
+
+GitHub (4 vCPU, 16 GB, warm cache): test:system's run takes 811 s, and its build 8 s. On githost's
+machine test:system's own run is 885 s, about the same. The difference is the cold build, which the
+cache is for.
 
 try.githost.ai, f25497466, a job in a shared container (run 9, 2026-12-16):
 
