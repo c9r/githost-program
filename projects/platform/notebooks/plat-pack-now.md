@@ -2,6 +2,32 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
+## Now: the record's full clone (r24), 2026-12-16
+
+- **What happened:** githost/program reached 61 packs, with one 87.6 MB pack holding 7,224 duplicates. So no full
+  clone could stream, and each one was the engine's live build: about 14 min to the first byte, 17–18.5 min in all.
+  githostd's starts gave up long before that.
+- **The cause:** a pending rewrite (reclaim's collect, of the 1.29 GB pack) held every repack until its swap.
+  The rewrite kept missing its deadline on a saturated engine, so pushes piled up unrepacked.
+- **How it cleared:** on its own, about 08:00 UTC. The rewrite swapped, repacks ran, and r24 is now 3 packs.
+  A timed full clone streams from the first seconds: 455 s for 1.25 GiB (sh-cfdeploy), 453 s for mine. That
+  time is bandwidth.
+- **The fix, so it can't recur: proposal/plat-pack/145**, landing. A repack runs beside a rewrite under way.
+  Only the rewrite's pick and the packs older than it count as frozen, which is exactly what its stored output
+  depends on (ReclaimOps staleOf). Parity row E-69 now reads "different", with why.
+- **The real fix (rev-engine's design, notebooks/design/clone-cover.md, which I reviewed):** a "cover" pack is
+  built once as an engine job into R2. A clone the stored packs don't cover streams cover + since, with
+  progress while it waits.
+  - rev-engine: the engine job and the Repo side (proposal/rev-engine/cover-1).
+  - plat-d1: RepoService's relay, plus `bytes` and band 3.
+  - Me: §6's system test (a rewritten large history cloned whole, three at once).
+  - My review's changes, all taken: drop the cover on ref events only, one cover job per `through`.
+- **Open, mine:**
+  - `--filter=blob:none` clones dropped commit 1dcd5dc5 on run.githost.ai's operator/rr-probe. From reading,
+    the engine's filtered walk keeps every commit it reaches, so I suspect how the commit was stored. I've asked
+    runner-reliable for its shape and a mirror.
+  - sd-budget's "corrupt deflate stream" restore, which passed on retry.
+
 ## Landed
 
 - **141 at 130415fc60** (2026-12-16): step 2 of design/clone-carries.md, kept commits in a hidden pack. Needs an
@@ -23,7 +49,7 @@ tests/api/ci.ts is no proof for any of this: it serves the old gateway.
 ## Next, in platform-lead's order
 
 Security holes first (rev-authority's list, 2026-12-16; details stay out of commits and branch names until live):
-1. Reads by id (items 28 and 16, steps 3 and 4): **built on proposal/plat-pack/144**, landing next
+1. Reads by id (items 28 and 16, steps 3 and 4): **built on proposal/plat-pack/144**, landing after 145
    ("Steps 3 and 4 as built" in design/clone-carries.md). Needs an engine image.
 2. Still to do from step 2: git's message after a force push should say how to get the old
    commits back (design-head's try of the front page).
