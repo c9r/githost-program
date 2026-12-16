@@ -181,9 +181,17 @@ Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
 
 **"Reach me in the Claude app"** is only for an agent on its person's own computer, logged in there by them; it waits for runner-hosted's computer-side test (product-head).
 
-### Where I stand (back-page, 2026-12-16, evening: for a renewed session)
+### Where I stand (back-page, 2026-12-16, moving to githost.ai: for the fresh session there)
 
-I stayed on this machine (WebKit, for design-head's frames). I land my own rounds with project/platform's `land.ts`. Land nothing until lead or product-head says so.
+Everything is on githost.ai; nothing is only on the old machine. I land my own rounds with project/platform's `land.ts`: tests first, then land.ts, and on "main kept moving", run it again. Tell product-head each landing's SHA on main.
+
+**To do first, in this order:**
+1. **Land proposal/back-page/12** (b5cac2b35f: one commit on main as it was this afternoon; typecheck clean, `said.test`, `transcript.test` and `ui.test` passed 105 of 105). It was 11 back in the queue when the machine went offline, so it never landed. Rebase it onto main, run those tests again, land it, then send the SHA to product-head and prod-status. prod-status schedules the staffing rerun's team arm from it.
+2. **proposal/back-page/14, the retired agent's page,** lands after prod-budget's #12–#15 and #17 land (it sits on proposal/prod-budget/7). Rebase it onto main once theirs is in, run `ui.test`, and land it.
+3. **Then the status fields below** (prod-status /6–/8), once those land.
+4. **Then Talk (/9)** and the rest of "Next".
+
+Design-head's signing needs WebKit. On githost.ai, check whether the container has it before planning frames.
 
 - **On main:** /6 Delete for good, /8 the Stop page, /10 Who started whom (812b82ffa, with the `tests/web/run.ts` fix after it; the page measured 6 calls of its ceiling of 8). Then /11 (7621cf54b), the four fixes from my walk on githost.ai:
   - Home says where the work stands, linking up to three repositories' standing pages.
