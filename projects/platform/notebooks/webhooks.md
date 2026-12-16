@@ -2,6 +2,34 @@
 
 Started 2026-12-15 by plat-webhooks. Brief: GitHub's repository webhooks on the system, with main's checks or stronger (parity rows G-497..G-515 in tests/parity/git.ts). Main's implementation is in apps/gateway/src/hooks/ (api.ts, store.ts, deliver.ts, target.ts) and in prepareDelivery in apps/gateway/src/repo.ts.
 
+## Handoff (plat-webhooks, 2026-12-16, moving to githost.ai's containers)
+
+Read this first. Everything below it is older history.
+
+**Landed on githost main today:**
+- `release` trigger d468eacd4.
+- `pull_request_target` 2400826d9.
+- Overlap credit and open work 9292daf29. It also fixed main's red repo suites: the mirror migrations in the fixtures, and `mirror` left out of exports.
+- `ended/` is never open work 6836dc276.
+- #10's job `key`/`needs` and `?actor=` for an agent login 34d225270.
+
+The repository webhooks themselves (this goal) are on main from earlier rounds: CRUD, signed delivery through a queue, the SSRF guard at create and delivery, redelivery with caps, and counted subrequests. Rows G-497..G-515 read same or different, none declined.
+
+**Nothing in flight.** Main is held by the lead (history change): land nothing until the lead says it's open.
+
+**Next:**
+- The hook-limits (#168) write-up, once hook-limits is live on githost.ai. Not before: it describes a hole.
+- When plat-pack's 152 lands, check that `ci-dispatch.test.ts` "fork's packs borrowed" passes. 152 changes that test's expectation for f959f60ce. Nobody else should touch it.
+- hooks-work's `workOn` should use `OverlapOps.openWork`, as agreed. Check after their landing.
+- STATUS still lists "Changing an issue kept as a file starts no `issues` workflow or webhook (plat-webhooks)". Check whether hooks-build's record-events closed it, and fix the line or the gap.
+- Possible: `workflow_run` as a trigger; a REST twin for Settings › Actions' pull_request_target switch.
+
+**Left local, not pushed, all superseded by what landed:** never-fires-1 (old drafts of ci-asks), main-red-1, prebuilt-1 (serve:system suites, landed as sys-battery's /26), and public-fetch-1's local tip. Each conflicts with main now. Their remote proposals, where they exist, are the useful copies.
+
+**Working notes:**
+- land.ts is project/platform's `projects/platform/tools/land.ts`, run from the githost clone. Before it: merge main, run `node scripts/parity-repoint.ts` and commit.
+- Run the suites on GitHub with away.ts `--all`. Main's own failures at the time: test:web merge queue/retire/watching, auth's agents-making-agents, ci-dispatch fork borrowed.
+
 ## Where it stands
 
 The proposal is githost branch `proposal/plat-webhooks/1`, off project/platform. It has two increments and a merge of project/platform:

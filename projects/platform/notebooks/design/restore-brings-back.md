@@ -66,6 +66,15 @@ backup.md say so. The remedy is to remove it again after restoring, and the docs
 0. **Agents in the accounts export at all** (scripts/backup.ts and the directory), with their creator, grant and caps, and
    restored before the repositories' grants. Without this, none of 2–3 has anything to attach to. It's in
    githost/program#366. Whoever owns backup.ts takes it (sh-sysdog has the drill and the stall fix).
+   **Done, pushed, waiting to land** (port-backup-auth, proposal/port-backup-auth/agents-export). The restore side
+   already rebuilt owned agents (POST /api/principals → the owner's /agents/restore, creator, grant, rate limit,
+   revocation); only the list left them out, since it read the directory's `accounts`, which holds no agents. It now
+   pages live agents from `agents` as `owner/name`, type Bot; a retired agent, or one of a retired owner, isn't
+   listed (nothing could make it again). Caps aren't carried yet; budget and goal are item 2. Along the way:
+   restore-all leaves the acceptance interface's own accounts (the `acceptance` org, `acceptance-agents` and theirs)
+   to the interface, since one is a reserved name and the other exists only once the interface makes an agent;
+   and `node tests/backup/run.ts`, red since the admin restore route, passes on the system again, with each
+   agent's chain and grant checked on the second instance.
 2. **Budgets and goals in accounts.jsonl** (auth and scripts/backup.ts): each agent's limit, spent and goal; restore
    writes the opening entry and the goal, stopped.
 3. **Ended sessions and transcripts** (auth, larger): a bounded export of session records and transcript

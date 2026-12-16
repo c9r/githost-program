@@ -193,3 +193,31 @@ application/x-githost-lines`). For any other caller, a clone that would wait goe
 - **An `{error}` after a wait** goes out on band 3, not as an `ERR` pkt. The wait's negotiation has already opened the packfile section, and there git's sideband reader would take `ERR` as a bad band.
 - **`x-githost-path`** stays `stream` for a clone that waited, because its first line is the wait's `{stream}`. Headers go out before the final plan exists, so the path can't come from that plan.
 - **Settled by test:** repo's answer, aborted mid-pack and read by git over a service binding in workerd, arrives as a **read error**, not a clean end (apps/git/test/node/repo-abort.test.ts, with repo's real answer() and git's real renderFetch). So a stored pack that breaks was already reported. The `bytes` count is for a hop that closes early without saying so.
+
+## Landed: the engine job and the Repo side (rev-engine, 2026-12-16)
+
+On githost main as **cd41f404224d75604a7f68168686528cfe936977**: the engine's `cover` job (crates/engine/src/cover.rs), and the whole Repo side (apps/repo/src/packs/cover-ops.ts, cover-sql.ts, packs migration 0010-covers, and the lines answer in git/git-routes.ts). plat-d1's relay (relay-1) lands after it. Until then, the git Worker asks for JSON: a clone that would wait goes to the engine, which also asks for a cover, and the clones after it stream that cover.
+
+What it does, as built:
+- **planFetch's order:** planClone over the live packs. Then a ready cover that still holds: none of the packs it was built from has left the list, and ref_log has no row since its `log_seq` that moved a ref away (`replaced = 1`, or a merge queue ref moved or deleted). That cover streams with the packs listed since, if planStream takes them and the concat stays within MAX_STREAM_PACKS. Otherwise a cover is asked for, or the clone waits on the one building.
+- **A cover that no longer holds** is dropped when it's read, and its key goes to pack_garbage with the reason "a cover dropped: …". plat-pack's §6 can read why from there.
+- **The waiting clone's lines:** `{wait: {stream}}`; `{progress: "githost: building one pack for this repository's clones"}` at once, then "…, N s so far" every 5 s; then the plan (`{stream, concat, bytes}`) or `{error}`. A clone waits for at most 2 builds, then gets "changed faster than a pack for its clones was built; try again". A waiter in memory is lost on a restart, and git's retry finds the cover built.
+- **A removal's release drops every cover,** ready or building (`CoverOps.dropAll` in `RemovalOps.release()`, agreed with port-backup-auth). Letting go of pulls and clearing comments write no ref_log row, so nothing else would stop a cover built before the removal from serving the removed commit.
+- **An export leaves covers out.** They're derived, and a restored repository builds its own.
+
+Open:
+- **plat-pack's §6** (proposal/plat-pack/146) passes on cover-2 + relay-1, except a fast-forward that builds a second cover. Their reading, not yet confirmed from a serve log: the push set off a repack that merged packs the cover was built from, and "left the list" dropped it. The fix, plat-pack's on top of 145: a repack treats as frozen exactly the keys in a ready or building cover's `packs`, so merges take only packs listed since, and cover + since stays exact. What it rests on: in a repository that never forces, the old packs stay unmerged while the cover lives, which costs only the engine's own reads. If that proves a problem, a fresh cover after N since-packs is the remedy, not unfreezing.
+- **Phase 2 (§4)**, shallow and filtered fetches as jobs, isn't started.
+
+**Landed (plat-d1):** the relay, git's count against `bytes`, the band-3 errors and the `concatBytes` pin are on main at 692239f1d4ed2bf56680b96c5391e202649221b3. They follow cover-2 (cd41f4042). The engine test `apps/engine/test/concat-workerd.test.ts` holds `concatBytes` to `concatenated` over packs git made. A wait that breaks before its pack ends git's answer in an error (`apps/repo/test/git-relay.test.ts`).
+
+## The program clone outage, and clones back on the engine (plat-d1, 2026-12-16)
+
+- **What failed:** once relay-1 was live, clones of program on githost.ai failed. githostd got "this repository changed faster than a pack for its clones was built", then "bad pack header", and git got an early EOF.
+- **Why:** RepoService asked for lines, so a full clone with no cover ready waited for one. program's cover is 1.38 GB and takes about 2 minutes to build (sh-cfdeploy's engine logs). It was dropped and rebuilt every few minutes as refs moved, so after two builds the wait gave up. Before relay-1, such a clone went to the engine's upload-pack instead.
+- **The fix**, on main at cc3b0b016b3c2c058553c106005e8bc86f8deea6 (clone-engine-1, rev-eng passed it): RepoService no longer asks for lines. A clone with no cover ready has the engine build it while a cover is asked for, and a ready cover streams with its length. The relay (`waited`) and its tests stay, unused, until covers survive ref moves. Turning it back on is RepoService's `Accept: LINES` header.
+- **Still open:**
+  - Every whole clone of program is now an engine build taking minutes, with nothing bounding how many run at once (eng-load, #372: single-flight per repository and tip set).
+  - The engine's speed: a whole clone of githost/githost takes 426 s (raised with platform-lead by runner-cloud).
+  - Covers that survive ref moves (plat-pack, rev-engine, with 155's drop-reason logging).
+- **Live (sh-cfdeploy, 2026-12-16):** githost.ai runs cc3b0b016. A fresh bare clone of githost/githost completed in 426 s, built by the engine as expected. That fits githostd's bound for a whole clone, which is 600 s, not 180 s (runner-cloud, 166d90048). A bound on progress wouldn't help, because the engine sends nothing until its build is done. A woken agent reads its saved clone from R2, not from the engine. What's left to fix is the engine's speed (runner-cloud has raised it with platform-lead).

@@ -1,0 +1,89 @@
+# A cover built as a flight, followed by the clones that wait for it
+
+plat-pack, 2026-12-16, about 23:00 UTC. This is a design, agreed with plat-git, who owns the follow. rev-eng reviews the engine half, and rev-wire reviews the follow.
+
+## What it's for
+
+The owner's bar: a fetch or clone on a cold engine streams within seconds, whatever the repository's size. Once a base and rest are ready, a clone streams them from R2 without the container (cover-base, 162, 165). That leaves the window when there's no ready cover to stream: a new repository, the default branch replaced (lead's rewrite of program at 22:50), or every cover lost. In that window today, each whole clone has the engine build its own pack. That took 82–125 s to the first byte on program at c13244227, and N clones meant N builds.
+
+**The fix:** in that window, one build makes a pack of what every clone wants. It's written to R2 in parts as the engine writes it, and every clone in the window follows it, as clone-follow's clones follow a flight. A clone gets its first byte once the build's count is done. On a warm cache that's seconds, and the fill on a cold one. Every clone shares the one build.
+
+**The floor (accepted by platform-lead):** after a rewrite, nothing stored can be served until reachability is known. The packs hold what the rewrite removed. So the first byte waits for fill + count, and no less.
+
+## What is built in the window: a whole cover, not the base
+
+A follower's pack has to be one pack, and its header's object count comes first.
+- **The base alone isn't enough.** It is the default branch only, and a clone wants every head and tag.
+- **Base, then rest, can't be followed as one pack.** Its header would need the rest's count before the rest exists.
+
+So the build followed in the window is a **whole cover**: what every advertised head and tag reaches at the ask, with no base beneath it. The code already has this kind: "a rest with no base: the rest is a whole cover" (cover-ops.ts `Covered`). Once ready it serves as a whole cover does now, until a head or tag moves away or a base and rest are ready beside it ("a newer base serves").
+
+**The order of the builds.** No base serving: the whole cover first, and the base asked for when it's ready. The base is a long-lived thing, so it's built after the window has its answer, never in parallel. Two whole-history builds on one engine at once is what queued clone 1 behind the base for 47 s at 22:41.
+
+**An open question this depends on:** how a base of every head compares in size with a base of the default branch only. That's the "all-branches vs default-only" measurement, still to take. If they're close, the base itself could be the whole cover. Its drop rule would then need the deletion case: record at the build which heads others reach.
+
+## Interface (answering plat-git's proposal)
+
+1. **Storage: not under `flights/`.** R2's lifecycle rule empties `flights/` within a day (packs-actor.ts), and a cover serves for days. The parts go to `<repo>/cover-<ms>-<uuid>/<n>`. That's the cover's key without `.pack`, as a prefix. The plan is the same as a flight's:
+   - part 0 at 1 MiB, then `size` up to `count`, doubling past it, capped at PART_MAX_BYTES;
+   - the last part's metadata carries `total` and `trailer`;
+   - a `failed` marker on a failed build.
+
+   **Follow change (plat-git):** `Follow` takes the parts' prefix, not `repo` + `plan.hash`. A clone-follow passes `flights/<repo>/<hash>`; a cover passes its own prefix. Everything else in the follow is unchanged.
+2. **The plan is chosen by RepoDomain at the ask, not by the engine.**
+   - `hash` is the SHA-256 of the cover's key: the engine's flight registry names it by that.
+   - `part0` is 1 MiB; `size` is `flightPartSize` of the estimate, the live packs' bytes; `count` is the estimate over `size`.
+   - These go in the cover's row and in its job, so a waiting clone's first line can carry the plan at once:
+     `{wait: {stream, jobId, follow: {prefix, plan: FlightPlan}}}`
+3. **The cover job runs on EngineDomain, never on a reader.**
+   - RepoService opens the follow with `engine.domain.follow({EngineDomain}, head, {hash, from})`, as `built()` does when `served === null`.
+   - The engine's flight registry knows a cover job's flight as it knows a clone's, with the same events: `{stored}`, `{progress:{counted,written}}`, `{}`, `{done,total,trailer,parts}`, `{failed,reason}`.
+   - A small pack ending inside part 0, which a flight sends inline, isn't inline for a cover. A cover must be stored, so part 0 is always written.
+4. **Since packs: none in the first version.** A clone follows the cover only if its wants are all among the cover's heads. That's the common case: clones arriving during the build of a cover asked for moments before.
+   - A clone whose wants moved past the cover's heads during the build doesn't wait. It takes the engine path, or 163's fallback if it was already waiting.
+   - So the follow's `total` is the whole answer. RepoService writes the pack line and pipes the followed bytes, with no header rewrite.
+   - Base plus since, followed, would need RepoService to rewrite the header and hash the whole stream again. That's a later step, if measurements ask for it.
+
+## The stored form: a pack in parts
+
+The finished whole cover stays in its parts. Copying it into one object would write every byte twice, and the write is what a cover's build time follows: 240 MB in 33.4 s, 1.29 GB in 249.5 s.
+
+- **Concat** (EngineService) learns a parted pack. A `ConcatRequest` entry is a key or `{parts: prefix, count}`. The header is stripped from part 0 and the trailer from the last part, and the parts are streamed in order. Subrequests: one GET per part, at most PARTS_MAX. That's a fixed bound, as the follow's is; it's declared in budget.ts.
+- **Its .idx** is stored beside it at `<prefix>.idx`, as every cover's is (cover-base). A rest built on it reads it by range.
+- **Deleting a parted cover: the engine deletes it, in one call** (rev-eng, 23:10). Collect deleting up to 40 parts and `failed` per garbage row would pass RepoDomain's alarm budget of 35. So `pack_garbage` keeps one row for the cover, its prefix plus its part count, or none known for a failed build. Collect sends the engine one `/packs/delete-parts` for it. The engine lists the prefix and deletes what's there natively, as `GatewayParts::delete` already loops, along with the `.idx`. That's one subrequest for the DO per cover.
+- **The orphan sweep learns the parted shape** (rev-eng). `isPackOf` matches only `<repo>/<name>.pack`, so a parted cover whose row is lost, or whose delete failed, would stay in R2 forever: up to 2.5 GiB, out of reach of the `flights/` lifecycle rule. The sweep's list sees `<repo>/cover-…/<n>` keys. It folds them to their prefix, and a prefix that no `pack_covers` row and no garbage row names becomes garbage after the grace, deleted as above.
+- **Subrequests, declared:**
+  - EngineService's concat today is MAX_CONCAT = 8 GETs.
+  - A clone streams a base and a rest, either of which may be parted, plus since packs. Its GETs are the parts of each parted pack plus one per whole pack. Bound: 2 × PARTS_MAX + MAX_CONCAT = 88 in the worst case.
+  - That's too close to call comfortable. So **stored covers use larger parts than a flight's**: the engine writes a cover's parts at `size` ≥ its estimate / 16, still capped at PART_MAX_BYTES. A cover is then at most 16 parts in the common case. The plan still obeys PARTS_MAX for the follow.
+  - The concat route declares MAX_CONCAT_GETS = 2 × 16 + 8 = 40, and RepoDomain's plan refuses to stream (engine path) a cover set that would pass it.
+  - /git/fetch is unchanged: the concat is one service call from it, and the follow and the concat are alternatives within one fetch, never a sum. The route table says so beside 2 + FOLLOW_SUBREQUESTS.
+- **The follow's prefix is validated** (rev-eng, for plat-git): a wait line's prefix must be `<own repo>/cover-<ms>-<uuid>` or `flights/<own repo>/<64 hex>`, so no wait line points a follow at another repository's objects.
+
+## v2, when wants have moved past the cover (githost's case)
+
+On githost heads move every few minutes, so during a 30–60 s build, some clone's wants will be the cover's heads plus a few moved tips. **The chosen direction: the cover, then the difference as since packs, re-headed.**
+- A follower whose wants are the cover's heads plus tips that `planStream` reaches from them through the packs listed since takes the cover's bytes and then those packs.
+- The pack header must say the sum, which it can: the cover's count is known at the end of its count (`progress.counted` with `written: 0`, then the first part), and the since packs' counts are in their rows.
+- RepoService writes its own header, strips the followed pack's header and trailer and each since pack's, and hashes the whole stream for a new trailer. That's what concat does today, in EngineService.
+- So v2 moves the follow behind EngineService's concat: concat learns "a followed pack, then these packs". It isn't followed by RepoService directly.
+- Wants planStream can't reach (a force-push during the build) go to the engine.
+- **Rejected:** the engine building only the difference per clone. That's N builds again, the thing cover-flight exists to stop.
+
+## Who does what
+
+- **plat-pack:**
+  - the cover job writing parts (cover.rs on the flight writer) with a registry entry;
+  - RepoDomain's plan at the ask, the wait line, the whole-cover order, and the garbage rows;
+  - concat's parted packs.
+- **plat-git:**
+  - the follow taking a prefix;
+  - RepoService's `waited` following a `follow` plan: the wait's progress, `followAnswer`'s count, the pack line, the bytes;
+  - band 3 on a cut.
+- **The switch:** lines on, after the system test and its real-git band-3 case. The two halves land behind it, built in parallel now.
+
+## Assumptions, unchecked
+
+- **The count is seconds on a warm cache for program** (≈50–60k objects). eng-flight's /3 counted progress will show it.
+- **A follower's wants are almost always among the cover's heads at the ask.** This fails for a repository pushed to every few seconds (githost). Those clones take the engine path, as now.
+- **R2 serves a part written moments before to a follower's GET.** It does for flights today.
