@@ -11,20 +11,12 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   kill, each time on an empty disk. githost `runner-cloud/container`, `tests/runner/container/run.ts`.
 - **Joined with the server's half** on githost `runner-hosted/1` @ 6d1c0f20c, which rev-authority has passed for
   the stand-in run and, after the steps below, the owner's token. `runner-hosted/1` is frozen there plus the named model (e317e378e).
-- **Landing on main beside the first run, not after it** (runner-cloud's call: without a Claude key or token
-  nothing of it switches on, and main moves fast). **Where it is, for whoever picks it up after the restart:**
-  - githost `runner-cloud/land` @ 33844352b: runner-hosted's merge, main as of 02:05 UTC, and runner-hosted's fix for a
-    session left at `stopping` (main's own fault, any runner). Containers land first; platform-lead has asked anyone in
-    auth's sessions, the engine's containers or the deploy scripts to wait for our word.
-  - Every suite is running on it: github.com/c9r/githost/actions/runs/49697934231. web, system, lint, formatting and
-    types put their failing names in the run's annotations.
-  - On the commit before (2f69dde3f): repo, api, auth, git, mcp, engine, hooks, packages, check:workers, Rust and the real
-    Claude Code run pass; test:web fails exactly main's 20; web unit fails main's 1 and the parity record's line numbers,
-    since fixed (`node scripts/parity-repoint.ts` after a merge). Formatting still names three files of main's.
-    **test:system is the one still to see.**
-  - rev-authority's pass holds if the door, agent-egress, agent-githost, agent-start, container-life, container-domain,
-    sealed-box.ts and auth's claude/ are unchanged: send them the SHA that lands.
-  - Then: push to main, tell platform-lead, back-budget and keys-lead it's in.
+- **Containers are on githost main at 5a29ef7e6** (2026-12-15 evening). Nothing of them switches on without a Claude key or
+  token. The system suite, Rust, the server suites and the real Claude Code run passed two merges earlier (2f69dde3f); all suites
+  are running on 5a29ef7e6 itself. After a merge that moves code: `node scripts/parity-repoint.ts`.
+- **Next to land, after the first real run:** `runner-hosted/2` (going on after a cut, ending a container from outside, a retired
+  agent's folder), reviewed by runner-cloud; rev-authority wants `cut` out of the container's reach first. With it
+  `runner-reliable/save`, once the two have run together on Cloudflare.
 - **An agent in a container on run.githost.ai has done a piece of work and pushed it** (sh-cfdeploy, 2026-12-15
   evening, on 72120354a, with the stand-in for Claude, which only passes on the command it's given: the plumbing, not a
   model's work). Also seen there: up in 20 s, sleep after two idle minutes, stop in 9 s, resume, githost's tools, the
@@ -33,13 +25,12 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   budget stopped it (at $5.60: a step's cost is known only when it's over). **The stand-in run is done;** next is step 3
   below, after the restart. One fault: a session stopped just before a new one started stayed `stopping` (runner-hosted).
 
-**Before the owner's token is set on `run-engine`** (rev-authority's order)
-1. The joined branch deployed to run.githost.ai (sh-cfdeploy), with the stand-in Claude (runner-reliable).
-2. One agent run through, stopped once, and its container seen alive well past five minutes.
-3. `CLAUDE_API` back to Anthropic's, read from the live Worker; the stand-in Worker deleted.
-4. agent-programs sets `CLAUDE_TOKEN`. No agent handles it. One agent with a $5 budget, in a private throwaway
-   repository, `AGENT_MAX_MINUTES=30`, a task that needs no helpers, somebody watching. (rev-authority: nothing
-   can stop an agent making others, but they'd share its budget. If anything looks wrong, remove the token.)
+**The owner's token: rev-authority's GO is given** (2026-12-15 evening), for `CLAUDE_TOKEN` on `run-engine` at
+26208f3cc and nothing else: a deploy from another commit, or a change to `CLAUDE_API` or `CLAUDE_TOKEN_ACCOUNT`, ends it.
+`CLAUDE_API` is Anthropic's again and the stand-in is deleted. agent-programs sets the token; no agent handles it.
+**Then the first real run:** one new agent with a $5 budget, in a private throwaway repository, a task that needs no helpers,
+30 minutes at most, somebody watching. If anything looks wrong, take the token off first and ask afterwards. A stopped session
+there may go on saying `stopping`: that fix is on main and not in 26208f3cc.
 
 **Who's on what:** runner-hosted, the engine's side and the first run. runner-reliable, what interrupts a session
 and what it costs (`notebooks/reliability.md`). sh-cfdeploy, run.githost.ai. keys-lead takes the door over once
