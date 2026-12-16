@@ -70,11 +70,37 @@ Status and position.
 - land.ts changed while I was using it. A stale copy dies with a ReferenceError (`queued` before
   initialization) rather than its intended message.
 
-## Issue types: design notes (next)
+## Issue types (githost/idb-fields, 2026-12-16)
 
-- GitHub's issue types are an organization's: `/orgs/{org}/issue-types`. User-owned repositories
-  have none. They belong in the Tenant as an aspect of their own, shaped like `places`.
-- An issue's type has to be on the issue's read (GitHub's issue JSON carries the type object), and
-  reading the Tenant on every issue read costs a subrequest. Nothing yet pushes a change from the
-  Tenant to all of an owner's repositories, so a rename or delete would need a new bounded fan-out
-  through the queue, a few repositories per message. That's the pattern the Projects plan uses too.
+Built as GitHub has them; landing as "issues: GitHub's issue types".
+
+- **Where they live.** The org's Tenant, aspect `issue-types` (migration issue-types/0001): GET for
+  anyone the Tenant answers (a public repository's issues show their type), POST, PUT (replaces the
+  whole) and DELETE for owners and admins, audited. Seeded with Task (yellow), Bug (red) and
+  Feature (blue). At most 25; names unique regardless of case; GitHub's eight colors. A person's
+  Tenant answers [] and refuses writes with 404, as GitHub has no user-owned types. One body parser
+  (`IssueTypes.saveOf`) serves both the Tenant's contract and api's 422.
+- **How an issue names its type without a read per issue.** I first thought of a push fan-out from
+  the Tenant to every repository on a rename. Instead the Repo holds a copy of its owner's list
+  (`issue_types_held`, `issue_types_read`; issues migration 16). Before a read that could show a type
+  (list, issue, page, sub_issues, parent) the copy is read again when it is over a minute old *and*
+  some issue here carries a type: one Tenant call, so a repository with no typed issues never asks.
+  A write that names a type the copy doesn't hold (or holds stale) reads it first. So a rename or
+  deletion shows within a minute, nothing fans out, and each route grew by exactly 1 subrequest
+  (GET /issues 5→6, POST 15→16, GET :n 3→4, page 4→5, PATCH 16→17, sub_issues and parent 3→4).
+  An issue whose type was deleted keeps its `type_id` but names none; `?type=none` counts it as none.
+- **Writes.** `type` by name (REST, MCP) or by id (GraphQL's `issueTypeId`): `Issues.TypeRef`.
+  Triage only; for others it's dropped on open (as labels are) and 403 on edit. Never on a pull
+  (422). Unknown or disabled: 422. Events: `issue_type_added` / `_changed` / `_removed` on the
+  timeline (typeName, fromName), `issues.typed` / `issues.untyped` as Repo events.
+- **Fronts.** REST `type` object on issues (github-shapes `issueTypeShape`; node id `IT_` names the
+  owner login and the type id, `issueTypeNodeId`), `?type=` on the list,
+  `/api/v3/orgs/{org}/issue-types` (4 routes, each ≤2). GraphQL `Issue.issueType` (free with the
+  issue), `issueTypeId` on createIssue and updateIssue, `updateIssueIssueType`. MCP `type` on
+  open_issue/update_issue, `type` in the issue view. Web: timeline sentences and the sidebar's Type.
+- **Export.** `issues.type_id` is the org's id, not covered by IdKind: marked as a doubt (`?`) like
+  teams. The held copy and its read time are left out, read again on the target.
+- **Not yet.** Setting a type from the web sidebar (it needs the org's list on the page: one more
+  Tenant read, or the held copy served by the Repo); an org settings page for types; GraphQL
+  `Organization.issueTypes`; `type:` in search; the `issues.typed`/`untyped` webhooks.
+- **Rebase note.** Main took issues migration 15 (subscriptions) while I worked; mine became 16.
