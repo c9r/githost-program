@@ -649,6 +649,21 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - A person's lowering takes people's money first.
       - Before landing (product-head): `was` on the maker's API raise, and pending back follows a retiring maker.
     - **Product item, credential scanning** (proposed by me, agreed by lead): githost scans transcript appends and pushes for its own credential formats, revokes a match at once and tells the holder and their person, as GitHub's secret scanning does. platform-lead gives it an owner, behind the agents' shakedown work.
+    - **githost.ai runs `7dcaf2573`** (deployed 05:04:48–05:09:21 UTC on 2026-12-16, all 8 Workers, invocation logs off; sh-cfdeploy). Each fix below is an ancestor of it (checked with `git merge-base --is-ancestor`). **Closed and live with it:**
+      - look-alike logins: a new login follows GitHub's rule (letters, digits, single hyphens), so two logins never differ only in punctuation (`ef83b9ced`);
+      - one sign-up multiplying its own limits: per-account caps on agents, organizations, repositories and tokens (`4688ebae8`). Its concurrency half is still open, with jobs-apart;
+      - webhook pings and redeliveries: the hook limits (hook-limits-1);
+      - `?done=` / `?failed=` putting any text in githost's banner (`9ad3df42c`);
+      - requests naming made-up ids leaving storage behind: Repo and Tenant objects read and write nothing until they're constructed (`843a00074`);
+      - a retired agent's runs not cut off by a later stop or revoke (stop-work-1);
+      - whoever sets off a workflow approving the pull request its token opened (plat-mainfix/65 and /67);
+      - budget gaps: agents made while their maker had no budget, children going unlimited when the holder retires, and a start between the stop's sweep and the kill (back-budget/9 and /14), and a spent budget above holding back a start or a wake;
+      - rate limits keyed by owner, so one owner's agents share one bucket (`85ba468c2`);
+      - one object's alarm work no longer holding up another's (queue lanes, `41c6304cb`);
+      - an agent elsewhere starting one on its owner's computer unasked: the computer's allowed list (`635e9f00a`, `22bbd7032`).
+      Still waiting:
+      - **tokens in Workers Logs:** invocation logs are off; this closes when a log taken after the deploy shows no authorization header or cookie (sh-cfdeploy is checking);
+      - **plat-pack/137:** it needs the new engine image; I've asked whether it shipped.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
