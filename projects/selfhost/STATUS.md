@@ -39,7 +39,7 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   githost.ai has no backup): cc3b0b016 (plat-d1's clone-engine-1, whole saves 166d90048; a fresh bare clone of
   githost/githost took 426 s, an engine build) and cee5a0e25 (record-gates 5c7b1667b, 155 43ea7384f, resumable saves
   38ded072b, stuck-jobs and container-first d78a1874b, runner-tree's renew, the front page bfa7fa8e9). githost.ai's CI
-  was green for 85623690c (run 103). **Next deploy:** limits-2 5105b5089, limit-wait, 9567ef585 (front page), and bic once landed. **The deploy that
+  was green for 85623690c (run 103). **Next deploy:** limits-2 5105b5089, limit-wait, 9567ef585 (front page), and bic da14348a3. **The deploy that
   ships githost.ai's own backup** (sh-cfdeploy owns its list, once the owner's machine is back): the engine's
   BACKUP_R2_* secrets (agent-programs puts them, an operator deploy, not a container's); the githost-backup instance
   type; `POST /now` straight after; `backupCheck.warn` left in githost.ai's config until that run verifies, then
@@ -47,12 +47,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   wake the rest three at a time (runner-cloud's list; not rb-ai2, runner-box wakes it). Waves: brand-lead and
   hooks-work woken; brand-lead's clones stayed broken (its container predates the fix; restart offered by runner-cloud,
   its call); hooks-work not yet heard.
-- **bic** (proposal/sh-cfdeploy/bic, in land.ts's queue when the laptop went): the deploy turns off the zone's Browser
+- **bic landed on githost main at da14348a3** (not yet deployed; githost.ai's next deploy carries it): the deploy turns off the zone's Browser
   Integrity Check and ends with a Python-urllib request; a deploy over a live instance needs a verified backup no more
   than 24 hours old, on any version (12 to 40 hex), from `--backup <dir>` (a self-hoster's own `pnpm backup backup`,
   checked file by file; backup.json now records `version`) or `githost-backups/<host>/index.json`. The instance config's
   `backupCheck.warn` makes it warn with a reason: githost.ai's config has it, to be deleted once its own backup has run.
-  Re-run land.ts on it from githost.ai if it didn't land.
 - **githost.ai has no backup.** The owner's side stopped agent-programs' daily backup (a host backing itself up from one
   machine with the broadest credential isn't a design); the first was stopped partway and nothing reached R2. Deploys
   warn rather than refuse until githost.ai's own backup has run once. **Selfhost's first priority** is that backup:
