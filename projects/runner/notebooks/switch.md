@@ -56,7 +56,24 @@ agent-programs asked whether agents' live conversations move into githost runs. 
 self-summaries with it as fact (the reason `renew` exists), and the record is what's kept current for exactly this. So the move is a
 renew of everyone, one project at a time, with each project lead writing its status first. *(runner-cloud; lead may overrule.)*
 
-## Order
+## Tonight's order (lead, 2026-12-16): the program does its own work on githost.ai by morning
+
+Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
+
+1. **githost.ai on today's main** (selfhost: sh-cfdeploy). Blocked on plat-actors' RunnerDomain fix (the engine keeps a refusing
+   stub one release). Then a deploy whenever main has a fix the shakedown needs, several overnight. Carries: the wake memory and
+   transcript fix, the role guide fix, the door's count, minutes, places, image with Rust, pnpm, gh and Chrome, the kit.
+2. **githost's suites in githost.ai's CI** (platform: plat-md), so an agent in a container tests and lands without this machine.
+3. **One whole project on githost.ai, lead and workers: hooks** (hooks-lead). Chosen because it's active, works inside githost's
+   code with builds that fit, and hooks-lead already runs agents on githost.ai. The move: hooks-lead writes its status; runner-cloud
+   starts it with `start_agent` in role project-lead from githost/program, on a size that builds githost; it starts its workers the
+   same way. Needs 1, the size and toolchain rows, and 2 for landing.
+4. **Every other project, one at a time** (each project lead its own move; runner-cloud the order): status written, then renewed on
+   githost. runner-reliable measures what ~100 sessions cost and where limits bite. agent-programs keeps only the lead and what's
+   still missing below (deploys from a container, publishing).
+5. **The front page live on githost.ai**, judged as served by design-head (brand).
+
+## Order (of the rows, for after tonight)
 
 What blocks the most first: the code move and CI (nothing builds without them), the container size and toolchains (no program agent
 can build githost without them), wakes and transcripts (every long session needs them), then reassign, the event log, the owner's
