@@ -416,3 +416,26 @@ abort of unfinished multipart uploads.
 - **What followed:** a rerun of the same backup could no longer overwrite its own files. So upload
   (githost backup-upload, and tools/backup-to-r2.ts) now skips any file already there at its size,
   and writes files.json and verify.json once. The test bucket refuses overwrites the same way.
+
+**The scheduled backup works with no credential (sh-sysdog, 2026-12-16).** `node tests/backup/scheduled.ts`
+(githost proposal/sh-sysdog/backup-scheduled-test, on port-backup-auth's scheduled-backup) serves
+fresh code, seeds it, and runs backup-scheduled.ts as the Container would. Each call goes through
+backupEgress's own code with the engine's instance-export seal. 188 calls, none refused. It exported
+2 repositories and 6 accounts, uploaded to a bucket locked like githost-backups, exited 0, and the
+copy downloaded and verified with every repository the administrator sees.
+
+**Known limits, and the plan for each (Cloudflare's Containers limits, read 2026-12-16):**
+- **Disk: a whole copy sits on the Container's disk until it's uploaded.** A Container's disk tops
+  out at 20 GB (`standard-4`, or a custom type with up to 20 GB; more only by asking Cloudflare). The
+  image takes about 0.4 GB, so this bites when **one backup's export nears ~18 GB**. try's whole
+  export was 2.9 GB; githost.ai's is unmeasured until the first run, which should log its size. The
+  plan (selfhost-lead) is to stream repository by repository: export one, verify it, upload its new
+  packs and files, drop it locally, then the next, with files.json gathered as it goes and the index
+  entry written last as now. Then the limit is the largest single repository, not the instance. It's
+  not needed for the first run; do it when a backup's size passes about half the disk.
+- **A request body through a Container's outbound handler is capped at 100 MiB by default.** That
+  applies to the binding route (uploads through the egress), which therefore needs multipart for
+  packs. It may also apply **now**: if BackupDomain intercepts all of the Container's outbound HTTP,
+  not just githost.internal, then direct uploads to R2 of any pack over 100 MiB fail too. To check in
+  backup-domain.ts before the first run; if so, s3Target needs multipart (CreateMultipartUpload,
+  UploadPart under 100 MiB, Complete with `If-None-Match: *`).
