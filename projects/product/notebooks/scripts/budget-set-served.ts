@@ -421,9 +421,21 @@ async function run(): Promise<void> {
   put = await set(solo, 0, second);
   const zeroed = Date.now();
   check(put.status === 200 && put.body.headroom_usd <= 0, `set to $0 with $${b.spent_usd.toFixed(2)} spent: set to $${put.body.budget_usd?.toFixed(2)}`);
-  h = await until("solo to hear it again", 60, () => heard("solo", 2));
-  say(`     it heard, by ${h.how}, ${((h.at - zeroed) / 1000).toFixed(1)} s later`);
-  show(h.text);
+  // Nothing more reaches the model, so what it's told is in its transcript, for whoever reads it.
+  const said = await until("its transcript to say who lowered it", 60, () => {
+    const dir = join(home, "claude", "projects");
+    for (const p of readdirSync(dir).filter((n) => n.includes("solo")))
+      for (const f of readdirSync(join(dir, p)).filter((n) => n.endsWith(".jsonl"))) {
+        const text = readFileSync(join(dir, p, f), "utf8");
+        const i = text.lastIndexOf(
+          `lowered this agent's budget to $${(put.body.budget_usd ?? 0).toFixed(2)}`,
+        );
+        if (i >= 0) return text.slice(Math.max(0, i - 10), i + 120);
+      }
+    return undefined;
+  });
+  say(`     ${((Date.now() - zeroed) / 1000).toFixed(1)} s later its transcript says: …${said.replace(/\\n/g, " ")}…`);
+  check(/ines/.test(said), "it says who lowered it");
   before = seen.solo;
   await sleep(10_000);
   b = await budget(solo);
@@ -441,10 +453,10 @@ async function run(): Promise<void> {
   let w = await spends("worker", worker, 0.8);
   const to = r2(w.spent_usd + 1);
   Object.assign(boss, { worker, was: 3, lowerTo: to });
-  const { sessions } = await call<Sessions>("GET", `${at(bossLogin)}/sessions`, person.token);
-  await call("PATCH", `${at(bossLogin)}/sessions/${sessions[0]?.id}`, person.token, {
-    goal: null,
-    message: `Lower your worker's budget to $${to}.`,
+  // A person's message to it, as MCP's send does: it wakes or interrupts it. (A goal PATCH with no
+  // goal reached nothing in the first runs.)
+  await call("POST", `${at(bossLogin)}/messages`, person.token, {
+    text: `Lower your worker's budget to $${to}.`,
   });
   const asked = Date.now();
   await until("the maker to set it", 90, () => (boss.set > 0 ? true : undefined));
