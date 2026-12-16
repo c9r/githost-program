@@ -42,6 +42,14 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     - issue-files-3. Note: in a `.githost/` repository the warning still counts comment edits
       and deletes and an issue's lock and milestone as starting something, and a file never
       sends them.
+  - pull-types-1 (16d30862a): every pull_request type starts workflows, with GitHub's body.
+    The body travels as `pullPayload`, which an old runner ignores, so mixed runner versions
+    judge `types` correctly. To check on githost.ai once it's live:
+    - A `closed` or `labeled` event on a pull whose fork is deleted. If the base gave the
+      head's packs back, the dispatch's read of the workflow files may retry for 6 hours
+      rather than fail once.
+    - Held runs on a busy fork pull: every label or edit makes its own run waiting for
+      approval, as on GitHub.
   - plat-mainfix/65 (a job's pull request counts as its run's people). Passed with one gap: run
     people were compared as raw ids, not as whom they count as, so A could approve what its
     roleless agent B's run opened. rev-authority agreed; fixed in plat-mainfix/67. Schedules and
