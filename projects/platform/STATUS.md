@@ -5,6 +5,17 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **21:45 UTC.** githost.ai on ed6b3454e since 21:30 (Workers + engine). Its changeover broke pushes for ~5 min
+  (21:30–21:35): push-via-R2's multipart upload made on one version, parts sent on the other ("upload does not
+  exist", 10024; sh-sysdog's stacks). It recovered by itself, with no rollback. plat-git makes the upload survive a version
+  change; until then every deploy touching receive cuts pushes ~5 min, so announce it. Live measurement (eng-load,
+  `x-githost-path`): every whole clone of githost and program is an engine build. planClone declines (likely `moved`
+  marks; 161's log line will say). githost 6–8 s, program 61–136 s to the first byte, and a second program clone
+  right after doesn't join the first's flight (disk? other reader?). eng-load puts the engine's diagnosis on band 2.
+  Fix in landing: cover-base, then 162 (a dropped cover rebuilt at the ref write; fast-forwards never stop it).
+  clone-via-r2: plat-git's Worker half and follow-bound passed rev-eng and ran end to end with real git; eng-flight/3
+  ready. Landed since 21:00: kept-folder e7bd67edac, flights-purge 7f481bdd7, hand-back loop fix 3558e4a08.
+  Passed and landing: 91 (ef8d538b1), deputy-grant-1 (program#386), ranged-read, cut-before-pack-1, eng-flight/2.
 - **21:00 UTC.** githost.ai runs d3f09e6a3 (main 24254482f's Workers code; engine image with stored fill, from
   ~20:47). First live numbers (plat-fetch): githost cold clone **18 s to first pack byte** (was 563 s), 48 s total;
   fetch 20 behind 1.1 s. program's clone is being measured; its git failed for everyone 20:29–20:50 (500/503) during
