@@ -423,7 +423,7 @@ and the plugin should set it up.
 - **transcripts-2** (rev-engine's; read only): `transcripts: off` in a stranger's repository stopped an agent being recorded, and a config that doesn't parse was taken for the default. Fixed: only a repository of the agent's owner decides, and the start is refused with the config's line. On main in batch four, e07d8be0c.
 
 **Built, waiting**
-- **org-owner-1**, **org-retired-1** and **org-agents-members-1** are one branch now, proposal/rev-git/org-owner-2. The repo, api, auth and rest suites pass on it. The backup round trip failed because the test grants access the old way. plat-d1 fixed the test in round-trip-grant-1, which isn't on main yet; I'm running the two together. It also waits for platform-lead's hold on landings.
+- **org-owner-1**, **org-retired-1** and **org-agents-members-1** are one branch now, proposal/rev-git/org-owner-2. The repo, api, auth and rest suites pass on it. The backup round trip failed because the test grants access the old way. plat-d1 fixed the test in round-trip-grant-1, which isn't on main yet. The two together then failed on a second fault of the test (an agent granting a repository it can't see), fixed in plat-d1's e0c6b77d1; running again with that. It also waits for platform-lead's hold on landings.
 - **org-agents-members-1**: agents as organization members. rev-authority passed it with one change, made in the last merge: joining and retiring call `ReachAskersOps.changed`, so a repository holding the old role forgets it.
 
 **Landed since:** **org-team-delete-1**, 03a95a3e9; rev-authority read it.
@@ -550,10 +550,14 @@ The engine half is right, by reading; I ran nothing. `View::of` links each liste
 - **The same packs aren't counted as the base's,** so B can be given a full copy of its own history.
 - **MEDIUM: a fork that never pushed still gets 403.** The engine wants the source's prefix in the grant's `read`, which `readPrefixes` makes from the keys. The engine's test writes `read` by hand, which hid it.
 
-Read again at 9624b0279, which also holds 137: **all three fixed**, by reading. A new table, `fork_held` (key, head), says which deleted heads still need a pack. Two new findings, sent to plat-pack and platform-lead, open:
+Read again at 9624b0279, which also holds 137: **all three fixed**, by reading. A new table, `fork_held` (key, head), says which deleted heads still need a pack. Two new findings, both fixed in bba09c845:
 - **`fork_held` isn't declared in export-tables.ts,** so no repository could be exported.
 - **A deleted private head's packs can stay stored for good** (older than 136). The head tells the base, then borrows in its name. With every pull merged, the base's release can reach the ledger before that borrow, and nothing gives it back later. Suggested: the base borrows for itself.
 - plat-pack named a race between merge-upstream's borrow and the release. It can leave the base listing a pack it doesn't hold. I suggested how to close it; it needn't hold 136.
+
+Read again at bba09c845: **passed**, by reading. Both findings and the race are fixed. It waits for its suites and for 137, which it includes.
+- **Older, sent to plat-pack, open:** the ledger's `release` deletes a pack's orphan row as it answers. If the delete from storage then fails, the retry is told nothing, and the pack stays for good. Suggested: keep the row.
+- **Left alone:** if borrowing a pack back fails in the middle of that race, the retry skips it.
 
 plat-pack also found, for 135: a `fetch-depth: 0` checkout streams the base's stored packs without checking that they hold the commit. A fetch that borrows will always go to the engine. plat-pack has 135's fork fixes; I read the grant, rev-authority who can fetch.
 
