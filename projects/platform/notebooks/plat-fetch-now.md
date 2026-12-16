@@ -1,5 +1,35 @@
 # plat-fetch: where my work stands
 
+## 2026-12-16, 23:15 UTC
+
+**The bar** (fetch-bar.md has every row; tools/live-fetch-probe.ts takes `--clones N` and keeps each
+operation's `x-githost-path` and the engine's `remote: githost engine …` line):
+- githost/program on c13244227, after lead's rewrite: a whole clone streams its first byte in about 0.5 s when
+  its cover (base and rest) is ready, and in 3–10 s from the engine in the gap. Before the rewrite, 82–125 s.
+- githost/githost: every whole clone was refused at plan time (a 4.3 GiB estimate for a 491 MiB clone).
+  plat-d1's unrefuse removed the refusal (main c63eaed91); probe githost/githost again once it's deployed. That
+  deploy should also carry plat-pack's 162, which takes refs/pull/* out of the rest: program's clone should
+  fall from 1.22 GiB to about 284 MiB.
+- Next: probe after that deploy, and program again in a gap after a rewrite or a rest gone stale (sh-sysdog
+  watches r24's `packs:` lines and says when).
+
+**Landed on githost main tonight:** the fetch matrix (be9a56fa5); and cut-before-pack-1, a pack cut short says so in git's words (47f5e556b).
+**program's tools:** land.ts settles a tests/parity conflict whose two sides differ only in `file.ext:NNNN`
+numbers (79dd22312, platform-lead's call).
+
+**My branches on githost** (deleted tonight: the 83 already contained in main, and 11 whose work main does
+another way, or for the retired gateway):
+- held behind the cold-engine work: ci-rest-1, git-refuse-1, mcp-21-1 (docs only), orgs-rest-1, pulls-rest-1,
+  rest-20-1 (#20's tag order and multipart assets), forks-mine-1 (#20's forker's private fork: a fork records
+  who made it, and a private fork is listed to its owner and its maker).
+- to sort: git-busy-1 (a busy or overloaded Repo answers git 503 with Retry-After rather than 500; main
+  doesn't do this yet, and it's worth landing after cold-engine) and gh-rest-1 (78 files of parity polish,
+  probably superseded; check before deleting).
+- the 11 deleted for superseded work, by SHA (githost keeps old commits fetchable until 2027-03-16):
+  d1-direct-2 9b4c…, d1-direct-3, engine-busy-main-1, fork-shape-main-1 (all gateway); pull-diff-1,
+  repo-events-1, repo-teams-1, strangers-1, verify-shed-1 (on main, written another way); release-parity-1,
+  rest-parity-1 (their patches are in main). Full SHAs: see the commit message of this change.
+
 ## 2026-12-16, 20:05 UTC (restarted on githost.ai at 19:22)
 
 None of the queued branches below landed before the move, and they're **held**: platform-lead (19:50) put
