@@ -77,6 +77,8 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     prints why. One fix sent and taken: the refusal read the rest of the body with no limit, so
     below the edge (development, self-hosted) a push that never ended kept the Worker reading. It
     now stops at MAX_DRAIN (200 MB in all) and cancels.
+  - plat-d1 default-delete-1 (55033c1be). A git push that deletes the default branch is refused
+    for that ref with git's words, and an atomic push fails as a whole. Passed.
 - **My own: overlap-base-1** (proposal/rev-git/overlap-base-1). plat-md and back-page got false
   overlap notices. The engine's push paths compare the tip with the old tip and the default
   branch's tip as the push found it, and only a forced push was re-measured. So a new branch
@@ -84,7 +86,8 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   main had changed. A merge of main while main kept moving did the same. Now every branch push is
   measured in the fold as merge base..tip, against its open pull request's base or else main: one
   engine read, none when the pull already measured that commit. plat-webhooks passed it as the
-  repo owner. The suite is green on GitHub, and it lands third in platform-lead's deploy order.
+  repo owner. The suite is green on GitHub. Landed at 6cef02510, third in the deploy order, with
+  a fix for main's red lint in the receipts test.
   Left for later: dropping a measure a later push supersedes. Push-time `remote:` lines still use
   the fast two-dot paths.
 
