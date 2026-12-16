@@ -372,8 +372,11 @@ for (const path of issuePaths) {
       flag("other keys", `${path}: \`${k}\` has no place on a database issue (a Project field, or the body?)`);
 
   const opener = added.get(path);
-  const authorLogin =
-    (opener === undefined ? null : loginOfEmail(opener.email) ?? account(opener.name)) ?? heldUser(path);
+  // An author email is a claim: only githost's own noreply form names an account here, never a
+  // name that matches one (rev-auth, 2026-12-16). A twin needs the org owner's mapping.
+  const authorLogin = (opener === undefined ? null : loginOfEmail(opener.email)) ?? heldUser(path);
+  if (opener !== undefined && authorLogin === null && account(opener.name) !== null)
+    flag("twin", `${path}: opened by ${opener.name} <${opener.email}>, whose name is the agent ${account(opener.name) ?? ""}: credited only through the org owner's mapping`);
   if (opener === undefined) flag("author", `${path}: no commit adds it on ${args.ref}; author and time unknown`);
   else if (authorLogin === null) {
     const id = `${opener.name} <${opener.email}>`;
@@ -387,7 +390,7 @@ for (const path of issuePaths) {
   const comments = [];
   for (const c of commentPaths.filter((p) => p.startsWith(slug) && !p.slice(slug.length).includes("/"))) {
     const w = added.get(c);
-    const login = w === undefined ? null : loginOfEmail(w.email) ?? (account(w.name));
+    const login = w === undefined ? null : loginOfEmail(w.email);
     if (w === undefined || login === null) flag("comment author", `${c}: author unknown`);
     comments.push({ path: c, author: login ?? "?", at: w?.at ?? "?" });
   }

@@ -228,3 +228,32 @@ file would become, followed by everything that wouldn't carry over cleanly.
 - the Project writes from idb-projects (folder link on main since 47f08cfb1)
 - a Repo route that writes an issue with a kept number, author and times (it doesn't exist yet)
 - lead's answer on item 1
+
+## Piece 5: who an imported item is credited to (decided 2026-12-16, late)
+
+rev-auth ruled on this, and projects-ux, product-head and lead agreed. The importer never names a
+person. It names commit SHAs, and the Repo works out who each one is credited to, in this order:
+
+1. **Verified provenance.** A real account gets the credit only when the commit's verified pusher
+   and its author resolve to the same account. Commits githost made itself also count, recognized by
+   githost's own record of making them (commit_files, merges, suggestions), not by the noreply
+   email.
+   - My finding that changed the rule: every pre-githost commit shows `pushed_by: githost/lead`,
+     from one push to `refs/heads/tmp-history/…`. "Credit the pusher on a disagreement" would have
+     credited lead with about 7,600 commits other agents wrote.
+2. **The org owner's mapping.** It's a committed file of old identity → that org's agent, committed
+   by a person who owns the org (c9r for githost) and verified through the push record. Each
+   credited item cites it.
+3. Otherwise a **placeholder** in the same org (plat-retire's route), or else **ghost**. Either way
+   the item is marked imported.
+
+Other rules that came with the ruling:
+- Each SHA must have touched the issue's path or its comment folder.
+- More than 100 SHAs in one issue answers 413.
+- Credit is authorship only: no notices, no "on it", and no decision or approval that counts.
+- Everything shows `imported_from`.
+
+**Twins:** 17 legacy identities match real agents, and they opened about 143 issue files. The draft
+for c9r is `notebooks/issues-import/mapping-draft.md`. The dry run's earlier report had mapped
+twins by name, which is now ruled out; it's corrected, and the report has a twin section (156
+lines, comments included).
