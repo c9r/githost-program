@@ -23,7 +23,7 @@ GitHub to the commit, and each with its owner.
 
 | Failure | Cause | Whose | Where it stands |
 |---|---|---|---|
-| auth agents-making-agents.test.ts "widens up to its maker's" | front-dev's 8cf708109 changed the refusal's words, not the test | plat-mainfix | proposal/plat-mainfix/78 |
+| auth agents-making-agents.test.ts "widens up to its maker's" | front-dev's 8cf708109 changed the refusal's words, not the test | plat-mainfix | fixed, bb9e68ec0 (/78): 21/21 at af90bad37, run 49834607839 |
 | repo ci-dispatch "a fork pull's commit with the fork's packs borrowed" | plat-pack's 144 (f959f60ce): an id nobody pushed now goes to the engine, as intended | plat-pack | the test changes in proposal/plat-pack/152 |
 | repo workflows.test.ts "an event's name" | hooks-sched's "schedule" event needs `{every}` | hooks-sched | fixed, dd0a61e08 (landed for them) |
 | test:web subrequests: log/removals and features.astro had no ceiling | port-backup-auth's and design-head's new pages | them | fixed, c02b81343 and 1adee274d |
