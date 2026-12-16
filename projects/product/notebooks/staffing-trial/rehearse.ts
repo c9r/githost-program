@@ -19,7 +19,16 @@ writeFileSync(
   `#!/bin/sh\nCLAUDE_CONFIG_DIR="${claudeHome}" exec "${process.execPath}" "${join(host, "crates/githostd/tests/fake-claude.ts")}" "$@"\n`,
 );
 chmodSync(fake, 0o755);
-const env = { ...process.env, TRIAL_CLAUDE: fake, TRIAL_NO_TRUST: "1", CLAUDE_CONFIG_DIR: claudeHome };
+const env = {
+  ...process.env,
+  TRIAL_CLAUDE: fake,
+  TRIAL_NO_TRUST: "1",
+  CLAUDE_CONFIG_DIR: claudeHome,
+  // An agent's sandbox can't read ~/.gitconfig, and the runner's git would try to.
+  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_CONFIG_NOSYSTEM: "1",
+  TRIAL_PASS_ENV: "GIT_CONFIG_GLOBAL,GIT_CONFIG_NOSYSTEM",
+};
 
 const setup: ChildProcess = spawn(process.execPath, [join(import.meta.dirname, "setup.ts"), host, work, "team", port], {
   env,
@@ -46,7 +55,7 @@ interface Session {
   readonly ended_why: string | null;
 }
 /** The agent's newest session, once it's running. */
-async function running(person: string, agent: string): Promise<Session | undefined> {
+async function running(person: string, agent: string): Promise<Session> {
   let last: Session | undefined;
   for (let i = 0; i < 90; i++) {
     const r = await http("GET", `/api/v3/users/${agent}/sessions`, person);
@@ -54,7 +63,8 @@ async function running(person: string, agent: string): Promise<Session | undefin
     if (last !== undefined && last.state !== "starting") break;
     await pause(2000);
   }
-  console.log(`${last?.state === "running" || last?.state === "asleep" ? "ok  " : "FAIL"} ${agent} is ${last?.state ?? "not started"}`, last?.ended_why ?? "");
+  if (last?.state !== "running" && last?.state !== "asleep") throw new Error(`${agent} is ${last?.state ?? "not started"}: ${last?.ended_why ?? ""}`);
+  console.log(`ok   ${agent} is ${last.state}`);
   return last;
 }
 /** What git in the session would be given: its own token. */
@@ -83,7 +93,7 @@ try {
   step("the person writes the issue", await http("POST", `${R}/issues`, person, { title: "Off the spreadsheets", body: "…", assignees: ["ines/robin"] }));
   step("the person starts the lead", await http("POST", "/api/v3/users/ines/robin/sessions", person, { goal: { repo: "ines/tool-library", number: 1 }, message: "Hello" }));
   const lead = await running(person, "ines/robin");
-  const robin = tokenOf(lead!.id);
+  const robin = tokenOf(lead.id);
   step("the lead says what it's on", await tool(robin, "status", { text: "Reading the spreadsheets", issue: "ines/tool-library#1", assuming: ["two weeks is 14 days"] }));
   step(
     "the lead makes and starts a helper",
@@ -95,7 +105,7 @@ try {
     }),
   );
   const second = await running(person, "ines/helper");
-  const helper = tokenOf(second!.id);
+  const helper = tokenOf(second.id);
   step("the helper reads the repository", await tool(helper, "read_file", { repo: "ines/tool-library", path: "README.md" }));
   step("the helper writes on a branch", await tool(helper, "commit_files", { repo: "ines/tool-library", branch: "sheet", from: "main", message: "A sheet", edits: [{ path: "sheet.txt", base: null, content: "x\n" }] }));
   step("the helper says what it's on", await tool(helper, "status", { text: "Making the sheet", issue: "ines/tool-library#1" }));

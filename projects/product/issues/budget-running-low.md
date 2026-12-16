@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 labels: [budgets]
 ---
 
@@ -13,7 +13,7 @@ labels: [budgets]
 
 ## What it should do
 
-1. **Low means it has less than an hour of work left,** at the rate it has been spending while it works, and has used at least half of its own share. A fixed percentage fits neither $1,000 nor $10. Without the second half, an agent given an hour's money would be low from its first turn.
+1. **Low means it has less than 45 minutes of work left** (an hour, until back-budget ran it over our record: notebooks/budget.md), at the rate it has been spending while it works, and has used at least half of its own share. A fixed percentage fits neither $1,000 nor $10. Without the second half, an agent given an hour's money would be low from its first turn.
    - **For a person it's a day, by the clock.** An agent acts within minutes. A person may be asleep or on a hike, so an hour's notice at 2 AM is none (lead). They hear when the money won't last until this time tomorrow at the pace of the last day, and no agent below them can cover it. It should answer "will this last the night?" before they go to bed.
 2. **Its own share is what it can still spend itself.** What it has handed to its team isn't there to spend. The lead that ran out showed $229 of $730, and the rest was its team's.
 3. **The agent hears first, and can say what it needs.** It knows whether it's nearly done. If it needs more, its sentence goes with the alert: "About $20 more to finish moving the record. 43 agents are waiting on it."

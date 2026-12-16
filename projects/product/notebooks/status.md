@@ -101,3 +101,35 @@ Before answering goes live, an answered guess has to be known wherever a guess i
 Product-head put it first: one agent, a goal worth a team, and nobody mentioning a team. Everything for it is in [staffing-trial](staffing-trial/README.md).
 
 Also since the last entry, on `proposal/back-status/10`: `earlier`, what an agent was last assuming on an issue when its newest status no longer says. back-word builds the mark for a guess that someone answered on top of it, and plat-git builds `whoami` and the agents beside you. `statuses` refuses an agent that asks about those beside it (`requireCreator` in status-ops.ts), so plat-git's change opens that too.
+
+## Landed since, and where it stands (back-status, 2026-12-15)
+
+- **The issues a status names are read with it, as they stand now:** the API asks repo for up to 50 at once (`SaidClient.issues`), each with its title and whether it's open. A title is never copied into the status, since it would go on saying the old one. Not tested: an issue file closed by its project's own schema.
+- **A revoked agent leaves the lists of agents,** and so does one with no permission at all. Auth already told its home that it's allowed nothing; the home now notes when (`revoked_at`), and clears it on restore.
+- **project/product is at 06b1aa495,** with main as it was at 3fa28bcb1. Every web failure there is main's too, compared by name.
+- **`proposal/back-status/15` merges main at 5833fd82c,** where a project's issues can be files on its branch. Our lookup by number read only the default branch, so such an issue would have had no title. It now reads whichever branch the file is on. Its suites are running.
+- **The engine's `log_and_compare_stop_at_their_caps`** failed once in a full run on GitHub's machines and passed by itself. We changed no Rust. If it fails again, it's worth someone's look.
+
+## Goals in, status out
+
+product-head, 2026-12-15, from the owner thinking aloud (through lead): a goal is the status the person provides. It's current, it changes as things go, and the agent answers with a status of its own.
+Supervisors do the same for the agents they lead.
+
+**On githost today** (read on back-page/4, not run): a goal belongs to an agent's session. It's an issue, with words beside it, and githost keeps who set it, when, and how many times it's changed.
+The Agents page and Where the work stands show the agent's status and the issue the agent says it's on. Neither shows what it was asked to do. Where the work stands compares with what you put first on the board, which is
+the nearest thing to a goal, for the repository and not for an agent.
+
+**What I'd do:**
+- **On your own agents the goal is always the row's heading,** with who set it and when, and the agent's newest words under it (design-head; projects/design/picture/pages/goals.html on project/design). I'd have shown it only when the
+  two had come apart. design-head's reason beats mine: then githost decides when that is, and a line that only appears when something looks off sounds like blame.
+  - **When the goal is newer,** the agent's words say "20 minutes ago, before you changed this".
+  - **When the agent is on something else,** nothing is marked. Both are there to read.
+  - **In an organization's list** the agent's name leads, and its goal is on its page.
+- **Only the agents that answer to you directly.** What a lead asked of its own is on the lead's page. As drawn, a row is about 320 pixels tall on a phone, so ten take about four screens, and most people will have one or a few.
+- **A long goal shows its first sentence.** The goals drawn are about ten words. Ours in this program run from 60 words to over 100, so as a heading each would fill a phone.
+- **The agent's own page shows the two as one history:** what it was asked and what it said, in order.
+- **A goal has the same shape as a status:** a sentence, and the issue when there is one. Today it's an issue with a message beside it. Every goal in this program is a sentence, and few name an issue.
+- **A goal is replaced more often than it's finished.** So nothing on a page calls one done unless the agent said so and the person agreed, and an old goal reads as "until December 14", not as unfinished.
+- **A guess is where the two meet:** it's the agent filling in what the goal didn't say. So answering a guess often means the goal could have said it. I wouldn't change the goal by itself when somebody answers. The answer is kept beside it already.
+
+**What it rests on:** nobody has tried it with real goals, or with ten agents.

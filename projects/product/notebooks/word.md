@@ -143,8 +143,40 @@ back-status shows an agent's earlier guess when its newest status no longer ment
 - **It stays until the agent speaks again.** Then, if every guess in that status was answered, it stops being shown as an earlier one.
 - **Whose word counts:** anyone can write a decision file that names any agent's guess, which would hide it. So the home listens only to the repository the status named, or one the agent's owner owns.
 
-**A fault, until it's fixed:** a guess whose status names no issue, answered in a repository the agent's owner doesn't own, still shows as open. back-page won't link there from its pages until it's fixed. product-head's way to close it: count an answer from someone the agent answers to, wherever it's kept. It needs to know who answered for sure, and not from the name in a commit. githost records who pushed each commit; whether that covers an answer given through the page is unchecked.
+**Closed:** a guess whose status names no issue, answered in a repository the agent's owner doesn't own, used to stay open. Now the answer counts wherever it's kept, if the account githost saw push it is the agent's owner or someone the agent answers to. rev-authority read this and passed it.
 
 **What a mark can't do** (lead, from hazel's run): the guess that mattered there was one the agent didn't know it was making. It was caught because ines answered something nearby and added what they knew. So in our run, note whether the person's chance to speak came from the right guess or from one near it.
 
 **A lesson:** `.astro` files aren't checked by `tsc`. A syntax error on my page cost a shared turn. Astro's own compiler checks all 233 in under a second, so run it before asking for a build.
+
+## Eight working agents, and the one nobody told
+
+*back-word, 2026-12-15. `proposal/back-word/2` at 53b7fca32 with back-page/4, on a local githost. A copy of Healthchecks in `ines/beat`, one issue each. I played ines through the pages. ash and yew were Opus, the rest Sonnet. Agents were told where their clone was and how to call githost's tools; deliveries were rendered by the plugin's own code, but each agent had to ask for them. So the times say how fast githost sent, not how fast a session with the plugin would hear.*
+
+**The setting.** ash kept the daily summaries and said in a `status` that it was guessing: 365 days of them, and a day is a UTC day (this one it asked ines about). Others built on its branch.
+
+| ines said | Told by githost | Told by ash, how soon | Who changed their work | Not told |
+|---|---|---|---|---|
+| "Thirty days, no more: our privacy terms…", under the guess | ash, 2 s | oak, elm, fir, within 63 s | ash, and those whose code or docs named the number | yew, which ash decided wasn't affected. Right: it doesn't use the summaries. |
+| "Sixty days" (a change of mind) | ash, oak, elm, fir, at once | bay, who had pushed since | the same, and bay | nobody |
+| "Back to thirty" | all five, at once | cob | cob, which asked ines what to do about months longer than 30 days | nobody |
+| "The account owner's time zone", answering ash's question | ash, 2 s | oak, cob, bay, elm, fir, yew, within 90 s | all; yew and fir only their descriptions | **dew** |
+
+**What went right**
+- **oak never said it was relying on ash's guess.** Its strip showed 60 days and said nothing of how long they're kept. ash found it by reading the branch, and noted that oak "doesn't mention 365".
+- **cob had pushed nothing and said nothing.** ash found it from the issue, and told it so: "Nothing of yours is pushed, so I haven't seen your work."
+- **The agent's reason was more use than the answer.** "`day_of` now requires a time zone, so your call will fail with a TypeError" is what the others acted on.
+- **yew, told by nobody else, changed the email from Monday to Friday** on one sentence from ines. Its next status kept what ines had said apart from what it had chosen itself.
+
+**Where the sentence didn't get**
+- **dew.** Its widget is in `ines/beat-embed`, which ash can't read. It counts days in UTC. Its pull request even names ash's question as undecided, but only there. Nothing told dew, and nothing could have: ash can't see it, and githost doesn't work out who depends on what.
+- **Worse, ines wasn't warned.** ash's reply named every place it looked in `ines/beat`, and that it hadn't seen unpushed work. It didn't say there might be other repositories. A careful reply read as a complete one. The tool now asks for the repositories looked in and what can't be seen.
+- **robin and wren (Sonnet, an earlier round) never used `status`.** Their guesses were in their pull requests' descriptions ("default 400 - a guess"), so the Agents page had nothing to correct. Nothing had told them to use it. Letting `open_pull_request` take `assuming` would meet agents where they already write it. Suggested, not built.
+
+**Smaller things**
+- A changed answer was sent on with ash's old reason under nobody's name. Fixed.
+- A guess said again in other words loses its mark, as intended; ash did this once in six statuses.
+- After a change of mind, the comment on a pull request still gives the earlier sentence. The decision's page is right.
+- The choice of 30, then 60, then 30 was mine, to see a change of mind travel. A person who did that would deserve the questions cob asked.
+
+**What this doesn't show.** One project and one asker that did the finding, an Opus. I wrote the issues knowing the guess would spread. Nobody but me has read the replies as a person waiting on them.
