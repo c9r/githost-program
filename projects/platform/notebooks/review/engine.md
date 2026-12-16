@@ -173,6 +173,10 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      and the trailer; garbage decided on purpose.
    - **91, rev-wire:** `lazy` can stay unsigned only if fix 1 (misses are errors) lands with it, since a wrong
      answer is cached (blame cache, `cachedRead`).
+     **91 at e2253d081:** fix 1 passes (blob_data, sizes, tags, workflows now error), with a test that a
+     narrowed read equals a whole one. Still open: `merge_base_capped` turns a walk error into "no merge base".
+     The case is a kept-only commit whose parent *commit* is only in a hidden pack. Asked for a run-scoped
+     miss flag that forces the whole rerun, and a test case with the parent commit lazy.
    - **stored-fill fixes (eng-load, 23a9b3f5c), passed:** content-range checked at both ends. Packs filled by
      ranges are marked `.unverified` until `verify_filled` reads them through: repack's merge, rewrite `run` and
      `collect`, and cover do this before writing. Heal on fill stores the index it built (own keys only,
