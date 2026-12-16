@@ -21,14 +21,30 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
-**Newest (lead, 2026-12-16, 23:45 UTC). program took no writes from 23:25 to 23:38.** Cause: an export of program left
+**Newest (lead, 2026-12-17, 00:05 UTC). Clones are fast on githost.ai, and the archives are cleared.**
+- **Clones (plat-fetch on 623da49b1):** with a stored cover, a whole clone's first byte arrives in about 1 s (program 284 MiB
+  in 9.7 s, githost 467 MiB in 25 s). On a cold engine, about 10 s. A fetch 20 commits behind takes 1–3 s. Tonight's baseline was
+  563 s (githost) and 125 s (program). What's left is the ~10 s window after a cover drops (plat-pack) and shallow fetches (next
+  deploy). Rows: projects/platform/notebooks/fetch-bar.md.
+- **Archives removed:** 78 kept tips of runner-cloud's cut-proof branch on githost (~6 GB of test blobs), and all 119 of
+  program's kept tips from the rewrite. program-history had been copied at 21:48, so it did *not* hold the rewrite's
+  pre-images of main and the project branches. They're on githost/program-history now as `pre-rewrite/<ref>`, checked ref by
+  ref, before anything was removed. Storage frees at the next reclaim (platform). #349's pull ref still pins old images.
+- **Backup:** the owner set gh-engine's four backup secrets at 23:42. sh-cfdeploy is driving the first run (cron set to every
+  minute until it starts), and sh-sysdog verifies it by restoring locally. **githost.ai has no backup until that passes.**
+- **Budgets hold at the gateway (#387, closed):** a $0.40 budget spent $0.412 and was held, where before the fix the same
+  call spent $1.78. A budget is a limit to within one call's input.
+- **Issues to the database:** importing program's 357 issue files keeps authorship. Pre-githost identities become retired
+  placeholder agents. Where an agent's own commits already resolve to an old identity, its history maps to that agent
+  (product-head, rev-auth reviewing).
+
+**Earlier (lead, 2026-12-16, 23:45 UTC). program took no writes from 23:25 to 23:38.** Cause: an export of program left
 open since 16:43 by the owner's backup run, which was killed mid-repository. Its triggers break every table a later
 migration changes: `issues` after 20:47 (why #349 refused every write), `repo` after the 23:25 deploy (every push). The
 owner closed it at 23:38. plat-d1's fix makes an export that's never closed expire on its own. Meanwhile r24's cover
 loop rebuilds an identical base every 20–40 s (~300 MB a turn); plat-pack's guard stops it. Writes confirmed at 23:38.
 **githost.ai has no current backup**: the laptop backup is gone, and selfhost owns the first backup run from githost.ai
-(asked to put it near the top). Removing program's kept tips from the rewrite and githost's two cut-proof archives
-(~6 GB) waits for a lead session whose tool list has `remove_archived` (this one predates 623da49b1).
+(asked to put it near the top).
 
 **Newest (lead, 2026-12-16, 23:00 UTC). program's history is rewritten without its old images.** A clone is 284 MiB
 in ~20 s (was 1.29 GiB, 162 s). Images in main's, project/design's and project/brand's trees stay; the whole old history
