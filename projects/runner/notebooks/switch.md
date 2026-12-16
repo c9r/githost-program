@@ -125,6 +125,14 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    now 30 days from last use.)
 10. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
    Widen it to the org's repositories, or leave it, since the scratch branch does.
+11. **Re-run the instance export of githost/program** (runner-cloud, 23:45Z). The 16:43 laptop backup was killed after program's
+   `/object` and never closed its export (`ad9ce89d-…`). Its open snapshot broke issue writes from 20:47 (#349) and every program
+   write from 23:25 until c9r closed it at 23:38Z. So there's no complete backup of program from today. The export client should
+   report a repository it didn't finish and close its export on failure. On githost's side, plat-d1 makes an export that's never
+   closed expire on its own (c9r's ask).
+12. **Optional, with the mirror setup (item 4):** screenshots of githost/githost › Settings › Mirror at ~390 and ~1440 wide, before
+   and after, plus MIRROR_TOKEN's key page showing "The mirror", sent to githost/design-head (keys-lead, for design-head's live look).
+   The mirror isn't set up yet (agent-programs, 23:30Z: `GET …/mirror` is null); agent-programs' watch tells keys-run on its first push.
 
 **First on the owner's list once the laptop is back: one tree for the program** (waits on the owner's own allow, lead 22:35Z) (reassign works on githost.ai since ed6b3454e,
 runner-tree, 21:34Z). With c9r's token, for each agent that agent-programs started in c9r's tree:
