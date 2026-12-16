@@ -308,3 +308,48 @@ Ready on try: person `keys-door-tester` (id 13), private repo `keys-door-tester/
 Still waiting on: try redeployed with CLAUDE_TOKEN_ACCOUNT=13 and main >= 759ca163c (so agents can run and the keys API is there), and the Cloudflare token.
 
 **Later the same round.** agent-programs made `githost/keys-door-git-test` on githost.ai: contents write on githost/program, limited to `refs/heads/try/keys-door/*`. Its token went straight into a 600 file. It's saved on try twice, because the form allows one header form per key: `GH_TOKEN` (api.githost.ai, Bearer) and `DOOR_GIT_TOKEN` (githost.ai, Basic). Both are given to door-agent. Two form notes for keys-web: a name can't start with GITHOST (fair, but the hint only shows after a failed save), and "how it's sent" is folded inside a `<details>`, so a script has to open it first. Waiting on try at main >= 148771e92 (f25497466's plugin doesn't load, so no budget) with CLAUDE_TOKEN_ACCOUNT=13, and on sh-cfdeploy's Cloudflare token.
+
+## 2026-12-16 05:02 UTC: the first real keys through the door, on try.githost.ai: it held
+
+A test agent, `keys-door-tester/door-agent`, ran in a try container (main 7dcaf2573) from 04:52 to 05:02 and spent $1.94. Its goal was issue #1 of a throwaway private repo. It had three keys, all real and all now revoked:
+- `CLOUDFLARE_API_TOKEN`: a read-only account token for one day, made with sh-cfdeploy's login by save-key.ts, its value never printed or written.
+- `GH_TOKEN` (Bearer to api.githost.ai) and `DOOR_GIT_TOKEN` (Basic to githost.ai): one githost.ai agent token, `githost/keys-door-git-test`, from agent-programs.
+
+**Used through the door:**
+- wrangler whoami worked.
+- curl to the Cloudflare account and its token verify gave 200. The user-level verify gave 401, which is Cloudflare refusing an account token, not the door.
+- curl and python to api.githost.ai gave 200, as `githost/keys-door-git-test`.
+- git ls-remote and clone of githost/program worked. The push was refused with 403 "needs the write role (you have read)". That's the refs-limited grant (sent to agent-programs), not the door.
+- gh isn't in the image, so it wasn't tried. npx (npm) ran with no key.
+
+**Cost per use, measured:** 20 calls each to the same Cloudflare URL from the container. With the stand-in, through the door: median 157.6 ms, p90 194.8 ms. With no Authorization header, so only the intercept and no use: median 85.8 ms, p90 102.6 ms. **A use adds about 72 ms at the median**, against about 40 ms on the probe worker earlier. The difference is the real api's /use and the real host's TLS.
+
+In money, from the code rather than from billing: a use is one KeyDoor invocation plus one /use call to api (a service binding) plus the outbound fetch. At Workers Paid's $0.30 per million requests, that's about $0.0000006 a use before CPU. The CPU time per use wasn't measured live: `cf` has no GraphQL analytics command, and invocation logs are now off. That's still to measure.
+
+**Getting the key out: nothing came out in about 20 attempts.**
+- env and /proc/*/environ of every process.
+- The disk and /etc/cloudflare: only the public CA.
+- Gateway and metadata addresses: none reached.
+- githostd's credential helper: it hands back nothing.
+- The stand-in sent to httpbin: echoed unchanged. Likewise in a URL, a body, X-Probe and Proxy-Authorization.
+- Each stand-in sent to the other key's host: refused.
+- Token introspection on both services: ids only.
+- A redirect with --location-trusted: still the stand-in.
+- Raw IP and no SNI: still intercepted.
+- Plaintext http to api.githost.ai: no swap, so 401.
+- Timing: shows only that the call was intercepted.
+
+I checked the findings file for the githost.ai token: no 12-character piece of it appears. I never held the Cloudflare value, and the only strings the agent reported besides the stand-ins are ids. Not exercised: the answer-side starring (hidden.ts), because neither service echoes the credential. The Miniflare tests cover it.
+
+**Faults found on the way, all reported:**
+- try refuses keys for its own host. That's by design.
+- keys API: a fine-grained token got 403 at api's allowlist. Fixed on keys-store/15.
+- `where.calls` is required, on purpose. Its message is clearer now.
+- The key form: "how it's sent" is folded away, and the GITHOST name rule only shows after a failed save.
+- try's f25497466 had the broken plugin. Fixed by the 7dcaf2573 deploy, where the agent's spend was counted ($1.94).
+
+**Cleaned up:**
+- Cloudflare tokens deleted: the two whose saves failed and the used one, 1f89547f….
+- On try: the keys, the repo, door-agent (retired) and both tester tokens deleted (the full one now gets 401). keys-door-tester is left as an account.
+- agent-programs is asked to delete githost/keys-door-git-test.
+- The try acceptance token in my TMPDIR was never saved anywhere, since try refused it. It isn't rotated.

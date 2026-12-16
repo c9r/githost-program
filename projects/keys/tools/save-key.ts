@@ -88,6 +88,7 @@ function saveBody(value: string): unknown {
       headers: need("--how")
         .split(",")
         .map((how) => ({ header: "authorization", how })),
+      calls: null, // any call; the route wants it said
     },
     about: "Test key (keys-door): delete after the test",
   };
@@ -137,6 +138,10 @@ const made = fromEnv !== undefined
 if (made.id !== undefined) console.log(`Cloudflare token made: id ${made.id} (delete it after the test)`);
 const hidden = [made.value, owner];
 const saved = await call("PUT", `/api/repos/${repo}/keys/${encodeURIComponent(name)}`, owner, hidden, saveBody(made.value));
-if (!saved) process.exit(1);
-const given = await call("PUT", usePath(repo, name, agent), owner, hidden, { until: null });
+const given = saved && (await call("PUT", usePath(repo, name, agent), owner, hidden, { until: null }));
+if (!given && made.id !== undefined) {
+  // Its value is gone with this process, so the token is no use to anyone: delete it.
+  const d = spawnSync(process.env.CF_BIN ?? "cf", ["accounts", "tokens", "delete", made.id, "--force", "--profile", process.env.CLOUDFLARE_AUTH_PROFILE ?? "githost"], { stdio: "ignore" });
+  console.log(`Cloudflare token ${made.id}: deleted after the failed save (cf exited ${String(d.status)})`);
+}
 process.exit(given ? 0 : 1);
