@@ -13,7 +13,7 @@ Where the owner landed, after arguing with themselves (through lead, 2026-12-15)
 >
 > If your work is private and you'd like reports from outside, give people a public repository for them.
 
-It belongs in `docs/using/issues.md`, after "Open one", which already says that anyone who can read may open an issue. `docs/program/issues.md` already says that an issue from somebody with no role never becomes a file. I checked both on `main`, as docs. I haven't tried it as a stranger.
+**In the docs since githost 947a1a58a** (githost-docs), with one change. "Until you take it up" sounded as if githost had a way to do that, and it has none. So the page says how it's done today: open an issue of your own that links to theirs, and answer them on theirs. `docs/program/issues.md` already says that an issue from somebody with no role never becomes a file. I checked both on `main`, as docs. I haven't tried it as a stranger.
 
 ## What's settled
 
