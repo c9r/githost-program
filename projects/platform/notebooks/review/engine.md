@@ -776,3 +776,23 @@ Both are reviews: the notice counts each text by itself, and the limits hold acr
 1. **Through MCP, a review looks up 20 people in all,** since it joins its texts first: 15 in the summary and 10 others in
    a comment left 5 untold, and the answer didn't say.
 2. **A review tells 10 teams in all:** two comments with 8 each left 6 untold, and the answer didn't say.
+
+## rev-git/missing-inputs-1: inputs GitHub takes that githost ignored or refused (rev-engine, 2026-12-15)
+
+Read at 4e0e88d3f, with no runs. Not passed yet. One finding went by message, as the rule above says. The rest went to rev-git
+and platform-lead:
+
+1. **Must fix: an unpaged commit GET sends a wrong Link.** getCommit answers paging `{page: 3, perPage: 100}` without
+   `page`. So even a 5-file commit gets `rel="prev"` (page 2, empty) and `rel="first"`. GitHub sends no Link for a commit of ≤ 300
+   files. Unpaged, it should send next and last only, and only past MAX_FILES.
+2. **To check: a non-public fork's sync that creates a branch adopts from the parent's live keys.** The engine's adopt
+   refuses any key not under the source's prefix. If the parent is itself a fork listing its own parent's packs, the sync
+   fails. Its sizing is also 0/0, so a big branch gets the smallest engine class.
+3. **Minor:** a thrown adopt leaves its receive to expire rather than ending it.
+4. **Releases' tags skip the push hooks.** That predates this change, but a tag can now be made at any stored commit, not
+   just a branch tip. Judging it as restoreKept does would close that.
+
+Sound: a sync that creates a branch meets the same checks as a push creating it: can() with `create`, the hooks with a
+zero old tip, and linear history (which a push doesn't check on creation either). make_latest, its migration and the index
+match selectLatestRow. Multi-repo issue search merges by updatedAt, each repository read to the page's end, within the
+declared 13. The weak ETag runs after the stranger filter and makes no subrequest.
