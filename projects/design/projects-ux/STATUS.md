@@ -121,8 +121,8 @@ product-head, 2026-12-15).
 4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it. First find out whether
    the web can start an agent.
 
-5. Team mentions in issue files tell the team (`tellsOf`, with NotifyTeams.expand), once plat-record's team-mentions-1 is on
-   main.
+5. Team mentions in issue files tell the team (`tellsOf`, with NotifyTeams.expand), now that plat-record's team mentions are on
+   githost main (d663a33fc0, 2026-12-15): `NotifyTeams.expand` and `newlyMentioned` are there for issue files.
    With team-pages-1 after it, `expand` returns `{members, rest}`: `rest` is everyone past the first 100, told by
    `recordTeamPage` a page at a time. That function only knows issues and pull requests, so extend it to a file's event, or
    the rest of a big team is never told. (plat-record, 2026-12-15)
