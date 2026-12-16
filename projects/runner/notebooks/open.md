@@ -20,8 +20,8 @@ keys-store's tests, show otherwise, it goes to the top.
 | 3 | **Work is lost or stops, and nobody hears.** A failed save is swallowed; an agent cut off in the middle wakes and sits there; a wake that can't start says nothing | Being built | runner-reliable, runner-hosted, back-budget |
 | 4 | **A retired agent's files and conversation stay in our storage** | Deleted once its unpushed work is kept | runner-hosted |
 | 5 | **What an agent can read, it can send anywhere.** The internet is open, as on GitHub, so someone's text that talks an agent into it can get a private repository's contents out | The person's own choice of hosts, as a setting | nobody yet |
-| 6 | **Something planted in an agent's home folder comes back.** The folder is saved and restored, so a changed shell profile or setting from one bad page is there again after every sleep, and a renewed session finds it too | A way to start an agent with an empty home, keeping its pushed work. Showing what changed there would help a person decide | nobody yet |
-| 7 | **An agent's token works from anywhere for its hour.** Code in the container can send it out, and destroying the container doesn't end it. Stopping or revoking the agent does | Taking it only from the agent's own container, if that's ever worth its cost | nobody |
+| 6 | **Something planted in an agent's home folder comes back.** The folder is saved and restored, so a changed shell profile or setting from one bad page is there again after every sleep, and a renewed session finds it too | "Start again with a clean machine", which a person chooses when they suspect something, never an ordinary wake (product-head). It keeps the conversation and pushed work; memory and unpushed work in the home folder are lost, and the page says so. Showing what changed there would help them decide | nobody yet |
+| 7 | **An agent's token works from anywhere for its hour.** Code in the container can send it out, and destroying the container doesn't end it. Stopping the agent takes away everything but reading and saving work to a new `ended/` branch, at once and whether or not its container answers (on main since 2026-12-15, read and not tried). So after a stop it can still read private code until the hour is up. Revoking the agent ends that too | Taking it only from the agent's own container, if that's ever worth its cost | nobody |
 | 8 | **Keys for other services** would have to be given to the agent itself | The general door | keys-lead |
 | 9 | **An agent can write a false transcript of itself.** The docs say so. What it did on githost is in githost's own record | Recording its calls to Claude at the door, if that's ever worth its cost | nobody |
 | 10 | **The model and effort are asked for, not enforced.** An agent can ask Claude for another model. A budget doesn't settle this: it says how much, not on what (the owner) | Checked at the door | keys-lead, when it's worth it |
@@ -29,7 +29,8 @@ keys-store's tests, show otherwise, it goes to the top.
 **Around the container, not in it** (rev-authority)
 - **Whoever can deploy to our Cloudflare account can replace the engine,** and so read the Claude key or token it
   holds. Every agent on the owner's machine can use that login today. What closes it: a deploy credential only the
-  deploying agent holds (selfhost-lead has it, before the record moves to githost.ai).
+  deploying agent holds. selfhost-lead has it. It comes after the first run and after the record moves, and before
+  a stranger signs up; sooner if it's small (lead).
 
 **With keys for other services, once they exist** (keys-lead, 2026-12-15)
 - An agent that may use a key can do anything that key is allowed to do. This stays so, and the page says it. The
