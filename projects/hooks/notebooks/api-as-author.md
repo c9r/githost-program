@@ -297,3 +297,16 @@ One githost branch, `proposal/hooks-build/21`, built in this order. What I found
 **(b) auth:** `Inbound.ModStartMessage` gains an optional `picker` ({id}), which is additive and safe. In `modStart`, refuse when the picker is the agent, or is an agent in the agent's chain, or the agent is in the picker's chain. auth knows the agent's chain; the picker's takes one more call, a fixed count. The refusal: "acme/x was assigned by an agent in its own chain, and a mod doesn't start an agent its own chain picked".
 
 **(c)** mods.md's `$.start` section and matcher keys, the CHANGELOG, and the record.
+
+### Built (hooks-build, December 16): on githost `proposal/hooks-build/21`, not on main yet
+
+All of (a), (b) and (c), on one branch. What changed from the plan, and why:
+- **The pick is in `receiveStart`, not `planStart`.** planStart reads the candidates (assignees or requested reviewers, who chose each, and as what) from local tables, in the run's transaction, as planned. Telling which are agents matching the glob needs their logins, and a database issue keeps ids, so the pick happens after the directory's `logins` call that receiveStart already makes. Still 2 directory calls and 1 send. Issue files keep logins, so they're filtered by the glob in planStart.
+- **The run's line before a pick says "didn't start an agent: …"**, and once picked, the start row's agent is set (`setStartAgent`), so auth's answer reads "started acme/fixer".
+- **auth's chain check** (`refuseOwnPick` in session-ops.ts): the picker is the agent; or an agent in its chain (its own AgentTree); or an agent below it (GET /tree at the picker, 1 call; the route now accepts `mod-start`). A person in the chain (its owner) picks freely. `/session/mod` declares 12 subrequests, up from 11.
+- **"A fork's pull request"** is said for any start whose subject is a fork's pull request, not only `{reviewer}`: it costs one local read, and it's true whichever matcher started it. The line also says who chose the agent ("…, and wren chose you there").
+- **Standing kept:** issues v13 (`issue_assignees.assigned_by`, `standing`), pulls v18 (`pull_reviewers.standing`), record v14 (`record_assigned.standing`, from the push row via `standingOfPush`, else `stranger` for an author line).
+
+Tests: apps/repo/test/workflows.test.ts "a hook that starts the agent the event names" (one writer's assignment starts it; no match; a triager's and a limited writer's assignment; self-assignment; a row from before the migration; several, and `$.start({agent})` choosing; a non-writer's act; an issue file by name; a fork's pull request started by a writer's request, and the fork author's own request setting nothing off, then counting for nothing after; registration refusals). apps/auth/test/workerd/mod-start.test.ts "of an agent the event named" (a person's pick starts it with the fork line; itself, an agent above and one below are refused).
+
+What it doesn't do: it reads the assignees when the start is planned, not as the event saw them; a team asked to review picks no one; an assignment from before the upgrade starts nothing until it's made again; the chain check sees an agent below only through the picker's own tree, so a picker whose Account has no tree (a person) is never "below".
