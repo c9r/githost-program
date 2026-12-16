@@ -123,7 +123,7 @@ Counting, not timing: a bound is a count (subrequests, calls, rows), never a dur
 | Part (run.ts) | Files | Porter | State |
 |---|---|---|---|
 | setup | run.ts main(), on-system.ts | plat-apisuites | moved: agents, persons, repo R, protection |
-| core, accounts, code, search; run.ts's inline checks | run.ts | plat-apisuites (porter) | in progress: code 12/12, accounts 7/7, limits and fetch all pass; core 18/24 and search 18/23, every failure a gap |
+| core, accounts, code, search; run.ts's inline checks | run.ts | plat-apisuites (porter) | moved: code 12/0, accounts 7/0, limits and fetch all pass; core 18/5 and search 18/5, every failure a filed gap (#8, #9). The tree at the cap asserts G-447's 7,000,000-byte bound. With rev-wire's search-wire-1, search passes whole |
 | ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | in progress: the real-runner end to end passes on serve:system but for two gaps; the fake runner now speaks JobDomain's /job and /cancel |
 | v3, acceptance, tokens, agents | v3.ts, acceptance.ts, tokens.ts, agents.ts | plat-apisuites (porter) | moved: v3 23/31, acceptance 4/4, tokens 7/7, agents 4/6; every failure left is a gap below (2026-12-16) |
 
@@ -207,3 +207,16 @@ unreadable fork head is 404, not 422; overlap lines lack agent, owner and age.
 #6 orgs and invitations REST, #7 notifications, #8 pull requests and merges, #9 repositories and search, #10 CI REST,
 #11 accounts, agents, overlap lines, noreply. plans' CI-minutes went to platform-lead directly (usage-ops.ts:118; last
 touched by f6d2c2e0a).
+
+### Retired: the gateway's subrequest audits (2026-12-16)
+
+budget.ts, code-budget.ts, audit.ts, collab-audit.ts and do-audit.ts, with run.ts's part `budget` and its final
+audits. Each read the gateway's `x-githost-subrequests` header or its `GITHOST_AUDIT` log, and serve:system has neither
+by design. On the system, a route declares its worst-case calls (routes.ts), tests/system measures them on the worst
+request (worst-calls.test.ts, subrequests.ts), and the runtime refuses past the limit (G-git-5; A-587, A-588). What
+tests/api no longer re-measures: those worst cases at scale (an org of 100 members, 105 repositories, 100 grants),
+which tests/system measures per route rather than per size. waits.ts sized its notification wait from the gateway's
+catch-up; the system has no catch-up, so it's a fixed two-minute bound on a hang.
+
+Imports of apps/gateway left in tests/api: graphql.ts (GRAPHQL_CEILINGS) and oauth.ts (esbuild resolved through the
+gateway's package.json), both with their porters now. engine-size.ts and settle.ts are moved on main by sys-battery.
