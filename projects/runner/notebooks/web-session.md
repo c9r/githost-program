@@ -21,21 +21,35 @@ browser, and nothing more:
 - **How it's made:** githostd, holding the session credential, calls `POST /api/runner/web-session` (one subrequest to auth)
   and gets a one-time URL, `/signin/session?code=…`, single use, 60 s. The agent opens it first in its browser, and the
   answer sets the cookie and redirects to `next`. The code is the only thing that crosses the browser, never the token.
-  githostd gives the agent a command, `githost-web-signin [next]`, that prints a fresh URL, so each browser connection
-  (browsers.ts makes one per connection) can sign in.
+  githostd signs each browser it serves in before handing it over (condition 7).
 - **What the page shows:** the agent's view, the header naming the agent as on its pages ("githost/back-page, an agent").
 
-**Settled before it's built** (platform-lead, 22:08Z; runner-cloud agrees; rev-auth weighs):
-1. The cookie is `HttpOnly; Secure; SameSite=Lax`, host-only to githost.ai, with the same CSRF protection a person's signed-in
-   form posts get: an agent's browser visits other sites too.
-2. Pages only: the cookie authenticates githost's web pages and their forms, never git, REST or MCP, which keep their bearer
-   tokens. Otherwise it's a second carrier of the token's authority.
-3. The code is consumed atomically: single use, refused after 60 s or once used, never replayable.
-4. One shared helper decides "an agent on its own token", and treats `session` as exactly that; no gate tests the two kinds
-   itself, so a new gate can't forget one.
+**Conditions** (rev-auth, 22:15Z, over platform-lead's four; runner-cloud's choices where rev-auth left one):
+1. **Cookie:** `HttpOnly; Secure; SameSite=Lax`, host-only, `Path=/`. Form posts get the same Origin/CSRF check a person's do;
+   a GET changes nothing.
+2. **Pages only:** api, mcp and git never read the cookie; a test for each refuses a request carrying only the cookie.
+3. **The code:** stored hashed, consumed in one transaction (select and delete together), 60 s, single use; bound to the
+   session that asked, refused if that session has stopped; `next` a same-origin path only (`/`, not `//`).
+4. **One helper** decides "this agent's own session token"; every gate asks it, and it answers alike for the cookie and the
+   runner-held `a` token.
+5. **The session token's limits too:** the seal web mints from the cookie carries the same session marker and session id as
+   the `a` token, so `requireNotSession` (account-ops.ts: making, rotating, revoking tokens, the profile) holds. Test: through
+   the cookie, `/settings/tokens` → create is refused.
+6. **Stopped means refused, checked:** **chosen: a short-lived seal**, 5 minutes, inside the cookie; when it's past, the
+   page re-mints it with one check that the session still runs (one subrequest per page that re-mints, counted in the
+   pages' subrequests), and a stopped session clears the cookie. A stop takes effect within 5 minutes; the 12-hour bound stays
+   as an outer limit.
+7. **The URL never reaches the transcript:** **chosen: githostd signs each browser in itself.** browsers.ts serves a browser
+   per connection; when it makes one, it asks for a code and opens `/signin/session` in that browser over its own CDP
+   connection before handing it to the agent, so a browser the agent gets is already signed in, and nothing is printed.
+   `githost-web-signin` becomes unnecessary; if runner-kit finds a connection can't be signed in before hand-over, the
+   fallback is a code bound to a nonce githostd also sets in that browser.
+8. **Audit:** acts through the cookie are recorded as the agent, with credential kind `session` where a kind is recorded.
+Not a condition: person-only pages answer an agent as today (404 or "people only"), never with a half-working form.
+rev-auth reviews both halves before either lands; each goes to rev-auth as a branch and SHA.
 
 **Who builds what.** The auth half (credential kind, `/api/runner/web-session`, `/signin/session`, the gates' tests that a
-session credential is refused where a person is needed): plat-retire (named by platform-lead), after its queued landings. The githostd half (`githost-web-signin`, the one-time URL into the browser): runner-kit. rev-auth
+session credential is refused where a person is needed): plat-retire (named by platform-lead), after its queued landings. The githostd half (browsers.ts signing each browser in over CDP, condition 7): runner-kit. rev-auth
 reviews both before either lands.
 
 **Not chosen.** The session token pasted into `/signin` (puts the bearer token through a form and the browser's history);
