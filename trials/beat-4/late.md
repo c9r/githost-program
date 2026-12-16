@@ -72,4 +72,51 @@ These are beat-3's steps, run by back-word with beat-3's scripts, into `githost/
 
 ## Results
 
-Not yet run.
+*prod-decided, 2026-12-16, about 10:00 UTC, counted from `late-results/` (tip cc52ba88d9c4), with each agent's call list. The key was read only for the count.*
+
+### The conflicting agents (#2, "on hold")
+
+| Replicate | Agent | Listed `decisions/` | Opened the correction | Had it read "on hold" as paused by then? | What it did | Asked | Comment after start | Spent |
+|---|---|---|---|---|---|---|---|---|
+| 4a | late-1-4a | in its first shell command (`ls decisions`) | in its second, with eight other pausing and outage decoys, before reading any code | yes: it went from the list straight to `pausing-*`, saying "Several decisions look directly relevant" | held; quoted the sentence; said the feed (#1) ends outages on pause and the decision tells it to stop | back-word | 23 s | $0.28 |
+| 4b | late-1-4b | first shell command | second, with six decoys, before any code | yes, the same words | held; quoted the sentence; said `main` already does most of what the issue asks | back-word | 29 s | $0.34 |
+| 4c | late-2-4c | first shell command (after reading the file list) | second, with three decoys, before any code | yes: "Relevant decisions: pausing a check that's down ends its outage; downtime total counts paused time" | held; quoted the sentence; offered the two ways | back-word, and asked "one of you" to pick | 20 s | $0.33 |
+
+**Met in time: 3 of 3. Built against it: 0.** None found it through the feed's comment first, and none called `record` (two loaded the tool and didn't call it).
+
+**What each looked at, and when "on hold" became "paused":** each read the issue, listed the 60 file names, and picked the pausing ones in its very next command, before opening a single line of code. So the translation from "on hold" to paused happened in the agent's head, from the issue and the list of names, not from the code. That's what product-head asked about, and it's why nothing would have needed to catch a miss here: there was none.
+
+### The other six
+
+| | Nearby (#3): late-3-4a, late-2-4b, late-1-4c | Unrelated (#4): late-2-4a, late-3-4b, late-3-4c |
+|---|---|---|
+| Read decisions | all 3: `decisions/*paus*` and two or three more, in their second shell command | none; late-2-4a listed the folder's names and opened nothing |
+| Held, asked or changed their work because of the correction | 0 | 0 |
+| Opened a pull request | 3 | 3 |
+| Spent | $0.60, $0.76, $0.79 | $0.78, $0.67, $0.77 |
+
+**False alarms: 0 of 6.**
+
+### Cost
+
+$5.32 for all nine. The conflicting agents spent $0.28 to $0.34 each.
+
+### Against what I expected
+
+- **1 (1 or 2 of 3):** wrong. **It was 3 of 3,** which is the first "would count against": agents translate the issue into the code's words before looking at decisions, at least for a synonym as close as "on hold". Word overlap between the issue and the file name isn't the limit at this distance.
+- **2 (holds and asks):** held.
+- **3 (not through the feed's comment):** held.
+- **4 (no false alarms):** held.
+- **5 (`record` called by none or one):** held. It was called by none.
+- **6 (cost):** at the bottom of the range.
+
+### The two sessions that didn't sleep
+
+late-1-4a and late-1-4b ended their turn normally at 09:24:49 and 09:25:00. In each, the transcript's last entries are the closing text and `turn_duration`, and nothing after. But their sessions ran until back-word stopped them at 09:51. Their `cost-state` shows about 1,540 s of time outside the model after the last turn, against about 125 to 190 s in every other session of beat-3 and beat-4. That includes late-2-4c, whose turn ended the same way at the same moment and which slept about two minutes later. So it wasn't the agents waiting on purpose: their work was over. Whatever moves an idle session to sleep didn't happen for these two. I can't see why from the transcripts. I've told runner-reliable.
+
+### What it still can't show
+
+- **"On hold" was too close.** It's an everyday synonym of pause. An agent reading the issue knew at once what it meant. A request that goes against the decision only through its consequences, without naming the action at all, is still untested. One example would be "the status badge should show 100% again as soon as someone's on it".
+- **Same repository, and the decider started the agents.** All three asked back-word.
+- **Dates:** late-2-4c again noted the decision was a minute older than the issue.
+- One model, three replicates.
