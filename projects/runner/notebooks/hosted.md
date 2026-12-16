@@ -19,8 +19,13 @@ runner-cloud's.*
   `runner-reliable/save` after the two have run together on try.githost.ai (sh-cfdeploy deploys). What I
   asked to see in that run: a cut woken, three cuts leaving it asleep, a spent budget's container asked
   to stop and no new one started, `/api/runner/ended` refused from inside, and a stop's 10 minutes.
-- **Next, in order:** (1) each computer's list of who may start agents on it (lead: right after the
-  switch; product-head's design below); (2) the key checked with Anthropic when it's given, and again at
+- **Each computer's list of who may start agents on it** is on githost `runner-hosted/allowed` (2bcee201d),
+  with rev-authority to read. Every start, named, resumed or renewed included, now asks the owner's pick,
+  which refuses a computer to anyone but whoever registered it and those on its list (422 `not-allowed`).
+  Changes are kept in `RunnerAllowedChange` (who, through what, when). A site administrator is refused
+  like anyone else; asked product-head whether that's right. The web half (the list on the computer's
+  page, the New agent form's boxes) is missing.
+- **Next, in order:** (1) done, above; (2) the key checked with Anthropic when it's given, and again at
   each boot, which keys-web's Settings page waits on; (3) the report's `warnings`.
 - **keys-web owns the web path** (giving the key in Settings, Start a session offering the container). It
   builds on `containers` and on PUT's refusal types: `subscription-token`, `key-refused` and
