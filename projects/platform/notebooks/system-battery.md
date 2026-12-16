@@ -28,7 +28,8 @@ pass-throughs, void answers, three directory queries with no exported typed quer
 **A real bug it found:** REST statuses' `answered[].decision` is always null in production. api's
 statuses-ops.ts reads a `path` the Tenant hasn't given since back-word's 88b6906fb, and the fake
 still gives it. I sent it to prod-status and back-word to decide: fetch the path from the
-repository, or drop `decision`.
+repository, or drop `decision`. prod-status dropped it from REST and MCP (MCP never had it either) and typed the fake
+Tenant's statuses to match: main 89bd279b7.
 
 **Next:** mcp's fakes.ts, then api's agent, session and token fakes and web's (in progress).
 
