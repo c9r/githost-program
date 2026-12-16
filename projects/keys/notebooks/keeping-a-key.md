@@ -82,8 +82,31 @@ GraphQL, because one address there does everything and "where it may go" would s
   It has to be there before a real key is given: today a use taken away leaves no trace. Each *use* is a separate record,
   mine.
 
-## To measure
+## Where one repository's keys object gives out
 
-Where one object gives out with 100 agents each in a burst like `npm install`. If it's too early: requests that arrive
-while a question is in flight share the *next* question, never the one already asked, so a key taken away still holds
-from the next request.
+*keys-store, 2026-12-15. Measured on a GitHub machine with nothing else running (this one had a load of 150 on 10 cores).
+The keys object, the Tenant and whoever asks all ran in one process, so none of it is Cloudflare's own speed, and no
+network is in it. The test is on githost `wip/keys-store/load`, and with sharing on `wip/keys-store/load-2`.*
+
+| Agents | Requests each has waiting at once | Each question asks the Tenant: answers a second, middle wait | Shared: the same |
+|---|---|---|---|
+| 1 | 1 | 606, 2 ms | 608, 2 ms |
+| 1 | 15 | 676, 21 ms | 1,563, 9 ms |
+| 10 | 15 | 718, 205 ms | 1,635, 91 ms |
+| 100 | 1 | 700, 141 ms | 685, 144 ms |
+| 100 | 15 | 651, 2,205 ms | 1,455, 977 ms |
+
+Nobody was wrongly refused in any of it.
+
+**Sharing** (`src/keys/shared.ts`, `proposal/keys-store/6`): an agent's requests that arrive while a question is in flight
+all wait for the next one. Nobody gets an answer asked for before they came, so a cut-off still holds from the next
+request. A test cuts an agent off in the middle of a burst, three ways, and no request begun afterwards goes through.
+
+**It isn't enough for 100 agents at once.** [Cloudflare's soft limit](https://developers.cloudflare.com/durable-objects/platform/limits/)
+is 1,000 requests a second for one object, and past it the object answers "overloaded". A hundred agents installing
+packages from a registry that needs a key, at a guess of 1,000 requests each, would take at least 100 seconds and meet
+those errors. An error never lets a key through, so this costs speed and failed installs, not safety.
+
+**What would fix it** is fewer, larger questions from the engine: one call for all of a container's waiting requests, by the
+same rule. With keys-door to agree. Not worth doing: splitting a repository's keys over several objects, since taking a key
+away would then have to reach all of them.
