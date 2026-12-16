@@ -24,7 +24,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const LOGS = join(tmpdir(), "land");
 const TRIES = 5;
@@ -51,6 +51,25 @@ function must(...args: string[]): string {
 function stop(why: string): never {
   console.error(`land: not landed. ${why}`);
   process.exit(1);
+}
+
+// The checks change as main needs them, and a stale copy lands what the current one would stop. So this
+// copy must match project/platform's, where it's kept (git can tell from the file alone, from any clone).
+{
+  const self = new URL(import.meta.url).pathname;
+  const program = git("-C", dirname(self), "rev-parse", "--show-toplevel");
+  const fetched = program.ok && git("-C", program.out, "fetch", "-q", "origin", "project/platform").ok;
+  const kept = fetched ? git("-C", program.out, "rev-parse", "FETCH_HEAD:projects/platform/tools/land.ts") : undefined;
+  const mine = git("hash-object", self);
+  if (kept === undefined || !kept.ok || !mine.ok) {
+    console.error("land: couldn't compare this land.ts with project/platform's; carrying on.");
+  } else if (kept.out !== mine.out) {
+    stop(
+      "this land.ts isn't project/platform's current one. Run the current one:\n" +
+        `  git -C ${program.out} show origin/project/platform:projects/platform/tools/land.ts > ${join(tmpdir(), "land.ts")}\n` +
+        `  node ${join(tmpdir(), "land.ts")} ${process.argv.slice(2).join(" ")}`,
+    );
+  }
 }
 
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
