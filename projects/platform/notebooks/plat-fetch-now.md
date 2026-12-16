@@ -25,10 +25,14 @@ another way, or for the retired gateway):
 - to sort: git-busy-1 (a busy or overloaded Repo answers git 503 with Retry-After rather than 500; main
   doesn't do this yet, and it's worth landing after cold-engine) and gh-rest-1 (78 files of parity polish,
   probably superseded; check before deleting).
-- the 11 deleted for superseded work, by SHA (githost keeps old commits fetchable until 2027-03-16):
-  d1-direct-2 9b4c…, d1-direct-3, engine-busy-main-1, fork-shape-main-1 (all gateway); pull-diff-1,
-  repo-events-1, repo-teams-1, strangers-1, verify-shed-1 (on main, written another way); release-parity-1,
-  rest-parity-1 (their patches are in main). Full SHAs: see the commit message of this change.
+- the 11 deleted for superseded work (githost keeps old commits fetchable by SHA until 2027-03-16). The
+  gateway's: d1-direct-2 3898fa285787a3d6d8a8e0fa19892ea69aa2222d, d1-direct-3
+  08cc56411db8f7c142884e59b7c2e80590409c24, engine-busy-main-1 b2f5ac114048274447a33ca28c72800d89c741a9,
+  fork-shape-main-1 b831bc79b37ec3f02bed01b574cc0da40d3f2348. On main, written another way: pull-diff-1
+  a72dee321dead1fcfd8be3f13c68ba69f8f919d5, repo-events-1 8c5914944516a5a7da71000e64245b1f8a8dac9d, repo-teams-1
+  6a8b046039d07db796f8cd96490908167645ef91, strangers-1 3b496a694665b9d0af68451486df37830a4f8b58, verify-shed-1
+  0fddcd3a7ff74310bea643a14ca5faeee8919bd5. Their patches in main: release-parity-1
+  a604a9a35f3f39dda9ba046a15b5b1d53d6e2cd0, rest-parity-1 04bffcd3280268cac80d3d950cb307294a301a29.
 
 ## 2026-12-16, 20:05 UTC (restarted on githost.ai at 19:22)
 
