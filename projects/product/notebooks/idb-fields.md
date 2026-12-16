@@ -124,3 +124,18 @@ Built as GitHub has them; landing as "issues: GitHub's issue types".
     whose payer isn't their owner.
 - **Open in piece 1:** web sidebar pickers for type and parent; an org settings page for types;
   `has:`/`no:parent-issue` and `no:type`.
+
+## Type picker, and a lesson from the webhooks landing (githost/idb-fields, 2026-12-16)
+
+- **Type picker landed, 7746e7738.** The issue page read (`GET /issues/:n/page`) now carries
+  `types`, the held enabled types. Before it runs, `IssuesTypes.pickerTypes` reads the org's types
+  again if the held copy is stale, whether or not any issue has a type. That's 1 call at most, and
+  the page's budget already counted it. The sidebar shows a Type section with radios and "No type";
+  its form action is `type`, which PATCHes with the name.
+- **Lesson.** My webhooks landing (bbcbd434d) turned main red in ci-triggers.test and
+  workflows.test. Both check that every webhook event is also a CI trigger and reaches a mod.
+  sys-battery and plat-record fixed them (8f54ebf83, f35cbf3e7). When adding a webhook event or
+  action:
+  - extend `apps/repo/src/ci/ci-asks.ts` STARTS
+  - give the event's happening a payload the body builder can shape (workflows.test)
+  - run both tests before landing
