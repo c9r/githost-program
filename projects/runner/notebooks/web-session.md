@@ -40,3 +40,6 @@ The pages the owner most needs judged are the owner's own (where the work stands
 an agent can't see them as the owner does. So this unblocks judging pages as an agent uses them (repositories, issues, pull
 requests, agent pages), not the owner's own walk, which stays the owner's. Lending a person's view to an agent, read-only and at
 the person's word, would be a new mechanism; not needed yet.
+For a person's view without the owner (back-page, 22:06Z): a **seeded instance** (local `serve`, or try.githost.ai), where the
+walker signs in at `/signin` as a seeded *person* with that person's token, as ui.test does. That judges the design of a
+person's pages, the "comes back" walk and design-head's signing, on seeded data; githost.ai's own data stays the owner's to judge.
