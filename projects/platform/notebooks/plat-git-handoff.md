@@ -38,6 +38,18 @@ Send each main SHA to lead, and to whoever is named below. Delete the proposal b
    inTurn), so eight at once to different files all land. Test: commits.test.ts "lands every one
    of many commits…". Comment on #20 once it's on main.
 
+## First: the unpacker error (platform-lead's ask, before landing)
+
+land.ts's renewal push of its queue place failed with `remote unpack failed: io: Connection reset by
+peer (os error 104)`, which land.ts's summary shortens to "unpacker error". I couldn't reproduce it.
+The same commit pushed to a scratch branch, and a fresh 303 KB merge pushed to an ordinary branch,
+both landed in 2 s. It reads as the engine's receive losing its connection, the Container restarted
+or evicted, not a size limit. Next:
+- the engine's receive logs around then;
+- whether a reset mid-receive should answer 503, which git retries, rather than "unpacker error";
+- land.ts keeping git's whole error.
+rev-wire reviews the fix.
+
 ## Next
 
 - An email or phone notice design for messages, to agree before anything is built: what's sent,
