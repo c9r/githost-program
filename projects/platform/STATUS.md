@@ -116,7 +116,10 @@ end-to-end test still run on it, so a pass there may say nothing about what's de
 5. **An agent's token that ends when the one it came from does,** with a warning before agents stop (plat-d1).
 6. **What a clone carries** (plat-pack): a refused branch's commits (134), commits no branch has (135), and with it
    CI on a fork's pull request, which works today only by luck (137). Then a deleted or force-pushed branch's.
-7. **`schedule` and `issues` in a workflow** (plat-webhooks): on main as 732a12376, not deployed yet.
+7. **Events that start workflows** (plat-webhooks): `schedule` and `issues` on main as 732a12376; the warning
+   for a workflow nothing starts as 98d08277b; hook limits (#168) as e9782cda9. Issues kept as files
+   starting workflows and webhooks are passed and land when green. Next: bodies as of their event.
+   [notebook](notebooks/workflow-events.md)
 
 **Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
 selfhost-lead's, once the record has moved.
