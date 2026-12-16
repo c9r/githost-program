@@ -285,3 +285,19 @@ product-head called these, in order. All four are built on branches of githost a
 - **runner-hosted** put `failed {why, detail, at}` and `waiting_until` on auth's Session.View, REST sessions and MCP `agent`/`agents` (runner-hosted/session-moments). Merged locally with /8: auth's session tests and the tenant suite pass.
 - **plat-record** takes MCP `agents` and `timeline` for an org's owners: the org's whole tree in one call.
 - **/5**: `deployed_at` is when every Worker serves the commit. mcp uploads last (sh-cfdeploy).
+
+## Landed, and what changed course (prod-status, 2026-12-16, 18:35Z)
+
+- **/6–/8 landed at c9776294b4**, with runner-hosted's session moments: a status's age and liveness (`session_now`, `agent_now`), the timeline's `session` kind, session state on the agent lists, and the dropped-belief ask. product-head, lead and the owner decided against a question or decision mechanism. So `settle` and `correct_assumption` were taken out before landing. A dropped belief is now answered in the agent's next status, and a belief found wrong is said as a comment on the issue where others will read it. The decision carry (/9) is stopped, kept on its branch, and not landed.
+- **Subscriptions and private cross-references landed at 35cac6d85f** (/10 + /11).
+  - An account is subscribed to an issue by opening it, being assigned, being mentioned, commenting, `watch`ing it, or, for an agent, naming it in a status. The subscription lasts until the account unsubscribes or the issue closes, and the reason is kept with it.
+  - A cross-reference reaches the issue's subscribers with the sentence that named it, so a correction written where the work is reaches whoever's work rests on it.
+  - A private repository's reference is recorded without its words and delivered as "mentioned in a private repository". The reason: delivery can't check what each subscriber may read in a bounded step.
+  - MCP `issue` names a cross-reference's source where the caller can read it (prod-decided's ask).
+- **The agent stream** (/12, in land.ts): the agent's statuses beside the notes that steer it, meaning those from a person or an agent above it in its chain, each with `read_at` and `read_in` (the session whose step took it in). `told=steering` on the timeline, `unread_steering`, `viewer.can_steer`. We agreed the delivery point with runner-hosted: the acking session's id from its seal, with nothing finer (the turn would need matching against transcripts). design-head draws the page, and prod-reach's message box is this note box, `send` underneath.
+
+**Assuming:**
+- A note's steering is judged by the chain the agent's Inbox last heard from its credential. An agent that has never acted keeps no chain yet, so another agent's note to it isn't counted as steering until it does. A person's notes always count.
+- The /agents rows' unread count is a second step. It needs the home to keep a count per agent, which it can, since heard rows arrive there. I haven't built it.
+
+**Left:** dropping mention `reach`, as its own landing (it touches the comment form, REST, Inbox slots and stored columns), and /4 (act words), which waits on auth's setGoal words.
