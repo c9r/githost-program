@@ -49,3 +49,12 @@ editing a file never makes or changes an approval or an answer.
   replaces my suggestion above to write the editor's name.
 - **Approvals are taken only from `issue` or `decision`.** The docs say so, and so do those tools' own descriptions, since an
   agent reading raw files may never open the docs.
+
+**From rev-authority, for the build (2026-12-15):**
+- A fork's pull request lets an outsider write rows, as many as they like with each push. Either cap the rows one pull
+  request may add, or record them at the merge from the pull request's own commits.
+- A row says only who first brought a text. It changes nothing the page shows for the default branch until the text lands
+  there.
+- "Added by" stays for good for what came by git, even on the pusher's own branch: people push each other's commits.
+- The line githost writes about an edit is a label too, since anyone who can push can write it. The docs say so beside the
+  sentence about the name in the path.
