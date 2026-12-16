@@ -40,13 +40,12 @@ Read it first.
 a scoped agent's dotted address). land.ts was waiting in line (13 ahead) when this machine went down. If it
 isn't on main, land it from githost.ai. It's pushed.
 
-**Left on githost.ai, not landed and probably stale:**
-- Old branches from before the board work: `projects-empty-groups`, `projects-head-tight`, `projects-one-rank`,
-  `proposal/projects-ux/port-1`. Check each against main before landing or deleting.
-- `try-both` and `try-web`: scratch trial merges, refused as branches, kept as patches in [kept/](kept/).
-  Their content already landed.
+**Old branches, cleared:** `projects-one-rank`, `projects-empty-groups`, `projects-head-tight` and
+`proposal/projects-ux/port-1` are deleted from githost.ai (port-1 was on main already; the rest are superseded by
+GitHub's model). `try-both` and `try-web` were scratch merges. Every one is kept as a patch in [kept/](kept/),
+and the platform's archive holds the tips.
 
-**Budget:** about $90 (lead added $60).
+**Budget:** about $109 on githost (set by the owner).
 
 **Earlier today, the issues e2e check (done):**
 
