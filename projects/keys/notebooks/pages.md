@@ -83,3 +83,22 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
   For starting an agent, keys-store/7 has `TenantClient.agentKeyUses`; `fullName` follows it.
   Where the reader can't take a key away, no checkbox: "It belongs to rhea/ledger, so you can't take it away here.",
   with the name as plain text (design-head). Start waits until every page of the list is in.
+
+## Next: the Claude key and starting an agent on githost (2026-12-16)
+
+The path somebody new takes: give a Claude key, start an agent, all on the web. Mine, ahead of the other key pages
+(keys-lead, product-head). Drawn: `key-claude.html` and `start-agent.html` on project/design (design-head).
+
+- **When it shows:** only where `GET /claude-key` answers `containers: true`. runner-hosted is adding the operator switch
+  `AGENT_CONTAINERS` (off by default, off on githost.ai until rev-authority and the first real run say so); a deploy's
+  CLAUDE_PUBLIC_KEYS alone isn't enough. `KEYS_PAGES` isn't this one's switch.
+- **The key is checked with Anthropic as it's given** (runner-hosted's branch: `GET /v1/models`). Refusals by `type`:
+  `subscription-token`, `key-refused`, `anthropic-away` (nothing saved). It proves the key valid, not that it has credit.
+- **What it may spend:** a start takes no budget. Set the agent's budget first, then start; with none it runs
+  unlimited, so the form always asks for an amount, and the button says it.
+- **"Save the key and start" is two or three calls:** key, budget, start. If the start fails after the key is saved, the
+  key stays, and the page says only that the agent didn't start.
+- **A paused agent** (its tokens ended) can be started: a session doesn't use them (plat-d1). An agent whose grant has
+  ended can't, so that's where the form is off. Check a start with every token ended in the end-to-end test.
+- The start form moves into a component of its own (platform-lead agreed). plat-d1's token-ending-2 and sys-battery/16
+  touch the same page.
