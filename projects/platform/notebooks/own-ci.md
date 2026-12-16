@@ -24,7 +24,7 @@ its own crates; its first push run is 214.
   a 3 s token deadline too tight for 1 vCPU. Already fixed on main by runner-reliable (cadd3cd04).
 - run 110 (5ba5d181f), worst-calls "an agent opens an issue … team mention: 3": it read the trace
   before workerd had handed the invocation's span to Miniflare's collector. Fixed by own-ci-3 (callsOf
-  waits up to 10 s for it; passes locally), in land.ts's queue.
+  waits up to 10 s for it; passes locally), on main at b762752d9.
 - run 180 (2b4b2e936), watch-wakes:204 "no watch_done line": **a real regression on main**, on any
   machine. Since d303df840 (prod-status, subscriptions), MCP `watch` with issue/pull_request
   subscribes instead of watching once and drops `id`/`why` (apps/mcp/src/tools/watch-tools.ts:201),
@@ -34,7 +34,15 @@ its own crates; its first push run is 214.
   takes other claims": auth signs, the Tenant's `/audit/copies` takes only repo). With plat-retire and
   audit-seen.
 
-**Next:** once run 214 has pushed the images, set GitHub's copy of images.yml to skip with
+**Blocking: a superseded main SHA can't be fetched by id** (19:40). Images run 214's jobs all failed
+at checkout with `upload-pack: not our ref 0cf6a0d0f…`, 6 min after it landed, once main had
+moved on. `git fetch --depth=1 https://githost.ai/githost/githost.git <sha>` refuses every
+land.ts "Merge main" tip from 19:09–19:30 (0cf6a0d0f, 93ef14b91, b4e98d648, bb18e812a), all
+reachable from main. It serves 2b4b2e936 (18:32) and older, and branch tips. So crates/engine/src/readable.rs's
+`fresh` path (f959f60ce) doesn't vouch for packs pushed since the last scan. Every CI job that starts
+after main moves past its SHA fails. With plat-pack and platform-lead (sent 19:40).
+
+**Next:** once that's fixed and an images run has pushed the images, set GitHub's copy of images.yml to skip with
 `if: github.server_url != 'https://github.com'` and tell sh-cfdeploy (whether githost.ai has the
 registry secrets isn't checked yet). Then machine size, measured before anything is built for it.
 A new GitHub comparison needs a GitHub token, which a githost.ai container doesn't have; run 86's
