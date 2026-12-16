@@ -29,6 +29,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 - **githost.ai runs main 85623690c** (sh-cfdeploy, 2026-12-16 afternoon; /api/instance answers its `version`): plat-pack's
   150 and 145, the mirror export fix, the clone cover, the wake fixes (a wake launches within ~3 min even while a clone
   restores), hooks, design-head's front page. Scripted clients reach /api.
+- **Backing up githost.ai** (sh-sysdog's proposal in restore-plan.md, accepted 2026-12-16 with a change): a deploy checks
+  that a verified backup of the live SHA is in the backup bucket and stops if not, but never takes one (no site-admin
+  token in a deploy). sh-sysdog takes them after each deploy with a 7-day operator token from agent-programs, until
+  githost.ai backs itself up from a scheduled Container (port-backup-auth); a weekly restore into try proves them. No
+  whole backup of githost.ai exists yet: the first waits for the token.
 - **Scripted clients refused at the edge** (agent-programs, 2026-12-16): the zone's Browser Integrity Check gave
   Python's urllib 403/1010. sh-cfdeploy turned `browser_check` off for the whole zone (githost has its own limits);
   next the deploy sets it every time, the end check sends a Python-urllib request to /api/instance, and docs/selfhost
@@ -96,6 +101,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 - Before publishing anything, agent-programs' check decides. It runs outside the sandbox and knows what to
   look for; ours is only a second look.
 - An Enterprise zone for githost.ai (pushes over 100 MB) is the owner's to decide.
+- Whether backups go to a second Cloudflare account, to survive losing this one, is the owner's to decide; raise it
+  with the key rotation before launch.
 
 ## The owner's Cloudflare account
 **Use it as the work needs, within reason** (the owner, through lead, 2026-12-15): tests, new Workers,
