@@ -217,6 +217,8 @@ It needs a goal to be a sentence. On main today it's an issue with a message bes
 
 - **Two ways on from one box.** "Talk it through first" is the orange one, because it's right for most people who type a sentence. "Start now" is for something already worked out.
 - **Copying always works, so it's first.** Opening Claude's app by a link is documented for the desktop app only (lead), so that button belongs on a computer and not on a phone. It copies too, because githost can't see whether anything opened.
+- **"What do you have in mind?"** and not "What do you want made?" (product-head). Somebody may have only a trouble, like three spreadsheets and nobody knowing who has paid, and shouldn't think they have to invent the answer first.
+- **What comes back is cut to the charter, and shown** before anything starts. The extra can be put back.
 - **Any chat will do.** The brief is plain text with no githost in it, and can be read before it's taken anywhere.
 - **The charter is pasted back, or comes by itself when githost is connected.** The page is saved, because thinking takes longer than a visit.
 - **The brief is back-decided's** (`brief()` in product's spark-trial/help.ts), and their trial decides whether it works.

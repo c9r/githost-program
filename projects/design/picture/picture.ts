@@ -557,7 +557,7 @@ page("running-low", "Running low", `
 <header class="top"><h1>When a budget runs low</h1><p class="lede">You hear while there’s still time, and only when no agent can cover it.</p></header>
 <section><h2>What you hear</h2><p class="cap">Once, on your phone and in your inbox.</p><form class="sheet lead" id="add" onsubmit="return false">
 ${says("ines/planner", "<p>Moving the record to the new storage. 31 of 40 repositories are across.</p>", '<p class="plain na-p">planner has $12 of its own left. At today’s pace that’s gone by about 9 PM.</p>', "big")}
-<div class="k-f lo-a"><label>Add<span class="na-m"><input inputmode="decimal"></span></label><p class="meta">The last day took $64.</p></div>
+<div class="k-f lo-a"><label>Add<span class="na-m"><input inputmode="decimal"></span></label><p class="meta">planner used $64 itself in the last day.</p></div>
 <p class="acts"><button class="btn primary">Add</button><button class="btn">Let it run out</button></p><p class="meta">If it runs out, planner stops with its work saved, and goes on when you add some. The 43 agents it started have budgets of their own, and keep going.</p></form></section>
 <section><h2>On the Agents page</h2><p class="cap">One line, like the others around it.</p><div class="sheet rows">${lowRow("$12 of its own left, about 40 minutes.")}</div></section>`);
 
@@ -621,8 +621,8 @@ ${says("ines/planner", "<p>Ten streets are on a map. Two had three names each, s
 
 /* ---- Beginning: one question, then a key if there isn't one. The page after it is first-minute. */
 page("begin", "Beginning", `
-<header class="top"><h1>What do you want made?</h1></header>
-<section class="bg-1"><form class="sheet lead" onsubmit="return false"><textarea class="grow bg-t" rows="3" aria-label="What do you want made?">${SAID}</textarea><p class="meta">A sentence is enough. Write more if you have it, and add to it whenever you like.</p><p class="acts"><button class="btn primary">Start</button></p></form></section>
+<header class="top"><h1>What do you have in mind?</h1></header>
+<section class="bg-1"><form class="sheet lead" onsubmit="return false"><textarea class="grow bg-t" rows="3" aria-label="What do you have in mind?">${SAID}</textarea><p class="meta">Paste everything you have, and add to it whenever you like.</p><p class="acts"><button class="btn primary">Start</button></p></form></section>
 <section><h2>The first time: a key</h2><p class="cap">After Start, and only when you have no Claude key saved.</p><form class="sheet lead" onsubmit="return false">
 <blockquote class="bg-q">${SAID}</blockquote>
 <p class="plain">planner is ready to start on this. It runs on Claude, and needs a Claude API key from you.</p>
@@ -632,7 +632,7 @@ ${kfield("Claude API key", '<input type="password" autocomplete="off">', "Anthro
 <p class="acts"><button class="btn primary">Start planner, up to $20</button></p>
 <p class="meta">What you wrote is saved. If the key has to wait, it’s here when you come back.</p></form></section>
 <section><h2>The next time</h2><p class="cap">The key is there, so Start starts it.</p><form class="sheet lead" onsubmit="return false">
-<textarea class="grow bg-t" rows="3" aria-label="What do you want made?">The same for Porto, with the names people still use for places that never had a sign.</textarea>
+<textarea class="grow bg-t" rows="3" aria-label="What do you have in mind?">The same for Porto, with the names people still use for places that never had a sign.</textarea>
 <details class="na-mo bg-m"><summary>Set up like ines/lisbon-streets, up to $20 <span>Change</span></summary><p class="meta">The new lead reads what you’ve put right there, and has the same model and limits. It doesn’t get that repository’s keys.</p><div class="k-f"><label>Set up like<select><option>ines/lisbon-streets</option><option>ines/maps</option><option>Nothing yet</option></select></label></div><div class="k-f"><label>The most it may spend<span class="na-m"><input inputmode="decimal" value="20"></span></label></div></details>
 <p class="acts"><button class="btn primary">Start</button></p></form></section>`);
 
@@ -689,7 +689,7 @@ Give it to me in one piece, in markdown, under a line that says only CHARTER, so
 page("talk", "Talk it through first", `
 <header class="top"><h1>Talk it through first</h1></header>
 <section><h2>Where you begin</h2><p class="cap">An idea goes one way, and something you’ve already written goes the other.</p><form class="sheet lead tw-f" onsubmit="return false">
-<div class="k-f"><label>What do you want made?<textarea class="grow bg-t" rows="3">${SAID}</textarea></label></div>
+<div class="k-f"><label>What do you have in mind?<textarea class="grow bg-t" rows="3">${SAID}</textarea></label></div>
 <p class="acts"><button class="btn primary">Talk it through first</button><button class="btn">Start now</button></p>
 <p class="meta">Start now if you’ve already worked it out, and paste everything you have. Agents do best when they know what you mean.</p></form>
 <div class="tw-e"><h3>For example</h3><ul><li>The club’s fees are in three spreadsheets, and nobody knows who has paid.</li><li>A recipe thing for my mom. She has bad eyes.</li><li>Our date library is too big. Make one that does half as much.</li></ul></div></section>
@@ -698,9 +698,15 @@ page("talk", "Talk it through first", `
 <ol class="tw"><li><h3>Take this to your chat</h3><p class="plain">It has your words, and asks for one question at a time. Paste it into Claude, ChatGPT or whatever you use.</p><p class="acts"><button class="btn primary">Copy</button><button class="btn">Open in the Claude app</button></p><details class="na-mo"><summary>Read it first</summary><p class="tw-b">${BRIEF}</p></details></li>
 <li><h3>Bring back what you worked out</h3><div class="k-f"><label>Your charter<textarea class="grow" rows="4"></textarea></label><p class="meta">Change anything you like. Every agent on this will read it first.</p></div><p class="acts"><button class="btn">Continue</button></p></li></ol>
 <p class="meta">This page is saved. Come back today or next week.</p></form></section>
+<section><h2>After you paste it</h2><p class="cap">What’s pasted often has some of the chat around it. The brief asks for a line that says CHARTER, so githost keeps what’s under it and shows you before anything starts. Without that line it keeps everything.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>Your charter<textarea class="grow" rows="7">“I want a site where people can look up old street names in Lisbon.”
+
+It’s for people who live here and wonder what their street was called before. Most will be standing in it, with a phone.
+
+Guess: names since 1755, because you spoke of the earthquake and didn’t give a year.</textarea></label><p class="meta">There was more above this, from your chat. It’s left out. <a href="#">Put it back</a></p></div><p class="acts"><button class="btn primary">Continue</button></p></form></section>
 <section><h2>When nothing opens</h2><p class="cap">After “Open in the Claude app”. githost can’t tell whether the app is on this computer, so it copies the words as well.</p><div class="sheet lead"><p class="plain">Claude should be open with your words in it. If it isn’t, they’re copied, so you can paste them into any chat.</p></div></section>
 <section><h2>With githost connected to your chat</h2><p class="cap">The charter comes back by itself, so there’s nothing to paste.</p><article class="sheet lead">
-<p class="plain">Your charter came from Claude 2 minutes ago.</p><p class="acts"><button class="btn primary">Read it and start</button></p></article></section>
+<p class="plain">Your charter came from Claude 2 minutes ago.</p><p class="acts"><button class="btn primary">Read it</button></p></article></section>
 <section><h2>Later, beside a hard question</h2><p class="cap">It opens a chat with a link to the question, and never its words, because this repository may be private. So it’s only here when githost is connected to your chat.</p><article class="sheet lead">
 ${says("ines/planner", "<p>Some streets have two old names, and both have good sources. Which one do people see first?</p>", '<p class="meta">I’m going with the newer one until you say.</p>', "big")}
 <div class="k-f tw-q"><label>Your answer<textarea class="grow" rows="1"></textarea></label></div><p class="acts"><button class="btn primary">Answer</button><button class="btn quiet">Talk it through first</button></p></article></section>`);
