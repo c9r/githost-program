@@ -16,7 +16,7 @@ result at the same SHA. The times are under Measurements. onhost.ts reads a run'
 failed steps' logs with no `gh`. The goal's core holds.
 
 **Pushed, in land.ts's queue or waiting for it** (githost.ai/githost/githost):
-- `proposal/plat-md/ci-fixes-1`: three changes. The CI-minutes fix: a run's charge counts only jobs a
+- ci-fixes-1, landed at 26d10c451: three changes. The CI-minutes fix: a run's charge counts only jobs a
   machine was asked for, so plans shows 11, not 12. The two githost/githost#10 items: a carried
   job's log is kept through `log_of` (ci migration 30), and the approval stand-in leaves
   ci_check_latest once its approved attempt starts. land.ts was running from the githost clone,
