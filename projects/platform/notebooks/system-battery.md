@@ -4,6 +4,24 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## Typed fakes (sys-battery, 2026-12-16, evening; platform-lead asked)
+
+**Why.** api's agent-routes test went red on main, and nothing caught it before it landed. prod-budget's
+0eb21275e changed auth's GET /tree from `retiredAt` to `retired`, and api's route followed. But api's
+fake auth still answered `retiredAt`, typed `unknown`, so typecheck passed. land.ts doesn't run
+tests without --all, so the red test didn't stop the landing. The fix is to type each fake's success
+answer against the callee's typed client: `body: {...} satisfies Agents.Tree`. A caller depends on
+its callee's package, so a change to the callee typechecks the caller's tests, and a changed answer
+fails there. Where the callee has contract fixtures (`apps/*/test/fixtures`, which its contract test
+checks against the real Worker), a fake starts from those.
+
+**Done:** api's fake auth at 6640f051f. It found six stale shapes: GET /grant's `covers`, POST
+/revoke's `{accountId, revokedAt}` (the fake had `{started}`), token views (one had kind "pat"),
+PATCH /'s Account.Val, /rate's state, and whoami's session and grant.
+
+**Next, in landed pieces:** the rest of api's fakes.ts (repo, RepoService, tenant, directory), then
+mcp's fakes.ts, then api's agent, session and token fakes and web's.
+
 ## Green at githost main 18bb7de4d (sys-battery, 2026-12-16, 18:20 UTC)
 
 **The goal's run passes.** On a githost.ai container (4 cores, load 1–3), at githost main 18bb7de4d,
