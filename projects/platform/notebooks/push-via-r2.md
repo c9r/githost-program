@@ -195,6 +195,29 @@ failing with "does not exist (10024)". There were two causes:
 **Still to watch:** sh-cfdeploy's end check pushes through the changeover (small, and 320 KiB
 chunked) on the next deploy. No deploy has yet been watched with this fix in it.
 
+## Staging without isolate buffers: considered and dropped (2026-12-16, plat-git; platform-lead agreed)
+
+**The question.** Does a staged push hold its pack in isolate memory, the way a clone would if it
+read its pack whole?
+
+**It doesn't.** push-parts.ts lends 5 MiB part buffers from one pool per isolate: PART_BUFFERS = 6,
+so 30 MiB at most, however many pushes there are. A push waiting for a buffer stops reading its
+body, and TCP's window holds git back. So a 100 MB push holds 5 MiB at a time, and 40 at once
+still hold 30 MiB, plus up to 256 KiB each for a direct push held for a retry. The bound is fixed
+by construction.
+
+**Streaming the parts wouldn't remove it.** R2's uploadPart needs a known length. A
+FixedLengthStream gives that for the 5 MiB parts, but the last part's length is unknown until git's
+body ends, and the edge sends no Content-Length. So the tail, up to 5 MiB, would still be held.
+
+**What staging does cost:**
+- +16–18% wall time on 50–95 MB pushes (Measured, above);
+- queueing on an isolate past 6 concurrent large pushes.
+
+**If either becomes the problem,** the way out is the engine pulling the body: the Container writes
+it to R2 from its own disk. The Worker must then tee git's body, so a Container restart mid-stream
+can still be retried. That's a design of its own, not a tweak.
+
 ## Not in scope
 
 Whole clones and other fetches through R2 are plat-pack's (cover-base, then built packs written to R2).
