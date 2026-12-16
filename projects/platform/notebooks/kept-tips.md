@@ -43,12 +43,27 @@ administrator must be able to end its 90 days now.
 the list of kept tips is for who can write. sh-cfdeploy's proof on githost.ai, on a tiny private
 repository: the commit was gone 14.5 s after removal.
 
-**Ahead of background work (proposal kept-priority-1, passed, landing when repo's suite is green).** On the
-full-size record a removal took over 6½ minutes behind 13,453 queued `ci/dispatch` messages. Reclaim asked
-for by a person now runs in the foreground until it settles (`askReclaim`, the `reclaim-asked` mark). The
-flood itself is sh-sysdog's fix (proposal/sh-sysdog/4).
+**Ahead of background work (on main, 38a7d79a2).** On the full-size record a removal took over 6½ minutes
+behind 13,453 queued `ci/dispatch` messages. Reclaim asked for by a person now runs in the foreground until
+it settles (`askReclaim`, the `reclaim-asked` mark). The flood itself was sh-sysdog's fix (on main).
 
-**Part two (proposal kept-tips-2, being finished).**
+**It settled without looking (fix: proposal asked-scan, passed by rev-authority, landing when repo's suite is
+green).** sh-sysdog's full-size run still served the commit after 10 minutes. An older scan had left a pack
+waiting; the removal's reclaim rewrote that one, found nothing else in numbers older than the removal, and
+settled, a day before the next scan. My test hadn't started from a waiting pack, which is the usual state
+of a busy repository.
+
+- Now an ask settles only after a scan that began since it. The ask has an id in `reclaim-asked`'s cursor,
+  then the answering scan's job id, then `scanned`.
+- *Ids, not times.* The scan's roots are copied, in pages, before its job's start time is taken, so a
+  removal during the copy can have an earlier time than a scan that missed it.
+- A merge copies unreachable objects into a pack no scan has seen, so it makes the ask wait again.
+- The waiting pack is still rewritten first. Scanning first would let somebody who removes tips one after
+  another hold off every rewrite.
+- Not fixed by this: an engine that has the old pack on its disk still serves it (plat-pack). A removal
+  isn't complete until both are live, and sh-sysdog's full-size run is the proof.
+
+**Part two (on main, 63f03b1c0).**
 
 - *404, not 502,* for an id the caller named that isn't there (`code-missing.ts`). Only when the
   caller's own parameters name it: anything else missing is still our fault, a 502.

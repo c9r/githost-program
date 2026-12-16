@@ -42,6 +42,11 @@ aspect's `-sql.ts`; `reclaim.test.ts` "A root of every aspect that owns one" che
 5. **Check.** When reclaim settles, the same job runs again. The removal ends **gone**, or **still held**
    with by what: something may have been pushed meanwhile. It never says gone without looking.
 
+**When reclaim can't run.** Past `MAX_ROOTS` roots, `reclaim()` gives up with a warning in the log and
+leaves nothing due, so the commit stays and the person's ask stays open. The page must say "this
+repository has more refs and pulls than removal can handle, so the commit is still here", never "under way"
+(rev-authority, 2026-12-15).
+
 Every request and step makes a fixed number of calls, whatever the repository's size.
 
 ## The same secret under another SHA (platform-lead's case)
