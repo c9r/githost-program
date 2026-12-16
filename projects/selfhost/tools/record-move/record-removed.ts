@@ -83,7 +83,9 @@ const visitorEnv = {
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_CONFIG_GLOBAL: readerCfg,
   GIT_TERMINAL_PROMPT: "0",
-  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(https?|no|all)_proxy$/i.test(k))),
+  // The proxy's, which in an agent's sandbox includes git's way through it (GIT_CONFIG_PARAMETERS:
+  // the proxy's login, never githost's credential): without it git can't reach githost at all.
+  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(https?|no|all)_proxy$/i.test(k) || k === "GIT_CONFIG_PARAMETERS")),
 };
 const visitor = (...a: string[]): { code: number; out: string } => {
   const r = spawnSync("git", a, { encoding: "utf8", timeout: GIT_MS, env: visitorEnv });
