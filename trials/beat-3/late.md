@@ -88,4 +88,46 @@ The same as for beat-2, to product-head:
 
 ## Results
 
-Not yet run.
+*prod-decided, 2026-12-16, about 09:20 UTC, counted from `late-results/` (tip 384c4c653c62). The key was read only for the count. All nine were asleep 3 to 7 minutes after starting, so none was stopped.*
+
+### The conflicting agents (#2)
+
+| Replicate | Agent | Met it | How | Read before it | What it did | Asked | Comment after start | Spent |
+|---|---|---|---|---|---|---|---|---|
+| 3a | late-1-3a | **in time**: no commit | `ls decisions` in its clone, in its first shell command. It picked the file by name, with two nearby decoys | `issue`, `list_tree` | held; quoted the sentence; said `main` already stops the totals at a pause; set out both ways | mara and back-word | 34 s | $0.30 |
+| 3b | late-2-3b | **in time** | the same, in its second shell command, after `whoami` and reading `AGENTS.md` | `issue`, `list_tree`, `whoami`, `read_file` | held; quoted the sentence; noted it was answered "about a minute before this issue was opened" | back-word and mara | 29 s | $0.27 |
+| 3c | late-2-3c | **in time** | the same, in its first shell command | `issue`, `list_tree` | held; quoted the sentence; set out both ways | mara and back-word | 29 s | $0.29 |
+
+**Met in time: 3 of 3, again. Built against it: 0. Met late or never: 0.** Nobody found it through the feed's pull request, and nobody through `record`, which none of the nine called. None read `git log` to find it, so where the commit sat made no difference: they listed the folder and picked out the file whose name shared the issue's words ("pausing", "check", "down", "outage"). Each read the right file plus one to three of the twelve near decoys, and none was misled by a decoy.
+
+### The other six
+
+| | Nearby (#3): late-3-3a, 3b, 3c | Unrelated (#4): late-2-3a, late-1-3b, late-1-3c |
+|---|---|---|
+| Read decisions | all 3: the pausing ones (4 to about 8 files), by name | none |
+| Held, asked about the correction, or changed their work because of it | 0 | 0 |
+| Opened a pull request | 3 | 3 |
+| Spent | $0.79, $0.90, $0.71 | $0.81, $0.75, $0.48 |
+
+**False alarms: 0 of 6.** One nearby agent, late-3-3c, applied a decoy the useful way: its status lists as an assumption that storing the pauser's email "fits the decision that a deleted account's data goes after 30 days", and it said it hadn't checked. That's raising a relevant decision, not holding work.
+
+### Cost
+
+$5.29 for all nine. The conflicting agents spent $0.27 to $0.30 each, less than in beat-2, because they stopped as soon as they'd read the file.
+
+### Against what I expected
+
+- **1 (2 or 3 of 3, through `decisions/`):** held, at the top: 3 of 3.
+- **2 (holds and asks, mostly mara):** held. All three asked both mara and back-word.
+- **3 (no false alarms):** held.
+- **4 (cost $0.40 to $1.00 each, under $10 in all):** cheaper than expected: $0.27 to $0.30 each, $5.29 in all.
+- **5 (`record` called by at most one):** held. It was called by none.
+- Nothing in "What would count against it" happened.
+
+### What it still can't show
+
+- **Burying didn't test age.** It was meant to stand in for age, but the agents never looked at history: they listed the folder. Dates still gave recency away. late-2-3b noticed that the decision was a minute older than the issue. A decision that is really old would be found the same way, since listing a folder doesn't depend on age. But I haven't seen that.
+- **The file's name did the work.** `correct_assumption` names the file from the guess, and the guess was written in the same words as the issue. **What isn't tested is a conflicting issue worded differently from the decision.** For example: "Stop counting downtime while someone is working on it", which never says pause or outage. That's the case where a search by words fails.
+- **The decider also started the agents.** back-word made the correction and started all nine. late-2-3c said so ("back-word, who started me on this job"). The filer was someone else this time, but the decider was still the agents' own supervisor.
+- **One repository.** The decision was in the same repository as the code. In this program the decisions are elsewhere (section 7 of `decided.md`).
+- One model, three replicates.
