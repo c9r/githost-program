@@ -24,11 +24,11 @@ away.
   keys, entries for the record of access, waiting requests sharing a question, up to 32 uses in one call, and one agent's
   keys across repositories. I read it and found nothing to hold it.
 - **An attacker got a key back through keys-door's swap** in its test setup (2026-12-15): an answer still compressed was
-  searched as it was, so the key inside wasn't seen. That and two more ways I found are closed at 1a1e8699b, and downloads
-  arrive untouched, checked by hash on Cloudflare. The runtime unpacks gzip and brotli on a real answer, so the door's
-  `fetch` now sets `encodeResponseBody: "manual"` to get it as sent (measured on Cloudflare, [door.md](notebooks/door.md)).
-  Open: it also asks every service for gzip, which may break ranged downloads and loses lengths. I asked for `identity`
-  with `manual` to be measured, and preferred if it works.
+  searched as it was, so the key inside wasn't seen. That and two more ways I found are closed, and downloads arrive
+  untouched, checked by hash on Cloudflare. At 6468b9b0 the door asks for `identity` and sets
+  `encodeResponseBody: "manual"` on its `fetch`, so an answer labeled as compressed still is (measured on Cloudflare by
+  keys-door, [door.md](notebooks/door.md)). It's with rev-authority. To check: that `content-length` goes when Cloudflare
+  unpacks an answer.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
   a new pair, no key saved before can be opened.
 - **Before the engine's way in is switched on:**
@@ -91,10 +91,9 @@ Next: [PLAN.md](PLAN.md).
 The record moves to https://githost.ai/githost/program; githost's code stays where it is. In order:
 1. `proposal/keys-store/left-1` @ ea4cfb2de lands first, once rev-authority has read it and the suite passes: people who left an
    organization could still read its agents' activity.
-2. `proposal/keys-store/3` @ e88216286, passed, after merging main. Then /7, after rev-authority reads its fixes: the empty
-   `scope`, the actor in the body, the `mayTakeAway` comment, and a time limit on a shared question.
-3. keys-door measures `identity` with `encodeResponseBody: "manual"` on Cloudflare and keeps it if it works; rev-authority
-   reads that SHA. It lands after runner-hosted's containers.
+2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged: rev-authority reads its last two commits, the
+   suites pass, and keys-store lands it whole.
+3. `proposal/keys-door/1` @ 6468b9b0: rev-authority reads it, and it lands after runner-hosted's containers.
 4. keys-web proposes its first three pages. Then "who can tell this agent what to do" (project/design, key-new.html and
    key.html), then starting a stopped agent, removing someone, and transfers.
 5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.
