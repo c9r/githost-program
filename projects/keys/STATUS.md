@@ -22,7 +22,7 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
   until keys-store's /8 lands. Names that would change what a container runs are refused, by one list in
   `@githost/lib/key-names` once /8 is in. A key given while an agent runs works from its next start; one taken away stops at
   once. Not in it yet: CI jobs, and gathering a container's waiting requests into one call.
-- **CI jobs:** keys-store's half on main (c7b904b70); keys-door's on main too (8edcb1652, after jobs-apart). Left: keys-store wires the pump (startJob/endJob, `keys` in the job's start body), then a real job with an unchanged workflow uses a saved key on try. As designed: the engine asks keys-store for the keys a dispatch may use, puts a stand-in in `secrets.X`
+- **CI jobs:** keys-store's half on main (c7b904b70); keys-door's on main too (8edcb1652, after jobs-apart). The pump is on main too (keys-store/18, f3dc71588): a trusted run's job gets stand-ins for keys given to "Workflows in this repository" only; taking workflows away fails the next use; keys end at stop independently of the container. Left: the CI run on try (keys-door). As designed: the engine asks keys-store for the keys a dispatch may use, puts a stand-in in `secrets.X`
   for each name the workflow uses, and sends the job's calls through the same door. A workflow secret with the same name
   wins, and the job's log and the key's page say so. Each use checks the run is still live.
 - **Containers are off** wherever runner-hosted's `AGENT_CONTAINERS` switch (main, f54a7eee4) isn't `on`; turning it on
