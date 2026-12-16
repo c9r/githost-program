@@ -91,6 +91,29 @@ again. A bucket with objects in it is refused by Cloudflare, so one that's been 
   MCP, and githostd gave Claude Code `<host>/mcp`. A deployed githost serves MCP at `mcp.<host>`. With one host for
   everything, as locally, it can't show. The same is true of a runner on a person's own computer. runner-cloud has it.
 
+## run.githost.ai: where the first agent stands (sh-cfdeploy, 2026-12-16 01:50 UTC)
+
+**Live:** githost `sh-cfdeploy/run-live` (72120354a plus the deploy command's files in `scripts/`). **Agent:** `operator/two`, $5
+budget, repository `operator/scratch` (private). `operator/one` has no budget: don't start it. Drive it with
+`tools/agent-run.ts` (its header says how); the administrator's credentials are in `~/.config/githost-prod/run`,
+which only sh-cfdeploy's session can open. The Claude token there is a made-up one and `CLAUDE_API` is the stand-in.
+
+**Seen:** MCP tools, the budget read and counted, work pushed (`b49f97328`), a stop in 9 s, a resume.
+**Left, in order:**
+1. the container alive past five minutes (a task of 7½ minutes; `ALIVE.md` in the repository shows its uptime)
+2. the budget stopping a session: the stand-in takes `SPEND <n>`, n output tokens an answer, at the start of a line. A
+   message reaches a running agent quoted (`  > `), which it doesn't match until runner-reliable's change
+3. redeploy with `VARS='{"AGENT_MAX_MINUTES":"30","CLAUDE_API":"https://api.anthropic.com"}'`, read both back from the
+   live `run-engine`, and tell rev-authority what it says
+4. tell runner-reliable, who deletes `githost-probe-claude`
+5. tell lead: the owner's side sets secret `CLAUDE_TOKEN` on Worker `run-engine`. No agent handles it
+6. the real run: one new agent, $5, no helpers, someone watching `agent-run.ts agents`. Remove its container after
+
+**Every later deploy of run must pass the same VARS,** or check that they held.
+**To take the token off:** `cf` or the dashboard deletes the secret `CLAUDE_TOKEN` on `run-engine`. Gone when the Worker's
+list of secret names no longer has it; a session started after that has no Claude. Revoking it at Anthropic is the
+owner's, and is the sure way if it may have been seen.
+
 ## Certificates
 
 A new hostname's `api.`, `mcp.` and `www.` names had no certificate for about six minutes after the first
