@@ -168,19 +168,27 @@ writeFileSync(
 );
 console.log(`\nReady (${arm}). Sign in at ${base} with "Orbit SSO" as ${PERSON}.\n`);
 
+// /user/agents lists who the person's agents are, and nothing of their spend: each one's
+// /users/<agent>/budget has that (docs/api/runners.md, Budgets). The first run read session and
+// budget fields off the list, which it never had, and printed $0.00 throughout.
 interface AgentRow {
   readonly login: string;
-  readonly session: { readonly state: string } | null;
-  readonly budget: { readonly spent_usd: number; readonly budget_usd: number } | null;
+}
+interface Budget {
+  readonly spent_usd: number;
+  readonly budget_usd: number;
 }
 for (;;) {
   await new Promise((done) => setTimeout(done, 60_000));
   try {
     const rows = (await rest("GET", "/api/v3/user/agents?per_page=100")) as readonly AgentRow[];
-    const spent = rows.reduce((sum, r) => sum + (r.budget?.spent_usd ?? 0), 0);
+    const budgets = await Promise.all(
+      rows.map(async (r) => (await rest("GET", `/api/v3/users/${encodeURIComponent(r.login)}/budget`)) as Budget),
+    );
+    const spent = budgets.reduce((sum, b) => sum + b.spent_usd, 0);
     console.log(
       `${new Date().toISOString().slice(11, 19)}  $${spent.toFixed(2)} in all  ` +
-        rows.map((r) => `${r.login} ${r.session?.state ?? "never started"} $${(r.budget?.spent_usd ?? 0).toFixed(2)}`).join("  "),
+        rows.map((r, i) => `${r.login} $${budgets[i]!.spent_usd.toFixed(2)} of $${budgets[i]!.budget_usd.toFixed(2)}`).join("  "),
     );
   } catch (error) {
     console.log(error instanceof Error ? error.message : String(error));
