@@ -66,11 +66,6 @@ Beside these:
 - **The front page** is written and drawn: projects/brand/front/content/page.md (project/brand) and projects/design/front/front.html
   (project/design). brand-page builds it now; the owner looks at it live.
 
-## For the owner
-- **Yours to decide: an Enterprise zone for githost.ai, with a 5 GB request cap.** Cloudflare caps a request body at
-  100 MB on Free and Pro, so a plain `git push` of a big repository is refused, and we don't ask users to work around
-  it. Lead recommends it. SSH and Spectrum were looked at and dropped (projects/platform/notebooks/ssh-remote.md).
-
 ## Decided, and where the reasons are
 - **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are
   argued in writing: projects/architecture/ on project/architecture, and platform's notebooks (carrier.md,
