@@ -79,6 +79,41 @@ Only commits and tags are asked about. For a blob or tree the same walk took 27 
 (port-backup-auth), and partial clones ask for blobs by id all the time. **The gap that leaves:** someone who
 knows a file's blob id can fetch it until the rewrite drops it.
 
+## Step 4: a file's id after its commit is let go (design, plat-pack, 2026-12-16; not built)
+
+rev-authority lists it as open: once a commit is let go (its kept tip expires or is removed, or a removal
+lets go of everything holding it), someone who knows the id of a file only that commit held can still fetch
+the file, by git or by the API, until reclaim rewrites the pack that holds it. The rewrite does drop it:
+`reachable` (reclaim.rs) walks every root's trees and blobs, and the rewrite copies only what that set has.
+So the gap is the time between the let-go and the rewrite, not something that stays for good.
+
+Checking each blob want with a walk (step 3's `reached`) doesn't fit: 27 s on git/git, and a partial clone
+asks for blobs by id all the time.
+
+**Proposal: the scan's reachable set is the answer, kept as an index.** The scan already computes the set
+of everything the roots reach. Keep it beside the repository's data as a sorted file of 20-byte ids, as a
+rewrite's `.reach` is today, written whole when a scan finishes. Then a want (or an API read) for an object
+that isn't a commit or tag is served only when:
+- the object is in that set (a binary search in the file: about 23 reads for 8M ids, no memory that grows), or
+- it's in a pack listed after that scan ran (a push since then; what a push brought is reachable, or step 1
+  already marked its pack stray).
+
+A let-go asks for reclaim at once (`askReclaim`, as remove-commit.md's confirm does), so the gap shrinks
+from "until the rewrite" to "until the next scan finishes". That's seconds to minutes, and it doesn't wait
+for the rewrite's job.
+
+**What it costs:** a scan writes one more file (20 B an object: 1.6 MB for githost's own repository, 200 MB
+for one of 10M objects, on the engine's disk and in R2 beside the scan). Each blob served by id makes one
+lookup on a memory-mapped file.
+
+**Unchecked:**
+- Whether a scan always runs after a let-go. It does after a kept-tip removal and a removal's confirm, but I
+  haven't checked an expiry.
+- Whether the read caches (code-cache.ts, a day) still answer a file read before the let-go. remove-commit.md
+  lists that as open too.
+- Whether partial clones' blob wants, on a repository whose last scan is old, hit "a pack listed after the
+  scan" often enough to matter. Nothing is refused there, only checked.
+
 ## What this rests on, unchecked
 
 - **First measurement, 2026-12-15 evening, githost.ai, its own githost repository (222 MB, about 81,500
