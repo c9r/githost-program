@@ -14,6 +14,7 @@ The main guides are true of githost's main as far as I've checked them: starting
 Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a local githost I followed start/github.md's push, with `master` as the default branch, which is how the default-branch step got there. I also confirmed that branches over REST, topics, stars, deploy keys and transfers answer 404. The other missing rows come from rev-engine's reading and our route table. I looked at start/github.md (desktop and phone), agents.md and selfhost/index.md in a browser, before their last small edits.
 
 - **Data retention,** rewritten from the new system's code (by reading; nothing was run for it). It now says what happens to what you delete, and that nothing moves old rows out of a repository's database or warns as it fills.
+- **The user quickstart,** followed from making a repository to the merge, on a local githost with the demo in it: commands in a terminal, approve and merge in a browser. The repository, agent, token, access and protection were made through the API, not the forms. Two faults found and fixed (fab879ce3).
 
 ## Not true of main yet, and known
 
@@ -24,6 +25,8 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 
 ## Changes on their way that these pages must follow
 
+- **The words for what runs work** (product-head, projects/product/notebooks/runners.md on project/product). The glossary has Runner, Workflow, Run and Session already. The Actions page becomes Workflows in the same change as the tab, with a redirect in apps/web/src/lib/docs/sections.ts (`MOVED`), and search for "Actions" and "CI" must still find it (apps/web/test/docs-queries.tsv). `kind` and the second meaning of "job" in api/runners.md follow the API.
+- A repository's database: plat-mainfix measures it, adds the warning, and decides what moves or goes. Then selfhost/retention.md's last section changes.
 - The first push setting the default branch (rev-git). Then take the step out of start/github.md.
 - The front page links to /docs/start/github. If that page moves, tell brand-lead.
 - Installing works again: selfhost-lead and sh-cfdeploy give me the facts, and check the page by following it. Then tell brand-lead, whose front page dropped the offer.
