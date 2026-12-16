@@ -958,3 +958,30 @@ minutes ran out silently; now they say so. `engine_minutes` is gone, because not
 
 **Permission limits (permission-limits-1).** A collaborator's permission read said `write` for an agent kept to one branch. `limits`
 beside the role lists each limit on it or its chain, and a write has to pass every one.
+
+## Storage, deleting for good, and refusals over git (plat-fetch, 2026-12-15, evening)
+
+All of this is on permission-limits-1, pushed and not landed. Its suites pass on GitHub's machines.
+
+**A deleted repository's bytes were never given back.** The delete dropped the Tenant's row for the repository and left
+the account's total alone, and the purge subtracted nothing. Earlier notes here and in messages that say they "count until the
+purge" were wrong. `settle` now takes `gone`: the Tenant releases exactly what it had counted for that repository, at the purge
+and not when its packs leave 15 minutes later. Deleted and still restorable, it counts, and the refusal says so.
+- **Not fixed:** a transfer to another payer moves no bytes (`routeTransfer` passes 0). Nothing makes one today: the only
+  transfer gives an agent's repository to its own owner, who already pays.
+
+**Deleting for good** goes by id, in `rest/deleted-repos-ops.ts`. It's an owner's, signed in, because it can't be undone.
+
+**A push refused before its pack was read looked like a dropped connection** (`RPC failed; curl 55 Send failure: Broken pipe`), seen
+with a real git client and 30 MB. git reads nothing until it has sent the whole request. So the git Worker now reads the rest
+(at most 100 MB) and then answers. A 403 to the push isn't enough either: git prints only its number, so the refusal is a report.
+- **Why not at discovery:** it isn't told what will be pushed, and a full account must still be able to delete a branch.
+- **Assumed, not checked:** that Cloudflare's edge behaves as workerd does here. Try it after a deploy.
+
+**A made object's pack is marked stray** (git-writes-1, over plat-pack's marker) until a ref reaches it, and the mark moves to
+whatever names it: a ref lands on the commit, never on its tree or blobs.
+
+**Refusal codes, the plan.** Plan refusals have theirs already (`plan_limit.code`, with the limit and the current number).
+Left: budget and grant refusals. They're decided in repo's `can.ts` and auth's tree and agents, which the large batch
+changes, so they're built on top of it. A code should say which of four things to do: wait, ask for access, ask for money,
+or fix the request.
