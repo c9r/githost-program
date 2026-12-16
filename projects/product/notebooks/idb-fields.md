@@ -165,7 +165,7 @@ Built as GitHub has them; landing as "issues: GitHub's issue types".
   (PUT with the type as it is) and delete. Each is one Tenant write, on the viewer's seal
   (`lib/account/issue-types.ts`), and a refusal shows its message in the flash. The page ceiling is
   7. The edit and delete forms are `<details>`, so the page needs no JS.
-- **`has:`/`no:` with `parent-issue`, `type` and `sub-issues`** (landing as I write). Each value
+- **`has:`/`no:` with `parent-issue`, `type` and `sub-issues`** landed 9b25b5879, together with the worst-case request for the settings page in tests/web/run.ts (its absence had turned test:web red). Each value
   adds one condition to the reviews index:
   - `parent IS [NOT] NULL`
   - a type the org still has; a deleted type counts as none, as the issue's own read has it
