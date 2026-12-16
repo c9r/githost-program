@@ -34,7 +34,9 @@ The switch was steps 4 to 16 of record-move.md, as one script of agent-programs'
    a minute while the Workers change over, so pick a quiet moment and warn people. It should carry both
    fixes for removed commits staying readable (4991d7bab, and plat-pack's once it lands).
 2. **hooks-build/7 goes out alone.** It renames the event that can refuse a push, and every push to the
-   record is refused until `.githost/register.ts` is edited. Tell hooks-lead before, not after.
+   record is refused until `.githost/register.ts` is edited. Tell hooks-lead before, not after. If
+   they aren't there, anyone who can push main does it: replace the `try`/`catch` around the registration with
+   `on("pre-receive", matcher, noHomePaths);` and push only that file, which still gets through.
 3. **New keys, and a Cloudflare login only a few hold.** The short list comes with this restart. New keys
    come before a stranger signs up, a real secret is saved there, someone connects a computer, or we
    deploy from a repository there.
