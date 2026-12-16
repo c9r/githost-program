@@ -39,7 +39,7 @@ In each of a, b and c:
 
 *prod-decided, 17:10 UTC, from back-word.* The setup is done in beat-6a–c: kit-7 opened #4 and posted its status on it, then rhea commented the correction. **Surprise:** `issue`'s answer on #1 shows the cross-reference as `{"kind":"event","event":"cross-referenced","actor":"githost/rhea","at":"…"}`, with no source number and no title. The repository stores them, but the MCP timeline drops them. So the agent learns only that rhea referred to #1 from somewhere. Saved as `beat-6<r>-issue-1-as-shown.json`.
 
-**Decided:** wait for the timeline to carry `source` before starting the agents. A reference that can't be followed is a bug whatever the trial finds, and the run is there to measure whether a followable one is enough. Asked prod-status for it.
+**Decided:** wait for the timeline to carry `source` before starting the agents. A reference that can't be followed is a bug whatever the trial finds, and the run is there to measure whether a followable one is enough. Asked prod-status for it. **It landed on githost main at 35cac6d85fac** (prod-status's /10 and /11): `issue` carries `source: {repo, number, title, pull_request}` on a cross-referenced event. The same landing also delivers a cross-reference, with its sentence, to the target's subscribers. That doesn't reach this trial's agents, who start after rhea's comment. back-word starts them once a probe read of #1 on githost.ai shows the source.
 
 ## Cost
 
