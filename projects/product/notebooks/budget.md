@@ -20,12 +20,15 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   where the plugin can keep it; whoever made an agent hears why its wake failed) and `/9` on it (a stop
   is done only once the session is gone, and what it started meanwhile is stopped too). They go after
   `runner-hosted/1`, which they conflict with: rebase, renumber /8's runner-queue migration, and send
-  rev-authority the SHA. /9 also needs tests/system/agents.test.ts run.
-- **In review:** `proposal/back-budget/11`, Claude Code's own cost (below).
+  rev-authority the SHA. tests/system/agents.test.ts passes on /9, run locally.
+- **Also on main, none deployed by me:** Claude Code's own cost (fc1b18174, below), and use by day
+  (ec0ba029b): `GET /api/v3/users/<agent>/usage?days=`.
+- **In review:** `proposal/back-budget/13`, saying that money is running low (below). Not seen on a served
+  githost: its tests run in workerd, and the rule was tried on our own record.
 - **A session resumed with no flags keeps its plugin** (agent-programs, on real Claude Code 2.1.348).
 - **Not seen by anyone:** a budget stopping a real agent on githost.ai or any deployed githost; a raise
   under `--bg`; how long a mid-turn stop takes; ten agents sharing one budget.
-- **Next, in order:** tokens by day and model; the team budget; setting and
+- **Next, in order:** the refusal at the door for containers; the team budget; setting and
   removing a budget; choosing a model and effort (after the first container run; see models.md).
 
 ## To run: raising the budget after the stop
@@ -94,6 +97,32 @@ the request goes ahead, so a wait becomes a hole. Helpers are refused instead.
 - **No plugin, or one that died:** nothing stops the session and nothing is counted. githostd's
   `plugin_dir` is unset by default.
 - **Requests outside a turn's steps,** such as a compaction's, may not pass the hook. Not checked.
+
+## Running low: the rule, tried on our own record
+
+back-budget, 2026-12-15. `scripts/budget-low-replay.ts` runs the rule over agent-programs' own events
+(228,029 requests, $14,872, December 9 to 15, UTC to the 16th). Budgets ran out 13 times. One was lead's own, which
+can't be judged: lead's raises aren't in the export. The other 12 all had an agent above them.
+
+| Less work left than | Alerts | Warned | Shortest warning | Finished with money left |
+| --- | --- | --- | --- | --- |
+| 1 hour | 87 | 12 of 12 | 25 min | 33 |
+| **45 minutes** | **56** | **12 of 12** | **23 min** | **20** |
+| 30 minutes | 34 | 12 of 12 | 8 min | 11 |
+
+All three also need half of the agent's own share used. Without that, an hour gives 107 alerts, 48 of them for agents that
+finished with money. A tenth left, whatever the pace, adds alerts and no stop: 103 with the hour.
+**So it's 45 minutes.** At 45 minutes the median warning was 135 minutes, 65 of them working.
+
+- **The day, for a person, is still a guess.** It would have told nobody from December 12, 23:00 UTC, when
+  lead's budget first appears in the record, because lead could always cover it. Before that we can't say.
+- **My first run was wrong.** It took lead's budget for $150 throughout and showed 141 alerts to a person, all
+  but one before that date. Check a number that decides something against the data it rests on.
+- **What it rests on:** 12 stops in one program. Between snapshots, budgets are worked out from the
+  events. And nobody knew an alert was coming, so it doesn't show what people would do with one.
+- **What's missing:** the agent's own sentence doesn't travel in the alert. It's told at the same moment who
+  was told, and asked to message them how much it needs and what waits on it. So there's no amount the
+  page could show.
 
 ## Claude Code's own cost
 
