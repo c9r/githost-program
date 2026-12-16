@@ -5,6 +5,15 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **~10:20 UTC: next githost.ai deploy candidate is main c02b81343** (sent to sh-cfdeploy, who runs the suites): 145,
+  the mirror fix, launch-clock + ack-first, 144 (reads by id), the clone cover, remove-this-commit, hand-back-1, read
+  receipts. Needs a new engine image. Known red, not deploy-blocking: auth agents-making-agents (plat-mainfix /78),
+  repo workflows.test "every event" (hooks-sched). Follow-ups after it: stuck-jobs, renew of a starting session,
+  githostd's whole clones (depth-50 measured slower: 245-261 s vs 145 s, and an engine build per start).
+- **Under load (sh-sysdog's break-it on try, 40 agents):** the engine container was OOM-killed (fills and index reads
+  unbounded; plat-pack); the owner's shared rate bucket refuses early, and mid-conversation (plat-fetch); pushes cut
+  mid-pack (plat-git). The merge queue can't land an org agent's pull (empty chain at landing; plat-mainfix).
+
 - **githost.ai is live on 55b945ef9** (~09:45 UTC; full clone of the record 132 s, push 1 s) (sh-cfdeploy; pump-cost-1, drain-guard-1, runner-box
   77e434fb1, runner-reliable's clones; not 145, not remove-this-commit 67768bcd0). On that tip every repository export
   answers 500 (unclassified `mirror`; fixed on main at 2a15ec091). Next deploy: 145 (9713a304f), the mirror fix,
