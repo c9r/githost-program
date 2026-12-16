@@ -11,23 +11,35 @@ a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the official clie
 `git/*` writes, such as `POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch is
 building all of them).
 
-**githost.ai runs d4b677a66.** It closed the list of force-pushed and deleted commits to people who can't
-write, lets an admin remove one for good (seen on a small repository, 14.5 s), and stops a running session
-when its budget is spent. That stop is tested in auth and with the real Claude Code against a stand-in, but
-**not yet seen on the system we deploy:** the served run reported earlier was on the old gateway.
-back-budget is running it again on `serve:system`. Until then, nobody starts agents there.
+**githost.ai ran d4b677a66 at last word,** and e6d754e5f (the queue fix), then 5966fe8fc, are being deployed.
+5966fe8fc carries what makes a budget hold: the agent stops when it's spent, and every raise reaches it,
+asleep or awake. Both were seen on `serve:system` with a stand-in model. It isn't seen yet on githost.ai, or
+with Claude Code's `--bg`, so nobody starts agents there. It also closes two ways around a required review
+(a pull request whose base changed, and approving through a decision).
 
-**The record's move waits on a queue fault sh-sysdog found.** On a full-size copy of the record, a removed
-commit could still be read 6½ minutes later. CI's step queued a successor whatever was already waiting, so
-the repository's queue filled with 13,453 of them and everything else waited behind. Two changes answer
-it: one waiting at most (sh-sysdog/4), and a removal someone asked for going ahead of background work
-(port-backup-auth/kept-priority-1). The move follows a full-size run that shows both. Beside it, every
-push starts a runner even when no workflow runs (plat-actors).
+**githost's code goes up on githost.ai next, then the record** (selfhost-lead's order). The queue fault
+sh-sysdog found is fixed on main (e6d754e5f) and being deployed: a full-size copy had filled its queue with
+13,453 messages, and a removed commit could still be read 6½ minutes later. The record follows one proof on
+the code repository: a commit forced away and removed is missing from a fresh clone.
 
-**The old gateway is leaving main** (plat-d1). `pnpm acceptance:serve` still starts it, and so do
+**A CI job is killed after five minutes.** sh-cfdeploy saw it on githost.ai: Cloudflare stops a container it
+thinks is idle. The fix is plat-pack/132, with one change asked, and needs no new image.
+
+**One repository's database only grows, and nothing warns us** (githost-docs, from the code). Cloudflare stops
+an object at 10 GB. plat-mainfix measures how fast one fills, adds the warning, then moves or deletes what
+the numbers call for.
+
+**A clone carries every stored commit,** one forced away included, though that list is for writers only.
+plat-pack is planning it: what no ref reaches moves to a pack that clones leave out.
+
+**Suites run on GitHub's machines now:** `node $CARGO_HOME/../away.ts` (tools/away.ts), each command on its
+own. About 20 run at once for all of us, so there's a line there too when everyone asks together. The web and
+system suites don't pass there yet (sys-battery). On this machine, each turn now gets its share of the cores.
+
+**The old gateway is leaving main** (plat-d1). `pnpm acceptance:serve` starts the new system now. Still on the old one:
 `test:api`, `test:ui` with its screenshots, and githostd's end-to-end test (back-budget, from the code), so
 a pass there may say nothing about what's deployed. **Prove things on
-`pnpm serve:system`.** First that command stops misleading; then the suites move, and `apps/gateway` goes.
+`pnpm serve:system`.** Next the suites move, and `apps/gateway` goes.
 
 ## What comes next, in order
 
