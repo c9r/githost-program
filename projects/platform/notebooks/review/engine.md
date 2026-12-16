@@ -140,6 +140,12 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      call (`/busy` 0), and drains only past 15 min. At the ceiling under load it's the old cut, later, and only
      for streams that outlive a further 60 s drain. With cover-base, whole clones aren't in the container, so
      that's almost nothing.
+   - **push-via-r2.md (plat-git, c0f65e054), agreed in shape:** RepoService streams the pack to R2 at its final
+     key, the engine indexes it from R2 (`/receive-stored`), and the commit is unchanged; at most 15
+     subrequests. **Finding:** each 16 MiB part is buffered in a Worker isolate shared by concurrent requests
+     (128 MB), so about 8 large pushes on one isolate kill it. Use 5 MiB parts with fixed-length streaming, and
+     bound buffers per isolate. Also: the orphan sweep must spare a key being checked; `/receive-stored`
+     must be idempotent by key; the in-flight Worker request rule is in Cloudflare's docs.
    - **eng-flight #372 (0d2e773f0), passed:**
      - flight.rs is a two-lane gate (builds 50%, pushes 20%), weighted by objects, with an anon backstop, no
        nesting, and threads at cores/2;
