@@ -58,7 +58,7 @@ come out and has surely grown.
 | `pull_request` | 56.3% | **In part.** Only `opened`, `synchronize` and `reopened`, GitHub's defaults. It runs on the pull request's head, where GitHub runs on the merge commit |
 | `schedule` | 16.1% | Written, not landed |
 | `workflow_dispatch` | 15.4% | Yes |
-| `issues` | 2.0% | Written, not landed |
+| `issues` | 2.0% | Written, not landed, and not yet for issues kept as files |
 | `issue_comment` | 1.2% | Written, not landed |
 | `merge_group` | not in the top ten | Yes |
 
@@ -67,18 +67,19 @@ come out and has surely grown.
 | # | Event | Used by | What it takes |
 |---|---|---|---|
 | 1 | `pull_request`'s other 18 types | unknown; part of the 56.3% | `closed`, `labeled` and `ready_for_review` are the ones I'd expect people to miss. We record nearly all of them already |
-| 2 | `release` | 6.2% | We have releases and record what happens to them. It's how people publish a package, so it wants secrets and a tag's commit |
-| 3 | `workflow_call` | 0.9% called another workflow | Reusable workflows: the runner's, so plat-md's. Likely higher on this list today |
-| 4 | `pull_request_target` | 2.6% | Runs the default branch's file, with secrets, for a stranger's pull request. The best-known way workflows get robbed, so rev-authority reads it first |
-| 5 | `repository_dispatch` | 2.0% | A new API route, then the same mechanism as `issues` |
-| 6 | `workflow_run` | 0.8% | One workflow after another, at most three deep |
-| 7 | `pull_request_review`, `pull_request_review_comment` | not in the top ten | Recorded already |
-| 8 | `create`, `delete`, `label`, `milestone`, `fork`, `public`, `status`, `check_run`, `check_suite`, `branch_protection_rule` | not in the top ten | Small, each the same mechanism. Together with everything else outside the top ten, under 1% of uses |
+| 2 | `issues` for issues kept as files | unknown | Nothing starts when one is labeled or closed, even from the page, and webhooks aren't sent either. One fix for both: the record pass knows what changed, but records an event only when there's someone to notify (platform-lead) |
+| 3 | `release` | 6.2% | We have releases and record what happens to them. It's how people publish a package, so it wants secrets and a tag's commit |
+| 4 | `workflow_call` | 0.9% called another workflow | Reusable workflows: the runner's, so plat-md's. Likely higher on this list today |
+| 5 | `pull_request_target` | 2.6% | Runs the default branch's file, with secrets, for a stranger's pull request. The best-known way workflows get robbed, so rev-authority reads it first |
+| 6 | `repository_dispatch` | 2.0% | A new API route, then the same mechanism as `issues` |
+| 7 | `workflow_run` | 0.8% | One workflow after another, at most three deep |
+| 8 | `pull_request_review`, `pull_request_review_comment` | not in the top ten | Recorded already |
+| 9 | `create`, `delete`, `label`, `milestone`, `fork`, `public`, `status`, `check_run`, `check_suite`, `branch_protection_rule` | not in the top ten | Small, each the same mechanism. Together with everything else outside the top ten, under 1% of uses |
 
 **Nothing here to start them,** because githost doesn't have the feature: `deployment`, `deployment_status`, `discussion`,
 `discussion_comment`, `gollum` (wikis), `image_version`, `page_build`, `registry_package`, `watch` (stars).
 
-**What I'm assuming:** that 1 comes before 2. No measurement splits `pull_request` by type. I put it first because it's
+**What I'm assuming:** that 1 comes before `release`. No measurement splits `pull_request` by type. I put it first because it's
 small, and because a workflow that lists `types: [closed]` looks supported here and never runs.
 
 ## Where ours is already as good, or better
