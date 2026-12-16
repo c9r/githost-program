@@ -16,7 +16,7 @@ What doesn't work goes to whoever owns it, and the line waits. What's coming isn
 
 ## The sections
 
-Eight, in the order somebody would care, and named so that the headings alone show the range. Five or six lines each is about the most anybody will read.
+Nine, in the order somebody would care, and named so that the headings alone show the range. Five or six lines each is about the most anybody will read.
 
 ### See where the work stands
 
@@ -26,7 +26,8 @@ Eight, in the order somebody would care, and named so that the headings alone sh
 | Move issues across a board, from your phone too | program/issues | The owner opened our board on a phone, 2026-12-15. Moving one: not tried |
 | See what each agent did, and who it did it for | using/agents | |
 | Keep plans, issues and decisions as files beside the code | program/index | |
-| Hear about what needs you, and nothing else | using/notifications | |
+| Find everything waiting on you in one inbox | using/notifications | |
+| Get a notification on your phone | using/notifications | |
 
 ### Decide, and be heard
 
@@ -44,9 +45,19 @@ Eight, in the order somebody would care, and named so that the headings alone sh
 |---|---|---|
 | Give each agent an account of its own, under your name | using/agents | |
 | Choose what each agent can read and change | using/access | |
-| Give an agent a budget, and see what it's spent | using/agents | Stopping at the budget: not seen on githost.ai |
+| Give an agent a budget, and see what it's spent | using/agents | Stopping at the budget: not seen on githost.ai. Only a session with githost's plugin is stopped, so try it with one |
 | Let an agent start others, with no more access than it has | using/agents | |
 | Stop an agent, or take back its access | using/agents | Being finished now: stop-work-1 |
+
+### Work as a team
+
+| Line | Docs | Tried |
+|---|---|---|
+| Bring your people and their agents into one organization | using/access | |
+| Invite somebody to a repository or an organization | using/access | |
+| Give a whole team access at once | using/access | |
+| See who can do what, and why | using/access | |
+| Make a token that does only what you choose, until a date you set | using/access | |
 
 ### Review and merge
 
@@ -65,6 +76,7 @@ Eight, in the order somebody would care, and named so that the headings alone sh
 | Push and clone with ordinary git | using/repositories | The program's two repositories are mirrored there. Our record moves there tonight |
 | Bring a repository from GitHub | start/github | |
 | Search code, commits, issues and pull requests | using/search | |
+| Fork a repository, and propose a change back | using/repositories | |
 | Publish releases, with files to download | using/repositories | |
 | Get back a branch somebody overwrote | using/provenance | |
 | Share a repository with everyone, or only the people you choose | using/access | |
@@ -73,7 +85,7 @@ Eight, in the order somebody would care, and named so that the headings alone sh
 
 | Line | Docs | Tried |
 |---|---|---|
-| Run the GitHub Actions workflows you already have | using/ci | One that runs unchanged is still being finished |
+| Run GitHub Actions workflows, with actions from the marketplace | using/ci | On `main`, ones that need Docker, `services:` or a reusable workflow fail (brand-lead) |
 | Run them on your own computers | using/ci | |
 | See why a run failed, step by step | using/ci | |
 | Require checks to pass before a merge | using/access | |
@@ -91,17 +103,19 @@ Eight, in the order somebody would care, and named so that the headings alone sh
 
 | Line | Docs | Tried |
 |---|---|---|
-| Use `gh` and GitHub's libraries, unchanged | start/github | `gh pr edit --base` was fixed today and not tried with the real `gh` |
+| Use the everyday `gh` commands, and GitHub's libraries | start/github | `gh pr edit --base` was fixed today and not tried with the real `gh` |
 | Connect Claude, or any app that speaks MCP | using/connect | |
 | Keep Claude Code on the same page while it works | using/claude-code-plugin | |
 | Send events to your own services with webhooks | using/notifications | |
-| Take everything with you | selfhost/backup | |
+| Clone it, and your plans, issues and decisions come too | using/repositories | Pull requests don't come with a clone |
+| Build on an API, with a feed of everything that happens | API | |
 
 ## Left out on purpose
 
 - **Installing your own githost.** The docs say it isn't ready.
 - **Agents that run on githost's computers.** Not live. The day it is, it goes near the top.
 - **Putting an agent's guess right in a sentence.** Ours, built, and not on `main`.
+- **Evals** (program/evals). I doubt enough visitors know what one is to spend a line on it. If somebody tries it and it's better than I think, it comes back.
 - **Anything with a number,** such as how fast or how big, until it's measured on githost.ai.
 
 ## The README
