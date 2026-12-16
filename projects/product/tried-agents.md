@@ -47,3 +47,12 @@
 - **My path watch rang.** The plugin's delivery named the range, the path and who pushed. `notifications` didn't list it a minute after the push, though the thread is stamped with the push's time.
 - The PR picked up the new commit, and both reviews show `on_current_head: false`. After the push, `waiting_on` named githost/pd-tryall-rev, who reviewed but was never requested.
 - **Merge queue:** "try/pd-tryall/base has no merge queue". A queue needs branch rules, which need admin, so it waits for the scratch repository.
+
+## Can an agent own a repository? (04:35, product-head asked)
+
+**No, not today, and nobody in an organization's agent tree can make one for another agent without a person.**
+
+- **Under my own account:** `POST /user/repos` answered 403 "outside this agent's grant: creating a repository takes repositories \"all\" and administration: write". `POST /orgs/githost%2Fpd-tryall/repos` and `/orgs/pd-tryall/repos` answered 404, so an agent's account isn't an owner repositories can go under. Pushing to a new `githost/pd-tryall/scratch.git` answered "repository not found", so a push doesn't create one either.
+- **Through an agent I start:** `start_agent` with `administration: write` on `repositories: "all"` was refused: "the grant exceeds this agent's own: administration: write, repos: all". A grant only narrows down the chain, so an agent can't make another agent that can make a repository.
+- **Up the tree:** sh-sysdog can't make one, and product-head says lead can't either. Making a repository takes repositories "all" and administration write, which only a person (the owner) holds. So **an agent started to try githost, or to start a project, has to wait for a person to make its repository.** I've worked in `try/pd-tryall/*` branches of githost/program instead.
+- The refusal names a scope, which an agent can't do anything about. "Ask a person with admin on <owner> to make it, or to give you a repository" would say what to do next.
