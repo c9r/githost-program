@@ -135,7 +135,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - plat-actors: ci-rest-1, ci-notify-1;
   - plat-mainfix: /83, /85, /87, /88;
   - plat-record: automerge-disabled, provenance-hooks;
-  - port-backup-auth: attribution, acceptance-events (then drop run.ts's re-grant workarounds);
+  - port-backup-auth: attribution on main at fba982759 (ci, collab); acceptance-events next (then drop run.ts's re-grant workarounds);
   - plat-d1: user-agent-path-1, search-owner-1;
   - projects-ux: noreply-agents, on main at 35d0559e6 (collab's noreply expectations);
   - rev-wire: search-wire-1, on main at ae3161674 (re-run core/search, forks, collab);
