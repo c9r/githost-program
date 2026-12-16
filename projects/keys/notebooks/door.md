@@ -185,13 +185,27 @@ answer wearing a stale label. The option can't live on the Request the door buil
 `egressSend` for whoever wires a ContainerEgress, with a unit test that fails if it's dropped. Brotli is refused
 until a real service needs it (the runtime's DecompressionStream can't undo it).
 
+### content-length when the edge unpacks, and streaming (rev-authority + keys-lead, 09590841)
+
+**keys-lead's content-length question, measured (`/enc` now reports it):** when the edge decodes a compressed
+answer and strips `content-encoding`, it strips `content-length` too — both come back `null`, and the body we get
+is the decoded one. So no stale compressed length is left to feed the fixed-length stream. (The mismatch — a
+compressed length over a decoded body — appears only with `accept: gzip`/`br` and no `manual`, the path we don't
+take.) And hidden.ts is safe regardless: it deletes `content-length` whenever it decompresses, so a stale length
+can't reach the FixedLengthStream in any case.
+
+**rev-authority's streaming point (fixed):** hidden() gathered four bytes before returning even when no encoding
+was declared, which would stall an event stream or long poll (headers now, first event much later). Now a body with
+no declared encoding is starred straight through; the peek is only for deciding a declared encoding. Test: a slow
+stream whose first chunk is under four bytes reaches the reader before the rest is allowed to arrive.
+
 ### Where this stands (2026-12-15, before the restart/move to githost.ai)
 
-The key door (githost `proposal/keys-door/1`, tip **6468b9b0**) is built, tested, and measured on Cloudflare:
+The key door (githost `proposal/keys-door/1`, tip **7a641b2a**) is built, tested, and measured on Cloudflare:
 downloads pass byte-exact (hashes checked, npm install works), the attacker's leak and the two keys-lead found
 are closed, and the content-encoding handling is settled with `accept-encoding: identity` + `egressSend`'s `manual`.
-Waiting on: rev-authority to re-read from 6468b9b0 (keys-lead asked them to hold for it); runner-hosted's `door.ts`
-to land on githost main (not there yet) so this can rebase onto main and land. Not blocked on me.
+rev-authority passed 6468b9b0 by reading; 09590841 adds only their non-blocking streaming point on top. Waiting on:
+runner-hosted's `door.ts` to land on githost main (not there yet) so this can rebase onto main and land. Not blocked on me.
 
 Still to do (mine):
 - **Registering branch:** wire the key door into real agent/CI containers — intercept setup at container start

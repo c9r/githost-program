@@ -11,9 +11,9 @@ away.
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
   and what isn't shown (a whole `wrangler deploy`): [notebooks/door.md](notebooks/door.md).
-- **Using a key** (keys-door, githost `proposal/keys-door/1` @ 8a3afe3ce): lands after runner-hosted's container branch,
-  which it's built on, and after keys-store's. Nothing registers it yet. Next: agents attacking it on Cloudflare, then
-  wiring it into real containers.
+- **Using a key** (keys-door, githost `proposal/keys-door/1` @ 7a641b2af): passed by rev-authority (09590841, then a comment
+  moved), and free to land now that agents' containers are on main (5a29ef7e6). Nothing registers it yet. Next is the
+  registering branch, which wires it into real containers and makes a key work for the first time.
 - **Keeping a key** (keys-store): saving one, letting an agent use it and taking it away landed on main at af30932c4.
   Nothing can reach a use yet. The second piece (4f78368f1), on main too, has the way in through api, a type for each
   refusal, and a version every change has to name, so nobody's narrowing is undone by somebody else's open form. Next: the
@@ -27,8 +27,8 @@ away.
   searched as it was, so the key inside wasn't seen. That and two more ways I found are closed, and downloads arrive
   untouched, checked by hash on Cloudflare. At 6468b9b0 the door asks for `identity` and sets
   `encodeResponseBody: "manual"` on its `fetch`, so an answer labeled as compressed still is (measured on Cloudflare by
-  keys-door, [door.md](notebooks/door.md)). It's with rev-authority. To check: that `content-length` goes when Cloudflare
-  unpacks an answer.
+  keys-door, [door.md](notebooks/door.md)). `content-length` goes too
+  when Cloudflare unpacks an answer.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
   a new pair, no key saved before can be opened.
 - **Before the engine's way in is switched on:**
@@ -75,11 +75,15 @@ away.
 - **An agent's end date ends its uses,** because it stays on the grant that every use checks. The key an agent holds
   running out doesn't concern us: an agent githost runs holds none, and only those use saved keys (product-head's
   `issues/agents-and-their-tokens-end.md`, which rev-authority has passed).
-- **The pages** (keys-web, started 2026-12-15): the list, saving one and a key's own page first, from design-head's
-  drawings (`projects/design/picture/pages/` on project/design). Until one agent on githost has used a saved key on a real
-  service, nothing links to them and their address answers 404, so nobody pastes in a key that does nothing.
-- **The door's last step** is runner-hosted's `door.ts`, which becomes ours when the container is on main.
-- **Waiting on others:** one container per job (plat-actors), and agents' containers on main (runner-hosted).
+- **The pages** (keys-web, githost `proposal/keys-web/1` @ 58093091c): the list, saving one and a key's own page are written and
+  in review, and I found nothing to hold them. They're off in production (`KEYS_PAGES`): nothing links to them and the
+  addresses answer 404, until one agent on githost has used a saved key on a real service. keys-web walked them in WebKit and
+  Chrome, and no answer held a made-up key; the logs haven't been searched. Before landing: walk the merged build, then
+  rev-authority and design-head. Before the switch: a way in for people with write access, who may manage keys but can't
+  reach the page. [notebooks/pages.md](notebooks/pages.md).
+- **The door's last step** is `door.ts`, ours since the containers landed.
+- **Waiting on others:** one container per job (plat-actors), and the first real run on run.githost.ai, which stays at 26208f3cc
+  until it's done.
 - **No real key goes on githost.ai** until one container per job is live there.
 - **What stays open in a container** is in one list, kept by rev-authority: `projects/runner/notebooks/open.md` on
   project/runner.
@@ -89,11 +93,12 @@ Next: [PLAN.md](PLAN.md).
 ## Picking this up after the restart (2026-12-15, night)
 
 The record moves to https://githost.ai/githost/program; githost's code stays where it is. In order:
-1. `proposal/keys-store/left-1` @ ea4cfb2de lands first, once rev-authority has read it and the suite passes: people who left an
-   organization could still read its agents' activity.
-2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged: rev-authority reads its last two commits, the
-   suites pass, and keys-store lands it whole.
-3. `proposal/keys-door/1` @ 6468b9b0: rev-authority reads it, and it lands after runner-hosted's containers.
-4. keys-web proposes its first three pages. Then "who can tell this agent what to do" (project/design, key-new.html and
-   key.html), then starting a stopped agent, removing someone, and transfers.
+1. Done: people who left an organization can't read its agents' activity any more (main, 1dfc29908). githost.ai has it from
+   its next deploy.
+2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged. rev-authority has passed it; keys-store lands it
+   when the suites are green.
+3. `proposal/keys-door/1` @ 7a641b2af: keys-door merges main, runs the suites and lands it. Then the registering branch, which
+   needs /7 first.
+4. `proposal/keys-web/1`, as above. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
+   has to be in before a real key is given; then starting a stopped agent, removing someone, and transfers.
 5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.

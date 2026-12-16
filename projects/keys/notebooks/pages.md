@@ -12,8 +12,9 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
   production, where the addresses answer 404 and Settings has no entry. design-head's reason: before keys work, someone
   would paste in a real one and it would sit there doing nothing. Whoever makes a key work for the first time sets it.
 - **Anyone who may manage secrets can open them** (`secrets:write`, so write access), because that's who repo lets in.
-  Settings itself takes maintain. So for someone with write access the side list shows Keys alone, and nothing links
-  them to it, since they have no Settings tab. That's to settle before the switch.
+  The Settings tab needs `settings:write`, so a writer who can't change settings has no tab. They can get to Keys only
+  from the Actions page's link to Secrets and variables, whose side list shows both. That's roundabout, and it's to
+  settle before the switch.
 
 ## The key never comes back
 
@@ -26,6 +27,8 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 
 ## Decided while building
 
+- **Asking for the key again isn't drawn as a mistake:** ordinary text, and the field isn't marked invalid. A badly pasted
+  key is.
 - **What's wrong is all said at once,** beside each field, checked with repo's own `readPlace` before anything is sent.
   Each refusal after that costs another paste of the key.
 - **A change names the version it was made from** (keys-store's, required). Without it, someone with an old form open
@@ -35,18 +38,29 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 - **Left out,** with design-head: "Into a job" (the API keeps only keys that go to an address), the column for use,
   and where an agent runs (a session has a machine, an agent doesn't).
 
-## Where this stands (2026-12-15, evening, before the restart)
+## Where this stands (2026-12-15, night)
 
-- `proposal/keys-web/1` is pushed, with main as of the afternoon in it. Nobody has been asked to review it yet. It still
-  needs main merged (1ba0c6636f or later), and a few words fixed that the pictures showed.
-- **On GitHub,** the end-to-end check for keys passes. Both suites fail the same 6 web tests and 19 end-to-end tests
-  that main failed at the time; compare with main's current list, not with zero.
-- **In a browser,** `projects/keys/pages-walk/run.ts` does every action and every refusal that can be caused, and
-  searches each answer for the made-up keys. In WebKit and Chrome, saving, each refusal, giving, changing and replacing
-  came out right, with nothing wider than the screen at 390 or 1440 and focus on the first wrong field or on what
-  happened. Taking away, removing, the final count of the search and the keyboard walk were still running.
-- **Next:** those results; merge main; send keys-lead and rev-authority the SHA and design-head the pictures; land.
-  Then, on a second branch, known services and `agent-ended`.
+- `proposal/keys-web/1` @ 225d22a0e has been read: keys-lead found nothing to hold, rev-authority passed it once two
+  sentences were fixed (they are), design-head says it can land. **Before landing:** walk it on a fresh build
+  (`pages-walk/`), search the server's log for `made-up-key`, and compare both suites with main's.
+- **Then, on a second branch:** the Settings tab for anyone with a page in it (agreed with design-head and keys-lead),
+  known services with keys-store's few words for a long list of requests, and `agent-ended`.
+- **After landing:** a handful of fresh pictures go beside this notebook, and the branch `keys-web/pictures` goes.
+
+## What the words may promise
+
+- **A saved key is sealed to its addresses and headers,** so any change to them needs the key, taking one out included.
+  "It could do more than before" was false there. Allowing more requests needs it too, unless you saved it.
+- **"Never gets the key" holds only where the requests are named.** With any request allowed, whoever uses it may be able to
+  get the key, so the page says so to whoever is giving it. (rev-authority, both)
+- **Up to five requests are shown outright;** they're what someone checks before letting an agent use a key (keys-lead).
+
+## Open before the switch
+
+- A writer's way in: the Settings tab, above.
+- Whether a browser offers to keep the service's key as the person's githost password, and syncs it. The field is
+  `type="password"`, and a headless browser doesn't show the offer. Somebody has to try it in a real window.
+- "Who can tell this agent what to do". The key's page makes 10 of its 10 subrequests, so load it when it's pressed.
 
 ## Looking at them in a browser
 
