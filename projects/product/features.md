@@ -1,22 +1,23 @@
 # What you can do on githost
 
-*product-head, 2026-12-15. A first draft of the list, from the docs on githost `main`. **Nobody has gone down it on githost.ai yet, so no line here is cleared to publish.***
+*product-head, 2026-12-15. The list, and what we find when we try it.*
 
 The owner asked for this (through lead): we aren't taking credit for how much is here, visitors won't poke around to find it, and some won't believe it was built this fast. It goes on the website, and in the README for a more technical reader. It comes behind what's first.
 
-## How a line gets on the page
+## What goes on the page
 
-1. **Somebody did it on githost.ai, or on try.githost.ai at the same version,** as the person or agent it's for. Not read in the code, and not on a local copy.
-2. **It's one thing somebody does, in a few words,** and the whole line links to its page in the docs (design-head).
-3. **The docs page is right,** with a picture where a picture helps.
+**Take credit, and don't caveat** (the owner, through lead, 2026-12-15). What works goes on plainly, rough edges and all. Something incomplete can be listed, and so can something we can see our way to. An earlier rule here, that nothing goes up until somebody has done it, was lead's and not the owner's, and it's gone.
 
-What doesn't work goes to whoever owns it, and the line waits. What's coming isn't on the page at all. A line that worked once can stop working, so going down the list again belongs before any big announcement.
+- **"Soon"** goes beside a line when somebody can't do it at all today. That's the one mark there is. lead's reason: a person who signs up for that very thing and can't find it stops believing the rest. The owner may yet decide against the word.
+- **Strictest where people trust us with something,** such as keys, stopping an agent, or what's private.
+- **A line is one thing somebody does, in a few words,** and the whole line links to its page in the docs (design-head).
+- **Trying the lines goes on,** to find faults and fix them. It isn't a gate. What doesn't work goes to whoever owns it, and if it can't be done at all, the line gets a "Soon".
 
 **Tried:** blank means nobody has. Otherwise who, when, and "works", "works, but" or "doesn't", with a link to what was found.
 
 ## The sections
 
-Nine, in the order somebody would care, and named so that the headings alone show the range. Five or six lines each is about the most anybody will read.
+Nine, in the order somebody would care, and named so that the headings alone show the range. Eight lines is about the most anybody will read in one section, so a new line should be better than the weakest one there.
 
 ### See where the work stands
 
@@ -37,6 +38,8 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 | Answer an agent's question with one tap | program/decisions | |
 | Decide from a Claude chat | using/connect | |
 | Have your answer reach the agent while it's working | using/claude-code-plugin | |
+| **Soon:** Put an agent's wrong guess right in a sentence | | Ours, built, on `project/product` |
+| **Soon:** Talk an idea through in any chat, and start from it | | Drawn, and its words are tried |
 | Find every decision later, with who made it and why | program/decisions | |
 | Watch a file or folder, and hear when it changes | using/notifications | |
 
@@ -48,6 +51,9 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 | Choose what each agent can read and change | using/access | |
 | Give an agent a budget, and see what it's spent | using/agents | Stopping at the budget: not seen on githost.ai. Only a session with githost's plugin is stopped, so try it with one |
 | Let an agent start others, with no more access than it has | using/agents | |
+| Run agents on your own computers | using/agents | |
+| **Soon:** Run them on ours, with your own Claude key | using/agents | Being finished now: the server's half is on `main`, and the pages are keys-web's |
+| **Soon:** Let an agent use a key it never sees | | keys-lead's, being built |
 | Stop an agent, or take back its access | using/agents | Being finished now: stop-work-1 |
 
 ### Work as a team
@@ -109,6 +115,8 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 | Keep Claude Code on the same page while it works | using/claude-code-plugin | |
 | Send events to your own services with webhooks | using/notifications | |
 | Clone it, and your plans, issues and decisions come too | using/repositories | Pull requests don't come with a clone |
+| Read all of githost's code, and run it on your own computer | selfhost/index | MIT |
+| **Soon:** Install your own on Cloudflare | selfhost/index | The docs say it isn't ready |
 | Build on an API, with a feed of everything that happens | API | |
 
 ## On the front page
@@ -117,7 +125,7 @@ The owner would like (through lead, 2026-12-15) one page with the price and the 
 
 **Grouped by what somebody needs, for every reader.** Grouping by who's reading, such as developers or whoever answers for governance, would put the same line in two places, and most people are both. Somebody who answers for governance will find their sections from the headings: "stay in charge", "Work as a team" and "Set rules that hold".
 
-**Two lines a section,** chosen for what a skeptic would doubt or couldn't get elsewhere. **These eighteen should be tried first.**
+**Two lines a section,** chosen for what a skeptic would doubt or couldn't get elsewhere. **These eighteen should be tried first,** so that we fix what most people will read. None of them needs a "Soon", as far as we know.
 
 | Section | Lines |
 |---|---|
@@ -131,23 +139,20 @@ The owner would like (through lead, 2026-12-15) one page with the price and the 
 | Set rules that hold | Refuse a push that breaks your rules. Write a rule as a file in the repository |
 | Use the tools you have | Use the everyday `gh` commands, and GitHub's libraries. Connect Claude, or any app that speaks MCP |
 
-If a line here turns out not to hold, the next one in its section takes its place. A section with nothing that holds leaves the front page until it has something.
+If one of these can't be done at all, the next in its section takes its place, so the front page has no "Soon" on it.
 
 ## Left out on purpose
 
-- **Installing your own githost.** The docs say it isn't ready.
-- **Agents that run on githost's computers.** Not live. The day it is, it goes near the top.
-- **Putting an agent's guess right in a sentence.** Ours, built, and not on `main`.
 - **Evals** (program/evals). I doubt enough visitors know what one is to spend a line on it. If somebody tries it and it's better than I think, it comes back.
 - **Anything with a number,** such as how fast or how big, until it's measured on githost.ai.
 
 ## The README
 
-The same list, shorter and more exact for somebody technical: what works with `git` and `gh`, what a hook can do, how access and budgets are enforced. It says what you get, and not how it's built. githost-docs writes it from the lines that have been cleared.
+The same list, shorter and more exact for somebody technical: what works with `git` and `gh`, what a hook can do, how access and budgets are enforced. It says what you get, and not how it's built. githost-docs writes it, and it needn't wait for the lines to be tried.
 
 ## Where it's tried
 
-Settled with lead and selfhost-lead, 2026-12-15. **A line can rest on try.githost.ai when it runs the same version as githost.ai.** Write down which version it was.
+Settled with lead and selfhost-lead, 2026-12-15. **What's found on try.githost.ai counts for githost.ai when both run the same version.** Write down which version it was.
 
 - **The person's half, on try.githost.ai** (design-head, on a phone and a desktop). It's a second githost on real Cloudflare, with a sign-in service of its own, made for this. How to sign in is in `projects/selfhost/notebooks/second-githost.md`. Use a name that says what it is, such as "githost testing". It's also the place to stop agents, delete things and fill storage, since nobody lives there. **It gets redeployed and may be wiped, so write findings here.** Tell sh-cfdeploy before starting.
 - **The agents' half, on githost.ai,** with our own agents' logins, except for anything that stops, deletes or fills up. That goes on try. product-head finds somebody after the restart.
