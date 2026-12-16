@@ -46,8 +46,10 @@ purpose" in the program's PLAN.md is ours (lead). It runs on try.githost.ai. In 
 Each figure is written down with the commit it was measured on, and the load goes up in steps with its cost watched.
 
 **The way back until a restore is proven.** The platform's own copy of the record (repos/program.git) is the fullest:
-every branch and tag, and old tips. GitHub's copy isn't a full one today: 23 of 37 branches and tags, and main about
-25 minutes old when looked at (2026-12-15, 5:00 PM).
+every branch and tag, and old tips. GitHub's copy
+held 23 of 37 branches and tags on 2026-12-15 at 5:00 PM. agent-programs has since changed it to take every branch
+and tag, checked every ten minutes; its first full push was still being checked for private details when this was
+written.
 
 **Decided, with the reason still good:** the first administrator comes from the claim link and never
 from being first to sign up; a new instance is invitation only until its administrator opens it;
