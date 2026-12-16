@@ -18,13 +18,15 @@
 | The API by name for programs (`/api/repos/{o}/{r}/keys/{name}`, `/agents/{login}`); a value sealed as gh seals one; a token its person made signed in may give keys (`madeSignedIn` on the claim) | githost main, 759ca163c | reviewed, landed |
 | A fine-grained token's writes to `/api/repos/{o}/{r}/keys` reach the Repo, which decides by secrets:write; `where.calls` stays required (null for any, said) | githost main, 1c6f26523 | reviewed, landed |
 | An agent asks for a key it lacks: `POST …/keys/asks`; a person answers (with their own `where`), or declines; 3 asks an agent, 20 a repository; `usual`/`usualHosts` from the name | githost main, f473d13f4 | reviewed, landed |
-| An answer whose value looks like another service's key than `where` reaches: 422 `looks-elsewhere`, `sure: true` | proposal/keys-store/16 | in review, suites running |
+| An answer whose value looks like another service's key than `where` reaches: 422 `looks-elsewhere`, `sure: true`; an override is `sentDespite` in the key's audit entry | githost main, d2ab59d4d | reviewed, landed |
+| Refusal checks: an agent administering a repository can't save a key (e2e); a token an admin makes for a person carries no `madeSignedIn` (auth) | githost main, 5d710e131 | landed |
+| CI jobs: the pump hands a trusted run's job the keys **given to workflows** (a key's user of its own, `keys_workflows`), ends them at its stop independently of the container's stop; the record of use carries a job's run | proposal/keys-store/18 | rev-authority's two faults fixed (keys-lead's call: workflows given on purpose); suites running |
 
-**To pick up from here** (*keys-store, 2026-12-15, late*): /11 to /15 landed; /16 (rev-authority's
-follow-up on asks) is in review. keys-web's page shows the record of use (a16374ba1) and builds the answer form next.
-Next of mine: e2e check that an agent's token is refused on the REST give (run.ts's `api()` throws on ≥300, so raw
-fetch), an auth test that a token an admin makes for someone else carries no `madeSignedIn`; then transfers that remove keys unless sent along, one person's keys and uses, and agent_keys ordered by when each was given
-(rev-authority's note; a migration on the home). lead has dropped holds and switches: land when green.
+**To pick up from here** (*keys-store, 2026-12-16*): githost's code lives on githost.ai now (origin
+https://githost.ai/githost/githost.git). /18 lands once green and passed by rev-authority; keys-web builds the
+"Workflows in this repository" row against it (`workflows` on View/Row, `PUT/DELETE …/workflows`, `run` on job rows).
+Still to do from before: transfers that remove keys unless sent along; one person's keys and uses; agent_keys
+ordered by when each was given.
 
 Nothing asks for a real key yet. What has to be true first is in [STATUS.md](../STATUS.md).
 
