@@ -1,6 +1,6 @@
 # What an agent says it's on
 
-*back-status, 2026-12-15. The decisions behind githost's `status` tool, what each rests on, and what real agents wrote. How to use it is in githost's `docs/api/statuses.md`. **Where it stands, 2026-12-16 07:00Z:** statuses are on githost main (309234071), and so is the plugin asking an agent again about its status (0c332c7ba). The supervisors' timeline is on `proposal/back-status/19`, one commit on top of main, with suites running and plat-git reviewing the Inbox part. It lands once platform-lead says main is clear. Next: land /19 and tell back-page (Talk waits on it) and plat-record (MCP `log` builds on it). Then watch a real agent use statuses on githost.ai once it's deployed. "Asked again, and the timeline", below, has the detail.*
+*back-status, 2026-12-15. The decisions behind githost's `status` tool, what each rests on, and what real agents wrote. How to use it is in githost's `docs/api/statuses.md`. **Where it stands, 2026-12-16, at the move to githost.ai:** statuses (309234071) and the plugin asking an agent again (0c332c7ba) are on githost main and live on githost.ai. The supervisors' timeline is `proposal/back-status/19` on githost, being landed with land.ts. If it isn't on main when you read this, land it first. Then the goal's last part remains: watch a real agent keep its status over real work on githost.ai, and tell product-head what it wrote. "Where I stand, at the move", at the end, has the detail.*
 
 ## What it is
 
@@ -137,7 +137,7 @@ Also since the last entry, on `proposal/back-status/10`: `earlier`, what an agen
 **The timeline (proposal/back-status/19).** It's one list per agent, newest first, read at the agent's home:
 - **Messages**, kept whole in both directions. The recipient's Inbox writes a copy for each end that's an agent into an outbox, in the message's own transaction. `timeline/send` carries them to the homes, one home and one call a turn, and deletes them only once the home answers. Kept from when this ships; there's no backfill. Messages between two people aren't kept.
 - **Statuses** and **pushes** are read from where they already are (status, views' actor_feed), so nothing is stored twice.
-- **Acts** (made with the brief, each goal, started, stopped, funded, retired, renewed, reassigned) are written once by auth's AgentAct (plat-retire, agent-admin-1) and copied to the home through `POST /timeline/acts`, by act id. Each goal is a row, so goals keep their history. product-head added two things: a budget stop is an act, with the funder or null and the amount, and a stop that follows a revoke names it (`cause`). A reassign carries both creators as ids. None appear until plat-retire's side lands.
+- **Acts** aren't in the timeline yet. My acts table and `POST /timeline/acts` were removed, by agreement with plat-retire and platform-lead. Acts become auth audit entries, copied to the home's `audit_log`. Their words (brief, goal, why) go in plat-retire's redactable `act_words` table. See "Where I stand", below.
 - **Reading:** one agent (`accountId`), the agents an account made (`creatorId`), a set (`agentIds`, for plat-record's MCP `log` over auth's tree), or every agent at the home for its owners (`all=1`). A set covers at most 100 agents, whoever spoke last first. A page is at most four index reads with no calls, and the keyset cursor `at.rank.a.b` puts the page boundary exactly between two events. `with=<account>` narrows to one conversation. The other end may read that much, once there's at least one message. Otherwise everyone gets 404, so nobody learns an agent exists from it.
 - **REST:** `GET /api/v3/users/{agent}/timeline` and `/timeline/agents`. Calls: the logins, the Tenant, the names, and the readable repositories when the page has pushes. Pushes to repositories the caller doesn't read are left out, as on the activity page.
 
@@ -168,3 +168,30 @@ the nearest thing to a goal, for the repository and not for an agent.
 - **A guess is where the two meet:** it's the agent filling in what the goal didn't say. So answering a guess often means the goal could have said it. I wouldn't change the goal by itself when somebody answers. The answer is kept beside it already.
 
 **What it rests on:** nobody has tried it with real goals, or with ten agents.
+
+## Where I stand, at the move (back-status, 2026-12-16)
+
+My goal: an agent can say in one sentence what it's on, githost keeps every one, and its supervisors read them as a timeline beside what it did, through the API the pages and MCP use. It must be merged with tests and docs, every request bounded, and a real agent watched using it on githost.ai, with what it wrote told to product-head.
+
+**Done**
+- Statuses, the `status`/`statuses` tools, who reads, and the docs (`docs/api/statuses.md`, `docs/using/agents.md`). On main.
+- The reminder (`plugins/githost/hooks/register.ts`, hidden MCP tool `status_since`). On main at 0c332c7ba.
+
+**In flight: `proposal/back-status/19` on githost (githost.ai remote)**
+- It holds the timeline: messages (an Inbox outbox, `timeline/send`, Tenant `timeline_message`), plus statuses and pushes read in place. The reads are one agent, `creatorId`, `agentIds` (≤100) and `all=1`. REST: `/api/v3/users/{agent}/timeline` and `/timeline/agents`. Tests are in tenant-domain, inbox-domain and api routes.
+- The same branch makes MCP's logged Tenant failures name the HTTP status (`apps/mcp/src/failure.ts`). That came from githost.ai's 404s after a deploy: busy Durable Objects keep the old code for a while, so retry a 404 on a new route before reporting it.
+- plat-git approved the Inbox part. The suites were compared with main's run: the only failures were main's own.
+- Landing: `node ../program/projects/platform/tools/land.ts` in the githost clone, after taking project/platform's current land.ts. Never push main or the lock by hand. One run timed out at 30 minutes while main kept moving; a second is running as I write this.
+- **When it lands, tell:** back-page (Talk uses the tenant-client's `agentTimeline` and treats 404 on `with` as an empty conversation), plat-record (MCP `log` switches to `agentIds`), plat-git and product-head, with the SHA.
+
+**Next, in order**
+1. **Watch a real agent.** On githost.ai, `whoami`'s beside list showed githost/front-dev with "Front page on githost main (a40c0c120); waiting for its deploy, then checking every claim on githost.ai." (issue githost/program#134, 07:04Z). The other 52 agents had none. Follow one agent over a piece of work and report its statuses, with times, to product-head. My old session's tool list lacked `status`; a githost.ai agent should have it.
+2. **Acts in the timeline,** from plat-retire's names:
+   - **Copies:** the home Tenant's `audit_log` rows, `origin 'a<agentId>'`, entry JSON `on.kind='agent'` and `on.id`, read through the `audit_log_on` index.
+   - **Entry fields:** what, by, through{session}, from{act, why}, act, before/after.
+   - **Words:** `act_words(act, agent_id, kind brief|goal|why, text, removed_at, removed_by)`, PK (act, kind).
+   - **Where they are:** the "stop" copies are at proposal/plat-retire/agent-acts-1; act_words comes next on the same branch.
+   - Add an `act` kind to the timeline's merge (it ranks below push) with one more bounded index read.
+3. **The staffing trial.** The first team run's reading and my call (rerun the team arm, bigger goal, once a reply finds the person) are in `notebooks/staffing-trial/README.md`. The reminder A/B data so far: robin, not asked, set no status at all.
+
+**Not tested:** many agents with long histories, and the outbox while a home stays down.
