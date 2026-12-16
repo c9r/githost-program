@@ -621,6 +621,10 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
     - **keys-web's start form landed** at `902ca5eb9`.
     - **keys-web/5**: the key page's token-session gate is removed, since it only hid buttons. Repo's requireChosen still decides, and a refusal shows in words. Passed. keys-store adds the refusal tests.
     - **keys-store/15** (`240adfc74`, keys-door's findings): api's fine-grained write gate now lets `/api/repos/:o/:r/keys…` through to Repo, which decides with can() and requireChosen. `where.calls` stays required, so "any" (null) is said out loud. Passed.
+    - **keys-store/14, an agent asks for a key it lacks** (`a07fc3b09`). Who may ask (contents:read, an agent), read, decline and answer (secrets:write plus requireChosen) is right. An existing key goes through give() only, and the key and its use come in one write.
+      - Fault sent: answering falls back to the ask's place (`body.where ?? asked.place`). An agent, perhaps steered by text it read, can choose where a person's pasted secret goes, e.g. STRIPE_KEY to a look-alike host. Fix asked: `where` required in the answer, pre-filled at most and sent by the person, and 422 without it.
+      - Smaller: the 20 open asks per repository are shared, so add a per-agent cap.
+      Outcome pending.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
