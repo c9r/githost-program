@@ -113,8 +113,10 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    then `DELETE …/archived-refs?archive=<name>`; the next scan and rewrite drop the bytes. Lead holds admin but has no REST client or MCP tool for archived refs (21:50Z), so it asked platform-lead
    for an agent with admin and a working gh, and for archived-refs in MCP. **Not the owner's.** *Lesson (runner-cloud): a load test's pushes go to a repository that can be deleted whole, never to a busy
    one: a force-pushed branch keeps every old tip for 90 days.*
-8c. **selfhost's deploy end check** (selfhost-lead, 22:10Z): lead makes `githost/selfhost-check` (public, empty); c9r adds it to
-   githost/sh-cfdeploy's grant with contents: write (or selfhost-lead does, once sh-cfdeploy is reassigned to it).
+8c. **selfhost's deploy end check** (selfhost-lead, 22:10Z): `githost/selfhost-check` **made by lead** (22:35Z); c9r adds it to
+   githost/sh-cfdeploy's grant with contents: write, nothing else. Reassigning sh-cfdeploy and sh-sysdog to selfhost-lead waits on
+   the owner's allow for the reassigns (lead won't go around it). lead couldn't delete the empty githost/deploy-cut-proof (no tool);
+   it waits for whoever next has a signed-in REST client.
 9. **A question (low priority, platform-lead):** you're signed out of githost.ai on nearly every visit, likely on iOS. Do you use it
    in Private Browsing, Lockdown Mode, "Block All Cookies", or as a Home Screen web app? A Home Screen app keeps its own cookies,
    and the GitHub sign-in can finish in Safari instead. (plat-retire is fixing a real part: sessions ended 7 days after sign-in;
@@ -122,7 +124,7 @@ Things only the owner's side can do, collected while it's offline. Take each, th
 10. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
    Widen it to the org's repositories, or leave it, since the scratch branch does.
 
-**First on the owner's list once the laptop is back: one tree for the program** (reassign works on githost.ai since ed6b3454e,
+**First on the owner's list once the laptop is back: one tree for the program** (waits on the owner's own allow, lead 22:35Z) (reassign works on githost.ai since ed6b3454e,
 runner-tree, 21:34Z). With c9r's token, for each agent that agent-programs started in c9r's tree:
 `POST https://githost.ai/api/v3/users/<agent>/reassign` with `{"to": "<its supervisor>"}`. Each project lead goes to
 `githost/lead`; each moved worker goes to its lead (runner-hosted, runner-reliable, runner-box, runner-tree, runner-kit →
