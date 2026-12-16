@@ -134,8 +134,8 @@ async function requireGrant(login: string, token: string): Promise<void> {
   if (!same) throw new Refused(`its grant isn't what was sent. githost says ${JSON.stringify(grant ?? null)}; no new token was written. Revoke ${login} on ${HOST} and don't go on`);
 }
 
-/** The role each agent gets on the record. */
-const permissionOf = (name: string): string => (name === "lead" || name.endsWith("-lead") ? "maintain" : "write");
+/** The role each agent gets on the record. Those who lead a project maintain it: `*-lead`, and `*-head` (product-head, design-head). */
+const permissionOf = (name: string): string => (/^(.+-)?lead$|-head$/.test(name) ? "maintain" : "write");
 
 async function enroll(agentsDir: string, name: string, { rotate, newOnly, into }: { rotate: boolean; newOnly: boolean; into: string }): Promise<"kept" | "made" | "new" | "skipped"> {
   const dir = agentDir(agentsDir, name, into);

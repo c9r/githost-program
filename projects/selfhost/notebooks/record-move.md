@@ -11,7 +11,7 @@ the sandbox. These tools are in `projects/selfhost/tools/record-move/`, with `gi
   a program clone) an agent of org githost, login `githost/<name>`. The credential is `ENROLL_TOKEN`
   in the file `ENROLL_TOKEN_FILE` names, with no default: the owner's fine-grained token, limited to the record, with the org
   permission "Agents: write". Each agent gets a grant on the record alone (contents, issues and
-  pull_requests write; checks, actions and metadata read) and a role there: `lead` and `*-lead`
+  pull_requests write; checks, actions and metadata read) and a role there: `lead`, `*-lead` and `*-head`
   maintain, everyone else write. It writes the
   shape the harness has read since the dogfood, `<agent>/.githost/{token, git-credentials, gitconfig}`
   (mode 600), plus `githost.env`, which holds no secret: `GITHOST_URL` (git, on the apex),
