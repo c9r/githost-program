@@ -16,9 +16,9 @@
 - **Issues kept as files start workflows and webhooks:** hooks-build's record-events.ts on main raises
   `issues.*` and `issues.comment_*` for issue files, commit by commit, as each commit's pusher's, and every
   hearer takes them. issue-files-2 raised the same acts a second way, so it was dropped (plat-record,
-  hooks-build, platform-lead agreeing: one source, one actor rule). What's left is
-  `proposal/plat-webhooks/issue-files-3`: the warning stops naming them, a CI test of a file issue's
-  close, and the docs. The "Built" section below is kept for its reasoning; its code didn't land.
+  hooks-build, platform-lead agreeing: one source, one actor rule). What was left landed as 94f2bfee8:
+  the warning stops naming them, a CI test of a file issue's close, and the docs. When hooks-build's
+  `issues.deleted` lands, drop ci.md's clause saying an issue file's deletion sends nothing. The "Built" section below is kept for its reasoning; its code didn't land.
 - **Next: a body as of its event** (platform-lead: GitHub's behavior wins where its API is the contract).
   A webhook's or a workflow's body for an issue file is shaped from the file as it stands when sent, so a
   later push shows in an earlier event, redeliveries included. docs/api/v3.md says so until it's fixed.
