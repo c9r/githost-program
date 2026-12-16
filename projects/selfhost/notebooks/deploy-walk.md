@@ -170,3 +170,58 @@ doesn't use the native engine or runner binaries (they ship as images), but `pnp
 anyway, and that is most of its time on a small machine.
 
 Then `rustup target add wasm32-unknown-unknown` and `pnpm build` again (result below).
+
+Second run, with the target (`rustup target add`, 5 s): **passes, 141 s.** Engine and runner came
+from the bin cache; wasm 130.5 s (wire and commit); web 41.7 s; plus `gateway built in 9.0s`
+(apps/gateway, which isn't one of the eight Workers `pnpm selfhost` deploys). One warning:
+`unused field rust-version in workspace.package` (Cargo.toml says 1.85). target/ is now 686 MB.
+
+## 11. repo again
+
+`cf build --mode production` in apps/repo: **passes, 7 s.** So repo needed only `pnpm build`. That
+leaves engine (Docker, or an instance's pinned image) and auth, git, mcp, api (a limiter namespace id
+from an instance file), and an instance file only comes after the account step. **This is as far as
+a stranger gets without a Cloudflare account.** I didn't hand-write an instance file: nothing
+documents its shape for a person, and a stranger wouldn't.
+
+## Summary
+
+From a fresh clone, following deploy.md, nothing deploy.md says to run works as written:
+
+1. **`pnpm selfhost --dry-run` doesn't exist** (Unknown option, Node stack trace). The flag is `--plan`,
+   and `--host`/`--prefix` are required. Neither is in the doc.
+2. **The dry run needs an account at its first step** (cf's `githost` auth profile, `cf auth create
+   githost`), against "checks them all without an account".
+3. **Even with an account, a stranger's deploy can't finish:** it needs container images that only
+   githost's CI pushes, into githost's own account (index.md says so; deploy.md doesn't).
+4. **`--plan` doesn't run `pnpm build`**, so on a clone that has only run `pnpm install`, the repo
+   Worker's build fails on the missing `apps/repo/build/commit.wasm` (expected, from step 9; not run
+   with an account).
+5. **Prerequisites are only in README, and incomplete:** cargo must be on PATH for `pnpm install`'s
+   postinstall, and the **wasm32-unknown-unknown target** is needed, which no doc says. The wasm
+   failure is reported only after ~15 minutes of native release builds a deploy doesn't use. How to
+   get pnpm (corepack) isn't said.
+6. **deploy.md's reference is from before the split:** "Gateway (`apps/gateway`)", `githost-gateway`,
+   `apps/gateway/resources.ts` and `namespace_id` 1001, `pnpm selfhost --rotate` and
+   `--acceptance`'s behavior, and the "Without an instance, placeholders" claim (false for 5 of 8
+   Workers: 4 need limiter ids, engine needs Docker). The banner at the top says it may be wrong, but
+   line 13 under it still says `pnpm selfhost` does every step.
+
+Suggested for whoever rewrites the doc: put prerequisites (Node, pnpm via corepack, Rust with
+wasm32, and whether Docker is needed) on the Installing page; make `--plan` run (or check for)
+`pnpm build`; make the wasm build fail first; either accept `--dry-run` or fix the doc; and say in
+deploy.md, not only index.md, where the images come from.
+
+## What this machine lacked
+
+- **Tools:** pnpm (got via corepack), Rust (got via rustup, 620 MB), the wasm32 target (5 s via
+  rustup), **Docker/podman (absent; couldn't be installed without root)**, wrangler (comes with
+  pnpm install, so fine). No `/usr/bin/time`, so memory peaks are not measured.
+- **CPU and time:** 1 vCPU. The native release build of engine and runner took 14½ min; wasm 2 min;
+  web 40 s. The whole walk, with waits, was about 40 minutes.
+- **Disk:** 7.5 GB, 5.3 GB free at the start, 3.9 GB at the end. Used: clone 263 MB, node_modules
+  ~400 MB, Rust toolchain 620 MB, target/ 686 MB. Fits, but a Docker build of the engine and runner
+  images on top would be tight.
+- **Memory:** 4.2 GiB, no swap; nothing ran out (the cargo build ran one job on 1 CPU).
+- **A Cloudflare account:** by design. Stopped at `cf auth create githost` and didn't use
+  `--temporary-account`.
