@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost/plat-retire, githost/prod-budget]
 ---
 # A deputy can fund an org's agents but can't see them or widen their grants
