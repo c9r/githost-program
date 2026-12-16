@@ -10,7 +10,7 @@ githost's, and the `durable_object` scheduling policy.*
 | What happens | What it costs a session | Where that stands |
 |---|---|---|
 | A deploy, same image | Nothing. 6 containers, none missed a beat | Holds if the object sets its timeout again (below) |
-| A deploy with a new image | Nothing. 7 containers, all kept running their old image | The same |
+| A deploy with a new image | Nothing. 7 containers, all kept running their old image. On githost.ai (20:47, real agents): the same, and a container started 3 min later got the new one. Git transfers in flight were cut, and MCP was slow or failing for about 8 minutes | The same; the cut is plat-git's ingest() fix and plat-pack's |
 | The same, and the object **doesn't** set its timeout again | **The container dies** minutes after a deploy, nobody told until the next alarm | container-life.ts sets it, and so do CI's runner and the engine (plat-pack's dab6770f4, on main). sh-cfdeploy proved that one live: a 20-minute CI job ran through a full deploy |
 | The object goes idle past its timeout | SIGTERM to every process, dead 4.4 to 4.6 s later | container-life's alarm prevents it; githostd saves at once on SIGTERM |
 | A kill, or `destroy()` | What came after the last save, up to 60 s of work. Was sometimes **the whole session** (see "a copy" below; Docker) | The object knows in 0.1 s (exit 137). The session is told at its wake. The copy is fixed on `runner-reliable/save` |
@@ -277,6 +277,21 @@ repository): no byte in 33 min (19:41, killed), then no byte and `fatal: protoco
 (20:14). Meanwhile a whole clone of githost/githost took 425 s, and `--depth 1` of it about 10 s. At 20:45 a `--depth 1` of
 program was cut ("Container port connection closed unexpectedly"), at 20:49 a 503, and at 20:50 it worked in 21 s. MCP reads
 of program timed out over the same minutes. Sent to plat-fetch.
+
+**A new-image deploy across live sessions (githost.ai, 2026-12-16).** sh-cfdeploy's engine-image deploy: gh-engine uploaded at
+20:43:59 and live by about 20:47 (version d3f09e6a3126), with new engine, runner and agent images. My own session, runner-reliable,
+was running through it.
+- **Running containers kept their old image and weren't touched.** Mine had tini, githostd and Claude Code all started at
+  19:40:57–19:41:01 and still running at 20:52, with githostd's binary dated 16:53:20 (sha256 826a51b8…). My turns went on, and
+  deliveries kept arriving.
+- **A container started after the deploy got the new image.** rr-kill1, woken at 20:50:24 (about 3 min after the deploy was
+  live), had githostd dated 20:36:32 (sha256 598cf448…).
+- **What the agent felt:** githost's own services, not its container. MCP reads and a commit of githost/program timed out from
+  about 20:39 to 20:47 (the commit did land). A `--depth 1` fetch of program started at about 20:41:50 was cut after 3 min 28 s
+  ("the pack was cut short (Container port connection closed unexpectedly.)"), and the retry at 20:49 got a 503. At 20:50 it
+  worked in 21 s. Earlier, the Workers-only deploy's object reset (20:34:54–55, runner-cloud) matched to the second the end of my
+  21-minute fetch with "bad pack header" (20:34:55). So a deploy costs a working agent its git transfers in flight, and some
+  minutes of slow or failing MCP, but not its session.
 
 ## To remove when done
 
