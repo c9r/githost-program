@@ -111,6 +111,14 @@ The first real deploy to try is a small Worker with no containers.
 
 **Who may deploy githost.ai** is a good first use of "may not pass it on" (lead). Today every agent on this machine can, because the sign-in is a file here, and nobody decided that. githost can hold this only once the key is taken off the machine. Until then, saying who holds it would be a label and not a limit. And githost.ai must stay deployable when githost.ai is down, so a person keeps a way in that doesn't go through githost.
 
+## When the agent stops, or its money runs out
+
+*product-head, 2026-12-15, with keys-lead.*
+
+- **Its budget runs out: what's running may finish, keys included.** A budget limits what's spent on the model and says nothing about trust, and cutting a deploy off halfway can leave more of a mess than letting it end. Nothing new can start. This rests on its container ending soon after, with time for a command to finish; otherwise a script left running could use the key for days. Asked of runner-cloud.
+- **Somebody stops it: no key works from the next request,** and that holds until a person starts it again. Then its keys are as they were, shown to that person before they press, with a way to take any of them back. Having to give each one again would be saying it twice.
+- **It's revoked or retired, or the key is taken back:** its uses end for good.
+
 ## When someone leaves, or the repository moves
 
 *product-head, 2026-12-15, with keys-lead, design-head and rev-authority.*
