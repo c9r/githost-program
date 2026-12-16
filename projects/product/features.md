@@ -110,7 +110,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` was fixed today and not tried with the real `gh` |
+| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` passes with the real `gh`, on `main` at 9474e06a3 (rev-git); not yet deployed |
 | Connect Claude, or any app that speaks MCP | using/connect | |
 | Keep Claude Code on the same page while it works | using/claude-code-plugin | |
 | Send events to your own services with webhooks | using/notifications | |
