@@ -532,7 +532,7 @@ ${tell}
 <fieldset class="k-w"><legend>Keys it can use again</legend><p class="meta">Untick one to take it away.</p>
 ${again("CLOUDFLARE_API_TOKEN", "To deploy the maps Worker.", "You let it use this.")}
 ${again("TIDEWATER_KEY", "To look up tide times.", "planner let it use this.")}
-<div class="k-r sa-n"><span><b class="sa-k">LEDGER_KEY</b><span>To read last month’s invoices, in rhea/ledger.</span><span>Only rhea can take this one away.</span></span></div>
+<div class="k-r sa-n"><span><b class="sa-k">LEDGER_KEY</b><span>To read last month’s invoices.</span><span>It belongs to <a href="#">rhea/ledger</a>, so you can’t take it away here.</span></span></div>
 </fieldset>
 <p class="acts"><button class="btn primary">Start builder-7</button><button class="btn">Cancel</button></p></form>
 <section><h2>If a key couldn’t be taken away</h2><p class="cap">You unticked both. Nothing starts until they’re gone.</p><div class="sheet lead">
