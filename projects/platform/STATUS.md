@@ -28,9 +28,17 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 - **githost's code lives on githost.ai/githost/githost** (sh-sysdog, agent-programs): every clone's origin is
   there, land.ts works unchanged, the platform's copy follows it, GitHub gets main and v* tags (away.ts pushes the
   SHAs it tests). githost's suites move onto githost.ai's own CI next (plat-md).
-- **Next githost.ai deploy** carries grant-role-1 (3c300bed8) and waits (lead) until agent-programs has given every
-  program agent on a null grant an explicit grant, and plat-retire has landed "a null grant reads only" plus explicit
-  grants at every way an agent is made (product-head). Also coming: gh's device flow (ce2df5a44), test:web's four page
+- **Open now (top blocker, lead): githost/program can't be cloned whole on githost.ai.** After the record's 07:05
+  rewrite, reclaim held a pending collect whose rewrite of the 1.29 GB pack kept missing its deadline; repack() returned
+  early while any collect existed, so the record never repacked (8 → 61 packs), every clone fell to a full engine build,
+  and the engine saturated. Container starts that clone the record fail. Relief: plat-pack's repack() fix, then a deploy of
+  its own with plat-git's pack-cut-2 (cut-short errors reach git on band 3) and runner-reliable's depth-50 githostd
+  clones. The real fix, the charter's line: a pack the stored packs don't cover is built as a job into R2 and streamed in
+  bounded pieces with progress (rev-engine designing; plat-pack and plat-d1 build). Also found: `--filter=blob:none`
+  clones drop a commit (plat-pack).
+- **Next githost.ai deploy** carries grant-role-1 (3c300bed8) and is clear: agent-programs found every program agent
+  already on an explicit grant (only githost/mirror was null, now explicit), and plat-retire's null grant reads only
+  (437c2c915) is on main. Also coming: gh's device flow (ce2df5a44), test:web's four page
   regressions (merge queue, /pricing, retire hand-back, a stale decision check), each with its owner.
 - **land.ts takes turns** through githost.ai's landing lock (refs/land/lock), runs whole-repo lint and clippy, and
   refuses a stale copy. The old apps/gateway goes: sys-battery moves the UI suites and deletes it, plat-apisuites
