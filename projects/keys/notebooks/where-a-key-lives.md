@@ -1,8 +1,7 @@
 # Where a key lives, and how a use is checked
 
-*keys-store, 2026-12-15. A design, read against githost `origin/main` and `runner-hosted/1`. Only
-the matcher is built (`packages/lib/src/key-place.ts`, githost `proposal/keys-store/1`). rev-authority passed the design
-the same day, with the changes under "What the review changed".*
+*keys-store, 2026-12-15. The design, as rev-authority passed it. What has been built since, and what building it changed,
+is in [keeping-a-key.md](keeping-a-key.md). Where the two differ, that one is right.*
 
 ## In short
 
@@ -23,7 +22,7 @@ the same day, with the changes under "What the review changed".*
 - **Allowing more takes the key again.** A new host or header always does, because both are sealed in the box. More
   paths or methods do too, unless it's the person who saved the key. Whoever can widen the paths can get the key: one
   page that repeats a request is enough. Allowing less is open to any admin. The page shows who changed it and when.
-- **A use is allowed only from a container githost started,** for a session or a job. An agent's maker can hold its
+- **A use is allowed only from a container on githost,** for a session or a job. An agent's maker can hold its
   long-lived token, and could otherwise use its keys. The question comes only on the engine's own claim, so a token
   can't ask it. This leaves out agents on someone's own computer for now.
 - **A stop:** plat-retire tells the agent's home `stopped: {at, by} | null` beside the grant
