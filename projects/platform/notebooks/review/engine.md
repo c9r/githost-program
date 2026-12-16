@@ -879,3 +879,12 @@ MCP on githost.ai failed. Now mcp.<host> is served. The Host check widens to tha
 There the metadata and the 401 name the URL the client used, and auth accepts that spelling of the resource while
 granting and verifying the one canonical resource.
 **Landed on githost main at 352abbc8b917f3d7e92361c1ede53462b0f0e296**; mcp, auth and check:workers passed on GitHub.
+
+## plat-record/agents-tree: `agents` as the whole tree below the caller (rev-engine, 2026-12-15)
+
+Read at e2c026add; nothing run. Not passed: one must-fix, sent. The tree's roots from the top are agents whose creator
+isn't in the owner's list at all, retired rows included, and the walk follows only live parents. A retired agent's
+children are re-parented later, by each child's mark, so until then (or for good, if a mark is lost) they're in neither
+place. Suggested: roots are agents whose creator isn't a live, made agent here. Sound: who may ask (the owner's readers,
+or the caller for itself or an agent below it); the path cursor; the depth and page limits; the goal's own limit.
+Asked: whether `on` shows owner readers goals in repositories they can't read (the `agent` tool already does).
