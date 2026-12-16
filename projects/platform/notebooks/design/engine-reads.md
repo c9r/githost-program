@@ -269,6 +269,19 @@ review. With `ENGINE_READERS` "" or 0 (the default everywhere) nothing changes.
 - **Locally** the reader forwards to the same native engine at ENGINE_URL, whose egress socket is unscoped, so
   read-only egress is enforced by the props in production and unit-tested, not exercised end to end. A separate
   `--reader` process with its own `/data` in serve is still to do (§5's "locally").
+- **What a build weighs** (rev-wire's question, eng-load's answer from the code): the fill's memory is fixed (16
+  streams × 1 MiB) and scales only on disk; the walk and the count scale with the fetch (objects sent, commits
+  between wants and haves); the repository shows only as mmapped indexes and packs, reclaimable page cache that the
+  gate's anon reading doesn't count. So a clone (no haves) weighs the repository's `objects`, and a fetch with
+  haves weighs the base alone; the engine's gate is the bound when that's wrong. eng-load's measured RSS for a clone
+  and a one-commit fetch goes here when it comes.
+- **Egress composition is tested** (apps/engine/test/egress-uploads.test.ts): through EngineEgress with
+  `{reader: true}` props, a token reads its prefix and a granted one, never another's, and every write, upload, tmp
+  and delete is refused even under a writing token, which the same token through a writer's props does write.
+- **Before ENGINE_READERS goes on** (rev-eng, platform-lead): eng-flight's `/3` (`--reader`, the 503 pre-check, I3's
+  test in the engine's View, the only place I3 lives, since egress scopes by prefix) and `/4` or eng-load's
+  cross-repository LRU eviction of cached repository directories (a reader's disk otherwise fills and it refuses
+  every build); the egress probe; strict `store_index` is on main (25b465bfb), and fills heal missing indexes.
 - **Not yet:** forget still goes as its own call (2 subrequests, within FORWARD); the gate-survives-a-DO-reset test
   waits for eng-flight's gate; what a real git prints for the busy ERR line is untested (RepoService's line is).
 
