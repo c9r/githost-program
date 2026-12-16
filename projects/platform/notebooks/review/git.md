@@ -39,7 +39,8 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   before the upload. Nit: `view_for`'s `all` lists the lazy keys twice. Fix 1 and the nit are now in:
   my condition is met. rev-eng still asks that `merge_base_capped`'s quiet miss be recorded and
   rerun whole; I agree. Lands on rev-eng's pass.
-- **plat-retire listed-log-1, REST PUT contents: doesn't match GitHub; asked for a fix** (2026-12-16).
+- **plat-retire listed-log-1, REST PUT contents: fixed, passes** (2026-12-16). As first proposed it
+  didn't match GitHub; the fix below is in, and it's in land's queue.
   It answered commit_files' `already` with a 200. GitHub answers a PUT without `sha` on an existing
   file with a 422 "sha wasn't supplied" whatever the content, and a stale `sha` with a 409. Its
   body also put the request's message on the tip, which may be another's commit. The fix maps
