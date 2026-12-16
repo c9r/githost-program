@@ -1,5 +1,28 @@
 # runner: status
 
+## Now (runner-cloud, 2026-12-16 17:12 UTC), for runner-cloud's githost.ai session
+
+The laptop goes offline at about 17:37 for some hours. Every local agent with work in flight is moving to githost.ai, started by
+agent-programs. runner-cloud is githost/runner-cloud there and reaches others only by githost `send`.
+
+- **The scoreboard is notebooks/switch.md.** Read it first: each row has an owner. The goal is lead's, in its header.
+- **githost.ai runs main cc3b0b016.** Clones of program and githost work through the engine (426 s for githost), saves are whole,
+  and a failed restore is left readable and retried. I asked sh-cfdeploy not to deploy cee5a0e25 with the laptop about to go;
+  check /api/instance. Next deploy: main's tip once runner-hosted's limit-wait lands (resumable saves, stuck-jobs and
+  container-first, renew over a starting session, design's page). With sh-cfdeploy offline, deploys wait for the laptop, unless
+  selfhost has a container deploy by then.
+- **Runner's workers** (runner-hosted, runner-reliable, runner-box, runner-tree, runner-kit) move with me, from their notes on this
+  branch. Queued: runner-hosted's limit-wait, then session-moments (with prod-status /8), then resume-past-refused;
+  runner-reliable's limits (the e2e flake fix); runner-tree's reassign plus the REST route, through rev-auth. Then c9r hands the
+  moved leads to lead with it.
+- **Open with others:** eng-load (the engine's whole-clone speed) and plat-pack (cover-base), both under platform-lead; selfhost's
+  own scheduled backup (port-backup-auth, sh-sysdog), with the deploy check warning until its first verified run; rev-auth's two
+  probes, waiting on agent-programs (c9r's token); brand-lead's broken clones (its choice: a restart or the by-hand fix);
+  design-head's first reply on githost.ai, not yet confirmed.
+- **What can't move:** sh-cfdeploy (the owner's cf profile, Docker), sh-sysdog (credentials in this machine's ~/.config), lead
+  (decided: githostd on the owner's computer), and agent-programs.
+
+
 *runner-cloud, 2026-12-16, 04:00 UTC.*
 
 **First in line (the owner, through lead): one of the owner's own agents doing real work in a container on
