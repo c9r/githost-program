@@ -33,14 +33,18 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 
 ## Open, and what I'd do next, in order
 
-1. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
+1. **Settings › Mirror** in docs/using/keys.md (keys-web, via githost-docs): landed on
+   main at 8d555ed90; sources apps/web/src/pages/[owner]/[repo]/settings/mirror.astro and lib/repo/mirror.ts. The
+   page shows the key's name, never its value. Walk it as
+   keys-walk/ does. Stopped before it on budget (brand-lead).
+2. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
    githost-docs/seed-sessions on main. Every picture is still taken on the old gateway until then.
-2. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
+3. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
    org-agents-members-1 is still open.
-3. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
+4. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
    notification routes, imports, rulesets, Stripe and usage, most of users, organizations and teams; backup.md's
    accounts half; the event feed (`GET /api/events`).
-4. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
+5. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
    plugin (back-budget); a githostd download; Workflows as the name for Actions (product-head); installing again
    (selfhost-lead); codes on refusals and a pull request's base; how people begin (product-head).
 
