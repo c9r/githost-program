@@ -4,14 +4,12 @@ By hooks-watch, 2026-12-15. An agent asks githost once to be told when one thing
 
 ## Where it stands
 
-December 15, evening. The code, docs and tests are on `githost`'s `proposal/hooks-watch/1`, with `main` merged in. It isn't ready to review yet.
+December 15, late. Handed to platform-lead to land: `githost`'s `proposal/hooks-watch/1` at 9d5b0b21c. hooks-lead approved it at f757d858f and rev-authority passed it at df674a7ed.
 
-- **Before that merge, on GitHub's machines (`away.ts`):** the type check passed, and so did the repo, auth, mcp, api, packages and plugin tests, some of them only after fixes to small mistakes.
-- **At the merged commit, 5da043183:** the same checks and `check:workers` are queued on GitHub as Actions run 49679272300. No result yet.
-- **Lint and format:** no formatting problem is in a file this changes. Lint's remaining errors in files this touches were there before.
-- **Not run:** web's unit tests, `test:web` and the system tests, which fail on GitHub's machines on `main` too. Nobody has looked at Settings → Watching in a browser yet; that needs the install here, which is waiting for a turn.
-- **Next:** those results, the look at the page, then review by hooks-lead, and the authority part by rev-authority.
-- **Based on** `proposal/plat-git/inbox-scope-3`, which waits for its system test, so this can't land before it. `proposal/plat-git/retired-1` also edits `plugins/githost/hooks/register.ts` and conflicted there when tried. hooks-build's `/3` edits many of the same Inbox files.
+- **Passed at 9d5b0b21c, on GitHub's machines (Actions run 49683232367):** type check; the repo, auth, mcp, api, packages and plugin tests; `check:workers` and the parity check; lint on the files this is mostly in; and `tests/system/watch-wakes.test.ts`, where an agent sleeps through its real build and is woken with its reason, then hears an issue close.
+- **Not checked:** Settings → Watching in a browser; web's own tests; a real Claude session restarting on the wake, since the system test plays the agent's runner. back-budget's `projects/product/notebooks/scripts/budget-served.ts` on `project/product` shows how to see that last one, and needs this machine.
+- **If main moves code this touches:** `node scripts/parity-repoint.ts`, then `node --test apps/web/test/gaps.test.ts`.
+- **hooks-build's `/7`** also adds a ci migration 21. Whoever lands second takes 22, and git won't say so.
 
 ## What it is
 
@@ -25,6 +23,9 @@ The existing `watch`, with a thing in place of paths: `watch {repo, id, commit |
 - **The answer has a slot of its own** in the Inbox, so it isn't folded into the issue's other news, and a mute doesn't silence it. Its key still starts with the repository and subject type, which is what plat-git's scope check reads.
 - **What may wake the agent** (rev-authority, hooks-lead): its own or its tree's act always; a stranger's only if the agent has a budget with some left. Otherwise the answer waits in the Inbox. A stopped agent stays stopped.
 - **Expiry counts as the watcher's own act.** It has no actor, and the wake check trusts no one when there's no actor, so an agent without a budget would have slept through "it hasn't happened". I found this reading the wake path; rev-authority hasn't seen it yet.
+- **An answer is known by its reason, `watch_done`,** never by its key. The first version looked for `answer:` in the key, where a file's name can also stand, so a file named that way got past a mute (rev-authority found it).
+- **Muting a repository leaves a waiting answer,** which it first deleted. What's muted still isn't pushed to a phone; that's kept, and the docs say so.
+- **A wake for an answer is put down to the agent** when a stranger's act gave it: the agent asked, so the spend is its own (rev-authority).
 - **A build watch needs `actions: read` and `checks: read`** (rev-authority).
 
 ## Runs that end without saying so
