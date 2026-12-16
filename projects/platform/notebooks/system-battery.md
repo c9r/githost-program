@@ -45,7 +45,7 @@ checks red, and 1 of web's unit tests. There were never 20 on main.
 | `/pricing` isn't in `nav.ts` TOP_LEVEL (unit: routes.test.ts) | brand-page, e2c2a8d3d | fixed, bf95d3f84 |
 | A fork's pull request never reaches the runner (Actions: a fork's run waits for approval) | githost; likeliest plat-pack's d3d3fd7dc or 5b79317b9; passed at dee6ddac7 | sent to plat-pack |
 | `/agents` lacks other people's agents for a site administrator | stale check: plat-git's bfc1199f1 made an administrator's /agents their own, with everyone's at `?everyone=1` | fixed, 2974fe1e8 |
-| GET /agents 11 calls, ceiling 10 | plat-git: the administrator's own view since bfc1199f1; meant or not is theirs to say | sent to plat-git |
+| GET /agents 11 calls, ceiling 10 | meant: an administrator gets the own view (11, a stale cursor 12) | ceiling 12, plat-git, 53109f6f7 |
 | Retiring an agent hands back no assignment | githost, plat-retire | open, plat-retire |
 
 **Before:**
