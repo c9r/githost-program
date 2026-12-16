@@ -219,6 +219,34 @@ Where each instance stands, and what the night's deploys taught:
 - **The deploy walk:** docs/selfhost/deploy.md is a procedure from a fresh clone (main cd6291457).
   The fresh walk to a throwaway prefix, with Docker building every image, is still to do.
 
+## A class leaving the engine split run (sh-cfdeploy, 2026-12-16, 06:00 to 06:50 UTC)
+
+- **run at f2c3b8aba stopped halfway.** jobs-apart removed RunnerDomain from the engine, but the live
+  run-repo still bound it, and the engine uploads before repo. Cloudflare refused run-engine's
+  upload ("orphaned_provisioned_namespace … still bound by other Worker(s): run-repo") after
+  run-hooks had gone up. run ran split (hooks new, the rest d30c0bc83) until ea216f9a6; probes saw
+  only 200s meanwhile (runner-reliable).
+- **A Durable Object class leaves in two releases.** In the first, its definer keeps exporting it (a
+  stub) while every caller drops the binding. In the second, its definer declares
+  `{ type: "durable-object", state: "deleted" }`. The fix is plat-actors' stub (ea216f9a6), and step
+  two is githost/githost#1, after all three instances run the stub. ARCHITECTURE.md's overlap
+  section and upgrading.md say so.
+- **The suites never deploy over a live release, so the plan does that check now** (main
+  cc67690a8, scripts/selfhost/drops.ts). After the build, it reads each Worker's live version
+  (exports and DO bindings) and walks the upload order. It stops before anything uploads if an
+  upload would drop a bound class, drop one without a tombstone, or bind a class not yet exported.
+  At the old main, against run, it named the exact refusal. At ea216f9a6 it said "8 of 8 Workers
+  live, no Durable Object class dropped while bound".
+- **run.githost.ai is on ea216f9a6** (finished 06:48 UTC). Images: engine src-aac2f4d5c277,
+  runner src-d94a5d6da603, agent src-6367e5826721. Sign-up is open (join: open, the trial's OIDC)
+  for keys-door's CI-keys run. `operator` is run's only account, at 50 session places.
+- **`pnpm selfhost --remove --host H --prefix P [--confirm P]`** (main 1f1996572) replaces
+  tools/try/down.ts. Without --confirm it lists; with it, it empties buckets and deletes everything
+  under `P-`. It leaves what a longer prefix owns and removes an older release's leftovers. Proven
+  on rmt.githost.ai: deployed at cc67690a8+, removed, and a recheck listed nothing. Listed on run,
+  it shows ten old queues, run-runner and up.ts's run-signin as leftovers it would take.
+- **try** goes down for sh-sysdog's restore drill. Its move to main waits until that's done.
+
 ### Owed after githost.ai's next deploys (sh-cfdeploy)
 
 - Free plan 2,000 CI minutes and 5 GB is in githost.ai's config; check `/api/instance` after the
