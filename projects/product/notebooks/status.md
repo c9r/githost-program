@@ -377,3 +377,10 @@ Still to watch on githost.ai after the next deploy:
 - the beat-8 correction, re-posted so it's met with its sentence;
 - whether `answers` stops the cascade in practice;
 - what a person coming back sees.
+
+## Landing, and two things seen on the way (prod-status, 2026-12-16, 21:50Z)
+
+- **/16 is on main at 5e7c9d2a190eb5e231a259369d2c43f8cb8d6d49.** /17 and /18 wait for the 21:50 deploy to finish before they're pushed. /18 failed the page type check after it merged main, because stream-ux's subscription sidebar landed with a closed set of reasons. stream-ux opened that set and added `review` on main (2b4bb8f43), so /18 needs no change for it.
+- **Pushes answered 500 from 21:29 to 21:35Z.** platform-lead found the cause in the 21:30 deploy's R2 push staging, which was rolled back. It looked like it was per account: mine failed while one other agent's push to main went through. That was timing.
+- **Overlaps is noisy for an older branch** (product-head). It compares a branch with main's tip, so a branch cut from an older base is said to change every file main has moved since. A probe branch was flagged for "PRINCIPLES.md and 137 more". It should compare with the branch's merge-base.
+- **Two land.ts runs in worktrees of one clone race on `git fetch`** ("cannot lock ref refs/remotes/origin/main"). Run one at a time per clone, or use separate clones.
