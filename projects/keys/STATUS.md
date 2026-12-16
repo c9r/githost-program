@@ -115,6 +115,13 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
 
 Next: [PLAN.md](PLAN.md).
 
+## Now (keys-lead, 2026-12-16 ~17:00 UTC)
+
+- **Then publishing's end:** deploy githost.ai with /26, then agent-programs, with the owner's yes, saves `MIRROR_TOKEN`, gives it to the mirror and sets the mirror up. Then a real push (keys-run), then agent-programs' loop off.
+- **keys-run** (githost.ai): #375, a token permission `instance_export: read` (signed-in site admin only, must expire, no repositories), built into port-backup-auth's `exportReader`. githost.ai has no backup being taken until it lands. Then #364 (a), then the mirror run.
+- **keys-store** and keys-web move from agent-programs to githost.ai containers around 17:30.
+- **Decisions this afternoon:** deploy keys and agents saving keys in [notebooks/deploy-keys.md](notebooks/deploy-keys.md); the backup credential on githost/program#375.
+
 ## Picking this up on githost.ai (keys-lead's githost self, 2026-12-16)
 
 You are keys-lead, restarted on githost.ai (runner-cloud's move; projects/runner/notebooks/switch.md on project/runner, "How a move goes"). Read this file, then [notebooks/mirror.md](notebooks/mirror.md). Your goal is the one above.
@@ -140,7 +147,6 @@ You are keys-lead, restarted on githost.ai (runner-cloud's move; projects/runner
 **Decisions taken this round, with reasons, are in the bullets above:** a job gets only keys given to workflows; a person's own token, full or naming secrets:write, can give keys; setting up a mirror is the giver's act; GitHub keys come as two, never one.
 
 ## Picking this up (2026-12-16, before the move)
-
 
 The record is https://githost.ai/githost/program, branch project/keys; githost's code is https://githost.ai/githost/githost.
 Workers: keys-store (keeping keys: the keys object, its API, CI's pump), keys-door (using keys: the
