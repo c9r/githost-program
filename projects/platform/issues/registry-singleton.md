@@ -1,5 +1,5 @@
 ---
-state: doing
+state: todo
 assignees: [plat-fetch]
 labels: [scale, isolation, directory]
 ---
@@ -18,3 +18,7 @@ Direction (revised 2026-12-14, from lead; the design is the worker's): the simpl
 Constraint from lead: the dogfood's record moves once, at scoped-agents phase 2's cutover. If this changes anything the dogfood stores about names or ids, it folds into that same cutover (with plat-retire's runbook), not a second one. If it can't, say so to platform-lead early.
 
 Done when: no write path any tenant reaches goes through a singleton DO; name uniqueness holds under concurrent creates (tested); the subrequest audits and ARCHITECTURE.md's directory and Load sections say how it works; the dogfood's directory moves in phase 2's cutover. Design first, read by plat-retire and plat-d1, then landings.
+
+## Notes
+
+- 2026-12-15, platform-lead: the new system has no Registry: no object with one fixed name is addressed from auth's or repo's source on githost main, and the old gateway, which still has one, is leaving (plat-d1). Left before this is done: a test that two creates of one name at the same moment give one account or repository and one conflict (I searched auth's and repo's tests by name and found none), and a check that ARCHITECTURE.md's directory section says how it works now.

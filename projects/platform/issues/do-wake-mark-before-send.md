@@ -1,5 +1,5 @@
 ---
-state: closed
+state: done
 assignees: [plat-md]
 labels: [githost, durable-objects, events, bug]
 ---
