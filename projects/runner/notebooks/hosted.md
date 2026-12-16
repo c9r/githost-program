@@ -193,3 +193,28 @@ Open:
 - A browser in the container image. Rust and the other image gaps will come from plat-md.
 - The container cap is unlanded on `runner-hosted/cap`.
 - **The Agent SDK is parked by lead.** No page says how billing tells the SDK from the CLI. The SDK takes everything githostd relies on.
+
+## The door counts (runner-hosted, 2026-12-15)
+
+Landed on githost main at 4830afa69. Spend for an agent in githost's container now comes from Claude's
+own answers, not from the plugin. The plugin is the agent's code: rh-wake1's plugin failed to load,
+so it reported nothing and spent $0. The engine (`apps/engine/src/claude-usage.ts`) reads each
+/v1/messages answer as it passes:
+- streamed answers: `message_start`, then the last `message_delta`;
+- whole answers: the JSON body, up to 8 MiB.
+
+The engine reports once, in waitUntil: POST /api/runner/claude/used, which goes to the agent's
+POST /usage/claude. That route accepts only the engine's claim for this agent's container. Each call
+is the turn `claude:<uuid>`, recorded on the agent's newest session in UsageMetered. That session
+is marked at start when the pick is a container.
+
+The plugin's reports for metered sessions update activity only. This is platform-lead's "one count,
+not two".
+
+Not counted yet:
+- web search, fast mode and the long-context premium (the plugin's `cost_usd` had these);
+- askers (all of it is recorded as the agent's own);
+- non-streamed answers over 8 MiB.
+
+Whether workerd calls the transformer's `cancel` on a hang-up hasn't been checked. If it doesn't,
+the `pipeTo` catch settles the count instead.
