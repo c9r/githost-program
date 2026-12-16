@@ -44,6 +44,8 @@ interface Timing {
   readonly received: string;
   /** Which way githost served each upload-pack answer (x-githost-path: stream or engine), in order. */
   readonly path: string;
+  /** The engine's own account of an engine-built pack (`remote: githost engine …`), if it gave one. */
+  readonly engine: string;
 }
 
 const root = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), "fetch-probe-"));
@@ -58,6 +60,7 @@ function timed(op: string, repo: string, cwd: string, gitArgs: string[]): Promis
     let received = "";
     let tail = "";
     const paths: string[] = [];
+    let engine = "";
     const child = spawn("git", gitArgs, {
       cwd,
       env: {
@@ -88,6 +91,7 @@ function timed(op: string, repo: string, cwd: string, gitArgs: string[]): Promis
         if (served?.[1] !== undefined) paths.push(served[1]);
         // Trace lines (timestamped) aren't git's own words.
         if (/^\d\d:\d\d:\d\d\.\d+ /.test(line)) continue;
+        if (engine === "" && line.startsWith("remote: githost engine")) engine = line.slice("remote: ".length).trim();
         if (firstLine === undefined && (line.startsWith("remote:") || /objects|Enumerating/.test(line))) firstLine = at();
         // Under transfer.unpackLimit (100 objects) git unpacks instead of indexing, and says so.
         if (line.startsWith("Receiving objects") || line.startsWith("Unpacking objects")) {
@@ -101,7 +105,7 @@ function timed(op: string, repo: string, cwd: string, gitArgs: string[]): Promis
       clearTimeout(killer);
       const exit = timedOut ? `timed out (${String(timeoutS)} s)` : String(signal ?? code);
       if (exit !== "0") console.error(`${op} ${repo}: git said:\n${tail.split(/[\r\n]+/).slice(-8).join("\n")}`);
-      resolve({ op, repo, firstLine, firstPack, total: at(), exit, received, path: paths.length > 0 ? paths.join(", ") : "–" });
+      resolve({ op, repo, firstLine, firstPack, total: at(), exit, received, path: paths.length > 0 ? paths.join(", ") : "–", engine });
     });
   });
 }
@@ -125,6 +129,7 @@ try {
 }
 console.log("| when (UTC) | version | repository | operation | path | first line | first pack byte | total | received | exit |");
 console.log("|---|---|---|---|---|---|---|---|---|---|");
+const engineLines: string[] = [];
 for (const repo of repos) {
   const url = `${host}/${repo}.git`;
   const dir = join(root, repo.replace("/", "-"));
@@ -147,8 +152,10 @@ for (const repo of repos) {
   row(fetched);
 }
 rmSync(root, { recursive: true, force: true });
+if (engineLines.length > 0) console.log(`\n${engineLines.join("\n")}`);
 
 function row(t: Timing): void {
+  if (t.engine !== "") engineLines.push(`- ${t.repo} ${t.op}: \`${t.engine}\``);
   console.log(
     `| ${when} | ${version} | ${t.repo} | ${t.op} | ${t.path} | ${s(t.firstLine)} | ${s(t.firstPack)} | ${s(t.total)} | ${t.received !== "" ? t.received : "–"} | ${t.exit} |`,
   );
