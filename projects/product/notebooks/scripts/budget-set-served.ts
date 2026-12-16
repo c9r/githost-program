@@ -57,7 +57,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 /** Output tokens an answer reports: 20 cents at the $20 a million githost has for Opus 5.5. */
 const ANSWER_TOKENS = 10_000;
 /** Step 7's agents: an organization's `fixer`, funded by two others of it, `lead` and `qa`. */
-type Who = "solo" | "worker" | "boss" | "fixer" | "lead" | "qa";
+type Who = "solo" | "worker" | "boss" | "fixer" | "lead" | "qa" | "late";
 /** Requests each agent made, and when its requests first carried what githost told it. */
 const seen = {
   solo: 0,
@@ -66,10 +66,13 @@ const seen = {
   fixer: 0,
   lead: 0,
   qa: 0,
+  late: 0,
   /** The text of the first request that held each news, by agent and phrase. */
   heard: new Map<string, { at: number; text: string }>(),
 };
-const lastAt: Record<Who, number> = { solo: 0, worker: 0, boss: 0, fixer: 0, lead: 0, qa: 0 };
+const lastAt: Record<Who, number> = { solo: 0, worker: 0, boss: 0, fixer: 0, lead: 0, qa: 0, late: 0 };
+/** Answers each agent's session was there to hear (a request cut off by a stop isn't one). */
+const answered: Record<Who, number> = { solo: 0, worker: 0, boss: 0, fixer: 0, lead: 0, qa: 0, late: 0 };
 /** What the boss is to do in its next turn. */
 const boss: { lowerTo?: number; worker?: string; was?: number; set: number } = { set: 0 };
 /** Step 7: whom the funders fund, how much each gives, and what qa is to lower it to next. */
@@ -114,7 +117,9 @@ const model = createHttp((req, res) => {
               ? "lead"
               : first.includes(`You are QA-${tag}`)
                 ? "qa"
-                : undefined;
+                : first.includes(`You are LATE-${tag}`)
+                  ? "late"
+                  : undefined;
     let blocks: object[] = [{ type: "text", text: "ok" }];
     if (real && who !== undefined) {
       seen[who]++;
@@ -206,6 +211,9 @@ const model = createHttp((req, res) => {
     };
     setTimeout(
       () => {
+        // A session stopped while this was on its way: nobody hears the answer.
+        if (req.socket.destroyed) return;
+        if (real && who !== undefined) answered[who]++;
         if (body.stream !== true) {
           res
             .writeHead(200, { "content-type": "application/json" })
@@ -242,7 +250,7 @@ const model = createHttp((req, res) => {
         res.end();
       },
       // Slow enough that a lowering lands while it's spending.
-      real && (who === "solo" || who === "worker" || who === "fixer") ? 1500 : real ? 300 : 0,
+      real && (who === "solo" || who === "worker" || who === "fixer" || who === "late") ? 1500 : real ? 300 : 0,
     );
   });
 });
@@ -480,8 +488,9 @@ async function run(): Promise<void> {
       return v.spent_usd >= usd ? v : undefined;
     });
 
-  // ONLY=7 runs step 7 alone.
-  if (process.env.ONLY !== "7") {
+  // ONLY=7 or ONLY=8 runs that step alone.
+  const only = process.env.ONLY;
+  if (only === undefined) {
     // 1. A person lowers it while it spends.
     await start(solo, `You are SOLO-${tag}. Keep working until you're stopped.`);
     let b = await spends("solo", solo, 1);
@@ -613,6 +622,32 @@ async function run(): Promise<void> {
       `after the worker retired, the maker: ${money(m)}, $${m.allotted_usd.toFixed(2)} handed on; $6.00 less its own $${own().toFixed(2)} and the worker's $${w.spent_usd.toFixed(2)}`,
     );
   }
+
+  // 8. Stopped from outside while it spends, then retired: githost counts every request the model
+  // answered, the ones its plugin hadn't reported yet too (githostd settles from the transcript).
+  if (only === undefined || only === "8") {
+    const late = await make("late", 5, {});
+    folders.set("late", join(home, "agents", late));
+    await start(late, `You are LATE-${tag}. Keep working until you're stopped.`);
+    await spends("late", late, 1);
+    const stopped = Date.now();
+    await call("POST", `${at(late)}/stop`, person.token, { why: "Stopped from outside." });
+    // A request on its way when it was stopped may never come back: none is waited on.
+    await until("the late agent to stop", 60, () =>
+      Date.now() - lastAt.late > 3000 && lastAt.late > 0 ? true : undefined,
+    );
+    const heardBack = answered.late;
+    const counted = await until("githost to count what the transcript has", 60, async () => {
+      const v = await budget(late);
+      return Math.abs(v.spent_usd - heardBack * 0.2) < 0.005 ? v : undefined;
+    }).catch(() => budget(late));
+    check(
+      Math.abs(counted.spent_usd - heardBack * 0.2) < 0.005,
+      `stopped from outside ${((Date.now() - stopped) / 1000).toFixed(1)} s ago: githost counted $${counted.spent_usd.toFixed(2)}; the model answered ${heardBack} requests, $${(heardBack * 0.2).toFixed(2)} (${seen.late - heardBack} cut off by the stop)`,
+    );
+    await call("POST", `${at(late)}/retire`, person.token);
+  }
+  if (only !== undefined && only !== "7") return;
 
   // 7. Funded from outside the chain: two of an organization's agents fund a third out of their own
   // budgets, through MCP; one lowers it by part of what it gave; it's retired, and each gets back
