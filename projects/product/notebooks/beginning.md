@@ -81,6 +81,8 @@ Five made-up first messages, each given once to a fresh Opus agent, told only wh
 starting a machine comes on top and isn't measured. Some guesses were the very thing to check: "a starting point for a product you'll add later" (*you named the tools but not what the app is for*),
 and "it records who's paid, but doesn't take the payments" (*you said the trouble is losing track*).
 
+**These agents weren't fresh** (product-head, 2026-12-15, after back-word found the same in its own trial). An agent started from one of our sessions is given that session's goal word for word, and most kinds are given our charter too. Both say to state what you're assuming. So "every guess had a basis" may be our words coming back, and this doesn't show that a lead would do it unprompted. Trial 2 had the same agents. Trial 3's had the goal but not the charter. Only the sixth sentence and the spark trial ran outside.
+
 **What the drawing has to allow for:** 5 to 8 lines, not 3, and basis lines as long as the guess.
 
 **What went wrong:**
