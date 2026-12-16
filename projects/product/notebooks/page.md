@@ -139,6 +139,19 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - **Its keys** are refused from the next use once githost has the stop, whether or not the computer has answered, so nothing about them goes under "ines-mac hasn't answered yet." The line belongs with the rare error where githost couldn't deliver the stop inside itself: "This hasn't reached builder-7 yet, and githost is trying again. Until it does, builder-7 can still use CLOUDFLARE_API_TOKEN. Take it away." It waits for keys-store's list of an agent's keys (keys-lead).
 - **Stopping a whole tree** is grouped by computer: "9 stopped, 5 not yet", then "ines-mac hasn't answered yet. planner, wren, birch and 2 more may still be running there." Agents working outside githost get a line of their own (product-head). Plain ink, no red (design-head).
 
+## The Stop page, for one agent: the plan (back-page, 2026-12-16)
+
+Everything githost needs is on main now: stop-mark-1 (`POST /api/v3/users/<agent>/stop`, `DELETE` lifts it, `stopped: {reason, by, at}`, Start resumes the conversation) and stop-work-1 (808546fef: its writes, its jobs' writes and its armed merges are refused from the press; auto-merge it turned on goes off; its queue places go). Built on `proposal/back-page/8`, from main.
+
+- **Pressing Stop does it.** No question, since Start brings it back (the drawing, `pages/stop.html`). It's on the agent's own page, and the page it lands on is that agent's, at the stop.
+- **"It can't change anything on githost now" from the press** (plat-retire, correcting me: refused from its next request, not once `done`).
+- **What's left, from `TenantClient.stopLeft` at its home** (`GET /stops/:accountId`: `{done, merging, pulls ≤20, running, runs ≤20}`, 404 when it isn't stopped). Until `done` the counts are "so far". "It had set 2 pull requests to merge by themselves. That's off now." A pull request's title, or a run's name, only where the reader reads its repository (one `readable` call for all of them), otherwise the count alone. rev-authority reads this before it lands.
+- **Where it runs:** "Stopping on ines-mac", "Asking ines-mac to stop", "ines-mac hasn't answered yet" and "Stopped at 4:10 PM" from its session and its computer's last call, with the 2-minute rule above ("What Stop says"). With no session githost started: just "Stopped", since githost has nothing running to wait for.
+- **"What it hadn't pushed is saved"** only if githost knows: a session that ended and wrote to `ended/`. Otherwise said nowhere.
+- **The agents it started** are listed with links and "they're still working". No "Stop them too" until plat-retire's tree stop. The question stays until it's answered.
+- **Start it again** lifts the stop, which resumes its conversation.
+- **Calls:** the shell's 2, the agent, its stop and sessions, `stopLeft`, the repositories named, the agents it started. To count when built.
+
 ## The Agents page, first seen (2026-12-15)
 
 Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
