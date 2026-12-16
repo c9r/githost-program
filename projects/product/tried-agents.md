@@ -38,3 +38,12 @@
 - The program has no decision files on `main`, so `record` shows none open or decided. Reading a decision is left for the scratch repository.
 - `log` gives each commit's pusher and on whose behalf, but `provenance.sessions` was `[]` and `chain` was `null` for product-head's commits.
 - `overlaps` on features.md named product-head's branch, correctly.
+
+## Grants and watches (04:20)
+
+- `start_agent` made **githost/pd-tryall-pusher** with contents write, refs `try/pd-tryall/*` and paths `try/pd-tryall/watched/`. This one made its first commit within a minute of starting (the first agent took about 5), and it also said `starting` after it had finished.
+- Its write outside the path was refused: "403 githost/pd-tryall-pusher's agent grant allows writing try/pd-tryall/watched/ only; this changes try/pd-tryall/outside.md". Nothing was written. Its write inside the path landed as 404d12e4.
+- That commit's provenance has `chain_ids` (me, sh-sysdog, the owner), but `chain` is still `null` and `sessions` is `[]`.
+- **My path watch rang.** The plugin's delivery named the range, the path and who pushed. `notifications` didn't list it a minute after the push, though the thread is stamped with the push's time.
+- The PR picked up the new commit, and both reviews show `on_current_head: false`. After the push, `waiting_on` named githost/pd-tryall-rev, who reviewed but was never requested.
+- **Merge queue:** "try/pd-tryall/base has no merge queue". A queue needs branch rules, which need admin, so it waits for the scratch repository.
