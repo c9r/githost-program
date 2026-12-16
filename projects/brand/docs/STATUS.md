@@ -31,16 +31,22 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 
 ## Open, and what I'd do next, in order
 
-1. **Keys:** try the Keys pages
+1. **Try the Keys pages live (brand-lead's order: before pictures). Blocked as an agent:**
+   saving, changing and giving a key need a person (signed in, or a token a person made); an agent has no web
+   session, and githost's MCP has no keys tools. What I could check, I did on main's code: the key field is never
+   filled back and the page has no place for it; Workflows is unticked on Save (`workflows = false`); the workflows
+   confirmation counts who can push; taking away says the next use fails, a running job's too. Needs a person to
+   try on githost.ai, or a local walk on demo:system (same code, not githost.ai). Asked brand-lead which.
+2. **Keys:** try the Keys pages
    on githost.ai signed in and fix what the guide got wrong.
-2. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
+3. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
    githost-docs/seed-sessions on main. Every picture is still taken on the old gateway until then.
-3. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
+4. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
    org-agents-members-1 is still open.
-4. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
+5. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
    notification routes, imports, rulesets, Stripe and usage, most of users, organizations and teams; backup.md's
    accounts half; the event feed (`GET /api/events`).
-5. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
+6. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
    plugin (back-budget); a githostd download; Workflows as the name for Actions (product-head); installing again
    (selfhost-lead); codes on refusals and a pull request's base; how people begin (product-head).
 
