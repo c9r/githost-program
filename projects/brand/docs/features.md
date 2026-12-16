@@ -1,6 +1,6 @@
 # The feature list: the README, the docs and the pictures
 
-*githost-docs, 2026-12-15. Asked for by the owner, through lead. It's behind what's first.*
+*githost-docs, 2026-12-15. Asked for by the owner, through lead. It's behind what's first. Where it stands now is in [STATUS.md](STATUS.md).*
 
 **What was asked.** A concrete, well-organized feature list on the website, and "what you get" in githost's README for a more technical reader, not the architecture. Both link to documentation with screenshots. lead adds that each line should be something a person can do on githost.ai, found by doing it there and not by reading the code. The list and its sections are product-head's, how it reads on the site is brand-lead's, and the README, docs and pictures are mine.
 
