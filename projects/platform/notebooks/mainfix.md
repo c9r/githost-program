@@ -573,3 +573,5 @@ After those: the rest of audit-log.md's "Still to record", then the queue's orde
   under tmp/imports and the open uploads after a served, a refused and an abandoned import.
 - githost/githost#19's five items (the merger-approval chain hint, taken_back on merge, auto-merge on an author's push, a second
   retire, GET of a retired agent) are with platform-lead to place. lead put the R2 goal first.
+- plat-pack confirms that nothing on its branches (150 to 155) writes to R2 for a fetch or a read. The cover pack is an ordinary
+  pack key, and a dropped cover goes to garbage (cover-ops.ts drop(), PacksSql.insertGarbage). The R2 goal holds once `86` lands.
