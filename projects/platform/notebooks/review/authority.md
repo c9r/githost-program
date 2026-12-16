@@ -579,6 +579,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - Subrequests: 16 and 10 are declared and counted.
       - The plugin now stops just under a budget.
       Landing to follow.
+    - **keys-web: the Claude key in "Where agents run"**, on main at `7f59a18847`: passed. It acts on the viewer's seal, and auth decides. A refused key isn't echoed into the field, outcomes go back as codes, and the POST is under checkOrigin. Still open: a person checking in real Safari and Chrome on githost.ai that no save-password offer appears. Headless browsers can't show it.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
