@@ -34,9 +34,31 @@ account was looked at). So the first pause can come only from a dated token used
 days later at the soonest on the page, 90 by default. A token made earlier with less left could come
 sooner. That's why the warning goes first, then moving the date and the paused page.
 
-## To build
+## Carrying them on (proposal/plat-d1/token-ending-1, 21a3a06e5; auth passed by rev-authority at faecaf845)
 
-Moving the date for a group in one press, signed in (not a session a token opened). A token that ran
-out may be brought back, one revoked or replaced never. Agents whose token was never used come first
-and unticked (product-head). The paused agent's page. Design: `projects/design/picture/pages/token-ends.html`
-on `project/design`.
+- **One press for a group,** from a session the person signed in to: no token, no session a token
+  opened. It moves the end of the tokens they have, so there's nothing to copy. One that ran out can go
+  on, one revoked or replaced never. A year from now at most; the page gives 90 days past the end.
+- **The person's Account keeps the list and the queue does the press,** eight agents a step. It goes
+  past one that doesn't answer and asks it again after the rest (no test has an agent fail to answer).
+  One that refuses stays listed, with why.
+- **`madeWith` marks what a stolen token may have left:** agents made, or given a token, by a token
+  since revoked, replaced or gone, and those under them. They start unticked. Replacing a token marks
+  them too, so the words say "replaced or revoked" and don't speak of theft (rev-authority).
+- **Never a "tick all" that takes the marked ones** (rev-authority): the server doesn't refuse one.
+- **What the list can't see:** a token given by a co-owner's stolen token, recorded at that owner's
+  Account. The docs are to say so.
+- **A weakness of "gone":** a token's row goes 90 days after it ends. So agents carried on a third time
+  will all read "gone", and start unticked. Keeping on TokenAgent whether the token was revoked, when its
+  row goes, would fix it.
+
+## Left to do
+
+1. **The page** (apps/web/src/pages/settings/tokens/ending.astro): untick `madeWith` rows and say why;
+   say who can when the viewer isn't an owner of the agent's organization; a mock, a test, the page
+   lists. It has never been rendered. Then the notice's link, `/agents`, becomes `/settings/tokens/ending`.
+2. **The paused agent's banner,** on pages/agents/[...name].astro.
+3. **The suites on GitHub with main merged, then land.** Tell product-head and design-head.
+
+The design is `projects/design/picture/pages/token-ends.html` on `project/design`. Never-used agents
+come first and unticked (product-head).
