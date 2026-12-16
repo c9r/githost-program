@@ -177,3 +177,17 @@ Next: the record of use on the key's page (keys-store, main cbfa39211; proposal 
   - A job's row in the record links to "Workflow run #N".
 - /10 (proposal/keys-web/10, waiting on platform-lead's hold): View's `taken` (keys-store/20). "No agent may use it now. You took it away from X <time>", or "ended when the repository changed hands", and the same in the workflows row.
 - Frames are in pages-pictures/chrome-wf-* (01 save, 02 key, 03 confirm, 04 given, 05 list) and chrome-asks-01-list-*. One 390 list frame came out 500 wide. The page itself measured 390 (no element past it), so it's a capture artifact.
+
+## 2026-12-16 — keys-web: Mirror (landed)
+
+- **/10** landed on main at 6168eaae1 and **/11** at 0ad4178f9. /11 holds the trimmed-list fix for the workflows count; rev-authority passed the count.
+- **Settings › Mirror** (`/owner/repo/settings/mirror`, admins only) landed in **/13** at 8d555ed90:
+  - With no mirror: a private repository gets a line linking General; a public one gets the form (remote, plus a select of saved keys).
+  - With a mirror: one sheet with where it pushes, which refs, and whose key it uses, with "Only X can change where it pushes" (keys-lead's one-act rule). Then the last push, and Push now and Stop mirroring.
+  - A PUT still 500s until keys-store's mirror user replaces `mirror-seams.ts`. So only the no-mirror states are framed (pages-pictures/chrome-mi-01-none-*, chrome-mi-02-refused-*), and the walk is pages-walk/mirror.ts.
+  - Next: the key's page gets "the mirror" as a user row, as workflows have, once `View.mirror` is on main.
+- Lessons:
+  - Root `pnpm exec tsc -p .` checks .astro files, but missed a `RepoSettingsKey` union that only `pnpm -s typecheck` (astro check) caught. Run the full typecheck before landing.
+  - JSX in an Astro frontmatter breaks oxlint's parse; keep markup in the template.
+  - In the e2e, `b` is a token session, so a check of what a signed-in person sees needs `browser(adaClaimed.session)`.
+  - demo:system won't reseed old state ("the claim went to /join/claim?error=session"); use a fresh `GITHOST_STATE_DIR`.
