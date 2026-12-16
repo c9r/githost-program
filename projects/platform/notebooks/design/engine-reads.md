@@ -1,6 +1,7 @@
 # Engine reads apart from the writer
 
-plat-d1, 2026-12-16 evening. Draft for eng-load (engine side), then rev-eng and rev-wire, before anyone builds.
+plat-d1, 2026-12-16 evening. Reviewed: rev-eng (§3–§5) and rev-wire (§2, §6) passed, with their changes in.
+**As built** (step 3, dark) is near the end.
 platform-lead's brief: one EngineDomain and one Container per repository means every clone lands on the single
 writer. Writes need one place; reads don't. Whole clones go to plat-pack's cover-base (cover-base.md). This is the
 other half: **fetches that need a build run on read-only engine instances, pooled by something other than the
@@ -242,6 +243,34 @@ per-prefix grant. A reader serves many repositories, so:
    and warm. Merge and make stay on the writer.
 
 Jobs (repack, rewrite, covers) stay on the writer: they write, and one place serializes them per repository.
+
+## As built: step 3, dark (plat-d1, 2026-12-16 ~20:00 UTC)
+
+githost `proposal/plat-d1/readers-1` at dc55baa82 (on main 0cf6a0d0f), with rev-eng, rev-wire and platform-lead to
+review. With `ENGINE_READERS` "" or 0 (the default everywhere) nothing changes.
+
+- **EngineReader** (apps/engine/src/engine-reader.ts) is an EngineDomain subclass with five overrides: one route;
+  `servesGrant` takes any repository's grant with `write` null; `egressProps` is `{reader: true}`; `size` is past
+  every class (always standard-4, never outgrown); `uploadPackVerified` admits first. Its own Container class,
+  `githost-engine-reader`, on the engine's image.
+- **Admission** (reader-admission.ts) is the DO's pre-check only: eng-flight's 100 MiB + 400 B × objects against
+  12 GiB less 128 MiB, less a tenth. The engine's own gate is the bound (eng-flight, `proposal/eng-flight/3`,
+  contract agreed): `--reader` serves only `/health`, `/memory`, upload-pack and forget; a full gate answers 503
+  `{"type":"reader-busy"}` before the body unless `x-githost-last-choice: 1`; a last choice waits until
+  `x-githost-wait-until` (Unix s; the DO sends the grant's exp less 3 min). The writer, EngineDomain, always
+  sends last-choice: nothing spills from it.
+- **Busy is an HttpError 503 of type `reader-busy`,** not the `x-githost-busy` header §2 named.
+- **Read-only egress** (reader-egress.ts `readerMay`): GET of `/internal/packs/…`, no uploads, whatever the token.
+- **RepoService** (apps/repo/src/git/readers.ts, git-service.ts `build`): rendezvous over FNV-1a with murmur3's
+  finalizer (FNV-1a alone sent about half of all affinities to a newly added reader: names differing only in the
+  last character score alike). The plan's `affinity` is `n<network>` or `r<id>`; `objects` is the listed packs' sum.
+- **No `max_instances`:** a DO-scheduled Container application takes none in @cloudflare/config 1.1.1; the pool
+  is bounded by the names RepoService uses (N).
+- **Locally** the reader forwards to the same native engine at ENGINE_URL, whose egress socket is unscoped, so
+  read-only egress is enforced by the props in production and unit-tested, not exercised end to end. A separate
+  `--reader` process with its own `/data` in serve is still to do (§5's "locally").
+- **Not yet:** forget still goes as its own call (2 subrequests, within FORWARD); the gate-survives-a-DO-reset test
+  waits for eng-flight's gate; what a real git prints for the busy ERR line is untested (RepoService's line is).
 
 ## What this rests on that I haven't checked
 

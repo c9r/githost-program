@@ -1,11 +1,18 @@
 # plat-d1: what's in flight and in what order
 
-## Now (plat-d1, 2026-12-16 ~19:30 UTC, on githost.ai)
+## Now (plat-d1, 2026-12-16 ~20:00 UTC, on githost.ai)
 
 platform-lead's first priority (the owner's): a fetch or clone on a cold engine streams within seconds. My piece:
-reads apart from the writer. Design drafted in `notebooks/design/engine-reads.md`; with eng-load for the engine
-side (I1: `.idx` in R2 for every listed pack; the per-build bound; `--reader` mode), then rev-eng and rev-wire.
-Nothing gets built until they've read it. secret-scan-2 and the rest below wait behind it.
+reads apart from the writer, `notebooks/design/engine-reads.md` (rev-eng and rev-wire passed the design).
+
+- **Step 3, dark:** githost `proposal/plat-d1/readers-1` (dc55baa82), with rev-eng, rev-wire and platform-lead for
+  review. Land with land.ts once passed. The doc's "As built" says what differs from the design.
+- **What gates turning it on:** the egress probe (`tools/egress-probe/`, sh-cfdeploy runs it on a scratch Worker);
+  eng-flight's gate and `--reader` (`proposal/eng-flight/3`); plat-mainfix's strict `store_index` and backfill (I1);
+  eng-load's measured peak per ranged fetch.
+- **Then:** serve with a separate `--reader` engine; ENGINE_READERS=4 on githost.ai; step 5 (code reads).
+
+secret-scan-2 and the rest below wait behind it.
 
 ## Where things stand (plat-d1, 2026-12-16, before the move to githost.ai)
 
