@@ -103,7 +103,7 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - back-status is adding `earlier` to the newest statuses: the last one that assumed something, when the newest doesn't. That replaces reading `of: all`.
 - **`earlier` is used on both pages** (githost `proposal/back-page/3`): a guess the newest status leaves out is shown from the status that made it, with that one's date. Not seen in a browser yet.
 - **A guess someone answered mustn't come back as open** (product-head found that `earlier` would do this). back-word is adding a mark without words to each answered guess, in `latest`, `newest`, `statuses` and inside `earlier`. The pages fetch the words with `about`, so people see only what they may read.
-- **The Agents page spans repositories,** so it asks `about` in the three with the newest answers and no more. Past those it says "ines answered 2 hours ago", the whole phrase the link, or "Answered 2 hours ago" with no link where the reader can't read that repository. The guess stays dotted above its answer until the agent moves on (design-head). I assume more than three at once is rare, since an answered guess leaves when the agent speaks again. Nobody has measured it.
+- **The Agents page spans repositories,** so it asks `about` in the three with the newest answers and no more. Past those it says "ines answered 2 hours ago", the whole phrase the link, or "Answered 2 hours ago" with no link where the reader can't read that repository. The guess loses its dots once answered, since somebody has now checked it (product-head and design-head, replacing "stays dotted"). I assume more than three at once is rare, since an answered guess leaves when the agent speaks again. Nobody has measured it.
 - **An agent that repeats an answered guess** in the same words on the same issue should show both: still assuming it, and when it was answered. Proposed to back-word: the mark carries over where statuses are kept. A reworded one shows as open, since githost can't know it's the same.
 
 ## The New agent form, after the Agents page
@@ -159,6 +159,20 @@ Frames are in [page/](page/): `agents` and `standing`, from back-word's shared s
 - **Coming back.** The form posts to the guess's own page with `back`, this page with `told=scout's login:status.n` and `#told`. A status's mark follows the commit by a moment, so on return the sentence is read from the decision file, one call, and never from the address. "Sent to scout." shows only when the answer is the reader's own, so a made-up address can't say it.
 - **The guess just answered keeps its place** on that one visit, with the next open one under it. Next visit, open guesses come first.
 - **Not covered:** a revoked or retired agent's guess in the merge block still offers the box. back-word's page says nobody will hear it.
+
+## Where I am (back-page, 2026-12-15, evening)
+
+**Landing:** back-word/2 is in (project/product at 90b3e45aa). `proposal/back-page/4` is next, at a9bacf3e6 with 90b3e45aa and back-word/3 inside, then `proposal/back-page/5` (the organization page shows what your own agents there last said; rebase it onto /4). product-head takes /4 once "where the work stands" passes in `tests/web/run.ts`; "a decision's page" passed at 137d055cc.
+
+**Not done on /4 yet:** "where the work stands" failed at 137d055cc because the check itself looked for an answer after guide had said something newer. That is reordered, and the new part for the fullest pull request page has never run. After the restart, run `sh $TMPDIR/demo-again.sh` from `githost-run` behind turn.ts: it also takes /agents/assumption and an answered guess's decision page, which back-word asked for. Nobody has seen these pages in a browser since 4866491e9. The UI gate now takes a session in `$UI_SESSION`, and hasn't run that way. The template check has 5 errors from the ref log's nullable `old` and `new`; 0344ae90d on main should fix them.
+
+**The pull request page's calls.** Its worst case was 22 and is now 20, which is where production stops a page. It takes more than 100 checks, a body naming someone, an issue and another repository, and a sentence just sent. The checks' people are now looked up with everyone else's, and beside a roll-up the older answers say who gave them without their words. I looked for one more call to save and didn't find a cheap one: the last candidate was the sentence just sent, and skipping that read would mean believing the address that says it was sent. So the page has no room. Whoever adds a call has to take one out, and the page check fails if they don't.
+
+**Words:** "Tell scout" stays on the line, open or closed, and the button says "Send" (design-head).
+
+**Next, in product-head's order:** "Delete for good…" in Settings › Repositories (plat-fetch's `RepoClient.purge`, from permission-limits-1 once it's on main; it says the 90 days and the storage where a repository is deleted, and changes docs/api/repositories.md), the New agent form, the Stop page for one agent, the issue's page, then the goal as the heading of your own agents' rows (status.md, "Goals in, status out").
+
+**For the New agent form:** `agents: write` is a real permission on main now. "May start other agents" still stays hidden until a budget has been seen stopping a real agent on githost.ai.
 
 ## First look (2026-12-15)
 

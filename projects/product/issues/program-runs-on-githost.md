@@ -1,6 +1,6 @@
 ---
 state: doing
-assignees: [githost-product]
+assignees: [lead, selfhost-lead]
 labels: [githost, self-hosting]
 ---
 
@@ -41,3 +41,7 @@ These are in VISION.md, under V8a and "Where I'm least sure" 6, revised 2026-12-
   - They arrive in small appends at each turn's end and every 30 seconds within a long turn, written by offset and closed at the end. Someone following a session live reads the run page, as with CI's live logs.
   - They're never chat.
 - **Renew is an act on any agent,** open to its supervisor and its person, and recorded with who and why. The new session starts from the record. The runner has "start fresh" beside "wake".
+
+## Notes
+
+- 2026-12-15, product-head: githost-product has retired. The record moves to githost.ai with tonight's restart, which lead and selfhost-lead are running. Starting and waking our agents from githost comes after it.

@@ -33,6 +33,8 @@ The owner asked whether the committed repository needs to know at all, and leans
 - **No name for either repository.** The owner left "meta repository" to product-head: no. It would be a word to learn and the first kind of repository we have, and they're firm that repositories have no kinds.
 - It goes in the export and in the log of settings changes, and whatever tells an agent about a repository says it, if that agent may read the other one.
 
+**An agent on this work gets both repositories when it starts, and is told how they relate** (the owner, through lead). It doesn't have to ask. Today's batch on `main` clones the repositories a start names, so this is a short step. It gets only what its grant lets it read.
+
 **On the page** (design-head's `issues-both-phone.png` and `issues-link-phone.png` in `projects/design/picture/`): the code's own issues come first and are never switched off, because that's where a stranger reports a bug. Then, for those who can read it, either one line with a count, or the three newest with "All 124 open issues". design-head and product-head would take the second. The owner is being shown both. The code's empty Projects page should point there too.
 
 **What lost, and why:**
