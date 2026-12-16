@@ -47,8 +47,7 @@ repository: the commit was gone 14.5 s after removal.
 behind 13,453 queued `ci/dispatch` messages. Reclaim asked for by a person now runs in the foreground until
 it settles (`askReclaim`, the `reclaim-asked` mark). The flood itself was sh-sysdog's fix (on main).
 
-**It settled without looking (fix: proposal asked-scan, passed by rev-authority, landing when repo's suite is
-green).** sh-sysdog's full-size run still served the commit after 10 minutes. An older scan had left a pack
+**It settled without looking (fixed on main, 4991d7bab).** sh-sysdog's full-size run still served the commit after 10 minutes. An older scan had left a pack
 waiting; the removal's reclaim rewrote that one, found nothing else in numbers older than the removal, and
 settled, a day before the next scan. My test hadn't started from a waiting pack, which is the usual state
 of a busy repository.
