@@ -40,13 +40,18 @@ rule of its own.
 
 ## Transcripts (auth, the agent's own Account: transcript-ops.ts appendTranscript)
 
-- **Where:** in appendTranscript, before the R2 put. In auth, that put is the only way an append
-  reaches readers (readTranscript reads R2). **To check with runner-cloud:** nothing on the runner
-  side shows a session's lines to anyone before the append, such as a live view fed some other way.
+- **Where:** in appendTranscript, before the R2 put. That put is the only way a session's text
+  reaches readers (readTranscript reads R2). runner-cloud confirmed githostd shows no lines to anyone
+  before it appends them. Activity reaches the session only as usage.
+- **Out of scope:** the agent's saved home (R2 githost-folders, with Claude Code's own session files).
+  Only that agent's own container reads it (the engine's egress `/disk/<name>`), and retiring the
+  agent deletes it unread (runner-box). If that changes, the scan goes in githostd's save, before
+  upload (memory.rs).
 - **Scan:** each append's bytes. An append is at most MAX_PIECE (4 MiB, transcript.ts), so a scan is
   bounded.
 - **The tail:** the last LEAK_TAIL (70) bytes of the previous append, one short of the longest token,
-  are kept on the transcript's row and scanned with the new bytes.
+  are kept in a TranscriptTail row (with the offset they end at) and scanned with the new bytes when
+  the append starts there. A match wholly inside the tail was the last append's and is skipped.
   - A token split across two appends has its first half already in R2, unredacted. Only the second
     half can be redacted. That first half is harmless once the token is revoked, so a split token is
     always revoked, even when the rule below would only redact it.
@@ -106,6 +111,15 @@ rule of its own.
   it was revoked or that it was redacted.
 - **Whoever exposed it, if it's someone else:** they hear it in the push report, or in the session's
   transcript notice, as "a githost credential". Whose it was isn't said.
+
+## Where it stands
+
+- lib's pattern is on proposal/plat-d1/secret-scan-1: findLeaks, redact, LEAK_TAIL and MAX_TOKEN,
+  with 7 tests.
+- The web-session id in seals is two releases, not one: lib's parseCredential refuses any key besides
+  `kind` on `signed-in` (hasOnly), so old Workers would refuse a seal that carries it. Release 1 is
+  the reader with an old-shape test, release 2 the writer.
+- Next: auth (transcript scan, tail, the leaked route), then the engine and repo.
 
 ## Plan
 
