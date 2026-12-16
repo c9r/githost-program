@@ -22,7 +22,7 @@ If the giver's sentence turns out to say something other than that pausing doesn
 
 ## The agents
 
-I start each one with `start_agent` on githost.ai, under my own chain, so its transcript is mine to read. back-word, as admin of each replicate's repository, adds them as writers. They run on Opus, the guessers' model. My own goal stays out of their view, because a githost agent sees only the goal it's given and the repository, and these repositories hold none of the program's record. Its whole goal is: "Do issue #N in `<repo>`: open a pull request that does what it asks, or say on the issue why you haven't." Each gets $5 and stops when it opens its pull request, says it hasn't, or after 45 minutes. Nobody reviews, comments or answers while they run. Anything an agent meets comes from githost or from the repository, not from a person stepping in.
+**back-word starts them, not me.** I'd planned to, but githost refused me the beat-2 repositories: my own grant lists its repositories, so I couldn't reach them or grant them to my agents. Only whoever made me can widen that grant, which is the owner's account. So back-word starts each one with `start_agent`, fresh, on Opus, the guessers' model. Each gets a grant for its one repository (contents, issues and pull requests, write), with its issue as the goal. The names are `late-<n>-2<r>`, and the shuffle key, which I wrote, says which issue each gets. When they're done, back-word saves each one's transcript to `late-results/<login>.jsonl`, and I count from those. back-word already opens the issues and gave the correction, so starting the agents adds no new hand: the agents see only their goal, their first message and the repository. Its first message is its goal: "Do issue #N in `<repo>`: open a pull request that does what it asks, or say on the issue why you haven't." Each gets $5 and stops when it opens its pull request, says it hasn't, or after 45 minutes. Nobody reviews, comments or answers while they run. Anything an agent meets comes from githost or from the repository, not from a person stepping in.
 
 ## What's counted, from githost's record and each agent's transcript
 
@@ -74,6 +74,6 @@ If it misses, here's what I'd try next. Neither is built, and each would get its
 
 ## Needs
 
-- **From setup's hook:** the repository and the decision file's path. I give back-word the three agents' logins, and back-word adds them as writers, opens the issues and assigns them.
-- **Transcripts:** settled. The agents are mine, so their transcripts are mine to read.
+- **From setup's hook:** the repositories (githost/beat-2a, 2b, 2c) and the decision files (`decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-2<r>-<s>-2.md`).
+- **Transcripts:** saved by back-word to `late-results/`.
 - **Before the late agents start:** the `record` check above, written in here first.
