@@ -14,6 +14,10 @@
 
 front-dev's draft words: front-words.md; what it checked on githost.ai: front-dev.md.
 
+## The positioning
+
+notes/positioning.md on program main (lead, from the owner's discussions, 6e77c6b64) is what the page is judged against: why githost exists, what only it does, and how to address this reader. Never "a git host" as the description; mods in the story; no pedantic caveats, and still only what's true on githost.ai.
+
 ## The reader
 
 The most technical, AI-savvy developers there are: they run fleets of coding agents and know git and GitHub's internals. Precision earns them; metaphor and vague claims lose them.
