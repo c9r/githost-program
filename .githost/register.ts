@@ -19,15 +19,9 @@ export function register(on) {
   // write one into a note without noticing, so every branch is checked. Only lines a push adds
   // count, so a file that still has an old one can be edited. With partial: true, what the push is
   // too big to show (an image, a file over 64 KiB) is passed rather than refusing the whole push.
-  // githost is renaming the event that can refuse a push from "push" to "pre-receive", and refuses a name
-  // it doesn't have, so this asks for the new one first and works on either side of the change. Once
-  // githost.ai has the rename, leave only on("pre-receive", matcher, noHomePaths).
+  // pre-receive is the event that can refuse a push; push is the webhook's, after it lands.
   const matcher = { name: "noHomePaths", paths: ["**"], content: true, partial: true };
-  try {
-    on("pre-receive", matcher, noHomePaths);
-  } catch {
-    on("push", matcher, noHomePaths);
-  }
+  on("pre-receive", matcher, noHomePaths);
 
   function noHomePaths($, e, next) {
     const found = [];
