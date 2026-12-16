@@ -9,15 +9,20 @@
 // - Checked: the types of every package the change touches, and of the packages that depend on them
 //   (pnpm's `...[origin/main]`), web's .astro pages included; the root's types; the parity record; the
 //   changed files' format; when crates/ changed, `cargo clippy --workspace --all-targets -D warnings`; and the whole
-//   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s).
+//   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s); when apps/repo is
+//   reached, its alarm budgets and its export's table classification (test/alarms.test.ts and
+//   test/export.test.ts, one vitest run, ~10 s).
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
 //   takes what fails to whoever landed it: the machine can't carry a full run for every landing.
-// - Pushed without force. When main moved meanwhile, main is merged in again and the parity record, the
-//   lint and every type check are run again before the next try (two changes that pass alone can fail
-//   together, and a broken main stops everyone's landing). Tests aren't rerun: the suites on main's tip
-//   catch what only they can.
+// - Landings take turns. Once the checks pass, this waits for githost.ai's landing lock (the ref
+//   refs/land/lock, created only where it doesn't exist), so main holds still while it lands. Waiters take turns
+//   in the order they came (refs/land/queue/), each renewing its place while it waits. Then main
+//   is merged in again, the parity record, the lint and every type check run again when that brought
+//   anything (two changes that pass alone can fail together, and a broken main stops everyone's
+//   landing), it's pushed without force, and the lock is let go. A lock older than 30 minutes is
+//   taken as abandoned. Tests aren't rerun: the suites on main's tip catch what only they can.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
@@ -42,6 +47,11 @@ function git(...args: string[]): { ok: boolean; out: string } {
   return { ok: r.status === 0, out: (r.stdout + r.stderr).trim() };
 }
 
+/** The landing lock: whoever's commit is at this ref is landing, and nobody else pushes main through land.ts. */
+const LOCK = "refs/land/lock";
+const STALE_S = 30 * 60;
+let held: string | undefined;
+
 function must(...args: string[]): string {
   const r = git(...args);
   if (!r.ok) stop(`git ${args[0] ?? ""} failed:\n${r.out}`);
@@ -49,6 +59,7 @@ function must(...args: string[]): string {
 }
 
 function stop(why: string): never {
+  release();
   console.error(`land: not landed. ${why}`);
   process.exit(1);
 }
@@ -71,6 +82,90 @@ function stop(why: string): never {
     );
   }
 }
+
+/** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
+/** Where this lander waits its turn, while it waits (refs/land/queue/<ms since epoch>-<login>). */
+let queued: string | undefined;
+/** A waiter whose place hasn't been renewed this long has gone (killed, out of budget): skipped and cleared. */
+const QUEUE_STALE_S = 3 * 60;
+
+function release(): void {
+  if (queued !== undefined) git("push", "-q", "origin", "--delete", queued);
+  queued = undefined;
+  if (held === undefined) return;
+  git("push", "-q", `--force-with-lease=${LOCK}:${held}`, "origin", "--delete", LOCK);
+  held = undefined;
+}
+
+/** The queue's live places, oldest first, clearing those whose waiter has gone. */
+function queue(): string[] {
+  const listed = git("ls-remote", "origin", "refs/land/queue/*");
+  if (!listed.ok || listed.out === "") return [];
+  const places = listed.out.split("\n").map((l) => l.split(/\s+/)[1] ?? "").filter((r) => r !== "").sort();
+  git("fetch", "-q", "origin", ...places.map((r) => `+${r}:${r}`));
+  return places.filter((r) => {
+    const at = Number(git("log", "-1", "--format=%ct", r).out);
+    if (r === queued || !Number.isFinite(at) || Date.now() / 1000 - at <= QUEUE_STALE_S) return true;
+    git("push", "-q", "origin", "--delete", r);
+    return false;
+  });
+}
+
+/**
+ * Wait for the lock and take it, in turn. Each waiter holds a place in refs/land/queue/, named by when
+ * it arrived and renewed while it waits, and tries the lock only when its place is first. Before
+ * (2026-12-16), whoever polled at the right moment won, and a waiter could starve for an hour while
+ * main was busy (design-head). Each try makes a commit of its own, so two landers never push the same value.
+ */
+function acquire(): void {
+  const who = must("config", "user.name");
+  queued = `refs/land/queue/${String(Date.now()).padStart(15, "0")}-${who.replace(/[^A-Za-z0-9._-]/g, "-")}`;
+  let waited = "";
+  let renewed = 0;
+  for (;;) {
+    // Renew this place each minute: its commit's time is how the others know this waiter is still here.
+    if (Date.now() - renewed > 60_000) {
+      const place = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land queue: ${who}`);
+      must("push", "-q", "--force", "origin", `${place}:${queued}`);
+      renewed = Date.now();
+    }
+    const ahead = queue().filter((r) => r < (queued ?? ""));
+    if (ahead.length === 0) {
+      const mine = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land lock: ${who}`);
+      if (git("push", "-q", `--force-with-lease=${LOCK}:`, "origin", `${mine}:${LOCK}`).ok) {
+        held = mine;
+        git("push", "-q", "origin", "--delete", queued);
+        queued = undefined;
+        return;
+      }
+      const line = git("ls-remote", "origin", LOCK);
+      const theirs = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
+      if (theirs === "") continue;
+      if (git("fetch", "-q", "origin", LOCK).ok) {
+        const at = Number(git("log", "-1", "--format=%ct", "FETCH_HEAD").out);
+        const by = git("log", "-1", "--format=%s", "FETCH_HEAD").out.replace(/^land lock: /, "");
+        if (Number.isFinite(at) && Date.now() / 1000 - at > STALE_S) {
+          console.log(`land: ${by}'s lock is over ${String(STALE_S / 60)} minutes old; taking it as abandoned.`);
+          git("push", "-q", `--force-with-lease=${LOCK}:${theirs}`, "origin", "--delete", LOCK);
+          continue;
+        }
+        const now = `land: next in line; waiting for ${by} to finish.`;
+        if (now !== waited) console.log(now);
+        waited = now;
+      }
+    } else {
+      const now = `land: ${String(ahead.length)} ahead in line.`;
+      if (now !== waited) console.log(now);
+      waited = now;
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15_000);
+  }
+}
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, () => {
+    release();
+    process.exit(130);
+  });
 
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
@@ -139,6 +234,11 @@ const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HE
 // `reach` never includes it: run it whenever web is reached.
 const reached = spawnSync("pnpm", ["-s", ...reach, "ls", "--depth", "-1", "--parseable"], { encoding: "utf8" });
 const pages = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/web"));
+// A Domain's alarm budget is checked by one quick test: a message type costing more than its budget is
+// never run, and nothing else catches that before production (main carried 21 against 17, 2026-12-16).
+// export.test.ts beside it: a table that's neither exported nor left out makes every export answer 500,
+// and a fixture's missing table fails a hundred tests (main carried the mirror's, 2026-12-16).
+const repo = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/repo"));
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
@@ -150,6 +250,10 @@ const fast = (): boolean[] => [
   rootTypes(),
   check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
   !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  !repo ||
+    check("repo-budgets-export", "pnpm", [
+      "-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts",
+    ]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
   // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
   !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
@@ -168,6 +272,7 @@ const slow = !all ? [] : [
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
 
+if (!dryRun) acquire();
 for (let i = 0; i < TRIES; i++) {
   must("fetch", "-q", "origin", "main");
   if (!git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) {
@@ -180,9 +285,18 @@ for (let i = 0; i < TRIES; i++) {
     console.log(`could land ${sha}`);
     process.exit(0);
   }
-  if (git("push", "-q", "origin", "HEAD:main").ok) {
+  const before = must("rev-parse", "origin/main");
+  const pushed = git("push", "-q", "origin", "HEAD:main");
+  if (pushed.ok) {
+    release();
     console.log(`landed ${sha}`);
     process.exit(0);
   }
+  // Only a race is worth another try. A refusal while main stood still (a hook such as .githost/register.ts,
+  // a grant, a rule) says why in git's words, and trying again can't change it (hooks-flows, 2026-12-16).
+  must("fetch", "-q", "origin", "main");
+  const moved = git("log", "--format=  %h %an %s", `${before}..origin/main`).out;
+  if (moved === "") stop(`githost.ai refused the push:\n${pushed.out}`);
+  console.log(`main moved meanwhile, though this held the lock (try ${String(i + 1)} of ${String(TRIES)}):\n${moved}`);
 }
-stop(`Main kept moving through ${String(TRIES)} tries; run it again.`);
+stop(`Main kept moving through ${String(TRIES)} tries, though this held the lock; who moved it is printed above.`);
