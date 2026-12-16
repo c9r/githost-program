@@ -36,6 +36,12 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   restore takes over 60 s before launch lose their first turn and fall asleep (rr-start1: clone 243 s; reader: clone
   255 s, then a lean clone's objects back in 248 s on wake). runner-hosted's launch-clock fixes it, and githost.ai's
   next deploy waits for it too.
+- **break-it run 1** (sh-sysdog, try, 40 agents for 20 min, notebooks/break-it.md): held a 62 MB push, 4,000 refs made and
+  deleted, a deploy mid-load and 694 clean non-fast-forward races. Faults: rate limits binding mid-conversation
+  (plat-fetch), 27 fetches failing at once ~4 min after a deploy (engine swapped under packs; plat-pack, sh-cfdeploy),
+  pushes cut off mid-pack (plat-git), fetch p95 27 s, and the engine OOM-killed (plat-pack). Run 2 after the rate limits.
+- **Next githost.ai deploy candidate: main c02b81343** (platform-lead): 145, the mirror export fix, reads by id, the
+  clone cover, remove-this-commit; needs a new engine image first. sh-cfdeploy runs the suites on it.
 - **Main's lint broke** on tests/backup/client.test.ts from backup-stall (fixed, plat-retire): sh-sysdog ran a stale
   land.ts from a program clone. Program main's copy is stale too; land from project/platform's until lead merges it.
 - **try.githost.ai** runs main c71fd5f9f (09:42:08–09:44:57 UTC 2026-12-16, deployed inside sh-sysdog's 40-agent
