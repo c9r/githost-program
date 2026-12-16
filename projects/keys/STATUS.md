@@ -29,8 +29,11 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
   anywhere but run.githost.ai is rev-authority's to pass.
 - **Keeping a key** (keys-store): on main up to /7 (754ef1406): stopped and ended agents refused, the token rule, who made each
   token, the known services, the engine's list, up to 32 uses a call, shared questions with a 5-second limit, the record of
-  every change, and one agent's keys across repositories. /8 is on main too (b63cbf832): one list of refused names, `GH_TOKEN`, plainer words. /9, an agent's keys across
-  repositories for its container (first 8 repositories, 32 keys), is with rev-authority; then /10, keys for CI jobs.
+  every change, and one agent's keys across repositories. /8 is on main too (b63cbf832): one list of refused names, `GH_TOKEN`, plainer words. /9 too (20bf08e6f): an agent's keys
+  across repositories for its container (first 8 repositories, 32 keys). Next: /10, keys for CI jobs.
+- **For agents, everything is on main.** What's left to see it work: a githost.ai deploy from 20bf08e6f or later with
+  containers on and the two key values, then one real key (asked of lead; a GitHub token for a throwaway repository costs
+  nothing), then keys-door's run with it.
 - **An attacker got a key back through keys-door's swap** in its test setup (2026-12-15): an answer still compressed was
   searched as it was, so the key inside wasn't seen. That and two more ways I found are closed, and downloads arrive
   untouched, checked by hash on Cloudflare. At 6468b9b0 the door asks for `identity` and sets
