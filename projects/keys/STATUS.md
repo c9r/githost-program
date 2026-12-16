@@ -22,8 +22,9 @@ away.
   asks someone busy with something else to think of it). Workflow secrets, which go along today, follow the same choice.
   When a retired agent's repositories go back to its owner, the keys go along and the uses end. That's the only transfer
   on main today, so this has to be built before people can transfer a repository, not before keys are switched on.
-- **Asked product-head:** whether a use should outlive the person who gave it leaving the repository. It does as built, and
-  I recommend keeping that.
+- **When someone who gave a key leaves the repository, the agent keeps the use** and the page still says who gave it
+  (product-head, 2026-12-15). The key may be to that person's own account, so the page for removing someone should list
+  the keys they saved and the uses they gave. Nothing ends by itself. Not started; keys-web's after the first three pages.
 - **The pages** (keys-web, started 2026-12-15): the list, saving one and a key's own page first, from design-head's
   drawings (`projects/design/picture/pages/` on project/design). Until one agent on githost has used a saved key on a real
   service, nothing links to them and their address answers 404, so nobody pastes in a key that does nothing.
