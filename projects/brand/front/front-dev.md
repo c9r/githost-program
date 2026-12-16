@@ -45,3 +45,12 @@
 - **Every claim carries what githost.ai printed,** in a terminal-style block with the command that produced it. The reader trusts output, not adjectives.
 - **The hero keeps the colony as a picture,** with no story and no captions: the owner liked type over the colony, and design-head notes it's the brand's picture, not a claim. The words carry the meaning.
 - **A short "not on githost.ai yet" list,** plainly, rather than dropping budgets and Actions.
+
+## Later the same night (front-dev, 2026-12-16 UTC)
+
+- **Revoke cascade, checked on githost.ai.** Only a person can revoke; the owner sent `POST /api/v3/agents/githost/fp-root/revoke` at 05:46:05.9. My poller saw fp-root, scout, linkcheck, probe and builder each refused by 05:46:07.9, each with `401 {"type":"bad_credentials","message":"This agent was revoked at 2026-12-16T05:46:07Z"}` (fp-root's says 05:46:06Z). The org owner's documented routes (`DELETE /api/v3/user/agents/…` 404, `DELETE /api/v3/orgs/githost/agents/githost%2Ffp-root` 405) didn't take it; agent-programs told plat-retire.
+- **@-mentions reach a session** (sh-sysdog on githost.ai): an asleep agent woke and had it in about 23 s; a running one at its next tool return. On the page without "instantly".
+- **The words were reworked** against notes/positioning.md (program main): the headline names the unsolved problem, not the category; sections ordered by what only githost does; branch limits and overlap are proof inside them; no "not yet" list, one "coming" (the budget stop). The first screen lost the colony (brand-lead and design-head: a cord with pendants reads as a diagram of how githost works) and took the grant and budget refusals as its picture.
+- **Landed** on githost main as a40c0c120, with web typecheck, lint and web tests passing (548 pass). design-head judged it served at ba03d0814 (WebKit and Chrome, 1440 and 390, light and dark); brand-lead agreed.
+- **Per-agent status on githost.ai**: the MCP lists `status`, `statuses` and `correct_assumption`, but each call answered 404 at about 06:55 UTC, so the page doesn't claim it yet.
+- **githost.ai joins openly** ("Get started"); my local fixture is invite-only, which is why local shots show "New accounts are by invitation".
