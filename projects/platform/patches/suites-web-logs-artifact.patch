@@ -1,0 +1,34 @@
+From c472e85e8c77d9f254aeeff4ef6e632a3ed69b78 Mon Sep 17 00:00:00 2001
+From: githost/platform-lead
+ <1099511629853+githost.platform-lead@noreply.githost.ai>
+Date: Wed, 16 Dec 2026 09:06:00 +0000
+Subject: [PATCH] suites: a failed run uploads test:web's kept serve logs
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .github/workflows/suites.yml | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/.github/workflows/suites.yml b/.github/workflows/suites.yml
+index 2d06c83fa..6d877cdbb 100644
+--- a/.github/workflows/suites.yml
++++ b/.github/workflows/suites.yml
+@@ -74,3 +74,15 @@ jobs:
+         run: pnpm build
+       - name: Run
+         run: bash -eo pipefail -c "$COMMAND"
++      # A failed test:web keeps its serve log in .web-logs/ (tests/web/run.ts): the engine's own line on an
++      # intermittent failure, which the job's log shows only in part. Named by the matrix entry's index,
++      # since every entry's artifact needs its own name.
++      - name: Serve logs
++        if: failure()
++        uses: actions/upload-artifact@v7
++        with:
++          name: web-logs-${{ strategy.job-index }}
++          path: .web-logs/
++          include-hidden-files: true
++          if-no-files-found: ignore
++          retention-days: 14
+-- 
+2.47.3
+
