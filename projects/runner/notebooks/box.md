@@ -114,7 +114,11 @@ its pack kept, and a clone of somewhere else is kept whole. What I learned build
 - Saving costs a `write-tree` and a `rev-list` (0.3 s on githost).
 - Not yet seen in a real container: waits on sh-cfdeploy's next deploy of main to githost.ai, then an rb-* agent
   sleeps and wakes with an unpushed commit.
-- Open: an agent whose clone can't be woken isn't told so itself, only the runner's record is.
+- 61ed8727e put objects back only at a start or resume (`clone_repos`), and missed a wake into a new container,
+  the commonest case. 1a95ad3de does it at the wake too, and tells the agent about a clone still waiting: a
+  paragraph with the start or wake naming the clone, why, and where its pack is, and how to reach those objects
+  meanwhile (index-pack into a fresh clone). That call site has no test: githostd's e2e runs without a container's
+  memory. The githost.ai trial below covers it.
 
 ### The plan as written before building it
 
