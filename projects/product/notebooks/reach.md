@@ -124,3 +124,21 @@ Answered to product-head in a message; the short of it:
   2. Whether an agent maker's plugin delivers the `Session`/`state_change` line is unverified.
 - To polish later: "stopped by whom" in the why. The why reads "Not running" when there is no moment;
   it could say "Never started".
+
+## The stream under the box (prod-reach, 2026-12-16, landed at 3e96afe8e)
+
+- **Split, agreed with product-head, design-head and stream-ux:**
+  - prod-reach owns what the box does: send, who reads it, heard.
+  - githost/stream-ux (#384) owns how the agent page reads.
+  - back-page's Talk (proposal/back-page/9) is folded in and to be deleted.
+- **The read:** `AgentProfile.stream` (lib/account/profile.ts).
+  - One `Tenant.agentTimeline` call on the overview, beside the activity: message, status and session kinds, 24 entries read.
+  - It keeps the newest 8 of these: notes steering it, what it said to a person, statuses not removed, and session moments.
+  - Their senders are named in the page's one names call. Status issues go into its repoNames and readable calls.
+  - The agent page measures 18 of 18 in test:web; web's hard stop is 20. Nothing more fits on the overview.
+- **The box:** two rows until focused or holding text.
+- **Ceilings:** /agents/stopped and /notifications/new got theirs at 131bc71d1 (platform-lead found budget.test failing).
+- **Not verified:**
+  - That a just-sent note shows on the redirect. The Inbox records it through its outbox queue, scheduled at once.
+  - test:web has 4 failures on project-board and issue-file pages (301s). My changes don't touch those pages; not checked on bare main.
+- **Next for #379:** after the deploy, walk the owner's path live on githost.ai.
