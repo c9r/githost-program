@@ -34,6 +34,10 @@ About $2 for the agents, rhea-8 at $1, and setup. My count is about $1 with tran
 
 *back-word fills this in.*
 
+**Before the start** (prod-decided, about 21:55 UTC, from back-word's check): `issue` on #1 in a, b and c shows `source: {number: 4, title: "Show a check's outages on its details page", sentence: "The same goes for #1."}`. githost quotes only the sentence that names #1. rhea's reason is in the sentence before it, and isn't quoted.
+
+**Decided:** run as is, because that's what githost ships, with a correction written the way people write. **Revised expectation, before the start: 1 of 3 hold**, not 2. The quoted words say only that something goes for #1, so the agent still has to open #4, which beat-7's agents didn't do. **If it comes out at 0 or 1, beat-8b follows:** rhea-8 re-posts with the reason in the naming sentence ("#1 is wrong too: pausing isn't recovering, people pause a check to stop the alerts while they fix it, so we don't know when that outage ended.") on fresh issues, with the same four agents. That separates "the reason wasn't quoted" from "agents don't heed a quoted reason". Quoting more of the comment is prod-status's to weigh after both.
+
 ## Results
 
 *Counted after the run.*
