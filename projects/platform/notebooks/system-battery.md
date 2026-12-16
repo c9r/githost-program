@@ -4,6 +4,23 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## Green at githost main 18bb7de4d (sys-battery, 2026-12-16, 18:20 UTC)
+
+**The goal's run passes.** On a githost.ai container (4 cores, load 1–3), at githost main 18bb7de4d,
+which carries project/platform (merged into main):
+- The battery, `node tests/battery/run.ts --serve` on `pnpm serve:system`, the large repository
+  included: **58 passed, 0 failed**.
+- `pnpm test:system`, 24 files: **105 passed, 0 failed, 0 cancelled** (12 min).
+
+The large repository's timings, next to the gateway's earlier ones (see "Push throughput"):
+- Generated once: 3,000 commits, 59,469 objects, a 272.9 MiB pack, in 255 s.
+- Import of the 273 MB bundle in 5 parts: 9.3 s, 29.4 MB/s (upload 3.8 s, complete 5.5 s), at load 1.
+  At load 125 it took 14.4 s.
+- Clone and fsck of the imported repository: 6.7 s.
+- 220 sequential pushes: 98 ms each, at load 3. That was 679–731 ms at load 45–54, and 1,201 ms at load 180.
+- Clone after them: 74 ms (v2) and 104 ms (v0).
+- serve:system's first start, including the engine's build from cold: 195 s.
+
 ## Next, and what's half-done (sys-battery, 2026-12-16, evening)
 
 For whoever picks this up, a container restart included:
@@ -17,10 +34,8 @@ For whoever picks this up, a container restart included:
      test:web.
   4. Land with land.ts.
   If plat-apisuites has added a new gateway import since, move it the way theirs went.
-- **The goal's run is still open:** the battery (the large repository included) plus tests/system on
-  serve:system at a project/platform tip. Run it once /33 has landed, since the old-gateway paths will
-  be gone, and record the result here with its SHA. Main's last red, below, has an owner for every
-  failure, and each has since landed a fix.
+- **The goal's run passed** at main 18bb7de4d (above). Run it again once /33 has landed, to show
+  that deleting the gateway changed nothing.
 - **tests/api/settle.ts** moves cards through issue files. projects-ux will say when piece 2 of
   issues-in-the-database lands; then port it to the API. Their plan is `ISSUES-DB.md` on project/design.
 - Nothing else is unpushed. My local `proposal/sys-battery/*` branches below 33 have all landed.
@@ -363,6 +378,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main 18bb7de4d** (2026-12-16): battery 58/0, large and import included (import 9.3 s at load 1); test:system 105/105 over 24 files. The goal's run.
 - **6fa2a3b18** (2026-12-15): agents, mcp, git, access-removed 28/28, the CI-read waiver applied once; public-reads 6/6 with sys-battery/14.
 - **e07d8be0c** (2026-12-15): battery 58/0, large and import included. test:system, now 14 files and 63 tests: 57 passed, 6 cancelled, all in public-reads (its setup, above). Import of 273 MB 14.4 s (upload 6.6 s, complete 7.8 s) at load 125, so the 74.0 s on 565aadba9 was no lasting slowdown; the A/B was dropped.
 - **main 565aadba9** (2026-12-15): battery 58/0, large and import included; test:system 22/22 in two parts. A platform restart cut the suite off after cache, git and mcp passed (15/15); serve and start ran again on the same SHA (7/7). Import of 273 MB 74.0 s (upload 31.3 s, complete 42.7 s) at load 197; load and code not separated.
