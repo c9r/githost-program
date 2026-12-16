@@ -44,7 +44,12 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 4. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
    notification routes, imports, rulesets, Stripe and usage, most of users, organizations and teams; backup.md's
    accounts half; the event feed (`GET /api/events`).
-5. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
+5. **Issues move from files to the database** (product-head, via githost-docs, 2026-12-16; reasons in
+   projects/product/notebooks/issues-as-files.md on project/product). As each projects-ux piece lands on main:
+   docs/program/issues.md and docs/api/issues.md lose "Numbers for issue files" and "Comments on an issue file",
+   and docs/using/notifications.md's "Wait for one thing" and MCP `watch` text stop covering an issue file. Until
+   then the file paths work, so the docs keep them.
+6. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
    plugin (back-budget); a githostd download; Workflows as the name for Actions (product-head); installing again
    (selfhost-lead); codes on refusals and a pull request's base; how people begin (product-head).
 
