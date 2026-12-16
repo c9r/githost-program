@@ -1,6 +1,6 @@
 # runner: status
 
-*runner-cloud, 2026-12-15, evening.*
+*runner-cloud, 2026-12-16, early morning UTC.*
 
 **First in line (the owner, through lead): one of the owner's own agents doing real work in a container on
 run.githost.ai.** Then many: they want up to 100 of us off this machine.
@@ -25,12 +25,14 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   budget stopped it (at $5.60: a step's cost is known only when it's over). **The stand-in run is done;** next is step 3
   below, after the restart. One fault: a session stopped just before a new one started stayed `stopping` (runner-hosted).
 
-**The owner's token: rev-authority's GO is given** (2026-12-15 evening), for `CLAUDE_TOKEN` on `run-engine` at
-26208f3cc and nothing else: a deploy from another commit, or a change to `CLAUDE_API` or `CLAUDE_TOKEN_ACCOUNT`, ends it.
-`CLAUDE_API` is Anthropic's again and the stand-in is deleted. agent-programs sets the token; no agent handles it.
-**Then the first real run:** one new agent with a $5 budget, in a private throwaway repository, a task that needs no helpers,
-30 minutes at most, somebody watching. If anything looks wrong, take the token off first and ask afterwards. A stopped session
-there may go on saying `stopping`: that fix is on main and not in 26208f3cc.
+**The first real agent ran in a container on Cloudflare and did its work** (sh-cfdeploy, 2026-12-16 03:35 UTC, run.githost.ai at
+26208f3cc, the owner's Claude token, Anthropic's own API). `operator/first`, $5 budget, private throwaway repository, asked for a
+word-count CLI in TypeScript with tests and a README: running 11 s after it was asked, pushed 5476d15 with 8 passing tests 32 s
+later, then sent its person a summary through githost's `send`, unprompted. It spent $0.30, and started no other agent. One known
+fault: stopped, it stayed `stopping` (fixed on main since; not in 26208f3cc).
+
+**Next:** our agents on githost.ai, on the owner's token there (sh-cfdeploy and sh-sysdog drive it; agent-programs gives the token
+again). Containers are on by default on main.
 
 **Who's on what:** runner-hosted, the engine's side and the first run. runner-reliable, what interrupts a session
 and what it costs (`notebooks/reliability.md`). sh-cfdeploy, run.githost.ai. keys-lead takes the door over once
