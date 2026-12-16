@@ -218,3 +218,8 @@ Not counted yet:
 
 Whether workerd calls the transformer's `cancel` on a hang-up hasn't been checked. If it doesn't,
 the `pipeTo` catch settles the count instead.
+
+**Queued (platform-lead, after the recheck and the faults it turns up):** a non-streamed answer
+over 8 MiB still counts nothing. Fix it by scanning the passing bytes for the top-level `model` and
+`usage` with bounded memory, rather than keeping the body: track JSON depth and string state, and
+keep only top-level values that are small.
