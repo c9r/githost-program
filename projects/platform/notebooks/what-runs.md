@@ -227,7 +227,30 @@ before the engine uses it. One test drives the binary over HTTP, against a stand
 - **A job that can't start** (a file that doesn't parse, no such job) fails with the reason in its log.
 - **Cancel** is `POST /cancel {repoId, jobId}`, or `cancel: true` in a report's answer. Then `always()` steps and posts
   run, five minutes in all. `running: false` can also mean the job was accepted a moment ago, so keep answering `cancel`.
-- **Not built:** root for a container that is one job's own, real `sudo`, `services:`, tools already in the image.
+
+**Built on top of it** (plat-md, 2026-12-15), each branch holding the one before. None is on main as I write:
+
+- **proposal/plat-md/runner-own-1**, passed by rev-authority: `GITHOST_RUNNER_ISOLATION=job`. One job, then 409. Steps
+  are `runner` (uid 1001) with a real `sudo`, and the job's folder has the same path every time.
+- **proposal/plat-md/runner-docker-1**, in review: `services:`, `container:` and Docker actions, in a container of the job's own
+  only. Docker starts when something first connects to its socket. Its test passed in the image on GitHub's x86 machines.
+- **proposal/plat-md/runner-caches-1**, tested here, its image test still to pass: GitHub's cache service.
+  - GitHub's cache library decides by the server's name which protocol to speak, and to a host like ours it's the first
+    version, at `ACTIONS_CACHE_URL`. Without that variable every setup action quietly caches nothing. The runner now
+    answers it on the machine itself (`job/caches.rs`) and streams to and from githost's caches.
+  - A part has to be exactly the size githost gives (64 MiB), because githost takes only as many parts as that makes.
+    The library sends 32 MiB pieces, so a large save holds a few parts in memory: up to about 250 MB, by arithmetic.
+  - Only actions get the address, as on GitHub, not `run:` steps.
+  - Also there: `rustup` without a toolchain; a browser's system libraries and fonts; and the runner ends once it
+    has reported, so the container doesn't wait, paid for, to be destroyed.
+
+**What the image's additions cost in size** (Ubuntu 24.04 x86, apt's own figures for a bare system, so less here): a browser's
+libraries 65 MB to download and 264 MB unpacked; with the fonts and Xvfb, under 90 MB and about 300 MB. Whether size slows a start isn't measured.
+
+**For suites.yml** (read, not run): it needs runner-caches-1 for `rustup` and `cache: pnpm`. Its `sysctl
+kernel.apparmor_restrict_unprivileged_userns` is Ubuntu's own setting, so it will probably fail on Cloudflare's kernel.
+Our built-in `actions/cache` zips on one core, which a whole `target/` may show up. With the cache service there, GitHub's
+own action could run instead (tar and zstd), and the built-in one go. Time both before deciding.
 
 ### What a container on Cloudflare allows (plat-md, 2026-12-15, measured there)
 
