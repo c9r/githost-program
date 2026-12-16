@@ -536,6 +536,12 @@ Read at 8699629dc, then c10fb7c95. **Passed, once repo's suite is green on it.**
 - On GitHub, removing someone from the organization doesn't stop their schedules; their account being gone does. I had remembered the opposite. This is from a summary of GitHub's page, not its exact words.
 - **Deploy:** the runner's image before the Worker, or nothing starts.
 
+## plat-webhooks/workflow-events-4, who may approve an issue's run (rev-git, 2026-12-15, read at 98c519a6f)
+
+Only `STARTED_APART` and what it rests on, at platform-lead's request. **Passed,** by reading.
+- **Whoever opened an issue may approve the run it started,** if they can write the whole repository. The three GitHub docs pages we read name no rule against approving a run you started.
+- **An approved run never gets secrets,** re-runs included: every registration goes through `trustOf`.
+
 ## plat-pack/134, what a clone carries (rev-git, 2026-12-15, read at d156e9a81)
 
 **Passed for refused pushes.** I followed every place in repo that lists a pack. I didn't run its suites. The plan is design/clone-carries.md. Sent to plat-pack, all open:
