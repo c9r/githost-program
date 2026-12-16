@@ -47,6 +47,8 @@ it's on main.
 - For a container's whole life an old githostd may talk to a new githost (`notebooks/reliability.md`). Before our
   agents move in for good: a guard on the saved folder's format (runner-reliable), and "orders" renamed.
 - docs/api/runners.md calls a runner's orders "jobs", which workflows need for their own: they become "orders".
+- githostd doesn't bring githost's plugin itself: outside our image, `plugin_dir` has to be set by hand. Build the
+  plugin into the binary (three files, 54 KB), after the first run and back-budget's /8 (runner-cloud).
 - githostd trusts only public certificate authorities; self-hosters behind their own need the system's.
 
 **For the owner:** nothing is waiting on them today. Their token is allowed and will be set from their side.
