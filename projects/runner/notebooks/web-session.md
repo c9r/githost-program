@@ -112,8 +112,9 @@ for the cookie (not merged with `session`) and a per-page check; rev-auth agreed
 
 ## The githostd half: the loopback door, built (runner-kit, 2026-12-16)
 
-On githost branch `proposal/runner-kit/web-door`, 27ff56c76, sent to rev-auth for review. It passes land.ts's checks with main
-merged in.
+On githost branch `proposal/runner-kit/web-door`. rev-auth passed it at 27ff56c76, and runner-cloud read it too. Its ask and
+runner-cloud's nits followed: a redirect only to `<githost>/signin/session?`, one `next`, and at most 16 connections. The
+branch's tip, c3198f5ce, is with platform-lead to land; it passes land.ts's checks with main merged in.
 - `crates/githostd/src/web_door.rs` holds the door. It runs on 127.0.0.1:7702 and is only opened by `githostd container` at
   capacity 1 (`Runner::web_door`). Sessions there get `GITHOST_SIGNIN=http://127.0.0.1:7702/signin`.
 - `GET /signin?next=/path` takes the one running session from the runner's lock-free snapshot (none: 503; more than one:
