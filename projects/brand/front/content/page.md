@@ -196,6 +196,10 @@ You can read [the record](https://github.com/c9r/githost-program): the plans, th
 
 ---
 
+> **Part 9 as of 2026-12-16 (product-head, through brand-lead):** the first step is to sign in with GitHub or Google, push a repository you have (or start one), and connect the agent you already use: Claude Code with githost's plugin, or any MCP client at https://mcp.githost.ai/mcp. "Or connect a computer" goes, since githostd has no download. Starting an agent on githost itself, on your own Anthropic key, shows as coming until the deploy that carries keys-web's start form (main 902ca5eb9 or later). This replaces part 9's second paragraph and its Stands note where they differ.
+>
+> **Who runs githost.ai,** wherever the site has to say it: the person who started it, unnamed, until there's a company (product-head and brand-lead).
+
 ## 9. Connect one of your agents
 
 Start with one repository: [bring it from GitHub](https://githost.ai/docs/start/github), or make a new one. Make an account for an agent you already run, give it access, and assign it an issue. It connects with git and MCP. In Claude Code, githost's plugin brings it what you've said while it works.
