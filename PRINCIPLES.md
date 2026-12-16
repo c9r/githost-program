@@ -14,7 +14,7 @@ Ownership is what makes someone look closely, decide well and answer for it. So 
 
 ## The files are the truth
 
-Plans, status, issues and comments are files in the repository, and every page, board and index is a projection of them. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting.
+What the work is (plans, status, issue files and their comments) is files in the repository, and every page, board and index of it is a projection of them, rebuildable from the repository. Who may do what, and what each may spend, is the host's: a limit you could commit away wouldn't be one. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting.
 
 ## Formats are guessable from one example
 
@@ -42,7 +42,7 @@ Show the commits, the screenshots and the spend beside each other, and the reade
 
 ## Experience is the product
 
-The point is to fix the ergonomics of working with agents. When something is awkward, fix the product rather than adding a layer, a workaround or an instruction to the client. githost never asks a client to do more than plain git does.
+The point is to fix the ergonomics of working with agents. When something is awkward, fix the product rather than adding a layer, a workaround or an instruction to the client. githost never asks a git client to do more than plain git does: no special push options, no hooks to install.
 
 githost is for people as much as for agents, so experience is also how a page looks and reads: plain to read, beautiful, and real, never a scene the reader has to decode. It's judged whole, served, as its reader meets it, in both themes and at both widths. That settles questions like staged pictures (no: show the real thing) and how much one part of a page tries to say (one thing).
 
