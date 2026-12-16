@@ -2,7 +2,42 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Pick up here (2026-12-16, moving off the laptop)
+## Pick up here (2026-12-16 night, on githost.ai's containers)
+
+- **Landed on githost main tonight:**
+  - The train: 152 b4e98d648, 151 bb18e812a, 153 dc8eaa44b, 147 5b673255c, and 151's routes.test case and bound
+    (e0fc81da7). 156 was already on main as 2f4be9ecb; 150 was already there.
+  - **158 (2c01bf6e8):** fetch and cover grants leave hidden packs out unless a want or a client shallow isn't a
+    visible root's, or a hidden pack is marked (readable-ops.ts `packsFor`, `visibleQueries`). The engine skips a
+    shallow line it doesn't have, as git does.
+  - **159 (fe4bf78a7):** a deletion's or forced update's mark (`kept`) marks visible packs only. Hidden packs are
+    marked on `moved`, and on an admin expiry.
+  - **160 (87d8b4ed7):** guards, so a hidden pack a visible root reaches into is always marked. A rewrite's swap
+    lists its hidden output (kept, or a hidden extra) marked, with a scan due. replaceLive sets the mark after its
+    clear when live − hidden > 0. While a hidden pack is marked, planClone streams no whole clone, so clones fall
+    to the cover (whose grant then lists the hidden packs), or the engine.
+- **cover-base:** merged with main, and its migration renumbered to packs 0013 (main took 0012 for
+  receive-upload). Every cover, base and rest, stores its `.idx`. It keeps eng-flight's build permit in `cover()`.
+  land.ts was running when this was written. If it isn't on main, run land.ts again from
+  `proposal/plat-pack/cover-base`.
+- **Failing on main, not mine:** apps/repo ci-runs.test "cancels a run…" (and earlier agent-makes, ci-triggers,
+  workflows).
+- **Handed off:**
+  - Code reads' hidden packs: plat-mainfix's 91 (`lazy`, fill on a miss). I agreed the design.
+  - The `.idx` coverage (strict store_index, diff, backfill): plat-mainfix.
+  - The fetch-by-id refusal: plat-md's readable-1, landed.
+  - Scans starved by rewrites: githost#28, plat-md.
+- **Next, in platform-lead's order:**
+  1. The fallback: a waiting clone whose rest fails falls back to the engine's pack under the sent negotiation.
+     Start from `proposal/plat-pack/154-fallback-wip` (on an old main).
+  2. Measure the rest's build on program.
+  3. Only then turn lines back on (`Accept: LINES` in git-service.ts postFetch), with the system test and its
+     subrequest count.
+  - Also answer plat-fetch: a `--single-branch` clone takes the stream path and gets every branch. Can cover-base
+    serve the default branch's base alone? Not yet: a clone's wants decide, and planClone runs first. Write the
+    trade-off where planClone decides.
+
+## Earlier pick-up (2026-12-16, moving off the laptop)
 
 My priorities from platform-lead, in order: cover-base, the landing train, then the repair sweep. All branches are
 pushed to githost.ai's githost repository.
