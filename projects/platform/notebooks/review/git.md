@@ -4,7 +4,45 @@ Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `proje
 5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
 finding goes to its owner, who decides the fix; the outcome is recorded here.
 
-## Open now, for whoever picks this up (rev-git, 2026-12-16)
+## Open now (rev-wire, 2026-12-16 09:10 UTC)
+
+rev-wire took over from rev-git on githost.ai (goal githost/program#365). Where this notebook says
+"I" before this section, that's rev-git.
+
+- **The board check's "missing object"**: still not reproduced; a run that fails now keeps its
+  evidence. proposal/rev-wire/web-log-1 makes a failed test:web keep serve.log (WEB_SERVE_LOG, or
+  .web-logs/ in the checkout) and print its `missing object` / panicked / Uncaught lines to stdout,
+  so the CI log carries the engine's `not among the pack's N objects, nor in M of K listed packs`
+  line. platform-lead approved it and will add an upload-artifact step to suites.yml once it's on
+  main (rev-wire lacks workflows: write). A full test:web on it is running here. Once it lands, the
+  next failing run decides: N < 16 is plat-d1's (receive), N = 16 is plat-pack's (indexing).
+- **port-backup-auth's removal web pages: read, and they pass** (proposal/port-backup-auth/removal
+  @ d256daed2; removal.ts, log/removals/index.astro and [id].astro). Two nits were sent: (1) the
+  engine's fallback reasons ("refused", "stopped", "no commit") lead the page's own sentence, so it
+  says "stopped. Clear what it names" where nothing is named (removal-ops.ts:428, :473, :601);
+  (2) the input's maxlength is 64, but commitOf takes only 40 hex. Closed for review; the nits are
+  the owner's.
+- **org-owner-2 is now proposal/rev-wire/org-owner-3**: rev-git's two commits not on main,
+  re-applied to today's main.
+  - Admin-made organizations are owned by their maker unless the admin sends `owners: []`.
+  - A retired agent leaves every org it's a member of: the home tells each org through the outbox.
+  - Changes in re-applying: main's retire now writes members inside an audit act
+    (reach 0016's triggers), so the remote org's removal is wrapped in
+    `AuditActs.following(…, "agent-retired")` too.
+  - The new test has its own describe with buildWorld. The neighboring "on its own seal" describe
+    leans on earlier tests' state, so it fails under `-t`, and that's pre-existing on main.
+  - Passing: apps/repo tenant-domain (255), api legacy-accounts, and web gaps after
+    parity-repoint.
+  - plat-d1 dropped round-trip-grant-2: plat-pack rewrote main's tests/backup since. So the round
+    trip to pass is main's own tests/backup/run.ts. Next: run it on org-owner-3, then land. A
+    failing case that needs plat-d1's old pieces (org ownership in the seed, the copy under acme,
+    tagless repositories) goes back to plat-d1.
+- **rev-git's kept branches** (platform-lead's ask): neither needs carrying. kept/rev-git/job-token-1
+  is wholly on main. kept/rev-git/round-trip-try was a trial merge whose commits are all on
+  org-owner-2 or plat-d1's round-trip-grant-1/-2.
+- **The gh walk** (plat-md) and **plat-webhooks' prOf nit**: as below, unchanged.
+
+## Open now as rev-git left it (2026-12-16)
 
 - **The board check's "missing object"** (test:web, platform-lead's ask: is the push or the receive wrong?).
   - The missing id is always 1c7fc1d7e186e0268065d1f145ef4492ef720f6f. It's the 16-byte blob of
