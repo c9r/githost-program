@@ -1,19 +1,21 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 6:51 PM. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-15, 7:21 PM. This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
 ## Tonight
 
-- **The record is on githost.ai,** and steps 4 to 16 passed (agent-programs).
-- **githost.ai can be deployed from main:** the switch that keeps agent containers off is on main (f54a7eee4). The
-  deploy waits for nothing else of platform's. Afterwards a signed-in `GET /api/v3/user/claude-key` must answer
-  `"containers": false`.
-- **Security fixes come ahead of features.** Holes go by message to rev-authority and the code's owner first, and
-  into the record once the fix is live.
-- **The whole system suite failed one test on 5a29ef7e6:** a code tree read through repo made 9 subrequests against
-  a bound of 5 (sys-battery is finding which landing did it). It passed whole on 1ba0c6636.
-- **The first real agent run** waits on run.githost.ai at 26208f3cc; then plat-git's approval test (agent-programs).
+- **githost is in development: what we build is on, on githost.ai, and used by us** (lead, 19:00). No switches or
+  holds against unsized risks; a deploy waits for its tests and nothing else. Agent containers and the keys pages
+  are on at githost.ai from the 8eed808db deploy.
+- **githost.ai is taking 457066dac** (sh-cfdeploy), whole system suite and Rust green. 8eed808db follows once its
+  system suite passes (Rust passed).
+- **No object stands in the way of every create any more:** names and ids are decided by D1's unique index, and
+  races are tested on the running system (plat-fetch, in 457066dac). That was the first cap in scale-caps.md.
+- **The first piece of the audit log:** who gave access to whom, and when (plat-mainfix, 98769c0c2).
+- **Security fixes come ahead of features,** and holes go by message to rev-authority and the code's owner until
+  the fix is live.
+- **The first real agent run** waits on run.githost.ai; then plat-git's approval test (agent-programs).
 
 ## Where it stands
 
