@@ -62,7 +62,8 @@ Tests:
 
 - The backup round trip (tests/backup/run.ts) now seeds a saved key on upa, given to bot-a and to
   its workflows, and checks that both copies (same instance, another instance) bring it back, saying
-  restored. Result: see below once the run ends.
+  restored. **Passed** (152 s; on main as 9875fc5a7). In the whole-instance backup, upa-copy's key was
+  left out as designed, since it was restored once and not saved again, and the backup said so.
 - **Not shown: an engine container opening a restored key after a real restore.** keys-lead judged it
   unnecessary for now. The workerd tests show openBox opening under sealedAs and failing under the new
   id, and the round trip shows the rows and givings come back. Showing it end to end would take a CI
