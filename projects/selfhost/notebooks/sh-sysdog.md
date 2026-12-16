@@ -35,15 +35,19 @@ try is broken on purpose under load, and what broke goes to its owners.
      - api: scheduled-backup-api-wip (9f82c3c14), not yet reviewed or tested.
      - Their landing order: agents-export, attribution, acceptance-events.
    - Next for me:
-     - (c) Run the image locally against serve:system once port-backup-auth says the egress has
-       landed.
+     - (c) **Done, and it passes.** `node tests/backup/scheduled.ts`, on
+       proposal/sh-sysdog/backup-scheduled-test (92a26b60d, on port-backup-auth's 50dc0ade7). With
+       no credential, the run made 188 calls through backupEgress and none was refused. It exported
+       2 repositories and 6 accounts, uploaded to a locked fake bucket, exited 0, and the copy
+       downloaded and verified with every repository. Still needed to deploy: the engine's
+       BACKUP_R2_* secrets, an instance type with disk for a whole copy, and a first `POST /now`.
      - The first restore of a scheduled githost.ai backup into try, which is the proof. Then sh-cfdeploy
        turns the deploy check from warning to refusing.
      - After the first run: uploads through the egress to an R2 binding (multipart for packs over
        ~100 MB), so the Container holds no credential. I offered port-backup-auth to write the
        Container side.
 2. **Landing.** Queued after keys, platform, sh-cfdeploy's bic and instance-repo:
-   - backup-reuse (8b6ceb53a) must rebase onto port-backup-auth's backup.ts changes first.
+   - backup-reuse is rebased onto main after agents-export (fc6dce483), and ready.
    - backup-upload lands with or before port-backup-auth's branch.
    - Land with project/platform's land.ts:
      `git -C <program clone> show origin/project/platform:projects/platform/tools/land.ts`.
@@ -56,6 +60,10 @@ try is broken on purpose under load, and what broke goes to its owners.
    read it instead.
 
 ## Credentials: what I had on the old machine, and what a container lacks
+
+**Update (selfhost-lead):** none could be given to a container. githost won't save a key for
+try.githost.ai, and R2 tokens can't be githost keys; keys-lead has the gap. So the restore into try
+and break-it run 2 wait for the owner's machine.
 
 On the owner's machine I used:
 - try's keys (`~/.config/githost/try/operator.env`, with OPERATOR_TOKEN, and
