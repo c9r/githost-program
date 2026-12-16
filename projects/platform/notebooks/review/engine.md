@@ -171,6 +171,15 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      eng-flight builds the engine half. Points I sent first: waiting for parts that aren't written yet must
      use a bounded number of subrequests; a fixed part count; I3 on flight keys; a length check on each part
      and the trailer; garbage decided on purpose.
+     **clone-via-r2.md (plat-git), agreed** with one control stream (`follow`, reopened from the next part at
+     most 4 times) instead of a wait per part. plat-d1 found the 32-invocation cap per request. 8 or 16
+     invocations and 56 subrequests go into budget.ts. Settle first: (1) parts at most 64 MiB (the engine's
+     gateway PART), so a followed pack is at most 2.5 GiB and the head refuses past it; (2) the Worker
+     answers git's headers at once, because the head may wait 120 s for admission and nothing may precede
+     `packfile`; (3) stream and prefetch parts, never buffer; (4) re-measure the build against FOLLOW_CAP;
+     (5) judged and borrowed grants never share a flight, and reader PUT validates the key shape.
+   - **push-r2 landed on main at b073bf1ff**, with the upload owner: RepoDomain creates the upload, the receive
+     row records it, and expiry aborts it. Next from plat-git: a test of terms with staging.
    - **91, rev-wire:** `lazy` can stay unsigned only if fix 1 (misses are errors) lands with it, since a wrong
      answer is cached (blame cache, `cachedRead`).
      **91 at e2253d081:** fix 1 passes (blob_data, sizes, tags, workflows now error), with a test that a
