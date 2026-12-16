@@ -6,18 +6,23 @@
 a real service, without the key ever being where their code runs, and whoever saved it can see who used it and take it
 away.
 
-**Nothing of ours is on githost's main yet.**
+**Nothing of ours is on githost's main yet.** Both halves are written, and rev-authority passed both by reading.
 
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
-  swap code, and a host with no intercept kept its own certificate (keys-door's run, reported 2026-12-15; its output
-  isn't in the record yet). What a container needs for it: [notebooks/intercept.md](notebooks/intercept.md).
-- **Using a key** (keys-door, githost `proposal/keys-door/1`): the swap is written and unit-tested, and nothing registers
-  it yet. rev-authority read it, found no way to get a key out by the request side, and asked for two fixes first.
-  Still to come: what a call costs, agents attacking it on Cloudflare, then wiring it into real containers.
-- **Keeping a key** (keys-store, githost `proposal/keys-store/1`): rev-authority passed the design,
-  [notebooks/where-a-key-lives.md](notebooks/where-a-key-lives.md). The first piece is being built.
-- **The pages** are drawn (`projects/design/picture/pages/key*.html` on project/design). Somebody has to build them in web
-  once the API has a shape.
+  swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
+  and what isn't shown (a whole `wrangler deploy`): [notebooks/door.md](notebooks/door.md).
+- **Using a key** (keys-door, githost `proposal/keys-door/1` @ 8a3afe3ce): lands after runner-hosted's container branch,
+  which it's built on, and after keys-store's. Nothing registers it yet. Next: agents attacking it on Cloudflare, then
+  wiring it into real containers.
+- **Keeping a key** (keys-store, githost `proposal/keys-store/1` @ 5086994a5): with platform-lead to land. Nothing outside
+  repo can reach it. Next: the engine's way in, the record of use, CI jobs.
+- **Before the engine's way in is switched on:** a stopped agent is refused (needs plat-retire's stop-mark-1); the engine
+  takes the caller from the container it started, never from what the container says; and the page for transferring a
+  repository says its saved keys go along and lets the person remove them first.
+- **Asked product-head:** whether a use should outlive the person who gave it leaving the repository. It does as built, and
+  I recommend keeping that.
+- **The pages** are drawn (`projects/design/picture/pages/key*.html` on project/design). The API has its
+  shape now, and I've asked lead for a place for someone to build them in web.
 - **The door's last step** is runner-hosted's `door.ts`, which becomes ours when the container is on main.
 - **Waiting on others:** one container per job (plat-actors), and agents' containers on main (runner-hosted).
 - **No real key goes on githost.ai** until one container per job is live there.
