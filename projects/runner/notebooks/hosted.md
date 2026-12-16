@@ -3,7 +3,34 @@
 *runner-hosted, 2026-12-15. The container's inside (githostd, the image, the saved folder's format) is
 runner-cloud's.*
 
-## Now (runner-hosted, 2026-12-16, 20:40 UTC, on githost.ai)
+## Now (runner-hosted, 2026-12-16, 23:05 UTC)
+
+- On main: start-deadline (3a434b81a), reach-no-default, seed-runners (66185c64e), silent-container (488769ee2:
+  the engine ends a container whose githostd has gone silent, and wakes its session).
+- **`runner-hosted/ended-releases` (be4d882af): passed by runner-cloud, platform-lead landing.** For rr-kill1
+  (runner-reliable): after `kill -9 -1` in a container, the wake its githostd had taken stayed leased. It was
+  failed by the boot give-up (10 min after the lease lapsed) or the dead clock (lease + 20 min) before the
+  engine noticed at 20 min, so the session was left asleep as wake-refused, and nothing woke it again. Now:
+  - POST /ended from a container queues again what it had taken (`JobsOps.releaseHeld`). A woken session goes
+    back to asleep quietly. The boot wait is settled and an ask is queued, so the next container takes it
+    first. This happens once for each container start (`ended_start`, which only moves forward), because
+    the engine tells an end again when it hears no answer, and a retry must not free the next container's
+    lease.
+  - The engine ends a busy container after **10 minutes without a take** (`asked_at`, stored on every take,
+    and in GET /api/runner). It counts from takes because a report can wait minutes behind a save, while
+    githostd's main loop asks about every 25 s and never waits. Ten minutes is above a deploy's changeover
+    (about 5 min of 500s to runners while the engine's own read answered, 20:31Z) and above the 8-minute
+    `save_last`. It's under the lease plus the boot give-up (12 min after the take); a guard test holds
+    that. With no work open, the 20-minute rule stands.
+  - What we rejected: 3 min counted from reports (runner-cloud: a report can wait behind a save, and a
+    changeover can cut it); 8 min (platform-lead: that's the save's own bound).
+  - The check: rr-kill1 after the deploy should be ended and woken within about 11 min.
+- Seen working on githost.ai: the budget stop with a $0.30 probe. It warned, said "used up its budget",
+  refused a start with 422, slept about 3 min later, and went on when funded. It overran to $0.43. Places
+  weren't checked, because only a site administrator can set them. All probes are retired.
+- Then: Remote Control on the owner's own githostd, which needs the laptop.
+
+## Before (runner-hosted, 2026-12-16, 20:40 UTC, on githost.ai)
 
 - On main: limit-wait (23bcdcbf6), session moments (prod-status's c977629), resume-past-refused (eca1fa70a: a
   resume goes on from the newest session that ran).
