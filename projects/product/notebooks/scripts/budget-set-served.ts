@@ -66,7 +66,8 @@ const seen = {
 const lastAt: Record<Who, number> = { solo: 0, worker: 0, boss: 0 };
 /** What the boss is to do in its next turn. */
 const boss: { lowerTo?: number; worker?: string; was?: number; set: number } = { set: 0 };
-const PHRASES = ["lowered to", "set to"];
+/** githost's notice, and the plugin's own warning when someone lowered it. */
+const PHRASES = ["Budget: lowered to", "lowered your budget to"];
 
 type Message = { content: unknown };
 const model = createHttp((req, res) => {
@@ -99,8 +100,8 @@ const model = createHttp((req, res) => {
       seen[who]++;
       lastAt[who] = Date.now();
       for (const p of PHRASES) {
-        const i = all.lastIndexOf(`Budget: ${p}`);
-        const key = `${who}:${p}:${all.split(`Budget: ${p}`).length - 1}`;
+        const i = all.lastIndexOf(p);
+        const key = `${who}:${p}:${all.split(p).length - 1}`;
         if (i >= 0 && !seen.heard.has(key))
           seen.heard.set(key, { at: Date.now(), text: all.slice(Math.max(0, i - 400), i + 300) });
       }
@@ -369,7 +370,13 @@ async function run(): Promise<void> {
     until(`${who} to stop`, 180, () =>
       seen[who] > from && Date.now() - lastAt[who] > ms ? true : undefined,
     );
-  const heard = (who: Who, p: string, n: number) => seen.heard.get(`${who}:${p}:${n}`);
+  /** The first request that held either way of hearing it the `n`th time, and which. */
+  const heard = (who: Who, n: number) => {
+    const all = PHRASES.map((p) => ({ p, h: seen.heard.get(`${who}:${p}:${n}`) })).filter((x) => x.h !== undefined);
+    all.sort((a, b) => (a.h?.at ?? 0) - (b.h?.at ?? 0));
+    const first = all[0];
+    return first?.h === undefined ? undefined : { ...first.h, how: first.p === PHRASES[0] ? "githost's notice" : "its plugin's warning" };
+  };
   const money = (b: BudgetView): string =>
     `$${b.spent_usd.toFixed(2)} spent of $${b.budget_usd.toFixed(2)}, $${b.headroom_usd.toFixed(2)} left`;
   const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -384,12 +391,12 @@ async function run(): Promise<void> {
   // 1. A person lowers it while it spends.
   await start(solo, `You are SOLO-${tag}. Keep working until you're stopped.`);
   let b = await spends("solo", solo, 1);
-  const first = r2(b.spent_usd + 0.6);
+  const first = r2(b.spent_usd + 1.0);
   const lowered = Date.now();
   let put = await set(solo, first, 3);
   check(put.status === 200 && put.body.budget_usd === first, `a person set it from $3.00 to $${first.toFixed(2)}, with $${b.spent_usd.toFixed(2)} spent: ${put.status}`);
-  let h = await until("solo to hear it", 60, () => heard("solo", "lowered to", 1));
-  say(`     it heard ${((h.at - lowered) / 1000).toFixed(1)} s later`);
+  let h = await until("solo to hear it", 60, () => heard("solo", 1));
+  say(`     it heard, by ${h.how}, ${((h.at - lowered) / 1000).toFixed(1)} s later`);
   show(h.text);
   check(/ines/.test(h.text), "it heard who lowered it");
   await quiet("solo", 0, 10_000);
@@ -414,8 +421,8 @@ async function run(): Promise<void> {
   put = await set(solo, 0, second);
   const zeroed = Date.now();
   check(put.status === 200 && put.body.headroom_usd <= 0, `set to $0 with $${b.spent_usd.toFixed(2)} spent: set to $${put.body.budget_usd?.toFixed(2)}`);
-  h = await until("solo to hear it again", 60, () => heard("solo", "lowered to", 2));
-  say(`     it heard ${((h.at - zeroed) / 1000).toFixed(1)} s later`);
+  h = await until("solo to hear it again", 60, () => heard("solo", 2));
+  say(`     it heard, by ${h.how}, ${((h.at - zeroed) / 1000).toFixed(1)} s later`);
   show(h.text);
   before = seen.solo;
   await sleep(10_000);
@@ -443,8 +450,8 @@ async function run(): Promise<void> {
   await until("the maker to set it", 90, () => (boss.set > 0 ? true : undefined));
   say(`     the maker called set_budget ${((Date.now() - asked) / 1000).toFixed(1)} s after being asked, $3.00 to $${to.toFixed(2)}`);
   const set5 = Date.now();
-  h = await until("the worker to hear it", 60, () => heard("worker", "lowered to", 1));
-  say(`     the worker heard ${((h.at - set5) / 1000).toFixed(1)} s later`);
+  h = await until("the worker to hear it", 60, () => heard("worker", 1));
+  say(`     the worker heard, by ${h.how}, ${((h.at - set5) / 1000).toFixed(1)} s later`);
   show(h.text);
   check(h.text.includes(`boss-${tag}`), "it heard its maker lowered it");
   await quiet("worker", 0, 10_000);

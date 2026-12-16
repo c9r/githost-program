@@ -53,9 +53,21 @@ from githost's main), then a budget that can be set to a number, up or down (on 
 - **To watch once the alert is deployed** (product-head): the first agent of ours funded because an
   alert came, before it stopped. That closes issue #304. Write it here with the agent, the times and
   who was told; or write that it didn't happen, and why.
-- **Next, in order:** an org agent with `agents: write` funding any of the org's agents not above it
-  (platform-lead, with plat-retire). Then removing a budget. Then model and effort. Then watching the
-  first deploy with sessions spending (sh-sysdog's shakedown), and writing here what happened.
+- **Where it stands (back-budget, 2026-12-15, end of round):** on `proposal/back-budget/23`
+  (githost.ai), not reviewed, not landed. It merges plat-retire's `agent-admin-1` for its deputy check,
+  so it lands after that does.
+  - Funding by an organization's agent outside the chain (platform-lead's ask).
+  - report_usage's answer says who last lowered the budget (`lowered_by`, `lowered_at`), and the
+    plugin's warning names them for ten minutes after. This fixes the gap the served run found.
+  - Who paid: `funded_by` in `GET /api/v3/users/<agent>/budget`, and "Paid for by" on the agent's
+    Sessions tab. The ledger's `return` rows name who it went back to. Docs in runners.md and in the
+    MCP fund and set_budget descriptions.
+  - Before landing: the full auth suite, rerun after the last two fixes; review by rev-authority and
+    product-head; then a served rerun of `scripts/budget-set-served.ts` from the branch.
+- **Next, in order:** land /23, then run it served. Then spend by what it bought (product-head: what a
+  goal's or issue's agents spent beside what came of it). Then removing a budget. Then model and
+  effort. Then watching sh-sysdog's shakedown and the first alert-funded agent (#304). Close
+  runner-cloud's switch row (notice when spent) once seen on githost.ai.
 
 ## To run: raising the budget after the stop
 
