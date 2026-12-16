@@ -15,22 +15,17 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   - githost counted all 20 requests. An agent with 40 helpers stopped at $4.00 of $5.00.
 - **Why that wake took 68 s:** two bugs. An Inbox channel closed by falling asleep started a quiet minute,
   and githostd put the woken session straight back to sleep. Both are fixed in /8, not rerun served.
-- **In review:**
-  - `proposal/back-budget/10`: a one-hour cache write costs 2x input, not 1.25x, for unknown models too.
-    Opus 4 and 4.1 are listed at their price.
-  - `proposal/back-budget/8`: an agent with a budget runs only where the plugin can keep it. The runner
-    says whether it can, and githost refuses at once, to whoever asked. Whoever made an agent hears why
-    its wake failed. It replaces /4 and /6.
-  - `proposal/back-budget/9`, on /8: a stop is done only once the session is gone.
-  - /8 conflicts with `runner-hosted/1`, and both add runner-queue migration 2. /8 and /9 get rebased
-    after it lands.
+- **Also on main** (d275684d4): a one-hour cache write costs 2x input, not 1.25x, for unknown models too.
+- **Waiting to land, reviewed by rev-authority:** `proposal/back-budget/8` (an agent with a budget runs only
+  where the plugin can keep it; whoever made an agent hears why its wake failed) and `/9` on it (a stop
+  is done only once the session is gone, and what it started meanwhile is stopped too). They go after
+  `runner-hosted/1`, which they conflict with: rebase, renumber /8's runner-queue migration, and send
+  rev-authority the SHA. /9 also needs tests/system/agents.test.ts run.
+- **In review:** `proposal/back-budget/11`, Claude Code's own cost (below).
 - **A session resumed with no flags keeps its plugin** (agent-programs, on real Claude Code 2.1.348).
-- **Still undercounted:** Haiku 5.5 prompts over 100,000 tokens (5x on every token), fast mode (2x),
-  search fees, compactions. Claude Code's own cost (`$.session.usage()`) should cover them. First find out
-  whether a resumed session restores its running total, which would be counted twice.
 - **Not seen by anyone:** a budget stopping a real agent on githost.ai or any deployed githost; a raise
   under `--bg`; how long a mid-turn stop takes; ten agents sharing one budget.
-- **Next, in order:** Claude Code's own cost; tokens by day and model; the team budget; setting and
+- **Next, in order:** tokens by day and model; the team budget; setting and
   removing a budget; choosing a model and effort (after the first container run; see models.md).
 
 ## To run: raising the budget after the stop
@@ -99,6 +94,30 @@ the request goes ahead, so a wait becomes a hole. Helpers are refused instead.
 - **No plugin, or one that died:** nothing stops the session and nothing is counted. githostd's
   `plugin_dir` is unset by default.
 - **Requests outside a turn's steps,** such as a compaction's, may not pass the hook. Not checked.
+
+## Claude Code's own cost
+
+Measured on 2.1.348 with `scripts/claude-cost-probe.ts`, a stand-in model (2026-12-15):
+- It's right on one-hour cache writes, web searches ($0.01 each) and Haiku 5.5's 5x for long prompts.
+  Its documentation says fast mode and compactions are in it. Neither was tried.
+- **A resumed session starts with the total it had.** It's already there at `session.start`, so the
+  plugin takes that as its starting point and reports only growth.
+- It's up to date when an answer's `stop` chunk arrives.
+- An unknown model is priced at $20 per million output tokens. githost's list says $50.
+
+So auth keeps two sums per session, list price and Claude Code's, and charges what the larger grows by.
+Comparing turn by turn would charge a request twice whenever its cost came a report after its tokens.
+The price: when a surcharge is hidden under an earlier overestimate, it isn't charged until the sums cross.
+
+## Checking the budget outside a container
+
+Wanted before anyone runs near 100 agents (lead, rev-authority). The plugin's count is inside the
+container, where the agent can change it. Two steps, both mine:
+1. `spend` in auth's claude aspect refuses a call when the budget is spent, in words that say it's the
+   budget and not the key. After `runner-hosted/1` lands.
+2. The door counts each answer's tokens, and that's the count kept. With the team budget. keys-lead:
+   input is in `message_start`, output in `message_delta`. An agent that hangs up early must still be
+   charged; calls that overlap can pass the number. Agree with keys-door where it hooks in.
 
 ## One budget for a whole team: the design
 
