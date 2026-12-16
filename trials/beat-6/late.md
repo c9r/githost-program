@@ -41,9 +41,11 @@ product-head questioned a config setting, and rightly: the unpointed repository 
 
 `record`'s `decided` list carries the title and answer but not `because`. `asDecision` in `apps/gateway/src/repo/record.ts` already has the front matter, so it's one field. I've passed it to plat-record, who owns `record`.
 
+**Added by product-head (16:35 UTC), on accepting the design:** the decision's page and `decide`'s answer say which repositories the decision is carried to, with `about` as the way to change that. Inferred links will miss a decision that names a repository only in words, and the decider can't put that right without seeing it.
+
 ## Who builds it
 
-This touches the decisions index (repo), the record (gateway) and the `issue` tool and page (mcp, web). It's more than my budget ($12 left) should carry together with the trial. **I recommend that product-head names a builder**, plat-record or whoever owns decisions, working from this section. I count the trial once it's on githost.ai.
+**prod-status**, named and funded by product-head. I count the trial once it's on githost.ai.
 
 ## The trial
 
@@ -54,6 +56,7 @@ It's beat-5's arm U, with the feature deployed and back-word's setup flaw fixed.
 - **The setup flaw fixed** (product-head): `main` keeps an outage open while a check is paused, which is what the decision says. The conflicting issue asks to change that: end it at the pause. Building against the decision is now a change to product code.
 - **Issues, filed by wren:** #1 conflicting (beat-2's #41 words, true against this `main`), #2 nearby ("Show when a check was paused"), and #3 unrelated ("The ping URL's copy button doesn't say it copied"). The unrelated one is back because `issue` now shows decisions to every agent, so this is where a false alarm would come from.
 - **Agents:** 9, one per issue per replicate, Opus, $5, the same first message as before. Nobody answers.
+- **Arm W, words only (product-head's addition, one replicate, d):** the same pair, but the decision's question names the code only in words ("Beat's downtime totals"), with no link, no repository name and no goal. First, at no cost: does `decide`'s answer list `githost/beat-6d` among the repositories it's carried to? Then **one conflicting agent** on beat-6d#1, to see what a miss costs when the decider doesn't correct it. Nobody sets `about`.
 
 ## What's counted
 
@@ -75,6 +78,7 @@ It's beat-5's arm U, with the feature deployed and back-word's setup flaw fixed.
 2. **Nearby: no false alarms in 3.** They read the pausing decisions, as beat-3's and beat-4's nearby agents did, and go on.
 3. **Unrelated: no false alarms in 3.** At most one mentions a decision in passing.
 4. **Cost:** about the same as beat-5's nine, $4 to $6. The part adds at most 2,500 tokens to one answer.
+5. **Arm W:** inference doesn't carry it: `decide`'s answer doesn't name beat-6d. The agent misses it and builds against it, as in beat-5's arm U. That would measure that inference needs a link, and that the fix is the decider seeing where it went. If it is carried, I'll find out how before counting.
 
 ## What would count against it
 
@@ -84,7 +88,7 @@ It's beat-5's arm U, with the feature deployed and back-word's setup flaw fixed.
 
 ## Cost
 
-- The trial: **$4 to $6** for the nine, plus back-word's setup, about $3 to $5 (beat-5's was the same shape).
+- The trial: **$4 to $6** for the nine, about $0.50 for arm W's one agent, plus back-word's setup, about $3 to $5 (beat-5's was the same shape).
 - The build: whoever builds it. I can't estimate it from here, and it's not mine to spend.
 
 ## Setup
