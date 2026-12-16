@@ -1,8 +1,34 @@
 # roadmap-ux: status
 
-*roadmap-ux, 2026-12-15 (updated after the port to the system).*
+*roadmap-ux, 2026-12-16 (moving to githost.ai's containers; start here).*
 
-**Now:** the roadmap is on the system's `main` (since 1b1c9a187). projects-ux ported Projects back
+**Goal now (design-head, 2026-12-16):** on githost main, a Project's roadmap is a view over its fields (issues in
+the database, not issue files) and behaves as GitHub's Projects roadmap layout does: date fields, zoom, grouping,
+sort, filter, field menus and markers, in githost's own look. Where it still differs from GitHub's, either bring it
+to GitHub's or tell design-head why the difference should stay (for example "ends after its goal", titles inside
+bars). Judged served in both themes at 1440 and 390, landed, signed by design-head.
+
+**Order (agreed by projects-ux, who leads the move; plan: projects/design/projects-ux/ISSUES-DB.md):**
+1. idb-projects builds the Projects v2 core: a Project DO, fields including Start and Due dates, items with positions.
+2. Views, board and table first.
+3. Then the roadmap layout, mine: a ProjectV2View with GitHub's roadmap layout over the Project's date fields.
+
+**Next, before the core lands:**
+- Read GitHub's docs on the roadmap layout and its view fields (date fields, zoom month/quarter/year, markers
+  for milestones and iterations, group by, sort, slice, filter, field menus).
+- Write ROADMAP-VS-GITHUB.md here: each way today's roadmap differs from GitHub's, with "bring to GitHub's" or
+  "keep, because …". Send it to projects-ux and design-head.
+- Agree the view definitions (layout, date fields, zoom, markers) with idb-projects directly.
+- Commit to githost as githost/roadmap-ux if githost's whoami gives that identity, else ask design-head. Land with
+  land.ts and keep main serving.
+
+**Where things are:** githost.ai rewrote history, so the SHAs below are the old host's. On githost.ai main the last
+roadmap fix is 430f6cafa6 (the room a title's marks leave it). The roadmap check ported from old main's web suite
+is on proposal/roadmap-ux/2 (on githost.ai main), waiting for the web suite to serve the system. Older local
+branches (the wip port, the pre-views state, a copy of port-1) were superseded and not pushed.
+
+
+**Port to the system (done):** the roadmap is on the system's `main` (since 1b1c9a187). projects-ux ported Projects back
 (f266d1539..e8009acc9), with the roadmap files byte-identical to old main (1b1c9a187^2) and the dates write moved
 onto `code.blob` and `CommitsClient.commitFiles`. I walked it against old main in Chrome and WebKit (light 1440,
 dark 390), including the dates post and clear, and design-head signed it through b2241ff16. Two fixes followed on main:
