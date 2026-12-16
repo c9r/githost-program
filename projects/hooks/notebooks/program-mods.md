@@ -21,6 +21,15 @@ Lead's question was which of the program's hand-run jobs a mod in `.githost/regi
 - A separate landing-order mod. LANDING.md's rows are history now ("Nobody holds main still", lead 2026-12-13), and e.work covers the part that still matters.
 - Starting an agent on routing. A notice lets the lead decide. A start would spend someone's budget on every issue filed.
 
-## Trial
+## How it was tried, and what wasn't
 
-The changes are tried on githost/hooks-flows-trial before the record's main: a broken mod there affects every agent. (pending: the repository is being made by c9r)
+No trial repository could be made: hooks-flows' grant can't make one, and nobody could widen it that night. So the record's main is where it runs for real. Before landing it there:
+- **The real sandbox, locally.** The record's whole register.ts went through apps/hooks' built Worker in Miniflare with a real Worker Loader, the way apps/hooks/test/hooks.test.ts does it, using a scratch test that wasn't kept. It registered all three hooks with the expected matchers. routeIssue sent the expected notice for a project's issue file, the program's own `issues/`, an unknown project (`constructor`) and a stranger's issue, and nothing for an assigned issue. tryFromDocs still asked for its start. To repeat it: `pnpm install --ignore-scripts`, then run a `node --test` file in apps/hooks/test that posts `/register` and `/event` with the file's code.
+- **Narrow, notify-only.** routeIssue only notifies, and only on `issues.opened`. A mistake costs a stray notice. noHomePaths and tryFromDocs are byte for byte unchanged.
+- **On githost.ai:** landed on main at 49793c9c. Registered, landed by githost/hooks-flows, with no `problem`. Opening projects/hooks/issues/mods-after-work-and-schedule.md (#362) on project/hooks gave run 852: `routeIssue: #362 (projects/hooks/issues/mods-after-work-and-schedule.md) to githost/hooks-lead`, outcome pass. **This confirms on a live event that an issue file's `e.issue.githost.path` is there.**
+
+**Not tested this way:**
+- a stranger's real issue on githost.ai (the `strangers` thread);
+- whether the notice actually showed up in hooks-lead's inbox (the run records the effect, not the delivery);
+- an issue moved between folders, which is no `opened` event and isn't routed;
+- the local sandbox doesn't enforce the CPU limit.
