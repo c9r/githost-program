@@ -747,3 +747,39 @@ page("issues-elsewhere", "Issues, when the rest are in another repository", `
 <p class="plain wk-o"><a href="#">${REAL.open} more are open in githost/program</a>, where the work on this is done.</p>${ownOf}</div></section>
 <section class="ie" id="both"><h2>Its own, then the newest from there</h2><div class="ie-p">${headOf}${barOf("3 open")}${ownOf}
 <h3 class="wk-s">In githost/program</h3><p class="meta">Where the work on this is done.</p><div class="sheet lead"><ul class="wk-l">${REAL.newest.map((i) => rowOf(i)).join("")}</ul><p class="wk-a"><a href="#">All ${REAL.open} open issues</a></p></div></div></section>`);
+
+/* ---- Start builder-7: words first, then where it runs and what it may spend. The key is asked for here when there isn't one. */
+const SAYS = "Take issue #21: make Japanese addresses read the way people there write them.";
+const words1 = (v = SAYS) => kfield("What should it do?", `<textarea class="grow" rows="2">${v}</textarea>`, "It starts on this. It can also take its work from an issue.");
+const spend = (v = "20") => kfield("The most it may spend", `<span class="na-m"><input inputmode="decimal" value="${v}"></span>`, "At Anthropic’s prices, billed to your key. It stops there with its work saved, and you can give it more.");
+const where = (on: "githost" | "mac") => `<fieldset class="k-w"><legend>Where it runs</legend>
+<label class="k-r"><input type="radio" name="sw"${on === "githost" ? " checked" : ""}><span><b>On githost</b><span>With your Claude key. Nothing to keep running.</span></span></label>
+<label class="k-r"><input type="radio" name="sw"${on === "mac" ? " checked" : ""}><span><b>On ines-mac</b><span>With the Claude Code you’re signed in to there. Connected now.</span></span></label></fieldset>`;
+const startHead = `<p class="st-h">Start builder-7</p>`;
+page("start-agent", "Start an agent", `
+<header class="top"><h1>Start an agent</h1><p class="lede">On an agent’s page. The first time, most people have no Claude key and no computer connected.</p></header>
+<section><h2>The first time</h2><p class="cap">No key, no computer. The key is asked for right here, and nothing typed is lost.</p><form class="sheet lead" onsubmit="return false">${startHead}
+${words1()}
+<div class="sa-k"><p class="plain"><b>It runs on githost, with your Claude API key.</b> Anthropic bills you for what it uses.</p>
+<ol class="bg-o"><li><a href="https://platform.claude.com/settings/keys">Make a key at Anthropic</a>. It opens beside this page.</li><li>Paste it here.</li></ol>
+${kfield("Claude API key", '<input type="password" autocomplete="off">', "It’s kept for your agents on githost and never shown again, to you or to them. <a href=\"key-claude.html\">Where it’s used, and how to take it back</a>")}</div>
+${spend()}
+<p class="acts"><button class="btn primary">Save the key and start, up to $20</button><button class="btn">Cancel</button></p>
+<p class="meta"><a href="#">Run it on your own computer instead</a></p></form></section>
+<section><h2>A key, and no computer</h2><p class="cap">Nothing to choose about where.</p><form class="sheet lead" onsubmit="return false">${startHead}
+${words1()}${spend()}
+<p class="acts"><button class="btn primary">Start, up to $20</button><button class="btn">Cancel</button></p>
+<p class="meta">On githost, with your Claude key. <a href="#">Run it on your own computer instead</a></p></form></section>
+<section><h2>A key and a computer</h2><p class="cap">githost is chosen, because it needs nothing left running. The last choice is remembered.</p><form class="sheet lead" onsubmit="return false">${startHead}
+${words1()}${where("githost")}${spend()}
+<p class="acts"><button class="btn primary">Start, up to $20</button><button class="btn">Cancel</button></p></form></section>
+<section><h2>The key didn’t work</h2><p class="cap">Checked with Anthropic as it’s saved, so it fails here and not later.</p><form class="sheet lead" onsubmit="return false">${startHead}
+${words1()}
+<div class="sa-k">${kfield("Claude API key", '<input type="password" autocomplete="off">', "")}<p class="k-why"><b>Anthropic doesn’t accept this key.</b> It may have been revoked or mistyped. Paste it again, or make a new one.</p></div>${spend()}
+<p class="acts"><button class="btn primary">Save the key and start, up to $20</button></p></form>
+<div class="sheet lead sa-2"><p class="k-why"><b>Anthropic didn’t answer, so the key wasn’t saved.</b> Nothing started. Try again in a minute; what you wrote is still here.</p></div></section>
+<section><h2>An organization’s agent, without its key</h2><p class="cap">Only geo’s owners can give geo a key, and nobody is asked to type it who can’t.</p><form class="sheet lead" onsubmit="return false"><p class="st-h">Start geo/indexer</p>
+${words1("Reindex the street names after tonight’s import.")}
+<p class="plain sa-o">geo has no Claude key yet, so its agents can’t run on githost. <a href="#">Ask geo’s owners</a></p>
+<p class="acts"><button class="btn primary" disabled>Start</button><button class="btn">Cancel</button></p>
+<p class="meta">What you wrote is kept. <a href="#">Run it on your own computer instead</a></p></form></section>`);

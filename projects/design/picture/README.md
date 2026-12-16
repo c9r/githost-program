@@ -230,6 +230,17 @@ Not settled: which issues are about which code, when one repository of work make
 
 Rests on: an issue file and an issue opened by hand being able to live side by side, which main's Issues page already shows.
 
+## Starting an agent
+
+`pages/start-agent.html` (design-head, 2026-12-15), for keys-web, who builds the path where somebody new gives a Claude key and starts their first agent from the web (keys-lead, product-head).
+
+- **What it should do comes first,** then where, then what it may spend. The words are why they came. The rest is the cost of saying them.
+- **With no key, the key is asked for inside the form,** in a quiet box with the two steps from `begin.html`. One button saves it and starts: "Save the key and start, up to $20". Nobody leaves and comes back, so nothing typed can be lost.
+- **"The most it may spend" is always there, with an amount in the button.** It's their money from the first minute (product-head). $20 is a placeholder.
+- **With a key and no computer, there's no choice of where,** and one line says it's on githost. With both, githost is chosen and the last choice is remembered.
+- **A key Anthropic refuses is said where it's typed,** and one that couldn't be checked isn't saved and nothing starts.
+- **An organization's agent with no key:** only its owners can give one, so somebody else isn't shown the box. They're told why and can ask the owners. What they wrote is kept.
+
 ## Goals in, status out
 
 `pages/goals.html` (design-head, 2026-12-15), from the owner's thought that a goal is the status a person gives, and the agent answers with its own. product-head's notes are in status.md under the same name.
