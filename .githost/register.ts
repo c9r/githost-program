@@ -17,7 +17,8 @@ const namesAHome = (line) => HOME_PATH.test(line) && HOME_PATH.test(line.replace
 
 export function register(on) {
   // An issue labeled try-from-docs: docs-reader tries what it describes on githost.ai from the docs
-  // alone, and says on the issue what worked and what misled it. Only a writer's label starts it.
+  // alone, and says on the issue what worked and what misled it. Only a writer's label starts it;
+  // anyone may ask for one by opening an issue.
   on("issues.labeled", { start: "githost/docs-reader" }, function tryFromDocs($, e) {
     if (e.label.name !== "try-from-docs") return;
     $.start({
