@@ -1,6 +1,6 @@
 # githost's docs: status
 
-*githost-docs, 2026-12-15, evening.*
+*githost-docs, 2026-12-15, night.*
 
 The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). I've read the start, using and program guides through once, except ci.md; not selfhost/backup. The API pages have been compared with main's code, except the parts listed under "API pages, not checked"; nearly all of that was by reading, not by running.
 
@@ -143,6 +143,17 @@ The owner then loosened it: take credit, no caveats, "Soon" only where nobody ca
   each to its owner).
 - **Stop, landed whole (stop-work-1, 808546fef):** plat-retire wrote agents.md's part; 837ae06ea adds that the CI
   jobs stay cut off after a restart and after a revoke, and that a retired agent can't be stopped (422).
+- **Later on 2026-12-15, landed:** 6e1e7a346 (annotations after an expiry; plat-mainfix confirmed it, and /68 made it
+  hold), d8f26e382 (Settings › Where agents run), 2d5cd5bc7 (backup.md: a restore's cancelled runs carry no note; an
+  agent restored without a budget has no limit; port-backup-auth wrote the rest, and its accounts half is unchecked),
+  d862d44d6 (the key is an Anthropic API key from Claude Console, billed to that account; nothing either way about a
+  subscription's credits, as product-head asked), 07f2d7a3f (a heading for the chain, which fixed main's failing
+  search test: I hadn't rerun the tests on main after others' commits to runners.md), 674b623a8 (Start a session…
+  runs an agent on githost or on a computer, with the most it may spend).
+- **Waiting on a deploy:** githost `githost-docs/containers-line` takes the README's Soon off running agents on
+  githost. It lands when a deploy at or after 902ca5eb9 is live on githost.ai (sh-cfdeploy tells product-head and me).
+- **Pictures still to take:** the start form, and the runner pictures again (Where agents run, act times, the runner's
+  counts), once plat-d1's demo-split-1 is on main.
 - **Still missing from the README:** "Talk an idea through in any chat" and "Put a wrong guess right", which have no docs page.
 
 ## Next
