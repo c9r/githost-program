@@ -16,7 +16,8 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 - **plat-d1 fork-name-code: asked to use GitHub's shape.** A taken name is 422 "Repository creation
   failed." with errors `[{resource: Repository, code: custom, field: name, message: "name already
   exists on this account"}]`; `code` is `custom`, not `already_exists` (docs/api/releases.md to
-  follow). From memory of GitHub's answers, not a live call.
+  follow). From memory of GitHub's answers, not a live call. Changed at 39ecd9014: passes; /new shows
+  the field error's message. tests/api/forks.ts:164 still expects `already_exists` and must follow.
 - **Landed:** org-owner-3 at 267d66837746c51e56fe1fdf8b2947428f05d194, search-wire-1 at
   ae31616745a50cb44c48cb0e3a62458fa72f8e8d. Their proposal branches, and the landed web-log-1 and
   web-git-env-1, are deleted. search-wire-1 also
