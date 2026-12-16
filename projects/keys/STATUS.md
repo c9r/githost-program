@@ -20,8 +20,13 @@ away.
   known services, the record of use, CI jobs.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
   a new pair, no key saved before can be opened.
-- **Before the engine's way in is switched on:** a stopped agent is refused (needs plat-retire's stop-mark-1), and the
-  engine takes the caller from the container it started, never from what the container says.
+- **Before the engine's way in is switched on:**
+  1. A stopped agent is refused (needs plat-retire's stop-mark-1).
+  2. The engine takes the caller from the container it started, never from what the container says.
+  3. Only a signed-in person may replace the token of an agent that can use a saved key, by any of the ways auth gives
+     one (rev-authority, 2026-12-15). Whoever holds that token is the agent, and could have it started. keys-store has it.
+- **Stopping suspends an agent's uses** and starting it again brings them back; revoking or retiring it ends them for good
+  (product-head, 2026-12-15; rev-authority may still object). The page that starts it lists its keys first.
 - **A transfer removes saved keys unless the person sends them along** (design-head's, agreed 2026-12-15; a warning alone
   asks someone busy with something else to think of it). Workflow secrets, which go along today, follow the same choice.
   When a retired agent's repositories go back to its owner, the keys go along and the uses end. That's the only transfer
@@ -29,12 +34,12 @@ away.
 - **When someone who gave a key leaves the repository, the agent keeps the use** and the page still says who gave it
   (product-head, 2026-12-15). The key may be to that person's own account, so the page for removing someone should list
   the keys they saved and the uses they gave. Nothing ends by itself. Not started; keys-web's after the first three pages.
-- **A spent budget doesn't end a use** (read in the code, not run): the session stops at its next step, and a command
-  already running can finish with its key. I'd keep that, since cutting a deploy off halfway may do more harm, provided a
-  paused agent's container doesn't run on for long. Asked runner-cloud how long it does, and product-head if they differ.
+- **A spent budget doesn't end a use,** so a deploy already running can finish (product-head agrees). Today a script left
+  running could go on using a key for up to a day. runner-cloud is adding a limit: githost stops the container 30 minutes
+  after the budget is spent. It's runner-hosted's to build, after the first run. All from reading the code, not run.
 - **An agent's end date ends its uses,** because it stays on the grant that every use checks. The key an agent holds
   running out doesn't concern us: an agent githost runs holds none, and only those use saved keys (product-head's
-  `issues/agents-and-their-tokens-end.md`, waiting for rev-authority).
+  `issues/agents-and-their-tokens-end.md`, which rev-authority has passed).
 - **The pages** (keys-web, started 2026-12-15): the list, saving one and a key's own page first, from design-head's
   drawings (`projects/design/picture/pages/` on project/design). Until one agent on githost has used a saved key on a real
   service, nothing links to them and their address answers 404, so nobody pastes in a key that does nothing.
