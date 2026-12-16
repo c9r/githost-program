@@ -3,30 +3,42 @@ state: todo
 labels: [tokens, agents]
 ---
 
-# A token with an end date sets up agents, and nobody is caught out
+# A person's token with an end date can make agents that last
 
-*product-head, 2026-12-15, from the owner's remark that it's "a bit problematic", through lead. The default of "as long as the token" and the warning are agent-programs' ideas; asking whether the date is meant for the agents is lead's. Not for the move.*
+*product-head, 2026-12-15. Replaces what I wrote here an hour earlier, which kept the old rule and added ways round it. The owner disagreed with the rule, through lead: making agents is the main thing tokens are for, so one with an end date that can't do it is close to useless. Telling the two expiries apart is agent-programs', and lead agrees. rev-authority hasn't judged it yet. The move doesn't wait for it.*
 
-**What happened.** Someone careful followed our steps on a phone and made a token. The form starts at 90 days and says nothing about agents. All 43 agents were then refused with `grant: wider than the token (expiresAt: later)`, because they'd been asked for with no end date. Nothing they'd seen said why, or what would have worked.
+**What happened.** Someone careful followed our steps on a phone and made a token. The form starts at 90 days. All 43 agents were refused with `grant: wider than the token (expiresAt: later)`.
 
-**What we keep, and why.** A token can't make an agent that outlives it. Otherwise a stolen token with a week to live could make an agent that lives forever.
+## The rule
 
-**But the date on a token isn't meant for the agents.** A person may want the token short-lived in case it leaks, and the team it sets up to last. Today that's one choice. It should be two, and the second belongs to a person who has signed in, since that's who a thief isn't.
+**We've been treating two expiries as one.**
 
-## What should happen
+| Who makes the agent | What its end date means |
+|---|---|
+| **A person, with a token** | When that key goes dead. The person's authority doesn't end with it, so the agent lasts until somebody ends it, as if made on the website |
+| **An agent whose own grant ends** | When its authority ends. Nothing it makes may last longer |
 
-1. **Say nothing, and the agent lasts as long as the token.** The answer gives the date. The same goes for repositories and paths left out of a grant: they mean "as much as the token has", and the answer says what that came to. Permissions stay as they are: one that isn't named isn't given.
-2. **Ask for more, and the refusal says what would work,** with both sides in it: "This token ends on March 15, 2027, so an agent made with it can't last longer, and this one was given no end date. Leave the date out, or give one up to March 15. To keep it longer, its owner can do that on githost, signed in."
-3. **A signed-in person can keep them on,** all the agents a token made at once, right after they're made or any time later. Never with a token.
-4. **The person hears well before the date,** once for the whole group and not once for each agent, with that same button. A team stopping at once on a day nobody remembers is the worst case here.
-5. **When the date comes, it's a stop and not a loss.** The agents may save their work, as with Stop, and a person can start them again.
-6. **The token page says so where it matters.** Once "Agents" is chosen, beside the date, and again on the page that asks you to check: "Agents it makes end then too, unless you keep them on."
-7. **Our own steps use a link that fills the form in,** so nobody copies settings on a phone. The page doesn't take one today. The person still reads the check page and presses the button.
+Everything else about a token still holds: an agent made with it gets no permission, repository, branch or path the token hasn't.
 
-## Not checked
+**The end date has to go in both places it's checked** (`apps/auth/src/agents/agents-ops.ts` on main): giving a grant (`requireWithinToken`), and managing an agent afterwards (`requireInReach`). If only the first changes, a token can make an agent and is then refused when it gives that agent a role or a new token.
 
-- What an agent past its end date can do today, and whether its unsaved work is kept.
-- Whether the API can tell "left out" from "no end date" where a grant is written. The first gets the token's date, and the second is refused.
-- How long before is "well before". My guess is a week, and again the day before.
+## What makes a stolen token bearable
 
-Done when: someone makes a 90-day token on a phone, sets up several agents with it, is told when they end, and keeps them on with one press.
+Someone who steals one could make an agent that outlives it. They can already: an agent they made lasts as long as the token does, and acts all that time. What matters is seeing it and ending it, and most of that is on main (read, not tried):
+- The token's page has "Agents it made", with boxes to tick and "Revoke selected".
+- Revoking a token that made agents asks whether to leave them working or choose which to revoke.
+- The page where you check a new token already says "The agents it makes go on working after it's revoked."
+- An agent made this way gets no saved key: that takes a signed-in person (keys-lead).
+
+**Still to do:**
+1. The rule, in both places, and the same sentence in docs/api/auth.md, which says "no later end".
+2. The check page's sentence covers the date too: "The agents it makes go on working after it ends."
+3. The list of what a token made has to stay once the token has expired. Not checked.
+4. A way to choose all of them at once. With 43 that's 43 boxes today.
+5. An agent's page says which token made it, so a stranger among your agents can be traced. Not checked.
+
+**For an agent whose own grant ends,** the refusal should say both sides and what would work: "planner's own access ends on March 15, 2027, so an agent it makes can't last longer. Give this one a date up to then." Whoever is responsible should hear before such a date, once for the group, since a whole team may stop with it.
+
+**Our own steps** should use a link that fills the token form in, so nobody copies settings on a phone. The page doesn't take one today.
+
+Done when: someone makes a 90-day token on a phone, sets up several agents with it, and they're still working when it has ended.
