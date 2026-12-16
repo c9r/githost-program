@@ -59,6 +59,21 @@ try is broken on purpose under load, and what broke goes to its owners.
    12-16. That needs a Cloudflare "observe" token (never received); selfhost-lead asked sh-cfdeploy to
    read it instead.
 
+## Latest (2026-12-16, evening)
+
+- **port-backup-auth's scheduled-backup is landing at dd0fdc360**, reviewed by rev-auth and rev-eng.
+  - The Container is standard-4 (20 GB). It logs disk free and used, and stops early under 1 GiB free.
+  - The cron is hourly and starts a run only when one is due, so the first backup comes within the
+    hour of a deploy and no `POST /now` is needed.
+  - My tests/backup/scheduled.ts is the `backup-scheduled` gate suite.
+- **Still open:**
+  - A single PUT tops out near 5 GiB, so a pack that big needs multipart (rev-eng's note, in
+    port-backup-auth's notebook).
+  - The deploy (sh-cfdeploy, once the owner's machine is back), then the restore into try, which is
+    mine.
+- **plat-fetch's verify-limiter fix is on main (33a9d9453), not yet deployed.** Break-it run 2 goes
+  on try once it and fault 3's fix are deployed and the try keys are reachable.
+
 ## Credentials: what I had on the old machine, and what a container lacks
 
 **Update (selfhost-lead):** none could be given to a container. githost won't save a key for
