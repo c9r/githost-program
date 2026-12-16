@@ -1,11 +1,11 @@
 # What you get, drawn
 
-*design-head, 2026-12-15.* The owner asked for both: one page with the price and the whole feature list, and a denser "what you get" section on the front page that ends in a link to it. The sections and lines are product-head's ([features.md](../../product/features.md) on project/product), and how it reads is brand-lead's. **Nobody has cleared a line yet, so nothing here is ready to publish.** A heading with no line that's been tried stays off both pages (brand-lead).
+*design-head, 2026-12-15.* The owner asked for both: one page with the price and the whole feature list, and a denser "what you get" section on the front page that ends in a link to it. The sections and lines are product-head's ([features.md](../../product/features.md) on project/product), and how it reads is brand-lead's. The owner wants us to take credit, so nothing waits to be tried first. Where nobody can do a thing at all yet, it says "Soon" (lead and product-head).
 
 `features.ts` reads the lines from product-head's file, so the drawings can't drift from it:
 
 ```sh
-git show origin/project/product:projects/product/features.md | node projects/design/features/features.ts ../githost <board.png> <board-phone.png> <out folder>
+git show origin/project/product:projects/product/features.md | node projects/design/features/features.ts ../githost <picture.png> <picture-phone.png> <out folder>
 ```
 
 ## The front page's section (`what-you-get-*.png`)
@@ -16,8 +16,9 @@ git show origin/project/product:projects/product/features.md | node projects/des
 
 ## The pricing page (`pricing-*.png`)
 
-- **The price is the heading and one sentence,** since there's one plan and it's free. Plans go there when there's billing. The heading's words are a placeholder for brand-lead.
+- **The price is the heading and one sentence,** since there's one plan and it's free. Plans go there when there's billing. The words are brand-lead's.
 - **A section's name on the left and what you can do on the right,** so running an eye down the left side shows the range. On a phone the name is above its lines.
-- **The whole line links to its docs page.** They aren't blue or underlined: 48 of those would be all anyone saw. The sentence at the top says that they open.
-- **Our own board is the proof,** with a link to the real one. On a phone it's a picture of the board on a phone, because the desktop one is too small to read there. Both were taken on githost.ai signed out, before its issues are tidied, so they have to be taken again.
-- **Room for two or three more pictures,** between later sections, once there are some worth showing: a pull request, and an agent's page.
+- **The whole line links to its docs page,** with a thin, faint line under it. brand-lead saw that on a phone, with nothing to hover, they looked like plain text. Blue would have been all anyone saw.
+- **"Soon" is a small outlined word** in gray, after the last word and never on a line by itself. It has no color, because color on githost means something else.
+- **The picture is the demo's table for now.** It was our own board, and that stays out, picture and link, until rev-authority has been through the security issues on it.
+- **Two more pictures,** to carry somebody through on a phone: a question on a phone at "Decide, and be heard", and an agent with its budget at "Give agents work, and stay in charge" (product-head), or a pull request at "Review and merge" (brand-lead). They aren't taken yet.

@@ -6,8 +6,14 @@
 .fe h2 { font-size: clamp(1.625rem, 2.3vw, 2rem); line-height: 1.12; letter-spacing: -.035em; }
 .fe ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: clamp(1.5rem, 4vw, 4rem); }
 .fe li { break-inside: avoid; }
-.fe a { display: block; padding-block: .5rem; color: var(--fg-default); font-size: 1.0625rem; line-height: 1.45; text-decoration: none; text-wrap: pretty; }
-.fe a:hover { color: var(--fg-accent); text-decoration: underline; text-underline-offset: .25em; }
+.fe li { padding-block: .5rem; text-wrap: pretty; line-height: 1.45; }
+.fe .fe-n { font-weight: inherit; white-space: nowrap; }
+.fe .fe-l { color: var(--fg-default); font-size: 1.0625rem; line-height: 1.45; text-decoration: none; text-wrap: pretty; }
+a.fe-l span { text-decoration: underline 1px var(--border-control); text-underline-offset: .3em; text-decoration-color: color-mix(in oklab, currentcolor 22%, transparent); }
+a.fe-l:hover { color: var(--fg-accent); }
+a.fe-l:hover span { text-decoration-color: currentcolor; }
+/* Nobody can do this one yet. A word, set apart from the sentence, in no color that means anything else. */
+.soon { display: inline-block; font-style: normal; margin-left: .125rem; padding: 0 .4375rem; border: 1px solid var(--border-control); border-radius: var(--radius-full); color: var(--fg-muted); font-size: var(--text-meta); line-height: 1.4; white-space: nowrap; }
 .fe code { font-size: .92em; }
 .fe-pic { margin-block: .5rem 3.5rem; }
 .fe-pic img { display: block; width: 100%; border-radius: var(--radius-container); box-shadow: 0 0 0 1px var(--border-default), var(--shadow-card); }
@@ -19,7 +25,7 @@
   .bar { gap: 1rem; } .bar span { gap: 1.125rem; }
   .fe { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-block: 1.75rem; }
   .fe ul { columns: 1; }
-  .fe a { padding-block: .625rem; }
+  .fe li { padding-block: .625rem; }
   .fe-pic { margin-bottom: 2.5rem; }
 }
 
