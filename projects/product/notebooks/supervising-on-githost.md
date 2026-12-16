@@ -24,3 +24,24 @@ Today the owner's conversation with lead is lead's Claude Code session, through 
 **Owners:** back-page for the conversation page (it built the agent pages). Reaching a person outside githost (email, then push) is new infrastructure, which platform-lead names an owner for.
 
 **What this rests on that I haven't checked:** that githost has no email sending today, and that an agent's transcript is readable by its whole chain and by organization owners, as `transcript` suggests.
+
+## The owner's own conversation, through Remote Control (added the same day)
+
+runner-cloud passed on the owner's words: "githost comes to that conversation, not the other way round." The owner talks to lead live in the Claude app through Remote Control. They see turns and tool calls as they happen, interrupt, use voice, and keep it beside their other chats. A restart leaves them hunting for a new link. The conversation page above is for everyone else. For a person who lives in the Claude app, githost should put the agent's session there.
+
+From [Claude Code's Remote Control page](https://code.claude.com/docs/en/remote-control), read today:
+- "**Subscription**: available on Pro, Max, Ultra, Team, and Enterprise plans. API keys are not supported." So it works only for an agent running on its person's own subscription token: the owner's own token on githost.ai, which is already allowed for administrators (notebooks/claude-keys.md). The session then appears in that person's own Claude app and nobody else's ("Auto-connect signs in with your own claude.ai account, so a session it starts appears only in your own account's Claude apps").
+- Server mode, `claude remote-control --spawn session --name <name>`, serves one session. `--session-id <id>` "brings back only the session whose ID you pass", and these "work for about four hours after the server stopped". The session's URL is claude.ai/code/<id>, so **a restart that brings back the same session keeps the same link.**
+- Sessions are also found **by name** in the app's session list. An agent always named the same (its login) is there after any restart, even one longer than four hours.
+- It brings the phone's push notifications with it ("Push when Claude decides", "Push when actions required"), which is the owner being reached when not looking.
+- In a container it has to start without a terminal. Workspace trust and the one-time "Enable Remote Control?" confirmation must already be accepted in its settings. `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` and `CLAUDE_CODE_DISABLE_FEATURE_FLAGS` must not be set, and ANTHROPIC_BASE_URL must be Anthropic's own.
+
+**What githost does:**
+1. **A setting on an agent, "Reach me in the Claude app",** offered only where the agent runs on its person's own subscription token.
+2. **githostd starts that agent's Claude Code in Remote Control server mode,** named with the agent's login, keeps the session's id, and brings back the same session (`--session-id`) on every wake and restart. Only if that fails does it start a new one under the same name.
+3. **A link that never changes:** the agent's page has "Open in the Claude app", and `githost.ai/<agent>/remote` redirects to whichever session is current.
+4. **githost's deliveries still arrive through the plugin,** so the Claude app shows them as they land, in the same conversation.
+
+**Owner:** runner-hosted (githostd starts sessions), with back-page for the setting and the link on the agent's page.
+
+**Not checked:** whether githostd's way of driving Claude Code can coexist with server mode. Whether a session brought back after a container's sleep is the same one (it should be, by `--session-id`, within four hours). How Remote Control behaves when the container sleeps while the owner has it open.
