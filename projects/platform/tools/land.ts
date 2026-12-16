@@ -7,24 +7,36 @@
 // - Main is merged in first. A conflict in tests/parity's `system:` and `anchor:` lines only is settled
 //   here, since scripts/parity-repoint.ts writes those again; any other conflict is left for you.
 // - Checked: the types of every package the change touches, and of the packages that depend on them
-//   (pnpm's `...[origin/main]`); the root's types; the parity record; the changed files' format.
+//   (pnpm's `...[origin/main]`), web's .astro pages included; the root's types; the parity record; the
+//   changed files' format; when crates/ changed, `cargo clippy --workspace --all-targets -D warnings`; and the whole
+//   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s); when apps/repo is
+//   reached, its alarm budgets (test/alarms.test.ts, seconds).
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
 //   takes what fails to whoever landed it: the machine can't carry a full run for every landing.
-// - Pushed without force. When main moved meanwhile, main is merged in again and the root's types and
-//   the parity record are checked again before the next try, not the whole suite: two changes that
-//   pass alone and fail together can get through, and the battery on main is what catches them.
+// - Landings take turns. Once the checks pass, this waits for githost.ai's landing lock (the ref
+//   refs/land/lock, created only where it doesn't exist), so main holds still while it lands. Then main
+//   is merged in again, the parity record, the lint and every type check run again when that brought
+//   anything (two changes that pass alone can fail together, and a broken main stops everyone's
+//   landing), it's pushed without force, and the lock is let go. A lock older than 30 minutes is
+//   taken as abandoned. Tests aren't rerun: the suites on main's tip catch what only they can.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const LOGS = join(tmpdir(), "land");
 const TRIES = 5;
+const unknown = process.argv.slice(2).filter((a) => a !== "--dry-run" && a !== "--all");
+if (unknown.length > 0) {
+  // Landing is no answer to a mistyped flag, or to --help.
+  console.error(`land: no such option: ${unknown.join(" ")}\nusage, inside your githost clone: land.ts [--all] [--dry-run]`);
+  process.exit(2);
+}
 const dryRun = process.argv.includes("--dry-run");
 const all = process.argv.includes("--all");
 
@@ -33,6 +45,11 @@ function git(...args: string[]): { ok: boolean; out: string } {
   return { ok: r.status === 0, out: (r.stdout + r.stderr).trim() };
 }
 
+/** The landing lock: whoever's commit is at this ref is landing, and nobody else pushes main through land.ts. */
+const LOCK = "refs/land/lock";
+const STALE_S = 30 * 60;
+let held: string | undefined;
+
 function must(...args: string[]): string {
   const r = git(...args);
   if (!r.ok) stop(`git ${args[0] ?? ""} failed:\n${r.out}`);
@@ -40,9 +57,69 @@ function must(...args: string[]): string {
 }
 
 function stop(why: string): never {
+  release();
   console.error(`land: not landed. ${why}`);
   process.exit(1);
 }
+
+// The checks change as main needs them, and a stale copy lands what the current one would stop. So this
+// copy must match project/platform's, where it's kept (git can tell from the file alone, from any clone).
+{
+  const self = new URL(import.meta.url).pathname;
+  const program = git("-C", dirname(self), "rev-parse", "--show-toplevel");
+  const fetched = program.ok && git("-C", program.out, "fetch", "-q", "origin", "project/platform").ok;
+  const kept = fetched ? git("-C", program.out, "rev-parse", "FETCH_HEAD:projects/platform/tools/land.ts") : undefined;
+  const mine = git("hash-object", self);
+  if (kept === undefined || !kept.ok || !mine.ok) {
+    console.error("land: couldn't compare this land.ts with project/platform's; carrying on.");
+  } else if (kept.out !== mine.out) {
+    stop(
+      "this land.ts isn't project/platform's current one. Run the current one:\n" +
+        `  git -C ${program.out} show origin/project/platform:projects/platform/tools/land.ts > ${join(tmpdir(), "land.ts")}\n` +
+        `  node ${join(tmpdir(), "land.ts")} ${process.argv.slice(2).join(" ")}`,
+    );
+  }
+}
+
+/** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
+function release(): void {
+  if (held === undefined) return;
+  git("push", "-q", `--force-with-lease=${LOCK}:${held}`, "origin", "--delete", LOCK);
+  held = undefined;
+}
+
+/** Wait for the lock and take it. Each try makes a commit of its own, so two landers never push the same value. */
+function acquire(): void {
+  let waited = false;
+  for (;;) {
+    const who = must("config", "user.name");
+    const mine = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land lock: ${who}`);
+    if (git("push", "-q", `--force-with-lease=${LOCK}:`, "origin", `${mine}:${LOCK}`).ok) {
+      held = mine;
+      return;
+    }
+    const line = git("ls-remote", "origin", LOCK);
+    const theirs = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
+    if (theirs === "") continue;
+    if (git("fetch", "-q", "origin", LOCK).ok) {
+      const at = Number(git("log", "-1", "--format=%ct", "FETCH_HEAD").out);
+      const by = git("log", "-1", "--format=%s", "FETCH_HEAD").out.replace(/^land lock: /, "");
+      if (Number.isFinite(at) && Date.now() / 1000 - at > STALE_S) {
+        console.log(`land: ${by}'s lock is over ${String(STALE_S / 60)} minutes old; taking it as abandoned.`);
+        git("push", "-q", `--force-with-lease=${LOCK}:${theirs}`, "origin", "--delete", LOCK);
+        continue;
+      }
+      if (!waited) console.log(`land: ${by} is landing; waiting for their turn to end.`);
+      waited = true;
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15_000);
+  }
+}
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, () => {
+    release();
+    process.exit(130);
+  });
 
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
@@ -107,28 +184,49 @@ const reach = ["--filter", "...[origin/main]", "--filter", "!githost"];
 const tested = [...reach, "--filter", "!@githost/gateway"];
 const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD").split("\n")
   .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("tests/parity/"));
+// web's .astro pages are typechecked by apps/astro-check, which reads them without depending on web, so
+// `reach` never includes it: run it whenever web is reached.
+const reached = spawnSync("pnpm", ["-s", ...reach, "ls", "--depth", "-1", "--parseable"], { encoding: "utf8" });
+const pages = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/web"));
+// A Domain's alarm budget is checked by one quick test: a message type costing more than its budget is
+// never run, and nothing else catches that before production (main carried 21 against 17, 2026-12-16).
+const repo = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/repo"));
+// What cargo builds, or the tests beside it read: the engine, the runner, githostd.
+const rust = (): boolean =>
+  must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
+/** What main has to pass for everyone to keep landing: lint, every type check the change reaches, and Rust's compile. */
+const fast = (): boolean[] => [
+  // Astro's generated types, which lint and the pages' check read; nothing to do when they're current.
+  check("astro-types", "node", ["scripts/astro-types.ts"]),
+  check("lint", "pnpm", ["-s", "exec", "oxlint"]),
+  rootTypes(),
+  check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
+  !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  !repo || check("alarm-budgets", "pnpm", ["-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts"]),
+  // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
+  // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
+  !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
+];
 const quick = [
   check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
   repoint(),
   changed.length === 0 || check("format", "pnpm", ["-s", "exec", "oxfmt", "--check", ...changed]),
-  rootTypes(),
-  check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
+  ...fast(),
 ];
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
-// What cargo builds, or the tests beside it read: the engine, the runner, githostd.
-const rust = must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
 const slow = !all ? [] : [
-  !rust || check("rust", "cargo", ["test", "--workspace", "--offline"]),
+  !rust() || check("rust", "cargo", ["test", "--workspace", "--offline"]),
   check("tests", "pnpm", [...tested, "--if-present", "--no-bail", "test"]),
   check("config", "pnpm", ["-s", "check:workers"]),
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
 
+if (!dryRun) acquire();
 for (let i = 0; i < TRIES; i++) {
   must("fetch", "-q", "origin", "main");
   if (!git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) {
     mergeMain();
-    if (!repoint() || !rootTypes()) stop("Main moved while this was checked, and the two fail together.");
+    if (!repoint() || fast().includes(false)) stop("Main moved while this was checked, and the two fail together.");
     continue;
   }
   const sha = must("rev-parse", "HEAD");
@@ -137,8 +235,9 @@ for (let i = 0; i < TRIES; i++) {
     process.exit(0);
   }
   if (git("push", "-q", "origin", "HEAD:main").ok) {
+    release();
     console.log(`landed ${sha}`);
     process.exit(0);
   }
 }
-stop(`Main kept moving through ${String(TRIES)} tries; run it again.`);
+stop(`Main kept moving through ${String(TRIES)} tries, though this held the lock: someone pushed main without land.ts.`);
