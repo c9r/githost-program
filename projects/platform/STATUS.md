@@ -73,6 +73,16 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
   found token is live); remove-this-commit (port-backup-auth, renewed); agent acts in the audit log, then reassign (plat-retire,
   runner-tree); githost's own CI on githost.ai (plat-md, milestone 2); reads by sha only for reachable (plat-pack).
 
+## Gating githost/githost on its own CI and merge queue (lead: my call, when these hold)
+
+Replaces land.ts's lock. Product-head runs a scratch-repo proof meanwhile. The bar (sent to product-head and lead):
+1. own CI runs lint, types, clippy, cargo test and test:system on a push to main, and matches GitHub's on three
+   mains in a row (plat-md, own-ci-1); 2. a warm run's wall time measured. The queue tests ahead (group k = head on
+   group k-1, up to max-build at once), so it's about max-build landings per run; HEADGREEN isn't supported;
+   3. the merge queue passes test:web (plat-mainfix); 4. no known flake on required checks (board "missing object"
+   3/7), since a failure rebuilds every group behind it; 5. an admin can merge past a broken gate, in the audit log;
+   6. the per-account concurrent run cap fits the queue plus branch CI.
+
 ## platform-lead on githost.ai (the move, 2026-12-16)
 
 For platform-lead's githost.ai session, which starts from this record. platform-lead, written before the move.
