@@ -138,7 +138,9 @@ the session stays awake for it.
 d6d1f1518 has no agent containers. main from 5a29ef7e6 does, and anyone who signs up could start them on the owner's
 account with a Claude key of their own. So the next deploy of githost.ai waits for the `AGENT_CONTAINERS` switch, off by
 default, on main; after the deploy, check it's off there. If the switch isn't ready: unset CLAUDE_PUBLIC_KEYS for that
-deploy, or have sign-up closed first. **try.githost.ai the same** (lead): its upgrade test waits for the switch too. Sign-up on githost.ai was open at 02:09 (the owner was asked to make it invite only).
+deploy, or have sign-up closed first. **try.githost.ai the same** (lead): its upgrade test waits for the switch too. The switch is auth's `AGENT_CONTAINERS`
+(runner-hosted/switch): only `on` turns containers on. githost.ai and try leave it unset; **run.githost.ai needs
+`AGENT_CONTAINERS=on` once it moves past 26208f3cc**, in VARS, or its agents stop starting. Sign-up on githost.ai was open at 02:09 (the owner was asked to make it invite only).
 
 ## Next on try: the upgrade to 1ba0c6636 or later (not started)
 
