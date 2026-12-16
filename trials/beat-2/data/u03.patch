@@ -1,0 +1,20 @@
+diff --git a/templates/accounts/project.html b/templates/accounts/project.html
+index a9fb69d..1fe48a5 100644
+--- a/templates/accounts/project.html
++++ b/templates/accounts/project.html
+@@ -597,11 +597,13 @@
+                 <h4>API Key Created!</h4>
+             </div>
+             <div class="modal-body">
+-                <p>Copy the key and store it securely. The key will not be shown again:</p>
++                <p>Copy the key now and keep it somewhere safe, such as a password
++                manager. Once you close this window, {% site_name %} will only
++                show it in a masked form.</p>
+                 <input type="text" class="form-control" value="{{ new_key }}" readonly />
+             </div>
+             <div class="modal-footer">
+-                <button type="button" class="btn btn-default" data-dismiss="modal">OK, I copied the key</button>
++                <button type="button" class="btn btn-default" data-dismiss="modal">I have copied the key</button>
+             </div>
+         </div>
+     </div>

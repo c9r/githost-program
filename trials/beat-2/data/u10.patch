@@ -1,0 +1,17 @@
+diff --git a/hc/settings.py b/hc/settings.py
+index e4103ec..a8078c5 100644
+--- a/hc/settings.py
++++ b/hc/settings.py
+@@ -286,6 +286,12 @@ else:
+     domain, _ = split_domain_port(_site_root_parts.netloc)
+     ALLOWED_HOSTS = [domain]
+ 
++# If the site is served over HTTPS, only send the session and CSRF cookies
++# over HTTPS too. Can be turned off with SECURE_COOKIES=False.
++if envbool("SECURE_COOKIES", str(_site_root_parts.scheme == "https")):
++    SESSION_COOKIE_SECURE = True
++    CSRF_COOKIE_SECURE = True
++
+ STATICFILES_DIRS = [BASE_DIR / "static"]
+ STATIC_ROOT = BASE_DIR / "static-collected"
+ STATICFILES_FINDERS = (

@@ -1,0 +1,40 @@
+diff --git a/hc/api/tests/test_list_channels.py b/hc/api/tests/test_list_channels.py
+index ac5dec2..8628b2b 100644
+--- a/hc/api/tests/test_list_channels.py
++++ b/hc/api/tests/test_list_channels.py
+@@ -1,5 +1,7 @@
+ from __future__ import annotations
+ 
++from datetime import timedelta as td
++
+ from hc.api.models import Channel
+ from hc.test import BaseTestCase, TestHttpResponse
+ 
+@@ -31,6 +33,14 @@ class ListChannelsTestCase(BaseTestCase):
+         self.assertEqual(c["kind"], "email")
+         self.assertEqual(c["name"], "Email to Alice")
+ 
++    def test_it_sorts_oldest_first(self) -> None:
++        c2 = Channel.objects.create(project=self.project, kind="email", name="C2")
++        c2.created = self.c1.created - td(days=1)
++        c2.save()
++
++        names = [c["name"] for c in self.get().json()["channels"]]
++        self.assertEqual(names, ["C2", "Email to Alice"])
++
+     def test_it_handles_options(self) -> None:
+         r = self.client.options(self.url)
+         self.assertEqual(r.status_code, 204)
+diff --git a/hc/api/views.py b/hc/api/views.py
+index 1f4091c..e8a80d0 100644
+--- a/hc/api/views.py
++++ b/hc/api/views.py
+@@ -494,7 +494,7 @@ def checks(request: HttpRequest) -> HttpResponse:
+ @csrf_exempt
+ @authorize
+ def channels(request: ApiRequest) -> JsonResponse:
+-    q = Channel.objects.filter(project=request.project)
++    q = Channel.objects.filter(project=request.project).order_by("created", "id")
+     channels = [ch.to_dict() for ch in q]
+     return JsonResponse({"channels": channels})
+ 

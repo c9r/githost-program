@@ -1,0 +1,174 @@
+diff --git a/static/js/status-widget.js b/static/js/status-widget.js
+new file mode 100644
+index 0000000..605536e
+--- /dev/null
++++ b/static/js/status-widget.js
+@@ -0,0 +1,75 @@
++// A small status widget for a single check, for embedding in other pages.
++//
++//   <span class="hc-status" data-check="CHECK_UUID" data-key="READ_ONLY_KEY"></span>
++//   <script src="SITE_ROOT/static/js/status-widget.js" defer></script>
++//
++// Shows "Down since <time>" or "Up, last outage <duration> ago". If the
++// request fails for any reason, the element is left empty.
++(function() {
++    var script = document.currentScript;
++    // SITE_ROOT, worked out from where this script was loaded from
++    var root = script ? script.src.replace(/\/static\/js\/status-widget\.js.*$/, "") : "";
++
++    function ago(seconds) {
++        var units = [["day", 86400], ["hour", 3600], ["minute", 60]];
++        for (var i = 0; i < units.length; i++) {
++            var n = Math.floor(seconds / units[i][1]);
++            if (n >= 1) {
++                return n + " " + units[i][0] + (n == 1 ? "" : "s");
++            }
++        }
++        return "less than a minute";
++    }
++
++    function render(el, outages) {
++        var latest = outages[0];
++        if (latest && latest.ended === null) {
++            el.className += " hc-status-down";
++            if (latest.started) {
++                var started = new Date(latest.started);
++                el.textContent = "Down since " + started.toLocaleString();
++            } else {
++                el.textContent = "Down";
++            }
++            return;
++        }
++
++        el.className += " hc-status-up";
++        if (latest) {
++            var seconds = (Date.now() - new Date(latest.ended)) / 1000;
++            el.textContent = "Up, last outage " + ago(seconds) + " ago";
++        } else {
++            el.textContent = "Up";
++        }
++    }
++
++    function load(el) {
++        var url = root + "/api/v3/checks/" + el.dataset.check + "/outages/";
++        fetch(url, {headers: {"X-Api-Key": el.dataset.key}})
++            .then(function(response) {
++                if (!response.ok) {
++                    throw new Error("HTTP " + response.status);
++                }
++                return response.json();
++            })
++            .then(function(data) {
++                render(el, data.outages);
++            })
++            .catch(function() {
++                el.textContent = "";
++            });
++    }
++
++    function init() {
++        var elements = document.querySelectorAll(".hc-status[data-check]");
++        for (var i = 0; i < elements.length; i++) {
++            load(elements[i]);
++        }
++    }
++
++    if (document.readyState == "loading") {
++        document.addEventListener("DOMContentLoaded", init);
++    } else {
++        init();
++    }
++})();
+diff --git a/templates/docs/status_widget.html-fragment b/templates/docs/status_widget.html-fragment
+new file mode 100644
+index 0000000..4bf61cb
+--- /dev/null
++++ b/templates/docs/status_widget.html-fragment
+@@ -0,0 +1,30 @@
++<h1>Status Widget</h1>
++<p>The status widget shows the current state of a single check on a page of your own,
++such as an internal dashboard or a team wiki. It reads the check's
++<a href="../api/#list-outages">outages</a> from the Management API and shows one line of text:</p>
++<ul>
++<li><strong>Down since 14:05</strong> – the check is down right now.</li>
++<li><strong>Up, last outage 3 days ago</strong> – the check is up.</li>
++</ul>
++<h2>Adding the Widget</h2>
++<p>Put an element with the <code>hc-status</code> class where the status should go, and load the
++script once per page:</p>
++<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">&quot;hc-status&quot;</span>
++      <span class="na">data-check</span><span class="o">=</span><span class="s">&quot;your-check-uuid&quot;</span>
++      <span class="na">data-key</span><span class="o">=</span><span class="s">&quot;your-read-only-api-key&quot;</span><span class="p">&gt;&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
++
++<span class="p">&lt;</span><span class="nt">script</span> <span class="na">src</span><span class="o">=</span><span class="s">&quot;SITE_ROOT/static/js/status-widget.js&quot;</span> <span class="na">defer</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
++</code></pre></div>
++
++<p>You can find the check's UUID on its details page, and the read-only API key on the
++<strong>Project Settings</strong> page. The API key is visible to anyone who can view the page,
++so always use the read-only key, never the regular one.</p>
++<p>You can add several widgets to the same page, one element per check.</p>
++<h2>Styling</h2>
++<p>The widget adds <code>hc-status-up</code> or <code>hc-status-down</code> to the element's classes, so
++you can style the two states:</p>
++<div class="highlight"><pre><span></span><code><span class="p">.</span><span class="nc">hc-status-up</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#22bc66</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
++<span class="p">.</span><span class="nc">hc-status-down</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#ef4136</span><span class="p">;</span><span class="w"> </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="kc">bold</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
++</code></pre></div>
++
++<p>If the request fails, for example because of a wrong API key, the element stays empty.</p>
+diff --git a/templates/docs/status_widget.md b/templates/docs/status_widget.md
+new file mode 100644
+index 0000000..a1d4074
+--- /dev/null
++++ b/templates/docs/status_widget.md
+@@ -0,0 +1,39 @@
++# Status Widget
++
++The status widget shows the current state of a single check on a page of your own,
++such as an internal dashboard or a team wiki. It reads the check's
++[outages](../api/#list-outages) from the Management API and shows one line of text:
++
++* **Down since 14:05** – the check is down right now.
++* **Up, last outage 3 days ago** – the check is up.
++
++## Adding the Widget
++
++Put an element with the `hc-status` class where the status should go, and load the
++script once per page:
++
++```html
++<span class="hc-status"
++      data-check="your-check-uuid"
++      data-key="your-read-only-api-key"></span>
++
++<script src="SITE_ROOT/static/js/status-widget.js" defer></script>
++```
++
++You can find the check's UUID on its details page, and the read-only API key on the
++**Project Settings** page. The API key is visible to anyone who can view the page,
++so always use the read-only key, never the regular one.
++
++You can add several widgets to the same page, one element per check.
++
++## Styling
++
++The widget adds `hc-status-up` or `hc-status-down` to the element's classes, so
++you can style the two states:
++
++```css
++.hc-status-up { color: #22bc66; }
++.hc-status-down { color: #ef4136; font-weight: bold; }
++```
++
++If the request fails, for example because of a wrong API key, the element stays empty.
+diff --git a/templates/front/docs_single.html b/templates/front/docs_single.html
+index 7bec0f3..b6fdece 100644
+--- a/templates/front/docs_single.html
++++ b/templates/front/docs_single.html
+@@ -28,6 +28,7 @@
+         {% include "front/docs_nav_item.html" with slug="configuring_notifications" title="Configuring notifications" %}
+         {% include "front/docs_nav_item.html" with slug="projects_teams" title="Projects and teams" %}
+         {% include "front/docs_nav_item.html" with slug="badges" title="Badges" %}
++        {% include "front/docs_nav_item.html" with slug="status_widget" title="Status widget" %}
+ 
+         <li class="nav-header">API</li>
+         {% include "front/docs_nav_item.html" with slug="http_api" title="Pinging API" %}

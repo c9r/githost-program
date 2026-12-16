@@ -1,0 +1,66 @@
+diff --git a/README.md b/README.md
+index 6699a97..bef75b0 100644
+--- a/README.md
++++ b/README.md
+@@ -57,7 +57,7 @@ You can use them in your READMEs, dashboards, or status pages.
+ 
+ ## Setting Up for Development
+ 
+-If you are planning to developing Healthchecks, please read
++If you are planning to develop Healthchecks, please read
+ [CONTRIBUTING.md](https://github.com/healthchecks/healthchecks/tree/master/CONTRIBUTING.md).
+ 
+ To set up Healthchecks development environment:
+@@ -275,7 +275,7 @@ and for removing stale objects from external object storage.
+   ./manage.py prunetokenbucket
+   ```
+ 
+-* Remove old objects from external object storage. When an user removes
++* Remove old objects from external object storage. When a user removes
+   a check, removes a project, or closes their account, Healthchecks
+   does not remove the associated objects from the external object
+   storage on the fly. Instead, you should run `pruneobjects` occasionally
+@@ -296,7 +296,7 @@ backups set up.
+ ## Two-factor Authentication
+ 
+ Healthchecks optionally supports two-factor authentication using the WebAuthn
+-standard. To enable WebAuthn support, set the `RP_ID` (relying party identifier )
++standard. To enable WebAuthn support, set the `RP_ID` (relying party identifier)
+ setting to a non-null value. Set its value to your site's domain without scheme
+ and without port. For example, if your site runs on `https://my-hc.example.org`,
+ set `RP_ID` to `my-hc.example.org`.
+@@ -320,7 +320,7 @@ itself only, which is more secure.
+ When `REMOTE_USER_HEADER` is set, Healthchecks will:
+  - assume the header contains user's email address
+  - look up and automatically log in the user with a matching email address
+- - automatically create an user account if it does not exist
++ - automatically create a user account if it does not exist
+  - disable the default authentication methods (login link to email, password)
+ 
+ The header name in `REMOTE_USER_HEADER` must be specified in upper-case,
+diff --git a/templates/docs/self_hosted.html-fragment b/templates/docs/self_hosted.html-fragment
+index e7abfbd..f89e201 100644
+--- a/templates/docs/self_hosted.html-fragment
++++ b/templates/docs/self_hosted.html-fragment
+@@ -173,7 +173,7 @@ Any records older than one day can be safely removed.</p>
+ <div class="highlight"><pre><span></span><code>$<span class="w"> </span>./manage.py<span class="w"> </span>prunetokenbucket
+ </code></pre></div>
+ 
+-<p>Remove old objects from external object storage. When an user removes
++<p>Remove old objects from external object storage. When a user removes
+ a check, removes a project, or closes their account, Healthchecks
+ does not remove the associated objects from the external object
+ storage on the fly. Instead, you should run <code>pruneobjects</code> occasionally
+diff --git a/templates/docs/self_hosted.md b/templates/docs/self_hosted.md
+index 263e8c4..c104a6b 100644
+--- a/templates/docs/self_hosted.md
++++ b/templates/docs/self_hosted.md
+@@ -184,7 +184,7 @@ Any records older than one day can be safely removed.
+ $ ./manage.py prunetokenbucket
+ ```
+ 
+-Remove old objects from external object storage. When an user removes
++Remove old objects from external object storage. When a user removes
+ a check, removes a project, or closes their account, Healthchecks
+ does not remove the associated objects from the external object
+ storage on the fly. Instead, you should run `pruneobjects` occasionally

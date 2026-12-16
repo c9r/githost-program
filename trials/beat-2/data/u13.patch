@@ -1,0 +1,33 @@
+diff --git a/hc/api/models.py b/hc/api/models.py
+index 88f7f61..fa40bcf 100644
+--- a/hc/api/models.py
++++ b/hc/api/models.py
+@@ -411,7 +411,8 @@ class Check(models.Model):
+         self.channel_set.set(channels)
+ 
+     def tags_list(self) -> list[str]:
+-        return [t.strip() for t in self.tags.split(" ") if t.strip()]
++        # Split on any whitespace, and drop repeated tags but keep the order
++        return list(dict.fromkeys(self.tags.split()))
+ 
+     def matches_tag_set(self, tag_set: set[str]) -> bool:
+         return tag_set.issubset(self.tags_list())
+diff --git a/hc/api/tests/test_check_model.py b/hc/api/tests/test_check_model.py
+index 05e6950..306d4c8 100644
+--- a/hc/api/tests/test_check_model.py
++++ b/hc/api/tests/test_check_model.py
+@@ -24,6 +24,14 @@ class CheckModelTestCase(BaseTestCase):
+         check.tags = " "
+         self.assertEqual(check.tags_list(), [])
+ 
++    def test_tags_list_handles_tabs_and_newlines(self) -> None:
++        check = Check(tags="foo\tbar\nbaz")
++        self.assertEqual(check.tags_list(), ["foo", "bar", "baz"])
++
++    def test_tags_list_drops_repeated_tags(self) -> None:
++        check = Check(tags="prod www prod")
++        self.assertEqual(check.tags_list(), ["prod", "www"])
++
+     def test_get_status_handles_new_check(self) -> None:
+         check = Check()
+         self.assertEqual(check.get_status(), "new")

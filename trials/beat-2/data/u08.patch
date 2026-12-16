@@ -1,0 +1,31 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 3e66183..1799ab9 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -14,7 +14,7 @@ All notable changes to this project will be documented in this file.
+ - Fix the email integration to handle ping bodies that contain emails with
+   content type application/octet-stream
+ - Fix missing request body in Matrix join API call (#1366)
+-- Fix the handling of ping bodies that contains emails with invalid charset
++- Fix the handling of ping bodies that contain emails with invalid charset
+ - Fix the "Add Telegram" form to prevent creation of integrations with no recipient data
+ - Security: improve the TOTP code replay protection
+ - Fix the "List Checks" API call to handle NUL bytes in query parameters
+@@ -29,7 +29,7 @@ All notable changes to this project will be documented in this file.
+ 
+ ### Improvements
+ - In the docker image, move gunicorn configuration to gunicorn.conf.py
+-- In the the docker image, tighten the `secure_scheme_headers` gunicorn setting
++- In the Docker image, tighten the `secure_scheme_headers` gunicorn setting
+ 
+ ### Bug Fixes
+ - Fix a race condition in Profile.for_user()
+@@ -834,7 +834,7 @@ this up.
+ - Add support for script's exit status in ping URLs (#429)
+ - Improve phone number sanitization: remove spaces and hyphens
+ - Change the "Test Integration" behavior for webhooks: don't retry failed requests
+-- Add retries to the the email sending logic
++- Add retries to the email sending logic
+ - Require confirmation codes (sent to email) before sensitive actions
+ - Implement WebAuthn two-factor authentication
+ - Implement badge mode (up/down vs up/late/down) selector (#282)

@@ -1,0 +1,53 @@
+diff --git a/templates/docs/self_hosted_configuration.html-fragment b/templates/docs/self_hosted_configuration.html-fragment
+index 35a2e9e..157fed9 100644
+--- a/templates/docs/self_hosted_configuration.html-fragment
++++ b/templates/docs/self_hosted_configuration.html-fragment
+@@ -36,7 +36,7 @@ from environment variables. Below is a list of environment variables it reads an
+ <li><a href="#GITHUB_PUBLIC_LINK">GITHUB_PUBLIC_LINK</a></li>
+ <li><a href="#http_proxy">http_proxy and https_proxy</a></li>
+ <li><a href="#INTEGRATIONS_ALLOW_PRIVATE_IPS">INTEGRATIONS_ALLOW_PRIVATE_IPS</a></li>
+-<li><a href="#MASTER_BADGE_URL">MASTER_BADGE_LABEL</a></li>
++<li><a href="#MASTER_BADGE_LABEL">MASTER_BADGE_LABEL</a></li>
+ <li><a href="#MATRIX_ACCESS_TOKEN">MATRIX_ACCESS_TOKEN</a></li>
+ <li><a href="#MATRIX_ACCESS_TOKEN_FILE">MATRIX_ACCESS_TOKEN_FILE</a></li>
+ <li><a href="#MATRIX_HOMESERVER">MATRIX_HOMESERVER</a></li>
+@@ -344,7 +344,7 @@ IP address, you will need to enable <code>INTEGRATIONS_ALLOW_PRIVATE_IPS</code>
+ <p>This setting <em>does not</em> have effect on the Apprise integration, as the Apprise library
+ uses its own HTTP client. Apprise can make requests to private IPs regardless
+ of this setting.</p>
+-<h2 id="MASTER_BADGE_URL"><code>MASTER_BADGE_LABEL</code></h2>
++<h2 id="MASTER_BADGE_LABEL"><code>MASTER_BADGE_LABEL</code></h2>
+ <p>Default: same as <code>SITE_NAME</code></p>
+ <p>The label for the "Overall Status" status badge.</p>
+ <h2 id="MATRIX_ACCESS_TOKEN"><code>MATRIX_ACCESS_TOKEN</code></h2>
+diff --git a/templates/docs/self_hosted_configuration.md b/templates/docs/self_hosted_configuration.md
+index 6e37267..256d825 100644
+--- a/templates/docs/self_hosted_configuration.md
++++ b/templates/docs/self_hosted_configuration.md
+@@ -38,7 +38,7 @@ from environment variables. Below is a list of environment variables it reads an
+ <li><a href="#GITHUB_PUBLIC_LINK">GITHUB_PUBLIC_LINK</a></li>
+ <li><a href="#http_proxy">http_proxy and https_proxy</a></li>
+ <li><a href="#INTEGRATIONS_ALLOW_PRIVATE_IPS">INTEGRATIONS_ALLOW_PRIVATE_IPS</a></li>
+-<li><a href="#MASTER_BADGE_URL">MASTER_BADGE_LABEL</a></li>
++<li><a href="#MASTER_BADGE_LABEL">MASTER_BADGE_LABEL</a></li>
+ <li><a href="#MATRIX_ACCESS_TOKEN">MATRIX_ACCESS_TOKEN</a></li>
+ <li><a href="#MATRIX_ACCESS_TOKEN_FILE">MATRIX_ACCESS_TOKEN_FILE</a></li>
+ <li><a href="#MATRIX_HOMESERVER">MATRIX_HOMESERVER</a></li>
+@@ -338,7 +338,7 @@ Default: `True`
+ hether to use a TLS (secure) connection when talking to the SMTP server.
+ This is used for explicit TLS connections, generally on port 587.
+ 
+-## `EMAIL_USE_SSL` {: #EMAIL_USE_SSL}
++## `EMAIL_USE_SSL` {: #EMAIL_USE_SSL }
+ 
+ Default: `False`
+ 
+@@ -469,7 +469,7 @@ This setting *does not* have effect on the Apprise integration, as the Apprise l
+ uses its own HTTP client. Apprise can make requests to private IPs regardless
+ of this setting.
+ 
+-## `MASTER_BADGE_LABEL` {: #MASTER_BADGE_URL }
++## `MASTER_BADGE_LABEL` {: #MASTER_BADGE_LABEL }
+ 
+ Default: same as `SITE_NAME`
+ 

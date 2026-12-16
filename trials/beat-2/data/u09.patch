@@ -1,0 +1,33 @@
+diff --git a/README.md b/README.md
+index 6699a97..dcc85d0 100644
+--- a/README.md
++++ b/README.md
+@@ -589,6 +589,28 @@ Healthchecks instance in production.
+   * Have monitoring in place to be sure the Healthchecks instance itself is operational
+     (is accepting pings, is sending out alerts, is not running out of resources).
+ 
++## Upgrading
++
++To upgrade a Healthchecks instance that runs from a git checkout:
++
++* Read the [CHANGELOG](CHANGELOG.md) entries between your version and the new one.
++  Look for changed settings and removed features.
++* Check out the new version and update the requirements:
++
++  ```sh
++  git fetch --tags
++  git checkout v5.1
++  pip install -r requirements.txt
++  ```
++
++* Run the management commands listed under "Running in Production" above:
++  `migrate`, `collectstatic` and `compress`.
++* Restart the web server, `sendalerts` and `sendreports` processes. The old
++  processes keep running the old code until they are restarted.
++
++If you use the Docker image, pull the new image and recreate the container. It runs
++the migrations on startup.
++
+ ## Docker Image
+ 
+ Healthchecks provides a reference Dockerfile and prebuilt Docker images for every

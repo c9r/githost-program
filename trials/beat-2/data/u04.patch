@@ -1,0 +1,72 @@
+diff --git a/hc/accounts/management/commands/userinfo.py b/hc/accounts/management/commands/userinfo.py
+new file mode 100644
+index 0000000..1198207
+--- /dev/null
++++ b/hc/accounts/management/commands/userinfo.py
+@@ -0,0 +1,38 @@
++from __future__ import annotations
++
++from argparse import ArgumentParser
++from typing import Any
++
++from django.contrib.auth.models import User
++from django.core.management.base import BaseCommand, CommandError
++
++from hc.accounts.models import Profile
++
++
++class Command(BaseCommand):
++    help = "Print a user's check limit, projects and team memberships."
++
++    def add_arguments(self, parser: ArgumentParser) -> None:
++        parser.add_argument("email", help="the user's email address")
++
++    def handle(self, email: str, **options: Any) -> str:
++        user = User.objects.filter(email__iexact=email).first()
++        if user is None:
++            raise CommandError(f"No user with email {email}")
++
++        profile = Profile.objects.for_user(user)
++        lines = [
++            f"User:         {user.email} (id {user.id})",
++            f"Last login:   {user.last_login or 'never'}",
++            f"Checks:       {profile.num_checks_used()} of {profile.check_limit}",
++            "Projects:",
++        ]
++        for project in user.project_set.order_by("name"):
++            n = project.check_set.count()
++            lines.append(f"  {project.name or project.code} (owner, checks: {n})")
++
++        for m in user.memberships.select_related("project").order_by("project__name"):
++            label = m.project.name or m.project.code
++            lines.append(f"  {label} ({m.get_role_display().lower()})")
++
++        return "\n".join(lines)
+diff --git a/hc/accounts/tests/test_userinfo.py b/hc/accounts/tests/test_userinfo.py
+new file mode 100644
+index 0000000..82b6c2f
+--- /dev/null
++++ b/hc/accounts/tests/test_userinfo.py
+@@ -0,0 +1,22 @@
++from __future__ import annotations
++
++from django.core.management.base import CommandError
++
++from hc.accounts.management.commands.userinfo import Command
++from hc.api.models import Check
++from hc.test import BaseTestCase
++
++
++class UserInfoTestCase(BaseTestCase):
++    def test_it_works(self) -> None:
++        Check.objects.create(project=self.project)
++
++        result = Command().handle(email="alice@example.org")
++        self.assertIn("User:         alice@example.org", result)
++        self.assertIn("Alices Project (owner, checks: 1)", result)
++        result = Command().handle(email="BOB@example.org")
++        self.assertIn("Alices Project (member)", result)
++
++    def test_it_handles_unknown_email(self) -> None:
++        with self.assertRaises(CommandError):
++            Command().handle(email="nobody@example.org")

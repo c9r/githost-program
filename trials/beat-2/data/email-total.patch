@@ -1,0 +1,125 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 221c997..e6accb7 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
+ 
+ ### Improvements
+ - Add an API call for listing a check's outages
++- Add a weekly outage total per check to weekly reports
+ 
+ ## v5.1 - 2026-12-14
+ 
+diff --git a/hc/accounts/models.py b/hc/accounts/models.py
+index f0d25cb..b3817de 100644
+--- a/hc/accounts/models.py
++++ b/hc/accounts/models.py
+@@ -285,6 +285,18 @@ class Profile(models.Model):
+             # boundaries are in descending order, but the template
+             # will need them in ascending order:
+             boundaries.reverse()
++
++            if self.reports == "weekly":
++                # The week this report is about, from Monday to Monday
++                week_start, week_end = boundaries[-2], boundaries[-1]
++                for check in checks:
++                    check.week_outages = 0
++                    check.week_downtime = td()
++                    for o in check.outages():
++                        if o.started and o.ended and week_start <= o.ended < week_end:
++                            check.week_outages += 1
++                            check.week_downtime += o.ended - o.started
++
+             ctx["checks"] = checks
+             ctx["boundaries"] = boundaries[:-1]
+             ctx["report_period"] = self.reports
+diff --git a/hc/accounts/tests/test_profile_model.py b/hc/accounts/tests/test_profile_model.py
+index 7d4e319..5c5db07 100644
+--- a/hc/accounts/tests/test_profile_model.py
++++ b/hc/accounts/tests/test_profile_model.py
+@@ -125,6 +125,41 @@ class ProfileModelTestCase(BaseTestCase):
+         self.assertEmailContains("Dec 30 - Jan 5")
+         self.assertEmailContains("Jan 6 - Jan 12")
+ 
++    def test_weekly_report_totals_outages_per_check(self) -> None:
++        self.flip.delete()
++        self.check.status = "up"
++        self.check.save()
++
++        def flip(created: datetime, old_status: str, new_status: str) -> None:
++            Flip.objects.create(
++                owner=self.check,
++                created=created,
++                old_status=old_status,
++                new_status=new_status,
++            )
++
++        # This one ended in the week before, and should not be counted
++        flip(datetime(2020, 1, 2, 10, tzinfo=timezone.utc), "up", "down")
++        flip(datetime(2020, 1, 2, 11, tzinfo=timezone.utc), "down", "up")
++        # These two ended last week (Jan 6 - Jan 12)
++        flip(datetime(2020, 1, 7, 10, tzinfo=timezone.utc), "up", "down")
++        flip(datetime(2020, 1, 7, 11, tzinfo=timezone.utc), "down", "up")
++        flip(datetime(2020, 1, 8, 10, tzinfo=timezone.utc), "up", "down")
++        flip(datetime(2020, 1, 8, 10, 30, tzinfo=timezone.utc), "down", "up")
++
++        self.profile.reports = "weekly"
++        self.profile.save()
++        self.profile.send_report()
++
++        self.assertEmailContains(
++            "Down 2 times this week, for about 1 h 30 min in total"
++        )
++        self.assertEmailContainsText("Foo: Down 2 times this week")
++
++    def test_monthly_report_has_no_weekly_totals(self) -> None:
++        self.profile.send_report()
++        self.assertEmailNotContains("this week")
++
+     def test_send_report_sends_daily_report(self) -> None:
+         self.profile.reports = "daily"
+         self.profile.save()
+diff --git a/hc/api/models.py b/hc/api/models.py
+index dafba21..d6a271c 100644
+--- a/hc/api/models.py
++++ b/hc/api/models.py
+@@ -251,6 +251,9 @@ class Check(models.Model):
+ 
+     # Used to pass downtime data to report templates. Not persisted to db.
+     past_downtimes: list[DowntimeRecord] | None = None
++    # Used by weekly reports. Not persisted to db.
++    week_outages: int = 0
++    week_downtime: td = td()
+ 
+     class Meta:
+         indexes = (
+diff --git a/templates/emails/report-body-text.html b/templates/emails/report-body-text.html
+index 3e16f6e..c7678cc 100644
+--- a/templates/emails/report-body-text.html
++++ b/templates/emails/report-body-text.html
+@@ -45,6 +45,8 @@ Project "{{ group.grouper|safe }}"
+         {% endrow %}
+     {% endfor %}
+ {% endtable %}
++{% for check in group.list|sortbydowntime %}{% if check.week_outages %}
++{{ check.name_then_code|safe }}: Down {{ check.week_outages }} time{{ check.week_outages|pluralize }} this week, for about {{ check.week_downtime|hc_approx_duration }} in total{% endif %}{% endfor %}
+ {% endfor %}
+ 
+ --
+diff --git a/templates/emails/report-summary-html.html b/templates/emails/report-summary-html.html
+index f41995a..1c35281 100644
+--- a/templates/emails/report-summary-html.html
++++ b/templates/emails/report-summary-html.html
+@@ -65,6 +65,12 @@
+                     </tr>
+                 </table>
+             {% endif %}
++            {% if check.week_outages %}
++                <br />
++                <span style="font-size: 13px; color: #74787E;">
++                    Down {{ check.week_outages }} time{{ check.week_outages|pluralize }} this week, for about {{ check.week_downtime|hc_approx_duration }} in total
++                </span>
++            {% endif %}
+         </td>
+         {% for d in check.past_downtimes %}
+         {% if d.count %}

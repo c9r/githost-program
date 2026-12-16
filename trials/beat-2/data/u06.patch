@@ -1,0 +1,17 @@
+diff --git a/static/css/docs.css b/static/css/docs.css
+index 182453f..91ab8a7 100644
+--- a/static/css/docs.css
++++ b/static/css/docs.css
+@@ -33,6 +33,12 @@ h2.rule {
+     border-radius: 4px;
+ }
+ 
++/* Let long endpoint URLs and keys wrap instead of widening the page */
++.page-docs p code,
++.page-docs td code {
++    overflow-wrap: anywhere;
++}
++
+ .page-docs pre code {
+     padding: 0;
+     font-size: 13px;

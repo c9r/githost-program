@@ -1,0 +1,96 @@
+diff --git a/templates/docs/api.html-fragment b/templates/docs/api.html-fragment
+index 9dda3b4..6d28799 100644
+--- a/templates/docs/api.html-fragment
++++ b/templates/docs/api.html-fragment
+@@ -518,7 +518,7 @@ returns it with HTTP status code 200.</p>
+ <p>The accepted values for the <code>unique</code> field are
+ <code>name</code>, <code>slug</code>, <code>tags</code>, <code>timeout</code>, and <code>grace</code>.</p>
+ <p>Example:</p>
+-<p><pre>{"name": "Backups", unique: ["name"]}</pre></p>
++<p><pre>{"name": "Backups", "unique": ["name"]}</pre></p>
+ <p>In this example, if a check named "Backups" exists, it will be returned.
+ Otherwise, a new check will be created and returned.</p>
+ </dd>
+@@ -718,7 +718,7 @@ Example:</p>
+ <p>String, optional.</p>
+ <p>A cron or systemd OnCalendar expression defining this check's schedule.
+ SITE_NAME will detect the expression type (cron or OnCalendar) automatically.</p>
+-<p>The <code>schedule</code> parameter takes precedence over the <code>timeout</code> field: If you specify
++<p>The <code>schedule</code> parameter takes precedence over the <code>timeout</code> field: if you specify
+ both the <code>timeout</code> and the <code>schedule</code> parameters, SITE_NAME will save the
+ <code>schedule</code> and ignore the <code>timeout</code>.</p>
+ <p>Example using a cron expression ("run every half-hour"):</p>
+diff --git a/templates/docs/api.md b/templates/docs/api.md
+index ee54ce8..2be69c9 100644
+--- a/templates/docs/api.md
++++ b/templates/docs/api.md
+@@ -531,7 +531,7 @@ unique
+ 
+     Example:
+ 
+-    <pre>{"name": "Backups", unique: ["name"]}</pre>
++    <pre>{"name": "Backups", "unique": ["name"]}</pre>
+ 
+     In this example, if a check named "Backups" exists, it will be returned.
+     Otherwise, a new check will be created and returned.
+@@ -772,7 +772,7 @@ schedule
+     A cron or systemd OnCalendar expression defining this check's schedule.
+     SITE_NAME will detect the expression type (cron or OnCalendar) automatically.
+ 
+-    The `schedule` parameter takes precedence over the `timeout` field: If you specify
++    The `schedule` parameter takes precedence over the `timeout` field: if you specify
+     both the `timeout` and the `schedule` parameters, SITE_NAME will save the
+     `schedule` and ignore the `timeout`.
+ 
+diff --git a/templates/docs/apiv1.html-fragment b/templates/docs/apiv1.html-fragment
+index c784830..54756a6 100644
+--- a/templates/docs/apiv1.html-fragment
++++ b/templates/docs/apiv1.html-fragment
+@@ -453,7 +453,7 @@ returns it with HTTP status code 200.</p>
+ <p>The accepted values for the <code>unique</code> field are
+ <code>name</code>, <code>tags</code>, <code>timeout</code>, and <code>grace</code>.</p>
+ <p>Example:</p>
+-<p><pre>{"name": "Backups", unique: ["name"]}</pre></p>
++<p><pre>{"name": "Backups", "unique": ["name"]}</pre></p>
+ <p>In this example, if a check named "Backups" exists, it will be returned.
+ Otherwise, a new check will be created and returned.</p>
+ </dd>
+diff --git a/templates/docs/apiv1.md b/templates/docs/apiv1.md
+index 705895c..acc9b11 100644
+--- a/templates/docs/apiv1.md
++++ b/templates/docs/apiv1.md
+@@ -463,7 +463,7 @@ unique
+ 
+     Example:
+ 
+-    <pre>{"name": "Backups", unique: ["name"]}</pre>
++    <pre>{"name": "Backups", "unique": ["name"]}</pre>
+ 
+     In this example, if a check named "Backups" exists, it will be returned.
+     Otherwise, a new check will be created and returned.
+diff --git a/templates/docs/apiv2.html-fragment b/templates/docs/apiv2.html-fragment
+index 2b0bde4..c4a9f43 100644
+--- a/templates/docs/apiv2.html-fragment
++++ b/templates/docs/apiv2.html-fragment
+@@ -473,7 +473,7 @@ returns it with HTTP status code 200.</p>
+ <p>The accepted values for the <code>unique</code> field are
+ <code>name</code>, <code>tags</code>, <code>timeout</code>, and <code>grace</code>.</p>
+ <p>Example:</p>
+-<p><pre>{"name": "Backups", unique: ["name"]}</pre></p>
++<p><pre>{"name": "Backups", "unique": ["name"]}</pre></p>
+ <p>In this example, if a check named "Backups" exists, it will be returned.
+ Otherwise, a new check will be created and returned.</p>
+ </dd>
+diff --git a/templates/docs/apiv2.md b/templates/docs/apiv2.md
+index 9c51c5a..6b31bbe 100644
+--- a/templates/docs/apiv2.md
++++ b/templates/docs/apiv2.md
+@@ -489,7 +489,7 @@ unique
+ 
+     Example:
+ 
+-    <pre>{"name": "Backups", unique: ["name"]}</pre>
++    <pre>{"name": "Backups", "unique": ["name"]}</pre>
+ 
+     In this example, if a check named "Backups" exists, it will be returned.
+     Otherwise, a new check will be created and returned.

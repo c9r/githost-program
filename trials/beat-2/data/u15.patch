@@ -1,0 +1,58 @@
+diff --git a/templates/docs/python.html-fragment b/templates/docs/python.html-fragment
+index 9ac52f4..262d9c2 100644
+--- a/templates/docs/python.html-fragment
++++ b/templates/docs/python.html-fragment
+@@ -1,5 +1,5 @@
+ <h1>Python</h1>
+-<p>If you are already using the <a href="https://requests.readthedocs.io/en/master/">requests</a>
++<p>If you are already using the <a href="https://requests.readthedocs.io/en/latest/">requests</a>
+ library, it is convenient to also use it here:</p>
+ <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+ 
+@@ -11,13 +11,12 @@ library, it is convenient to also use it here:</p>
+ </code></pre></div>
+ 
+ <p>Otherwise, you can use the <a href="https://docs.python.org/3/library/urllib.request.html">urllib.request</a>
+-module from Python 3 standard library:</p>
+-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
+-<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
++module from the Python standard library:</p>
++<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+ 
+ <span class="k">try</span><span class="p">:</span>
+     <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="s2">"PING_URL"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+-<span class="k">except</span> <span class="n">socket</span><span class="o">.</span><span class="n">error</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
++<span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+     <span class="c1"># Log ping failure here...</span>
+     <span class="nb">print</span><span class="p">(</span><span class="s2">"Ping failed: </span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="n">e</span><span class="p">)</span>
+ </code></pre></div>
+diff --git a/templates/docs/python.md b/templates/docs/python.md
+index 04dcd0b..934cb8a 100644
+--- a/templates/docs/python.md
++++ b/templates/docs/python.md
+@@ -1,6 +1,6 @@
+ # Python
+ 
+-If you are already using the [requests](https://requests.readthedocs.io/en/master/)
++If you are already using the [requests](https://requests.readthedocs.io/en/latest/)
+ library, it is convenient to also use it here:
+ 
+ ```python
+@@ -14,15 +14,14 @@ except requests.RequestException as e:
+ ```
+ 
+ Otherwise, you can use the [urllib.request](https://docs.python.org/3/library/urllib.request.html)
+-module from Python 3 standard library:
++module from the Python standard library:
+ 
+ ```python
+-import socket
+ import urllib.request
+ 
+ try:
+     urllib.request.urlopen("PING_URL", timeout=10)
+-except socket.error as e:
++except OSError as e:
+     # Log ping failure here...
+     print("Ping failed: %s" % e)
+ ```

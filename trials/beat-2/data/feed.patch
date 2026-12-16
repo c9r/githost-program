@@ -1,0 +1,478 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 3e66183..221c997 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,6 +1,11 @@
+ # Changelog
+ All notable changes to this project will be documented in this file.
+ 
++## v5.2 - Unreleased
++
++### Improvements
++- Add an API call for listing a check's outages
++
+ ## v5.1 - 2026-12-14
+ 
+ ### Improvements
+diff --git a/hc/api/models.py b/hc/api/models.py
+index 88f7f61..dafba21 100644
+--- a/hc/api/models.py
++++ b/hc/api/models.py
+@@ -189,6 +189,33 @@ class DowntimeRecorder:
+                 return
+ 
+ 
++class OutageDict(TypedDict):
++    started: str | None
++    ended: str | None
++    duration: int | None
++
++
++@dataclass
++class Outage:
++    started: datetime | None  # None if the going-down flip has been pruned
++    ended: datetime | None  # None if the outage is still going on
++
++    def to_dict(self) -> OutageDict:
++        # Strip microseconds first, so that duration == ended - started
++        # also holds for the values we return.
++        started = self.started.replace(microsecond=0) if self.started else None
++        ended = self.ended.replace(microsecond=0) if self.ended else None
++        duration = None
++        if started and ended:
++            duration = int((ended - started).total_seconds())
++
++        return {
++            "started": started.isoformat() if started else None,
++            "ended": ended.isoformat() if ended else None,
++            "duration": duration,
++        }
++
++
+ class Check(models.Model):
+     name = models.CharField(max_length=100, blank=True)
+     slug = models.CharField(max_length=100, blank=True)
+@@ -649,6 +676,37 @@ class Check(models.Model):
+         boundaries = month_boundaries(months, tz)
+         return self.downtimes_by_boundary(boundaries, tz)
+ 
++    def outages(self) -> list[Outage]:
++        """Return this check's outages, newest first.
++
++        An outage starts when the check goes down, and ends when its status changes
++        to anything else (including "paused", same as in `downtimes_by_boundary`).
++        """
++
++        flips = list(self.flip_set.order_by("created", "id"))
++        if not flips:
++            # The check can be down for so long that its flips have been pruned
++            return [Outage(None, None)] if self.status == "down" else []
++
++        result = []
++        # The outage in progress, if any. If the oldest flip is from "down" to
++        # something else, then the start of that outage has been pruned.
++        current = Outage(None, None) if flips[0].old_status == "down" else None
++        for flip in flips:
++            if flip.new_status == "down":
++                if current is None:
++                    current = Outage(flip.created, None)
++            elif current:
++                current.ended = flip.created
++                result.append(current)
++                current = None
++
++        if current:
++            result.append(current)
++
++        result.reverse()
++        return result
++
+     def create_flip(
+         self, new_status: str, reason: str = "", mark_as_processed: bool = False
+     ) -> None:
+diff --git a/hc/api/tests/test_get_outages.py b/hc/api/tests/test_get_outages.py
+new file mode 100644
+index 0000000..1141a54
+--- /dev/null
++++ b/hc/api/tests/test_get_outages.py
+@@ -0,0 +1,145 @@
++from __future__ import annotations
++
++from datetime import datetime, timezone
++from datetime import timedelta as td
++
++from hc.api.models import Check, Flip
++from hc.test import BaseTestCase, TestHttpResponse
++
++T0 = datetime(2020, 6, 1, 12, 0, 0, 123000, tzinfo=timezone.utc)
++
++
++class GetOutagesTestCase(BaseTestCase):
++    def setUp(self) -> None:
++        super().setUp()
++
++        self.a1 = Check(project=self.project, name="Alice 1", status="up")
++        self.a1.save()
++
++        self.url = f"/api/v3/checks/{self.a1.code}/outages/"
++
++    def flip(self, minutes: int, old_status: str, new_status: str) -> None:
++        Flip.objects.create(
++            owner=self.a1,
++            created=T0 + td(minutes=minutes),
++            old_status=old_status,
++            new_status=new_status,
++        )
++
++    def get(self, api_key: str = "X" * 32) -> TestHttpResponse:
++        return self.client.get(self.url, HTTP_X_API_KEY=api_key)
++
++    def test_it_works(self) -> None:
++        self.flip(0, "new", "up")
++        self.flip(10, "up", "down")
++        self.flip(100, "down", "up")
++
++        r = self.get()
++        self.assertEqual(r.status_code, 200)
++        self.assertEqual(r["Access-Control-Allow-Origin"], "*")
++        # Microseconds (123000) should be stripped out
++        outage = {
++            "started": "2020-06-01T12:10:00+00:00",
++            "ended": "2020-06-01T13:40:00+00:00",
++            "duration": 5400,
++        }
++        self.assertEqual(r.json(), {"outages": [outage]})
++
++    def test_it_returns_newest_first(self) -> None:
++        self.flip(0, "up", "down")
++        self.flip(1, "down", "up")
++        self.flip(10, "up", "down")
++        self.flip(12, "down", "up")
++
++        durations = [o["duration"] for o in self.get().json()["outages"]]
++        self.assertEqual(durations, [120, 60])
++
++    def test_duration_matches_returned_times(self) -> None:
++        self.flip(0, "up", "down")
++        # 1.977 seconds later, but 2 seconds apart after stripping microseconds
++        Flip.objects.create(
++            owner=self.a1,
++            created=T0 + td(seconds=1, milliseconds=977),
++            old_status="down",
++            new_status="up",
++        )
++
++        outage = self.get().json()["outages"][0]
++        self.assertEqual(outage["ended"], "2020-06-01T12:00:02+00:00")
++        self.assertEqual(outage["duration"], 2)
++
++    def test_it_handles_no_outages(self) -> None:
++        self.flip(0, "new", "up")
++        self.assertEqual(self.get().json(), {"outages": []})
++
++    def test_it_handles_no_flips(self) -> None:
++        self.assertEqual(self.get().json(), {"outages": []})
++
++    def test_it_handles_ongoing_outage(self) -> None:
++        self.flip(0, "up", "down")
++
++        outage = {
++            "started": "2020-06-01T12:00:00+00:00",
++            "ended": None,
++            "duration": None,
++        }
++        self.assertEqual(self.get().json(), {"outages": [outage]})
++
++    def test_pausing_ends_outage(self) -> None:
++        self.flip(0, "up", "down")
++        self.flip(5, "down", "paused")
++        self.flip(10, "paused", "new")
++        self.flip(15, "new", "up")
++
++        outages = self.get().json()["outages"]
++        self.assertEqual(len(outages), 1)
++        self.assertEqual(outages[0]["duration"], 300)
++
++    def test_it_handles_pruned_start(self) -> None:
++        self.flip(0, "down", "up")
++
++        outage = {
++            "started": None,
++            "ended": "2020-06-01T12:00:00+00:00",
++            "duration": None,
++        }
++        self.assertEqual(self.get().json(), {"outages": [outage]})
++
++    def test_it_handles_down_check_with_all_flips_pruned(self) -> None:
++        self.a1.status = "down"
++        self.a1.save()
++
++        outage = {"started": None, "ended": None, "duration": None}
++        self.assertEqual(self.get().json(), {"outages": [outage]})
++
++    def test_it_works_with_unique_key(self) -> None:
++        self.flip(0, "up", "down")
++        self.url = f"/api/v3/checks/{self.a1.unique_key}/outages/"
++
++        r = self.get()
++        self.assertEqual(r.status_code, 200)
++        self.assertEqual(len(r.json()["outages"]), 1)
++
++    def test_it_handles_unknown_unique_key(self) -> None:
++        self.url = f"/api/v3/checks/{'0' * 40}/outages/"
++        self.assertEqual(self.get().status_code, 404)
++
++    def test_readonly_key_is_allowed(self) -> None:
++        self.project.api_key_readonly = "R" * 32
++        self.project.save()
++
++        r = self.get(api_key=self.project.api_key_readonly)
++        self.assertEqual(r.status_code, 200)
++
++    def test_it_rejects_other_projects_check(self) -> None:
++        check = Check.objects.create(project=self.bobs_project)
++        self.url = f"/api/v3/checks/{check.code}/outages/"
++        self.assertEqual(self.get().status_code, 403)
++
++    def test_it_rejects_post(self) -> None:
++        r = self.csrf_client.post(self.url, HTTP_X_API_KEY="X" * 32)
++        self.assertEqual(r.status_code, 405)
++
++    def test_it_handles_missing_api_key(self) -> None:
++        r = self.client.get(self.url)
++        self.assertContains(r, "missing api key", status_code=401)
+diff --git a/hc/api/urls.py b/hc/api/urls.py
+index 3217524..bb54e2f 100644
+--- a/hc/api/urls.py
++++ b/hc/api/urls.py
+@@ -64,6 +64,8 @@ api_urls = [
+     ),
+     path("checks/<uuid:code>/flips/", views.flips_by_uuid, name="hc-api-flips"),
+     path("checks/<sha1:unique_key>/flips/", views.flips_by_unique_key),
++    path("checks/<uuid:code>/outages/", views.outages_by_uuid, name="hc-api-outages"),
++    path("checks/<sha1:unique_key>/outages/", views.outages_by_unique_key),
+     path("channels/", views.channels),
+     path("badges/", views.badges),
+     path("metrics/", views.metrics),
+diff --git a/hc/api/views.py b/hc/api/views.py
+index 1f4091c..70dd1a7 100644
+--- a/hc/api/views.py
++++ b/hc/api/views.py
+@@ -709,6 +709,31 @@ def flips_by_unique_key(request: ApiRequest, unique_key: str) -> HttpResponse:
+     return HttpResponseNotFound()
+ 
+ 
++def outages(request: ApiRequest, check: Check) -> HttpResponse:
++    if check.project_id != request.project.id:
++        return HttpResponseForbidden()
++
++    return JsonResponse({"outages": [outage.to_dict() for outage in check.outages()]})
++
++
++@cors("GET")
++@csrf_exempt
++@authorize_read
++def outages_by_uuid(request: ApiRequest, code: UUID) -> HttpResponse:
++    check = get_object_or_404(Check, code=code)
++    return outages(request, check)
++
++
++@cors("GET")
++@csrf_exempt
++@authorize_read
++def outages_by_unique_key(request: ApiRequest, unique_key: str) -> HttpResponse:
++    for check in request.project.check_set.all():
++        if check.unique_key == unique_key:
++            return outages(request, check)
++    return HttpResponseNotFound()
++
++
+ @cors("GET")
+ @csrf_exempt
+ @authorize_read
+diff --git a/templates/docs/api.html-fragment b/templates/docs/api.html-fragment
+index 9dda3b4..2f01842 100644
+--- a/templates/docs/api.html-fragment
++++ b/templates/docs/api.html-fragment
+@@ -71,6 +71,10 @@ in your account.</p>
+ <td><code>GET SITE_ROOT/api/v3/checks/&lt;uuid&gt;/flips/</code><br><code>GET SITE_ROOT/api/v3/checks/&lt;unique_key&gt;/flips/</code></td>
+ </tr>
+ <tr>
++<td><a href="#list-outages">List check's outages</a></td>
++<td><code>GET SITE_ROOT/api/v3/checks/&lt;uuid&gt;/outages/</code><br><code>GET SITE_ROOT/api/v3/checks/&lt;unique_key&gt;/outages/</code></td>
++</tr>
++<tr>
+ <td><strong>Integrations</strong></td>
+ <td></td>
+ </tr>
+@@ -116,6 +120,7 @@ and read-only API keys on the <strong>Project Settings</strong> page.</p>
+ <li><a href="#list-checks">List existing checks</a></li>
+ <li><a href="#get-check">Get a single check</a></li>
+ <li><a href="#list-flips">List check's status changes</a></li>
++<li><a href="#list-outages">List check's outages</a></li>
+ <li><a href="#list-badges">List project's badges</a></li>
+ </ul>
+ <p>Omits sensitive information from the API responses. See the documentation of
+@@ -1257,6 +1262,63 @@ return these flips as well.</p>
+ <span class="p">]</span>
+ </code></pre></div>
+ 
++<h2 class="rule" id="list-outages">List check's outages</h2>
++<p><code>GET SITE_ROOT/api/v3/checks/&lt;uuid&gt;/outages/</code><br>
++<code>GET SITE_ROOT/api/v3/checks/&lt;unique_key&gt;/outages/</code></p>
++<p>Returns a list of this check's outages, newest first. Use it to show a check's
++outage history on your own pages.</p>
++<p>The read-only API key gives access to every check in the project. Request the outages
++from your server, and do not put the API key in a public page.</p>
++<p>Each outage has the following fields:</p>
++<dl>
++<dt>started</dt>
++<dd>When SITE_NAME marked the check as down: after its grace time ran out, or when it
++received a failure signal.
++<code>null</code> if the outage started so long ago that its start is no longer stored.</dd>
++<dt>ended</dt>
++<dd>When the check stopped being down: it received a success signal, or somebody paused
++it. <code>null</code> if the outage is still going on.</dd>
++<dt>duration</dt>
++<dd>How long the outage lasted, in seconds. <code>null</code> if <code>started</code> or <code>ended</code> is <code>null</code>.</dd>
++</dl>
++<p>SITE_NAME works out the outages from the check's stored
++<a href="#list-flips">status changes</a>. It stores them for the current month and for two full
++months prior to the current month. Older outages may be missing.</p>
++<h3>Response Codes</h3>
++<dl>
++<dt>200 OK</dt>
++<dd>The request succeeded.</dd>
++<dt>401 Unauthorized</dt>
++<dd>The API key is either missing or invalid.</dd>
++<dt>403 Forbidden</dt>
++<dd>Access denied, wrong API key.</dd>
++<dt>404 Not Found</dt>
++<dd>The specified check does not exist.</dd>
++</dl>
++<h3>Example Request</h3>
++<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>SITE_ROOT/api/v3/checks/f618072a-7bde-4eee-af63-71a77c5723bc/outages/<span class="w"> </span><span class="se">\</span>
++<span class="w">    </span>--header<span class="w"> </span><span class="s2">"X-Api-Key: your-api-key"</span>
++</code></pre></div>
++
++<h3>Example Response</h3>
++<p>In this example the check is down now, and was down for 1 hour and 30 minutes
++the day before.</p>
++<div class="highlight"><pre><span></span><code><span class="p">{</span>
++<span class="w">  </span><span class="nt">"outages"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
++<span class="w">    </span><span class="p">{</span>
++<span class="w">      </span><span class="nt">"started"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-24T09:15:00+00:00"</span><span class="p">,</span>
++<span class="w">      </span><span class="nt">"ended"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
++<span class="w">      </span><span class="nt">"duration"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
++<span class="w">    </span><span class="p">},</span>
++<span class="w">    </span><span class="p">{</span>
++<span class="w">      </span><span class="nt">"started"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-23T10:00:00+00:00"</span><span class="p">,</span>
++<span class="w">      </span><span class="nt">"ended"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2020-03-23T11:30:00+00:00"</span><span class="p">,</span>
++<span class="w">      </span><span class="nt">"duration"</span><span class="p">:</span><span class="w"> </span><span class="mi">5400</span>
++<span class="w">    </span><span class="p">}</span>
++<span class="w">  </span><span class="p">]</span>
++<span class="p">}</span>
++</code></pre></div>
++
+ <h2 class="rule" id="list-channels">List Existing Integrations</h2>
+ <p><code>GET SITE_ROOT/api/v3/channels/</code></p>
+ <p>Returns a list of integrations belonging to the project.</p>
+diff --git a/templates/docs/api.md b/templates/docs/api.md
+index ee54ce8..f5a2ff3 100644
+--- a/templates/docs/api.md
++++ b/templates/docs/api.md
+@@ -29,6 +29,7 @@ Endpoint Name                                         | Endpoint Address
+ [Get a ping's logged body](#ping-body)                | `GET SITE_ROOT/api/v3/checks/<uuid>/pings/<n>/body`
+ **Flips**                                             |
+ [List check's status changes](#list-flips)            | `GET SITE_ROOT/api/v3/checks/<uuid>/flips/`<br>`GET SITE_ROOT/api/v3/checks/<unique_key>/flips/`
++[List check's outages](#list-outages)                 | `GET SITE_ROOT/api/v3/checks/<uuid>/outages/`<br>`GET SITE_ROOT/api/v3/checks/<unique_key>/outages/`
+ **Integrations**                                      |
+ [List existing integrations](#list-channels)          | `GET SITE_ROOT/api/v3/channels/`
+ **Badges**                                            |
+@@ -59,6 +60,7 @@ read-only key
+     * [List existing checks](#list-checks)
+     * [Get a single check](#get-check)
+     * [List check's status changes](#list-flips)
++    * [List check's outages](#list-outages)
+     * [List project's badges](#list-badges)
+ 
+     Omits sensitive information from the API responses. See the documentation of
+@@ -1433,6 +1435,78 @@ curl SITE_ROOT/api/v3/checks/f618072a-7bde-4eee-af63-71a77c5723bc/flips/ \
+ ]
+ ```
+ 
++## List check's outages {: #list-outages .rule }
++
++`GET SITE_ROOT/api/v3/checks/<uuid>/outages/`<br>
++`GET SITE_ROOT/api/v3/checks/<unique_key>/outages/`
++
++Returns a list of this check's outages, newest first. Use it to show a check's
++outage history on your own pages.
++
++The read-only API key gives access to every check in the project. Request the outages
++from your server, and do not put the API key in a public page.
++
++Each outage has the following fields:
++
++started
++:   When SITE_NAME marked the check as down: after its grace time ran out, or when it
++    received a failure signal.
++    `null` if the outage started so long ago that its start is no longer stored.
++
++ended
++:   When the check stopped being down: it received a success signal, or somebody paused
++    it. `null` if the outage is still going on.
++
++duration
++:   How long the outage lasted, in seconds. `null` if `started` or `ended` is `null`.
++
++SITE_NAME works out the outages from the check's stored
++[status changes](#list-flips). It stores them for the current month and for two full
++months prior to the current month. Older outages may be missing.
++
++### Response Codes
++
++200 OK
++:   The request succeeded.
++
++401 Unauthorized
++:   The API key is either missing or invalid.
++
++403 Forbidden
++:   Access denied, wrong API key.
++
++404 Not Found
++:   The specified check does not exist.
++
++### Example Request
++
++```bash
++curl SITE_ROOT/api/v3/checks/f618072a-7bde-4eee-af63-71a77c5723bc/outages/ \
++    --header "X-Api-Key: your-api-key"
++```
++
++### Example Response
++
++In this example the check is down now, and was down for 1 hour and 30 minutes
++the day before.
++
++```json
++{
++  "outages": [
++    {
++      "started": "2020-03-24T09:15:00+00:00",
++      "ended": null,
++      "duration": null
++    },
++    {
++      "started": "2020-03-23T10:00:00+00:00",
++      "ended": "2020-03-23T11:30:00+00:00",
++      "duration": 5400
++    }
++  ]
++}
++```
++
+ ## List Existing Integrations {: #list-channels .rule }
+ 
+ `GET SITE_ROOT/api/v3/channels/`

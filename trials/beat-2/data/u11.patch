@@ -1,0 +1,52 @@
+diff --git a/hc/accounts/models.py b/hc/accounts/models.py
+index f0d25cb..1b9cb1a 100644
+--- a/hc/accounts/models.py
++++ b/hc/accounts/models.py
+@@ -58,6 +58,13 @@ def month(dt: datetime) -> date:
+     return dt.date().replace(day=1)
+ 
+ 
++def count_this_month(last_date: datetime | None, count: int) -> int:
++    """Return `count` if `last_date` is in the current month, otherwise 0."""
++    if last_date is None or month(now()) > month(last_date):
++        return 0
++    return count
++
++
+ class ProfileManager(models.Manager["Profile"]):
+     def for_user(self, user: User) -> Profile:
+         try:
+@@ -312,15 +319,7 @@ class Profile(models.Model):
+         return True
+ 
+     def sms_sent_this_month(self) -> int:
+-        # IF last_sms_date was never set, we have not sent any messages yet.
+-        if not self.last_sms_date:
+-            return 0
+-
+-        # If last sent date is not from this month, we've sent 0 this month.
+-        if month(now()) > month(self.last_sms_date):
+-            return 0
+-
+-        return self.sms_sent
++        return count_this_month(self.last_sms_date, self.sms_sent)
+ 
+     def authorize_sms(self) -> bool:
+         """If monthly limit not exceeded, increase counter and return True"""
+@@ -335,15 +334,7 @@ class Profile(models.Model):
+         return True
+ 
+     def calls_sent_this_month(self) -> int:
+-        # IF last_call_date was never set, we have not made any phone calls yet.
+-        if not self.last_call_date:
+-            return 0
+-
+-        # If last sent date is not from this month, we've made 0 calls this month.
+-        if month(now()) > month(self.last_call_date):
+-            return 0
+-
+-        return self.calls_sent
++        return count_this_month(self.last_call_date, self.calls_sent)
+ 
+     def authorize_call(self) -> bool:
+         """If monthly limit not exceeded, increase counter and return True"""

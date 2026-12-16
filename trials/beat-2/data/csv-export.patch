@@ -1,0 +1,186 @@
+diff --git a/hc/front/tests/test_outages_csv.py b/hc/front/tests/test_outages_csv.py
+new file mode 100644
+index 0000000..2fdd81c
+--- /dev/null
++++ b/hc/front/tests/test_outages_csv.py
+@@ -0,0 +1,80 @@
++from __future__ import annotations
++
++from datetime import datetime, timezone
++from datetime import timedelta as td
++
++from hc.api.models import Check, Flip
++from hc.test import BaseTestCase
++
++T0 = datetime(2020, 6, 1, 12, 0, 0, 123000, tzinfo=timezone.utc)
++
++
++class OutagesCsvTestCase(BaseTestCase):
++    def setUp(self) -> None:
++        super().setUp()
++        self.check = Check.objects.create(project=self.project, status="up")
++        self.url = f"/checks/{self.check.code}/outages.csv"
++
++    def flip(self, minutes: int, old_status: str, new_status: str) -> None:
++        Flip.objects.create(
++            owner=self.check,
++            created=T0 + td(minutes=minutes),
++            old_status=old_status,
++            new_status=new_status,
++        )
++
++    def get_rows(self) -> list[str]:
++        self.client.login(username="alice@example.org", password="password")
++        r = self.client.get(self.url)
++        self.assertEqual(r.status_code, 200)
++        self.assertEqual(r["Content-Type"], "text/csv")
++        return r.content.decode().splitlines()
++
++    def test_it_works(self) -> None:
++        self.flip(0, "new", "up")
++        self.flip(10, "up", "down")
++        self.flip(100, "down", "up")
++        self.flip(200, "up", "down")
++        self.flip(202, "down", "up")
++
++        rows = self.get_rows()
++        self.assertEqual(rows[0], "started,ended,duration")
++        # Newest first, microseconds stripped
++        self.assertEqual(
++            rows[1], "2020-06-01T15:20:00+00:00,2020-06-01T15:22:00+00:00,120"
++        )
++        self.assertEqual(
++            rows[2], "2020-06-01T12:10:00+00:00,2020-06-01T13:40:00+00:00,5400"
++        )
++        self.assertEqual(len(rows), 3)
++
++    def test_it_handles_ongoing_outage(self) -> None:
++        self.check.status = "down"
++        self.check.save()
++        self.flip(0, "up", "down")
++
++        rows = self.get_rows()
++        self.assertEqual(rows[1], "2020-06-01T12:00:00+00:00,,")
++
++    def test_it_handles_missing_start(self) -> None:
++        self.flip(0, "down", "up")
++
++        rows = self.get_rows()
++        self.assertEqual(rows[1], ",2020-06-01T12:00:00+00:00,")
++
++    def test_it_handles_no_outages(self) -> None:
++        self.assertEqual(self.get_rows(), ["started,ended,duration"])
++
++    def test_it_allows_team_access(self) -> None:
++        self.client.login(username="bob@example.org", password="password")
++        r = self.client.get(self.url)
++        self.assertEqual(r.status_code, 200)
++
++    def test_it_checks_ownership(self) -> None:
++        self.client.login(username="charlie@example.org", password="password")
++        r = self.client.get(self.url)
++        self.assertEqual(r.status_code, 404)
++
++    def test_it_requires_login(self) -> None:
++        r = self.client.get(self.url)
++        self.assertEqual(r.status_code, 302)
+diff --git a/hc/front/urls.py b/hc/front/urls.py
+index 394ee64..be4d73d 100644
+--- a/hc/front/urls.py
++++ b/hc/front/urls.py
+@@ -16,6 +16,7 @@ check_urls = [
+     path("clear_events/", views.clear_events, name="hc-clear-events"),
+     path("log/", views.log, name="hc-log"),
+     path("log_events/", views.log_events, name="hc-log-events"),
++    path("outages.csv", views.outages_csv, name="hc-outages-csv"),
+     path("status/", views.status_single, name="hc-status-single"),
+     path("last_ping/", views.ping_details, name="hc-last-ping"),
+     path("transfer/", views.transfer, name="hc-transfer"),
+diff --git a/hc/front/views.py b/hc/front/views.py
+index 172810d..69ce314 100644
+--- a/hc/front/views.py
++++ b/hc/front/views.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import csv
+ import email
+ import logging
+ import os
+@@ -49,6 +50,7 @@ from hc.api.models import (
+     Flip,
+     Notification,
+     Ping,
++    isostring,
+     prepare_durations,
+ )
+ from hc.front import forms
+@@ -996,6 +998,54 @@ def log(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
+     return render(request, "front/log.html", ctx)
+ 
+ 
++def _outages(check: Check) -> list[tuple[datetime | None, datetime | None]]:
++    """Return the check's outages as (started, ended) pairs, newest first.
++
++    Walks the flips the same way as Check.downtimes_by_boundary(): the check
++    is down from a flip to "down" until the next flip. `started` is None if
++    the outage started before the oldest stored flip, `ended` is None if the
++    outage is still going on.
++    """
++
++    result: list[tuple[datetime | None, datetime | None]] = []
++    flips = check.flip_set.order_by("-created").values_list("created", "old_status")
++    dt: datetime | None = None  # None stands for "now"
++    status = check.status
++    for prev_dt, prev_status in flips:
++        if status == "down":
++            result.append((prev_dt, dt))
++
++        dt = prev_dt
++        status = prev_status
++
++    if status == "down":
++        result.append((None, dt))
++
++    return result
++
++
++@login_required
++def outages_csv(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
++    check, _rw = _get_check_for_user(request, code)
++
++    response = HttpResponse(content_type="text/csv")
++    filename = f"outages-{check.code}.csv"
++    response["Content-Disposition"] = f'attachment; filename="{filename}"'
++
++    writer = csv.writer(response)
++    writer.writerow(["started", "ended", "duration"])
++    for started, ended in _outages(check):
++        # Strip microseconds first, so that the duration matches the timestamps
++        started = started.replace(microsecond=0) if started else None
++        ended = ended.replace(microsecond=0) if ended else None
++        duration = ""
++        if started and ended:
++            duration = str(int((ended - started).total_seconds()))
++        writer.writerow([isostring(started) or "", isostring(ended) or "", duration])
++
++    return response
++
++
+ def _tz_switches(profile: Profile, check: Check) -> list[str]:
+     switches = ["UTC"]
+     if profile.tz not in switches:
+diff --git a/templates/front/details.html b/templates/front/details.html
+index b2e8144..8ed57da 100644
+--- a/templates/front/details.html
++++ b/templates/front/details.html
+@@ -136,6 +136,9 @@
+             <div id="current-status-content">
+                 <p id="current-status-text">{% include "front/log_status_text.html" %}</p>
+                 {% include "front/details_downtimes.html" %}
++                <p id="outages-csv">
++                    <a href="{% url 'hc-outages-csv' check.code %}">Download outages as CSV</a>
++                </p>
+             </div>
+             <div class="text-right">
+                 {% if rw %}

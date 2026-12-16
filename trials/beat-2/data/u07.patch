@@ -1,0 +1,43 @@
+diff --git a/hc/lib/tests/test_string.py b/hc/lib/tests/test_string.py
+index 973d1e8..71d64b6 100644
+--- a/hc/lib/tests/test_string.py
++++ b/hc/lib/tests/test_string.py
+@@ -2,7 +2,7 @@ from __future__ import annotations
+ 
+ from unittest import TestCase
+ 
+-from hc.lib.string import replace
++from hc.lib.string import is_valid_uuid_string, match_keywords, replace
+ 
+ 
+ class StringTestCase(TestCase):
+@@ -21,3 +21,29 @@ class StringTestCase(TestCase):
+     def test_it_preserves_non_placeholder_dollar_signs(self) -> None:
+         result = replace("$3.50", {"$A": "text"})
+         self.assertEqual(result, "$3.50")
++
++
++class MatchKeywordsTestCase(TestCase):
++    def test_it_matches_any_keyword(self) -> None:
++        self.assertTrue(match_keywords("backup failed", "error,failed"))
++
++    def test_it_strips_whitespace_around_keywords(self) -> None:
++        self.assertTrue(match_keywords("backup failed", "error , failed "))
++
++    def test_it_ignores_empty_keywords(self) -> None:
++        self.assertFalse(match_keywords("backup ok", ",, ,"))
++
++    def test_it_is_case_sensitive(self) -> None:
++        self.assertFalse(match_keywords("backup FAILED", "failed"))
++
++
++class IsValidUuidStringTestCase(TestCase):
++    def test_it_accepts_uuid(self) -> None:
++        self.assertTrue(is_valid_uuid_string("6837d6ec-fc08-4da5-a67f-08a9ed1ccf62"))
++
++    def test_it_rejects_garbage(self) -> None:
++        self.assertFalse(is_valid_uuid_string("not-a-uuid"))
++        self.assertFalse(is_valid_uuid_string(""))
++
++    def test_it_is_case_insensitive(self) -> None:
++        self.assertTrue(is_valid_uuid_string("6837D6EC-FC08-4DA5-A67F-08A9ED1CCF62"))
