@@ -537,3 +537,8 @@ After those: the rest of audit-log.md's "Still to record", then the queue's orde
   JSON through `json_extract(?, '$')`. node:sqlite doesn't show it.
 - **Before a first run, apply the migrations to node:sqlite** with rows already in the tables, and fire each trigger. It takes a second and would have
   found the ambiguous column that broke making any Tenant.
+
+`77` landed at **b957fe2a3**: plat-retire's agent-acts-1 merged with `75`, so auth has one act in force
+(apps/auth/src/audit/audit-acts.ts). `78` (agent made, grant, an agent's end, goal) is landing. Both are in audit-log.md, "In auth".
+- **When a message changes, look for tests that pin it in other packages.** front-dev's "(yours: none)" grant message left
+  agents-making-agents.test.ts failing on main, and auth's tests aren't in land.ts. `78` fixes the test.
