@@ -252,3 +252,11 @@ Cost: each round is one job of about 1.4 s on git/git, with a fixed number of ro
 - `state()` returns `ready` with the look and the count, plus the named holders mapped to kinds.
 - Tests go in `apps/repo/test/removal.test.ts`, which shows how a test takes the queued message off the queue.
 Also pending for this agent after the removal: platform-lead's fault 2, what a restore should bring back (agents' budgets and ledger, sessions, goals, transcripts, runners, credentials, inboxes), decided with reasons.
+
+**The count is built (port-backup-auth, 2026-12-16, renewed session).** On `proposal/port-backup-auth/removal`, not reviewed:
+- Migration 0008, edited in place: the full state CHECK; `job_id` is now *the step running* (null between steps), with `look_job_id` and `count_job_id` keeping the answers; the one-at-a-time index is `ON commit_removals ((0)) WHERE state IN ('looking','counting','confirmed','removing')`. `ready` blocks nothing, since it waits for a person.
+- `removal-ops.ts`: `look()` runs whichever step the row is at (`STEPS`: looking → IN_THE_WAY with files, counting → LETS_GO without). `swapped(sql, jobId, now)` moves looking → shown | counting (and sends it) | refused | failed, and counting → ready | failed. "Clear" means `holding_total == 0 && broken_total == 0`: a root the look couldn't tell about is shown, not guessed past.
+- A count that finds the commit no longer stored fails ("the commit was gone by the count"), since the look had found it.
+- `state()` reads the row's state. `ready` carries `look`, `count`, and `letsGo`: `holders.ts named()` maps `count.holding` (at most 500) to kept tips, done pulls and made objects, one `json_each` scan each (`RefsSql.selectKeptAt`, `PullsSql.selectDoneAt`, `ObjectsSql.selectMadeAt`). A root gone since names nothing.
+- Tests: `apps/repo/test/removal.test.ts`, 5 tests. The test's `answer()` takes a step the swap sent off the queue in the same visit; otherwise the object's alarm runs it first.
+Next: confirming and its rounds.
