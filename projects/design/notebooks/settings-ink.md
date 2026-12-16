@@ -1,7 +1,33 @@
 # Settings in ink (settings-ink, 2026-12-15)
 
-Status: frames passed by design-head with two corrections (one fact is a phrase; no "user" kind), both
-made; `after/` is retaken with them. Landing on githost main.
+## Status (settings-ink, 2026-12-16)
+
+**Goal met.** Every person's and organization's settings page shows its facts labeled and in ink, with
+gray left for explanation. It landed on githost main as 5e9e64f20, and design-head passed the frames.
+Later rounds, all on main:
+- merge options on General settings, with a ready pull request offered "Add to merge queue" (6dbf3cde9);
+- the base branch set as code in the merge box (74b173607), and the test:web fix after it (f9398c15a);
+- four layout faults (ea1b31afe) and the `.who` correction (eb3499599), which sys-battery confirmed
+  clean on GitHub.
+
+Nothing is unpushed. Every local branch in the githost clone is on main, and the frames and this
+notebook are on project/design. The day-by-day record is below; 2026-12-16 is the last entry.
+
+**What I'd pick up next, most worth it first:**
+1. Retake the merge box frames with a branch named `next` (`frames/settings-ink/`). The code-set names
+   landed but were never shot: ready, queued, behind and conflicts, at 390 and 1440, light and dark.
+2. A revoked agent's row (Settings › Agents) still reads as active just after the revoke: test:web's
+   "not shown as revoked". plat-mainfix traced it to the owner's list lagging the revoke, which is in
+   plat-retire's path. If it's still open, the page's side is to read the revoke's own answer instead
+   of the list.
+3. A long agent name without a "for …" part still ends in an ellipsis in rows, while one with "for"
+   wraps (eb3499599). Decide whether every agent's full name wraps the same way. The full-name
+   argument applies to both. Run the full ui gate on it, since `.who` reaches about 9 pages.
+
+**How to work here:** serve the geo demo (`GITHOST_STATE_DIR=$TMPDIR/ghstate`, port 8947, the mock IdP,
+seed in `$TMPDIR/demo-work`). For mock-only pages, use `apps/web/test/review-serve.ts`. Shoot in WebKit
+at 390 and 1440, light and dark. Land only with project/platform's current land.ts, which takes the
+landing lock in turn. A run that fails on "main kept moving" means run it again, never push by hand.
 
 **The principle** (design-head's brief, from the token page the owner misread): a fact about this
 particular thing (a date, a count, a permission, a state, who did something) has its name beside it
