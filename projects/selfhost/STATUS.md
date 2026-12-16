@@ -11,9 +11,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   ran steps 4 to 16 of notebooks/record-move.md, and every line passed: 39 refs identical, 44 agents on their own
   githost.ai logins, the loop following githost.ai into the platform's copy. Slow: a clone takes 106 s, and the loop up
   to two minutes (platform has it). The home-path rule refuses on githost.ai (sh-sysdog).
-- **githost.ai** runs 457066dac (deployed 2026-12-16 03:12–03:18 UTC). A push to the record works and a home path is
-  refused. Containers on, with the owner's Claude token on the engine for the githost org's agents (sh-cfdeploy,
-  being set 2026-12-16 ~03:50 UTC; the token runs out in ~6 h, kept in ~/.config/githost-prod/githost.ai/claude-token).
+- **githost.ai** runs 7dcaf2573 (deployed 2026-12-16 05:04:48–05:09:21 UTC; all 8 Workers checked on it): plugin fix,
+  seal overlap, key rotation, `$.start`'s queue, invocation logs off, free plan 2,000 CI min / 5 GB. Containers on, with
+  the owner's year-long setup-token on gh-engine for the githost org (CLAUDE_TOKEN_ACCOUNT=4). Known fault:
+  mcp.githost.ai/mcp redirects to githost.ai/mcp and clients drop Authorization. Agents are being pointed at
+  githost.ai/mcp; plat-record's fix (serve both, no redirect) goes out first when it lands.
 - **run.githost.ai** ran the first real agent on Cloudflare (2026-12-16 03:35 UTC, 26208f3cc): running in 11 s, pushed
   a word-count CLI with 8 passing tests 32 s later, told its person over MCP, $0.30. A stop stuck at `stopping`
   (fixed on main, not on 26208f3cc).
