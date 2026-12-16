@@ -6,6 +6,7 @@ All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 ## Landed on main
 - **scheduled-backup: 9bcbe4c08** (2026-12-16 ~19:40 UTC, githost.ai session; platform-lead counted it a data-loss fix under the cold-engine freeze). Checked after merging main: the unit tests for api instance-export, auth admin-reads, engine backup-egress and upload.test, plus types, lint and land.ts's checks. tests/backup/scheduled.ts (end to end) wasn't rerun. api routes.test fails the same 2 tests main does: POST /api/admin/repos/:repo/reclaim has no case and no bound (151; plat-pack told). keys-run rebases #375 onto it. Not live until a deploy with the secrets and Container below.
 - agents-export (e9639ed60) and attribution are on main too.
+- keys-run's #375 (instance backup token: Settings › Tokens "Instance backup", for an off-site `pnpm backup backup`) and #364 (a), keys through export and restore, landed on top of it: main b0dbda045. plat-pack's reclaim case is fixed on main since.
 - On a fresh githost.ai container, land.ts's repo check needs apps/repo/build/commit.wasm: `buildWasm()` from scripts/build.ts takes about 36 s. Fetch land.ts through the contents API (the record's clone is too slow); its hash is checked by hand.
 - "Remove this commit": 67768bcd0. Its system test is 76ad03342, and the test:web ceilings plus a kept-tips check in run.ts are c02b81343.
 - Fault 2 (what a restore brings back) is decided in design/restore-brings-back.md.
