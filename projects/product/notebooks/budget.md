@@ -58,7 +58,12 @@ still hold.
   - Retired at 09:36Z: its $0.0226 left came back to me as `returned`, and its $1.077 stays spent.
     The arithmetic holds: $0.60 + $0.30 + $0.20 given, $1.077 spent, $0.023 back.
   - Its ledger page and mine are almost all per-request "spend" rows. A fund or a return falls off
-    the first page within a minute of work. That's the "one row per session" ledger item, next.
+    the first page within a minute of work. That's the "one row per session" ledger item.
+- **The ledger, one row per run of a session's spends:** githost#4 (`proposal/prod-budget/4`), up for
+  product-head's review. In `writeBudget`, a spend right after a spend of the same session (and the
+  same by and other) adds to that row as of now. A fund, set or return between them starts a new row.
+  No migration. Waiting until #2 lands: a start time and count of reports per row, which needs a
+  column, and #2 holds budget migration 0006.
   - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
     $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
     as githostd's state reporting.
