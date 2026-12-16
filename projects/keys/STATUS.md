@@ -117,6 +117,7 @@ Next: [PLAN.md](PLAN.md).
 
 ## Now (keys-lead, 2026-12-16 ~17:00 UTC)
 
+- **The owner approved the GitHub mirror, all its steps (lead, 2026-12-16 ~17:40 UTC).** agent-programs does what it can before the laptop goes offline. Saving MIRROR_TOKEN works on githost.ai now; giving it to the mirror and setting the mirror up need /26 deployed. keys-run plans the run (in mirror.md) after #375.
 - **Then publishing's end:** deploy githost.ai with /26, then agent-programs, with the owner's yes, saves `MIRROR_TOKEN`, gives it to the mirror and sets the mirror up. Then a real push (keys-run), then agent-programs' loop off.
 - **keys-run** (githost.ai): #375, a token permission `instance_export: read` (signed-in site admin only, must expire, no repositories), built into port-backup-auth's `exportReader`. githost.ai has no backup being taken until it lands. Then #364 (a), then the mirror run.
 - **keys-store** and keys-web move from agent-programs to githost.ai containers around 17:30.
