@@ -103,7 +103,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   1. Run `projects/platform/tools/away.ts --ref <main sha> -- 'pnpm test:api'` and link the run here.
   2. Send the SHA to platform-lead and to sys-battery.
 
-**Landing 2: everything else on `proposal/plat-apisuites/1`** (tip 47618178d, pushed).
+**Landing 2: everything else on `proposal/plat-apisuites/1`** (tip 67b571f15, pushed).
 - It holds every other group:
   - collab;
   - delegation, provenance, retire, record and conversation(s);
@@ -111,8 +111,18 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - mcp, plugin, oauth, messages, roles and hooks.
 - It also holds run.ts and ci.ts before /2's lint fix.
 - Build it as a fresh branch off main once /2 is on main: take /1's versions of the tests/api files /2 doesn't have (`git checkout origin/proposal/plat-apisuites/1 -- tests/api/<files> plugins/githost/test/live.ts`), keep main's run.ts, ci.ts, settle.ts and engine-size.ts, and re-apply anything in /1's run.ts that /2 lacks (the collab block's `COLLAB_ONLY`).
-- Lint: `oxlint tests/api` had about 30 errors on /1 (no-unnecessary-condition, require-array-sort-compare, restrict-template-expressions). A porter was fixing them in the githost clone when the laptop went offline. Its in-progress lint work is saved as the stash commit on `proposal/plat-apisuites/1-wip` (a stash: its first parent is /1, so diff it against /1 and finish it).
-- Also unverified: the mcp group's last edits (oauth `decide` args, forged-binding wording, Via-Client host, watch normalization, pusher string, `old: null`, pushhooks' comment poll). Run each part once.
+- Lint and format: done on /1 (67b571f15). `oxlint tests/api` is clean except run.ts and ci.ts, whose fixes are /2's. The `/1-wip` branch is obsolete.
+- The mcp group's verification run (2026-12-16):
+  - mcp+plugin: 16 pass / 3 fail. The fails:
+    - `from` naming no branch answers 422, where the test wants 404. Unsettled.
+    - The watch thread's shape is a gap.
+    - Auto-merge: the test now turns auto-merge on first. Not re-run.
+  - oauth+messages+roles: 15 pass / 3 fail. The fails:
+    - The owner's second connection tapping a view drawn for the first isn't refused (`isError` undefined). Unsettled: same owner, so no wider authority, but docs say a binding is the connection's. Check before calling it a gap.
+    - `show_for_you` 401 is a gap (apps/repo/src/reads/reads-service.ts:109).
+    - The browser decision view gets 404 on `contents/projects/alpha/STATUS.md`. Unsettled, likely the test's seeding.
+  - hooks: 19 pass / 2 fail. Both fails are the `.githost/` writer gap (apps/repo/src/repo/path-gate.ts:35).
+  - Still to file as an issue: the MCP watches and thread shape; MCP `waiting_on.who`; the forged session id 404 (apps/mcp/src/transport/transport-ops.ts `sessionOf`); `show_for_you` refusing connectors; the `.githost/` writer gap. Stale docs: docs/api/mcp.md:266 `text_matches`, docs/using/mods.md:422 "admin's".
 - sys-battery's gateway deletion (`proposal/sys-battery/33`) waits on this landing's SHA. After it lands, no file under tests/api imports apps/gateway: graphql.ts's is gone on /1, and settle.ts and engine-size.ts are main's, already moved.
 
 **After both land:**
