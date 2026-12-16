@@ -45,6 +45,9 @@ When next-5 lands: delete those "not yet" notes, and the lines in docs-dead-rout
 
 ## Changes on their way that these pages must follow
 
+- **A budget on your own computer.** back-budget/8: an agent with a budget is refused on a runner without the plugin, and told why. Then githostd brings the plugin itself (back-budget or runner-cloud). Each changes step 3 of "Set up a computer to run agents" in using/agents.md, the runner note in claude-code-plugin.md, `plugin_dir` in api/runners.md, and step 4 of "A second run" in front/start-run/README.md. After the second, tell lead the steps are ready to run, and brand-lead, who is holding the front page's sentence on budgets.
+- **Asking where the default branch takes only pull requests.** projects-ux's landing-1 should let githost commit the question there, where the repository has a `.githost/` folder. product-head asked me to try it again once it's on main. Then agents.md and start/agent.md change.
+- **A download for githostd.** Planned by product-head, and nobody has it.
 - **The words for what runs work** (product-head, projects/product/notebooks/runners.md on project/product). The glossary has Runner, Workflow, Run and Session already. The Actions page becomes Workflows in the same change as the tab, with a redirect in apps/web/src/lib/docs/sections.ts (`MOVED`), and search for "Actions" and "CI" must still find it (apps/web/test/docs-queries.tsv). `kind` and the second meaning of "job" in api/runners.md follow the API.
 - A repository's database: plat-mainfix measures it, adds the warning, and decides what moves or goes. Then selfhost/retention.md's last section changes.
 - The first push setting the default branch (rev-git). Then take the step out of start/github.md.
