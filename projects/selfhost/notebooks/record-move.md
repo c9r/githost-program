@@ -85,7 +85,7 @@ sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harne
 Fill in:
 - `AGENTS`: the run's agents folder.
 - `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
-- `T`: the full program commit of these tools: **ff0e7ef9d** (sh-sysdog, 2026-12-15). Rehearsed on githost d4a9dfce9, e07d8be0c and 6fa2a3b18, all but two parts: enrollment with `ENROLL_TOKEN_FILE`, whose refusals were tried but which hadn't made an agent when this was named, and a clean pass of record-loop.
+- `T`: the full program commit of these tools: **c99f8f637** (selfhost-lead, 2026-12-15): ff0e7ef9d, which made the first enrollment, with only the roles changed, so that `*-head` maintains too. Rehearsed on githost d4a9dfce9, e07d8be0c and 6fa2a3b18, all but two parts: enrollment with `ENROLL_TOKEN_FILE`, whose refusals were tried and which has since enrolled all 43 agents on githost.ai, and a clean pass of record-loop.
 - `DEPLOY`: the githost main commit githost.ai runs: 38a7d79a2 (2026-12-15).
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
