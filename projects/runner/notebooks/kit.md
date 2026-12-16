@@ -7,11 +7,23 @@
 
 - On githost main: 489b08362 (kit read with the role, kit.rs, browsers.ts, Chrome in the image).
   WebKit held by runner-cloud's call until cold start and disk are measured (below).
-- Not yet seen on githost.ai: needs the land, sh-cfdeploy's deploy (image rebuild), then an rk-* agent
-  started with a role in githost/program.
-- The program's own files are on project/runner: `.githost/mcp.json` (cloudflare-docs) and
-  `.githost/settings.json` (PROGRAM_BROWSER pointing at the image's Chrome). They take
-  effect once on the program repository's main, which is what a role is read from.
+- **Works on run.githost.ai** (2026-12-16, main ad369cb12, agent image 2.53 GB, standard-1):
+  `tools/kit-check.ts` made operator/rk-kit with a role and both kit files, and started rk-kit1 in
+  that role ($0.30). The agent reported:
+  - cloudflare-docs' tools in its session; a real search answered ("Durable Objects alarms": Glossary,
+    then Alarms).
+  - `cf-expanded`, whose URL is `https://docs.mcp.cloudflare.com/${KIT_PATH}` with KIT_PATH from the
+    program's settings env, had tools: Claude Code 2.1.348 expands `${VAR}` in githostd's
+    --mcp-config from the settings env. That's the path a saved key's stand-in takes into a
+    server's headers.
+  - PROGRAM_BROWSER (from the program's settings, over githostd's blank) and GITHOST_BROWSER,
+    GITHOST_PLAYWRIGHT, GITHOST_PLAYWRIGHT_VERSION set; playwright-core@1.66.0 drove Chrome
+    160.0.8195.19 both by connectOverCDP and by chromium.connect.
+  - `df -h / /home/agent`: one /dev/vdb, 7.5G, 1.5G used, 5.9G free. Less used than the 2.53 GB
+    image, so the image looks not counted against the instance disk (runner-box to confirm).
+- The program's own files are on githost/program's main (fd96205f1, lead): cloudflare-docs and
+  PROGRAM_BROWSER. Not yet seen with a githost/program role on githost.ai itself (same code; githost.ai
+  deploys after run).
 
 ## Decided, and why
 
@@ -65,8 +77,6 @@ before, so a kit is no more than what the guide's text could already ask of the 
 - Found and fixed before landing: githostd blanks PROGRAM_BROWSER (session_env BLANK, against leaks
   between sessions on a person's machine), and githost's env wins, so the program's value would have
   been emptied. A variable githost only blanks now yields to the program's.
-- Not yet verified: Claude Code 2.1.348 expanding `${VAR}` in a file passed with --mcp-config (as it
-  does in .mcp.json). That's how a server's key stays a door stand-in. Check on the first rk-* run.
 - WebKit is a requirement for design's move (runner-cloud, 2026-12-16), not optional. Where it lives:
   everyone's image (one line) or a program image picked with `size`, decided from runner-box's
   cold-start and `df` measurements. Ruled out: installing into the agent's home. The browser (~280 MB)
