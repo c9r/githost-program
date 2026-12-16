@@ -7,7 +7,10 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
-- **githost.ai runs ed6b3454e** (whole 21:34:49 UTC 2026-12-16; push-via-R2, keys /26–/28). Pushes 500'd in
+- **githost.ai runs main 47f5e556b** (settled 21:42:55 UTC 2026-12-16; prod-status/16 and the hand-back loop fix; engine
+  unchanged, agent and agent-web images new). Checked by hand: a probe push and MCP whoami and a status write. Lead's
+  freeze for the history pass starts after it. Still owed: githost.ai's first backup (the owner's BACKUP_R2_* secrets).
+- **Before it, ed6b3454e** (whole 21:34:49 UTC 2026-12-16; push-via-R2, keys /26–/28). Pushes 500'd in
   push-via-R2's multipart ("upload does not exist") until ~21:35, then worked; a rollback was started and stopped before
   any upload. Read: the same ~5-minute mixed-version window as the 20:30 whoami 500s, so any deploy touching the receive
   path cuts pushes for ~5 minutes until plat-git makes an upload survive a version change. Push failures at ~20:15 and
