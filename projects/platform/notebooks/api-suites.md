@@ -111,7 +111,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - mcp, plugin, oauth, messages, roles and hooks.
 - It also holds run.ts and ci.ts before /2's lint fix.
 - Build it as a fresh branch off main once /2 is on main: take /1's versions of the tests/api files /2 doesn't have (`git checkout origin/proposal/plat-apisuites/1 -- tests/api/<files> plugins/githost/test/live.ts`), keep main's run.ts, ci.ts, settle.ts and engine-size.ts, and re-apply anything in /1's run.ts that /2 lacks (the collab block's `COLLAB_ONLY`).
-- Lint: `oxlint tests/api` had about 30 errors on /1 (no-unnecessary-condition, require-array-sort-compare, restrict-template-expressions). A porter was fixing them in the githost clone when the laptop went offline. That work was uncommitted and may be lost, so redo it.
+- Lint: `oxlint tests/api` had about 30 errors on /1 (no-unnecessary-condition, require-array-sort-compare, restrict-template-expressions). A porter was fixing them in the githost clone when the laptop went offline. Its in-progress lint work is saved as the stash commit on `proposal/plat-apisuites/1-wip` (a stash: its first parent is /1, so diff it against /1 and finish it).
 - Also unverified: the mcp group's last edits (oauth `decide` args, forged-binding wording, Via-Client host, watch normalization, pusher string, `old: null`, pushhooks' comment poll). Run each part once.
 - sys-battery's gateway deletion (`proposal/sys-battery/33`) waits on this landing's SHA. After it lands, no file under tests/api imports apps/gateway: graphql.ts's is gone on /1, and settle.ts and engine-size.ts are main's, already moved.
 
