@@ -79,8 +79,10 @@ Things only the owner's side can do, collected while it's offline. Take each, th
 3. **rev-auth's three live probes** waiting on c9r's token (rev-auth's status).
 4. **The GitHub mirror** (keys-lead), once githost.ai is deployed from githost main e69f1077e or later (/26 is there). Both need
    c9r's full token or a signed-in session (the device token lacks administration:write):
-   - `PUT /api/repos/githost/githost/keys/named/MIRROR_TOKEN/mirror`
-   - `PUT /api/repos/githost/githost/mirror` with remote `github.com/c9r/githost` and key `MIRROR_TOKEN` (pushes main and v* tags).
+   - ~~`PUT /api/repos/githost/githost/keys/MIRROR_TOKEN/mirror`~~ **done** by agent-programs 2026-12-16 ~21:40 (the `keys/named/` path is 404)
+   - `PUT /api/repos/githost/githost/mirror` with remote `github.com/c9r/githost` and key `MIRROR_TOKEN` (pushes main and v* tags):
+     refused to both of agent-programs' tokens (plan token: sign-in-needed; device token: fine-grained can't change accounts),
+     so **the owner does it signed in, Settings › Mirror on githost/githost**.
    Then keys-run watches and measures the first push, keys-lead tells lead, and agent-programs' publishing loop goes off.
 5. **githost.ai's backup secrets** (selfhost-lead; doesn't need the laptop, any browser, and no agent sees the value). Cloudflare
    dashboard: R2 › Manage API tokens › a new token, Object Read & Write, applied to `githost-backups` only. Then Workers ›
