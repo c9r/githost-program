@@ -18,9 +18,13 @@ product-head, 2026-12-15. Decided after the owner leaned this way and lead made 
 
 ## Not checked
 
-- Whether effort can be read from a request. Until someone has looked, the effort limit is checked when an agent is started, and the page says no more than that.
+- Holding effort on every call. Claude Code's requests do carry it (runner-cloud captured them, 2.1.348), so the door could check it as it would the model. Nobody has tried. Until then the effort limit is checked when an agent is started, and the page says no more than that.
 - What Claude Code calls on its own in the background, such as a smaller model for small jobs. A list without that model might break an agent, so the form may have to include it and say so.
 
 ## Order
 
 After choosing a model and effort works, and with "May start other agents", since it limits nothing before then.
+
+## In our containers, githost always names both
+
+Left alone, Claude Code picks by how it's paid for: Opus 5.5 with an API key, Sonnet 5.5 with a made-up sign-in token, both at medium effort (runner-cloud, 2.1.348; a real token's plan might change it again). So an agent could change model because its key changed, and the New agent form couldn't say what it would get. When neither the starter nor the person has chosen, githost passes a default of its own and the form shows it. The first real run uses `claude-opus-5-5` at medium effort. Both last through sleep, resuming and a sudden kill in the container test.
