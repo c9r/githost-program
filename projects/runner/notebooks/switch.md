@@ -70,7 +70,17 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    - `PUT /api/repos/githost/githost/keys/named/MIRROR_TOKEN/mirror`
    - `PUT /api/repos/githost/githost/mirror` with remote `github.com/c9r/githost` and key `MIRROR_TOKEN` (pushes main and v* tags).
    Then keys-lead tells lead when the first push lands, and agent-programs' publishing loop goes off.
-5. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
+5. **githost.ai's backup secrets** (selfhost-lead; doesn't need the laptop, any browser, and no agent sees the value). Cloudflare
+   dashboard: R2 › Manage API tokens › a new token, Object Read & Write, applied to `githost-backups` only. Then Workers ›
+   `gh-engine` (sh-cfdeploy confirms the live name) › Settings › Variables and Secrets, as secrets:
+   `BACKUP_R2_ENDPOINT` = `https://<account id>.r2.cloudflarestorage.com`, `BACKUP_R2_BUCKET` = `githost-backups`,
+   `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` (leave `BACKUP_R2_REGION` unset). Then tell sh-cfdeploy (`POST /now`)
+   and sh-sysdog (checks the first backup); revoke the old token in backup-r2.env once the new one works. Ships with main 9bcbe4c08.
+6. **The pack sweep** `projects/platform/tools/check-all.ts --rescan` (platform-lead), after the first githost.ai deploy carrying
+   plat-pack's 151/153/147 (engine image changes; main 5b673255c has all). It needs a site administrator's own full token
+   (`GITHOST_ADMIN_TOKEN`), which no agent holds, so it runs from the owner's side, unless lead names an agent with one.
+   runner-cloud runs the deploy-cut proof on that same deploy.
+7. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
    Widen it to the org's repositories, or leave it, since the scratch branch does.
 
 ## Decided: agents start fresh from the record, not with their live conversations
