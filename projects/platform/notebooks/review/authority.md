@@ -587,6 +587,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - A raise never undoes a person's stop. A test (session.test.ts, "a raise above wakes it only when money stopped it") shows that a person-stopped agent is told but not woken, since only a start lifts a stop, and a retired one isn't told at all.
       Landing to follow.
     - **keys-web: the Claude key in "Where agents run"**, on main at `7f59a18847`: passed. It acts on the viewer's seal, and auth decides. A refused key isn't echoed into the field, outcomes go back as codes, and the POST is under checkOrigin. Still open: a person checking in real Safari and Chrome on githost.ai that no save-password offer appears. Headless browsers can't show it.
+    - **plat-retire agent-creates-1** (`bf35d697d`, an agent's grant gains makesRepos so it can make repositories and reach what it makes).
+      - Shape right: off by default, wider in excessOf, ANDed down the chain, tokens by GitHub's rule. A made id only widens a list that is already ANDed with the chain's access.
+      - Readers of grant.repos: only the org-token check (errs closed) and the keys give check (right to see made repos).
+      - Sent, because agent_made_repos is never deleted:
+        (a) A restored agent with makesRepos gets back every repo it made before its revocation, against putGrant's rule that what it had isn't its again on restore. Fix: delete its rows where endedAt is set.
+        (b) A made repo that's purged or transferred away keeps its id in the list. Fix: delete the repo's rows when it leaves the home.
+      Not on main. Outcome pending.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
