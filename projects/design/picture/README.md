@@ -109,11 +109,13 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 
 `pages/key.html`, `pages/key-new.html` and `pages/key-claude.html`, from product-head's [plan](../../product/secrets.md): an agent gets the use of a key and never the key.
 
+- **The list, `pages/keys.html`, is where people start** (keys-lead). A row says what the key is for, where it goes, who may use it, and when it was last used. "Not used yet" and an old date are how you find one to remove. By name, since there are few and people look for one they know. An agent's request is above the list. The Claude key isn't in it, because it's a person's and not a repository's, and a line says where it is.
+- **What the list needs for each key, in one read:** its name, what it's for, its address or the workflow it goes into, the first few who may use it and how many more there are, and when it was last used.
 - **A key's page answers three questions in order:** where it may go, who may use it, what it was used for. The key itself comes last, since nobody can look at it.
 - **"Where it may go" is an address and a plain purpose,** "only to deploy Workers and Pages". The exact requests are one press away, for whoever wants to check.
 - **Who may, and how often they have, is one list.** An unused permission shows as "Not yet", which is how you find one to take away.
 - **It says what a key's user can still do wrong,** right under "Who may use it": put the wrong thing live. That belongs where you decide who gets it.
-- **A refused use is in the same list as the others,** in plain words and with no warning color. githost kept the key back, so nothing is wrong now.
+- **A refused use is in the same list as the others,** in plain words and with no warning color. githost stopped the request, so nothing is wrong now. It stops it, and doesn't send it without the key, because the service would then say the key is wrong (keys-door).
 - **The record says what githost saw:** "6 requests to deploy". Not "deployed", which only Cloudflare knows. A job's uses name their commit. An agent's don't, since githost can't tell which commit it was on (keys-lead).
 - **A key works only in a session running on githost, or in a job** (rev-authority, keys-lead). A session githost starts on somebody's own computer doesn't count yet, so the words name the computer and the button is "Run it on githost". An agent that runs somewhere else is told so where it asks, and on the key's page beside its name, so nobody wonders why it was never used.
 - **When someone presses Stop, keys are refused from the next use,** whether or not the computer has answered (being built by keys-store). Only if githost couldn't deliver the stop inside itself can the agent still use them, and then that error says so, with "Take it away" (keys-lead).
@@ -125,7 +127,7 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 - **For an address githost doesn't know, you name the requests,** and that's what's chosen at first, because naming them is what protects a key (rev-authority, through keys-lead). "Any request" says under it, before anyone picks it, that an agent may be able to get the key itself. The page doesn't promise that a named request can't be made to do something else at the service.
 - **An address that already has its own page is sent there:** api.anthropic.com says "That's the Claude key. It has a page of its own", with the link, and nothing is saved. githost's own addresses are refused.
 
-Not drawn: the list of keys, an organization's, and a handed-over key's own page.
+Not drawn: an organization's, and a handed-over key's own page.
 
 ## New agent
 

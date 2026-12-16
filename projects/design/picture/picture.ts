@@ -41,6 +41,7 @@ const DAYS = [
   ["budget", "What it costs"],
   ["agents", "Agents"],
   ["answer", "Answering"],
+  ["keys", "Keys"],
   ["key", "A key"],
   ["key-new", "Giving a key"],
   ["key-claude", "The Claude key"],
@@ -295,7 +296,7 @@ const use = (when: string, head: string, what: string, note = "") => `<li>${head
 const by = (l: string) => `${mark(l, 28)}<div><p class="rest-t">${short(l)}</p>`;
 const kfield = (label: string, html: string, hint = "") => `<div class="k-f"><label>${label}${html}</label>${hint === "" ? "" : `<p class="meta">${hint}</p>`}</div>`;
 page("key", "CLOUDFLARE_API_TOKEN", `
-<header class="top"><p class="over"><span>Keys in <a href="#">ines/maps</a></span></p><h1 class="k-h">CLOUDFLARE_API_TOKEN</h1><p class="lede">Puts the maps site live.</p></header>
+<header class="top"><p class="over"><span><a href="keys.html">Keys</a> in ines/maps</span></p><h1 class="k-h">CLOUDFLARE_API_TOKEN</h1><p class="lede">Puts the maps site live.</p></header>
 <section><h2>Where it may go</h2><div class="sheet pad"><p class="k-host">${CF}</p><p class="plain">Only to deploy Workers and Pages. githost adds the key on the way there, so the programs and agents using it never have it.</p>
 <details class="k-d"><summary>Exactly which requests</summary><ul class="k-req"><li><code>PUT /accounts/*/workers/scripts/*</code></li><li><code>POST /accounts/*/pages/projects/*/deployments</code></li><li><code>GET /accounts/*/workers/**</code></li></ul><p class="meta">githost filled these in for Cloudflare. Making another key isn’t one of them.</p></details>
 <p class="acts"><button class="btn">Change</button></p></div></section>
@@ -307,13 +308,27 @@ ${user("ines/builder-9", "Can’t use it yet, because it runs on ines-mac.", "")
 <section><h2>What it was used for</h2><div class="sheet pad"><ul class="k-l">
 ${use("10 minutes ago", by("ines/builder-7"), '6 requests to deploy.')}
 ${use("Yesterday", job("The Deploy workflow"), '9 requests to deploy, from <a href="#">b81e04d</a>, “Move billing to the new API”')}
-${use("Yesterday", by("ines/builder-7"), "Tried to list the account’s other keys.", "That isn’t one of the requests above, so githost didn’t add the key.")}
+${use("Yesterday", by("ines/builder-7"), "Tried to list the account’s other keys.", "That isn’t one of the requests above, so githost stopped it.")}
 </ul><p class="acts"><a href="#">All 35 uses</a></p></div></section>
 <section><h2>The key itself</h2><div class="sheet pad"><p class="plain">You saved it on December 2. Nobody can read it back here, you included.</p><p class="acts"><button class="btn">Replace it</button><button class="btn">Remove it</button></p><p class="meta">Remove it, and the next use fails.</p></div></section>
 <section><h2>Changing where it may go</h2><p class="cap">Opens in place, under the address.</p><form class="sheet lead" onsubmit="return false">
 ${kfield("Another address", '<input value="upload.cloudflare.com">')}
 ${kfield("The key, again", '<input type="password" autocomplete="off">', "A new address always needs it, whoever saved it. Nobody can send a key somewhere new without having it.")}
 <p class="acts"><button class="btn primary">Save</button><button class="btn">Cancel</button></p></form></section>`);
+
+/* ---- The list of a repository's keys: what each is for, where it goes, who may use it, and when it last was. */
+const keyRow = (name: string, why: string, to: string, who: string, when: string) =>
+  `<article class="kl"><div><p class="k-name"><a href="key.html">${name}</a></p><p class="plain">${why}</p><p class="meta">${to}</p><p class="meta kl-w">${who}</p></div><p class="k-n">${when}</p></article>`;
+const face = (l: string) => `<span>${mark(l, 20)}${short(l)}</span>`;
+page("keys", "Keys", `
+<header class="top"><div class="m-h"><h1>Keys</h1><a class="btn" href="key-new.html">Save a key</a></div><p class="lede">What ines/maps’s agents and workflows can use, and where.</p></header>
+<section><h2>Ready for you</h2><article class="sheet pad">${says("ines/scout", "<p>I need a key for the mailing list, to send the launch email.</p>", '<p class="acts"><a class="btn primary" href="key-new.html">Answer</a></p>')}</article></section>
+<section><h2>Saved</h2><div class="sheet rows">
+${keyRow("ANDROID_SIGNING_KEY", "Signs the Android app.", "Into the Release workflow, which can read it.", "", "Used December 9")}
+${keyRow("CLOUDFLARE_API_TOKEN", "Puts the maps site live.", CF, `${face("ines/builder-7")}${face("ines/planner")}<span>and the Deploy workflow</span>`, "Used 10 minutes ago")}
+${keyRow("TIDEWATER_KEY", "Reads what was delivered, to check the pins.", "api.tidewater.example", face("ines/builder-4"), "Not used yet")}
+</div><p class="meta tk-c">The Claude key that runs your agents is yours and not this repository’s. It’s in <a href="key-claude.html">your keys</a>.</p></section>
+<section><h2>Before there are any</h2><div class="sheet pad"><p class="plain">No keys yet. An agent asks here when it needs one, or you can save one first.</p><p class="acts"><a class="btn" href="key-new.html">Save a key</a></p></div></section>`);
 
 /* ---- Giving a key: an agent asks, or you save one. */
 page("key-new", "Giving a key", `
@@ -331,6 +346,7 @@ ${says("ines/builder-9", "<p>I need the Cloudflare key to put the search page li
 <p class="acts"><button class="btn primary">Run it on githost</button><button class="btn">Not this</button></p></div></section>
 <section><h2>You save one</h2><form class="sheet lead" onsubmit="return false">
 ${kfield("Name", '<input value="CLOUDFLARE_API_TOKEN">', "What programs look for.")}
+${kfield("What it’s for", '<input class="k-s" value="Puts the maps site live.">', "So whoever finds it here later knows.")}
 ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example_not_a_real_key">')}
 <fieldset class="k-w"><legend>Where may it go?</legend>
 <label class="k-r"><input type="radio" name="w" checked><span><b>To one address</b><span>githost adds it on the way. Programs and agents can use it, and none of them has it.</span></span></label>
@@ -340,7 +356,7 @@ ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example
 <section><h2>For an address githost doesn’t know</h2><p class="cap">The same form, once the address is in.</p><form class="sheet lead" onsubmit="return false">
 ${kfield("Address", '<input value="api.tidewater.example">')}
 <fieldset class="k-w"><legend>What may it be used for there?</legend>
-<label class="k-r"><input type="radio" name="x" checked><span><b>Only these requests</b><span>One on a line. Anything else goes without the key.</span></span></label>
+<label class="k-r"><input type="radio" name="x" checked><span><b>Only these requests</b><span>One on a line. githost stops any other request that uses this key, and says why.</span></span></label>
 <div class="k-in k-f"><textarea class="grow k-mono" rows="2" aria-label="Requests it may be used for">GET /v1/deliveries/**</textarea></div>
 <label class="k-r"><input type="radio" name="x"><span><b>Any request</b><span>Whoever uses it can do everything this key can, and may be able to get the key itself. First make a key at the service that can do only what’s needed.</span></span></label></fieldset>
 <p class="acts"><button class="btn primary">Save</button></p></form></section>`);
