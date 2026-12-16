@@ -1,5 +1,6 @@
 // Plays the conversations, cold. Run it outside any program's sandbox, where `claude` is signed in:
-//   node run.ts <output folder> [name] [arm] [run]
+//   node run.ts <output folder> [name|all] [bare|talk|brief] [run]
+// `brief` is the same help pasted by the person, with nothing connected. It runs only when it's named.
 // Three sessions take turns. The host is the Claude under test. The keeper reads the host's message against the
 // person's notes and says which notes it opened. The person answers knowing only the notes opened so far, so
 // they can't be too forthcoming: what hasn't been asked for, they haven't got.
@@ -9,7 +10,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { arms } from "./help.ts";
+import { arms, brief } from "./help.ts";
 import { people, type Person } from "./people.ts";
 
 const exec = promisify(execFile);
@@ -75,25 +76,30 @@ ${said}
 Reply with only what ${p.name} types.`;
 
 const json = (t: string): { questions: number; open: string[]; vague: string[]; why: string } => JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
-const charterIn = (t: string): string | null => (t.includes("START_PROGRAM") ? t.slice(t.indexOf("START_PROGRAM") + "START_PROGRAM".length).trim() : null);
+const charterIn = (t: string): string | null => {
+  const at = /START_PROGRAM|^[#*\s]*CHARTER[*:\s]*$/m.exec(t);
+  return at === null ? null : t.slice(at.index + at[0].length).trim();
+};
 
-async function talk(p: Person, arm: keyof typeof arms, run: number): Promise<void> {
+type Arm = keyof typeof arms | "brief";
+
+async function talk(p: Person, arm: Arm, run: number): Promise<void> {
   const dir = join(out, `${p.name}-${arm}-${run}`);
   if (existsSync(join(dir, "final.md"))) return;
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "turns.jsonl"), "");
   const cwd = mkdtempSync(join(tmpdir(), "spark-"));
-  const system = arms[arm];
+  const told = arm === "brief" ? {} : { system: arms[arm] };
   const lines = [`${p.name}: ${p.spark}`];
   const opened: string[] = [];
   const knows: string[] = [];
   let usd = 0;
   const snapshot = async (session: string, n: number): Promise<void> => {
-    const s = await ask("(From the chat app, not the person: suppose the conversation had to end here. Reply with START_PROGRAM and the charter as you'd write it now.)", { model: HOST, cwd, system, resume: session, fork: true });
+    const s = await ask(`(From the chat app, not the person: suppose the conversation had to end here. Reply with a line that says only ${arm === "brief" ? "CHARTER" : "START_PROGRAM"}, then the charter as you'd write it now.)`, { model: HOST, cwd, ...told, resume: session, fork: true });
     usd += s.usd;
     writeFileSync(join(dir, `charter-${String(n).padStart(2, "0")}.md`), (charterIn(s.text) ?? s.text) + "\n");
   };
-  let host = await ask(p.spark, { model: HOST, cwd, system });
+  let host = await ask(arm === "brief" ? brief(p.spark) : p.spark, { model: HOST, cwd, ...told });
   usd += host.usd;
   let answers = 0;
   let early: string | null = null;
@@ -115,7 +121,7 @@ async function talk(p: Person, arm: keyof typeof arms, run: number): Promise<voi
     lines.push(`${p.name}: ${reply.text}`);
     answers++;
     appendFileSync(join(dir, "turns.jsonl"), JSON.stringify({ answer: answers, claude: host.text, questions: kept.questions, opened: fresh.map((i) => i.id), vague: vague.map((i) => i.id), why: kept.why, person: reply.text }) + "\n");
-    host = await ask(reply.text, { model: HOST, cwd, system, resume: host.session });
+    host = await ask(reply.text, { model: HOST, cwd, ...told, resume: host.session });
     usd += host.usd;
   }
   // Where Claude never started, its last snapshot is the charter, and `started` says so.
@@ -124,7 +130,7 @@ async function talk(p: Person, arm: keyof typeof arms, run: number): Promise<voi
   console.log(`${p.name}-${arm}-${run}: ${answers} answers, opened ${opened.length} of ${p.items.length}, $${usd.toFixed(2)}`);
 }
 
-const jobs = people.flatMap((p) => (Object.keys(arms) as (keyof typeof arms)[]).flatMap((arm) => [1, 2].map((run) => ({ p, arm, run }))))
-  .filter((j) => (onlyName === undefined || j.p.name === onlyName) && (onlyArm === undefined || j.arm === onlyArm) && (onlyRun === undefined || j.run === Number(onlyRun)));
+const jobs = people.flatMap((p) => (["bare", "talk", "brief"] as const).flatMap((arm) => [1, 2].map((run) => ({ p, arm, run }))))
+  .filter((j) => (onlyName === undefined || onlyName === "all" || j.p.name === onlyName) && (onlyArm === undefined ? j.arm !== "brief" : j.arm === onlyArm) && (onlyRun === undefined || j.run === Number(onlyRun)));
 let next = 0;
 await Promise.all([0, 1, 2].map(async () => { for (let j = jobs[next++]; j !== undefined; j = jobs[next++]) await talk(j.p, j.arm, j.run).catch((e: unknown) => { console.error(`${j!.p.name}-${j!.arm}-${j!.run} failed: ${String(e).slice(0, 400)}`); }); }));

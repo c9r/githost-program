@@ -10,6 +10,7 @@ Twelve conversations: three people, two versions of what githost's tool says, tw
 
 - **The people are invented.** noor and henrik both type "GitHub for people and agents" and mean different things, so a charter that suits both hasn't found either. bea has nothing to do with software. None is our owner, because we know how that turned out and would see what we expect.
 - **Two versions.** `bare` tells Claude what a good charter holds. `talk` says the same and adds six lines on having the conversation. Both run as Opus 5.5 in an empty folder, with no tools.
+- **A third, `brief`,** is the help as plain text for somebody to paste into a chat with nothing connected, and it says what to bring back (product-head's second use). It runs only when named, and replaces `talk` if the owner's allowance only stretches to two. Added after the first commit and before any result.
 - **After every answer** a copy of the conversation is asked for the charter as it would be now. That shows which answers changed it, and when they stopped.
 
 ## An agent playing a person answers too readily
