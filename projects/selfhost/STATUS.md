@@ -22,17 +22,15 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 - **try.githost.ai** runs 8eed808db.
 - **A deploy that changes the token seal breaks every signed-in request with a 500** while Workers change over
   (03:17–03:20:47 UTC on 457066dac: git, MCP, web). plat-d1 is fixing it first (both seals accepted, 503 not 500).
-- **githost's code** is there as a copy of GitHub's main and tags. GitHub stays its home for now.
+- **githost's code lives on githost.ai** (https://githost.ai/githost/githost) since 2026-12-16 ~21:50 local
+  (notebooks/code-move.md): 2,395 refs identical at the switch, every clone repointed, the platform's copy follows
+  githost.ai every 15 s, GitHub gets main and v* tags, and away.ts pushes what it tests to GitHub itself. First landing
+  on githost.ai: f2c3b8aba. Way back: agent-programs deletes `code-live`, stops the follow loop and restarts.
+  Next: githost's suites as its own CI on githost.ai (platform-lead), so a container agent can land and test.
 - **The dogfood** is stopped and still installed, with the agents' old logins in `.githost.dogfood`, until a whole
   githost has been restored from its backup (step 17 then).
 
 ## What happens next
-0. **githost's code moves home to githost.ai/githost/githost** (lead, 2026-12-16), because agents in githost.ai's
-   containers can push but not land while main lives on the platform's copy. sh-sysdog plans and runs it with
-   agent-programs (notebooks/code-move.md): every branch across (2781 refs, 295 MB pack), grants for githost/githost,
-   clones repointed, the loop turned around so GitHub still gets every branch and its suites keep vouching for
-   deploys, then a land.ts landing from a clone and from a container. Soon rather than perfect: going back is
-   repointing to the platform's copy. Right after it: suites.yml as githost's own CI on githost.ai (platform-lead; the runner image's toolchain is runner-hosted's).
 1. **The shakedown, the program's first work** (lead, 2026-12-16): many of our agents at once in containers on
    run.githost.ai and githost.ai, on real work: past five minutes, containers killed mid-turn, deploys while they run,
    budgets running out, sleep and wake. sh-sysdog drives it with runner-cloud, runner-hosted and runner-reliable;
