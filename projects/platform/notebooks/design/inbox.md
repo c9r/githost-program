@@ -169,3 +169,8 @@ From notify's who-reaches-an-agent.md (project/notify), decided with lead and ru
   changes, and the Inbox marks lines from it `tree`. Peers and reports are then teammate or reader
   on the line (they hold to the turn's end) but still wake through the consumer's own tree check.
 - The code is plat-git's (the Inbox body and the Tenant port).
+- **Changed by plat-git, 2026-12-15:** the Account pushes nothing. The Inbox learns the agent's owner and
+  upward chain from the agent's own credential, on any call the agent makes to its own Inbox. The
+  credential already carries them, so there's no queue, no second copy to fall behind, and nothing to
+  send. An agent that has never called has no relations on its lines yet; a message's is judged when
+  it's taken.

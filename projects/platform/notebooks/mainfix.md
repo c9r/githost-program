@@ -325,3 +325,193 @@ Testing: miniflare's R2 can't list open multipart uploads (its S3 ListMultipartU
 Left as is: archives under tmp/ are a cache the engine rebuilds, so they stay under the 1-day tmp/ rule. A dropped restore's completed objects stay until the repository goes, as before.
 
 Gotcha: oxfmt reformats whole markdown files and some test files that main doesn't keep formatted. Run it only on files you created or that are already oxfmt-clean, and check `git diff --stat` before committing.
+
+## An agent an agent made acts with its maker's role (plat-mainfix, 2026-12-15)
+
+platform-lead's decision, built on `proposal/plat-mainfix/48`. Before it, a lead could make and start
+a worker, but a person had to give the worker a role on each repository. Now its link in the chain
+takes nothing away unless it holds a role itself (the lower counts) or was shut out there.
+The rule is one SQL expression, `linkRank` in the Tenant's `reach-sql.ts`; everything that ranks
+goes through it.
+
+- **A request carries its chain; a list doesn't.** Lists, an inbox's settle turn and the
+  collaborators page have only an id. So `made_agents` keeps each such agent's chain: at its home from
+  `account/chain`, elsewhere from its last request there (a day stale at most, kept 30 days). It's a
+  record for reading, never what decides a request.
+- **What that can't show:** in another owner's repository, a worker that has never been there isn't
+  listed on its Access page. It appears at its first request. The Tenant there isn't told about
+  workers any other way, and asking their home would be a call for each home.
+- **Shutting out is DELETE on the collaborator, letting back in is PUT with a role.** No new route.
+  The cost: one let back in then holds a role of its own, which doesn't rise if its maker's does.
+- **When the maker retires and a person takes its place in the chain**, the agent is person-made and
+  holds nothing until it's given a role. That fails closed, and accounts.md says so.
+- **SQLite:** `INSERT OR IGNORE` inside a trigger loses its IGNORE when the statement that fired it is
+  an upsert's update, so a duplicate fails the whole write. Use `WHERE NOT EXISTS` in a trigger that
+  fires on update. The older reach-count triggers fire only on insert and delete, and don't hit it.
+- **DO SQL binds at most 100 parameters.** Nine links at six each is 54, so a query can hold one
+  whole-chain rank and little else. The tests rank an eight-link chain in every list for this.
+- **Fixed on the way:** an agent's repository list filtered by the viewer's token after its SQL
+  limit, which could skip repositories between pages. The filter is in the query now.
+- **Seen, not changed:** the Users list (`GET /reach/users`) still says an owner's agent has `admin`
+  everywhere, which hasn't been so since A-339.
+
+`tests/system/agents.test.ts` is the proof: 11 steps as the agents themselves, with no role given to
+either worker, and an administrator shutting one out and letting it back in.
+
+## Alarms that show as "canceled", and the message a dead drain leaves (plat-mainfix, 2026-12-15)
+
+**What it means.** An alarm's delivery is `canceled` when the object's stored alarm is no longer the one being
+delivered: it was moved or deleted since. The handler never runs. This is from workerd's source (`armAlarmHandler` in
+`io/actor-sqlite.c++`, `runAlarm` in `api/global-scope.c++`, `scheduleAlarm` in `io/worker.c++`); Cloudflare's docs define
+`canceled` only for invocations in general.
+
+**What githost.ai showed** (sh-cfdeploy, Observability, 12 small pushes to one object): each canceled alarm had 0 ms of CPU
+and was logged mostly about 12 ms after an alarm that ended ok. That fits a request setting an alarm during a drain, and
+the drain's tail then moving or deleting it because it had done the work. The events carry no scheduled time, so the match
+is by timing and CPU, not by the alarm's own time.
+
+**Lost?** Not by the cancellation itself. But the same rule left a gap when a drain dies (a deploy, a reset, out of memory)
+with a message claimed: the runtime retries the dead alarm only if the stored one is unchanged. If a request set, moved or
+deleted it meanwhile, the retry is canceled, and the claimed message waits for whatever next sets an alarm, perhaps never
+in a quiet repository. Reproduced on workerd 1.20261208.1 with a small object that aborts in its alarm: untouched, the
+alarm ran again after 2.7 s; after a set and delete, or a move to an hour later, it hadn't run again 9 s later. Not seen in
+production.
+
+**Run twice?** Not by the cancellation. By a drain that dies after a message's effects and before its row is deleted, yes:
+the queue is at least once, and receivers have to allow for it.
+
+**The fix** (`proposal/plat-mainfix/51`): a claim keeps an alarm 10 s after it, and a request leaves an alarm that's already
+due alone instead of moving it to now, trusting it for 10 s. Harmless `canceled` lines go on appearing: the drain's tail
+still replaces alarms that were set while it ran. The old gateway's own copy of the queue has the same gap and isn't changed.
+
+## Queued work that piles up: each place that adds it (plat-mainfix, 2026-12-15)
+
+platform-lead asked, after one repository's queue reached 13,453 messages and a person's request waited behind them: for
+each place that adds queued work, what happens if it piles up? **This is from reading the code (main at 13bef206b, with
+/50 and /52); nothing here is measured, and no fix below is built yet.**
+
+**How the queue orders work.** Lowest priority number first, then due time, then order added. A message that throws holds
+everything behind it until its backoff ends. An alarm has 12 subrequests in a Repo and each type declares a cost, so a
+costly type runs one to an alarm, even when it has nothing to do.
+
+### Bad answers (fixed on githost main at bcfc7cf12, with `QueueSql.ensure`)
+
+| Place | What piles up | Answer it should have |
+|---|---|---|
+| `ci/dispatch` (ci-dispatch-ops `armDispatch`) | The flood. A sooner time adds a message and leaves the old one | One waiting. sh-sysdog/4 stops the growth; a push may still leave one extra |
+| `merge/base` (merge-ops `baseMoved`) | One for each push to a branch, with no mark. Each pages the branch's open pulls | One start waiting for each base |
+| `packs/reclaim`, `packs/index` (`afterJob` in reclaim-ops and search-ops) | One for every pack job that ends while one is wanted, all due at the same time (reclaim's up to a day on) | One waiting |
+| `packs/reclaim`, `packs/index`, `packs/commits` (`markReclaim`, `markIndex`, `mark`) | A sooner time leaves the old message | Move the one waiting |
+| `ci/expire-artifacts` (ci-artifacts-ops `enqueueExpiry`) | One for each artifact, waiting until it expires (days to months), so the table holds as many rows as there are live artifacts | One, for the next expiry |
+| `record/compute`, `record/feed` (`arm` in record-ops and record-feed) | The mark is taken as lost after 60 s, so a queue that's behind gains another for each minute it's behind, while pushes go on | Look for the message instead of guessing from the mark's age |
+| `refs/expire-kept` (`askExpireKept`) | One for each time an administrator asks | One waiting. port-backup-auth is raising its priority |
+
+### Priorities
+
+Every message in a Repo is background, so nothing a person waits for goes ahead of upkeep. These have somebody waiting:
+`merge/compute` (the merge panel), `merge/auto`, `merge-queue/*`, `ci/dispatch`, `replication/deliver` (lists and inboxes),
+`forks/follow` and `forks/sync-outgoing`, `forks/copy-refs` (a new fork's branches), `repo/restore`, `repo/transfer`,
+`repo/beacon-purge` (a repository just made private).
+
+**The risk in raising them:** a foreground message that fails holds all background work through its backoff, and steady
+foreground work could starve repacking. Both want a look before the numbers change.
+
+**Looked at again, 2026-12-15 (from reading; not built or measured).** Raising the types above is enough, with no new
+mechanism, because the claim takes the lowest priority first:
+- A background message that's held doesn't stop a foreground one. A foreground one that's held stops everything for about a
+  minute at most (6 attempts), which any held message does today.
+- Starving upkeep looks unlikely. Most of these types have one message waiting for each pull, branch or destination, so
+  the rate of pushes bounds them. `forks/copy-refs` pages itself and ends. Check this with a test that keeps pushing.
+- Raise `merge/base` with `merge/compute`, or the computes wait behind upkeep to be asked for. Raise each type's own
+  successor too (paging, backoff), or its second step drops to the back.
+- Leave background: `pushhooks/*` (a hook's reaction), `webhooks/fanout`, `overlap/fold`, every `packs/*` and sweep.
+- `watches/done` and `watches/ring` wake an agent that's asleep, so somebody waits on them too. They weren't in the list above.
+- Not checked: whether a raised type relies on a background one having run before it.
+
+In a Tenant, `views/deliver` is background too, and in auth `session/line`, `session/listed` and `tree/step` (a revoke).
+
+### Good answers, to keep
+
+- **One waiting, by a mark that's set and cleared in the same transaction:** `merge/compute` and `merge/auto` (per pull),
+  `overlap/fold`, `watches/ring`, `packs/repack`, `stored/settle`, `replication/deliver` (per destination), every
+  `*/sweep`; the Tenant's `facts/write`, `retention/prune`, `views/deliver` and `views/agent-reach`; auth's
+  `stream/deliver`, `tree/step`, `session/listed` and `transcript/merge`; RunnerQueue's `outbox/send`. The Inbox's marks
+  also bring the waiting message forward (`QueueSql.advance`), which is the pattern the fixes want.
+- **Folded into what's waiting:** `issues/closes` extends the newest range while it hasn't started and has the same pusher.
+- **Kept, however long the queue gets:** `packs/settle`, `releases/settle` and `ci/charge` (somebody's bill),
+  `webhooks/fanout` (one for each event a hook asked for), `pushhooks/pushed` and `pushhooks/comment-file`,
+  `record/close`, `issues/xref-*`, `pulls/outdate`, the `repo/*` sagas, `usage/notice`, `notice/page`, `session/line`.
+- **One for each upload or push, due when it would be abandoned:** `packs/receive-expire`, `ci/abandon-*`,
+  `releases/expire-upload`, `imports/expire`, `export/expire`. They go as they come due and cost nothing to run when the
+  upload finished. A push leaves one for the length of its window.
+
+Not read closely: `protection/changed` (one chain for each rule edit), `search` and `commits` retries, and the old gateway.
+
+## How big one repository's database gets (plat-mainfix, 2026-12-15)
+
+Cloudflare holds an object's SQLite to 10 GB. This is what each write adds, measured with `tools/repo-size.ts`: the whole
+system with the real engine and runner, on a GitHub machine, bytes counted by SQLite's dbstat with each table's indexes.
+
+| Write | Bytes used | Largest parts |
+|---|---|---|
+| A push of one commit (200, githost's own history) | 2,056 | commit_index 434, ci_dispatches 305, repo_events 250, ref_log 198, commit_pushes 177 |
+| A comment of 800 characters (200) | 1,287 | issue_comments 873, repo_events 414 |
+| A push that runs CI: 3 jobs of 5 or 6 steps, 10 warnings (40) | 10,374 | repo_events 3,087, ci_checks 2,886, ci_annotations 1,279, actor_queue 524 |
+
+**At our pace** (4,239 ref updates and 11,561 messages in a day, from the program's log), if it all went to one
+repository:
+
+| What a day holds | Before | Years to 10 GB | With the limits below | Years to 10 GB |
+|---|---|---|---|---|
+| Pushes | 8.7 MB | 3.4 | 7.7 MB | 3.8 |
+| Pushes, and every message a comment | 23.6 MB | 1.2 | 17.7 MB | 1.6 |
+| Every push a CI run | 44.0 MB | 0.7 | 25.5 MB | 1.1 |
+| Every push a CI run, and every message a comment | 58.9 MB | 0.5 | 35.6 MB | 0.7 |
+
+The last row is the worst case, not today: the pushes are over two repositories, and messages aren't comments. The rows
+with limits are a little pessimistic, since some of what's left (queued messages, pack garbage) goes by itself. Not
+measured: pull requests and reviews, our program repository's own files in `record_*`, and CI with more jobs than three.
+
+**The limits (proposal/plat-mainfix/54-2):** events 30 days, because a webhook delivery can be sent again from them that
+long; annotations as long as the log, which the API docs already promised. Site administrators are notified at each 2 GB.
+
+**What's left, largest first:** `ci_checks`, nearly 1 KB a job, kept forever by the docs' promise. Moving a job's steps and
+output to R2 after 90 days is the next saving, and the old system's docs described it. Then `pack_jobs` (315 bytes for each
+CI push), `ci_dispatches` (305) and `ci_registrations` (151), which are bookkeeping no page shows and could go once done.
+Rows of expired artifacts and evicted caches are small and weren't measured.
+
+## What reads a repository's event log (plat-mainfix, 2026-12-15)
+
+Asked by lead and platform-lead before anything trims `repo_events`. From reading the code:
+- Read by: webhook fan-out and redelivery (deliveries last 30 days); the repository object's `GET /events`, which nothing in
+  api, mcp or web was found to call; **exports, which carry the whole log**; a restore, which needs the newest number.
+- Not read by: the `log` tool (git history), Activity and `/api/events` (the owner's feed, 90 days), who moved a branch
+  (`ref_log`), issue timelines (`issue_events`), replication and CI dispatch (they act as the event is written).
+- **Only there:** who changed a protection rule, a webhook, a label or the repository's settings. Protection keeps the last
+  `updated_by` only. The events don't say what a rule or a webhook was changed to.
+
+So trimming waits (platform-lead), and the owner is at ease with the size. `proposal/plat-mainfix/55` has a version, untested,
+that deletes only the kinds recorded in other tables and reads past the rest once.
+
+**Nothing records who gave or removed access.** `members`, `access` and `team_grants` hold how things are now. Found by
+answering product-head's question, and now the first piece of the audit log.
+
+## Where I am, for picking up after the restart (plat-mainfix, 2026-12-15, evening)
+
+All of it is pushed. Nothing below is on githost main yet. Test runs are on GitHub and carry on; what `away.ts` was waiting for here may
+need `gh run view <id> -R c9r/githost` instead.
+
+| Branch (`proposal/plat-mainfix/…`) | What | Next |
+|---|---|---|
+| `54-2` at 6f8d6d4a9 | The 2 GB warning, and annotations that expire with their log. rev-engine passed it before main was merged in | Run 49697064018. Green: land, ci 0023 or the next free. Send the SHA to platform-lead and rev-engine, and tell githost-docs that retention.md and docs/api/ci.md changed |
+| `57` at 8defcc357 | The access record. **Green, and passed by rev-authority. Land it first** | Reach 0015 or the next free. Send the SHA to platform-lead, rev-authority and keys-store (who also has a reach 0015) |
+| `63` | A repository's visibility, owner, delete and purge. Replaces 58 and 59 | Contained in 64's run. Then rev-authority, then land. keys-store builds on it |
+| `64` at 698c805c1 | Protection rules and webhooks, on 63. Replaces 60 and 61 | Four tests failed in its first full run and are fixed; shards 1 and 3 are running again. Then review |
+| `62` at b53c3fc75 | The race in tests/system/agents.test.ts (projects-ux) | Its file passes. Land once projects-ux has read it |
+
+After those: the rest of audit-log.md's "Still to record", then the queue's order (above).
+
+- **A number bound to SQL in a Durable Object is a real.** Put into a text column or into `json_object`, 101 becomes `101.0`. Bind `String(id)`, or
+  JSON through `json_extract(?, '$')`. node:sqlite doesn't show it.
+- **Before a first run, apply the migrations to node:sqlite** with rows already in the tables, and fire each trigger. It takes a second and would have
+  found the ambiguous column that broke making any Tenant.

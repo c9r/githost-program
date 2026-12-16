@@ -7,6 +7,20 @@ gateway's API, and proposal/plat-pack/125 moves them to the system's.
 
 ## Where it stands
 
+**Red at the export's grants (plat-pack, 2026-12-15, main e07d8be0c).** The seed passes, CI settles,
+and upa's tables and objects export, so export-keys-1 and refused-1 hold here. Then
+`exportGrants` (scripts/backup.ts) gets 404 "No such repository here" from
+`GET /api/v3/repos/acceptance/upa/collaborators`. It and the `/teams` read after it are ordinary
+repository routes, and a site administrator holds no role on a repository they aren't in. A restore
+has its administrator's way in (`PUT /api/admin/repos/:r/grants/:login`, admin-grants.ts); the
+export has none to read grants. Wanted: an administrator's read of both lists, checked by
+`siteAdmin` and made on S(api, admin) as the export is. Restore and verify haven't run on the system
+yet, so what they find is unknown.
+
+Run with `GITHOST_RUNNER_ALLOW_UNISOLATED=1` where the sandbox can't nest sandbox-exec.
+
+The two below are earlier, and fixed:
+
 **Red at the export, owner plat-d1.** On the system a site administrator holds no role on a
 repository they aren't in. Old main's `if (s.siteAdmin) return "admin"` (gateway auth/can.ts:217)
 is gone, and the lead decided to keep it gone (tenant isolation). Backup gets a narrow way in
@@ -21,6 +35,43 @@ plat-git marked parity A-339 "different" with the reason.
 - repo answers 404, and the runner treats any 4xx but 429 as final.
 The state files show every dispatch ending "sent" 20–220 ms after creation, but too late. The
 lead's direction: close the window by marking the dispatch handed over before the send.
+
+## Fixes up, and what's left to add (plat-d1, 2026-12-15)
+
+`proposal/plat-d1/backup-grants-1`, not tested or landed yet:
+- The export reads who has access itself (`…/export/:id/collaborators` and `…/teams`), through its own
+  door, so a site administrator with no role on the repository can finish one.
+- `POST /api/admin/repos` makes the repository a restore goes into, under any owner. The ordinary
+  creates refuse an administrator who doesn't own the organization, and anyone in another person's
+  namespace. Found by reading, before any restore had run.
+- plat-pack's run got to the first read of who has access and was refused (401 "This route takes other
+  claims"). The Tenant already had `GET /reach/grants/:accountId`, and the new
+  `GET /reach/grants/:repoId` after it has the same shape, so it was never reached. It's now
+  `GET /reach/repos/:repoId/grants`, and config/check.ts fails when an earlier route hides another, in
+  every Worker's tables. The author, a reviewer and the old check (which compared paths as written)
+  missed it; the branch's own tests caught it as soon as they ran, well after it was pushed.
+- Restore and verify still haven't run.
+
+**Agents shut out of a repository are in the backup now** (e36b0c05c; plat-d1, 2026-12-15). A restore
+shuts them out again before it gives anyone access, so none gets in through its maker meanwhile.
+`made_agents` stays out: making the agent again through auth fills it (plat-mainfix, by reading).
+
+**round-trip.ts gave the copy its grants as main's administrator did,** through the ordinary
+collaborators route, and got a 404: a restore gives its administrator no role here. It uses
+backup.ts's `regrant` now, the path restore-all takes, so the test covers it too (plat-d1).
+
+## Where the suite stands (plat-d1, 2026-12-15, 6 PM)
+
+**No restore has been verified whole yet.** The suite is on proposal/plat-d1/round-trip-grant-2 (grant-1
+is abandoned); each run goes to GitHub with `node tests/backup/run.ts`.
+- **The comparison was nearly empty.** The snapshot read as the site administrator, who has no role on a
+  repository, so both copies answered 404 and matched. It reads as someone who administers each one now,
+  and stops when a read has no answer.
+- **A fault of main's:** `GET /repos/:o/:r/teams`, and an owner's own export of who has access, answer 401
+  to everyone but a site administrator. The Tenant's routes didn't list `S(api, reach)`. The fix is
+  proposal/plat-d1/teams-401-2. Only reading as an owner could show it.
+- **The export now has to hold the plan** set for uporg while its administrator is a member of it, since
+  the plan route hid `assignment` from such an administrator (plat-fetch's fix).
 
 ## How the seed changed for the system, and why
 

@@ -1,10 +1,33 @@
 ---
-state: open
+state: todo
 assignees: []
 labels: [githost, durable-objects, repo, billing, bug]
 ---
 
-# Repo: deleting a repository can leave its bytes on the owner's plan for good
+# Deleting a repository never takes its bytes off the owner's storage
+
+Checked against githost main 947a1a58a (sys-battery, 2026-12-15). **Still true, and wider than first
+found:** the old race is gone, and now it happens on every delete. Read in the code, not yet run.
+
+**For a user:** on an instance with plans, deleting repositories frees no space, and an account over
+its storage limit stays refused after deleting them. Nothing is lost and nothing crosses accounts.
+
+- `receiveRepoDelete` (apps/repo/src/repo/repo-actor.ts) tells the owner's Tenant `bytes: 0, repos: -1`.
+- The Tenant (`settle`, apps/repo/src/tenant/usage/usage-ops.ts) adds that 0 to the total and drops the
+  repository's own row, so the count can't be recovered from there. Nothing found at the purge settles
+  the bytes either.
+- usage.test.ts shows a delete sending negative bytes, but the sender doesn't.
+
+**Being fixed** by plat-fetch on githost `proposal/plat-fetch/permission-limits-1`, which lands after
+page-numbers-1 (platform-lead, 2026-12-15). There, a deleted repository's bytes go on counting while
+it can still be restored, since they're still stored, and a refusal says so. The purge, 90 days on or
+sooner by hand, releases whatever the Tenant still counts for it.
+
+Done when that has landed, with the owner's total followed through delete and purge by a test. Totals
+already wrong on githost.ai stay wrong, since the row they'd be released from is gone: selfhost-lead
+decides whether that matters.
+
+## As first found, in the old gateway
 
 Found by plat-actors, 2026-12-14 (suspects). `apps/gateway/src/repo.ts` at githost main 08b58a980.
 

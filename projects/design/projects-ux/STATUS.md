@@ -42,6 +42,110 @@
     on a narrow window it covered text.
   - The gap is margin, not padding, so the focus ring keeps clear of the word. WebKit doesn't Tab to buttons by
     default, on old main either.
+- A project's status names whoever wrote the version shown, not whoever last touched the record (engine, 52994f1e6).
+  It's unknown when that was over 3,000 commits ago.
+- Assignees, progress and lanes: 82e9ab3db, judged by design-head.
+  - A creature is drawn from the account's full login and kind, so a bare name drew the wrong one. A bare name is, in
+    order: a login another card on the page writes for it; the repository owner's agent; the person with that login;
+    the one agent of that name who has worked here. Otherwise it's nobody's, and a plain outlined letter.
+  - On a phone a lane opens on its first card. WebKit runs the script before the columns are laid out, so every offset
+    was 0; it runs again on `load`.
+  - Later lanes name their columns over cells that hold cards. Progress is the done color everywhere.
+  - Web suite: the 409s on Convert, close, edit and delete were checks posting without the form's `base`, not the
+    record lagging. The board, Convert, New issue and Issues checks passed just before the final rebase, and haven't
+    been rerun since. Typecheck and the board-order tests passed after it.
+- Open: the ui gate answered 500 on 12 page views in my run. The likely cause, not verified, is that it serves the old
+  stack.
+- A card showing its linked pull request: stopped, since the record holds no such link (from reading the code; given
+  to design-head for product-head).
+  - "Fixes #n" closes an issue file, but only in one repository, and it's read at merge, so it can't say "in review".
+  - Cross-references (`owner/name#n`) are stored only on database issues and pull requests: `issues-xref.ts` drops one
+    naming an issue file. Only public repositories send them.
+  - On the demo, atlas's pull request links to orbit's issue file by URL in its body, as plain text to githost. The
+    usual case is a card in one repository and its pull request in another, so a link has to cross repositories and
+    respect who can read each.
+- Empty state groups fold in the Table, on githost `proposal/projects-ux/empty-groups-1`. design-head lands it when
+  main is open. A row dragged or stepped there by the keyboard opens the group. The branch also marks `.rm-peek` for
+  the ui gate: its baseline never shows.
+
+**Landed, at githost 5833fd82c (2026-12-15):** issues as files, questions from someone who can't push, issues on a
+project's own branch, and the board's moves (one rank across open columns, Move to top with Undo, a card that says why it
+can't move). design-head saw the board and the issue page in WebKit at 390 and 1440. It landed before its suites had
+finished: `land.ts --help` lands, because the tool ignores arguments it doesn't know. The suites on the commit before the
+last merge passed, apart from six web failures that main has too.
+
+**After step one, on the board** (design-head, from that look; built on githost `proposal/projects-ux/board-after-1`, not yet seen
+or typechecked):
+- Drop "Saved as a file beside the issue." and the Move menu's "Saved as a commit by you".
+- A board that's all locked hides every + and New issue, and the Table's Add item. Its line: "Nothing here can be changed.
+  project/geocoding is locked."
+- The green box after a move repeats what the card says. Keep it only for when the card can't show it, such as when a
+  filter hides it, and keep telling screen readers.
+- On touch, leave out the Move menu's note about Space and the arrow keys.
+- A column's count sits on its name's baseline (plat-d1's ui run; done on the same branch). The ui suite's 17px findings on
+  column heads are the rule's: main lost design-system's aa25cf54c at 2d04e1f10, and plat-d1 was asked to restore it.
+
+**From the owner's look at our board on githost.ai, on a phone (2026-12-15):**
+- Done on `proposal/projects-ux/board-after-1`, not typechecked: the row of states marks the column in view however tall it
+  is, signed out too, and a phone's table row leaves no gap for a missing assignee, label or date. I ran the new script and
+  styles on the live public board in WebKit at 390: every column marked in turn, from 96 to 7,129px tall, and the page
+  didn't move. `scrollIntoView` on the row would have pulled someone far down a column back to the top.
+- An issue written with a state its board doesn't have (`open`, GitHub's word: 26 of ours) gets a column of its own, and
+  nobody tells whoever wrote it. `commit_files` should say so in its answer and name the states there are, and not
+  refuse. How is mine to decide. (product-head, platform-lead)
+
+**Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
+product-head, 2026-12-15).
+1. **Step one: a comment leaves the code's checks and approvals alone.** githost `proposal/projects-ux/step-one-1`, passed
+   by plat-actors and rev-authority. Main with platform-lead's batch (1ba0c6636) is merged into the branch, at refs 16,
+   pulls 15 and merge 5. **Next:** typecheck, then the repo, web, mcp and api suites and the engine's `review::` tests by
+   away.ts, then land. None of them has run since the merge. Then a look at the merge box on the demo.
+   - System tests before that merge: mcp and agents passed, but for a race in agents.test.ts that plat-mainfix fixed on
+     their branch 62.
+   - hooks-build builds issue-file events on their /7 with this branch merged in, so a pusher's comment stops firing
+     `pushed` when their events land.
+   - A commit an issue route makes, of nothing but Markdown in an issue or decision folder, stores the code commit it
+     stands for (`commit_pushes.stands_for`). Checks are read and counted there. A pull request's head follows it at the
+     same revision, so approvals, auto-merge, a merge decision and the queue place stay.
+   - The page judges an approval by revision, not by commit id, and says how many issue updates came since.
+   - "Must be up to date" passes when the base gained only such commits. The engine returns the merge base for that.
+   - **Not covered:** a fork's branch. And a comment on `main` still rebuilds the merge queue's groups and reruns their
+     checks, which could starve a slow queue. Asked rev-authority whether a rebuilt group may stand for the one before it.
+   - **Not measured:** a comment on `main` also recomputes mergeability for every open pull request into it, as any push
+     does: one engine call each, a page at a time.
+2. **What each credential last saw, and the answer to a push** (with plat-d1), then the join, its record and force
+   pushes: `joining/README.md`.
+3. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
+   wrote it. The two early questions are answered in `whose-words/README.md`: versions by content grow with edits and not
+   merges, with one gap (a git-pushed comment squash-merged by someone else), and a raw file says nothing of a later editor.
+4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it. First find out whether
+   the web can start an agent.
+
+5. Team mentions in issue files tell the team (`tellsOf`, with NotifyTeams.expand), once plat-record's team-mentions-1 is on
+   main.
+   With team-pages-1 after it, `expand` returns `{members, rest}`: `rest` is everyone past the first 100, told by
+   `recordTeamPage` a page at a time. That function only knows issues and pull requests, so extend it to a file's event, or
+   the rest of a big team is never told. (plat-record, 2026-12-15)
+6. The merge queue: a group rebuilt because its base gained only comments stands for the one before it. rev-authority
+   accepts it when the pull requests, their order, each head's code, the method and the base's code are all the same.
+
+Others have: a changed answer, back-word; issue-file events, hooks-build. Still mine: a pusher's own comments count as issue
+events, landing with hooks-build's. Until then their `pushed` hooks still fire.
+
+**The tests that say the issues piece is done:** an agent opens an issue, ines approves something on it, and a new agent
+that wasn't told uses the approval; a person answers on a phone and sees no sign of two kinds; the approval is on an
+issue numbered before this landed.
+
+**What comes next for the board** (paused by design-head meanwhile):
+1. Less header above the first card: about 365px at 1440. Started on githost `proposal/projects-ux/head-tight-1`, on top
+   of the branch above. It typechecks and the project board test passes, but nobody has looked at it drawn. Every project puts the picker
+   and the views on one row from 1012px; the filter box counts "5 of 13", and the sentence under the bar stays only
+   beside Add column; a project's description is small. To judge: losing the Clear filters link where the sentence goes.
+2. One line on the board for decisions that are ready for you, and nothing when there are none. "Ready for you" is the
+   owner's wording; the reason is in projects/design/picture's README.
+- Not ours to design: what changed since you last looked. The board follows projects/design/picture,
+  pages/thursday.html.
+
 - The githost SHAs in this file are the ones after the history rewrite. Old main is 2d04e1f10^2 (it was 1b1c9a187^2).
 
 **Landed: Projects on the system, githost main 8d303401a..eed71a2ff (unwalked).** On a minimal fixture under ines (seed-system can't finish locally: org-repo and invitation 404s, with platform), every Projects route answers 200 and draws, in Board, Table and Roadmap, with ?view=, ?q= and lanes. port-review walks it against 2d04e1f10^2 next.

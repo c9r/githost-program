@@ -1,9 +1,49 @@
 # Hooks: status
 
-*(hooks-lead, 2026-12-13)*
+*(hooks-lead, 2026-12-15)*
 
-**Current:** refusing works on every write route and the red team's fixes are in (githost main 2556101c). Next: a CHANGELOG entry and the `.githost/` grant on write routes, then `pushed` reactions (issues/effects-on-dollar.md).
+**Goal, new today:** an agent writes a mod (the goal says "workflow") in a file, and githost starts an agent when something happens, such as an issue changing.
+No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
-**Open work is in issues/** (this branch), by rank: effects-on-dollar (`pushed` reactions next), stranger-safety-review, docs-cold-test, staged-effects (deferred, see its note), selfhost-loader-switch.
+**Now:**
+- **On main:** issue events (63a08cb97), "wait for one thing" (f1cd4e615), and not starting or waking an agent whose budget is spent (a2dd17208).
+- **The headline case has a gap, found by reading on December 15.** A repository with a `.githost/` folder keeps its issues as files (githost 00ff885ea), and every repository with a mod has that folder. An issue
+  opened there by someone with a role is a commit, and issue files raise no `issues` event, for mods or for webhooks. Mods there hear only strangers' issues and older numbered ones. `push` mods don't hear githost's own issue commits either, though webhooks do.
+  The system test passes probably because its issue is opened before the record has read the new folder; hooks-build is checking.
+- **Landing next, in order:**
+  1. proposal/hooks-build/7 (a mod hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; the admin gate is gone). Approved by hooks-lead and rev-authority. It waits for platform-lead's batch, then takes ci migration 0023.
+  3. Issue files raise the same events (hooks-build, from proposal/hooks-build/4). To review: whose standing an issue commit has when githost makes it for someone who can't push.
+  4. "Wait for one thing" for issue files (hooks-watch). Today asking to hear when one closes is refused with a 422 that says so.
+  5. `$.start` (hooks-watch; design in notebooks/api-as-author.md). What else it waits for is in mods.md, "Needs from others".
+- **Issue files, what's settled** (with rev-authority, December 15): an event's standing is `standingOf` when the person acts, kept on the commit's row; `stranger` if an issue commit's row doesn't say; a mod's own commit stays `mod`. For a file that came in a merge, name whoever githost saw push the commit here, else the pull request's opener (never as a writer), else whoever moved the branch. A squash's own row is the merger's, so it doesn't count. An event with no actor reaches no mod today. Tests owed: a mod commenting on every comment runs once; a stranger's issue commit gives a `push` that says `stranger`; a fork's pull request merged, and squashed; a row with no standing. It's to land together with projects-ux's step-one-1.
+- **A restart of everybody and the record's move to githost.ai are coming** (lead, December 15). When it came up, hooks-build was landing /7 on platform-lead's batch. After it: check whether /7 is on githost's main, then send its SHA to sh-cfdeploy and selfhost-lead.
+- **Straight after the deploy that carries /7,** change this repository's .githost/register.ts to only `on("pre-receive", matcher, noHomePaths)` and push just that. A rule registered before that deploy refuses every push until its file changes, and once the record is on githost.ai that means everybody's pushes to it.
+- **Not seen yet:** any mod on Cloudflare; a real Claude session restarting on a wake. Settings → Watching has been seen in a browser; proposal/hooks-watch/3, approved, stops it listing a watch just ended.
+- **Open, for a mod calling githost's API only:** a mod waiting on a call holds up the repository's other queued work.
+- Calls to other services are designed and reviewed, and not built (notebooks/calls-out.md).
 
-**Landed on githost main:** round 1 (`push`), 520474c0..054b253d; hooks judge every write route, with the red team's fixes (two lockouts closed, the sandbox's output validated, linear globs, a 100-a-day cap on registering pushes), at 2556101c. Both 2026-12-13/14.
+**What it's for** (the owner, through lead): something happens in your repository, your code runs, and there's no webhook, no server and no secret. Next after the gate: a mod hears every event a
+webhook does. Refusing a push is a footnote.
+
+**Two departures from what the owner asked, for now:** until a mod can call somewhere else, some people still need a webhook; and what a mod writes sets no mod off. What would close each is in
+notebooks/mods.md, "Where we depart".
+
+**Order:** build and land; someone who didn't build it attacks it; an agent with only the docs writes one; then githost.ai, with a real session on a real runner.
+
+**The system underneath was replaced today.** Notebooks older than mods.md describe the gateway, which is going. The code is now
+apps/hooks (the sandbox), apps/repo/src/pushhooks (registering, judging, reacting) and apps/auth (agents, sessions, budgets).
+
+# Before today: refusing and reacting to pushes
+
+**Current:** the goal holds on githost main. A repository's `.githost/register.ts` refuses pushes (on every write route, the refusal shown to whoever pushed) and reacts after they land (notify, comment on a pull request, issue or issue file, credited to the hook on the pusher's push). It's sandboxed and bounded, was reviewed adversarially by someone who didn't build it, can't lock owners out, and a docs-only agent wrote both kinds first try (cold-test/). Lead has read the transcript. The project is paused, with no workers running.
+
+**Open work, in issues/ on this branch, for when hooks resumes:** effects-on-dollar (further effects: open or move an issue, request a review, start a CI run, and the hooks' own grant), staged-effects (effects atomic with the push; deferred until a hook needs it), selfhost-loader-switch (turning hooks on from githost.config.jsonc).
+
+**Known limits:** locally a looping hook isn't stopped (cpuMs holds only in production); isolate memory and startup CPU are first-deploy checks (docs/selfhost/deploy.md); hooks need the `LOADER` binding, which production leaves off because it's billed per use (the owner's call).
+
+**Landed on githost main:**
+- round 1, `push` hooks: 520474c0..054b253d;
+- every write route judged, plus the red team's fixes: 2556101c;
+- `.githost/` grants on write routes: a4d92e08;
+- `pushed` reactions: 3bd49941;
+- issue-file comments, `e.pulls`, real `duration_ms` and the cold test's docs: a7070479.

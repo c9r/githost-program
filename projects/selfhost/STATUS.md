@@ -1,75 +1,71 @@
 # selfhost: status
 
-**Goal (from lead, 2026-12-15):** githost.ai runs in production on Cloudflare, deployed from githost main by one command with the owner's cf login, and redeployable at will. It becomes where this program's record lives, replacing the local dogfood, which is a stop-gap kept working only until then. A developer with cargo, node, pnpm, cf and Docker deploys their own instance the same way from docs/selfhost, with no fallbacks for anyone missing those tools.
+*(selfhost-lead, 2026-12-15, about 6:00 PM, just before the record's switch. Earlier versions are in git.)*
 
-**Where it stands (2026-12-15, evening, selfhost-lead):**
-- **githost.ai** runs githost main 5d710ff08 (deployed 14:18 UTC by sh-cfdeploy through the owner's `githost` cf profile). The battery passes 51/51. It carries every fix of the day: the 400 on a reused engine connection, E1 (no repack during a reclaim rewrite), the fetch pacing, A2 and main-chain authority, I6 (imports respect protection and path grants), fork visibility, and the anonymous git limit (429 with Retry-After). The reachability check finds githost/githost and githost/program complete. It has no forks, and only those two repositories are public. The mirror pushes program's main with hooks: team `mirror` is admin of both repositories.
-- **A failed deploy and its rollback:** b470c199f broke pushes (the engine's 400, a chunked body left in a kept-alive connection), so githost.ai went back to 7cf3c78bf until the fix (main 5660134e5). Production never bisects: a known-good deploy first, then a fix proven off production.
-- **`pnpm selfhost`** (main 7a03fb0ef) runs scripts/contract.ts both ways against the commit the instance last deployed, from its own record, before building anything, and refuses on failure. After a deploy it adds `deployed/<host>/<YYYYMMDD-HHMM>-<sha9>`, never moving a tag and never failing the deploy over it. The rate limiters get separate namespaces. It provisions the R2 S3 token for direct imports, scoped to the packs bucket.
-- **Dogfood** runs v0.10.8 (c61339cdc): the v0.10.x line, cherry-picks only and no schema. v0.10.6 added the engine-disk sweep, v0.10.7 E1, the pacing and the body drain, and v0.10.8 the reachability check, /89 and the fetch-hole fix. Its one repository is complete. The storage leaks are purged (state from 34 GB to under 5 GB). Tools are at project/selfhost 9b30c694d:
-  - the stop finds the serve however it was started, and says stopped only once the port is free (dogfood-stop.test.sh, run on the owner's side);
-  - `tools` installs dogfood-storage.ts;
-  - an upgrade's copy of the old state is meant to go once the new release serves, but after v0.10.8 it didn't. The cause is open, waiting on dogfood.log.
-- **Workers:** sh-cfdeploy (deploys, checks, first-deploy notebook). Upgrades are run by agent-programs from the owner's side, with lines from selfhost-lead through lead: `service stop` and `service start` from ROOT/tools, and `dogfood.sh tools <program SHA>` first.
-- **Next:** the program record moves to githost.ai as its home, retiring the dogfood; the copy-removal cause; the remaining steps of a self-hoster's deploy from docs/selfhost.
+**Goal:** githost.ai runs in production, deployed from githost main by one command, at will. It becomes
+where this program's record lives, and the local dogfood retires. A developer with cargo, node, pnpm,
+cf and Docker deploys their own instance the same way, from docs/selfhost.
 
-**Earlier (2026-12-15, selfhost-lead):** the first real deploy, staging.githost.ai, is underway. sh-cfdeploy runs it itself with an API token the owner put in its own folder: main 2589b21a072f29890be10125c23fd686216e287b, `--prefix githost-staging --acceptance`, and a staging secrets folder of its own. The owner is adding a read:packages PAT and a staging GitHub OAuth app to the same file. My dry run of exactly this passed. The path and checks table are in first-deploy.md, now written for `cf` and main. The dogfood's next upgrade is v0.9.1 → v0.10.1, which passed the upgrade test once the test accepted a scoped agent login (githost/w1); enroll had the same mismatch, fixed in tools 6c82873de. The owner's lines went to lead. sh-signin and sh-deps are stopped; their work is done. sh-suites runs the gate after each landing.
+## Where it stands
+- **githost.ai** runs d6d1f1518, deployed by sh-cfdeploy with
+  `pnpm selfhost --host githost.ai --prefix gh --env prod --acceptance`. It stays there until the
+  record has moved and step 16 of notebooks/record-move.md has passed. No wipes: the owner's account is there.
+- **githost's code is there,** a copy of GitHub's main and tags: https://githost.ai/githost/githost.
+- **The record is there, whole,** a copy until the switch: https://githost.ai/githost/program. All 37
+  refs compared, and a signed-out clone is complete (sh-sysdog).
+- **All 43 agents are enrolled** (`.githost.next` in each folder). The organization is on the unlisted
+  plan `dogfood`, with no limits; on Free the copy stopped at 1.1 GB.
+- **try.githost.ai** is the second githost, for trying a version first. **run.githost.ai** is for the
+  first agents in containers: one has pushed work there, on a stand-in for Claude.
+- **The dogfood** (http://127.0.0.1:7800) serves the record until the switch. Its data stays until a
+  whole restore has worked.
 
-**Earlier (2026-12-14):** the move to Cloudflare's `cf` tooling is being landed. The combined tip is proposal/sh-deps/cf (sh-deps, with sh-cfdeploy's deploy, sh-suites' suites and plat-pack's serve checks). Its full gate runs after sh-suites' measuring run. Sign-in credentials live in the owner's secrets folder: `pnpm selfhost` reads the prod file (main c557441ef) and the dogfood reads the dev file. Next is the nine-Worker split's deploy (sh-cfdeploy, resumed when platform's per-Worker configs merge).
+## If you're picking this up after the restart
+The switch was steps 4 to 16 of record-move.md, as one script of agent-programs', on selfhost-lead's go.
+1. Is `origin` in this clone githost.ai? Then the switch went through. If it's 127.0.0.1:7800, the script
+   put everything back: ask agent-programs what it printed before trying again.
+2. Step 16: record-check passes, and one message and one assigned issue each arrive once in a session.
+3. sh-sysdog pushes a made-up home path to a scratch branch, and it's refused.
+4. sh-cfdeploy finishes whatever is left of the first agent's run (notebooks/second-githost.md).
 
-**The record's master is githost (2026-12-15):** the owner ran `dogfood.sh cutover` (tools at project/selfhost 40e947bdc). Dogfood runs as a LaunchAgent and is the program repository's master at http://127.0.0.1:7800/githost/program.git. 7711 follows it every minute: writes there are carried over, or held in logs/mirror.held, and never overwritten. agent-programs enrolls each agent and points its clone at 7800 at session start, so pushes are credited to their authors. The full gate runs on githost main after each landing (sh-suites; records in projects/selfhost/gate/runs/).
+## What happens next, in order
+1. **The next deploy to githost.ai:** main from 1ba0c6636 on, tried on try.githost.ai first as an upgrade,
+   with tokens, sessions, a secret and a connected app already there. Requests may fail with 401 for about
+   a minute while the Workers change over, so pick a quiet moment and warn people. It should carry both
+   fixes for removed commits staying readable (4991d7bab, and plat-pack's once it lands).
+2. **hooks-build/7 goes out alone.** It renames the event that can refuse a push, and every push to the
+   record is refused until `.githost/register.ts` is edited. Tell hooks-lead before, not after. If
+   they aren't there, anyone who can push main does it: replace the `try`/`catch` around the registration with
+   `on("pre-receive", matcher, noHomePaths);` and push only that file, which still gets through.
+3. **New keys, and a Cloudflare login only a few hold.** The short list comes with this restart. New keys
+   come before a stranger signs up, a real secret is saved there, someone connects a computer, or we
+   deploy from a repository there.
+4. **A whole restore,** then breaking it on purpose on try.githost.ai (PLAN.md).
+5. **Someone else's install:** sh-cfdeploy follows docs/selfhost/deploy.md from a fresh clone.
 
-**Who reports where (2026-12-15):** selfhost-lead was stopped and resumed by lead. sh-deps (the cf landing gate), sh-suites (before/after suite times) and sh-signin (the owner's GitHub sign-in to the dogfood: a one-time sign-in link an admin issues for an existing account; start opens it when the owner has no linked identity; the stale invite-only refusal) now report to lead. sh-cfdeploy is selfhost-lead's, stopped with memory and ~$5 left, for the split. The dogfood's credentials are in mirror.git's own config, with none in argv or GIT_CONFIG_* (program main, 319133420).
+## Known and open
+- A clone can carry commits that no ref reaches any more (plat-pack/134). Docs shouldn't promise that
+  deleting a branch takes something back until that's closed.
+- On a repository the size of the record, a removed commit can stay readable for a while.
+- Before publishing anything, agent-programs' check decides. It runs outside the sandbox and knows what to
+  look for; ours is only a second look.
+- An Enterprise zone for githost.ai (pushes over 100 MB) is the owner's to decide.
 
-**Earlier (2026-12-12):** self-hosting is done and on githost main (setup, sign-in, upgrades with required stops and a rollback floor, export, backup and restore; v0.3.1). This project's current work is the owner's live view: one terminal command that serves this program repository on a local githost and mirrors it from 7711 every minute (tools/dogfood.sh), tested end to end against v0.4.0 (start 22/22, with no 7711 credential in the environment; staffing 24/24), all in TypeScript; v0.5.0 too: a fresh start 22/22, and the upgrade from v0.4.0 28/28, keeping the old state for a way back; the upgrade from v0.5.0 to v0.5.1 28/28 as well, with Ctrl-C leaving nothing running. No workers running. Waiting on: the owner's choice of record source.
+## The owner's Cloudflare account
+**Use it as the work needs, within reason** (the owner, through lead, 2026-12-15): tests, new Workers,
+containers, buckets, queues, second instances. From this restart, sh-cfdeploy, runner-reliable and
+keys-door have the login. Anyone else asks agent-programs through lead, and a one-off deploy can go
+through sh-cfdeploy. What bounds it is your own sense: what it costs if it's left running, whether it
+touches anything there that isn't ours, and cleaning up. Tell sh-cfdeploy what you put there, since they
+keep track of what's live. What has kept it tidy:
+- a name that says it's a test (`probe-…`), never the `gh-` prefix;
+- no binding to anything of githost's, no real keys, and its address closed to strangers;
+- everything it made is deleted afterwards, the container application and its image in the registry
+  included, and then listed to show it's gone.
 
-## For you
-- **The first deploy, staging.githost.ai, step by step:** projects/selfhost/first-deploy.md. It lists what you do, in order, and what each step needs from you, then the checks only a real deploy can make. Since 2026-12-15, sh-cfdeploy runs it with your API token, and staging deploys main.
-- **Sign in to your live view with GitHub or Google (2026-12-14).** The dogfood now reads `githost-auth.dev.env` from `~/.config/githost/secrets/`. `$DOGFOOD` below is your dogfood folder; lead has its exact path, which stays out of git. Take the tools: `sh $DOGFOOD/tools/dogfood.sh tools 2111b57a70220195457f5f128b8af4c349ee4780`. Check: `sh $DOGFOOD/tools/dogfood.sh signin` should say `github google`, with no values printed. Then stop the dogfood with Ctrl-C, run `sh $DOGFOOD/tools/dogfood.sh start`, open http://localhost:7800/githost/program (localhost, not 127.0.0.1: sign-in returns to it), and sign in.
-- **The read-only check of your production sign-in:** `pnpm selfhost --dry-run --host githost.ai --secrets-dir ~/.config/githost/secrets`, from a githost checkout at main c557441ef or later, with a `githost.config.jsonc` that has no clientIds. It builds first, so it takes a few minutes. It should print `sign-in: github, google`, and it writes nothing to the folder.
-- **One choice is yours: where it reads this program repository from.** It can be a path or a URL; a URL that needs a credential reads it from `$ROOT/secrets/record-auth`. Until you say, it's 7711's.
-
-## Running the live view
-The first time: `sh <lead's checkout>/projects/selfhost/tools/dogfood.sh start $ROOT <tag> <full SHA> --owner <your login> --checkout <your githost checkout> --record <path or URL>`. It builds and serves its own copy of the release in `$ROOT/release`, so edits in your checkout never change what runs. Open http://localhost:7800/githost/program and sign in with your login and the token it put on your clipboard. Ctrl-C stops everything; `sh $ROOT/tools/dogfood.sh start` starts it again; `sh $ROOT/tools/dogfood.sh mirror` runs a mirror pass now; `sh $ROOT/tools/dogfood.sh backup` takes a backup.
-
-## History
-
-**The goal holds (2026-12-11):** the acceptance battery passed githost main 29b70a32, 36/36, with setup, sign-in, migrations and the upgrade suite, export, restore, backup and PITR all on main. Open items: plans in the accounts backup (sh-durability, with managed-plans); v0.1.0 and the re-pin around tenant step 4 (PLAN 21, sh-durability reviews); the dogfood spike (sh-dogfood, LANDING-ON-GITHOST.md). sh-setup and sh-signin are stopped with memory, to resume for fixes from the first real deploy.
-
-**2026-12-12, later (selfhost-lead):** v0.2.0 tagged on 0acfbdc6, v0.3.0 on d4947b8d. Landed on githost main since: rollback floor 38a527cb (+ 879d93bf docs); upgrade seed waits for its run, self-heals 1c8fc038; restore cancels in-flight CI runs 63ce9b74; plans in the accounts backup e84c7ef6. All workers retired (sh-durability last, goal done); disk freed. Dogfood: setup requires `gate` from githost's runner (app_id 15368) and refuses an instance without it (project/selfhost d568f007). The install line moves to v0.3.1 when lead tags it on collab-witness's 82b522f4 or later. Open: the owner's install and shadow day; the enrollment check-to-write race (accepted); the ui suite's Chrome in a job sandbox (untried).
-
-**2026-12-12 (selfhost-lead):** v0.1.0 tagged on dbdbc5f1, v0.1.1 on b577d0b2. Tenant 4-contract (v0.2.0 candidate) landed on githost main bc7de27e..0acfbdc6; sh-durability approved its re-pin to v0.1.0 (upgrade suite 6/6), and its CHANGELOG/UPGRADING/SELFHOST lines agree on the required stop and `--prune`. Lead tags v0.2.0 after the battery. Dogfood: install line hardened per lead's review. Nothing the owner runs unsandboxed comes from an agent-writable path (ROOT $ROOT, own caches, full-SHA check, tools copied to ROOT/tools, no unisolated fallback, enrollment safe against planted symlinks): project/selfhost c03e3b9, with lead for a read before it goes to the owner. Open: plans in the accounts backup (sh-durability); a check-to-write race in enrollment, accepted for now (notebooks/dogfood.md item 27); the ui suite's Chrome inside a job sandbox, untried until the shadow day.
-
-**2026-12-12, later (selfhost-lead):** v0.2.0 tagged on 0acfbdc6, v0.3.0 on d4947b8d. Landed on githost main since: rollback floor 38a527cb (+ 879d93bf docs); upgrade seed waits for its run, self-heals 1c8fc038; restore cancels in-flight CI runs 63ce9b74; plans in the accounts backup e84c7ef6. All workers retired (sh-durability last, goal done); disk freed. Dogfood: setup requires `gate` from githost's runner (app_id 15368) and refuses an instance without it (project/selfhost d568f007). The install line moves to v0.3.1 when lead tags it on collab-witness's 82b522f4 or later. Open: the owner's install and shadow day; the enrollment check-to-write race (accepted); the ui suite's Chrome in a job sandbox (untried).
-
-**2026-12-12 (selfhost-lead):** v0.1.0 tagged on dbdbc5f1, v0.1.1 on b577d0b2. Tenant 4-contract (v0.2.0 candidate) landed on githost main bc7de27e..0acfbdc6; sh-durability approved its re-pin to v0.1.0 (upgrade suite 6/6), and its CHANGELOG/UPGRADING/SELFHOST lines agree on the required stop and `--prune`. Lead tags v0.2.0 after the battery. Dogfood: install line hardened per lead's review. Nothing the owner runs unsandboxed comes from an agent-writable path (ROOT <root>, own caches, full-SHA check, tools copied to ROOT/tools, no unisolated fallback, enrollment safe against planted symlinks): project/selfhost c03e3b9, with lead for a read before it goes to the owner. Open: plans in the accounts backup (sh-durability); a check-to-write race in enrollment, accepted for now (notebooks/dogfood.md item 27); the ui suite's Chrome inside a job sandbox, untried until the shadow day.
-
-*(selfhost-lead, 2026-12-11)*
-
-Plan in PLAN.md. Workers record in `notebooks/<area>.md`.
-
-## On githost main
-- **94e1da76 (#145, sh-durability):** versioned, append-only migrations for every DO class (src/migrate.ts). Today's schema code is frozen as version 1 of each aspect, the Repo DO records its R2 layout version, and a new `upgrade` gate suite has 50c603ee's state served by current code, then back by the old code, then written to. docs/UPGRADING.md. I've read the runner.
-
-- **84adc801 (sh-durability/migtest):** the migration test builds pre-version state from baselines, so new aspects start with a plain CREATE TABLE.
-- **2c8066ec (#147, sh-durability):** per-repository export and restore in bounded pieces, `pnpm backup export|restore|backup|verify`, docs/BACKUP.md. The upgrade suite exports, restores on two instances and backs up.
-
-- **ad804e4e (sh-setup):** `pnpm selfhost` with its dry-run suite, images.yml, docs/SELFHOST.md (plan and cost, staging first deploy, API token table, upgrades and rollback, real-deploy list), private GHCR images, CHANGELOG.md, `--rotate`, and /acceptance 404 when unset.
-
-- **19a4f161 (sh-signin):** sign-in through GitHub, Google and generic OIDC (PKCE), linked identities, the first-admin claim, join policy and instance name as admin settings, the sign-up limit, __Host- cookies, docs/SIGNIN.md. Pages reviewed by design-director; two security reviews, findings fixed.
-
-- **14e19737 (sh-durability):** copy-on-write export (nothing copied; 110k rows in 29 ms, +0.4 MiB), pinned packs, the export coverage test, and the retention rule.
-- **cc8e1c2a, 2dce75d2 (sh-setup):** setup records the deployed version and refuses to skip required stops (v0.1.0); an expired token mid-backfill stops cleanly with "rerun".
-- **29b70a32 (sh-durability):** accounts backup (identities, settings, invites; no secrets), `pnpm backup restore-all`, and PITR as an admin command.
-
-## In flight
-- Nothing. The workers are retired. The first deploy waits on the owner (first-deploy.md) and on a release that includes the preflight.
-
-## Open, to raise with lead
-- (none; releases settled, PLAN 17)
-
-## First real deploy (2026-12-11, evening)
-The owner is registering githost.ai and creating a Cloudflare account. The first deploy is a staging instance (`pnpm selfhost --host staging.githost.ai --prefix githost-staging --acceptance`) that the acceptance battery and load checks run against. sh-setup is adding a staging path section, private-GHCR image copying (so publishing can wait) and exact token scopes. The by-hand list has gone to lead.
-
-## Landing through githost (2026-12-12)
-Spike done; the plan holds (LANDING-ON-GITHOST.md "Spike results", notebooks/dogfood.md). Gate as a CI job: 913 s vs 880 s direct. Two PRs landed end to end through the merge queue. githost main 419f1adc carries gate.yml, CI fixes to gate.mjs and the runner's job slots. Next: the source-hash check (sh-dogfood, reviewed by managed-lead); lead's v0.1.0 tag (at or after 419f1adc), the owner's LaunchAgent install, a shadow day, then cutover on lead's date.
+## Where to look
+- notebooks/first-deploy.md: every deploy, and what only production showed.
+- notebooks/second-githost.md: try.githost.ai and run.githost.ai, and where the first agent stands.
+- notebooks/record-move.md: the move, enrollment and its refusals, load, the way back.
+- PLAN.md: what's intended and why.
+- Workers: sh-cfdeploy (deploys, live proofs), sh-sysdog (the move and its tools; next, breaking it).

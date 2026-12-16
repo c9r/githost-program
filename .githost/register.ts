@@ -4,12 +4,26 @@
 /** A machine's home folder with a person's name in it: /Users/<name>/ (macOS) or /home/<name>/ (Linux). */
 const HOME_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+\//;
 
+/**
+ * A public web address up to a folder named home in it, the one thing let through. It's kept this
+ * narrow because a false alarm costs a reword and a miss publishes someone's name for good: a local
+ * server's address, a query, and whatever follows the address are still judged, and so is any other
+ * character before the slash (a compiler's -I, an escaped newline's n).
+ */
+const WEB_HOME = /\bhttps?:\/\/(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?:\/(?!Users\/|home\/)[A-Za-z0-9._~%-]+)*\/home\//g;
+
+const namesAHome = (line) => HOME_PATH.test(line) && HOME_PATH.test(line.replace(WEB_HOME, "/"));
+
 export function register(on) {
   // The record is public, and a machine's home path names the person whose machine it is. Agents
   // write one into a note without noticing, so every branch is checked. Only lines a push adds
   // count, so a file that still has an old one can be edited. With partial: true, what the push is
   // too big to show (an image, a file over 64 KiB) is passed rather than refusing the whole push.
-  on("push", { name: "noHomePaths", paths: ["**"], content: true, partial: true }, function noHomePaths($, e, next) {
+  // pre-receive is the event that can refuse a push; push is the webhook's, after it lands.
+  const matcher = { name: "noHomePaths", paths: ["**"], content: true, partial: true };
+  on("pre-receive", matcher, noHomePaths);
+
+  function noHomePaths($, e, next) {
     const found = [];
     for (const c of e.changes) {
       if (c.new === undefined || c.binary) continue;
@@ -17,7 +31,7 @@ export function register(on) {
       const lines = c.new.split("\n");
       for (let i = 0; i < lines.length; i++) {
         // Named by file and line only: the refusal is kept in the repository's public hook runs.
-        if (HOME_PATH.test(lines[i]) && !had.has(lines[i])) {
+        if (namesAHome(lines[i]) && !had.has(lines[i])) {
           found.push(`${c.path}:${i + 1}`);
           break;
         }
@@ -32,5 +46,5 @@ export function register(on) {
         ...found.map((f) => `  ${f}`),
       ].join("\n"),
     };
-  });
+  }
 }

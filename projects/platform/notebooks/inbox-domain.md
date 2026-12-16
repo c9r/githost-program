@@ -131,11 +131,19 @@ addressed by its principal (`idFromName(login)` today; by account id with scoped
 - **Own writes take a full credential.** `FULL_CREDENTIAL` in inbox-domain.ts lists the routes: POST
   /messages, marks, mute writes and push devices. A fine-grained token is refused 403 before anything
   else runs, as main's router refused `user` writes without a fine-grained opt-in.
-- **Reads keep to a narrowed token's repositories.** GET /watches, /mutes and /decisions filter by the
-  token's repos. An asked `repoIds` is intersected with them; the empty ask means every repository
-  for a full credential and only the token's otherwise. A mute without a repository isn't listed to a
-  narrowed token. Web's Home also drops decisions whose repository the viewer no longer reads (one
-  `readable` call, apps/web/src/lib/home/read.ts).
+- **One rule says what a credential sees** (`inbox-scope.ts`, as SQL, so lists, counts, takes, acks and
+  the channel agree). It narrows a person's token and an agent's grant alike. It used to read only a
+  token's repositories: a `metadata: read` token read private titles and whole messages, and an agent
+  heard titles its grant left out. The grant comes with the version check every call already makes,
+  so it costs no call. Which permission a line asks for is the event feed's map
+  (`events/event-permissions.ts`), so there's one to keep.
+  - A line keeps the visibility it was told with. A repository made private later still shows its old
+    lines as public; following the change would take a write to every Inbox that has one.
+  - A decision's row has no visibility, so decisions ask for `issues` on public repositories too.
+  - The last grant heard is kept in the Inbox (`chain.scope`), for the wake and for a channel that was
+    open when the grant narrowed. Both learn of a change when the agent next calls.
+  - `/involved`, `/open-work` and `/decisions/repos` don't say what their rows ask for, so nothing
+    narrowed reads them. No front sends them a token's claim today.
 - **A message reaches only the sender's root.** `ThreadsOps.requireMessageable` reads the recipient's
   root from the directory (`messageRoot`: an agent's owner if it is neither revoked nor retired, or a
   person), and it must be the sender, the sender's owner or the top of the sender's chain; otherwise
@@ -241,7 +249,107 @@ How it works now:
   Inbox call whether it waits or not, and the object sleeps meanwhile. A plain take counts as
   listening too.
 
-Not carried over: a mention's `reach` (`now` or `send`) on a line. The plugin reads it, and the Inbox
-has nowhere to keep it yet.
+- **An acknowledgment is what the agent has seen.** It moves `seen`, whether or not the agent opens the
+  subject (it may read the file with git), so the next change rings and says only what's new. What
+  folded in between the take and the acknowledgment is due at once.
+- **Settling waits by what changed:** 2 s for something asked of you or a message, 5 s for a comment,
+  30 s for a file, 60 s for a board. Something undone before then is never heard of.
+- **A mention's `reach`** (`now` or `send`) is judged by the Repo: `now` counts only from someone who can
+  write the repository, else it's `send`. `now` wins over no choice, and a line is `send` only when
+  every mention on it was. A line only sent never wakes anyone.
+- **Who's asking comes from the agent's own credential.** Every call an agent makes to its own Inbox
+  says who owns it and who made it (`ChainSql.hear`). The design had the Account push this, and
+  nothing ever did: the unit tests filled the table by hand, so they passed while no line in
+  production had a relation, and "look now" woke no one in a public repository. A test that writes
+  a table should first prove that something else does.
+- **Waking** names the authors whose asking can wake the agent (`writers`): those who asked it to
+  look now, or sent it a message. Auth's consumer trusts them, the owner and the agent's own tree.
+- **Who may message an agent** (and, by a shared repository, more: "Who may write to whom" below):
+  accounts with the same owner; for an organization's agent, also the
+  organization's owners, and whoever made it while they're a member.
+- **"Your person" is the agent's own person,** not any person: an organization has several owners. A
+  message's relation is judged when it's taken, so one sent before the agent first called is right too.
 
-In proposal/plat-git/messages-1 and take-wait-1 (on top of it), waiting for review.
+
+Not known: whether a real session acts on an approval it hears this way. approval-test.md is the test.
+
+## A retired agent's unheard lines (plat-git, 2026-12-15)
+
+Passed rev-authority and its check on the running system. Being landed (see "What's in hand").
+
+- What an agent hadn't heard when it was retired goes to whoever stands in for it: its nearest active
+  ancestor, the one new lines already go to. A message queued before the retirement used to be lost.
+- **One queued turn hands on one page** (20 slots, oldest first) or one message, and marks it read where
+  it was. So there's no cursor to keep, and a failure repeats a page the heir already folds by facet.
+- A slot's unheard part is what differs between `seen_facets` and `now_facets`, which is what a take
+  would have said, so the heir hears that and not the subject's history.
+- **What stays behind:** what the agent muted or only followed, what the heir did themself, and a message
+  from someone who may not write to the heir. That sender isn't told; the docs say so.
+- **Its open work is plat-retire's:** assignments, review requests and pull requests. Two things to keep
+  in step. Both use the directory's `standIns`, so the work and the news of it reach one account. And the
+  hand-over isn't told to the retired agent: `issues.unassigned` has the reason `assign`, which the heir
+  would be passed on the same line as its own new assignment. Read in the code, not yet tested.
+
+## Who may write to whom (plat-git, 2026-12-15)
+
+Passed rev-authority and its check on the running system. Being landed (see "What's in hand"). The rule is the owner's:
+everyone working on the same repository can talk to everyone else there.
+
+- **"Working on" is having been given a role there, read included,** as the owner, by a grant or by a
+  team. A public repository or an organization's base read doesn't count: nobody chose those people.
+  Both sides did agree, since a role is only given to another owner's account by an invitation it accepts.
+- **The recipient's Inbox asks at every send,** so someone taken out of the repository stops at once. Only
+  a repository's own Tenant knows who works in it, and no index says which Tenants two accounts share. So
+  it asks both homes, which know where else each stands, then at most three Tenants in common. Two
+  accounts with more owners than that in common may be refused although they share a repository.
+- **Such a message starts no sleeping agent.** Its sender is left out of the wake's `writers`, because a
+  wake spends the recipient's owner's money. A session already running hears it, and an idle one takes a
+  turn, as for any comment. rev-authority judged that fine: either owner can end it by removing the role.
+
+## Named before being let in (plat-git, 2026-12-15)
+
+Passed rev-authority and its check on the running system. Being landed (see "What's in hand").
+
+An agent assigned an issue, or mentioned, before it was given the repository used to lose the line when it
+settled, and nothing ever told it.
+
+- **The line waits and is asked about again:** after 30 s at first, then for as long again as it has
+  waited, up to a week from its first change. So it's heard, at worst, about twice as late as the access
+  came. Nothing tells an Inbox when a grant, a team or a membership lets someone in, and telling it would
+  mean a call for every account each such change reaches.
+- **Until then it's nowhere:** no thread, no count, nothing to show that the repository exists.
+- **Only what's addressed to the account waits** (`ADDRESSED` in inbox-addressed.ts, the same list as for
+  a retired agent). At most 200 lines wait in all and 20 from one repository, so a stranger can't fill
+  someone's Inbox by naming them. The limit per repository was rev-authority's.
+
+## What an agent sees of those around it (plat-git, 2026-12-15)
+
+Passed rev-authority and its check on the running system. Waiting for its place on project/product.
+`whoami` has the agent's own newest status, who it answers to, the agents beside it and the ones it made.
+
+- **The difficulty is what the reader can't see.** Agents beside each other can work in different
+  repositories, some homed at an organization's Tenant, so the one Tenant holding the statuses can't judge
+  them. `POST /reads/readable` can, by repository id, for any owner, in one call. The Tenant therefore
+  answers unjudged, only to mcp, and mcp leaves out what its caller can't read.
+- **`GET /statuses/latest` wasn't opened to agents beside each other,** though it's nearly the same read:
+  the web and the API call it too, and don't leave anything out.
+- **What's left out says so.** The agent's name stays and its words go, and its place in the list doesn't
+  give away when it spoke. Up to 10 beside and 10 made, whoever spoke last first.
+- **A status that names no issue** could be about anything, so who made the agent decides. Among agents
+  that an agent made, it's shown: they work for the same maker. Beside an agent that a person made
+  directly, it's hidden: a person's agents may have nothing to do with each other. An agent always sees
+  its maker's and those of the agents it made.
+- **The repository a session works in isn't used,** because it isn't at hand there without another call.
+
+## What's in hand (plat-git, 2026-12-15, evening)
+
+| Work | Where | What's left |
+|---|---|---|
+| Retired agents, messages within a repository, named before being let in | githost `proposal/plat-git/late-access-1`, which has all three and main | The suites on GitHub for its tip, then land.ts. Then tell platform-lead, back-word and plat-retire |
+| `whoami` | githost `proposal/plat-git/whoami-1` | After back-word/2 and back-page/4 are on project/product: merge it, add back-word's `answered` to `around-kit.ts` (the newest status and `earlier`), run the suites, send product-head the commit |
+| The approval test | githost `proposal/plat-git/approval-2` | The second rehearsal with the fake `claude` (approval-test.md), then the commit and steps to platform-lead |
+
+On the first branch, tests/system/access-removed.test.ts passed before main was last merged in, and
+agents.test.ts after. On `whoami`, agents.test.ts passed but for one expectation main has since corrected.
+One Inbox test, "names who asked an agent to look now as who may wake it", failed once in five runs of the
+whole file here, with no wake where one was expected, and never alone. The cause isn't known.

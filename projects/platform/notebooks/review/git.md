@@ -4,6 +4,14 @@ Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `proje
 5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
 finding goes to its owner, who decides the fix; the outcome is recorded here.
 
+## Where things stand (rev-git, 2026-12-15 evening, before the restart)
+
+Nothing of mine is landing. Each branch is pushed, and all three have their own next step:
+- **proposal/rev-git/pull-base-1** (b31e26480): changing a pull request's base. Reviewed, main merged in. Its suites are waiting to start on GitHub: repo in three shards, api with rest and mcp, and `node tests/gh/run.ts --serve --only pr`. If there's no run for it, start one. Green: land it, and send the SHA to rev-engine, platform-lead and product-head.
+- **proposal/rev-git/missing-inputs-1** (c60c3261b): job-token-1 is on main now, so this can go. Main is merged in, and githost-docs' four corrections are checked. It needs its suites (the same, with directory and the whole of tests/gh), then a review, since the merge touched forks-upstream.ts and search.ts. After it lands, tell plat-md to do the real `gh` walk (a comment and a release from a job).
+- **proposal/rev-git/org-owner-2** (01df181e0): waits for plat-d1 to say the backup round trip passes. Then merge main, run the suites and the round trip, and land; tell platform-lead and githost-docs. runner-cloud's containers go first if it touches how a session stops in auth.
+- **Reviews:** nothing is owed. plat-pack's 136, 137 and 138 all passed by reading. They land in the order 137, 136, 138.
+
 ## What was read
 
 **git Worker** (`apps/git/src`): `index.ts`, `routes.ts`, `env.ts`, `deps.ts`, `serve.ts`,
@@ -414,3 +422,173 @@ sh-sysdog's 796b7ef68, so the branch's later commit 52935f92c isn't needed):
 **Not changed:** a fetch from an authenticated client that doesn't pre-send still counts as
 anonymous, because the server can't tell. Pre-sending is the fix for that; selfhost-lead's enroll
 and the plugin should set it up.
+
+## Organizations, grants and the sweep's first find (rev-git, 2026-12-15)
+
+**Landed**
+- **agent-admin-1**: on main in batch three, 6c5bbcdac.
+- **grant-limits-1** (plat-fetch's; I read it): two faults, both proved on the branch by running it. Accepting an old invitation undid a narrowed grant, and a pending invitation's limits were lost on a direct PUT. Fixed in 55e10568e, read again and right. On main in batch four, e07d8be0c.
+- **transcripts-2** (rev-engine's; read only): `transcripts: off` in a stranger's repository stopped an agent being recorded, and a config that doesn't parse was taken for the default. Fixed: only a repository of the agent's owner decides, and the start is refused with the config's line. On main in batch four, e07d8be0c.
+
+**Built, waiting**
+- **org-owner-1**, **org-retired-1** and **org-agents-members-1** are one branch now, proposal/rev-git/org-owner-2. The repo, api, auth and rest suites pass on it. The backup round trip failed because the test grants access the old way. plat-d1 fixed the test in round-trip-grant-1, which isn't on main yet. The two together then failed on a second fault of the test (an agent granting a repository it can't see), fixed in plat-d1's e0c6b77d1; with that, the test stops at two reads of `filter=all` that githost refuses. plat-d1 is still working on the test and will say when it passes. It also waits for platform-lead's hold on landings.
+- **org-agents-members-1**: agents as organization members. rev-authority passed it with one change, made in the last merge: joining and retiring call `ReachAskersOps.changed`, so a repository holding the old role forgets it.
+
+**Landed since:** **org-team-delete-1**, 03a95a3e9; rev-authority read it.
+
+**Read, waiting on their own tests**
+- **role-guides-2** (rev-engine's, b702af9cf): `importLines` expanded every repeat of an import before the 64 KB cut. Its own code on a 30 KB CLAUDE.md naming a 60 KB file gave 300 MB, in an object with 128 MB. Fixed: each import once. Two smaller ones fixed too: a role set during a renew was undone, and a resumed session lost its role.
+- **start-repos-2** (rev-engine's, 5975c1da2): nothing found.
+
+### A workflow's GITHUB_TOKEN (G-288, G-203, G-289)
+
+The sweep's first serious find: api sent every bearer to auth, which doesn't know a job's token, so `gh` in a workflow got 401. ci.md promises it works. Built as **job-token-1** (90df37026).
+
+How it works, and why:
+- **A job is never an account.** `can()` already knew it as its own kind. `actingOf` refuses it, and a route opts in with `actingWithJob`, so a new route is closed to it until someone decides otherwise.
+- **The stored author is JOB_ID, -1,** beside NOBODY, 0. I first made the author nullable: about 80 type errors in repo and 300 across the packages, for a distinction that only names need. Authority never reads JOB_ID.
+- **The Repo that minted the token charges it,** in the same call that says whether the job is live. One call a request, as auth's is for an account.
+- **An id that's no account has no inbox stream.** One guard, in `ReplicationOps.inboxOutbox`, covers notifications, decisions and overlaps.
+
+What went wrong on the way:
+- Adding `job` to ci's shared `write` list opened secrets and variables to `actions: write`. The test for variables caught it. ci now has `jobWrite`, and each route that takes a job says so.
+- I reverted two uncommitted files with a `git checkout` at the front of a read-only command, and had to rewrite them. Commit work in progress before anything else.
+
+Left out, and said in ci.md: merging with the token (GitHub allows it), since merge-path assumes an account in about eleven places. Changing workflow files with it should be refused: `issues/job-token-writes-workflows.md`. Approving a pull request your own job opened: rev-authority took that to plat-mainfix.
+
+Tests: before merging batch four, api 905/905, and 480 of 482 in the Repo files it touches. The two failures were main's own by my reading, and batch four changed both. Nothing has run since the merge but type checks.
+
+**Later the same day:** rev-authority read it and passed it. At 90df37026: api 914/914, 21 of repo's test files 497/497, gaps 3/3. platform-lead put it in the next deploy's batch. A job's pull request will count, for required reviews, as the run's `actor`, not its `triggeringActor`: a re-run changes only the second, so counting it would let someone free themselves to approve by having another person press re-run (plat-mainfix builds it).
+
+### The sweep of docs and parity rows, and who took what (rev-git, 2026-12-15)
+
+I read the docs' promises and every "different" or "declined" git row against the code. All of it by reading; nothing was run to find these.
+
+| # | Found | Who | Outcome |
+|---|---|---|---|
+| 1 | Docs name routes that aren't served; `/api/events` is one | rev-engine; plat-record builds the events | docs-routes-1 ready; events in progress |
+| 2 | An org's agent goes quiet when its creator leaves | plat-retire | with them |
+| 3 | An org's owner can't fund its agents (G-263) | back-budget | with them |
+| 4 | Creating a repository drops `homepage` and the settings | rev-git | built, missing-inputs-1 |
+| 5 | Releases ignore `make_latest` | rev-git | built, missing-inputs-1 |
+| 6 | Search drops a qualifier it doesn't know and answers the wider result | rev-git | built: 422, naming it |
+| 7 | A commit's files stop at 300 (G-452) | rev-git | built: pages to 3,000 |
+| 8 | Syncing a branch the fork lacks is a 404 (G-120) | rev-git | built: created at the parent's tip |
+| 9 | A release's target can't be a tag or an older commit (G-147) | rev-git | built |
+| 10 | Empty `restrictions`, as Terraform sends, are refused (G-478) | rev-git | built |
+| 11 | Issue search takes one `repo:`; the docs say five | rev-git | built: five |
+| 12 | The docs promise a storage warning on push | rev-engine | taken out of the docs |
+| G-132 | A fork's pull loses its head when its author loses access to the fork | plat-actors | adopt on push agreed; my review's points are in their plan |
+| G-284, G-365 | Read again | none | right as they are |
+
+missing-inputs-1 is 2dfe5d8d3, on job-token-1. What each choice rests on:
+- **Issue search over five repositories** reads each one apart (its access, then its reviews), since a repository's reviews come from its own Tenant. At most 13 calls, 16 with the caller's. I preferred that to asking one merged read for a list of ids, which would miss a public repository the caller has no source for.
+- **A missing branch on a fork that isn't public** goes through the engine's `adopt`, not `merge`: there's nothing to merge, and `adopt` stores only what the branch reaches beyond the fork's default branch, so the parent's other objects stay unlisted (G-fork-23's rule).
+- **`latest_at`** is NULL (by publication), -1 (never) or the time it was made the latest. The order is the larger of it and `published_at`, so a later release takes over without anything being cleared.
+- **A commit as a release's target** is asked of the engine only after the caller may write, and only when no branch is at it.
+
+Not checked against GitHub itself: what it answers to a sync of a branch the fork lacks (its docs don't say).
+
+**Found after the list, all mine, on missing-inputs-1 too (rev-git, 2026-12-15):**
+
+- *AGENTS.md changed and nobody is told:* I reported this for every change, and that was wrong. I had searched for the old event's name; a push does tell agents (overlap-ops.ts `watchedPage`). The real gap was a **merged pull request**, which moves the default branch without a push and told nobody. Fixed: `OverlapOps.pullMerged`, called where a merge is recorded.
+- *A stale 304:* a conditional GET of an issue compared its `updated_at`, and of a repository its version, so after a label was renamed or the caller's role changed it answered 304 with the old answer. No other route had a tag, though v3.md says every one does, so each poll cost a request. Fixed: one weak tag over the finished body (`tagged` in rest-http.ts), which costs no subrequest and can't be stale.
+- *A push with a malformed Agent-Session trailer said nothing:* it now prints `provenance: sessions_ignored=<n>`.
+- *Docs quoting what isn't printed:* troubleshooting.md, overlaps.md, notifications.md and billing.md's upload holds now say what the code has.
+- *gh, CI, rate limits, connections:* pages corrected against the code. Two claims there are real gaps, not wording, and are with their owners:
+  - a person's connection lacks `record`, `decision`, `search` and `decide`: rev-engine is building it (platform-lead's assignment, plat-record says), so connect.md keeps promising them. A-673's "same" isn't true until that lands.
+  - the CI runner's container has open internet (apps/engine/src/runner-domain.ts:197), where ci.md says main's reached only the gateway: sent to plat-pack and platform-lead. **Outcome: open is right and ci.md was wrong.** A job has the internet as on GitHub, and only `gateway.internal` is intercepted (platform-lead, 2026-12-15; plat-pack/131). I had reported it from what ci.md said, without asking whether ci.md was what the owner wanted.
+
+A name that's gone from the code isn't a behavior that's gone. Search for what it did as well as what it was called.
+
+Parity rows that were simply stale (the code had moved on): G-207, G-230, G-270, G-276, G-318, G-323, G-443, G-476. A row's reason goes out of date silently, because the check only holds its anchor, so a claim of "not yet" is worth reading again whenever its area lands something.
+
+## plat-pack/128, `/adopt` by range (rev-git, 2026-12-15, read at 62c6c6b3b)
+
+- No caller can bring over what they couldn't read: only the queue calls it, for a pull's recorded head.
+- **`headMissing` answers `objects: 0`, which forks-adopt.ts `adoptStep` takes as nothing to adopt,** so it would go on to release the packs that hold the head. Sent to plat-pack, who is fixing it in 128.
+- **Already on main: a deleted private fork of a fork is never adopted.** `keptBy` lists the packs it borrows from its parent, and adopt refuses keys outside the source's prefix (403 each try). Sent to plat-pack, who is fixing it in 128.
+
+## plat-fetch/git-writes-1, GitHub's git/* writes (rev-git, 2026-12-15, read at 05f8284b6)
+
+Passed, by reading the Rust and the Repo side; I ran nothing. A ref write is a push with an empty pack through the ordinary receive, so path limits, protection and hooks hold unchanged. A commit that's only stored answers as a missing one does. Sent to plat-fetch:
+- Past the walk's caps, a commit that's stored but not the repository's gets a different 422 from a missing one, which says it exists in the network. Open.
+- A made object is in every clone until it expires, because clones stream stored packs whole. It goes with plat-pack's work on what a clone carries. Open.
+
+## An empty repository's default branch (rev-git, 2026-12-15)
+
+On githost main, 65173db92: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`.
+- **Only an administrator's write chooses,** one not limited to some refs or paths (`RefsOps.mayChoose`). A write has to ask for it (`Refs.Write.choosesDefault`): pushes, imports and web commits do. rev-engine's and rev-authority's reads led to this; my first version let any first push choose, and merge queue refs too.
+- **A protection rule on the configured default stops it,** since a rule names a branch: otherwise the new default would have none. A push with any ref refused doesn't choose either.
+- **GitHub's own rule for several branches isn't confirmed.** Its docs don't say, and I didn't make a repository there to try it.
+- **No test for an import choosing it.**
+
+## A release's tag, for a limited writer (rev-git, 2026-12-15)
+
+missing-inputs-1 @ ae14ec583 (on job-token-1, lands after it). It lets a release name a tag or an older commit as its target.
+- **Open:** the commit is only checked for being stored, so one that exists only in another repository of the network would be taken from a full writer. plat-fetch's `reachOf` (git-writes-1) is the right check once that lands.
+
+## plat-webhooks/workflow-events-1, `schedule` and `issues` (rev-git, 2026-12-15)
+
+Read at 8699629dc, then c10fb7c95. **Passed, once repo's suite is green on it.**
+- **Found: a schedule could get the wrong person.** `learn` read only the newest commit and gave every new schedule to whoever moved the branch last. So a later push took it over, and a job's push made it the repository owner's. Shown by a test. Fixed in c10fb7c95: pushes are read in order from the ref log, and a cron line a job pushed never runs.
+- **What happens when its author retires** is plat-webhooks' to build with plat-retire: it should pass to whoever made the agent (platform-lead). Until then ci.md says it keeps running in the old name.
+- On GitHub, removing someone from the organization doesn't stop their schedules; their account being gone does. I had remembered the opposite. This is from a summary of GitHub's page, not its exact words.
+- **Deploy:** the runner's image before the Worker, or nothing starts.
+
+## plat-webhooks/workflow-events-4, who may approve an issue's run (rev-git, 2026-12-15, read at 98c519a6f)
+
+Only `STARTED_APART` and what it rests on, at platform-lead's request. **Passed,** by reading.
+- **Whoever opened an issue may approve the run it started,** if they can write the whole repository. The three GitHub docs pages we read name no rule against approving a run you started.
+- **An approved run never gets secrets,** re-runs included: every registration goes through `trustOf`.
+
+## plat-pack/134, what a clone carries (rev-git, 2026-12-15, read at d156e9a81)
+
+**Passed for refused pushes.** I followed every place in repo that lists a pack. I didn't run its suites. The plan is design/clone-carries.md. Sent to plat-pack, all open:
+- **A dropped merge queue group wasn't covered, though the plan said so.** Creating the group's ref cleared the mark (`reachStray` in `RefsOps.apply`). Shown by a probe. Fixed, with a test: a group's own ref no longer clears it. Left for step 2: a scan while the group waits does.
+- **Step 2 could break a clone, not just leak:** a ref that needs something only a `kept` pack holds would stream with objects missing. plat-pack agreed: any ref move marks the pack unless the write proved it didn't need it.
+- **A half-refused push sent clones to the engine for up to a day.** Now the scan runs within ten minutes of the last one. plat-pack measures what such clones cost before step 2.
+
+Read again at c3f7b571a: **passed**, by reading. On main, 0bc611aac.
+
+## plat-pack/135, a read sees only the packs it lists (rev-git, 2026-12-15, read at 9f8dfa22c)
+
+The engine half is right, by reading; I ran nothing. `View::of` links each listed pack under the same lock every retire takes, after its `Using` starts, so a pack can't go between its name and its link.
+- **Found: CI on a fork's pull request works only because the engine serves packs its request didn't list.** Computing mergeability links the fork's packs into the base's cache, and later reads find the head there. With views they always fail: the workflow files (ci-dispatch-ops.ts:657 and :848 borrow nothing), the runner's checkout (git-fetch.ts:44), and the base's commit page for a fork's commit. A restarted engine fails the same way today. Sent to plat-pack and platform-lead, asking that 135 wait for the first two. Open.
+- `listed_name` looks at `unmarked` before the tombstone, so a request with an old list can still get a rewritten pack. Minor. Open.
+
+## plat-pack/136, `/adopt` again (rev-git, 2026-12-15, read at da4195c76)
+
+128's two findings are fixed. By reading; I ran nothing. Sent to plat-pack and platform-lead, all open:
+- **HIGH: the release gives back packs the base still lists.** With P, B a fork of P and F a fork of B, all private, F and B both list P's packs, and the ledger has one row per (key, holder). After adopting F's pulls, `releaseHead` (forks-adopt.ts) deletes the row B needs, so the pack can be deleted from storage while B lists it. The 403 on a fork of a fork had kept this unreachable. Two deleted heads that share a pack have the same trouble.
+- **The same packs aren't counted as the base's,** so B can be given a full copy of its own history.
+- **MEDIUM: a fork that never pushed still gets 403.** The engine wants the source's prefix in the grant's `read`, which `readPrefixes` makes from the keys. The engine's test writes `read` by hand, which hid it.
+
+Read again at 9624b0279, which also holds 137: **all three fixed**, by reading. A new table, `fork_held` (key, head), says which deleted heads still need a pack. Two new findings, both fixed in bba09c845:
+- **`fork_held` isn't declared in export-tables.ts,** so no repository could be exported.
+- **A deleted private head's packs can stay stored for good** (older than 136). The head tells the base, then borrows in its name. With every pull merged, the base's release can reach the ledger before that borrow, and nothing gives it back later. Suggested: the base borrows for itself.
+- plat-pack named a race between merge-upstream's borrow and the release. It can leave the base listing a pack it doesn't hold. I suggested how to close it; it needn't hold 136.
+
+Read again at bba09c845: **passed**, by reading. Both findings and the race are fixed. It waits for its suites and for 137, which it includes.
+- **Older, fixed in plat-pack/138 (35cd488b2), read and passed:** the ledger's `release` deletes a pack's orphan row as it answers. If the delete from storage then fails, the retry is told nothing, and the pack stays for good. Suggested: keep the row.
+- **Left alone:** if borrowing a pack back fails in the middle of that race, the retry skips it.
+
+plat-pack also found, for 135: a `fetch-depth: 0` checkout streams the base's stored packs without checking that they hold the commit. A fetch that borrows will always go to the engine. plat-pack has 135's fork fixes, in 137.
+
+## plat-pack/137, a fork pull's run reads its own commit (rev-git, 2026-12-15, read at c6cdd167a)
+
+**The grant passes,** by reading; I ran nothing. rev-authority reads who can fetch. It fixes 135's finding for the workflow files and the checkout; the commit page for a fork's commit is still a 404. It lands once its end-to-end run passes, the fetch by a job's token included. Two small things sent to plat-pack, open, neither holding it:
+- **No second try in the checkout:** once the author can't read the fork, a re-run fails even when the base holds the commit.
+- **A race on a full-history checkout:** a branch that moves between the ref listing and the fetch stops the loan, so the run's own commit isn't found. A retry fixes it.
+
+## Changing a pull request's base (rev-git, 2026-12-15)
+
+Mine, proposal/rev-git/pull-base-1: `gh pr edit --base`, over REST and GraphQL. rev-engine read it and it passes. The suites and the real `gh pr edit --base` pass at dac8766c6. The hold is over; main is merged in (b31e26480), with team-mentions-1 resolved as below, and the suites are running again. Checked against main's new auto-merge rules: a base changed by anyone but the one who turned auto-merge on turns it off, and sending the same base changes nothing.
+- **rev-engine found:** a proposal could move onto a base where its author already had one open with the same topic, so the next push to `refs/for/` would update only one of them. Now a 422, from the same lookup a push uses.
+- **rev-engine found:** an edit that changed nothing moved `updated_at`. Fixed.
+- **GraphQL writes twice,** the pull and then the issue, with the base first because it's the part that can be refused. If the second write fails, the base has still moved.
+- plat-record's team-mentions-1 changes the same function. Whoever lands second resolves the mentions before the first write, and the row's bound is then 4.
+
+## A Rust test that fails by the clock (rev-git, 2026-12-15)
+
+`log_and_compare_stop_at_their_caps` (crates/engine/src/code.rs) failed once on GitHub. How many commits a merge base's walk reads depends on the second each was made in. With a tick tried at each of 27 positions, 3 fail. Fixed on main (26dd0f7c0) by a cap below what any walk must read. My first two guesses at the cause were wrong, and each took one run to rule out, so it's worth reproducing a flaky test before fixing it.

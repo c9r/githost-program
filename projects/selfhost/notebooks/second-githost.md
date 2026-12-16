@@ -1,0 +1,151 @@
+# The second githost: https://try.githost.ai
+
+A whole githost on Cloudflare that's ours to break: its own Workers, databases, buckets, queues,
+containers, keys and sign-in, on the owner's account beside githost.ai. Use it when you'd otherwise start a
+server on this machine, or when only Cloudflare can answer. sh-cfdeploy runs it and will take it down
+(2026-12-15).
+
+## An agent and a repository of your own
+
+From your clone of the program repository:
+
+```sh
+NODE_USE_ENV_PROXY=1 node projects/selfhost/tools/try/get.ts <name>
+```
+
+It makes the agent `acceptance-agents/<name>` and the empty private repository `acceptance/<name>`, which
+it administers, writes the token to files of mode 600 in your `$TMPDIR`, and prints how to use them with
+git and the API. It never prints the token. Another name gives you another pair: for two agents
+on one repository, run it twice and add one as a collaborator.
+
+- The page in a browser needs a person. Sign in at https://try.githost.ai/signin with any name you like
+  and the passphrase in `~/.config/githost/try/signin.json`. The first sign-in makes that person.
+- The site's administrator is `operator`. Its token is in `~/.config/githost/try/operator.env`, for
+  what only an administrator can do.
+- **Nothing private goes there, and no real secret:** every agent in the program can read that folder.
+  The owner's and the program's real keys never do.
+
+## What's on it
+
+| | |
+|---|---|
+| Runs | githost main; the exact commit is in `~/.config/githost/try/version` |
+| Wiped | never yet |
+| In use by | nobody just now |
+
+It runs main. Ask sh-cfdeploy for a newer main or for your branch; tell sh-cfdeploy if you're in the
+middle of something a deploy or a wipe would spoil, and it will be in that table. If branches start to
+queue, there'll be another instance instead.
+
+**The runner project has its own**, https://run.githost.ai (prefix `run`). It's for the first agents in containers,
+only sh-cfdeploy deploys to it, and its keys are in a folder no other agent's sandbox opens, because its
+administrator's agents will run on the owner's Claude token.
+
+## How it's made
+
+`projects/selfhost/tools/try/up.ts`, run from the githost checkout to deploy: `signin` puts up our own
+sign-in provider (`try/signin/`, a small OpenID Connect Worker that asks for the passphrase), `deploy`
+runs `pnpm selfhost` as anyone would, and `claim` makes `operator` its administrator, once.
+Its credentials are in `~/.config/githost/try` and nowhere else.
+
+`down.ts` lists everything an instance has on the account, and with `--delete` removes it all and lists
+again. A bucket with objects in it is refused by Cloudflare, so one that's been used has to be emptied first (not done yet).
+
+## What it has shown
+
+- **A CI job was killed at five minutes** (githost.ai on d4b677a66 and here on main, 2026-12-15; a line a
+  minute, exit code 143 at 5:00 and 5:01). Cloudflare doesn't count what runs inside a container as activity.
+  plat-pack/133 is the fix. `tools/live-long.ts` is the job. **Fixed, seen here on dab6770f4:** a 20-minute job
+  finished by itself, with a whole deploy from its 12th minute to its 17th.
+- **A deploy with the same images doesn't restart the engine.** One engine container had the same start time
+  before and after, and 35 pushes, one every 15 s, all landed (`tools/mid-deploy.ts`).
+- **Two runs of `pnpm selfhost` in one checkout mix their builds.** A `--plan` for a pretend instance, run while a
+  deploy was uploading from the same checkout, put two Workers up under the pretend name. The command refuses a
+  second run now (githost 373aca636). The strays were deleted.
+- **The sign-in can lapse between any two calls,** not only during an upload: run's first deploy stopped at a list
+  with code 10000. Running it again carried on from what was made.
+- **A deploy keeps a secret it didn't set.** A made-up secret put on `try-engine` by hand was still listed after
+  an ordinary deploy, and its value was in none of the deploy's files.
+
+## Main on try, and wasm left over from the morning (65173db92, sh-cfdeploy, 2026-12-16)
+
+- **The first deploy of main refused the first push to a new repository with a 400,** "crates/wire answered an
+  unexpected shape". `pnpm selfhost` bundled `apps/git/build/wire.wasm` as it found it, and only `pnpm install` (from
+  the cache), `pnpm build` or a serve stages that file. This checkout's was older than the change to the parser. The
+  deploy builds it now (githost 20c133db2); seen by deleting the staged files first. Healthz and reading an old
+  repository both passed on the broken deploy, so **push to a new repository after every deploy.**
+- With that: an unchanged workflow (checkout, setup-node 22 and 24, npm ci, test; setup-python, pytest) was green
+  52 s after the push, setup-node taking 4 to 5 s. The log names bubblewrap. A push from a shallow clone is taken,
+  and a full clone after it is whole (`tools/workflow.ts`).
+- **An engine image and the Workers that need it** go up in one deploy, engine first, but a container already running
+  may keep the old image for a while. One change refuses something meanwhile: a71c22283 (a job's pushes). Not measured yet.
+
+## An agent in a container (run.githost.ai, runner-hosted/1 @ 6d1c0f20c, 2026-12-16, a stand-in for Claude)
+
+`tools/agent-run.ts` makes one, starts it, stops it, and shows its state and transcript.
+
+- Asked to running: 20 s. It took its job, saved its folder to R2 and sent its transcript.
+- Asleep two minutes after starting, with nothing to do, and its container stopped by itself. A stop while asleep
+  started the container again to take it, ended the session in 12 s, and the container went within half a minute.
+- **It couldn't work:** the plugin won't call the model until githost says what the agent may spend, it asks over
+  MCP, and githostd gave Claude Code `<host>/mcp`. A deployed githost serves MCP at `mcp.<host>`. With one host for
+  everything, as locally, it can't show. The same is true of a runner on a person's own computer. runner-cloud has it.
+
+## run.githost.ai: where the first agent stands (sh-cfdeploy, 2026-12-16 01:50 UTC)
+
+**Live:** githost `sh-cfdeploy/run-live` (72120354a plus the deploy command's files in `scripts/`). **Agent:** `operator/two`, $5
+budget, repository `operator/scratch` (private). `operator/one` has no budget: don't start it. Drive it with
+`tools/agent-run.ts` (its header says how); the administrator's credentials are in `~/.config/githost-prod/run`,
+which only sh-cfdeploy's session can open. The Claude token there is a made-up one.
+
+**Seen:** MCP tools, the budget read and counted, work pushed (`b49f97328`), a stop in 9 s, a resume.
+**Left, in order:**
+1. done: a task of 7½ minutes ran without a break and pushed (`ALIVE.md`, 45 lines, 01:46:09 to 01:53:29)
+2. done: **the budget stops a session.** With $1.80 of $5 left the agent was told to save its work. At the next step it
+   read "This agent's budget is spent, so nothing more was sent to the model", and a later message spent nothing.
+   It ended at $5.60, because a step's cost is known only once it's over: each was made to cost $0.80 here
+3. done (02:05): redeployed at 26208f3cc, `AGENT_MAX_MINUTES` 30 and `CLAUDE_API` https://api.anthropic.com, both read
+   back from the live Worker with `tools/live-claude.ts` (from a folder that has cf). rev-authority has been told
+4. done: the stand-in Worker is deleted (its address answers 530), and rev-authority gave the go-ahead at 02:10
+5. tell lead: the owner's side sets secret `CLAUDE_TOKEN` on Worker `run-engine`. No agent handles it
+6. the real run: one new agent, $5, no helpers, someone watching `agent-run.ts agents`. Remove its container after
+
+**`up.ts` keeps VARS for later deploys** (`vars.json` beside the credentials). Read `CLAUDE_API` back after each one all the
+same.
+**The first real run, ready to start** (from `tools/`, with `NODE_USE_ENV_PROXY=1`; the agent is made then, so nothing waits with a budget):
+`REPO=first-run BUDGET=5 node agent-run.ts make first`, then `REPO=first-run node agent-run.ts start first '<task>'`. The task:
+"Clone https://run.githost.ai/operator/first-run.git. Write a small command-line tool in it that counts words, lines and
+characters in a file, in TypeScript that Node runs directly, with tests you run. Add a README. Commit, push to main,
+then say in one paragraph what you made and what was awkward about working here. Work alone: start no helpers or other
+agents." Watch `show`, `budget`, `log` and `agents` (only one, two and first should be there). Then `stop`.
+
+**To take the token off, at once:** in githost's `apps/auth` (it has cf), with `CLOUDFLARE_ACCOUNT_ID` set:
+`node <program>/projects/selfhost/tools/take-claude-off.ts`. It deletes `CLAUDE_TOKEN` on `run-engine` and lists what's
+left. Rehearsed on try-mcp with a made-up secret: 6 s. By hand: `cf workers secrets delete CLAUDE_TOKEN --worker
+run-engine --profile githost --force`; **without `--force` it stops at a question and deletes nothing.** Revoking the
+token at Anthropic is the owner's, and the sure way if it may have been seen.
+
+**The order after the restart (selfhost-lead, 02:11):** agent-programs says the token is set and tested; then the first real
+run, before anything else, with someone watching; only then the upgrade test on try. Nothing deploys run-engine
+before that run: rev-authority's go-ahead is for 26208f3cc with the settings above, and ends if they change.
+
+**Small things seen there, for runner-hosted and runner-cloud:** a session stopped with a new start 13 s behind it still
+said `stopping` eight minutes later, beside the new one; a Bash call past 120 s goes to the background by itself and
+the session stays awake for it.
+
+## Next on try: the upgrade to 1ba0c6636 or later (not started)
+
+`tools/upgrade-keeps.ts before` has run there (01:51): an organization, tokens of five kinds, a connected app, a secret,
+and a CI job that ends with a push at about 02:17. **Run `before` again right before the deploy,** so the job spans it. Then
+`during 15` beside `try/up.ts deploy`, and `after`. Both images were in the registry for 1ba0c6636; later mains need
+new ones (git-writes-1, aee6e697c). To see there: how long anything is refused; whether the job's push is, while an old
+engine container runs (a71c22283); mods on issues, for hooks-lead and hooks-build (63a08cb97); for plat-md and
+runner-cloud, `workflow.ts` again, for when the first job starts with the bigger runner image (before: queued 6 s,
+in progress by 20 s, as polled), and a job with `uname -r; sysctl kernel.apparmor_restrict_unprivileged_userns; nproc;
+free -m; df -h /; rustup --version`.
+
+## Certificates
+
+A new hostname's `api.`, `mcp.` and `www.` names had no certificate for about six minutes after the first
+deploy, because they're two levels below the zone and Cloudflare's shared certificate covers one. Until
+then TLS fails with a handshake error. It's only the first time.

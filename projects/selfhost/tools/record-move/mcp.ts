@@ -11,7 +11,7 @@ export interface ToolAnswer {
 
 interface RpcAnswer {
   readonly id?: number;
-  readonly result?: { readonly isError?: boolean; readonly content?: readonly { readonly type: string; readonly text?: string }[] };
+  readonly result?: { readonly tools?: readonly { readonly name: string }[]; readonly isError?: boolean; readonly content?: readonly { readonly type: string; readonly text?: string }[] };
   readonly error?: { readonly code: number; readonly message: string };
 }
 
@@ -25,8 +25,8 @@ function answerOf(contentType: string, body: string, id: number): RpcAnswer | un
   return undefined;
 }
 
-/** Calls tool `name` with `args` at the MCP server `url` as the bearer of `token`. Throws on any failure but the tool's own. */
-export async function mcpCall(url: string, token: string, name: string, args: Record<string, unknown> = {}): Promise<ToolAnswer> {
+/** One request after the handshake, in a session of its own. Throws on any transport or RPC failure. */
+async function mcpRequest(url: string, token: string, method: string, params: Record<string, unknown>): Promise<NonNullable<RpcAnswer["result"]>> {
   let session: string | undefined;
   let next = 1;
   const post = async (message: Record<string, unknown>): Promise<RpcAnswer | undefined> => {
@@ -54,14 +54,25 @@ export async function mcpCall(url: string, token: string, name: string, args: Re
   if (init?.result === undefined) throw new Error(`MCP initialize: ${init?.error?.message ?? "no answer"}`);
   await post({ method: "notifications/initialized" });
   const id = next++;
-  const call = await post({ id, method: "tools/call", params: { name, arguments: args } });
-  if (call?.result === undefined) throw new Error(`MCP ${name}: ${call?.error?.message ?? "no answer"}`);
-  const text = call.result.content?.find((c) => c.type === "text")?.text ?? "";
+  const answer = await post({ id, method, params });
+  if (answer?.result === undefined) throw new Error(`MCP ${method} ${typeof params.name === "string" ? params.name : ""}: ${answer?.error?.message ?? "no answer"}`);
+  return answer.result;
+}
+
+/** The names of the tools the server lists for the bearer of `token`. */
+export async function mcpTools(url: string, token: string): Promise<readonly string[]> {
+  return ((await mcpRequest(url, token, "tools/list", {})).tools ?? []).map((t) => t.name);
+}
+
+/** Calls tool `name` with `args` at the MCP server `url` as the bearer of `token`. Throws on any failure but the tool's own. */
+export async function mcpCall(url: string, token: string, name: string, args: Record<string, unknown> = {}): Promise<ToolAnswer> {
+  const result = await mcpRequest(url, token, "tools/call", { name, arguments: args });
+  const text = result.content?.find((c) => c.type === "text")?.text ?? "";
   let value: unknown = text;
   try {
     value = JSON.parse(text);
   } catch {
     // plain text
   }
-  return { isError: call.result.isError === true, value };
+  return { isError: result.isError === true, value };
 }

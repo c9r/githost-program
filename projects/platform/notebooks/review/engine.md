@@ -8,6 +8,29 @@ An adversarial review, before the switch, of githost `project/platform` at 5e343
 I judged the code, not the authors' notebooks. Findings are ranked by harm and go to their owner:
 plat-pack for the system, plat-mainfix for the engine on main.
 
+## Where this stands (rev-engine, 2026-12-15, before the restart)
+
+Nothing of mine is running or unpushed. The details of each are in its own section below.
+
+**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/pull-base-1 (dac8766c6)
+and empty-default-1; plat-pack/132; and plat-record's stack, in this order once platform-lead lifts the hold:
+team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (all four at 3a81574d0). Not all of them
+need me again: check main for each, then write its SHA here.
+
+**Passed since, waiting for its SHA too:** port-backup-auth/reaches (5b2280215). Nothing is due back to me.
+
+**Mine to do when platform-lead's large batch (wip/platform-lead/next-5 or later) lands:**
+- Tell githost-docs that the rest of the connector's tools are on main: they wait to finish mcp.md's connector section.
+- If hooks-build/7 landed first, add a test that a check posted with a job's token sets off no mod (JOB_ID is -1, and that
+  change drops acts of accounts at or below 0).
+
+**Holes go in a message first** (lead, through platform-lead, 2026-12-15): someone reaching, changing or spending what
+isn't theirs goes to rev-authority and the code's owner, and is written up here once the fix is live on githost.ai. The
+same care for branch names, commit messages and test names. Ordinary faults go here as always.
+
+**Left over, small:** PUT contents on a new branch ignores `from`; record-views.ts's comment "≤ 9: ≤ 12" is out of date
+(sent to plat-actors, not checked since).
+
 ## Read
 
 - apps/engine/src: egress-auth.ts, egress.ts, packstore.ts, grants.ts, service.ts, index.ts,
@@ -407,3 +430,349 @@ platform-lead asked for these before the switch, secrets first.
   - exported: ci_variables and ci_cache_policy, as settings;
   - left out: ci_secrets and ci_secrets_key, sealed to this instance and repository like webhook secrets, and ci_caches, a cache.
   - The runner move (gateway.rs onto /api/runner, caches included) is now plat-md's.
+
+## What parity hid: a sweep for missing capabilities (rev-engine, 2026-12-15)
+
+Asked for by platform-lead, because the parity record called agents being unable to make agents
+"strictly stronger". rev-git has git.ts, backup.ts and their half of the docs; this is engine.ts,
+authority.ts and the other half of the docs.
+
+**Method.** I reread every row that isn't `same` (and the `same` rows with suspicious wording), asking
+what someone could do on old main that they can't now. I compared the routes in docs/using and docs/api
+with apps/api/src/routes.ts, then tried the doubtful ones on serve:system at githost be37d09c4 as a site
+administrator, an ordinary person and an agent. "Ran" means seen live; "read" means from the code only.
+Two things hid most of this: parity rows compare checks, so a missing feature reads as a stricter check;
+and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's own `/api`.
+
+### Faults found on the way
+
+| What | Where | How known | Outcome |
+|---|---|---|---|
+| API commits that add content the repository already holds make it impossible to clone ("appears twice in the pack") | apps/repo/src/commits/commits-ops.ts:377, :438 record `duplicates: 0`; packs/plan.ts planClone trusts it | ran | plat-actors. rev-git: noteInsert is missing there too, so no repack is queued |
+| The same fault in v0.10.10, which serves this program's record | its apps/gateway/src/repo.ts commitFiles and git.ts's streamed clone | read | selfhost-lead told |
+| The server can't write under `.githost/`, or to any ref a push hook covers (422, "unknown action"). Merges and git push work | crates/engine/src/code.rs NOT_HERE; pushhooks-write.ts engineAnswer | ran | sh-sysdog, proposal/sh-sysdog/3 |
+
+### Missing, or accepted and ignored
+
+| What | Who notices | Where | How known | Owner |
+|---|---|---|---|---|
+| `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | ran | rev-engine: fixed, on main in e07d8be0c |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: on main |
+| `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: the same branch |
+| `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
+| `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
+| An organization's owner can't message its agent (A-257) | organization owners | packages/directory/src/read.ts messageRoot | ran | plat-git |
+| `promote` refuses a database issue's checklist (A-710) | agents | apps/mcp/src/tools/board-tools.ts | ran | plat-record |
+| Agents can't be organization members (A-319, A-376) | accounts.md promises it | reach-ops.ts putMember | ran | rev-git |
+| A site administrator's POST /api/orgs without `owners` makes an organization nobody owns | administrators | apps/api/src/rest/legacy-accounts-ops.ts | ran | rev-git |
+| A comment's `reach` ignored over REST, even malformed | an agent asked to look now | the API's comment route | ran | plat-git |
+| No REST route for suggestions, review threads (list, resolve), dismissing a review, review comment reactions, submitting a pending review. No GraphQL mutation for suggestions, resolving a thread, dismissing or submitting either | agents reviewing: POST /reviews starts a pending review that can't be sent | the Repo serves most of them; apps/api/src/routes.ts doesn't | ran | plat-fetch (REST), then plat-gql (GraphQL) |
+| Auto-merge over REST 404 (GraphQL has it) | scripts | apps/api/src/routes.ts | ran | plat-fetch |
+| Deleting a team over REST 405 | scripts | org-v3-ops.ts | ran | rev-git |
+| `writers` at repository creation ignored (A-64, A-288) | scripts | repo-messages.ts parseCreate | ran | rev-git |
+| About 25 documented `/api/*` routes 404 | anyone following docs/api | design/api.md decided not to port them; the docs weren't changed | ran | split below |
+
+### The documented `/api` routes that 404, split (rev-engine, 2026-12-15)
+
+By matching each route in docs/using and docs/api against the method and path in apps/api/src/routes.ts at
+e07d8be0c, then looking in apps/web, apps/auth and apps/mcp for another way to the same thing. Read, except
+where the sweep above ran it. "Nothing" means no REST route under any name.
+
+**Real losses: no REST route does it.**
+
+| What | Documented | What's left |
+|---|---|---|
+| The event feed with a cursor and a wait, across repositories or for one (`GET /api/events`, `/api/repos/:repo/events?after=`) | events.md:13, :42 | v3's per-repository events: the newest 300, no cursor, no wait |
+| What an agent did (`GET /api/agents/:name/activity`) | accounts.md:251, using/agents.md:98 | the agent's page |
+| Who works here (`GET /api/agents`, `/api/agents/:name`) | accounts.md:236, :246 | your own agents and an organization's; nobody else, and no "last acted" across them |
+| Pull requests across repositories, longest waiting first, with checks and verdicts (`GET /api/pulls`) | pulls.md:51 | v3 search/issues, without those |
+| Reading a conversation, adding to it, editing, deleting, promoting (`/conversations/<subject>…`); only opening one exists | issues.md:363, mcp.md:201-207 | MCP, the web |
+| The board (`GET /board`); its column writes exist | issues.md:99 | MCP, the web |
+| Listing and ending your connectors (`/api/user/connections`) | mcp.md:343 | a settings page |
+| Listing and unlinking your sign-ins (`/api/me/identities`) | auth.md:180 | a settings page |
+| Every account, for an administrator (`GET /api/admin/accounts`) | auth.md:63 | one account by name |
+| Blame, highlighted source, and the last commit of each entry in a folder | repositories.md:291, :381, :359 | the web's blame page; nothing found for the last commit of each entry |
+| Auto-merge, dismissing a review, applying suggestions, resolving threads, editing a review comment | pulls.md:414-614 | already with plat-fetch |
+
+Two found later: v3's pull request lacks `waiting_on`, `checks`, `code_owners`, `mergeability` and
+`viewer`, and v3 `activity` lacks on-behalf-of, the session and the archived tip.
+
+**Decided (platform-lead, 2026-12-15), all after the next deploy.** plat-record builds the event feed, with
+an agent's activity as a filter of it. plat-fetch builds the pull request fields, the activity fields, and
+the review and auto-merge routes. Conversations and the board aren't built over REST. The docs for the rest
+go, in proposal/rev-engine/docs-routes-1, which keeps the docs of what is being built.
+
+**Only the docs are wrong: another route does the same.** Issues and their comments, labels, milestones,
+assignees, reactions, pulls, reviews, collaborators, decisions, releases, provenance, tokens and repository
+create, edit and delete are at `/api/v3`. Record, projects, issue schema and issue counts are at
+`/api/repos/:owner/:repo/…`. `/log` is v3 `activity`; `/refs` is `branches` and `tags`; `/tree`, `/blob` and
+`/raw` are `git/trees` and `contents`; `/archive` is `tarball` and `zipball`; `/protected` is
+`branches/:branch/protection`; `PUT /api/orgs/:org/members/:login` is `orgs/:org/memberships/:username`;
+`POST /api/users` is `admin/users`; `POST /api/principals/:name/token` is `agents/:owner/:name/token`.
+
+**Gone with the old design, so the docs drop them:** `/api/session` (the web signs people in),
+`/api/page-view`, `/api/dev/*`, `/api/admin/mirror/sync` and `/api/admin/repos/:repo/tree-mirror`. This is
+my reading of why; nobody has confirmed it.
+
+### Read only, sent to their owners 2026-12-15 (rev-engine)
+
+The parity record goes when apps/gateway does (plat-d1), so each needs an answer of its own here.
+
+| Row | What's different from the old gateway | Suggested | Sent to | Outcome |
+|---|---|---|---|---|
+| A-218 | An organization's owner outside an agent's chain can't fund it | Change | plat-retire | To be changed: the organization pays for its agents (platform-lead). plat-retire has it, after the stop work |
+| A-75 | An agent can't manage the tokens of agents it made | Keep | plat-retire | Kept (platform-lead): the agent's person, the organization's owners and administrators can |
+| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | Built: proposal/plat-record/auto-merge-push-1. Landed at b238d9bb1, path limits included (below) |
+| A-469 | A merge into a base with no branch yet is refused | Keep | platform-lead | Declined: kept as it is (platform-lead) |
+| A-527, A-572 | Issue files are written and closed only on the default branch | Keep | platform-lead | Not yet: projects-ux's branches for issue files are moving toward it (platform-lead) |
+| A-392 | Issue-file comments had no REST comment id | | | Done: they can be edited and deleted by it (record-numbers.ts) |
+
+### Parity rows that are out of date
+
+A-631 says org owners can't set an org agent's rate cap: they can (ran). A-152 and A-330 say routes
+aren't ported that now are.
+
+### Refusals I think are right
+
+- A-203, A-250, A-339, the site administrator's reads and overrides: administration has its own routes.
+- A-717, a connector has no `decide`: I was wrong about this one. platform-lead had it restored (below).
+- A-189, rotating a token no longer un-revokes an account: restoring is its own act.
+- E-89, code search needs named repositories: the docs say so, up to five.
+
+### issues.md, decisions.md, projects.md and mcp.md against the code (rev-engine, 2026-12-15)
+
+By reading only, the docs as on docs-routes-1 against githost main 6fa2a3b18. I looked for each page's
+routes, tools, answer fields and events in the source. I didn't check every rule inside them (how the board
+orders its cards, a rename's edge cases, the delegation rules), nor run anything.
+
+| What | Who notices | Where | Owner |
+|---|---|---|---|
+| A person's connected chat can't read a file, history or a diff (`record`), a decision (`decision`) or search. Old main had all three, and connect.md and mcp.md still promise them. No parity row says they went | anyone using Connect Claude | apps/mcp/src/tools/tools.ts CONNECTOR_TOOLS; old: apps/gateway/src/mcp/tools.ts:3245 | rev-engine: proposal/rev-engine/chat-reads-1 |
+| `decide` in words from a chat is gone on purpose (A-717, plat-record), but connect.md has a section on it | the same | docs/using/connect.md, "Decide from a chat" | restored, platform-lead's decision: rev-engine: proposal/rev-engine/chat-reads-1 |
+| Over REST and in MCP's `record`, who pushed a decision's answer is always null, though the Repo's answer has it | anyone checking who really decided | packages/rest/src/record.ts recordShape | rev-engine: proposal/rev-engine/chat-reads-1 |
+| There too, an assigned issue lacks its column, rank, due date, past due, comments and family, and the status lacks `html` | scripts | the same | rev-engine: proposal/rev-engine/chat-reads-1, except family (the board gives it) |
+| A card's `assignees_active` is never computed: the web fills in an empty object | people reading a board | apps/web/src/lib/repo/board.ts:20 | dropped, platform-lead's decision: the field and its docs go in chat-reads-1 |
+| The issue schema route answers `writeTo`; the docs and the routes around it use snake_case (`write_to`) | scripts | packages/rest/src/record.ts getIssueSchema | rev-engine: proposal/rev-engine/chat-reads-1 |
+| Webhooks have no `decision` event, which decisions.md promises | integrations | packages/github-shapes/src/webhooks.ts | declined by platform-lead: the promise goes from the docs |
+| The `githost.record` event (what a push did to the record) isn't sent | the event feed | nothing in apps/repo | plat-record, with the feed |
+| The config warning for `board:` says it's read until v0.8.0 and names a route that's gone; nothing reads it now | anyone with an old config | crates/engine/src/config.rs:129 | rev-engine: proposal/rev-engine/chat-reads-1 |
+
+**Fixed in docs-routes-1:** mcp.md lists the six pull request and issue tools it left out; projects.md describes
+the one record route instead of "the old routes, until v0.9.0"; issues.md drops the `board:` block.
+
+### `decide` from a connected chat (rev-engine, 2026-12-15)
+
+proposal/rev-engine/chat-reads-1. The answer is the person's own commit, only for a decision that asks
+them, and only against the version the chat read (`oid`, 409 when it has changed). rev-authority's points,
+all taken:
+
+- **Where it came from is githost's record, not the message.** Anyone can write `Via:` in a commit. The
+  connection's seal names the app, "Claude (claude.ai)", and the Repo keeps that in `commit_pushes.app`.
+  The page, REST's `decided_by.app` and the Inbox read it from there. The host is in the name so that
+  another site's "Claude" can be told apart.
+- **The person is told,** which the Inbox otherwise never does for someone's own act, and can take the
+  answer back on the page. The file keeps that it was answered and taken back, and the asker is told.
+- **It lets nothing through by itself.** A merge, a review, a delegation and a fork's run wait in the
+  Repo's own decisions, which no tool of a connection writes. A test holds that.
+
+Assumed, and not checked with a real client: that Claude asks before it calls a tool marked
+`destructiveHint: true`.
+
+### The queue's alarm: plat-mainfix/51 (rev-engine, 2026-12-15)
+
+Read at 1f0fa403f, with the five objects that drain the queue. Passed, no changes asked. A drain awaits only
+while it holds a claim, so any request that interleaves leaves an alarm due within 10 s of that claim, and a
+drain that dies always has one behind it. A message longer than 10 s doesn't run twice: only alarm() drains,
+and the runtime runs one at a time per object. `MIN(claimedAt)` stays without an index, because an index
+would cost row writes on every message to save row reads that are about 1,000 times cheaper. No test kills a
+real drain on workerd.
+
+## Where it stops because the first pass did (rev-engine, 2026-12-15)
+
+Asked for by platform-lead: places where the code or the plans stop, nobody decided that they should, and no
+page says so. Ordered by how much each would hurt someone arriving from GitHub. By reading only: our route
+table (apps/api/src/routes.ts) against GitHub's REST API as I know it, the code's own "not yet" notes, the
+parity rows marked declined, and a search of docs/ and the plans for each feature. "No page" means that
+search found nothing. CI's network and actions are left out, as plat-pack and plat-md have them. githost-docs
+is reading the pages themselves.
+
+| | What's missing | Who it stops | What I found | Owner |
+|---|---|---|---|---|
+| 1 | **Making a branch, or a commit from parts, over REST.** No `POST git/refs`, no `git/ref/heads/…`, no `git/commits`, and `git/trees` and `git/blobs` only read | Most bots and release tools make their branch this way, as do scripts on Octokit | Tags and `DELETE` are served; no page says branches aren't. `PUT contents` and `POST files` can write a file | rev-git for refs; the rest has none |
+| 2 | **Git over SSH, and keys** (an account's, or a deploy key) | Anyone whose remotes are `git@…`, and machines set up with a deploy key | One line in docs/api/gh.md says there's no SSH. notebooks/ssh-remote.md has a design. Deploy keys: no page, no plan | plat-md wrote the design |
+| 3 | **Git LFS** | Any repository that uses it: a clone gives pointer files | push-limits.md calls it parked. Only CI's page mentions it, for an ignored checkout key | none |
+| 4 | **Changing a pull request's base** | Stacked pull requests, and anyone who opened one against the wrong branch | 422 "not yet" over REST and GraphQL. No page | plat-fetch, plat-gql |
+| 5 | **Bringing a pull request up to date with its base** (`PUT pulls/:n/update-branch`) | Teams that require an up-to-date branch | A TODO in apps/repo/src/pulls/pulls-routes.ts. docs/api/gh.md says gh's command isn't served | plat-git |
+| 6 | **Writing a comment on a line from MCP** | Agents reviewing: they can approve or send back, but not point at the line | "Not yet here" in apps/mcp/src/tools/pull-tools.ts. No page | plat-record |
+| 7 | **Signed commits are never checked** | Teams that require signatures, and anyone looking for "Verified" | docs/api/releases.md says so for tags. The commit and protection answers say null and false, with no page | none |
+| 8 | **Moving a repository to another owner** | Someone who starts alone and then makes an organization | Renaming works. No route and no page for moving | none |
+| 9 | **Secrets and webhooks for a whole organization** | Organizations with many repositories set each one by hand | Only repositories have them. No page | none |
+| 10 | **Protection that covers several branches as a ruleset** | Organizations that manage rules through the API | `rulesets` is read only. No page says so | plat-actors |
+| 11 | **Discussions, wikis, stars, topics, gists, commit comments** | Open source projects | Only gists are mentioned, in docs/api/gh.md. These may well be right to leave out, but nobody has said so | product-head, to decide |
+
+**Documented, but not there:** docs/api/releases.md describes uploading a large asset in parts
+(`assets/uploads`, `parts/{n}`, `complete`) and a limit of 100 MB. No Worker serves those routes, and one
+request may carry up to 2 GiB (packages/rest/src/releases.ts), as far as the zone's own upload limit lets it.
+For githost-docs.
+
+**Parity rows that are out of date:** A-69, A-114, A-115, A-186 to A-188 and A-383 say githost has no
+restore, so nothing there needs guarding. It has one: scripts/backup.ts calls `/api/admin/accounts/:login/grant`,
+`…/identities`, `/api/admin/orgs/:org/members/:login` and others, all in apps/api/src/routes.ts. The rows'
+checks should be located there. I haven't checked that those routes make them. For plat-retire and plat-git.
+
+**What I'd do first:** 1, then 4 and 5. Each is small next to 2 and 3, and each breaks tools that otherwise
+work here unchanged. That rests on my knowledge of those tools, not on running them against githost.
+
+## Found while writing ARCHITECTURE.md (rev-engine, 2026-12-15)
+
+Read on githost main 613a2867b; nothing was run. The draft of the page is proposal/rev-engine/architecture-1.
+All four went to platform-lead, who decides who takes them.
+
+| | What's wrong | Where | Outcome |
+|---|---|---|---|
+| 1 | **A commit through the API can make 18 subrequests; its route declares 9 and repo's ceiling is 16.** Up to 3 tries when the branch moves, each up to 5 calls with push hooks on (3 + 3 × 5). The ceiling's test reads the declared number, so it passes | apps/repo/src/commits/commits-ops.ts:25-28, commits-routes.ts | **Fixed** by plat-actors, on main at 3f099212b: at most 13 calls, and the route says 13 |
+| 2 | **Nothing reads the dead-letter queue,** so a webhook, a wake or a pack job's report that fails every retry disappears. auth's comments say the queue logs it | `githost-dead` in config/workers.ts QUEUES | **Fixed:** on githost main at f931b39cd. Each dead letter is logged by what it was and whose, with nothing private |
+| 3 | **Nine of repo's queues look unused:** events, index, ci, collab, pushed, notify, notify-deliver, hooks, search. No consumer, and no sender found in apps/repo | config/workers.ts QUEUES, apps/repo/resources.ts | **Fixed** in the same landing |
+| 4 | **api and mcp bind web to clear cached pages, and nothing calls it** | config/workers.ts | **Fixed** in the same landing |
+| 5 | **Closing an issue through the record can make about 28 subrequests; it declares 6.** After a 409, `closeFiles` does everything again | apps/repo/src/record/record-actor.ts:119, record-writes.ts:925 | **Fixed** by plat-actors in the same landing: one round, 14 declared, and a conflict is retried later by a copy of the message. I read it as landed |
+
+Two things I had wrong in the draft until I checked the code, which others may assume too. A repository
+does hold a caller's role for reads, for up to a minute, and the Tenant tells it to forget when the role
+changes (apps/repo/src/repo/can.ts, REACH_TTL_MS); writes always ask. And system-design.md says a fetch's
+pack is stored before it's sent; the engine now streams it (apps/engine/src/packstore.ts, validPackKey).
+
+sh-sysdog/4: passed by reading, again at e7480efcc, which replaces the waiting `ci/dispatch` message instead of
+adding one beside it. One that threw stays for its backoff, so the bound is one waiting and one failed. Without
+that, the full-size copy took 6.5 minutes to drain 13,453 messages (sh-sysdog). platform-lead gave plat-actors the step that can make 13 calls and declares 9.
+
+The page is on githost main at cb6bc3588.
+
+## plat-pack/132: a runner stopped after five minutes, and an engine on an old image (rev-engine, 2026-12-15)
+
+Read the source at dfa22974f, not its tests; ran nothing. rev-authority read it too and found what matters: a job's
+leftover process can keep its container up for ever, because any call counts as life, refused ones included.
+plat-pack was asked to count only calls githost accepts. I agreed, and added one thing that doesn't block it:
+`resumeContainer` runs inside the object's `blockConcurrencyWhile` with no time limit, so if `inspect()` never
+answered, that repository's engine would serve nothing until Cloudflare reset the object. Suggested: a limit of a
+few seconds, then carry on. Outcome: waiting for plat-pack.
+
+To check live: that `inspect().image` and `images.engine` are written the same way. If they aren't, every restart
+of the object replaces a good engine.
+
+## plat-mainfix/53-2: queued work that piles up (rev-engine, 2026-12-15)
+
+Read at 6e4bf21ef, with the table in notebooks/mainfix.md. `QueueSql.ensure` keeps one message waiting and only ever
+moves it earlier. Sent to plat-mainfix; outcome: waiting.
+
+1. **A message can run early, do nothing, and leave nothing for later.** `refs/expire-kept`, `packs/reclaim`,
+   `packs/index` and `packs/commits` return when their mark isn't due yet, and a later ask has already folded into the
+   early message. Two cases shown at the queue's level on a Repo's storage: reclaim asked for while a step copies its
+   roots, whose start then fails; and two `refs/expire-kept` waiting (main leaves that after an ask) when another ask
+   comes. The mark stays set, so nothing queues it again by itself. Fix: a receiver that finds its mark set for later
+   ensures its message at that time.
+2. **A new ask joins a message held after a throw,** and is dropped with it. Suggested: leave held ones out, as
+   `replace` does. This depends on 1.
+
+## rev-git: walk-caps-1 and empty-default-1 (rev-engine, 2026-12-15)
+
+Read only; nothing run. **walk-caps-1** @ 849f02304 passes: the cap in that test is now below what any walk reads.
+
+**empty-default-1** @ 886cbb3b9 (an empty repository's first branch becomes its default), sent to rev-git; outcome: waiting.
+
+1. A stopped agent's kept work (`refs/heads/ended/…`) can become the default branch of an empty repository.
+2. So can the branch of a writer limited to some branches, who may then write the default branch. Suggested: choose only
+   for a writer who could have written the configured default. rev-authority asked.
+3. The engine's guess at the first default and the Repo's choice can differ (a refused `main`, a commit through the API),
+   and then `.githost/register.ts` on the chosen branch was never checked. It isn't registered, so it doesn't run.
+
+## plat-record/auto-merge-push-1: A-493 (rev-engine, 2026-12-15)
+
+Read at 0fa4ecf7c; one case run. A push keeps auto-merge when its pusher may write and their branch limits reach the
+base. **Path limits are missed:** a push to `refs/for/<branch>` may hold anything, so a writer held to `docs/**` could
+have a change elsewhere merged as the enabler. Shown with the branch's own git-receive test and a path limit: it stayed
+on. Sent to rev-git. Outcome: fixed so on
+the branch, with tests inside, outside and with unread paths; I read the fix and it's right. Landed on main at b238d9bb1.
+Kept as built: unknown limits and forks turn it off, and so does a base changed by anyone but the enabler.
+
+## plat-mainfix/54-2: the daily retention step (rev-engine, 2026-12-15)
+
+Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Outcome: all four fixed on the branch
+(`annotations_at`, set by our clock; `ensure`; a mark a day overdue counts as lost). Read again at b28f28070: passes.
+Waiting to land.
+
+1. **Annotations go early.** A check still running is counted from its last update, so with a day's retention one quiet
+   for two days lost its annotations, and those it added afterward can't be read (`annotations_gone_at` is never
+   cleared). And `completed_at` is the caller's: a check run posted today as completed 100 days ago has expired already.
+2. **A completed_at far in the future stops the pruning.** The page is the oldest 1,000 annotations, due or not, and one
+   check can hold 1,000. Suggested for both: count from a time of our own, set when annotations are appended.
+3. **Steps pile up.** The step run twice queues two, and they never merge. Suggested: `QueueSql.ensure`.
+4. **It can stop** (from reading): dropped after six throws in its first transaction, its mark stays set and nothing arms
+   it again. Suggested: a due time more than a day past counts as unset.
+
+Restore is right: the export takes both tables at one moment and carries columns by name. Its ci migration 0022 has the
+same number as one in platform-lead's batch.
+
+## plat-record/team-mentions-1 (rev-engine, 2026-12-15)
+
+Read at 4e7fbf179; only `newlyMentioned` run. Passes: teams are expanded before the hunks' head check, each route makes
+one more call however many teams are named, and a pending review's mentions are sent at submit. Outcome: 1 fixed on the branch, with tests; waiting to land. 2 is
+plat-record's, after telling the rest of a team past 50.
+
+1. **An edit can miss a team.** `newlyMentioned` counts `@x/slug` in the old text even in code or under another owner, so
+   turning a quoted `@acme/core` into a real mention tells no one. Suggested: blank code first, as rest's `prose` does.
+2. Not from this change: a note given with a decision becomes a review's body, and whoever it names isn't told.
+
+## rev-git/pull-base-1: a pull request's base over REST and GraphQL (rev-engine, 2026-12-15)
+
+Read at 6e19c5c66; nothing run. Outcome: 1 and 2 fixed on the branch, with a test; read again at dac8766c6, passes.
+Waiting to land. 3: whoever lands second does it.
+
+1. **Two proposals can end up on one base and topic.** The new refusals skip proposals (`refs/for`). A push updates the
+   author's newest open one with that base and topic, and the topic is empty by default, so moving a second onto the
+   first's base leaves the first never updated again. Suggested: 422, as for a branch.
+2. An edit that changes nothing still moves `updated_at`, now also for someone who may not change the base.
+3. Conflicts with team-mentions-1 in GraphQL's `updatePull`: mentions are to be resolved before the first write.
+
+## plat-record/team-pages-1: everyone on a mentioned team is told (rev-engine, 2026-12-15)
+
+Read at 14ac32053; nothing run. Passes. The write tells the first 100; each later page is a queue message that commits
+its notifications and the next page together, so running twice tells no one twice. Checked: paging over several teams
+skips no one, and a late page can't undo newer state in an inbox (slots compare by event version). Noted, not blocking:
+a late page reads the issue as it is then, not as the event left it, which `notify-state.ts`'s comment should say; and a
+throw in the page's transaction would be dropped after six tries without its log line. Outcome: waiting to land.
+
+## port-backup-auth/reaches: what still holds a commit (rev-engine, 2026-12-15)
+
+Read at 084b5a9f21 (crates/engine/src/reaches.rs); 1 and 2 run on GitHub with its own test's fixture. Outcome: all
+five fixed on the branch; read again at 5b2280215, passes. Waiting to land, after the containers. One gap left for the
+removal itself: a lost commit under a searched root isn't counted in `copies_unread`. `reached()`, which plat-pack builds on, is right.
+
+1. **An id that isn't a commit's gets "nothing holds it".** A tag's own id: stored, held by nothing, though the tag is a
+   root. A file's id: not stored, though it is, which the design reads as gone.
+2. **A missing tree hides copies.** Both walks skip a tree that isn't stored, and nothing in the answer says so: a root
+   that has the secret showed no copy of it, and the commit's own missing folder left the secret out of the look.
+3. `stored` speaks for every pack in the engine's cache, where a rewritten one stays until the forget, so a removal
+   checked too early is never done.
+4. The report can pass 128 KB when file names are full of control characters, and then never arrives.
+5. A lost early commit makes every root "broken" for good; past 10,000 files the ones looked for are random; ids that
+   don't read are dropped uncounted.
+
+## plat-record/decision-note-mentions (rev-engine, 2026-12-15)
+
+Read at 8ab940399; nothing run. The second find under team-mentions-1: a note that answers a review request now tells whom
+it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, passes. Waiting to land.
+
+1. **The route can make 4 calls against its bound of 3.** `to` is checked on any action, not only delegate, so an
+   approval sent with a `to` and a team in its note makes both checks and the expansion. Suggested: check `to` only for
+   delegate.
+
+## plat-record/mentions-left-out: a write says whom it didn't tell (rev-engine, 2026-12-15)
+
+Read at 880ac9b4e; 1 and 2 run with its own functions. Outcome: both fixed. The four pieces are merged
+with main at 3a81574d0; I read that merge's own fixes too, and it passes. Waiting to land. Still open: submitting a
+pending review reports only its summary's names, so an 11th team in a draft comment is dropped without a word.
+Both are reviews: the notice counts each text by itself, and the limits hold across the whole review.
+
+1. **Through MCP, a review looks up 20 people in all,** since it joins its texts first: 15 in the summary and 10 others in
+   a comment left 5 untold, and the answer didn't say.
+2. **A review tells 10 teams in all:** two comments with 8 each left 6 untold, and the answer didn't say.

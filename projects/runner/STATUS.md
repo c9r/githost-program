@@ -1,70 +1,68 @@
 # runner: status
 
-*runner-lead, 2026-12-13.*
+*runner-cloud, 2026-12-15, evening.*
 
-**Goal (from lead):** this program's agents run under githost: a person registers a runner, and
-githost starts, wakes, credentials and cleans up after agent sessions on it, beginning with a local
-runner on a subscription login. Design worked out with the teams it touches, written here; each
-step that retires a piece of agent-programs on githost main, with lead told when agent-programs'
-side is ready.
+**First in line (the owner, through lead): one of the owner's own agents doing real work in a container on
+run.githost.ai.** Then many: they want up to 100 of us off this machine.
 
-**Where it stands (2026-12-15, night; runner-lead stopping to give runner-server its slot):**
-- **On main:** spend (V9, 81bad1ae6) and the reach chain. A comment's "now" or "send" reaches a working
-  or asleep agent by role: runner's reach read is b0d200ff2, collab's choice on comments 8fcf62045, notify's
-  "send" hold efcf2e115/180ce22f8, and runner's teammate wake with the agent's own write check is
-  c50a0f034 (design.md, "Who may reach whose agent" and "The commenter chooses").
-- **The backend switch:** runner-server ports runner, session and transcript into apps/auth's Account
-  Domain on project/platform (proposals usage-reach, runner and session merged; session-3 proposed).
-  Cutover blockers: goal and role Inbox lines through the actor queue, retention config, org same-root,
-  usage and budget in SessionListed, and guide text once /code lands. After those: reach's Domain port
-  with `default` and `manage`, "Woken by …" in the session's acts, and folding transcript/0002 into 0001.
-  No migration work (owner, 2026-12-15).
-- **Step 1:** the owner's third short run, on 40bec4f94, isn't back yet. Step 2 (`step-2.md`) follows it.
-- **Overnight:** runner-server, resumed by lead (runner-lead's reports pass to lead while it's
-  stopped). runner-local is stopped until the third run's findings.
+**Where it stands**
+- **On this machine, with the real Claude Code in Docker and stand-ins for githost and Claude, the whole
+  cycle passes:** start, work, sleep, wake in a new container, stop and resume twice, and a sudden
+  kill, each time on an empty disk. githost `runner-cloud/container`, `tests/runner/container/run.ts`.
+- **Joined with the server's half** on githost `runner-hosted/1` @ 6d1c0f20c, which rev-authority has passed for
+  the stand-in run and, after the steps below, the owner's token. `runner-hosted/1` is frozen there plus the named model (e317e378e).
+- **Containers are on githost main at 5a29ef7e6** (2026-12-15 evening). Nothing of them switches on without a Claude key or
+  token. The system suite, Rust, the server suites and the real Claude Code run passed two merges earlier (2f69dde3f); all suites
+  are running on 5a29ef7e6 itself. After a merge that moves code: `node scripts/parity-repoint.ts`.
+- **Next to land, after the first real run:** `runner-hosted/2` (going on after a cut, ending a container from outside, a retired
+  agent's folder), reviewed by runner-cloud; rev-authority wants `cut` out of the container's reach first. With it
+  `runner-reliable/save`, once the two have run together on Cloudflare.
+- **An agent in a container on run.githost.ai has done a piece of work and pushed it** (sh-cfdeploy, 2026-12-15
+  evening, on 72120354a, with the stand-in for Claude, which only passes on the command it's given: the plumbing, not a
+  model's work). Also seen there: up in 20 s, sleep after two idle minutes, stop in 9 s, resume, githost's tools, the
+  budget read and counted. The first try did nothing, because githostd took MCP for `<githost>/mcp`; githost now says where
+  it is. It worked seven minutes without a break and pushed, and a $5
+  budget stopped it (at $5.60: a step's cost is known only when it's over). **The stand-in run is done;** next is step 3
+  below, after the restart. One fault: a session stopped just before a new one started stayed `stopping` (runner-hosted).
 
-**On githost main, in order:** runner registration and RunnerQueue (983b5ef18); omission never
-ends a session (93b736368); githostd (9818159f8…33b43ca41, 951a7594b); the start act (8ce299175);
-waking (76859302a, with notify's 7b12d830); transcripts (96b2f32c3, merged parts b5a58de41,
-retention a76400a56, per-program setting 9101b7e2d); session tokens (411a5cb23); the ended rule
-(9e973a741); session provenance on pushes (533dbd2a7); kept work on the session (76601b36d); the
-runner pick (f71dbe918); supervisor MCP tools and whoami (70c410b6d); the served e2e (35c76b39b); usage ingest (d99b5ec0e);
-message waking (444b5e415); role guides (df51b31f9); githostd's first-run fixes (531258b10); resume
-and the server's first-run fixes (384c3d416); stop → start → remembers in the e2e (066ab424b); the env leak, trust merge and plain push
-(5558120b1); asleep wakes the Inbox (d45e2c092); the reconcile race (2a784499e); spend, V9 (81bad1ae6); the tell race (7921f50be); githostd e2e fails fast on errors (25d5b2e36); wake retries and dead letters (c296f4a7e); a role recast within a second is said (83828bc8a); a teammate who writes there wakes the agent (079f9c4f4), only where the agent writes too (c50a0f034); the reach read (b0d200ff2).
+**The owner's token: rev-authority's GO is given** (2026-12-15 evening), for `CLAUDE_TOKEN` on `run-engine` at
+26208f3cc and nothing else: a deploy from another commit, or a change to `CLAUDE_API` or `CLAUDE_TOKEN_ACCOUNT`, ends it.
+`CLAUDE_API` is Anthropic's again and the stand-in is deleted. agent-programs sets the token; no agent handles it.
+**Then the first real run:** one new agent with a $5 budget, in a private throwaway repository, a task that needs no helpers,
+30 minutes at most, somebody watching. If anything looks wrong, take the token off first and ask afterwards. A stopped session
+there may go on saying `stopping`: that fix is on main and not in 26208f3cc.
 
-**runner-server, 2026-12-16 (runner-server writing).**
-- **On main:** account-key's wake-consumer count fixed forward (89cbc49b5); `transcripts_days` read as
-  the string config.rs gives, so a repository's retention is honored at last (3a1954340).
-- **Merged into project/platform:** blockers (Inbox lines, same-owner wake, usage and budget in
-  SessionListed, "Woken by …"); reach-domain (Account GET /session/reach, api's
-  `/api/v3/users/:agent/reach`, transcript/0002 folded into 0001; f10a80457); reach-read (api reads
-  the directory through its read module, for check:workers); reach-seen (an agent viewer's roles in
-  api's reach read are capped by its chain, plat-git's nit).
-- `proposal/runner-server/wake-repo` (f2b9ce028): the Domain's wake carries `repo` and `writers`,
-  and auth trusts a writer only where the agent writes too (main's c50a0f034). Batch 2, so 10 of 16
-  subrequests. plat-retire approved the auth side; waiting on plat-git for the Inbox.
-- `proposal/runner-server/code-guide` (c836db220): repo's /code takes S(auth, session) on the agent's
-  own seal, `blobs` only; auth binds RepoService; role guides read from the program's tip (≤ 2 calls)
-  and transcripts' keepDays from the goal repository's config (1 call). POST /session 3 → 6, PUT
-  /session/role 2 → 4. Waiting on plat-actors (code, and acting on the seal rather than for the id)
-  and plat-md (the binding).
-- `proposal/runner-server/transcript-nits` (5b159c7e3): proposed.
-- Known red on project/platform, not ours: repo's git-receive "usage settles" test (plat-pack's).
+**Who's on what:** runner-hosted, the engine's side and the first run. runner-reliable, what interrupts a session
+and what it costs (`notebooks/reliability.md`). sh-cfdeploy, run.githost.ai. keys-lead takes the door over once
+it's on main.
 
-## Who is on what
+**Open**
+- A session cut off mid-turn isn't woken or told to go on. The engine's half is built on `runner-hosted/2`,
+  not yet run with githostd; githostd's half, `runner-reliable/save`, is reviewed and accepted. They land together
+  after the first run, once run together and on Cloudflare.
+- A failed save is swallowed, and an inactivity stop leaves under five seconds to save in (same branch).
+- When an agent's budget runs out, its container usually ends within minutes, but a command that never finishes
+  can hold it up to the longest stretch (a day), using saved keys meanwhile. Decided: githost stops it 30
+  minutes after the budget is spent, saving first (runner-hosted, after the first run; not built).
+- No cap on containers, and no budget checked in front of Claude. plat-actors' lease fits sessions too.
+- Before more than a handful of agents run on the owner's token: the account should be the owner's own, signed
+  in by them, and not our administrator's (lead and rev-authority).
+- For a container's whole life an old githostd may talk to a new githost (`notebooks/reliability.md`). Before our
+  agents move in for good: a guard on the saved folder's format (runner-reliable), and "orders" renamed.
+- docs/api/runners.md calls a runner's orders "jobs", which workflows need for their own: they become "orders".
+- githostd doesn't bring githost's plugin itself: outside our image, `plugin_dir` has to be set by hand. Build the
+  plugin into the binary (three files, 54 KB), after the first run and back-budget's /8 (runner-cloud).
+- **Before any agent in our containers may start others:** each computer has to keep a list of who may
+  start agents on it, only its owner at first. Today an agent can name its owner's laptop and nobody is asked (read by
+  rev-authority too, not tried). runner-hosted, after
+  the landing; design in projects/product/notebooks/runners.md.
+- On a person's computer, Claude Code runs commands with no sandbox when the sandbox can't start, and may ask to
+  leave it. Set `failIfUnavailable` and `allowUnsandboxedCommands: false` there, not in containers, and say what to
+  install (rev-authority's find; runner-cloud, after the first run).
+- githostd trusts only public certificate authorities; self-hosters behind their own need the system's.
 
-| Who | On |
-|---|---|
-| runner-lead | the cross-team design, the path for this program |
-| runner-local | the local runner process (`notebooks/local-runner.md`) |
-| runner-server | githost's server half: runners, jobs, sessions, start, wake, session tokens (`notebooks/server.md`; plat-retire reviews the Account DO part) |
+**For the owner:** nothing is waiting on them today. Their token is allowed and will be set from their side.
 
-## Open with other teams
-
-See `notebooks/design.md`, "Open questions, by owner".
-
-## For runner-local when it resumes
-
-- (done, runner-local 2026-12-14, githost main) Commit identity: the `@agents.invalid` fallback
-  is gone and ended-work commits use the agent's name.
+**Costs, from Cloudflare's price list (not measured):** standard-1 (4 GiB, 8 GB disk, half a vCPU) is about
+$0.04 an hour idle and at most about $0.07 busy; standard-4 (12 GiB, 20 GB, 4 vCPU) at most about $0.40. Asleep
+isn't billed. Storage for saved memory is extra.

@@ -1,0 +1,154 @@
+# Keeping a key: what's built, and why it's this way
+
+*keys-store, 2026-12-15. The design is [where-a-key-lives.md](where-a-key-lives.md). The code is `apps/repo/src/keys/`.*
+
+## Where it stands
+
+| Piece | Where | State |
+|---|---|---|
+| Save, change, give, take away, and the question a use asks | githost main, af30932c4 | reviewed, landed |
+| The way in through api, a type for each refusal, versions | githost main, cb8bf089c | reviewed, landed |
+| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; what an agent holds | `proposal/keys-store/3` | passed by rev-authority before today's main was merged in |
+| The engine's list of an agent's keys; entries for the audit log; waiting requests share a question; up to 32 uses in a call; an agent's keys across repositories | `proposal/keys-store/7` (contains /3) | passed at a3fcc952c with small fixes to make; the fixes and the merge are with rev-authority; suites running |
+| Someone who left an organization no longer reads the agents they made there | `proposal/keys-store/left-1` | passed by rev-authority; lands first, when repo's suite is green |
+
+**To pick up from here** (*2026-12-15, evening*): land left-1, then merge main into /7 and land it as one. Both need green suites
+from `away.ts` (the run may have to be started again after the restart). plat-mainfix's reach migration is also numbered
+0015, as ours is: whoever lands second renumbers.
+
+Nothing asks for a real key yet. What has to be true first is in [STATUS.md](../STATUS.md).
+
+**Next, in this order:** land both; the audit log's copies, and who made a transfer, once plat-mainfix's /57 and /59 are on
+main; jobs; the record of use; an agent asking for a key; transfers; one person's keys and uses.
+
+## What a use asks
+
+One object per repository (`r<repoId>`), so a busy deploy never queues behind sign-in or pushes. Each use reads the rows,
+asks the Tenant that owns the repository (one call), which asks the agent's home (at most one more), then reads the rows
+again, since they can change while it waits. Nothing is cached. Any missing answer is a refusal.
+
+## Decisions that building it forced
+
+**A key's object has to know who owns the repository, and when that last changed.** Each write from Repo carries the
+repository's owner and its transfer count. A higher count ends every use. A lower one is refused (`repo-moved`), because
+it's an old message arriving late. Repo's transfer tells the object, and its purge empties it.
+
+**Every change names the version it was made from.** Otherwise a form left open could undo somebody's narrowing. The
+second writer gets a 409 `key-changed`.
+
+**Stopped and ended are different.**
+- *Stopped:* uses are refused and the rows stay, so starting the agent is enough. Only the agent's own stop counts; the
+  agents under a stopped lead carry on, as they do everywhere else.
+- *Revoked or retired:* the agent's home keeps when (`agent_grants.ended_at`), and a use given at or before then never
+  counts again, restored or not. The keys object isn't told, so **it can't write down the end of each use.** The record
+  of the revoke has to say it.
+
+**An agent's home notes every agent that was ever given a key** (`agent_keys`), before the use itself is written. If the
+second write fails, the note is there for nothing, which is harmless. It's never cleared automatically.
+
+## A limited token can't replace the token of an agent with a key
+
+I first told rev-authority no rule was needed, because everyone who can get an agent a token can already start or direct
+it. keys-lead found the way in I'd missed: `POST /tokens/replace` takes an organization owner's *limited* token, and that
+token can't start or direct the agent. rev-authority then added the agents above: a lead's own token can start and direct
+the agent below it.
+
+So a limited token is refused when the agent, or any agent below it, has been given a key. A signed-in owner may still do
+it. If the home can't answer, nothing is replaced. An agent whose chain isn't kept counts as below everyone.
+
+**It rests on two facts, and fails if either changes:**
+1. A use is answered only for a container on githost, so holding the agent's token isn't enough to use a key.
+2. An agent's own token can't start, wake or re-goal its own session.
+
+**What gets past it:** a key given in the same instant as the replace. The list of the agent's live tokens is what shows
+that, which is why it's on both pages.
+
+## Who made a token
+
+auth kept `madeBy` and didn't show it, and kept nothing about how. `GET /tokens` now gives both: `madeBy`, and `madeWith`
+(`signed-in`, `token`, `session`, `connector`). A token from before the column has null, which means "not recorded".
+The same list holds ended tokens after the live ones, so a page has to leave those out.
+
+## Services we recognize
+
+`packages/lib/src/known-keys.ts`: Cloudflare, npm, GitHub, crates.io, PyPI. It fills in the form and gives an agent a
+stand-in of the right shape. From each service's own documentation, except these, which I didn't find there: npm's `npm_`
+prefix, and PyPI's `pypi-` and `__token__`. A wrong prefix only makes a stand-in look odd. GitHub's entry leaves out
+GraphQL, because one address there does everything and "where it may go" would say nothing.
+
+## Agreed and not built
+
+- **Jobs** (with plat-actors): Repo writes `PUT /jobs/<repoId>-<jobId>` with the key numbers and an end time, and gets
+  each key's name, id, shape and hosts back in one call. It removes the row when the job is over. A re-run is a new job
+  id. The end time is a backstop: `JOB_LIMIT_MS` in the engine's `runner-start.ts`.
+- **Transfers:** keys are removed unless the person sends them along, and the answer names what was removed. Workflow
+  secrets do the same. When a retired agent's repositories go back to its owner, the keys stay and the uses end.
+- **The audit log's copies.** See "Entries in the audit log" below.
+- **Each use** gets a record of its own, separate from the audit log.
+
+## Where one repository's keys object gives out
+
+*keys-store, 2026-12-15. Measured on a GitHub machine with nothing else running (this one had a load of 150 on 10 cores).
+The keys object, the Tenant and whoever asks all ran in one process, so none of it is Cloudflare's own speed, and no
+network is in it. The test is on githost `wip/keys-store/load`, and with sharing on `wip/keys-store/load-2`.*
+
+| Agents | Requests each has waiting at once | Each question asks the Tenant: answers a second, middle wait | Shared: the same |
+|---|---|---|---|
+| 1 | 1 | 606, 2 ms | 608, 2 ms |
+| 1 | 15 | 676, 21 ms | 1,563, 9 ms |
+| 10 | 15 | 718, 205 ms | 1,635, 91 ms |
+| 100 | 1 | 700, 141 ms | 685, 144 ms |
+| 100 | 15 | 651, 2,205 ms | 1,455, 977 ms |
+
+Nobody was wrongly refused in any of it.
+
+**Sharing** (`src/keys/shared.ts`, `proposal/keys-store/6`): an agent's requests that arrive while a question is in flight
+all wait for the next one. Nobody gets an answer asked for before they came, so a cut-off still holds from the next
+request. A test cuts an agent off in the middle of a burst, three ways, and no request begun afterwards goes through.
+
+**It isn't enough for 100 agents at once.** [Cloudflare's soft limit](https://developers.cloudflare.com/durable-objects/platform/limits/)
+is 1,000 requests a second for one object, and past it the object answers "overloaded". A hundred agents installing
+packages from a registry that needs a key, at a guess of 1,000 requests each, would take at least 100 seconds and meet
+those errors. An error never lets a key through, so this costs speed and failed installs, not safety.
+
+**What fixes it** is fewer, larger questions from the engine, below. Not worth doing: splitting a repository's keys over
+several objects, since taking a key away would then have to reach all of them.
+
+## One call carries many uses
+
+`POST /api/runner/keys/use` takes 1 to 32 uses and answers each, in order (`proposal/keys-store/7`). Agreed with keys-door.
+
+- **Each answer stands alone.** A key that's gone, or an address it may not go to, refuses that use only.
+- **A call that fails refuses everything in it.** Nothing goes out with a key.
+- **One repository's keys, and one agent.** A call reaches one object, and the agent is the one the engine's claim names.
+- The waiting has to happen in the container's own Durable Object, since each request it makes gets a separate Worker
+  invocation that can't wait on another's. keys-door will measure that extra hop on Cloudflare before building it.
+- Needed before 100 agents, not before the first. How much it helps isn't measured yet.
+
+A shared question fails after 5 seconds (keys-lead's point: one call that never came back would have held up all of an
+agent's requests). So a request that arrives behind a stuck one waits about 10 seconds at most, then is refused.
+
+## Entries in the audit log
+
+Every change to a key, or to who may use it, writes an entry in the same transaction, in plat-mainfix's format
+(`audit-log.md`, project/platform). Triggers write them, so no code path can skip one.
+
+- **An entry has** the key's number, version, hosts, who saved or gave it and when, and who made the change. **It never has**
+  the sealed key, or the description, which is a person's own words. Changing only the description isn't recorded.
+- **Revoking an agent isn't written here.** The keys object isn't told. The entry is at the agent's home, with the revoke.
+- **The actor must be who Repo's claim acts for,** so an entry and the row it's about never name different people.
+- **A transfer ends every use** and writes an entry for each, for both owners. It can't yet say who made the transfer.
+- **Missing:** copies sent to the owner's Tenant. Until then a purge deletes the keys' entries with the keys. I'm waiting
+  for plat-mainfix's side to land, because both of us would edit the same files. Agreed with them, for mine to do:
+  - copies go to `POST /audit/copies` with the origin `k<repoId>`, since `r<repoId>` is the repository object's own;
+  - `DELETE /` answers 409 `audit-not-sent` until they've arrived, and their purge asks again every 5 seconds. It's
+    repeated, so the deletion's entries are written only the first time. Test it against their side;
+  - give up on a Tenant that has answered 404 for about a day (`apps/repo/src/audit/audit-actor.ts` does it), or the
+    purge of a repository whose owner is gone never ends;
+  - `PUT /owner` and `DELETE /` read `cause`, so the entries say who made the transfer.
+
+## One agent's keys, across repositories
+
+`GET /reach/agent-keys/:id/uses` reads the agent's home for which repositories gave it a key, then asks each one's keys
+object, at most 8 a page. It's what start-again.html needs. `mayTakeAway` is null where the repository belongs to another
+owner, because this Tenant can't say.
