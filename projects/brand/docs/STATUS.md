@@ -24,23 +24,23 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
   from the pages and engine code, not tried signed in: saving, giving an agent (from its next start), asks, workflows
   (`${{ secrets.NAME }}`, a workflow secret of the same name wins), taking away, who used it. gh sign-in was already on
   main (docs/api/gh.md, d9823b893).
+- **README** (brand-docs): "Run agents on githost" on your Anthropic API key, no longer Soon (githost.ai runs
+  f6c92b84d, which has 902ca5eb9), and a Keys line (5cbc5baac).
 - **Pictures:** five from the split system, seen by design-head (90ca7804c); docs-shots can name a page only some
   seeds have.
 
 ## Open, and what I'd do next, in order
 
-1. **README's agents lines.** brand-docs/readme-agents (githost): containers-line's "Run agents on githost" (githost.ai
-   runs f6c92b84d, which has 902ca5eb9) and a Keys line. Landing; check it's on main.
-2. **Keys:** try the Keys pages
+1. **Keys:** try the Keys pages
    on githost.ai signed in and fix what the guide got wrong.
-3. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
+2. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
    githost-docs/seed-sessions on main. Every picture is still taken on the old gateway until then.
-4. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
+3. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
    org-agents-members-1 is still open.
-5. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
+4. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
    notification routes, imports, rulesets, Stripe and usage, most of users, organizations and teams; backup.md's
    accounts half; the event feed (`GET /api/events`).
-6. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
+5. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
    plugin (back-budget); a githostd download; Workflows as the name for Actions (product-head); installing again
    (selfhost-lead); codes on refusals and a pull request's base; how people begin (product-head).
 
