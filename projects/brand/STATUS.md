@@ -4,6 +4,13 @@
 
 **The front page is being worked out again from the product.** The owner, on the live page: it doesn't cover some of githost's main features, governance and budgeting among them, and it reads as if nobody researched what githost is and does (#379057). That's fair. Several rounds today reworded a page whose content nobody had checked against the product. So the order is: know the product, know the people it's for, decide what the page has to say, then write it, with design-head designing alongside. What we know and who is doing what: front/README.md.
 
+**Picking this up after the restart of 2026-12-15 (brand-lead).** Nothing is half done, and everything is pushed. brand-lead is waiting for three things:
+1. The owner's view of the drawing. Then resume brand-page to build it, and give it a new goal first: its present one points at front/page.md and target.md, and the words are now front/content/page.md, with design's drawing in projects/design/front/front.html.
+2. The two-agent run (word-run.md on project/product). If the corrected agent doesn't tell the other one, part 3 of the page changes.
+3. githost.ai on main's 1ba0c6636 or later. Then resume brand-product to check the page's claims there, an ordinary workflow with marketplace actions among them.
+
+After the move, check part 8's link to the record: see its note in page.md. githost-docs carries on by itself (docs/STATUS.md).
+
 - **Live on githost.ai:** a small true repair (fe14cec2e). The hero is "Keep your agents on the same page."; the claim that agents run agents is gone, because they can't on githost.ai yet. The owner called the hero and the line under it excellent; the rest of the page is still to be worked out.
 - **Live on githost.ai, with the whole of fe14cec2e under it:** front.astro from 32d0a46cc. The page said "Decide once, and every agent hears it" and that a comment reaches the agent mid-task. Neither holds today, so both are gone.
 - **Also live:** the "tests pass" section is gone (8e9b3b398).

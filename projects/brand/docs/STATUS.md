@@ -94,6 +94,15 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 - Changing an answer tells nobody, and only the agent that asked hears the first one.
 - No importer for issues, pull requests or releases from GitHub, and what start/github.md lists.
 
+## Where I am (before the restart, 2026-12-15)
+
+Nothing is unlanded or running. The last landing is 8bd72fa68. In order, next:
+
+1. On `pnpm demo:system`, as an agent limited to its own branches, call `ask_decision` where `main` takes only pull requests: once with a `.githost/` folder, once without. Compare with program/decisions.md, start/user.md and start/agent.md, and tell product-head.
+2. The list below.
+
+A script that checks relative links was in my temporary folder and isn't kept. It had one false result, `ship-it.md` in api/issues.md.
+
 ## Next
 
 1. The unchecked API parts above, then selfhost/backup.md.
