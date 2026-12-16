@@ -23,8 +23,9 @@ where `path` sits today.
 - **Custom states go.** It's open or closed, with GitHub's `state_reason`.
 - **Search:** `project:<folder>` (and its subfolders), `parent:<n>`, `due:<range>`, next to `assignee:` and `label:`.
 - **Who may write:** what a numbered issue takes now (issues: write, triage). A caller limited to some paths
-  writes only issues whose `project` is inside those paths. This keeps today's rule from 5c7b1667b, and rev-auth
-  reads the piece that does it.
+  writes only issues whose `project` is inside those paths, on every write: open, edit, comment, close, move.
+  Moving an issue between projects is judged at both ends: out of a folder you can't write to is as much a write
+  as into one. This keeps today's rule from 5c7b1667b, and rev-auth reads the piece that does it.
 - **Closing from a commit:** "closes #n" in a commit on the default branch closes it, as a pull request's does.
   Piece 1 checks whether that already works.
 
@@ -61,10 +62,13 @@ once 2 has landed. Reviews go to product-head and platform.
 
 ## In flight elsewhere that touches issue files (follows these pieces)
 
-- plat-apisuites: tests/api's conversations and record parts.
-- sys-battery: proposal/sys-battery/32, the MCP board card's past_due, children.late and diverged, from the
-  record's cards.
-- plat-mainfix: /80, closing and "closes #n" for issue files.
+- plat-apisuites: tests/api's record, conversations, mcp and pushhooks parts. After each piece I name which
+  checks to rewrite against the fields and which to retire.
+- sys-battery: tests/api/settle.ts (the board's "next"). It's ported to moving cards through the API once
+  piece 2 lands.
+- sys-battery: proposal/sys-battery/32 lands as is. `diverged` goes in piece 4; `past_due` and `children` move
+  to the fields in piece 2.
+- plat-mainfix: /80 lands as is. Piece 4 takes its closing half for issue files.
 - The delegation items on #19 (decision timeline events).
 - design-head: the front page's start section and ch5's mod (the `githost.project` field above).
 - githost#16 stops. one-issue-page keeps its address by number; its file plumbing goes in 4.
