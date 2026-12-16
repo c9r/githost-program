@@ -40,6 +40,25 @@ aspect's `-sql.ts`; `reclaim.test.ts` "A root of every aspect that owns one" che
 
 Every request and step makes a fixed number of calls, whatever the repository's size.
 
+## The same secret under another SHA (platform-lead's case)
+
+A rebase or a cherry-pick leaves a second commit, no descendant of the first, with the same file. So the
+look also asks about content, and "gone" is about that too:
+
+- It takes the files the commit brought in: each blob in its diff from its parents, with its path.
+- It walks from the roots that *don't* reach the commit, and says which of those blobs they still hold,
+  by path, with one holder of each ("`config/prod.env`, also in pull request #41"). That's one walk of
+  all objects, about what a scan costs.
+- **It tells, and doesn't decide.** A history rewritten properly still has every harmless file the commit
+  brought in, so finding one isn't a failure. The person knows which file had the secret. The page asks
+  them to look for it in the list, and each holder links to removing that commit too.
+- The check after reclaim asks the same, so the removal ends with both answers: the commit is gone, and
+  which of its files are still here.
+- **What it can't see:** the secret in a file that differs by even one byte is another blob. The page says
+  so: "We looked for exact copies of these files, not for the secret itself."
+- A commit that brought in more files than a fixed most (to be set when measured) is checked up to that
+  many, and the page says how many it didn't check.
+
 ## A pull that has let go
 
 It keeps its title, conversation, reviews, and who merged it and when. `commits_removed_at` is set, it
@@ -67,7 +86,8 @@ runs, readable by administrators, and drops it when it ends.
 ## Not checked, and would change this
 
 - That marking descendants over the whole graph is cheap enough on our largest repository. The scan
-  already walks every object, so I expect this to cost less than a scan. To be measured first.
+  already walks every object, so I expect this to cost less than a scan. The look for copies is a walk of its
+  own, about a scan's cost. Both to be measured first.
 - That a route can tell a signed-in session from a token at the Repo. If not, the api front must.
 - That the base stops serving an object once its own packs are rewritten while a fork still lists the old
   one. It follows from reclaim-ops.ts's comment on forks; there's no test I know of.
