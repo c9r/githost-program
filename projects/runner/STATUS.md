@@ -10,7 +10,14 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   cycle passes:** start, work, sleep, wake in a new container, stop and resume twice, and a sudden
   kill, each time on an empty disk. githost `runner-cloud/container`, `tests/runner/container/run.ts`.
 - **Joined with the server's half** on githost `runner-hosted/1` @ 6d1c0f20c, which rev-authority has passed for
-  the stand-in run and, after the steps below, the owner's token. Not on main yet.
+  the stand-in run and, after the steps below, the owner's token. `runner-hosted/1` is frozen there plus the named model (e317e378e).
+- **Landing on main beside the first run, not after it** (runner-cloud's call: without a Claude key or token
+  nothing of it switches on, and main moves fast). runner-hosted is merging main into `runner-hosted/land`,
+  with `runner-cloud/images`, which has CI build the agent image. Any change to the key's path goes to
+  rev-authority first.
+- **Suites at e317e378e, on GitHub's machines:** repo, api, auth, git, mcp, engine, hooks, packages,
+  check:workers and the Rust workspace pass. web's unit tests fail 5, all failing on main too. `test:web`
+  and `test:system` fail; being rerun to see which tests.
 - **Nothing of ours has run as a whole on Cloudflare yet.** runner-reliable is measuring bare containers there.
 
 **Before the owner's token is set on `run-engine`** (rev-authority's order)
@@ -25,9 +32,9 @@ and what it costs (`notebooks/reliability.md`). sh-cfdeploy, run.githost.ai. key
 it's on main.
 
 **Open**
-- A session cut off mid-turn wakes and then sits there: nobody wakes it, and nothing tells it to go on
-  (runner-reliable).
-- A failed save is swallowed, and an inactivity stop leaves about five seconds to save in (runner-reliable).
+- A session cut off mid-turn isn't woken or told to go on. The engine's half is built on `runner-hosted/2`,
+  not yet run with githostd; githostd's half is runner-reliable's, on `runner-reliable/save`.
+- A failed save is swallowed, and an inactivity stop leaves under five seconds to save in (same branch).
 - No cap on containers, and no budget checked in front of Claude. plat-actors' lease fits sessions too.
 - Before more than a handful of agents run on the owner's token: the account should be the owner's own, signed
   in by them, and not our administrator's (lead and rev-authority).
