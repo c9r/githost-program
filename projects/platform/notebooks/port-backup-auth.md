@@ -8,7 +8,7 @@ All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 - Fault 2 (what a restore brings back) is decided in design/restore-brings-back.md.
 
 ## Pushed, waiting to land (land each with project/platform's land.ts, in turn, rebased on main)
-1. **agents-export** (fb140e819). Live owned agents are exported as `owner/name` rows (type "Bot") among the accounts. restoreAccounts leaves out the acceptance interface's own accounts (`acceptance`, `acceptance-agents` and theirs), and the round trip makes them through the interface. plat-d1's restore-regrant is merged in. `node tests/backup/run.ts` gives backup: ok. land.ts was in the queue when this was written. After it lands, send the SHA to platform-lead, sh-sysdog (who rebases backup-reuse on it) and plat-d1.
+1. **agents-export: landed at e9639ed60ef766ef6d6aac50f3894f5918da30a4** (was fb140e819). Live owned agents are exported as `owner/name` rows (type "Bot") among the accounts. restoreAccounts leaves out the acceptance interface's own accounts (`acceptance`, `acceptance-agents` and theirs), and the round trip makes them through the interface. plat-d1's restore-regrant is merged in. `node tests/backup/run.ts` gives backup: ok. land.ts was in the queue when this was written. After it lands, send the SHA to platform-lead, sh-sysdog (who rebases backup-reuse on it) and plat-d1.
 2. **attribution** (0c7a7e54d), for githost#10/#18:
    - a job-token push's ref log shows `github-actions[bot]` (`refWriterOf`, acting.ts);
    - a queue/auto-merge landing's ref log has the enqueuer's login;
@@ -19,31 +19,33 @@ All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
 After 2 and 3 land, tell plat-apisuites, whose #9/#10/#18 checks they satisfy.
 
-## Top priority, half-done: githost.ai's own scheduled backup (selfhost "step 2")
-githost.ai has no backup now. The rule (selfhost-lead and keys-lead): **no site-admin token in a container, at any stage.**
+## Top priority: githost.ai's own scheduled backup (selfhost "step 2")
+**Status:** scheduled-backup @ dd0fdc360 passed rev-auth and rev-eng and is landing (land.ts). keys-run/2 (`instance_export: read` tokens for an off-site run) lands right after it.
 
-The design:
-- The engine runs a backup Container daily.
-- Its calls go to `http://githost.internal`. BackupEgress intercepts them, replaces the authorization with a per-call engine seal, and forwards them to the public origin. The seal is `{kind:"service", purpose:"instance-export", anonymous:true}`, aud `["api"]`, and lasts 60 s.
-- api accepts that seal only on the routes a backup reads, acting for the first site administrator (re-checked).
-- The Container holds only the backup bucket's S3 token.
+**The design.** The rule is no site-admin token in a container, at any stage.
+- The engine's hourly cron calls BackupDomain. BackupDomain starts the backup Container when a run is due: at once when there's been none, a day after a success, 3 h after a failure or an end it didn't see. So a deploy's first backup comes within the hour.
+- The Container is standard-4 (20 GB), built from scripts/backup.Dockerfile, and runs scripts/backup-scheduled.ts. It calls http://githost.internal. BackupEgress replaces whatever credential it sends with a per-call engine seal: `{kind:"service", purpose:"instance-export", anonymous:true}`, aud api, 60 s.
+- api's `exportReader` (apps/api/src/admin/instance-export.ts) runs before any route. It accepts the seal only on `EXPORT_READS` and acts for the first site administrator, re-checked at auth on each request.
+- auth's four Account reads take S(api, instance-export). That purpose is the backup's alone (rev-auth: a plain S(api, admin) for an id is minted on any credential).
+- The Container holds only the backup bucket's S3 token (BACKUP_R2_* secrets on the engine).
 
-Branch: **scheduled-backup @ 50dc0ade7** has all three parts:
-- the api side: apps/api/src/admin/instance-export.ts `exportReader` with the `EXPORT_READS` allowlist, run in service.ts before any route; auth's four Account reads take S(api, admin) for a re-checked site administrator;
-- the engine side (BackupDomain, BackupEgress, the cron, the Container);
-- sh-sysdog's backup-upload 807a360b4 (BACKUP_SHA is 12–40 hex).
+**Tests:**
+- apps/engine/test/backup-egress.test.ts;
+- apps/api/test/instance-export.test.ts;
+- apps/auth/test/workerd/admin-reads.test.ts;
+- tests/backup/scheduled.ts: end to end, no credential; it's the gate's `backup-scheduled` suite.
 
-Tests pass: api 1104, auth 762, engine backup-egress 7. Format and lint are clean.
+**Known limits, written down:**
+- **Disk.** The whole instance is exported before any upload, so the 20 GB disk bounds the instance at about 18 GB, image included (githost.ai is about 3 GB today). The script stops as soon as free space is under 1 GiB, saying how much it had exported. The plan past that: upload each repository once it's exported and verified, then delete it locally, with index.json still last (restore-plan.md on project/selfhost).
+- **Single PUT per file** (backup-upload.ts). R2's single-part limit is about 5 GiB. Repack outputs are capped at 4 GiB, but a pushed pack or a fork's borrowed pack isn't. Past that it needs multipart. Through the Container's outbound handler a body is capped at 100 MiB, which matters only for a later binding route; today the bucket is reached directly.
+- **The 15-minute window.** A repack after an export's snapshot deletes the old packs 15 minutes later, so each repository's packs must download within that. Each repository's export time is logged. The fix is for the export snapshot to hold its packs until the export is deleted, as a building cover freezes its packs. Not done.
 
-In flight:
-- review by rev-auth (the credential boundary) and rev-eng (the engine and Container side), sent;
-- sh-sysdog's local end-to-end run (c), asked.
+**Deploy, for sh-cfdeploy once the owner's machine is back:**
+- the engine's BACKUP_R2_* secrets (agent-programs sets them: bucket githost-backups, the scoped token runner-cloud made);
+- the githost-backup Container;
+- the deploy check's warning stays until the first run verifies.
 
-Then land, then sh-cfdeploy sets the BACKUP_R2_* secrets and deploys. If those secrets point anywhere outside the owner's Cloudflare account, ask the owner first.
-
-Done when githost.ai runs it on schedule, index.json shows a verified backup, and a trial restore of it works (sh-sysdog). Then sh-cfdeploy turns the deploy gate back to refusing an instance without one.
-
-keys-run adds `instance_export: read` token acceptance in `exportReader`, on top of 50dc0ade7 (told). The design write-up for projects/selfhost/notebooks/restore-plan.md ("Backing up githost.ai regularly") is still to do. It should cover why uploads use a bucket token now (the bucket's locks) and a binding later.
+Done when githost.ai runs it on schedule, index.json shows a verified backup, and a trial restore works (sh-sysdog). Then sh-cfdeploy turns the gate back to refusing.
 
 ## Later
 - Budgets and goals in accounts.jsonl.
