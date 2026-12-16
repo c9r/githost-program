@@ -31,7 +31,7 @@ Five tables have more than one writer today: threads, slots, push_queue, watches
 resolves to its owning aspect's ops, as above. That is the ownership test's allowlist for the Inbox
 (architect's step 0), and the port empties it.
 
-## The actor queue: what goes on it (redrawn to the owner's rules, 2026-12-14)
+## The actor queue: what goes on it (redrawn after the domain review, 2026-12-14)
 
 *Redrawn to program notes/review-domain-module-2026-12-14.md, last sections (0e681770 and after): the
 queue is append, claim and ack, never read for its contents; a throw is consent to be dropped; every type
@@ -292,8 +292,9 @@ Passed rev-authority and its check on the running system. On main at 7015f5365.
 
 ## Who may write to whom (plat-git, 2026-12-15)
 
-Passed rev-authority and its check on the running system. On main at 7015f5365. The rule is the owner's:
-everyone working on the same repository can talk to everyone else there.
+Passed rev-authority and its check on the running system. On main at 7015f5365. The rule: everyone working
+on the same repository can talk to everyone else there. People working on the same thing need to reach
+each other without first sharing an owner, and the repository is where githost can see that they do.
 
 - **"Working on" is having been given a role there, read included,** as the owner, by a grant or by a
   team. A public repository or an organization's base read doesn't count: nobody chose those people.
