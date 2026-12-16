@@ -162,6 +162,11 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      fallback's gate. Asked for: a `wait_timeout` on `fill_stream`, and a write-progress deadline so an
      admitted build whose response isn't read drops its permit. Tonight's stalls on program ran on the old
      engine (cee5a0e25).
+   - **ranged-read (eng-load, d66b61bf1), passed:** on a cold cache, `blob`/`blobs`/`contents` of a file read
+     the commit, path trees and blob by range from the grant's packs, with no fill; anything else falls back
+     to the fill. Benched: 245 ms against a 0.7 s fill, and 0.53 s against 8.3 s at 13 MB/s. Notes: keep it
+     ahead of 91's `view_for` with all packs; cap gets per read (about 2,000, then fill); a blob read up to
+     100 MB has no gate admission (true already today).
    - **eng-flight/2's follow-up (9a59849d8), passed:** `fill_stream` waits under the fill's deadline; SO_SNDTIMEO is
      60 s, so a stalled reader drops its build's permit; build weight is 100 MiB + 2 KiB per object (fetches
      with haves keep the fixed 64 MiB `FETCH_WEIGHT`; an oversized build still runs alone).
