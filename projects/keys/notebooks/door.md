@@ -298,3 +298,11 @@ Still to do (mine):
 
 The probe (`projects/keys/door-probe/`) is deployed at probe-keys-door.githost.ai with an `/enc` diagnostic and an
 `/artifact` endpoint; its container is running (30-min idle timeout). Deploys/containers on Cloudflare survive the restart.
+
+## 2026-12-16: the first real key on try.githost.ai (keys-door)
+
+Ready on try: person `keys-door-tester` (id 13), private repo `keys-door-tester/keys-door-test`, and agent `keys-door-tester/door-agent` with push access (the collaborators PUT took the agent's full login `keys-door-tester/door-agent`; a bare `door-agent` gave 422). The tester also has a token of its own, made signed in, for 7 days and that repo only; it's in a 600 file in my TMPDIR and nowhere else.
+
+**The try token can't be the test key.** try refuses a key whose host is its own or under it (`requireElsewhere` in apps/repo/src/keys/keys-ops.ts: "githost doesn't send keys to itself"). That's right: a githost key for githost would let an agent's stand-in reach githost as the key's owner. So the run's real key is a test-named Cloudflare token from sh-cfdeploy (curl and wrangler, against api.cloudflare.com). git and gh through the door need a key for some other git host; I've asked keys-lead which.
+
+Still waiting on: try redeployed with CLAUDE_TOKEN_ACCOUNT=13 and main >= 759ca163c (so agents can run and the keys API is there), and the Cloudflare token.
