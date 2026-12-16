@@ -435,7 +435,6 @@ copy downloaded and verified with every repository the administrator sees.
   not needed for the first run; do it when a backup's size passes about half the disk.
 - **A request body through a Container's outbound handler is capped at 100 MiB by default.** That
   applies to the binding route (uploads through the egress), which therefore needs multipart for
-  packs. It may also apply **now**: if BackupDomain intercepts all of the Container's outbound HTTP,
-  not just githost.internal, then direct uploads to R2 of any pack over 100 MiB fail too. To check in
-  backup-domain.ts before the first run; if so, s3Target needs multipart (CreateMultipartUpload,
-  UploadPart under 100 MiB, Complete with `If-None-Match: *`).
+  packs. It doesn't apply now: checked in backup-domain.ts, BackupDomain intercepts only
+  `githost.internal` (`out.host`), and the Container reaches the bucket directly (`internet: true`),
+  so today's uploads of large packs go straight to R2.
