@@ -146,6 +146,17 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      SHA-1 before the first byte. I agreed to a background verify, and asked that repack, rewrite and cover
      not use an unverified cached pack as a source: they copy entries raw into durable packs, and a repack
      replaces its source, so a bad range there becomes lost history.
+   - **readers-1 (plat-d1, dc55baa82), engine side, can land switched off:** EngineReader, a pre-check
+     admission, and a read-only egress. Subrequests are fixed. Before ENGINE_READERS goes on:
+     - (1) a reader's disk grows with every repository it serves (never outgrown, no eviction across
+       repositories). eng-load owns LRU eviction of repository directories, after stored-fill. It skips
+       `InUse` and asks `flight::reading(repo)`.
+     - (2) plat-d1 adds an `egress()` test with readOnly on, plus the props mapping.
+     - (3) I3 lives only in the engine's View, since the egress scopes by prefix, not key. Its test is in
+       eng-flight/3.
+     ENGINE_READERS stays off until /3 and the eviction are on main.
+   - **unstarted-2 (plat-actors, e3ad45e57), passed** (CI, no engine impact). Asked whether `failJob` should
+     replace the title of a job that did start.
    - **90 (plat-mainfix, 0332a8c40), passed:** a pack is stored with its index or not at all. Receive, store_counts
      (repack, rewrite, extras), api `store` and forks `adopt` fail and delete when `store_index` fails twice; the
      egress delete takes both keys. Notes: cover-base's cover.rs must fail on it when it rebases; no backoff
