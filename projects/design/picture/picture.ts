@@ -496,9 +496,13 @@ ${tell}
 <fieldset class="k-w"><legend>Keys it can use again</legend><p class="meta">Untick one to take it away.</p>
 ${again("CLOUDFLARE_API_TOKEN", "To deploy the maps Worker.", "You let it use this.")}
 ${again("TIDEWATER_KEY", "To look up tide times.", "planner let it use this.")}
+<div class="k-r sa-n"><span><b class="sa-k">LEDGER_KEY</b><span>To read last month’s invoices, in rhea/ledger.</span><span>Only rhea can take this one away.</span></span></div>
 </fieldset>
 <p class="acts"><button class="btn primary">Start builder-7</button><button class="btn">Cancel</button></p></form>
-<section><h2>When it started others</h2><p class="cap">Stopping planner stopped them too.</p>
+<section><h2>If a key couldn’t be taken away</h2><p class="cap">You unticked both. Nothing starts until they’re gone.</p><div class="sheet lead">
+<p class="plain">builder-7 hasn’t started. It can’t use CLOUDFLARE_API_TOKEN any more, but taking away TIDEWATER_KEY didn’t work.</p>
+<p class="acts"><button class="btn primary">Try again</button><button class="btn">Start it with TIDEWATER_KEY</button></p></div></section>
+<section><h2>When you stopped a team</h2><p class="cap">Later, once stopping an agent can stop the ones it started. It offers the ones you stopped together, and nobody else.</p>
 <form class="sheet lead na sa" onsubmit="return false">
 <fieldset class="k-w"><legend>Who starts again</legend>
 <label class="k-r"><input type="radio" name="sa" checked><span><b>planner and the 3 agents it started</b><span class="meta kl-w">${["ines/builder-4", "ines/builder-5", "ines/builder-9"].map(face).join("")}</span></span></label>
@@ -507,4 +511,6 @@ ${again("TIDEWATER_KEY", "To look up tide times.", "planner let it use this.")}
 ${again("CLOUDFLARE_API_TOKEN", "To deploy the maps Worker.", "You let planner use this, and let it pass it on.", ["ines/planner", "ines/builder-4"])}
 <div class="sa-o">${again("TIDEWATER_KEY", "To look up tide times.", "You let builder-4 use this.", ["ines/builder-4"])}</div>
 </fieldset>
-<p class="acts"><button class="btn primary"><span class="sa-o">Start 4 agents</span><span class="sa-1">Start planner</span></button><button class="btn">Cancel</button></p></form></section>`);
+<p class="acts"><button class="btn primary"><span class="sa-o">Start 4 agents</span><span class="sa-1">Start planner</span></button><button class="btn">Cancel</button></p></form></section>
+<section><h2>If some of them didn’t start</h2><div class="sheet lead"><p class="plain">planner, builder-4 and builder-5 are working again. builder-9 isn’t: ines-mac, where it runs, isn’t connected.</p>
+<p class="acts"><button class="btn primary">Try builder-9 again</button><button class="btn">Run it on githost</button></p></div></section>`);

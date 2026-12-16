@@ -266,3 +266,5 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .sa > fieldset:first-child { margin-top: 0; }
 /* "Only planner": the keys only the others use go, and the button says who starts. */
 .sa:has([value="one"]:checked) .sa-o, .sa:not(:has([value="one"]:checked)) .sa-1 { display: none; }
+/* A key only somebody else can take away has no box, and its words line up with those that do. */
+.sa-n { padding-left: 1.5rem; }

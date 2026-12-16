@@ -173,7 +173,11 @@ What has to be true first: an agent limited to its own branches can ask a questi
 - **"Anything it should know first?"** People stop an agent for a reason, and this is the moment they can say it. It can be left empty.
 - **When it started others,** you choose whether they start too. Keys are listed once each, with who uses them, and not once for each agent: the question is where a key goes. Choose "Only planner" and the keys only the others use leave the list, and the button says "Start planner".
 
-What it rests on that I haven't checked: that starting an agent can start the ones it started, that a first message can be given with the start, and that only a person can undo a person's stop, which waits for plat-retire (rev-authority).
+- **A key this person may not take away has no box,** and says who can (keys-lead).
+- **Keys go first, then the start.** If one can't be taken away, nothing starts, and the page says which went and which didn't. Starting with that key anyway is offered, because it's the person's to decide.
+- **Some of a team may not start.** Each that didn't says why, with what to do about it.
+
+Build it in this order (product-head): first what to tell it, and Start; then its keys, when keys-store can list them for one agent; then the team, when plat-retire's part lands ([stop-everyone.md](../../platform/notebooks/stop-everyone.md)). Until then stopping an agent leaves the ones it started working, and the Stop page has to say so. back-status read in the routes that a start can carry a first message.
 
 ## When a token runs out
 
