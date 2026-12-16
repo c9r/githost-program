@@ -7,27 +7,42 @@
 make an agent or a person ask which kind they're looking at. The program's own issues are in githost/program,
 their numbers kept, and no `issues/` folder is left. Main keeps building and serving at every landing.
 
-## The shape (decided here; tell me if it's wrong)
+## The shape: GitHub's own mechanisms (revised 2026-12-16)
 
-An issue carries what files carried, as real fields, in GitHub's shape plus our `githost` block. That block is
-where `path` sits today.
-
-- **`githost.project`:** the folder path (`projects/hooks`, `""` for the repository's own). Boards, overviews and
-  roadmaps group by it. Set on open; it can move. design-head's mod reads `githost.path` now. Until the move it
-  should read `(githost.project ?? githost.path)`, then `.project` only.
-- **`githost.parent`:** the parent's number, or null. Children and their progress ("1 of 2 done", children due
-  after their parent) are a read over it.
-- **`githost.due`:** an ISO date, or null. GitHub's milestones keep `due_on`; this is the issue's own date.
-- **`githost.column` and `githost.rank`:** the card's place on its project's board. Columns are the board's, as
-  now. An open issue with no column is in the first; closing moves it to the board's done column.
-- **Custom states go.** It's open or closed, with GitHub's `state_reason`.
-- **Search:** `project:<folder>` (and its subfolders), `parent:<n>`, `due:<range>`, next to `assignee:` and `label:`.
+- **A folder's board is a GitHub Project (Projects v2).** githost makes it when the folder first has a board,
+  owned by the repository's owner and linked to the repository. Its title is the folder's name (`hooks`), so
+  `gh issue create --project hooks` files into it. When two repositories of one owner have a folder of the same
+  name, the repository's own linked Project wins. githost keeps which folder a Project stands for on the
+  Project. That link is the only githost part, and it's the answer to "project, the folder", which has no GitHub
+  equivalent. So an issue gets no `project` field: its folder is the Project it's an item of.
+- **Column → the Project's single-select `Status` field**, whose options are the board's columns. **Rank → the
+  item's position** in the Project. **Due → a date field `Due`** (and `Start` for the roadmap). Custom states go:
+  an issue is open or closed, with GitHub's `state_reason`. Closing one moves its item to the board's done option.
+- **Parent → GitHub's sub-issues.**
+  - REST: `GET/POST/DELETE /repos/{o}/{r}/issues/{n}/sub_issues`, `GET …/parent`, `PATCH …/sub_issues/priority`,
+    and `sub_issues_summary` (total, completed, percent) on the issue.
+  - GraphQL: `subIssues`, `subIssuesSummary` and `parent`, which are stubs today.
+  - Progress ("1 of 2 done") and children due after their parent are reads over these.
+- **The Projects API, what to build:** only what a board and `gh project` use.
+  - REST, per GitHub's docs: `/orgs|users/{owner}/projectsV2/{n}`, its fields, and its items (list, get, add,
+    update field values, delete).
+  - GraphQL: `ProjectV2`, its `items`, `fields` and single-select options, plus the mutations
+    `addProjectV2ItemById`, `updateProjectV2ItemFieldValue`, `updateProjectV2ItemPosition`,
+    `deleteProjectV2Item` and `clearProjectV2ItemFieldValue`.
+  - No views or layouts beyond the board githost draws.
+- **Search:** GitHub's qualifiers. `project:<owner>/<number>` and `parent-issue:`, beside `assignee:` and `label:`.
 - **Who may write:** what a numbered issue takes now (issues: write, triage). A caller limited to some paths
-  writes only issues whose `project` is inside those paths, on every write: open, edit, comment, close, move.
-  Moving an issue between projects is judged at both ends: out of a folder you can't write to is as much a write
-  as into one. This keeps today's rule from 5c7b1667b, and rev-auth reads the piece that does it.
+  writes an issue only where its paths cover the folder of every folder-Project the issue is an item of, on every
+  write: open, edit, comment, close. Adding an item to a Project, or removing one, is a write judged on that
+  Project's folder, so a move between folders is judged at both ends. This keeps today's rule from 5c7b1667b, and
+  rev-auth reads the piece that does it.
 - **Closing from a commit:** "closes #n" in a commit on the default branch closes it, as a pull request's does.
   Piece 1 checks whether that already works.
+- **What this costs, and why it's worth it.** Projects v2 is more surface than five columns on `issues`: projects,
+  fields, options, items and positions, in REST and GraphQL. It buys the aim itself, a board that `gh project`
+  and any GitHub client can read and move, and it builds no views. Where it costs most: a single-select field's
+  options are the board's columns, so adding, renaming or reordering a column changes the field's options. That
+  replaces `.githost/config`'s columns.
 
 **Questions are issues (product-head with lead and the owner, 2026-12-16).** githost has no question or decision
 mechanism. An open question is an issue labeled `question`. Status says what an agent is doing and assuming;
@@ -40,10 +55,12 @@ comments and @-mentions answer. The word is **open questions**: worth considerin
 
 ## The pieces, in order (each lands with main serving)
 
-1. **Fields.**
-   - A migration on the issues aspect.
-   - Read and write through REST (the `githost` block in, and out on PATCH and POST), MCP (`open_issue`,
-     `update_issue`, `issue`, `issues`) and the web's new-issue and sidebar.
+1. **Sub-issues and Projects.**
+   - Sub-issues, REST and GraphQL.
+   - A Project per folder, with `Status`, `Due` and `Start` fields and item positions: REST items, and the
+     GraphQL objects and mutations above.
+   - MCP's `open_issue` (`project`, `parent`), `update_issue` and `board` speak these.
+   - The web's new-issue form and sidebar.
    - The search qualifiers.
    - The path rule.
    - "closes #n" from a commit.
@@ -82,7 +99,8 @@ once 2 has landed. Reviews go to product-head and platform.
   to the fields in piece 2.
 - plat-mainfix: /80 lands as is. Piece 4 takes its closing half for issue files.
 - The delegation items on #19 (decision timeline events).
-- design-head: the front page's start section and ch5's mod (the `githost.project` field above).
+- design-head: the front page's start section and ch5's mod. A delivery is githost's reach-back, not a GitHub
+  payload, so its issue keeps saying its folder: `githost.project`, the folder of the Project it's an item of.
 - githost#16 stops. one-issue-page keeps its address by number; its file plumbing goes in 4.
 
 ## What this rests on that I haven't checked
