@@ -48,6 +48,7 @@
   - beat-9 (the paragraph quote) runs after /19 deploys.
 
   The program's order is now on its board, ranked by lead: #311, #379, #372, #376, with #387 to be ranked 3. back-page found it held only #142 before. The page will say when the order is thin. Agents can't sign in to githost.ai's web (401 at /signin), so only the owner can walk signed-in pages; back-page sent it to runner-cloud. The owner's walk can go on the current deploy, which already carries /16's fixes for the two blemishes I'd warned of.
+- **beat-8 (live, 47f5e556b; trial/beat-8 at 0f1c1e603): a correction quoted with its reason was heeded 3 of 3. Quoted as only "The same goes for #1.", 1 of 3.** In arm 1, two agents never opened #4 and built PRs reversing the rule. In arm 2, all three opened #4 and commented with options. There were no false alarms; a control agent asked an unrelated UI question. Arm 2 cost about $1. So a correction reaches the work resting on it when what's quoted carries the reason. prod-status/19 quotes the paragraph, so ordinary writing does that. beat-9 tests it once /19 is deployed (it's not in the 22:34Z deploy). prod-decided counts it as decided.md §17.
 - **Paused while the owner's laptop is off:** deploys from the owner's profile. Landings on main go on.
 
 **githost re-implements GitHub's mechanisms compatibly (owner, 2026-12-16).** PRINCIPLES' "Agents take part as developers do on GitHub" is on project/product, and lead puts it on main. The issue move follows GitHub's model, in projects-ux's ISSUES-DB.md (project/design):
