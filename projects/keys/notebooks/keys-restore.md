@@ -36,6 +36,11 @@ What stays out:
 - jobs in flight;
 - the audit log, which stays with the source and the owner's Tenant, as Repo's does.
 
+**The mirror stays out, on purpose (keys-lead).** Repo's `mirror` table and the giving of a key to the
+mirror aren't exported. A restore that re-armed publishing to GitHub would publish without its giver's
+own act. A restored repository's mirror waits for its giver to give the key again, and that's the right
+failure. No follow-up.
+
 A key restored and not saved again is marked `restored: true` in the next export and left out of the restore after that, since its box opens only under the repository it was first saved in.
 
 ## Another instance
