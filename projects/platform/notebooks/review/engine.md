@@ -24,6 +24,10 @@ need me again: check main for each, then write its SHA here.
 - If hooks-build/7 landed first, add a test that a check posted with a job's token sets off no mod (JOB_ID is -1, and that
   change drops acts of accounts at or below 0).
 
+**Holes go in a message first** (lead, through platform-lead, 2026-12-15): someone reaching, changing or spending what
+isn't theirs goes to rev-authority and the code's owner, and is written up here once the fix is live on githost.ai. The
+same care for branch names, commit messages and test names. Ordinary faults go here as always.
+
 **Left over, small:** PUT contents on a new branch ignores `from`; record-views.ts's comment "≤ 9: ≤ 12" is out of date
 (sent to plat-actors, not checked since).
 
