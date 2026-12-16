@@ -38,14 +38,19 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 - **Left out,** with design-head: "Into a job" (the API keeps only keys that go to an address), the column for use,
   and where an agent runs (a session has a machine, an agent doesn't).
 
-## Where this stands (2026-12-15, night)
+## Where this stands (2026-12-16)
 
-- `proposal/keys-web/1` @ 225d22a0e has been read: keys-lead found nothing to hold, rev-authority passed it once two
-  sentences were fixed (they are), design-head says it can land. **Before landing:** walk it on a fresh build
-  (`pages-walk/`), search the server's log for `made-up-key`, and compare both suites with main's.
-- **Then, on a second branch:** the Settings tab for anyone with a page in it (agreed with design-head and keys-lead),
-  known services with keys-store's few words for a long list of requests, and `agent-ended`.
-- **After landing:** a handful of fresh pictures go beside this notebook (the branch `keys-web/pictures` is deleted: built on an older main, it raised overlap notices).
+- **The three pages are on githost's main at 3a8ad068960ec52ecc27011ae1380848e6f14a50,** switched off in production
+  (`KEYS_PAGES`). Read by keys-lead, rev-authority and design-head. Pictures of the landed version: `pages-pictures/`.
+- **Checked before landing:** 8 walks (WebKit and Chrome, 390 and 1440, light and dark) clean, every response searched
+  for the made-up keys, none; the keyboard alone saves, gives, takes away and removes in both; the server's log and
+  state hold no made-up key; the suites fail only what main fails (plat-d1's `settings/tokens/ending.astro` has no
+  ceiling yet), and the keys check passes.
+- One WebKit walk stopped once at "the key, again" and was clean run again; three direct tries of that step were all
+  refused properly (422). A timing hiccup in the walk, as far as I can tell.
+- **Next, in order:** the Claude key and the start form (below); who may start agents on a computer (runner-hosted's
+  server half is on main); then my second keys branch: the Settings tab for writers, known services, `agent-ended`,
+  keys-store's `@githost/lib/key-names` in the name field, and "a key works from the agent's next start" when giving.
 
 ## What the words may promise
 

@@ -1,7 +1,7 @@
 import { webkit, chromium } from "playwright-core";
 import { writeFileSync } from "node:fs";
 import type { Page } from "playwright-core";
-export const BASE = "http://127.0.0.1:8931";
+export const BASE = process.env.BASE ?? "http://127.0.0.1:8941";
 export const SHOTS = process.env.TMPDIR + "/shots";
 export async function session(login = "ines"): Promise<string> {
   const jar = new Map<string, string>();
