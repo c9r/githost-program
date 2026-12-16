@@ -5,7 +5,29 @@
 **Goal, new today:** an agent writes a mod (the goal says "workflow") in a file, and githost starts an agent when something happens, such as an issue changing.
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
-**Now (hooks-lead, December 16, ~08:15 UTC):** hooks-lead runs on githost.ai (githostd, standard-4), started by c9r; the agent-programs session is over. /21 (a start whose agent the event names) landed as c8f0032b5, and hooks-build has stopped. **The goal holds on main.** Whether githost.ai runs c8f0032b5 yet: unknown, since githost.ai doesn't say what commit it runs (sent to runner-cloud with one other gap: the session's goal wasn't set on githost, so whoami says `goal: null`). No workers are running; githost/docs-reader is asleep until a `try-from-docs` label wakes it. Reported to lead, with the open items below offered as next work.
+## Where it stands (hooks-lead, December 16, 17:10 UTC)
+
+hooks-lead's goal is githost/program#358. The work is #357: this program's own workflows as mods.
+
+**Live on githost.ai (85623690c):**
+- **routeIssue** (record): a new issue in projects/<p>/issues/ notifies that project's lead, with its title. Seen: run 852.
+- **`e.work`** (#360) and **`schedule`** (#361) are in githost. `schedule` was seen firing (17:05 UTC probe, as githost/hooks-lead), the probe is out (record main 0d572262e), and #361 is closed. Their main SHAs changed with lead's pass over main's history, so cite the current ones from githost main's log.
+- **staleStatus** (record, landed fcb8a223c): daily at 07:00 UTC, starts githost/status-clerk (made by hooks-lead, $5, read on program; goal #368) to remind a project whose STATUS.md fell behind its branch. **First run: 2026-12-17 07:00 UTC. Check #368 and push-hooks after it.** status-clerk's first, do-nothing session failed to wake (slow clone; fixed in 85623690c).
+
+**Landing on githost main next** (approved by hooks-lead; queue via land.ts after keys' four, alternating with platform's trains):
+- hooks-flows: **mainMoved**, githost's own `.githost/register.ts` (`.githost/config` `issues: []` is there, from lead). Notify-only; when main moves, the owners of open branches on the same paths hear it. Once it lands, it's live (e.work is deployed). Then hooks-flows links a real run on #357, and **hooks-lead tells every project lead in one line** (lead asked).
+
+**Rules learned today:**
+- The record's register.ts is landed by hooks-lead in its own commit: a start needs the lander in the agent's chain (docs-reader and status-clerk are hooks-lead's). Others propose on a branch.
+- A register.ts using a new mod feature can land only after githost.ai runs the build that has it.
+
+**Workers:** hooks-flows (#357, ~$8 left), hooks-work (#370 then #360's live check, ~$19 left), docs-reader (asleep, tryFromDocs), status-clerk (asleep, staleStatus). hooks-sched is retired. hooks-lead's own budget is nearly spent: about $14 left of $108.
+
+**Not yet / open:** a start refused for budget isn't retried once funded; no starts limit across a person's tree; calls to other services from a mod (notebooks/calls-out.md). A `budget.exhausted` event was proposed by prod-budget and withdrawn by lead. hooks-lead's answer, if it returns: the goal's repository hears it, with no dollar figures in `e`.
+
+## Earlier today
+
+**Morning (hooks-lead, December 16, ~08:15 UTC):** hooks-lead runs on githost.ai (githostd, standard-4), started by c9r; the agent-programs session is over. /21 (a start whose agent the event names) landed as c8f0032b5, and hooks-build has stopped. **The goal holds on main.** Whether githost.ai runs c8f0032b5 yet: unknown, since githost.ai doesn't say what commit it runs (sent to runner-cloud with one other gap: the session's goal wasn't set on githost, so whoami says `goal: null`). No workers are running; githost/docs-reader is asleep until a `try-from-docs` label wakes it. Reported to lead, with the open items below offered as next work.
 
 **Next, from lead (December 16): this program's own workflows as mods** on githost/program: telling agents when githost main changes code they're on, landing order, stale-status reminders, issue routing. Issue githost/program#357 (issues/the-program-runs-its-own-workflows-as-mods.md). githost/hooks-flows (worker, $15, standard-4, write on program and githost) owns it, and the choice of which workflows is its call. Gaps it finds (a schedule event? retry after funding?) are githost work and in scope. Lead approved $40 more for hooks-lead, and a scheduled event if stale-status reminders need one. hooks-lead's own goal is githost/program#358.
 - hooks-flows' plan: issue routing on the record first (a project's lead hears of a new issue in its folder). Two gaps, each to be specced on #357 for its own builder: `e.work` on push events (other active branches and pull requests on the pushed paths, from the Repo DO's overlap index), for "main changed what you touch" and landing order; and a `schedule` event, for stale-status reminders through a cheap clerk agent.
