@@ -39,6 +39,11 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   before the upload. Nit: `view_for`'s `all` lists the lazy keys twice. Fix 1 and the nit are now in:
   my condition is met. rev-eng still asks that `merge_base_capped`'s quiet miss be recorded and
   rerun whole; I agree. Lands on rev-eng's pass.
+- **plat-fetch cut-before-pack-1: passes** (2026-12-16). A fetch answer that breaks now tells git
+  why. Band 3 goes out only once `sectioned` is set, which is after the negotiation lines (v2's
+  `packfile`, v0's NAK) and only when a pack follows. An ERR goes out only before that, and the
+  engine path throws as before. repo's format bugs are `MalformedAnswer`: thrown, never "fetch
+  again". plat-fetch ran real git 2.47.3 on both paths, and each exits 128.
 - **plat-retire commit-already-1: passes.** A stale `replace` whose result equals the tip answers
   `already`, not a 409. `base` guards against overwriting, and nothing is overwritten: every row,
   mode included, is already there. Other content on a stale base is still a 409. A retried delete
