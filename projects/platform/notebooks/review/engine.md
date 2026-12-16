@@ -100,6 +100,10 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      exported to the 16 GB disk before upload, so disk grows with the instance. Upload per repository instead,
      or refuse early. Noted: a single PUT per file is capped at about 5 GiB, and a repository's packs must be
      downloaded within 15 minutes of its snapshot.
+     Landing at dd0fdc360: standard-4 (20 GB). It stops early when free disk falls under 1 GiB (about 18 GB of
+     instance). Uploading per repository is the plan in its header. The cron is hourly, with BackupDomain
+     deciding when a run is due (1 call per hour). The suite is `backup-scheduled`. My two notes are going into
+     port-backup-auth's notebook. Check again when the instance passes about 12 GB.
 
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
