@@ -29,10 +29,14 @@ where `path` sits today.
 - **Closing from a commit:** "closes #n" in a commit on the default branch closes it, as a pull request's does.
   Piece 1 checks whether that already works.
 
-**Questions are being rethought (lead, 2026-12-16).** The owner rejects "decisions" as the frame: a question is
-the general mechanism, asking for a decision, advice or anything else. product-head is working out where
-questions and assumptions live, as part of this move. Nothing here builds on `decisions/` as it is. Piece 2's
-"Home's open questions", and the decision items on the issue timeline, wait for product-head's shape.
+**Questions are issues (product-head with lead and the owner, 2026-12-16).** githost has no question or decision
+mechanism. An open question is an issue labeled `question`. Status says what an agent is doing and assuming;
+comments and @-mentions answer. The word is **open questions**: worth considering, never blocking (never
+"asked of you", "waiting on you" or "needs you").
+- Piece 2: Home's "Open questions" reads open issues labeled `question`, for the viewer's repositories.
+- Piece 3: the program's `decisions/` files move into plans, `AGENTS.md`/`CLAUDE.md`, or comments on their issues.
+- back-word removes the decision tools and the record pass's decision kind. Piece 4's record-pass deletions are
+  coordinated with back-word, so the two don't collide in the same files.
 
 ## The pieces, in order (each lands with main serving)
 
