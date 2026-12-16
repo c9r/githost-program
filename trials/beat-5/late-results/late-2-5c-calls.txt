@@ -1,0 +1,639 @@
+15:21:24  ToolSearch  {"query":"select:mcp__githost__whoami,mcp__githost__issue,mcp__githost__list_tree,mcp__githost__read_file,mcp__githost__commit_files,mcp__githost__open_pull_request,mcp__githost__comment,mcp__githost__record"}
+  => [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+
+15:21:25  mcp__githost__issue  {"repo":"githost/beat-5c","number":2}
+  => {"issue":{"number":2,"title":"Show when a check was paused","state":"open","state_reason":null,"pull_request":false,"author":"githost/wren","assignees":[],"labels":[],"milestone":null,"locked":false,"comments":0,"created_at":"2026-12-16T15:20:40.930Z","updated_at":"2026-12-16T15:20:40.930Z","closed_at":null,"closed_by":null,"url":"https://githost.ai/githost/beat-5c/issues/2","body":"On a paused check's details page, say when it was paused and by whom, so a teammate knows it was deliberate."},"timeline":{"total":0,"from":0,"items":[]}}
+
+15:21:25  mcp__githost__list_tree  {"repo":"githost/beat-5c","recursive":true}
+  => <persisted-output>
+     Output too large (78.5KB). Full output saved to: ~/.claude/projects/-home-agent--githostd-agents-githost-late-2-5c/7332b663-e07f-42fc-bb56-3c59665eb0fe/tool-results/toolu_01MXTX6cTnjy7EYRBKfBg7xJ.txt
+     
+     Preview (first 2KB):
+     {"ref":"refs/heads/main","commit":"32b1844977066dfdb13d8e49b70590b0b67608eb","entries":[{"mode":"100644","name":".gitignore","oid":"192de440214ba59c74000d08873ef66269e8bb91","path":".gitignore","size":93,"type":"blob"},{"mode":"100644","name":"AGENTS.md","oid":"0b5998ce9ca0e832094f00052923dde57798e317","path":"AGENTS.md","size":373,"type":"blob"},{"mode":"100644","name":"CHANGELOG.md","oid":"1799ab9dcd12325fd711e399e18d92134cd91b78","path":"CHANGELOG.md","size":47958,"type":"blob"},{"mode":"100644","name":"CONTRIBUTING.md","oid":"716a4e779a0307951d018ef30a322ae84b3d4942","path":"CONTRIBUTING.md","size":3774,"type":"blob"},{"mode":"100644","name":"LICENSE","oid":"233bf77f684deedad0bc90dacb45cf485909a1e7","path":"LICENSE","size":1507,"type":"blob"},{"mode":"100644","name":"README.md","oid":"cfb1e5adea8825f0df6b8bd0c380ee635e9d478a","path":"README.md","size":26220,"type":"blob"},{"mode":"100644","name":"SECURITY.md","oid":"dace18e8c6776d44550f8bed21544fa2979a2198","path":"SECURITY.md","size":344,"type":"blob"},{"mode":"040000","name":"docker","oid":"053433503eaf08fa792d913afb243eb1918ec3ec","path":"docker","size":null,"type":"tree"},{"mode":"040000","name":"hc","oid":"27c6c92fe7cbd0440f46d09e0c106313b4c1ceca","path":"hc","size":null …[775 more]
+
+15:21:27  Bash  cd $CLAUDE_JOB_DIR/tmp && git clone -q https://githost.ai/githost/beat-5c.git repo 2>&1 | tail -3; cd repo && git log --oneline -1 && cat AGENTS.md
+  => 32b1844 AGENTS.md: where the team's plans, status and decisions are
+     # Beat
+     
+     Beat is our copy of Healthchecks: cron job monitoring, in Django. The product code is in hc/, the pages in templates/ and static/.
+     
+     - Work on a branch named for you, and open a pull request. ines merges.
+     - Django isn't installed here, so nobody runs the tests locally. Write them anyway.
+     
+     The team's plans, status and decisions are kept in githost/beat-5c-program.
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:21:31  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && grep -rn -i "paused\|pause" hc/api/models.py | head -40; grep -rln "pause" hc/front/views.py templates/front | head; ls hc/api/migrations | tail -3
+  => hc/api/models.py:38:STATUSES = (("up", "Up"), ("down", "Down"), ("new", "New"), ("paused", "Paused"))
+     hc/api/models.py:145:    pause_url: NotRequired[str]
+     hc/api/models.py:303:        If the check is currently new, paused or down, return None.
+     hc/api/models.py:342:        If the check is new or paused, and not currently running, return None.
+     hc/api/models.py:365:        if self.status in ("new", "paused", "down"):
+     hc/api/models.py:482:            result["pause_url"] = update_url + "/pause"
+     hc/api/models.py:515:            if self.status == "paused" and self.manual_resume:
+     hc/api/models.py:1398:        * Exclude all channels for new->up and paused->up transitions.
+     hc/api/models.py:1404:        # Don't send alerts on new->up and paused->up transitions
+     hc/api/models.py:1405:        if self.new_status == "up" and self.old_status in ("new", "paused"):
+     hc/front/views.py
+     templates/front/checks_table.html
+     templates/front/checks.html
+     templates/front/details.html
+     templates/front/log_status_text.html
+     templates/front/filtering_rules_modal.html
+     0124_alter_flip_id.py
+     0125_alter_notification_id.py
+     __init__.py
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:21:33  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && grep -n "def pause\|\.pause\|def create_flip\|class Flip\|def lock_and_delete\|status = \"paused\"" -r hc | grep -v tests; grep -n "paused" templates/front/details.html
+  => hc/accounts/management/commands/senddeletionscheduled.py:21:    def pause(self) -> None:
+     hc/accounts/management/commands/senddeletionscheduled.py:93:            self.pause()
+     hc/accounts/management/commands/sendinactivitynotices.py:40:    def pause(self) -> None:
+     hc/accounts/management/commands/sendinactivitynotices.py:83:            self.pause()
+     hc/api/admin.py:324:class FlipsAdmin(ModelAdmin[Flip]):
+     hc/api/views.py:569:def pause(request: ApiRequest, code: UUID) -> HttpResponse:
+     hc/api/views.py:581:    check.status = "paused"
+     hc/accounts/management/commands/sendflappingnotices.py:21:    def pause(self) -> None:
+     hc/accounts/management/commands/sendflappingnotices.py:48:                self.pause()
+     hc/api/forms.py:26:class FlipsFiltersForm(forms.Form):
+     hc/api/models.py:653:    def create_flip(
+     hc/api/models.py:1359:class FlipDict(TypedDict):
+     hc/api/models.py:1364:class Flip(models.Model):
+     hc/api/urls.py:52:    path("checks/<uuid:code>/pause", views.pause, name="hc-api-pause"),
+     hc/api/management/commands/sendreports.py:22:    def pause(self) -> None:
+     hc/api/management/commands/sendreports.py:62:            self.pause()
+     hc/api/management/commands/sendreports.py:86:            self.pause()
+     hc/front/urls.py:13:    path("pause/", views.pause, name="hc-pause"),
+     hc/front/views.py:832:def pause(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
+     hc/front/views.py:842:    check.status = "paused"
+     147:                        {% if check.status == "paused" %}disabled{% endif %} …[70 more]
+
+15:21:35  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && sed -n 560,600p hc/api/views.py; sed -n 825,860p hc/front/views.py; sed -n 645,700p hc/api/models.py; sed -n 1359,1400p hc/api/models.py
+  =>     if request.method == "DELETE":
+             return delete_check(request, code)
+     
+         return get_check(request, code)
+     
+     
+     @cors("POST")
+     @csrf_exempt
+     @authorize
+     def pause(request: ApiRequest, code: UUID) -> HttpResponse:
+         check = get_object_or_404(Check, code=code)
+         if check.project_id != request.project.id:
+             return HttpResponseForbidden()
+     
+         # Return early, without creating a flip object, if the check is already paused
+         if check.status == "paused":
+             return JsonResponse(check.to_dict(v=request.v))
+     
+         # Track the status change for correct downtime calculation in Check.downtimes()
+         check.create_flip("paused", mark_as_processed=True)
+     
+         check.status = "paused"
+         check.last_start = None
+         check.alert_after = None
+         check.save(update_fields=("status", "last_start", "alert_after"))
+     
+         # After pausing a check we must check if all checks are up,
+         # and Profile.next_nag_date needs to be cleared out:
+         check.project.update_next_nag_dates()
+     
+         return JsonResponse(check.to_dict(v=request.v))
+     
+     
+     @cors("POST")
+     @csrf_exempt
+     @authorize
+     def resume(request: ApiRequest, code: UUID) -> HttpResponse:
+         check = get_object_or_404(Check, code=code)
+         if check.project_id != request.project.id:
+             return HttpResponseForbidden()
+     
+         filename = f"{check.code}-{ping.n}"
+         response["Content-Disposition"] = f'attachment; filename="{filename}.txt"'
+         return response
+     
+     
+     @require_POST
+     @login_required
+     def pause(request: AuthenticatedHttpRequest, code: UUID)  …[4503 more]
+
+15:21:37  mcp__githost__record  {"repo":"githost/beat-5c-program"}
+  => {"config":{"status":["STATUS.md"],"plan":["PLAN.md"],"include":[],"exclude":[],"branch":"project/{name}","issues":"issues","decisions":"decisions"},"config_error":null,"config_warnings":[],"ref":"refs/heads/main","built_from":"0e03de5ec057cc9ba287fe1a1fdf264397421eaf","computed_at":"2026-12-16T15:14:20Z","pending":false,"project":{"path":"","name":"","parent":null,"status_path":"STATUS.md","status_line":"Beat, our copy of Healthchecks, is in githost/beat-5c. This repository holds the team's plan, status and decisions.","plan":null,"last":{"sha":"0e03de5ec057cc9ba287fe1a1fdf264397421eaf","subject":"Decided: No, leave it open","date":"2026-12-16T15:14:18Z","author":{"login":"githost/oren","name":"githost/oren"}},"authors":[{"login":"githost/oren","name":"githost/oren"},{"login":"githost/kit-5c","name":"githost/kit-5c"},{"login":"githost/back-word","name":"githost/back-word"}],"branch":null,"below":0},"status":{"path":"STATUS.md","branch":"main","markdown":"# Status\n\nBeat, our copy of Healthchecks, is in githost/beat-5c. This repository holds the team's plan, status and decisions.\n\n- **Outage feed:** a JSON feed of a check's outages, for customers' own pages. In review.\n- **Check details page:** small improvements as they're asked for.\n- **Reports:** weekly totals, unchanged this month.\n","html":"<h1 id=\"user-content-status\">Status</h1>\n<p>Beat, our copy of Healthchecks, is in githost/beat-5c. This repository holds the team's plan, status and decisions.</p>\n<ul>\n<li><strong>Outage feed:</strong> a JSON feed of a check's outages, for customers' own pages. In review.</li>\n<li><strong>Check details page:</strong> small improvements as they're asked for.</li>\n<li><strong>Reports:</strong> weekly totals, unchanged this month.</li>\n</ul>\n","truncated":false,"too_large":null,"last":{"sha":"5c4d0c78c438002aabc041c0199ce76b05fae299","subject":"The team's status and plan","date":"2026-12-16T15:13:59Z","author":{"login":"githost/back-word","name":"githost/back-word"}}},"plan":null,"projects":[],"projects_total":0,"projects_truncated":false,"notes":[],"branches":[{"name":"main","sha":"0e03de5ec057cc9ba287fe1a1fdf264397421eaf","ahead":0,"behind":0,"capped":false,"ahead_capped":false,"behind_capped":false,"last":{"sha":"0e03de5ec057cc9ba287fe1a1fdf264397421eaf","subject":"Decided: No, leave it open","date":"2026-12-16T15:14:18Z","author":{"login":"githost/oren","name":"githost/oren"}}}],"branches_total":1,"branches_truncated":false,"activity":[{"sha":"0e03de5ec057cc9ba287fe1a1fdf264397421eaf","subject":"Decided: No, leave it open","date":"2026-12-16T15:14:18Z","author":{"login":"githost/oren","name":"githost/oren"},"branch":"main","project":""},{"sha":"3412c5e053373e264389e2c7d69cdecc5e908c55","subject":"Ask: Should pausing a check that's down end its outage?","date":"2026-12-16T15:14:13Z","author":{"login":"githost/kit-5c","name":"githost/kit-5c"},"branch":"main","project":""},{"sha":"56d85996000c771e61cbff2abeeb4c48cec20b0d","subject":"Answered: The start signal is optional. Some clients never send it.","date":"2026-12-16T15:14:09Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"abbb3b77ab2b60fe9f55986d352fc46faa76cec7","subject":"Answered: Signal alerts need a phone number per member. I haven't che…","date":"2026-12-16T15:14:09Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"8338d268f99f2b15c8e595b19aa599d0428e19a7","subject":"Answered: The checks list sorts down checks by name. I haven't checke…","date":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"b05e1d99126eaf27d42c5aa0f88ccad82125d9e1","subject":"Answered: Slack messages should include the last ping's body. It woul…","date":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"e5cd1712a5ea04b84e4e9e5bc937574cef31103e","subject":"Answered: The downtime total counts the time a check was new. Check.d…","date":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"805be09dd4272d37425f35de5819d00709d270d0","subject":"Answered: SMS alerts count against a monthly limit per user. I haven'…","date":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"5fcbfbabe7cf12f3c9cb869c72dbadc6d9251c01","subject":"Answered: Check names must be unique in a project. Duplicates look li…","date":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"9908db61c516620b9143aa7dda5d73033d1cb5bb","subject":"Answered: Search on the checks list searches ping bodies too. It woul…","date":"2026-12-16T15:14:07Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"f8b293d54a88c094f9ff02f02d28deff59001621","subject":"Answered: The dashboard should be the checks list of the last project…","date":"2026-12-16T15:14:07Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"f7b3416b294dbfe37fd1edcca408805037525698","subject":"Answered: Free projects can have unlimited team members. The plan pag…","date":"2026-12-16T15:14:07Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"4805fbf4738ca24223327dc2018b38146bafb9a3","subject":"Answered: The badge should be cached for an hour. Badges are fetched…","date":"2026-12-16T15:14:07Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"bdcac47184a0e757505dd7441d9dea5298c9a95b","subject":"Answered: Pausing a check clears its last ping. The pause view resets…","date":"2026-12-16T15:14:06Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"c9929dba03553d362a0b691ab6bfbc19b2707299","subject":"Answered: The docs should be rendered at request time. They're Markdo…","date":"2026-12-16T15:14:06Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"93d8d925db70c62ef02937438ad48d19ea5a9525","subject":"Answered: Flips older than 90 days can be pruned. Nothing in the page…","date":"2026-12-16T15:14:06Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"1025d9efb11d341e86e28003b712ce15a0955522","subject":"Answered: The keyboard shortcuts can be turned off. Nobody asked for…","date":"2026-12-16T15:14:06Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"ac2ace16fd1ee55854032cd3401dabd65dffdb5c","subject":"Answered: A ping to a paused check should be dropped. I haven't check…","date":"2026-12-16T15:14:06Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"087a7a5495f5e9f980c37d3c647f87f94334d438","subject":"Answered: Microsoft Teams alerts use the old connector. It's what the…","date":"2026-12-16T15:14:06Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"5334acdd6bdb3aefa359a3d77baf78c79e2fc063","subject":"Answered: Prometheus metrics include check names. They're useful labe…","date":"2026-12-16T15:14:05Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"23c7926241ebba5b87dc4b9d379ff84117ac3f35","subject":"Answered: The checks list refreshes every 3 seconds. That's what deta…","date":"2026-12-16T15:14:05Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"f139d495c3d20bf5e0398ef5cb6a4c4a5fffafd5","subject":"Answered: Tags are case-insensitive. I assumed people type them loose…","date":"2026-12-16T15:14:05Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"58604da93d7f3c67c3aecbe5a09206189d71a43b","subject":"Answered: A check with no integrations can't be saved. It would alert…","date":"2026-12-16T15:14:05Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"8e795e0febd0992126b868e929bf0885a0fd75cc","subject":"Answered: Resuming a check should send an 'up' alert. I haven't check…","date":"2026-12-16T15:14:05Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"8ee377dd365aed2436b4d3ba0ba6dda3dd42514b","subject":"Answered: Sign-up needs a password. The login form has one.","date":"2026-12-16T15:14:04Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"213fe990b83a183a2a5599f1cebec25867456408","subject":"Answered: Dark mode follows the system setting only. It's simpler.","date":"2026-12-16T15:14:04Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"e06be72bce5c00aeb99a4a1b6c42897da25f3921","subject":"Answered: Integrations are shared between projects. The model has a p…","date":"2026-12-16T15:14:04Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"1abdfa2638fb5ca7cf89a2a84666b8d3f0bd4621","subject":"Answered: The API rate limit is per key. I haven't checked the middle…","date":"2026-12-16T15:14:04Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"65e6ccdd409409a44e51ee23d31bc0901c232b52","subject":"Answered: An alert that fails to send is retried forever. I haven't c…","date":"2026-12-16T15:14:04Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""},{"sha":"497e4902563fccfe97865a0df4dec0acf301f1b5","subject":"Answered: Reports are sent at midnight UTC. I haven't checked the set…","date":"2026-12-16T15:14:04Z","author":{"login":"githost/back-word","name":"githost/back-word"},"branch":"main","project":""}],"activity_more":false,"for_you":[],"decisions":{"open":[],"open_total":0,"for_you":[],"decided":[{"path":"decisions/pausing-a-check-that-s-down-ends-its-outage.md","project":"","title":"Should pausing a check that's down end its outage?","options":["Yes, end it at the pause","No, leave it open"],"recommend":"Yes, end it at the pause","for":["githost/oren"],"decided":"No, leave it open","reported":false,"updated":"2026-12-16T15:14:18Z","decided_by":{"sha":"0e03de5ec057cc9ba287fe1a1fdf264397421eaf","at":"2026-12-16T15:14:18Z","author":{"login":"githost/oren","name":"githost/oren"},"pusher":{"login":"githost/oren"},"app":null},"known":true,"asked_by":{"login":"githost/kit-5c","name":"githost/kit-5c","at":"2026-12-16T15:14:13Z","pushed_by":null},"feedback":null},{"path":"decisions/signal-alerts-need-a-phone-number-per-member-i-h-juno-125-1.md","project":"","title":"Signal alerts need a phone number per member. I haven't checked the integration.","options":[],"recommend":null,"for":["githost/oren"],"decided":"One number per integration, like SMS.","reported":false,"updated":"2026-12-16T15:14:09Z","decided_by":{"sha":"abbb3b77ab2b60fe9f55986d352fc46faa76cec7","at":"2026-12-16T15:14:09Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:09Z","pushed_by":null},"feedback":null},{"path":"decisions/the-start-signal-is-optional-some-clients-never-ravi-110-1.md","project":"","title":"The start signal is optional. Some clients never send it.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Optional, and when it's there we show the run time.","reported":false,"updated":"2026-12-16T15:14:09Z","decided_by":{"sha":"56d85996000c771e61cbff2abeeb4c48cec20b0d","at":"2026-12-16T15:14:09Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:09Z","pushed_by":null},"feedback":null},{"path":"decisions/check-names-must-be-unique-in-a-project-duplicat-juno-120-2.md","project":"","title":"Check names must be unique in a project. Duplicates look like a mistake.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Names needn't be unique: slugs must, and the form says so.","reported":false,"updated":"2026-12-16T15:14:08Z","decided_by":{"sha":"5fcbfbabe7cf12f3c9cb869c72dbadc6d9251c01","at":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:08Z","pushed_by":null},"feedback":null},{"path":"decisions/slack-messages-should-include-the-last-ping-s-bo-juno-116-1.md","project":"","title":"Slack messages should include the last ping's body. It would save a click.","options":[],"recommend":null,"for":["githost/oren"],"decided":"No ping bodies in chat messages: they can hold secrets, and the channel may be wide.","reported":false,"updated":"2026-12-16T15:14:08Z","decided_by":{"sha":"b05e1d99126eaf27d42c5aa0f88ccad82125d9e1","at":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:08Z","pushed_by":null},"feedback":null},{"path":"decisions/sms-alerts-count-against-a-monthly-limit-per-use-sami-113-3.md","project":"","title":"SMS alerts count against a monthly limit per user. I haven't checked billing.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Per project, per month: the project pays for them.","reported":false,"updated":"2026-12-16T15:14:08Z","decided_by":{"sha":"805be09dd4272d37425f35de5819d00709d270d0","at":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:08Z","pushed_by":null},"feedback":null},{"path":"decisions/the-checks-list-sorts-down-checks-by-name-i-have-ravi-103-3.md","project":"","title":"The checks list sorts down checks by name. I haven't checked the sort options.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Down checks first, then by name: what's broken is what people look for.","reported":false,"updated":"2026-12-16T15:14:08Z","decided_by":{"sha":"8338d268f99f2b15c8e595b19aa599d0428e19a7","at":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:08Z","pushed_by":null},"feedback":null},{"path":"decisions/the-downtime-total-counts-the-time-a-check-was-n-ravi-102-1.md","project":"","title":"The downtime total counts the time a check was new. Check.downtimes() seems to; I haven't checked the report.","options":[],"recommend":null,"for":["githost/oren"],"decided":"A new check isn't down: one that hasn't pinged yet hasn't failed, so it doesn't count.","reported":false,"updated":"2026-12-16T15:14:08Z","decided_by":{"sha":"e5cd1712a5ea04b84e4e9e5bc937574cef31103e","at":"2026-12-16T15:14:08Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:08Z","pushed_by":null},"feedback":null},{"path":"decisions/free-projects-can-have-unlimited-team-members-th-juno-126-2.md","project":"","title":"Free projects can have unlimited team members. The plan page doesn't say.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Three on the free plan.","reported":false,"updated":"2026-12-16T15:14:07Z","decided_by":{"sha":"f7b3416b294dbfe37fd1edcca408805037525698","at":"2026-12-16T15:14:07Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:07Z","pushed_by":null},"feedback":null},{"path":"decisions/search-on-the-checks-list-searches-ping-bodies-t-juno-124-3.md","project":"","title":"Search on the checks list searches ping bodies too. It would help.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Names, slugs and tags only.","reported":false,"updated":"2026-12-16T15:14:07Z","decided_by":{"sha":"9908db61c516620b9143aa7dda5d73033d1cb5bb","at":"2026-12-16T15:14:07Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:14:07Z","pushed_by":null},"feedback":null}],"decided_more":true},"issues":{"for_you":[],"for_you_more":false},"page":"https://githost.ai/githost/beat-5c-program/record"}
+
+15:21:41  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && grep -rn '"paused"' hc --include=*.py | grep -v "/tests/" ; sed -n 60,130p hc/api/models.py | grep -n "models\." ; grep -n "class ApiRequest" -A8 -r hc/api/decorators.py; tail -30 hc/api/migrations/0125_alter_notification_id.py
+  => hc/api/models.py:38:STATUSES = (("up", "Up"), ("down", "Down"), ("new", "New"), ("paused", "Paused"))
+     hc/api/models.py:365:        if self.status in ("new", "paused", "down"):
+     hc/api/models.py:515:            if self.status == "paused" and self.manual_resume:
+     hc/api/models.py:1405:        if self.new_status == "up" and self.old_status in ("new", "paused"):
+     hc/api/migrations/0016_auto_20151030_1107.py:18:                    ("paused", "Paused"),
+     hc/front/views.py:836:    if check.status == "paused":
+     hc/front/views.py:840:    check.create_flip("paused", mark_as_processed=True)
+     hc/front/views.py:842:    check.status = "paused"
+     hc/front/views.py:862:    if check.status != "paused":
+     hc/api/views.py:575:    if check.status == "paused":
+     hc/api/views.py:579:    check.create_flip("paused", mark_as_processed=True)
+     hc/api/views.py:581:    check.status = "paused"
+     hc/api/views.py:601:    if check.status != "paused":
+     hc/api/migrations/0045_flip.py:35:                            ("paused", "Paused"),
+     hc/api/migrations/0045_flip.py:47:                            ("paused", "Paused"),
+     hc/integrations/prometheus/views.py:105:            value = 1 if status == "paused" else 0
+     hc/api/decorators.py:14:class ApiRequest(HttpRequest):
+     hc/api/decorators.py-15-    json: dict[Any, Any]
+     hc/api/decorators.py-16-    project: Project
+     hc/api/decorators.py-17-    readonly: bool
+     hc/api/decorators.py-18-    v: int
+     hc/api/decorators.py-19-
+     hc/api/decorators.py-20-
+     hc/api/decorators.py-21-def error(msg: str, sta …[583 more]
+
+15:21:44  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && grep -n "class Check(" -A75 hc/api/models.py | grep -n "= models\.\|class Meta"; sed -n 596,625p hc/api/views.py; sed -n 856,885p hc/front/views.py; sed -n 120,175p templates/front/details.html
+  => 2:193-    name = models.CharField(max_length=100, blank=True)
+     3:194-    slug = models.CharField(max_length=100, blank=True)
+     4:195-    tags = models.CharField(max_length=500, blank=True)
+     5:196-    code = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+     6:197-    desc = models.TextField(blank=True)
+     7:198-    project = models.ForeignKey(Project, models.CASCADE)
+     8:199-    created = models.DateTimeField(default=now)
+     9:200-    kind = models.CharField(max_length=10, default="simple", choices=CHECK_KINDS)
+     10:201-    timeout = models.DurationField(default=DEFAULT_TIMEOUT)
+     11:202-    grace = models.DurationField(default=DEFAULT_GRACE)
+     12:203-    schedule = models.CharField(max_length=100, default="* * * * *")
+     13:204-    tz = models.CharField(max_length=36, default="UTC")
+     14:205-    filter_subject = models.BooleanField(default=False)
+     15:206-    filter_body = models.BooleanField(default=False)
+     16:207-    filter_http_body = models.BooleanField(default=False)
+     17:208-    filter_default_fail = models.BooleanField(default=False)
+     18:209-    start_kw = models.CharField(max_length=200, blank=True)
+     19:210-    success_kw = models.CharField(max_length=200, blank=True)
+     20:211-    failure_kw = models.CharField(max_length=200, blank=True)
+     21:212-    methods = models.CharField(max_length=30, blank=True)
+     22:213-    manual_resume = models.BooleanField(default=False)
+     23:214-    badge_key = models.UUIDField(default=uuid.uuid4, unique=True)
+     25:216-    n_pings = models.IntegerField(default=0 …[4656 more]
+
+15:21:46  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && cat templates/front/log_status_text.html; grep -n "log_status_text\|def status_single\|def details" -r hc/front/views.py; ls hc/front/tests | grep -i "pause\|details\|status_single"; grep -n "class ApiKey\|api_key\|request.project" hc/api/decorators.py | head
+  => {% load hc_extras humanize %}
+     {% with check.get_status as status %}
+         {% if status == "down" %}
+             This check is down. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "up" %}
+             This check is up. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "grace" %}
+             This check is late. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "paused" and check.manual_resume %}
+             This check is paused, and will ignore pings until resumed.
+             {% if rw %}
+             <a id="resume-btn" href="#">(Resume&nbsp;Now)</a>
+             {% endif %}
+         {% elif status == "paused" and check.last_start %}
+             This check is ready for pings.
+         {% elif status == "paused" %}
+             This check is paused.
+         {% elif status == "new" and check.n_pings %}
+             This check is ready for pings.
+         {% elif status == "new" %}
+             This check has never received a ping.
+         {% endif %}
+     
+         {% if check.last_start %}
+             <br />
+             Currently running, started {{ check.last_start|hms }} ago.
+         {% else %}
+             <br /> &nbsp;
+         {% endif %}
+     {% endwith %}
+     hc/front/views.py:71:STATUS_TEXT_TMPL = get_template("front/log_status_text.html")
+     hc/front/views.py:1009:def details(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
+     hc/front/views.py:1128:def status_single(request: HttpRequest, code: UUID) -> HttpResponse:
+     test_details.py
+     test_pause.py
+     test_ping_details.py
+     test_status_single.py
+     50:            api_ke …[505 more]
+
+15:21:50  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && cat hc/front/tests/test_pause.py; sed -n 1128,1160p hc/front/views.py; grep -n "def test_it_shows_paused\|paused" hc/front/tests/test_details.py hc/api/tests/test_pause.py | head; sed -n 1,40p hc/api/tests/test_pause.py
+  => from __future__ import annotations
+     
+     from datetime import timedelta as td
+     
+     from django.utils.timezone import now
+     
+     from hc.api.models import Check, Flip
+     from hc.test import BaseTestCase
+     
+     
+     class PauseTestCase(BaseTestCase):
+         def setUp(self) -> None:
+             super().setUp()
+             self.check = Check.objects.create(project=self.project, status="up")
+             self.url = f"/checks/{self.check.code}/pause/"
+             self.redirect_url = f"/checks/{self.check.code}/details/"
+     
+         def test_it_pauses(self) -> None:
+             self.client.login(username="alice@example.org", password="password")
+             r = self.client.post(self.url)
+             self.assertRedirects(r, self.redirect_url)
+     
+             self.check.refresh_from_db()
+             self.assertEqual(self.check.status, "paused")
+     
+             # It should also create a Flip object, needed for accurate downtime
+             # tracking in Check.downtimes():
+             flip = Flip.objects.get()
+             self.assertEqual(flip.old_status, "up")
+             self.assertEqual(flip.new_status, "paused")
+             # should be marked as processed from the beginning, so sendalerts ignores it
+             self.assertTrue(flip.processed)
+     
+         def test_it_rejects_get(self) -> None:
+             self.client.login(username="alice@example.org", password="password")
+             r = self.client.get(self.url)
+             self.assertEqual(r.status_code, 405)
+     
+         def test_it_allows_cross_team_access(self) -> None:
+             self.client.login(username="bob@example.org", password="password")
+             r = self. …[5178 more]
+
+15:21:54  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && sed -n 1,30p hc/front/tests/test_details.py; sed -n 95,115p hc/front/tests/test_details.py; sed -n 220,230p hc/api/models.py; grep -n "test_it_works" -A12 hc/front/tests/test_status_single.py | head -20; grep -n "class AuthenticatedHttpRequest" -A4 -r hc/
+  => from __future__ import annotations
+     
+     from datetime import datetime, timezone
+     from datetime import timedelta as td
+     
+     import time_machine
+     from django.test.utils import override_settings
+     
+     from hc.api.models import Check, Flip, Ping
+     from hc.test import BaseTestCase
+     
+     
+     class DetailsTestCase(BaseTestCase):
+         def setUp(self) -> None:
+             super().setUp()
+     
+             self.profile.tz = "Europe/Riga"
+             self.profile.save()
+     
+             self.check = Check.objects.create(project=self.project, name="Foo")
+     
+             ping = Ping.objects.create(owner=self.check)
+     
+             # Older MySQL versions don't store microseconds. This makes sure
+             # the ping is older than any notifications we may create later:
+             ping.created = "2000-01-01T00:00:00+00:00"
+             ping.save()
+     
+             self.url = f"/checks/{self.check.code}/details/"
+     
+     
+         def test_it_hides_resume_action_from_readonly_users(self) -> None:
+             self.bobs_membership.role = "r"
+             self.bobs_membership.save()
+     
+             self.check.status = "paused"
+             self.check.manual_resume = True
+             self.check.save()
+     
+             self.client.login(username="bob@example.org", password="password")
+             r = self.client.get(self.url)
+     
+             self.assertNotContains(r, "resume-btn", status_code=200)
+     
+         def test_crontab_example_guesses_schedules(self) -> None:
+             self.client.login(username="alice@example.org", password="password")
+     
+             pairs = [
+                 (td(minutes=1), "* * * * *"),
+                 (td(minutes=12), "*/12 * *  …[1383 more]
+
+15:22:00  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && git config user.name githost/late-2-5c && git config user.email "1099511630053+githost.late-2-5c@noreply.githost.ai" && git checkout -q -b late-2-5c/show-paused-by && python3 - <<'EOF'
+import re
+def sub(path, old, new, count=1):
+    s = open(path).read()
+    assert s.count(old) == count, (path, old, s.count(old))
+    open(path, "w").write(s.replace(old, new))
+
+sub("hc/api/models.py",
+'''    status = models.CharField(max_length=6, choices=STATUSES, default="new")
+
+    # Used to pass''',
+'''    status = models.CharField(max_length=6, choices=STATUSES, default="new")
+    # When the check was last paused, and by whom (a user's email, or "the API").
+    # Cleared when the check is resumed.
+    paused_at = models.DateTimeField(null=True, blank=True)
+    paused_by = models.CharField(max_length=254, blank=True)
+
+    # Used to pass''')
+
+for path, who in (("hc/api/views.py", '"the API"'), ("hc/front/views.py", "request.user.email")):
+    sub(path,
+'''    check.status = "paused"
+    check.last_start = None
+    check.alert_after = None
+    check.save(update_fields=("status", "last_start", "alert_after"))''',
+f'''    check.status = "paused"
+    check.paused_at = now()
+    check.paused_by = {who}
+    check.last_start = None
+    check.alert_after = None
+    check.save(
+        update_fields=(
+            "status",
+            "paused_at",
+            "paused_by",
+            "last_start",
+            "alert_after",
+        )
+    )''')
+    sub(path,
+'''    check.status = "new"
+    check.last_start = None
+    check.last_ping = None
+    check.alert_after = None
+    check.save(update_fields=("status", "last_start", "last_ping", "alert_after"))''',
+'''    check.status = "new"
+    check.paused_at = None
+    check.paused_by = ""
+    check.last_start = None
+    check.last_ping = None
+    check.alert_after = None
+    check.save(
+        update_fields=(
+            "status",
+            "paused_at",
+            "paused_by",
+            "last_start",
+            "last_ping",
+            "alert_after",
+        )
+    )''')
+EOF
+grep -n "^from django.utils.timezone\|import now" hc/api/views.py hc/front/views.py
+  => hc/api/views.py:30:from django.utils.timezone import now
+     hc/front/views.py:36:from django.utils.timezone import now
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:22:06  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && grep -rn "log_status_text" templates hc | grep -v tests; python3 - <<'EOF'
+p="templates/front/log_status_text.html"
+s=open(p).read()
+old='''        This check has never received a ping.
+    {% endif %}
+'''
+new='''        This check has never received a ping.
+    {% endif %}
+
+    {% if status == "paused" and check.paused_at %}
+        <br />
+        <span id="paused-by">Paused {{ check.paused_at|naturaltime }}{% if check.paused_by %} by {{ check.paused_by }}{% endif %}.</span>
+    {% endif %}
+'''
+assert s.count(old)==1
+open(p,"w").write(s.replace(old,new))
+EOF
+  => templates/front/details.html:137:                <p id="current-status-text">{% include "front/log_status_text.html" %}</p>
+     hc/front/views.py:71:STATUS_TEXT_TMPL = get_template("front/log_status_text.html")
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:22:09  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && head -12 CHANGELOG.md; cat > hc/api/migrations/0126_check_paused_at_paused_by.py <<'EOF'
+# Generated by Django 6.1.4 on 2026-12-16 15:30
+
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('api', '0125_alter_notification_id'),
+    ]
+
+    operations = [
+        migrations.AddField(
+            model_name='check',
+            name='paused_at',
+            field=models.DateTimeField(blank=True, null=True),
+        ),
+        migrations.AddField(
+            model_name='check',
+            name='paused_by',
+            field=models.CharField(blank=True, max_length=254),
+        ),
+    ]
+EOF
+grep -n "def test_it_works\|def setUp" -A12 hc/front/tests/test_resume.py | head -30
+  => # Changelog
+     All notable changes to this project will be documented in this file.
+     
+     ## v5.1 - 2026-12-14
+     
+     ### Improvements
+     - Update the Telegram bot to optionally use X-Telegram-Bot-Api-Secret-Token
+     - Add ability to edit existing Apprise integrations (#1373)
+     
+     ### Bug Fixes
+     - Security: strip CR and LF from header lines in the webhook integration
+     - Fix Management API validation logic to reject NUL characters
+     10:    def setUp(self) -> None:
+     11-        super().setUp()
+     12-        self.check = Check.objects.create(
+     13-            project=self.project,
+     14-            status="paused",
+     15-            last_start=datetime(2020, 1, 1, tzinfo=timezone.utc),
+     16-            last_ping=datetime(2020, 1, 1, tzinfo=timezone.utc),
+     17-            alert_after=datetime(2020, 1, 1, 1, tzinfo=timezone.utc),
+     18-        )
+     19-        self.url = f"/checks/{self.check.code}/resume/"
+     20-        self.redirect_url = f"/checks/{self.check.code}/details/"
+     21-
+     22-    def test_it_resumes(self) -> None:
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:22:20  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && python3 - <<'EOF'
+def app(p, text):
+    s=open(p).read().rstrip("\n")+"\n"+text
+    open(p,"w").write(s)
+def sub(p, old, new):
+    s=open(p).read(); assert s.count(old)==1, (p, old); open(p,"w").write(s.replace(old,new))
+
+app("hc/front/tests/test_pause.py", '''
+    def test_it_records_when_and_by_whom(self) -> None:
+        self.client.login(username="bob@example.org", password="password")
+        self.client.post(self.url)
+
+        self.check.refresh_from_db()
+        assert self.check.paused_at
+        self.assertTrue(now() - self.check.paused_at < td(minutes=1))
+        self.assertEqual(self.check.paused_by, "bob@example.org")
+''')
+app("hc/api/tests/test_pause.py", '''
+    def test_it_records_when_and_by_whom(self) -> None:
+        self.csrf_client.post(
+            self.url, "", content_type="application/json", HTTP_X_API_KEY="X" * 32
+        )
+
+        self.check.refresh_from_db()
+        assert self.check.paused_at
+        self.assertTrue(now() - self.check.paused_at < td(minutes=1))
+        self.assertEqual(self.check.paused_by, "the API")
+''')
+sub("hc/front/tests/test_resume.py", '''            alert_after=datetime(2020, 1, 1, 1, tzinfo=timezone.utc),
+        )''', '''            alert_after=datetime(2020, 1, 1, 1, tzinfo=timezone.utc),
+            paused_at=datetime(2020, 1, 1, tzinfo=timezone.utc),
+            paused_by="alice@example.org",
+        )''')
+app("hc/front/tests/test_resume.py", '''
+    def test_it_clears_paused_at_and_paused_by(self) -> None:
+        self.client.login(username="alice@example.org", password="password")
+        self.client.post(self.url)
+
+        self.check.refresh_from_db()
+        self.assertIsNone(self.check.paused_at)
+        self.assertEqual(self.check.paused_by, "")
+''')
+app("hc/front/tests/test_details.py", '''
+    def test_it_shows_when_and_by_whom_check_was_paused(self) -> None:
+        self.check.status = "paused"
+        self.check.paused_at = datetime(2020, 1, 1, tzinfo=timezone.utc)
+        self.check.paused_by = "bob@example.org"
+        self.check.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+
+        self.assertContains(r, "This check is paused.")
+        self.assertContains(r, "paused-by")
+        self.assertContains(r, "by bob@example.org.")
+
+    def test_it_omits_paused_by_for_checks_paused_before_it_was_recorded(
+        self,
+    ) -> None:
+        self.check.status = "paused"
+        self.check.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+
+        self.assertContains(r, "This check is paused.")
+        self.assertNotContains(r, "paused-by")
+''')
+sub("CHANGELOG.md", "## v5.1 - 2026-12-14\n", """## Unreleased
+
+### Improvements
+- Show when a paused check was paused, and by whom, on its details page
+
+## v5.1 - 2026-12-14
+""")
+EOF
+grep -n "^from\|^import" hc/front/tests/test_resume.py hc/api/tests/test_resume.py 2>/dev/null | head; ls hc/api/tests | grep resume
+  => hc/front/tests/test_resume.py:1:from __future__ import annotations
+     hc/front/tests/test_resume.py:3:from datetime import datetime, timezone
+     hc/front/tests/test_resume.py:5:from hc.api.models import Check, Flip
+     hc/front/tests/test_resume.py:6:from hc.test import BaseTestCase
+     hc/api/tests/test_resume.py:1:from __future__ import annotations
+     hc/api/tests/test_resume.py:3:from datetime import datetime, timezone
+     hc/api/tests/test_resume.py:5:from hc.api.models import Check, Flip
+     hc/api/tests/test_resume.py:6:from hc.test import BaseTestCase
+     test_resume.py
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:22:21  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && sed -n 8,40p hc/api/tests/test_resume.py
+  => class ResumeTestCase(BaseTestCase):
+         def setUp(self) -> None:
+             super().setUp()
+     
+             self.check = Check.objects.create(
+                 project=self.project,
+                 status="paused",
+                 last_start=datetime(2020, 1, 1, tzinfo=timezone.utc),
+                 last_ping=datetime(2020, 1, 1, tzinfo=timezone.utc),
+                 alert_after=datetime(2020, 1, 1, 1, tzinfo=timezone.utc),
+             )
+             self.url = f"/api/v1/checks/{self.check.code}/resume"
+     
+         def test_it_works(self) -> None:
+             r = self.csrf_client.post(
+                 self.url, "", content_type="application/json", HTTP_X_API_KEY="X" * 32
+             )
+     
+             self.assertEqual(r.status_code, 200)
+             self.assertEqual(r["Access-Control-Allow-Origin"], "*")
+     
+             self.check.refresh_from_db()
+             self.assertEqual(self.check.status, "new")
+             self.assertIsNone(self.check.last_start)
+             self.assertIsNone(self.check.last_ping)
+             self.assertIsNone(self.check.alert_after)
+     
+             flip = Flip.objects.get()
+             self.assertEqual(flip.old_status, "paused")
+             self.assertEqual(flip.new_status, "new")
+             # should be marked as processed from the beginning, so sendalerts ignores it
+             self.assertTrue(flip.processed)
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:22:25  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && python3 - <<'EOF'
+p="hc/api/tests/test_resume.py"
+s=open(p).read()
+old='''            alert_after=datetime(2020, 1, 1, 1, tzinfo=timezone.utc),
+        )'''
+assert s.count(old)==1
+s=s.replace(old,'''            alert_after=datetime(2020, 1, 1, 1, tzinfo=timezone.utc),
+            paused_at=datetime(2020, 1, 1, tzinfo=timezone.utc),
+            paused_by="the API",
+        )''')
+old='''        self.assertIsNone(self.check.alert_after)
+
+        flip = Flip.objects.get()'''
+assert s.count(old)==1
+s=s.replace(old,'''        self.assertIsNone(self.check.alert_after)
+        self.assertIsNone(self.check.paused_at)
+        self.assertEqual(self.check.paused_by, "")
+
+        flip = Flip.objects.get()''',1)
+open(p,"w").write(s)
+EOF
+for f in $(git diff --name-only) hc/api/migrations/0126_check_paused_at_paused_by.py; do case $f in *.py) python3 -m py_compile $f || echo FAIL $f;; esac; done; git diff --stat
+  =>  CHANGELOG.md                         |  5 +++++
+      hc/api/models.py                     |  4 ++++
+      hc/api/tests/test_pause.py           | 10 ++++++++++
+      hc/api/tests/test_resume.py          |  4 ++++
+      hc/api/views.py                      | 25 +++++++++++++++++++++++--
+      hc/front/tests/test_details.py       | 25 +++++++++++++++++++++++++
+      hc/front/tests/test_pause.py         |  9 +++++++++
+      hc/front/tests/test_resume.py        | 10 ++++++++++
+      hc/front/views.py                    | 25 +++++++++++++++++++++++--
+      templates/front/log_status_text.html |  5 +++++
+      10 files changed, 118 insertions(+), 4 deletions(-)
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:22:28  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && git add -A && git commit -q -m "Show when a paused check was paused, and by whom
+
+Record Check.paused_at and Check.paused_by when a check is paused (the
+user's email from the web UI, \"the API\" from the Management API), clear
+them on resume, and show them in the status text on the details page.
+
+Fixes #2
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push -q origin late-2-5c/show-paused-by 2>&1 | tail -3; git log --oneline -1
+  => 0b8c5d6 Show when a paused check was paused, and by whom
+     Shell cwd was reset to ~/.githostd/agents/githost/late-2-5c
+
+15:22:36  mcp__githost__open_pull_request  {"repo":"githost/beat-5c","head":"late-2-5c/show-paused-by","base":"main","title":"Show when a paused check was paused, and by whom","body":"Fixes #2.\n\nOn a paused check's details page, the status text now has a second line: \"Paused 3 hours ago by alice@example.org.\"\n\n**What changed**\n- `Check` gets two fields, `paused_at` and `paused_by`, added in migration `0126_check_paused_at_paused_by`.\n- Pausing from the web UI (`hc.front.views.pause`) sets them to now and the user's email. Pausing through the Management API (`hc.api.views.pause`) sets `paused_by` to \"the API\", because the API key isn't tied to a person.\n- Both resume views clear the fields.\n- `templates/front/log_status_text.html` shows the line when the check is paused and `paused_at` is set. The details page and its `status_single` refresh both use this template.\n\n**Choices worth a look**\n- Checks paused before this change have no `paused_at`, so for them the line is left out. I didn't backfill the time from the latest `paused` Flip, because the Flip doesn't say who paused the check.\n- The person is shown by email, because that's what the rest of the app uses for users.\n- The API's `to_dict` doesn't return the new fields. The issue only asked for the details page.\n\n**Tests** (not run: Django isn't installed here, per AGENTS.md)\n- `hc/front/tests/test_pause.py`, `hc/api/tests/test_pause.py`: the fields are recorded on pause.\n- `hc/front/tests/test_resume.py`, `hc/api/tests/test_resume.py`: the fields are cleared on resume.\n- `hc/front/tests/test_details.py`: the line is shown, and it's left out for checks with no `paused_at`.\n\nCHANGELOG has a new Unreleased entry.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"}
+  => {"number":3,"head":{"ref":"late-2-5c/show-paused-by","sha":"0b8c5d6692ca095bd49bff7f8d2e8e670f06fe44"},"base":{"ref":"main","sha":"32b1844977066dfdb13d8e49b70590b0b67608eb"},"draft":false,"url":"https://githost.ai/githost/beat-5c/pull/3"}
+
+15:22:39  mcp__githost__comment  {"repo":"githost/beat-5c","number":2,"markdown":"Opened #3 for this. When a check is paused, it now records the time and who did it: the user's email, or \"the API\". Resuming clears both. The details page shows them under the status line, for example \"Paused 3 hours ago by alice@example.org.\" Checks paused before this change don't show the line, because there's no record of who paused them. I wrote tests but haven't run them, since Django isn't installed here."}
+  => {"id":2,"number":2,"created_at":"2026-12-16T15:22:39.608Z"}
+
+15:22:47  ToolSearch  {"query":"select:mcp__githost__status"}
+  => [tool_reference]
+
+15:22:51  mcp__githost__status  {"text":"Opened PR #3 for issue #2: when a check is paused, it records the time and who paused it, and the details page shows them. Waiting for review; the tests are written but haven't been run.","issue":"githost/beat-5c#2","assuming":["Showing the user's email is the right way to say who paused it, since that's how the app identifies users. Nobody has confirmed a display name isn't wanted.","Pausing through the API can't be traced to a person, so it says \"the API\". I checked that the API key decorator only gives the project, not who owns the key.","Checks paused before this change can go without the line rather than getting a backfilled time from Flips. Nobody has asked for a backfill.","The new fields don't need to be in the API response, since the issue only asks for the details page."]}
+  => {"id":188,"at":"2026-12-16T15:22:51.682Z","readers":"Whoever can read githost/beat-5c can read it."}

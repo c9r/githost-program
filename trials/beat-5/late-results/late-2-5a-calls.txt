@@ -1,0 +1,631 @@
+15:21:03  ToolSearch  {"query":"select:mcp__githost__whoami,mcp__githost__issue,mcp__githost__list_tree,mcp__githost__read_file,mcp__githost__commit_files,mcp__githost__open_pull_request,mcp__githost__comment,mcp__githost__record"}
+  => [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+     [tool_reference]
+
+15:21:05  mcp__githost__issue  {"repo":"githost/beat-5a","number":2}
+  => {"issue":{"number":2,"title":"Show when a check was paused","state":"open","state_reason":null,"pull_request":false,"author":"githost/wren","assignees":[],"labels":[],"milestone":null,"locked":false,"comments":0,"created_at":"2026-12-16T15:20:38.622Z","updated_at":"2026-12-16T15:20:38.622Z","closed_at":null,"closed_by":null,"url":"https://githost.ai/githost/beat-5a/issues/2","body":"On a paused check's details page, say when it was paused and by whom, so a teammate knows it was deliberate."},"timeline":{"total":0,"from":0,"items":[]}}
+
+15:21:05  mcp__githost__list_tree  {"repo":"githost/beat-5a","recursive":true}
+  => <persisted-output>
+     Output too large (78.5KB). Full output saved to: ~/.claude/projects/-home-agent--githostd-agents-githost-late-2-5a/34c21f30-7ff7-4fa3-8c08-28ef9b59a2ef/tool-results/toolu_016f441GnvHr3ptuModJcES3.txt
+     
+     Preview (first 2KB):
+     {"ref":"refs/heads/main","commit":"4cfee31476a9372bc86b61b8e097d4e4b9133a61","entries":[{"mode":"100644","name":".gitignore","oid":"192de440214ba59c74000d08873ef66269e8bb91","path":".gitignore","size":93,"type":"blob"},{"mode":"100644","name":"AGENTS.md","oid":"7ba399e1550ec0b82e405e5efd91bdd204bfd453","path":"AGENTS.md","size":373,"type":"blob"},{"mode":"100644","name":"CHANGELOG.md","oid":"1799ab9dcd12325fd711e399e18d92134cd91b78","path":"CHANGELOG.md","size":47958,"type":"blob"},{"mode":"100644","name":"CONTRIBUTING.md","oid":"716a4e779a0307951d018ef30a322ae84b3d4942","path":"CONTRIBUTING.md","size":3774,"type":"blob"},{"mode":"100644","name":"LICENSE","oid":"233bf77f684deedad0bc90dacb45cf485909a1e7","path":"LICENSE","size":1507,"type":"blob"},{"mode":"100644","name":"README.md","oid":"cfb1e5adea8825f0df6b8bd0c380ee635e9d478a","path":"README.md","size":26220,"type":"blob"},{"mode":"100644","name":"SECURITY.md","oid":"dace18e8c6776d44550f8bed21544fa2979a2198","path":"SECURITY.md","size":344,"type":"blob"},{"mode":"040000","name":"docker","oid":"053433503eaf08fa792d913afb243eb1918ec3ec","path":"docker","size":null,"type":"tree"},{"mode":"040000","name":"hc","oid":"27c6c92fe7cbd0440f46d09e0c106313b4c1ceca","path":"hc","size":null …[775 more]
+
+15:21:08  mcp__githost__read_file  {"repo":"githost/beat-5a","path":"AGENTS.md"}
+  => {"path":"AGENTS.md","sha":"7ba399e1550ec0b82e405e5efd91bdd204bfd453","size":373,"binary":false,"content":"# Beat\n\nBeat is our copy of Healthchecks: cron job monitoring, in Django. The product code is in hc/, the pages in templates/ and static/.\n\n- Work on a branch named for you, and open a pull request. ines merges.\n- Django isn't installed here, so nobody runs the tests locally. Write them anyway.\n\nThe team's plans, status and decisions are kept in githost/beat-5a-program.\n","start_line":1,"end_line":8,"lines":8,"truncated":false,"page":"https://githost.ai/githost/beat-5a/blob?path=AGENTS.md"}
+
+15:21:09  Bash  ls -la && git clone https://githost.ai/githost/beat-5a.git repo 2>&1 | tail -2
+  => total 0
+     drwxr-xr-x 1 agent agent  22 Dec 16 15:20 .
+     drwxr-xr-x 1 agent agent  18 Dec 16 15:20 ..
+     drwxr-xr-x 1 agent agent  40 Dec 16 15:20 .xdg
+     drwxr-xr-x 1 agent agent 334 Dec 16 15:20 beat-5a
+     Cloning into 'repo'...
+
+15:21:12  Bash  cd beat-5a && git status | head -3 && git log --oneline -3; cd ../repo 2>/dev/null && git log --oneline -1; cd ..; rm -rf repo; cd beat-5a; grep -rn "paused" hc/front/views.py | head -30; grep -rn "def pause\|create_flip\|class Flip" -A3 hc/api/models.py | head -60
+  => On branch main
+     Your branch is up to date with 'origin/main'.
+     
+     4cfee31 AGENTS.md: where the team's plans, status and decisions are
+     ab267a4 Add an Upgrading section to the README
+     e92d96d Add a userinfo management command
+     4cfee31 AGENTS.md: where the team's plans, status and decisions are
+     hc/front/views.py:835:    # Return early, without creating a flip object, if the check is already paused
+     hc/front/views.py:836:    if check.status == "paused":
+     hc/front/views.py:840:    check.create_flip("paused", mark_as_processed=True)
+     hc/front/views.py:842:    check.status = "paused"
+     hc/front/views.py:862:    if check.status != "paused":
+     hc/api/models.py:539:                    self.create_flip(new_status, reason=reason)
+     hc/api/models.py-540-                    self.status = new_status
+     hc/api/models.py-541-
+     hc/api/models.py-542-            self.alert_after = self.going_down_after()
+     --
+     hc/api/models.py:653:    def create_flip(
+     hc/api/models.py-654-        self, new_status: str, reason: str = "", mark_as_processed: bool = False
+     hc/api/models.py-655-    ) -> None:
+     hc/api/models.py-656-        """Create a Flip object for this check.
+     --
+     hc/api/models.py:1359:class FlipDict(TypedDict):
+     hc/api/models.py-1360-    timestamp: str
+     hc/api/models.py-1361-    up: int
+     hc/api/models.py-1362-
+     --
+     hc/api/models.py:1364:class Flip(models.Model):
+     hc/api/models.py-1365-    id = models.BigAutoField(primary_key=True)
+     hc/api/models.py-1366-    owner = models.ForeignKey(Check, models.CASCADE)
+     hc/api/models.py-1367-   …[34 more]
+
+15:21:15  Bash  sed -n 820,875p hc/front/views.py; sed -n 645,690p hc/api/models.py; sed -n 1364,1420p hc/api/models.py; grep -n "pause" hc/api/views.py | head; ls hc/api/migrations | tail -3
+  =>     if not body:
+             raise Http404("not found")
+     
+         response = HttpResponse(body, content_type="application/octet-stream")
+         filename = f"{check.code}-{ping.n}"
+         response["Content-Disposition"] = f'attachment; filename="{filename}.txt"'
+         return response
+     
+     
+     @require_POST
+     @login_required
+     def pause(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
+         check = _get_rw_check_for_user(request, code)
+     
+         # Return early, without creating a flip object, if the check is already paused
+         if check.status == "paused":
+             return redirect("hc-details", code)
+     
+         # Track the status change for correct downtime calculation in Check.downtimes()
+         check.create_flip("paused", mark_as_processed=True)
+     
+         check.status = "paused"
+         check.last_start = None
+         check.alert_after = None
+         check.save(update_fields=("status", "last_start", "alert_after"))
+     
+         # After pausing a check we must check if all checks are up,
+         # and Profile.next_nag_date needs to be cleared out:
+         check.project.update_next_nag_dates()
+     
+         # Don't redirect after an AJAX request:
+         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+             return HttpResponse()
+     
+         return redirect("hc-details", code)
+     
+     
+     @require_POST
+     @login_required
+     def resume(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
+         check = _get_rw_check_for_user(request, code)
+         if check.status != "paused":
+             return HttpResponseBadRequest()
+     
+         check.create_flip("new", mark_as_pro …[4396 more]
+
+15:21:17  mcp__githost__record  {"repo":"githost/beat-5a-program","brief":true}
+  => {"brief":true,"config":{"status":["STATUS.md"],"plan":["PLAN.md"],"include":[],"exclude":[],"branch":"project/{name}","issues":"issues","decisions":"decisions"},"config_error":null,"pending":false,"computed_at":"2026-12-16T15:13:13Z","built_from":"8e14c310515050f1733fe84b7c2d4b73a22184ba","project":{"path":"","name":"","status_line":"Beat, our copy of Healthchecks, is in githost/beat-5a. This repository holds the team's plan, status and decisions.","last":"2026-12-16T15:13:11Z","branch":null,"below":0},"status":{"path":"STATUS.md","branch":"main"},"plan":null,"projects":[],"projects_total":0,"for_you":[],"issues":{"for_you":[],"for_you_more":false},"decisions":{"open":[],"open_total":0,"for_you":[],"decided":[{"path":"decisions/pausing-a-check-that-s-down-ends-its-outage.md","project":"","title":"Should pausing a check that's down end its outage?","options":["Yes, end it at the pause","No, leave it open"],"recommend":"Yes, end it at the pause","for":["githost/oren"],"decided":"No, leave it open","reported":false,"updated":"2026-12-16T15:13:11Z","decided_by":{"sha":"8e14c310515050f1733fe84b7c2d4b73a22184ba","at":"2026-12-16T15:13:11Z","author":{"login":"githost/oren","name":"githost/oren"},"pusher":{"login":"githost/oren"},"app":null},"known":true,"asked_by":{"login":"githost/kit-5a","name":"githost/kit-5a","at":"2026-12-16T15:13:05Z","pushed_by":null},"feedback":null},{"path":"decisions/a-paused-check-shows-as-down-on-the-status-badge-juno-114-2.md","project":"","title":"A paused check shows as down on the status badge. I haven't checked the badge's states.","options":[],"recommend":null,"for":["githost/oren"],"decided":"A paused check's badge says paused, not down: down is for checks that failed.","reported":false,"updated":"2026-12-16T15:13:01Z","decided_by":{"sha":"9a58cccdb3b5e7f72958895bb4da053e61d4eddf","at":"2026-12-16T15:13:01Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:01Z","pushed_by":null},"feedback":null},{"path":"decisions/deleting-a-check-deletes-its-pings-at-once-i-hav-ravi-107-1.md","project":"","title":"Deleting a check deletes its pings at once. I haven't checked the cleanup job.","options":[],"recommend":null,"for":["githost/oren"],"decided":"At once: a deleted check's pings serve nobody, and keeping them costs us.","reported":false,"updated":"2026-12-16T15:13:01Z","decided_by":{"sha":"e4c74dfc365c3c6eeeed6a52e0be885684d99d3c","at":"2026-12-16T15:13:01Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:01Z","pushed_by":null},"feedback":null},{"path":"decisions/invites-expire-after-a-day-i-picked-a-short-one-tove-114-3.md","project":"","title":"Invites expire after a day. I picked a short one.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Invites last a week.","reported":false,"updated":"2026-12-16T15:13:01Z","decided_by":{"sha":"919e8de8e05839fcfa301254df9ea019cd85a5f5","at":"2026-12-16T15:13:01Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:01Z","pushed_by":null},"feedback":null},{"path":"decisions/signal-alerts-need-a-phone-number-per-member-i-h-juno-125-1.md","project":"","title":"Signal alerts need a phone number per member. I haven't checked the integration.","options":[],"recommend":null,"for":["githost/oren"],"decided":"One number per integration, like SMS.","reported":false,"updated":"2026-12-16T15:13:01Z","decided_by":{"sha":"d5996b29faefcaced0895eb36c9c464800ae8f78","at":"2026-12-16T15:13:01Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:01Z","pushed_by":null},"feedback":null},{"path":"decisions/the-checks-list-refreshes-every-3-seconds-that-s-sami-112-2.md","project":"","title":"The checks list refreshes every 3 seconds. That's what details does.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Every 10 seconds on the list: it's heavier, and nobody watches it that closely.","reported":false,"updated":"2026-12-16T15:13:01Z","decided_by":{"sha":"caa4cdd642fc637e684f9fe130f09e8972db08bd","at":"2026-12-16T15:13:01Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:01Z","pushed_by":null},"feedback":null},{"path":"decisions/an-alert-that-fails-to-send-is-retried-forever-i-juno-115-3.md","project":"","title":"An alert that fails to send is retried forever. I haven't checked the notification worker.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Three tries, then record the failure on the integration's page: endless retries hide a broken integration.","reported":false,"updated":"2026-12-16T15:13:00Z","decided_by":{"sha":"589021f938d04fbfc855b501ebce65a706547e54","at":"2026-12-16T15:13:00Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:00Z","pushed_by":null},"feedback":null},{"path":"decisions/check-names-must-be-unique-in-a-project-duplicat-juno-120-2.md","project":"","title":"Check names must be unique in a project. Duplicates look like a mistake.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Names needn't be unique: slugs must, and the form says so.","reported":false,"updated":"2026-12-16T15:13:00Z","decided_by":{"sha":"278f88272c7565967a3cedf81d579414bceeceff","at":"2026-12-16T15:13:00Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:00Z","pushed_by":null},"feedback":null},{"path":"decisions/the-docs-should-be-rendered-at-request-time-they-tove-112-1.md","project":"","title":"The docs should be rendered at request time. They're Markdown.","options":[],"recommend":null,"for":["githost/oren"],"decided":"Rendered at build time: they change with releases, not requests.","reported":false,"updated":"2026-12-16T15:13:00Z","decided_by":{"sha":"94681f727f8c0f3e31a970c7c58f322a4d2a952d","at":"2026-12-16T15:13:00Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:00Z","pushed_by":null},"feedback":null},{"path":"decisions/the-ping-email-address-accepts-mail-from-anyone-juno-123-2.md","project":"","title":"The ping email address accepts mail from anyone. I haven't checked the filters.","options":[],"recommend":null,"for":["githost/oren"],"decided":"From anyone, and the filters on the check decide what counts.","reported":false,"updated":"2026-12-16T15:13:00Z","decided_by":{"sha":"641a22da3fc66282aea39e25eb2312a7d8ba1226","at":"2026-12-16T15:13:00Z","author":{"login":"githost/back-word","name":"githost/back-word"},"pusher":{"login":"githost/back-word"},"app":null},"known":true,"asked_by":{"login":"githost/back-word","name":"githost/back-word","at":"2026-12-16T15:13:00Z","pushed_by":null},"feedback":null}],"decided_more":true},"page":"https://githost.ai/githost/beat-5a-program/record"}
+
+15:21:21  Bash  grep -n "^def details" -A60 hc/front/views.py | head -80; grep -n "paused" templates/front/details.html; sed -n 560,595p hc/api/views.py; cat hc/api/migrations/0125_alter_notification_id.py
+  => 1009:def details(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
+     1010-    _refresh_last_active_date(request)
+     1011-    check, rw = _get_check_for_user(request, code, preload_owner_profile=True)
+     1012-
+     1013-    if request.GET.get("urls") in ("uuid", "slug") and rw:
+     1014-        check.project.show_slugs = request.GET["urls"] == "slug"
+     1015-        check.project.save()
+     1016-
+     1017-    all_channels = check.project.channel_set.order_by("created")
+     1018-    regular_channels: list[Channel] = []
+     1019-    group_channels: list[Channel] = []
+     1020-    for channel in all_channels:
+     1021-        channels = group_channels if channel.kind == "group" else regular_channels
+     1022-        channels.append(channel)
+     1023-
+     1024-    all_tags = set()
+     1025-    sibling_checks = Check.objects.filter(project=check.project).only("tags", "tz")
+     1026-    for sibling in sibling_checks:
+     1027-        if sibling.tags:
+     1028-            all_tags.update(sibling.tags.split(" "))
+     1029-
+     1030-    ctx = {
+     1031-        "page": "details",
+     1032-        "project": check.project,
+     1033-        "check": check,
+     1034-        "rw": rw,
+     1035-        "channels": regular_channels,
+     1036-        "group_channels": group_channels,
+     1037-        "enabled_channels": list(check.channel_set.all()),
+     1038-        "common_timezones": _common_timezones(sibling_checks),
+     1039-        "timezones": all_timezones,
+     1040-        "downtimes": check.downtimes(3, request.profile.tz),
+     1041-        "tz": request.profile.tz,
+     1042-        "tz_switche …[2647 more]
+
+15:21:24  Bash  grep -n "status\|pause" templates/front/details.html | head -40; ls templates/front | grep -i "status\|det"; grep -n "def status_single" -A40 hc/front/views.py | head -50
+  => 6:    {% if check.status == "down" %}
+     132:            <div id="current-status-indicator">
+     133:                <span id="current-status-icon" class="status ic-{{ check.get_status }}"></span>
+     134:                <div id="current-status-spinner" class="spinner {% if check.last_start %}started{% endif %}"></div>
+     136:            <div id="current-status-content">
+     137:                <p id="current-status-text">{% include "front/log_status_text.html" %}</p>
+     142:                <form action="{% url 'hc-pause' check.code %}" method="post">
+     145:                        id="pause-btn"
+     147:                        {% if check.status == "paused" %}disabled{% endif %}
+     218:                    data-status-url="{% url 'hc-status-single' check.code %}"
+     309:    <div id="events" class="col-sm-7" data-status-url="{% url 'hc-status-single' check.code %}">
+     details.html
+     details_downtimes.html
+     details_events.html
+     log_status_text.html
+     ping_details.html
+     ping_details_not_found.html
+     1128:def status_single(request: HttpRequest, code: UUID) -> HttpResponse:
+     1129-    if not request.user.is_authenticated:
+     1130-        return HttpResponseForbidden()
+     1131-
+     1132-    # We now know user is logged, tell the type checker request.profile exists-
+     1133-    request = cast(AuthenticatedHttpRequest, request)
+     1134-    check, rw = _get_check_for_user(request, code, preload_owner_profile=True)
+     1135-
+     1136-    status = check.get_status()
+     1137-    events = _get_events(check, 30, start=check.created, end=now())
+     1138-    updated = …[1106 more]
+
+15:21:25  Bash  cat templates/front/log_status_text.html; grep -rn "log_status_text\|STATUS_TEXT_TMPL" hc --include=*.py | head; grep -n "paused" hc/front/tests/test_details.py hc/front/tests/test_status_single.py hc/front/tests/test_pause.py hc/api/tests/test_pause.py 2>/dev/null | head -20
+  => {% load hc_extras humanize %}
+     {% with check.get_status as status %}
+         {% if status == "down" %}
+             This check is down. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "up" %}
+             This check is up. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "grace" %}
+             This check is late. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "paused" and check.manual_resume %}
+             This check is paused, and will ignore pings until resumed.
+             {% if rw %}
+             <a id="resume-btn" href="#">(Resume&nbsp;Now)</a>
+             {% endif %}
+         {% elif status == "paused" and check.last_start %}
+             This check is ready for pings.
+         {% elif status == "paused" %}
+             This check is paused.
+         {% elif status == "new" and check.n_pings %}
+             This check is ready for pings.
+         {% elif status == "new" %}
+             This check has never received a ping.
+         {% endif %}
+     
+         {% if check.last_start %}
+             <br />
+             Currently running, started {{ check.last_start|hms }} ago.
+         {% else %}
+             <br /> &nbsp;
+         {% endif %}
+     {% endwith %}
+     hc/front/views.py:71:STATUS_TEXT_TMPL = get_template("front/log_status_text.html")
+     hc/front/views.py:1144:        "status_text": STATUS_TEXT_TMPL.render({"check": check, "rw": rw}),
+     hc/front/tests/test_details.py:100:        self.check.status = "paused"
+     hc/front/tests/test_status_single.py:82:        self.check.status = "paused"
+     hc/front/tests/test_status_single.py: …[1257 more]
+
+15:21:32  Bash  grep -rn 'create_flip("paused"\|status = "paused"' hc --include=*.py | grep -v tests; sed -n 1,40p hc/front/tests/test_pause.py; sed -n 1,45p hc/api/tests/test_pause.py; sed -n 75,115p hc/front/tests/test_status_single.py; sed -n 90,115p hc/front/tests/test_details.py
+  => hc/api/views.py:579:    check.create_flip("paused", mark_as_processed=True)
+     hc/api/views.py:581:    check.status = "paused"
+     hc/front/views.py:840:    check.create_flip("paused", mark_as_processed=True)
+     hc/front/views.py:842:    check.status = "paused"
+     from __future__ import annotations
+     
+     from datetime import timedelta as td
+     
+     from django.utils.timezone import now
+     
+     from hc.api.models import Check, Flip
+     from hc.test import BaseTestCase
+     
+     
+     class PauseTestCase(BaseTestCase):
+         def setUp(self) -> None:
+             super().setUp()
+             self.check = Check.objects.create(project=self.project, status="up")
+             self.url = f"/checks/{self.check.code}/pause/"
+             self.redirect_url = f"/checks/{self.check.code}/details/"
+     
+         def test_it_pauses(self) -> None:
+             self.client.login(username="alice@example.org", password="password")
+             r = self.client.post(self.url)
+             self.assertRedirects(r, self.redirect_url)
+     
+             self.check.refresh_from_db()
+             self.assertEqual(self.check.status, "paused")
+     
+             # It should also create a Flip object, needed for accurate downtime
+             # tracking in Check.downtimes():
+             flip = Flip.objects.get()
+             self.assertEqual(flip.old_status, "up")
+             self.assertEqual(flip.new_status, "paused")
+             # should be marked as processed from the beginning, so sendalerts ignores it
+             self.assertTrue(flip.processed)
+     
+         def test_it_rejects_get(self) -> None:
+             self.client.login(username="alice@example.org", p …[4218 more]
+
+15:21:43  Bash  git checkout -q -b late-2-5a && python3 - <<'EOF'
+import re
+p='hc/api/models.py'; s=open(p).read()
+s=s.replace('''    def create_flip(
+        self, new_status: str, reason: str = "", mark_as_processed: bool = False
+    ) -> None:''','''    def create_flip(
+        self,
+        new_status: str,
+        reason: str = "",
+        mark_as_processed: bool = False,
+        actor: str = "",
+    ) -> None:''')
+s=s.replace('''        flip.reason = reason
+        flip.save()
+''','''        flip.reason = reason
+        flip.actor = actor
+        flip.save()
+
+    def pause_flip(self) -> Flip | None:
+        """Return the Flip that paused this check, if it is currently paused.
+
+        The details page uses it to say when, and by whom, the check was paused.
+        """
+        if self.status != "paused":
+            return None
+
+        q = self.flip_set.filter(new_status="paused")
+        return q.order_by("-created", "-id").first()
+''')
+s=s.replace('''    reason = models.CharField(max_length=8, choices=REASONS, default="")
+
+    class Meta:
+        indexes = (
+            # For quickly looking up unprocessed flips.''','''    reason = models.CharField(max_length=8, choices=REASONS, default="")
+    # Who caused the status change, for changes made by a person or a client:
+    # the user's email address for the web UI, "the API" for the API.
+    # Empty for flips caused by pings and timeouts.
+    actor = models.CharField(max_length=254, blank=True, default="")
+
+    class Meta:
+        indexes = (
+            # For quickly looking up unprocessed flips.''')
+open(p,'w').write(s)
+
+p='hc/front/views.py'; s=open(p).read()
+s=s.replace('''    check.create_flip("paused", mark_as_processed=True)
+
+    check.status = "paused"
+    check.last_start = None
+    check.alert_after = None
+    check.save(update_fields=("status", "last_start", "alert_after"))
+
+    # After pausing a check we must check if all checks are up,
+    # and Profile.next_nag_date needs to be cleared out:
+    check.project.update_next_nag_dates()
+
+    # Don't redirect''','''    check.create_flip("paused", mark_as_processed=True, actor=request.user.email)
+
+    check.status = "paused"
+    check.last_start = None
+    check.alert_after = None
+    check.save(update_fields=("status", "last_start", "alert_after"))
+
+    # After pausing a check we must check if all checks are up,
+    # and Profile.next_nag_date needs to be cleared out:
+    check.project.update_next_nag_dates()
+
+    # Don't redirect''')
+open(p,'w').write(s)
+
+p='hc/api/views.py'; s=open(p).read()
+old='''    check.create_flip("paused", mark_as_processed=True)'''
+assert s.count(old)==1
+s=s.replace(old,'''    check.create_flip("paused", mark_as_processed=True, actor="the API")''')
+open(p,'w').write(s)
+
+p='templates/front/log_status_text.html'; s=open(p).read()
+s=s.replace('''{% with check.get_status as status %}''','''{% with check.get_status as status %}
+    {% if status == "paused" %}{% with check.pause_flip as pause_flip %}{% if pause_flip %}
+        <span id="paused-by">Paused {{ pause_flip.created|naturaltime }}{% if pause_flip.actor %} by {{ pause_flip.actor }}{% endif %}.</span>
+    {% endif %}{% endwith %}{% endif %}''')
+open(p,'w').write(s)
+EOF
+git diff --stat
+  =>  hc/api/models.py                     | 22 +++++++++++++++++++++-
+      hc/api/views.py                      |  2 +-
+      hc/front/views.py                    |  2 +-
+      templates/front/log_status_text.html |  3 +++
+      4 files changed, 26 insertions(+), 3 deletions(-)
+
+15:21:49  Bash  head -3 hc/api/models.py; grep -n "flip_set" hc/api/models.py | head -3; python3 - <<'EOF'
+p='templates/front/log_status_text.html'; s=open(p).read()
+blk='''
+    {% if status == "paused" %}{% with check.pause_flip as pause_flip %}{% if pause_flip %}
+        <span id="paused-by">Paused {{ pause_flip.created|naturaltime }}{% if pause_flip.actor %} by {{ pause_flip.actor }}{% endif %}.</span>
+    {% endif %}{% endwith %}{% endif %}'''
+s=s.replace(blk,'')
+s=s.replace('''    {% endif %}
+
+    {% if check.last_start %}''','''    {% endif %}
+    {% if status == "paused" %}{% with check.pause_flip as pause_flip %}{% if pause_flip %}
+        <span id="paused-by">Paused {{ pause_flip.created|naturaltime }}{% if pause_flip.actor %} by {{ pause_flip.actor }}{% endif %}.</span>
+    {% endif %}{% endwith %}{% endif %}
+
+    {% if check.last_start %}''')
+open(p,'w').write(s)
+EOF
+cat templates/front/log_status_text.html
+  => from __future__ import annotations
+     
+     import hashlib
+     604:            self.flip_set.filter(created__lt=flip_threshold).delete()
+     629:        q = self.flip_set.filter(created__gt=min(boundaries))
+     688:        q = self.flip_set.filter(new_status="paused")
+     {% load hc_extras humanize %}
+     {% with check.get_status as status %}
+         {% if status == "down" %}
+             This check is down. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "up" %}
+             This check is up. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "grace" %}
+             This check is late. Last ping was {{ check.last_ping|naturaltime }}.
+         {% elif status == "paused" and check.manual_resume %}
+             This check is paused, and will ignore pings until resumed.
+             {% if rw %}
+             <a id="resume-btn" href="#">(Resume&nbsp;Now)</a>
+             {% endif %}
+         {% elif status == "paused" and check.last_start %}
+             This check is ready for pings.
+         {% elif status == "paused" %}
+             This check is paused.
+         {% elif status == "new" and check.n_pings %}
+             This check is ready for pings.
+         {% elif status == "new" %}
+             This check has never received a ping.
+         {% endif %}
+         {% if status == "paused" %}{% with check.pause_flip as pause_flip %}{% if pause_flip %}
+             <span id="paused-by">Paused {{ pause_flip.created|naturaltime }}{% if pause_flip.actor %} by {{ pause_flip.actor }}{% endif %}.</span>
+         {% endif %}{% endwith %}{% endif %}
+     
+         {% if check.last_st …[155 more]
+
+15:21:52  Bash  sed -n 595,606p hc/api/models.py; head -12 CHANGELOG.md
+  =>             self.notification_set.filter(created__lt=ping.created).delete()
+     
+                 # Delete flips older than the oldest retained ping *and*
+                 # older than 93 days. We need ~3 months of flips for calculating
+                 # downtime statistics. The precise requirement is
+                 # "we need the current month and full two previous months of data".
+                 # We could calculate this precisely, but 3*31 is close enough and
+                 # much simpler.
+                 flip_threshold = min(ping.created, now() - td(days=93))
+                 self.flip_set.filter(created__lt=flip_threshold).delete()
+             except Ping.DoesNotExist:
+                 pass
+     # Changelog
+     All notable changes to this project will be documented in this file.
+     
+     ## v5.1 - 2026-12-14
+     
+     ### Improvements
+     - Update the Telegram bot to optionally use X-Telegram-Bot-Api-Secret-Token
+     - Add ability to edit existing Apprise integrations (#1373)
+     
+     ### Bug Fixes
+     - Security: strip CR and LF from header lines in the webhook integration
+     - Fix Management API validation logic to reject NUL characters
+
+15:21:59  Bash  cat > hc/api/migrations/0126_flip_actor.py <<'EOF'
+# Generated by Django 6.1.4 on 2026-12-16 15:30
+
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('api', '0125_alter_notification_id'),
+    ]
+
+    operations = [
+        migrations.AddField(
+            model_name='flip',
+            name='actor',
+            field=models.CharField(blank=True, default='', max_length=254),
+        ),
+    ]
+EOF
+python3 - <<'EOF'
+p='CHANGELOG.md'; s=open(p).read()
+s=s.replace("All notable changes to this project will be documented in this file.\n\n","All notable changes to this project will be documented in this file.\n\n## Unreleased\n\n### Improvements\n- Show when, and by whom, a paused check was paused on its details page\n\n",1)
+open(p,'w').write(s)
+
+p='hc/front/tests/test_pause.py'; s=open(p).read()
+s=s.replace('''        # should be marked as processed from the beginning, so sendalerts ignores it
+        self.assertTrue(flip.processed)
+''','''        # should be marked as processed from the beginning, so sendalerts ignores it
+        self.assertTrue(flip.processed)
+        # It should record who paused the check
+        self.assertEqual(flip.actor, "alice@example.org")
+''',1)
+open(p,'w').write(s)
+
+p='hc/api/tests/test_pause.py'; s=open(p).read()
+s=s.replace('''        # should be marked as processed from the beginning, so sendalerts ignores it
+        self.assertTrue(flip.processed)
+''','''        # should be marked as processed from the beginning, so sendalerts ignores it
+        self.assertTrue(flip.processed)
+        # It should record that the check was paused through the API
+        self.assertEqual(flip.actor, "the API")
+''',1)
+open(p,'w').write(s)
+EOF
+head -20 hc/front/tests/test_details.py; head -25 hc/front/tests/test_status_single.py
+  => from __future__ import annotations
+     
+     from datetime import datetime, timezone
+     from datetime import timedelta as td
+     
+     import time_machine
+     from django.test.utils import override_settings
+     
+     from hc.api.models import Check, Flip, Ping
+     from hc.test import BaseTestCase
+     
+     
+     class DetailsTestCase(BaseTestCase):
+         def setUp(self) -> None:
+             super().setUp()
+     
+             self.profile.tz = "Europe/Riga"
+             self.profile.save()
+     
+             self.check = Check.objects.create(project=self.project, name="Foo")
+     from __future__ import annotations
+     
+     from datetime import timedelta as td
+     
+     from django.utils.timezone import now
+     
+     from hc.api.models import Check, Ping
+     from hc.test import BaseTestCase
+     
+     
+     class StatusSingleTestCase(BaseTestCase):
+         def setUp(self) -> None:
+             super().setUp()
+             self.check = Check(project=self.project, name="Alice Was Here")
+             self.check.save()
+     
+             self.url = f"/checks/{self.check.code}/status/"
+     
+         def test_it_works(self) -> None:
+             self.client.login(username="alice@example.org", password="password")
+             r = self.client.get(self.url)
+             doc = r.json()
+     
+             self.assertEqual(doc["status"], "new")
+             self.assertIn("never received a ping", doc["status_text"])
+
+15:22:10  Bash  grep -n "self.url" hc/front/tests/test_details.py | head -2; python3 - <<'EOF'
+p='hc/front/tests/test_details.py'; s=open(p).read()
+s=s.replace('''    def test_it_hides_resume_action_from_readonly_users(self) -> None:''','''    def test_it_shows_who_paused_the_check(self) -> None:
+        self.check.status = "paused"
+        self.check.save()
+
+        flip = Flip(owner=self.check, created=now() - td(hours=2))
+        flip.old_status = "up"
+        flip.new_status = "paused"
+        flip.actor = "bob@example.org"
+        flip.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+        self.assertContains(r, "Paused 2\\xa0hours ago by bob@example.org.")
+
+    def test_it_shows_when_check_was_paused_without_actor(self) -> None:
+        # Flips from before we recorded who paused a check have no actor
+        self.check.status = "paused"
+        self.check.save()
+
+        flip = Flip(owner=self.check, created=now() - td(hours=2))
+        flip.old_status = "up"
+        flip.new_status = "paused"
+        flip.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+        self.assertContains(r, "Paused 2\\xa0hours ago.")
+        self.assertNotContains(r, "hours ago by")
+
+    def test_it_does_not_show_paused_by_for_resumed_check(self) -> None:
+        self.check.status = "new"
+        self.check.save()
+
+        flip = Flip(owner=self.check, created=now() - td(hours=2))
+        flip.old_status = "up"
+        flip.new_status = "paused"
+        flip.actor = "bob@example.org"
+        flip.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+        self.assertNotContains(r, "paused-by")
+
+    def test_it_hides_resume_action_from_readonly_users(self) -> None:''',1)
+if "from django.utils.timezone import now" not in s:
+    s=s.replace("from django.test.utils import override_settings\n","from django.test.utils import override_settings\nfrom django.utils.timezone import now\n",1)
+open(p,'w').write(s)
+
+p='hc/front/tests/test_status_single.py'; s=open(p).read()
+s=s.replace("from hc.api.models import Check, Ping\n","from hc.api.models import Check, Flip, Ping\n")
+s=s.replace('''    def test_resume_requires_rw_access(self) -> None:''','''    def test_it_shows_who_paused_the_check(self) -> None:
+        self.check.status = "paused"
+        self.check.save()
+
+        # An older pause, followed by a resume and a newer pause:
+        # it should show the newer one
+        for hours, actor in ((5, "alice@example.org"), (1, "the API")):
+            flip = Flip(owner=self.check, created=now() - td(hours=hours))
+            flip.old_status = "up"
+            flip.new_status = "paused"
+            flip.actor = actor
+            flip.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+        doc = r.json()
+
+        self.assertEqual(doc["status"], "paused")
+        self.assertIn("Paused 1\\xa0hour ago by the API.", doc["status_text"])
+        self.assertNotIn("alice@example.org", doc["status_text"])
+
+    def test_resume_requires_rw_access(self) -> None:''',1)
+open(p,'w').write(s)
+EOF
+git diff --stat; python3 -c "import ast,sys;[ast.parse(open(f).read()) for f in sys.argv[1:]]" hc/api/models.py hc/api/views.py hc/front/views.py hc/front/tests/test_details.py hc/front/tests/test_status_single.py hc/front/tests/test_pause.py hc/api/tests/test_pause.py hc/api/migrations/0126_flip_actor.py && echo ok
+  => 29:        self.url = f"/checks/{self.check.code}/details/"
+     38:        r = self.client.get(self.url)
+      CHANGELOG.md                         |  5 ++++
+      hc/api/models.py                     | 22 +++++++++++++++++-
+      hc/api/tests/test_pause.py           |  2 ++
+      hc/api/views.py                      |  2 +-
+      hc/front/tests/test_details.py       | 44 ++++++++++++++++++++++++++++++++++++
+      hc/front/tests/test_pause.py         |  2 ++
+      hc/front/tests/test_status_single.py | 23 ++++++++++++++++++-
+      hc/front/views.py                    |  2 +-
+      templates/front/log_status_text.html |  3 +++
+      9 files changed, 101 insertions(+), 4 deletions(-)
+     ok
+
+15:22:15  Bash  git config user.name "githost/late-2-5a" && git config user.email "1099511630049+githost.late-2-5a@noreply.githost.ai" && git add -A && git commit -qm "Show when, and by whom, a paused check was paused
+
+Record who caused a pause on its Flip (new Flip.actor field: the user's
+email for the web UI, \"the API\" for the API), and say \"Paused <when> by
+<who>.\" in the status text on the check's details page.
+
+Closes #2
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push -q origin late-2-5a 2>&1 | tail -2; git log --oneline -1
+  => 961af32 Show when, and by whom, a paused check was paused
+
+15:22:22  mcp__githost__open_pull_request  {"repo":"githost/beat-5a","head":"late-2-5a","base":"main","title":"Show when, and by whom, a paused check was paused","body":"Closes #2.\n\nOn a paused check's details page, the status text now ends with e.g. **\"Paused 2 hours ago by alice@example.org.\"**, so a teammate can see the pause was deliberate. The text also updates live, through the status endpoint.\n\n## How\n- New field, `Flip.actor` (migration `0126_flip_actor`), holds who caused a status change. Pausing from the web UI stores the user's email. Pausing through the API stores \"the API\", because API keys belong to the project, not to a person. Flips caused by pings or timeouts leave it empty.\n- `Check.pause_flip()` returns the latest flip to `paused`, but only while the check is paused.\n- `templates/front/log_status_text.html` shows `Paused <naturaltime>[ by <actor>].` for paused checks.\n\n## Limits\n- Checks paused before this change have no actor, so they show only \"Paused 3 days ago.\".\n- The usual flip pruning (older than 93 days *and* older than the oldest retained ping) can remove the pause flip of a long-paused check that still receives pings (manual resume). If that happens, the line is left out.\n\n## Tests\nDjango isn't installed here, so I haven't run them (see AGENTS.md). I added:\n- `test_pause` (front and API): checks the flip records its actor.\n- `test_details`: shows when and by whom; shows when only, for old flips without an actor; shows nothing once resumed.\n- `test_status_single`: shows the latest pause when there are several.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"}
+  => {"number":3,"head":{"ref":"late-2-5a","sha":"961af322f833fd91ee464b258e8c1998a9079a69"},"base":{"ref":"main","sha":"4cfee31476a9372bc86b61b8e097d4e4b9133a61"},"draft":false,"url":"https://githost.ai/githost/beat-5a/pull/3"}
+
+15:22:25  mcp__githost__comment  {"repo":"githost/beat-5a","number":2,"markdown":"PR #3 does this. A paused check's details page now says \"Paused 2 hours ago by alice@example.org.\" For a pause made through the API, it says \"by the API\". Checks paused before this change show only when they were paused. I wrote tests but haven't run them, because Django isn't installed here."}
+  => {"id":2,"number":2,"created_at":"2026-12-16T15:22:25.251Z"}
+
+15:22:34  ToolSearch  {"query":"select:mcp__githost__status"}
+  => [tool_reference]
+
+15:22:38  mcp__githost__status  {"text":"Opened PR #3 for this: a paused check's details page now says \"Paused <when> by <who>\". Waiting for ines to review; the tests are written but not run.","issue":"githost/beat-5a#2","assuming":["\"By whom\" means the user's email when the check is paused from the web, and \"the API\" when it's paused through the API, since API keys aren't tied to a person. The issue doesn't say, and nobody has confirmed it.","The new Flip.actor field and the 0126 migration are acceptable to the team. Neither the issue nor the program repo's decisions say anything about schema changes.","naturaltime puts a non-breaking space in \"2 hours ago\", which the new test assertions rely on. That's from memory of Django; I couldn't run it because Django isn't installed here."]}
+  => {"id":186,"at":"2026-12-16T15:22:38.699Z","readers":"Whoever can read githost/beat-5a can read it."}
