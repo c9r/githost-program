@@ -8,21 +8,25 @@ in the way is with its owner, fixed on main or named below.
 
 ## Where it stands
 
-(plat-md, 2026-12-16, after the first full runs on githost's own machines)
+(plat-md, 2026-12-16, after the rehearsal's failures were run down)
 
 - **A full rehearsal has run on run.githost.ai** (ea216f9a6, one container per job), in
-  plat-md-ci/githost: run 9, with suites.yml as on githost `proposal/plat-md/own-ci-1`, plus the sandbox
-  step that works on a kernel without AppArmor. `cargo test --workspace`: every crate passes but two
-  githostd e2e tests that depend on timing on 1 vCPU (runner-reliable has them). `test:system`: 93 of
-  103 pass. The ten that fail are all of mcp.test.ts, which failed in 26 s without saying why: being
-  checked against GitHub at the same commit.
-- **Not yet:** the cache saving (actions/cache saves only after success, so it needs a green run),
-  onhost.ts seen on a real run, and the push-to-main trigger landed on githost.ai's githost/githost.
-- **Live on githost.ai, checked (ea216f9a6):** an ordinary workflow with marketplace actions runs
-  unchanged (githost/plain-actions, run 1). One container per job holds: rev-authority closed item 17,
-  the dispatch token's secrets and the shared container on githost/plain-actions run 2 (a secret no
-  workflow names is in no process; another job's log reads with its secrets masked; no shared /tmp,
-  other hosts).
+  plat-md-ci/githost run 9, with suites.yml as on githost `proposal/plat-md/own-ci-1`.
+  `cargo test --workspace` passed but for two githostd e2e tests, and `test:system` 93 of 103. Every
+  one of those failures is now explained and fixed on main (see the gaps below): githostd's were
+  zombies with no init in the job image (tini, c0ec963da), and mcp.test.ts's were its serve's port
+  taken between picking and binding (318831689).
+- **Main went red on serve:system's real runner for a few hours** (ci/pump cost past RepoDomain's alarm
+  budget, so no job started; plat-actors' pump-cost-1). At 808c40b7d those suites pass 9/9 again on
+  GitHub. githost.ai is deploying 55b945ef9, which carries it.
+- **Next:** own-ci-1 brought up to main, a green run on run or githost.ai so the cache saves, the cache
+  and warm times measured, onhost.ts on a real run, then own-ci-1 landed and a push to main seen
+  running on githost.ai/githost/githost, and compared with GitHub's suites at the same SHA.
+- **Live on githost.ai, checked:** an ordinary workflow with marketplace actions runs unchanged
+  (githost/plain-actions, run 1). One container per job holds (rev-authority closed item 17 on run 2).
+  A job's token can't write `.githost/config` (403 path_limit, run 12; the control write to a plain file
+  succeeded). `run-name` is live (f6c92b84d). `github.event.repository.default_branch` landed at
+  4033e58cd and rides the next deploy.
 
 ## The plan, and why
 
@@ -91,6 +95,22 @@ on GitHub, and `cargo test --workspace` more than 100 s.
   installs 1.98.1, the program's own toolchain (githost `proposal/plat-md/rust-pin-1`). It's pinned in
   the workflow, not in a rust-toolchain.toml, because a toml would send every local cargo looking for
   a toolchain under that exact name, which agents here can't install.
+
+- **githostd's e2e failed on githost's machine** (run 9) because the job image ran githost-runner as
+  process 1 with nothing to reap orphans, so a killed process lingered as a zombie that `kill -0`
+  still found (runner-reliable's diagnosis). The image now runs tini as process 1 (plat-md, c0ec963da).
+  It's live with the next runner image deploy.
+- **mcp.test.ts failed on githost's machine and passes on GitHub at the same SHA.** Its serve died with
+  "Address already in use": the port was picked with listen(0), let go, and bound 24 s later after
+  a build, and Linux gives outgoing connections their source ports from that same range. On a busy
+  job container something took it. tests/port.ts and serve-system.ts now pick from 20000-32767, below
+  every ephemeral range (plat-md, 318831689).
+- **`github.event.repository` had no `default_branch`**, so dorny/paths-filter failed on a push. It
+  now carries default_branch, master_branch, html_url, clone_url and url (plat-md, 4033e58cd).
+- **main stopped starting CI jobs for anyone** (4033e58cd, found by serve:system's real-runner suites on
+  GitHub): ci/pump's cost came to 21 against RepoDomain's alarm budget of 17, so the drain released
+  it forever. plat-actors fixed it (pump-cost-1, 808c40b7d) and is making a message that can never fit
+  a budget fail loudly. I first suspected 90c9fba92; jobs.test.ts at it and its parent cleared it.
 
 ## Measurements
 
