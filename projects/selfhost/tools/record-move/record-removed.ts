@@ -95,9 +95,14 @@ const must = (r: { code: number; out: string }): string => {
   if (r.code !== 0) throw new Error(r.out);
   return r.out;
 };
+/** A visitor's read. A connection that drops or never answers is status 0: it proves nothing either way. */
 const get = async (path: string): Promise<{ status: number; text: string }> => {
-  const r = await fetch(`${path.startsWith("/api/") ? api : base}${path}`, { redirect: "manual", headers: reader === "" ? {} : { authorization: `Bearer ${reader}` } });
-  return { status: r.status, text: await r.text() };
+  try {
+    const r = await fetch(`${path.startsWith("/api/") ? api : base}${path}`, { redirect: "manual", headers: reader === "" ? {} : { authorization: `Bearer ${reader}` }, signal: AbortSignal.timeout(30_000) });
+    return { status: r.status, text: await r.text() };
+  } catch {
+    return { status: 0, text: "" };
+  }
 };
 
 let stalled = 0;
