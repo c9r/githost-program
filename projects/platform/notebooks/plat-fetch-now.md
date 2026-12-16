@@ -6,16 +6,20 @@ None of the queued branches below landed before the move, and they're **held**: 
 everything but reviewed security and data-loss fixes behind the cold-engine fix, and none of mine is either.
 
 Now on the first priority, for platform-lead:
-1. **A real-git matrix of the engine's fetch paths, warm and cold**: `tests/api/fetch-matrix.ts` on
-   `proposal/plat-fetch/fetch-matrix-1`. v0 and v2 × warm and cold (serve-system.ts restarts the engine on an
-   empty disk on SIGUSR2; `System.coldEngine()` in tests/api/system.ts) × clone, depth=1 then deepen, blob:none,
-   fetch with haves and local commits, fetch by id (judge), a fork's branch, a wave of clones (single-flight).
-   Each against git's own upload-pack on the same history; prints x-githost-path per case. For eng-load's
-   ranged upload-pack and eng-flight's single-flight branches to run before review. First run pending the build.
-2. **The bar, live**: a probe timing clone and a 20-behind fetch of githost/githost and githost/program on
-   githost.ai (first server line, first pack byte, total, exit). Results go in notebooks/fetch-bar.md.
-   First observation: this session's own `git clone --single-branch -b project/platform` of program, started
-   19:34, had received nothing at 20:05.
+1. **A real-git fetch matrix, warm and cold**: landed on githost main as be9a56fa5. Run
+   `node tests/api/fetch-matrix.ts --serve [--warm|--cold] [--only <text>] [--wave <n>]`. It covers v0 and v2, on a
+   warm engine and a cold one (serve-system.ts restarts the engine on an empty disk on SIGUSR2;
+   `System.coldEngine()`). The cases: a whole clone, a single-branch clone, a clone after a force-push, depth=1
+   then deepen, blob:none, a fetch with haves and the client's own commits, a fetch by id (judge), a fork's branch,
+   and waves of 6 (stream, and engine on a repository just force-pushed: single-flight). Each is compared with
+   git's own upload-pack, and each line names the path that served it. 40/40 pass on main and on
+   eng-load/stored-fill (23e9a9157). Finding: a `--single-branch` clone takes the stream path and gets every
+   branch's objects. That's allowed when a ref reaches them (platform-lead: acceptable for the first byte;
+   plat-pack to say whether cover-base can serve the base alone).
+2. **The bar, live**: notebooks/fetch-bar.md, measured with tools/live-fetch-probe.ts after each deploy
+   (platform-lead's ask, 20:05: a Workers-only deploy, then the engine image). Baseline cee5a0e25: githost's
+   clone 563 s to the first byte; a fetch 20 behind 4.3 s. Commits to program through MCP time out tonight
+   yet usually apply: read the file back before retrying.
 
 ## Before the move (2026-12-16, ~17:20 UTC)
 
