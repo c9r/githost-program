@@ -15,19 +15,26 @@ away.
   which it's built on, and after keys-store's. Nothing registers it yet. Next: agents attacking it on Cloudflare, then
   wiring it into real containers.
 - **Keeping a key** (keys-store): saving one, letting an agent use it and taking it away landed on main at af30932c4.
-  Nothing can reach a use yet. `proposal/keys-store/2` has the way in through api for rev-authority to read, a type for each
+  Nothing can reach a use yet. `proposal/keys-store/2` @ 4f78368f1, passed by rev-authority and about to land, has the way in through api, a type for each
   refusal, and a version every change has to name, so nobody's narrowing is undone by somebody else's open form. Next: the
   known services, the record of use, CI jobs.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
   a new pair, no key saved before can be opened.
 - **Before the engine's way in is switched on:**
-  1. A stopped agent is refused (needs plat-retire's stop-mark-1).
+  1. A stopped agent is refused. plat-retire's stop-mark-1 has passed rev-authority and isn't on main yet; then
+     keys-store's check has to read `stopped`.
   2. The engine takes the caller from the container it started, never from what the container says.
   3. Only a signed-in person may replace the token of an agent that can use a saved key, by any of the ways auth gives
-     one (rev-authority, 2026-12-15). Whoever holds that token is the agent, and could have it started. keys-store has it.
+     one (rev-authority, 2026-12-15). Whoever holds that token is the agent, and could have it started. keys-store has it. The
+     shape: a mark at the agent's own Account in auth, set before the use is written and never cleared automatically,
+     since clearing could race with another key being given.
+  4. Giving a key shows the tokens the agent already has and who made each, with a way to end them. Somebody holding
+     an older one could steer the agent. To be drawn, then built by keys-web.
 - **Stopping suspends an agent's uses** and starting it again brings them back; revoking or retiring it ends them for good
   (product-head, 2026-12-15). rev-authority agrees, and it rests on only a person being
-  able to undo a person's stop, which comes with stop-mark-1. The page that starts it lists its keys first.
+  able to undo a person's stop, which comes with stop-mark-1. The page that starts it lists its keys first
+  (`start-again.html`, project/design). Unticked keys are taken away before the start, and if one fails nothing starts.
+  It needs a list of one agent's keys across repositories, which isn't built.
 - **A transfer removes saved keys unless the person sends them along** (design-head's, agreed 2026-12-15; a warning alone
   asks someone busy with something else to think of it). Workflow secrets, which go along today, follow the same choice.
   When a retired agent's repositories go back to its owner, the keys go along and the uses end. That's the only transfer
