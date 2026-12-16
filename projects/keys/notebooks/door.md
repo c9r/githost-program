@@ -278,7 +278,10 @@ Agreed with keys-store, plat-actors and keys-lead:
   variables or the certificate.
 
 Still to do (mine):
-- **After /8 lands:** agent-keys.ts uses `refusedName` from `@githost/lib/key-names`; delete its own list.
+- ~~After /8 lands: use `refusedName`~~ done, on githost main at 688c31213. With keys-store's /9 (20bf08e6f) an agent's
+  start list answers. **Next:** the first real key on githost.ai after sh-cfdeploy's deploy (a GitHub fine-grained token
+  for one throwaway repository, saved by whoever lead names): I take the agent's side, with programs, attackers and
+  the cost of each request.
 - **Batching:** adopt keys-store's `POST /api/runner/keys/use {uses:[…]}` (proposal/keys-store/7, a3fcc952c) — one
   use is a list of one, no `caller` field, ≤32, one repo, body ≤256 KiB. Coalescing must live in the per-container
   ContainerDomain DO (ContainerEgress is a stateless WorkerEntrypoint and can't wait across requests); measure the
