@@ -31,7 +31,19 @@ still gives it. I sent it to prod-status and back-word to decide: fetch the path
 repository, or drop `decision`. prod-status dropped it from REST and MCP (MCP never had it either) and typed the fake
 Tenant's statuses to match: main 89bd279b7.
 
-**Next:** mcp's fakes.ts, then api's agent, session and token fakes and web's (in progress).
+**Landed too:** mcp's fakes and tools.test.ts responders, api's agent, session and token fakes, and
+web's test bodies, at 70067e8d8. About 20 more stale shapes were corrected, listed in its commits. On
+merging main, mcp's typecheck caught two answers main had just changed (Budget.View's `funded`, and
+MergeDone's `bypass`), which is the mechanism working. Left untyped: error bodies, bytes, one
+deliberate unknown event kind in the timeline test, and auth's fake Stripe, GitHub and Claude, since
+there's no typed wire shape for those APIs in the repo.
+
+**Open, with owners:**
+- repo's agent-makes.test.ts is red 3/11 on main. Bisected to plat-retire's bdf08b1b9, which on
+  purpose left the agents above a maker without a role on what it made. The test still expects one.
+  Sent to plat-retire.
+- web's directory-people.test.ts "an agent is a Bot when its id is in the block of the owner its
+  login names" fails on main. Not bisected; plat-web last changed that area.
 
 ## Green at githost main 18bb7de4d (sys-battery, 2026-12-16, 18:20 UTC)
 
