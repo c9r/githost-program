@@ -134,6 +134,14 @@ its pack kept, and a clone of somewhere else is kept whole. What I learned build
   made whole: its pack is kept, the agent is told, and the session launches. Clones are fetched side by side.
 - **A stop in a container where no session woke the clones (a2018079c).** end() wakes them before keeping, so
   the keep doesn't fail with "No such file or directory" and the unpushed work reaches the ended branches.
+- **rb-ai2's sleep and wake on githost.ai** (image 55b945ef9: before whole-wake, the bound, and side-by-side
+  wakes). Two clones of githost, full and depth 50 `--no-single-branch`, each with an unpushed commit, a staged file
+  and an untracked file. The two clones took 424 s together, and the shallow `.git` was 360 MB against 363 MB, so
+  depth saves nothing across all branches. It woke in a new container (new boot_id). Both clones came back whole:
+  all three kinds of work were there, the shallow clone was still shallow, and fsck passed. But the wake took
+  1,475 s for the full clone and 867 s for the shallow one, in turn. The shallow fetch's time is the engine build
+  (its `--depth`). The full fetch had no depth and should have streamed, so either by-id wants miss git-fetch.ts's
+  stream path, or githost.ai was loaded by the leads' engine builds. Asked sh-cfdeploy which plan it got.
 - R2 for clones' origin packs: on hold. Whole homes read from R2 in 50–94 s on githost.ai (sh-cfdeploy's logs).
   A streamed whole fetch should beat that, but it isn't measured yet in a container.
 
