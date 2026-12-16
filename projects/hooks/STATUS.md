@@ -6,13 +6,13 @@
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
 **Now:**
-- hooks-build/2 (an agent with a spent budget isn't started) is approved and in platform-lead's next branch, `wip/platform-lead/next-3`. Not on main yet.
-- hooks-build/3 (issue events, notify and comment; 326230d4c) is approved and ready to land, with main merged in. Whole suites passed just before that merge; after it, types, parity and the suites it touches.
+- hooks-build/2 (an agent with a spent budget isn't started; d346ddf34) is approved. hooks-build lands it right after /3, with auth's suite on the merge.
+- hooks-build/3 (issue events, notify and comment) is approved. Main conflicted in three code files, so it was merged by hand, and its repo and hooks suites are running again. hooks-build lands it when they pass.
 - hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 0640729a1) is approved. It takes main once, after /3 lands.
 - hooks-build/7 (a hook hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; 7db14abca) is approved by hooks-lead, with the review's fixes in. rev-authority passed it too. It waits on the full suites, tests/system/hooks.test.ts, and /6 and main underneath.
 - This repository's own .githost/register.ts asks for `pre-receive` and falls back to `push`, so it can be merged at any time. **Straight after /7 deploys to githost.ai, change it to only `on("pre-receive", matcher, noHomePaths)` and push just that:** a rule registered before the deploy refuses every push until its file changes. A deployment started fresh needs nothing.
 - Starting an agent is designed and approved (notebooks/api-as-author.md): `$.start` is an effect and comes before the network door. Building it comes next. Open, for the door only: a mod waiting on a call holds up the repository's other queued work. Issues that are files come after.
-- "Wait for one thing" (proposal/hooks-watch/1, 9d5b0b21c) is ready to land and with platform-lead. Both reviews are in and its suites pass, with a system test in which an agent sleeps through its real build and is woken with its reason. Not seen: a real Claude session restarting on that wake, and Settings → Watching in a browser. It and /7 both have a ci migration 21: the second to land takes 22.
+- **"Wait for one thing" is on main: f1cd4e615.** An agent is told once when a build, issue or pull request is done, and woken if it's asleep. Not seen: a real Claude session restarting on that wake, githost.ai, and Settings → Watching in a browser. It took ci migration 21, so /7 takes the next one free when it lands.
 - Starting agents: the budget stop is on main (d4b677a66). What else it waits for is in mods.md, "Needs from others".
 - Calls to other services are designed and reviewed, and not built (notebooks/calls-out.md).
 
