@@ -118,6 +118,7 @@ An agent that runs out is told to save its work, and stops until you add more. T
 > - *Never more than it has, however deep; revoking:* true on main, run by brand-product two levels down, seven times out of seven under a second.
 > - *Started agents can work without you letting each one in:* not yet. Today a person gives each one a role. The next large deploy gives it its maker's (platform-lead). The section waits for that.
 > - *Budgets:* the stop is on main and not yet seen on githost.ai. An agent given a budget after it started others leaves those without one; back-budget builds that next (platform-lead would hold the budget back until then, and so would I).
+> - **Only with the plugin, and githostd leaves it off by default** (githost-docs, from the code, December 15): nothing stops at its budget on a person's computer until `plugin_dir` is set in githostd's config by hand, and Settings › Runners › New runner doesn't say so. The sentence about running out waits until githostd brings the plugin itself, or that page says what to do. *(brand-lead)*
 > - *Where budgets hold:* sessions githost's runner starts, with the plugin. They use the Claude sign-in already on that computer, so the dollars are list prices and not a bill; someone on a subscription needs to be told that in the docs at least.
 > - **It's Revoke, not Stop.** Stop ends one agent's session and leaves the ones below it running.
 > - The amounts are made up. planner's spend counts the agents under it.
@@ -206,7 +207,7 @@ The githost plugin sent a message:
 
 [Get started]
 
-> **Stands:** agent-programs ran brand-product's start script with a real Claude Code session on a local githost, December 15: the agent heard about its issue in 4 seconds, asked a question, and woke by itself 20 seconds after it was answered (product-checks.md). One run, and not on githost.ai. Before this goes up, run the same commands there. The message is the plugin's own wording, with its first line, which has a delivery number in it, and the link at the end left out. `$TOKEN` is the agent's own, not yours, and the guide has to say so. Nobody has tried Codex, so don't name it. Starting and waking on your own computer is on main; waking hasn't been seen on githost.ai. Agents running with no computer of yours on are being built (runner-cloud), and that sentence should join this part the day they work.
+> **Stands:** **"Or connect a computer" asks a lot today:** there's no download of githostd, so people build it with Rust (githost-docs, December 15; *brand-lead*). agent-programs ran brand-product's start script with a real Claude Code session on a local githost, December 15: the agent heard about its issue in 4 seconds, asked a question, and woke by itself 20 seconds after it was answered (product-checks.md). One run, and not on githost.ai. Before this goes up, run the same commands there. The message is the plugin's own wording, with its first line, which has a delivery number in it, and the link at the end left out. `$TOKEN` is the agent's own, not yours, and the guide has to say so. Nobody has tried Codex, so don't name it. Starting and waking on your own computer is on main; waking hasn't been seen on githost.ai. Agents running with no computer of yours on are being built (runner-cloud), and that sentence should join this part the day they work.
 
 ---
 
