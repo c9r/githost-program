@@ -148,3 +148,5 @@ Proposed: read workflows from the default branch tip; the run stands as the repo
 - Anyone's fork pull may start it once it's allowed, as on GitHub. The safety is the opt-in plus the checkout refusal.
 - The checkout refusal applies wherever githost resolves a checkout, the built-in one or the real actions/checkout, unless `allow-unsafe-pr-checkout` is set.
 Order: after `release`; rev-authority reads the code before it lands.
+- Added (rev-authority, kept by platform-lead): with no `permissions:`, these runs get a read-only token, not the repository's default write. These runs, and `workflow_run` runs set off by a fork's run, may read the default branch's cache but never write it; they write under a key of their own. `workflow_run` gets the same checkout refusal when its source was a fork's. Each of these gets a test.
+- Admin here means `administration: write`. The settings page lists which workflow files on the default branch name the trigger. On strangers, rev-authority accepted platform-lead's call to match GitHub (anyone may start it once allowed), so it doesn't wait for fork approval.
