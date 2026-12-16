@@ -12,6 +12,19 @@ The owner, through lead, the same day:
 - **Open to:** starting on githost with no chat, by saying what you want.
 - **Thinking aloud:** "charter" is a good candidate for the word, and they're glad to have it questioned.
 
+- **Meant, later the same day:** the first sentence is a spark and not a goal. What it means comes out of dialogue with an AI. That's how a charter gets built, and it's where chat is at its best. (For an hour the charter's title was going to be the top goal; the owner took that back.)
+
+## The middle we left out
+
+What follows jumps from one sentence to a charter. "Is any of it wrong?" catches what she can see is wrong, and doesn't help her find out what she means.
+
+- **Starting in a chat is the first way in,** because the dialogue happens there. What arrives on githost is a charter already talked through, with her words from along the way and not only the first.
+  Step 3 below is then short: the lead reads it and says what it still takes to be a guess.
+- **The box on githost is the second way in,** for someone who has done their thinking, with or without an AI, and pastes or writes it. It should take a page as happily as a sentence. If all it gets is a spark, the page
+  can say that talking it over with Claude first makes a better start, and let her go on anyway.
+- **After that the dialogue doesn't stop, it slows down.** The lead asks, she answers when she likes, and what she corrects reaches the work. That part is what we're building now.
+- **What githost can add to the chat** is what its tools tell Claude when she says she wants something made: how to have that conversation, and what a charter needs from it. What helps is the next trial.
+
 ## How it goes
 
 1. **One question: "What do you want made?"** Asked by Claude in a chat, or by one box on githost. A few words will do.
@@ -131,4 +144,5 @@ So when she puts something right:
 - The sixth sentence, githost's own ("GitHub for people and agents"), given cold outside our sandbox: [sixth-sentence/](sixth-sentence/sorting.md), sorted by rules written before the replies.
 - The help, with two lines added that no run has had yet: a guess keeps what it rests on when the charter is shortened, and for each line under her name, can you point to where she said it (lead)?
 - The same messages with the budget told.
+- **The same spark with somebody answering.** What helps a model have the conversation first? Does it draw out what the runs without one missed?
 - Real first messages. Ours are guesses about people.
