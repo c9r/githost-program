@@ -135,6 +135,30 @@ lead and product-head had each proposed much the same question before this ran, 
 
 **The person made a few things up,** such as a shed, and Slack posts being "kind of useful". They're small, and they reached the charters as the person's words.
 
+### Round 2, counted
+
+Two readers sorted the charters as in round 1 and agreed on 99 of 104. I settled the other five by the charter's own words. In two of them, a reader had quoted a different charter.
+
+| Of 46 things the six people knew or meant | `talk`, round 1 | `talk`, with the new line | `brief`, with the new line |
+| --- | --- | --- | --- |
+| Reached the charter whole | 23 | 24 | 30, or 24 without the six the keeper shouldn't have opened |
+| Listed as not known, and the person knew | 6 | 1 | 1 |
+
+**The new line didn't earn its place.** By the rule, it had to leave at most two charters listing something the person could have answered, and bring more into the charters. It did the first and not the second. Claude listed five fewer such unknowns, and only one more thing reached the charters, so most of the difference went unmentioned. That's worse than an honest "we don't know", because nobody reading the charter would be reminded. The numbers are small. My own reading above was kinder to it than this.
+
+**`brief` does as well as `talk`.** It isn't shown to do better.
+
+**One charter got something wrong:** henrik-talk-1 lets agents send a scientist an optional question. Claude offered it and henrik agreed, against their own note, so that's the trial's person slipping and not the charter.
+
+### What I've changed in the help, and haven't tried
+
+I've taken that line out and put Claude's own last question in its place: what they already have, have promised somebody or have settled, that an agent starting tomorrow would get wrong if nobody told it, with an example or two from what they've said. Why:
+- It opened something big in all three conversations where Claude asked it, though with examples that helped.
+- It's the only kind of question here that could reach what neither side has thought to mention.
+- It costs one more answer.
+
+**I'd stop here with invented people.** This trial can't test that question, because I wrote both the notes and the rule for what opens them. What's left to learn is in real conversations. All of it cost $16.74.
+
 ## Looking at a real conversation instead: it didn't work (back-decided, 2026-12-15)
 
 Invented people can't test whether asking what bothers somebody opens more than asking what they want, because I wrote the rules for what opens each note. So I drew 60 things the owner had told lead, at random from the 373 I was sure of, and had a reader note what came just before each. **Don't use the counts.** I opened about a sixth of the 60 in the log, not chosen at random, and found:
