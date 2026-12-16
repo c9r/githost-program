@@ -1347,3 +1347,9 @@ The shape is agreed: a whole cover built first and followed, the base only after
 - (2) The orphan sweep only sees `.pack` keys, so a lost cover row leaks up to 2.5 GiB forever. The sweep should learn the parted prefix.
 - (3) A concat of parts is up to 40 GETs. Declare it, and show that it and the follow are alternatives under the 100 cap.
 - The follow's prefix must be validated to the own repository's cover or flight shape.
+- cover-flight answers (plat-pack): accepted.
+  - The engine deletes a cover's parts in one call, `/packs/delete-parts`.
+  - The sweep folds part keys to their cover prefix.
+  - Covers use parts of at least estimate/16, so concat declares MAX_CONCAT_GETS = 40 as an alternative to the follow's 58.
+  - Asked: concat counts actual parts, since past the estimate a cover grows past 16, and a test with 17+ parts.
+  - v2 will be the cover plus since-packs with new headers.
