@@ -62,7 +62,49 @@ later command sets it. Checked: no Worker, bucket or D1 database named walk* in 
   good (a second instance builds nothing), but deploy.md says "builds and pushes the container images
   the account doesn't have yet" without saying they're shared, which matters to whoever tears one down.
 
-### 6. Deploy (started 21:0x)
+### 6. Deploy (two runs: 21:02–21:15 cut off, 21:15–21:36 to the end, exit 0)
+- `pnpm selfhost --host walk.githost.ai --prefix walk --env prod --secrets-dir ~/.config/githost/walk`.
+- First run created the 3 D1 databases, 3 buckets (with walk-packs' lifecycle rules), 3 KV namespaces
+  and 8 queues. Then it built the **engine** image with Docker (linux/amd64, emulated on arm64; Rust
+  compiled from scratch in the container) and pushed it: about 12 minutes. It was building the runner
+  when the platform restarted and killed it ("context canceled"). Nothing to do with githost.
+- Second run, as the page says ("Rerunning step 6 deploys the checkout as it is"): found everything the
+  first had made, took the engine from the registry, **built and pushed runner and agent**, made the
+  `walk-packs-s3` API token and the keys (kept in githost-system.prod.env), built the 8 Workers, applied
+  the D1 migrations, deployed leaves first, checked all 8 serve 92ec0358ce4e (my local commit), and
+  printed the claim link. 21 minutes. So all three images were built here with Docker: about 30 minutes
+  of image building in all.
+- The interrupted run left nothing that blocked the rerun. Good: an interrupted first deploy is safe to
+  just run again.
+- The D1 migration step prints `Using fallback value in non-interactive context: yes` for each
+  database. It looks like a question that was answered for you. Harmless, but noise a stranger will
+  wonder about.
+- **Certificates:** walk.githost.ai answered at once. api., www. and mcp.walk.githost.ai failed the TLS
+  handshake (`sslv3 alert handshake failure`) for a few minutes, then answered. The page warns about
+  this ("can take some minutes"). It might help to name the symptom: a handshake failure, not a 404.
+
+### 7. Claim (in a real browser, headless Chrome)
+- Opened the printed `https://walk.githost.ai/join/claim?code=…`, pressed the walk's sign-in, signed in
+  as `walker` at signin.walk.githost.ai, was brought to "Set up your administrator account", pressed
+  **Create account**, then "Claim this instance" → **Claim as walker**. It landed on Settings → Instance
+  sign-in. `GET /api/instance` went from `"claim": true` to `"claim": false`. Clear and pleasant.
+- (My script's first try pressed a header button rather than "Claim as walker", so the account was made
+  in one browser session and claimed in a second. Both steps behaved.)
+
+### 8. Who may join
+Left at the default, invite only. Nothing to do.
+
+### After the page: a repository, a push, a clone
+deploy.md ends at step 8. The rest comes from docs/using: repositories.md (New repository, `/new`) and
+access.md (Settings › Tokens › Generate new token; a token is git's password).
+- `/new`: walker/hello, private. Fine.
+- Settings › Tokens › Generate new token: fine-grained, walker/hello only, Contents read and write, 7
+  days. The token (`ghp_…`, 51 characters) is shown once.
+- `git push https://walk.githost.ai/walker/hello.git main` (2 commits): 5 s. `git clone`: 2 s, same
+  tree. A third commit pushed, then `git pull` in the clone fetched it. `GET
+  api.walk.githost.ai/api/v3/repos/walker/hello/commits/main` answers 200.
+- Suggestion: deploy.md's last step could point at the first push ("make a repository and push"), since
+  that's what proves an instance works.
 
 ## Findings so far
 
