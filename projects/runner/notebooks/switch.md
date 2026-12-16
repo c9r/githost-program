@@ -68,6 +68,10 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    code with builds that fit, and hooks-lead already runs agents on githost.ai. The move: hooks-lead writes its status; runner-cloud
    starts it with `start_agent` in role project-lead from githost/program, on a size that builds githost; it starts its workers the
    same way. Needs 1, the size and toolchain rows, and 2 for landing.
+   Next after hooks: **product** (offered; its workers' workerd suites need milestone 2 or the bigger containers). **design** needs
+   WebKit as well as Chrome to judge pages (design-head), so WebKit is a requirement for its move (runner-kit, runner-box). **selfhost**
+   moves once deploys run from a container (a Cloudflare token as a saved key, images built by CI); sh-sysdog's restore and break-it
+   work can go sooner (selfhost-lead).
 4. **Every other project, one at a time** (each project lead its own move; runner-cloud the order): status written, then renewed on
    githost. runner-reliable measures what ~100 sessions cost and where limits bite. agent-programs keeps only the lead and what's
    still missing below (deploys from a container, publishing).
