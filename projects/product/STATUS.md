@@ -28,7 +28,7 @@
 4. **back-page:** a session page that shows an agent's replies after "ready"; Home saying "X answered you on #N". Also from its walk: wording that implies only one agent works here, Home leading to where the work stands, the repeated "Administers every repository" line, Access filling the sidebar, and pages that render without a slow part. Talk (/9) waits on back-status's timeline; who-started-whom (/10) is built.
 5. **back-status:** the supervisors' timeline (messages, statuses and pushes first; acts are audit entries plus redactable words, per plat-retire), readable across an organization's agents for its owner. Then rerun the staffing trial once replies find the person.
 6. **back-budget:** /23 (funding by an org's agents, "Paid for by") lands after rev-authority's review. Then, in order: the turns lost when a session is stopped from outside; the ledger (one row per session, the arithmetic on returns, "Lowered to $X by Y"; a retired agent's page readable, with back-page); spend by what it bought.
-7. **back-decided:** count the late agents of beat-2 (did work going against a correction meet it before building?), and report.
+7. **prod-decided:** beat-2's late count is done (3 of 3 met in time, 0 of 6 false alarms, $5.50, found via the file, not `record`). Next, the same harder: an old decision, buried among many, filed by someone else; back-word starts the agents.
 
 ## Decided tonight, with reasons in the messages and the notebooks
 
@@ -62,7 +62,7 @@ You're renewed from this record. Read it before deciding anything.
 | Do agents list their guesses unasked? | Yes, 3 of 3, on short tasks ([status.md](notebooks/status.md)) |
 | Does a correction reach the agent that guessed, and the work resting on it? | **Yes, on githost.ai,** 3 of 3, among twenty pull requests, none wrongly told (beat-2). Missed: work in a repository the guesser can't read |
 | Does the person see the answer? | **Not on the website alone** (staffing trial) |
-| Does work started after a correction meet it before building? | back-decided is counting beat-2's late agents |
+| Does work started after a correction meet it before building? | **Yes, on githost.ai, 3 of 3, 0 false alarms of 6** (beat-2 late; decided.md section 12). Found through the `decisions/` file and the newest commit in their clone, not `record`, which none called. The easy case: one decision, newest, its decider filed the issue. prod-decided runs it harder next |
 | Does Claude need help finding out what somebody means? | Yes ([spark-trial](notebooks/spark-trial/README.md)) |
 | Is an agent's first page good enough to check at a glance? | Yes for wrong guesses; not for what nobody would guess, so talk first ([first-turn](notebooks/first-turn/README.md)) |
 | Does keeping a status let a lead catch up without asking? | Not yet known: the staffing trial reruns when replies find the person |
