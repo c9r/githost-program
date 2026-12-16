@@ -18,6 +18,8 @@
 - **keys-web**: asks landed at b362112a4. The list fixes (agent's name as a link in the text face, hosts in code, "Not Cloudflare's address") are on proposal/keys-web/8, with frames to come. Next: "Workflows in this repository" as a key's user, never ticked by default, with the line "Any workflow in <repo> can use it, on any branch pushed here, but not a fork's pull request."
 - **runner-cloud**: design's move to a githost.ai container needs a browser (CDP Chrome and Playwright WebKit, or both runnable inside it), or design can't judge pages there.
 
+**Drawing queued (after the front page):** redraw picture/pages/first-minute.html at about 150 words, with each guess beside what it rests on, ending with an invitation to say what nobody would guess as well as "Is any of it wrong?". Why: back-decided's cold first-turn trial (first-turn/README.md, 8481d6f3b on project/product's record) found the pages ran 147 to 235 words, and that 72% of what a page missed passed in silence. The unguessable things came out only by talking.
+
 **To look at live on githost.ai after the next deploys:** keys pages and the start form, token-ending pages, money in cents, settings ink, workflow warnings, numbered cards on the board.
 
 **How to work here:** push the record with `git add projects/design && sh $TMPDIR/push.sh "<msg>"`, then compare the server's commit with yours. githost's origin is https://githost.ai/githost/githost.git. Land with platform's land.ts (refresh it from project/platform first). Run a local server inside the command that uses it, never left behind.
