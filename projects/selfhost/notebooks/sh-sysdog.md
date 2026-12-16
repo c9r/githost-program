@@ -27,6 +27,13 @@ try is broken on purpose under load, and what broke goes to its owners.
    - port-backup-auth merges it into proposal/port-backup-auth/scheduled-backup. They have 9e2257fa6
      and have been asked for 807a360b4. They build the engine seal, BackupDomain, BackupEgress and the
      cron.
+   - port-backup-auth's side (their handover: program project/platform,
+     projects/platform/notebooks/port-backup-auth.md):
+     - engine: proposal/port-backup-auth/scheduled-backup-engine (b672b7c24), with BackupDomain,
+       BackupEgress (a per-call instance-export seal), the cron, the Container, and the engine set to
+       `version: true`. It typechecks; its tests are unwritten.
+     - api: scheduled-backup-api-wip (9f82c3c14), not yet reviewed or tested.
+     - Their landing order: agents-export, attribution, acceptance-events.
    - Next for me:
      - (c) Run the image locally against serve:system once port-backup-auth says the egress has
        landed.
