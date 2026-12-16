@@ -633,6 +633,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - read:org maps to members: read, workflow falls within actions: write, gist maps to nothing. Repositories can be narrowed on approval.
       - Creation audited with both places.
       plat-d1 builds it with all of these. Storage is a D1 row keyed by user code, redrawn on conflict, and platform-lead asks that expired rows be swept. No new permission names in this change.
+    - **plat-webhooks' pull_request_target design** (before it's built). Agreed:
+      - Workflows read from the default branch. Off by default everywhere. Our checkout refuses fork refs without allow-unsafe-pr-checkout.
+      - The allow setting is one per repository, administration: write, with the page listing the workflows that use the trigger.
+      - A stranger's run waits for the existing fork approval.
+      - With no `permissions:`, the token is read-only.
+      - Such runs never write the default branch's cache, against cache poisoning.
+      - workflow_run gets the same checkout and cache rules.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
