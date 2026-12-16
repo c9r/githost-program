@@ -115,9 +115,27 @@ still hold.
   - Raising a budget from a mod would be a later `$.fund`.
   - Also send it to webhooks.
   - Build it in pushhooks (`isHookEvent`, mods.md "The events"). hooks-sched built the last new event.
+- **Spend by what it bought, part 1: githost#17** (`proposal/prod-budget/11`), up for review. auth
+  records each turn's spend under the goal its session had at report time (`UsageGoalTotal`, keyed
+  `owner/name#12` or `owner/name:path`, "" for "not said"), in `record()`'s own transaction, with no
+  subrequest. It's read through `GET /usage/goals` (and REST `GET /api/v3/users/:agent/usage/goals`)
+  under the budget-reader rule, top N plus "others". The agent page's Sessions tab lists "What it was
+  set on". Assumed: the goal at report time is what the turn was for. A goal changed mid-report
+  credits that report to the new goal, which is at most one report's worth of spend.
+- **Part 2 (approved by product-head on a condition): per-issue totals on the issue page.** The
+  condition: an agent's share shows only to a viewer who may read its budget (the agent itself, its
+  owner, its chain, owners of the owning organization). Otherwise it's left out, not folded into a
+  total. It's bounded at 5 rows plus "and N more". Proposed to rev-authority 2026-12-16:
+  - auth queues a running total `{agentId, goal, microUsd, turns, lastAt}` to the goal's Repo with
+    each report.
+  - Repo filters the rows using Tenant-replicated chain and membership.
+  - If no row is readable, nothing is shown.
+  - Open questions: site administrators are left out; the replicated chain may be stale; a chain
+    member may have left the organization.
+  Built after rev-authority settles the rule.
 - **Next, in order:**
-  1. Land #12, #13, #14 and #15 when landings resume.
-  2. Spend by what it bought. picture.md's "What it bought" is the brief: told by the issue, not the
+  1. Land #12, #13, #14, #15 and #17 when landings resume.
+  2. Part 2 above, once the read rule is agreed. (Background from before part 1:) picture.md's "What it bought" is the brief: told by the issue, not the
      commit; "not said" where nobody said; undone work stays in the count. What's recorded today (an
      Explore pass, 15:3xZ):
      - A session keeps only its current goal: `setGoal` overwrites it and bumps `goalVersion`. No
