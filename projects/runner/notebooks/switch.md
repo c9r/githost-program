@@ -113,10 +113,8 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    then `DELETE …/archived-refs?archive=<name>`; the next scan and rewrite drop the bytes. Lead holds admin but has no REST client or MCP tool for archived refs (21:50Z), so it asked platform-lead
    for an agent with admin and a working gh, and for archived-refs in MCP. **Not the owner's.** *Lesson (runner-cloud): a load test's pushes go to a repository that can be deleted whole, never to a busy
    one: a force-pushed branch keeps every old tip for 90 days.*
-8c. **selfhost's deploy end check** (selfhost-lead, 22:10Z): `githost/selfhost-check` **made by lead** (22:35Z); c9r adds it to
-   githost/sh-cfdeploy's grant with contents: write, nothing else. Reassigning sh-cfdeploy and sh-sysdog to selfhost-lead waits on
-   the owner's allow for the reassigns (lead won't go around it). lead couldn't delete the empty githost/deploy-cut-proof (no tool);
-   it waits for whoever next has a signed-in REST client.
+8c. ~~selfhost's deploy end check~~ **done** (22:45Z): `githost/selfhost-check` made by lead, on sh-cfdeploy's grant with contents:
+   write (agent-programs, verified); githost/deploy-cut-proof deleted. sh-cfdeploy and sh-sysdog go to selfhost-lead with the reassigns.
 9. **A question (low priority, platform-lead):** you're signed out of githost.ai on nearly every visit, likely on iOS. Do you use it
    in Private Browsing, Lockdown Mode, "Block All Cookies", or as a Home Screen web app? A Home Screen app keeps its own cookies,
    and the GitHub sign-in can finish in Safari instead. (plat-retire is fixing a real part: sessions ended 7 days after sign-in;
