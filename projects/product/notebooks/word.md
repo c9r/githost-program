@@ -279,7 +279,8 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 - **githost `proposal/back-word/2` (90b3e45aa):** the feature. **Merged into githost `project/product`, 2026-12-16;** not on `main` yet.
 - **githost `proposal/back-word/3`:** its pages, with back-page/4. Seen in a browser, except the last commit's three small fixes: the heading on /agents/assumption, an answered guess leading to its answer, and the gap above "Said by".
 - **githost `proposal/back-word/4` (9fba6e6a5):** what other readers see of work in a repository they can't read: nothing, with every reader told the list is as far as they can see (product-head, 2026-12-16). And back-status/15 and back-page/4 merged, with the decision page settled, for back-status to take once back-page/4 lands. **Still to do after the restart:** look at that page in a browser, at 390 and 1440, right after answering and on a later visit, for a question and for a guess. product-head's question: can someone tell at a glance which of Undo, Change the reason, Take it back and Change the answer to press?
-- **Waiting:** the run above, then "Tell someone else", then plat-git/retired-2 (an answer to a retired agent goes to whoever stands in for it).
+- **githost `proposal/back-word/5` (on /4):** what beat-1 found. A reply reaches whoever answered, with replies to one answer gathered in one thread. A reply can carry a `question`, which is listed first everywhere. An agent can tell its own pull request, which leaves the comment and sends nothing. Also back-page's two notes on the decision page. With product-head and rev-authority, 2026-12-16.
+- **Waiting:** the harder run (twenty pull requests), then "Tell someone else", then plat-git/retired-2 (an answer to a retired agent goes to whoever stands in for it).
 
 ## Next: "Tell someone else"
 
