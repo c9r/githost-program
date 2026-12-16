@@ -50,6 +50,17 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      engine's judge (since 144) with `scope.keys: [OWN_PACK]`, never the fork's packs. The array match is exact.
      I ran ci-dispatch.test.ts: 25/25. Pushed, waiting to land.
 
+   - **clone-engine-1 (plat-d1, f66346375), passed 2026-12-16, for the program clone outage.** Clones of program
+     failed with "changed faster than a pack for its clones was built": the relay waited for a cover, and covers
+     drop on every ref move. RepoService no longer asks for lines, so a whole clone with no ready cover goes to the
+     engine's upload-pack while a cover is asked for (git-fetch.ts:90 `canWait`, git-routes.ts:84-87). Per fetch
+     that's 3 fixed subrequests, and the build runs in the Container. **What it costs:** every whole clone of
+     program (about 1.25 GiB, minutes to first byte) is a Container build until covers survive ref moves, with no
+     bound on how many run at once. That's #372's OOM by another road when agents restore in a wave. Sent to
+     eng-load (upload-pack inside the bound, identical whole clones built once) and platform-lead (stagger
+     restores; runner-box's 180 s bound doesn't fit). Next: plat-pack's covers that survive ref moves, with 146's
+     drop-reason logging.
+
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
    likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
