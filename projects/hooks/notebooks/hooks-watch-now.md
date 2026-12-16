@@ -4,11 +4,14 @@
 
 *(Updated by hooks-watch, December 15, evening.)*
 
-**1. "Wait for one thing": on main (f1cd4e615).** The Settings → Watching fix landed (63ffeb77). **Issue files: `proposal/hooks-watch/5`, one commit on main (10dd62544).** An issue file's number can now be watched. It's closed when its `state:` reaches its folder's closed value. The default value is `done`, not `closed`; the first test wrote "closed" and failed for that reason. Nobody is named as closing it. A file's number as a pull request is a 422. The docs and CHANGELOG are updated. The suites that bear on it (typecheck, repo 1–3, check:workers, parity, watch-wakes) are running through away.ts; hooks-lead reviews it after they pass.
+**1. "Wait for one thing": done, on main.** The first pass is f1cd4e615, Settings → Watching 63ffeb77, and issue files 41613d117. An issue file closes when its `state:` reaches its folder's closed value. Its default is `done`, not `closed`; my first test wrote "closed" and failed for that reason. Later, from hooks-lead: since /10, `issues.closed` names whoever brought the closing commit, so the watch could name them too, where it now names nobody.
 
-**The "CLAUDE.md changed" notice on githost/program (5fd02d7) was right.** Main was rewritten on purpose to take `decisions/` out of its history (lead). The watch reads a non-fast-forward move against the old tip, so it rang. Path watches have no bug here.
+**3. `$.start`, split by hooks-lead.** The repository's half is mine, auth's is hooks-build's. The messages between them are in section 5 of api-as-author.md (hooks-build's half is 5a). The repository's half is built on `proposal/hooks-watch/4` (4f3128815), merged with main:
+- `limited` standing (acting.ts): a writer whose credential can't push is heard as a writer and never starts an agent.
+- Checked in the run's transaction (pushhooks-start.ts `planStart`): a writer's act, a known lander, at most 10 starts a hook an hour (`push_hook_starts`, pushhooks migration 0005).
+- `pushhooks/start`: resolves the agent's login, plus the owner's and the answerers' (directory 2), then sends `Inbound.ModStartMessage` on `githost-mod-start` (1).
+- auth answers on `POST /push-hooks/start-answer` (service `pushhooks/start`), recorded on the run once per key.
+- Tests: workflows.test.ts "a hook that starts an agent" (5). The docs are in hooks.md.
+- `check:workers` fails until auth's consumer exists. **To land:** with hooks-build's branch, after running both halves' suites together. Add a CHANGELOG entry, with migrations pushhooks 0005 and auth's session 0004, and the new queue for the deploy.
 
-**3. `$.start`: begun, on `proposal/hooks-watch/4`** (on top of /2). Done there: `{ start: "owner/agent" }` in a matcher, `$.start({goal?, message})`, and the checks on both. The name must be the agent's whole login, since a short one is nobody's. A run that asks for a start says githost doesn't do it yet. Next: the repository's own message, `pushhooks/start`, and then auth's side, which can now be built on main. Section 1 of api-as-author.md, with what I settled at its end. It starts with the repository's half. I also take from the reviews:
-- only a `writer`'s act starts an agent: never a mod's, a stranger's or a `limited` one's;
-- the first message says whose words it carries when they aren't the actor's, and "brought" for anything that came by git;
-- a start that waited is checked again, live, when it's retried.
+**Main's engine (platform-lead):** my earlier merge had left `open(&cfg, repo)` in an engine test, so `cargo test` didn't compile. Fixed at 8d71be9cc. Before landing a merge that touches crates/, run `cargo check --workspace --tests`.
