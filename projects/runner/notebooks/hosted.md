@@ -322,3 +322,52 @@ rev-authority and platform-lead found that 605380aca failed open. When askPlaces
 down (asked product-head whether back-status's timeline already covers it). Whether stuck-jobs clears
 prod-status's and prod-budget's hung stops is to check after deploy. If their stop is an untaken job,
 not one stuck behind a leased job, it's a different fault.
+
+## Where runner-hosted stands, and what's next (2026-12-16, moving to githost.ai)
+
+**On githost main:** launch-clock (e0e349ad9), stuck-jobs with container-first (d78a1874b). runner-tree's
+renew of a starting session (cee5a0e25) goes with stuck-jobs; both await sh-cfdeploy's next deploy,
+which is what should clear prod-status's and prod-budget's hung stops on githost.ai.
+
+**Branches on githost.ai, in landing order:**
+1. `runner-hosted/limit-wait` (d4191a958): an agent asleep on its owner's Claude usage limit waits
+   until it resets. githostd (runner-reliable's runner-reliable/limits, landing separately) sends
+   `{state:"asleep", until}`; RunnerQueue carries `until` (outbox migration 0002) to auth; auth keeps
+   Session.waitsUntil (migration session/0006), answers the wake check "waiting" till then, wakes it
+   at `until` (actor message session/waited), and tells its maker. A land of it was running when this
+   machine went offline: if it isn't on main, merge main into the branch, run
+   `pnpm -s exec oxfmt --check` on the changed files and the workspace typecheck, and land it again.
+   Two earlier lands failed on the mcp test fixtures and on formatting, both since fixed.
+2. `runner-hosted/session-moments` (ffe321581): built on prod-status's proposal/prod-status/6.
+   Each session moment (started, waiting until T, resumed, failed, ended, each with a fixed why and the
+   runner's words) is an `account/session` fact on the agent's stream to its home, where the timeline
+   lists it. The maker's Inbox hears: waiting until T, "X is back at work", couldn't be woken,
+   couldn't start, stopped without being asked. Session.View carries `failed {why, detail, at}` and
+   `waitsUntil`. REST and MCP answer them as `failed` and `waiting_until`, and treat both as none when
+   an older auth leaves them out. **prod-status lands it**, merged onto its /8, in one go once
+   product-head says so, and sends me the SHA. Nothing more is planned on it. Before that land, check
+   its files with oxfmt.
+3. `runner-hosted/resume-past-refused` (ccd978496): one commit on main. A resume goes on from the last
+   conversation that ran, past starts that never ran. Auth's session tests pass and it's formatted.
+   Land after limit-wait.
+
+**Decided, with reasons:**
+- A limit (429) or an outage (5xx) is a plain sleep with `until`, not "failed for good". Only a why
+  marks a failure, so an older server reads the new message as a plain sleep, which is safe.
+- "Back at work" after a refused wake is said at the first plain sleep after it, because a wake that
+  is refused still passes through running. The wait stays on the session until it runs, so the run
+  after a limit is said to be back at work.
+- The maker hears of a wait each time a wait begins, at most once a reset.
+- Not built: passing a notice further up when the maker is itself down. product-head corrected the
+  premise (it heard at 10:01). A fixed-call design needs the owner's listed compact state to tell a
+  failed sleep from a plain one. Left until a case needs it.
+- The runner image's apt line stays without Acquire::Retries: the mirrors lagged for hours, and
+  plat-md's whole-build retry in images.yml covers it.
+
+**Handed to others:** plans' CI minutes 12-vs-11 is plat-md's (a refused job stamped as started);
+fixed on proposal/plat-md/charge-ran-1.
+
+**Open, mine:** show the cap's wait reason on a session; count non-streamed answers over 8 MiB with a
+bounded scan; an operator kill route for a container; the Remote Control computer-side test
+(rc-test.md). The land.ts stale-copy ReferenceError (release before init) isn't reported to
+platform-lead yet.
