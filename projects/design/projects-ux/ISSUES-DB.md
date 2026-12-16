@@ -130,8 +130,10 @@ Each piece lands on main separately, with main serving. Sizes are in GitHub surf
      - String ranks order positions.
      - The decision file naming #379 becomes a comment there.
    - **Authors (settled ~23:55 with rev-auth, product-head, idb-fields; lead's yes to placeholders):**
-     - The importer names commit shas, never people. The Repo resolves each through `commitPeople` (the
-       function commit pages use) and checks that the sha touched the issue's path.
+     - The importer names commit shas, never people, and the Repo checks that each sha touched the issue's path.
+       A real account is credited only from what githost verified: push provenance (`pushed_by` and its chain),
+       or a commit githost made itself. An author email is a claim, never enough on its own. Where the email and
+       the verified pusher disagree, the pusher is credited (rev-auth).
      - A sha that resolves to a name only (`<name>@agents.invalid`, which githost doesn't attribute today) maps
        through an owner-committed mapping file, only to the org's own agents. rev-auth's bounds:
        1. The file is committed by a person who owns the org, verified through the record.
