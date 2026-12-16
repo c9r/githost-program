@@ -1,4 +1,23 @@
-# plat-fetch: where my work stands (2026-12-16, ~17:20 UTC)
+# plat-fetch: where my work stands
+
+## 2026-12-16, 20:05 UTC (restarted on githost.ai at 19:22)
+
+None of the queued branches below landed before the move, and they're **held**: platform-lead (19:50) put
+everything but reviewed security and data-loss fixes behind the cold-engine fix, and none of mine is either.
+
+Now on the first priority, for platform-lead:
+1. **A real-git matrix of the engine's fetch paths, warm and cold**: `tests/api/fetch-matrix.ts` on
+   `proposal/plat-fetch/fetch-matrix-1`. v0 and v2 × warm and cold (serve-system.ts restarts the engine on an
+   empty disk on SIGUSR2; `System.coldEngine()` in tests/api/system.ts) × clone, depth=1 then deepen, blob:none,
+   fetch with haves and local commits, fetch by id (judge), a fork's branch, a wave of clones (single-flight).
+   Each against git's own upload-pack on the same history; prints x-githost-path per case. For eng-load's
+   ranged upload-pack and eng-flight's single-flight branches to run before review. First run pending the build.
+2. **The bar, live**: a probe timing clone and a 20-behind fetch of githost/githost and githost/program on
+   githost.ai (first server line, first pack byte, total, exit). Results go in notebooks/fetch-bar.md.
+   First observation: this session's own `git clone --single-branch -b project/platform` of program, started
+   19:34, had received nothing at 20:05.
+
+## Before the move (2026-12-16, ~17:20 UTC)
 
 Written to hand over to a fresh session. My goal: apps/api's port (REST v3, GraphQL, /api/*, /acceptance/*)
 on typed clients, GitHub's shapes only in api, the battery passing. platform-lead gets each main SHA.
