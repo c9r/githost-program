@@ -16,6 +16,13 @@ and from docs/selfhost/backup.md, export-tables.ts, notebooks/design/export-rest
 - Credentials are left out on purpose, not even hashes (backup.md:105). This was verified on the selfhost landing: every
   old token answered 401.
 
+**Corrected by the drill (sh-sysdog, 2026-12-17: try deleted and restored whole, githost/program#366,
+projects/selfhost/notebooks/restore-plan.md "The drill, as run").** Agents themselves aren't exported, on main
+either. The export reads the directory's `accounts` table, and agents live in `agents`. So backup.md:113 and :122
+are wrong, and every agent grant 404s after a restore. Repositories with an agent in `people` can't be exported
+again (11 of 25), and account ids move. Everything below about agents assumes the agent comes back at
+all. That's work item 0 now, and the rest depends on it.
+
 ## The rule the decisions follow
 
 A restore brings back **what people said**, and nothing that **acts or grants access on its own**. Saying it once
@@ -56,6 +63,9 @@ backup.md say so. The remedy is to remove it again after restoring, and the docs
 
 ## Work it makes
 
+0. **Agents in the accounts export at all** (scripts/backup.ts and the directory), with their creator, grant and caps, and
+   restored before the repositories' grants. Without this, none of 2–3 has anything to attach to. It's in
+   githost/program#366. Whoever owns backup.ts takes it (sh-sysdog has the drill and the stall fix).
 2. **Budgets and goals in accounts.jsonl** (auth and scripts/backup.ts): each agent's limit, spent and goal; restore
    writes the opening entry and the goal, stopped.
 3. **Ended sessions and transcripts** (auth, larger): a bounded export of session records and transcript
