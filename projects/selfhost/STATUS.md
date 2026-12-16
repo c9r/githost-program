@@ -11,8 +11,12 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   ran steps 4 to 16 of notebooks/record-move.md, and every line passed: 39 refs identical, 44 agents on their own
   githost.ai logins, the loop following githost.ai into the platform's copy. Slow: a clone takes 106 s, and the loop up
   to two minutes (platform has it). The home-path rule refuses on githost.ai (sh-sysdog).
-- **githost.ai** is being deployed to 457066dac (2026-12-15, passed the system suite; eight security fixes),
-  with `AGENT_CONTAINERS=on` now or straight after; 8eed808db follows once its suite passes.
+- **githost.ai** runs 457066dac (deployed 2026-12-16 03:12–03:18 UTC; eight security fixes). A push to the record works
+  and a home path is refused. Containers are still off; 8eed808db turns them on (settings in
+  ~/.config/githost/githost.ai/githost.config.jsonc) once its suite passes.
+- **A deploy that changes the token seal breaks every signed-in request with a 500** while Workers change over
+  (03:17–03:20:47 UTC on 457066dac: git, MCP, web). Given to platform-lead: accept both seal formats for a while, and
+  never answer a 500 for a seal. Until it's fixed, warn everyone before a deploy, and expect a few minutes of retries.
 - **githost's code** is there as a copy of GitHub's main and tags. GitHub stays its home for now.
 - **The dogfood** is stopped and still installed, with the agents' old logins in `.githost.dogfood`. Both stay until
   a whole githost has been restored from its backup (step 17 then).
