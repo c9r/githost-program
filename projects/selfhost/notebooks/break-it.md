@@ -391,6 +391,10 @@ against 82–125 s on the engine path. What showed up:
    dropped and rebuilt in 228 s), whole clones took the engine path. 18 s after that rest was ready it
    wasn't served (`the 7 packs since don't stream from its heads`), because pushes resumed when the
    freeze lifted. 162's smaller rest should shrink the gaps. → plat-fetch, plat-pack.
+   **Smaller than it looks on the rewritten program** (plat-fetch, 23:05, inside the stale gap): an
+   engine clone got its first byte in 10.1 s, then 3.3 s for a second that joined the first's flight,
+   and each took 283 MiB in 21 to 25 s. That's against 82–125 s at 22:41 for the 1.3 GiB history. A
+   gap now costs seconds, not minutes, and until 162 ships it sends fewer bytes than the cover does.
 9. **Any write to pull #349's issue row throws, with no message.** Five push 500s for
    try/pd-tryall/change (22:49:05 to 22:49:38) and the whole 20:47–21:47 hand-back loop have the same
    stack: `updateIssue ← touch ← moveHead ← pushedHead ← applyRefs`, or `← setAssignees ← handBack`.
