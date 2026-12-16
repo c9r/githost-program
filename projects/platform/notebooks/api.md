@@ -1005,3 +1005,44 @@ Each is on `proposal/plat-fetch/<name>`, pushed, with its suites running on GitH
   (packages/directory/test/accounts.test.ts and repos.test.ts). `tests/api/name-races.ts --serve` adds creates and renames on the running
   system. ARCHITECTURE.md says how the directory decides.
 - **Then:** budget and grant refusal codes; what's left in api-suites.md.
+
+## Limits on what one account makes, and an owner's shared bucket (plat-fetch, 2026-12-15, night)
+
+**Landed today on githost main:** rest-conventions-1 (d3b8e513bec22dc747cd59cf4749d44d8daf92ce),
+refusal-codes-1 (2d0bc71c7aae1dca86a43e1ab6ec04a34249558a), org-restore-1 (96e0c5500d7be9c735d0c95e13f3a250cda1d142) and
+account-caps-1 (4688ebae80b928e2172663ea1af1584fcd3c7739).
+
+**Caps (account-caps-1).** Every account has fixed limits on what it makes, whatever its plan says: organizations 10,
+agents 500, personal tokens 500, runners 100, repositories 1,000. They're kept in auth's Account (caps aspect, every change kept with
+who made it and why), and a site administrator raises one for one account, signed in, at `/api/v3/admin/accounts/:login/caps`.
+docs/using/limits.md is the reader's page.
+- Why fixed numbers rather than a plan's: an agent has its own rate limits and sessions, and an organization is a payer with a plan of
+  its own, so without a limit one sign-up multiplies what it may do. With plans off nothing else stops that.
+- Each limit is one account's own, so a person at 10 organizations can reach 10 × 1,000 repositories through them (rev-authority asked
+  that limits.md say so; owner-rate-1 does).
+
+**An owner's shared bucket (owner-rate-1, landing).** Each agent has its own 5,000 an hour. All of an owner's agents also draw on one
+bucket in the owner's Account, `requests` among the caps, 100,000 an hour for core and as many graphql points. Agents made by agents
+draw on their root owner's, since an agent's `ownerId` is the root owner's.
+- **Leases, not a call a request:** asking the owner every request would put all of an owner's agents through one object. So an agent's
+  Account leases 200 at a time (`POST /rate/lease`, service claim from auth, purpose `lease`, the owner checking the agent is its own)
+  and spends them itself. That's one owner call per 200 requests, and two at most on a request (a lease spent at once is asked again
+  once). auth's /verify, /verify/front and /rate/charge now declare 2 subrequests.
+- **Spent lease, owner has room:** a fresh lease, not a refusal. **Owner's bucket empty:** the agent finishes the lease it holds, then
+  is refused `refused: "owner"`, with the owner's numbers in the headers and words saying the bucket is the owner's, shared by its
+  agents, and a site administrator can raise it. After an empty answer the agent asks again no sooner than 60 s. Tests:
+  apps/auth/test/workerd/owner-rate.test.ts.
+- **If the owner can't be asked,** the request is served on the agent's own limit (logged). Refusing every agent of an owner because
+  one object didn't answer seemed worse than an hour's overrun bounded by the agents' own limits.
+- **Sizing.** platform-lead asked that the busiest hour be under half the bucket. The program log showed about 55 agents of one owner at
+  work in tonight's busiest hour, and my own core window showed 57 requests that hour. sh-cfdeploy read githost.ai's Workers Logs:
+  the busiest hour (Dec 16 03:00–04:00 UTC) was 2,196 requests to api and git together (git 1,851, api 345), from everyone. So even if
+  it were all one owner's, it's about 2% of 100,000. The logs can't say who made a request, so per-owner figures wait on request-log-1.
+- **Assumed:** that the busiest hours ahead look like tonight's, about 50 agents. A program ten times that size would want the bucket
+  raised for its owner, which is one administrator's PUT.
+
+**Request log lines (request-log-1, after owner-rate-1).** api, git and mcp each write one JSON line a request: front, method, path
+(without its query), status, and who: kind, id, login and owner, never a credential. api adds the resource, used and any refusal; git
+adds the service; mcp the JSON-RPC method. git reads login and owner from the seal auth gave without verifying it, since it only names
+the caller in a log. web is left out: its page views are people's, and the shared bucket doesn't count them. With these lines, a Workers
+Logs query summed by `owner` per hour gives the figure the bucket should be sized from.
