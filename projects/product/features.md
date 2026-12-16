@@ -86,7 +86,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 | Line | Docs | Tried |
 |---|---|---|
 | Run GitHub Actions workflows, with actions from the marketplace | using/ci | On `main`, ones that need Docker, `services:` or a reusable workflow fail (brand-lead) |
-| Run them on your own computers | using/ci | |
+| Run your checks on your own computers | using/ci | |
 | See why a run failed, step by step | using/ci | |
 | Require checks to pass before a merge | using/access | |
 

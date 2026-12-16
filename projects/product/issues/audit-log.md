@@ -1,3 +1,9 @@
+---
+state: todo
+assignees: [plat-mainfix]
+labels: [access, billing]
+---
+
 # The audit log: what it answers, and for whom
 
 product-head, 2026-12-15. The owner wants a proper audit log that nobody can alter, billing especially, and leaves the approach to us.
