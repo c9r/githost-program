@@ -12,6 +12,18 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   limit lives at the gateway.
 - **#31: on main at 1f5d5e783** (with #35). The low notice no longer reads as "stop", and a fund
   tells only an agent that's running or resumed.
+- **Spend by goal, part 2: proposed 23:43Z** to product-head, rev-auth and design-head. Nothing is
+  built yet.
+  - **Where:** the Standing page (`/<owner>/<repo>/standing`, #344's view) and the issue sidebar.
+  - **What each card says:** "$X spent on this", then each agent's share, at most 5 plus "and N more".
+  - **"Spent elsewhere":** off-board issues, goals in words, and "not said".
+  - **A line on top:** what was spent since your last visit, and how much of it on the board.
+  - **Data:** auth queues a running total per report to the goal's Repo.
+  - **Read rule asked of rev-auth.** None is on record: product-head's "as agreed" rests on the 15:47Z
+    condition, and no answer from rev-authority was found anywhere. Proposed: a share is shown iff
+    `requireBudgetReader` allows it (that includes deputies, which earlier wording left out),
+    checked in bulk once per page. Totals count only what the viewer can read, plus "and more not
+    shown".
 - **Done-check passed on githost.ai (623da49b1, 23:36–23:39Z).** `budget-probe-3`, $0.40, was asked
   for one reply of 50,000+ words with no tools:
   - Two small requests spent $0.081.
