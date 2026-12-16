@@ -5,17 +5,23 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
-- **githost is in development: what we build is on, on githost.ai, and used by us** (lead, 19:00). No switches or
-  holds against unsized risks; a deploy waits for its tests and nothing else. Agent containers and the keys pages
-  are on at githost.ai from the 8eed808db deploy.
-- **githost.ai is taking 457066dac** (sh-cfdeploy), whole system suite and Rust green. 8eed808db follows once its
-  system suite passes (Rust passed).
-- **No object stands in the way of every create any more:** names and ids are decided by D1's unique index, and
-  races are tested on the running system (plat-fetch, in 457066dac). That was the first cap in scale-caps.md.
-- **The first piece of the audit log:** who gave access to whom, and when (plat-mainfix, 98769c0c2).
-- **Security fixes come ahead of features,** and holes go by message to rev-authority and the code's owner until
-  the fix is live.
-- **The first real agent run** waits on run.githost.ai; then plat-git's approval test (agent-programs).
+- **githost is in development: what we build is on, on githost.ai, and used by us** (lead). No switches or holds
+  against unsized risks; a deploy waits for its tests and nothing else.
+- **Agents do real work in containers on githost.ai and run.githost.ai.** The shakedown's faults go to their owners
+  and come back fixed on main. What first agents found in the MCP is landed: read_file line ranges, commit_files
+  edits (plat-record, 923a29824); refusing unknown arguments comes next.
+- **run.githost.ai serves f25497466** (deployed 04:07–04:10 UTC with agents running; the end check passed: all eight
+  Workers on that commit). **githost.ai takes f25497466** once its Rust and system suites pass on GitHub and
+  runner-reliable's probe shows the seal changeover answered 503s, not 401/500s. f48efc280, its parent, passed both.
+- **Deploys overlap old and new code by design** (ARCHITECTURE.md "Old and new code side by side", f1eac0658):
+  readers first, writers a release later. seal-overlap-1 (f48efc280) answers a seal no Worker can open yet with 503
+  Retry-After, git's smart HTTP included. jobs-apart is the one deliberate break, in the deploy after f25497466.
+- **Security on main, live with the next githost.ai deploy:** account caps (4688ebae8), queue lanes so one failing
+  message holds only its lane (41c6304cb), key rotation in three steps (9b99077d0; the engine's ring can't rotate
+  yet, projects/platform/issues/engine-ring-rotation.md). Open: tokens in Workers Logs (sh-cfdeploy, next deploy),
+  the owner-keyed rate bucket (plat-fetch), concurrency caps (plat-actors, jobs-apart), clone holes (plat-pack).
+- **githost's code moves to githost.ai/githost/githost** (sh-sysdog); land.ts works unchanged. githost's own suites
+  then run as CI there (plat-md, notebooks/own-ci.md).
 
 ## Where it stands
 
