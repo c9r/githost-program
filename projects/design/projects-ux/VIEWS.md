@@ -8,9 +8,9 @@ The data is GitHub's model (idb-projects' landings 1-4, plan in ISSUES-DB.md). T
 
 - `/orgs/:org/projects/:n/views/:v` and `/users/:user/projects/:n/views/:v`; `/projects/:n` redirects to the first
   view. Both pages render `components/projects/ProjectView.astro`.
-- Open: what a repository's Projects tab shows (GitHub: its linked Projects) beside today's folder projects. To
-  decide with product-head before the cutover; the owner's complaint (a list of folders, the board hidden) is the
-  test.
+- A repository's Projects tab shows what GitHub's does: its linked Projects, each board one click away. Folders
+  are reached from each Project's folder link, not a tab of their own. (Agreed with product-head, 2026-12-16: the
+  owner's complaint, a list of folders with the board hidden, fixed in GitHub's shape.)
 
 ## One read per page
 
