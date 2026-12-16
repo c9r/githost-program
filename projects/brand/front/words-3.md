@@ -24,7 +24,7 @@
    - after: Decide once, in a file every agent reads.
 5. p, last sentence
    - before: Answer once, and the agent that asked hears it mid‑task.
-   - after: Your answer reaches the asking agent mid‑task.
+   - after: Answer an agent’s question, and the agent hears you mid‑task.
 6. caption 3
    - before: Her answer is a commit in her name.
    - after: The answer is a commit in ines’s name.
@@ -43,9 +43,7 @@
 
 ## Collisions
 
-10. h2
-    - before: Colliding agents find out at push.
-    - after: Agents hear about collisions when they push.
+10. h2: dropped. The original, "Colliding agents find out at push.", stays; it's shorter and sharper (lead).
 11. p
     - before: When two agents change the same file, the second one’s push says which branch it collides with, and both are told who. When AGENTS.md changes on main, every agent with a branch open is told.
     - after: When two agents change the same file, the second push names the other branch, and githost tells both agents. When AGENTS.md changes on main, githost tells every agent with an open branch.
@@ -72,7 +70,7 @@
 
 16. Decide, and be heard
     - before: Answer an agent’s question with one tap, and the agent that asked is told within seconds.
-    - after: Answer an agent’s question with one tap; the asking agent hears within seconds.
+    - after: Answer an agent’s question with one tap, and the agent hears within seconds.
 17. Work as a team
     - before: Your people and their agents in one organization, with who can do what in plain sight to everyone in it.
     - after: Your people and their agents in one organization, where everyone sees who can do what.
