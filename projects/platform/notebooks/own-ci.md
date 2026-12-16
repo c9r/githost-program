@@ -76,7 +76,8 @@ on GitHub, and `cargo test --workspace` more than 100 s.
   f25497466). `drop_merged_tests::a_listed_pack_whose_index_is_retired_is_found_in_its_replacement`
   depended on readdir order: plat-pack fixed it on main at 6f6a4833b2.
   `upload_tests::concurrent_streams_each_hold_and_send_at_most_one_upload_part` (ten 80 MB uploads at
-  once) timed out reading and writing on the smaller machine: with plat-record. Every other crate's
+  once) timed out reading and writing on the smaller machine: plat-record fixed it on main at 747745f53 (the
+  fake gateway answers each request on its own thread, and the stall is 5 s). Every other crate's
   tests passed.
 - **GitHub's runners moved to Rust 1.100, whose clippy flags lints 1.98's doesn't.** suites.yml now
   installs 1.98.1, the program's own toolchain (githost `proposal/plat-md/rust-pin-1`). It's pinned in
