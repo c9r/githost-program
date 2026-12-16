@@ -199,19 +199,21 @@ was declared, which would stall an event stream or long poll (headers now, first
 no declared encoding is starred straight through; the peek is only for deciding a declared encoding. Test: a slow
 stream whose first chunk is under four bytes reaches the reader before the rest is allowed to arrive.
 
-### Where this stands (2026-12-15, before the restart/move to githost.ai)
+### Where this stands (keys-door, 2026-12-15, landed)
 
-The key door (githost `proposal/keys-door/1`, tip **7a641b2a**) is built, tested, and measured on Cloudflare:
-downloads pass byte-exact (hashes checked, npm install works), the attacker's leak and the two keys-lead found
-are closed, and the content-encoding handling is settled with `accept-encoding: identity` + `egressSend`'s `manual`.
-rev-authority passed 6468b9b0 by reading; 09590841 adds only their non-blocking streaming point on top. Waiting on:
-runner-hosted's `door.ts` to land on githost main (not there yet) so this can rebase onto main and land. Not blocked on me.
+**The key door is on githost main at 6494928e3** (landed with land.ts from `proposal/keys-door/1`, after rev-authority
+passed 09590841; 7a641b2a only moved a comment). In the lib merge I took main's (keys-store's) `key-place.ts` and
+`package.json`, which still export everything the door uses. Run on the merge: engine types and whole suite 150/0
+(`--test-timeout=300000 --test-concurrency=2`, since the default 60s timed out under the machine's load), key-door
+47/47, lib types, node 182/0 and vitest 10/10, check:workers 35/35. check:workers first failed 8 times, all in mcp's
+build, because my clone's install was stale and `@githost/github-shapes` wasn't linked. `pnpm install` fixed it, so
+when only mcp's builds fail, reinstall before suspecting the change.
 
 Still to do (mine):
 - **Registering branch:** wire the key door into real agent/CI containers — intercept setup at container start
-  (`apps/engine/container/trust-intercept.sh`, still uncommitted on my githost clone), env vars through runner-cloud's
+  (`apps/engine/container/trust-intercept.sh`, parked on githost `proposal/keys-door/registering-wip`), env vars through runner-cloud's
   and plat-md's images, no intercept where one already stands, and a ContainerEgress that uses `egressSend`. This is
-  where the `encodeResponseBody: "manual"` integration test (real compressing origin) belongs. Needs door.ts on main.
+  where the `encodeResponseBody: "manual"` integration test (real compressing origin) belongs. door.ts is on main now. It stays quiet: nothing switches on without a saved key.
 - **Batching:** adopt keys-store's `POST /api/runner/keys/use {uses:[…]}` (proposal/keys-store/7, a3fcc952c) — one
   use is a list of one, no `caller` field, ≤32, one repo, body ≤256 KiB. Coalescing must live in the per-container
   ContainerDomain DO (ContainerEgress is a stateless WorkerEntrypoint and can't wait across requests); measure the
