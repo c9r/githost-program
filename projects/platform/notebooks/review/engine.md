@@ -1321,3 +1321,7 @@ Passed, with one must before deploying: **no R2 lifecycle rule covers `flights/`
 plat-d1's branch: passed. EngineReader holds the admission from a flight's head until a follow through it sees `done`, `inline` or `failed`, or FOLLOW_CAP_MS passes. A second request for the same flight gives its room back at once. Holds and admission are in memory together, so a reset forgets both.
 - Nit: `watchingFollow` re-concatenates the partial line on every chunk, which is quadratic on an inline line of about 1.4 MiB. Suggested checking only each line's prefix.
 - Before readers go on: a live check that a reader's Container got `GITHOST_ENGINE_READER=1`, for instance that a code read on a reader returns 404.
+
+## 163: a clone whose cover wait is lost gets the engine's pack (rev-eng, 2026-12-16)
+
+plat-pack's branch: passed. The engine builds the pack from the wait's own head (the same wants). Its protocol lines are dropped because the wait already sent the negotiation, and only raw pack bytes follow, which git's Worker frames on the client's side-band. Every failure arrives after the packfile section began, so git gets band 3, never a short pack. The exception is clients without side-band, where only early EOF is possible, as on every path. The subrequests replace the concat and stay within /git/fetch's declared count. Asked for, before lines turn on: a real-git test of a fallback cut mid-pack.
