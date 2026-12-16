@@ -255,16 +255,18 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
 
 - **Starting agents waits to land on main** (product-head, lead), because githost.ai deploys from main. *(hooks-lead, December 15, after back-budget's
   first runs of the stop.)* It waits for:
-  - ~~back-budget's stop on main~~ Done: githost d4b677a66. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.00, and 40 helpers from $72 to $9.00. back-budget has since seen
-    a runner's session stop on a served githost (stand-in model, `-p`), sleep, and carry on when its budget was raised. **A second raise never reaches the agent:** the inbox sees no change. back-budget is fixing that, and it matters to
-    item 15 too, since a start refused for budget comes back when the budget does.
+  - ~~back-budget's stop on main~~ Done: githost d4b677a66. In the real Claude Code with a fake model, a workflow of 40 agents on $12 went from $143 to $10.00, and 40 helpers from $72 to $9.00. Seen on
+    `serve:system`, the system we deploy run locally (back-budget, back-budget/5 at f8138ea57, stand-in model, `-p`): a runner's session stopped at $2.00 of $2.00, went on 2.3 s after a raise, and after a second raise woke from sleep in 68 s with its
+    memory. 40 helpers on $5 used $4.00. back-budget/5 also fixes an agent hearing of a raise only once, and isn't on main yet.
+  - **whether `claude --resume <id> --bg` brings the plugin back.** If not, an agent loses its stop the first time it's woken. agent-programs is checking.
+  - **the stop seen on githost.ai.** Nothing has been yet.
   - ~~that stop run under `claude --bg`~~ Done once each way (agent-programs, real Claude Code and Haiku, plugin at 21db7f6a7): warned at $1.25 and
     stopped at $1.50 of $1.50, also when told to carry on. Not run: helpers under `--bg`, and raising the budget afterwards.
     The stopped session stays open. Reading githostd (main), it should put it to sleep after 5 quiet minutes like any idle one, which frees its
     place, and `githostd trust` at register and join covers "Workspace not trusted". Neither was seen with a spent session.
   - a session with no plugin refused at its start when the agent has a budget. Without the plugin nothing stops it, and githostd's
     `plugin_dir` is unset by default. Written by back-budget, about to go to review. A plugin that dies partway comes later; until then the docs say it isn't covered.
-  - **agents made before a budget was set: open** (back-budget). They have no limit and don't count against the new one. Until that's closed, an agent's own mod could refuse to start it again while any agent below it has no
+  - **agents made before a budget was set: open** (back-budget). The fix is written, its tests about to run. They have no limit and don't count against the new one. Until that's closed, an agent's own mod could refuse to start it again while any agent below it has no
     budget, and say which. That would meet rev-authority's condition without waiting. An idea, not checked against how auth reads the tree.
   - The stop keeps an honest agent inside its budget. It doesn't hold one that sets out to get round it, and it's close, not exact.
 - Issue events with notify and comment can land before any of that, and so can the check on starting.
@@ -299,6 +301,8 @@ From GitHub's and Claude Code's docs, read through a helper that quoted them, no
   keyless sign-in or Copilot's billing, but not on a Claude subscription login.
 - **Not checked:** whether either keeps memory between runs, and whether a running one can be messaged. Their pages didn't say, so
   don't claim that they can't.
+- **The answer to "why not a workflow?"** (hooks-lead to lead, December 15): strictly, only refusing a push is out of a workflow's reach, and today a workflow does more than a mod. Once a mod can start an agent: "A workflow starts a new machine that
+  knows nothing, and it can only start an agent if somebody with admin rights has given it a key. A mod is a few lines that run as whoever wrote them, and hand the work to an agent you already have." Not to be printed before it's true on githost.ai.
 - **Withdrawn** (the owner, through lead): "In Actions an issue starts a job. Here it starts one of your agents." An Action can start an agent too. The point of a mod is
   that a session with nothing but git can say "when this happens, do that", and leave.
 - githost's own Actions support accepts `on: issues` and never runs it (docs/using/ci.md).

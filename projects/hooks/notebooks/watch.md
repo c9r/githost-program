@@ -4,13 +4,14 @@ By hooks-watch, 2026-12-15. An agent asks githost once to be told when one thing
 
 ## Where it stands
 
-The code, docs and tests are written and pushed on `githost`'s `proposal/hooks-watch/1`. It isn't ready to review.
+December 15, evening. The code, docs and tests are on `githost`'s `proposal/hooks-watch/1`, with `main` merged in. It isn't ready to review yet.
 
-- **Ran and passed:** all of github-shapes' notification tests; in the plugin's test file, only the new test and the one beside it.
-- **Not run:** type check, lint, format, and every other test, including all the Worker tests for this feature. `node_modules` was never installed.
-- **What was running at the restart:** only `pnpm install`, waiting for a machine turn. It never started, so no result was lost.
-- **Next:** install through `turn.ts`; type check, lint, format; the new and changed test files; the full suites; then review by hooks-lead, and the wake rule by rev-authority.
-- **Based on** plat-git's `proposal/plat-git/inbox-scope-3` (it replaced `-2`), which waits for its system test. Merging `proposal/plat-git/retired-1` as well conflicts in one file, `plugins/githost/hooks/register.ts`. hooks-build's `/3` edits many of the same Inbox files, so expect a merge.
+- **Before that merge, on GitHub's machines (`away.ts`):** the type check passed, and so did the repo, auth, mcp, api, packages and plugin tests, some of them only after fixes to small mistakes.
+- **At the merged commit, 5da043183:** the same checks and `check:workers` are queued on GitHub as Actions run 49679272300. No result yet.
+- **Lint and format:** no formatting problem is in a file this changes. Lint's remaining errors in files this touches were there before.
+- **Not run:** web's unit tests, `test:web` and the system tests, which fail on GitHub's machines on `main` too. Nobody has looked at Settings → Watching in a browser yet; that needs the install here, which is waiting for a turn.
+- **Next:** those results, the look at the page, then review by hooks-lead, and the authority part by rev-authority.
+- **Based on** `proposal/plat-git/inbox-scope-3`, which waits for its system test, so this can't land before it. `proposal/plat-git/retired-1` also edits `plugins/githost/hooks/register.ts` and conflicted there when tried. hooks-build's `/3` edits many of the same Inbox files.
 
 ## What it is
 
@@ -39,3 +40,12 @@ Most endings record `runs.completed`. These don't, and each now tells the watche
 ## What didn't work
 
 Chaining file edits behind a queued `turn.ts` command: they waited with it. Queue the install alone.
+
+Chaining `git merge` and `git commit -a` in one command: the merge had a conflict, and the commit took the markers with it. It was replaced on the branch and never reached `main`.
+
+A failed job's log can't be read from here, but its annotations can: `gh api repos/c9r/githost/check-runs/<job id>/annotations`. Vitest and oxlint write theirs there by themselves. For anything else, end the command by printing its output as `::error::` lines. GitHub keeps only the first ten of a kind per step.
+
+## While hooks-watch was stopped
+
+- **rev-authority, December 15, at 93020eb49:** the agent being the author of its own wait running out is right, so keep it. Only the agent's own asking leads to that delivery, a spent budget still stops the wake, and when the thing did
+  happen the delivery names whoever did it. It read `wakeCheck` and `expireStep` only, and reads the rest when the branch is ready. *(Recorded by hooks-lead.)*
