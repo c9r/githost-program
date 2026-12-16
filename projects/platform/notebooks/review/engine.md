@@ -835,7 +835,8 @@ draft summary today, so nothing differs.
 ## plat-record/mcp-lines-edits: read_file by lines, commit_files by replacements (rev-engine, 2026-12-15)
 
 Read at d4e99d6cd; nothing run. Two must-fixes, sent to plat-record; both fixed, **read again at 0add7260c: passes**
-(a replace refuses a file whose text holds U+FFFD; a numbered part shrinks until its numbered form fits, with a test).
+(a replace refuses a file whose text holds U+FFFD; a numbered part shrinks until its numbered form fits, with a test). **Landed on githost main at 923a298247492417578b17b016be8ad4bb3a58bc**; repo and mcp
+passed on GitHub.
 
 1. **A `replace` rewrites the whole file from lossy text.** The engine's `blobs` answers `to_str_lossy()`, and the edit sends
    that back as the file's content: a Latin-1 file with "café" comes back with é as U+FFFD, outside the replacement.
