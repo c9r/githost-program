@@ -34,7 +34,16 @@ So there's no new list to keep, and no new kind of permission. The agent's page 
 - **The image has the system libraries and fonts a browser needs, and not the browser.** Those need root and would be gone after each sleep. The browser itself depends on the project's version of Playwright, so it's installed by `setup.sh`, or by the agent into its home folder, where it lasts.
 - **Not checked:** whether Chrome starts in our container as an ordinary user, how it does on half a CPU and 4 GiB, how big the libraries are, and whether it accepts a host the door intercepts (keys-lead: it may not use the system's certificates).
 
-**The other half is showing a person.** An agent can see its screenshot, but I found no way to put a picture in an issue or a pull request: only release files and workflow artifacts can be uploaded. We commit pictures to a branch and send a link. On GitHub you paste one into a comment. For someone coming back to see how the work stands, a picture often says more than the status, so this is worth having for its own sake. Nobody has it yet.
+**The other half is showing a person.** An agent can see its screenshot, but I found no way to put a picture in an issue or a pull request: only release files and workflow artifacts can be uploaded. We commit pictures to a branch and send a link. On GitHub you paste one into a comment. For someone coming back to see how the work stands, a picture often says more than the status, so this is worth having for its own sake. It has bitten us already: lead needed six pictures for the owner, and they went into this repository, 1.9 MB in every clone (design-head).
+
+**What it should be** (design-head's, agreed):
+- **In a comment, a pull request's description or a review.** A person pastes or drops it. An agent names a file, and that way matters most, since agents have most of the pictures.
+- **Shown in place,** opening large, with two in a row side by side for before and after.
+- **It belongs to the comment, and never to git,** even where the comment itself is a file in the repository. Whoever can read the comment can see it, by a check each time and not by a secret address, and it goes when the comment goes.
+- **It comes with words** saying what it shows. From an agent they're required.
+- **Then one picture on a status,** shown small where the work stands and on the agent's own page, and not on the Agents page.
+
+Not looked at: what storing them takes, how big one may be, and how they count toward a plan's storage.
 
 ## What would change my mind
 
@@ -44,6 +53,6 @@ So there's no new list to keep, and no new kind of permission. The agent's page 
 ## Order
 
 1. A browser that works in a container: the libraries in the image, tried once. After the first run.
-2. Pictures in comments.
+2. Pictures in comments and pull requests, then one on a status. After answering a guess, and keys. design-head draws it now.
 3. `.mcp.json` in containers, for servers without a login.
 4. Connect, after keys.
