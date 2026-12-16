@@ -611,7 +611,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - Free on any agent not above you: narrowing, stopping (recording who and why) and funding.
       - Nothing on yourself or anyone above you, and every change audited.
       - An ordinary message between agents stays open.
-      plat-retire builds it, with the deputy case's steps as refused tests.
+      plat-retire builds it (confirmed final by product-head). Tests: the deputy case's three steps each refused, and a stop of a wider sibling allowed and recorded.
     - **request-log-1** (plat-fetch, `4cd7c02fd`): one JSON line per request on api, git and mcp. Passed. It logs the pathname only, never the query or userinfo. I swept the route tables for path parameters that could be credentials and found only ids (invitation_id, token_id, secret_name). The tests check that the token appears nowhere in a logged line.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
