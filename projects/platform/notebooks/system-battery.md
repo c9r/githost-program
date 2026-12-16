@@ -35,11 +35,15 @@ the gateway waits on this page going green at a tip SHA.
 reclaim, passes with plat-retire's retire-reclaim-1 (run 49753612450). Before it, auth never sent the
 runner a retire job.
 
-**tests/ui on serve:system:** the last run on /27 (49752999526) had 25 findings.
-- settings-ink's four page faults are fixed on main at ea1b31afe: pull/5 at 390, the commit page's
-  verified icon, the pulls View "next", and pull-files' count icon.
-- /pricing's "Soon" leaves with design-head's /features page.
-- A run at main is confirming both.
+**tests/ui on serve:system at main 4eeb70fa6** (GitHub run 49762444649): 25 findings, all baseline.
+- settings-ink's ea1b31afe fixed pull/5's width, the commit page's verified icon, pull-files' count
+  icon and /pulls' View "next".
+- 13 new findings come from that fix. A long agent's wrapped "for …" (`.who:has(> .who-for)`) sits
+  21–24px off its flex row's baseline at 390, and its critter mark is 15–17px off the name's middle.
+  That's on 9 pages: people, commit, compare, search pulls, /pulls ×2, atlas pulls ×2, and pull/5.
+- design-head's call: the rule stays. The name wraps as running text, not as a flex item and not
+  truncated, because an agent's full name says who did it. settings-ink is fixing all 13 that way.
+- 12 are /pricing's "Soon" (design-head, leaving with /features).
 
 **Removing the gateway (/29, proposal/sys-battery/29):**
 - scripts/selfhost.ts (the gateway's deployer) goes, with the nine scripts/selfhost modules only it
