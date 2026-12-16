@@ -1,0 +1,140 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 221c997..339e8e0 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
+ 
+ ### Improvements
+ - Add an API call for listing a check's outages
++- Add a list of outages to the check details page
+ 
+ ## v5.1 - 2026-12-14
+ 
+diff --git a/hc/api/models.py b/hc/api/models.py
+index dafba21..4652e8e 100644
+--- a/hc/api/models.py
++++ b/hc/api/models.py
+@@ -200,6 +200,12 @@ class Outage:
+     started: datetime | None  # None if the going-down flip has been pruned
+     ended: datetime | None  # None if the outage is still going on
+ 
++    @property
++    def duration(self) -> td | None:
++        if self.started and self.ended:
++            return self.ended - self.started
++        return None
++
+     def to_dict(self) -> OutageDict:
+         # Strip microseconds first, so that duration == ended - started
+         # also holds for the values we return.
+diff --git a/hc/front/tests/test_details.py b/hc/front/tests/test_details.py
+index 873c116..f6ee26f 100644
+--- a/hc/front/tests/test_details.py
++++ b/hc/front/tests/test_details.py
+@@ -303,3 +303,39 @@ class DetailsTestCase(BaseTestCase):
+         r = self.client.get(self.url)
+         self.assertContains(r, "DOWN – Foo – Mychecks", status_code=200)
+         self.assertContains(r, "favicon_down.svg")
++
++    def test_it_lists_outages(self) -> None:
++        t0 = datetime(2020, 1, 1, 10, 0, tzinfo=timezone.utc)
++        Flip.objects.create(
++            owner=self.check, old_status="up", new_status="down", created=t0
++        )
++        Flip.objects.create(
++            owner=self.check,
++            old_status="down",
++            new_status="up",
++            created=t0 + td(hours=2),
++        )
++
++        self.client.login(username="alice@example.org", password="password")
++        r = self.client.get(self.url)
++        self.assertContains(r, "1 outage, ")
++        self.assertContains(r, "2 hours total")
++        self.assertContains(r, "Jan 1, 2020, 12:00")  # Europe/Riga
++
++    def test_it_shows_no_outages(self) -> None:
++        self.client.login(username="alice@example.org", password="password")
++        r = self.client.get(self.url)
++        self.assertContains(r, "No outages.")
++
++    def test_it_shows_ongoing_outage(self) -> None:
++        Flip.objects.create(
++            owner=self.check,
++            old_status="up",
++            new_status="down",
++            created=datetime(2020, 1, 1, 10, 0, tzinfo=timezone.utc),
++        )
++
++        self.client.login(username="alice@example.org", password="password")
++        r = self.client.get(self.url)
++        self.assertContains(r, "1 outage")
++        self.assertContains(r, "Still going on")
+diff --git a/hc/front/views.py b/hc/front/views.py
+index 172810d..04872cf 100644
+--- a/hc/front/views.py
++++ b/hc/front/views.py
+@@ -1027,11 +1027,16 @@ def details(request: AuthenticatedHttpRequest, code: UUID) -> HttpResponse:
+         if sibling.tags:
+             all_tags.update(sibling.tags.split(" "))
+ 
++    outages = check.outages()
++    known = [o for o in outages if o.started and o.ended]
+     ctx = {
+         "page": "details",
+         "project": check.project,
+         "check": check,
+         "rw": rw,
++        "outages": outages,
++        "outages_total": sum((o.duration for o in known), td()),
++        "outages_known": len(known),
+         "channels": regular_channels,
+         "group_channels": group_channels,
+         "enabled_channels": list(check.channel_set.all()),
+diff --git a/templates/front/details.html b/templates/front/details.html
+index b2e8144..787d9b9 100644
+--- a/templates/front/details.html
++++ b/templates/front/details.html
+@@ -321,6 +321,7 @@
+ 
+         <div id="log-container"></div>
+ 
++        {% include "front/details_outages.html" %}
+     </div>
+ </div>
+ 
+diff --git a/templates/front/details_outages.html b/templates/front/details_outages.html
+new file mode 100644
+index 0000000..595cf77
+--- /dev/null
++++ b/templates/front/details_outages.html
+@@ -0,0 +1,28 @@
++{% load hc_extras tz %}
++{% timezone tz %}
++<div id="outages">
++    <h2>Outages</h2>
++    {% if outages %}
++    <p id="outages-total">
++        {{ outages|length }} outage{{ outages|length|pluralize }}{% if outages_known %}, {{ outages_total|hc_approx_duration }} total{% endif %}
++    </p>
++    <table class="table">
++        {% for o in outages %}
++        <tr>
++            <td>{% if o.started %}{{ o.started|date:"N j, Y, H:i" }}{% else %}Unknown{% endif %}</td>
++            <td>
++                {% if o.ended %}
++                    {% if o.started %}{{ o.ended|date:"N j, Y, H:i" }}{% else %}Ended {{ o.ended|date:"N j, Y, H:i" }}{% endif %}
++                {% else %}
++                    Still going on
++                {% endif %}
++            </td>
++            <td>{% if o.started and o.ended %}{{ o.duration|hc_approx_duration }}{% endif %}</td>
++        </tr>
++        {% endfor %}
++    </table>
++    {% else %}
++    <p id="outages-total">No outages.</p>
++    {% endif %}
++</div>
++{% endtimezone %}
