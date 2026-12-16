@@ -20,8 +20,10 @@ tests/api/ci.ts is no proof for any of this: it serves the old gateway.
 ## Next, in platform-lead's order
 
 Security holes first (rev-authority's list, 2026-12-16; details stay out of commits and branch names until live):
-1. Clones after a deleted or force-pushed branch: step 2 in design/clone-carries.md. With it, git's message
-   after a force push should say how to get the old commits back (design-head's try of the front page).
+1. Clones after a deleted or force-pushed branch: step 2 in design/clone-carries.md. **Built on
+   proposal/plat-pack/141** (2026-12-16; "Step 2 as built" there), suites running on GitHub; needs an
+   engine image. Still to do with it: git's message after a force push should say how to get the old
+   commits back (design-head's try of the front page).
 2. Step 3 there: a removed commit by its id, with `reaches::reached` (on main, d92006b13).
 3. A file's id still fetching the file after its commit is let go: the rewrite should drop what only the
    let-go commit reached. Design to write first.
