@@ -44,6 +44,8 @@ Show the commits, the screenshots and the spend beside each other, and the reade
 
 The point is to fix the ergonomics of working with agents. When something is awkward, fix the product rather than adding a layer, a workaround or an instruction to the client. githost never asks a client to do more than plain git does.
 
+githost is for people as much as for agents, so experience is also how a page looks and reads: plain to read, beautiful, and real, never a scene the reader has to decode. It's judged whole, served, as its reader meets it, in both themes and at both widths. That settles questions like staged pictures (no: show the real thing) and how much one part of a page tries to say (one thing).
+
 ## Good defaults, and control for those who want it
 
 Most people use the defaults, so the defaults have to be the best choice. Options are there for the few, without loading everyone else with decisions.
