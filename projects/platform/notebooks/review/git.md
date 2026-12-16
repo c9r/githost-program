@@ -541,6 +541,15 @@ The engine half is right, by reading; I ran nothing. `View::of` links each liste
 - **Found: CI on a fork's pull request works only because the engine serves packs its request didn't list.** Computing mergeability links the fork's packs into the base's cache, and later reads find the head there. With views they always fail: the workflow files (ci-dispatch-ops.ts:657 and :848 borrow nothing), the runner's checkout (git-fetch.ts:44), and the base's commit page for a fork's commit. A restarted engine fails the same way today. Sent to plat-pack and platform-lead, asking that 135 wait for the first two. Open.
 - `listed_name` looks at `unmarked` before the tombstone, so a request with an old list can still get a rewritten pack. Minor. Open.
 
+## plat-pack/136, `/adopt` again (rev-git, 2026-12-15, read at da4195c76)
+
+128's two findings are fixed. By reading; I ran nothing. Sent to plat-pack and platform-lead, all open:
+- **HIGH: the release gives back packs the base still lists.** With P, B a fork of P and F a fork of B, all private, F and B both list P's packs, and the ledger has one row per (key, holder). After adopting F's pulls, `releaseHead` (forks-adopt.ts) deletes the row B needs, so the pack can be deleted from storage while B lists it. The 403 on a fork of a fork had kept this unreachable. Two deleted heads that share a pack have the same trouble.
+- **The same packs aren't counted as the base's,** so B can be given a full copy of its own history.
+- **MEDIUM: a fork that never pushed still gets 403.** The engine wants the source's prefix in the grant's `read`, which `readPrefixes` makes from the keys. The engine's test writes `read` by hand, which hid it.
+
+plat-pack also found, for 135: a `fetch-depth: 0` checkout streams the base's stored packs without checking that they hold the commit. A fetch that borrows will always go to the engine. plat-pack has 135's fork fixes; I read the grant, rev-authority who can fetch.
+
 ## A Rust test that fails by the clock (rev-git, 2026-12-15)
 
 `log_and_compare_stop_at_their_caps` (crates/engine/src/code.rs) failed once on GitHub. How many commits a merge base's walk reads depends on the second each was made in. With a tick tried at each of 27 positions, 3 fail. Fixed on main (26dd0f7c0) by a cap below what any walk must read. My first two guesses at the cause were wrong, and each took one run to rule out, so it's worth reproducing a flaky test before fixing it.
