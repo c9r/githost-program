@@ -208,7 +208,14 @@ Not checked: what Anthropic asks of somebody new before a key works, such as add
 - **The charter has no set headings,** because headings get filled. It's her words, then lines with their reasons, then what's hers to decide.
 - **After she puts something right, the line has Undo** and isn't asked about again: she has just said it.
 
-**The mark and the basis both stay, however short the charter gets** (product-head, trial 3 there; one case, three runs a side). Three builders who read a guess as a guess questioned it when the facts changed, and prepared the better thing. Three who read the same words unmarked held off, two because it "isn't mine to change". Two agents who shortened the charter kept every mark and dropped most of what the guesses rested on, which is what had let the builders see that the facts undid them. So in the charter the basis is part of the line, never a detail to open.
+**Her own message stays at the top of the charter, word for word.** It's what lets anyone, person or agent, check a line against what she said (product-head, from both cases below).
+
+**The mark and the basis stay too, and neither is proven** (product-head, beginning.md, two cases):
+- In the first, three builders who read a guess marked as one questioned it when the facts changed. Three who read the same words unmarked held off, two because it "isn't mine to change".
+- In the second, nine agents did the same thing with marks and reasons, with marks alone, and with neither: all dropped the guess, and all kept to what the person had really asked for. Why the cases differ isn't known.
+- Two agents who shortened a charter kept every mark and dropped most of the reasons.
+
+So they're here because they cost a few words, did no harm, and let a person see what to put right. That last reason is the page's own, and doesn't rest on the trials.
 
 Not checked: agents that have never seen our own charter, and real people's first messages. Until planner's first turn is done, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
 
