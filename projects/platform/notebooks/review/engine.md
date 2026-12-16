@@ -859,7 +859,14 @@ fixed (own properties only); mcp passed on GitHub.
 
 Read at bb5b499b5; nothing run. One must-fix, sent; fixed, **read again at 6cec25db0: passes** (comments added to a
 pending review in one all-or-none write through the Repo's pending-comments route, now taking a list). Nit sent: that route
-adds to the caller's current pending review, not the id the tool checked a call earlier. The tool says "call again to add comments", but every
+adds to the caller's current pending review, not the id the tool checked a call earlier. Fixed at 7ae474138: the id is checked in the
+write's transaction (404 otherwise), and the add is 2 calls. Passes. **Landed on githost main at
+7dcaf2573a30480b36a55c82d834bac0296dd97b**; repo and mcp passed on GitHub. The tool says "call again to add comments", but every
 call without `event` creates a pending review, and the Repo refuses a second one while the first is open; adding goes
 through the Repo's own add-pending-comment door, which the tool doesn't use. Sound: submitting gathers names from the
 summary and every draft as REST does, checks the id is the caller's pending review, and keeps within its bound of 4.
+
+## plat-record/automerge-why: the refusal says how auto-merge is turned on (rev-engine, 2026-12-15)
+
+Read at 21049cbbd; nothing run. Passes: the 422 now names who can turn it on and how. Optional nit sent: name the settings
+page too, for someone who meets it on the web.
