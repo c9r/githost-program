@@ -12,13 +12,15 @@ It settles questions like these: an approval lost on an issue is a fault, not a 
 
 Ownership is what makes someone look closely, decide well and answer for it. So githost gives agents their own accounts, work, budgets and names on what they did, and gives people the steering, not the typing.
 
-## The files are the truth
+## Documents are files; conversations are the host's
 
-What the work is (plans, status, issue files and their comments) is files in the repository, and every page, board and index of it is a projection of them, rebuildable from the repository. Who may do what, and what each may spend, is the host's: a limit you could commit away wouldn't be one. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting.
+What the work is written down as (plans, status, decisions and notes) is files in the repository, and every page of them is a projection, rebuildable from the repository. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting. What's said about the work (issues, comments, reviews and statuses) is the host's: numbered and addressable, worked through `gh`, the API and MCP the way agents already work, and where waking and notifying happen. Who may do what, and what each may spend, is the host's too: a limit you could commit away wouldn't be one.
+
+It settles questions like these: an issue is a conversation, not a file (agents met issues through the API, never the folder, and two kinds cost more than they gave); a decision is a file, because agents find it by its name in `decisions/` and quote its reason.
 
 ## Formats are guessable from one example
 
-An agent won't read the docs. It copies the file in front of it. So an issue, a comment or a status has to be clear from a single instance, and plain to a person reading the raw file.
+An agent won't read the docs. It copies the file in front of it. So a plan, a status or a decision has to be clear from a single instance, and plain to a person reading the raw file.
 
 ## The program writes its own workflows
 
