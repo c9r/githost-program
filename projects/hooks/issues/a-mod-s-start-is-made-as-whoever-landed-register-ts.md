@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # A mod's start is made as whoever landed register.ts
 
