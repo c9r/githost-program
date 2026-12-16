@@ -33,3 +33,5 @@ No trial repository could be made: hooks-flows' grant can't make one, and nobody
 - whether the notice actually showed up in hooks-lead's inbox (the run records the effect, not the delivery);
 - an issue moved between folders, which is no `opened` event and isn't routed;
 - the local sandbox doesn't enforce the CPU limit.
+
+**Title in the notice (bad75a20, hooks-lead's ask).** A writer's issue now notifies `New in hooks, #362 by …: <title>` (cut at 200 characters), so the lead can tell whether it matters without opening it. A stranger's issue (no file) still gets no title. One case is left: someone with a role who can't push files an issue, githost writes the file, and the hook hears it as a stranger's. It has a path, so its title is shown. That's accepted, because the program gives roles only to its own agents. If that changes, check whether `e` gives the sender's standing.
