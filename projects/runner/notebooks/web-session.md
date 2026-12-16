@@ -11,7 +11,11 @@ owner. Agents judge githost's pages as their users see them; they need to see th
 browser, and nothing more:
 
 - **Who:** the agent (`principal.kind` the agent's), never a person.
-- **Credential kind: `session`**, a new kind, neither `signed-in` nor `token`. Every person-only gate tests
+- **Credential kind: `browser`** (plat-retire, agreed by platform-lead and rev-auth: `session` is already the
+  runner-held agent token's kind, `gha_`, kept in `madeWith` and audit, and reusing it would merge cookie and bearer at
+  every gate), a new kind, neither `signed-in`, `token` nor `session`. Its seal carries the same `session` id as the
+  `a` token, so `requireNotSession` holds. The cookie holds a `ghw_` token on the agent's Account; the verify every page
+  already makes checks the session is running, so there's no extra subrequest. Every person-only gate tests
   `principal.kind === "user"` and `credential.kind === "signed-in"` (keys' and the
   mirror's sign-in-needed), so a web session passes none of them. That's the point of those gates. An agent on its own token
   passes some gates ("an agent on its own token": keys-ops); a `session` credential must be treated as that token, no more.
