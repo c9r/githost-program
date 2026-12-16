@@ -32,7 +32,13 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 - **port-backup-auth's removal** (remove-commit's rest: 613a6c468, 7bb49c6f2). One MUST sent: a
   clearing step shares the `rounds` counter with the let-go rounds, so a removal that took many
   rounds can release after one clearing step with hunks still quoting the removed commit, counted
-  nowhere. The rest passes. The web pages under log/removals were only skimmed: they need a reader.
+  nowhere. Fixed: clearing has its own counter (MAX_CLEARS 200), and past it the unnamed commits go
+  into comments_unchecked (a lower bound: one commit may carry several comments). The rest passes.
+  The web pages under log/removals were only skimmed: they need a reader.
+- **plat-webhooks overlap-pusher-1** (803899389). A measured push credits the files it changed to
+  its pusher; a pull's measure credits new files to the branch's last pusher, not the pull's author;
+  only open work (an open pull, or a push in 7 days) is told of. Passed. Nit: prOf takes any
+  refs/pull/<n>/head as open, closed or not.
 - **org-owner-2** (proposal/rev-git/org-owner-2 @ 01df181e0) waits for plat-d1 to name a commit
   where the backup round trip passes. Then merge main, run the suites and the round trip, and land.
 - **The gh walk** (plat-md) against a githost.ai at or after 661a79081: differences from GitHub
