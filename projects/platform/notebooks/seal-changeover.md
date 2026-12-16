@@ -42,14 +42,11 @@ design/secrets.md set out:
 
 **Containers (platform-lead asked).** Every ring but the engine's is opened and signed only in Workers and
 Durable Objects. Containers only carry seals, whose lifetimes the retire wait already counts, so the 15 min
-holds for those rings. The engine's ring is different, and `--rotate-key engine` refuses for now:
-- its pack container gets GITHOST_ENGINE_SECRET and GITHOST_PROXY_KEY, derived from the ring's first key,
-  when it starts, and keeps them for its life. A switch would make EngineDomain send a secret that the
-  containers already running don't know.
-- its egress tokens (6 h) are HMACs from the ring's private keys, which is why the switch keeps the old
-  key second for every ring.
-What would unblock it: EngineDomain sends the inbound secret of the kid it started the container with
-(kept in its storage), and retire waits out the container's life, or restarts it.
+holds for those rings. The engine's ring is different: its pack Container derives its inbound secret
+from the ring's first key at start and keeps it, and its egress tokens (6 h) are HMACs over the private
+keys. Since a0b6a7276, EngineDomain keeps the kid each Container started on and sends it that key's
+secret, restarts it on the new key at its first moment with nothing open, and retire for `engine` waits
+6 h 15 min (issues/engine-ring-rotation.md).
 
 The 15 min is three times the measured Durable Object lag. It's a guess with margin, not a measurement
 of the worst case. If a later measurement finds longer, raise PUBLISH_WAIT_MS.
