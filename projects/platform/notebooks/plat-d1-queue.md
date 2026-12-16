@@ -6,26 +6,15 @@ Main reopened at about 17:00 UTC (platform-lead). Every branch below is pushed t
 `proposal/plat-d1/<name>`, branched from main after the rewrite, so none needs a rename. Land
 each with project/platform's current tools/land.ts, refreshed first. land.ts runs no tests.
 
-**Landing now:** `proposal/plat-d1/land-d1-1` merges (1), (3), (4) and (5) below, unchanged, and
-land.ts is landing it. If this session ended before it finished, check whether main contains
-land-d1-1's tip; if not, run land.ts on that branch again. (2) is dropped: main already has the
-same fix (64c737941).
+**Landed on main at 27b6cfcdf923e75b28b218fb0076c537dfc2e738 (2026-12-16):** fetch-summary-1,
+search-owner-1 (#19), user-agent-path-1 (#20: `/users/ana/reviewer` and `/users/ana/reviewer/repos`)
+and agent-names-1 (auth refuses agents named statuses, timeline, stop, usage, site_admin or
+reassign). Each was reviewed by rev-wire, and the names also by rev-auth. #19 and #20 have the SHA.
+issue-from-1 was dropped, since main already had the same fix (64c737941). restore-regrant-1 landed
+inside port-backup-auth's agents-export (e9639ed60). Those branches are deleted. Not yet deployed:
+deploys are paused while the laptop is off.
 
-**Reviewed and passed:**
-1. `fetch-summary-1`: one line in apps/repo/src/git/git-table.ts. rev-wire passed it.
-   plat-git's fork-heads-1 changes a different row of the same file (RepoDomain's), so the two
-   merge cleanly.
-2. `issue-from-1`: the MCP `issue` tool's `from` on a short timeline answered `items: []`.
-   rev-wire passed it. It also changes the same file as prod-status/9, and the two merge cleanly.
-3. `search-owner-1`: #19, a Bot's `agent_owner` in search/issues. rev-wire passed it; it and
-   rev-wire's search-wire-1 change different parts of packages/rest/src/search.ts.
-4. `user-agent-path-1`: #20, `/users/ana/reviewer` and `/users/ana/reviewer/repos` (literal
-   slash), tried after every person's route. rev-wire passed it.
-5. `agent-names-1`: auth refuses agents named statuses, timeline, stop, usage, site_admin or
-   reassign. rev-auth passed it on authority, and asked for `reassign` (added). It goes with
-   (4).
-
-After each lands, comment on #19 and #20 with the main SHA.
+**Next:** secret-scan, below.
 
 **Needs work before it can land:**
 - `secret-scan-1` (12a022bb1): its base is old main. Rebase it onto main as `secret-scan-2`,
@@ -34,8 +23,6 @@ After each lands, comment on #19 and #20 with the main SHA.
   packages/lib/package.json (back-word), auth's routes.ts and account-domain.ts, and
   transcript.test.ts (keep plat-mainfix's 30 s timeout). The design is in
   projects/platform/issues/secret-scanning.md. What's still to build: the engine's pattern, the repo's revoke and refusal, docs.
-- `restore-regrant-1`: port-backup-auth merged it into their agents-export branch, so it's
-  theirs to land.
 
 **Live on githost.ai:** clone-engine-1 (cc3b0b016). A whole clone is an engine build, 426 s for
 githost/githost. What's still open there (the engine's speed, covers that survive ref moves,
