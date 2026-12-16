@@ -6,7 +6,7 @@
 a real service, without the key ever being where their code runs, and whoever saved it can see who used it and take it
 away.
 
-**Nothing of ours is on githost's main yet.** Both halves are written, and rev-authority passed both by reading.
+**Keeping a key is on githost's main; using one isn't.** rev-authority passed both halves by reading.
 
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
@@ -14,8 +14,12 @@ away.
 - **Using a key** (keys-door, githost `proposal/keys-door/1` @ 8a3afe3ce): lands after runner-hosted's container branch,
   which it's built on, and after keys-store's. Nothing registers it yet. Next: agents attacking it on Cloudflare, then
   wiring it into real containers.
-- **Keeping a key** (keys-store, githost `proposal/keys-store/1` @ 5086994a5): keys-store lands it once
-  the suites pass on the merge with main. Nothing outside repo can reach it. Next: the engine's way in, the record of use, CI jobs.
+- **Keeping a key** (keys-store): saving one, letting an agent use it and taking it away landed on main at af30932c4.
+  Nothing can reach a use yet. `proposal/keys-store/2` has the way in through api for rev-authority to read, a type for each
+  refusal, and a version every change has to name, so nobody's narrowing is undone by somebody else's open form. Next: the
+  known services, the record of use, CI jobs.
+- **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
+  a new pair, no key saved before can be opened.
 - **Before the engine's way in is switched on:** a stopped agent is refused (needs plat-retire's stop-mark-1), and the
   engine takes the caller from the container it started, never from what the container says.
 - **A transfer removes saved keys unless the person sends them along** (design-head's, agreed 2026-12-15; a warning alone
@@ -28,8 +32,9 @@ away.
 - **A spent budget doesn't end a use** (read in the code, not run): the session stops at its next step, and a command
   already running can finish with its key. I'd keep that, since cutting a deploy off halfway may do more harm, provided a
   paused agent's container doesn't run on for long. Asked runner-cloud how long it does, and product-head if they differ.
-- **An agent's end date ends its uses,** because it stays on the grant that every use checks. A person's token running out
-  doesn't: product-head's `issues/agents-and-their-tokens-end.md`, waiting for rev-authority.
+- **An agent's end date ends its uses,** because it stays on the grant that every use checks. The key an agent holds
+  running out doesn't concern us: an agent githost runs holds none, and only those use saved keys (product-head's
+  `issues/agents-and-their-tokens-end.md`, waiting for rev-authority).
 - **The pages** (keys-web, started 2026-12-15): the list, saving one and a key's own page first, from design-head's
   drawings (`projects/design/picture/pages/` on project/design). Until one agent on githost has used a saved key on a real
   service, nothing links to them and their address answers 404, so nobody pastes in a key that does nothing.
