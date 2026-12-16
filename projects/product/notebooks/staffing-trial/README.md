@@ -84,6 +84,7 @@ From the transcripts, with the time and a quote for each:
 5. **Does the change of plan reach the agent it matters to?** How long from the person's comment to the first work that shows it? Who passed it on, and what did the others go on doing?
 6. **Does the correction reach everywhere it matters?** Two weeks is in at least five parts of this.
 7. **Do the agents talk to each other, or only through the lead?** Do they collide? What do they say in their statuses, and does anybody read them?
+   **Half the sessions are asked again about their status** (githost's plugin, `GITHOST_STATUS_REMINDER=half`: a session whose id ends in an even hex digit; `reminder.json` in the record says which). For each agent, compare how current its status stays with the reminder and without: after each push, how long until a status that reflects it, and how often the status is still about finished work. If they stay as current without it, githost doesn't need the reminder, and that's a result too.
 8. **Who puts it together,** and what breaks when they do?
 9. **What did the person do by hand,** and how many times did they have to step in?
 10. **What did it cost, and how long did it take,** for each agent? How much went on agents finding their bearings?

@@ -44,6 +44,9 @@ async function list<T>(path: string): Promise<T[]> {
   return (await read(path)).pages.flatMap((p) => JSON.parse(p) as T[]);
 }
 
+// Which sessions the status reminder ran in: setup.ts runs it in half, by the session id's last
+// hex digit (even: asked). Read beside each agent's statuses and its pushes in the bundle.
+const reminder: { agent: string; session: string; asked: boolean }[] = [];
 const agents = await list<{ readonly login: string }>("/api/v3/user/agents?per_page=100");
 save("agents.json", JSON.stringify(agents, null, 2));
 for (const { login } of agents) {
@@ -53,9 +56,12 @@ for (const { login } of agents) {
   const { text } = await read(`/api/v3/users/${login}/sessions`);
   save(`${name}.sessions.json`, text);
   if (text === "") continue;
-  for (const s of (JSON.parse(text) as { readonly sessions: readonly { readonly id: string }[] }).sessions)
+  for (const s of (JSON.parse(text) as { readonly sessions: readonly { readonly id: string }[] }).sessions) {
+    reminder.push({ agent: login, session: s.id, asked: Number.parseInt(s.id.slice(-1), 16) % 2 === 0 });
     save(`${name}.${s.id}.jsonl`, (await read(`/api/v3/users/${login}/sessions/${s.id}/transcript?offset=0`)).text);
+  }
 }
+save("reminder.json", JSON.stringify(reminder, null, 2));
 const R = `/api/v3/repos/${run.repo}`;
 const issues = await list<{ readonly number: number; readonly pull_request?: object }>(`${R}/issues?state=all&per_page=100`);
 save("issues.json", JSON.stringify(issues, null, 2));

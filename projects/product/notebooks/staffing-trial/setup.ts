@@ -140,14 +140,19 @@ writeFileSync(
       // A port, because a Unix socket's path has to be short and this folder's may not be.
       helper: "tcp:127.0.0.1:0",
       // Only the rehearsal sets this, to keep git from a file its sandbox can't read.
-      pass_env: process.env.TRIAL_PASS_ENV?.split(",") ?? [],
+      // The status reminder runs in half the sessions (those whose id ends in an even hex digit),
+      // so the record can compare how current statuses stay with it and without it.
+      pass_env: ["GITHOST_STATUS_REMINDER", ...(process.env.TRIAL_PASS_ENV?.split(",") ?? [])],
       claude,
     },
     null,
     2,
   ),
 );
-const runner = spawn(githostd, ["run", "--home", home], { stdio: "inherit" });
+const runner = spawn(githostd, ["run", "--home", home], {
+  env: { ...process.env, GITHOST_STATUS_REMINDER: process.env.GITHOST_STATUS_REMINDER ?? "half" },
+  stdio: "inherit",
+});
 children.push(runner);
 runner.on("exit", (c) => {
   if (stopping) return;
