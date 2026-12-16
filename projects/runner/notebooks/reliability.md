@@ -112,13 +112,16 @@ running and ended the container without telling githost. The Docker run caught i
 - 4.5 s is enough for githostd's save in ordinary work. A large change since the last save may not fit.
 - The fleet's loss rate will be for small containers, over a day or so.
 
-## Where this is (2026-12-16 02:15 UTC)
+## Where this is (2026-12-16 04:05 UTC)
 
-- `runner-reliable/save` @ ac7140f5b has all of the above, merged with `runner-hosted/2` and main (5a29ef7e6, the
-  containers' landing). The container test passed three at once at a load of 150 before those merges; it's being run
-  again on the merged image. runner-cloud reviewed 897532628; what came after it hasn't been reviewed.
-- Then, with both on run.githost.ai: a real sleep and wake, a kill, and what an hour costs, waiting and working.
-- `tools/away.ts` is how githost being away was measured. It runs from githost's `tests/runner/container/`.
+- **Landed:** `runner-reliable/save` is on githost main at 9f8641fe8 (runner-cloud/land2, with runner-hosted/2). runner-hosted's
+  wake fix, 83c679f34, is in it too.
+- **Waiting** for 9f8641fe8's image on run.githost.ai. Then: wake rr-c after its crash, crash one mid-turn again, and
+  sh-sysdog's retests (w5's wake by message, w8's wake and its 40 MB push, w1's resume after a stop). Agents are driven with
+  `projects/selfhost/tools/agent-run.ts`, `FOLDER=~/.config/githost/run`, names starting `rr-`.
+- **Proposed:** ARCHITECTURE.md "Old and new code side by side", githost `runner-reliable/overlap`, for platform-lead.
+- **Open:** an operator route to kill one agent's container (runner-hosted). An hour's measured cost (needs Cloudflare's usage
+  data; the cf CLI here can't query it).
 
 ## To remove when done
 
