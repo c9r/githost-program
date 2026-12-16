@@ -35,6 +35,9 @@ it's on main.
 - A session cut off mid-turn isn't woken or told to go on. The engine's half is built on `runner-hosted/2`,
   not yet run with githostd; githostd's half is runner-reliable's, on `runner-reliable/save`.
 - A failed save is swallowed, and an inactivity stop leaves under five seconds to save in (same branch).
+- When an agent's budget runs out, its container usually ends within minutes, but a command that never finishes
+  can hold it up to the longest stretch (a day), using saved keys meanwhile. Decided: githost stops it 30
+  minutes after the budget is spent, saving first (runner-hosted, after the first run; not built).
 - No cap on containers, and no budget checked in front of Claude. plat-actors' lease fits sessions too.
 - Before more than a handful of agents run on the owner's token: the account should be the owner's own, signed
   in by them, and not our administrator's (lead and rev-authority).
