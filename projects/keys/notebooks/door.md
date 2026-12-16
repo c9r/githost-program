@@ -107,3 +107,37 @@ repeats the request. The echo is starred, but a caller could fetch the echo in t
 half is starred. I couldn't show it live because my reflector doesn't honor `Range`, but it's real. Naming a key's calls
 is what shuts it. The page has to say: a key that may make any call, or one whose service puts everything behind one
 address, is only as safe as the key's own permissions.
+
+## 2026-12-15 — a download passes through untouched; only a declared encoding is undone
+
+The scrubber (`hidden.ts`) first decided whether to decompress from the body's own bytes: gzip magic → unpack,
+zstd magic → refuse. keys-lead caught that this breaks every ordinary download. A file a key fetches is usually
+compressed by its own nature and says nothing of it in `content-encoding` — an npm tarball is gzip, a wheel a
+zip, an image layer gzip or zstd — and is checked by a hash of exactly those bytes. Unpacking a tarball makes its
+integrity hash fail; refusing a zstd layer is a 502 on a normal pull.
+
+The fix: decoding and refusal now turn on the service having **declared** a `content-encoding` (a way of
+sending, to be undone), never on the bytes alone. With none, the bytes are the file itself — searched as they
+are for a key sitting in them verbatim (starred to its own length, so the size stays true), and otherwise passed
+on byte for byte. With one, the bytes still decide how (gzip/zlib undone here, zstd refused); past what the bytes
+name, the label decides, and a label we can't undo and can't rule out (brotli, zstd, an unknown) is refused
+rather than searched blind, because on the egress path the runtime leaves such a header only when it didn't
+decode. (brotli has no magic, so brotli-compressed bytes and the plaintext a stale header would leave look alike.)
+
+**Measured on Cloudflare**, through the real door and intercept, with the probe's `/artifact` serving each format
+with no `content-encoding` and an `x-sha256` of exactly the bytes it sent (code 5263dc6df on proposal/keys-door/1):
+
+| download (fetched by curl in the container, stand-in swapped to the key) | result |
+|---|---|
+| raw 256 KiB | sha256 matches, 262144 bytes |
+| gzip (stays gzip — not unpacked) | sha256 matches, 2106 bytes |
+| zstd frame (not refused, not decoded) | sha256 matches, 56 bytes |
+| zip / wheel header (PK) + body | sha256 matches, 262148 bytes |
+| ranged `bytes=1000-1999` | 206, `Content-Range` kept, 1000 bytes, sha256 matches |
+| `npm install left-pad@1.3.0` (real registry tarball through the door) | npm's integrity check passes, exit 0 |
+| the key compressed under `content-encoding: gzip`/`deflate` (the attacker's case) | decompressed, found, starred: `key: ****…` — no leak |
+
+So the leak the attacker found stays shut and ordinary downloads work unchanged. It rests on one thing I haven't
+proved: that on the production egress path the runtime strips `content-encoding` whenever it decodes, so a
+plaintext body never reaches the scrubber still wearing a `br`/`zstd` label (which would be refused). workerd does
+this for its own fetch; a body it leaves encoded is one the caller asked to keep encoded, and really is compressed.
