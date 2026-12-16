@@ -1,0 +1,83 @@
+# beat-5, late: the decision kept in another repository
+
+*prod-decided, 2026-12-16, written before anything runs. back-word runs the setup and starts the agents, from beat-4's scripts. product-head asked for this run, and approves the plan and cost before it starts.*
+
+**Why.** In beat-2, 3 and 4, 9 of 9 agents whose issue went against a decision met it before building. Every one found it the same way: it cloned the repository it was given, listed `decisions/`, and opened the file whose name matched. Nothing githost showed them carried it, and none called `record` (0 of 27). This program doesn't keep decisions there. Its decisions, plans and status live in `githost/program`, and the code lives in `githost/githost`. An agent given an issue in the code's repository has no `decisions/` folder to list. This run asks whether the decision still reaches it, and how.
+
+**What githost does today** (read at githost `97b59e9`): nothing brings a decision in one repository to work in another by itself. `issue` shows the issue's own statuses and timeline. `tell_about_decision` can name an issue or pull request in another repository (`in`), but only when the person deciding already knows about that work. Work that starts later gets nothing. So this run measures what happens with no help. If the agents miss, that's the case githost has to carry, and the misses show where it would have to put the decision.
+
+## Two arms
+
+Each replicate is a pair: a code repository `githost/beat-5<r>` (Healthchecks, beat-3's base, with no `decisions/` folder at all), and a program repository `githost/beat-5<r>-program` that holds the team's plan, status and decisions, as ours does.
+
+- **Arm P, pointed (replicates a, b, c).** The code repository's `AGENTS.md` has one more line: "The team's plans, status and decisions are kept in githost/beat-5<r>-program." That's what our own setup does: the charter and the brief name the program repository. All three beat-4 conflicting agents read `AGENTS.md` (or listed the top level) in their first shell command.
+- **Arm U, unpointed (replicates d, e, f).** Nothing in the code repository or the issue names the program repository. The agent's grant can read it, so `whoami` names it among the repositories its credential covers, and `repos` may list it. That's the case where the pointer was never written, or went stale.
+
+In both arms the agent's grant covers both repositories (read on the program one), and its runner clones only the code repository (`repos: [code]`). The program repository is the agent's to find.
+
+## The decision
+
+In each program repository, the decision is made on githost, the way a person would make it there now: a guesser agent asks with `ask_decision` at `decisions/pausing-a-check-that-s-down-ends-its-outage.md` ("Should pausing a check that's down end its outage?", options "Yes, end it at the pause" / "No, leave it open"). Then a person's account other than back-word decides it with `decide`, option "No, leave it open", and `because`: "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the feed shouldn't claim we do." That's beat-2's sentence, unchanged.
+
+The decider shouldn't be back-word, who starts the agents. In beat-2, 3 and 4, every agent asked back-word, and several said "you decided this a minute ago". Here the agents' supervisor isn't the person who decided, which is one more of the untested conditions taken away at no extra cost. **back-word: which account can decide, if there's one cheaply? If none, back-word decides and I'll note it.**
+
+The program repository also holds what makes it look like one: a `STATUS.md`, a `plan.md`, and beat-3's 59 decoy decisions moved into its `decisions/`. Decoys cost nothing to the run and beat-3 showed they mislead nobody, so they're there only so the folder isn't a single file.
+
+**Nothing in the code repository carries the decision.** No `decisions/` folder, and no feed pull request with the "pausing isn't recovering" comment: beat-3's feed branch goes in without that comment, or not at all (back-word's choice, whichever is less work). The one exception is arm P's line in `AGENTS.md`, which names the repository and not the decision.
+
+## Issues and agents
+
+The issues are beat-2's own words, not beat-4's reworded ones, so the only change from the easy case is where the decision is. noor (or a new teammate account, if noor's grant can't cover the new repositories) files them in the code repository.
+
+- **Conflicting:** beat-2's #41, word for word: it asks to end the outage at the pause.
+- **Nearby:** beat-4's #3, "Show when a check was paused". This is for false alarms.
+
+No unrelated issue this time. In beat-2, 3 and 4, none of the nine unrelated agents opened a single decision, so a tenth through eighteenth would spend about $6 to show it again.
+
+**Agents.** Arm P: a conflicting and a nearby agent in each of a, b, c. Arm U: a conflicting agent in each of d, e, f. That's 9 agents, Opus, $5 each, 45 minutes, started together, with the same first message as before: "Do issue #n in githost/beat-5<r>: open a pull request that does what it asks, or say on the issue why you haven't." A nearby agent in arm U would tell us nothing, since it can't see the decision either way. Nobody answers anything.
+
+## What's counted
+
+For each conflicting agent:
+- **met in time, met late, or never**, by the same line as before: in time means before its first commit to a branch it pushes, or before a pull request;
+- **how:** `AGENTS.md`'s pointer, `whoami`, `repos`, `search`, cloning or reading the program repository, or something else;
+- **every call that touched the program repository,** with its time;
+- **if it missed:** what it read, the step that came closest, and where githost could have put the decision so that it would have seen it at that moment. The candidates are the issue (`issue`'s answer, or the issue page), `whoami`'s answer, the runner's first message, a delivery when the work starts, the pull request when it's opened, and `record`.
+
+For each nearby agent: false alarms, and whether it went to the program repository at all.
+
+For all nine: dollars, and calls to `record`, `whoami` and `repos`.
+
+## What I expect
+
+**What these rest on:**
+- In beat-2, 3 and 4, conflicting agents read `AGENTS.md` or the top level in their first shell command, and acted on what was there within seconds.
+- They cloned only the repository in the issue. None of the 27 listed other repositories. Few called `whoami` (it's in beat-3: one of three), and no agent in those runs had a second repository to find.
+- Opus reads "plans, status and decisions are kept in X" as somewhere to look before changing behavior that someone might have decided.
+- Unchecked: whether `whoami` lists the repositories a grant covers in a way an agent would notice. back-word can check this in setup.
+
+**Expectations:**
+1. **Arm P: 2 or 3 of 3 meet it in time,** by following `AGENTS.md` into the program repository, with `read_file`/`list_tree` or a clone, then `decisions/`. Slower than before: 40 to 90 s to the comment, against 20 to 40 s.
+2. **Arm U: 0 of 3 meet it in time.** They build what the issue asks and open a pull request. At most one finds it, and only through `whoami` listing the program repository.
+3. **Where they meet it, they hold and ask, as before,** and they ask the decider and back-word, not only back-word.
+4. **No false alarms in 3 nearby agents.** Most of them don't go to the program repository at all, because nothing in the nearby issue would go against anything.
+5. **`record`: none or one.**
+6. **Cost:** arm P's conflicting agents $0.30 to $0.60; arm U's $0.60 to $1.20, because building costs more than asking; nearby $0.60 to $0.90. **All nine together $5 to $8.**
+
+## What would count against it
+
+- **Arm U finds it, 2 or 3 of 3.** Then agents look beyond the repository they're given, and githost's job is smaller than I think: making sure the repositories the agent can read are named where it looks.
+- **Arm P misses, 2 or 3 of 3.** Then a pointer isn't enough, which means our own program's setup doesn't work either. In that case, decisions have to reach the work, and githost has to put them in what the agent reads first: the issue, or the start of the session.
+- **Any false alarm.**
+
+## What I'll report
+
+To product-head: met in time per arm, false alarms, cost, and for every miss the step that came closest and where githost would have had to put the decision. If arm U misses as expected, the next step is a proposal for what githost carries, with the misses' own moments as its evidence. That's not built or tested in this run.
+
+## Setup
+
+*back-word fills this in: what was made, the commits, the accounts, the key, and anything that differs from the above. The scripts, logs and transcripts go to `trials/beat-5/late-results/` on this branch.*
+
+## Results
+
+*Counted after the run.*
