@@ -95,9 +95,9 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    **Deploys from a container** (selfhost): keys-lead decided the keys (projects/keys/notebooks/deploy-keys.md). githost.ai's own
    secrets stay Worker secrets, out of every container. Three scoped, expiring Cloudflare tokens: deploy (sh-cfdeploy, 14 days),
    observe (sh-sysdog), CI images (githost/githost's Actions secret). Keys not yet saved; deploys run from agent-programs meanwhile.
-   Saving a key takes a person's own token (keys-lead's design, for the strictest keys). agent-programs' mint-and-save script is
-   ready; lead mentions it to the owner in the morning report, to run when they choose. product (keys-lead, product-head) weighs
-   on its merits whether an org admin agent may save keys for the org. Also: the deploy mints only
+   Saving a key takes a person's own token (keys-lead's design); product-head: c9r's token, held by agent-programs, is that token,
+   so mint-and-save.py needs no owner step (lead). **Publishing:** the GitHub mirror (keys-store /23, /26) needs the owner's GitHub token saved as MIRROR_TOKEN; lead puts that one yes in the morning report. Until /23 and /26
+   land, agent-programs' loop keeps publishing. Also: the deploy mints only
    missing self-made secrets and never touches existing ones (sh-cfdeploy); a no-Docker deploy fails on a missing image (sh-cfdeploy);
    images built by githost.ai's CI on main, ported from images.yml (plat-md, after own-ci's main trigger).
    Next after hooks: **product** (offered; its workers' workerd suites need milestone 2 or the bigger containers). product's checks
