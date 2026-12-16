@@ -11,7 +11,7 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
   opened there by someone with a role is a commit, and issue files raise no `issues` event, for mods or for webhooks. Mods there hear only strangers' issues and older numbered ones. `push` mods don't hear githost's own issue commits either, though webhooks do.
   The system test passes probably because its issue is opened before the record has read the new folder; hooks-build is checking.
 - **Landing next, in order:**
-  1. proposal/hooks-build/7 (a mod hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; the admin gate is gone). Approved by hooks-lead and rev-authority. It waits for platform-lead's batch, then takes ci migration 0023.
+  1. **Landed: eafeff431.** proposal/hooks-build/7 (a mod hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; the admin gate is gone). Approved by hooks-lead and rev-authority. It took ci migration 0024. An issue or comment commit now sets off no `push` hook for anyone until issue-file events (hooks-build's /10) bring them back as issue events. Its first full run is platform-lead's battery.
   3. Issue files raise the same events (hooks-build, from proposal/hooks-build/4). To review: whose standing an issue commit has when githost makes it for someone who can't push.
   4. "Wait for one thing" for issue files (hooks-watch). Today asking to hear when one closes is refused with a 422 that says so.
   5. `$.start` (hooks-watch; design in notebooks/api-as-author.md). What else it waits for is in mods.md, "Needs from others".
