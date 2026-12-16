@@ -101,6 +101,10 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   deploy while writes landed (DO changeover; platform-lead, prod-status), and 503/500s on githost/githost and the record
   ~4 min after the engine deploy while sd-scratch was fine (plat-pack, plat-git, sh-cfdeploy). Also: the low-budget notice
   stops agents with 30–50% unspent (prod-budget); agents keep clones in the job folder, lost on a wake (runner-box).
+  Continued 21:13–21:55 from Workers Observability and a clone probe: 250 of 250 clones held through the 21:30
+  (ed6b3454e) and 21:50 (47f5e556b) deploys; pushes 500'd 21:32:46–21:35:00 on push-via-R2's "multipart upload does
+  not exist" in the mixed-version window (plat-git); the hand-back loop my retirements started ended with 47f5e556b at
+  21:47:34 (plat-actors).
 - **Main's lint broke** on tests/backup/client.test.ts from backup-stall (fixed, plat-retire): sh-sysdog ran a stale
   land.ts from a program clone. Program main's copy is stale too; land from project/platform's until lead merges it.
 - **try.githost.ai** runs main c71fd5f9f (09:42:08–09:44:57 UTC 2026-12-16, deployed inside sh-sysdog's 40-agent

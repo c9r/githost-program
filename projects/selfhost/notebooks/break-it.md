@@ -318,3 +318,49 @@ Then 5 to 16 s on the new engine (stored-fill) from 20:45:22, then 30 to 62 s ag
    goal is an issue file.
 
 **Cost of run 3:** about $5 across the agents, plus refunds from mid-run budget stops.
+
+## Run 3, continued: the 21:30 and 21:50 deploys from the outside (2026-12-16, 21:13 to 22:00 UTC)
+
+Measured with the observability token (Workers Observability telemetry queries; read-only) and a
+clone probe from this runner: an sd-scratch clone and a depth-1 githost/githost clone, every ~8 s,
+noting the `version` that `/api/version` answered.
+
+### What held
+
+- **Clones through two deploys: 250 of 250 worked** (21:27:18 to 21:47:12). The probe saw d3f09e6a3,
+  then ed6b3454e from 21:30:11, then 47f5e556b from 21:43:00. sd-scratch took 1 to 3 s throughout.
+  githost/githost depth-1 (125 clones): p50 2.3 s, p95 6.8 s, but 42 s at 21:35:42, 29.5 s at 21:40:10,
+  27.6 s at 21:41:35 and 16 s at 21:42:49, all on ed6b3454e after its engine settled. Slow, never cut.
+  Compare run 3's engine deploy at 20:48, which cut clones with 503s.
+- **Pushes between 21:13 and 21:22:** 214 `/git/receive` calls and no gh-git errors. Every gh-repo
+  error on the push path was the hand-back loop (item 4 above) running on the *program record's own*
+  RepoDomain object (d354d773…), the object every push to githost/program goes through. It didn't
+  fail a push I could find, but the record's object spent that window throwing ~60 times a minute.
+
+### What broke
+
+5. **Pushes failed with 500 for about two minutes after the 21:30 deploy (ed6b3454e), the first with
+   push-via-R2.** From 21:32:46 to 21:35:00, gh-repo `POST /git/receive` threw
+   `uploadPart/completeMultipartUpload: The specified multipart upload does not exist. (10024)`, about
+   50 times, and gh-git answered 500 (rays a6b0cd7b8e87be04, a program-record push, and
+   a6b0ce5ce982be04). It stopped at 21:35:00.960, and a recheck
+   from 21:35:01 to 21:40:38 found none, so githost.ai stayed on ed6b3454e without a rollback. Most
+   likely the mixed-version window: a push staged its parts under one version and completed under
+   another (or a reset object lost the upload's id). Whatever the exact cause, an upload has to
+   survive a version change, because every deploy will have that window.
+   → plat-git and platform-lead at ~21:41.
+
+### The 21:50 deploy (main 47f5e556b) and item 4
+
+- **The hand-back loop is fixed.** plat-actors' fix (back off, give up after 12 tries, drop a refused
+  item) is in 47f5e556b. From 21:46:42 to 21:47:34 the old gh-repo version (9ebefcc0) still threw the
+  loop's pair of errors (244 gh-auth `tree/step: handing back work in 24` and 244 gh-repo
+  `updateIssue ← setAssignees`), while the new version (f0362f51) already logged the give-up path once
+  (`hand-back: #349 couldn't be handed`). The old object reset at 21:47:34 and the loop has not come
+  back since (checked to 21:55:23). What it gave up on, `#349 couldn't be handed`, is still worth a
+  look: the hand-back of an issue-file goal fails rather than working. → plat-actors.
+- **No push 500s in the 21:50 window** (21:47:34 to 21:55:23: no multipart errors, no gh-git errors).
+- **The only errors left are `session/listed: refused`, about one per agent account** (22 since 19:40,
+  each on a different AccountDomain object, under every version since). That's by design: a final
+  404 from an owner that doesn't list the agent, cleared once. It's logged with `console.error`,
+  though, so it counts as an error in every query and dashboard. Noise, not a fault.
