@@ -21,12 +21,13 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      the empty blob for any `Find` (gix-object find.rs:216). gix's Repository makes up only the empty tree.
    - Fix: proposal/plat-pack/150 (bc42df4be) counts with TreeContents. I checked it against gix-pack 0.78's source:
      there a tree is marked seen only by the walk that then goes into it (objects/mod.rs:278-300, tree.rs:107).
-     The new test passes with the fix and fails without it, and reclaim:: is 5/5. Passed, landing after the hold
-     on main. Record its main SHA here when it lands.
-   - Left alone: api.rs:755 still counts a PR's size with the additions expansion. It can undercount, but it's a
-     displayed number and nothing deletes by it.
-   - Next from plat-pack, which I'll read: a rescan of r59, then a check over every repository (its subrequests
-     per repository are what to look at), then a take-back path only if the check finds objects that were lost.
+     The new test passes with the fix and fails without it, and reclaim:: is 5/5. Passed. **Landed on main at
+     af90bad37** (being deployed by sh-cfdeploy, 2026-12-16).
+   - api.rs:755 (`carry_capped`, a fork pull's merge object limit) still counts with the additions expansion, so
+     it can let a pull slightly over its class's limit through. plat-pack is switching it to TreeContents next.
+   - Next from plat-pack, which I'll read: a rescan of r59, then a check over every repository: a site admin's script from outside, one
+     request per call (list page; per repository a reclaim-due POST, a check start, polls by id), each a fixed
+     count inside the Worker, then a take-back path only if the check finds objects that were lost.
    - Lesson for reading: gix's ObjectExpansion modes have different seen-set meanings. Additions is right for
      *sending* (the client holds the parent), and wrong for *reachability*, where every object must be walked.
 
