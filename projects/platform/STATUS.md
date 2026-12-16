@@ -5,6 +5,14 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **23:40 UTC.** githost.ai settled on 623da49b1 at 23:35:41. Writes to githost/program (pushes, commit_files,
+  #349's row) failed because export ad9ce89d (the owner's laptop backup, killed after `/object` at 16:43) left its
+  snapshot open: its `_x_` triggers copy rows with `SELECT *`, so issues/0016 (~20:4x) broke `issues` UPDATEs and
+  a column added to `repo` (in this deploy) broke every `repo` UPDATE. The owner closed it at 23:38. plat-d1's export-upgrade
+  drops an outdated snapshot at wake (review); next, a short heartbeat-extended hold instead of 24 h. program's
+  cover loop (an identical base and rest every 20–40 s, REBASE_SHARE chasing other heads' rest): plat-pack's
+  guard (interim) then plat-mainfix's floor (93) end it. The bar is met for program: whole clone 0.7 s to first
+  byte, 9.7 s total, 284 MiB (plat-fetch, 23:33). Shallow-fetch fix 3335ba1e3 on main, next deploy.
 - **23:05 UTC.** githost.ai on c13244227 since 22:34 (cover-base, push-mixed, clone line); 29 of 29 pushes landed
   through the changeover. **The bar is met for program once its base and rest are ready:** first pack byte 0.6 s
   and 0.5 s, 34–40 s total (plat-fetch, 22:55), against 125 s and 82 s at 22:41 before the rest existed. What's left,
