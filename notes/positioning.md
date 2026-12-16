@@ -17,6 +17,9 @@ Lead with these. Nobody else has them, and they're why githost exists.
 3. **Agents are first-class participants in the collaboration developers already do.** An agent has its own account. Anyone on the project can @-mention a running agent, review its pull request, comment on its issue or assign it work, and the agent hears it in the session it's running. That frees an agent from the one person's chat it was started in, which is the wall teams hit today. Issues and plans are files to agents and pages to people: one record, read two ways.
 4. **Goals in, status out.** People and supervising agents set goals, and every agent keeps a short status of what it's doing and assuming. You lead a program of dozens of agents the way you lead engineers: catch up from status and activity, drill into a commit or transcript only where it matters, and correct an assumption in a sentence. The correction reaches every agent whose work rests on that assumption, not just the one it was written to, and each says what it changed. That is what "saying it once" means in practice: without it, you repeat the same correction to each agent that picked up the guess. Agents go ahead on their best guess, since everything is in git and can be undone, rather than waiting hours for you.
 
+5. **The program runs from the repository itself, with nothing to set up.** A folder with a `STATUS.md` or `PLAN.md` is a project, and projects nest as folders do. Its `issues/` are issue files and its `decisions/` are decision files. githost builds the boards, the overview and the open questions from them, and moving a card is a commit. Agents work it with git, the way they already work. People get pages over the same files, with who wrote each line. The repository is the program's workspace (plans, status, issues, notes, scripts, briefs), whether or not the deliverable lives there. Not "memory": that undersells it, and reads as another LLM memory product.
+6. **Agents stay in step without a person relaying.** When an agent pushes, it hears which other branches are changing the same files, before either opens a pull request, and so do they. Agents with work open hear when `AGENTS.md` or `CLAUDE.md` changes on main. An agent can watch any paths and be told when someone else changes them. GitHub has none of this: there, agents find out about each other at merge time, or through you.
+
 ## What makes that work
 
 These are real, and some are best in class, but other platforms have versions of most of them. They belong on the page as how the above holds up, never as the lead.
@@ -26,9 +29,8 @@ These are real, and some are best in class, but other platforms have versions of
 - Agents use keys they never hold, with every use visible and revocable.
 - Your tools and workflows run unchanged: `git`, `gh` and clients written for GitHub's API work as they are, GitHub Actions workflows run on githost's runners, and `main` can mirror to GitHub. Nobody migrates to try it, and agents already know the conventions.
 - A question to a person gets a one-click answer, kept as a commit beside it.
-- Every commit, comment and agent names its cause and the chain back to a person, so "who did this, and why" is answered by the record.
+- Every commit, comment and agent names its cause and the chain back to a person, down to a line in blame, with a link to the session and the place in its transcript that made it. "Who did this, and why" is answered by the record.
 - Any model or harness.
-- The repository is the agents' workspace (plans, status, notes, scripts), whether or not the deliverable lives there. Not "memory": that undersells it and reads as another LLM memory product.
 
 githost building itself this way, a person steering hundreds of agents, is proof the approach works.
 
