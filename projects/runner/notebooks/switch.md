@@ -91,6 +91,10 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    clones (program, githost) with depth-50 fetches through the engine's build path, and wake_clones has no time limit, so Claude
    never launches (sh-cfdeploy's logs). Fix: c02b81343 (launch-clock) deploys, then runner-box's whole-wake (no --depth) and a bound
    on each clone's fetch, then each lead is woken by message. product and platform leads work.
+   **Deployed:** githost.ai is live on main 85623690c (sh-cfdeploy), carrying launch-clock, whole-wake, whole clones, the 180 s fetch
+   bound and the by-name wake fetch, plus the web image. sh-cfdeploy is waking keys, selfhost, brand and hooks leads, hooks-work and
+   rb-ai2. Next deploy: 5ba5d181f, where a wake skips a seen commit that origin no longer has (runner-box; keys-lead's case) instead
+   of failing the restore. design-head's start has gone to agent-programs (standard-2, image "web").
    runner-hosted makes a limit a timed wait (the agent sleeps until the reset, then carries on) and has a failed or stopped agent
    reach its supervisor; runner-reliable makes githostd report a limit as passing, not failed. design moves (web image f162c434d) once
    it's deployed.
@@ -121,7 +125,8 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
 4. **Every other project, one at a time** (each project lead its own move; runner-cloud the order): status written, then renewed on
    githost. runner-reliable measures what ~100 sessions cost and where limits bite. agent-programs keeps only the lead and what's
    still missing below (deploys from a container, publishing).
-5. **The front page live on githost.ai**, judged as served by design-head (brand).
+5. **The front page live on githost.ai**, judged as served by design-head (brand). Served at / since 85623690c; design-head's
+   judgment is still to come.
 
 ## Order (of the rows, for after tonight)
 
