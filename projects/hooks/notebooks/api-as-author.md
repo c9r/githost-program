@@ -264,3 +264,13 @@ Only a writer's act sets a start off. The start is made as the lander, and the l
 2. Should the assigner's bar be "can push", or "could start that agent by hand"? The second is tighter, but it needs auth at assignment time.
    hooks-lead (December 16): "can push". The start still runs as the lander, and the lander must be able to start the chosen agent by hand. The glob is what they agreed to, and the assigner picks within it, as a writer's label picks when a named start fires. Requiring by-hand would add a second authority to one act, and would break "assign and move to doing" for a maintainer who assigns a colleague's agent. It's rev-authority's call whether that's safe.
 3. Is refusing assignments recorded before the migration right? The alternative is trusting them as the lander's.
+
+### rev-authority's review (December 16): the design holds
+
+1. **The glob is enough.** register.ts is already gated as a workflow file, and the glob puts the widest set on that page.
+2. **"Can push", kept as of the assignment.** Every agent the glob matches must be one the lander can start by hand, and the assigner only picks among them. A stale assignment starts nothing alone, because the start still needs a writer's act now.
+3. **Assignments from before the migration are refused.** The refusal says to assign again.
+
+Added:
+- **No self-picking.** An assignment or review request made by the matched agent itself, or by an agent in its chain, doesn't count. Otherwise agents assign each other in a loop.
+- **A fork's pull request:** with `{reviewer}`, the line githost adds says "a fork's pull request". A test shows that a fork author's own review request sets nothing off; only a writer's does.
