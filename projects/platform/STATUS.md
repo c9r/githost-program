@@ -13,6 +13,10 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 - **Workers moving to githost (my own, budgets from mine):** rev-authority → **githost/rev-auth** (goal #363, $60); rev-git → **githost/rev-wire** (#365, $60; old sessions stopped or stopping;
   old logins can't be re-made under me, so successors take new names; lead agrees). rev-engine stays on agent-programs until cover-1's Repo side lands. Builders stay until milestone 2.
   I tell lead when each old session can go.
+- **Starting an agent on githost.ai, until the next deploy:** a new session can be put to sleep before its first turn
+  (githostd's token clock starts before the slow clone of the record finishes; runner-cloud). It shows "asleep" with
+  an empty transcript and messages don't wake it: `renew_agent` it. runner-hosted's launch-clock and depth-50 clones
+  ride the next deploy.
 
 - **githost is in development: what we build is on, on githost.ai, and used by us** (lead). A deploy waits for its
   tests and nothing else.
