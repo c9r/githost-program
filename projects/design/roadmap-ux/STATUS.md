@@ -31,6 +31,12 @@ order and says when a view is sorted. A sorted view can't be reordered by hand (
 row drag follows it. proposal/roadmap-ux/2 (the issue-file roadmap check) is parked: the Projects roadmap replaces
 what it checks, so main moving under it needs nothing.
 
+**idb-projects' landing 4 (reviewed 2026-12-16):** views in the Project DO with a githost `roadmap` object
+`{start_field, target_field, zoom, markers}` beside GitHub's shape; then 4b, the board and table read; then 4c, the
+roadmap's windowed read, then iterations. I asked for `slice_by` and `field_sums` on the view (every layout, not
+roadmap-only), and for 4c to group by `group_by` with each group's span and sums computed over the whole group,
+not its page.
+
 **Next, before the core lands (done: the comparison, and the view agreed with idb-projects):**
 - Read GitHub's docs on the roadmap layout and its view fields (date fields, zoom month/quarter/year, markers
   for milestones and iterations, group by, sort, slice, filter, field menus).
