@@ -12,8 +12,7 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
   production, where the addresses answer 404 and Settings has no entry. design-head's reason: before keys work, someone
   would paste in a real one and it would sit there doing nothing. Whoever makes a key work for the first time sets it.
 - **Anyone who may manage secrets can open them** (`secrets:write`, so write access), because that's who repo lets in.
-  Settings itself takes maintain. So for someone with write access the side list shows Keys alone, and nothing links
-  them to it, since they have no Settings tab. That's to settle before the switch.
+  A writer who can't change other settings sees only Secrets and variables and Keys there.
 
 ## The key never comes back
 
@@ -26,6 +25,8 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 
 ## Decided while building
 
+- **Asking for the key again isn't drawn as a mistake:** ordinary text, and the field isn't marked invalid. A badly pasted
+  key is.
 - **What's wrong is all said at once,** beside each field, checked with repo's own `readPlace` before anything is sent.
   Each refusal after that costs another paste of the key.
 - **A change names the version it was made from** (keys-store's, required). Without it, someone with an old form open
@@ -37,16 +38,20 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 
 ## Where this stands (2026-12-15, evening, before the restart)
 
-- `proposal/keys-web/1` is pushed, with main as of the afternoon in it. Nobody has been asked to review it yet. It still
-  needs main merged (1ba0c6636f or later), and a few words fixed that the pictures showed.
-- **On GitHub,** the end-to-end check for keys passes. Both suites fail the same 6 web tests and 19 end-to-end tests
-  that main failed at the time; compare with main's current list, not with zero.
+- `proposal/keys-web/1` is pushed, with the evening's main merged. keys-lead and rev-authority have been asked to read it,
+  and design-head has pictures (`keys-web/pictures` in this repository; delete it when they're done with).
 - **In a browser,** `projects/keys/pages-walk/run.ts` does every action and every refusal that can be caused, and
-  searches each answer for the made-up keys. In WebKit and Chrome, saving, each refusal, giving, changing and replacing
-  came out right, with nothing wider than the screen at 390 or 1440 and focus on the first wrong field or on what
-  happened. Taking away, removing, the final count of the search and the keyboard walk were still running.
-- **Next:** those results; merge main; send keys-lead and rev-authority the SHA and design-head the pictures; land.
-  Then, on a second branch, known services and `agent-ended`.
+  searches each answer for the made-up keys. All 8 walks (WebKit and Chrome, 1440 and 390, light and dark) came out
+  clean, and `keyboard.ts` saves, gives, takes away and removes without a mouse in both. That was the build before the
+  merge and the last fixes to words, so **walk it again on a fresh build before landing.** Nobody has searched the
+  Workers' logs for a key yet.
+- **Rebuilding web under a running server mixes old pages with new styles:** the pages kept their old words and ran 71-82 px
+  wide at 390. Restart the server; check that the width is right then.
+- **On GitHub,** the keys check passed on the afternoon's merge. Both suites fail tests that main fails too (6 web and 19
+  end-to-end then), so compare with main's list.
+- **Next:** the walk, the suites, the two readings, land. Then, on a second branch, known services and `agent-ended`.
+- Main's Settings now has "Secrets and variables" (what workflows read), and a writer gets the Settings tab, so whoever can
+  manage keys can reach them.
 
 ## Looking at them in a browser
 
