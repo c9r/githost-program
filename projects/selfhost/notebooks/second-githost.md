@@ -106,15 +106,21 @@ which only sh-cfdeploy's session can open. The Claude token there is a made-up o
    It ended at $5.60, because a step's cost is known only once it's over: each was made to cost $0.80 here
 3. done (02:05): redeployed at 26208f3cc, `AGENT_MAX_MINUTES` 30 and `CLAUDE_API` https://api.anthropic.com, both read
    back from the live Worker with `tools/live-claude.ts` (from a folder that has cf). rev-authority has been told
-4. asked: runner-reliable deletes `githost-probe-claude`, then rev-authority gives the go-ahead
+4. done: the stand-in Worker is deleted (its address answers 530), and rev-authority gave the go-ahead at 02:10
 5. tell lead: the owner's side sets secret `CLAUDE_TOKEN` on Worker `run-engine`. No agent handles it
 6. the real run: one new agent, $5, no helpers, someone watching `agent-run.ts agents`. Remove its container after
 
 **`up.ts` keeps VARS for later deploys** (`vars.json` beside the credentials). Read `CLAUDE_API` back after each one all the
 same.
-**To take the token off:** `cf` or the dashboard deletes the secret `CLAUDE_TOKEN` on `run-engine`. Gone when the Worker's
-list of secret names no longer has it; a session started after that has no Claude. Revoking it at Anthropic is the
-owner's, and is the sure way if it may have been seen.
+**To take the token off, at once:** in githost's `apps/auth` (it has cf), with `CLOUDFLARE_ACCOUNT_ID` set:
+`node <program>/projects/selfhost/tools/take-claude-off.ts`. It deletes `CLAUDE_TOKEN` on `run-engine` and lists what's
+left. Rehearsed on try-mcp with a made-up secret: 6 s. By hand: `cf workers secrets delete CLAUDE_TOKEN --worker
+run-engine --profile githost --force`; **without `--force` it stops at a question and deletes nothing.** Revoking the
+token at Anthropic is the owner's, and the sure way if it may have been seen.
+
+**The order after the restart (selfhost-lead, 02:11):** agent-programs says the token is set and tested; then the first real
+run, before anything else, with someone watching; only then the upgrade test on try. Nothing deploys run-engine
+before that run: rev-authority's go-ahead is for 26208f3cc with the settings above, and ends if they change.
 
 **Small things seen there, for runner-hosted and runner-cloud:** a session stopped with a new start 13 s behind it still
 said `stopping` eight minutes later, beside the new one; a Bash call past 120 s goes to the background by itself and

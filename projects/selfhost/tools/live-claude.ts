@@ -1,7 +1,7 @@
 // What the live engine Worker of one of the program's githosts says about Claude: which version serves, where CLAUDE_API
 // points, and the names of its secrets. Never a secret's value.   node live-claude.ts [run]   (from a folder with cf)
 import { execFileSync } from "node:child_process";
-const worker = `${process.argv[2] ?? "run"}-engine`;
+const worker = process.argv[3] ?? `${process.argv[2] ?? "run"}-engine`;
 const cf = (...a: string[]): any => { const out = execFileSync("npx", ["cf", "workers", ...a, "--worker", worker, "--profile", "githost"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 26 }); return JSON.parse(out.slice(out.search(/[[{]/))); };
 const d = cf("deployments", "list"), newest = (Array.isArray(d) ? d : (d.deployments ?? d.result?.deployments ?? d.items))[0];
 console.log(`deployed ${newest.created_on}; versions ${newest.versions.map((v: any) => `${v.version_id} ${v.percentage}%`).join(", ")}`);
