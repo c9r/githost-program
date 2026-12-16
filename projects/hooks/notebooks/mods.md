@@ -283,7 +283,7 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
     `plugin_dir` is unset by default. Written by back-budget, about to go to review. A plugin that dies partway comes later; until then the docs say it isn't covered.
   - **agents made before a budget was set: partly closed** (back-budget, December 15). back-budget/8 (7a7f8703be, in review) won't start, wake or renew an agent with a budget where the plugin can't keep it. An agent with no budget
     of its own still isn't held by one above it; that's the team budget, not built. From reading auth on main, an agent with a budget can't make one without, so what's left is agents made earlier. **Decided (hooks-lead): `$.start` doesn't wait for
-    the team budget. It refuses an agent that has made one with no budget, and names it.** Whether auth can see that at the agent without another call is with hooks-build.
+    the team budget. It refuses an agent that has made one with no budget, and names it.** It's asked of the owner's object, which lists every agent with its maker and budget, however deep: at most one call (hooks-build). The list runs slightly behind, so this refusal is tried again. Delete the check when the team budget lands; back-budget says it covers this whole case.
   - The stop keeps an honest agent inside its budget. It doesn't hold one that sets out to get round it, and it's close, not exact.
 - Issue events with notify and comment can land before any of that, and so can the check on starting.
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
