@@ -288,3 +288,25 @@ scheduled one does.
   and `failed` 0. No age rule, since a backup on the live SHA is what a bad upgrade's way back needs.
   Until backups after each deploy are routine, the deploy has a `--no-backup-check` override that
   prints loudly.
+
+**Where the copies live (selfhost-lead, 2026-12-16).** Both are kept:
+- **R2 `githost-backups`, in the same account,** is what the deploy checks, and the fast restore
+  after a bad deploy or a wiped object.
+- **An off-Cloudflare copy** is what survives losing the account or its credentials. For now that's
+  agent-programs' disk, with at least one copy a day, synced from the bucket or taken directly, and
+  packs stored once so it stays small. Later it's a self-hoster-style cron job holding #375's
+  `instance-export: read` token, on a machine outside Cloudflare.
+
+A second Cloudflare account doesn't replace the off-Cloudflare copy, and is still the owner's call,
+with the key rotation.
+
+**Tools (sh-sysdog).**
+- `tools/backup-to-r2.ts` puts a backup folder into the bucket. It verifies every repository first,
+  stores packs once by name (eight uploads at a time), writes the index entry last, and running it
+  again for the same backup replaces that entry. Tested on one of try's repositories under the
+  `sh-sysdog-test/` prefix: the first run uploaded the pack, the next ones held it, 74 files in 8 s.
+- githost `proposal/sh-sysdog/backup-reuse`: `pnpm backup backup` into a folder that already holds a
+  backup fetches only the packs that are new, hard-linking the rest. That makes the second backup
+  cheap locally as well.
+- A backup must be taken with the `backup.ts` of the version the instance runs. Main's client fails
+  on try's older manifest (no `removed` field), which is the version rule doing its job.
