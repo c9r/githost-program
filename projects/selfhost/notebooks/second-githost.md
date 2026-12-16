@@ -96,7 +96,7 @@ again. A bucket with objects in it is refused by Cloudflare, so one that's been 
 **Live:** githost `sh-cfdeploy/run-live` (72120354a plus the deploy command's files in `scripts/`). **Agent:** `operator/two`, $5
 budget, repository `operator/scratch` (private). `operator/one` has no budget: don't start it. Drive it with
 `tools/agent-run.ts` (its header says how); the administrator's credentials are in `~/.config/githost-prod/run`,
-which only sh-cfdeploy's session can open. The Claude token there is a made-up one and `CLAUDE_API` is the stand-in.
+which only sh-cfdeploy's session can open. The Claude token there is a made-up one.
 
 **Seen:** MCP tools, the budget read and counted, work pushed (`b49f97328`), a stop in 9 s, a resume.
 **Left, in order:**
@@ -104,17 +104,30 @@ which only sh-cfdeploy's session can open. The Claude token there is a made-up o
 2. done: **the budget stops a session.** With $1.80 of $5 left the agent was told to save its work. At the next step it
    read "This agent's budget is spent, so nothing more was sent to the model", and a later message spent nothing.
    It ended at $5.60, because a step's cost is known only once it's over: each was made to cost $0.80 here
-3. redeploy with `VARS='{"AGENT_MAX_MINUTES":"30","CLAUDE_API":"https://api.anthropic.com"}'`, read both back from the
-   live `run-engine`, and tell rev-authority what it says
-4. tell runner-reliable, who deletes `githost-probe-claude`
+3. done (02:05): redeployed at 26208f3cc, `AGENT_MAX_MINUTES` 30 and `CLAUDE_API` https://api.anthropic.com, both read
+   back from the live Worker with `tools/live-claude.ts` (from a folder that has cf). rev-authority has been told
+4. done: the stand-in Worker is deleted (its address answers 530), and rev-authority gave the go-ahead at 02:10
 5. tell lead: the owner's side sets secret `CLAUDE_TOKEN` on Worker `run-engine`. No agent handles it
 6. the real run: one new agent, $5, no helpers, someone watching `agent-run.ts agents`. Remove its container after
 
 **`up.ts` keeps VARS for later deploys** (`vars.json` beside the credentials). Read `CLAUDE_API` back after each one all the
 same.
-**To take the token off:** `cf` or the dashboard deletes the secret `CLAUDE_TOKEN` on `run-engine`. Gone when the Worker's
-list of secret names no longer has it; a session started after that has no Claude. Revoking it at Anthropic is the
-owner's, and is the sure way if it may have been seen.
+**The first real run, ready to start** (from `tools/`, with `NODE_USE_ENV_PROXY=1`; the agent is made then, so nothing waits with a budget):
+`REPO=first-run BUDGET=5 node agent-run.ts make first`, then `REPO=first-run node agent-run.ts start first '<task>'`. The task:
+"Clone https://run.githost.ai/operator/first-run.git. Write a small command-line tool in it that counts words, lines and
+characters in a file, in TypeScript that Node runs directly, with tests you run. Add a README. Commit, push to main,
+then say in one paragraph what you made and what was awkward about working here. Work alone: start no helpers or other
+agents." Watch `show`, `budget`, `log` and `agents` (only one, two and first should be there). Then `stop`.
+
+**To take the token off, at once:** in githost's `apps/auth` (it has cf), with `CLOUDFLARE_ACCOUNT_ID` set:
+`node <program>/projects/selfhost/tools/take-claude-off.ts`. It deletes `CLAUDE_TOKEN` on `run-engine` and lists what's
+left. Rehearsed on try-mcp with a made-up secret: 6 s. By hand: `cf workers secrets delete CLAUDE_TOKEN --worker
+run-engine --profile githost --force`; **without `--force` it stops at a question and deletes nothing.** Revoking the
+token at Anthropic is the owner's, and the sure way if it may have been seen.
+
+**The order after the restart (selfhost-lead, 02:11):** agent-programs says the token is set and tested; then the first real
+run, before anything else, with someone watching; only then the upgrade test on try. Nothing deploys run-engine
+before that run: rev-authority's go-ahead is for 26208f3cc with the settings above, and ends if they change.
 
 **Small things seen there, for runner-hosted and runner-cloud:** a session stopped with a new start 13 s behind it still
 said `stopping` eight minutes later, beside the new one; a Bash call past 120 s goes to the background by itself and

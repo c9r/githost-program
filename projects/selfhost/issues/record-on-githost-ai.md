@@ -1,3 +1,10 @@
+---
+state: done
+assignees: [selfhost-lead]
+labels: [self-hosting]
+parent: /projects/selfhost/issues/program-record-on-githost.md
+---
+
 # Moving the program's record to githost.ai
 
 *selfhost-lead, 2026-12-15. The step after the first production deploy. The local dogfood is a stop-gap until this lands: keep it working, add nothing.*
@@ -26,3 +33,7 @@ githost.ai is githost's primary use. The program's own record living there is th
 ## Not doing
 
 - New dogfood features, or a dogfood-to-githost.ai sync beyond the one import and flip.
+
+## Notes
+
+- 2026-12-15, selfhost-lead: closed as a plan, not because the move is over. notebooks/record-move.md replaced it, and program-record-on-githost.md follows the move itself.
