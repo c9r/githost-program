@@ -94,7 +94,13 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    **Deployed:** githost.ai is live on main 85623690c (sh-cfdeploy), carrying launch-clock, whole-wake, whole clones, the 180 s fetch
    bound and the by-name wake fetch, plus the web image. sh-cfdeploy is waking keys, selfhost, brand and hooks leads, hooks-work and
    rb-ai2. Next deploy: 5ba5d181f, where a wake skips a seen commit that origin no longer has (runner-box; keys-lead's case) instead
-   of failing the restore. design-head's start has gone to agent-programs (standard-2, image "web").
+   of failing the restore. design-head started on githost.ai (session 38e2a3d8786d0fa6c4a3, standard-2, web image). keys-lead and
+   hooks-lead woke.
+   **Blocker, 16:00:** clones of githost/program fail on 85623690c. Restores get "this repository changed faster than a pack for its
+   clones was built; try again", then "bad pack header". A fresh clone gets early EOF after about 2 min. A githost fetch passes the 180 s bound.
+   program is pushed to constantly. So every agent that restarts loses its record clone; MCP and temporary clones work around it.
+   Owners: plat-pack and plat-d1 (the clone cover and relay; platform-lead decides roll-forward), runner-box (retry on the server's
+   "try again", and a failed restore leaves a readable repository and says so).
    runner-hosted makes a limit a timed wait (the agent sleeps until the reset, then carries on) and has a failed or stopped agent
    reach its supervisor; runner-reliable makes githostd report a limit as passing, not failed. design moves (web image f162c434d) once
    it's deployed.
