@@ -204,15 +204,15 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
 
 **State, 2026-12-15 evening, before the restart (port-backup-auth).** Everything is pushed; nothing is half landed.
 
-1. *The engine's job:* `proposal/port-backup-auth/reaches` at 5b2280215 (9e7d6d81d, which was tested, and a clippy nit), with all five of rev-engine's findings
-   fixed. On GitHub (run 49694986920) the engine Worker's suite and repo's job tests passed; **look up there how
-   the whole `cargo test -p githost-engine` went**. Clippy fails on main's own main.rs test as well.
-   Then: send the SHA back to rev-engine, who asked to see findings 1 and 2 again. Land only after that
-   review *and* runner-cloud's word that its containers are in (shared files in apps/engine; needs an image).
-   plat-pack builds its step 3 on `reaches::reached`: tell it if that changes.
+1. *The engine's job:* `proposal/port-backup-auth/reaches` at 2f0286f80: **rev-engine passed 5b2280215**. Since then, the
+   small gap it left to us (a lost commit on the way now counts in `copies_unread`) and a merge of main. Its tests
+   are running on GitHub (the suites run for 2f0286f80). Land it when they're green *and* runner-cloud says its
+   containers are in (shared files in apps/engine; needs an image). Then send the SHA to rev-engine and plat-pack.
 2. *The removal in Repo:* `proposal/port-backup-auth/removal`, stacked on an earlier commit of the above, with main
    merged (tests not run since the merge). Merge `reaches` into it first. Written: `packs/holders.ts`, the roots in
    two lists (in the way; may be let go), tested to be exactly reclaim's roots.
+   **Rule (rev-engine):** `kind: null` is also the answer for an id that never existed. So the first look must
+   have found it as a stored commit, or the removal is refused; only then can the check end as "gone".
 3. *Next there, in order:* the removal's own table and its first look (as check-ops.ts does a check, with
    `copyRoots` taking a list of roots; its one-copy-at-a-time rule must then be per list); confirming in rounds;
    the check at the end; comments' diff text; the route, page and docs.
