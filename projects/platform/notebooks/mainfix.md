@@ -693,3 +693,56 @@ I suggested to plat-apisuites that they retire the pull's `delegated_approvals` 
 - **Merge with eng-load's `by_range`.** The ranged read runs before `view_for`, over all packs. "Cold" means a visible pack isn't cached; lazy packs don't count.
 - **Landing script.** The rebase/repoint/gate/check/fast-forward steps are scripted in the job's tmp land.sh: parity conflicts take main's side, then repoint at the end. Main moved three times during this landing.
 - **Flaky, not mine:** `flight::a_gate_admits_what_fits…` and `tests/flight.rs a_wave_of_clones…` fail under load and pass alone. eng-flight has been told.
+
+## 2026-12-16 23:05: program's cover-base build time, measured live on c13244227 (plat-mainfix)
+
+Asked by platform-lead. The numbers come from the repo DO's lines that sh-sysdog pulled (the engine's stderr isn't kept, so
+there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-probe rows. Times are UTC.
+
+- **Baseline, before cover-base (20:30–22:32):** 13 whole covers on r24, each about 66k objects and 1.39 GB,
+  built in 183–424 s. Many were `not served` or dropped within minutes as refs moved.
+- **Base 1 (pre-rewrite history):** 57,521 objects, 1.29 GB, **249.5 s** from the job's start to its swap
+  (ready at 22:42:57). Per build it costs the same as a whole cover. The win is how rarely it rebuilds.
+- **Base 2 (after lead's rewrite at 22:50:19):** 49,830 objects, 240 MB, **33.4 s**. A second identical base
+  followed in 17.5 s because the rest passed REBASE_SHARE. Build time follows bytes, not objects: the R2 write
+  dominates (plat-pack), which favors clones following the build as it's written.
+- **Rest:** 34,566 objects, 1.08 GB, 93.3 s (22:53:44). The rest before it was lost in the engine restart at
+  22:48:24 and not redone until the rewrite forced a new one. On githost/githost (r23) a rest took 35 s for 36k
+  objects and 108 MB.
+- **Clones (plat-fetch):**
+  - before the rest was ready, all by the engine: first byte at 125 s and 82 s;
+  - with base and rest ready, streamed: first byte at **0.6 s**, 40 s total, 1.22 GiB.
+  - The gap between a dropped base and a ready rest is still an engine build (about 3.5 min here). That's platform-lead's question to plat-pack.
+
+### Why program's R2 stays around 1.4 GB after the rewrite
+
+- **Reading at 22:51 (sh-cfdeploy), r24:** 405 objects, 4.66 GiB.
+  - 194 `.pack` files at 1,757 MiB, and 183 `.idx`, so 11 packs have no index (probably from before 90).
+  - 4 covers at 2,892 MiB. One of them is the 1.33 GiB pre-cover-base whole cover, dropped at 22:45, which has no
+    index because covers didn't get one before cover-base. It isn't an orphan.
+- **Reclaim is right to keep the bytes:** `settled: under threshold … 1.40 GB live`. Reclaim's roots include kept
+  (archived) tips and closed or merged pulls' heads (holders.ts STAYING_QUERIES, reclaim-ops.ts:78).
+- **What keeps the old history live:**
+  - three refs still at pre-rewrite tips (ls-remote compared with my 22:31 mirror): `proposal/design/1`,
+    `trial/beat-1` and `refs/pull/349/head`, reaching 6,522 old commits;
+  - the ~65 kept tips that the forced updates left.
+- **To free it:**
+  1. remove_archived for the kept tips;
+  2. delete or rewrite the two heads;
+  3. #349 needs a commit removal with an administrator's confirmation, after plat-git fixes its row (closing it
+     isn't enough, since DONE_ROOTS keeps it).
+- sh-cfdeploy takes R2 readings about 30 and 60 minutes after the freeze lifted (23:00). If an idx-less pack is still
+  listed after that, it's mine.
+- **The orphan sweep would have collected a live cover:** `selectNamed` didn't name cover keys. plat-pack's 166 fixes
+  it and goes ahead of the hold as data loss.
+
+### Other
+
+- **91 is on main at 9d5b6b7b1.** It landed by hand and broke main's apps/repo test types: `tsc --noEmit` in apps/repo
+  doesn't check `-p test`. plat-actors and plat-git fixed it. From now on, land only through land.ts
+  (`node ../program/projects/platform/tools/land.ts` from a githost clone).
+- I deleted 81 of my merged or superseded proposal branches. The ones left are held: 82–85-r and 87–89-r. Older ones
+  I haven't checked: 31, 35, 42, 44, 49, 58–61, 79.
+- **#19 and #18:** my items are on 83-r, 85-r and 87–89-r, all held. Still to write: `taken_back` on merge,
+  auto-merge clearing on the author's push, a person's retire answering 404, `handed_from`, and the lead's notices
+  on hand-back.
