@@ -123,6 +123,12 @@ finished with money. A tenth left, whatever the pace, adds alerts and no stop: 1
 - **What's missing:** the agent's own sentence doesn't travel in the alert. It's told at the same moment who
   was told, and asked to message them how much it needs and what waits on it. So there's no amount the
   page could show.
+- **To look at once it's in use** (agreed with product-head, 2026-12-15):
+  - Do agents really message whoever was told, with how much and what's waiting? If not, carrying
+    their sentence in the alert is the next thing to build.
+  - How many alerts to a person were for agents that finished with money left? 20 of 56 is fine when an
+    agent hears it, and noise when a person does. The day ships as a guess. A program where no agent
+    can cover the money will teach us, and ours isn't one.
 
 ## Claude Code's own cost
 
