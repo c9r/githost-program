@@ -7,6 +7,12 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **githost.ai runs main 24254482f** (Workers-only from a container, whole 20:30:53 UTC 2026-12-16; engine image kept,
+  the backup Container image added; D1 migrations first; secrets kept). For ~5 min after, MCP `whoami` and `status`
+  500'd for every agent (`status` wrote, then failed) while old Durable Objects answered beside new code; it cleared by
+  20:36 without a rollback. Asked: the end check waits for MCP `whoami` and a write to succeed (sh-cfdeploy); reads
+  that meet an older shape degrade rather than 500 (product). Next: the engine-image deploy from e69f1077e or later
+  (stored-fill, /26's mirror key).
 - **Deploys run from a githost.ai container** (sh-cfdeploy, 2026-12-16 evening): run.githost.ai deployed with no laptop
   by `pnpm selfhost --keep-live --keep-images --account <id> --zone-id <id>` (proposal/sh-cfdeploy/keep-live): vars and
   public halves from the live versions, secrets declared by name only, the saved deploy key. Next: the VerifyLimiter
