@@ -122,7 +122,10 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 - **A key stays with whoever you gave it to** (product-head). The wider yes, letting the agent's lead decide for its agents from now on, is offered when one asks, since that's when it means something. It's under a line of its own, after the plain answer, with what it gives and how to undo it, so nobody presses it for the other one. It shows only when another agent started the one asking. That answer gives builder-7 the key *from planner*, so taking it from planner takes it back, while a key you gave builder-7 yourself stays (keys-lead). One removal reaches everyone at once, because each use walks up who gave it (rev-authority).
 - **The Claude key is the same page,** with a first visit that says what it's for. A subscription's sign-in is refused where it was pasted, with the reason and a link to Anthropic's terms.
 
-Not drawn: the list of keys, a key githost doesn't know (it has to say that a key able to make keys gives away more than its use), an organization's, and a handed-over key's own page.
+- **For an address githost doesn't know, you name the requests,** and that's what's chosen at first, because naming them is what protects a key (rev-authority, through keys-lead). "Any request" says under it, before anyone picks it, that an agent may be able to get the key itself. The page doesn't promise that a named request can't be made to do something else at the service.
+- **An address that already has its own page is sent there:** api.anthropic.com says "That's the Claude key. It has a page of its own", with the link, and nothing is saved. githost's own addresses are refused.
+
+Not drawn: the list of keys, an organization's, and a handed-over key's own page.
 
 ## New agent
 

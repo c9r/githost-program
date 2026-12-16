@@ -336,6 +336,13 @@ ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example
 <label class="k-r"><input type="radio" name="w" checked><span><b>To one address</b><span>githost adds it on the way. Programs and agents can use it, and none of them has it.</span></span></label>
 <div class="k-in">${kfield("Address", `<input value="${CF}">`, "githost knows this one: only to deploy Workers and Pages. You can change that.")}</div>
 <label class="k-r"><input type="radio" name="w"><span><b>Into a job</b><span>For a key that signs, opens a database or unlocks a file. The job’s programs can read it, so agents’ sessions never get it, and a job an agent’s push starts waits for your yes.</span></span></label></fieldset>
+<p class="acts"><button class="btn primary">Save</button></p></form></section>
+<section><h2>For an address githost doesn’t know</h2><p class="cap">The same form, once the address is in.</p><form class="sheet lead" onsubmit="return false">
+${kfield("Address", '<input value="api.tidewater.example">')}
+<fieldset class="k-w"><legend>What may it be used for there?</legend>
+<label class="k-r"><input type="radio" name="x" checked><span><b>Only these requests</b><span>One on a line. Anything else goes without the key.</span></span></label>
+<div class="k-in k-f"><textarea class="grow k-mono" rows="2" aria-label="Requests it may be used for">GET /v1/deliveries/**</textarea></div>
+<label class="k-r"><input type="radio" name="x"><span><b>Any request</b><span>Whoever uses it can do everything this key can, and may be able to get the key itself. First make a key at the service that can do only what’s needed.</span></span></label></fieldset>
 <p class="acts"><button class="btn primary">Save</button></p></form></section>`);
 
 /* ---- The Claude key: the first key on the page for keys. Before, refused, and saved. */
