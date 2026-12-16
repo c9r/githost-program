@@ -11,13 +11,14 @@ githost's, and the `durable_object` scheduling policy.*
 |---|---|---|
 | A deploy, same image | Nothing. 6 containers, none missed a beat | Holds if the object sets its timeout again (below) |
 | A deploy with a new image | Nothing. 7 containers, all kept running their old image | The same |
-| The same, and the object **doesn't** set its timeout again | **The container dies** minutes after a deploy, nobody told until the next alarm | container-life.ts sets it. CI's runner and the engine don't on main; plat-pack's 132 does |
+| The same, and the object **doesn't** set its timeout again | **The container dies** minutes after a deploy, nobody told until the next alarm | container-life.ts sets it, and so do CI's runner and the engine (plat-pack's dab6770f4, on main). sh-cfdeploy proved that one live: a 20-minute CI job ran through a full deploy |
 | The object goes idle past its timeout | SIGTERM to every process, dead 4.4 to 4.6 s later | container-life's alarm prevents it; githostd saves at once on SIGTERM |
-| A kill, or `destroy()` | What came after the last save, up to 60 s of work | The object knows in 0.1 s (exit 137). The session is told at its wake |
+| A kill, or `destroy()` | What came after the last save, up to 60 s of work. Was sometimes **the whole session** (see "a copy" below; Docker) | The object knows in 0.1 s (exit 137). The session is told at its wake. The copy is fixed on `runner-reliable/save` |
 | Sleep and wake | Nothing (Docker only so far) | |
 | githost's storage away as a session sleeps | Was: everything since the last save. Now nothing (Docker) | githost `runner-reliable/save` |
-| githost away while a session works | Not measured yet | |
-| Cloudflare losing a container by itself | Not known yet. A fleet of 20 has been up since 2026-12-16 00:47 UTC | `node fleet.ts` |
+| githost away while a session works (Docker) | 1 min: nothing. Longer than about 3 min 20 s: the turn died and the session looked asleep. Now 6 min costs nothing: it went on within 11 s | `runner-reliable/save`: Claude Code tries for about an hour |
+| Claude refusing for good (400) as it works (Docker) | The turn ends halfway, and it looked like any other sleep | githost is now told why. 401, 403, 429 and 503 are retried |
+| Cloudflare losing a container by itself | Not known yet. A fleet of 20 has been up since 2026-12-16 00:47 UTC, and 3 others longer: none lost by 02:11 UTC | `node fleet.ts` |
 
 ## What keeps a container up
 
@@ -55,7 +56,8 @@ So for a container's whole life, an old githostd may be talking to a new githost
 fresh one may too. **A change to the runner protocol or to the saved memory's format has to be read by both
 sides for at least a container's longest life** (`AGENT_MAX_MINUTES`, a day by default). memory.rs refuses a
 manifest of another version, so raising `VERSION` with no reader for the old one would leave agents unable to
-wake. Nobody guards this yet.
+wake. A test now reads back a memory saved in the first format (`crates/githostd/tests/memory-v1/`), so a
+change that can't will fail there.
 
 ## Fixed in githostd (githost `runner-reliable/save`)
 
@@ -72,6 +74,20 @@ Found by reading, then shown with the real Claude Code in Docker (`tests/runner/
 - **Build output was saved:** `node_modules` beside a package.json, and anything tagged CACHEDIR.TAG (`target/`),
   would have gone out each minute and come back at each wake.
 
+- **A copy** (2026-12-16 02:00 UTC). Claude Code writes its running processes down in `~/.claude/sessions`. Those
+  files were saved with the rest, and after a kill they came back saying "busy", so Claude Code took the conversation
+  for open "on another machine or container". A resume then opened a copy under another id, without githost's
+  settings, tools or plugin, and githostd watched the old id until it gave up. Three runs in a row failed on it, and
+  it looked like a slow machine. Those files (and `daemon*`) are no longer saved, are dropped from memories that have
+  them, and a resume that opens a copy without saying so is a failed job.
+- **Opening words lost.** On a busy machine a resumed session is listed with no process for over 5 s. githostd ended
+  the container, the job answered ok, and nobody had read the words. It now waits for an answer to them (a minute while
+  unlisted, ten at most), and tells them again at the next wake if the saved conversation has no answer. So **an agent
+  may be told twice** something it had begun on: the conversation lags the work by a moment. The words say so.
+- **githost away ended the turn** after Claude Code's ten tries. It now has a hundred, about an hour. While it waits,
+  each report says so, which also covers a usage limit.
+- **"asleep" says why** when the last turn failed or never began.
+
 My first fix for the first one was wrong: while the save was being retried, the main loop saw nothing
 running and ended the container without telling githost. The Docker run caught it; the unit tests hadn't.
 
@@ -81,7 +97,15 @@ running and ended the container without telling githost. The Docker run caught i
 - 4.5 s is enough for githostd's save in ordinary work. A large change since the last save may not fit.
 - The fleet's loss rate will be for small containers, over a day or so.
 
+## Where this is (2026-12-16 02:15 UTC)
+
+- `runner-reliable/save` @ bf6619eb3 has all of the above. The container test passed three at once, at a load of 150.
+- Next: merge `runner-hosted/2` into it (conflicts in runner.rs and the container test's three files), run it again,
+  and give runner-cloud the SHA. 897532628 is already reviewed; the rest isn't.
+- Then, with both on run.githost.ai: a real sleep and wake, a kill, and what an hour costs, waiting and working.
+- `tools/away.ts` is how githost being away was measured. It runs from githost's `tests/runner/container/`.
+
 ## To remove when done
 
-Workers `githost-probe-reliable` (reliable-probe.githost.ai, with its container application and images) and
-`githost-probe-claude` (reliable-claude.githost.ai, before the real token is set).
+Worker `githost-probe-reliable` (reliable-probe.githost.ai, with its container application and images; about $1.50 a
+day): `cf workers delete githost-probe-reliable --delete-containers`, then its images. `githost-probe-claude` is gone.
