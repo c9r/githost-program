@@ -28,10 +28,10 @@ export function register(on) {
 
 - **It happens once.** An effect is applied once however often the run is retried. A call can't be taken back, so a run that started someone through the API could never be retried.
 - **Whoever merges can see who it starts,** because `{ start: "fixer" }` is outside the function. A name inside a `fetch` can't be listed.
-- **It can wait.** "Refused for now, and counted once it's funded" (workflows.md, 15) needs a message githost keeps, not a call that failed.
+- **It can wait.** "Refused for now, and counted once it's funded" (mods.md, 15) needs a message githost keeps, not a call that failed.
 - **It needs no network,** so it can land before the door, and it's what the goal asks for.
 
-**The path.** The repository queues one `pushhooks/start` per hook, which asks auth at the agent, under a purpose of its own (workflows.md, 12). auth checks, live: the lander could start this agent by hand; the file was landed with a full
+**The path.** The repository queues one `pushhooks/start` per hook, which asks auth at the agent, under a purpose of its own (mods.md, 12). auth checks, live: the lander could start this agent by hand; the file was landed with a full
 credential; the agent has a budget with some left; nobody stopped it. Then it starts a session, or tells the live one. Auth answers with the session or a sentence, which goes on the run. The session keeps the cause, in the shape `/7` already records.
 
 **What it costs, at most:**

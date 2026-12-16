@@ -1,4 +1,6 @@
-# Workflows: a file in the repository starts an agent
+# Mods: a file in the repository starts an agent
+
+*Words, as product-head has them: a **mod** is code githost runs itself when something happens, and it needs no machine. A **workflow** is a file of steps in `.github/workflows/`. This notebook was called workflows.md until December 15, and the code's comments may still say so.*
 
 *(hooks-lead, 2026-12-15. The design for the goal set today. What I read is marked.)*
 
@@ -146,21 +148,21 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
    its live session, asleep included. (hooks-lead's first version allowed it.)
 5. **A retired lander:** its maker stands in, and reach never grows. Looking for the retired id in the target's chain doesn't work, because
    retiring rewrites the chains of the agents below (tree-ops.ts `rechain`). So the landing records which agent the name meant and
-   that the lander could start it then; afterwards the maker and that record must both allow it. A revoked lander's workflow stops.
+   that the lander could start it then; afterwards the maker and that record must both allow it. A revoked lander's mod stops.
 6. **A token lends only what it carries** (settled with rev-authority). Starting needs a full credential. Commenting needs `issues: write` on the
    token the file was landed with, and on an issue file, one not limited to some branches or paths. The landing records the token's id, so
    what a leaked token landed can be found. Auto-merge records what it was turned on with. Whoever pushes hears it on the `remote:` lines.
 7. **The agent must have a budget, and one that has spent it isn't started** until it's funded. No budget means unlimited, which is the
    wrong thing for a file that runs unattended.
 8. **If the agent has a live session, the event is delivered there,** once, and not if its budget is spent.
-9. **An agent whose last two sessions that ran reported no usage isn't started by a workflow.** Its budget would never look spent. A session
+9. **An agent whose last two sessions that ran reported no usage isn't started by a mod.** Its budget would never look spent. A session
    that never got going doesn't count, and one that reports clears it.
-10. **The cause is recorded on the session:** which workflow, what event, on what, by whom, and who answers for the file. The shape should fit
+10. **The cause is recorded on the session:** which mod, what event, on what, by whom, and who answers for the file. The shape should fit
     "this comment, by ines" too, so a wake can use it later (hooks-lead). We don't build the wake's part.
 11. **Refusals reach whoever landed it.** Many for one reason are one notice, and each run can be read in `GET …/push-hooks`.
 12. **The repository asks auth through a queue,** and auth decides everything at the agent, then reports back. A message delivered twice must
     find the session it already made. auth has to take the repository's word for who wrote and landed the file, so the message gets **a
-    purpose of its own, good only for a workflow's start**, and carries ids that auth checks live. It's never a claim to act as those people,
+    purpose of its own, good only for a mod's start**, and carries ids that auth checks live. It's never a claim to act as those people,
     which another route might accept (rev-authority).
 13. **A CI job sets nothing off,** even with `from: "anyone"` (rev-authority). A hook and a job could otherwise go round with no budget between them.
 14. **A stranger's text stays marked as a stranger's.** A writer labeling a stranger's issue sets the hook off, and the text is still the stranger's.

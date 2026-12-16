@@ -7,7 +7,7 @@ do, and no more. Refusing a push is one small use of it.
 
 **The measure:** whatever githost can tell a webhook, it can tell a mod, and whatever a webhook's handler can do, a mod can do.
 
-The reasons and the details are in notebooks/workflows.md. Where the work stands is in STATUS.md.
+The reasons and the details are in notebooks/mods.md. Where the work stands is in STATUS.md.
 
 ## Order
 
@@ -15,7 +15,7 @@ The reasons and the details are in notebooks/workflows.md. Where the work stands
 2. **The admin gate comes out.** If you may push a file to a branch, you may push this one. `pushed` acts as whoever landed it in the same change, or any writer's code would speak as the next admin who pushes.
 3. **Every event a webhook gets,** from the same list, so neither falls behind.
 4. **githost's API as whoever landed the mod:** label, close, assign, request a review, merge, start a build. One of those calls **starts or wakes an agent,** which is the goal's main case, and the only honest answer to "why not a GitHub
-   workflow?" It waits on the conditions in workflows.md, "Needs from others". One is ours: a limit over a person's whole tree.
+   workflow?" It waits on the conditions in mods.md, "Needs from others". One is ours: a limit over a person's whole tree.
 5. **Issues that are files** raise the same events as the rest.
 6. **A branch's own copy** is live for what happens on that branch.
 7. **Calls to other services,** through one door githost holds (notebooks/calls-out.md), with secrets as product-head settles them.

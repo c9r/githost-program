@@ -4,7 +4,7 @@
 
 ## Why
 
-Until a mod can call somewhere else, some people still need a webhook (workflows.md, "Where we depart"). Somebody who knows only "it's code in the repo" would write this:
+Until a mod can call somewhere else, some people still need a webhook (mods.md, "Where we depart"). Somebody who knows only "it's code in the repo" would write this:
 
 ```ts
 on("workflow_run.completed", async ($, e) => {
@@ -18,7 +18,7 @@ So that's what should work: `fetch`, with its answer, and nothing new to learn.
 ## The shape
 
 - **One door.** Today the sandbox has no network (`globalOutbound: null`). Cloudflare lets the Worker that loads the sandbox put itself in the way of every `fetch()` instead. githost does that, and every call a mod makes goes through it.
-- **The same door serves githost's own API.** A `fetch` to this githost is made as whoever landed the mod, within rev-authority's limits (workflows.md). So "change things on githost", "start an agent" and "call a chat service" are one
+- **The same door serves githost's own API.** A `fetch` to this githost is made as whoever landed the mod, within rev-authority's limits (mods.md). So "change things on githost", "start an agent" and "call a chat service" are one
   mechanism, and the first two can ship before any outside address is opened.
 - **Secrets are product-head's.** The door is where githost would add one, so the mod never holds it, and where it checks which host and path a secret may go to.
 
@@ -58,7 +58,7 @@ So that's what should work: `fetch`, with its answer, and nothing new to learn.
 - **Limit the answer's size** as well as the request's, and always `redirect: "manual"`.
 - **Which run is calling (3 above):** load a fresh sandbox for each run of a mod that calls out, and keep the warm one for the rest. An id handed to the code could be kept and used by a later run. What a fresh one costs is unmeasured.
 - **Retries (1 above):** agreed. A run that has made a call that isn't a read isn't repeated by githost.
-- What a mod causes through the API starts no other mod, until workflows.md's "Where we depart" closes that.
+- What a mod causes through the API starts no other mod, until mods.md's "Where we depart" closes that.
 
 ## Secrets and the shared door (December 15)
 
