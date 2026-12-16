@@ -624,6 +624,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
     - **keys-store/14, an agent asks for a key it lacks** (`a07fc3b09`). Who may ask (contents:read, an agent), read, decline and answer (secrets:write plus requireChosen) is right. An existing key goes through give() only, and the key and its use come in one write.
       - Fault sent: answering falls back to the ask's place (`body.where ?? asked.place`). An agent, perhaps steered by text it read, can choose where a person's pasted secret goes, e.g. STRIPE_KEY to a look-alike host. Fix asked: `where` required in the answer, pre-filled at most and sent by the person, and 422 without it.
       - Smaller: the 20 open asks per repository are shared, so add a per-agent cap.
+      - keys-lead adds, and I agree: where the name or the value's shape matches a known service and the asked host isn't its own, pre-fill the known host and say so beside it. The check is in Repo, matching whole hosts only.
       Outcome pending.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
