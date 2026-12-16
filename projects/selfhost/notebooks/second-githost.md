@@ -109,7 +109,8 @@ which only sh-cfdeploy's session can open. The Claude token there is a made-up o
 5. tell lead: the owner's side sets secret `CLAUDE_TOKEN` on Worker `run-engine`. No agent handles it
 6. the real run: one new agent, $5, no helpers, someone watching `agent-run.ts agents`. Remove its container after
 
-**Every later deploy of run must pass the same VARS,** or check that they held.
+**`up.ts` keeps VARS for later deploys** (`vars.json` beside the credentials). Read `CLAUDE_API` back after each one all the
+same.
 **To take the token off:** `cf` or the dashboard deletes the secret `CLAUDE_TOKEN` on `run-engine`. Gone when the Worker's
 list of secret names no longer has it; a session started after that has no Claude. Revoking it at Anthropic is the
 owner's, and is the sure way if it may have been seen.
