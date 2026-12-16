@@ -127,6 +127,7 @@ Counting, not timing: a bound is a count (subrequests, calls, rows), never a dur
 | ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | in progress |
 | v3, acceptance, tokens, agents | v3.ts, acceptance.ts, tokens.ts, agents.ts | plat-apisuites (porter) | in progress: v3 3/22, the other three 6/19 |
 | collab | collab.ts, pulls-engine.ts, protection.ts, queue.ts, pending.ts, bypass-teams.ts, overlap.ts, mergeable.ts | plat-apisuites (porter) | in progress: 1/14 |
+| engine-size, forks-gc, orphans, reclaim, repack-cap, settle (own hosts on the old gateway) | those files | sys-battery (asked 2026-12-16) | to move |
 | limits | limits.ts | plat-fetch | moved: 10/10 on serve:system here (2026-12-16) |
 | plans | plans.ts | plat-fetch | gap: "CI minutes" fails here too, plans.ts:816: used 12 after one 1-job run at 10, want 11. Owner asked of platform-lead |
 
