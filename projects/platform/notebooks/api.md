@@ -985,3 +985,17 @@ whatever names it: a ref lands on the commit, never on its tree or blobs.
 Left: budget and grant refusals. They're decided in repo's `can.ts` and auth's tree and agents, which the large batch
 changes, so they're built on top of it. A code should say which of four things to do: wait, ask for access, ask for money,
 or fix the request.
+
+### Where plat-fetch is, 2026-12-15 about 6 PM (before the restart)
+
+- **git-writes-1 landed** at aee6e697c. Its full suites were still running on GitHub against 1f30537bb (run 49696818122): read that run
+  first, and fix on main whatever fails.
+- **page-numbers-1** (6c5943ce5): merged with main of 1ba0c6636, types and packages/rest pass, the suites haven't run on that merge. Merge
+  main again (git-writes-1 is in it now), run repo, api, auth, mcp, `tests/api/page-numbers.ts` and `pull-reviews.ts --serve`, land. A new
+  list takes `limitOf`, which refuses a page number, unless it can count rows (`spanOf`).
+- **permission-limits-1** (includes plans-1): rev-authority passed who may delete for good, and its three points are in. Merge main: `openReceive`
+  is git-writes-1's split of `startReceive`, so the storage refusal becomes a report in `startReceive` only, and a REST ref write keeps its
+  403 with `plan_limit` (objects-ops.ts `push`). Then auth, repo, api, git and `tests/api/plans.ts --serve`, and land. Tell back-page, who
+  adds "Delete for good…".
+- **rest-conventions-1:** only in plat-fetch's githost-rest clone and pushed as of this note. Left: docs, tests of each small fix, a check on a running system.
+- **Then:** budget and grant refusal codes; what's left in api-suites.md.
