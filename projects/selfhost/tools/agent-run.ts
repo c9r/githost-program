@@ -1,6 +1,6 @@
 // A hosted agent on one of the program's githosts, driven as its administrator. No value is printed.
 //   node agent-run.ts make <name> | start <name> <message> | say <name> <message> | stop <name> | show <name> | budget <name> | agents | log <name>
-// FOLDER (~/.config/githost-prod/run) and HOST (run.githost.ai).
+// REPO (scratch), FOLDER (~/.config/githost-prod/run) and HOST (run.githost.ai).
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -9,10 +9,10 @@ const token = /^OPERATOR_TOKEN=(.+)$/m.exec(readFileSync(join(folder, "operator.
 const [what = "", name = "", ...words] = process.argv.slice(2), message = words.join(" ").replaceAll("\\n", "\n");
 const call = async (method: string, path: string, body?: unknown) => { const r = await fetch(`https://api.${host}/api/v3${path}`, { method, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: body === undefined ? null : JSON.stringify(body) }); const text = await r.text(); let json: any; try { json = JSON.parse(text); } catch { json = undefined; } return { status: r.status, text, json }; };
 const say = (s: string) => console.log(`${new Date().toISOString().slice(11, 19)} ${s}`);
-const agent = `/users/operator%2F${name}`, repo = "operator/scratch";
+const agent = `/users/operator%2F${name}`, repo = `operator/${process.env.REPO ?? "scratch"}`;
 const live = async () => (await call("GET", `${agent}/sessions`)).json;
 if (what === "make") {
-  const r = await call("POST", "/user/repos", { name: "scratch", private: true }); say(`repository ${repo}: ${r.status}${r.status > 299 ? ` ${r.text.slice(0, 200)}` : ""}`);
+  const r = await call("POST", "/user/repos", { name: repo.split("/")[1], private: true }); say(`repository ${repo}: ${r.status}${r.status > 299 ? ` ${r.text.slice(0, 200)}` : ""}`);
   const a = await call("POST", "/user/agents", { name, grant: { permissions: { metadata: "read", contents: "write", issues: "write", pull_requests: "write" }, repositories: [repo], ...(process.env.BUDGET === undefined ? {} : { budget_usd: Number(process.env.BUDGET) }) } }); say(`agent operator/${name}: ${a.status}${a.status > 299 ? ` ${a.text.slice(0, 300)}` : ""}`);
   const c = await call("PUT", `/repos/${repo}/collaborators/operator%2F${name}`, { permission: "push" }); say(`its access: ${c.status}${c.status > 299 ? ` ${c.text.slice(0, 200)}` : ""}`);
 } else if (what === "start") { const r = await call("POST", `${agent}/sessions`, { message }); say(`${r.status} ${r.text.slice(0, 600)}`); }

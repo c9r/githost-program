@@ -112,6 +112,13 @@ which only sh-cfdeploy's session can open. The Claude token there is a made-up o
 
 **`up.ts` keeps VARS for later deploys** (`vars.json` beside the credentials). Read `CLAUDE_API` back after each one all the
 same.
+**The first real run, ready to start** (from `tools/`, with `NODE_USE_ENV_PROXY=1`; the agent is made then, so nothing waits with a budget):
+`REPO=first-run BUDGET=5 node agent-run.ts make first`, then `REPO=first-run node agent-run.ts start first '<task>'`. The task:
+"Clone https://run.githost.ai/operator/first-run.git. Write a small command-line tool in it that counts words, lines and
+characters in a file, in TypeScript that Node runs directly, with tests you run. Add a README. Commit, push to main,
+then say in one paragraph what you made and what was awkward about working here. Work alone: start no helpers or other
+agents." Watch `show`, `budget`, `log` and `agents` (only one, two and first should be there). Then `stop`.
+
 **To take the token off, at once:** in githost's `apps/auth` (it has cf), with `CLOUDFLARE_ACCOUNT_ID` set:
 `node <program>/projects/selfhost/tools/take-claude-off.ts`. It deletes `CLAUDE_TOKEN` on `run-engine` and lists what's
 left. Rehearsed on try-mcp with a made-up secret: 6 s. By hand: `cf workers secrets delete CLAUDE_TOKEN --worker
