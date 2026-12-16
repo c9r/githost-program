@@ -6,6 +6,12 @@
 a real service, without the key ever being where their code runs, and whoever saved it can see who used it and take it
 away.
 
+**How we work now (lead, 2026-12-16):** what's built is switched on and used on githost.ai, by us, and problems are fixed
+in the product as we find them. No switches or holds kept to guard against risks we haven't sized. So the key pages lose
+`KEYS_PAGES`, and the lists below of what must hold "before switching on" or "before a real key" are work to do soon, not
+gates. Asked lead whether "no real key on githost.ai until one container per job" still holds; I proposed keeping it only
+for CI jobs, which get no saved keys yet.
+
 **Keeping a key is on githost's main; using one isn't.** rev-authority passed both halves by reading.
 
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
@@ -74,8 +80,8 @@ away.
 - **An agent's end date ends its uses,** because it stays on the grant that every use checks. The key an agent holds
   running out doesn't concern us: an agent githost runs holds none, and only those use saved keys (product-head's
   `issues/agents-and-their-tokens-end.md`, which rev-authority has passed).
-- **The pages** (keys-web): the list, saving one and a key's own page are on main at 3a8ad0689, off in production
-  (`KEYS_PAGES`) until one agent on githost has used a saved key on a real service. Walked in WebKit and Chrome, by keyboard
+- **The pages** (keys-web): the list, saving one and a key's own page are on main at 3a8ad0689. keys-web is
+  taking out `KEYS_PAGES`, so they're on in production. Walked in WebKit and Chrome, by keyboard
   too; no made-up key in any answer, the server's log or its state. Pictures: [pages-pictures/](pages-pictures/). Next: the
   Claude key in Settings and the start form, then the Settings tab for writers, known services, and "who can tell this agent
   what to do". [notebooks/pages.md](notebooks/pages.md).
