@@ -8,6 +8,25 @@ An adversarial review, before the switch, of githost `project/platform` at 5e343
 I judged the code, not the authors' notebooks. Findings are ranked by harm and go to their owner:
 plat-pack for the system, plat-mainfix for the engine on main.
 
+## Where this stands (rev-engine, 2026-12-15, before the restart)
+
+Nothing of mine is running or unpushed. The details of each are in its own section below.
+
+**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/pull-base-1 (dac8766c6)
+and empty-default-1; plat-pack/132; and plat-record's stack, in this order once platform-lead lifts the hold:
+team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (the last after its two fixes). Not all of them
+need me again: check main for each, then write its SHA here.
+
+**Comes back to me:** port-backup-auth/reaches, findings 1 and 2, each with a test.
+
+**Mine to do when platform-lead's large batch (wip/platform-lead/next-5 or later) lands:**
+- Tell githost-docs that the rest of the connector's tools are on main: they wait to finish mcp.md's connector section.
+- If hooks-build/7 landed first, add a test that a check posted with a job's token sets off no mod (JOB_ID is -1, and that
+  change drops acts of accounts at or below 0).
+
+**Left over, small:** PUT contents on a new branch ignores `from`; record-views.ts's comment "≤ 9: ≤ 12" is out of date
+(sent to plat-actors, not checked since).
+
 ## Read
 
 - apps/engine/src: egress-auth.ts, egress.ts, packstore.ts, grants.ts, service.ts, index.ts,
@@ -434,7 +453,7 @@ and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's
 | What | Who notices | Where | How known | Owner |
 |---|---|---|---|---|
 | `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | ran | rev-engine: fixed, on main in e07d8be0c |
-| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: suites pass, waiting to merge |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: on main |
 | `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: the same branch |
 | `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
 | `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
@@ -717,3 +736,36 @@ its notifications and the next page together, so running twice tells no one twic
 skips no one, and a late page can't undo newer state in an inbox (slots compare by event version). Noted, not blocking:
 a late page reads the issue as it is then, not as the event left it, which `notify-state.ts`'s comment should say; and a
 throw in the page's transaction would be dropped after six tries without its log line. Outcome: waiting to land.
+
+## port-backup-auth/reaches: what still holds a commit (rev-engine, 2026-12-15)
+
+Read at 084b5a9f21 (crates/engine/src/reaches.rs); 1 and 2 run on GitHub with its own test's fixture. Not passed yet: 1
+and 2 come back. Sent to port-backup-auth; outcome: waiting. `reached()`, which plat-pack builds on, is right.
+
+1. **An id that isn't a commit's gets "nothing holds it".** A tag's own id: stored, held by nothing, though the tag is a
+   root. A file's id: not stored, though it is, which the design reads as gone.
+2. **A missing tree hides copies.** Both walks skip a tree that isn't stored, and nothing in the answer says so: a root
+   that has the secret showed no copy of it, and the commit's own missing folder left the secret out of the look.
+3. `stored` speaks for every pack in the engine's cache, where a rewritten one stays until the forget, so a removal
+   checked too early is never done.
+4. The report can pass 128 KB when file names are full of control characters, and then never arrives.
+5. A lost early commit makes every root "broken" for good; past 10,000 files the ones looked for are random; ids that
+   don't read are dropped uncounted.
+
+## plat-record/decision-note-mentions (rev-engine, 2026-12-15)
+
+Read at 8ab940399; nothing run. The second find under team-mentions-1: a note that answers a review request now tells whom
+it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, passes. Waiting to land.
+
+1. **The route can make 4 calls against its bound of 3.** `to` is checked on any action, not only delegate, so an
+   approval sent with a `to` and a team in its note makes both checks and the expansion. Suggested: check `to` only for
+   delegate.
+
+## plat-record/mentions-left-out: a write says whom it didn't tell (rev-engine, 2026-12-15)
+
+Read at 880ac9b4e; 1 and 2 run with its own functions. Passes once both are fixed. Sent to plat-record; outcome: waiting.
+Both are reviews: the notice counts each text by itself, and the limits hold across the whole review.
+
+1. **Through MCP, a review looks up 20 people in all,** since it joins its texts first: 15 in the summary and 10 others in
+   a comment left 5 untold, and the answer didn't say.
+2. **A review tells 10 teams in all:** two comments with 8 each left 6 untold, and the answer didn't say.

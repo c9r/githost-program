@@ -275,7 +275,7 @@ Not known: whether a real session acts on an approval it hears this way. approva
 
 ## A retired agent's unheard lines (plat-git, 2026-12-15)
 
-Built, reviewed by rev-authority, waiting for its check on the running system.
+Passed rev-authority and its check on the running system. Being landed (see "What's in hand").
 
 - What an agent hadn't heard when it was retired goes to whoever stands in for it: its nearest active
   ancestor, the one new lines already go to. A message queued before the retirement used to be lost.
@@ -285,10 +285,14 @@ Built, reviewed by rev-authority, waiting for its check on the running system.
   would have said, so the heir hears that and not the subject's history.
 - **What stays behind:** what the agent muted or only followed, what the heir did themself, and a message
   from someone who may not write to the heir. That sender isn't told; the docs say so.
+- **Its open work is plat-retire's:** assignments, review requests and pull requests. Two things to keep
+  in step. Both use the directory's `standIns`, so the work and the news of it reach one account. And the
+  hand-over isn't told to the retired agent: `issues.unassigned` has the reason `assign`, which the heir
+  would be passed on the same line as its own new assignment. Read in the code, not yet tested.
 
 ## Who may write to whom (plat-git, 2026-12-15)
 
-Built, reviewed by rev-authority, waiting for its check on the running system. The rule is the owner's:
+Passed rev-authority and its check on the running system. Being landed (see "What's in hand"). The rule is the owner's:
 everyone working on the same repository can talk to everyone else there.
 
 - **"Working on" is having been given a role there, read included,** as the owner, by a grant or by a
@@ -302,10 +306,26 @@ everyone working on the same repository can talk to everyone else there.
   wake spends the recipient's owner's money. A session already running hears it, and an idle one takes a
   turn, as for any comment. rev-authority judged that fine: either owner can end it by removing the role.
 
+## Named before being let in (plat-git, 2026-12-15)
+
+Passed rev-authority and its check on the running system. Being landed (see "What's in hand").
+
+An agent assigned an issue, or mentioned, before it was given the repository used to lose the line when it
+settled, and nothing ever told it.
+
+- **The line waits and is asked about again:** after 30 s at first, then for as long again as it has
+  waited, up to a week from its first change. So it's heard, at worst, about twice as late as the access
+  came. Nothing tells an Inbox when a grant, a team or a membership lets someone in, and telling it would
+  mean a call for every account each such change reaches.
+- **Until then it's nowhere:** no thread, no count, nothing to show that the repository exists.
+- **Only what's addressed to the account waits** (`ADDRESSED` in inbox-addressed.ts, the same list as for
+  a retired agent). At most 200 lines wait in all and 20 from one repository, so a stranger can't fill
+  someone's Inbox by naming them. The limit per repository was rev-authority's.
+
 ## What an agent sees of those around it (plat-git, 2026-12-15)
 
-Proposed to project/product, not yet reviewed. `whoami` has the agent's own newest status, who it answers
-to, the agents beside it and the ones it made.
+Passed rev-authority and its check on the running system. Waiting for its place on project/product.
+`whoami` has the agent's own newest status, who it answers to, the agents beside it and the ones it made.
 
 - **The difficulty is what the reader can't see.** Agents beside each other can work in different
   repositories, some homed at an organization's Tenant, so the one Tenant holding the statuses can't judge
@@ -313,6 +333,23 @@ to, the agents beside it and the ones it made.
   answers unjudged, only to mcp, and mcp leaves out what its caller can't read.
 - **`GET /statuses/latest` wasn't opened to agents beside each other,** though it's nearly the same read:
   the web and the API call it too, and don't leave anything out.
-- **A status that names no issue is shown,** since nothing says what it's about. It's the one judgment
-  here that could be wrong: an agent may write about a private repository without naming it. `readers`
-  now tells the agent who will see it. rev-authority and product-head have been asked.
+- **What's left out says so.** The agent's name stays and its words go, and its place in the list doesn't
+  give away when it spoke. Up to 10 beside and 10 made, whoever spoke last first.
+- **A status that names no issue** could be about anything, so who made the agent decides. Among agents
+  that an agent made, it's shown: they work for the same maker. Beside an agent that a person made
+  directly, it's hidden: a person's agents may have nothing to do with each other. An agent always sees
+  its maker's and those of the agents it made.
+- **The repository a session works in isn't used,** because it isn't at hand there without another call.
+
+## What's in hand (plat-git, 2026-12-15, evening)
+
+| Work | Where | What's left |
+|---|---|---|
+| Retired agents, messages within a repository, named before being let in | githost `proposal/plat-git/late-access-1`, which has all three and main | The suites on GitHub for its tip, then land.ts. Then tell platform-lead, back-word and plat-retire |
+| `whoami` | githost `proposal/plat-git/whoami-1` | After back-word/2 and back-page/4 are on project/product: merge it, add back-word's `answered` to `around-kit.ts` (the newest status and `earlier`), run the suites, send product-head the commit |
+| The approval test | githost `proposal/plat-git/approval-2` | The second rehearsal with the fake `claude` (approval-test.md), then the commit and steps to platform-lead |
+
+On the first branch, tests/system/access-removed.test.ts passed before main was last merged in, and
+agents.test.ts after. On `whoami`, agents.test.ts passed but for one expectation main has since corrected.
+One Inbox test, "names who asked an agent to look now as who may wake it", failed once in five runs of the
+whole file here, with no wake where one was expected, and never alone. The cause isn't known.

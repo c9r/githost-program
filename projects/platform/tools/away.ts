@@ -108,7 +108,14 @@ interface Job {
   completed_at: string | null;
 }
 
-must("gh", "workflow", "run", "suites.yml", "-R", REPO, "-f", `title=${title}`, "-f", `sha=${sha}`, "-f", `commands=${JSON.stringify(commands)}`);
+// We all ask GitHub as one account, whose 5,000 questions an hour can run out: the start waits for more.
+for (;;) {
+  const r = run("gh", ["workflow", "run", "suites.yml", "-R", REPO, "-f", `title=${title}`, "-f", `sha=${sha}`, "-f", `commands=${JSON.stringify(commands)}`]);
+  if (r.ok) break;
+  if (!r.out.includes("rate limit")) stop(`gh workflow failed:\n${r.out}`);
+  console.error("away: our GitHub account has asked too much this hour; trying again in 5 minutes");
+  await wait(300_000);
+}
 
 /** Our run, once GitHub lists it. */
 async function ours(): Promise<Run> {
@@ -144,7 +151,8 @@ for (;;) {
     console.log(`${job.conclusion === "success" ? "ok  " : "FAIL"} ${String(took).padStart(4)} s  ${job.name}${log === "" ? "" : `  ${log}`}`);
   }
   if (told.size >= commands.length) break;
-  await wait(15_000);
+  // One question each time, from everyone who waits: rarely while it's only in line.
+  await wait(jobs.some((job) => job.status !== "queued") ? 40_000 : 90_000);
 }
 console.log(failed === 0 ? `away: all ${String(commands.length)} passed` : `away: ${String(failed)} of ${String(commands.length)} failed`);
 process.exit(failed === 0 ? 0 : 1);

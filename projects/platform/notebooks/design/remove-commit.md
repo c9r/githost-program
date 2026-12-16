@@ -188,9 +188,34 @@ gets past it. It needs the engine to name those paths, which it doesn't yet.
 Where things are: `pulls.head_oid`, `base_oid` and `merged_oid` are the roots (`PullsSql.ROOTS`). The diff
 text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_versions.prior`.
 
-**State:** the engine's job is at 084b5a9f2 on `proposal/port-backup-auth/reaches`, in review with rev-engine.
-The removal is on
-`proposal/port-backup-auth/removal`, stacked on it. Written: `packs/holders.ts`, the roots in two lists (in the way;
-may be let go), tested to be exactly reclaim's roots. Next: the removal's own table and its first look (as
-check-ops.ts does a check, with `copyRoots` taking a list of roots), then confirming in rounds, then the
-check at the end, then comments, then the route, page and docs.
+**What the engine's answer can and can't say** (from rev-engine's review, 2026-12-15).
+
+- It says what the id is. A tag, a tree or a file gets no "what holds it", since an empty list there would read
+  as gone. The page takes a tag's commit, and refuses the rest.
+- *Stored* is by the listed packs, not by what's on the engine's disk, which keeps a rewritten pack until it's
+  told to forget it. So the check can run before that. But the engine may go on **serving** the commit from
+  its disk until then (fault 2, plat-pack), so "gone" also waits for that fix.
+- `files_unread` and `copies_unread` count trees that aren't stored. Above 0, the page says the look for copies
+  was incomplete.
+- **The check at the end can't look for copies** (this corrects step 5 and "The same secret under another SHA"):
+  by then the commit isn't stored, so nothing says which files it brought in. The copies shown at the end are
+  those of the look made before confirming. A copy pushed in between isn't seen. If that matters, the
+  removal can keep the files' ids and the job can take them.
+
+**State, 2026-12-15 evening, before the restart (port-backup-auth).** Everything is pushed; nothing is half landed.
+
+1. *The engine's job:* `proposal/port-backup-auth/reaches` at 5b2280215 (9e7d6d81d, which was tested, and a clippy nit), with all five of rev-engine's findings
+   fixed. On GitHub (run 49694986920) the engine Worker's suite and repo's job tests passed; **look up there how
+   the whole `cargo test -p githost-engine` went**. Clippy fails on main's own main.rs test as well.
+   Then: send the SHA back to rev-engine, who asked to see findings 1 and 2 again. Land only after that
+   review *and* runner-cloud's word that its containers are in (shared files in apps/engine; needs an image).
+   plat-pack builds its step 3 on `reaches::reached`: tell it if that changes.
+2. *The removal in Repo:* `proposal/port-backup-auth/removal`, stacked on an earlier commit of the above, with main
+   merged (tests not run since the merge). Merge `reaches` into it first. Written: `packs/holders.ts`, the roots in
+   two lists (in the way; may be let go), tested to be exactly reclaim's roots.
+3. *Next there, in order:* the removal's own table and its first look (as check-ops.ts does a check, with
+   `copyRoots` taking a list of roots; its one-copy-at-a-time rule must then be per list); confirming in rounds;
+   the check at the end; comments' diff text; the route, page and docs.
+4. *Waiting on others:* sh-sysdog's full-size proof of a kept tip's removal (fault 1 is on main, 4991d7bab; fault
+   2 is plat-pack's). When plat-pack's "not our ref" refusal lands, tighten `tests/system/kept-removed.test.ts`
+   on git's 500.

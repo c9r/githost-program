@@ -12,7 +12,7 @@ builds a pack of exactly what the wants reach. So the leak is only ever in a pac
 
 | What | In a listed pack | State |
 | --- | --- | --- |
-| A push with some refs refused and some applied | The whole upload, refused commits included | **Real. Fixed in step 1** |
+| A push with some refs refused and some applied | The whole upload, refused commits included | **Was real. Fixed: step 1 is on main** |
 | A push refused whole | Never listed; deleted | No leak |
 | A merge queue group dropped before it lands | Its merge commits | Step 1, unless a scan ran while it waited; that case is step 2's |
 | A force push or deletion | The old commits, kept for the restore window | Step 2 |
@@ -20,7 +20,7 @@ builds a pack of exactly what the wants reach. So the leak is only ever in a pac
 | Objects made through the API with no ref yet | Their small packs | Step 1's mark, when plat-fetch's branch lands |
 | A fork's borrowed packs | What the parent has and the fork hasn't a ref for | Step 2 says what it costs |
 
-## Step 1: a pack says when it holds a tip no ref reached (proposal/plat-pack/134)
+## Step 1: a pack says when it holds a tip no ref reached (on main, 0bc611aac, 2026-12-15)
 
 `packs.stray` names those tips. While a pack has one, no clone or fetch streams it: the engine builds the
 pack from the wants instead, so the answer is exact **from the moment of the push, with no gap**. The cost
@@ -32,6 +32,13 @@ is the engine's work for that repository's clones until the mark clears:
   the commits are gone the engine builds every clone.
 
 A repack carries its inputs' marks. A fork inherits them with the pack. No new engine image.
+
+tests/system/kept-removed.test.ts shows it: on main without the change a clone carries the refused commit,
+and with it neither a clone nor a fetch does.
+
+It isn't retroactive: a commit refused before the deploy stays unmarked until its pack is rewritten. And it
+says nothing about deleted or force-pushed refs (step 2): **until step 2, deleting a branch takes nothing
+back**, and the docs shouldn't say it does.
 
 Not covered: someone who already knows a refused commit's id can still ask for it by id until the rewrite
 (step 3).
@@ -65,10 +72,20 @@ the engine for good, or until it's repacked into its own. That's right and slowe
 The engine serves any stored object somebody names. Kept commits are served by id until removed, on purpose
 (docs/api/archived-refs.md), in the API and web too. I recommend keeping that and refusing only what no root
 at all reaches: for a want that isn't a ref's value, the engine asks "does any root reach this?", the same
-question port-backup-auth's removal job asks (remove-commit.md), so one piece of code answers both.
+question port-backup-auth's removal job asks (remove-commit.md), so one piece of code answers both: `reaches::reached(db, roots, want)` in
+crates/engine/src/reaches.rs, which answers yes, no, or that an object on the way is missing.
+
+Only commits and tags are asked about. For a blob or tree the same walk took 27 s on git/git
+(port-backup-auth), and partial clones ask for blobs by id all the time. **The gap that leaves:** someone who
+knows a file's blob id can fetch it until the rewrite drops it.
 
 ## What this rests on, unchecked
 
+- **First measurement, 2026-12-15 evening, githost.ai, its own githost repository (222 MB, about 81,500
+  objects), one run or two of each, from the owner's machine:** streamed 34 s; built by the engine 43 s and
+  50 s (`--depth 1000000`, which also takes one branch only, so 181 objects fewer). So about a quarter to a
+  half longer, network included. Not measured: the engine's CPU and memory, several at once, a cold engine,
+  a bigger repository.
 - That the engine's clones are affordable for a day per force-pushed repository. **Measure this before
   building step 2.** It matters for step 1 too: anyone who can push can send a repository's clones to the
   engine with a half-refused push, and repeat it (rev-git).
@@ -86,3 +103,9 @@ A read used to see every pack in the engine's cache. One no list named any more 
 again by a request that had read the older list) went on serving a commit removed for good (sh-sysdog). Each
 read now opens only the packs its request lists (proposal/plat-pack/135, `View` in crates/engine/src/main.rs).
 Step 2 relies on that: leaving a pack out of a fetch's list is enough to leave it out of the answer.
+
+
+A fork pull's CI leaned on that leftover (rev-git): the base never lists a private fork's packs, and its run
+found the fork's commit only because an earlier read had left them on the engine's disk. The run now borrows
+them for its own fetch of its own commit, and no one else's does (proposal/plat-pack/137, which includes
+135; the real runner's checkout is shown, the fetch by the job's token not yet).
