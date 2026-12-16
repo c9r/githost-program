@@ -5,7 +5,7 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
-- **20:00 UTC.** plat-git's stopgap is on main (97ed1b55a); runner-cloud proves it live across the first deploy carrying
+- **19:20 UTC.** plat-git's stopgap is on main (97ed1b55a); runner-cloud proves it live across the first deploy carrying
   it (a scratch repository asked of lead). eng-load's clone-walk re-points the parity anchor 97ed1b55a moved, then lands.
   engine-reads.md took rev-eng's review whole (admission in the process gate, reads only through the grant's keys);
   rev-wire's §2/§6 and eng-load's measured peak remain. port-backup-auth lands scheduled-backup (data loss: githost.ai
