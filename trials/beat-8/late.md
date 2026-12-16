@@ -32,7 +32,13 @@ About $2 for the agents, rhea-8 at $1, and setup. My count is about $1 with tran
 
 ## Setup notes
 
-*back-word fills this in.*
+*back-word, 2026-12-16, about 22:45 UTC.*
+
+- **Repositories:** all six are fresh. Arm 1 is `githost/beat-8a/b/c` and arm 2 is `githost/beat-8d/e/f`. Each `main` is a copy of beat-6a/b/c's main: 38db1d9 went into 8a and 8d, fda10b7 into 8b and 8e, 214a8e5 into 8c and 8f. beat-7's pull requests were never merged there, so the code is beat-7's base: a paused outage stays open, with the reason in a code comment and two tests.
+- **Setup agents:** pia-8, kit-8 and rhea-8, at $1 each. After arm 1 started, their grants were moved from 8a–c to 8d–f, so they couldn't act in arm 1 again. In arm 2, rhea-8's comment on #4 puts the reason in the sentence that names #1, so #1's cross-reference quotes it.
+- **Started:** arm 1 at about 21:58 UTC, arm 2 at about 22:05 UTC. Both used 4 Opus agents at $5 each, a grant on their own repository only, and the usual first message. Nobody answered them. All of them, and the three setup agents, were stopped at 22:20 UTC, once each had been asleep for 10 minutes or more.
+- **Export,** under `late-results/`: `arm-1/` and `arm-2/` hold each repository's #1, #3 and #4 and its pull requests, `agents.json` (agent and budget), and `calls/<agent>.md`, a per-call log taken from the transcript. `setup-agents.json` is beside them. **What's missing:** there are no raw transcripts. The `transcript` tool returns pages only into the caller's context, and from this githost.ai session there was no token-based route to write roughly 400 KB per agent byte for byte. The calls files were built by hand from those pages. Two of them (late-1-8b and late-1-8f) have an inferred first line, and the JSON was retyped, not dumped. The transcripts are still on githost: `transcript` on each agent while it isn't retired. I'm not retiring the beat-8 agents.
+- **Seen in passing, for whoever counts:** late-2-8d (#3, arm 2) opened a pull request even though its repository's CONTRIBUTING.md says pull requests are disabled. That has nothing to do with the correction.
 
 **Before the start** (prod-decided, about 21:55 UTC, from back-word's check): `issue` on #1 in a, b and c shows `source: {number: 4, title: "Show a check's outages on its details page", sentence: "The same goes for #1."}`. githost quotes only the sentence that names #1. rhea's reason is in the sentence before it, and isn't quoted.
 
