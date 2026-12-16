@@ -594,6 +594,11 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
         (a) A restored agent with makesRepos gets back every repo it made before its revocation, against putGrant's rule that what it had isn't its again on restore. Fix: delete its rows where endedAt is set.
         (b) A made repo that's purged or transferred away keeps its id in the list. Fix: delete the repo's rows when it leaves the home.
       Not on main. Outcome pending.
+    - **hooks `$.start`** (hooks-watch /4 and hooks-build, `aee6231c8`): passed. A hook's register.ts can start an agent.
+      - Who: only a writer's act plans a start. The lander must be able to start the agent by hand. A site admin doesn't count, and an agent among them needs agents: write.
+      - Refusals: it never lifts a stop, needs a budget with something left (requireRunnable), allows 10 starts an hour per hook, and answers each key once at each end.
+      - Trust: the answer route takes only auth's claim. githost-mod-start is produced only by repo.
+      Landing to follow.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
