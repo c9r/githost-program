@@ -257,3 +257,4 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .pc-s{display:flex;gap:1.25rem;align-items:flex-start;justify-content:space-between}.pc-s>.says{flex:1;min-width:0}
 .cap+.pc-f{margin:.75rem 0 0}.pc-f{font:400 var(--text-sm)/1.65 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:33.99rem){.pcs{gap:.625rem}.pc-add .pc-t,.pc-s .pc-t{width:5.5rem}.pc-s{gap:.875rem}}
+.opt{font-weight:400;color:var(--fg-muted);margin-left:.25rem}

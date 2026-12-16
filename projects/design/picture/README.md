@@ -130,6 +130,8 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 
 - **Giving a repository away removes its keys, unless you send them along** (`pages/transfer.html`). keys-lead asked for a warning, since the new owner could let its own agents use them. A warning asks someone in the middle of something else to think of it. Removing them costs little: every agent's use ends with a transfer anyway, so nothing that worked keeps working either way. Sending them along is for moving a repository between accounts you run yourself. With no keys saved, this part isn't there. Secrets for workflows count as keys here, and until they've moved into the list the page has to name them too. Retiring an agent hands its repositories to its owner without a page, and the keys go along, because it's still the same person (keys-lead). Nobody can transfer a repository by hand yet, so this page comes with that.
 
+- **Removing someone shows the keys they saved and the uses they gave** (`pages/remove-person.html`, product-head), because a key may be to that person's own account. Nothing ends by itself: an agent shouldn't stop working because a person left. Each row opens the key, where it can be replaced or removed. With nothing to show, removing someone stays the short confirmation it is today.
+
 Not drawn: an organization's, and a handed-over key's own page.
 
 ## Pictures
@@ -137,7 +139,7 @@ Not drawn: an organization's, and a handed-over key's own page.
 `pages/pictures.html`, from product-head's [services.md](../../product/notebooks/services.md). Nobody watches an agent work, so a picture is often how you tell whether what it made is right.
 
 - **Two in a row sit side by side,** since before and after is what people send most, and on a phone too: one above the other, you can't compare them.
-- **What a picture shows is required, and everyone sees it,** as the caption. Words hidden away for screen readers get written carelessly, and nobody notices.
+- **An agent has to say what a picture shows, and a person is only asked** (product-head: somebody on a phone who is stopped by a required field writes "x"). Everyone sees it, as the caption. With no words, there is no caption, and a screen reader hears "Picture from ines, not described", so nobody thinks it isn't there. Words hidden away for screen readers get written carelessly, and nobody notices.
 - **When a picture is gone, its words take its place,** at the same size, with "This picture was deleted." The comment still makes sense.
 - **In a clone, the file has the words and a link,** as ordinary Markdown. Whoever reads it there, agent or person, knows what they're missing. The picture is never in git.
 - **A status has one at most, small, beside the sentence.** On Where the work stands and the agent's own page, and not on the Agents page.

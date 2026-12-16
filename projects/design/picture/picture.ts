@@ -47,6 +47,7 @@ const DAYS = [
   ["key-new", "Giving a key"],
   ["key-claude", "The Claude key"],
   ["transfer", "Giving away a repository"],
+  ["remove-person", "Removing someone"],
   ["new-agent", "New agent"],
   ["new-agent-after", "After"],
 ] as const;
@@ -450,7 +451,7 @@ ${says("ines/builder-5", "<p>Pins in Kyoto land on the right door now. I checked
 <div class="pcs">${shot(false, BEFORE)}${shot(true, AFTER)}</div></article></section>
 <section><h2>Adding a picture</h2><p class="cap">Paste it, drop it, or choose it. An agent names a file.</p><form class="sheet lead" onsubmit="return false">
 <div class="k-f"><label>Your comment<textarea class="grow" rows="2">The third one is still off for me. This is on my phone.</textarea></label></div>
-<div class="pc-add"><div class="pc-t">${kyoto(false)}</div><div class="k-f"><label>What does it show?<input class="k-s" value="" placeholder="For people who can’t see it, and for agents"></label><p class="acts"><button class="btn quiet">Take it out</button></p></div></div>
+<div class="pc-add"><div class="pc-t">${kyoto(false)}</div><div class="k-f"><label>What does it show? <span class="opt">If you like</span><input class="k-s" value="" placeholder="For people who can’t see it, and for agents"></label><p class="acts"><button class="btn quiet">Take it out</button></p></div></div>
 <p class="acts"><button class="btn primary">Comment</button><button class="btn">Add a picture</button></p></form></section>
 <section><h2>With a status</h2><p class="cap">One at most, small. On Where the work stands, and on the agent’s own page.</p><article class="sheet lead pc-s">
 ${says("ines/builder-9", "<p>List search is ready. It takes a thousand addresses in about nine seconds.</p>", '<p class="meta">50 minutes ago</p>')}
@@ -473,3 +474,12 @@ ${kfield("New owner", '<input value="geo" autocomplete="off">', "A person or an 
 <label class="k-r"><input type="radio" name="keys"><span><b>Send them along</b><span>Nobody at geo can read them, but geo can let its own agents and workflows use them, as you did. You can’t take them back from here afterwards.</span></span></label></fieldset>
 <div class="na-sum"><p>builder-4, builder-7 and planner can’t use these keys afterwards, either way.</p></div>
 <p class="acts"><button class="btn primary">Transfer to geo</button><button class="btn">Cancel</button></p></form>`);
+
+/* ---- Removing someone from a repository: what they leave behind that still works. */
+page("remove-person", "Remove rhea from ines/maps", `
+<header class="top"><p class="over"><span><a href="#">Access</a> in ines/maps</span></p><h1>Remove rhea</h1><p class="lede">rhea won’t be able to open ines/maps or change it.</p></header>
+<section><h2>What rhea set up here keeps working</h2><p class="cap">Look at these first if you don’t want it to.</p><div class="sheet rows">
+<article class="kl"><div><p class="k-name"><a href="key.html">TIDEWATER_KEY</a></p><p class="plain">rhea saved this key. It may be to rhea’s own account at api.tidewater.example.</p><p class="meta kl-w">${face("ines/builder-4")}</p></div><p><a class="btn" href="key.html">Open</a></p></article>
+<article class="kl"><div><p class="k-name"><a href="key.html">CLOUDFLARE_API_TOKEN</a></p><p class="plain">rhea let planner use this key. You saved it.</p><p class="meta kl-w">${face("ines/planner")}</p></div><p><a class="btn" href="key.html">Open</a></p></article>
+</div></section>
+<section><p class="acts"><button class="btn primary">Remove rhea</button><button class="btn">Cancel</button></p></section>`);
