@@ -368,3 +368,35 @@ The take-away run is set up on try but waiting for the deploy:
 - `CLOUDFLARE_API_TOKEN`, Cloudflare token id 1d513f78…, to delete afterward.
 
 agent-programs: the earlier 403 on the git-test push was the grant without a role on the repo. githost is working as designed there, though the message could name the missing role.
+
+## 2026-12-16 05:47–05:56 UTC: record of use and take-away on try, gh, and a big push
+
+`keys-door-tester/uses-agent` ran on try for 9 minutes and spent $0.65. It had two keys, now deleted:
+- `CLOUDFLARE_API_TOKEN`: Cloudflare token 1d513f78…, read-only, deleted.
+- `GH_TOKEN`: githost.ai and api.githost.ai, Bearer and Basic. It's the token of agent-programs' read-only `githost/keys-door-gh-test`, which can also write to `githost/keys-door-push-scratch`.
+
+**Who used it** (API `GET …/keys/{name}/uses` and the key's page):
+- One row per agent, host and method each hour, with sent and refused counts, the last time, and why.
+- The page shows the agent's name, the host, the method and the count. Pictures: pages-pictures/key-uses-record.png and key-uses-refused.png.
+
+**Taking it away** (the page's "Take away…" at 05:51:51.0):
+- The agent's last success was 05:51:43 and its next call, at 05:51:58, was refused.
+- The refusal: 403, header `X-Githost-Refused: key`, and the JSON `{"message","error","errors":[{code,message}]}` all saying "githost: this key was removed, or this agent may not use it any more".
+- The record shows refused 3 with that reason.
+- The agent's judgment: clear for a person and good for a program. It would like the message to say which of the two causes happened and to name the key, and a hint not to retry.
+- Page fault, for keys-web: the "Who used it" summary says "an agent asked for something the key isn't for" when the row's reason is the use being taken away. After a take-away, "No agent may use it yet" should drop "yet".
+
+**gh** (2.107.0 is in the image):
+- `gh api repos/githost/program` worked only because the repo is public.
+- `gh repo view` got a 401 from githost.ai/api/graphql. The real token gets 200 there directly, and the record shows no use from gh at all.
+- Cause: gh sends `GH_TOKEN` only to github.com. For any other host it reads `GH_ENTERPRISE_TOKEN`, so gh sent no Authorization at all.
+- So for gh against githost.ai, a key is named `GH_ENTERPRISE_TOKEN`, not `GH_TOKEN`. That's for githost's docs and the key form's hint. The door wasn't at fault.
+
+**git through the door:**
+- A mirror clone of githost (321 MiB, 2,399 refs) took 50 s.
+- Pushes of up to 87 MB worked: 83–87 MB in 10–14 s, so main went across in three pieces. Pushes of 254 MB and more got 413.
+- The 413 is githost.ai's own Cloudflare front, not the door. From this machine, without the door, a 120 MB POST to `githost.ai/…/git-receive-pack` gets 413 and a 90 MB one reaches githost (401). That's Cloudflare's request body limit for the zone's plan (100 MB on Free/Pro).
+- **So no git push over about 100 MB can reach githost.ai from anywhere.** That includes a first push of any repository with a pack that size, such as a fresh mirror of githost itself. Sent to keys-lead and sh-cfdeploy.
+- git's last line after a 413 is "Everything up-to-date", which is false.
+
+**Cleaned up:** the keys, the repo, the agent (retired) and the tester's tokens on try (0 active); the Cloudflare token. agent-programs is asked to delete `githost/keys-door-push-scratch` and `githost/keys-door-gh-test`.
