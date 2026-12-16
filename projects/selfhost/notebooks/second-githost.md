@@ -100,9 +100,10 @@ which only sh-cfdeploy's session can open. The Claude token there is a made-up o
 
 **Seen:** MCP tools, the budget read and counted, work pushed (`b49f97328`), a stop in 9 s, a resume.
 **Left, in order:**
-1. the container alive past five minutes (a task of 7½ minutes; `ALIVE.md` in the repository shows its uptime)
-2. the budget stopping a session: the stand-in takes `SPEND <n>`, n output tokens an answer, at the start of a line. A
-   message reaches a running agent quoted (`  > `), which it doesn't match until runner-reliable's change
+1. done: a task of 7½ minutes ran without a break and pushed (`ALIVE.md`, 45 lines, 01:46:09 to 01:53:29)
+2. done: **the budget stops a session.** With $1.80 of $5 left the agent was told to save its work. At the next step it
+   read "This agent's budget is spent, so nothing more was sent to the model", and a later message spent nothing.
+   It ended at $5.60, because a step's cost is known only once it's over: each was made to cost $0.80 here
 3. redeploy with `VARS='{"AGENT_MAX_MINUTES":"30","CLAUDE_API":"https://api.anthropic.com"}'`, read both back from the
    live `run-engine`, and tell rev-authority what it says
 4. tell runner-reliable, who deletes `githost-probe-claude`
@@ -114,6 +115,21 @@ same.
 **To take the token off:** `cf` or the dashboard deletes the secret `CLAUDE_TOKEN` on `run-engine`. Gone when the Worker's
 list of secret names no longer has it; a session started after that has no Claude. Revoking it at Anthropic is the
 owner's, and is the sure way if it may have been seen.
+
+**Small things seen there, for runner-hosted and runner-cloud:** a session stopped with a new start 13 s behind it still
+said `stopping` eight minutes later, beside the new one; a Bash call past 120 s goes to the background by itself and
+the session stays awake for it.
+
+## Next on try: the upgrade to 1ba0c6636 or later (not started)
+
+`tools/upgrade-keeps.ts before` has run there (01:51): an organization, tokens of five kinds, a connected app, a secret,
+and a CI job that ends with a push at about 02:17. **Run `before` again right before the deploy,** so the job spans it. Then
+`during 15` beside `try/up.ts deploy`, and `after`. Both images were in the registry for 1ba0c6636; later mains need
+new ones (git-writes-1, aee6e697c). To see there: how long anything is refused; whether the job's push is, while an old
+engine container runs (a71c22283); mods on issues, for hooks-lead and hooks-build (63a08cb97); for plat-md and
+runner-cloud, `workflow.ts` again, for when the first job starts with the bigger runner image (before: queued 6 s,
+in progress by 20 s, as polled), and a job with `uname -r; sysctl kernel.apparmor_restrict_unprivileged_userns; nproc;
+free -m; df -h /; rustup --version`.
 
 ## Certificates
 
