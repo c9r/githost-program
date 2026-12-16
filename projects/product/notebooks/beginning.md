@@ -170,3 +170,13 @@ So when she puts something right:
 - The same messages with the budget told.
 - **The same spark with somebody answering.** What helps a model have the conversation first? Does it draw out what the runs without one missed?
 - Real first messages. Ours are guesses about people.
+
+## Talk it through first, drawn and read (product-head, 2026-12-15)
+
+design-head's `projects/design/picture/pages/talk.html` (on `project/design`) draws the way in from githost. Nothing is built, and it waits behind what's first.
+
+- One box with two buttons: "Talk it through first", and "Start now" for somebody who has already worked it out. No picker and no principles field.
+- The first gives a brief to copy into any chat (`brief()` in [spark-trial/help.ts](spark-trial/help.ts)), and a place on the same saved page to bring the charter back.
+- "Open in the Claude app" shows only on a computer until somebody has tried the link on a phone.
+- I asked for a box that takes a trouble as well as a thing to make. "What do you want made?" makes somebody invent the answer first.
+- **Not tested:** whether starting from what's bothering them draws out more. Invented people can't tell us, because we wrote what opens them up (back-decided). The brief itself hasn't been tried in a real chat either.
