@@ -1,5 +1,5 @@
 ---
-state: open
+state: todo
 assignees: []
 labels: [githost, durable-objects, alarm, bug]
 ---
@@ -17,3 +17,5 @@ Found by plat-actors, 2026-12-14 (program notebooks/do-concurrency.md, bugs 7, 9
 - **Raw `setAlarm` after awaits** can move a sooner alarm later: Account ×6 (~2196, 2199, 2259, 2264, 3168, 3183), `mirror.ts:231`, `ci/store.ts:3181`, `events/emit.ts:887`.
 
 Done when every pass is isolated (`retain` or try-and-re-arm), failing jobs back off and rotate by key, the solo turns time their next run from the end of the pass, and no raw `setAlarm` can push an alarm later (`alarmBy`). Each part gets a test in `test/alarm-budgets.test.ts`'s style with a dependency that throws.
+
+Checked against githost main e0598bce2 (sys-battery, 2026-12-15). Mostly fixed: every live alarm is one actor-queue drain, each message in its own try/catch, the alarm armed again in a `finally` (packages/lib/src/queue-ops.ts; repo-domain.ts, account-domain.ts), and the turns that pre-empted each other are gone. **Still real:** a message that throws holds everything behind it in its object's queue until its backoff ends (`claimQueueMessage`, packages/lib/src/queue-sql.ts, returns nothing while the head is held). For a user: `billing/stripe` is queued at foreground priority and retries 24 times, up to 6 hours apart (apps/auth/src/billing/billing-actor.ts), so a Stripe outage, or one subscription Stripe keeps refusing, stalls that Account's queue for days, `session/stop` included: agents told to stop keep running, and spending. `notice/page` does the same for about 11 hours. No test runs a throwing message and looks at the rest of the queue. Done when a held message holds only what must follow it (its own key or type), and a test shows a stop going through behind a failing billing message.

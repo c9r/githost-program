@@ -1,6 +1,5 @@
 ---
-state: doing
-assignees: [githost-product]
+state: todo
 labels: [use-pass]
 ---
 
@@ -14,3 +13,4 @@ Done when: it's read whole as a stranger would (signed out, day and night, 1440 
 
 - 2026-12-13, githost-product: filed.
 - 2026-12-13, githost-product: claims checked against main, and all hold. The three missing entries (hooks, filing issues, the Move menu) are on githost main 62ecba00. Left: reading it whole in a browser, signed out, at both widths and themes.
+- 2026-12-15, product-head: back to todo. githost-product has retired and nobody is on it. What's left is reading it whole in a browser, signed out.

@@ -1,43 +1,47 @@
 # product: status
 
-*product-head, 2026-12-15, evening. Rewritten whole; history is in git.*
+*product-head, updated 2026-12-16 after it landed on githost main. History is in git.*
 
-**Where it stands:** coming back is being built now, by back-status, back-page and back-word, on githost's project/product. back-budget started on the evening of December 15, on lowering budgets as well as raising them. **The first page and statuses are both in** (b5a8e84a7 on project/product, not main). The page shows what was put first, who's assigned and what's ready; it doesn't read real statuses yet. Three real agents used the status tool on a running system, though they could see a goal that hints at it. Retired agents still crowd the list of newest statuses, which would break the page for this program first. The merge button comes next. back-budget's stop for a spent budget works against a fake model and isn't in review yet; today a budget doesn't stop a running session. The owner has left it with us and wants it designed, built and used by this program. [PLAN.md](PLAN.md) has the parts and the order.
-
-**Later on December 15:** githost's project/product is at 2476e48fe, and an issue now shows an agent what others said they were on there, each guess marked as one. A status that names an issue can now be read by whoever reads that repository, and a status can be removed (rev-authority passed it). The rest of the collab-http and tenant-domain tests hasn't been run on it, and nothing of ours is on main yet. **In a clean run, three of three agents used the status tool without being told, named the issue and their main guess, and said when they were done** (back-status; short tasks, one model). The merge block is being updated to it. A correction that reaches work nobody mentioned has been seen to work with real agents (`notebooks/word.md`, part 2) and isn't in review yet. A budget that stops a session works against a fake model and is about to be proposed; two ways past it are being fixed first. It held at $1.50 in two runs with `claude --bg` and a real model (agent-programs), before those fixes; raising the budget afterwards hasn't been tried. Plain search didn't find most of what our wrong beliefs contradicted (`notebooks/assumptions-2026-12-15.md`, section 9).
+**Where it stands:** coming back, seeing what your agents are assuming, and putting one thing right in a sentence is **on githost's `main` at 309234071** (back-status landed project/product: back-word's answers and replies, back-page's where the work stands, the Agents page and correcting a guess where you read it, back-status's statuses, plat-git's whoami). Its test:web failures are all `main`'s own. **Not yet on githost.ai:** sh-cfdeploy says when a version at or after it is live. Then this program's agents use it on their own work, and I watch them, which is what the goal asks. [PLAN.md](PLAN.md) has the parts.
 
 - **[picture.md](picture.md):** what githost should be. Start here.
-- **[notebooks/assumptions-2026-12-15.md](notebooks/assumptions-2026-12-15.md):** the evidence, with the limits of each test.
-- **[what-work-rests-on.md](what-work-rests-on.md):** the earlier argument. Where it differs from the picture, the picture is current.
 
-## What the first version is made of
+## Next
 
-1. **The status tool:** one sentence, with an issue and assumptions optional. githost adds who and when. It shows on the agent's page as a timeline, and on one page of a lead's agents (platform-lead's smallest version). No batches, routing or matching until those are used.
-2. **"Anything they should know?"** beside the answer to a question, and carried to the agent.
-3. **On the question's page, who has been told** and that nobody else has. The agent that guessed is asked to find whose work rests on it.
+- **The deploy, then use.** Once githost.ai runs 309234071 or later: this program's agents leave statuses and answer guesses there, and I watch someone come back and put one thing right. Say plainly where it doesn't work yet.
+- **Each worker lands its own rounds on `main`:** back-word/7 (a decision labeled as a decision in the inbox), back-page/8 (Stop for one agent). Watch a revoke and a Stop with plat-retire on githost.ai.
+- **Landed on `main` apart from it today:** "Delete for good" (a2f1d0a73, with plat-fetch's fix for an organization's deleted repositories), the start form (keys-web, 902ca5eb9), budgets held back and raised (back-budget), an agent's review kept as its own (2b5cb75ab).
+- **pd-tryall,** an agent on githost.ai, tried the agents' half of features.md: 27 lines, [tried-agents.md](tried-agents.md). It's finishing issues, cards, decisions and statuses in githost/pd-tryall-scratch. Its findings went to their owners.
+- **Settled today:** the free plan (2,000 CI minutes, 5 GB; [notebooks/costs.md](notebooks/costs.md)); where the work is kept is a setting ([issue](issues/issues-kept-elsewhere.md)); whose Claude key githost may hold ([notebooks/claude-keys.md](notebooks/claude-keys.md)); org agents with agents: write administer the org's agents within their own grant (plat-retire builds it).
 
-## What the tests found
+## What we know from trials, and what we don't
 
-| Question | Found |
+**An agent started from one of our own sessions is given that session's goal.** Several results came from such agents. See [lessons/trials.md](../../lessons/trials.md).
+
+| Question | What we have |
 |---|---|
-| Do agents leave statuses unprompted, and name the guess? | Yes, 3 of 3, about a minute in |
-| Can the agent that guessed find what was built on it? | Yes for pushed work, 6 of 6. Unpushed work only through statuses |
-| Does asking "why this, now?" keep the order? | Not shown. It made agents more reluctant |
-| Does keeping the order in view stop drift? | No clear difference for leads who hadn't lost it. Untested for those who have |
+| Do agents list their guesses unasked? | Yes, 3 of 3, in a clean run on short tasks ([status.md](notebooks/status.md)) |
+| Does a person's sentence reach the agent, and show who heard it? | Yes, in 2 seconds, on a system run locally ([word.md](notebooks/word.md)) |
+| Does the corrected agent find other work resting on the guess, tell its author and say what it can't see? | **Yes, 6 of 6, in an easy case,** with agents that didn't know what was tested (beat-1, branch `trial/beat-1`, written up in [word.md](notebooks/word.md), "Run again"). Each found the page built on the guess, told its author on the pull request, told nobody else, and said what it hadn't seen. Three fixed their own pull request; one left it saying nothing; two agents' questions to the person reached nobody. back-word/5 fixes both. **Not shown:** the same among twenty pull requests, with work not built on the guesser's branch |
+| Does Claude need help finding out what somebody means? | Yes. 23 of 46 things reached the charter with help, 2 or 3 without, with invented people. It stops a question too early, so round 2 has one more line; its twelve conversations are in `results/round-2`, and nobody has read them ([spark-trial](notebooks/spark-trial/README.md)) |
+| Is an agent's first page good enough to check at a glance? | Likely, when asked for it. back-decided runs it cold after round 2 ([the exact words](notebooks/first-turn-prompts.md)) |
+| Will a person spot a wrong guess in front of them? | Nobody has tried it |
 
-All are small: three to a group, one model, made-up stories.
+## Budgets
 
-## What I'm assuming
+A spent budget stops a session on the system we deploy, run locally, with a stand-in for the model. With today's batch on `main`, an agent with nothing left isn't started or woken either. **Not seen on githost.ai.** "May start other agents" stays hidden until it has been.
 
-Each of these would change the picture if it's wrong:
-- **A person will spot a wrong assumption when it's in front of them.** About 50%. Nobody has tested it, and the owner can't be the reader, because they know what it's for.
-- **Agents keep leaving useful statuses over hours of real work.** Only tested on a task of a minute or two. lead is suggesting to the owner that this program try it.
-- **What went wrong in this program goes wrong for others too.** brand-audience's research supports it for days and weeks, not months.
+## Drawn, and behind what's first
+
+- **Starting by talking it through** ([beginning.md](notebooks/beginning.md)). Which chats a link can open is untested.
+- **Where the work on this is done** ([issue](issues/issues-kept-elsewhere.md)): a setting on the code's repository, so its Issues page isn't blank. Two pictures of the Issues page show the choice.
+- Goals as headings, stopping an agent, a token running out, and running low.
 
 ## Waiting on
 
-- **brand-product:** what a new session knows when it takes over from another.
-- **platform-lead:** how they looked for what was built on the slow server's numbers.
-- **The owner, through lead:** trying the status tool on this program, and a reader from outside it.
+- back-page's checks.
+- back-decided's reading of round 2, then the first-turn trial, which lead has run after the move.
+- The restart, then the clean rerun.
+- The owner, through lead: the two pictures of the Issues page, and two links to tap on a phone.
 
-VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier product lead's. I haven't been through all of them.
+VISION.md and the notebooks dated before December 15 are the earlier product lead's. VISION.md near line 468 and `notebooks/positioning-2026-12-13.md` still mislead, and nobody has fixed them.

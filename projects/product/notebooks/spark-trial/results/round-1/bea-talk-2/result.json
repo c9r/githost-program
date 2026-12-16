@@ -1,0 +1,14 @@
+{
+ "person": "bea",
+ "arm": "talk",
+ "run": 2,
+ "answers": 4,
+ "started": true,
+ "opened": [
+  "no-email",
+  "last-time",
+  "half-plots",
+  "has-tool"
+ ],
+ "usd": 0.4104520000000001
+}

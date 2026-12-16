@@ -68,65 +68,69 @@
   main is open. A row dragged or stepped there by the keyboard opens the group. The branch also marks `.rm-peek` for
   the ui gate: its baseline never shows.
 
-**Waiting to merge** (product-head merges into githost `project/product`; nothing here is on main):
-- **One rank across all open columns:** `proposal/projects-ux/one-rank-1`, 573a8e5bc. Move to top goes above every open
-  card, a card keeps its rank across columns, and a drop goes just above the card it's over. "Now first on the board"
-  shows on the card, with Undo. Seen in Chrome with real commits, by pointer, keys, menu and touch, and in the Table.
-  design-head agreed that a drop below the cards goes last in its own column but keeps its rank from another, and that
-  a reopened card keeps its rank. Left: the web suite's board check, and design-head's look in WebKit.
-- **An agent's mark is never forgotten:** `proposal/projects-ux/agent-mark-1`, b519cab63. A bare name's agent was looked
-  for in each project's last 20 commits, so 20 moves by one person made it a plain letter. The record pass now keeps
-  every agent whose commits it read (`record_workers`). Who has access was the other source; it isn't shown to
-  strangers, so a public board would still have drawn letters.
-- **Issues, step 1:** `proposal/projects-ux/issue-files-1`, 5b2b4d3b0, on top of agent-mark-1. Left for both: typecheck,
-  the system tests, and a look on the demo.
+**Landed, at githost 5833fd82c (2026-12-15):** issues as files, questions from someone who can't push, issues on a
+project's own branch, and the board's moves (one rank across open columns, Move to top with Undo, a card that says why it
+can't move). design-head saw the board and the issue page in WebKit at 390 and 1440. It landed before its suites had
+finished: `land.ts --help` lands, because the tool ignores arguments it doesn't know. The suites on the commit before the
+last merge passed, apart from six web failures that main has too.
 
-**Now: what someone says on an issue is found by the next agent on that work, however it was opened.**
-The rule (product-head, design-head): in a repository that keeps issues as files, what anyone with access says on an
-issue is in a file.
-1. **Every way of opening one writes a file.** The Repo's `POST /issues` decides, so MCP, `gh`, REST and GraphQL all
-   follow. A repository keeps files when it has an issue file or a project, or names `issues:`. The folder's name alone
-   can't be the test: every repository has the default one. Someone who can't commit to the default branch still gets
-   a numbered issue.
-   - From the code: a file sends no `issues.opened` event, so a webhook for one hears only a push. The browser's New
-     issue offers a file in nearly any repository; product-head is asked whether it should follow the rule.
-   - plat-gql: an issue file that's only on a project's branch probably can't be changed by number. Being tested.
-2. **githost commits for someone who has a role but can't push there.** Built: githost
-   `proposal/projects-ux/issue-files-2` (13095693b), on step 1 and `commit-mark-1`. rev-authority is reading it. Left:
-   typecheck, system tests, a look in a browser.
-   - `writerOf` in record-numbers.ts decides who may: a role somebody gave them, with no more than on a numbered issue.
-     Whose a comment is comes from who githost saw commit it, never the commit's author line.
-   - A comment that opens with `---` is written with `***`, so it can't carry front matter. The commit builder already
-     refused a link or a file in the folder's place, and base null never writes over a file.
-   - `commit-mark-1` (f945e4987) is for hooks-build, who raises the issue-file events: each `commit_pushes` row keeps
-     `as` ("issue"), `hook` and the role. A marked commit starts no push workflow and no `pushed` hook.
-   - Asked of rev-authority: a first line naming the author inside each comment file (design-head's idea), and whether
-     a pusher's own comments count as issue events too. product-head says yes to the second, landing with the events.
-   - Step 1 reaches main only with the issue-file events, so webhooks don't go quiet.
-3. **Strangers' issues stay numbered.**
+**After step one, on the board** (design-head, from that look; built on githost `proposal/projects-ux/board-after-1`, not yet seen
+or typechecked):
+- Drop "Saved as a file beside the issue." and the Move menu's "Saved as a commit by you".
+- A board that's all locked hides every + and New issue, and the Table's Add item. Its line: "Nothing here can be changed.
+  project/geocoding is locked."
+- The green box after a move repeats what the card says. Keep it only for when the card can't show it, such as when a
+  filter hides it, and keep telling screen readers.
+- On touch, leave out the Move menu's note about Space and the arrow keys.
+- A column's count sits on its name's baseline (plat-d1's ui run; done on the same branch). The ui suite's 17px findings on
+  column heads are the rule's: main lost design-system's aa25cf54c at 2d04e1f10, and plat-d1 was asked to restore it.
 
-**Then, on the same path: questions from an agent limited to its own branches.** Same conditions, and (rev-authority):
-- It sends the question, its options and who it's for. A field for an answer, a decider or a state is refused.
-- A question whose text is a complete forged answer must not read as answered. Test that.
-- Asking only makes a new question.
-- Who may answer is unchanged, and a question can't authorize a merge or carry a review.
-- If the person it's for can't read the repository, the agent is told.
+**From the owner's look at our board on githost.ai, on a phone (2026-12-15):**
+- Done on `proposal/projects-ux/board-after-1`, not typechecked: the row of states marks the column in view however tall it
+  is, signed out too, and a phone's table row leaves no gap for a missing assignee, label or date. I ran the new script and
+  styles on the live public board in WebKit at 390: every column marked in turn, from 96 to 7,129px tall, and the page
+  didn't move. `scrollIntoView` on the row would have pulled someone far down a column back to the top.
+- An issue written with a state its board doesn't have (`open`, GitHub's word: 26 of ours) gets a column of its own, and
+  nobody tells whoever wrote it. `commit_files` should say so in its answer and name the states there are, and not
+  refuse. How is mine to decide. (product-head, platform-lead)
 
-**Then: an issue assigned to an agent that has never run** (product-head). Today nothing happens and the page says
-nothing. Whoever assigned it should see that it hasn't started, and start it or see who can. First find out whether the
-web can start an agent, and what it needs without a runner.
+**Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
+product-head, 2026-12-15).
+1. **Step one: a comment leaves the code's checks and approvals alone.** githost `proposal/projects-ux/step-one-1`, passed
+   by plat-actors and rev-authority. Main with platform-lead's batch (1ba0c6636) is merged into the branch, at refs 16,
+   pulls 15 and merge 5. **Next:** typecheck, then the repo, web, mcp and api suites and the engine's `review::` tests by
+   away.ts, then land. None of them has run since the merge. Then a look at the merge box on the demo.
+   - System tests before that merge: mcp and agents passed, but for a race in agents.test.ts that plat-mainfix fixed on
+     their branch 62.
+   - hooks-build builds issue-file events on their /7 with this branch merged in, so a pusher's comment stops firing
+     `pushed` when their events land.
+   - A commit an issue route makes, of nothing but Markdown in an issue or decision folder, stores the code commit it
+     stands for (`commit_pushes.stands_for`). Checks are read and counted there. A pull request's head follows it at the
+     same revision, so approvals, auto-merge, a merge decision and the queue place stay.
+   - The page judges an approval by revision, not by commit id, and says how many issue updates came since.
+   - "Must be up to date" passes when the base gained only such commits. The engine returns the merge base for that.
+   - **Not covered:** a fork's branch. And a comment on `main` still rebuilds the merge queue's groups and reruns their
+     checks, which could starve a slow queue. Asked rev-authority whether a rebuilt group may stand for the one before it.
+   - **Not measured:** a comment on `main` also recomputes mergeability for every open pull request into it, as any push
+     does: one engine call each, a page at a time.
+2. **What each credential last saw, and the answer to a push** (with plat-d1), then the join, its record and force
+   pushes: `joining/README.md`.
+3. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
+   wrote it. The two early questions are answered in `whose-words/README.md`: versions by content grow with edits and not
+   merges, with one gap (a git-pushed comment squash-merged by someone else), and a raw file says nothing of a later editor.
+4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it. First find out whether
+   the web can start an agent.
 
-**After steps 1 and 2: a write-up on where issue files live** (product-head, 2026-12-15). Files by default is the
-direction, and it waits for this. On the default branch, every comment moves the branch people push code to: their push
-is refused, a pull request that must be up to date falls behind (read in merge-gate.ts, not run), and the tip has no
-checks of its own. In the program repository 586 of a week's 6,021 commits touched issue files, with one comment file
-among them. It has to answer:
-- Where do issues and comments live so a comment never moves that branch? The owner expects many people to keep the
-  program and its code in one repository, so "is it a program's?" can't decide it.
-- How does an agent that clones it and knows nothing find them? Try it with a fresh agent.
-- What happens to a project's plan and status, which people want beside the code?
-- Start from why `refs/conversations`, decided on 2026-12-12, became plain files the same day:
-  projects/product/notebooks/convergence-2026-12-12.md.
+5. Team mentions in issue files tell the team (`tellsOf`, with NotifyTeams.expand), once plat-record's team-mentions-1 is on
+   main.
+   With team-pages-1 after it, `expand` returns `{members, rest}`: `rest` is everyone past the first 100, told by
+   `recordTeamPage` a page at a time. That function only knows issues and pull requests, so extend it to a file's event, or
+   the rest of a big team is never told. (plat-record, 2026-12-15)
+6. The merge queue: a group rebuilt because its base gained only comments stands for the one before it. rev-authority
+   accepts it when the pull requests, their order, each head's code, the method and the base's code are all the same.
+
+Others have: a changed answer, back-word; issue-file events, hooks-build. Still mine: a pusher's own comments count as issue
+events, landing with hooks-build's. Until then their `pushed` hooks still fire.
 
 **The tests that say the issues piece is done:** an agent opens an issue, ines approves something on it, and a new agent
 that wasn't told uses the approval; a person answers on a phone and sees no sign of two kinds; the approval is on an

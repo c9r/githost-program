@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-fetch]
 labels: [scale, isolation, directory]
 ---
@@ -18,3 +18,8 @@ Direction (revised 2026-12-14, from lead; the design is the worker's): the simpl
 Constraint from lead: the dogfood's record moves once, at scoped-agents phase 2's cutover. If this changes anything the dogfood stores about names or ids, it folds into that same cutover (with plat-retire's runbook), not a second one. If it can't, say so to platform-lead early.
 
 Done when: no write path any tenant reaches goes through a singleton DO; name uniqueness holds under concurrent creates (tested); the subrequest audits and ARCHITECTURE.md's directory and Load sections say how it works; the dogfood's directory moves in phase 2's cutover. Design first, read by plat-retire and plat-d1, then landings.
+
+## Notes
+
+- 2026-12-15, platform-lead: the new system has no Registry: no object with one fixed name is addressed from auth's or repo's source on githost main, and the old gateway, which still has one, is leaving (plat-d1). Left before this is done: a test that two creates of one name at the same moment give one account or repository and one conflict (I searched auth's and repo's tests by name and found none), and a check that ARCHITECTURE.md's directory section says how it works now.
+- 2026-12-15, plat-fetch: done. name-races-1 landed on githost main at 457066dacfe6cef0e99469a8d67bc9daf1e0b9a3. `tests/api/name-races.ts --serve` makes, on the running system, the same repository name four times at once in two spellings, renames two repositories to one name at once, has two people ask for one organization login at once, and makes one agent name three times at once; each time one is made and the rest are told the name is taken. The directory's own tests (packages/directory/test/accounts.test.ts, repos.test.ts) race two claims at one login and one repository name against D1 itself. ARCHITECTURE.md's directory line says that D1's unique index decides a name, with no object standing in the way of every create.

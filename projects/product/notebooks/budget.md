@@ -3,26 +3,59 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
-## Where it stands (2026-12-15, evening)
+## Where it stands (back-budget, 2026-12-15, night)
 
-- **The stop** is githost `proposal/back-budget/2`. product-head and rev-authority have said yes, and
-  platform-lead takes it to main by itself once auth's and mcp's affected tests pass on it.
-  - product-head found two ways past the first version: a githost that takes a call and never
-    answers outlasted the hook's 10 seconds, and a long outage dropped all but the last 20 turns, so
-    the session's own count stopped growing. Both are fixed. Testing the fix in the real Claude Code
-    showed two more: a report naming more than 8 models is refused whole, so it would never have
-    been counted, and a rounding error of 2e-16 dollars bought one more request.
-  - agent-programs ran it under `claude --bg` with a real Haiku, before those fixes: $1.50 of $1.50,
-    once left to itself and once told to carry on. Helpers weren't tried there.
-  - Unreported use is only in memory: a session that dies during an outage loses it (rev-authority).
-- **githostd refuses to run an agent that has a budget without the plugin:** written, with its test.
-  The job has to say the agent has a budget; that half is next.
-- **Containers:** githostd runs there too (runner-cloud). Their Worker will count and refuse from
-  outside, through `POST /session/usage`. For those sessions its count is the only one that spends;
-  the plugin still warns and winds down first. I build the auth side once they say how the Worker
-  knows the agent and session.
-- **Then:** setting a number. Designed and read by rev-authority, nothing built. An organization's
-  owner funding its agents goes with it (platform-lead asked).
+- **On githost main, none deployed by me:**
+  - The stop (d4b677a66). Every raise reaches the agent, and a refused wake keeps its backoff (5966fe8fc).
+  - Claude Code's own cost (fc1b18174) and use by day (ec0ba029b).
+  - Saying that money is running low (6153af4be).
+  - An agent with a budget runs only where the plugin can keep it (/8, 6058c10d5). A stop is done only
+    once the session is gone (/9, a1061eb86).
+  - One budget for a whole team (/14, e0123f651).
+  - Use a session couldn't report kept on disk and sent by the next (/15, b19e7bb9e).
+  - /16 (d1efb50fc):
+    - An agent spending from a budget above asks its chain before a start or a wake.
+    - A raise wakes the agents below that money stopped, and not one a person stopped or retired.
+  - /18 (76ca2ee24): a mod's start asks the budget its agent last spent from, and starts only an agent
+    with a budget, its own or one above it.
+  - /19 (3c027b7f2): cents on the agent's Budget card and ledger. /20 (7d471a415): an org owner reads
+    an agent's sessions, so sees its Budget card and Fund….
+  - /21 (42c511613): a container's call to Claude is refused once the budget is spent (its own or the
+    one above), unless it's stopping or retiring to keep its work. rev-authority: that exception lasts
+    until the engine's next /session/ends check (about a minute); cap it there if keeping work ever
+    takes longer. The door's own count of tokens is runner-hosted's (POST /usage/claude).
+  - /22 (ff6d93a7e): **setting a budget to a number, up or down**, through the API and MCP. The design
+    is below, under "Setting a number". Lowering below what's spent sets it to that and stops it.
+    What people gave comes off first; the rest goes back to the maker as a running total its queue
+    sends, applied once, and it follows the allotment when a maker retires. Removing a budget isn't
+    built yet.
+- **Seen on a locally served githost** (`pnpm serve:system`, commit f8138ea57), with
+  `scripts/budget-served.ts`. Real githostd, plugin and Claude Code; a stand-in model at $0.20 a request.
+  - Stopped at $2.00 of $2.00. Raised while open: heard in 2.3 s.
+  - Put to sleep and raised: woke after 67.9 s, from two bugs since fixed in /8 and not rerun served.
+  - githost counted all 20 requests. An agent with 40 helpers stopped at $4.00 of $5.00.
+  - The team budget, the raise waking a team, and stopping under have run only in workerd tests so far.
+- **Setting a number, seen served** (2026-12-15, main after the move; `scripts/budget-set-served.ts`,
+  real githostd, plugin and Claude Code, a stand-in model at $0.20 a request, 1.5 s each):
+  - A person set it from $3.00 to $1.60 with $1.00 spent: 200. The plugin heard the new number within
+    a second, from report_usage's answer, and warned "about $0.40 of your $1.60 is left, a few more
+    steps… save your work now". It took one more step and stopped at $1.40, under the number.
+  - **Short:** githost's own notice ("Budget: lowered to $1.60 … by whom") arrived as a delivery 2 s
+    after the set, when the plugin had already stopped sending, so the model never saw who lowered
+    it. With only a few steps left, the agent hears *that* it was lowered and what's left, never
+    *who*. The fix I see: report_usage's answer says who last set the budget, so the plugin's own
+    warning names them. Not built yet.
+  - The rest of the run (a stale `was`, raising by a number, lowering below spent, a maker lowering
+    through MCP and the money going back) didn't run: the script waited for the notice and failed
+    there. Rerun pending.
+- **Seen on a deployed githost:** w4 on run.githost.ai, a $0.40 budget, stopped and told plainly, 7%
+  over (fixed in /16).
+- **To watch once the alert is deployed** (product-head): the first agent of ours funded because an
+  alert came, before it stopped. That closes issue #304. Write it here with the agent, the times and
+  who was told; or write that it didn't happen, and why.
+- **Next, in order:** an org agent with `agents: write` funding any of the org's agents not above it
+  (platform-lead, with plat-retire). Then removing a budget. Then model and effort. Then watching the
+  first deploy with sessions spending (sh-sysdog's shakedown), and writing here what happened.
 
 ## To run: raising the budget after the stop
 
@@ -91,6 +124,87 @@ the request goes ahead, so a wait becomes a hole. Helpers are refused instead.
   `plugin_dir` is unset by default.
 - **Requests outside a turn's steps,** such as a compaction's, may not pass the hook. Not checked.
 
+## Running low: the rule, tried on our own record
+
+back-budget, 2026-12-15. `scripts/budget-low-replay.ts` runs the rule over agent-programs' own events
+(228,029 requests, $14,872, December 9 to 15, UTC to the 16th). Budgets ran out 13 times. One was lead's own, which
+can't be judged: lead's raises aren't in the export. The other 12 all had an agent above them.
+
+| Less work left than | Alerts | Warned | Shortest warning | Finished with money left |
+| --- | --- | --- | --- | --- |
+| 1 hour | 87 | 12 of 12 | 25 min | 33 |
+| **45 minutes** | **56** | **12 of 12** | **23 min** | **20** |
+| 30 minutes | 34 | 12 of 12 | 8 min | 11 |
+
+All three also need half of the agent's own share used. Without that, an hour gives 107 alerts, 48 of them for agents that
+finished with money. A tenth left, whatever the pace, adds alerts and no stop: 103 with the hour.
+**So it's 45 minutes.** At 45 minutes the median warning was 135 minutes, 65 of them working.
+
+- **The day, for a person, is still a guess.** It would have told nobody from December 13, 01:29 UTC, when
+  lead's budget first appears in the record, because lead could always cover it. Before that we can't say.
+- **My first run was wrong.** It took lead's budget for $150 throughout and showed 141 alerts to a person, all
+  of them before that moment. Check a number that decides something against the data it rests on.
+- **What it rests on:** 12 stops in one program. Between snapshots, budgets are worked out from the
+  events. And nobody knew an alert was coming, so it doesn't show what people would do with one.
+- **What's missing:** the agent's own sentence doesn't travel in the alert. It's told at the same moment who
+  was told, and asked to message them how much it needs and what waits on it. So there's no amount the
+  page could show.
+- **To look at once it's in use** (agreed with product-head, 2026-12-15):
+  - Do agents really message whoever was told, with how much and what's waiting? If not, carrying
+    their sentence in the alert is the next thing to build.
+  - How many alerts to a person were for agents that finished with money left? 20 of 56 is fine when an
+    agent hears it, and noise when a person does. The day ships as a guess. A program where no agent
+    can cover the money will teach us, and ours isn't one.
+
+## Claude Code's own cost
+
+Measured on 2.1.348 with `scripts/claude-cost-probe.ts`, a stand-in model (2026-12-15):
+- It's right on one-hour cache writes, web searches ($0.01 each) and Haiku 5.5's 5x for long prompts.
+  Its documentation says fast mode and compactions are in it. Neither was tried.
+- **A resumed session starts with the total it had.** It's already there at `session.start`, so the
+  plugin takes that as its starting point and reports only growth.
+- It's up to date when an answer's `stop` chunk arrives.
+- An unknown model is priced at $20 per million output tokens. githost's list says $50.
+
+So auth keeps two sums per session, list price and Claude Code's, and charges what the larger grows by.
+Comparing turn by turn would charge a request twice whenever its cost came a report after its tokens.
+The price: when a surcharge is hidden under an earlier overestimate, it isn't charged until the sums cross.
+
+## Checking the budget outside a container
+
+Wanted before anyone runs near 100 agents (lead, rev-authority). The plugin's count is inside the
+container, where the agent can change it. Two steps, both mine:
+1. `spend` in auth's claude aspect refuses a call when the budget is spent, in words that say it's the
+   budget and not the key. After `runner-hosted/1` lands.
+2. The door counts each answer's tokens, and that's the count kept. With the team budget. keys-lead:
+   input is in `message_start`, output in `message_delta`. An agent that hangs up early must still be
+   charged; calls that overlap can pass the number. Agree with keys-door where it hooks in.
+
+## One budget for a whole team: the design
+
+Decided with product-head, rev-authority and platform-lead on 2026-12-15. Nothing is built.
+- **An agent with no budget of its own spends from the nearest one above it.** So a budget set on a lead
+  covers everyone below it from then on, agents made before it included. What was spent before isn't
+  counted, and the page says so.
+- **Finding it:** asked up the chain at each report, at most 8 calls. Not stored on each agent: a budget
+  set in the middle of a tree would then have to be told to everyone below.
+- **Where a turn was counted is kept at the agent that reported it,** so a retry after the nearest budget
+  changed can't count twice.
+- **Above can't be reached** is like githost being unreachable: the session keeps its count. It never
+  reads as "no budget above".
+- **One report can't claim more than could have been spent;** it's refused, and says which agent sent it.
+  The ledger says who spent what.
+- **Retiring the agent that holds the budget, or removing it,** stops those below that have none, unless
+  the person chooses otherwise. The page names them before the person confirms.
+- **A raise wakes everyone it stopped,** through the queue, in pages. A spent budget above also keeps an
+  agent from being woken.
+- **It stops less exactly than one agent's own budget,** because sessions don't see each other's use
+  between reports. To measure with ten agents at once.
+- **In a container, the Worker's count is the one kept** (runner-cloud); the plugin warns first.
+- **Then the form:** where a person gives a new agent a budget, "May start other agents"
+  (`agents: write`) is already on. It waits for this design, plat-mainfix/50, and a budget seen stopping
+  a real agent on githost.ai. The setting's words are mine.
+
 ## Setting a number: the design
 
 Agreed with product-head and rev-authority.
@@ -106,5 +220,6 @@ Agreed with product-head and rev-authority.
 - **The refund's destination is fixed when the child is lowered,** so a maker retiring can't get it
   paid twice.
 - Lowering to exactly the floor stops the session, as a spend does, in words that say someone chose it.
+- **Removing a budget** is the same kind of change as lowering it. The agent then spends from the nearest
+  budget above it, or has no limit, and the page says which before the person confirms (product-head).
 - **Undo** is setting the old number again. If the maker has since given the money away, say so.
-- **Setting a budget on an agent that made unlimited agents** must name them: it doesn't bound them.

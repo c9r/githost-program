@@ -21,3 +21,5 @@ They were written in each lead's own words at the owner's request on 2026-12-10,
 | [design.md](design.md) | design-lead | first hours, starting mid-program |
 
 The program lead's own lessons are in [lead.md](lead.md).
+
+**Testing how agents behave?** Read [trials.md](trials.md) first: an agent you start from your own session has been given your goal.

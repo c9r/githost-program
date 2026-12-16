@@ -83,6 +83,139 @@ A revoked agent can't be working, whatever it last said, so it isn't counted or 
 
 Two people new to githost expected "a row for each agent: its task, its state, and what it's waiting on". That's a different question from how the work stands, so it's the Agents page and not this one. Expected cost: 10 or 11 subrequests (read from the code, not measured), 6 today. "Everyone else" stays in name order until back-status orders `latest` by newest word.
 
+**Built on githost's `proposal/back-page/3`, not yet seen in a browser (2026-12-15).** What I decided there:
+- A site administrator lands on their own agents. Everyone on the instance is at "Everyone here". Whoever runs their own githost is its administrator, and would otherwise never see this page as it's meant.
+- A session's state shows only when every one of the owner's own agents' states is known. On some rows alone, the others read as not running (design-head). Other people's agents never carry one.
+
+## Answering beside an assumption, after that
+
+*Agreed with product-head and back-word, 2026-12-15. Not built.* Wherever an assumption is shown, the person can write one sentence there. back-word keeps it and tells the agent; the box, and what's seen afterwards, is mine.
+- **The form** posts to `assumptionPath(repo, ref)` with `said` and `back`. It works without JavaScript. A belief is `owner/agent#status.position`, counted from 1.
+- **An agent often drops a guess from its last status when it finishes** (two of three in back-status's trial). Where the work stands reads only each agent's newest status, so an unanswered guess would disappear from it. Read the repository's recent statuses (`of: all`, one call) and keep the beliefs nobody has answered. The merge block already reads earlier ones.
+- **`about` is one call for each repository,** so the Agents page can't look answers up for every row. Open with back-word.
+- **A belief from a status that names no issue** can be read only by those the agent answers to. An answer kept in a repository could show it to more people (back-status raised it; back-word's to settle).
+
+**Settled since with back-word, back-status and design-head (2026-12-15):**
+- One place to answer, used four times: the Agents page, where the work stands, the merge block and the issue's page (which is mine to build). Where the status named no issue, there's no box and, at first, no link either: an answer kept in an organization's repository wouldn't mark the guess, so it would still read as open. Once back-word lets an answer from someone the agent answers to count from any repository, that row links to back-word's page, where the person chooses where the answer is kept (product-head). Where the person may only comment, it's the comment box.
+- After sending it says "Sent to scout.", and "It isn't running now." when that's known. Never "read" or "heard": githost doesn't know either.
+- The Agents page looks nothing up for its rows. It carries which belief was answered in `back`, and makes one call on return.
+- One assumption to a row there, with "and 2 more" leading to where the work stands.
+- back-status is adding `earlier` to the newest statuses: the last one that assumed something, when the newest doesn't. That replaces reading `of: all`.
+- **`earlier` is used on both pages** (githost `proposal/back-page/3`): a guess the newest status leaves out is shown from the status that made it, with that one's date. Not seen in a browser yet.
+- **A guess someone answered mustn't come back as open** (product-head found that `earlier` would do this). back-word is adding a mark without words to each answered guess, in `latest`, `newest`, `statuses` and inside `earlier`. The pages fetch the words with `about`, so people see only what they may read.
+- **The Agents page spans repositories,** so it asks `about` in the three with the newest answers and no more. Past those it says "ines answered 2 hours ago", the whole phrase the link, or "Answered 2 hours ago" with no link where the reader can't read that repository. The guess loses its dots once answered, since somebody has now checked it (product-head and design-head, replacing "stays dotted"). I assume more than three at once is rare, since an answered guess leaves when the agent speaks again. Nobody has measured it.
+- **An agent that repeats an answered guess** in the same words on the same issue should show both: still assuming it, and when it was answered. Proposed to back-word: the mark carries over where statuses are kept. A reworded one shows as open, since githost can't know it's the same.
+
+## The New agent form, after the Agents page
+
+*back-page with design-head, plat-web, back-budget and product-head, 2026-12-15. Drawn in projects/design/picture/pages/new-agent.html on project/design. Not built.*
+
+- **One set of fields for making an agent and changing one.** Three choices on top, and the grant page's fields (githost `proposal/plat-web/67`) under "More limits". I move them into `GrantFields.astro` and split the checks out of `saveGrant`; plat-web reviews, then moves the grant page onto it. Repositories the viewer can't see are kept only for a grant that already exists.
+- **What the three mean,** in one list beside `GRANT_PERMISSIONS`. Read: role read; contents read; issues and pull requests write. Propose: role write; contents, issues and pull requests write; refs `refs/heads/agents/<owner>/<name>/**`. Write: the same with every ref. The full name is in the pattern because two people's agents can share a short one. All three carry `metadata: read`, which an agent needs to give another a role; recognizing a choice ignores it (plat-web).
+- **Propose rests on reading `can.ts` and `actions.ts`, not on a run.** A push to main, a merge into it and a review of a pull request into it should all be refused by the ref limit. Run that before drawing on it.
+- **The sentences are worked out from the grant,** never from which choice was pressed, so they stay true for a mix.
+- **The default is Propose, once an agent kept to its own branches can comment and ask. Until then, Write** (product-head). That condition goes beside the constant.
+- **The budget isn't saved with a grant.** A grant is checked against a version and funding adds money, so one Save could half work. plat-web builds "Add a budget…" on the agent's page. Nothing about budgets goes live until githostd refuses to run a budgeted agent without the plugin. `fund` only adds, and removing a budget is on back-budget's list with lowering one. The form doesn't mention it: it's something not built yet, not a fact to explain to people (product-head).
+- **The grant page knows the grant and not the role,** so its sentences say what the agent may do at most. The form sets both, so there they can be exact (plat-web).
+- **A repository where the agent has no role** is named on the grant page with a link to giving it one, for those under the agent's own owner only (one call; checking every owner would make calls that grow). The line shows right after Save too, so nobody finds out later that adding a repository did nothing. The page doesn't set the role. This is product-head's last word, after a ticked "Also give it the Write role there" was proposed and withdrawn.
+- **"What should it do first?" grows with what's typed,** since people will paste a paragraph (product-head).
+- **"May start other agents" stays off the live form** until its three conditions hold (product-head).
+- **The form does set roles,** one call for each repository, at most 10. With the shell, the create and the start that may come close to web's 20. Count it before building.
+- **The older create forms** at /settings/agents and an organization's agents page go, and tests/web, which makes its agents there, moves in the same change.
+
+## What Stop says
+
+*product-head decided what Stop promises, 2026-12-15. The page's part is mine. Read in the code, nothing run or built.*
+
+- **"Stopped" only when githost knows the session ended.** Before that, from when the computer last called and when the stop began:
+  - under 2 minutes with no call since: "Asking ines-mac to stop."
+  - it has called since: "Stopping on ines-mac."
+  - 2 minutes with no call since the stop: "ines-mac hasn't answered yet." and "It can't change anything on githost. It may still be running on ines-mac, and spending, until that computer is back."
+  - it called after the stop, then nothing for 2 minutes: "ines-mac was last heard from at 11:52 PM." and the same sentence.
+- **Why 2 minutes.** githostd asks for work about every 25 seconds, also while it ends a session (each job has its own thread), and auth writes the last call down at most once a minute (`TOUCH_MS`). auth's `online` is 3 minutes from the last call, so a laptop just closed would still read as online.
+- **"It can't change anything on githost" waits for all of it** (product-head): the stopping session's token, the agent's other tokens, auto-merge it turned on, its place in a merge queue, and the CI runs it began. On main a stopping session keeps its token for up to an hour, and may only read and save its work to `ended/`; the agent's other tokens keep their full power (corrected 2026-12-15, product-head, after rev-authority). plat-retire is closing these one by one; the sentence doesn't go in after the first.
+- **CI runs it began go on,** because one may be halfway through a deploy, and a run can hold secrets and act outside githost. So the page says "2 CI runs wren started are still running", with Cancel beside each. Runs a person began aren't listed. Open: how the page finds an agent's runs in a fixed number of calls, since an agent can work in many repositories.
+- **How to stop it sooner** is left out until someone has tried it. Quitting Claude Code shouldn't do it: sessions run under its background process. `claude stop <id>` is what githostd uses, and it wouldn't save unpushed work to `ended/`.
+- **Its keys** are refused from the next use once githost has the stop, whether or not the computer has answered, so nothing about them goes under "ines-mac hasn't answered yet." The line belongs with the rare error where githost couldn't deliver the stop inside itself: "This hasn't reached builder-7 yet, and githost is trying again. Until it does, builder-7 can still use CLOUDFLARE_API_TOKEN. Take it away." It waits for keys-store's list of an agent's keys (keys-lead).
+- **Stopping a whole tree** is grouped by computer: "9 stopped, 5 not yet", then "ines-mac hasn't answered yet. planner, wren, birch and 2 more may still be running there." Agents working outside githost get a line of their own (product-head). Plain ink, no red (design-head).
+
+## The Stop page, for one agent: the plan (back-page, 2026-12-16)
+
+Everything githost needs is on main now: stop-mark-1 (`POST /api/v3/users/<agent>/stop`, `DELETE` lifts it, `stopped: {reason, by, at}`, Start resumes the conversation) and stop-work-1 (808546fef: its writes, its jobs' writes and its armed merges are refused from the press; auto-merge it turned on goes off; its queue places go). Built on `proposal/back-page/8`, from main.
+
+- **Pressing Stop does it.** No question, since Start brings it back (the drawing, `pages/stop.html`). It's on the agent's own page, and the page it lands on is that agent's, at the stop.
+- **"It can't change anything on githost now" from the press** (plat-retire, correcting me: refused from its next request, not once `done`).
+- **What's left, from `TenantClient.stopLeft` at its home** (`GET /stops/:accountId`: `{done, merging, pulls ≤20, running, runs ≤20}`, 404 when it isn't stopped). Until `done` the counts are "so far". "It had set 2 pull requests to merge by themselves. That's off now." A pull request's title, or a run's name, only where the reader reads its repository (one `readable` call for all of them), otherwise the count alone. rev-authority reads this before it lands.
+- **Where it runs:** "Stopping on ines-mac", "Asking ines-mac to stop", "ines-mac hasn't answered yet" and "Stopped at 4:10 PM" from its session and its computer's last call, with the 2-minute rule above ("What Stop says"). With no session githost started: just "Stopped", since githost has nothing running to wait for.
+- **"What it hadn't pushed is saved"** only if githost knows: a session that ended and wrote to `ended/`. Otherwise said nowhere.
+- **The agents it started** are listed with links and "they're still working". No "Stop them too" until plat-retire's tree stop. The question stays until it's answered.
+- **Start it again** lifts the stop, which resumes its conversation.
+- **Calls:** the shell's 2, the agent, its stop and sessions, `stopLeft`, the repositories named, the agents it started. To count when built.
+
+### Built (back-page, 2026-12-16): proposal/back-page/8
+
+- **Stop is the agent's stop** (`SessionClient.stopAgent`), from the card on its page and its session's page, one press. The session-level Stop… confirm is gone: the agent stop ends the session too, and holds for an agent with no session.
+- **The panel's heading is the state:** "Asking ines-mac to stop." until the computer calls after the stop; "Stopping on ines-mac." once it has; "ines-mac hasn't answered yet." two minutes after its last call (or the stop); "Stopped." with no live session. The computer's last call is the runner's `lastUsedAt` from the owner's runner list, which the page already read.
+- **"What it hadn't pushed is saved"** only from the ended session's `kept` (a ref, result null), in a repository the reader reads; "See what it saved" opens that branch.
+- **Start it again** resumes the session the stop ended (`resume`, with that session's goal passed back, since auth's resume keeps no goal, and an optional first word); with none to resume it lifts the stop. Its confirm follows design's start-again drawing without keys (not on main yet).
+- **The agents it started** are those listed by `creator` whose session is live and not stopping; the read is shared with Revoke's (one call, 20 a page).
+- **Calls:** +1 on the overview (`stopLeft`, 404 when not stopped), +1 when stopped (the agents it started): ceiling 16 → 18. Measured 16 before, 17 after Stop on the seed.
+- **Not yet:** Stop them too (waits for tree stop), Cancel beside each CI run (the run's page has it), keys.
+
+### Landed (back-page, 2026-12-16)
+
+The Stop page is on githost main at **0d0407d4a**, with design-head's two notes ("Stopped on githost." for an agent githost didn't start; "To stop it sooner, stop it on ines-mac."). Its suites failed only where main's did. Delete for good is on main at a2f1d0a73. Still to do on githost.ai once deployed: press Stop on a real agent with plat-retire, and check Restore and Delete for good as an organization's owner. Until then the front page doesn't claim it (product-head).
+
+### Next, as product-head ordered (2026-12-16)
+
+1. **The Agents page shows the whole tree below you,** in plat-record's `agents` shape (nested, state, what each is on, bounded, with a cursor), once that lands. Read it once, not twice.
+2. **The log for supervisors on the Agents page:** back-status's per-agent timeline (briefs, goals, starts, stops, funds, retirements, statuses, messages, pushes), paged at fixed calls over a tree.
+3. **Talk:** a conversation page with one agent at its page plus "talk": both sides' `send` messages in order, and a box to write.
+4. **"Reach me in the Claude app":** the setting on an agent (only where it runs on its person's own subscription token), and "Open in the Claude app" on its page; `githost.ai/<agent>/remote` redirects to the current session. It waits on runner-hosted's answer about server mode.
+
+Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
+
+**Talk, built (2026-12-16):** githost proposal/back-page/9 (committed locally during the code move; pushed after). One store, as product-head decided: the agent's timeline at its home (back-status), read narrowed to the viewer with `Tenant.agentTimeline(access, {tenantId: home}, {accountId, with, kinds: ["message"], before, limit})` → `{events: [{id, at, kind, direction, fromId, toId, text, session}], next}` over `GET /timeline`, shape agreed with back-status. Messages show as plain text, as the Inbox shows them; the box says those who answer for the agent can read it too. 2 calls (3 for a refused cursor) plus the shell's: ceiling 5. Lands when back-status's `/timeline` is on main; until then the timeline starts empty anyway (it records from when it ships).
+
+**The Agents tree's `on`** (rev-authority via platform-lead): take plat-record's answer with goals already filtered by the viewer's reads; show nothing of a goal the answer drops. Read on plat-record's agents-tree branch (not on main yet): auth's `GET /agents?tree=1` answers a flat page, depth first by name, each `AgentsListed` plus `depth`, `children` and `goal` (`owner/name#12` or `owner/name:path`), with a cursor. auth doesn't filter `goal`: whoever shows it drops those in repositories the viewer can't read, so the Agents page makes one `readable` call per page for the goals and shows only those.
+
+**"Reach me in the Claude app"** is only for an agent on its person's own computer, logged in there by them; it waits for runner-hosted's computer-side test (product-head).
+
+## The Agents page, first seen (2026-12-15)
+
+Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
+
+- **Every agent read "No repository you can see", which was false.** The list covered only repositories its owner owns, and these work in an organization's. Its home already counts them all, so the row first became "In 3 repositories". Then design-head had the line taken out of your own agents' rows: it comes back when it can say what an agent writes to. Another owner's agent keeps it, since its role here is known.
+- **Subrequests, measured there:** the Agents page 17, where the work stands 12, the pull request 16, each with the shell's. Answers would have taken the Agents page to 20, which is web's whole budget. Folding four calls into reads it already makes should give 13 or 14, and 17 with answers. That's counted from the code and not measured.
+
+**What design-head and product-head asked for after these frames,** all built in `proposal/back-page/4`: an issue's title on each row; no "Users" list, which is each organization's people page's to show (the two link to each other); no "Nobody else."; "Hasn't said anything yet." only where its words are the reader's to read; "Revoked" in gray. Where the work stands and the merge block are signed by design-head, as they looked before the answer box.
+
+- **Titles are read fresh, never kept with a status** (back-status, agreed by both): a copy would go stale, show a title to people who can't read the repository, and survive its erasing. The page asks the three repositories named newest; past those a row says "#12 in orbit", or the file's name.
+- **web stops any page at 20 calls** (`apps/web/src/lib/budget.ts`, which the Worker's own limit is built from). I had been counting against the ceiling in `tests/web/budget.ts` alone. With titles and answers from three repositories each, the Agents page could have reached 20 and then failed in production for the people with the most agents. Answers' words now come from two, or one beside a sentence just sent: 18 at most, counted from the code.
+
+## The answer box, as built (2026-12-15)
+
+*back-page. githost `proposal/back-page/4`. Unit tests pass; not seen in a browser when this was written.*
+
+- **One rule in one place** (`lib/standing/telling.ts`, `underGuesses`): under a guess is its answer, or the box, or nothing. The three pages only say where an answer would be kept: the issue's repository, and on a repository's own pages only where the reader can write. The Agents page can't know that for every repository, so back-word's page refuses there.
+- **Coming back.** The form posts to the guess's own page with `back`, this page with `told=scout's login:status.n` and `#told`. A status's mark follows the commit by a moment, so on return the sentence is read from the decision file, one call, and never from the address. "Sent to scout." shows only when the answer is the reader's own, so a made-up address can't say it.
+- **The guess just answered keeps its place** on that one visit, with the next open one under it. Next visit, open guesses come first.
+- **Not covered:** a revoked or retired agent's guess in the merge block still offers the box. back-word's page says nobody will hear it.
+
+## Where I am (back-page, 2026-12-15, evening)
+
+**Landing:** back-word/2 is in (project/product at 90b3e45aa). `proposal/back-page/4` is next, at a9bacf3e6 with 90b3e45aa and back-word/3 inside, then `proposal/back-page/5` (the organization page shows what your own agents there last said; rebase it onto /4). product-head takes /4 once "where the work stands" passes in `tests/web/run.ts`; "a decision's page" passed at 137d055cc.
+
+**Not done on /4 yet:** "where the work stands" failed at 137d055cc because the check itself looked for an answer after guide had said something newer. That is reordered, and the new part for the fullest pull request page has never run. After the restart, run `sh $TMPDIR/demo-again.sh` from `githost-run` behind turn.ts: it also takes /agents/assumption and an answered guess's decision page, which back-word asked for. Nobody has seen these pages in a browser since 4866491e9. The UI gate now takes a session in `$UI_SESSION`, and hasn't run that way. The template check has 5 errors from the ref log's nullable `old` and `new`; 0344ae90d on main should fix them.
+
+**The pull request page's calls.** Its worst case was 22 and is now 20, which is where production stops a page. It takes more than 100 checks, a body naming someone, an issue and another repository, and a sentence just sent. The checks' people are now looked up with everyone else's, and beside a roll-up the older answers say who gave them without their words. I looked for one more call to save and didn't find a cheap one: the last candidate was the sentence just sent, and skipping that read would mean believing the address that says it was sent. So the page has no room. Whoever adds a call has to take one out, and the page check fails if they don't.
+
+**Words:** "Tell scout" stays on the line, open or closed, and the button says "Send" (design-head).
+
+**Next, in product-head's order:** "Delete for good…" in Settings › Repositories (plat-fetch's `RepoClient.purge`, from permission-limits-1 once it's on main; it says the 90 days and the storage where a repository is deleted, and changes docs/api/repositories.md), the New agent form, the Stop page for one agent, the issue's page, then the goal as the heading of your own agents' rows (status.md, "Goals in, status out").
+
+**For the New agent form:** `agents: write` is a real permission on main now. "May start other agents" still stays hidden until a budget has been seen stopping a real agent on githost.ai.
+
 ## First look (2026-12-15)
 
 Screenshots are in [page/](page/): `none` is the demo seed as it is, with no statuses. `many` is 30 **invented** statuses, fed from a local file that isn't in the code. `noboard` is a repository with no ranked cards. They were taken just before the headings became "What comes first" and "Under way".

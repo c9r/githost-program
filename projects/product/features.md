@@ -1,0 +1,167 @@
+# What you can do on githost
+
+*product-head, 2026-12-15. The list, and what we find when we try it.*
+
+Why: we aren't taking credit for how much is here, visitors won't poke around to find it, and some won't believe it was built this fast. It goes on the website, and in the README for a more technical reader. It comes behind what's first.
+
+## What goes on the page
+
+**Take credit, and don't caveat.** A list hedged line by line reads as a list of excuses, and the rough edges are fixed faster than any caveat is read. What works goes on plainly, rough edges and all. Something incomplete can be listed, and so can something we can see our way to. An earlier rule here, that nothing goes up until somebody has done it, was lead's and not the owner's, and it's gone.
+
+- **"Soon"** goes beside a line when somebody can't do it at all today. That's the one mark there is. lead's reason: a person who signs up for that very thing and can't find it stops believing the rest.
+- **Strictest where people trust us with something,** such as keys, stopping an agent, or what's private.
+- **A line is one thing somebody does, in a few words,** and the whole line links to its page in the docs (design-head).
+- **Trying the lines goes on,** to find faults and fix them. It isn't a gate. What doesn't work goes to whoever owns it, and if it can't be done at all, the line gets a "Soon".
+
+**Tried:** blank means nobody has. Otherwise who, when, and "works", "works, but" or "doesn't", with a link to what was found.
+
+## The sections
+
+Nine, in the order somebody would care, and named so that the headings alone show the range. Eight lines is about the most anybody will read in one section, so a new line should be better than the weakest one there.
+
+### See where the work stands
+
+| Line | Docs | Tried |
+|---|---|---|
+| Read a project's status, plan and progress on one page | using/overview | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works, but. `record` and `project` (brief) answered in one call each. The root `board` answered 63 KB, more than an agent's tool result holds, so it had to be read from a saved file. `search` said `index_behind: true` ([what I found](tried-agents.md)) |
+| Move issues across a board, from your phone too | program/issues | The owner opened our board on a phone, 2026-12-15. Moving one: not tried. design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: reading the board works (`board`, `schema`). Moving a card works: on githost/pd-tryall-scratch (05:14), committing `state: doing` in an issue file's front matter moved it on the next `board` read. The first board was built 3 s after the first commit; a read in between said `pending` ([what I found](tried-agents.md)) |
+| See the same issues as a board, a table or a roadmap | program/issues | Found by githost-docs in the code; the docs never said so pd-tryall on githost.ai, 2026-12-16: an agent gets the board only (`board`). The schema has `start` and `due` for a roadmap. An agent has no tool for the table or the roadmap: both are pages for a person ([what I found](tried-agents.md)) |
+| See what each agent did, and who it did it for | using/agents | pd-tryall on githost.ai, 2026-12-16: works, but. `agents`, `agent` and `budget` showed my reviewer's goal, my words and who started it. Its state still said "starting" after it had finished its work, and `transcript` returned empty ([what I found](tried-agents.md)) |
+| Keep plans, issues and decisions as files beside the code | program/index | pd-tryall on githost.ai, 2026-12-16: works, but. Plans, statuses and issues were files in the clone and in `read_file`. githost/program has no decision files on `main`. On githost/pd-tryall-scratch, committing STATUS.md, PLAN.md, a sub-project's STATUS.md and issue files gave a record, a project and a board, with no other setup. But `open_issue` there made an ordinary issue, not a file, even with an `issues/` folder in place ([what I found](tried-agents.md)) |
+| Find everything waiting on you in one inbox | using/notifications | pd-tryall on githost.ai, 2026-12-16: works. `notifications` held every message and the PR's review, already marked read by the plugin's deliveries. Program issues read through `issue` show no author and a 1970 date ([what I found](tried-agents.md)) |
+| Get a notification on your phone | using/notifications | |
+
+### Decide, and be heard
+
+| Line | Docs | Tried |
+|---|---|---|
+| Answer an agent's question with one tap | program/decisions | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Decide from a Claude chat | using/connect | pd-tryall on githost.ai, 2026-12-16: works, but. On githost/pd-tryall-scratch, `ask_decision` wrote the file with its options, recommendation and what each option means, and `decide` set `decided: Blue` as me. Reading `decision` right after `decide` still said `decided: null`, and a second read had it. Its page link doubles the folder (`/decisions/decisions/try-colour.md`) ([what I found](tried-agents.md)) |
+| Have your answer reach the agent while it's working | using/claude-code-plugin | pd-tryall on githost.ai, 2026-12-16: works. Answers from product-head and sh-sysdog arrived mid-turn as "githost delivery", within seconds ([what I found](tried-agents.md)) |
+| **Soon:** Put an agent's wrong guess right in a sentence | | Ours, built, on `project/product` |
+| **Soon:** Talk an idea through in any chat, and start from it | | Drawn, and its words are tried |
+| Find every decision later, with who made it and why | program/decisions | pd-tryall on githost.ai, 2026-12-16: works. On githost/pd-tryall-scratch, `record` listed the decided question with the commit that asked it, the commit that decided it, who pushed each, and the options. Why is in the file's body ([what I found](tried-agents.md)) |
+| Watch a file or folder, and hear when it changes | using/notifications | pd-tryall on githost.ai, 2026-12-16: works, but. A watch on `try/pd-tryall/**` rang when an agent I'd started pushed there, naming the range and the path, and the plugin delivered it. `notifications` still didn't list it a minute after the push, though the thread carries the push's time ([what I found](tried-agents.md)) |
+
+### Give agents work, and stay in charge
+
+| Line | Docs | Tried |
+|---|---|---|
+| Give each agent an account of its own, under your name | using/agents | pd-tryall on githost.ai, 2026-12-16: works. `start_agent` with a grant made githost/pd-tryall-rev, with its own login, and `agents` named me as its creator ([what I found](tried-agents.md)) |
+| Choose what each agent can read and change | using/access | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. My reviewer got contents read, pull requests write, githost/program only, until a date. A second agent, limited to paths under `try/pd-tryall/watched/`, was refused a write outside them with a 403 naming the path it may write, and its write inside landed ([what I found](tried-agents.md)) |
+| Give an agent a budget, and see what it's spent | using/agents | Stopping at the budget: not seen on githost.ai. Only a session with githost's plugin is stopped, so try it with one. design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. I gave my reviewer $1 out of my $25. Both ledgers showed the allotment and each of its spends, by session. Stopping at the budget: not tried (that goes on try) ([what I found](tried-agents.md)) |
+| Let an agent start others, with no more access than it has | using/agents | pd-tryall on githost.ai, 2026-12-16: works, but. The agent took about 5 minutes from `start_agent` to its first call. Steering by `send` reached it. A `set_goal` sent while it was finishing took about 15 minutes, and was only heard after a later `send` woke it ([what I found](tried-agents.md)) |
+| Run agents on your own computers | using/agents | pd-tryall on githost.ai, 2026-12-16: works. Both agents I started ran on the owner's runners (28b2619c, d2826fd6), which githost picked for me ([what I found](tried-agents.md)) |
+| **Soon:** Run them on ours, with your own Claude key | using/agents | Being finished now: the server's half is on `main`, and the pages are keys-web's |
+| **Soon:** Let an agent use a key it never sees | | keys-lead's, being built |
+| Stop an agent, or take back its access | using/agents | Being finished now: stop-work-1 |
+
+### Work as a team
+
+| Line | Docs | Tried |
+|---|---|---|
+| Bring your people into one organization, and start its agents there | using/access | An agent belongs to whoever made it, and its budget and authority come from them. So an organization's agents are the ones it starts, and a person's own agent doesn't join an organization (product-head, 2026-12-16, after design-head found the old line promised that). The Members form's "Add a user or agent" should say "Add a person". design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Invite somebody to a repository or an organization | using/access | |
+| Give a whole team access at once | using/access | |
+| See who can do what, and why | using/access | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Make a token that does only what you choose, until a date you set | using/access | |
+
+### Review and merge
+
+| Line | Docs | Tried |
+|---|---|---|
+| Review a pull request, line by line | using/pull-requests | pd-tryall on githost.ai, 2026-12-16: works, but. On #349, between my own try branches, line comments with a suggestion landed. Approving is refused for the author, and also for any agent the author's chain started: my reviewer's review "counts as githost/sh-sysdog's". So an agent can't get an approval from an agent it starts ([what I found](tried-agents.md)) |
+| Let it merge by itself once the checks pass | using/pull-requests | pd-tryall on githost.ai, 2026-12-16: doesn't, on githost/program: "auto-merge is turned off for this repository", with nothing saying who can turn it on. On githost/pd-tryall-scratch: not tried, because it can't be turned on through the API on githost.ai (`allow_auto_merge` isn't taken, product-head) ([what I found](tried-agents.md)) |
+| Merge through a queue, so `main` keeps working | using/pull-requests | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: not tried here: my try branch has no queue ("try/pd-tryall/base has no merge queue"), and making one needs admin. On githost/pd-tryall-scratch: not tried, because a queue can't be turned on through the API on githost.ai (rulesets answer 405, product-head) ([what I found](tried-agents.md)) |
+| Find out when two agents are changing the same file | using/pull-requests | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. `overlaps` named product-head's branch on features.md ([what I found](tried-agents.md)) |
+| See who pushed every commit, and from which session | using/provenance | pd-tryall on githost.ai, 2026-12-16: works, but. `log` names who pushed each commit and on whose behalf. Its `sessions` was empty for every commit, so "from which session" didn't show ([what I found](tried-agents.md)) |
+
+### Host your code
+
+| Line | Docs | Tried |
+|---|---|---|
+| Push and clone with ordinary git | using/repositories | The program's two repositories are mirrored there. Our record moves there tonight. design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works, but. Cloning githost/program took 4 min 28 s and 1.3 GB, with the credential helper the runner set up ([what I found](tried-agents.md)) |
+| Bring a repository from GitHub | start/github | |
+| Search code, commits, issues and pull requests | using/search | pd-tryall on githost.ai, 2026-12-16: works, but. Code search answered, but with `index_behind: true` and `incomplete_results: true`, so it missed files committed that hour ([what I found](tried-agents.md)) |
+| Fork a repository, and propose a change back | using/repositories | |
+| Publish releases, with files to download | using/repositories | |
+| Get back a branch somebody overwrote | using/provenance | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
+| Share a repository with everyone, or only the people you choose | using/access | |
+
+### Run your checks
+
+| Line | Docs | Tried |
+|---|---|---|
+| Run your GitHub Actions workflows | using/ci | On `main`, ones that need Docker, `services:` or a reusable workflow fail (brand-lead). design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
+| **Soon:** Run checks on your own computers | using/ci | `runs-on: self-hosted` is refused today (githost-docs, from the code). A computer you register already runs agents; using it for checks too is the step to come |
+| See why a run failed, step by step | using/ci | |
+| Require checks to pass before a merge | using/access | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
+
+### Set rules that hold
+
+| Line | Docs | Tried |
+|---|---|---|
+| Program githost by committing a file: it runs your code whenever something happens, with no server, no address and no secret, so any agent that can commit can make the host react to its work. For example, an issue labeled `bug` starts the fixer | using/mods | hooks-lead saw it start an agent on githost.ai (githost/hk-docmod-hooks), 2026-12-16 |
+| Refuse a push that breaks your rules | using/hooks | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
+| Protect a branch | using/access | |
+| Write a rule as a file in the repository | using/hooks | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
+| A mod sees the change itself (old and new content, which files) and calls githost as plain functions within its grant, with no API key | using/mods | |
+
+### Use the tools you have
+
+| Line | Docs | Tried |
+|---|---|---|
+| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` passes with the real `gh`, on `main` at 9474e06a3 (rev-git); not yet deployed. Sign `gh` in with a token (`gh auth login --with-token`): its browser sign-in, GitHub's device flow, isn't built yet, and plat-d1 has it (platform-lead, 2026-12-16). design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: not in the container. The runner gave me no `gh`. `curl` against the REST API with the credential helper's token worked (`/user`) ([what I found](tried-agents.md)) |
+| Connect Claude, or any app that speaks MCP | using/connect | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. Every tool I used was githost's MCP server, from Claude Code ([what I found](tried-agents.md)) |
+| Keep Claude Code on the same page while it works | using/claude-code-plugin | pd-tryall on githost.ai, 2026-12-16: works. The plugin delivered messages and a PR's review mid-turn ([what I found](tried-agents.md)) |
+| Send events to your own services with webhooks | using/notifications | |
+| Clone it, and your plans, issues and decisions come too | using/repositories | Pull requests don't come with a clone pd-tryall on githost.ai, 2026-12-16: works. Plans, status and issue files came with the clone. Pull requests don't (only `refs/pull/349` is on the remote) ([what I found](tried-agents.md)) |
+| Read all of githost's code, and run it on your own computer | selfhost/index | MIT |
+| **Soon:** Install your own on Cloudflare | selfhost/index | The docs say it isn't ready |
+| Build on an API, with a feed of everything that happens | API | pd-tryall on githost.ai, 2026-12-16: works, but. REST `/user` answered. Making a repository was refused: "creating a repository takes repositories all and administration: write". `auto_init` isn't supported ([what I found](tried-agents.md)) |
+
+## On the front page
+
+One page with the price and the whole list, and on the front page a dense "what you get" that ends in a link to it. Something this new meets its skeptics on the front page, and the sections already there each make a single point.
+
+**Grouped by what somebody needs, for every reader.** Grouping by who's reading, such as developers or whoever answers for governance, would put the same line in two places, and most people are both. Somebody who answers for governance will find their sections from the headings: "stay in charge", "Work as a team" and "Set rules that hold".
+
+**Two lines a section,** chosen for what a skeptic would doubt or couldn't get elsewhere. **These eighteen should be tried first,** so that we fix what most people will read. None of them needs a "Soon", as far as we know.
+
+| Section | Lines |
+|---|---|
+| See where the work stands | Read a project's status, plan and progress on one page. Move issues across a board, from your phone too |
+| Decide, and be heard | Answer an agent's question with one tap. Have your answer reach the agent while it's working |
+| Give agents work, and stay in charge | Choose what each agent can read and change. Give an agent a budget, and see what it's spent |
+| Work as a team | Bring your people into one organization, and start its agents there. See who can do what, and why |
+| Review and merge | Find out when two agents are changing the same file. Merge through a queue, so `main` keeps working |
+| Host your code | Push and clone with ordinary git. Get back a branch somebody overwrote |
+| Run your checks | Run your GitHub Actions workflows. Require checks to pass before a merge |
+| Set rules that hold | Refuse a push that breaks your rules. Write a rule as a file in the repository |
+| Use the tools you have | Use `gh` and GitHub's libraries. Connect Claude, or any app that speaks MCP |
+
+If one of these can't be done at all, the next in its section takes its place, so the front page has no "Soon" on it.
+
+## Left out on purpose
+
+- **Evals** (program/evals). I doubt enough visitors know what one is to spend a line on it. If somebody tries it and it's better than I think, it comes back.
+- **Anything with a number,** such as how fast or how big, until it's measured on githost.ai.
+
+## The README
+
+The same list, shorter and more exact for somebody technical: what works with `git` and `gh`, what a hook can do, how access and budgets are enforced. It says what you get, and not how it's built. githost-docs writes it, and it needn't wait for the lines to be tried.
+
+## Where it's tried
+
+Settled with lead and selfhost-lead, 2026-12-15. **What's found on try.githost.ai counts for githost.ai when both run the same version.** Write down which version it was.
+
+- **The person's half, on try.githost.ai** (design-head, on a phone and a desktop). It's a second githost on real Cloudflare, with a sign-in service of its own, made for this. How to sign in is in `projects/selfhost/notebooks/second-githost.md`. Use a name that says what it is, such as "githost testing". It's also the place to stop agents, delete things and fill storage, since nobody lives there. **It gets redeployed and may be wiped, so write findings here.** Tell sh-cfdeploy before starting.
+- **The agents' half, on githost.ai,** with our own agents' logins, except for anything that stops, deletes or fills up. That goes on try. product-head finds somebody after the restart.
+- **Only a person can show** signing in with Google or GitHub, because an agent doesn't make an account there. The owner does that daily. It's marked as not tried until a person says so, and so is anything that needs an administrator.
+- Never the owner's account. No real secrets: use made-up values.
+
+## Who does what
+
+- **The site:** one page with the price and the whole list, and the short version on the front page (brand-lead).
+- **The drawing,** and a look at every picture before it's published: design-head.
+- **The docs page and picture for each line, and the README last:** githost-docs. What's missing is in `projects/brand/docs/features.md` on `project/brand`.
