@@ -43,3 +43,7 @@ In Settings, beside the Claude key:
 > githost can't keep a Claude subscription's sign-in. Anthropic asks that you sign in to Claude only through its own flow, so githost never holds the token.
 
 On a githost you run yourself, the same field also takes your own `claude setup-token` token. That's your subscription on your own machines.
+
+## Subscribers' API credits (2026-12-16)
+
+lead found that Max, Ultra and Team subscribers get monthly API credits ($100, $200, up to $500) for an Anthropic API key ([api-credits-for-subscribers](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)). That page says the credits cover the Claude API and the Claude Agent SDK, and not Claude Code: a Claude Code session on those credits alone gets "Credit balance too low". Our containers run the Claude Code CLI, so today a subscriber's credits wouldn't run their githost agents. runner-hosted is working out whether a session can run through the Agent SDK instead. The docs on getting a key (make a Console organization, link the plan, make a key) follow whichever way that goes. I haven't read that page myself.
