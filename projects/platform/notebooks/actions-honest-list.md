@@ -29,18 +29,57 @@ benchmark of any of them.
 | # | What | GitHub and the others | Ours | Who |
 |---|---|---|---|---|
 | 1 | One job can't reach another's secrets | A machine per job | Jobs of one push share a container | plat-actors, started ([what-runs.md](what-runs.md)) |
-| 2 | Ordinary workflows run | Thousands of actions | Only checkout, artifacts and cache on main. Any github.com action in plat-md's runner-actions-2, passed by rev-authority, not merged. `sudo` and `services` come after 1. No `container`; reusable workflows aren't started | plat-md |
+| 2 | Ordinary workflows run | Thousands of actions | Only checkout, artifacts and cache on main. Any github.com action in plat-md's runner-actions-2, passed by rev-authority, not merged. `sudo`, `services`, `container` and Docker actions can all work once 1 is done: plat-md tried them on Cloudflare; reusable workflows aren't started | plat-md |
 | 3 | Tools already there | Common languages installed | Node 24 and Python 3.12 in runner-actions-2's image, not merged. The versions setup-node and setup-python pick still download each time: about 50 s for setup-node here (plat-md) | plat-md, after 1 |
 | 4 | Speed, start to finish | Competitors sell it; GitHub's standard machine has more cores (2 to 4, from memory) | **1 vCPU and 6 GB, shared by every job of a push,** with no choice of size. A three-job push took about 10 s to start (plat-actors). Never timed against GitHub on the same workflow | plat-md measures |
 | 5 | A push that runs nothing | Starts nothing | Starts a container. Fixed in no-runner-1, not merged | plat-actors |
-| 6 | Events | About 30 | push, pull_request, merge_group, workflow_dispatch. `schedule`, `issues`, `issue_comment` written, not merged. **The rest are accepted and never fire, and nothing tells the person** | plat-webhooks |
+| 6 | Events | 33 | 4 start a workflow, 3 more are written and not landed ([every event](#every-event-and-whether-it-starts-a-workflow-here)). **The rest are accepted and never fire, and nothing tells the person** | plat-webhooks |
 | 7 | Getting into a failed job | Namespace: a terminal, kept open | Nothing. Push and wait | plat-webhooks, after 1 |
 | 8 | Holding a job to certain hosts | GitHub: a preview firewall, Linux only. Depot: allow and deny lists for the org, repository or workflow file | Open internet, no setting | plat-webhooks |
 | 9 | Caches | 10 GB a repository; competitors keep them beside the machine | 10 GB, zipped, from R2. Never timed on a real project. `cache: npm` in setup-node doesn't work yet. No kept Docker layers | plat-md |
 | 10 | Why it failed, in one place | Blacksmith: failed tests on the pull request, search across logs | Annotations on the diff, a job summary, a link to the log's end. No search across logs | plat-webhooks |
 | 11 | Re-running one job | One click | The Repo can do it, but no public API route or button reaches it. The run page has "all" and "failed" | plat-webhooks |
 | 12 | Turning a workflow off | A menu on its page | API only, not merged. No page shows a workflow is off, or why | plat-webhooks |
-| 13 | macOS and Windows | Both | Linux only. **A `macos-latest` job ran on Linux and could pass;** runs-on-1 refuses it, not merged. Cloudflare's containers are Linux; a person's own runner is the way, Mac first, after LFS and organization secrets (product-head) | later |
+| 13 | macOS and Windows | Both | Linux only. **A `macos-latest` job ran on Linux and could pass;** runs-on-1 refuses it, reviewed by plat-md, for the next runner image. Cloudflare's containers are Linux; a person's own runner is the way, Mac first, after LFS and organization secrets (product-head) | later |
+
+## Every event, and whether it starts a workflow here
+
+*plat-webhooks, 2026-12-15, for lead.* The events are [GitHub's list](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows),
+read that day: 33. "Used by" is the share of repositories with workflows that use the event, from 70,278 workflows in
+29,778 repositories ([Decan and others, 2022](https://orbi.umons.ac.be/bitstream/20.500.12907/43043/1/ICSME-2022.pdf), table
+III). It's the only measurement I found, it names only the top ten, and it's four years old. `workflow_call` had just
+come out and has surely grown.
+
+**Started here, or about to be:**
+
+| Event | Used by | Here |
+|---|---|---|
+| `push` | 63.4% | Yes |
+| `pull_request` | 56.3% | **In part.** Only `opened`, `synchronize` and `reopened`, GitHub's defaults. It runs on the pull request's head, where GitHub runs on the merge commit |
+| `schedule` | 16.1% | Written, not landed |
+| `workflow_dispatch` | 15.4% | Yes |
+| `issues` | 2.0% | Written, not landed |
+| `issue_comment` | 1.2% | Written, not landed |
+| `merge_group` | not in the top ten | Yes |
+
+**Missing, in the order I'd build them:**
+
+| # | Event | Used by | What it takes |
+|---|---|---|---|
+| 1 | `pull_request`'s other 18 types | unknown; part of the 56.3% | `closed`, `labeled` and `ready_for_review` are the ones I'd expect people to miss. We record nearly all of them already |
+| 2 | `release` | 6.2% | We have releases and record what happens to them. It's how people publish a package, so it wants secrets and a tag's commit |
+| 3 | `workflow_call` | 0.9% called another workflow | Reusable workflows: the runner's, so plat-md's. Likely higher on this list today |
+| 4 | `pull_request_target` | 2.6% | Runs the default branch's file, with secrets, for a stranger's pull request. The best-known way workflows get robbed, so rev-authority reads it first |
+| 5 | `repository_dispatch` | 2.0% | A new API route, then the same mechanism as `issues` |
+| 6 | `workflow_run` | 0.8% | One workflow after another, at most three deep |
+| 7 | `pull_request_review`, `pull_request_review_comment` | not in the top ten | Recorded already |
+| 8 | `create`, `delete`, `label`, `milestone`, `fork`, `public`, `status`, `check_run`, `check_suite`, `branch_protection_rule` | not in the top ten | Small, each the same mechanism. Together with everything else outside the top ten, under 1% of uses |
+
+**Nothing here to start them,** because githost doesn't have the feature: `deployment`, `deployment_status`, `discussion`,
+`discussion_comment`, `gollum` (wikis), `image_version`, `page_build`, `registry_package`, `watch` (stars).
+
+**What I'm assuming:** that 1 comes before 2. No measurement splits `pull_request` by type. I put it first because it's
+small, and because a workflow that lists `types: [closed]` looks supported here and never runs.
 
 ## Where ours is already as good, or better
 
@@ -88,5 +127,6 @@ container starts with `enableInternet: true` (`apps/engine/src/runner-domain.ts`
   reading the log isn't enough), how long a failed job is kept, and whether it counts against the account's 20.
 - **plat-md runs real projects' CI on githost.ai** and times it against GitHub. That reorders this list.
 
-**Next for me:** say on the run's page, or in the push's answer, when a workflow asks only for events that never fire.
-It's small, and silence is the worst part of 6. Then 11.
+**Next for me,** once `schedule` and `issues` are in: say on the run's page, or in the push's answer, when a workflow asks
+only for events or types that never fire. Silence is the worst part of 6, and it covers everything missing at once. Then the
+events above from the top, with 11 in between.

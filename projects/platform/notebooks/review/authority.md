@@ -305,6 +305,8 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | An agent's push to a pull request's branch in a fork counts as the agent's own, so another agent of the same person can approve it. Found by plat-mainfix, by reading. | plat-mainfix, /52 | **Fixed** at `4b9ac7d2f`, read and passed; not landed, repo's whole suite to run. Asked for a test that a sibling's approval is refused after a fork push. |
 | Moving a pull request to another base kept its approvals, so one given by somebody who may only approve into `dev` counted toward `main`. Found by plat-gql. | plat-gql, pull-base-fix-1 | **Fixed** at `4240b17aa`, completed at `3afc830f5`, read and passed; **on main** at `20638d21a`, not deployed yet. |
 | A token or grant with issues but not pull requests can approve a pull request through its review decision: `POST /decisions/:id` asks only `issues:write` (decisions-http.ts). Found by plat-gql, confirmed by reading; on main. | plat-gql, pull-base-fix-1 | **Fixed** at `3afc830f5`, read and passed; **on main** at `20638d21a`, not deployed yet. It asks `pulls:write`, so a reader may still answer; the verdict is judged as the review is submitted. plat-gql's test got 200 without the fix and 403 with it. |
+| A CI job could keep its container running for ever, at the operator's cost. plat-pack/132 counted any call from the container as activity, before githost answered it, so a process left behind could be refused once a minute and still count. By reading. | plat-pack, /133 | **Fixed** at `000c871c5`, read and passed; lands when the engine's suite is green. Only a call githost accepts under the dispatch's own path counts. |
+| A stopped agent could still use a key saved in githost: the stop travels in its signed statement, and the door for keys has none. Found by keys-store in their own design; nothing is built yet. | plat-retire, stop-mark-1 | Open. Agreed: the agent's home is told `stopped`, and every use of a key is refused while it's set. |
 | A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
 
 ### Verdicts
@@ -367,6 +369,14 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - **retired-2** (plat-git, `ffac791cd`; only `393ac0c23` is new), what a retired agent hadn't heard goes to whoever stands in: passed, waiting for its system check. The sender's kind, owner and top of chain are read from the directory as they stand now, which is all `requireMessageable` uses. A message from someone revoked since still arrives, since it was allowed when sent.
   - **back-budget/5**'s run on serve:system passed on `f8138ea57`, so its pass no longer waits on anything.
   - **line-comment-1** (plat-record, `746427bec`), an agent's review points at lines, and `comment` answers and settles a thread: passed, no permission changed. Sent, small: when settling fails with a 5xx the tool fails after the answer is posted, so a retry posts it twice.
+  - **line-comment-1** again at `9a8e93747`: passed. A posted answer no longer fails when settling does.
+  - **plat-pack/132** (`dfa22974f`), CI jobs living past five minutes: held on the finding in the table. **/133** (`000c871c5`) passed.
+  - **stop-token-1** (plat-retire, `c74c99a0f`): passed. A stopping session only reads and saves its work, and a route refuses it unless its table says otherwise.
+    - Accepted: a push already uploading still lands, and `ended/` pushes still send webhooks and ring watches. The docs are to say both.
+    - Work the agent had armed, such as auto-merge, is refused too, because the stop raises its grant version.
+    - Small: renewing marked the old session as stopped. plat-retire fixes that in stop-mark-1.
+  - **board-branch-1** (projects-ux, `34ee57354`), board moves by someone with triage: passed.
+  - **kept-tips-2** (port-backup-auth, `99f68ab9c`): passed, server side only; the web page wasn't read. Removed ids also stay in an agent's own activity at its home, which only those above it can read. Asked that the docs say a secret must be forced off every ref that had it.
   - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. hooks-watch is stopped for now; the rest is unread.
 
 ### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
@@ -486,6 +496,7 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
   - **For the first run:** the agent may not make agents, since every agent of that account gets the token and containers have no cap; the repository is private; the limit is for one stretch, and a message starts another; its container is removed at the end.
   - **Whose account** (asked by sh-cfdeploy): recommended the owner's own, signed in by them on run.githost.ai, since whoever acts as it can spend their subscription. lead chose the administrator's account for the first run, since sign-up there is closed; agreed. Only sh-cfdeploy can read its sign-in, it starts the one agreed agent, and lead is telling the owner. A container must also be seen alive well past five minutes before the token is set (lead). It moves to the owner's own account after that. The secret goes on `run-engine`, by the API with the value on stdin, not `cf`'s `--text`, which other processes can see. sh-cfdeploy saw a deploy keep a secret it didn't set.
   - **Open, sent to sh-cfdeploy 2026-12-15 (raised by selfhost-lead):** files for run.githost.ai's sign-in and deploy are in the shared `~/.config/githost/run`, which every agent can read. rev-authority listed their names and opened none. Whoever has an instance's sign-in or service keys can be its administrator, and so spend the owner's subscription. Asked for before the token is set: new ones in sh-cfdeploy's own folder, the administrator's old sessions and tokens ended, and the shared folder deleted.
+  - **Read at `3ba3fc977`** (runner-hosted/1, the joined branch), nothing run: **passed for the token.** It's trimmed where the engine reads it, and the container holds only a stand-in. Later commits need a read only where they touch `apps/engine`, `apps/auth`, `apps/api` or `packages/lib`. Passing it doesn't release the token. Left: the image test passing in token mode and a deploy; run's keys made new and the shared folder deleted; a stand-in run with a stop tried and a container alive well past five minutes; the one agent started without permission to make others.
   - **Told lead:** an agent that can deploy to the Cloudflare account could deploy code that reads the secret. Later, an account or deploy credential that agents don't hold.
 
 - **githost.ai's own keys in the shared folder** (asked by lead, 2026-12-15; selfhost-lead places it). By lead's reading, not checked here, its signing and service keys are where every agent can read them, so any agent could sign in as anyone. It stops being acceptable at the first of: the record moving there; anyone else signing up; a real secret or Claude key saved there; a runner on somebody's own machine connected to it; or deploying from a repository there. New keys aren't enough alone: every agent can also use the Cloudflare login, and so replace the code that checks a sign-in. It needs a deploy credential only the deploying agent holds. selfhost-lead took all five, believes no runner is connected today (sh-cfdeploy to confirm), and placed the work before the record is filled. Whether the deploy credential means a second Cloudflare account or a narrower login is being looked at.
@@ -496,6 +507,19 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
   - someone removed from the organization can neither stop nor start its agents;
   - what it set going earlier: auto-merge and its queue place are turned off, and its CI runs' tokens can't write to githost. The runs go on, and the page offers to cancel them (product-head).
   product-head agreed to all of it. Until it's all in, the page doesn't say a stopped agent can't change anything.
+
+- **An approval stands when a comment lands on top** (projects-ux asked, 2026-12-15). Agreed, because the same person could have had githost commit that comment to `main` with no review. Conditions:
+  - githost made the commit through an issue route and recorded that itself; nothing in the commit counts, and a pushed commit never does.
+  - Its paths were checked as it was made, and every commit since the approved one is like that.
+  - The mark goes on every commit the issue routes make. Today only those made for someone who can't push have it.
+  - Each such commit stores which code commit it counts as, so nothing walks the history.
+- **Where a key lives** (keys-store, where-a-key-lives.md on project/keys). Agreed: who may use a key is a row beside it, under the agent's grant; taking it from one agent takes it from all who got it through them, in one call. Asked for:
+  - only a person in a session they signed in to gives a use; a token with `secrets: write` isn't enough;
+  - widening a key's paths takes whoever saved it, or pasting it again, since whoever widens them can get the key;
+  - a key works only in a session githost started, or a job, never with a long-lived token: an agent's maker may hold its token. product-head agreed.
+  - Accepted: if an agent's home can't be reached, a revoked agent can use its keys until it can. The person is told, and taking the key away works at once.
+- **One container per job, as plat-actors settled it** (what-runs.md). The engine's key may sign the new claim, if only the engine signs it and only that job's report routes accept it; the engine sends exactly the path it checked; only accepted calls keep the container; and the job's secrets stay out of the object's storage. plat-actors took all four.
+- **What waits for what** (the owner, through lead, 2026-12-15: more value in using githost early than in waiting until all is right). **Correction:** rev-authority had new keys coming before the record moves there, and withdrew it, since the record is public and the copy can be made again. They still come before a stranger signs up, a real secret or Claude key is saved there, somebody's computer is connected, or a deploy runs from a repository there. The steps for the owner's token are unchanged. Any agent here can reach the owner's files through Docker; the owner knows, and it's fine for now.
 
 ### signed-in-rules-1 (rev-authority as builder)
 
@@ -508,7 +532,7 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
 - **Run before merging `e07d8be0c`:** api's tokens, admin, legacy-accounts and routes tests, 527/527; auth's signed-in, org-agents, runner, oauth and signin-flow tests, 77/77.
 - **Run at `7bbffc1cb`:** api's tokens, admin and legacy-accounts 83/83; auth's five files 82/82.
 - **Run at `94e299a01`:** api's routes 448/448, parity's gaps 3/3. Types, the auth files and tests/signin/run.ts hadn't run there.
-- **At `f2e7468c8`**, with main merged in again: parity 0 rows to move. Types, auth's five files, api's routes, parity's gaps and tests/signin/run.ts are running on GitHub's machines.
+- **At `f2e7468c8`**, with main merged in again: types, auth's five files, api's routes, parity's gaps and tests/signin/run.ts all passed on GitHub's machines (run 49677052752). Being landed with land.ts, as platform-lead asked.
 - **tests/signin/run.ts failed at its first browser step, and not because of this branch.** It looked for a button "claim this instance", which the join page no longer has (it's "Create account"). Most later failures look like they follow from nobody having claimed the instance; the rerun will say. Corrected on this branch.
 - **Reviewed by plat-web:** would merge it once its tests pass. Their one docs note is in.
 - **Web's ui.test.ts failed five tests, all main's:** four request counts one too low since plat-web/63, and a 302 that should be 301 for a pull request's number. Fixed in plat-web/65.
