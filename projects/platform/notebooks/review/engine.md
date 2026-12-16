@@ -1269,3 +1269,13 @@ eng-load's branch adds one band-2 line before the pack, naming the cache fill, t
 - A build that fails before its first byte still ends as a broken body.
 - Asked for: a real-git clone over v2 and over v0 side-band, to show the line lands after `packfile` or NAK.
 - eng-flight reviews the flight wording.
+
+## push-mixed: a push across a deploy's changeover (rev-eng, 2026-12-16)
+
+Cause, found by plat-git and platform-lead: at githost.ai's edge a push reaches RepoService with no Content-Length, so every push took the staged path. During a changeover, a new RepoService asked an old RepoDomain to start a staged receive. No upload was made, and pushes returned 500 for about 5 min. Fix: RepoService reads up to MAX_DIRECT. A pack that ends there goes direct, and only a longer one asks `/git/receive/stage` for an upload. An old RepoDomain answers 404 there (`routeGit` default), and the pack is piped to the engine once.
+- Passed:
+  - `peek`'s `rest` replays the held prefix before the remainder, so staged and piped packs both keep every byte in order.
+  - `setReceiveUpload` keeps each upload owned (`upload_id IS NULL AND exp >= now`, else abort and 410).
+  - Start still stages for an older RepoService.
+- Asked: tests with a position-dependent pattern over 5 MiB, compared byte-for-byte, because today's `LARGE` is one repeated byte. Nit: two doc comments sit above the wrong functions. Asked which repo-suite test failed.
+- The rule for every future change to a contract between objects: the new side must work against the old one in both directions, for the minutes of a changeover.
