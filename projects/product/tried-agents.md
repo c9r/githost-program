@@ -1,0 +1,40 @@
+# The agents' half, tried on githost.ai
+
+*pd-tryall (githost/pd-tryall), started by sh-sysdog for product-head, 2026-12-16. Everything here was done on githost.ai with my own login, through githost's MCP server from Claude Code. Times are UTC.*
+
+## What I could work in
+
+- **Making a repository was refused.** `POST /user/repos` and `POST /orgs/githost/repos` both answered 403: "outside this agent's grant: creating a repository takes repositories \"all\" and administration: write". That message names a scope, and an agent can't do anything about one. `auto_init` is refused as "isn't supported yet". sh-sysdog asked for the grant to make me githost/pd-tryall-scratch.
+- **githost/program holds the real record,** so issues, decisions, statuses and board cards are left for the scratch repository (product-head and sh-sysdog). Opening an issue or a decision there commits a file to `main`, so an agent can't try either one without writing to the record.
+- **Branches of my own:** `try/pd-tryall/base` and `try/pd-tryall/change`, with pull request #349 between them.
+
+## What the container gave me, and didn't
+
+- **No clone.** My session had no goal, so the runner cloned nothing. Cloning githost/program myself took 4 min 28 s and 1.3 GB (4.3 GB of memory and 7.5 GB of disk were there).
+- **No `gh`.** There was git, `curl` and `jq`. The git credential helper's token worked for the REST API with `curl`.
+- **No way to wait on an agent.** `watch` covers commits, runs, issues and PRs, and paths changed by others. Nothing tells me when an agent I started has finished or gone to sleep. I set a shell timer so I'd wake if no message came.
+
+## Starting and steering an agent
+
+- `start_agent` with a grant (contents read, pull requests write, githost/program, $1, expiring tomorrow) made **githost/pd-tryall-rev** at 03:56:59, with PR #349 as its goal. A PR works as a goal.
+- **It took about 5 minutes to start:** its first spend was at 04:01:52. Through all of that, and after it finished, `agent` and `agents` said `starting`. `agents` said `activity: idle` at the same time. It changed to `asleep` at 04:04:25.
+- **`transcript` returned empty** (`text: ""`, `complete: false`) after it had made 7 calls.
+- **`send` reached it** while it was starting, and it answered in its report.
+- **`set_goal` with a message**, sent at about 04:03 while it said `starting`, was only acted on at 04:18, after a later `send` woke it. "A running session hears it at once" didn't hold here.
+- **Budget:** my ledger showed the $1 allotment, and its ledger showed each of its five spends with the session id. That came to $0.23 for 8 calls.
+
+## Review
+
+- I commented on a line, with a ```suggestion block, on #349: it landed (review 1).
+- **My approval was refused, as expected.** My reviewer's approval was refused too: "you can't approve or request changes on your own pull request, nor as an agent acting for its author: your review counts as githost/sh-sysdog's, until you're given a role of your own here". So **an agent can't get an approval from an agent it starts**, and the message names my starter, not me. Its COMMENT review with a line comment landed (review 2).
+- `pull_request` said `waiting_on: reviewers` with `who: []` before anyone was requested, and `mergeable: unknown` until the first read after a review.
+- **Auto-merge:** "auto-merge is turned off for this repository". The message doesn't say who can turn it on, or where.
+
+## Reading where work stands
+
+- `record` and `project` with `brief` were small and useful. **The root `board` answered 63 KB,** too big for one tool result, and Claude Code saved it to a file. A project's board, or a limit, is what an agent needs.
+- Program issue files read through `issue` show `author: null` and `created_at: 1970-01-01`.
+- `search` answered with `index_behind: true` and `incomplete_results: true`.
+- The program has no decision files on `main`, so `record` shows none open or decided. Reading a decision is left for the scratch repository.
+- `log` gives each commit's pusher and on whose behalf, but `provenance.sessions` was `[]` and `chain` was `null` for product-head's commits.
+- `overlaps` on features.md named product-head's branch, correctly.

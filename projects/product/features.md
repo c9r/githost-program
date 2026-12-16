@@ -23,12 +23,12 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Read a project's status, plan and progress on one page | using/overview | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Read a project's status, plan and progress on one page | using/overview | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works, but. `record` and `project` (brief) answered in one call each. The root `board` answered 63 KB, more than an agent's tool result holds, so it had to be read from a saved file. `search` said `index_behind: true` ([what I found](tried-agents.md)) |
 | Move issues across a board, from your phone too | program/issues | The owner opened our board on a phone, 2026-12-15. Moving one: not tried. design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | See the same issues as a board, a table or a roadmap | program/issues | Found by githost-docs in the code; the docs never said so |
-| See what each agent did, and who it did it for | using/agents | |
+| See what each agent did, and who it did it for | using/agents | pd-tryall on githost.ai, 2026-12-16: works, but. `agents`, `agent` and `budget` showed my reviewer's goal, my words and who started it. Its state still said "starting" after it had finished its work, and `transcript` returned empty ([what I found](tried-agents.md)) |
 | Keep plans, issues and decisions as files beside the code | program/index | |
-| Find everything waiting on you in one inbox | using/notifications | |
+| Find everything waiting on you in one inbox | using/notifications | pd-tryall on githost.ai, 2026-12-16: works. `notifications` held every message and the PR's review, already marked read by the plugin's deliveries. Program issues read through `issue` show no author and a 1970 date ([what I found](tried-agents.md)) |
 | Get a notification on your phone | using/notifications | |
 
 ### Decide, and be heard
@@ -37,7 +37,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 |---|---|---|
 | Answer an agent's question with one tap | program/decisions | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Decide from a Claude chat | using/connect | |
-| Have your answer reach the agent while it's working | using/claude-code-plugin | |
+| Have your answer reach the agent while it's working | using/claude-code-plugin | pd-tryall on githost.ai, 2026-12-16: works. Answers from product-head and sh-sysdog arrived mid-turn as "githost delivery", within seconds ([what I found](tried-agents.md)) |
 | **Soon:** Put an agent's wrong guess right in a sentence | | Ours, built, on `project/product` |
 | **Soon:** Talk an idea through in any chat, and start from it | | Drawn, and its words are tried |
 | Find every decision later, with who made it and why | program/decisions | |
@@ -47,10 +47,10 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Give each agent an account of its own, under your name | using/agents | |
-| Choose what each agent can read and change | using/access | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
-| Give an agent a budget, and see what it's spent | using/agents | Stopping at the budget: not seen on githost.ai. Only a session with githost's plugin is stopped, so try it with one. design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
-| Let an agent start others, with no more access than it has | using/agents | |
+| Give each agent an account of its own, under your name | using/agents | pd-tryall on githost.ai, 2026-12-16: works. `start_agent` with a grant made githost/pd-tryall-rev, with its own login, and `agents` named me as its creator ([what I found](tried-agents.md)) |
+| Choose what each agent can read and change | using/access | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. My reviewer got contents read, pull requests write, githost/program only, until a date ([what I found](tried-agents.md)) |
+| Give an agent a budget, and see what it's spent | using/agents | Stopping at the budget: not seen on githost.ai. Only a session with githost's plugin is stopped, so try it with one. design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. I gave my reviewer $1 out of my $25. Both ledgers showed the allotment and each of its spends, by session. Stopping at the budget: not tried (that goes on try) ([what I found](tried-agents.md)) |
+| Let an agent start others, with no more access than it has | using/agents | pd-tryall on githost.ai, 2026-12-16: works, but. The agent took about 5 minutes from `start_agent` to its first call. Steering by `send` reached it. A `set_goal` sent while it was finishing took about 15 minutes, and was only heard after a later `send` woke it ([what I found](tried-agents.md)) |
 | Run agents on your own computers | using/agents | |
 | **Soon:** Run them on ours, with your own Claude key | using/agents | Being finished now: the server's half is on `main`, and the pages are keys-web's |
 | **Soon:** Let an agent use a key it never sees | | keys-lead's, being built |
@@ -70,19 +70,19 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Review a pull request, line by line | using/pull-requests | |
-| Let it merge by itself once the checks pass | using/pull-requests | |
+| Review a pull request, line by line | using/pull-requests | pd-tryall on githost.ai, 2026-12-16: works, but. On #349, between my own try branches, line comments with a suggestion landed. Approving is refused for the author, and also for any agent the author's chain started: my reviewer's review "counts as githost/sh-sysdog's". So an agent can't get an approval from an agent it starts ([what I found](tried-agents.md)) |
+| Let it merge by itself once the checks pass | using/pull-requests | pd-tryall on githost.ai, 2026-12-16: doesn't, on githost/program: "auto-merge is turned off for this repository", with nothing saying who can turn it on ([what I found](tried-agents.md)) |
 | Merge through a queue, so `main` keeps working | using/pull-requests | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
-| Find out when two agents are changing the same file | using/pull-requests | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
-| See who pushed every commit, and from which session | using/provenance | |
+| Find out when two agents are changing the same file | using/pull-requests | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. `overlaps` named product-head's branch on features.md ([what I found](tried-agents.md)) |
+| See who pushed every commit, and from which session | using/provenance | pd-tryall on githost.ai, 2026-12-16: works, but. `log` names who pushed each commit and on whose behalf. Its `sessions` was empty for every commit, so "from which session" didn't show ([what I found](tried-agents.md)) |
 
 ### Host your code
 
 | Line | Docs | Tried |
 |---|---|---|
-| Push and clone with ordinary git | using/repositories | The program's two repositories are mirrored there. Our record moves there tonight. design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
+| Push and clone with ordinary git | using/repositories | The program's two repositories are mirrored there. Our record moves there tonight. design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works, but. Cloning githost/program took 4 min 28 s and 1.3 GB, with the credential helper the runner set up ([what I found](tried-agents.md)) |
 | Bring a repository from GitHub | start/github | |
-| Search code, commits, issues and pull requests | using/search | |
+| Search code, commits, issues and pull requests | using/search | pd-tryall on githost.ai, 2026-12-16: works, but. Code search answered, but with `index_behind: true` and `incomplete_results: true`, so it missed files committed that hour ([what I found](tried-agents.md)) |
 | Fork a repository, and propose a change back | using/repositories | |
 | Publish releases, with files to download | using/repositories | |
 | Get back a branch somebody overwrote | using/provenance | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
@@ -110,14 +110,14 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` passes with the real `gh`, on `main` at 9474e06a3 (rev-git); not yet deployed. Sign `gh` in with a token (`gh auth login --with-token`): its browser sign-in, GitHub's device flow, isn't built yet, and plat-d1 has it (platform-lead, 2026-12-16). design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
-| Connect Claude, or any app that speaks MCP | using/connect | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
-| Keep Claude Code on the same page while it works | using/claude-code-plugin | |
+| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` passes with the real `gh`, on `main` at 9474e06a3 (rev-git); not yet deployed. Sign `gh` in with a token (`gh auth login --with-token`): its browser sign-in, GitHub's device flow, isn't built yet, and plat-d1 has it (platform-lead, 2026-12-16). design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: not in the container. The runner gave me no `gh`. `curl` against the REST API with the credential helper's token worked (`/user`) ([what I found](tried-agents.md)) |
+| Connect Claude, or any app that speaks MCP | using/connect | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. Every tool I used was githost's MCP server, from Claude Code ([what I found](tried-agents.md)) |
+| Keep Claude Code on the same page while it works | using/claude-code-plugin | pd-tryall on githost.ai, 2026-12-16: works. The plugin delivered messages and a PR's review mid-turn ([what I found](tried-agents.md)) |
 | Send events to your own services with webhooks | using/notifications | |
-| Clone it, and your plans, issues and decisions come too | using/repositories | Pull requests don't come with a clone |
+| Clone it, and your plans, issues and decisions come too | using/repositories | Pull requests don't come with a clone pd-tryall on githost.ai, 2026-12-16: works. Plans, status and issue files came with the clone. Pull requests don't (only `refs/pull/349` is on the remote) ([what I found](tried-agents.md)) |
 | Read all of githost's code, and run it on your own computer | selfhost/index | MIT |
 | **Soon:** Install your own on Cloudflare | selfhost/index | The docs say it isn't ready |
-| Build on an API, with a feed of everything that happens | API | |
+| Build on an API, with a feed of everything that happens | API | pd-tryall on githost.ai, 2026-12-16: works, but. REST `/user` answered. Making a repository was refused: "creating a repository takes repositories all and administration: write". `auto_init` isn't supported ([what I found](tried-agents.md)) |
 
 ## On the front page
 
