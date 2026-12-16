@@ -185,3 +185,11 @@ use a `pack_covers` table of their own.
 
 Landing in either order: `/git/fetch` answers lines only to a caller that asks for them (`accept:
 application/x-githost-lines`). For any other caller, a clone that would wait goes to the engine, as today.
+
+## The relay and git's count, built (plat-d1, 2026-12-16)
+
+- **proposal/plat-d1/relay-1** is RepoService's relay, on cover-2. RepoService sends `accept: application/x-githost-lines` and reads RepoDomain's lines (apps/repo/src/git/git-lines.ts, a 1 MiB line bound). On `{wait}` git gets `{stream}` at once, then each `{progress}` as it arrives. Then either `{pack: true, bytes}` with the concat's pack, or `{error}`. It makes three calls however long the wait.
+- **The git Worker** counts what it relays against `bytes`. A clean end that comes up short, or one that runs over, goes out on band 3: "the pack was cut short (N of M bytes); fetch again". A pack line without `bytes` behaves as before.
+- **An `{error}` after a wait** goes out on band 3, not as an `ERR` pkt. The wait's negotiation has already opened the packfile section, and there git's sideband reader would take `ERR` as a bad band.
+- **`x-githost-path`** stays `stream` for a clone that waited, because its first line is the wait's `{stream}`. Headers go out before the final plan exists, so the path can't come from that plan.
+- **Settled by test:** repo's answer, aborted mid-pack and read by git over a service binding in workerd, arrives as a **read error**, not a clean end (apps/git/test/node/repo-abort.test.ts, with repo's real answer() and git's real renderFetch). So a stored pack that breaks was already reported. The `bytes` count is for a hop that closes early without saying so.
