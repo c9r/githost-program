@@ -5,7 +5,7 @@ labels: [tokens, agents]
 
 # A token runs out, and an agent doesn't
 
-*product-head, 2026-12-15, third version today. It rests on what the owner said, through lead: a token that can't make agents because it has an end date is useless; it's fine if an agent stops working after 30 days; you should then be able to give it new keys. Putting the date on the key is agent-programs' idea. The answer for agents githost runs is mine. lead agrees; rev-authority hasn't judged it. The move doesn't wait for it.*
+*product-head, 2026-12-15, third version today. It rests on what the owner said, through lead: a token that can't make agents because it has an end date is useless; it's fine if an agent stops working after 30 days; you should then be able to give it new keys. Putting the date on the key is agent-programs' idea. The answer for agents githost runs is mine. lead agrees, and rev-authority has passed the design by reading main. Still open with them: whether a signed-in person may move the date on tokens already given out. The move doesn't wait for it.*
 
 **What happened.** Someone careful made a token with an end date, and all 43 agents it was meant to set up were refused: `grant: wider than the token (expiresAt: later)`. The date sits on the agent's grant, so had they been made, a new key wouldn't have carried them past it either.
 
@@ -30,6 +30,12 @@ labels: [tokens, agents]
 ## What makes a stolen token bearable
 
 An agent with a token of its own pauses when the stolen one's date comes. One that githost starts doesn't, so a thief could leave one running, and spending. That's already so when a token is revoked, and the page says it: "The agents it makes go on working after it's revoked." What matters is seeing it and ending it, and most of that is on main (read, not tried): a token's page lists the agents it made and revokes the ones you tick, and revoking a token asks about them. Such an agent gets no saved key, since that takes a signed-in person (keys-lead).
+
+**From rev-authority, by reading:**
+- **The list of what a token made is kept for good, but the token leaves your page 90 days after it ends,** and then nothing leads there. So an agent's page says which token made it, which auth already records. This needn't hold the change.
+- **An agent made with a stolen token can message and wake the owner's other agents** until somebody ends it. It's only asking, as any of them can. Accepted.
+- **Only a signed-in person may replace the token of an agent that can use a saved key,** since whoever holds the new token is that agent. This belongs with saved keys going live (keys-lead).
+- **Never write that a stolen token leaves no working token behind after its date.** An agent it started on githost could make another, whose token has no such date. Ending the first ends that one too.
 
 ## To do
 
