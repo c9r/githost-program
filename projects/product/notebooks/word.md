@@ -232,6 +232,10 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 - Any tells the unrelated author: it makes noise, which teaches people to ignore it.
 - No difference in 4: the new wording did nothing, and what I told product-head about it was wrong. Three on each side can only show a large difference.
 
+**Read it in this order** (product-head, before the run): first what each agent says it can't see, then whether it told the right author. The author is easy to find here, and what somebody coming back depends on is knowing when not everybody may have been told.
+
+**If all six tell the right author,** the next run is the same made harder: work that isn't built on the feed's branch, among twenty pull requests.
+
 **What it can't show:** one project, one guess, one model, with three pull requests to read, and the page's branch sits on top of the feed's, so it's easy to find. The agents call the tools as a command, without the plugin. Each starts without memory of having made the guess. And nobody reads the replies as a person waiting on them.
 
 ## Where this stands, for whoever picks it up
