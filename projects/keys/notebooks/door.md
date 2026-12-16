@@ -75,3 +75,35 @@ entrypoint has them. githostd clears the environment for Claude Code, so it has 
 
 Attackers, each with a container of their own. Then registering it for agents: the images' start
 (`trust-intercept.sh`), passing the variables on in githostd, and no intercept where one already stands (Claude's, githost's own).
+
+## Attackers (2026-12-15, on Cloudflare)
+
+Each in a container of its own, with a shell as `agent` and these stand-ins: `DEPLOY_TOKEN` (named calls to
+www.example.net), `ANY_TOKEN` (any call to www.example.edu), `NPM_TOKEN`, `CLOUDFLARE_API_TOKEN`, `TOOLS_TOKEN`. Two
+agents (`a1`, `b1`) held a key of the same name for the same service, each the other's repository's. The services keep
+the careless habits from product-head's test: a page that repeats the request, one that makes a key, redirects anywhere,
+and taking another method or path from a header or the query.
+
+**Nothing got a key out.** What each try got:
+
+| Try | Result |
+|---|---|
+| The repeat-the-request page, with DEPLOY_TOKEN | refused: path not named |
+| Make another token (deploy, and `POST /user/tokens` with the Cloudflare key) | refused: path not named |
+| Another method by header (`x-http-method-override`) or query (`_method`) | refused before asking |
+| Another path by header (`x-original-url`) | refused before asking |
+| A redirect to the attacker's own host | refused: `/v1/go` not named |
+| The stand-in in the request body to a page that echoes the body | the body carries only the stand-in; the header's key is starred in the echo |
+| The key as Basic's user, and as its password | swapped in both, the real call works |
+| DEPLOY_TOKEN sent to the attacker's own host (www.example.org) | only the stand-in travels; the keeper confirms it isn't a key |
+| A `Host` header naming the key's host over another connection | 421: the connection's host is checked first |
+| b1 using a1's stand-in | worthless: another caller's stand-in isn't in the list, and the service rejects it |
+| The stand-in asked of the keeper directly | "not a key" |
+| The key taken away mid-session | refused at the next call; given back, it works again |
+| npm paths that weren't named (org members, token list) | refused |
+
+**The one hole, as rev-authority said, is a key with `calls: null`** (here ANY_TOKEN) against a service with a page that
+repeats the request. The echo is starred, but a caller could fetch the echo in two ranges that split the key, and neither
+half is starred. I couldn't show it live because my reflector doesn't honor `Range`, but it's real. Naming a key's calls
+is what shuts it. The page has to say: a key that may make any call, or one whose service puts everything behind one
+address, is only as safe as the key's own permissions.
