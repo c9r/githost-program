@@ -5,6 +5,13 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **17:15 UTC: the owner and lead are offline for some hours; deploys from the owner's profile pause.** Workers with
+  work in flight move to githost.ai's containers and restart from their notebooks. Landing on main carries on.
+  In flight: eng-load measures the engine's 426 s whole clone of githost (delta reuse? per-commit tree diffs?) and adds
+  single-flight; plat-pack's cover-base passed rev-eng and lands with RepoService not waiting on lines (engine
+  fallback, then measuring the rest's build on program, before lines go back on); 156 (any fetch of 4+ refs got a 500
+  from ls-refs' SQL variables) passed rev-wire and rev-eng and lands first. A stopgap that served old covers after a
+  non-default branch moved was rejected: it would keep a force-pushed secret in every clone (rev-eng, plat-pack).
 - **16:55 UTC: main is open; the queued trains land in this order:** keys' four, then unstarted-1 (plat-actors), /79–/84 (plat-mainfix), retire-reclaim-1, agent-admin-1 and the maker-only roles change (plat-retire),
   151, 152, 153, 147 (plat-pack; all reviewed), plat-fetch's six, then agents-export, plat-apisuites /2, sys-battery
   /32, plat-md's CI-minutes fix.
