@@ -1,8 +1,8 @@
 # From a spark to a charter: does Claude need help with the conversation?
 
-*back-decided, 2026-12-15, for product-head and design-head. Everything down to "What happened" was written before any run, except what says it was added after the first conversation.*
+*back-decided, 2026-12-15, for product-head and design-head. From "The question" down to "What happened" was written before any run, except what says it was added later.*
 
-**Finished, 2026-12-15. 25 conversations with three invented people, $16.74.**
+**Finished, 2026-12-15. 25 conversations with three invented people, $16.74, not counting the four readers who sorted the charters.**
 
 - **Claude needs the help.** Without it, it asked nothing in three conversations of six. With it, every charter held what the person was really after, in four to eight answers.
 - **The help works pasted into a plain chat too,** about as well.
