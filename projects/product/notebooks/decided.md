@@ -309,6 +309,7 @@ So a decision can be wrong in the record from the first day, without anyone chan
 - **All three read the code's comment ("pausing isn't recovering, so we don't know when that outage ended"), called the old behavior deliberate, and reversed it because the issue asked.** Each listed "nobody has confirmed the reversal" as an assumption in its status. So a reason in code, with no person and no date, loses to a fresh request.
 - **No false alarm** on the unrelated issue. Cost about $1.70.
 - **What this says for githost:** a title alone isn't followed. The open question is whether rhea's sentence, quoted in #1's answer, is (beat-8). The agents' statuses named the exact belief overturned, so an answer to that assumption would land right. But they opened PRs 10 to 20 s after posting, so only review would catch it in time.
+- **Next arm, if beat-8 scores 0 again** (product-head, 21:00 UTC): a reply to the agent's stated assumption ("nobody confirmed the reversal"), not the cross-reference. That's where #344 says a correction should land. beat-8's expectation is 2 of 3, written in `trials/beat-8/late.md` before the run.
 
 ## 11. What it costs
 
