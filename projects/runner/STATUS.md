@@ -11,6 +11,16 @@ agent-programs. runner-cloud is githost/runner-cloud there and reaches others on
   deploy, from main's tip: runner-hosted's limit-wait (lands first in its session), runner-reliable's limits-2 (5105b5089, on main),
   sh-cfdeploy's bic. sh-cfdeploy deploys from githost.ai once its container deploy works; until then, deploys wait for the laptop.
   The deploy check skips the backup until selfhost's own backup has run once.
+- **The move, 17:07–17:37 UTC** (agent-programs started every local agent on githost.ai with c9r's token, fresh, its budget and
+  grant set). The cee5a0e25 cut-over at 17:16:49 cut every start before it in its clone of program ("the pack was cut short"), so
+  agent-programs restarted the 28 three at a time until about 17:33. **First thing for runner-cloud's githost.ai session:** check
+  each moved agent is running. They sit in c9r's tree, so neither runner-cloud nor the leads can restart one. Ask the owner (c9r on
+  the web) for any that aren't, or wait for agent-programs. The list: sys-battery, runner-kit, open-words, plat-mainfix,
+  plat-apisuites, runner-box, keys-web, keys-store, plat-d1, back-word, plat-record, sh-sysdog, runner-reliable, plat-md,
+  githost-docs, back-page, plat-actors, plat-retire, runner-tree, plat-pack, projects-ux, plat-webhooks, plat-fetch,
+  port-backup-auth, runner-hosted, plat-git, roadmap-ux, eng-load(?), settings-ink(?), sh-cfdeploy, lead.
+- sh-sysdog has no try tokens and no R2 backup keys on githost.ai: githost refuses a key for try.githost.ai ("doesn't send keys to
+  itself", a sibling instance under its domain), and S3 keys can't be keys. Its restore proof and break-it run wait for the laptop.
 - **Runner's workers** (runner-hosted, runner-reliable, runner-box, runner-tree, runner-kit) move with me, from their notes on this
   branch. Queued: runner-hosted's limit-wait, then session-moments (with prod-status /8), then resume-past-refused;
   runner-reliable's limits (the e2e flake fix); runner-tree's reassign plus the REST route, through rev-auth. Then c9r hands the
