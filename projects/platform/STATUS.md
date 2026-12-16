@@ -5,6 +5,15 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **20:15 UTC.** The three deploy-cut stopgaps are on main: ingest-memory 97ed1b55a, `/busy` 8c56a7297, stale-idle
+  ac9978244 (a stale image keeps serving until idle; 15 min ceiling). The first image deploy carrying `/busy` still cuts;
+  runner-cloud proves the ones after. plat-git builds push-via-R2 (passed rev-eng; final key, 5 MiB parts, 6-buffer pool
+  per isolate). eng-flight's single-flight and gate passed rev-eng (fill-lock wait under the cap next). Also landed:
+  scheduled-backup 9bcbe4c08 (needs BACKUP_R2_* secrets, with c9r), plat-pack's 151–153/147/156, plat-mainfix 80/81/86.
+  Found: fills pull hidden packs (fetch, code, cover grants list every pack); plat-pack fixes it before cover-base, and
+  lead holds program's history rewrite until it's live. Found live: fetch by id refuses recent main tips after any
+  forced update (the stray mark is too broad), breaking CI checkout; plat-md fixes, rev-wire reviews. plat-mainfix owns
+  `.idx` coverage (strict store, diff, bounded backfill); plat-fetch a real-git matrix and a live cold-clone probe.
 - **19:30 UTC.** Landed: eng-load's clone-walk (239d619e2: one tree walk for clones, 150's shape as a test),
   plat-mainfix's /86 (348d7cb9a, R2 goal done) and /80 (004b18e95). plat-git's `/busy` (the engine says how many
   requests it serves; the stop waits for 0) is with rev-eng. eng-load's next: fill from the stored `.idx`, 4 packs ×
