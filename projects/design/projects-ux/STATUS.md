@@ -25,7 +25,7 @@
   `note` does (product-head); agents' table and roadmap; `open_issue` saying which kind it made and why; then
   "Where the work on this is done" (projects/product/issues/issues-kept-elsewhere.md on project/product).
 
-**Ready on githost `proposal/projects-ux/board-lanes-1`, waiting on platform-lead's "clear" to land (2026-12-16):**
+**Landed on githost main at ee09dec30 (2026-12-16), board-lanes:**
 - Lane moves of a numbered card work: a lane change assigns, as a file's does (names read as an issue file's are,
   then main's check of whom an assignee may be). By pointer a drag stays in its lane by design; the Move menu's
   Reassign does it, seen by touch at 390 on the demo.
@@ -38,8 +38,19 @@
   change before the first pass.
 - A view's `assignee:` (and `@me`, `-assignee:`, `has:`/`no:assignee`) finds numbered issues: the board route reads
   the accounts the query names (at most two directory reads, none when it names nobody) and matches by them.
+- Agents' table and roadmap (pd-tryall, through product-head): MCP `board` takes `q`, a view's query as the web's
+  filter box takes it (answers `matched` and `query_errors`), and `layout: "roadmap"`: the repo's list, dated cards by
+  where they begin, then the open undated ones, numbered issues among them, 200 a page from `after`. The list reads
+  numbered issues and the default schema where no issue folder is named.
+- `open_issue` says which kind it made and why: `kept` is `file`, `no-files` (no `.githost/`), or `refused` with the
+  refusal's words (no role, or a branch that takes nothing; not "no role" alone, since a lock also refuses).
 - Not changed, and why: the web's Table and Roadmap build on the board read, so numbered issues already show in
   both. The repo's `layout=list` route (no caller) stays files-only; a numbered issue has no dates to place.
+
+**Next (design-head, 2026-12-16):** after the deploy carrying this, the issues piece end to end on githost.ai, its
+three tests: (a) an agent opens an issue, a person approves something on it, and a new agent that wasn't told uses
+the approval; (b) a person answers on a phone, light and dark, and sees no sign of two kinds; (c) on an issue
+numbered before. Faults outside my area go to their owners. Then "Where the work on this is done".
 
 **Since, on githost main (2026-12-15):**
 - The column menu works fully: 42a171966, then 2bdfd662b for writes made right after your own.
