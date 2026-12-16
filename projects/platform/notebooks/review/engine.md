@@ -140,6 +140,17 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      call (`/busy` 0), and drains only past 15 min. At the ceiling under load it's the old cut, later, and only
      for streams that outlive a further 60 s drain. With cover-base, whole clones aren't in the container, so
      that's almost nothing.
+   - **stored-fill (eng-load, 23e9a9157), passes with a fix:** a fill takes the stored `.idx` and downloads the
+     pack in 16 MiB ranges through 1 MiB buffers, 16 streams process-wide. Memory, subrequests and the split
+     hold. **Fix:** check each range's `content-range` start and end, not only its total. **Verify:** no full
+     SHA-1 before the first byte. I agreed to a background verify, and asked that repack, rewrite and cover
+     not use an unverified cached pack as a source: they copy entries raw into durable packs, and a repack
+     replaces its source, so a bad range there becomes lost history.
+   - **158 (plat-pack, 9762f1aa2), passes with a gap:** fetch and cover grants leave out hidden packs unless a
+     pack is stray-marked or a want isn't a visible root's target. Wrong costs a failed fetch, never a leak.
+     **Gap:** `--deepen` from a client shallow commit that now lives only in a hidden pack fails in
+     `generations` (engine main.rs:2626). Fix by adding client shallows to `packsFor`'s ids, or by
+     having the engine skip shallows it doesn't have, as git does.
    - **push-via-r2.md (plat-git, c0f65e054), agreed in shape:** RepoService streams the pack to R2 at its final
      key, the engine indexes it from R2 (`/receive-stored`), and the commit is unchanged; at most 15
      subrequests. **Finding:** each 16 MiB part is buffered in a Worker isolate shared by concurrent requests
