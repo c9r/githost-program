@@ -299,6 +299,11 @@ const job = (words: string) => `<span class="mk job" style="--s:28px" aria-hidde
 const user = (l: string, how: string, used: string) => `<li>${mark(l, 28)}<div><p class="rest-t">${short(l)}</p><p class="rest-s">${how}</p></div><p class="k-n">${used}</p></li>`;
 const use = (when: string, head: string, what: string, note = "") => `<li>${head}<p class="rest-s">${what}</p>${note === "" ? "" : `<p class="rest-s">${note}</p>`}</div><p class="k-n">${when}</p></li>`;
 const by = (l: string) => `${mark(l, 28)}<div><p class="rest-t">${short(l)}</p>`;
+/* Who can steer an agent that gets a key: the agents above it, and whoever holds one of its tokens. */
+const token = (name: string, made: string, used: string) => `<li><div><p class="rest-t">${name}</p><p class="rest-s">${made}</p><p class="rest-s">${used}</p></div><button class="btn quiet" type="button">End it</button></li>`;
+const TOKENS = `<p class="plain">planner, and whoever has one of its 2 tokens.</p><ul class="k-tk">
+${token("laptop", "You made it on December 3.", "Used yesterday")}
+${token("setup", "Made on December 12 with your token “phone setup”.", "Never used")}</ul>`;
 const kfield = (label: string, html: string, hint = "") => `<div class="k-f"><label>${label}${html}</label>${hint === "" ? "" : `<p class="meta">${hint}</p>`}</div>`;
 page("key", "CLOUDFLARE_API_TOKEN", `
 <header class="top"><p class="over"><span><a href="keys.html">Keys</a> in ines/maps</span></p><h1 class="k-h">CLOUDFLARE_API_TOKEN</h1><p class="lede">Puts the maps site live.</p></header>
@@ -308,8 +313,8 @@ page("key", "CLOUDFLARE_API_TOKEN", `
 <section><h2>Who may use it</h2><p class="cap">They can put the wrong thing live with it. What else it can do at Cloudflare is set there, on the key.</p><div class="sheet pad"><ul class="k-l">
 <li>${job("The Deploy workflow")}<p class="rest-s">From main</p></div><p class="k-n">31 times</p></li>
 ${user("ines/planner", "Until March 31, and may pass it on", "Not yet")}
-${user("ines/builder-7", "From planner", "4 times")}
-${user("ines/builder-9", "Can’t use it yet, because it runs on ines-mac.", "")}</ul><p class="acts"><button class="btn">Let someone use it</button></p></div></section>
+<li>${by("ines/builder-7")}<p class="rest-s">From planner</p></div><p class="k-n">4 times</p><details class="k-d k-st"><summary>Who can tell it what to do</summary>${TOKENS}</details></li>
+${user("ines/builder-9", "You let it", "Not yet")}</ul><p class="acts"><button class="btn">Let someone use it</button></p><p class="meta">Agents can use keys only while they run on githost.</p></div></section>
 <section><h2>What it was used for</h2><div class="sheet pad"><ul class="k-l">
 ${use("10 minutes ago", by("ines/builder-7"), '6 requests to deploy.')}
 ${use("Yesterday", job("The Deploy workflow"), '9 requests to deploy, from <a href="#">b81e04d</a>, “Move billing to the new API”')}
@@ -342,9 +347,11 @@ page("key-new", "Giving a key", `
 ${says("ines/builder-7", "<p>I need a Cloudflare key to put the maps site live.</p>", '<p class="meta">On <a href="#">#14</a> · 12 minutes ago</p>', "big")}
 <dl class="k-dl"><dt>Where it would go</dt><dd>${CF}, only to deploy Workers and Pages</dd><dt>Who could use it</dt><dd>builder-7, in ines/maps, until March 31</dd></dl>
 ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example_not_a_real_key">', 'Make one at Cloudflare that can only <a href="#">edit Workers and Pages</a>. Paste it here and never to the agent.')}
+<div class="k-f k-sb"><p class="na-l">Who can tell builder-7 what to do</p>${TOKENS}</div>
 <p class="acts"><button class="btn primary">Let builder-7 use it</button><button class="btn">Not this</button></p>
 <p class="meta">builder-7 hears that it may, and the name to use it by. It never gets the key.</p>
 <div class="k-pass"><p class="plain">planner started builder-7, and may start others that need this too.</p><p class="acts"><button class="btn">Let planner decide for its agents from now on</button></p><p class="meta">builder-7 and planner could then use it, and planner chooses who else. Take it from planner, and everyone who got it through planner loses it too.</p></div></form></section>
+<section><h2>The agent is someone else’s</h2><p class="cap">The same form, with this in the same place.</p><div class="sheet lead"><div class="k-f"><p class="na-l">Who can tell sorter what to do</p><p class="plain">rhea, and whoever has one of its tokens. Only rhea can see which tokens it has, so ask rhea if you’re not sure.</p></div></div></section>
 <section><h2>An agent asks that isn’t running on githost</h2><div class="sheet lead">
 ${says("ines/builder-9", "<p>I need the Cloudflare key to put the search page live.</p>", '<p class="meta">On <a href="#">#9</a> · 3 minutes ago</p>', "big")}
 <p class="plain">builder-9 runs on ines-mac, and keys only work on githost for now. Run it on githost, or let a job do this part.</p>

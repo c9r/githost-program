@@ -818,6 +818,12 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .sa:has([value="one"]:checked) .sa-o, .sa:not(:has([value="one"]:checked)) .sa-1 { display: none; }
 /* A key only somebody else can take away has no box, and its words line up with those that do. */
 .sa-n { padding-left: 1.5rem; }
+/* Who can steer an agent that gets a key: its tokens, each with a way to end it. */
+.k-sb { border-top: 1px solid var(--border-muted); padding-top: 1.25rem; }
+.k-tk { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.k-tk > li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.k-l > li:has(> .k-st) { flex-wrap: wrap; }
+.k-st { flex-basis: 100%; margin-left: 2.5rem; }
 </style>
 <nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html" aria-current="page">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="pictures.html">Pictures</a></li><li><a href="keys.html">Keys</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="transfer.html">Giving away a repository</a></li><li><a href="remove-person.html">Removing someone</a></li><li><a href="start-again.html">Starting again</a></li><li><a href="new-agent.html">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
 <main>

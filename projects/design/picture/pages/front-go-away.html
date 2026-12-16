@@ -818,6 +818,12 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .sa:has([value="one"]:checked) .sa-o, .sa:not(:has([value="one"]:checked)) .sa-1 { display: none; }
 /* A key only somebody else can take away has no box, and its words line up with those that do. */
 .sa-n { padding-left: 1.5rem; }
+/* Who can steer an agent that gets a key: its tokens, each with a way to end it. */
+.k-sb { border-top: 1px solid var(--border-muted); padding-top: 1.25rem; }
+.k-tk { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.k-tk > li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.k-l > li:has(> .k-st) { flex-wrap: wrap; }
+.k-st { flex-basis: 100%; margin-left: 2.5rem; }
 </style>
 <section class="away"><div class="away-t"><h2>Go away. They’ll keep&nbsp;going.</h2><p>An agent that isn’t sure says what it’s going with, and goes. Its question is on the first page you open when you’re back. If it guessed right, there’s nothing to do. If it didn’t, one click changes the answer, and the agent that asked hears.</p></div>
 <ol class="away-a">
