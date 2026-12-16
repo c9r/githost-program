@@ -438,3 +438,44 @@ copy downloaded and verified with every repository the administrator sees.
   packs. It doesn't apply now: checked in backup-domain.ts, BackupDomain intercepts only
   `githost.internal` (`out.host`), and the Container reaches the bucket directly (`internet: true`),
   so today's uploads of large packs go straight to R2.
+
+## An export must never outlive its client (sh-sysdog, 2026-12-16 night)
+
+**What happened.** At 16:43:47 a whole-instance backup (`scripts/backup.ts`, as c9r, from the owner's
+side) opened an export of githost/program (ad9ce89d…), downloaded for a moment, and died while
+fetching the repository's ~1.3 GB of packs: no table, object or DELETE call after 16:43:48. Dying
+skipped `exportRepo`'s `finally`, so nothing dropped the snapshot, and the server kept it for a day.
+A snapshot installs BEFORE UPDATE/DELETE triggers that copy rows with `SELECT rowid, *`. Tonight's
+deploys added columns: issues/0016 (about 20:47) made every write to issue #349's row throw (the
+hand-back loop, the pull's pushes, closing it), and a column added to `repo` (23:25) made every push and
+`commit_files` to githost/program fail (`setPushedAt`), until lead dropped the export at about
+23:50. The snapshot also pinned every pack listed at 16:43, so the rewrite's old history stayed
+live in R2. So a backup we started took the program's record down seven hours later.
+
+**The three fixes, each owned:**
+1. **Triggers that survive a migration:** plat-d1, export-upgrade (a snapshot a migration outdates is
+   dropped before it can break writes). platform-lead made it a condition of the next deploy.
+2. **A lease, not a day:** plat-d1, export-hold. A snapshot is held 30 minutes after its last read
+   (manifest, page, keys or object), and `export/expire` drops it once it lapses. A dead client frees
+   the repository within 30 minutes. Test: a client stops reading, then an ALTER plus UPDATE on
+   `repo` goes through and the export is 404. A follow-up (export-grace) arms collection from the
+   unpin rather than from when the pack became garbage, so a lapsed hold can't delete a pack under a
+   download still in flight.
+3. **The client drops what it opened:** sh-sysdog. `proposal/sh-sysdog/export-close` (b37f861ec): the
+   open exports are kept by id and DELETEd on SIGTERM, SIGINT or SIGHUP (bounded at 20 s) and before
+   the scheduled run's disk-full `process.exit(3)`, which also skipped the `finally`. Test: a backup
+   stopped mid-download sends the DELETE and exits 143. Then `proposal/sh-sysdog/export-hold-client`
+   (19c8035f1): the manifest is read every 10 minutes while objects download, so a long pack keeps
+   the hold, and each pack's length is checked against the manifest's `bytes`, so a cut stream fails
+   at once instead of at verify.
+
+**What's still uncovered:** a SIGKILL (a Container killed outright, OOM) runs no handler. Only fix 2
+covers it, within 30 minutes. The scheduled run's Container is stopped with SIGTERM first (a deploy,
+the run's time limit via `container.destroy`), so fix 3 covers the ordinary stops.
+
+**The test selfhost-lead asked for (kill a backup mid-export, then write).** Client side, in
+tests/backup/client.test.ts, against a local server: the stop sends the DELETE. Server side, in
+plat-d1's export-hold test: a lapsed snapshot is dropped, and an ALTER plus UPDATE then goes
+through. The two halves together are the test. A whole-system run, a real Container killed
+mid-export and then a push to that repository on serve:system, is still to do. It belongs in the
+first restore drill of githost.ai's backup.
