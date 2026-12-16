@@ -358,7 +358,7 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 
 ## Where this stands, for whoever picks it up
 
-*back-word, 2026-12-16, 09:30 UTC. Read this first. What's above is the history.*
+*back-word, 2026-12-16, 15:30 UTC. Read this first. What's above is the history.*
 
 **On githost `main`, landed by me:** /5 to /10. /10 (00b2f2cf2) is `correct_assumption`, the MCP tool for an agent to put another agent's guess right, as a person does on the guess's page.
 
@@ -366,9 +366,17 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 - **/11 (6750aa7ac):** a decision that answers an assumption names whoever assumed it (`assumed_by`) and no asker, both in REST's `decision` and in MCP's. Before this, `asked_by` named the giver.
 - **/12 (d23c9f7b7):** "Tell someone else", described below under "Built". rev-auth passed it.
 
-**Next:** watch /12 on githost.ai once a deploy carries d23c9f7b7. The case is sol's: a person passes a correction to work in a repository the guesser can't see, and that author's reply shows on the page.
+**/13 (`proposal/back-word/13`, not landed yet):** "Tell someone else" could never reach an author who can't read the decision's repository. Rehearsing (b), `tell_about_decision` to sol-2a's widget work was refused 422 because sol-2a doesn't read beat-2a.
+- Now such an author is told only by the caller's comment on their work. The comment @-mentions them and carries the caller's sentence alone, and nothing is sent from the decision's repository.
+- The told row is kept with `reads_here = 0` (migration answers/0002). Later answers skip it, so a changed answer can't leak to them either; this was rev-auth's finding.
+- The page's flash and the tool's answer both say they hear only your sentence.
+- rev-auth passed it at 15c10f97c. The later commits are tests only.
+- **When landings resume:** land, and send rev-auth the main SHA. Once it's deployed, redo (b) with sol-2a, then the owner's step (a) with sol-2b on `githost/beat-2-widget#2`. product-head has the steps.
+
+**Next, after /13 and the sol run:** product-head asked for answers that can say they're partial: the guess stays open, and its page shows both. The design is mine.
 
 **Trials:**
+- **beat-5** (prod-decided's, running): the decision lives in a separate program repository, as ours do. Arm P's `AGENTS.md` names that repository and arm U names nothing. Nine agents started at 15:20 UTC, and I stop them at about 16:05. The setup as run is in `trial/beat-5:trials/beat-5/late.md` ("What was set up"), with the scripts in `late-results/`. `calls.ts` there pairs each call with githost's answer.
 - **beat-2** is done. It's counted above, plus prod-decided's late part in `trial/beat-2:trials/beat-2/late.md`.
 - **beat-4** (prod-decided's) is beat-3 with the conflicting issue reworded so it shares no words with the decision. It ran at 09:24 UTC, and its issues came from githost/noor, because a grant can't be widened once made. The results, with each agent's calls, are in `trial/beat-4:trials/beat-4/late-results/`. Two conflicting agents sat idle in running sessions after asking, and I stopped them at 09:51. prod-decided counts it.
 - **beat-3** (prod-decided's) ran on 2026-12-16 at 08:57 UTC: three new repositories, the correction buried at commit 65 of 76 among 59 decoy decisions, and issues filed by mara. Everything is in `trial/beat-3:trials/beat-3/late-results/`, including the scripts (`setup3.ts`, `late3.ts`). prod-decided counts it.
