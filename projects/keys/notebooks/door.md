@@ -137,7 +137,31 @@ with no `content-encoding` and an `x-sha256` of exactly the bytes it sent (code 
 | `npm install left-pad@1.3.0` (real registry tarball through the door) | npm's integrity check passes, exit 0 |
 | the key compressed under `content-encoding: gzip`/`deflate` (the attacker's case) | decompressed, found, starred: `key: ****…` — no leak |
 
-So the leak the attacker found stays shut and ordinary downloads work unchanged. It rests on one thing I haven't
-proved: that on the production egress path the runtime strips `content-encoding` whenever it decodes, so a
-plaintext body never reaches the scrubber still wearing a `br`/`zstd` label (which would be refused). workerd does
-this for its own fetch; a body it leaves encoded is one the caller asked to keep encoded, and really is compressed.
+So the leak the attacker found stays shut and ordinary downloads work unchanged.
+
+### Two more ways out, and the content-encoding question, settled (38fb8d5dc)
+
+keys-lead ran 5263dc6df against made-up keys and found two more ways a key got out, both needing an answer still
+compressed when it reaches the scrubber:
+- **A short or empty first chunk.** `peek` looked only at whatever arrived first. Under two bytes, the gzip mark
+  wasn't whole, the `gzip` label was read as "already decoded", and the compressed bytes were searched blind and
+  passed on with the header gone. How a body is split into chunks is the service's and the network's to decide.
+- **More than one encoding.** `gzip, gzip` or `br, gzip`: one layer undone, the rest searched while still compressed.
+
+Fixed: `peek` now gathers enough bytes to judge (reading past a short or empty first chunk) or reaches the end; and
+decoding undoes only a single encoding we know whose bytes agree with the label (gzip by its mark, zlib by its
+header). A label we can't undo, a label its bytes don't match, or a chain of more than one is refused — a 502 the
+caller sees, never bytes searched compressed. Tests cover gzip whole / first chunk one byte / empty first chunk /
+split at every byte, and the two chains.
+
+**The content-encoding question is answered on Cloudflare, and the earlier "strips it" was the wrong way round.**
+The question was whether a `br`/`zstd` label could sit over plaintext the runtime had already decoded, which the new
+code would refuse (a 502 that looks like a broken key). It can't, on the egress path, and here is why: the door
+forces `accept-encoding: identity` on the outbound request, so the runtime never negotiates compression and never
+decodes. Measured through the real door — the probe's `/gzip` and `/deflate` return the key compressed, with the
+`content-encoding` header — the body reaches the scrubber **still compressed, header intact** (HTTP 200, the key
+starred: the scrubber decompressed it and found it). Had the runtime decoded and stripped the label, the bytes would
+be plaintext; had it decoded and left the label, the new code would 502. Neither happened. So **on the egress path,
+a `content-encoding` that comes back at all means the body is still compressed** — the scrubber is right to trust it
+that far, and right to refuse a label it can't undo. (This is the opposite of what a bare `fetch()` does, where the
+runtime adds its own `accept-encoding`, decodes, and strips the header. The forced `identity` is what changes it.)
