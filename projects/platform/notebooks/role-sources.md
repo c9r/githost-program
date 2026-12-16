@@ -23,7 +23,9 @@
 - **`all` stays live** (product-head, this morning: "all of mine" means all, now and later).
 - **Every role says where it comes from**, wherever it's shown:
   - "admin through its grant (all repositories, administration: write)";
-  - "none: shut out of this repository by <who>".
+  - "none: shut out of this repository by <who>". This goes only to callers who may already read
+    the collaborators list or the permission answer, as `shutOut` does today (rev-auth), so plain
+    readers of a public repository never learn who shut whom out.
   - A repository's creation answer lists who reaches it, and why.
 - **Setting a grant of `all` with `administration: write`** says plainly that it means admin of
   every repository, now and later.
@@ -42,6 +44,8 @@ nothing saying so. Removing them as collaborators shut them out.
 ## Next (plat-retire, after agent-admin-1)
 
 One change, sent to rev-auth before it lands:
+- the cleanup: on deploy, remove the role rows and made_repos rows that ancestors of a repository's
+  maker already hold, with a test (product-head: it belongs in this change, not in a manual pass);
 - the maker-only role;
 - neutral ancestor links in the chain;
 - each role's source, wherever a role is shown;
