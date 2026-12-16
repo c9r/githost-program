@@ -99,6 +99,8 @@ The record moves to https://githost.ai/githost/program; githost's code stays whe
    when the suites are green.
 3. `proposal/keys-door/1` @ 7a641b2af: keys-door merges main, runs the suites and lands it. Then the registering branch, which
    needs /7 first.
-4. `proposal/keys-web/1`, as above. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
+4. `proposal/keys-web/1`, as above. Next, ahead of the other pages: **giving a Claude key and starting a first agent, all on
+   the web** (found missing by githost-docs; the owner wants it easy, since it's how most people begin). The server's half is
+   on main. It shows only where a githost can really run an agent in a container. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
    has to be in before a real key is given; then starting a stopped agent, removing someone, and transfers.
 5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.
