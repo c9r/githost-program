@@ -5,7 +5,7 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
-- **~10:20 UTC: next githost.ai deploy candidate is main c02b81343** (sent to sh-cfdeploy, who runs the suites): 145,
+- **14:30 UTC: next githost.ai deploy candidate is main c02b81343** (sent to sh-cfdeploy, who runs the suites): 145,
   the mirror fix, launch-clock + ack-first, 144 (reads by id), the clone cover, remove-this-commit, hand-back-1, read
   receipts. Needs a new engine image. Known red, not deploy-blocking: auth agents-making-agents (plat-mainfix /78),
   repo workflows.test "every event" (hooks-sched). Follow-ups after it: stuck-jobs, renew of a starting session,
