@@ -17,7 +17,8 @@
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
 //   takes what fails to whoever landed it: the machine can't carry a full run for every landing.
 // - Landings take turns. Once the checks pass, this waits for githost.ai's landing lock (the ref
-//   refs/land/lock, created only where it doesn't exist), so main holds still while it lands. Then main
+//   refs/land/lock, created only where it doesn't exist), so main holds still while it lands. Waiters take turns
+//   in the order they came (refs/land/queue/), each renewing its place while it waits. Then main
 //   is merged in again, the parity record, the lint and every type check run again when that brought
 //   anything (two changes that pass alone can fail together, and a broken main stops everyone's
 //   landing), it's pushed without force, and the lock is let go. A lock older than 30 minutes is
@@ -83,35 +84,79 @@ function stop(why: string): never {
 }
 
 /** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
+/** Where this lander waits its turn, while it waits (refs/land/queue/<ms since epoch>-<login>). */
+let queued: string | undefined;
+/** A waiter whose place hasn't been renewed this long has gone (killed, out of budget): skipped and cleared. */
+const QUEUE_STALE_S = 3 * 60;
+
 function release(): void {
+  if (queued !== undefined) git("push", "-q", "origin", "--delete", queued);
+  queued = undefined;
   if (held === undefined) return;
   git("push", "-q", `--force-with-lease=${LOCK}:${held}`, "origin", "--delete", LOCK);
   held = undefined;
 }
 
-/** Wait for the lock and take it. Each try makes a commit of its own, so two landers never push the same value. */
+/** The queue's live places, oldest first, clearing those whose waiter has gone. */
+function queue(): string[] {
+  const listed = git("ls-remote", "origin", "refs/land/queue/*");
+  if (!listed.ok || listed.out === "") return [];
+  const places = listed.out.split("\n").map((l) => l.split(/\s+/)[1] ?? "").filter((r) => r !== "").sort();
+  git("fetch", "-q", "origin", ...places.map((r) => `+${r}:${r}`));
+  return places.filter((r) => {
+    const at = Number(git("log", "-1", "--format=%ct", r).out);
+    if (r === queued || !Number.isFinite(at) || Date.now() / 1000 - at <= QUEUE_STALE_S) return true;
+    git("push", "-q", "origin", "--delete", r);
+    return false;
+  });
+}
+
+/**
+ * Wait for the lock and take it, in turn. Each waiter holds a place in refs/land/queue/, named by when
+ * it arrived and renewed while it waits, and tries the lock only when its place is first. Before
+ * (2026-12-16), whoever polled at the right moment won, and a waiter could starve for an hour while
+ * main was busy (design-head). Each try makes a commit of its own, so two landers never push the same value.
+ */
 function acquire(): void {
-  let waited = false;
+  const who = must("config", "user.name");
+  queued = `refs/land/queue/${String(Date.now()).padStart(15, "0")}-${who.replace(/[^A-Za-z0-9._-]/g, "-")}`;
+  let waited = "";
+  let renewed = 0;
   for (;;) {
-    const who = must("config", "user.name");
-    const mine = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land lock: ${who}`);
-    if (git("push", "-q", `--force-with-lease=${LOCK}:`, "origin", `${mine}:${LOCK}`).ok) {
-      held = mine;
-      return;
+    // Renew this place each minute: its commit's time is how the others know this waiter is still here.
+    if (Date.now() - renewed > 60_000) {
+      const place = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land queue: ${who}`);
+      must("push", "-q", "--force", "origin", `${place}:${queued}`);
+      renewed = Date.now();
     }
-    const line = git("ls-remote", "origin", LOCK);
-    const theirs = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
-    if (theirs === "") continue;
-    if (git("fetch", "-q", "origin", LOCK).ok) {
-      const at = Number(git("log", "-1", "--format=%ct", "FETCH_HEAD").out);
-      const by = git("log", "-1", "--format=%s", "FETCH_HEAD").out.replace(/^land lock: /, "");
-      if (Number.isFinite(at) && Date.now() / 1000 - at > STALE_S) {
-        console.log(`land: ${by}'s lock is over ${String(STALE_S / 60)} minutes old; taking it as abandoned.`);
-        git("push", "-q", `--force-with-lease=${LOCK}:${theirs}`, "origin", "--delete", LOCK);
-        continue;
+    const ahead = queue().filter((r) => r < (queued ?? ""));
+    if (ahead.length === 0) {
+      const mine = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land lock: ${who}`);
+      if (git("push", "-q", `--force-with-lease=${LOCK}:`, "origin", `${mine}:${LOCK}`).ok) {
+        held = mine;
+        git("push", "-q", "origin", "--delete", queued);
+        queued = undefined;
+        return;
       }
-      if (!waited) console.log(`land: ${by} is landing; waiting for their turn to end.`);
-      waited = true;
+      const line = git("ls-remote", "origin", LOCK);
+      const theirs = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
+      if (theirs === "") continue;
+      if (git("fetch", "-q", "origin", LOCK).ok) {
+        const at = Number(git("log", "-1", "--format=%ct", "FETCH_HEAD").out);
+        const by = git("log", "-1", "--format=%s", "FETCH_HEAD").out.replace(/^land lock: /, "");
+        if (Number.isFinite(at) && Date.now() / 1000 - at > STALE_S) {
+          console.log(`land: ${by}'s lock is over ${String(STALE_S / 60)} minutes old; taking it as abandoned.`);
+          git("push", "-q", `--force-with-lease=${LOCK}:${theirs}`, "origin", "--delete", LOCK);
+          continue;
+        }
+        const now = `land: next in line; waiting for ${by} to finish.`;
+        if (now !== waited) console.log(now);
+        waited = now;
+      }
+    } else {
+      const now = `land: ${String(ahead.length)} ahead in line.`;
+      if (now !== waited) console.log(now);
+      waited = now;
     }
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15_000);
   }
