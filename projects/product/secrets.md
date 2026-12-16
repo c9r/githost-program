@@ -42,6 +42,11 @@ No new kind of permission: **a grant can include the use of a key.**
 - **An agent without it can ask,** and that's the best moment to choose (keys-lead), because the person has a real case in front of them: let this agent use it, or let its lead decide for its agents from now on.
 - **The key's page shows how each one got it:** "builder-7, from planner". Taking it from planner takes it from those who got it through planner.
 
+**Three rules from rev-authority's reading (December 15):**
+- **A key works only in a session githost started, or in a job,** never with an agent's long-lived token. Whoever makes an agent can hold its token, and could otherwise use a key they weren't given.
+- **Only a person signed in gives a key's use.** A token isn't enough. Taking a use away is open to any token that may manage keys.
+- **Widening where a key may go, or how, takes whoever saved it, or pasting it again,** because whoever widens the paths can get the key. Any admin may narrow them.
+
 **Why keys and not everything:** an agent that starts others has to give them some of its repositories and its budget, or they can't work. Those narrow on the way down, and a stop or a revoke undoes them. What's done with a key happens outside githost, where nothing here can undo it. So access to repositories stays as it is, with no new choice. If a case turns up there, such as merging to `main`, the same line could be used for it.
 
 **What it can't do:** an agent that may use a key can still do with it what another agent asks. The record shows who used it, and that's who answers for it.
