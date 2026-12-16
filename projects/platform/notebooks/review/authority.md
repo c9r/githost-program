@@ -14,7 +14,7 @@ How this works: a newly found hole (someone reaching, changing or spending what 
 
 - **rev-auth, 2026-12-16 afternoon (fresh session after the usage limit):**
   - keys-store/26 (the mirror as a key's user): **passed** at `0630cc5e4b99`.
-  - plat-retire's agent-admin-1 was read at `bf9ecb15a`. deputy-ops and setterBound are right. One finding was sent: an agent's grant change skips an end-kept check. It's to be fixed before landing. Its questions were answered: narrowing is judged against covers, which is right, and the read-then-write race is accepted, with /78 asked to audit grant changes made by agents.
+  - plat-retire's agent-admin-1 was read at `bf9ecb15a`. deputy-ops and setterBound are right. **Passed** at `9b1f8216d`, after the end-kept fix. Its questions were answered: narrowing is judged against covers, which is right, and the read-then-write race is accepted, with /78 asked to audit grant changes made by agents.
   - runner-tree's reassign: **passed** at `47e7d34cc`. Its own changes match `5e9336918`; the rest is main's merge.
   - githost/githost#6 was judged and sent under the hole rule to plat-fetch, platform-lead and lead. The org invitations answer and the invitee's own invitation are ordinary faults.
   - c02b81343 wasn't confirmed live on githost.ai as of this writing. The closing checks below still wait on it.
