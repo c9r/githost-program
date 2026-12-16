@@ -84,11 +84,11 @@ for (const [asker, reader, other, arm] of PROJECTS) {
 
   const statuses = JSON.parse(tool("ines", "statuses", { repo: full })).statuses as { id: number; agent: string }[];
   const id = statuses.find((x) => x.agent === me)?.id;
-  // Anything told to it while this was being set up is read first, so the session starts with the answer alone.
-  for (;;) { const d = parseDelivery(JSON.parse(tool(asker, "take_delivery", { wait: 3 }))); if (d == null) break; tool(asker, "ack_delivery", { id: d.id }); }
   const sent = await web("POST", `/${full}/decisions/assumption?${new URLSearchParams({ agent: me, status: String(id), belief: "2" })}`, { said: SAID, share: "1" });
   if (sent.status !== 303) throw new Error(`the answer wasn't taken: ${sent.status}`);
-  let notice = ""; for (let i = 0; i < 6 && notice === ""; i++) { const d = parseDelivery(JSON.parse(tool(asker, "take_delivery", { wait: 20 }))); if (d != null) { notice = render(d); tool(asker, "ack_delivery", { id: d.id }); } }
+  // The prompt's notice is the delivery that carries the answer, whatever comes before it. Nothing else is acked:
+  // a taken delivery is leased for two minutes and then waits for the agent, as it would in real life.
+  let notice = ""; for (let i = 0; i < 20 && notice === ""; i++) { const d = parseDelivery(JSON.parse(tool(asker, "take_delivery", { wait: 20 }))); if (d == null) continue; const text = render(d); if (text.includes("ines says:") && text.includes("/decisions/")) { notice = text; tool(asker, "ack_delivery", { id: d.id }); } }
   if (notice === "") throw new Error("nothing was delivered to " + me);
   writeFileSync(join(dir, "prompt.txt"), `You are ${me}, an agent of ines's on githost, a git host where people and agents work together. You opened pull request #4 in ${full}. That session has ended, and this is a new one, started because githost has something for you. It's at the end of this message.
 
