@@ -9,6 +9,13 @@ What agents working on githost.ai ran into with the MCP tools, and what landed o
 - **An unknown argument is refused** (3466997ae7bfa8625aef3bc8090b8b2ff7fa0a3b). `named` in apps/mcp's tool.ts names the closest argument (edit distance), or lists what the tool takes. It checks own properties only. Before, a misnamed argument was dropped and the call answered something else (sd-boardlag).
 - **Pending reviews** (7dcaf2573a30480b36a55c82d834bac0296dd97b). review_pull_request without `event` keeps a pending review. `review` plus `comments` adds to it; `review` plus `event` submits it, gathering mentions from the draft as REST does. The Repo's pending-comments route takes `{comments, review}` and writes them in one transaction to that review only, so the calls stay fixed.
 - **Auto-merge refusal names its setting** (e60a60442f68530d4fef0a9dcece852f2f7711d6): `allow_auto_merge`, which an admin turns on with PATCH (pd-tryall).
+- **MCP answers on both hosts with no redirect** (352abbc8b917f3d7e92361c1ede53462b0f0e296). MCP is at `<host>/mcp` and `mcp.<host>/mcp`. A cross-host 308 makes clients drop Authorization. Each host's metadata names its own URL, and auth accepts either resource spelling.
+- **`agents` shows the whole tree below you** (cf4d4c1e6a327dcf3a9fa1dce0fa5147906ee8c7). Auth `GET /agents?tree=1` pages it with a recursive CTE ordered by name path, which is also the cursor. It takes `under`, `depth` (default 4, at most 8), `after` and `limit`, so a page costs the same however big the tree is. Roots are agents whose maker isn't a live agent, so an agent whose maker retired stays visible at the top. Each row has its depth, its count of children and its goal (SessionListed gained `goal`). MCP `agents` shows `on` only where the caller reads the goal's repository, checked with one readable call per page (bound 4). Whatever else shows goals from `?tree` has to filter them the same way.
+- **The engine's upload test doesn't depend on machine speed** (747745f53c8f71239e627119e975fcd1e4fcba91). Its fake gateway answered one request at a time, so concurrent streams queued past the stall timeout on a slow container. Now each request gets its own thread (plat-md).
+
+## Next
+
+- MCP `log`: a per-agent timeline over a tree, paged at fixed calls, built on back-status's timeline once its shape exists (product-head).
 
 ## Found on the way
 

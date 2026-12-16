@@ -133,6 +133,25 @@ back (record-ops.ts `tellsOf`). Webhooks and workflows want the same thing in Gi
 - **What it isn't:** a file on a project branch isn't on the default branch. GitHub's `issues` runs the
   default branch's workflows whatever the issue, so these do too.
 
+## pull_request_target: built, waiting for rev-authority's read (plat-webhooks, 2026-12-16)
+
+Proposed as proposal/plat-webhooks/prt-1, on top of release-1. How the design below came out:
+- **Where it's recorded.** A pull event records a `pull_request_target` dispatch beside its
+  `pull_request` one. It does so only when ci_listeners says a default-branch workflow asks for it with
+  that action, or when the default branch hasn't been read yet. So repositories that don't use it pay
+  nothing. pull_request_target joins DEFAULT_BRANCH_EVENTS for listening only, and its null types are
+  stored as a pull's defaults. The planner judges its branches and paths.
+- **Paths.** The engine's `workflows` takes `changed_of`. It reads the files at the default tip and
+  counts the pull head's change from the merge base, in one call, with the fork's packs lent for that
+  read alone.
+- **Checkout refusal, by construction.** A pull_request_target job's fetch borrows no fork packs, so
+  no checkout can reach a fork's head, whatever the step says. So `allow-unsafe-pr-checkout` isn't
+  offered. Offering it would mean lending per job on a flag that only the step's `with:` carries.
+- **workflow_run.** There's nothing to attach the fork rule to yet, because githost doesn't start
+  workflow_run. When it does, its run should take the source run's lending rule.
+- **No REST twin.** GitHub's Actions event-policy API isn't mirrored. The setting is GET/PUT
+  /ci/pull-target on the Repo, and the Actions settings page uses it.
+
 ## pull_request_target: design note sent to rev-authority (plat-webhooks, 2026-12-15)
 
 Not built. Asked rev-authority before any code. What GitHub does now:

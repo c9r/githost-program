@@ -72,6 +72,22 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     checkout put HEAD on a branch named after the tag (ci-dispatch-ops.ts:832, headBranchOf). The
     plan should get only refs/heads/ names, and head_branch keeps the tag as GitHub shows it.
 
+  - plat-webhooks release-1: the tag-branch fix (af2f8682c) passed. plat-actors passed the crate.
+  - plat-d1 push-refusal-1 (aa6c050ff). A push over 100 MB is refused in report-status, so git
+    prints why. One fix sent and taken: the refusal read the rest of the body with no limit, so
+    below the edge (development, self-hosted) a push that never ended kept the Worker reading. It
+    now stops at MAX_DRAIN (200 MB in all) and cancels.
+- **My own: overlap-base-1** (proposal/rev-git/overlap-base-1). plat-md and back-page got false
+  overlap notices. The engine's push paths compare the tip with the old tip and the default
+  branch's tip as the push found it, and only a forced push was re-measured. So a new branch
+  started from an older main, which is every branch the move to githost.ai pushed, took everything
+  main had changed. A merge of main while main kept moving did the same. Now every branch push is
+  measured in the fold as merge base..tip, against its open pull request's base or else main: one
+  engine read, none when the pull already measured that commit. plat-webhooks passed it as the
+  repo owner. The suite is green on GitHub, and it lands third in platform-lead's deploy order.
+  Left for later: dropping a measure a later push supersedes. Push-time `remote:` lines still use
+  the fast two-dot paths.
+
 ## What was read
 
 **git Worker** (`apps/git/src`): `index.ts`, `routes.ts`, `env.ts`, `deps.ts`, `serve.ts`,
