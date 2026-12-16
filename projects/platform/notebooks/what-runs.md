@@ -209,7 +209,9 @@ builds `RunEnv` and calls it. Four things it has to carry or settle:
 **What being root in its own container changes in the runner:** `sudo` becomes real, jobs can install packages, the
 job's user and `act_as` go, and so does bubblewrap. The tool cache can then be one folder in the image, as on GitHub's
 machines, with common Node and Python versions already there. That's worth having: in Docker here, setup-node took
-about 50 s to download and unpack a version with two other jobs running. Not measured on Cloudflare yet.
+about 50 s to download and unpack a version with two other jobs running.
+On Cloudflare it took 4 to 5 s, and setup-python 8 s (sh-cfdeploy, try.githost.ai, 2026-12-15), so having them in the
+image would save seconds, not a minute.
 
 **Until then,** the runner touches a job's folder only with that job's user's rights (Linux's fsuid, `act_as` in
 exec.rs), which closes the link attack. Tested as root in the image, by crates/runner/tests/image.sh.
@@ -232,11 +234,11 @@ before the engine uses it. One test drives the binary over HTTP, against a stand
 
 - **runner-own-1**, on main at de39f5bfc: `GITHOST_RUNNER_ISOLATION=job`. One job, then 409. Steps
   are `runner` (uid 1001) with a real `sudo`, and the job's folder has the same path every time.
-- **proposal/plat-md/runner-docker-1**, in review: `services:`, `container:` and Docker actions, in a container of the job's own
+- **runner-docker-1**, on main at 9fd2cdab8: `services:`, `container:` and Docker actions, in a container of the job's own
   only. Docker starts when something first connects to its socket. Its test passed in the image on GitHub's x86 machines.
   **Docker sends a registry mirror the password it has for Docker Hub,** if the mirror answers 401 (rev-authority suspected it;
   tried with Docker 28.5.2). So the runner stands between Docker and mirror.gcr.io and passes on no sign-in (`dockerd.rs`).
-- **proposal/plat-md/runner-caches-1**, tested here, its image test still to pass: GitHub's cache service.
+- **runner-caches-1**, on main at 693863b20, passed by rev-authority: GitHub's cache service.
   - GitHub's cache library decides by the server's name which protocol to speak, and to a host like ours it's the first
     version, at `ACTIONS_CACHE_URL`. Without that variable every setup action quietly caches nothing. The runner now
     answers it on the machine itself (`job/caches.rs`) and streams to and from githost's caches.

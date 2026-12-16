@@ -29,14 +29,14 @@ benchmark of any of them.
 | # | What | GitHub and the others | Ours | Who |
 |---|---|---|---|---|
 | 1 | One job can't reach another's secrets | A machine per job | Jobs of one push share a container | plat-actors, started ([what-runs.md](what-runs.md)) |
-| 2 | Ordinary workflows run | Thousands of actions | Only checkout, artifacts and cache on main. Any github.com action in plat-md's runner-actions-2, passed by rev-authority, not merged. `sudo`, `services`, `container` and Docker actions can all work once 1 is done: plat-md tried them on Cloudflare; reusable workflows aren't started | plat-md |
-| 3 | Tools already there | Common languages installed | Node 24 and Python 3.12 in runner-actions-2's image, not merged. The versions setup-node and setup-python pick still download each time: about 50 s for setup-node here (plat-md) | plat-md, after 1 |
+| 2 | Ordinary workflows run | Thousands of actions | Any JavaScript or composite action from github.com, on main. An unchanged Node and Python workflow passed on try.githost.ai (sh-cfdeploy, 2026-12-15). `sudo`, `services`, `container` and Docker actions are on main and start working once 1 is done; reusable workflows aren't started | plat-md |
+| 3 | Tools already there | Common languages installed | Node 24, Python 3.12, `gh` and `rustup` in the image on main. The versions setup-node and setup-python pick still download each time: 4 to 5 s for setup-node on Cloudflare (sh-cfdeploy) | plat-md, after 1 |
 | 4 | Speed, start to finish | Competitors sell it; GitHub's standard machine has more cores (2 to 4, from memory) | **1 vCPU and 6 GB, shared by every job of a push,** with no choice of size. A three-job push took about 10 s to start (plat-actors). Never timed against GitHub on the same workflow | plat-md measures |
 | 5 | A push that runs nothing | Starts nothing | Starts a container. Fixed in no-runner-1, not merged | plat-actors |
 | 6 | Events | 33 | 4 start a workflow, 3 more are written and not landed ([every event](#every-event-and-whether-it-starts-a-workflow-here)). **The rest are accepted and never fire, and nothing tells the person** | plat-webhooks |
 | 7 | Getting into a failed job | Namespace: a terminal, kept open | Nothing. Push and wait | plat-webhooks, after 1 |
 | 8 | Holding a job to certain hosts | GitHub: a preview firewall, Linux only. Depot: allow and deny lists for the org, repository or workflow file | Open internet, no setting | plat-webhooks |
-| 9 | Caches | 10 GB a repository; competitors keep them beside the machine | 10 GB, zipped, from R2. Never timed on a real project. `cache: npm` in setup-node does nothing on main; fixed in runner-caches-1 for a job with its own container (1), not merged. No kept Docker layers | plat-md |
+| 9 | Caches | 10 GB a repository; competitors keep them beside the machine | 10 GB, zipped, from R2. Never timed on a real project. `cache: npm` in setup-node does nothing on main; on main for a job with its own container, so it waits for 1. No kept Docker layers | plat-md |
 | 10 | Why it failed, in one place | Blacksmith: failed tests on the pull request, search across logs | Annotations on the diff, a job summary, a link to the log's end. No search across logs | plat-webhooks |
 | 11 | Re-running one job | One click | The Repo can do it, but no public API route or button reaches it. The run page has "all" and "failed" | plat-webhooks |
 | 12 | Turning a workflow off | A menu on its page | API only, not merged. No page shows a workflow is off, or why | plat-webhooks |
