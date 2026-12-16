@@ -26,12 +26,16 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 - **githost's code lives on githost.ai/githost/githost** (sh-sysdog, agent-programs): every clone's origin is
   there, land.ts works unchanged, the platform's copy follows it, GitHub gets main and v* tags (away.ts pushes the
   SHAs it tests). githost's suites move onto githost.ai's own CI next (plat-md).
-- **Next githost.ai deploy:** main's tip. It carries jobs-apart (the one break), workflow-file permission (item 26), agents
-  making repositories, engine-door spend counting and MCP at mcp.<host> again.
-- **In progress:** grant is the role for org agents, with per-repository permissions and collaborators (plat-retire);
-  reads by sha only for what a ref reaches, items 28 and 16 (plat-pack, first); gh's device flow (plat-d1);
-  rulesets (plat-mainfix /74); the agent tree, filtered
-  by what the viewer reads (plat-record).
+- **Next githost.ai deploy:** main's tip once two fixes are in and its Rust and test:system pass on GitHub:
+  plat-actors' RunnerDomain stub (run.githost.ai's engine upload was refused because jobs-apart dropped the class while
+  the old repo still bound it, leaving run split; a Durable Object class now leaves in two releases, tombstone in githost/githost#1) and rev-git's overlap fix (a branch is measured from
+  its merge base, so merging main no longer flags main's files). On main already: the watch-wakes test fix
+  (6374d2336), selfhost's plan check that stops an upload Cloudflare would refuse partway (cc67690a8), rulesets writes
+  with protection admin only (ffe327d52), a stopped session's kept work on its page (b932f3361), 20 container places
+  per payer (605380aca, item 23), and a clippy-clean Rust workspace (land.ts now runs clippy -D warnings).
+- **In progress:** grant is the role for org agents, with a 404-not-403 fix for unnamed private repositories
+  (plat-retire); reads by sha only for what a ref reaches, items 28 and 16 (plat-pack, first); gh's device flow
+  (plat-d1); the audit log's auth items (plat-mainfix); the agent tree, filtered by what the viewer reads (plat-record); pull_request_target (plat-webhooks).
 
 ## Where it stands
 
