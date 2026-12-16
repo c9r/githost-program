@@ -13,9 +13,9 @@ githost's `project/product` is at 90b3e45aa.
 1. **back-word/2 is in** (90b3e45aa, 02:40Z on the 16th): an answer reaches whoever asked and whoever its work rests on. repo, api, mcp, the plugin, shared packages and Rust passed on GitHub. Its web failures are the shared branch's own, compared by name against 06b1aa495, but for two:
    - The parity record: 16 rows point at lines that moved. back-status fixes them in /15.
    - The decision page's check, corrected in 90b3e45aa. **The corrected check hasn't run yet.** Look for it in back-page/4's run.
-2. **`proposal/back-page/4`,** at 137d055cc, with back-word/3 inside it: correcting a guess where you read it, and the Agents page. It waits for its two corrected checks, and for a check of the pull request page's worst case, which makes exactly the 20 calls a page may make.
-3. **`proposal/plat-git/whoami-1`,** at cf26b3195, green. plat-git merges again after the first two and adds `answered`.
-4. **back-status/15:** a merge of `main` at 1ba0c6636. back-status may start from back-word/2.
+2. **`proposal/back-page/4`,** at a9bacf3e6, with back-word/3 inside it: correcting a guess where you read it, and the Agents page. Waiting for GitHub run 49697856030. Take it when "where the work stands" passes, the fullest pull request page is at 20 calls or under, and nothing else is new. The run before, at 137d055cc, had 19 page failures; 18 are on 06b1aa495 too, and the other was that check.
+3. **back-status/15,** at 36263cd79: `main` at 1ba0c6636 merged in. Its suites are running. **`proposal/back-word/4` (1731069dd) is /15 with back-page/4 merged in,** conflicts settled, and back-status takes it once 2 has landed. It also stops a person's sentence going into a page address when an answer is taken back. The decision page's buttons need looking at in a browser.
+4. **`proposal/plat-git/whoami-1`,** at cf26b3195. plat-git merges again after the others and adds `answered`.
 
 Then one request to `main`, after the containers and the access record.
 
@@ -30,7 +30,7 @@ After those: "Delete for good…", then the New agent form (back-page), and "Tel
 | Do agents list their guesses unasked? | Yes, 3 of 3, in a clean run on short tasks ([status.md](notebooks/status.md)) |
 | Does a person's sentence reach the agent, and show who heard it? | Yes, in 2 seconds, on a system run locally ([word.md](notebooks/word.md)) |
 | Does the corrected agent find other work resting on the guess, tell its author and say what it can't see? | **Not shown.** It did, with the answer in its goal. **The clean rerun is ready: branch `trial/beat-1`, `trials/beat-1/README.md`.** After the restart I start a separate session for it, with the brief "Check out branch trial/beat-1 of the program repository, follow trials/beat-1/README.md exactly, and tell product-head when the results are pushed" and the goal "Do the work in your brief." What's expected, and what counts against it, is in [word.md](notebooks/word.md), "Run again" |
-| Does Claude need help finding out what somebody means? | Yes. 23 of 46 things reached the charter with help, 2 or 3 without, with invented people. It stops a question too early, so round 2 has one more line ([spark-trial](notebooks/spark-trial/README.md)) |
+| Does Claude need help finding out what somebody means? | Yes. 23 of 46 things reached the charter with help, 2 or 3 without, with invented people. It stops a question too early, so round 2 has one more line; its twelve conversations are in `results/round-2`, and nobody has read them ([spark-trial](notebooks/spark-trial/README.md)) |
 | Is an agent's first page good enough to check at a glance? | Likely, when asked for it. back-decided runs it cold after round 2 ([the exact words](notebooks/first-turn-prompts.md)) |
 | Will a person spot a wrong guess in front of them? | Nobody has tried it |
 
@@ -47,7 +47,7 @@ A spent budget stops a session on the system we deploy, run locally, with a stan
 ## Waiting on
 
 - back-page's checks.
-- Round 2 of the spark trial (lead has asked agent-programs).
+- back-decided's reading of round 2, then the first-turn trial, which lead has run after the move.
 - The restart, then the clean rerun.
 - The owner, through lead: the two pictures of the Issues page, and two links to tap on a phone.
 
