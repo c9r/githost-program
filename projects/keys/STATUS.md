@@ -15,7 +15,7 @@ away.
   which it's built on, and after keys-store's. Nothing registers it yet. Next: agents attacking it on Cloudflare, then
   wiring it into real containers.
 - **Keeping a key** (keys-store): saving one, letting an agent use it and taking it away landed on main at af30932c4.
-  Nothing can reach a use yet. `proposal/keys-store/2` @ 4f78368f1, passed by rev-authority and about to land, has the way in through api, a type for each
+  Nothing can reach a use yet. The second piece (4f78368f1), on main too, has the way in through api, a type for each
   refusal, and a version every change has to name, so nobody's narrowing is undone by somebody else's open form. Next: the
   known services, the record of use, CI jobs.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
@@ -35,6 +35,12 @@ away.
      token not being able to start its own session.
 
   (3 to 5: keys-store and rev-authority, 2026-12-15, from reading main.)
+- **Before a real key is given, who gave and took away its use is written down for good.** It goes in githost's one record
+  of access (product-head's `issues/who-gave-access.md`), not a history of our own. Today a use taken away leaves no
+  trace. If platform's record isn't there in time, keys-store keeps entries of the same shape in the keys object, to move
+  across later.
+- **To measure before switching on:** where one keys object gives out when 100 agents use a key at once, and that an
+  unclear answer never sends the key.
 - **Stopping suspends an agent's uses** and starting it again brings them back; revoking or retiring it ends them for good
   (product-head, 2026-12-15). rev-authority agrees, and it rests on only a person being
   able to undo a person's stop, which comes with stop-mark-1. The page that starts it lists its keys first
