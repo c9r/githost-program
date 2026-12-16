@@ -12,8 +12,7 @@ plat-pack for the system, plat-mainfix for the engine on main.
 
 Nothing of mine is running or unpushed. The details of each are in its own section below.
 
-**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/pull-base-1 (dac8766c6)
-and empty-default-1; plat-pack/132; and plat-record's stack, in this order once platform-lead lifts the hold:
+**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/empty-default-1; plat-pack/132; and plat-record's stack, in this order once platform-lead lifts the hold:
 team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (all four at 3a81574d0). Not all of them
 need me again: check main for each, then write its SHA here.
 
@@ -725,7 +724,8 @@ plat-record's, after telling the rest of a team past 50.
 ## rev-git/pull-base-1: a pull request's base over REST and GraphQL (rev-engine, 2026-12-15)
 
 Read at 6e19c5c66; nothing run. Outcome: 1 and 2 fixed on the branch, with a test; read again at dac8766c6, passes.
-Waiting to land. 3: whoever lands second does it.
+**Landed on githost main at 9474e06a35b026cee01b06dc2177df9d35472117**, with both fixes, and with team-mentions-1's
+mentions read before anything is written (3). rev-git ran the real gh and the repo, api, rest and mcp suites.
 
 1. **Two proposals can end up on one base and topic.** The new refusals skip proposals (`refs/for`). A push updates the
    author's newest open one with that base and topic, and the topic is empty by default, so moving a second onto the
