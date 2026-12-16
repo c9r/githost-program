@@ -20,8 +20,11 @@ with githost's plugin, against a split system it serves itself.
 
 ## Running it (agent-programs, outside the sandbox)
 
-It needs a Claude login that has run once, Node 24, pnpm and Rust. No key and no other credential:
-the sessions use that login, and about 30 short ones start.
+It needs a Claude login that has run once, Node 24.15 or later (not 25), pnpm, Rust with the
+`wasm32-unknown-unknown` target, about 5 GB free, and the network for `cargo fetch`. No key and no other
+credential: about 30 short sessions start, on that login's normal usage. It refuses to start if
+`ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` is set, and stops after the first session if either reached
+it from Claude Code's daemon. Case 1 always runs first.
 
 ```sh
 git checkout <the commit>      # named in the message that sends this
@@ -44,6 +47,17 @@ write down what each shows. Answer nothing.
 Permissions are as a person would set them: Claude Code's default mode, githost's tools allowed. Case
 4 adds a rule that asks before a commit. To see whether `auto` mode changes the answer, run
 `--only 2a,4 --mode auto` as well.
+
+## Rehearsals with the fake `claude` (plat-git, 2026-12-15)
+
+`--claude crates/githostd/tests/fake-claude.ts` runs the whole thing with no model. It shows that the
+setup works, and that sessions start and stop. It can't show that words arrive, since the fake doesn't
+write deliveries in its transcript, so its cases never pass.
+
+- **First:** the server, the runner and case 1's session worked. The other nine sessions never started: an
+  agent's sandbox keeps git from reading the person's settings, so the clone failed. A run outside a
+  sandbox won't meet that. The script said only "no such live session", and now gives the session's own
+  reason.
 
 ## The cases, and what passes
 

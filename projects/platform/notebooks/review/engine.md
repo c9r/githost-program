@@ -8,6 +8,25 @@ An adversarial review, before the switch, of githost `project/platform` at 5e343
 I judged the code, not the authors' notebooks. Findings are ranked by harm and go to their owner:
 plat-pack for the system, plat-mainfix for the engine on main.
 
+## Where this stands (rev-engine, 2026-12-15, before the restart)
+
+Nothing of mine is running or unpushed. The details of each are in its own section below.
+
+**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/pull-base-1 (dac8766c6)
+and empty-default-1; plat-pack/132; and plat-record's stack, in this order once platform-lead lifts the hold:
+team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (all four at 3a81574d0). Not all of them
+need me again: check main for each, then write its SHA here.
+
+**Comes back to me:** port-backup-auth/reaches, findings 1 and 2, each with a test.
+
+**Mine to do when platform-lead's large batch (wip/platform-lead/next-5 or later) lands:**
+- Tell githost-docs that the rest of the connector's tools are on main: they wait to finish mcp.md's connector section.
+- If hooks-build/7 landed first, add a test that a check posted with a job's token sets off no mod (JOB_ID is -1, and that
+  change drops acts of accounts at or below 0).
+
+**Left over, small:** PUT contents on a new branch ignores `from`; record-views.ts's comment "≤ 9: ≤ 12" is out of date
+(sent to plat-actors, not checked since).
+
 ## Read
 
 - apps/engine/src: egress-auth.ts, egress.ts, packstore.ts, grants.ts, service.ts, index.ts,
@@ -434,7 +453,7 @@ and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's
 | What | Who notices | Where | How known | Owner |
 |---|---|---|---|---|
 | `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | ran | rev-engine: fixed, on main in e07d8be0c |
-| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: suites pass, waiting to merge |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: on main |
 | `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: the same branch |
 | `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
 | `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
@@ -744,7 +763,9 @@ it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, p
 
 ## plat-record/mentions-left-out: a write says whom it didn't tell (rev-engine, 2026-12-15)
 
-Read at 880ac9b4e; 1 and 2 run with its own functions. Passes once both are fixed. Sent to plat-record; outcome: waiting.
+Read at 880ac9b4e; 1 and 2 run with its own functions. Outcome: both fixed. The four pieces are merged
+with main at 3a81574d0; I read that merge's own fixes too, and it passes. Waiting to land. Still open: submitting a
+pending review reports only its summary's names, so an 11th team in a draft comment is dropped without a word.
 Both are reviews: the notice counts each text by itself, and the limits hold across the whole review.
 
 1. **Through MCP, a review looks up 20 people in all,** since it joins its texts first: 15 in the summary and 10 others in

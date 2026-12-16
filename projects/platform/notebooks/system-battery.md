@@ -20,6 +20,13 @@ web's unit tests passed there.
    clean. Its new tests in repo and web's ui.test.ts, and its page ceiling of 9, haven't run yet.
    Run the same suites, then land it.
 3. Then the battery and test:system on the next commit platform-lead names.
+4. Behind /16 and /18 (platform-lead, 2026-12-15): check the 20 `projects/platform/issues/do-*` against
+   githost main. Fixed ones are done, with the test or code that shows it; gateway-only ones are
+   closed for that reason; real ones stay in todo, saying how bad each is for a user. One that
+   loses data or crosses tenants goes to its owner straight away. plat-actors wrote them.
+   **Done so far:** start-session-recheck, revoke-cascade-cursor, tree-mirror-advance and
+   tenant-resync-restart closed; uncount-storage-hold is real, and stays in todo until
+   plat-fetch's permission-limits-1 lands. 15 to go.
 
 | Failure | Whose | Where it stands |
 |---|---|---|
