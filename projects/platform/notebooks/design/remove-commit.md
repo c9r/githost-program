@@ -159,3 +159,27 @@ for the second: show what's in the way at once, then the copies when they're fou
 today, so it becomes two jobs, or one asked twice.
 
 Still to take: the full-size copy of our own record, on this machine, and the time to fetch packs from R2.
+
+## Decided while starting on Repo (port-backup-auth, 2026-12-15)
+
+**More holders than one answer names.** The job's report is one queue message (128 KB), so it names at most
+500 holders and gives the total. The removal goes in rounds: look, let go of what was named, look again,
+until nothing it may let go of is left. A round is one job (1.4 s on git/git) and a fixed number of rows, so
+no list has to be kept in R2 as step 2 says. The page shows the total and what kinds of things they are.
+Confirming agrees to the rule ("let go of every closed pull and kept tip that holds it"), not to a list.
+A branch, an open pull, a queue entry, a decision or a draft met in a later round stops it, and is named.
+
+- *To check:* what's in the way has to be named even when 500 closed pulls come first. Repo knows which roots
+  are which, so it can ask about those alone, in a job of their own, before the rest.
+
+**A comment on a commit that's already gone.** Comments' commits (`review_comments.original_commit_oid`) aren't
+roots: an old revision's commit can have left storage. The job then can't say whether it descended from the
+removed one, and answers `broken`. Its hunk may still hold the secret, so "can't tell" must not be read as
+"clear". Recommended: the page says how many such comments there are, and offers to clear their diff text too.
+It isn't done unasked, since most of them have nothing to do with the secret.
+
+Where things are: `pulls.head_oid`, `base_oid` and `merged_oid` are the roots (`PullsSql.ROOTS`). The diff
+text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_versions.prior`.
+
+**State:** the engine's job is at 084b5a9f2 on `proposal/port-backup-auth/reaches`, in review with rev-engine.
+Nothing of the removal in Repo is written yet.
