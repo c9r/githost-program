@@ -67,7 +67,12 @@ before, so a kit is no more than what the guide's text could already ask of the 
   been emptied. A variable githost only blanks now yields to the program's.
 - Not yet verified: Claude Code 2.1.348 expanding `${VAR}` in a file passed with --mcp-config (as it
   does in .mcp.json). That's how a server's key stays a door stand-in. Check on the first rk-* run.
-- PROGRAM_WEBKIT for tests/ui waits with WebKit.
+- WebKit is a requirement for design's move (runner-cloud, 2026-12-16), not optional. Where it lives:
+  everyone's image (one line) or a program image picked with `size`, decided from runner-box's
+  cold-start and `df` measurements. Ruled out: installing into the agent's home. The browser (~280 MB)
+  would ride every memory save, and its ~500 MB of apt libraries sit outside home, so every wake
+  would install them again. When it lands, the program's settings.json adds
+  PROGRAM_WEBKIT=ws://127.0.0.1:7701/ and PROGRAM_WEBKIT_PLAYWRIGHT. design-head has been told.
 - "The network a program allows": a container has the internet, and keys go through the door, so
   there's no allowlist to carry; nothing built.
 - A role recast on a live session keeps its launch's kit until the next start.
