@@ -33,13 +33,11 @@ background work that never comes.
 - "waiting on the author" stays undecided.
 - html_url's thread stays empty.
 
-front-dev's local run saw the same (Watch, agents:write, Settings › your agents). It landed between
-23:20 and 00:02 (2026-12-15/16). Bisect runs are at ce2df5a44, 3cd823272, c0ec963da and b687bbb12. The
-culprit goes to its owner.
+front-dev's local run saw the same (Watch, agents:write, Settings › your agents). Bisected on GitHub to plat-actors' branch (see the table).
 
 | Failure | Whose | Where it stands |
 |---|---|---|
-| The background-work regression above (Actions, search, feeds, drafts, Blocked, Watch, agents:write, Settings › agents) | bisecting | sys-battery |
+| The background-work regression above (Actions, search, feeds, drafts, Blocked, Watch, agents:write, Settings › agents) | plat-actors: bisected to their branch (90c9fba92 cutOff before a job starts, 1930e0a41, can.ts). Bad at their merges e3e6e9732 and 6a85d88ef; clean at projects-ux's ee09dec30 (23:30) | sent to plat-actors to fix on main |
 | Merge queue pages and flow | settings-ink | open |
 | Retiring an agent hands back no assignment (timeline) | plat-retire | open |
 | githostd: retire never sends the runner a job | plat-retire | fixed on proposal/plat-retire/retire-reclaim-1 (9d5809726); githostd 11/11 with it (run 49753612450) |
