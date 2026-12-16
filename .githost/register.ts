@@ -51,7 +51,7 @@ export function register(on) {
   // assigned has found its owner. A stranger's issue isn't a file and has no folder: it goes to the
   // program's lead, gathered in one thread so a flood of them is one notice, not a hundred.
   on("issues.opened", { from: "anyone" }, function routeIssue($, e) {
-    if (e.issue.assignees.length > 0) return;
+    if ((e.issue.assignees ?? []).length > 0) return;
     const path = e.issue.githost?.path ?? "";
     const project = /^projects\/([^/]+)\/issues\//.exec(path)?.[1];
     const lead = project !== undefined && Object.hasOwn(LEADS, project) ? LEADS[project] : PROGRAM_LEAD;
