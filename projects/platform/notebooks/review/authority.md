@@ -528,6 +528,11 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       4. auth's runsOnToken, spend and pick allow only that account's agents, with containers on.
       Engine tests are to pin (2) and (3). Changes there are read after they ship, not before. Why: deploys come with every fix, and a review gate per deploy would stall the shakedown, while a test catches what a reading would.
     - **org-restore-1 landed** at `96e0c5500`.
+    - **seal-overlap-1 (plat-d1)**: passes on authority. The parser stays strict, so unknown fields refuse the seal and the overlap rule holds without a list. A changeover is 503 with Retry-After, never an admit, and an unlisted issuer is still 401. Two ordinary faults sent to plat-d1, both in claims.ts:
+      (a) version and kid are checked before expiry, so after a key or version is retired, an expired seal under it gets 503 "retry" forever, never the 401 that makes a caller renew. Suggested: 401 claims-expired from the unverified exp first, which is safe because it only refuses.
+      (b) a verified payload in a forbidden combination (an authority field on a principal, two of on/anonymous/for) is an issuer fault that never clears, yet it now gets 503. Keep the 503 for unknown keys or v only.
+      Outcome pending.
+    - **Holds withdrawn** (lead): no review gates a deploy or the containers switch. Deploys wait only for their suites. Review continues as faults sent to owners and fixed forward.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
