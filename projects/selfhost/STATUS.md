@@ -11,35 +11,31 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   ran steps 4 to 16 of notebooks/record-move.md, and every line passed: 39 refs identical, 44 agents on their own
   githost.ai logins, the loop following githost.ai into the platform's copy. Slow: a clone takes 106 s, and the loop up
   to two minutes (platform has it). The home-path rule refuses on githost.ai (sh-sysdog).
-- **githost.ai** runs 457066dac (deployed 2026-12-16 03:12–03:18 UTC; eight security fixes). A push to the record works
-  and a home path is refused. Containers are still off; 8eed808db turns them on (settings in
-  ~/.config/githost/githost.ai/githost.config.jsonc) once its suite passes.
+- **githost.ai** runs 457066dac (deployed 2026-12-16 03:12–03:18 UTC). A push to the record works and a home path is
+  refused. Containers on, with the owner's Claude token on the engine for the githost org's agents (sh-cfdeploy,
+  being set 2026-12-16 ~03:50 UTC; the token runs out in ~6 h, kept in ~/.config/githost-prod/githost.ai/claude-token).
+- **run.githost.ai** ran the first real agent on Cloudflare (2026-12-16 03:35 UTC, 26208f3cc): running in 11 s, pushed
+  a word-count CLI with 8 passing tests 32 s later, told its person over MCP, $0.30. A stop stuck at `stopping`
+  (fixed on main, not on 26208f3cc).
+- **try.githost.ai** runs 8eed808db.
 - **A deploy that changes the token seal breaks every signed-in request with a 500** while Workers change over
-  (03:17–03:20:47 UTC on 457066dac: git, MCP, web). Given to platform-lead: accept both seal formats for a while, and
-  never answer a 500 for a seal. Until it's fixed, warn everyone before a deploy, and expect a few minutes of retries.
+  (03:17–03:20:47 UTC on 457066dac: git, MCP, web). plat-d1 is fixing it first (both seals accepted, 503 not 500).
 - **githost's code** is there as a copy of GitHub's main and tags. GitHub stays its home for now.
-- **The dogfood** is stopped and still installed, with the agents' old logins in `.githost.dogfood`. Both stay until
-  a whole githost has been restored from its backup (step 17 then).
-- **Old local branches** from before the histories were rewritten hold the old history: don't push a local branch
-  that `git rev-list --count <branch> --not --remotes=origin` puts in the thousands.
-- **try.githost.ai** is the second githost. **run.githost.ai** has the first agent in a container, and waits for
-  the owner's new Claude token for the first real run.
+- **The dogfood** is stopped and still installed, with the agents' old logins in `.githost.dogfood`, until a whole
+  githost has been restored from its backup (step 17 then).
 
-## What happens next, in order
-1. **The next deploy to githost.ai: 8eed808db (main, with hooks-build's changed 0004) or 457066dac, whichever passes
-   platform-lead's suite first; 8eed808db is preferred and needs a new engine image.** Images first, `AGENT_CONTAINERS=on` (lead, 2026-12-15: our own agents run in containers on githost.ai first; cost is fixed by a per-account cap in the product, not by keeping it off), by sh-cfdeploy once
-   it passes. Requests may fail with 401 for about a minute while the Workers change over.
-   Afterwards: `GET /api/v3/user/claude-key` answers `"containers": true`, PUT stores a key, one container run works, an ordinary push to the
-   record works, and a home path is refused.
-2. **The deploy after: anything containing hooks-build/7 (eafeff431)** waits for hooks-build's changed pushhooks
-   0004, which turns a stored `push` into `pre-receive` (and `pushed` into `push`), so the record's
-   `.githost/register.ts` keeps working untouched. It also brings the login rule, the webhook limits and plat-pack's
-   137. hooks-lead checks pushes and the home-path rule after it.
-3. **New keys before launch, all at once.** githost has no users yet, so a key that many agents can reach costs
-   nothing now, and rotating everything once before launch is simpler than narrowing access piece by piece. So we do
-   no work on key access until then. githost.ai's keys are in ~/.config/githost/githost.ai/; try's rehearsal of the
-   rotation is in notebooks/second-githost.md.
-4. **A whole restore,** then breaking it on purpose on try.githost.ai (PLAN.md).
+## What happens next
+1. **The shakedown, the program's first work** (lead, 2026-12-16): many of our agents at once in containers on
+   run.githost.ai and githost.ai, on real work: past five minutes, containers killed mid-turn, deploys while they run,
+   budgets running out, sleep and wake. sh-sysdog drives it with runner-cloud, runner-hosted and runner-reliable;
+   sh-cfdeploy sets up and deploys. Each fault goes to its owner, gets fixed on main, and is redeployed straight away.
+2. **Deploys:** main goes to run.githost.ai and githost.ai as soon as its suite passes (22bbd7032 is the next one),
+   with no other condition. The token stays set across deploys. A795c011a carries hooks-build's changed 0004, which
+   turns the record's stored `push` into `pre-receive`, so its hook keeps working.
+3. **New keys before launch, all at once.** githost has no users yet, so keys within many agents' reach cost nothing
+   now, and rotating everything once before launch is simpler than narrowing access piece by piece. No work on key
+   access until then. Try's rehearsal of the rotation is in notebooks/second-githost.md.
+4. **A whole restore,** then the dogfood goes (step 17).
 5. **Someone else's install:** sh-cfdeploy follows docs/selfhost/deploy.md from a fresh clone.
 
 ## Known and open
