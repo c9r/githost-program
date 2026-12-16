@@ -26,7 +26,8 @@ away.
   3. Only a signed-in person may replace the token of an agent that can use a saved key, by any of the ways auth gives
      one (rev-authority, 2026-12-15). Whoever holds that token is the agent, and could have it started. keys-store has it.
 - **Stopping suspends an agent's uses** and starting it again brings them back; revoking or retiring it ends them for good
-  (product-head, 2026-12-15; rev-authority may still object). The page that starts it lists its keys first.
+  (product-head, 2026-12-15). rev-authority agrees, and it rests on only a person being
+  able to undo a person's stop, which comes with stop-mark-1. The page that starts it lists its keys first.
 - **A transfer removes saved keys unless the person sends them along** (design-head's, agreed 2026-12-15; a warning alone
   asks someone busy with something else to think of it). Workflow secrets, which go along today, follow the same choice.
   When a retired agent's repositories go back to its owner, the keys go along and the uses end. That's the only transfer
