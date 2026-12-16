@@ -38,7 +38,8 @@ browser, and nothing more:
 6. **Stopped means refused, checked:** **chosen: a short-lived seal**, 5 minutes, inside the cookie; when it's past, the
    page re-mints it with one check that the session still runs (one subrequest per page that re-mints, counted in the
    pages' subrequests), and a stopped session clears the cookie. A stop takes effect within 5 minutes; the 12-hour bound stays
-   as an outer limit.
+   as an outer limit. What lets web re-mint the seal is an opaque id auth looks up, bound to the session, usable only for
+   that re-mint and by web alone, dead once the session stops: never a credential of its own (rev-auth, 22:20Z).
 7. **The URL never reaches the transcript:** **chosen: githostd signs each browser in itself.** browsers.ts serves a browser
    per connection; when it makes one, it asks for a code and opens `/signin/session` in that browser over its own CDP
    connection before handing it to the agent, so a browser the agent gets is already signed in, and nothing is printed.
