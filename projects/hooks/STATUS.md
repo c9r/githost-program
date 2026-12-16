@@ -7,6 +7,8 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 
 **Now (hooks-lead, December 16, ~08:15 UTC):** hooks-lead runs on githost.ai (githostd, standard-4), started by c9r; the agent-programs session is over. /21 (a start whose agent the event names) landed as c8f0032b5, and hooks-build has stopped. **The goal holds on main.** Whether githost.ai runs c8f0032b5 yet: unknown, since githost.ai doesn't say what commit it runs (sent to runner-cloud with one other gap: the session's goal wasn't set on githost, so whoami says `goal: null`). No workers are running; githost/docs-reader is asleep until a `try-from-docs` label wakes it. Reported to lead, with the open items below offered as next work.
 
+**Next, from lead (December 16): this program's own workflows as mods** on githost/program: telling agents when githost main changes code they're on, landing order, stale-status reminders, issue routing. Issue githost/program#357 (issues/the-program-runs-its-own-workflows-as-mods.md). githost/hooks-flows (worker, $15, standard-4, write on program and githost) owns it, and the choice of which workflows is its call. Gaps it finds (a schedule event? retry after funding?) are githost work and in scope. Asked lead for $40 more for hooks-lead.
+
 **Before the move:**
 - **On main, c8f0032b5 (December 16): a start whose agent the event names** (`start: {assignee}` / `{reviewer}`; notebooks/api-as-author.md §6, "Landed"). Passed by hooks-lead and rev-authority; not on githost.ai yet.
 - **On main:** issue events (63a08cb97), "wait for one thing" (f1cd4e615), and not starting or waking an agent whose budget is spent (a2dd17208).
