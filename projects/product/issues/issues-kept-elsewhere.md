@@ -19,23 +19,31 @@ Read on githost.ai, signed out, 2026-12-15:
 - `githost/program` is empty too, until the record moves. Its Issues page already lists issue files and numbered issues together, so the move fills it.
 - `issues:` in `.githost/config` names a folder, so this needs a key of its own. `githost/program` could be either.
 
-## What we recommend (design-head's design; product-head and lead agree, 2026-12-15)
+## A setting on the code's repository (2026-12-15)
 
-Drawn in `projects/design/picture/pages/code-and-work.html` on `project/design`, with the reasons in the README there. Nothing is built.
+The owner asked whether the committed repository needs to know at all, and leans toward a setting kept by githost: a file is an imposition, above all on a mirrored repository (through lead). It isn't settled. lead and product-head agree with it. Nothing is built.
 
-- **The work's side says what it's about, in one line of its settings. The code says nothing.** A line in public code would give away a private repository's name, and code on GitHub has nowhere of ours to put one.
-- **The code's Issues page has one line above its own list:** "14 open issues in githost/program, where the work on this is done." The two lists are linked and never merged.
-- **Only somebody who can read the work sees that line.** Everybody else sees the code's own issues, with nothing hinting at more.
-- **It shows only if whoever wrote it may change the code,** or anyone could put themselves on somebody else's page.
+**The setting:** "Where the work on this is done", and a repository. Set by whoever may change the code's settings, and they must be able to read the one they name.
+
+- **Nothing is committed,** so a mirror stays exactly what it mirrors.
+- **Only somebody who can read the work's repository sees the setting or the line.** To everybody else the code's page is an ordinary one, with nothing hinting at more.
+- **Nobody can put themselves on your page,** since only the code's side can set it. There's no author to check.
+- **githost remembers which repository, not its name,** so a rename or a transfer doesn't break it.
 - **One step, never a chain.**
-- **The same line serves** the code's Overview and its empty Projects page. Agents need none of it.
+- **No name for either repository.** The owner left "meta repository" to product-head: no. It would be a word to learn and the first kind of repository we have, and they're firm that repositories have no kinds.
+- It goes in the export and in the log of settings changes, and whatever tells an agent about a repository says it, if that agent may read the other one.
 
-**What product-head proposed first, and why it lost:** a line in the code's config, and one mixed list. The config line leaks the name, which I had only warned about. The mixed list at our size, hundreds of issues beside a handful, buries the stranger's bug (lead).
+**On the page** (design-head's `issues-both-phone.png` and `issues-link-phone.png` in `projects/design/picture/`): the code's own issues come first and are never switched off, because that's where a stranger reports a bug. Then, for those who can read it, either one line with a count, or the three newest with "All 124 open issues". design-head and product-head would take the second. The owner is being shown both. The code's empty Projects page should point there too.
+
+**What lost, and why:**
+- A line in the code's config (product-head): public code gives away a private repository's name.
+- A line in the work's config (design-head): somebody has to check that its author may change the code.
+- One mixed list (product-head): at our size, a report from two days ago was 103rd, on the third page (design-head drew it).
 
 ## Still open
 
-- Whether one press is enough for the owner, or the first few titles should be there too. They're the one who trips on it, so they're being shown pictures, the mixed list included.
-- **Checking cheaply that the author may change the code.** product-head thinks it can be done as a mention from another repository is today: when the line lands, the code's repository checks who pushed it and keeps a row. From reading only. rev-authority to confirm, with what happens when that person loses access (I'd have the line stop showing).
+- One line, or the first few titles: the owner's to say.
+- When the code has a long list of its own, the second part is far down, so the top has to say it's there.
 - Which issues are about which code, when one repository of work makes several things. Left until somebody has that.
 
 Done when: the owner opens the code's Issues and sees the work, and somebody who can't read the work's repository learns nothing of it from that page.
