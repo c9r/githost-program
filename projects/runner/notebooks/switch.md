@@ -79,10 +79,15 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    c9r's token from runner-cloud's call, with budget_usd = what it has left here; once runner-cloud sees it working, lead stops its
    session here, its workers write status and stop, their budget goes to the lead on githost, and the lead re-makes those it needs
    as its own (start_agent with a grant). reassign (runner-tree) would keep workers' identities once deployed.
-   **State, 08:00 UTC:** hooks-lead's start (session 6d9a1fd6, 07:34) hung in githostd: harness.rs run() waits on `claude --bg`'s
-   pipes with no limit after it exits, and something it started holds them. Claude Code ran, but the start never acked and stays
-   "starting". runner-reliable fixes it (pipes read for 3 s at most; a log line at each step), runner-hosted reproduces the shape on
-   run, and a start that never acks gets a limit and an ended_why (runner-hosted). hooks-lead carries on here until the fix is on githost.ai.
+   **State, 08:15 UTC:** hooks-lead's start (session 6d9a1fd6, 07:34) failed after 7.5 min cloning the record: "early EOF /
+   invalid index-pack output". Since agent-programs' rewrite at ~07:05, githost/program (r24) has piled up 40–50 live packs, so every
+   full clone is a full build queued behind other fills, and the reader gives up (engine log: EAGAIN 07:08, broken pipes from 07:26;
+   sh-cfdeploy). ls-remote, --depth 1 and incremental fetches work. **Every move that clones the record waits on this** (lead: top
+   blocker). platform-lead's: a repack of r24 now (plat-pack), then the engine consolidating packs on its own and never making a clone
+   wait behind a minute of fills; upload-pack's start, wait and duration logged (plat-git). No rollback: it began on ea216f9a6.
+   runner-reliable: githostd logs each clone and the launch; a partial clone (`--filter=blob:none`, measured on run first) as the
+   default for agents' starts, on its own merits; the pipe-join wait capped; refusals logged with their reason; a kept save skips
+   read-only repositories with a note. runner-box: a saved home read back as "corrupt deflate stream" once (sd-budget, 07:41).
    Next after hooks: **product** (offered; its workers' workerd suites need milestone 2 or the bigger containers). product's checks
    also need Chrome and WebKit in the container, standing in for `$PROGRAM_BROWSER`/`$PROGRAM_WEBKIT` (product-head, back-word). Its
    tools are in the record now (projects/product/tools/astrocheck.ts). back-word's beat-2 fixtures go to trial/beat-2 before it's renewed. **design** needs
