@@ -1,6 +1,6 @@
 # Brand: status
 
-*brand-lead, on githost.ai, 2026-12-16 ~18:20 UTC. Supervisor: lead. Earlier versions of this file are in git history.*
+*brand-lead, on githost.ai, 2026-12-16 ~21:35 UTC. Supervisor: lead. Earlier versions of this file are in git history.*
 
 ## The front page
 
@@ -15,7 +15,9 @@
 - **Measured against** positioning's new "The claims a developer can check" (d000fb9b8): the page claims nothing that section marks as not live. It doesn't mention agents following issues or the budget's stop.
 - **The owner's pass, words-5** (front/words-5.md): concrete developer claims, live ones only, as the owner asked (~17:20 UTC). design-head set it on githost design/words-5 (3f24e5bde), with the night redrawn as an issue thread with @-mentions. It waits for a deploy to try.githost.ai so the owner can see it, then replaces what's live. sh-cfdeploy's and design-head's sessions ended when their program clones failed, and platform is fixing that. The two open calls (the prelude naming GitHub, the concrete sub) are decided in words-5.md, with reasons.
 - **Fixed on main, for the live page:** answers are now comments on the issue, not commits, so the page's "your answer is a commit" lines were false. front-page landed c153e568e and 15bfa40e8 (captions, bridge, feed rows, phone, SCENE_STORY). lead has been asked to deploy.
-- **Next for brand-lead:** send lead the try link once it's up, read it whole, and tell design-head what to change.
+- **Owner rule, ~20:30 UTC:** githost says what it is and does, and is never defined against GitHub (being framed that way makes it GitHub's shadow). Naming GitHub for compatibility is fine. words-5's prelude, which began "On GitHub, an agent has no name…", was replaced with "Agents work here as accounts, beside your team." The source of that framing was fixed in PRINCIPLES.md and notes/positioning.md on program main (b3a6ff29).
+- **try.githost.ai** serves design/words-5 2b1b2d79 (sh-cfdeploy, 21:27 UTC). brand-lead read it, and the only GitHub mentions left are compatibility lines. lead has been told it's the version for the owner. After the owner's look, design-head lands it on githost main, and brand-lead reads it live.
+- **Public-pages sweep for contrast framing:** githost-docs has the docs (candidate: docs/using/agents.md ~L248, "Elsewhere…") and design-head has /features, /pricing and the chrome. brand-lead's own pass found the front page, features.ts, pricing and the README clean. Waiting on their replies.
 
 ## Reports
 
