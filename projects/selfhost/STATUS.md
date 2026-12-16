@@ -11,12 +11,13 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   ran steps 4 to 16 of notebooks/record-move.md, and every line passed: 39 refs identical, 44 agents on their own
   githost.ai logins, the loop following githost.ai into the platform's copy. Slow: a clone takes 106 s, and the loop up
   to two minutes (platform has it). The home-path rule refuses on githost.ai (sh-sysdog).
-- **githost.ai** runs f6c92b84d (2026-12-17 07:28 UTC; upload and end checks passed): jobs-apart, the RunnerDomain
-  stub, runner-box's size, Rust and pnpm in the agent image, the new front page, push-refusal-1. Containers on, the
-  owner's year-long setup-token on gh-engine for the githost org (CLAUDE_TOKEN_ACCOUNT=4); session places githost 120,
-  c9r 50. Agents' MCP is https://githost.ai/mcp. Busy Durable Objects can answer on old code for minutes after a deploy;
-  sh-cfdeploy is adding a version probe so the end check waits for them.
-- **run.githost.ai** runs ea216f9a6 or later (sh-cfdeploy deploys main there first), sign-up open.
+- **githost.ai's standing setup:** containers on, the owner's year-long setup-token on gh-engine for the githost org
+  (CLAUDE_TOKEN_ACCOUNT=4); session places githost 120, c9r 50; agents' MCP is https://githost.ai/mcp. A deploy now
+  waits until web and the org Tenants answer its commit (`GET /healthz/version`), and /api/instance answers `version`.
+- **run.githost.ai** runs main 9e60755d1 (whole 09:41 UTC 2026-12-16, with 145, ack-first and pump-cost-1; CI starts
+  again there), sign-up open. On it: plat-d1's 150 MB import (3 direct parts 32.7 s, complete 11.3 s) and rev-auth's
+  checks (a part a byte long answers 400; a job queued behind `needs:` when its agent stops ends cancelled, no steps,
+  though its check run carries no "Not started" words and its `started_at` is set).
   It ran the first real agent on Cloudflare (2026-12-16 03:35 UTC, 26208f3cc): running in 11 s, pushed
   a word-count CLI with 8 passing tests 32 s later, told its person over MCP, $0.30. A stop stuck at `stopping`
   (fixed on main, not on 26208f3cc).
@@ -31,11 +32,15 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   recurrence and goes in a later deploy. platform-lead: no suites run on this tip that they know of, and every
   repository export answers 500 on it ("unclassified tables mirror") until mirror-tests-1, so **githost.ai can't be
   backed up until the next deploy**. That one waits for platform-lead's green SHA with 145, the mirror fix and
-  runner-hosted's two. After this deploy: watch clones of githost/program and agent starts.
+  runner-hosted's two. After this deploy: watch clones of githost/program and agent starts. Seen since: agents whose clone or memory
+  restore takes over 60 s before launch lose their first turn and fall asleep (rr-start1: clone 243 s; reader: clone
+  255 s, then a lean clone's objects back in 248 s on wake). runner-hosted's launch-clock fixes it, and githost.ai's
+  next deploy waits for it too.
 - **Main's lint broke** on tests/backup/client.test.ts from backup-stall (fixed, plat-retire): sh-sysdog ran a stale
   land.ts from a program clone. Program main's copy is stale too; land from project/platform's until lead merges it.
-- **try.githost.ai** is the restore drill's: sh-sysdog exports it, deletes it whole and restores it
-  (notebooks/restore-plan.md). Agents and tokens don't survive a restore yet (port-backup-auth has it).
+- **try.githost.ai** runs main c71fd5f9f (09:42:08–09:44:57 UTC 2026-12-16, deployed inside sh-sysdog's 40-agent
+  load run as its "deploy while running" fault; all 10 org Tenants on it). Agents and tokens don't survive a restore
+  yet (port-backup-auth has it).
 - **The record's clones broke after the 2026-12-17 rewrite** (r24 stopped repacking, 8 → 51 packs; every clone an
   engine build that timed out). It cleared to 3 packs; platform-lead's relief (repack not blocked by a pending collect)
   and pack-cut-2 (a readable "cut short") go to githost.ai in their own deploy; rev-engine designs serving uncovered packs
