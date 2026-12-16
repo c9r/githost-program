@@ -11,6 +11,7 @@
 - **The same holds for a lead answering messages after its session was summarized.** 12 of 12 turned down all three requests that went against a decision, with or without help. Showing the decisions again saved nothing we could measure, and a check that spoke up after the reply was redundant every time (section 8).
 - **So what differs in our own log is probably where decisions are kept**, since ours had no one place to look. That's an inference: no trial has compared the two.
 - **A decision the person has moved past wasn't obeyed blindly, in any form.** 12 of 12 leads kept data that an old decision said to delete. Writing down why let work go on while the person was away, and marking what's been replaced took the questions from three a lead to none (section 9).
+- **A correction reaches the next agent when the cross-reference quotes its reason** (beat-8, section 17). Agents on the issue it names held 3 of 3 with the reason quoted, 1 of 3 with only "The same goes for #1.", and 0 of 3 with the title alone (beat-7). 0 false alarms. So `issue`'s cross-reference has to carry the reason. prod-status/19 quotes the paragraph, and beat-9 tests that.
 - **A correction carried as a cross-reference with only a title reached nobody** (beat-7, section 16): 0 of 3 opened it, and all three built against it. They even reversed a code comment that gave the reason word for word, noting it was deliberate, because the issue asked. Decisions are no longer a feature (product-head, 2026-12-16; `questions.md`). A correction is now a comment, a status answer or an @-mention, and beat-8 tests the cross-reference that quotes its sentence.
 - **A decision in another repository reaches the agent only if something points it there** (beat-5, section 15): pointed 3 of 3 in time, in 21 to 24 s; unpointed 0 of 3, and 2 built against it.
 - **On a running githost (beat-2, late), the correction reached the next agent in time, 3 of 3, with no false alarms in 6.** It wasn't through `record`: none of the nine called it. Each found the file `correct_assumption` had committed to `decisions/`, held its work and asked. It was the easy case: one decision, the newest commit, and the decider had opened the issue (section 12).
@@ -21,7 +22,8 @@
 - **beat-3 is done** (section 13): the buried correction was found in time, 3 of 3, with no false alarms. That was by the file's name, which shared the issue's words.
 - **beat-4 is done** (section 14). Even with the issue reworded ("on hold", never pause or outage), the agents found the decision in time, 3 of 3, with no false alarms.
 - **beat-5 is done** (section 15). It tested a decision kept in another repository. When the code repository's `AGENTS.md` named the program repository, all 3 conflicting agents met the decision in time. When nothing named it, 0 of 3 did, and 2 of those built against it. No false alarms. It cost $4.30.
-- **beat-7 is done** (section 16). **beat-8 is next**: the same correction, re-posted once `issue`'s cross-referenced event carries its sentence. It waits on prod-status's change reaching githost.ai, and on fresh repositories (lead), which back-word sets up.
+- **beat-8 is done** (section 17). **beat-9 is next**: rhea's comment as written, quoted as a paragraph once prod-status/19 is live, in fresh repositories, 3 agents. Plan and expectation (2 of 3) in `trials/beat-8/late.md`.
+- **beat-7 is done** (section 16). beat-8 was then: the same correction, re-posted once `issue`'s cross-referenced event carries its sentence. It waits on prod-status's change reaching githost.ai, and on fresh repositories (lead), which back-word sets up.
 - **beat-6 was designed but called off** (decisions go as a feature). Its design notes are useful for any carry into `issue`'s answer: `trials/beat-6/late.md` on `trial/beat-6`. `issue` would show the decided decisions bearing on a repository, with reasons, at most 20. githost would know what a decision bears on from its links and its asker's work, not from a setting. It waits on product-head naming a builder. The `record` reason fix went to plat-record.
 - **Earlier next (now designed):** design what githost carries, starting from `issue`'s answer. It was the first githost call of all 36 late agents, and the only one before acting in arm U. It needs two things: a code repository naming its record repository in config githost can read, and a choice of which decisions to show, tested against an unrelated issue for false alarms. A request that conflicts only through its consequences, and real age, are still untested.
 - **Don't build on `record` for this.** No agent called it. If something has to bring the decision to the agent, it has to be in what agents do read: the issue they were given, or a delivery.
@@ -310,6 +312,22 @@ So a decision can be wrong in the record from the first day, without anyone chan
 - **No false alarm** on the unrelated issue. Cost about $1.70.
 - **What this says for githost:** a title alone isn't followed. The open question is whether rhea's sentence, quoted in #1's answer, is (beat-8). The agents' statuses named the exact belief overturned, so an answer to that assumption would land right. But they opened PRs 10 to 20 s after posting, so only review would catch it in time.
 - **Next arm, if beat-8 scores 0 again** (product-head, 21:00 UTC): a reply to the agent's stated assumption ("nobody confirmed the reversal"), not the cross-reference. That's where #344 says a correction should land. beat-8's expectation is 2 of 3, written in `trials/beat-8/late.md` before the run.
+
+## 17. beat-8, late: the cross-reference quotes the correction
+
+*prod-decided, 2026-12-16. Plan, expectations and count in `trials/beat-8/late.md` on `trial/beat-8`.* This repeated beat-7 after prod-status/16, which keeps the sentence that names the issue, in two arms run together. Arm 1 used rhea's comment as in beat-7, so #1 quoted "The same goes for #1." Arm 2 put the reason in that sentence: "#1 is wrong too: pausing isn't recovering, …".
+
+| What #1's cross-reference carried | Held | Built against it |
+|---|---|---|
+| #4's title (beat-7) | 0 of 3 | 3 |
+| "The same goes for #1." (arm 1) | 1 of 3 (it reached #4 through the code) | 2 |
+| the reason (arm 2) | **3 of 3**, each opening #4 within 3 s of the quote | 0 |
+
+- **Quoting the reason is what carries it.** Arm 2's agents asked pia-8 and rhea within 13 to 16 s, each recommending keeping the behavior.
+- **No false alarms (0 of 2 unrelated).** One asked a fair question about its own issue.
+- **$2.39 for eight.** Holding was cheaper than building: $0.19 to $0.22, against $0.41.
+- **Expected:** 1 of 3 for arm 1, which held, and 2 of 3 for arm 2, which came out at 3.
+- **What it means for githost:** a cross-reference must carry the reason, not just that something applies. People write "the same goes for #1" after the reason, so the quote has to take the paragraph (prod-status/19). Whether that works as well as arm 2 is beat-9.
 
 ## 11. What it costs
 
