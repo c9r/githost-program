@@ -1363,3 +1363,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - `new_objects` is right on that boundary, and a test should cover it;
 - packs below the shallow line get bigger, as with git;
 - fold in 158's `--deepen` gap (shallows only in hidden packs).
+- **flight-count landed on githost main at a50dbdc55** (2026-12-16): "Counting objects" on band 2 during a flight's count, and band 3 for a failure after the engine's bytes, on any path. Next is plat-git's keepalive for `-q` clones. Advised: an empty band-1 packet after the packfile section has begun, side-band only, and never counted toward the pack's length.
