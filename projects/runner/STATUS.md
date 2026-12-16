@@ -13,13 +13,15 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   the stand-in run and, after the steps below, the owner's token. `runner-hosted/1` is frozen there plus the named model (e317e378e).
 - **Landing on main beside the first run, not after it** (runner-cloud's call: without a Claude key or token
   nothing of it switches on, and main moves fast). **Where it is, for whoever picks it up after the restart:**
-  - githost `runner-cloud/land` @ 9604a8ab0 is runner-hosted's merge with main at 1ba0c6636. Containers land first, and
-    platform-lead has asked anyone in auth's sessions, the engine's containers or the deploy scripts to wait for our word.
-  - Every suite is running on 2f69dde3f, the same but for one lint fix: github.com/c9r/githost/actions/runs/49695349546.
-    web, system, lint, formatting and types put their failing names in the run's annotations.
-  - Fails on main already: web unit 1 ("the Actions tab lists repo's runs…") and test:web 20 (platform-lead's message,
-    program log, 2026-12-16 about 01:50 UTC). Nothing else, system still being confirmed. test:system failed on our earlier merge
-    (18b7c762a) and I haven't seen which tests: find that out before landing.
+  - githost `runner-cloud/land` @ 33844352b: runner-hosted's merge, main as of 02:05 UTC, and runner-hosted's fix for a
+    session left at `stopping` (main's own fault, any runner). Containers land first; platform-lead has asked anyone in
+    auth's sessions, the engine's containers or the deploy scripts to wait for our word.
+  - Every suite is running on it: github.com/c9r/githost/actions/runs/49697934231. web, system, lint, formatting and
+    types put their failing names in the run's annotations.
+  - On the commit before (2f69dde3f): repo, api, auth, git, mcp, engine, hooks, packages, check:workers, Rust and the real
+    Claude Code run pass; test:web fails exactly main's 20; web unit fails main's 1 and the parity record's line numbers,
+    since fixed (`node scripts/parity-repoint.ts` after a merge). Formatting still names three files of main's.
+    **test:system is the one still to see.**
   - rev-authority's pass holds if the door, agent-egress, agent-githost, agent-start, container-life, container-domain,
     sealed-box.ts and auth's claude/ are unchanged: send them the SHA that lands.
   - Then: push to main, tell platform-lead, back-budget and keys-lead it's in.
