@@ -141,3 +141,10 @@ Not built. Asked rev-authority before any code. What GitHub does now:
 - actions/checkout v7 refuses a fork pull's head or merge commit under pull_request_target and workflow_run, unless the step sets `allow-unsafe-pr-checkout`. ([changelog](https://github.blog/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout))
 
 Proposed: read workflows from the default branch tip; the run stands as the repository's own and is billed to it. It's off by default in every repository and shows as a failed run saying how to allow it. One setting allows it; whether per repository or per workflow file is open. Our built-in checkout refuses a fork pull's ref there unless `allow-unsafe-pr-checkout`; I haven't checked whether the real checkout v7 would see our payload as a fork pull. Open: whether a stranger's fork pull may start it once it's allowed.
+
+**Decided (platform-lead, 2026-12-15):** points 1, 3 and 4 as proposed, with these changes:
+- Match GitHub rather than go stricter. Public repositories block it by default, with a failed run saying how to allow it; private ones run it as GitHub does, since only readers can fork them.
+- Allowing it is one per-repository setting and takes admin, because it hands the base's secrets to runs a stranger can start. No per-workflow-file targeting until someone needs it.
+- Anyone's fork pull may start it once it's allowed, as on GitHub. The safety is the opt-in plus the checkout refusal.
+- The checkout refusal applies wherever githost resolves a checkout, the built-in one or the real actions/checkout, unless `allow-unsafe-pr-checkout` is set.
+Order: after `release`; rev-authority reads the code before it lands.
