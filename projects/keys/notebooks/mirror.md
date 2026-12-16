@@ -18,6 +18,21 @@ Built and tested on githost `proposal/keys-door/mirror-1`, not landed:
   later, coalesced. `packs/mirror` runs it as a pack job, one at a time with the others. The swap records the last push. A failed start retries after 15 min, but not when the key isn't given.
 - **api:** `/api/repos/:o/:r/mirror` and `/mirror/push`.
 
+**Whose key goes where (rev-authority's review, keys-lead's rule).** A key given to the mirror goes to a host, not a
+remote, so an admin who could name the remote could write with someone else's key to any repository it reaches. So
+setting up a mirror is one act by the key's giver: PUT is allowed only to a person who chose to, who is an admin and is
+the one who gave that key to the mirror (403 `not-giver`). Each push checks again: a key given to the mirror since by
+someone else, or taken away or removed, stops the mirror until its giver sets it up again. There is no retry, and the
+reason is shown. Any admin may still remove it. A pause beside DELETE isn't in v1.
+
+**While the door is open, nothing in the engine's Container runs anyone's code.** The engine is githost's own Rust
+binary. It runs no hooks, no build and no user program: a pack job only reads and writes packs. What it takes from
+users is data (packs it parses), in safe Rust. The intercept for the remote's host covers the whole Container while it's
+open, so any job running in the Container at that moment could reach the host through the door. Only a request
+carrying the mirror's stand-in gets the key, the stand-in is only in the mirror job's body in memory, and the door is
+closed when the job ends. Pack jobs run one at a time per repository (Repo's rule), though receive and fetch can run
+beside one. If the engine ever runs user code, this needs a Container of its own for the push.
+
 Waiting on keys-store, behind `apps/repo/src/mirror/mirror-seams.ts`, which refuses until then (fail closed):
 `KeysClient.mirrorKey` (the mirror user).
 
