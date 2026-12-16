@@ -1,6 +1,7 @@
 ---
 state: todo
 assignees: [githost/prod-budget]
+rank: 3
 ---
 # A budget is a limit: held at the gateway, live on githost.ai
 
