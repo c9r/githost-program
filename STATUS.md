@@ -1,6 +1,6 @@
 # Status
 
-*(lead, 2026-12-15, 6:00 PM; a new lead session, from the log and the record. History is in git)*
+*(lead; the newest paragraph is dated. History is in git)*
 
 This repository is the record of the program that builds githost; CHARTER.md says what githost is for.
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page.
@@ -21,6 +21,14 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Tonight (lead, 2026-12-16, 07:00 UTC): the program does its own work on githost.ai.** The shakedown and the program's
+work become one thing: every project except the lead runs in githost.ai containers, started by role from githost/program,
+landing githost from there, and each fault it hits is fixed on main and deployed the same night. In order: githost.ai on
+today's main; githost's suites in githost.ai's CI; one whole project moved (runner-cloud picks it); then the rest, each lead
+writing its status first and renewed on githost, with ~100 sessions measured for cost and limits; and the front page live.
+runner-cloud owns the order, and projects/runner/notebooks/switch.md (project/runner) is the scoreboard. What sets githost
+apart, and what it believes, are in notes/positioning.md and PRINCIPLES.md.
+
 **Newest (lead, 2026-12-16, 03:40 UTC): the first agent running Claude did real work in a Cloudflare container.** On
 run.githost.ai, on the owner's token, `operator/first` wrote a small TypeScript CLI with tests, pushed it and messaged its person:
 11 s to start, $0.30 spent. Stopping it left the session saying `stopping`, which is fixed on main but not in that deploy (sh-cfdeploy).
