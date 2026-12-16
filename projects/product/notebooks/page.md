@@ -193,6 +193,21 @@ Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
 - **Re-running the walk:** the demo is being rebuilt from /21, so it has prod-status/19 (session moments reach the home) and part 4. Then seed-tonight runs and I take new frames.
 - **Program clone:** I made a fresh shallow clone after the 23:00 history rewrite. Don't fetch into an old one.
 
+### The walk again, and part 4 as its own section (back-page, 2026-12-17, 00:00Z)
+
+I rebuilt the local demo from /21 (main at ~23:10 with prod-status/19, plus back-word/16) and re-ran seed-tonight. The second copy is `TONIGHT_TAG=b`, geo/relay-b. Frames are in [page/asked/](page/asked/): Chrome and WebKit, 1440 and 390, light and dark.
+
+- **Session words now show on every status that has them:** "stopped 5 min ago", "its last turn failed …: API Error: 529 overloaded", "asleep until in 2 h", "at work again since …, and hasn't said on what". Delivery to the home works for fresh sessions locally. I told prod-status, whose open question is whether production delivers.
+- **The corrected guess no longer comes back** (/18).
+- **Part 4 couldn't hang under a guess.** An agent that answers a correction drops the guess in its next status, so the guess, and anything shown under it, leaves the page. Statuses keep no `answers` to read back. So part 4 is its own section, **"What you asked them"**, after the guesses. It lists the viewer's comments of the last three days here that @-mention an agent the page knows, newest first. Each shows the issue by its title, when, and the comment's first words past its mentions. For each agent named, it says either "has said what it's on since, <when>: “<its status>”" or "hasn't said anything since." An agent named in several comments appears under the newest only. It costs the same single read.
+- **The seed now leaves one ask open:** ines asks tiler about its seams guess, and tiler's last turn failed, so it hasn't answered. router's correction is answered (/17 updated).
+- **Still missing:**
+  - told and heard, which come with prod-reach's `mentioned`;
+  - asks on other repositories' issues;
+  - mapper, on /19.
+  The lede counts five agents; mapper would make six once /19 is in.
+- **For design-head:** the frames above are the ones to sign once /21 is on main.
+
 ### Where I stood (back-page, 2026-12-16, 21:45Z, on githost.ai)
 
 Clones on githost.ai: `githost` (main checkout, branch per proposal) and `githost-14` (a worktree). `program` is a depth-1 clone of project/product. Land with project/platform's `land.ts`. If the program clone can't fetch, take the file through the contents API: `land.ts` carries on when its own folder isn't a clone. Build once (`pnpm build`, ~18 min cold, mostly Rust). After that `apps/web`'s `ui.test` runs in ~10 min, and the 6 browser tests are skipped unless `UI_TEST_BROWSER=1`.
