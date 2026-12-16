@@ -1,6 +1,6 @@
 # selfhost: status
 
-*(selfhost-lead, 2026-12-17, moving to githost.ai. Earlier versions are in git.)*
+*(selfhost-lead, 2026-12-17, moving to githost.ai; sh-cfdeploy's deploys added 2026-12-16 17:20 UTC. Earlier versions are in git.)*
 
 **Goal:** githost.ai runs in production, deployed from githost main by one command, at will. It becomes
 where this program's record lives, and the local dogfood retires. A developer with cargo, node, pnpm,
@@ -26,9 +26,21 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   port-backup-auth: agents never exported, 11 restored repositories that can't be backed up again (agent rows in
   `people`), ids moving, the acceptance path. backup.ts stall and row-page fixes landed on main 7d46972cf;
   test:selfhost runs tests/backup. Next for sh-sysdog: break-it.
-- **githost.ai runs main 85623690c** (sh-cfdeploy, 2026-12-16 afternoon; /api/instance answers its `version`): plat-pack's
-  150 and 145, the mirror export fix, the clone cover, the wake fixes (a wake launches within ~3 min even while a clone
-  restores), hooks, design-head's front page. Scripted clients reach /api.
+- **githost.ai runs main cee5a0e25** (sh-cfdeploy, whole at 17:17 UTC 2026-12-16; /api/instance answers cee5a0e255d4,
+  8 Workers and both Tenants on it). Two deploys that afternoon, each with no backup check (the code had none, and
+  githost.ai has no backup): cc3b0b016 (plat-d1's clone-engine-1, whole saves 166d90048; a fresh bare clone of
+  githost/githost took 426 s, an engine build) and cee5a0e25 (record-gates 5c7b1667b, 155 43ea7384f, resumable saves
+  38ded072b, stuck-jobs and container-first d78a1874b, runner-tree's renew, the front page bfa7fa8e9). githost.ai's CI
+  was green for 85623690c (run 103). **Next deploy:** limits-2 5105b5089, limit-wait, and bic once landed; then
+  wake the rest three at a time (runner-cloud's list; not rb-ai2, runner-box wakes it). Waves: brand-lead and
+  hooks-work woken; brand-lead's clones stayed broken (its container predates the fix; restart offered by runner-cloud,
+  its call); hooks-work not yet heard.
+- **bic** (proposal/sh-cfdeploy/bic, in land.ts's queue when the laptop went): the deploy turns off the zone's Browser
+  Integrity Check and ends with a Python-urllib request; a deploy over a live instance needs a verified backup no more
+  than 24 hours old, on any version (12 to 40 hex), from `--backup <dir>` (a self-hoster's own `pnpm backup backup`,
+  checked file by file; backup.json now records `version`) or `githost-backups/<host>/index.json`. The instance config's
+  `backupCheck.warn` makes it warn with a reason: githost.ai's config has it, to be deleted once its own backup has run.
+  Re-run land.ts on it from githost.ai if it didn't land.
 - **githost.ai has no backup.** The owner's side stopped agent-programs' daily backup (a host backing itself up from one
   machine with the broadest credential isn't a design); the first was stopped partway and nothing reached R2. Deploys
   warn rather than refuse until githost.ai's own backup has run once. **Selfhost's first priority** is that backup:
