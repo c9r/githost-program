@@ -67,7 +67,7 @@ piece of work shouldn't travel by itself.
 
 ## Trial 1: a lead's first turn
 
-Five made-up first messages, each given once to a fresh Opus agent, told only what the page is for. Could it write lines with a basis, and not a plan or a list of questions?
+Five made-up first messages, each given once to a fresh Opus agent, told what the page is for and what to put on it: a few lines, each guess marked, with what it rests on ([the exact words](first-turn-prompts.md)). Could it do that, and not write a plan or a list of questions?
 
 | Message | Said | Guessed | What it does first, ending in |
 |---|---|---|---|
@@ -77,11 +77,11 @@ Five made-up first messages, each given once to a fresh Opus agent, told only wh
 | Only tools: Next.js, Supabase, tRPC, Stripe, Vercel | 3 | 4 | Pictures of each page |
 | A football club's payments and lifts, thinking out loud | 3 | 4 | One away game, as a parent sees it and as she does |
 
-**It holds.** All five gave short lines and no questions, every guess had a basis, and every first step ended in something to look at. Each reply took 5 to 10 seconds to write;
+**It can be done when it's asked for.** All five gave short lines and no questions, every guess had a basis, and every first step ended in something to look at. Each reply took 5 to 10 seconds to write;
 starting a machine comes on top and isn't measured. Some guesses were the very thing to check: "a starting point for a product you'll add later" (*you named the tools but not what the app is for*),
 and "it records who's paid, but doesn't take the payments" (*you said the trouble is losing track*).
 
-**These agents weren't fresh** (product-head, 2026-12-15, after back-word found the same in its own trial). An agent started from one of our sessions is given that session's goal word for word, and most kinds are given our charter too. Both say to state what you're assuming. So "every guess had a basis" may be our words coming back, and this doesn't show that a lead would do it unprompted. Trial 2 had the same agents. Trial 3's had the goal but not the charter. Only the sixth sentence and the spark trial ran outside.
+**These agents weren't fresh** (product-head, 2026-12-15, after back-word found the same in its own trial). An agent started from one of our sessions is given that session's goal word for word, and most kinds are given our charter too. Both say to state what you're assuming. And my prompt asked for it outright, which this page didn't say until now. So this doesn't show that a lead would do it unprompted. It matters less than it sounds for the page itself, because githost would ask the lead in much the same words. Trial 2 had the same agents. Trial 3's had the goal but not the charter. Only the sixth sentence and the spark trial ran outside.
 
 **What the drawing has to allow for:** 5 to 8 lines, not 3, and basis lines as long as the guess.
 
