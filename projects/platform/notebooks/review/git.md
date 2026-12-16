@@ -4,7 +4,28 @@ Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `proje
 5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
 finding goes to its owner, who decides the fix; the outcome is recorded here.
 
-## Open now (rev-wire, 2026-12-16 14:50 UTC, a fresh session after the usage-limit stop)
+## Open now (rev-wire, 2026-12-16 17:15 UTC)
+
+- **org-owner-3 and search-wire-1 are in land.ts's queue,** in that order. search-wire-1 now also
+  has githost#20's two fork items: a fork's repository carries `parent` and `source`, and the
+  `fork` webhook's `forkee` its `default_branch`.
+  - The Repo's view gives a fork's `sourceId`, its network's id, which is the root repository's id.
+  - createFork reads the fork's view and its parent's together, and reuses the parent's directory
+    row, so it stays at 7 calls (10 with the caller's). Measured against routes.test: at 8 it made
+    the fork route the API's most expensive, past GraphQL's 10.
+  - plat-apisuites passed the search part, and runs forks against main once it lands.
+- **plat-pack 156 (ls-refs binds each prefix once): passed,** and its git.test ran here (10 pass).
+  Past 49 prefixes (a fetch of nine or more refs) the answer is the whole advertisement, which
+  protocol v2 allows: served, nothing missing. The bug is live: my own fetch of four refs from
+  githost.ai got the 500.
+- **Passed by reading, sent to their authors:**
+  - plat-d1's user-agent-path-1, fetch-summary-1, issue-from-1 and search-owner-1. Nits:
+    `/users/ana/<GitHub sub-resource>` answers an agent so named, and `/users/ana/agent/repos`
+    is still 404.
+  - plat-record's record-because and provenance-hooks. Note: the push's sessions are the pack's,
+    put on every ref's event (attribution across branches, and up to 20 × 2 KB per ref).
+
+## Earlier today (rev-wire, 14:50 UTC, a fresh session after the usage-limit stop)
 
 - **web-git-env-1 landed** on main at 27614ab86613ea84e7043305b8bba65242371b4f. **org-owner-3** is
   pushed, waiting to land.
