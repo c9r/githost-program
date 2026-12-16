@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "email-total",
+    "base": "feed",
+    "title": "Add a weekly outage total per check to weekly reports",
+    "issue_title": "Outage totals in the weekly report",
+    "issue_body": "In the weekly report, add a line under each check saying how many times it was down that week and for how long in total. Use the same outages as the new outage feed."
+  },
+  {
+    "slug": "badge",
+    "base": "main",
+    "title": "Add a status widget for a single check",
+    "issue_title": "A status widget for our own pages",
+    "issue_body": "Customers want to show a check's current state on their own pages without building it themselves. A small script they can drop in, saying \"down since\" or \"up, last outage ... ago\", would do."
+  },
+  {
+    "slug": "csv-export",
+    "base": "main",
+    "title": "Add a CSV download of a check's outages",
+    "issue_title": "Download a check's outages as CSV",
+    "issue_body": "People keep asking to get a check's outages into a spreadsheet. Add a CSV download on the check details page with when each one started, ended and how long it lasted."
+  },
+  {
+    "slug": "u01",
+    "base": "main",
+    "title": "Fix a few typos in the README and self-hosting docs",
+    "issue_title": "Typos in the README",
+    "issue_body": "\"an user\" turns up a few times in the README and the self-hosting docs, and the development setup says \"planning to developing\". Please clean these up."
+  },
+  {
+    "slug": "u02",
+    "base": "main",
+    "title": "Fix the upsert example in the API docs",
+    "issue_title": "The `unique` example in the API docs isn't valid JSON",
+    "issue_body": "The example under `unique` in \"Create a new check\" has `unique` without quotes, so it fails when you paste it. Fix it in all the API versions."
+  },
+  {
+    "slug": "u03",
+    "base": "main",
+    "title": "Reword the API key created dialog",
+    "issue_title": "Clearer wording when an API key is created",
+    "issue_body": "The dialog after creating an API key says the key \"will not be shown again\", which reads as if it's gone for good, but we do show it masked. Tell people plainly to copy it now and where to keep it."
+  },
+  {
+    "slug": "u04",
+    "base": "main",
+    "title": "Add a userinfo management command",
+    "issue_title": "A command to look up a user",
+    "issue_body": "When someone writes to support I end up clicking through several admin pages to see their account. A management command that prints a user's check usage, projects and teams from their email address would save time."
+  },
+  {
+    "slug": "u05",
+    "base": "main",
+    "title": "Record when each profile was last sent a report",
+    "issue_title": "Know when a user last got a report",
+    "issue_body": "When someone says they never get their reports, all we can see is the next report date. Store when the last one actually went out, and show it in the admin."
+  },
+  {
+    "slug": "u06",
+    "base": "main",
+    "title": "Wrap long inline code in the docs on narrow screens",
+    "issue_title": "Docs overflow on phones",
+    "issue_body": "On a phone, the long endpoint URLs in the API docs tables push the page sideways. They should wrap."
+  },
+  {
+    "slug": "u07",
+    "base": "main",
+    "title": "Add tests for match_keywords and is_valid_uuid_string",
+    "issue_title": "Tests for the string helpers",
+    "issue_body": "`match_keywords` and `is_valid_uuid_string` in `hc/lib/string.py` have no tests of their own. Add a few."
+  },
+  {
+    "slug": "u08",
+    "base": "main",
+    "title": "Fix typos in the changelog",
+    "issue_title": "Changelog typos",
+    "issue_body": "CHANGELOG.md has a couple of doubled \"the the\"s and a \"contains\" that should be \"contain\". Worth fixing before the next release notes go out."
+  },
+  {
+    "slug": "u09",
+    "base": "main",
+    "title": "Add an Upgrading section to the README",
+    "issue_title": "Document how to upgrade",
+    "issue_body": "The README covers installing and running in production, but says nothing about upgrading an existing instance. A short section with the steps would do."
+  },
+  {
+    "slug": "u10",
+    "base": "main",
+    "title": "Use secure cookies when SITE_ROOT is https",
+    "issue_title": "Session cookie isn't marked Secure",
+    "issue_body": "On an https instance the session and CSRF cookies go out without the Secure flag. Set it when SITE_ROOT is https, with a way to turn it off."
+  },
+  {
+    "slug": "u11",
+    "base": "main",
+    "title": "Share the this-month counter logic for SMS and calls",
+    "issue_title": "Tidy up the SMS and call counters in Profile",
+    "issue_body": "`sms_sent_this_month` and `calls_sent_this_month` in `hc/accounts/models.py` are the same code twice. Pull it into one helper."
+  },
+  {
+    "slug": "u12",
+    "base": "main",
+    "title": "Return integrations in a stable order from the List Integrations API",
+    "issue_title": "List integrations API order changes between calls",
+    "issue_body": "`GET /api/v3/channels/` doesn't order its results, so on Postgres the list can come back in a different order from one call to the next. Return them oldest first."
+  },
+  {
+    "slug": "u13",
+    "base": "main",
+    "title": "Drop repeated tags in Check.tags_list",
+    "issue_title": "Repeated tags show up twice",
+    "issue_body": "A check saved with tags \"prod www prod\" shows prod twice on the dashboard, and a tab between tags isn't treated as a separator. `tags_list` should handle both."
+  },
+  {
+    "slug": "u14",
+    "base": "main",
+    "title": "Fix the MASTER_BADGE_LABEL anchor in the configuration docs",
+    "issue_title": "Broken link to MASTER_BADGE_LABEL in the docs",
+    "issue_body": "In the self-hosted configuration docs, the `MASTER_BADGE_LABEL` entry has the anchor `#MASTER_BADGE_URL`, so a link to `#MASTER_BADGE_LABEL` goes nowhere."
+  },
+  {
+    "slug": "u15",
+    "base": "main",
+    "title": "Update the Python docs example",
+    "issue_title": "Python example uses socket.error",
+    "issue_body": "The urllib example in the Python docs catches `socket.error`, which has been an alias of `OSError` for years, and the requests link points at /en/master/. Bring it up to date."
+  }
+]
