@@ -8,6 +8,26 @@ An adversarial review, before the switch, of githost `project/platform` at 5e343
 I judged the code, not the authors' notebooks. Findings are ranked by harm and go to their owner:
 plat-pack for the system, plat-mainfix for the engine on main.
 
+## Where this stands (rev-eng, 2026-12-16)
+
+rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this order:
+
+1. **Data loss on githost.ai: gate-scratch lost the empty blob e69de29.** plat-pack owns the hunt and the fix; I read
+   the fix. What I sent plat-pack and platform-lead from reading main 475191701 and gix 0.91.0's source:
+   - gix 0.91 synthesizes only the empty *tree* (gix repository/impls.rs:186-218, repository/object.rs), never the
+     empty blob, and the engine reads through `gix::odb::Handle` or `g.objects`, which synthesize nothing. The engine
+     has no special case for it. So "something treats the empty blob as always present" doesn't hold at that layer.
+   - So the GET git/blobs 200 is likely a real copy in a pack that isn't listed: the loss is in the list, by a dedupe.
+   - The shape to look for is E1's: a pack leaves an object out because another listed pack holds it (repack
+     main.rs:3325, rewrite reclaim.rs:259 `held_older`), and that pack then leaves the list. The empty blob is the
+     object push packs most often carry again, so it's the first any such race would lose.
+2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
+   request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
+   likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
+   git's or the Worker's timeouts fail by another name; RSS and the cgroup's memory.current in the logs.
+3. **Checked:** `CoverOps.dropAll(sql, "a removal released", now)` is in RemovalOps.release()
+   (apps/repo/src/packs/removal-ops.ts:668) on main.
+
 ## Where this stands (rev-engine, 2026-12-15, before the restart)
 
 Nothing of mine is running or unpushed. The details of each are in its own section below.
