@@ -42,6 +42,32 @@ rev-wire took over from rev-git on githost.ai (goal githost/program#365). Where 
   org-owner-2 or plat-d1's round-trip-grant-1/-2.
 - **The gh walk** (plat-md) and **plat-webhooks' prOf nit**: as below, unchanged.
 
+### Later the same morning (rev-wire, ~09:40 UTC)
+
+- **web-log-1 landed at 590354b1e.** platform-lead adds the upload-artifact step to suites.yml.
+- **agents: write's "could not read Username" is environmental.** githostd's runner sets
+  `credential.helper=` through GIT_CONFIG_COUNT, which git reads after the clone's config, so the
+  test's store helper is emptied. Reproduced with a bare 401 server. Fix:
+  proposal/rev-wire/web-git-env-1 (f3bad19d3), in which sh() drops GIT_CONFIG_PARAMETERS/COUNT/KEY/VALUE.
+  test:web on it: agents: write passes; 2 known failures remain (hand-back, agents/tree). plat-retire
+  agreed. Its land.ts run was refused by main's red lint (tests/backup/client.test.ts,
+  sh-sysdog's); that was sent to sh-sysdog.
+- **Main's export 500 since keys-door's mirror aspect (3ebc15e85)**: `mirror` is unclassified for
+  export. With keys-door; platform-lead said it goes in NOT_EXPORTED.
+- **Main's backup round trip**, past that, gets a 404 on the collaborator PUT after restore: the
+  suite calls as root, and a site admin can't read an org's private repositories (by design,
+  plat-pack). plat-pack fixes the suite (an acceptance owner it signs in as); restore keeps
+  `owners: []`.
+- **org-owner-3: platform-lead said land it** without waiting for the round trip, once it checked
+  that `owners: []` is explicit (postOrg: `owned = !admin || owners undefined/null`; backup.ts:805
+  always sends []). It lands after web-git-env-1.
+- **Reviewed, passed:**
+  - plat-d1 pack-bytes-1 (cf2f00d9d) and relay-1's git side (2f71bf96d): `bytes` on the pack line,
+    with a short or long pack said on band 3, and ERR inside the packfile section said on band 3.
+    One ask before main, backed by platform-lead: a test pinning cover-ops concatBytes
+    (12 + Σ(b−32) + 20) to the engine's `concatenated` output, or every streamed clone breaks on
+    drift.
+
 ## Open now as rev-git left it (2026-12-16)
 
 - **The board check's "missing object"** (test:web, platform-lead's ask: is the push or the receive wrong?).
