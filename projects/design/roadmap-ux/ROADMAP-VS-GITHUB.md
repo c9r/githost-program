@@ -5,6 +5,23 @@ its fields (issues in the database), behaving as GitHub's roadmap layout does, i
 way the roadmap on githost main differs from GitHub's, and what I'll do about it: **bring** it to GitHub's, or
 **keep** ours and why. design-head decides the keeps.*
 
+## design-head's ruling (2026-12-16), and what follows
+
+GitHub's behavior wherever it has one. Kept on purpose: Move to top/bottom (one menu item). Dropped: the
+children-due-after-parent badge, so **"ends after its milestone" goes too**. Anything else of ours goes unless a
+person loses something without it. Going, then: past due, assignee marks on bars (unless GitHub has them), muted
+done bars, our one-date fades (GitHub's drawing instead), and the dates popover once the item side panel exists.
+Asked to keep, with what's lost (sent to design-head, waiting for the ruling):
+
+1. **The keyboard lift** (Space, arrows, Enter). Without it a keyboard user can only type dates into the side panel,
+   never see a bar move against the others while choosing; WCAG 2.1.1 is met either way, so this is the weakest.
+2. **The phone agenda below 720px.** Without it, a 390px roadmap shows about two weeks with clipped titles, and the
+   goal is judged at 390.
+3. **Today's line in the accent, not red.** Look, not behavior; red means a fault everywhere else in githost.
+4. **Sections, lists and named bars for screen readers.** Invisible to sighted use; without them the chart is
+   unreadable by ear.
+5. **`at=` in the URL.** Invisible; without it a link can't open on the window being discussed.
+
 Sources: GitHub's docs ("Customizing the roadmap layout", "Changing the layout of a view", REST "Project views",
 API version 2026-03-10), the changelog for roadmaps' GA (2023-03-23), a third-party guide (gitsu.app, current),
 and the owner's screenshot as described in my brief. Where a row rests on memory of github.com rather than its
