@@ -210,3 +210,52 @@ admin and a new reader, since the old agents didn't come back), record-removed.t
 all passed: a merged commit was gone from every visitor's view 150 s after removal, a waiting one
 after 280 s, and a lone commit after 175 s. A plain clone made after a removal doesn't hold the
 commit. One fetch in the last round never answered and was stopped after 30 s.
+
+## Backing up githost.ai regularly: a proposal (sh-sysdog, 2026-12-16)
+
+Today a backup of githost.ai is someone running `pnpm backup backup` by hand with an administrator's
+token. That's how the first one is being taken (results below once it runs). It can't stay that way:
+it depends on a person or agent remembering, on a machine with the disk, and on an admin token held
+outside the Workers.
+
+**What a regular backup has to do:**
+- **Hold the git bytes.** Point-in-time recovery (30 days, Durable Objects and D1) doesn't cover R2,
+  and a repack deletes old packs 15 minutes after it runs, so only an export brings back a repository's
+  git data. It's also the only way back after 30 days, or if the account or the deployment is gone.
+- **Live outside githost.ai's own blast radius.** A copy in a bucket githost.ai's Workers can write
+  to, or that `down.ts --delete` removes, isn't a backup of the instance.
+- **Know its version.** An export restores only on the githost version that wrote it, and githost.ai
+  deploys several times a day. So each backup records the deployed SHA, and a restore deploys that SHA
+  first, then upgrades to main.
+- **Be proven.** A backup nobody has restored is a hope. The drill found five failures a clean export
+  didn't show.
+
+**Proposal.**
+1. **Now: a backup before every deploy of githost.ai.** sh-cfdeploy already holds the keys and runs
+   the deploy. It runs `pnpm backup backup` and `pnpm backup verify` first, and a failed verify stops
+   the deploy. That's the backup the bad-upgrade case in backup.md needs ("the way back is a backup
+   taken before the upgrade"), and with several deploys a day it's frequent enough. The copy goes to an
+   R2 bucket of its own, `githost-ai-backups`, which no githost Worker binds and `down.ts` never
+   touches. It's written with an R2 token scoped to that bucket alone. Packs are stored once, by name,
+   since they're immutable, so each backup adds only new packs and the tables. Keep every backup for
+   7 days and one a day for 30. Cost at 2.9 GB is cents a month.
+2. **Next: githost.ai backs itself up, with no admin token outside the Workers.** The export is
+   already bounded steps a client drives. A Cloudflare Workflow (or a Durable Object's alarm) can drive
+   the same steps on a schedule, copying packs from R2 to the backup bucket a bounded number per step.
+   That keeps the subrequest rule by construction, and needs no credential in any container, which
+   keeps keys-lead's decision that githost.ai's secrets go into no container. Daily, plus on demand
+   before a deploy. This is platform work (port-backup-auth's area), and it's the version people
+   running their own githost would get.
+3. **Always: a weekly restore of the latest backup into try,** compared table by table against the
+   export. That's this drill made routine, with the deploy of the backup's SHA, restore-all, and the
+   comparison. It's the only evidence that the backups work, and it catches regressions like the
+   `people` export failure and the regrant 404.
+
+**What this rests on, unchecked:**
+- That a bucket in the same Cloudflare account is far enough away. It survives a deleted deployment,
+  not a lost account. A second account would be the owner's call.
+- That a Workflow step's subrequests are counted per step, not per instance.
+- That an export at githost.ai's size stays near try's 25 minutes; githost.ai's repositories are
+  bigger and growing.
+- That the accounts export (with agents, port-backup-auth's change) is on githost.ai before this counts
+  as a whole backup.
