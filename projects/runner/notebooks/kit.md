@@ -5,13 +5,12 @@
 
 ## Where it stands
 
-- Built, tested, not yet on githost main: githost commit 960f6a203 (rebased on main), held because
-  runner-kit's push to githost.ai/githost/githost is refused (403, its grant lacks the repository).
-  Asked runner-cloud.
+- On githost main: 489b08362 (kit read with the role, kit.rs, browsers.ts, Chrome in the image).
+  WebKit held by runner-cloud's call until cold start and disk are measured (below).
 - Not yet seen on githost.ai: needs the land, sh-cfdeploy's deploy (image rebuild), then an rk-* agent
   started with a role in githost/program.
 - The program's own files are on project/runner: `.githost/mcp.json` (cloudflare-docs) and
-  `.githost/settings.json` (PROGRAM_BROWSER and friends pointing at the image's browsers). They take
+  `.githost/settings.json` (PROGRAM_BROWSER pointing at the image's Chrome). They take
   effect once on the program repository's main, which is what a role is read from.
 
 ## Decided, and why
@@ -44,22 +43,31 @@ before, so a kit is no more than what the guide's text could already ask of the 
 **Browsers live in the agent image**, not a Container of their own or Browser Rendering:
 - Web work drives servers on the container's loopback (wrangler dev, astro), which neither a separate
   Container nor Browser Rendering can reach; and Browser Rendering has no WebKit.
-- Playwright 1.66's chrome-headless-shell + WebKit with their apt deps: about 1.4 GB in one layer
-  (browsers ~570 MB, the rest WebKit's libraries). runner-box agreed the layer order (after gh, before
-  Claude Code; Rust after). If size bites, WebKit's deps are the thing to look at.
+- Measured (arm64, uncompressed layers): Chrome headless shell with its deps 665 MB; with WebKit
+  1.43 GB (WebKit's gstreamer and friends are most of the 770 MB difference). Everyone's image is one
+  image (runner-box: 2.53 GB with Rust + pnpm). runner-cloud's call: Chrome now (a dev machine has a
+  browser, like gh); WebKit waits on two measurements on run.githost.ai, a cold start at ~1.5 vs ~2.5
+  vs ~3.9 GB, and whether the image counts against the instance's disk (`df`). Cold start barely
+  moving and a separate disk: WebKit into everyone's image (one line: `chromium webkit`, and
+  GITHOST_PLAYWRIGHT serves it as is). Otherwise a program image picked with `size`, or installed
+  into the agent's home when needed.
 - `browsers.ts` (crates/githostd/browsers), started and restarted by githostd with a cleared env:
   `ws://127.0.0.1:7700/chromium` is DevTools, a fresh Chrome per connection (connectOverCDP from any
   Playwright version, as $PROGRAM_BROWSER is today); `ws://127.0.0.1:7701/` is `playwright run-server`,
-  a browser per connection for `webkit.connect` at the image's version. Sessions get GITHOST_BROWSER,
-  GITHOST_WEBKIT, GITHOST_WEBKIT_PLAYWRIGHT. Chrome runs `--no-sandbox` (the container is the boundary;
+  a browser per connection (`chromium.connect`; `webkit.connect` once WebKit is in) at the image's
+  version. Sessions get GITHOST_BROWSER, GITHOST_PLAYWRIGHT, GITHOST_PLAYWRIGHT_VERSION. Chrome runs `--no-sandbox` (the container is the boundary;
   its namespaces sandbox can't start in one).
-- Seen working in a Linux container built from the same layer (Chrome twice, fresh each time; WebKit
-  27.2). Navigation to the web wasn't checkable here (this machine's proxy breaks TLS in Docker).
+- Seen working in a Linux container built from the same layer (Chrome over DevTools twice, fresh
+  each time; Chrome through Playwright's server; earlier, WebKit 27.2 too). Navigation to the web wasn't checkable here (this machine's proxy breaks TLS in Docker).
 
 ## Open
 
-- The program's settings.json repeats the image's Playwright version (PROGRAM_WEBKIT_PLAYWRIGHT
-  1.66.0); bump both together, or move the program's scripts to read GITHOST_* and drop the aliases.
+- Found and fixed before landing: githostd blanks PROGRAM_BROWSER (session_env BLANK, against leaks
+  between sessions on a person's machine), and githost's env wins, so the program's value would have
+  been emptied. A variable githost only blanks now yields to the program's.
+- Not yet verified: Claude Code 2.1.348 expanding `${VAR}` in a file passed with --mcp-config (as it
+  does in .mcp.json). That's how a server's key stays a door stand-in. Check on the first rk-* run.
+- PROGRAM_WEBKIT for tests/ui waits with WebKit.
 - "The network a program allows": a container has the internet, and keys go through the door, so
   there's no allowlist to carry; nothing built.
 - A role recast on a live session keeps its launch's kit until the next start.
