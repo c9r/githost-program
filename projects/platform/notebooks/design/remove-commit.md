@@ -188,7 +188,21 @@ gets past it. It needs the engine to name those paths, which it doesn't yet.
 Where things are: `pulls.head_oid`, `base_oid` and `merged_oid` are the roots (`PullsSql.ROOTS`). The diff
 text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_versions.prior`.
 
-**State:** the engine's job is at 084b5a9f2 on `proposal/port-backup-auth/reaches`, in review with rev-engine.
+**What the engine's answer can and can't say** (from rev-engine's review, 2026-12-15).
+
+- It says what the id is. A tag, a tree or a file gets no "what holds it", since an empty list there would read
+  as gone. The page takes a tag's commit, and refuses the rest.
+- *Stored* is by the listed packs, not by what's on the engine's disk, which keeps a rewritten pack until it's
+  told to forget it. So the check can run before that. But the engine may go on **serving** the commit from
+  its disk until then (fault 2, plat-pack), so "gone" also waits for that fix.
+- `files_unread` and `copies_unread` count trees that aren't stored. Above 0, the page says the look for copies
+  was incomplete.
+- **The check at the end can't look for copies** (this corrects step 5 and "The same secret under another SHA"):
+  by then the commit isn't stored, so nothing says which files it brought in. The copies shown at the end are
+  those of the look made before confirming. A copy pushed in between isn't seen. If that matters, the
+  removal can keep the files' ids and the job can take them.
+
+**State:** the engine's job is on `proposal/port-backup-auth/reaches`, in review with rev-engine.
 The removal is on
 `proposal/port-backup-auth/removal`, stacked on it. Written: `packs/holders.ts`, the roots in two lists (in the way;
 may be let go), tested to be exactly reclaim's roots. Next: the removal's own table and its first look (as
