@@ -208,7 +208,9 @@ Not checked: what Anthropic asks of somebody new before a key works, such as add
 - **The charter has no set headings,** because headings get filled. It's her words, then lines with their reasons, then what's hers to decide.
 - **After she puts something right, the line has Undo** and isn't asked about again: she has just said it.
 
-Not checked: agents that have never seen our own charter, real people's first messages, and whether a later agent treats a marked guess differently. Until planner's first turn is done, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
+**The mark and the basis both stay, however short the charter gets** (product-head, trial 3 there; one case, three runs a side). Three builders who read a guess as a guess questioned it when the facts changed, and prepared the better thing. Three who read the same words unmarked held off, two because it "isn't mine to change". Two agents who shortened the charter kept every mark and dropped most of what the guesses rested on, which is what had let the builders see that the facts undid them. So in the charter the basis is part of the line, never a detail to open.
+
+Not checked: agents that have never seen our own charter, and real people's first messages. Until planner's first turn is done, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
 
 ## Stopping an agent
 
