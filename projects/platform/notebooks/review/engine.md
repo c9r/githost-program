@@ -178,6 +178,7 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      answers git's headers at once, because the head may wait 120 s for admission and nothing may precede
      `packfile`; (3) stream and prefetch parts, never buffer; (4) re-measure the build against FOLLOW_CAP;
      (5) judged and borrowed grants never share a flight, and reader PUT validates the key shape.
+     **All five settled in the doc ("Settled with rev-eng"); being built.** I review each half's code as it comes.
    - **push-r2 landed on main at b073bf1ff**, with the upload owner: RepoDomain creates the upload, the receive
      row records it, and expiry aborts it. Next from plat-git: a test of terms with staging.
    - **91, rev-wire:** `lazy` can stay unsigned only if fix 1 (misses are errors) lands with it, since a wrong
