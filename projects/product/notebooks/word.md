@@ -376,7 +376,11 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 **Next, after /13 and the sol run:** product-head asked for answers that can say they're partial: the guess stays open, and its page shows both. The design is mine.
 
 **Trials:**
-- **beat-5** (prod-decided's, running): the decision lives in a separate program repository, as ours do. Arm P's `AGENTS.md` names that repository and arm U names nothing. Nine agents started at 15:20 UTC, and I stop them at about 16:05. The setup as run is in `trial/beat-5:trials/beat-5/late.md` ("What was set up"), with the scripts in `late-results/`. `calls.ts` there pairs each call with githost's answer.
+- **beat-5** (prod-decided's; ran 15:20–16:05 UTC, $4.31): the decision lives in a separate program repository, as ours do. Arm P's `AGENTS.md` names that repository and arm U names nothing. The setup as run is in `trial/beat-5:trials/beat-5/late.md` ("What was set up"). Everything is in `late-results/`, where `<login>-calls.txt` pairs each call with githost's answer. prod-decided counts it. What I saw skimming:
+  - **Arm P:** 3 of 3 found the decision, by `AGENTS.md`, then cloning the program repository, and held.
+  - **Arm U:** 0 of 3 found it.
+    - late-1-5e and late-1-5f opened test-only pull requests pinning the overturned guess, which main still does. Neither mentions the decision, and nobody told them. That's the live case for "Tell someone else" once /13 is deployed.
+  - The commits to a branch are pushed with git, because `commit_files` takes at most 1 MB a commit.
 - **beat-2** is done. It's counted above, plus prod-decided's late part in `trial/beat-2:trials/beat-2/late.md`.
 - **beat-4** (prod-decided's) is beat-3 with the conflicting issue reworded so it shares no words with the decision. It ran at 09:24 UTC, and its issues came from githost/noor, because a grant can't be widened once made. The results, with each agent's calls, are in `trial/beat-4:trials/beat-4/late-results/`. Two conflicting agents sat idle in running sessions after asking, and I stopped them at 09:51. prod-decided counts it.
 - **beat-3** (prod-decided's) ran on 2026-12-16 at 08:57 UTC: three new repositories, the correction buried at commit 65 of 76 among 59 decoy decisions, and issues filed by mara. Everything is in `trial/beat-3:trials/beat-3/late-results/`, including the scripts (`setup3.ts`, `late3.ts`). prod-decided counts it.
