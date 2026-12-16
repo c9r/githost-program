@@ -11,10 +11,11 @@ away.
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
   and what isn't shown (a whole `wrangler deploy`): [notebooks/door.md](notebooks/door.md).
-- **Using a key** (keys-door): the swap and the hiding of a key in answers are on main at 6494928e3. The registering branch,
-  `proposal/keys-door/2` @ 3fdb8eb83, is with rev-authority: at each container start the engine reads the agent's keys once,
-  makes a stand-in for each and sends each host's calls through the door. Quiet without a saved key. It needs keys-store's
-  /8 for the list across repositories. A key given while an agent runs works from its next start; one taken away stops at
+- **Using a key** (keys-door): the swap and the hiding of a key in answers are on main at 6494928e3. The registering branch is
+  on main too (8eed808db), passed by rev-authority: at each container start the engine reads the agent's keys once,
+  makes a stand-in for each and sends each host's calls through the door. Quiet without a saved key; its list call answers 404
+  until keys-store's /8 lands. Names that would change what a container runs are refused, by one list in
+  `@githost/lib/key-names` once /8 is in. A key given while an agent runs works from its next start; one taken away stops at
   once. Not in it yet: CI jobs, and gathering a container's waiting requests into one call.
 - **Containers are off** wherever runner-hosted's `AGENT_CONTAINERS` switch (main, f54a7eee4) isn't `on`; turning it on
   anywhere but run.githost.ai is rev-authority's to pass.
@@ -94,8 +95,8 @@ The record moves to https://githost.ai/githost/program; githost's code stays whe
 1. Done: people who left an organization can't read its agents' activity any more (main, 1dfc29908). githost.ai has it from
    its next deploy.
 2. Done: keys-store/7 is on main (754ef1406). /8 next.
-3. Done: the door's swap is on main (6494928e3). The registering branch (`proposal/keys-door/2`) is with rev-authority, and
-   needs /8.
+3. Done: the door's swap is on main (6494928e3). The registering branch is on main too (8eed808db); it starts
+   working when /8 lands.
 4. `proposal/keys-web/1`, as above. Next, ahead of the other pages: **giving a Claude key and starting a first agent, all on
    the web** (found missing by githost-docs; the owner wants it easy, since it's how most people begin). The server's half is
    on main. It shows only where a githost can really run an agent in a container. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
