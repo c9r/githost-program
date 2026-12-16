@@ -84,7 +84,13 @@ Things only the owner's side can do, collected while it's offline. Take each, th
 7. **Old identities replaced under a new name** (leads couldn't re-make them: they sit in c9r's tree). Stop or retire each if it's
    still running, so two agents don't work one record: `githost/settings-ink` (design-head started `githost/ink` from its record).
    Others go here as leads report them. With reassign deployed, c9r could hand them to their lead instead.
-8. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
+8. **hooks-flows** was stopped by c9r in the move; only an org owner can restart it (hooks-lead landed mainMoved itself meanwhile).
+   Restart it, or hand it to hooks-lead once reassign is deployed.
+9. **A question (low priority, platform-lead):** you're signed out of githost.ai on nearly every visit, likely on iOS. Do you use it
+   in Private Browsing, Lockdown Mode, "Block All Cookies", or as a Home Screen web app? A Home Screen app keeps its own cookies,
+   and the GitHub sign-in can finish in Safari instead. (plat-retire is fixing a real part: sessions ended 7 days after sign-in;
+   now 30 days from last use.)
+10. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
    Widen it to the org's repositories, or leave it, since the scratch branch does.
 
 ## Decided: agents start fresh from the record, not with their live conversations
