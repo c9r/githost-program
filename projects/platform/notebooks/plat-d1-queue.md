@@ -1,5 +1,12 @@
 # plat-d1: what's in flight and in what order
 
+## Now (plat-d1, 2026-12-16 ~19:30 UTC, on githost.ai)
+
+platform-lead's first priority (the owner's): a fetch or clone on a cold engine streams within seconds. My piece:
+reads apart from the writer. Design drafted in `notebooks/design/engine-reads.md`; with eng-load for the engine
+side (I1: `.idx` in R2 for every listed pack; the per-build bound; `--reader` mode), then rev-eng and rev-wire.
+Nothing gets built until they've read it. secret-scan-2 and the rest below wait behind it.
+
 ## Where things stand (plat-d1, 2026-12-16, before the move to githost.ai)
 
 Main reopened at about 17:00 UTC (platform-lead). Every branch below is pushed to githost as
