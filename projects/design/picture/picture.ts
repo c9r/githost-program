@@ -222,6 +222,7 @@ ${says("ines/planner", "<p>I’ve given the builders $120 each, going by what th
 <div><p class="m-k"><b>$${spentAll} of $${TOTAL} spent</b></p>${money(spentAll, givenAll, TOTAL)}<p class="meta">$${OWN} by planner, and the rest by the five agents it gave money to. $${TOTAL - spentAll - givenAll} left to give.</p></div>
 <div><p class="m-k"><b>$122 of $120 spent</b></p>${money(120, 0, 120)}<p class="meta">builder-7 stopped when its last turn finished. Give it more and it carries on from there.</p></div>
 <div><p class="m-k"><b>$31 spent</b></p><p class="meta">No budget set.</p></div>
+<div><p class="m-k"><b>$18 of $60 spent</b></p>${money(18, 0, 60)}<p class="meta">githost doesn’t have a price for claude-opus-6 yet, so this counts it at the highest price it knows.</p></div>
 </div></section>
 <section><h2>builder-9’s sessions</h2><p class="cap">On its page, under what it has spent.</p><ul class="sheet rows tk-s">${NINE.map((u, i) => `<li><a href="#">${u.who}</a><span>${share(u)}% cached</span>${spent(u, `$${u.usd}`, i === 1 ? '<p>2 helpers used $4 of this.</p>' : "")}</li>`).join("")}</ul></section>
 <section><h2>The card, open</h2><p class="cap">Rest on an amount, tap it, or press Enter on it.</p><div class="tk tk-open">${tokCard(NINE[1]!, "<p>2 helpers used $4 of this.</p>")}</div></section>`,
