@@ -111,3 +111,26 @@ through `PATCH /repos/{owner}/{repo}`, and an agent trying githost.ai got stuck 
   General settings, and pull request #18 into `next` (a queue base) with auto-merge off. There are no
   "before" frames: the section didn't exist, and #18's merge box offered "Merge when ready", which failed
   when pressed.
+
+### The merge box after design-head's review (2026-12-16)
+
+design-head's review: the box said "Ready for the merge queue" in green and offered nothing to press. Does
+joining a queue need auto-merge? **It doesn't.** The web's `enqueue` action puts a ready pull request
+straight into line (`enqueuePullRequest`), and that path doesn't check `allowAutoMerge`. Only the path
+for a pull request that isn't ready yet (`mergeWhenReady`, which is auto-merge) is refused when
+auto-merge is off (`apps/repo/src/merge/merge-ops.ts` `enableAutoMerge`). The repo's logic was right
+and the page was wrong, so there was nothing to take to platform-lead.
+
+- A ready pull request on a queue base is offered **Add to merge queue** (git-merge icon), whatever
+  auto-merge says. One that isn't ready yet is offered **Merge when ready**. Only that case says
+  auto-merge is off, gives the link, and shows no button. Its headline is the ordinary one for what's
+  missing (Review required and the like, not green). `withMergeBox` gives `auto-merge off` only when
+  the pull request still has its own blockers (`queueReady`).
+- Checked in the demo with auto-merge off: #18 into `next`, Add to merge queue → "Queued: 3rd in line
+  for next" (`pr18-queued.png`).
+- The note's info icon is fixed at 16px. As a flex item it was shrinking beside the long sentence on a
+  phone.
+- The timeline: a removal from the queue with no actor (checks failed or timed out, the head changed)
+  now reads "githost took this out of the merge queue: …", not "Someone removed this…" (`EventRow`).
+- Not in the frames: a pull request that isn't ready, on a queue base, with auto-merge off, because the
+  demo's queue base has none. It renders the note as before, under its ordinary headline.
