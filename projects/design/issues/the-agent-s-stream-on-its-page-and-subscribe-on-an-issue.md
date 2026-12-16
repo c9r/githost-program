@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # The agent's stream on its page, and Subscribe on an issue
 
