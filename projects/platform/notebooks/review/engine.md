@@ -1365,3 +1365,9 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - fold in 158's `--deepen` gap (shallows only in hidden packs).
 - **flight-count landed on githost main at a50dbdc55** (2026-12-16): "Counting objects" on band 2 during a flight's count, and band 3 for a failure after the engine's bytes, on any path. Next is plat-git's keepalive for `-q` clones. Advised: an empty band-1 packet after the packfile section has begun, side-band only, and never counted toward the pack's length.
 - keepalive (plat-git, 2026-12-16): passed. An empty band-1 packet is sent only inside the packfile section with side-band, replacing every progress line for `no-progress` clients and every empty one. It never counts toward the pack's length. The follow says `{alive}` every 5 s before the first byte.
+- shallow-haves (plat-pack, 2026-12-16): passed.
+  - The have walk stops at the client's shallow commits, with a 200k cap that over-sends past it.
+  - The tip walk skips what the client holds, and `new_objects` is right on the boundary. The test is real git: `index-pack` without `--fix-thin`, then `rev-list --objects` in a depth-1 clone.
+  - Shallows the view lacks are skipped and logged, which closes 158's gap.
+  - Notes: the guard as written can't fire (each want is either held or sent). Asked eng-flight to weigh a fetch after its count, since a deep shallow fetch can exceed FETCH_WEIGHT.
+- 163's merge (27c96a645): passed. `builtPack` returns its own pack line (`prefixed` for a stream, `followAnswer` for a flight), and a failure in either is band 3.
