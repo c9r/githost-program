@@ -3,6 +3,22 @@
 *runner-kit, 2026-12-15. The switch's rows for the browser, MCP servers and program settings
 (switch.md).*
 
+## Status and next (runner-kit, 2026-12-16, before moving to githost.ai's containers)
+
+Everything in the goal is on githost main and works on run.githost.ai: the program's settings, its
+MCP servers, Chrome, and WebKit on the `web` image. Nothing of mine is unlanded; my local branches
+are landed or obsolete.
+- **Open:** lead to add `PROGRAM_WEBKIT: "ws://127.0.0.1:7701/"` and `PROGRAM_WEBKIT_PLAYWRIGHT:
+  "1.66.0"` to githost/program's `.githost/settings.json` env (asked through runner-cloud; I don't push
+  program main). Then switch.md's Browser row has nothing left.
+- **Next:** see it once on githost.ai itself. A `githost/program` role started with start_agent (and
+  one with `image: "web"`) should report cloudflare-docs' tools, PROGRAM_BROWSER and, on web, WebKit:
+  the same as tools/kit-check.ts's task, which used operator/rk-kit on run.githost.ai. Stop the agent
+  afterwards.
+- Watch: plat-md's narrowed image inputs (crates/githostd/Dockerfile build stage, approved by me) and
+  images built on githost.ai's own Actions; the standard image's cold start (23 s on one sample, 14 s
+  before).
+
 ## Where it stands
 
 - On githost main: 489b08362 (kit read with the role, kit.rs, browsers.ts, Chrome in the image).
