@@ -13,9 +13,21 @@ the gateway waits on this page going green at a tip SHA.
   tests/ui's rule caught up: the boxed-cards trail rule is back, and visually hidden words aren't
   measured.
 - /27 at 4eeb70fa6: an empty column's head over its muted note isn't held to the note (projects-ux).
+- /30 at 68a71d9b0: engine-size and settle on serve:system; serve-system passes GITHOST_ENGINE_CLASS_*.
 - /29 at 0468c2d37: scripts/selfhost.ts (the gateway's deployer) and the nine scripts/selfhost
   modules only it reached are gone; the Instance file holds `host` and `workers`; tests/gh and
   tests/paths take the live constants.
+
+**Every package's suite at main b50ed0410 (GitHub run 49769206954): 3 failures, each with its owner.**
+
+| Failure | Whose | Where it stands |
+|---|---|---|
+| auth agents-making-agents.test.ts "widens up to its maker's": the test expects the refusal's old words (front-dev's 8cf708109 added "(yours: none)") | front-dev; plat-mainfix fixing | proposal/plat-mainfix/78 |
+| repo workflows.test.ts:1389 "is accepted for every event": "schedule" (hooks-sched's aed72ffea) needs `{every}`, and the test registers each event with `{name}` only | hooks-sched | sent |
+| web budget "every page has a ceiling": log/removals | port-backup-auth | proposal/port-backup-auth/webbudget landing |
+
+watches and ci-dispatch pass on it: the "no such table: mirror" plat-pack's run saw was fixed by plat-webhooks'
+2a15ec091. land.ts doesn't run auth's or repo's whole suites, which is how these two got through.
 
 **test:web on main at 6750aa7ac (GitHub run 49764516536): 1 failure, with its owner.**
 
@@ -35,8 +47,7 @@ the 13 `.who` findings: an agent's name wraps as running text inside its place, 
 **Removing the gateway:** what's left is tests/api.
 - plat-apisuites moves run.ts and its suites (api-suites.md).
 - The six suites that started the gateway themselves are mine (api-suites.md's rows). engine-size and
-  settle move onto their own serve:system on proposal/sys-battery/30; engine-size passes 4/4 there
-  (run 49766086690). forks-gc, orphans, reclaim and repack-cap are retired; plat-apisuites deletes
+  settle run on their own serve:system, on main at 68a71d9b0 (4/4 and 2/2 on GitHub). forks-gc, orphans, reclaim and repack-cap are retired; plat-apisuites deletes
   them with run.ts's move.
 - After that come build.ts's gateway build and views, scripts/serve.ts and old-gateway.ts, wasm's
   gateway staging, .oxlintrc's entries and tests/paths/switches. Then apps/gateway goes.
