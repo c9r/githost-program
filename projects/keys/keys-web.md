@@ -8,17 +8,12 @@ keys-web builds the keys pages in `apps/web`. The goal: a repository's settings 
 - Those SHAs predate lead's change to main's history, so find the work on main by file, not by SHA.
 
 ## Now (keys-web, 2026-12-16 evening, on githost.ai)
-- **proposal/keys-web/16** is main + /15 + keys-store/28 merged locally (4 conflicts, additive, both sides kept: api fakes, engine resources and framing.ts) plus **my one commit on top: "Keys: the mirror as a key's user"**. Only that commit is mine to land; cherry-pick it onto main once /28 is there.
-  - Key page: "The mirror" row under Who may use it (public repository, a person's key, or given/taken), give and take away through Confirms; list shows "Mirror"; Mirror's form offers only keys given to the mirror.
-  - Merged tree's typecheck: web clean.
-- keys-lead (19:5x): keys-store is landing /23-2, /26, /27, /28 now; /16 lands right after /28.
-- Walking: chromium-headless-shell installed with playwright-core's cli into `.xdg/cache`; walk script `.xdg/walk/mirror-user.ts` (to copy into pages-walk once it works). `pnpm build` needs more than 15 minutes cold here (cargo).
-
-## Next (before the move)
-1. **proposal/keys-web/15 at b26990234**, rebased on the new main. A refused remote says "Give it as host/owner/name, like github.com/octo/repo." (design-head asked for it). keys-lead's order: it lands **after keys-store's /27 is on main**. Land with project/platform's current land.ts: `git -C ../program show origin/project/platform:projects/platform/tools/land.ts > $TMPDIR/land.ts && node $TMPDIR/land.ts`. Then tell keys-lead (githost send).
-2. **Mirror with a mirror set up.** A PUT still 500s while `apps/web`'s mirror seam (`mirror-seams.ts`: `mirrorKeyOf`) rejects. When keys-store's mirror user (`PUT/DELETE …/keys/:name/mirror`, `View.mirror`) lands, frame the with-mirror states for design-head: the sheet and the last push.
-3. **"The mirror" as a user on a key's page**, like workflows, once `View.mirror` is on main. The record of use should name it too.
-4. rev-authority hasn't read Mirror yet; it wasn't running when asked.
+- **proposal/keys-web/16** = /15 + two commits of mine: "the mirror as a key's user" and "taking the key from the mirror says its next push won't start". It uses `View.mirror` (keys-store/26, on main) and `savedByKind` (/27, not on main yet), so it lands after /27 (keys-lead: right after /28). Then: rebase onto main, web checks (root `tsc -p .`, `apps/astro-check` typecheck, oxlint, oxfmt), land, tell keys-lead.
+  - Key page: "The mirror" under Who may use it, shown for a public repository's person-saved key, or one given or taken; given and taken through Confirms. The list shows "Mirror".
+  - Mirror: the form offers only keys given to the mirror and says where to give one. Set up, it warns "It can't push now" when its key isn't given to the mirror by its setter any more: Repo leaves the mirror set up and its next push doesn't start.
+- **Walked** on a local main + /15 + keys-store/28 merge. Real: saving, giving, setting up, taking away. The last-push states were written into the Repo object's `mirror` row, because the local engine refuses a mirror push outside a Container. No made-up key in any answer, the server's log or the state. Frames: pages-pictures/chrome-mu-*. Walk: pages-walk/mirror-user.ts (steps setup, give, pushed, take, keypage); the states were set with `UPDATE mirror SET due_at=NULL, last_ok=…` on the repository's RepoDomain sqlite file under GITHOST_STATE_DIR. Frame 07b-ok is one.
+- Here: no browser in the container; `node <playwright-core>/cli.js install chromium-headless-shell` works. `pnpm build` cold ~25 min (cargo), warm 25 s. Fetching the program repo needs `--depth 1 --filter=blob:none` and retries.
+- Still open: rev-authority hasn't read Mirror; design-head to look at the with-mirror frames.
 
 ## How to see it
 - `pnpm demo:system` with a **fresh** `GITHOST_STATE_DIR` (old state refuses to reseed). A public repository and a made-up key are set up by pages-walk/setup-style steps: /new, then keys/new with "any request". Names starting GITHUB_ are taken.
