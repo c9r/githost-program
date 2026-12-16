@@ -6,6 +6,12 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-d1 export-upgrade (9af3925e7), urgent for r24: fixes r24; asked for a drop before the
+  migrations too** (2026-12-16 23:40). It drops a snapshot whose manifest's migrations differ, after
+  `applyAspectMigrations`. A migration that backfills (`ADD COLUMN` then `UPDATE`) would fire the
+  snapshot's `_x_` trigger inside the migration and throw before the drop is reached, on every wake.
+  Fix: drop before migrating when any migration is pending and a snapshot or `_x_` trigger exists;
+  keep the after-check. If r24 can't wait, land this and follow at once.
 - **plat-git cover-follow, the wire half (postFetch's wait branch, `coverFollowed`): passes, one
   question** (2026-12-16 23:15). The stream line comes first, so progress is band 2 inside the
   section; the pack line precedes the bytes; any follow error, `ownPrefix`'s included, reaches git
