@@ -803,7 +803,9 @@ plat-pack/136, which the landing waits for). The message's finding is fixed too,
 Left as minor: 3. Declined by rev-git, and I agree: 4, since push hooks judge only refs/heads, so a pushed tag isn't judged
 either; covering tags would be a change for both doors. The 422 line was already in search.md. Merging plat-pack/136 in brought one more change, read at 9d5341c42: for a new branch,
 adopt now runs before the answer is built, and its `headMissing` answer becomes a 409 that expires the receive, so a
-branch is never pointed at a commit the fork lacks. Passes.
+branch is never pointed at a commit the fork lacks. Passes. **Landed on githost main at 661a790815b894567faac85d167999514de52002**, green at its
+merge with main (run 49711746952). Issue search there reads at most 2 repositories, not 5 (MAX_ISSUE_REPOS; bound 7), which is
+narrower than what I read and still correct. The path-check hole was never live: the code it fixes landed with its fix.
 
 1. **Must fix: an unpaged commit GET sends a wrong Link.** getCommit answers paging `{page: 3, perPage: 100}` without
    `page`. So even a 5-file commit gets `rel="prev"` (page 2, empty) and `rel="first"`. GitHub sends no Link for a commit of ≤ 300
