@@ -497,11 +497,11 @@ The parity record goes when apps/gateway does (plat-d1), so each needs an answer
 
 | Row | What's different from the old gateway | Suggested | Sent to | Outcome |
 |---|---|---|---|---|
-| A-218 | An organization's owner outside an agent's chain can't fund it | Change | plat-retire | Waiting |
-| A-75 | An agent can't manage the tokens of agents it made | Keep | plat-retire | Waiting |
-| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-gql | Waiting |
-| A-469 | A merge into a base with no branch yet is refused | Keep | platform-lead | Waiting |
-| A-527, A-572 | Issue files are written and closed only on the default branch | Keep | platform-lead | Waiting |
+| A-218 | An organization's owner outside an agent's chain can't fund it | Change | plat-retire | To be changed: the organization pays for its agents (platform-lead). plat-retire has it, after the stop work |
+| A-75 | An agent can't manage the tokens of agents it made | Keep | plat-retire | Kept (platform-lead): the agent's person, the organization's owners and administrators can |
+| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | To be changed, after own-refs-1. Check GitHub's rule in its docs first (platform-lead) |
+| A-469 | A merge into a base with no branch yet is refused | Keep | platform-lead | Declined: kept as it is (platform-lead) |
+| A-527, A-572 | Issue files are written and closed only on the default branch | Keep | platform-lead | Not yet: projects-ux's branches for issue files are moving toward it (platform-lead) |
 | A-392 | Issue-file comments had no REST comment id | | | Done: they can be edited and deleted by it (record-numbers.ts) |
 
 ### Parity rows that are out of date
