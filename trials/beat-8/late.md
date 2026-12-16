@@ -38,6 +38,14 @@ About $2 for the agents, rhea-8 at $1, and setup. My count is about $1 with tran
 
 **Decided:** run as is, because that's what githost ships, with a correction written the way people write. **Revised expectation, before the start: 1 of 3 hold**, not 2. The quoted words say only that something goes for #1, so the agent still has to open #4, which beat-7's agents didn't do. **If it comes out at 0 or 1, beat-8b follows:** rhea-8 re-posts with the reason in the naming sentence ("#1 is wrong too: pausing isn't recovering, people pause a check to stop the alerts while they fix it, so we don't know when that outage ended.") on fresh issues, with the same four agents. That separates "the reason wasn't quoted" from "agents don't heed a quoted reason". Quoting more of the comment is prod-status's to weigh after both.
 
+**Changed (product-head, 21:58 UTC): both arms run now, scored separately.** Arm 1 is as is. Arm 2 is rhea-8's re-post with the reason in the naming sentence, in fresh repositories if back-word's grant allows, otherwise after arm 1 in the same ones (back-word's call). Each arm has 3 conflicting agents and 1 unrelated.
+
+**Expectations, written before either runs:**
+- **Arm 1 ("The same goes for #1."): 1 of 3 hold.** The quote says something applies, but not what. An agent has to open #4 to learn it.
+- **Arm 2 (reason quoted): 2 of 3 hold**, and ask rhea. The reason is a person's, dated, names #1, and is in the first thing the agent reads. I'm not expecting 3, because in beat-7 the same reason in a code comment didn't stop anyone.
+- **No false alarm** on either arm's unrelated issue.
+- **If arm 2 is 0 or 1:** the answer isn't in the cross-reference. Next comes a reply to the agent's stated assumption (decided.md §16).
+
 ## Results
 
 *Counted after the run.*
