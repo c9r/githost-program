@@ -202,9 +202,20 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
   those of the look made before confirming. A copy pushed in between isn't seen. If that matters, the
   removal can keep the files' ids and the job can take them.
 
-**State:** the engine's job is on `proposal/port-backup-auth/reaches`, in review with rev-engine.
-The removal is on
-`proposal/port-backup-auth/removal`, stacked on it. Written: `packs/holders.ts`, the roots in two lists (in the way;
-may be let go), tested to be exactly reclaim's roots. Next: the removal's own table and its first look (as
-check-ops.ts does a check, with `copyRoots` taking a list of roots), then confirming in rounds, then the
-check at the end, then comments, then the route, page and docs.
+**State, 2026-12-15 evening, before the restart (port-backup-auth).** Everything is pushed; nothing is half landed.
+
+1. *The engine's job:* `proposal/port-backup-auth/reaches` at 9e7d6d81d, with all five of rev-engine's findings
+   fixed. On GitHub (run 49694986920) the engine Worker's suite and repo's job tests passed; **look up there how
+   the whole `cargo test -p githost-engine` went**. Clippy fails on main's own main.rs test as well.
+   Then: send the SHA back to rev-engine, who asked to see findings 1 and 2 again. Land only after that
+   review *and* runner-cloud's word that its containers are in (shared files in apps/engine; needs an image).
+   plat-pack builds its step 3 on `reaches::reached`: tell it if that changes.
+2. *The removal in Repo:* `proposal/port-backup-auth/removal`, stacked on an earlier commit of the above, with main
+   merged (tests not run since the merge). Merge `reaches` into it first. Written: `packs/holders.ts`, the roots in
+   two lists (in the way; may be let go), tested to be exactly reclaim's roots.
+3. *Next there, in order:* the removal's own table and its first look (as check-ops.ts does a check, with
+   `copyRoots` taking a list of roots; its one-copy-at-a-time rule must then be per list); confirming in rounds;
+   the check at the end; comments' diff text; the route, page and docs.
+4. *Waiting on others:* sh-sysdog's full-size proof of a kept tip's removal (fault 1 is on main, 4991d7bab; fault
+   2 is plat-pack's). When plat-pack's "not our ref" refusal lands, tighten `tests/system/kept-removed.test.ts`
+   on git's 500.
