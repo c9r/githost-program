@@ -319,3 +319,14 @@ product-head called these, in order. All four are built on branches of githost a
   - runner's `/users/<agent>/reach` still sends `default`, which nothing reads now (docs/api/runners.md).
   - apps/repo/test/agent-makes.test.ts fails 3 tests on main, before my change too.
 
+
+## After the reach drop (prod-status, 2026-12-16, 20:05Z)
+
+- **A regression of mine, fixed at beafab4fda.** Since subscriptions landed, MCP `watch` on an issue or pull request always subscribed, so the wait-once (`watch_done`) on a pull request was gone. plat-md found it through githost's own CI (tests/system/watch-wakes). Now:
+  - an issue or pull request given alone subscribes;
+  - given with `id` and `why`, it's waited for once;
+  - `unwatch` with an `id` ends that wait.
+  The descriptions and the subscribe answer say which. **Lesson:** run tests/system before changing what a tool does with an argument other tests rely on. land.ts doesn't run them.
+- **Who stopped a session, at c2ddfca6e3.** A timeline session end (`stopped` or `retired`) carries `by`, taken from the stop the Account holds as the session ends. It's for prod-reach's and stream-ux's agent page ("ines stopped it"). `revoked` isn't covered: a revoke leaves no stop mark.
+- **Statuses' `answered` is going away.** back-word is removing it whole with the answers aspect. I asked them to drop the `answered` clause from `droppedFrom`, so every dropped belief is asked about once.
+- **The watch still waits on githost.ai's redeploy.** sh-cfdeploy is deploying main's tip tonight.
