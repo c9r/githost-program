@@ -67,6 +67,19 @@ again. A bucket with objects in it is refused by Cloudflare, so one that's been 
 - **A deploy keeps a secret it didn't set.** A made-up secret put on `try-engine` by hand was still listed after
   an ordinary deploy, and its value was in none of the deploy's files.
 
+## Main on try, and wasm left over from the morning (65173db92, sh-cfdeploy, 2026-12-16)
+
+- **The first deploy of main refused the first push to a new repository with a 400,** "crates/wire answered an
+  unexpected shape". `pnpm selfhost` bundled `apps/git/build/wire.wasm` as it found it, and only `pnpm install` (from
+  the cache), `pnpm build` or a serve stages that file. This checkout's was older than the change to the parser. The
+  deploy builds it now (githost 20c133db2); seen by deleting the staged files first. Healthz and reading an old
+  repository both passed on the broken deploy, so **push to a new repository after every deploy.**
+- With that: an unchanged workflow (checkout, setup-node 22 and 24, npm ci, test; setup-python, pytest) was green
+  52 s after the push, setup-node taking 4 to 5 s. The log names bubblewrap. A push from a shallow clone is taken,
+  and a full clone after it is whole (`tools/workflow.ts`).
+- **An engine image and the Workers that need it** go up in one deploy, engine first, but a container already running
+  may keep the old image for a while. One change refuses something meanwhile: a71c22283 (a job's pushes). Not measured yet.
+
 ## An agent in a container (run.githost.ai, runner-hosted/1 @ 6d1c0f20c, 2026-12-16, a stand-in for Claude)
 
 `tools/agent-run.ts` makes one, starts it, stops it, and shows its state and transcript.
