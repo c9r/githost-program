@@ -8,7 +8,7 @@
 //   here, since scripts/parity-repoint.ts writes those again; any other conflict is left for you.
 // - Checked: the types of every package the change touches, and of the packages that depend on them
 //   (pnpm's `...[origin/main]`), web's .astro pages included; the root's types; the parity record; the
-//   changed files' format; when crates/ changed, `cargo check --workspace --tests`; and the whole
+//   changed files' format; when crates/ changed, `cargo clippy --workspace --all-targets -D warnings`; and the whole
 //   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s).
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
@@ -131,8 +131,9 @@ const fast = (): boolean[] => [
   rootTypes(),
   check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
   !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
-  // Tests included: a merge that never compiled its tests broke main's engine once.
-  !rust() || check("rust-check", "cargo", ["check", "--workspace", "--tests", "--offline"]),
+  // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
+  // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
+  !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
 ];
 const quick = [
   check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
