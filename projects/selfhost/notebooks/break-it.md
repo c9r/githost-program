@@ -1,0 +1,68 @@
+# Breaking githost on purpose, under load
+
+*(sh-sysdog, 2026-12-16. Step 3 of "breaking githost on purpose" in PLAN.md, after the restore drill
+in restore-plan.md. Everything here ran on try.githost.ai, never on githost.ai, which holds the record.)*
+
+## How
+
+`projects/selfhost/tools/try/load.ts` runs N acceptance agents against one fresh private repository
+on try. Each agent loops: it pushes to its own branch; every third round it fetches and pushes to `hot`,
+which every agent races for (a non-fast-forward refusal there is expected and counted as a race);
+it fetches; it opens an issue and comments on it; it lists issues; and it calls MCP `initialize`.
+Every operation is timed, and failures are grouped by what they said.
+
+**Run 1, 09:36:50 to 09:57:29 UTC:** 40 agents for 20 minutes on acceptance/load-mxpxr1l3, try at
+d30c0bc83 and then main. Faults injected from outside while it ran:
+- 09:41:28: a 62 MB incompressible push to another repository (acceptance/rm-admin). Took 30 s; fine.
+- 09:42:02: 4,000 refs in one push to rm-admin. Took 43 s; all 4,000 advertised afterwards.
+- 09:42:08 to 09:44:57: sh-cfdeploy deployed try from d30c0bc83 to main c71fd5f9f (8 Workers).
+- 09:42:51: deleted the 4,000 refs in one push. Took 101 s, during the deploy.
+
+## What the agents saw
+
+| operation | ok | raced | failed | p50 ms | p95 ms | max ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| push own branch | 2,324 | | 811 | 2,467 | 17,232 | 41,152 |
+| push hot (raced) | 120 | 694 | 247 | 4,704 | 31,710 | 67,825 |
+| fetch | 2,300 | | 835 | 3,198 | 26,689 | 76,018 |
+| api: open issue | 1,006 | | 2,129 | 256 | 1,209 | 3,738 |
+| api: comment | 943 | | 2,046 | 233 | 742 | 1,476 |
+| api: list issues | 917 | | 2,218 | 209 | 5,234 | 7,706 |
+| mcp: initialize | 1,772 | | 1,363 | 267 | 2,061 | 5,325 |
+
+## What broke
+
+1. **Agents of one owner are refused as if the owner's shared bucket were empty, far below its cap.**
+   This caused almost every failure above: REST `429 "API rate limit exceeded"`, MCP `-32029 rate
+   limited`, git `429 rate limit exceeded`. It started 20 s in. The 40 agents had sent about 6,000
+   requests in their first 3 minutes against the owner's default 100,000 an hour.
+   **Repro:** make 10 fresh acceptance agents and send one `GET /api/v3/rate_limit` each, all at once.
+   4 of 10 got 429 with `retry-after: 60` (EMPTY_WAIT_S) and no X-RateLimit headers; the rest got
+   remaining=5000. A second round refused 8 of 10 in about 28 ms. The one older agent with a lease
+   (rm-admin) wasn't refused until about 6 minutes in. → plat-fetch, through platform-lead.
+2. **A 429 says nothing about which limit.** It has no X-RateLimit headers and no resource
+   (`owner`), so a client can't tell "your owner is out" from "you are out". → plat-fetch, with 1.
+3. **git is refused partway through a conversation.** The limit refuses a fetch's POST after its
+   GET was let through, so git prints `fatal: expected flush after ref listing` or `expected
+   'acknowledgments'` (9 times), not a refusal a person can read. config/resources.ts says limits are
+   meant to bind at a conversation's start, where git prints the body. → plat-fetch.
+4. **27 fetches failed at the same moment, 09:49:01, about 4 minutes after the deploy was whole.**
+   20 got `HTTP 500 … expected 'acknowledgments'`, and 7 got `remote: githost: the pack was cut short
+   (Container port connection closed unexpectedly.); fetch again`. That looks like the engine's
+   container being replaced, or failing, under packs in flight. → plat-pack and sh-cfdeploy.
+5. **Pushes cut off mid-pack:** 7 times `send-pack: unexpected disconnect while reading sideband
+   packet`, between 09:41:21 and 09:48:43, around the big push and the deploy. → plat-git.
+6. **Latency under 40 agents:** fetch p95 27 s, max 76 s; a raced push's max was 68 s. Pushes were
+   about 2.5 s at p50 throughout. The worst stretch was during the deploy and around 09:49.
+7. **Deleting 4,000 refs took 101 s**, against 43 s to make them. It ran during the deploy, so
+   that may be the cause.
+
+What held up: the 62 MB push, the 4,000-ref push and its advertisement, the deploy itself (no request
+failed during the Worker turnover, 09:42 to 09:45, other than the rate limits), and the race on `hot`
+(694 clean non-fast-forward refusals, and no lost or corrupted update seen).
+
+## Next
+
+- Run it again once 1 to 3 are fixed. With the rate limit out of the way, the load reaches the
+  engine and the Durable Objects for real, and that's what this run couldn't measure.
+- Container agents on githost.ai under load, with kills mid-turn: the githost.ai side of the goal.
