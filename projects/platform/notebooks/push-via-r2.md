@@ -161,6 +161,40 @@ These numbers are from the first version, where the Worker owned the upload. The
 - Overlap the engine's index with the upload. R2 can't read an incomplete upload, so this needs a second stream from the Worker to the engine.
 - Raise the pool to 10 buffers (50 MiB).
 
+## The changeover outage, and the fix (2026-12-16, plat-git)
+
+**What happened.** On the ed6b3454e deploy (21:29–21:35 UTC), every push got a 500 for about five
+minutes. runner-cloud saw 43 in a row; sh-sysdog's stacks showed `uploadPart`/`completeMultipartUpload`
+failing with "does not exist (10024)". There were two causes:
+- githost.ai's edge drops Content-Length, so every push reached RepoService with
+  `declared === null` and took the staged path, even a few KB.
+- In a Durable Object changeover, new RepoService code talks to old RepoDomain code for minutes.
+  The new service asked start for `staged`, the old start made no upload, and the service checked
+  `uploadId !== null`, which `undefined` passed. Its parts went to an upload that didn't exist.
+
+**The fix** (main f8a780df5, with tests by the byte at 3e0c928b0):
+- **Staging is decided by the pack, not by the declared length.** RepoService reads up to
+  MAX_DIRECT (256 KiB). A pack that ends there goes direct. Only a longer one asks its RepoDomain
+  for an upload at `/git/receive/stage`, which makes it and records it on the receive in one
+  transaction, so the expiry still owns it.
+- **Both directions of the changeover hold.** A RepoDomain without the stage route answers 404,
+  and the pack (prefix and rest) is piped to the engine once, as before push-via-R2. A new
+  RepoDomain still makes the upload at start when an old RepoService asks with `staged`. Remove
+  that once no deploy can bring the old service.
+- **/git/receive's subrequests are counted honestly: 31.** That's up to 20 parts (git's 100 MB
+  body over 5 MiB parts), complete or abort, D1, start, stage, the engine's 3 tries, hooks ≤2,
+  and commit. main had said 6. platform-lead's call: the repo gate is a hard cap of 100 per
+  invocation (1% of Workers Paid's 10,000); each route declares its fixed count with its bound.
+
+**The lesson for any cross-object contract:**
+- Every change is live against the other side's previous code for minutes at each deploy.
+- A new field must default safely when absent, and a new route must have a fallback when it
+  answers 404.
+- Test each side against the other's old shape.
+
+**Still to watch:** sh-cfdeploy's end check pushes through the changeover (small, and 320 KiB
+chunked) on the next deploy. No deploy has yet been watched with this fix in it.
+
 ## Not in scope
 
 Whole clones and other fetches through R2 are plat-pack's (cover-base, then built packs written to R2).
