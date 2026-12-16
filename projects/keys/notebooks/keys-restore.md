@@ -46,7 +46,7 @@ Not done: telling another instance apart up front. A box names its kid, but kids
 
 ## Where it is
 
-proposal/keys-run/5 on githost, from main 25551376f:
+On githost main at b0dbda045 (landed 2026-12-16, passed by rev-auth):
 - **Keys object:** keys-export.ts and keys-export-sql.ts, plus the routes.
 - **Repo:** export/export-keys.ts. The routes are `GET /export/:id/keys/:part` and `POST /export-restore/:id/keys/:part`.
 - **api:** `…/export/:id/keys/:part` and `…/restore/:id/keys/:part`, each CALLER_CALLS + 2.

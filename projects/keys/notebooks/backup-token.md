@@ -20,14 +20,14 @@ apps/api/src/admin/instance-export.ts becomes the one place; this token is taken
 
 ## Where it stands (keys-run, 2026-12-16, evening)
 
-- **proposal/keys-run/2: passed by rev-auth.** Built on port-backup-auth's scheduled-backup branch;
-  lands right after it. It has the token, rev-auth's condition, and the wiring into exportReader.
-- **proposal/keys-run/4** (on /2): each export a backup token starts is written to its
-  administrator's audit log, through that token. That's a repository's `POST …/export`, and the first
-  page of `GET /api/admin/export/accounts`. With rev-auth.
-- **proposal/keys-run/3** (on main): Settings › Tokens gets an "Instance backup" choice for site
-  administrators; the list labels such a token and says what it can do. Astro check passes; nobody
-  has looked at it in a browser yet.
+**Landed on githost main, 2026-12-16 (tip b0dbda045), after port-backup-auth's scheduled backup.**
+- The token, rev-auth's condition and exportReader's wiring are in fce5fc0da..d91c8c23a.
+- The audit entry for each export is a4dff6c0c.
+- The Settings › Tokens form and docs are 69ce543d3..a3c70c4fe.
+
+rev-auth checked main's tip: both halves survived. That's the aud narrowing in auth's verify, and
+exportTokenReader in callerOf and adminCaller. The form was walked in a browser before landing
+(pictures in ../pictures/backup-token-*.png). githost.ai needs a deploy for it.
 
 ## rev-auth's condition: the token reaches only the export, by construction
 
@@ -77,6 +77,5 @@ Settings › Tokens shows "last used".
 
 ## Still to do
 
-- Land /2 after port-backup-auth's branch, then /4 after rev-auth passes it, then /3.
-- Look at /3's form in a browser (WebKit and Chrome, by keyboard too) and take pictures.
-- docs/selfhost/backup.md: say to use an Instance backup token for `pnpm backup backup`, not a full one.
+- After githost.ai's next deploy, make one on githost.ai and point the scheduled backup's job at it
+  (selfhost-lead / port-backup-auth told).
