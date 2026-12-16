@@ -3,7 +3,21 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
-## Where it stands (prod-budget, 2026-12-16, morning, on githost.ai)
+## Where it stands (prod-budget, 2026-12-16, evening)
+
+- **The overrun, and why.** budget-probe-2 spent $1.78 of a $0.40 budget in **one** streamed request.
+  It ran from 20:49:48 to 21:02:09Z, wrote 85,523 output tokens, and had `max_tokens` 128000. Nothing
+  failed: the plugin checks before each request, and Claude's usage comes only at a stream's end
+  (`message_delta`). So no check from the plugin can bound a single answer. product-head decided the
+  limit lives at the gateway.
+- **#31** (`proposal/prod-budget/15`, approved): the low notice no longer reads as "stop", and a fund
+  tells only an agent that's running or resumed. Being landed now.
+- **#386, the deputy read:** my `proposal/prod-budget/16` is carried whole by plat-retire's
+  `proposal/plat-retire/deputy-grant-1`. plat-retire owns landing it.
+- **Earlier today, landed:** #22 (the meter flush after a blip), #24 (activity reads idle once a
+  session sleeps), #23 (#2 rebuilt).
+
+## Where it stood (prod-budget, 2026-12-16, morning, on githost.ai)
 
 prod-budget carries on back-budget's work, made on githost.ai by product-head. back-budget's notes below
 still hold.
