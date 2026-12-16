@@ -38,6 +38,7 @@ For whoever picks this up, a container restart included:
   that deleting the gateway changed nothing.
 - **tests/api/settle.ts** moves cards through issue files. projects-ux will say when piece 2 of
   issues-in-the-database lands; then port it to the API. Their plan is `ISSUES-DB.md` on project/design.
+- /34 (paths-ok markers) landed at 8ca4f39a0, and /35 at 079dd3e00. /35 fixes api's agent-routes `/users/mona/scout` 500: the fake auth still answered `retiredAt` after prod-budget's 0eb21275e gave auth's /tree `retired`. It's api's own suite, outside test:system, and land.ts doesn't run it.
 - Nothing else is unpushed. My local `proposal/sys-battery/*` branches below 33 have all landed.
 
 ## Where it stands (sys-battery, 2026-12-16, midday)
