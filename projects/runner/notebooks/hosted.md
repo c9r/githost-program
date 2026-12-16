@@ -276,4 +276,4 @@ rev-authority and platform-lead found that 605380aca failed open. When askPlaces
 - No answer waits like a full cap. It asks each minute, and its boot record says why.
 - A report claims `holds` only while its own lease is live. Otherwise it asks `wants`, which takes only a free place, and keeps running meanwhile ("running without a place").
 - The Tenant's places contract is unchanged, since CI's jobs rely on holds being kept.
-- Still open, offered to platform-lead: the minutes admit lets a start through when the Tenant doesn't answer.
+- The minutes admit still lets a start through when the Tenant doesn't answer, and stays that way (rev-authority, platform-lead agreed). placed() asks the same Tenant right after and waits on no answer, so only a flaky Tenant gets a start through, still under the cap, with its minutes charged. Item 23 closes with the deploy that carries 0f7f1b164.
