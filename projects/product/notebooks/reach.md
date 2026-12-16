@@ -54,3 +54,51 @@ Built (branch `proposal/prod-reach/1`):
   Code's `detail`. One more call (bound 4 → 5), fixed whatever the tree's size: one page of 50.
 - CONNECTOR_INSTRUCTIONS say "open questions". The record tools' own descriptions still say "what's
   asked of you"; left to open-words' sweep.
+- Also found while landing: auth's tree read (`requireOwnerReader`) refused a connector reading an
+  organization's agents (`kind !== "user"`). Now any non-agent member reads it.
+- **A start given no goal goes on with its last session's goal** (auth `startAs`), resumed or
+  afresh. Before, a resume or a restart of an agent that failed at its start clone started it on no
+  goal; the agent page's "Start it again" worked around it by passing the goal back. A lead wanting
+  none clears it with `set_goal`.
+- auth's tree (`GET /agents?tree=1`) carries `mayStart` per agent, judged once for the page as
+  `StopOps.standingOf` would (person owner; org owner signed in, not a connector; a member heading
+  the chain, via the CTE's new `top`; an agent above it). Not counted: a site administrator. A start
+  can still be refused (a stop only someone else may lift; an agent without `agents: write`).
+
+**Landed on githost main at 3a60b4d3b (2026-12-16 ~18:45Z). Not live until the next deploy.**
+Ran: mcp suite (147), auth session and agents-making-agents, the whole auth suite (one load
+timeout in agents.test.ts, green alone), the whole repo suite (4 failures: three in agent-makes.test.ts
+and one in ci-dispatch.test.ts, the same with main's tenant-auth; not from this change, not chased).
+
+## Round 2: the web (2026-12-16, branch proposal/prod-reach/2)
+
+- `/agents/stopped`: the "Not running" filter beside /agents' list (ListState "All · Not running").
+  Every agent from the tree, a page of 50, kept to those with no live session or out of budget; why
+  in words (`whyWords`: failed to start, its last turn failed, stopped, ran out of budget, its runner
+  was lost…), the runner's or Claude Code's first line with the rest behind a disclosure, the goal it
+  had, and **Restart** (a form POST; `agentAct` start, goal null so auth carries it) only where
+  `mayStart`; **Fund…** for one out of budget. 4 subrequests at most, whatever the tree's size.
+  A page of 50 that holds none says so and links Next.
+- `components/agents/NoteBox.astro`: the one message box. On the agent page's overview, first,
+  for whoever auth shows its sessions to and isn't the agent (matches prod-status's
+  `viewer.can_steer`). Before sending it says: it isn't private; the agent's owner and the people
+  and agents above it read it in its stream.
+- `/notifications/new`: the Inbox's New message (name an agent, write), and a New message button in
+  the Inbox's header.
+- Not yet: "stopped by whom" (the moment carries `why: "stopped"` but not who; auth's session row
+  has it). The stream itself on the agent page (prod-status's read landed at 422897251; drawing it
+  is design-head's).
+
+## Remote Control for githostd sessions (product-head's question, 2026-12-16)
+
+Answered to product-head in a message; the short of it:
+- githost's containers can't: their auth (setup-token style `CLAUDE_CODE_OAUTH_TOKEN` or an
+  `apiKeyHelper`), `ANTHROPIC_BASE_URL` at the gateway and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`
+  each rule Remote Control out (docs: remote-control, llm-gateway-connect).
+- The owner's computer runner very likely can: sessions run as the owner with their own claude.ai
+  login. githostd would add `--remote-control <login>` to `claude --bg` and each `--resume … --bg`
+  (or `remoteControlAtStartup` in the session's settings), opt-in per agent. Unconfirmed: that `--bg`
+  honors it, and whether the one-time consent blocks a background start.
+- Owner's account: a claude.ai login (Pro/Max/Ultra/Team/Enterprise); on Team/Enterprise an Owner
+  enables the toggle. What's typed through Remote Control bypasses githost's stream: say so on the
+  opt-in, or record it as a session moment.
