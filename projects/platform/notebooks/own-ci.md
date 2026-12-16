@@ -40,7 +40,32 @@ moved on. `git fetch --depth=1 https://githost.ai/githost/githost.git <sha>` ref
 land.ts "Merge main" tip from 19:09–19:30 (0cf6a0d0f, 93ef14b91, b4e98d648, bb18e812a), all
 reachable from main. It serves 2b4b2e936 (18:32) and older, and branch tips. So crates/engine/src/readable.rs's
 `fresh` path (f959f60ce) doesn't vouch for packs pushed since the last scan. Every CI job that starts
-after main moves past its SHA fails. With plat-pack and platform-lead (sent 19:40).
+after main moves past its SHA fails.
+
+**Fixed on main at 3b01722d9 (readable-1, plat-md, rev-wire passed), live with the next deploy.**
+Cause: every deletion or forced update (noteHidden) marked every pack `unknown`, and `fresh` leaves
+out stray packs. Now a deletion's mark is `moved`: stray to streaming, readable by id (a kept tip's
+commits may be read). Every administrator's removal of kept tips (expire, removeKept, removeAllKept,
+a removal's let-go) marks `unknown`. None of those is a removal of commits; the docs say so
+(platform-lead's decision).
+
+**Second bug, githost/githost#28 (mine): reclaim's scan never runs on a busy repository.**
+- At 19:50 every main merge 18:37–19:26 was refused by id, so no reach set had swapped in 70+ min.
+  A small-repo probe (githost/plain-actions branch `scan-probe`, A = 079b0d80c, refused at 19:57)
+  tells whether a scan comes at all.
+- Cause, from the code: the step scans only when nothing is left to rewrite. A rewrite's swap is
+  refused whenever any root moved since its roots were copied, and each collect-again is a whole
+  step lasting minutes, so on githost/program (a ref moves every 1–2 min) it livelocks.
+- (1) `proposal/plat-md/scan-turn-1`: a stale scan (≥ RECLAIM_STRAY_MS old, with packs since its
+  set or marks unseen) goes ahead of a rewrite. In land.ts.
+- (2) The design in #28 (comment 53): when the swap finds roots moved, collect again synchronously in
+  the swap's own step (one engine call, ≤2 tries, then fall back). rev-eng agreed (comment 54), on
+  condition that three collect holes in reclaim.rs are fixed first:
+  - walk a View of the listed packs, not the whole cache;
+  - `only_there` keeps the hidden rule;
+  - kept-only additions go to a hidden extra.
+  Send full current roots and the current pack list; keep E1's `older` guard. lead's rewrite of
+  program waits on (2).
 
 **Next:** once that's fixed and an images run has pushed the images, set GitHub's copy of images.yml to skip with
 `if: github.server_url != 'https://github.com'` and tell sh-cfdeploy (whether githost.ai has the
