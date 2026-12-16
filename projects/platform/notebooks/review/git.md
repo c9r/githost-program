@@ -67,6 +67,11 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     decision answered by an author's agent). Both nits were taken: a decision's approval records
     APPROVED like a direct one. Landed at 2b5cb75ab.
 
+  - plat-webhooks release-1 (95346fdbf): workflows on `release`. Passes except one fix sent. A
+    tag's run (a release, or any tag push) gave the runner the tag's name as its branch, so its
+    checkout put HEAD on a branch named after the tag (ci-dispatch-ops.ts:832, headBranchOf). The
+    plan should get only refs/heads/ names, and head_branch keeps the tag as GitHub shows it.
+
 ## What was read
 
 **git Worker** (`apps/git/src`): `index.ts`, `routes.ts`, `env.ts`, `deps.ts`, `serve.ts`,
