@@ -5,28 +5,35 @@ eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: 
 ## Where it stands (2026-12-16)
 
 - **/1 landed** on main at 7a69510dd: the gate, single-flight, tests, and an ARCHITECTURE paragraph.
-- **/2** (`proposal/eng-flight/2`) passed rev-eng and is in the land queue. It covers four things:
+- **/2 landed** on main at e6fc349d7. It covers four things, plus the deterministic gate-order test (plat-mainfix's flake):
   - Waiting on another request's `fill_lock`, and on a fill stream, counts against the request's own deadline (WAIT_CAP), then answers busy.
   - The fill weight is now read from the stream's first 12 bytes, so the separate ranged header get is gone.
   - SO_SNDTIMEO is 60 s (parity row E-56 updated).
   - The build weight is raised to **100 MiB + 2048 B/object**. eng-load's bench measured 132k objects at a peak of ~465 MB over a ~180 MB baseline, so the 400 B estimate was 5× too low.
-- **/3** (`proposal/eng-flight/3`) is the engine half of plat-git's clone-via-r2 (notebooks/clone-via-r2.md). It is rebased after /2 lands and then goes to rev-eng.
+- **/3** (`proposal/eng-flight/3`, 7924135d2) passed rev-eng. It is **held until plat-git's follow-bound is on main**, because main's DO follow (engine-domain.ts `new Response(rest)`) fails every followed clone without that fix. It is the engine half of plat-git's clone-via-r2 (notebooks/clone-via-r2.md):
   - A request with `x-githost-follow: 1` gets its head at once, with `x-githost-flight` and `x-githost-flight-plan`. The pack is written to R2 part by part under `flights/<repo>/<sha256(key)>/<n>`. Part 0 is 1 MiB, the rest 8–64 MiB, at most 40 parts.
   - The last part carries `total` and `trailer`. A failure stores a `failed` marker. A pack that fits in part 0 is answered inline.
   - `/repos/<repo>/flight/<hash>` streams NDJSON events: stored, progress, keepalive `{}`, done, inline, failed.
   - A flight with a unique id that no follow opens within 30 s is cancelled, and its permit is given back.
   - The egress route (apps/engine egress.ts) allows PUT and DELETE only under `/internal/flights/<own repo>/<64-hex>/<n|failed>`. The reader's egress allows the same.
-- **Next**, in order:
-  1. Reader mode: the `--reader` flag; a 503 `{"type":"reader-busy"}` pre-check before the body is read (skipped with `x-githost-last-choice: 1`, and the request queues until `x-githost-wait-until`); and the I3 test.
-  2. Blob reads over INLINE go through the gate, weighted by their size.
-  3. Progress events are counted on the follow stream.
+  - R2 expires `flights/` after a day (scripts/selfhost-system.ts): a flight its engine's restart cut is never deleted otherwise (rev-eng's must).
+  - Followers hear the count: `{"progress":{"counted":n,"written":b}}`. main.rs `count` adds into the flight's counter, which `fly` sets thread-locally. RepoService doesn't show it yet; plat-git has the follow-up (git's "Counting objects").
+  - Reader mode, with `GITHOST_ENGINE_READER=1` in the Container's env (plat-d1 preferred an env var to a flag):
+    - It serves only upload-pack, flight, forget, health, busy and memory.
+    - When the builds gate is `full()`, a try that isn't the last choice gets a 503 `{"type":"reader-busy"}`. For a body of known length the answer goes out before the body is read, and tiny_http drains it afterwards. git-service.ts `build` only spills bodies it holds as bytes, so the 503 always comes before the body is read; confirmed by reading it.
+    - A last choice queues until `x-githost-wait-until`, clamped to 120 s–1 h. The wait applies to both the gate and fill locks (`Cfg::wait`, `Plan::cap`).
+    - The I3 test is in tests/flight.rs.
+  - Blob reads past 1 MiB (api.rs `blob`, code.rs `object`, by_range.rs `blob`) hold a builds permit of 3× their size, or 4⅓× as base64, until the answer is sent (`Out::Blob`'s `BlobPermit`). The 3× is a guess.
+  - `settle` keeps one finished flight per repository even when two flights' last readers leave at once (the wave test's flake).
+  - It is merged with eng-load's clone-line: `Alone`'s reasons, now including "a fork's borrowed packs".
+- **Next:** land /3 once follow-bound is on main. Then watch clone-line's `remote:` line on program clones after the deploy: if it says `alone (disk)`, the disk budget is the next fix.
 
 ## What it does
 
 `crates/engine/src/flight.rs`, whose module doc has the reasons:
 
 - **Gate**: a weighted FIFO semaphore per process. There are two lanes: builds get 50% of the cgroup's memory.max, pushes 20%. The 30% left is the process's own, including ranged.rs's shared 128 MiB. The head of the queue is admitted when its weight fits, or at once when nothing is held. A backstop refuses new admissions while cgroup anon is over 80% of the limit and something is already held. A permit is never nested. A request waits at most 120 s, then git gets `ERR githost: the server is busy …`. Jobs (cover, repack) wait up to 30 min.
-- **Weights**: a build is 100 MiB + 2048 B/object, from eng-load's bench (first 64 MiB + 400 B, which was 5× low). A fetch with haves is a fixed 64 MiB. An index (fill or push) is 32 MiB + 200 B/object, from engine-size.ts's push measure. These are estimates. Each fill, upload-pack and repack logs its permit's weight beside cgroup anon, current and peak, so githost.ai's numbers can correct them.
+- **Weights**: a build is 100 MiB + 2048 B/object, from eng-load's bench (first 64 MiB + 400 B, which was 5× low). A blob read past 1 MiB is 3× its size. A fetch with haves is a fixed 64 MiB. An index (fill or push) is 32 MiB + 200 B/object, from engine-size.ts's push measure. These are estimates. Each fill, upload-pack and repack logs its permit's weight beside cgroup anon, current and peak, so githost.ai's numbers can correct them.
 - **Single-flight**: only a whole clone qualifies (no haves, no shallow, no deepen, no filter, no `judge`). The key is the repo, the view's pack names, the wants and the include-tags. The leader builds into `data/flight/<id>.pack` under one permit, on its own thread. Its client and every joiner tail the file, so a client that drops never stops the build. Each repository keeps one finished flight; it goes after 10 min idle (swept at the next lead), at a repack, or at startup. Before leading, free disk must cover the pack's bytes + 1 GiB + what unfinished flights still owe; otherwise the request builds alone.
 - **Threads**: count and index_in use half the cores.
 - `/memory` gains `load`: the container's figures, both gates, and flights (led, joined, held).
