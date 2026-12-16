@@ -88,3 +88,23 @@ before, so a kit is no more than what the guide's text could already ask of the 
 - A role recast on a live session keeps its launch's kit until the next start.
 - Skills (the program's `.claude/plugins/backend/skills`) aren't part of this; an agent that clones
   the program repository has them as files but Claude Code doesn't load them from there.
+
+## WebKit: a second image, chosen at the start (2026-12-16)
+
+- **Measured.** WebKit in everyone's image: cold start 14 s -> 25-51 s (runner-box, standard-4), and
+  ~360 MB more disk used at start; the image itself doesn't count against the instance disk. By the
+  test set in advance (seconds, not tens), WebKit stays out of everyone's image. It works: rk-kit1 on
+  34b993e8c reached WebKit 27.2 by `webkit.connect($GITHOST_PLAYWRIGHT)`.
+- **Ruled out: installing it on first use.** `playwright install --with-deps webkit` in a running
+  container took 229 s here, and its system libraries sit outside the saved home, so every container
+  start would pay it again.
+- **Chosen: image "web", picked at the start like `size`** (runner-cloud agreed; not in the program's
+  .githost files, since a start is where an agent's machine is chosen). Cloudflare's durable_object
+  scheduling policy, which the engine already uses, lets one class carry up to 100 named images and the
+  object pick one at each start(), so no new class or migration. Branch proposal/runner-kit/web-image:
+  the app half (lib agent-image.ts, auth, runner-queue v5, engine, mcp, api) and the deploy half
+  (Dockerfile stages `agent`/`web`, a class listed once per image with a build `target`, the tag
+  folding a target only when set, CI and selfhost building the stage). The deploy half waits on
+  `workflows: write` for runner-kit's grant (images.yml).
+- **Then:** sh-cfdeploy reviews and deploys; design's agents start with `image: "web"`; the program's
+  .githost/settings.json adds PROGRAM_WEBKIT=ws://127.0.0.1:7701/ and PROGRAM_WEBKIT_PLAYWRIGHT.
