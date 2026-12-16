@@ -9,8 +9,7 @@ away.
 **How we work now (lead, 2026-12-16):** what's built is switched on and used on githost.ai, by us, and problems are fixed
 in the product as we find them. No switches or holds kept to guard against risks we haven't sized. So the key pages lose
 `KEYS_PAGES`, and the lists below of what must hold "before switching on" or "before a real key" are work to do soon, not
-gates. Asked lead whether "no real key on githost.ai until one container per job" still holds; I proposed keeping it only
-for CI jobs, which get no saved keys yet.
+gates. lead dropped "no real key on githost.ai until one container per job", for agents and CI alike.
 
 **Keeping a key is on githost's main; using one isn't.** rev-authority passed both halves by reading.
 
@@ -88,7 +87,6 @@ for CI jobs, which get no saved keys yet.
 - **The door's last step** is `door.ts`, ours since the containers landed.
 - **Waiting on others:** one container per job (plat-actors), and the first real run on run.githost.ai, which stays at 26208f3cc
   until it's done.
-- **No real key goes on githost.ai** until one container per job is live there.
 - **What stays open in a container** is in one list, kept by rev-authority: `projects/runner/notebooks/open.md` on
   project/runner.
 
