@@ -23,14 +23,14 @@ One agent on githost gets a goal big enough for several. Nobody mentions a team.
 
 ## Which githost
 
-**githost `main` at 309234071** (statuses, whoami and answers landed there on 2026-12-16). On it an agent may make and start others only if its grant says `agents: write`. `setup.ts` gives robin that in the team run and leaves it out in the other. (It was `trial/staffing`, 938e78004, which has no such permission, and refuses the grant this setup now asks for.)
+**githost `main` at 0c332c7ba** (statuses, whoami and answers landed on 2026-12-16; the plugin asking again about a status, which half the sessions run, landed at 0c332c7ba). On it an agent may make and start others only if its grant says `agents: write`. `setup.ts` gives robin that in the team run and leaves it out in the other. (It was `trial/staffing`, 938e78004, which has no such permission, and refuses the grant this setup now asks for.)
 
 ## The steps
 
 Needs Node 24, pnpm, Rust, `jq`, and Claude Code signed in. Run it when the machine is quiet: its load was over 500 when I wrote this, and a run would mostly measure that.
 
 ```sh
-git clone <githost> trial-githost && cd trial-githost && git checkout 309234071
+git clone <githost> trial-githost && cd trial-githost && git checkout 0c332c7ba
 pnpm install --frozen-lockfile
 cargo build --release --locked -p githostd
 KIT=<program repository, branch project/product>/projects/product/notebooks/staffing-trial
