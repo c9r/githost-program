@@ -176,8 +176,8 @@ arrive resolved, and the engine's own check is "in the listed packs".
   - A build larger than a whole empty reader goes **to the writer** (EngineDomain `r<id>`, as today), not
     refused. No repository is that size today; refusing a clone isn't an answer once one is. The DO knows it
     from `objects` before it forwards anything, so this is RepoService's first choice, not a spill.
-- **N:** configured, not computed. Start with N = 4 on githost.ai: today one repository (program) has had ~30
-  concurrent clones, so S × N must cover a burst of that size spread over two choices. Measure: builds in
+- **N:** configured, not computed. Start with N = 4 on githost.ai. N is for spreading many repositories; one
+  busy repository's burst is held by its two readers (§2, capacity). Measure: builds in
   flight, waits, spills, and the `.idx` range hit rate per reader, logged per request; raise N when spills
   aren't rare. Cost: N Containers of one class, warm while used, against today's one per repository fetched.
 - **Locally** (serve and the vitest pool), the Container stand-in is a native process. Readers map to one native
