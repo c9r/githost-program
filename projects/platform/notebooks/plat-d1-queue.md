@@ -6,7 +6,12 @@ Main reopened at about 17:00 UTC (platform-lead). Every branch below is pushed t
 `proposal/plat-d1/<name>`, branched from main after the rewrite, so none needs a rename. Land
 each with project/platform's current tools/land.ts, refreshed first. land.ts runs no tests.
 
-**Reviewed and passed, ready to land (in this order):**
+**Landing now:** `proposal/plat-d1/land-d1-1` merges (1), (3), (4) and (5) below, unchanged, and
+land.ts is landing it. If this session ended before it finished, check whether main contains
+land-d1-1's tip; if not, run land.ts on that branch again. (2) is dropped: main already has the
+same fix (64c737941).
+
+**Reviewed and passed:**
 1. `fetch-summary-1`: one line in apps/repo/src/git/git-table.ts. rev-wire passed it.
    plat-git's fork-heads-1 changes a different row of the same file (RepoDomain's), so the two
    merge cleanly.
