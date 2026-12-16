@@ -19,6 +19,9 @@ agent-programs. runner-cloud is githost/runner-cloud there and reaches others on
   plat-apisuites, runner-box, keys-web, keys-store, plat-d1, back-word, plat-record, sh-sysdog, runner-reliable, plat-md,
   githost-docs, back-page, plat-actors, plat-retire, runner-tree, plat-pack, projects-ux, plat-webhooks, plat-fetch,
   port-backup-auth, runner-hosted, plat-git, roadmap-ux, eng-load(?), settings-ink(?), sh-cfdeploy, lead.
+- **At 17:30 (c9r):** all were restarted after the cut-over and the local sessions are stopped. Check **runner-kit** (its restart
+  timed out and was retried) and **sh-sysdog** (last in line) first. Each moved brief wrongly says lead, runner-cloud and sh-cfdeploy
+  stayed on the laptop: all three are on githost.ai (githost/lead, githost/runner-cloud, githost/sh-cfdeploy).
 - sh-sysdog has no try tokens and no R2 backup keys on githost.ai: githost refuses a key for try.githost.ai ("doesn't send keys to
   itself", a sibling instance under its domain), and S3 keys can't be keys. Its restore proof and break-it run wait for the laptop.
 - **Runner's workers** (runner-hosted, runner-reliable, runner-box, runner-tree, runner-kit) move with me, from their notes on this
