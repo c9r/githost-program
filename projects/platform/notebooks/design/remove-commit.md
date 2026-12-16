@@ -133,5 +133,22 @@ With git itself, on this Mac, in two clones. It isn't the engine, and the machin
 | program: 10,144 commits, 63,275 objects | 0.2 s | 0.6 s |
 | githost: 142,706 objects | not taken | 2.3 s |
 
-So both walks look affordable in a Container. Still to take: the engine's own, on the full-size copy,
-with the packs read from R2.
+The engine's own `reaches` job (branch `proposal/port-backup-auth/reaches`, benchmark `reaches_bench`), release build, on
+GitHub's runners, packs already on disk:
+
+| Repository | Roots | Objects | Which roots hold it | With the look for copies | Reclaim's scan |
+|---|---|---|---|---|---|
+| githost | 89 | 90,057 | not taken apart | 0.3 s | 0.7 s |
+| git/git | 4,492 | 868,078 | 1.4 s | 27 s | 28 s |
+
+- The 1.4 s is an earlier run that asked about a merge with no files, so the second walk ended at once.
+- 27 s is the dear case: none of the commit's 3 files was elsewhere, so it read every tree. It stops early when
+  it finds them all.
+- Peak memory for the whole benchmark, the scan included, was 795 MB on git/git and 239 MB on githost. That's
+  a ceiling for the job, and it counts pack pages mapped from disk.
+
+**What follows.** The two answers differ 20-fold on a large repository, so the page shouldn't hold the first
+for the second: show what's in the way at once, then the copies when they're found. The job reports once
+today, so it becomes two jobs, or one asked twice.
+
+Still to take: the full-size copy of our own record, on this machine, and the time to fetch packs from R2.
