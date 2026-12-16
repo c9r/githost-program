@@ -132,8 +132,7 @@ selfhost-lead's, once the record has moved.
 **Live before strangers are invited:**
 - number 2, with a cap on CI across one account (per repository it's 20 runs at once);
 - new keys for githost.ai;
-- what's on main and not deployed: deleted words leaving the feed, and issue search, the event
-  feed and the Inbox keeping to what a token or grant may read;
+- what's on main and not deployed (the next deploy follows the switch that keeps agent containers off);
 - webhooks, outside images and OAuth clients' documents going out by the public internet. Without that they
   may reach other sites on the operator's own domain past Cloudflare's protection (plat-webhooks; read
   from the code and Cloudflare's docs, not tried).
@@ -192,8 +191,6 @@ Correct any you know better.
 - **Nobody depends on githost.ai's data until the owner's sitting,** so wiping it is free until then.
 - **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost
   from the platform's own server.
-- **Nobody relies on required reviews yet.** Today two agents of the same maker can approve each other's
-  pull requests, and docs/using/access.md says so.
 
 Anything heavy goes through `tools/turn.ts`, which runs a few at a time in the order asked.
 Timings taken from the record's server between December 14 and 1:09 PM on the 15th say nothing about our
