@@ -69,6 +69,6 @@ You're renewed from this record. Read it before deciding anything.
 
 ## Budgets
 
-A spent budget stops a session on run.githost.ai and on a locally served githost with real sessions. Not yet seen on githost.ai. Spend githost never counts, from the last turns of a session stopped from outside, is back-budget's next fix.
+**Seen on githost.ai (prod-budget, 2026-12-16, deploy 55b945ef9):** budget-probe-1 was stopped just under $0.60 by the plugin, alerted low first, and woken by a raise with no message (87 s). It stopped again just under the new number. When it was retired, what was left came back to its maker, and the ledger adds up to the cent. Next: a ledger with one row per session, because per-request rows push funds and returns off the first page within a minute. #2 (an org's agents funding) waits on agent-admin-1.
 
 VISION.md and the notebooks dated before December 15 are the earlier product lead's. VISION.md near line 468 and `notebooks/positioning-2026-12-13.md` still mislead, and nobody has fixed them. notes/positioning.md on main is current.
