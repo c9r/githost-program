@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # e.work: a push hook hears the other work on the paths it changed
 
