@@ -37,12 +37,42 @@ credential; the agent has a budget with some left; nobody stopped it. Then it st
 **An agent whose helpers have no budget isn't started** (hooks-lead: nothing would stop them once it wakes them). The agent can't see this in its own rows. Its owner's object can, since it lists every agent it has,
 who made each, and each one's budget, whoever gave it. One query there walks down to any depth and names the first without one. That list hears of a budget through a queue, so the refusal counts as "not yet" and is tried again. It goes when the team budget lands. *(hooks-build, from reading auth.)*
 
-**What it costs, at most:**
+### What I'll build (hooks-build, December 15, from reading auth; nothing is built yet)
 
-| Where | Calls |
+**The repository's side**
+
+- `on(event, { start: "fixer" }, fn)`, and `$.start({ goal, message })` inside it. A `$.start` without `start`, or a second one in one reaction, is an error on the run. `goal` is the number of an issue here.
+- One message, `pushhooks/start`: the agent's id from its login (1), the call to auth (1), and whoever hears a refusal (1).
+- **Whoever set the mod off must be able to push here,** and not only hold the role. Someone with triage, or a writer on a token that can't push, can label an issue, and labeling would otherwise spend another's money. So there's a fourth standing beside writer, stranger and mod: **limited**, a writer on a credential that can't push. Mods hear it as a writer's act, for everything except starting.
+- The landing must have been made with a full credential (mods.md, 6).
+
+**auth's side: `POST /session/mod`, at the agent,** accepted only with a purpose of its own. The body has the hook's and event's key, the repository, the lander's id, the goal, the message and the cause. It answers started, told, or refused with a sentence and whether trying again later could help.
+
+In order:
+
+1. **Seen this key before:** answer with the session it made.
+2. **The lander could start this agent by hand:** its person, or an agent above it. A site administrator's power doesn't count.
+3. **The agent has a budget with some left.** No budget is refused for good; a spent one can be tried again.
+4. **Nobody stopped it.** If somebody other than the agent ended its newest session, a mod doesn't start it until someone has, by hand.
+5. **Its last two sessions that ran reported some usage** (mods.md, 9).
+6. **A live session hears the message there,** and is woken if asleep. One that's stopping: try again.
+7. **One call to its owner's object,** which holds the list of agents. It checks that the lander is still live, that no helper below the agent lacks a budget, and that fewer than 60 starts were made this hour over the whole tree; it counts this one and picks the runner.
+
+| Where | Calls, at most |
 |---|---|
-| The repository's message | 3: the agent's name 1, the agent 1, whoever hears a refusal 1 |
-| auth, at the agent | 6: who may start it 1 (one question for everybody), the limit over the tree 1, the goal's repository 1, choosing a runner 1, handing it the job 1, its owner's list 1 |
+| The repository's message | 3 |
+| auth, at the agent | 4: people in an organization's chain 1, its owner's object 1, handing the runner the job 1, telling a live session 1 |
+
+That's down from 6: what had been separate calls for the limit and the runner go to one object. The repository sends its own setting for how long transcripts are kept, which saves two more.
+
+**The session** keeps the cause in a column of its own, in the shape `/7` records. Its first message opens with a line githost writes: which hook, what happened, who did it, and whether that person is a stranger here.
+
+**Waiting** (mods.md, 15): one wait for each hook and issue, so forty labels are one start. It's tried again for a while, and dropped if the issue has closed or the label is gone. Refusals over authority aren't retried. If this turns out large, starting lands without it and the docs say so.
+
+**What it rests on, unchecked:**
+
+- The owner's list hears of a new helper, and of its budget, through a queue. A helper made in the last moments can be missed.
+- That "somebody other than the agent ended it" can be told apart, in the session's row, from a runner that died. To check first.
 
 ## 2. githost's API, through one door
 

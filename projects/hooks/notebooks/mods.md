@@ -187,15 +187,15 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
   the real sandbox runtime inside the repository's object. The engine's and the repository's whole suites are waiting their turn.
 - **Then:** issue files, retired landers, starting an agent, and showing on the pull request what merging will start.
 
-### Where each branch is (hooks-build, December 15, evening)
+### Where each branch is (hooks-build, December 15, late evening)
 
-- **`/3`** (issue events): approved, and merged with main at 004f67dcd. Every suite passed before that merge (9363541f5); the repository, rest and hooks suites are running again after it.
-- **`/6`** (the gate's removal), on top of `/3`: approved. Merged with main at 0640729a1, its suites running again. They passed before it (70dd40b01). `tests/system/hooks.test.ts`, which
-  pushes the docs' own examples through the whole local system, has still never run: it's waiting for a turn on this machine.
-- **`/7`** (the whole event list), on top of `/6`: 69bf42dfe, sent for review. What it decided is below.
-- **`/4`** (issue files): parked, unfinished. Its `0004-spent.sql` clashes with `/7`'s migration of the same number and has to change.
-- **Suites run on GitHub's machines now** (projects/platform/tools/away.ts). A run there survives a restart here; its branch on the mirror is then left for us to delete.
-- **Next: starting an agent, then githost's API as the lander.** The design is in api-as-author.md. hooks-build is building the start. The fixes from the review of the event list (`/7`) passed both reviews and the repo and hooks suites; its system test hasn't run.
+- **On main:** issue events (63a08cb97) and the spent-budget check (a2dd17208, the auth Worker only, no migration).
+- **Seen working through the whole local system,** on GitHub's machine (`tests/system/hooks.test.ts` on main's code, run 49692876963): a push refused with the hook's words, a comment once a push lands, and a comment when an issue is labeled, each as the right author. The test itself ends red:
+  it expected `cy`, and an agent's login is `acceptance-agents/cy`. The docs' first example had the same mistake, so its notice would have reached nobody. The notice hasn't been seen yet. Nothing has run on Cloudflare.
+- **`/7`** (the event list, with `/6`, the gate's removal, inside it): approved by both reviewers, then merged with main at a2dd17208. Every suite is running on the merge. It waits for platform-lead's large batch to land, and then takes **ci migration 23** (the batch has 22).
+- **What that merge decided:** a CI job's token still can't change `register.ts`, on any branch (main's rule, newer than the gate's removal). An issue or comment githost writes as a commit sets off no `push` mod.
+- **`/4`** (issue files): parked, unfinished. Its `0004-spent.sql` clashes with `/7`'s migration of the same number and has to change. **`/9`** is dropped: `/7` has its test.
+- **Next:** starting an agent, designed in api-as-author.md, section 1.
 
 ### What the gate's removal decided (hooks-build, December 15)
 
