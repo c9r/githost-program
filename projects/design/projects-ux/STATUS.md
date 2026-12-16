@@ -106,6 +106,9 @@ product-head, 2026-12-15).
 
 5. Team mentions in issue files tell the team (`tellsOf`, with NotifyTeams.expand), once plat-record's team-mentions-1 is on
    main.
+   With team-pages-1 after it, `expand` returns `{members, rest}`: `rest` is everyone past the first 100, told by
+   `recordTeamPage` a page at a time. That function only knows issues and pull requests, so extend it to a file's event, or
+   the rest of a big team is never told. (plat-record, 2026-12-15)
 6. The merge queue: a group rebuilt because its base gained only comments stands for the one before it. rev-authority
    accepts it when the pull requests, their order, each head's code, the method and the base's code are all the same.
 
