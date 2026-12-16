@@ -556,6 +556,11 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - merge/auto and merge-queue/land call can() at run time;
       - protection/changed only pages a recompute, and the gate reads the rule live.
       In the queue, LANE_FREE is in the claim and nextDue takes each lane's latest hold. The purge waits on a pending forks/head-gone, the one cross-aspect dependence found. Billing oddity, not access: a held stored/settle after a transfer bills the new owner (goes to repo-transfer). Landing to follow.
+    - **Keys API** (keys-lead's decision: saving, giving and taking away keys over the API, shaped like GitHub's Actions secrets). This departs from "giving a key needs a signed-in session". I agreed, with a corrected reason: auth records who made a token and with what (madeBy, madeWith), never who holds it, so "refuse a token an agent holds" can't be enforced. The rule that can be enforced is that only a credential a person deliberately made for this can give keys, and no agent can make one. Conditions:
+      1. A user principal, madeBy that same account, and madeWith signed-in or session. Not token, not connector, and not a token made by an agent for its owner.
+      2. secrets:write named explicitly and limited to the repository. A full-access token doesn't count, since every agent here holds the owner's.
+      3. Every other check is unchanged, and every save, give and take-away is audited with the token's id.
+      Waiting on keys-store's branch.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
