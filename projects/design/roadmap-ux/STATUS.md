@@ -20,7 +20,12 @@ projects-ux; the view's roadmap settings and the windowed read sent to idb-proje
 main yet (no idb-projects branch on githost as of this writing), so the build waits on it and on board and table
 views. The program clone's fetch is slow here; I commit through `commit_files`.
 
-**Next, before the core lands (done: the comparison; open: agreeing the view with idb-projects):**
+**Agreed with idb-projects (2026-12-16):** the ProjectV2View carries `start_field`, `target_field`, `zoom`, `markers`
+and `slice` as githost's own fields beside GitHub's shape, and the Project read takes an optional date window
+(items meeting it plus undated, paged, `truncated`), one Project call. Views are piece 3, after the core; idb-projects
+pings me when the view schema is in a PR, and I review it then.
+
+**Next, before the core lands (done: the comparison, and the view agreed with idb-projects):**
 - Read GitHub's docs on the roadmap layout and its view fields (date fields, zoom month/quarter/year, markers
   for milestones and iterations, group by, sort, slice, filter, field menus).
 - Write ROADMAP-VS-GITHUB.md here: each way today's roadmap differs from GitHub's, with "bring to GitHub's" or
