@@ -100,7 +100,23 @@ later one loses, says so, and deletes nothing. That covers a second writer as th
 candidate: sd-budget's home was 1.5 GB because it held a clone. (161c0dd86 went to main by hand, past land.ts's
 whole-repo lint, and turned main red. runner-reliable fixed it. Land through land.ts.)
 
-## Clones out of the saved home (plan, 2026-12-16, runner-box)
+## Clones out of the saved home (landed on githost main 61ed8727e, 2026-12-16, runner-box)
+
+Built as planned below, in crates/githostd/src/clones.rs, with tests in memory.rs against a real file:// origin:
+the clone comes back whole, an unchanged save sends no new pack, origin losing history leaves the clone waiting with
+its pack kept, and a clone of somewhere else is kept whole. What I learned building it:
+- git doesn't treat a `.git` without `objects` as a repository, so config is read from its file, and the clone's
+  own commands run with `GIT_OBJECT_DIRECTORY` pointed at the staged objects until they're whole.
+- A negative commit doesn't exclude its tree's objects from a tree given on its own (the index's), so origin's tips'
+  trees are excluded too. On a githost clone with nothing unpushed, the list is 253 objects, all from origin's tags
+  that no branch reaches, which git can't tell apart from local tags offline. That's small, and kept on purpose: a
+  local tag left out would make the clone unwakeable.
+- Saving costs a `write-tree` and a `rev-list` (0.3 s on githost).
+- Not yet seen in a real container: waits on sh-cfdeploy's next deploy of main to githost.ai, then an rb-* agent
+  sleeps and wakes with an unpushed commit.
+- Open: an agent whose clone can't be woken isn't told so itself, only the runner's record is.
+
+### The plan as written before building it
 
 A clone in an agent's home is mostly history githost already holds: githost's `.git` is 329 MB, against 58 MB of
 working tree, and both go to R2 at the first save and come back at every wake. Keep only what githost lacks.
