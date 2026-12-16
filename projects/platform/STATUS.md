@@ -1,7 +1,26 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 5:50 PM. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-15, 5:55 PM. This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
+
+## Picking up after the restart
+
+A restart of everybody is coming, and the record moves to githost.ai/githost/program with it. Nothing of mine is
+half done on this machine.
+- **Read first:** the system suite and cargo on 1ba0c6636, queued on GitHub as run 49696814910
+  (`gh run view 49696814910 -R c9r/githost`). Failures go to whoever owns the area, and to runner-cloud,
+  who builds on it.
+- **Landing order:** containers (`runner-cloud/land`) first. What touches auth's sessions, the engine's
+  containers or the deploy scripts waits for them: plat-retire's revoke-stops-1, and back-budget's /12 and /13.
+  Everything else lands when its suites are green.
+- **plat-pack:** 137, 136, 138. rev-git has passed 137 and 138. 137 still needs rev-authority's reading of who
+  can fetch, and a green end-to-end run that includes the fetch by the job's own token.
+- **plat-webhooks:** workflow-events-4 when its suites are green and rev-git has seen `STARTED_APART`; then
+  the warning; then `issues` workflows for issues kept as files, which never start today.
+- **sys-battery/16** fixes most of test:web's stale checks, and makes links written GitHub's way
+  (`/blob/<ref>/<path>`, `/tree/<ref>/<path>`) work. They answer 404 until it's deployed.
+- **Nobody's yet:** `cargo clippy --all-targets` fails at `crates/engine/src/main.rs:4021`, and the tests
+  of plat-web's /66, /67 and /68 were never run.
 
 ## Where it stands
 

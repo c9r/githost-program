@@ -5,9 +5,11 @@
 ## Where it stands
 
 - **`schedule`, `issues`, `issue_comment`, and turning a workflow off:** `proposal/plat-webhooks/workflow-events-4`
-  (98c519a6f, on main's 8bd72fa68). rev-git passed the code before it moved onto main. Its suites are
-  running on GitHub (repo's 3 shards, api, the runner's cargo tests, check:workers). If they're green it
-  lands with land.ts. Its ci migration is 0023: check main's list just before landing, and take the next free
+  (98c519a6f, on main's 8bd72fa68). rev-git has passed it, and its suites are green
+  (run 49696859159: repo's 3 shards, api, the runner's cargo tests, check:workers). **It only waits for the
+  restart:** in githost, on `workflow-events-4`, merge main, run ci-dispatch, contract and replication, then
+  land.ts. Main has gained git's ref writes since; they go through a push's path, so nothing here changes.
+  Its ci migration is 0023: check main's list just before landing, and take the next free
   number. platform-lead's order for ci migrations: this, plat-mainfix, hooks-build, plat-actors. Tell
   sh-cfdeploy that **the runner's image goes live before the Worker**.
 - **The warning for a workflow nothing starts:** `wip/plat-webhooks/never-fires-1` (fb024865b), still on the
