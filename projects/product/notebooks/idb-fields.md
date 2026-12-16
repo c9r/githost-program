@@ -5,10 +5,23 @@
 
 ## Where it stands
 
-- **Sub-issues** are built and landing on githost main (branch `proposal/idb-fields/1`). See below.
-- **Next: issue types.** After that, the `parent-issue:` search qualifier, MCP (`open_issue`/`update_issue`
-  `parent`, `issue` showing sub-issues), the `sub_issues` webhook, and the web sidebar.
-- Projects v2 (column, rank, due) went to a second worker (projects-ux, 2026-12-16). It isn't mine.
+*Updated 2026-12-16, late.* Piece 1 is built and on githost main:
+
+- sub-issues
+- issue types, with the org settings page
+- the `sub_issues` webhook and `issues` typed/untyped
+- MCP
+- search: `parent-issue:`, `type:`, and `has:`/`no:` with `parent-issue`, `type` and `sub-issues`
+- the sidebar's Type picker and its Relationships section
+
+The notes below give a SHA for each.
+
+**Open:**
+- GraphQL sub-issue mutations beyond what's built.
+- Search's Tenant is assumed to be the owner org. That's unchecked for a repository whose payer
+  isn't its owner.
+
+Projects v2 (fields, board, Project reads) belongs to idb-projects; it isn't mine.
 
 ## The shape changed twice on day one
 
@@ -139,3 +152,26 @@ Built as GitHub has them; landing as "issues: GitHub's issue types".
   - extend `apps/repo/src/ci/ci-asks.ts` STARTS
   - give the event's happening a payload the body builder can shape (workflows.test)
   - run both tests before landing
+
+## Relationships, the settings page, and has:/no: (githost/idb-fields, 2026-12-16)
+
+- **Relationships landed, 89ea1b8f7.** The sidebar gains a Relationships section that shows
+  "Sub-issue of #n" and "k of m sub-issues done", both read from the issue itself (no extra read).
+  It has a form to set the parent, which runs addSubIssue with replaceParent, and a remove button.
+  Gateway writes answer 422.
+- **Org Settings › Issue types landed, e54b3e893.** It lives at `/orgs/:org/settings/issue-types`,
+  for owners only, and the org's Settings page links to it. It lists each type with its color,
+  description and a Disabled marker. You can create, edit (PUT, replaced whole), enable or disable
+  (PUT with the type as it is) and delete. Each is one Tenant write, on the viewer's seal
+  (`lib/account/issue-types.ts`), and a refusal shows its message in the flash. The page ceiling is
+  7. The edit and delete forms are `<details>`, so the page needs no JS.
+- **`has:`/`no:` with `parent-issue`, `type` and `sub-issues`** (landing as I write). Each value
+  adds one condition to the reviews index:
+  - `parent IS [NOT] NULL`
+  - a type the org still has; a deleted type counts as none, as the issue's own read has it
+  - `EXISTS` a sub-issue in the same repository, answered by the `reviews_parent` index
+
+  On the wire they're `hasParent`, `typed` and `subIssues`, each true or false. Every one narrows
+  to issues. I added the complements to the three projects-ux asked for (`has:parent-issue`,
+  `has:type`, `no:sub-issues`), since each is the same boolean flipped.
+- The web's ui.test runs locally again: the mock repo Worker now exports ProjectDomain.
