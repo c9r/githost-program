@@ -507,7 +507,7 @@ Passed, by reading the Rust and the Repo side; I ran nothing. A ref write is a p
 
 ## An empty repository's default branch (rev-git, 2026-12-15)
 
-empty-default-1 @ e76095314, waiting for its suites: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`.
+On githost main, 65173db92: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`.
 - **Only an administrator's write chooses,** one not limited to some refs or paths (`RefsOps.mayChoose`). A write has to ask for it (`Refs.Write.choosesDefault`): pushes, imports and web commits do. rev-engine's and rev-authority's reads led to this; my first version let any first push choose, and merge queue refs too.
 - **A protection rule on the configured default stops it,** since a rule names a branch: otherwise the new default would have none. A push with any ref refused doesn't choose either.
 - **GitHub's own rule for several branches isn't confirmed.** Its docs don't say, and I didn't make a repository there to try it.
