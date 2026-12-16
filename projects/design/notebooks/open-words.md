@@ -15,12 +15,14 @@ decision pages go in step with back-word's removal and projects-ux's Home piece;
   that list open issues labeled `question`. My headings already say "Open questions".
 - **Left as history:** changelog entries (apps/web/src/content/changelog) that say "what needs you"
   or "waiting on you". They're dated records of what shipped, not page chrome.
-- **Not run:** apps/web's unit tests have one failure, "an agent is a Bot when its id is in the
-  block…". My diff touches no test there, so I took it to be on main already. I didn't run it on main
-  to confirm. tests/web (served) wasn't run before landing either. land.ts checks types, lint and
+- **The failing apps/web unit test** ("an agent is a Bot when its id is in the block…") is on main
+  already, and rev-wire has it (product-head, 2026-12-16). tests/web (served) wasn't run before landing either. land.ts checks types, lint and
   format, not tests.
-- **Left for product-head (docs, not web):** docs/using/connect.md:56 and docs/api/mcp.md:441-445
-  still say "what needs you" (`show_for_you`).
+- **`for_you` goes** (product-head, 2026-12-16): githost/program#380 removes STATUS.md's `## For you`,
+  the API's `for_you` and `show_for_you`, and changes the MCP, plugin and docs words. The record page's
+  "For you" heading goes in that landing. I proposed "Open questions and reviews" in a comment on
+  #380, with a line naming the sources and the empty state "Nothing open that names you". I'll judge
+  it served when its branch is up.
 
 ## Words chosen, and why
 
