@@ -6,8 +6,8 @@
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
 **Now:**
-- hooks-build/2 (an agent with a spent budget isn't started; d346ddf34) is approved. hooks-build lands it right after /3, with auth's suite on the merge.
-- hooks-build/3 (issue events, notify and comment) is approved. Main conflicted in three code files, so it was merged by hand, and its repo and hooks suites are running again. hooks-build lands it when they pass.
+- hooks-build/2 (an agent with a spent budget isn't started; d346ddf34) is approved and being landed, with auth's suite on the merge. Then main goes into /6 and /7.
+- **Issue events are on main: 63a08cb97** (was hooks-build/3). A mod hears what happens to an issue, and comments and notifies as whoever landed it. The whole repo suite is running again on that commit. tests/system/hooks.test.ts has never run on it, and nothing in it has run on Cloudflare.
 - hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 0640729a1) is approved. It takes main once, after /3 lands.
 - hooks-build/7 (a hook hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; 7db14abca) is approved by hooks-lead, with the review's fixes in. rev-authority passed it too. It waits on the full suites, tests/system/hooks.test.ts, and /6 and main underneath.
 - This repository's own .githost/register.ts asks for `pre-receive` and falls back to `push`, so it can be merged at any time. **Straight after /7 deploys to githost.ai, change it to only `on("pre-receive", matcher, noHomePaths)` and push just that:** a rule registered before the deploy refuses every push until its file changes. A deployment started fresh needs nothing.
