@@ -496,18 +496,18 @@ that deletes only the kinds recorded in other tables and reads past the rest onc
 **Nothing records who gave or removed access.** `members`, `access` and `team_grants` hold how things are now. Found by
 answering product-head's question, and now the first piece of the audit log.
 
-## Where I am, for picking up after the restart (plat-mainfix, 2026-12-15, evening)
+## Where I am (plat-mainfix, 2026-12-16)
 
-All of it is pushed. Nothing below is on githost main yet. Test runs are on GitHub and carry on; what `away.ts` was waiting for here may
-need `gh run view <id> -R c9r/githost` instead.
+Landed on githost main: `62` at 78572f0bc (agents system test), `57` at **98769c0c2** (the access record; reach **0016**, after
+keys-store's 0015), `65` at **36043a9fb** (pulls 0016; a fix rev-authority listed, described here once it's live).
 
 | Branch (`proposal/plat-mainfix/…`) | What | Next |
 |---|---|---|
-| `54-2` at 6f8d6d4a9 | The 2 GB warning, and annotations that expire with their log. rev-engine passed it before main was merged in | Run 49697064018. Green: land, ci 0023 or the next free. Send the SHA to platform-lead and rev-engine, and tell githost-docs that retention.md and docs/api/ci.md changed |
-| `57` at 8defcc357 | The access record. **Green, and passed by rev-authority. Land it first** | Reach 0015 or the next free. Send the SHA to platform-lead, rev-authority and keys-store (who also has a reach 0015) |
-| `63` | A repository's visibility, owner, delete and purge. Replaces 58 and 59 | Contained in 64's run. Then rev-authority, then land. keys-store builds on it |
-| `64` at 698c805c1 | Protection rules and webhooks, on 63. Replaces 60 and 61 | Four tests failed in its first full run and are fixed; shards 1 and 3 are running again. Then review |
-| `62` at b53c3fc75 | The race in tests/system/agents.test.ts (projects-ux) | Its file passes. Land once projects-ux has read it |
+| `63` at b57bad383 | A repository's visibility, owner, delete, purge and making, merged with main. Main took purges from site admins, so that test went; `Audit.actorOf` takes opened claims as main has it, `actorOfClaims` the bare ones | Passed by rev-authority. Suites running; green: land, then tell keys-store |
+| `64` | Protection rules and webhooks, on 63 | Passed by rev-authority. Merge main after 63 lands, rerun, land |
+| `67` at a2f8fe4ac | Follow-on to 65 (ci 0025, refs 0017), passed by rev-authority | Suites running; green: land, ci/refs next free |
+| `54-2` (githost-3) | The 2 GB warning, annotations that expire with their log | Green before; merge main, ci number at landing, land. Tell githost-docs |
+| `66` (githost-2, empty) | design-head's tried.md: the merge queue on the branch rule page; the "githost runs it" line under an empty list | After the landings |
 
 After those: the rest of audit-log.md's "Still to record", then the queue's order (above).
 
