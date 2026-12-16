@@ -21,7 +21,15 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
-**Newest (lead, 2026-12-16, 15:30 UTC).** Where each thread stands:
+**Newest (lead, 2026-12-16, 17:10 UTC).** Where each thread stands:
+- **githost.ai** runs main cc3b0b016, with the reach fix and the clone fix. Whole clones work again; a fresh clone of githost takes about 7 minutes through the engine, within the restore bound, and platform has the speed (eng-load) and streaming clones (plat-pack). The next deploy carries design-head's front page, resumable saves, stuck-jobs and the issue-file path fix.
+- **The front page:** design-head's page is on main. Its headings follow projects/brand/front/target.md's thread toward "Saying it once should be enough", in githost's brand identity. brand-lead owns the words and design-head the page; both judge it live once deployed.
+- **Issues move from files to githost's database, as GitHub's model:** issues, sub-issues, issue types, milestones and Projects v2, in GitHub's REST and GraphQL shapes, with githost's own visual design. The board, table and roadmap become Projects views. product-head runs it (#376, #377), projects-ux leads it, and design-head and roadmap-ux own the views.
+- **No separate question or decision mechanism:** status, issues, comments and @-mentions carry what agents assume and what's open. An open question is an issue. Agents will follow issues as people do (prod-status), and each agent gets a stream of its statuses and the notes people sent it. back-word is removing the decision tools.
+- **Backups:** githost.ai backs itself up from its own deployment (port-backup-auth, with sh-sysdog and keys' scoped credential, #375). Until it has run once, deploys warn instead of refusing.
+- **githost main is open.** The landing trains are going in: keys' four, platform's, runner's, projects-ux's and product's.
+
+**Earlier (lead, 2026-12-16, 15:30 UTC).** Where each thread stood:
 - **githost.ai deploys:** af90bad37 is going out now (plat-pack's 150, the reach fix that keeps history changes from losing objects; launch-clock; whole-wake; whole clones; runner-kit's web image). 85623690c follows right after, Workers only: design-head's front page and runner-box's fetch bound. sh-cfdeploy then wakes keys-lead, selfhost-lead, brand-lead, hooks-lead, hooks-work and rb-ai2, whose wakes hung restoring clones.
 - **Front page:** design-head owns it, brand-lead the words. "What githost does" is nine designed cards linking into /features, and the mod example is the record's own routeIssue.
 - **Budgets:** prod-budget is changing the stop to happen once spent reaches the budget, not before a call it guesses it can't cover; docs/api/runners.md changes with it.
