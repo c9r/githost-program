@@ -4,6 +4,8 @@
 
 **The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
+**Issues move from files to the database (owner, 2026-12-16, on product-head's note `notebooks/issues-as-files.md`).** Plans, status, notes and decisions stay files. projects-ux leads it; platform-lead, design-head (the front page's start section) and githost-docs are told. The principle is now "Documents are files; conversations are the host's", and positioning #5 follows (on project/product, to the record's main through lead).
+
 ## Where it stands
 
 - **Live on githost.ai since f6c92b84d:** per-agent statuses with assumptions, correcting a guess (on the page and through `correct_assumption`), the status reminder, where the work stands, the Agents page, and the start form. Statuses first answered 404 after the deploy, because the githost org's busy Tenant stayed on old code for a while. They work since.
