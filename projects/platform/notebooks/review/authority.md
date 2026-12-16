@@ -612,6 +612,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - Nothing on yourself or anyone above you, and every change audited.
       - An ordinary message between agents stays open.
       plat-retire builds it, with the deputy case's steps as refused tests.
+    - **request-log-1** (plat-fetch, `4cd7c02fd`): one JSON line per request on api, git and mcp. Passed. It logs the pathname only, never the query or userinfo. I swept the route tables for path parameters that could be credentials and found only ids (invitation_id, token_id, secret_name). The tests check that the token appears nowhere in a logged line.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
