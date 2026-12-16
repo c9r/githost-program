@@ -189,4 +189,8 @@ Where things are: `pulls.head_oid`, `base_oid` and `merged_oid` are the roots (`
 text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_versions.prior`.
 
 **State:** the engine's job is at 084b5a9f2 on `proposal/port-backup-auth/reaches`, in review with rev-engine.
-Nothing of the removal in Repo is written yet.
+The removal is on
+`proposal/port-backup-auth/removal`, stacked on it. Written: `packs/holders.ts`, the roots in two lists (in the way;
+may be let go), tested to be exactly reclaim's roots. Next: the removal's own table and its first look (as
+check-ops.ts does a check, with `copyRoots` taking a list of roots), then confirming in rounds, then the
+check at the end, then comments, then the route, page and docs.
