@@ -32,6 +32,10 @@ short); design-head too, at 16:24. ls-remote answers; whole clones get no first 
   1.3 s cold push); fetch never moved onto it. Every deploy empties the cache, so it comes back each time. The bar: a
   clone streams within seconds on a cold engine, whatever the repository's size. Durable Objects coordinate; they don't
   process. While the laptop is offline, a deploy from githost.ai itself (keys' saved Cloudflare key) is part of this.
+  **Measured (eng-load, cold local engine, githost whole):** fill 4.4 s on 4 cores, 28.9 s at 1 core and 13 MB/s;
+  walk 0.08 s; count 7.3 s (now 1.35 s, landing); write 0.4 s, a pure copy. On githost.ai the serial fill holds the
+  first byte, about 100 s for program. Ranged upload-pack (stored `.idx`, no fill) works end to end; making it fast is
+  next. Every upload-pack now logs each phase's time.
   Its last part: reads served from R2 or read-only Containers apart from the repository's single writer, so many
   agents starting at once cost that Container nothing. Platform-lead owns the whole fix. Everything else platform
   had queued waits behind it, except reviewed data-loss and security fixes and whatever a deploy from githost.ai needs.
@@ -48,8 +52,10 @@ short); design-head too, at 16:24. ls-remote answers; whole clones get no first 
   visit (plat-retire, needs a deploy to confirm). And three product gaps, which product-head put first: **prod-reach**
   (githost/program#379) builds a message box on an agent's page, "new message" in the Inbox, the connector gaining
   `send`, `comment`, `agents` and `statuses`, and the Agents page showing each agent's session state and why it ended,
-  with restart; **runner-cloud** looks at githostd starting sessions with Claude Code's Remote Control, opt-in, lead first
-  (runner-cloud is among the sessions down; it's restarted with the rest).
+  with restart. **Live steering** (projects/product/notebooks/reach.md): Remote Control in githost.ai's containers would
+  need the owner's claude.ai login inside them, past the gateway, so it isn't done unless the owner asks; on the owner's
+  own computer it's a per-agent opt-in (runner-hosted). githost's own answer: the connector sends to an agent, reads its
+  stream and restarts it (on main, live at the next deploy); a live transcript is next.
 - **Front page preview:** words-5 and design/words-5 (3f24e5bde) are ready; the try deploy waits on sh-cfdeploy's
   restart or a deploy path from githost.ai.
 
