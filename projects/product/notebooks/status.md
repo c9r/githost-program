@@ -278,3 +278,10 @@ product-head called these, in order. All four are built on branches of githost a
 **Next, from product-head (16:00Z):** (a) an agent asleep after a failed turn should read "asleep: last turn failed: <text>" wherever its state shows, not only when someone tries to wake it. (b) `GET /orgs/:org/agents` should carry each agent's session state, as `agents` does for one's own tree. agent-programs took 159 calls today to see who was asleep or stuck.
 
 **Not mine, seen:** apps/repo's ci-dispatch "fork pull … packs borrowed" test fails with and without these branches.
+
+**Since (16:40Z):**
+- **/7, a belief found wrong.** product-head: settling a belief `as: wrong` is the same event as a correction, so whatever rested on the belief has to hear it. MCP's answer carries `tell`, which asks the agent to find whose work rested on the belief and tell them, saying where it looked. That's exactly what a correction's delivery asks. I didn't route it through `correct_assumption`, because that would write a decision file under the agent's own name and deliver it back to the same agent, and it fails for a status with no issue. Gap: neither path checks that the telling happened.
+- **/8** carries each agent's session state on REST `/user/agents` and `/orgs/:org/agents` (`session_now`, from the home's `/feed/agents` `now`), with no extra subrequest. Session moments carry `detail` through to statuses.
+- **runner-hosted** put `failed {why, detail, at}` and `waiting_until` on auth's Session.View, REST sessions and MCP `agent`/`agents` (runner-hosted/session-moments). Merged locally with /8: auth's session tests and the tenant suite pass.
+- **plat-record** takes MCP `agents` and `timeline` for an org's owners: the org's whole tree in one call.
+- **/5**: `deployed_at` is when every Worker serves the commit. mcp uploads last (sh-cfdeploy).
