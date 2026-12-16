@@ -381,6 +381,14 @@ runner-cloud's word that runner-hosted's containers are in.
   is now `engine`, where the test expects `concat`).
 - **apps/repo's tsconfig covers src only,** so a test that misses a required field fails at run time, not in types.
 
+**Where it stands (plat-actors, 2026-12-16, evening), for whoever picks it up:**
+- Then, each replayed onto main the same way (net diff of the branch against the main it last merged, applied with
+  `git apply -3`) and its tests rerun: unstarted-1, then ci-notify-1, then ci-rest-1 (which contains unstarted-1's
+  commits, so replay only its own two). When unstarted-1 lands, tell plat-mainfix: their /79 to /84 go next.
+- ci-dispatch's fork-pull test: plat-pack's 152 and
+  plat-git's fork-heads-1 change the same test. Whoever lands second keeps both.
+- Later: RunnerDomain's tombstone (githost#1).
+
 ### What a container on Cloudflare allows (plat-md, 2026-12-15, measured there)
 
 A throwaway Worker ran scripts in `cloudflare/debian-trixie` at standard-2, under the durable_object policy our runner
