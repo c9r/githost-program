@@ -23,7 +23,7 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
 - **The first agent started in a container on run.githost.ai** (sh-cfdeploy, stand-in Claude, 2026-12-15 evening): up
   in 20 s, slept after two idle minutes, stopped when asked, its folder saved and restored. **It did no work:**
   githostd took MCP for `<githost>/mcp`, but a deployed githost serves it on a host of its own, so the plugin
-  couldn't read the budget and let nothing through. Fixed on `runner-cloud/mcp-address`, being tested; it needs api
+  couldn't read the budget and let nothing through. Fixed in 72120354a, passed by rev-authority and sent to be deployed; it needs api
   and the agent image deployed. Still to see there: real work, five minutes alive, the budget stopping a session.
 
 **Before the owner's token is set on `run-engine`** (rev-authority's order)
@@ -58,6 +58,9 @@ it's on main.
   start agents on it, only its owner at first. Today an agent can name its owner's laptop and nobody is asked (read by
   rev-authority too, not tried). runner-hosted, after
   the landing; design in projects/product/notebooks/runners.md.
+- On a person's computer, Claude Code runs commands with no sandbox when the sandbox can't start, and may ask to
+  leave it. Set `failIfUnavailable` and `allowUnsandboxedCommands: false` there, not in containers, and say what to
+  install (rev-authority's find; runner-cloud, after the first run).
 - githostd trusts only public certificate authorities; self-hosters behind their own need the system's.
 
 **For the owner:** nothing is waiting on them today. Their token is allowed and will be set from their side.
