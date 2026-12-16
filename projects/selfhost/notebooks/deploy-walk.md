@@ -45,3 +45,52 @@ Findings so far:
 - package.json: `"selfhost": "node scripts/selfhost-system.ts"`, `"deploy:dry-run": "node
   scripts/selfhost-system.ts --plan --host git.example.com --prefix githost"`. So the doc's
   `--dry-run` flag and the script's `--plan` flag may not be the same thing (checked below).
+
+## 3. pnpm
+
+No pnpm on the machine. Neither deploy.md nor index.md says how to get it; README says "pnpm
+12.29.0". What worked: `corepack enable --install-directory ~/bin pnpm` (the default install dir,
+/usr/local/bin, isn't writable as a normal user; corepack also fails with ENOENT if the directory
+doesn't exist yet, so `mkdir -p ~/bin` first). corepack read `packageManager` and fetched 12.29.0
+from the npm registry in 5 s.
+
+## 4. `pnpm install --frozen-lockfile` (README's first command)
+
+50 s. 581 packages downloaded and linked (workerd 52 MB, mermaid 28 MB), disk 5.1 → 4.7 GB free.
+Then **fails** in the root `postinstall`, `cargo fetch --locked && node scripts/build.ts --prebuild`:
+`/bin/sh: 1: cargo: not found`, exit 1. node_modules is there, but the prebuild didn't run.
+
+Finding: a stranger without Rust learns they need it from a shell error. README says "stable Rust";
+the postinstall also needs it to be on PATH at install time, which nothing says.
+
+Side effect worth knowing: with the failed install, **every `pnpm <script>` re-runs the install
+first** (pnpm 12's `verifyDepsBeforeRun`), prints the same cargo failure and a WARN, and then runs
+the script anyway. So the later errors below come after a screen of an unrelated install failure.
+
+## 5. `pnpm selfhost --dry-run` (deploy.md line 13, verbatim)
+
+**Fails immediately:** `TypeError [ERR_PARSE_ARGS_UNKNOWN_OPTION]: Unknown option '--dry-run'`, a
+Node stack trace. scripts/selfhost-system.ts (what `pnpm selfhost` runs now) takes `--plan`, not
+`--dry-run`. The doc's one dry-run command doesn't exist.
+
+`pnpm selfhost` with no flags: `✗ --host <hostname> names the instance.` deploy.md never mentions
+`--host` or `--prefix`; the only place they appear is the script's header comment and the
+`deploy:dry-run` script in package.json.
+
+## 6. `pnpm deploy:dry-run` (deploy.md line 89)
+
+= `node scripts/selfhost-system.ts --plan --host git.example.com --prefix githost`. 3 s, then:
+
+```
+▸ Cloudflare account
+✗ cf zones list --name example.com failed:
+│ Auth profile "githost" not found. Run 'cf auth create githost' to authenticate it.
+→ To continue without logging in, rerun this command with `--temporary-account`. cf will use a
+  temporary account and print a claim URL.
+```
+
+**This is where a Cloudflare account is needed, and it is the first step of the dry run.** deploy.md
+line 13 says `--dry-run` "checks them all without an account"; it doesn't: `--plan`'s first step is
+reading the zone through cf's `githost` auth profile. The doc never says to run `cf auth create
+githost`, or that the profile must be named `githost`. `--temporary-account` would make a real
+(temporary) Cloudflare account, so per my instructions I stopped here and didn't use it.
