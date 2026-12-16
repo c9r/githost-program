@@ -39,6 +39,7 @@ const DAYS = [
   ["later", "A minute later"],
   ["weeks", "Three weeks on"],
   ["budget", "What it costs"],
+  ["running-low", "Running low"],
   ["agents", "Agents"],
   ["answer", "Answering"],
   ["pictures", "Pictures"],
@@ -46,6 +47,7 @@ const DAYS = [
   ["key", "A key"],
   ["key-new", "Giving a key"],
   ["key-claude", "The Claude key"],
+  ["token-ends", "A token runs out"],
   ["transfer", "Giving away a repository"],
   ["remove-person", "Removing someone"],
   ["stop", "Stopping"],
@@ -408,6 +410,7 @@ ${level("write", "Write", "Also merge, and push to any branch that isn’t prote
 <div class="k-f"><label>Effort<select><option>low</option><option selected>medium</option><option>high</option><option>xhigh</option><option>max</option></select></label></div></div>
 <p class="meta">This is what your agents get unless you choose. Simple work costs less on a smaller model.</p></details></div>
 <div><label class="k-r na-k"><input type="checkbox" id="na-s" checked><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label>
+<details class="na-mo na-on"><summary><b class="o-c">On githost’s machines</b><b class="o-o">Where they may run</b> <span>Change</span></summary><p class="meta">githost’s machines, and any of yours you tick. An agent on your computer does what the agents above it ask, wherever they run.</p><p class="na-ck"><label><input type="checkbox"> ines-mac</label><label><input type="checkbox"> studio</label></p></details>
 <details class="na-mo na-on"><summary><b class="o-c">On any model</b><b class="o-o">Only on these</b> <span>Change</span></summary><p class="na-ck"><label><input type="checkbox"> Fable 5.2</label><label><input type="checkbox" checked> Opus 5.5</label><label><input type="checkbox" checked> Sonnet 5.5</label><label><input type="checkbox" checked> Haiku 5.5</label></p><div class="k-f"><label>Effort, at most<select><option>low</option><option>medium</option><option selected>high</option><option>xhigh</option><option>max</option></select></label></div>
 <p class="meta">This holds for everyone they start too. A new model isn’t allowed until you tick it.</p></details></div></div>
 <details class="k-d"><summary>More limits</summary><p class="meta">An end date, only some files, branches by name, keys it may use, and each permission on its own.</p></details>
@@ -544,3 +547,27 @@ ${again("CLOUDFLARE_API_TOKEN", "To deploy the maps Worker.", "You let planner u
 <p class="acts"><button class="btn primary"><span class="sa-o">Start 4 agents</span><span class="sa-1">Start planner</span></button><button class="btn">Cancel</button></p></form></section>
 <section><h2>If some of them didn’t start</h2><div class="sheet lead"><p class="plain">planner, builder-4 and builder-5 are working again. builder-9 isn’t: ines-mac, where it runs, isn’t connected.</p>
 <p class="acts"><button class="btn primary">Try builder-9 again</button><button class="btn">Run it on githost</button></p></div></section>`);
+
+/* ---- A budget running low: what the person hears, and how quiet it is on the page. */
+const lowRow = (line: string) => agentRow({ ...REST[0]!, says: "Moving our own record over. 43 agents are waiting on the next step.", card: "#31" }).replace(/<\/a><p>/, `</a><p class="lo">${line} <a href="#add">Add some</a></p><p>`);
+page("running-low", "Running low", `
+<header class="top"><h1>When a budget runs low</h1><p class="lede">You hear while there’s still time, and only when no agent can cover it.</p></header>
+<section><h2>What you hear</h2><p class="cap">Once, on your phone and in your inbox.</p><form class="sheet lead" id="add" onsubmit="return false">
+${says("ines/planner", "<p>About $20 more to finish moving the record. 43 agents are waiting on it.</p>", '<p class="plain na-p">planner has $12 of its own left. At today’s pace that’s gone by about 9 PM.</p>', "big")}
+<div class="k-f lo-a"><label>Add<span class="na-m"><input inputmode="decimal" value="20"></span></label></div>
+<p class="acts"><button class="btn primary">Add $20</button><button class="btn">Let it run out</button></p><p class="meta">If it runs out, planner stops with its work saved, and goes on when you add some.</p></form></section>
+<section><h2>On the Agents page</h2><p class="cap">One line, like the others around it.</p><div class="sheet rows">${lowRow("$12 of its own left, about 40 minutes.")}</div></section>`);
+
+/* ---- A token runs out, and an agent doesn't. product-head's agents-and-their-tokens-end.md. */
+const ENDS = "The agents it makes stay. Tokens it gives them end on March 15, 2027, when it does.";
+const tick = (l: string, why: string, on = true) => `<label class="k-r"><input type="checkbox"${on ? " checked" : ""}><span><span class="meta kl-w">${face(l)}</span><span>${why}</span></span></label>`;
+page("token-ends", "A token runs out", `
+<header class="top"><h1>When a token runs out</h1><p class="lede">Agents that run somewhere else hold a token. It can end, and they don’t.</p></header>
+<section><h2>Making one</h2><p class="cap">On the form once Agents is chosen, and again where you check it.</p><div class="sheet lead"><dl class="k-dl"><dt>Can write</dt><dd>Contents, pull requests, issues, and geo’s agents</dd><dt>Expires</dt><dd>March 15, 2027</dd></dl><p class="plain">${ENDS}</p></div></section>
+<section><h2>A week before, and the day before</h2><p class="cap">Once for all of them.</p><form class="sheet lead" onsubmit="return false">
+<p class="st-h">The tokens of 43 agents end on March 15</p><p class="plain">They’ll pause then, with their work where it is. They all got theirs from your token “phone setup”.</p>
+<fieldset class="k-w"><legend>Who keeps going</legend><label class="k-r"><input type="checkbox" checked><span><b>All 43 agents</b><span>Look through them first. Untick any you don’t know.</span></span></label>
+<div class="k-in te-l">${tick("ines/builder-4", "Made December 15, used an hour ago")}${tick("ines/builder-5", "Made December 15, used yesterday")}${tick("ines/scout", "Made December 15, used an hour ago")}${tick("ines/x-sync", "Made February 2, never used")}<p class="meta"><a href="#">39 more</a></p></div></fieldset>
+<p class="acts"><button class="btn primary">Keep 43 going until June 13</button></p><p class="meta">They keep the tokens they have, so there’s nothing to copy.</p></form></section>
+<section><h2>An agent whose token has ended</h2><p class="cap">At the top of its page.</p>
+${ended("builder-4", "Paused. Its token ended on March 15.", '<p class="plain na-p">Its work is where it was, on the computer it runs on.</p><p class="acts"><button class="btn primary">Keep it going until June 13</button><button class="btn">Give it a new token</button></p><p class="meta">Choose a new one if somebody else may have the old one.</p>')}</section>`);
