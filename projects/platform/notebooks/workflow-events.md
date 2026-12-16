@@ -35,3 +35,28 @@ Each passed alone. They only showed when the two were read together.
 4. A note to rev-authority before any code for `pull_request_target`.
 
 Not checked: a real runner's run of a schedule, an archived repository, githost.ai.
+
+## Plan: `issues` and `issue_comment` for issues kept as files
+
+*plat-webhooks, 2026-12-16. Not built; plat-record owns the pass, so this waits for its word.*
+
+The record pass already works out, for each issue or comment file a diff touches, what changed: a new file, its
+text, closed or reopened (by its project's own key), who's assigned and unassigned, a comment added or taken
+back (record-ops.ts `tellsOf`). Webhooks and workflows want the same thing in GitHub's words.
+
+- **Carry it on `record.file_changed`, not as new `issues.*` events.** An `issues.*` event goes through
+  everything `recordEvent` feeds: notify would tell people twice (record.file_changed tells them already),
+  register.ts's hooks would react, and the feed would show it twice. So the event gets
+  `github: [{event, action}]` in its payload (`issues` opened, edited, closed, reopened, assigned,
+  unassigned, labeled, unlabeled; `issue_comment` created, edited, deleted), labels newly compared.
+- **Recorded when anyone would hear it:** someone to tell, as now, or a workflow on the default branch
+  listening for that event (ci_listeners), or an active hook subscribed to it. One lookup each, local SQL.
+- **Webhooks:** kind `file` delivered when its payload has `github`; the body is the file as an issue
+  (RecordNumbers' `issuesOf`, the shape the REST routes already answer for a file). That lookup names its
+  assignees, 0 to 2 subrequests, in the fan-out's queue message, not the pass.
+- **Workflows:** `defaultEventOf` reads the same list. One dispatch per action a workflow listens for.
+- **Bounds:** at most 5 actions per file (opened, closed and reopened first), so a fan-out stays within its
+  100 sends (20 hooks × 5). At most 100 files a pass make GitHub events when nobody is told; a bulk push past
+  that says so in the docs, not on each issue.
+- **What it isn't:** a file on a project branch isn't on the default branch. GitHub's `issues` runs the
+  default branch's workflows whatever the issue, so these do too.
