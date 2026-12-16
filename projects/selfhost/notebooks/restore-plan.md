@@ -366,3 +366,28 @@ The plan now (selfhost-lead):
 
 The way back above still holds. It reads the same bucket, and `pnpm backup download` does what
 tools/backup-from-r2.ts does.
+
+**Can the Container wipe the backups? Decided (sh-sysdog, with port-backup-auth to confirm).**
+selfhost-lead's point: the bucket's token in the Container is a standing credential that can delete
+every backup, and nothing else holds a copy.
+- **Now, before the first run: R2 bucket locks.** A lock rule stops objects under a prefix from being
+  deleted or overwritten for its retention period, and still lets new ones be created (Cloudflare,
+  "Bucket locks"). Two rules on `githost-backups`:
+  - `githost.ai/backups/`, 30 days;
+  - `githost.ai/packs/`, indefinite, since a pack is shared by every later backup and nothing
+    reference-aware deletes them yet.
+  That makes backups append-only against the Container's token. The token can't change lock rules,
+  which needs an account token with R2 configuration rights. It's one configuration change and no
+  code, so it doesn't delay the first run.
+- **What stays exposed:** `index.json`, which each run must rewrite. Someone in the Container could
+  blank or forge it, but not the backups it points at. Every backup's own `files.json` carries its
+  SHA and time, so the index can be rebuilt from a listing of `backups/`, and
+  `pnpm backup download <host> <dir> backups/<stamp>-<sha12>` restores a named backup without it.
+- **After the first run: uploads through the egress to an R2 binding,** so the Container holds no
+  credential at all, and the DO writes index.json from the run's report. It waits because a
+  Worker's request body is capped (100 MB on our plan; unverified whether that applies to a
+  Container's intercepted egress), and packs are larger, so it needs multipart through the binding.
+  That's real work, and the lock already removes the wipe risk it was for.
+- **Retention:** backups can be deleted after 30 days, by a lifecycle rule or the DO. Packs need a
+  reference-aware sweep (keep any pack a kept backup's files.json names), which comes later. Storage
+  is cents a month meanwhile.
