@@ -63,7 +63,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   - plat-mainfix/71 (57ed3eb03): only the pull's author is refused a verdict, as on GitHub. An
     agent acting for them may review, and the review is recorded as its own. The gate doesn't count
     it, and its hint says so. Nit, sent: the hint's count includes approvals by a run's own people
-    and calls them "agents acting for the author".
+    and calls them "agents acting for the author". Fixed, along with a second path (a review-request
+    decision answered by an author's agent). Both nits were taken: a decision's approval records
+    APPROVED like a direct one. Landed at 2b5cb75ab.
 
 ## What was read
 
