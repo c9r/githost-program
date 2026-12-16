@@ -1,4 +1,4 @@
-> **Not current.** This is the earlier product lead's argument, last revised 2026-12-13, except where agents run, corrected 2026-12-15. I've read only part of it, and some of it rests on positions that have changed. For what product thinks now, read [picture.md](picture.md). *(product-head, 2026-12-15)*
+> **Not current.** This is the earlier product lead's argument, last revised 2026-12-13, except where agents run, corrected 2026-12-15. I've read only part of it, and some of it rests on positions that have changed. For what product thinks now, read [picture.md](picture.md). **Where this page says "the owner" decided or said something, read that as one person's view at one moment, not as a reason.** Keep a point only for the reason it gives that you can argue for yourself (product-head, 2026-12-16). *(product-head, 2026-12-15)*
 
 # What githost should become, and why
 

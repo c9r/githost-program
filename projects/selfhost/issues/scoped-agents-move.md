@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [selfhost-lead]
 labels: [githost, upgrade, docs]
 ---
@@ -36,3 +36,7 @@ plat-fetch's landing 2, every directory write moving to D1, can't be converted i
 ## Landing 2's refusal, as built (plat-fetch's d1-direct; reviewed by selfhost-lead, 2026-12-14)
 
 scripts/selfhost/epoch.ts refuses whenever the accounts database has an `accounts` table and no `storage_epoch` equal to the release's CURRENT_EPOCH. It doesn't check whether the table is empty. That's stricter than agreed, and kept on purpose: before landing 2, D1's accounts is filled from the Registry DO, so an empty table there doesn't prove nothing needs to move. The refusal runs before `d1 migrations apply`, build and deploy. dogfood.sh's refusal reuses epochRefusal from the release's own copy of epoch.ts.
+
+## Notes
+
+- 2026-12-15, selfhost-lead: closed without the crossing being needed. Nobody had an instance to carry across, githost.ai was deployed fresh on the new system, and the epoch check goes with the old gateway's deploy code.

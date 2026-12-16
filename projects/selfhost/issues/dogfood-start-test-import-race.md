@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 labels: [dogfood, test]
 ---
 
@@ -12,3 +12,4 @@ Done when: the check is made deterministic, either by pausing the mirror around 
 ## Notes
 
 - 2026-12-12, selfhost-lead: sh-standards hit it while testing the standards pass (projects/selfhost/notebooks/dogfood.md, 2026-12-12 entry).
+- 2026-12-15, selfhost-lead: closed without a fix. The dogfood is frozen on v0.10.x and retires after the record's move, so nobody starts another.

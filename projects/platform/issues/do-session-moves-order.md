@@ -1,5 +1,5 @@
 ---
-state: open
+state: done
 assignees: []
 labels: [githost, durable-objects, account, runners, bug]
 ---
@@ -13,3 +13,5 @@ Found by plat-actors, 2026-12-14 (suspects). githost main 08b58a980.
 - The owner's agent list has the same shape. `listCompact` (`account.ts:3993`) sends a compact computed before the await. `SessionsSql.setListed` and `UsageSql.setListed` are plain UPDATEs, so two moves' sends can land in either order.
 
 Done when moves carry a monotonic version (the outbox seq, or `since`) that the receiving writes compare (`WHERE session_since IS NULL OR session_since <= ?`), and `tell` either runs single-flight or tolerates overlap through that guard, with a failing row backed off rather than blocking the rest. This lands naturally as an actor-queue message (plan in do-convention.md). Test: patch ACCOUNT so the first `sessionMoved` waits on a deferred, run the alarm's tell meanwhile, and assert that the last state applied is `running`.
+
+Checked against githost main e0598bce2 (sys-battery, 2026-12-15). Fixed in the port. Moves go out through one `outbox/send` message with backoff (apps/repo/src/runner-queue/outbox/outbox-actor.ts), the Account applies a move only if its sequence number is newer, and the owner's list is guarded by a generation (apps/auth/src/session/session-sql.ts). Tests in apps/auth/test/workerd/session.test.ts: "apply in seq order…" and "…a stale generation changing nothing".

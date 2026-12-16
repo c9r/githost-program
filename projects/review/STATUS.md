@@ -53,3 +53,7 @@ go to lead.
   a quiet frame with motion on. tools/frame-at.ts uses reduced motion unless `MOTION=1`. Measure
   motion-dependent layout with tools/overflow.ts, which lists elements past the viewport's right
   edge in Chrome and WebKit.
+- A brand-new instance with sign-in, no seed: `node tools/serve-fresh.ts <githost> <workdir> <minutes> [open|invite|domains]`
+  (tests/signin's mock provider plays GitHub). Walk it with
+  `GITHOST=<githost> node tools/walk-newcomer.ts <workdir> <out> <theme.width> <user>`, a fresh user per
+  walk (noor, kai, lena, omar, pia, raf). First walk: newcomer-2026-12-14/.

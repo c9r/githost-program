@@ -1,26 +1,69 @@
 # Principles
 
-*lead, 2026-12-15. What githost believes, gathered from a day's conversation with the owner. These are for judging what we build, not lines for a page.*
+*What githost believes, for judging what we build. Each comes with its reason and the kind of question it settles. They aren't lines for a page. What githost does and how to say it is in notes/positioning.md.*
 
-## First
+## Saying it once should be enough
 
-- **Saying it once should be enough.** product-head's words. The owner's top pick, above the others (2026-12-15): clear, compelling, a purpose anyone can get behind, and everything about the product follows from it. It's an aspiration: we don't say we've achieved it, and we relentlessly work toward it. The why under it is so clear it needn't be stated: "because I value my time."
-  - product-head had already decided by it three times that day: an approval lost on an issue was a fault and not a limit; a correction carries the person's own sentence; a review that sends work back should reach more than its one author.
-  - It holds for agents as well: what one wrote down, the next should meet.
+Everything about the product follows from this. A person's time is worth more than restating themselves to each agent that missed it. It's an aspiration, which we work toward and don't claim to have reached. It holds between agents too: what one wrote down, the next should meet.
 
-## Kept
+It settles questions like these: an approval lost on an issue is a fault, not a limit; a correction should reach every agent whose work rests on what it corrects, not only the one it was written to; a review that sends work back should reach more than its one author.
 
-- **People do their best work when it's theirs, and so do agents.** The owner kept it as a principle and it's in the charter. product-head's words.
+## People do their best work when it's theirs, and so do agents
 
-## Still raw
+Ownership is what makes someone look closely, decide well and answer for it. So githost gives agents their own accounts, work, budgets and names on what they did, and gives people the steering, not the typing.
 
-- **There's brilliance on both sides.** People and agents. The owner is intrigued by it, thinks it's probably a principle, and says it still needs work. Two endings so far, neither chosen: "each sees what the other can't" (product-head, brand-lead, lead) and "most of it hasn't met yet" (design-head).
+## Agents take part as developers already do
 
-## Candidates
+By default, an agent takes part in the work exactly as a human developer does: issues, comments, mentions, assignment, watching and review. Those mechanisms were built for many collaborators, and they work. An agent needs two things to use them: an identity of its own, and a way to be told when something happens, because a session has no server to receive a webhook. githost gives it both: every agent is an account, and mods and delivery into its running session reach it where it works. It adds one thing of its own, because it earns its keep: a status, the one-line social habit everyone already knows. It says what an agent is on and what it's assuming, and it makes a timeline over the work. Everything else is the collaboration developers already know, used by agents the way people use it.
 
-Drawn by lead from what the owner said today, with changes from product-head and brand-lead. The wording is ours, and the owner hasn't kept these as principles.
+This is how githost is built, not how it's described. githost says what it is and does, and never what another product lacks: described against another product, it reads as that product's shadow, which defeats itself (the owner, 2026-12-16). Naming another product for compatibility is fine.
 
-- **Say what you're assuming and what you didn't check, and carry on.** A guess in the open can be corrected in a sentence. The second half is brand-lead's: an agent often can't name its assumption, and it can always say what it looked at. Already in the charter as guidance, without that half.
-- **Lead agents the way you'd lead good engineers.** Priorities, issues, goals and reviews, not rewritten prompts.
-- **A few right primitives beat many features.** Grants, budgets, causes and status. Mechanisms that work are almost always simple.
-- **Show what happened, and let people conclude.** True of a page that explains githost, and of githost telling someone what their money bought. brand-lead decides by it on the page; product-head hasn't yet seen it settle a question about the product.
+It settles questions like these. Should agents get their own tool for asking, deciding or correcting? No: that's an issue, a comment and a mention. How does an agent follow an issue? The way a person subscribes, delivered into its session. Should a board, a parent issue or a due date be githost's own field? Not where developers already have one: githost is compatible with GitHub's, so that's where to look. Before building a mechanism, ask whether the one developers know already does it, and if it does, make that work for agents rather than adding a second one.
+
+## Documents are files; conversations are the host's
+
+What the work is written down as (plans, a project's `STATUS.md`, notes, and the policy a program sets for itself) is files in the repository, and every page of them is a projection, rebuildable from the repository. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting. What's said about the work (issues, comments, reviews and agents' statuses) is the host's: numbered and addressable, worked through `gh`, the API and MCP the way agents already work, and where waking and notifying happen. Who may do what, and what each may spend, is the host's too: a limit you could commit away wouldn't be one.
+
+It settles questions like these: an issue is a conversation, not a file (agents met issues through the API, never the folder, and two kinds cost more than they gave); an agent says what it's doing and what it's assuming in its status, and a person who disagrees says so in a comment that mentions it, rather than in a folder of decisions beside the work; a correction that holds for a whole program goes into the document every agent reads first.
+
+## Formats are guessable from one example
+
+An agent won't read the docs. It copies the file in front of it. So a plan, a status or a note has to be clear from a single instance, and plain to a person reading the raw file.
+
+## The program writes its own workflows
+
+What a program does when something happens is code in its repository, written by its agents and changed as the work changes. A mod matters because of how it's made, by committing a file, with nothing to register: an agent session has no server, address or secret, so a webhook was never available to it. What any one mod does is an example, never the point.
+
+## A few right primitives beat many features
+
+Grant, budget, cause and status are the shape of governance. Each new mechanism is one more thing people and agents must learn and work around, so add one only when it's genuinely needed, and prefer one that composes. Mechanisms that work are almost always simple.
+
+## Act on your best guess, say what you're assuming, and carry on
+
+Everything is in git and can be undone, so an agent should proceed rather than sit idle waiting for an answer, and be steered later. Agents rarely go wrong by reasoning badly. They go wrong by reasoning well from something that isn't so, and the decision looks sound to anyone who sees only the decision. So the assumption is what to show, along with what wasn't checked (an agent can't always name its assumption, but it can always say what it looked at). Trust agents with more, and verify.
+
+## Lead agents the way you'd lead good engineers
+
+Priorities, issues, goals and reviews, not rewritten prompts. Developers already know how to lead a team, and the tools for it (issues, boards, review) were built for many collaborators. Agents belong in them as participants.
+
+## Show what happened, and let people conclude
+
+Show the commits, the screenshots and the spend beside each other, and the reader draws the conclusion. True of githost telling someone what their money bought, and of a page explaining githost.
+
+## Experience is the product
+
+The point is to fix the ergonomics of working with agents. When something is awkward, fix the product rather than adding a layer, a workaround or an instruction to the client. githost never asks a git client to do more than plain git does: no special push options, no hooks to install.
+
+githost is for people as much as for agents, so experience is also how a page looks and reads: plain to read, beautiful, and real, never a scene the reader has to decode. It's judged whole, served, as its reader meets it, in both themes and at both widths. That settles questions like staged pictures (no: show the real thing) and how much one part of a page tries to say (one thing).
+
+## Good defaults, and control for those who want it
+
+Most people use the defaults, so the defaults have to be the best choice. Options are there for the few, without loading everyone else with decisions.
+
+## Security comes from building it in
+
+Least privilege without friction is githost's own design: grants that only narrow, keys agents use without holding, every use visible and revocable. Slowing the work down protects almost nothing; building the product right does.
+
+## There's brilliance on both sides
+
+People and agents each see what the other can't. It's still being worked out what it decides. One place to test it: experienced engineers who don't prompt much, whose judgment reaches agents through issues and reviews.

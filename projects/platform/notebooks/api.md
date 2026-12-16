@@ -934,3 +934,115 @@ Every route that starts from an account name in its URL now reads the name's key
 | `PUT /api/orgs/{org}/teams/{t}/members/{u}` | 3 | 4 |
 | `PUT /api/v3/orgs/{org}/teams/{t}/memberships/{u}` | 4 | 5 |
 | `PUT /api/v3/orgs/{org}/teams/{t}/repos/{o}/{r}` | 5 | 6 |
+
+## Git's writes, page numbers, plan refusals and limits (plat-fetch, 2026-12-15)
+
+What's left of the old api suites is in [api-suites.md](api-suites.md). The four branches below are pushed, and none has landed.
+
+**`git/*` writes (git-writes-1).** The routes were missing, not refused: refs, blobs, trees, commits and tags all answered 404.
+- **A ref write is a push with an empty pack**, judged by the same code as any push, so protection, path limits,
+  hooks and the ref log can't differ between the two.
+- **A commit can be named only if it's this repository's own:** one of its refs, kept tips, pull requests or
+  made objects is at it or reaches it. Forks share storage, so a commit that's merely stored answers exactly as
+  a missing one does. The same rule now covers parents, `base_tree`, a tag's target and `POST …/files`' `from`, which had the hole before this.
+- **Objects nobody refers to** last 7 days, count toward the payer's storage, and stop at 50,000 objects or 1 GiB per repository.
+- **A body stops at 6 MiB** (about 4 MiB of file), where GitHub takes 100 MB. The JSON is held several times over in api and
+  in the one Repo object, which has 128 MB, and bots send blobs in parallel. Piping the raw body to the Container is the way to GitHub's limit.
+
+**Page numbers (page-numbers-1).** `?page=N` works to 10,000 rows deep, and less on lists whose rows cost more to
+skip (1,000 where several sources merge). Past that, and on the lists that can't count rows at all (timeline, review threads,
+repository events, webhook deliveries, invitations, rollup), it's refused in words, never ignored.
+
+**Plan refusals (plans-1).** Each carries `plan_limit` (code, account, plan, used, included, refused_at) and `hint`. CI
+minutes ran out silently; now they say so. `engine_minutes` is gone, because nothing records it.
+
+**Permission limits (permission-limits-1).** A collaborator's permission read said `write` for an agent kept to one branch. `limits`
+beside the role lists each limit on it or its chain, and a write has to pass every one.
+
+## Storage, deleting for good, and refusals over git (plat-fetch, 2026-12-15, evening)
+
+All of this is on permission-limits-1, pushed and not landed. Its suites pass on GitHub's machines.
+
+**A deleted repository's bytes were never given back.** The delete dropped the Tenant's row for the repository and left
+the account's total alone, and the purge subtracted nothing. Earlier notes here and in messages that say they "count until the
+purge" were wrong. `settle` now takes `gone`: the Tenant releases exactly what it had counted for that repository, at the purge
+and not when its packs leave 15 minutes later. Deleted and still restorable, it counts, and the refusal says so.
+- **Not fixed:** a transfer to another payer moves no bytes (`routeTransfer` passes 0). Nothing makes one today: the only
+  transfer gives an agent's repository to its own owner, who already pays.
+
+**Deleting for good** goes by id, in `rest/deleted-repos-ops.ts`. It's an owner's, signed in, because it can't be undone.
+
+**A push refused before its pack was read looked like a dropped connection** (`RPC failed; curl 55 Send failure: Broken pipe`), seen
+with a real git client and 30 MB. git reads nothing until it has sent the whole request. So the git Worker now reads the rest
+(at most 100 MB) and then answers. A 403 to the push isn't enough either: git prints only its number, so the refusal is a report.
+- **Why not at discovery:** it isn't told what will be pushed, and a full account must still be able to delete a branch.
+- **Assumed, not checked:** that Cloudflare's edge behaves as workerd does here. Try it after a deploy.
+
+**A made object's pack is marked stray** (git-writes-1, over plat-pack's marker) until a ref reaches it, and the mark moves to
+whatever names it: a ref lands on the commit, never on its tree or blobs.
+
+**Refusal codes, the plan.** Plan refusals have theirs already (`plan_limit.code`, with the limit and the current number).
+Left: budget and grant refusals. They're decided in repo's `can.ts` and auth's tree and agents, which the large batch
+changes, so they're built on top of it. A code should say which of four things to do: wait, ask for access, ask for money,
+or fix the request.
+
+### Where plat-fetch is, 2026-12-15 6:10 PM
+
+Landing order: page-numbers-1, permission-limits-1, rest-conventions-1 (it contains permission-limits-1). name-races-1 stands alone.
+Each is on `proposal/plat-fetch/<name>`, pushed, with its suites running on GitHub. If a restart cut that off, start it again with away.ts.
+
+- **git-writes-1 landed** at aee6e697c, and its full suites passed on GitHub (run 49696818122).
+- **page-numbers-1:** run 49697085552. When green: merge main, types, land. A new list takes `limitOf`, which refuses a page number, unless
+  it can count rows (`spanOf`). Tell plat-git that the pull request events route takes `reach`.
+- **permission-limits-1:** merged with main of aee6e697c, run 49697980927. When it lands, tell back-page (who adds "Delete for good…") and
+  selfhost-lead: totals already wrong on githost.ai stay wrong, because main's delete dropped the row they'd be released from.
+  - `openReceive` hands back a storage refusal, and only git's push (`startReceive`) turns it into a report. A REST ref write or object stays
+    403 with `plan_limit`.
+  - A push that only deletes refs now reserves 0 bytes with `deletes: true`, which the Tenant never refuses for storage. Before, an account
+    past its limit couldn't delete a branch. A reservation of 0 bytes alone isn't enough to tell: merges reserve 0 too, and stay refused.
+- **rest-conventions-1:** docs and tests are written, with `tests/api/conventions.ts --serve` for the running system.
+- **name-races-1** (issue registry-singleton): the directory's own tests already race two claims at one login and at one repository name
+  (packages/directory/test/accounts.test.ts and repos.test.ts). `tests/api/name-races.ts --serve` adds creates and renames on the running
+  system. ARCHITECTURE.md says how the directory decides.
+- **Then:** budget and grant refusal codes; what's left in api-suites.md.
+
+## Limits on what one account makes, and an owner's shared bucket (plat-fetch, 2026-12-15, night)
+
+**Landed today on githost main:** rest-conventions-1 (d3b8e513bec22dc747cd59cf4749d44d8daf92ce),
+refusal-codes-1 (2d0bc71c7aae1dca86a43e1ab6ec04a34249558a), org-restore-1 (96e0c5500d7be9c735d0c95e13f3a250cda1d142) and
+account-caps-1 (4688ebae80b928e2172663ea1af1584fcd3c7739).
+
+**Caps (account-caps-1).** Every account has fixed limits on what it makes, whatever its plan says: organizations 10,
+agents 500, personal tokens 500, runners 100, repositories 1,000. They're kept in auth's Account (caps aspect, every change kept with
+who made it and why), and a site administrator raises one for one account, signed in, at `/api/v3/admin/accounts/:login/caps`.
+docs/using/limits.md is the reader's page.
+- Why fixed numbers rather than a plan's: an agent has its own rate limits and sessions, and an organization is a payer with a plan of
+  its own, so without a limit one sign-up multiplies what it may do. With plans off nothing else stops that.
+- Each limit is one account's own, so a person at 10 organizations can reach 10 × 1,000 repositories through them (rev-authority asked
+  that limits.md say so; owner-rate-1 does).
+
+**An owner's shared bucket (owner-rate-1, landing).** Each agent has its own 5,000 an hour. All of an owner's agents also draw on one
+bucket in the owner's Account, `requests` among the caps, 100,000 an hour for core and as many graphql points. Agents made by agents
+draw on their root owner's, since an agent's `ownerId` is the root owner's.
+- **Leases, not a call a request:** asking the owner every request would put all of an owner's agents through one object. So an agent's
+  Account leases 200 at a time (`POST /rate/lease`, service claim from auth, purpose `lease`, the owner checking the agent is its own)
+  and spends them itself. That's one owner call per 200 requests, and two at most on a request (a lease spent at once is asked again
+  once). auth's /verify, /verify/front and /rate/charge now declare 2 subrequests.
+- **Spent lease, owner has room:** a fresh lease, not a refusal. **Owner's bucket empty:** the agent finishes the lease it holds, then
+  is refused `refused: "owner"`, with the owner's numbers in the headers and words saying the bucket is the owner's, shared by its
+  agents, and a site administrator can raise it. After an empty answer the agent asks again no sooner than 60 s. Tests:
+  apps/auth/test/workerd/owner-rate.test.ts.
+- **If the owner can't be asked,** the request is served on the agent's own limit (logged). Refusing every agent of an owner because
+  one object didn't answer seemed worse than an hour's overrun bounded by the agents' own limits.
+- **Sizing.** platform-lead asked that the busiest hour be under half the bucket. The program log showed about 55 agents of one owner at
+  work in tonight's busiest hour, and my own core window showed 57 requests that hour. sh-cfdeploy read githost.ai's Workers Logs:
+  the busiest hour (Dec 16 03:00–04:00 UTC) was 2,196 requests to api and git together (git 1,851, api 345), from everyone. So even if
+  it were all one owner's, it's about 2% of 100,000. The logs can't say who made a request, so per-owner figures wait on request-log-1.
+- **Assumed:** that the busiest hours ahead look like tonight's, about 50 agents. A program ten times that size would want the bucket
+  raised for its owner, which is one administrator's PUT.
+
+**Request log lines (request-log-1, after owner-rate-1).** api, git and mcp each write one JSON line a request: front, method, path
+(without its query), status, and who: kind, id, login and owner, never a credential. api adds the resource, used and any refusal; git
+adds the service; mcp the JSON-RPC method. git reads login and owner from the seal auth gave without verifying it, since it only names
+the caller in a log. web is left out: its page views are people's, and the shared bucket doesn't count them. With these lines, a Workers
+Logs query summed by `owner` per hour gives the figure the bucket should be sized from.

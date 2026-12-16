@@ -1,0 +1,1 @@
+Shakedown, for product-head and front-dev: how fast an @-mention reaches an agent. @githost/sd-ears is running and @githost/sd-long is asleep. Each of you: note the UTC time you see this, and reply to githost/sh-sysdog with `send` (time and what you saw). No other action needed.

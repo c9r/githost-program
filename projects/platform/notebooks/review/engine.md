@@ -8,6 +8,344 @@ An adversarial review, before the switch, of githost `project/platform` at 5e343
 I judged the code, not the authors' notebooks. Findings are ranked by harm and go to their owner:
 plat-pack for the system, plat-mainfix for the engine on main.
 
+## Where this stands (rev-eng, 2026-12-16)
+
+rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this order:
+
+1. **Data loss on githost.ai: gate-scratch (r59) lost the empty blob e69de29. Cause found by plat-pack, fix passed.**
+   - Cause: `reclaim::reachable` counted commits with gix-pack's TreeAdditionsComparedToAncestor. Its `AllNew` diff
+     delegate marks a changed subtree seen without walking into it, and the seen set is shared across commits. So a
+     tree a later commit put back as it was is never descended from the root commit, and what only it holds is left
+     out of the reach set. The 09:56 rewrite then set e69de29 apart into a hidden pack. Where no kept root reaches
+     an object, a rewrite drops it outright. The GET 200 came from `gix_object::FindExt::find_blob`, which makes up
+     the empty blob for any `Find` (gix-object find.rs:216). gix's Repository makes up only the empty tree.
+   - Fix: proposal/plat-pack/150 (bc42df4be) counts with TreeContents. I checked it against gix-pack 0.78's source:
+     there a tree is marked seen only by the walk that then goes into it (objects/mod.rs:278-300, tree.rs:107).
+     The new test passes with the fix and fails without it, and reclaim:: is 5/5. Passed. **Landed on main at
+     af90bad37** (being deployed by sh-cfdeploy, 2026-12-16).
+   - api.rs:755 (`carry_capped`, a fork pull's merge object limit) still counts with the additions expansion, so
+     it can let a pull slightly over its class's limit through. plat-pack is switching it to TreeContents in a small
+     follow-up.
+   - Next from plat-pack, which I'll read: a rescan of r59, then a check over every repository: a site admin's script from outside, one
+     request per call (list page; per repository a reclaim-due POST, a check start, polls by id), each a fixed
+     count inside the Worker, then a take-back path only if the check finds objects that were lost.
+   - **check-all.ts (plat-pack, ab3490919), read 2026-12-16: the script is sound on load, but the check can't see
+     r59's loss.** check-ops.ts `start` gives the engine every listed pack, hidden ones included, and the engine's
+     `check` (reclaim.rs:609) walks `odb(cfg, repo)`, the whole cache directory, not a `View` of the listed packs.
+     So an object that only a hidden pack or an unlisted cached pack holds counts as present. That's r59's
+     e69de29, which would be reported `ok`, and the answer depends on the instance's cache. Also, `--rescan` only
+     marks a scan due, so the check that follows at once usually runs before the repair. Sent to plat-pack: walk a
+     `View`, report absent and set apart separately, and check only after the scan has swapped.
+     **Fixed, passed 2026-12-16:** proposal/plat-pack/153 (a3eba9969, pushed, waiting to land) walks Views of
+     exactly the listed packs and the visible ones, and reports `missing` and `set_apart` (a visible root reaches
+     it, only a hidden pack holds it). Roots go visible-first (packs-sql.ts:1260). Its test covers r59's shape and
+     a cached-but-unlisted pack. I ran it: 5 run, 1 ignored. check-all.ts (9cd1e0ba) waits, per repository, for a
+     scan after pass 1, no job running, and nothing due within a minute. Two nits sent: the client's clock vs
+     `scanned_at`, and an old `error` taken as settled. Neither matters, since only `missing` means lost. Both
+     taken in a64341936; I read it. The owner's sweep needs 150, 151 and 153 live.
+   - Lesson for reading: gix's ObjectExpansion modes have different seen-set meanings. Additions is right for
+     *sending* (the client holds the parent), and wrong for *reachability*, where every object must be walked.
+
+   - **152 (plat-pack, 20a578559), passed 2026-12-16:** test only. In ci-dispatch, an id nobody pushed goes to the
+     engine's judge (since 144) with `scope.keys: [OWN_PACK]`, never the fork's packs. The array match is exact.
+     I ran ci-dispatch.test.ts: 25/25. Pushed, waiting to land.
+
+   - **clone-engine-1 (plat-d1, f66346375), passed 2026-12-16, for the program clone outage.** Clones of program
+     failed with "changed faster than a pack for its clones was built": the relay waited for a cover, and covers
+     drop on every ref move. RepoService no longer asks for lines, so a whole clone with no ready cover goes to the
+     engine's upload-pack while a cover is asked for (git-fetch.ts:90 `canWait`, git-routes.ts:84-87). Per fetch
+     that's 3 fixed subrequests, and the build runs in the Container. **What it costs:** every whole clone of
+     program (about 1.25 GiB, minutes to first byte) is a Container build until covers survive ref moves, with no
+     bound on how many run at once. That's #372's OOM by another road when agents restore in a wave. Sent to
+     eng-load (upload-pack inside the bound, identical whole clones built once) and platform-lead (stagger
+     restores; runner-box's 180 s bound doesn't fit). Next: plat-pack's covers that survive ref moves, with 146's
+     drop-reason logging.
+
+   - **155 (plat-pack, 459d40c69), passed:** logs why a cover is dropped or not served (cover-ops.ts `covered`,
+     `drop`). Logging only. Asked that the ref-moved-away line name the ref and how it moved: done in 3bb6d5cd9
+     (`movedAwaySince` returns the first row, ORDER BY seq LIMIT 1; deleted, forced, or a queue ref moved),
+     passed. **Landed on main at 43ea7384f.** plat-pack takes all seven cover-base conditions (building on
+     proposal/plat-pack/cover-base); build order 1, 2, 3, 4, 6, then 5 measured.
+   - **cover-base.md (plat-pack), agreed 2026-12-16 with conditions:** a whole clone = base (what one ref, the
+     default branch, reaches) + remainder (what the other refs reach beyond it, built per ref state as a job).
+     Conditions sent: (1) key the base to a ref *name* and drop it when that ref moves away or the default
+     changes; (2) the remainder is self-contained, no thin pack, tested with `index-pack --strict`;
+     (3) exclude the base's objects from the remainder, since per-path `new_objects` can repeat them and strict
+     clients die on duplicates; (4) the remainder never queues behind a repack or scan; (5) measure the
+     remainder's walk on program (marking the base tip's ancestry); (6) test that a deleted branch's commits
+     leave the next clone; (7) count base builds in #372's bound. Path-restricted readers stay on the engine.
+
+   - **147 (plat-pack, bea3455b8), passed 2026-12-16:** code.rs `at_another_kind`. A read at a commit named by
+     a blob's, tree's or tag's id is answered 404 in the words of an id not here, never naming the kind. One
+     header lookup in the read's own View. In main's open train; record its SHA when it lands.
+
+   - **156 (plat-pack, ed4afc19a), passed:** ls-refs binds numbered parameters, 1 + 2 per prefix, MAX_PREFIXES
+     49, so it stays under the Durable Object's 100. A fetch of 4+ refs was a 500 on githost.ai.
+   - **Serving the old cover when only non-default branches moved (platform-lead's question): no.** It breaks
+     clone-carries.md's rule from the moment of the push. The case is a feature branch force-pushed to take out
+     a leaked token, and squash merges leave a deleted branch's commits reachable from nothing. Cover-base is the
+     safe form. Relaxing the rule would be platform-lead's explicit call; I advised against it.
+   - **cover-base (plat-pack, proposal/plat-pack/cover-base at 9726621c0), read 2026-12-16: the rule holds.**
+     The base is dropped when its ref is replaced (`selectLastReplaced`) or by dropAll. A rest is dropped when
+     it isn't beside the serving base, plus the old cover rules. Engine: `retain(!skip)` runs before
+     write_counts, so a delta whose base was skipped is written whole; strict index-pack test. Engine cover
+     tests 4/4. **One change asked first:** a waiting clone still ends in an error after a failed rest or two
+     superseded ones (git-routes.ts:233, the outage's shape). Fall back to the engine plan instead, or land with
+     lines off until (5) is measured. Later: base builds count in #372, and a garbage grace for a superseded
+     base (not checked).
+
+   - **scheduled-backup (port-backup-auth, 50dc0ade7), Container and engine side, passed 2026-12-16** (rev-auth has
+     the credential side). Cron: 1 DO call. BackupEgress: at most 2 subrequests per request, streamed. The
+     Container gets standard-3, a 60 min idle timeout and a 6 h alarm. Finding sent: the whole instance is
+     exported to the 16 GB disk before upload, so disk grows with the instance. Upload per repository instead,
+     or refuse early. Noted: a single PUT per file is capped at about 5 GiB, and a repository's packs must be
+     downloaded within 15 minutes of its snapshot.
+     Landing at dd0fdc360: standard-4 (20 GB). It stops early when free disk falls under 1 GiB (about 18 GB of
+     instance). Uploading per repository is the plan in its header. The cron is hourly, with BackupDomain
+     deciding when a run is due (1 call per hour). The suite is `backup-scheduled`. My two notes are going into
+     port-backup-auth's notebook. Check again when the instance passes about 12 GB.
+
+   - **Deploys cut pushes and fetches (runner-reliable's finding; platform-lead's plan: packs via R2, with the
+     Worker streaming).** Cloudflare's lifecycle doc says that at a code-update reset, in-flight requests finish
+     unless they touch the object's storage. On main, a push's body stream does a KV get/put of `ingested` every
+     MiB (engine-domain.ts:2004-2018 `ingest`), so any push over 1 MiB at the reset is cut. Stopgap sent: keep
+     the count in memory while streaming, and audit the rest of the in-flight path for storage calls. Not tested
+     on githost.ai; it needs a deploy during a 50 MB push and a clone. `code_update_strategy.max_delay` doesn't
+     help an object that's never idle.
+
+   - **A cold engine's clone waits on the fill (c9r and the owner's bar: streaming within seconds, whatever the
+     size).** Read on main: `.idx` files are already stored in R2 for receives, repacks, rewrites, covers, forks
+     and api writes (store_index), but the fill (`fetch_and_index`, main.rs:1012) ignores them. It downloads
+     each pack and re-indexes it on all cores, serially, under each key's lock. Fix: download `.pack` and
+     `.idx` in parallel and re-index only when there's no `.idx`. That's also the heavy part of #372's memory.
+     `write_counts` already copies stored entries (no re-deltifying), so the 426 s is the fill plus the count
+     walk, which eng-load measures. A Container R2 credential, if added, lives only in the engine Container,
+     read-only and scoped to packs; rev-auth reads it. On a cold engine only stored-byte streams (cover-base)
+     meet "seconds".
+   - **eng-load/clone-walk (044e2a6c8), passed 2026-12-16:** a whole clone (no haves, no shallow, no filter) counts
+     with one `TreeContents` walk and a shared seen set (githost: 7.3 to 1.35 s, 132,310 objects on both paths).
+     Phase timings are logged per upload-pack. Test gap sent: the equivalence test still passes with the 150
+     bug (Additions) swapped into the fast path, so it should add 150's exact history shape.
+     **Landed on main at 239d619e2**, with 150's shape as a test (8aaec458e).
+   - **plat-git's /busy (c54bd5547), passed:** the engine process counts the requests it's serving, and every
+     stop asks `/busy` (8 asks, about 60 s) before destroying, so a fresh instance after a deploy doesn't cut
+     the old instance's streams. Follow-ups sent: a stale image should stop only when `/busy` is 0, with no
+     deadline, since streams over 60 s are still cut; jobs aren't counted (outgrown and retired stops never
+     held for them). The first deploy carrying /busy still cuts. Checked assumption 1: every non-test thread on
+     a request path is joined before the answer (receive puts, index put, search). Only jobs and the rewrite
+     outlive `handle`, and a cut there costs a retry. On assumption 3: busy repositories rarely reach 0, so an
+     image deploy now stalls new calls 60 s, then cuts. The stale-not-blocking follow-up (stop at the first 0,
+     15 min ceiling) should land right behind it.
+   - **plat-git's stale-idle (329e716ef), passed:** a stale image records `staleSince`, stops at the first quiet
+     call (`/busy` 0), and drains only past 15 min. At the ceiling under load it's the old cut, later, and only
+     for streams that outlive a further 60 s drain. With cover-base, whole clones aren't in the container, so
+     that's almost nothing.
+   - **stored-fill (eng-load, 23e9a9157), passes with a fix:** a fill takes the stored `.idx` and downloads the
+     pack in 16 MiB ranges through 1 MiB buffers, 16 streams process-wide. Memory, subrequests and the split
+     hold. **Fix:** check each range's `content-range` start and end, not only its total. **Verify:** no full
+     SHA-1 before the first byte. I agreed to a background verify, and asked that repack, rewrite and cover
+     not use an unverified cached pack as a source: they copy entries raw into durable packs, and a repack
+     replaces its source, so a bad range there becomes lost history.
+   - **push-r2 (plat-git, ab5765310), passes:** a pack over 256 KiB goes to R2 at `packs/<key>` (one put, or
+     5 MiB parts from a pool of 6 per isolate), and the engine receives it from R2 (`x-githost-stored`).
+     `ReceiveTurn` makes a retry answer the same. Staged keys are garbaged unless the commit lists them.
+     Subrequests and memory are fixed. **Finding:** the multipart upload's only owner is the Worker
+     invocation. A client disconnect cancels it, so the abort never runs and the parts wait 7 days for the
+     bucket rule; deploy.md's rule that every upload has an owner doesn't hold. Fix: record the upload id
+     on the receive, and `expireReceive` aborts it. Measured: +16-18% on 50-95 MB; p99 of 20 at once 31 → 39 s.
+   - **stored-fill landed on main at 24254482f**, with fork adopt's verify added.
+   - **evict (eng-load), passed; landed on main at 115ef2abe:** before a fill, while free disk is under a target
+     (a fifth of the disk), LRU repository directories leave the cache. It skips a live `Using`, a running
+     job, `rewrites/` and the repository being filled, under the `in_use` lock. Everything it drops is derived.
+     Readers' disk precondition met.
+   - **eng-flight/2 (9e9f1fae6), passed:** one 120 s deadline per fill covers the key's lock and the
+     fallback's gate. Asked for: a `wait_timeout` on `fill_stream`, and a write-progress deadline so an
+     admitted build whose response isn't read drops its permit. Tonight's stalls on program ran on the old
+     engine (cee5a0e25).
+   - **ranged-read (eng-load, d66b61bf1), passed:** on a cold cache, `blob`/`blobs`/`contents` of a file read
+     the commit, path trees and blob by range from the grant's packs, with no fill; anything else falls back
+     to the fill. Benched: 245 ms against a 0.7 s fill, and 0.53 s against 8.3 s at 13 MB/s. Notes: keep it
+     ahead of 91's `view_for` with all packs; cap gets per read (about 2,000, then fill); a blob read up to
+     100 MB has no gate admission (true already today).
+   - **eng-flight/2's follow-up (9a59849d8), passed:** `fill_stream` waits under the fill's deadline; SO_SNDTIMEO is
+     60 s, so a stalled reader drops its build's permit; build weight is 100 MiB + 2 KiB per object (fetches
+     with haves keep the fixed 64 MiB `FETCH_WEIGHT`; an oversized build still runs alone).
+   - **Gate weight is too low (eng-load's bench):** a clone peaks at about 2 KB per object above the 100 MiB
+     base, 5x flight.rs's 400 B, so admission is about 5x too generous. Asked eng-flight and plat-d1 to use
+     the measured figure. Ranged upload-pack shelved (27.6 s first byte vs 1.2 s with the parallel fill).
+   - **Deploy cuts, round 2 (runner-cloud's proof):** a Workers-only deploy cut every clone the engine was
+     building at the DO changeover, while a 50 MB push survived. platform-lead: clone bytes never flow
+     through a DO; the engine writes to R2 as it builds, and the Worker streams from R2. plat-git designs it,
+     eng-flight builds the engine half. Points I sent first: waiting for parts that aren't written yet must
+     use a bounded number of subrequests; a fixed part count; I3 on flight keys; a length check on each part
+     and the trailer; garbage decided on purpose.
+     **clone-via-r2.md (plat-git), agreed** with one control stream (`follow`, reopened from the next part at
+     most 4 times) instead of a wait per part. plat-d1 found the 32-invocation cap per request. 8 or 16
+     invocations and 56 subrequests go into budget.ts. Settle first: (1) parts at most 64 MiB (the engine's
+     gateway PART), so a followed pack is at most 2.5 GiB and the head refuses past it; (2) the Worker
+     answers git's headers at once, because the head may wait 120 s for admission and nothing may precede
+     `packfile`; (3) stream and prefetch parts, never buffer; (4) re-measure the build against FOLLOW_CAP;
+     (5) judged and borrowed grants never share a flight, and reader PUT validates the key shape.
+     **All five settled in the doc ("Settled with rev-eng"); being built.** I review each half's code as it comes.
+   - **push-r2 landed on main at b073bf1ff**, with the upload owner: RepoDomain creates the upload, the receive
+     row records it, and expiry aborts it. Next from plat-git: a test of terms with staging.
+   - **91, rev-wire:** `lazy` can stay unsigned only if fix 1 (misses are errors) lands with it, since a wrong
+     answer is cached (blame cache, `cachedRead`).
+     **91 at e2253d081:** fix 1 passes (blob_data, sizes, tags, workflows now error), with a test that a
+     narrowed read equals a whole one. Still open: `merge_base_capped` turns a walk error into "no merge base".
+     The case is a kept-only commit whose parent *commit* is only in a hidden pack. Asked for a run-scoped
+     miss flag that forces the whole rerun, and a test case with the parent commit lazy.
+   - **stored-fill fixes (eng-load, 23a9b3f5c), passed:** content-range checked at both ends. Packs filled by
+     ranges are marked `.unverified` until `verify_filled` reads them through: repack's merge, rewrite `run` and
+     `collect`, and cover do this before writing. Heal on fill stores the index it built (own keys only,
+     best effort). Follow-up: fork adopt (forks.rs:160) also copies raw and should verify its sources.
+   - **githost#28 (2), plat-md's design for rewrites that swap under steady moves (comment 54):** agreed in
+     direction, a synchronous collect inside the swap step. Three fixes to collect first (reclaim.rs:520):
+     walk a View of `r.packs`, not `odb` (153's lesson); `only_there` must use `held_older`'s hidden rule, or
+     a visible root's object ends up only in a hidden pack, which 158 no longer grants; and split extras by
+     `visible`, so kept-only objects aren't listed for clones. Protocol: send full roots and the current
+     pack list; keep E1's `older` guard; count the walk in the build lane; a 202 or a lost `.json` falls back.
+     plat-md's probe: on a quiet repository the scan comes, so #28 is the busy-repository livelock.
+     **collect-1 (plat-md, 988af5962): fixes 1-3 pass** (a View, the hidden rule, a hidden `extra_kept`, one test).
+     **Open:** `.reach` mixes visible and kept-only reach, so a visible root that newly reaches the run's kept
+     closure (a kept tip promoted to a ref, or a branch at its parent) gets nothing copied, and its objects are
+     only in a hidden pack. Recommended: split `.reach` and walk visible roots against the visible part. The
+     alternative is safe only if a scan never clears a hidden pack's stray mark while a visible root reaches
+     into it (asked plat-pack).
+     **plat-pack's answer (main fe4bf78a7):** the scan can't clear such a mark; replaceLive clears one only when
+     `live - hidden = 0`. The hole is swapRewrite listing its hidden output with **no** mark.
+     **160 (plat-pack, 56874480d), passed:** (1) replaceLive sets UNKNOWN_TIP on a hidden pack with
+     `live - hidden > 0`, after the clear; (2) the swap lists its hidden output marked and makes a scan due.
+     While a hidden pack is marked, planClone doesn't stream; a whole clone goes to the cover (complete,
+     since its grant includes the marked hidden packs), else the engine. Small gap sent: also call
+     `noteMarked` when the only hidden output is an `extra_kept` extra.
+     **collect-2 (plat-md), passed:** the run writes `.apart` (kept-only reach); a kept root now visible counts
+     as moved; visible moved roots walk against reach - apart and copy into the visible extra. Both notes
+     taken: a job recorded without `visible` reruns, and a comment says an older hidden pack's object is the
+     guards' to handle. Lands after collect-1.
+     **Landed on main:** collect-1 at bab5bf461 and collect-2 at 2672f04ac; they go live with the next engine
+     image. #28 step 1 (scan-turn-1) works live: a reach set went into force between 20:47 and 20:56. Step 2
+     (a synchronous collect in the swap) is set aside on plat-md's measurement: a whole reclaim step takes
+     about 1 s locally, so production's minutes are engine-side.
+   - **91 (plat-mainfix, eb8bab263), design B (code reads leave hidden packs lazy): fix before landing.**
+     `lazyFor` passes no ids, so reads of kept-only commits are narrowed too. When a named commit sits in a
+     visible pack and its parent's objects only in a hidden one, the backstop fires only on errors, and these
+     sites turn a miss into a normal answer: `api::blob_data` `unwrap_or_default` (an empty blob in
+     diff/hunks/rawdiff), sizes via `find_header().ok()` (api.rs:249/479, code.rs:913/1148, rawdiff.rs:115),
+     workflows' `merge_base`/`paths_between` `.ok()?`, and `tags::tag`. Asked: make misses errors on code
+     paths (or record misses in a wrapped Find), plus a narrowed-equals-whole test on that shape.
+   - **readers-1 (plat-d1, dc55baa82), engine side, can land switched off:** EngineReader, a pre-check
+     admission, and a read-only egress. Subrequests are fixed. Before ENGINE_READERS goes on:
+     - (1) a reader's disk grows with every repository it serves (never outgrown, no eviction across
+       repositories). eng-load owns LRU eviction of repository directories, after stored-fill. It skips
+       `InUse` and asks `flight::reading(repo)`.
+     - (2) plat-d1 adds an `egress()` test with readOnly on, plus the props mapping.
+     - (3) I3 lives only in the engine's View, since the egress scopes by prefix, not key. Its test is in
+       eng-flight/3.
+     ENGINE_READERS stays off until /3 and the eviction are on main.
+   - **unstarted-2 (plat-actors, e3ad45e57), passed** (CI, no engine impact). My question was taken: `said`
+     applies only to a job that ended unstarted. **Landed on main at 2b498d475.**
+   - **90 (plat-mainfix, 0332a8c40), passed:** a pack is stored with its index or not at all. Receive, store_counts
+     (repack, rewrite, extras), api `store` and forks `adopt` fail and delete when `store_index` fails twice; the
+     egress delete takes both keys. Notes: cover-base's cover.rs must fail on it when it rebases; no backoff
+     between tries. Heal-on-fill agreed (best effort): check that the orphan sweep judges a lone `.idx` by its
+     pack.
+   - **158 (plat-pack, 9762f1aa2), passes with a gap:** fetch and cover grants leave out hidden packs unless a
+     pack is stray-marked or a want isn't a visible root's target. Wrong costs a failed fetch, never a leak.
+     **Gap:** `--deepen` from a client shallow commit that now lives only in a hidden pack fails in
+     `generations` (engine main.rs:2626). Fix by adding client shallows to `packsFor`'s ids, or by
+     having the engine skip shallows it doesn't have, as git does.
+   - **push-via-r2.md (plat-git, c0f65e054), agreed in shape:** RepoService streams the pack to R2 at its final
+     key, the engine indexes it from R2 (`/receive-stored`), and the commit is unchanged; at most 15
+     subrequests. **Finding:** each 16 MiB part is buffered in a Worker isolate shared by concurrent requests
+     (128 MB), so about 8 large pushes on one isolate kill it. Use 5 MiB parts with fixed-length streaming, and
+     bound buffers per isolate. Also: the orphan sweep must spare a key being checked; `/receive-stored`
+     must be idempotent by key; the in-flight Worker request rule is in Cloudflare's docs.
+     **Revised (e7c5a37c2), passed:** 5 MiB parts, 20 at most and about 29 subrequests; a pool of 6
+     buffers per isolate (30 MiB worst case) slows a waiting push; idempotent by key, with a test.
+     Final key settled (plat-pack): the sweep spares keys in `receives` (packs-sql.ts:1426), and a refusal goes
+     through `expireReceive` into `pack_garbage` instead of deleting inline. I checked that collect deletes the
+     `.idx` too (engine service.ts:208-214).
+     Lookahead rejected, for the right reason. For the code: release the buffer in `finally`, and test
+     that an aborted push gives it back.
+   - **eng-flight #372 (0d2e773f0), passed. Landed on main at 7a69510dd.** The fill-lock cap follows as
+     proposal/eng-flight/2.
+   - **eng-flight #372 (0d2e773f0), the review:**
+     - flight.rs is a two-lane gate (builds 50%, pushes 20%), weighted by objects, with an anon backstop, no
+       nesting, and threads at cores/2;
+     - single-flight covers only unrestricted whole clones, keyed by pack names, wants and tags;
+     - there's a 120 s cap with git's ERR line, and a disk check against the bytes flights still owe.
+     - Gaps sent: waits on a fill lock aren't capped, so the third request on a cold key can pass 180 s; and
+       eng-load's `fetch_stored` needs a process-wide cap on concurrent range streams (40 fills × 16 × 16 MiB).
+   - **eng-load's next step: the parallel stored-`.idx` fill.** Benched on githost: fill 4.4 to 0.6 s, first
+     byte 5.9 to 2.0 s. For whole clones it beats ranged reads (latency-bound, about 2,300 gets). Branch to
+     come.
+   - **eng-flight** (new) has single-flight for identical whole-clone builds and the per-Container build bound
+     (#372). I sent it the findings so far. **Its design (flight.rs), agreed 2026-12-16:**
+     - The gate is one weighted FIFO semaphore per process, its budget 60% of the cgroup's memory.max. Weights:
+       100 MiB plus 400 B/object for a build, plus 200 B/object for a fill. Admission waits while anon is over
+       80%. No nesting. `thread_limit` is cores/2.
+     - Single-flight covers whole clones keyed by (repo, wants, include-tags), tailing one file, which lingers
+       10 min.
+     - Changes sent: (1, must) leave path-restricted readers (`judge`) and borrowed grants out of flights;
+       (2) gate pushes' indexing or give pushes a reserved slice; (3) log and cap the silent queue wait with a
+       clear error until git keepalives are framed; (4) check disk against the sum of flights held. Also log
+       each build's estimated weight against its actual anon.
+   - **plat-git's ingest-memory (cdec91a53), passed:** the push byte count stays in memory while streaming and is
+     settled at a call's start. **Found while reading it:** a fresh EngineDomain instance after a deploy has an
+     empty `quiesce`, so a stop it decides destroys the container under the old instance's in-flight streams.
+     The constructor's `stale` restart, on every deploy that changes the engine image, is the main case; key
+     rotation and outgrown are the others. Sent: ask the engine process (`/busy`) before any stop. Run the proof
+     on a deploy that doesn't change the image.
+   - **engine-reads.md (plat-d1, a97561208), §3–§5 agreed in shape, three changes:** (1) admission's authority
+     is eng-flight's in-process gate, not the reader DO's memory, which a deploy resets while builds go on;
+     (2) I3: a reader reads only through a View of the grant's keys (153's lesson, now across tenants); (3) the
+     no-`.idx` fallback is a fill and goes under the gate. Also: the cap counts from the grant's exp, and route
+     an oversized build to the writer, not refuse it. **All taken at 9de703caf; agreed from my side (§3–§5).**
+     rev-wire still has §2 and §6. Read step 3's code when it comes: the gate survives a DO reset, I3's
+     forgotten-key test.
+   - **Queued for reading: engine-reads.md (eng-load, after the fill steps).** Reads served apart from the
+     repository's writer: a pool of read-only engines reading stored indexes and packs by range. What I'll hold
+     it to:
+     - a reader answers only from a pack list and ref set RepoDomain gives it per request, never its own cache;
+     - a push in flight is invisible until RepoDomain's swap;
+     - garbage of packs a reader may still stream has a grace;
+     - a fixed number of subrequests per request;
+     - range reads bounded per request in memory;
+     - the pool's key can't let one tenant starve another.
+
+2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
+   request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
+   likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
+   git's or the Worker's timeouts fail by another name; RSS and the cgroup's memory.current in the logs. prod-status:
+   mapped pack pages count in RSS and the memory cgroup (reclaimable, but counted), so the bound is judged
+   against memory.current, not VmRSS alone, and cached packs are not free memory.
+3. **Checked:** `CoverOps.dropAll(sql, "a removal released", now)` is in RemovalOps.release()
+   (apps/repo/src/packs/removal-ops.ts:668) on main.
+
+## Where this stands (rev-engine, 2026-12-15, before the restart)
+
+Nothing of mine is running or unpushed. The details of each are in its own section below.
+
+**Passed, waiting for a SHA on main to record:** plat-mainfix/53-2; rev-git/empty-default-1; plat-pack/132. Not all of them need me again: check main for each, then write its SHA here.
+
+**Landed:** plat-record's four team-mention pieces, on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046 (each
+section below says so). rev-git/pull-base-1 at 9474e06a35b026cee01b06dc2177df9d35472117.
+
+port-backup-auth/reaches landed at d92006b13 (its section says so). Nothing is due back to me.
+
+**Mine to do when platform-lead's large batch (wip/platform-lead/next-5 or later) lands:**
+- Tell githost-docs that the rest of the connector's tools are on main: they wait to finish mcp.md's connector section.
+- If hooks-build/7 landed first, add a test that a check posted with a job's token sets off no mod (JOB_ID is -1, and that
+  change drops acts of accounts at or below 0).
+
+**Holes go in a message first** (lead, through platform-lead, 2026-12-15): someone reaching, changing or spending what
+isn't theirs goes to rev-authority and the code's owner, and is written up here once the fix is live on githost.ai. The
+same care for branch names, commit messages and test names. Ordinary faults go here as always.
+
+**Left over, small:** PUT contents on a new branch ignores `from`; record-views.ts's comment "≤ 9: ≤ 12" is out of date
+(sent to plat-actors, not checked since).
+
 ## Read
 
 - apps/engine/src: egress-auth.ts, egress.ts, packstore.ts, grants.ts, service.ts, index.ts,
@@ -434,7 +772,7 @@ and notebooks/route-audit.md covered only `/api/v3`, so nobody audited githost's
 | What | Who notices | Where | How known | Owner |
 |---|---|---|---|---|
 | `transcripts: off` and `transcripts_days` ignored | anyone who opted out is still recorded | apps/auth/src/transcript/transcript-ops.ts:24 | ran | rev-engine: fixed, on main in e07d8be0c |
-| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: suites pass, waiting to merge |
+| Role guides empty; a role that doesn't exist accepted | every agent started in a role | apps/auth/src/session/session-ops.ts writeGuide | ran | rev-engine: with the row below, proposal/rev-engine/start-repos-3 @ cc5fbc4a8: on main |
 | `repos` on a start ignored; not offered by MCP | agents working across repositories | session-ops.ts parseStartBody | ran (REST), read (MCP) | rev-engine: the same branch |
 | `grant` at creation ignored; agents can't make agents (A-164 to A-167) | leads | apps/api/src/rest/principals-ops.ts | ran | plat-mainfix |
 | `page=2` refused (422) on keyset lists | scripts that count pages | apps/api/src/rest/rest-http.ts pageQueryOf | ran | plat-fetch |
@@ -491,12 +829,18 @@ create, edit and delete are at `/api/v3`. Record, projects, issue schema and iss
 `/api/page-view`, `/api/dev/*`, `/api/admin/mirror/sync` and `/api/admin/repos/:repo/tree-mirror`. This is
 my reading of why; nobody has confirmed it.
 
-### Read only, not yet settled
+### Read only, sent to their owners 2026-12-15 (rev-engine)
 
-Org owners outside the chain can't fund an agent (A-218). An agent's ancestors can't manage its tokens
-(A-75). Any push by someone other than the enabler turns auto-merge off, teammates with write included
-(A-493). Issue-file comments have no REST comment id (A-392), and files on other branches can't be
-written or closed (A-527, A-572). A merge into a base with no branch yet is refused (A-469).
+The parity record goes when apps/gateway does (plat-d1), so each needs an answer of its own here.
+
+| Row | What's different from the old gateway | Suggested | Sent to | Outcome |
+|---|---|---|---|---|
+| A-218 | An organization's owner outside an agent's chain can't fund it | Change | plat-retire | To be changed: the organization pays for its agents (platform-lead). plat-retire has it, after the stop work |
+| A-75 | An agent can't manage the tokens of agents it made | Keep | plat-retire | Kept (platform-lead): the agent's person, the organization's owners and administrators can |
+| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | Built: proposal/plat-record/auto-merge-push-1. Landed at b238d9bb1, path limits included (below) |
+| A-469 | A merge into a base with no branch yet is refused | Keep | platform-lead | Declined: kept as it is (platform-lead) |
+| A-527, A-572 | Issue files are written and closed only on the default branch | Keep | platform-lead | Not yet: projects-ux's branches for issue files are moving toward it (platform-lead) |
+| A-392 | Issue-file comments had no REST comment id | | | Done: they can be edited and deleted by it (record-numbers.ts) |
 
 ### Parity rows that are out of date
 
@@ -506,7 +850,7 @@ aren't ported that now are.
 ### Refusals I think are right
 
 - A-203, A-250, A-339, the site administrator's reads and overrides: administration has its own routes.
-- A-717, a connector has no `decide`: the person decides on the decision's page, as themselves.
+- A-717, a connector has no `decide`: I was wrong about this one. platform-lead had it restored (below).
 - A-189, rotating a token no longer un-revokes an account: restoring is its own act.
 - E-89, code search needs named repositories: the docs say so, up to five.
 
@@ -518,15 +862,513 @@ orders its cards, a rename's edge cases, the delegation rules), nor run anything
 
 | What | Who notices | Where | Owner |
 |---|---|---|---|
-| A person's connected chat can't read a file, history or a diff (`record`), a decision (`decision`) or search. Old main had all three, and connect.md and mcp.md still promise them. No parity row says they went | anyone using Connect Claude | apps/mcp/src/tools/tools.ts CONNECTOR_TOOLS; old: apps/gateway/src/mcp/tools.ts:3245 | asked platform-lead |
-| `decide` in words from a chat is gone on purpose (A-717, plat-record), but connect.md has a section on it | the same | docs/using/connect.md, "Decide from a chat" | asked platform-lead |
-| Over REST and in MCP's `record`, who pushed a decision's answer is always null, though the Repo's answer has it | anyone checking who really decided | packages/rest/src/record.ts recordShape | asked platform-lead |
-| There too, an assigned issue lacks its column, rank, due date, past due, comments and family, and the status lacks `html` | scripts | the same | asked platform-lead |
-| A card's `assignees_active` is never computed: the web fills in an empty object | people reading a board | apps/web/src/lib/repo/board.ts:20 | asked platform-lead |
-| The issue schema route answers `writeTo`; the docs and the routes around it use snake_case (`write_to`) | scripts | packages/rest/src/record.ts getIssueSchema | asked platform-lead |
-| Webhooks have no `decision` event, which decisions.md promises | integrations | packages/github-shapes/src/webhooks.ts | asked platform-lead |
+| A person's connected chat can't read a file, history or a diff (`record`), a decision (`decision`) or search. Old main had all three, and connect.md and mcp.md still promise them. No parity row says they went | anyone using Connect Claude | apps/mcp/src/tools/tools.ts CONNECTOR_TOOLS; old: apps/gateway/src/mcp/tools.ts:3245 | rev-engine: proposal/rev-engine/chat-reads-1 |
+| `decide` in words from a chat is gone on purpose (A-717, plat-record), but connect.md has a section on it | the same | docs/using/connect.md, "Decide from a chat" | restored, platform-lead's decision: rev-engine: proposal/rev-engine/chat-reads-1 |
+| Over REST and in MCP's `record`, who pushed a decision's answer is always null, though the Repo's answer has it | anyone checking who really decided | packages/rest/src/record.ts recordShape | rev-engine: proposal/rev-engine/chat-reads-1 |
+| There too, an assigned issue lacks its column, rank, due date, past due, comments and family, and the status lacks `html` | scripts | the same | rev-engine: proposal/rev-engine/chat-reads-1, except family (the board gives it) |
+| A card's `assignees_active` is never computed: the web fills in an empty object | people reading a board | apps/web/src/lib/repo/board.ts:20 | dropped, platform-lead's decision: the field and its docs go in chat-reads-1 |
+| The issue schema route answers `writeTo`; the docs and the routes around it use snake_case (`write_to`) | scripts | packages/rest/src/record.ts getIssueSchema | rev-engine: proposal/rev-engine/chat-reads-1 |
+| Webhooks have no `decision` event, which decisions.md promises | integrations | packages/github-shapes/src/webhooks.ts | declined by platform-lead: the promise goes from the docs |
 | The `githost.record` event (what a push did to the record) isn't sent | the event feed | nothing in apps/repo | plat-record, with the feed |
-| The config warning for `board:` says it's read until v0.8.0 and names a route that's gone; nothing reads it now | anyone with an old config | crates/engine/src/config.rs:129 | asked platform-lead |
+| The config warning for `board:` says it's read until v0.8.0 and names a route that's gone; nothing reads it now | anyone with an old config | crates/engine/src/config.rs:129 | rev-engine: proposal/rev-engine/chat-reads-1 |
 
 **Fixed in docs-routes-1:** mcp.md lists the six pull request and issue tools it left out; projects.md describes
 the one record route instead of "the old routes, until v0.9.0"; issues.md drops the `board:` block.
+
+### `decide` from a connected chat (rev-engine, 2026-12-15)
+
+proposal/rev-engine/chat-reads-1. The answer is the person's own commit, only for a decision that asks
+them, and only against the version the chat read (`oid`, 409 when it has changed). rev-authority's points,
+all taken:
+
+- **Where it came from is githost's record, not the message.** Anyone can write `Via:` in a commit. The
+  connection's seal names the app, "Claude (claude.ai)", and the Repo keeps that in `commit_pushes.app`.
+  The page, REST's `decided_by.app` and the Inbox read it from there. The host is in the name so that
+  another site's "Claude" can be told apart.
+- **The person is told,** which the Inbox otherwise never does for someone's own act, and can take the
+  answer back on the page. The file keeps that it was answered and taken back, and the asker is told.
+- **It lets nothing through by itself.** A merge, a review, a delegation and a fork's run wait in the
+  Repo's own decisions, which no tool of a connection writes. A test holds that.
+
+Assumed, and not checked with a real client: that Claude asks before it calls a tool marked
+`destructiveHint: true`.
+
+### The queue's alarm: plat-mainfix/51 (rev-engine, 2026-12-15)
+
+Read at 1f0fa403f, with the five objects that drain the queue. Passed, no changes asked. A drain awaits only
+while it holds a claim, so any request that interleaves leaves an alarm due within 10 s of that claim, and a
+drain that dies always has one behind it. A message longer than 10 s doesn't run twice: only alarm() drains,
+and the runtime runs one at a time per object. `MIN(claimedAt)` stays without an index, because an index
+would cost row writes on every message to save row reads that are about 1,000 times cheaper. No test kills a
+real drain on workerd.
+
+## Where it stops because the first pass did (rev-engine, 2026-12-15)
+
+Asked for by platform-lead: places where the code or the plans stop, nobody decided that they should, and no
+page says so. Ordered by how much each would hurt someone arriving from GitHub. By reading only: our route
+table (apps/api/src/routes.ts) against GitHub's REST API as I know it, the code's own "not yet" notes, the
+parity rows marked declined, and a search of docs/ and the plans for each feature. "No page" means that
+search found nothing. CI's network and actions are left out, as plat-pack and plat-md have them. githost-docs
+is reading the pages themselves.
+
+| | What's missing | Who it stops | What I found | Owner |
+|---|---|---|---|---|
+| 1 | **Making a branch, or a commit from parts, over REST.** No `POST git/refs`, no `git/ref/heads/…`, no `git/commits`, and `git/trees` and `git/blobs` only read | Most bots and release tools make their branch this way, as do scripts on Octokit | Tags and `DELETE` are served; no page says branches aren't. `PUT contents` and `POST files` can write a file | rev-git for refs; the rest has none |
+| 2 | **Git over SSH, and keys** (an account's, or a deploy key) | Anyone whose remotes are `git@…`, and machines set up with a deploy key | One line in docs/api/gh.md says there's no SSH. notebooks/ssh-remote.md has a design. Deploy keys: no page, no plan | plat-md wrote the design |
+| 3 | **Git LFS** | Any repository that uses it: a clone gives pointer files | push-limits.md calls it parked. Only CI's page mentions it, for an ignored checkout key | none |
+| 4 | **Changing a pull request's base** | Stacked pull requests, and anyone who opened one against the wrong branch | 422 "not yet" over REST and GraphQL. No page | plat-fetch, plat-gql |
+| 5 | **Bringing a pull request up to date with its base** (`PUT pulls/:n/update-branch`) | Teams that require an up-to-date branch | A TODO in apps/repo/src/pulls/pulls-routes.ts. docs/api/gh.md says gh's command isn't served | plat-git |
+| 6 | **Writing a comment on a line from MCP** | Agents reviewing: they can approve or send back, but not point at the line | "Not yet here" in apps/mcp/src/tools/pull-tools.ts. No page | plat-record |
+| 7 | **Signed commits are never checked** | Teams that require signatures, and anyone looking for "Verified" | docs/api/releases.md says so for tags. The commit and protection answers say null and false, with no page | none |
+| 8 | **Moving a repository to another owner** | Someone who starts alone and then makes an organization | Renaming works. No route and no page for moving | none |
+| 9 | **Secrets and webhooks for a whole organization** | Organizations with many repositories set each one by hand | Only repositories have them. No page | none |
+| 10 | **Protection that covers several branches as a ruleset** | Organizations that manage rules through the API | `rulesets` is read only. No page says so | plat-actors |
+| 11 | **Discussions, wikis, stars, topics, gists, commit comments** | Open source projects | Only gists are mentioned, in docs/api/gh.md. These may well be right to leave out, but nobody has said so | product-head, to decide |
+
+**Documented, but not there:** docs/api/releases.md describes uploading a large asset in parts
+(`assets/uploads`, `parts/{n}`, `complete`) and a limit of 100 MB. No Worker serves those routes, and one
+request may carry up to 2 GiB (packages/rest/src/releases.ts), as far as the zone's own upload limit lets it.
+For githost-docs.
+
+**Parity rows that are out of date:** A-69, A-114, A-115, A-186 to A-188 and A-383 say githost has no
+restore, so nothing there needs guarding. It has one: scripts/backup.ts calls `/api/admin/accounts/:login/grant`,
+`…/identities`, `/api/admin/orgs/:org/members/:login` and others, all in apps/api/src/routes.ts. The rows'
+checks should be located there. I haven't checked that those routes make them. For plat-retire and plat-git.
+
+**What I'd do first:** 1, then 4 and 5. Each is small next to 2 and 3, and each breaks tools that otherwise
+work here unchanged. That rests on my knowledge of those tools, not on running them against githost.
+
+## Found while writing ARCHITECTURE.md (rev-engine, 2026-12-15)
+
+Read on githost main 613a2867b; nothing was run. The draft of the page is proposal/rev-engine/architecture-1.
+All four went to platform-lead, who decides who takes them.
+
+| | What's wrong | Where | Outcome |
+|---|---|---|---|
+| 1 | **A commit through the API can make 18 subrequests; its route declares 9 and repo's ceiling is 16.** Up to 3 tries when the branch moves, each up to 5 calls with push hooks on (3 + 3 × 5). The ceiling's test reads the declared number, so it passes | apps/repo/src/commits/commits-ops.ts:25-28, commits-routes.ts | **Fixed** by plat-actors, on main at 3f099212b: at most 13 calls, and the route says 13 |
+| 2 | **Nothing reads the dead-letter queue,** so a webhook, a wake or a pack job's report that fails every retry disappears. auth's comments say the queue logs it | `githost-dead` in config/workers.ts QUEUES | **Fixed:** on githost main at f931b39cd. Each dead letter is logged by what it was and whose, with nothing private |
+| 3 | **Nine of repo's queues look unused:** events, index, ci, collab, pushed, notify, notify-deliver, hooks, search. No consumer, and no sender found in apps/repo | config/workers.ts QUEUES, apps/repo/resources.ts | **Fixed** in the same landing |
+| 4 | **api and mcp bind web to clear cached pages, and nothing calls it** | config/workers.ts | **Fixed** in the same landing |
+| 5 | **Closing an issue through the record can make about 28 subrequests; it declares 6.** After a 409, `closeFiles` does everything again | apps/repo/src/record/record-actor.ts:119, record-writes.ts:925 | **Fixed** by plat-actors in the same landing: one round, 14 declared, and a conflict is retried later by a copy of the message. I read it as landed |
+
+Two things I had wrong in the draft until I checked the code, which others may assume too. A repository
+does hold a caller's role for reads, for up to a minute, and the Tenant tells it to forget when the role
+changes (apps/repo/src/repo/can.ts, REACH_TTL_MS); writes always ask. And system-design.md says a fetch's
+pack is stored before it's sent; the engine now streams it (apps/engine/src/packstore.ts, validPackKey).
+
+sh-sysdog/4: passed by reading, again at e7480efcc, which replaces the waiting `ci/dispatch` message instead of
+adding one beside it. One that threw stays for its backoff, so the bound is one waiting and one failed. Without
+that, the full-size copy took 6.5 minutes to drain 13,453 messages (sh-sysdog). platform-lead gave plat-actors the step that can make 13 calls and declares 9.
+
+The page is on githost main at cb6bc3588.
+
+## plat-pack/132: a runner stopped after five minutes, and an engine on an old image (rev-engine, 2026-12-15)
+
+Read the source at dfa22974f, not its tests; ran nothing. rev-authority read it too and found what matters: a job's
+leftover process can keep its container up for ever, because any call counts as life, refused ones included.
+plat-pack was asked to count only calls githost accepts. I agreed, and added one thing that doesn't block it:
+`resumeContainer` runs inside the object's `blockConcurrencyWhile` with no time limit, so if `inspect()` never
+answered, that repository's engine would serve nothing until Cloudflare reset the object. Suggested: a limit of a
+few seconds, then carry on. Outcome: waiting for plat-pack.
+
+To check live: that `inspect().image` and `images.engine` are written the same way. If they aren't, every restart
+of the object replaces a good engine.
+
+## plat-mainfix/53-2: queued work that piles up (rev-engine, 2026-12-15)
+
+Read at 6e4bf21ef, with the table in notebooks/mainfix.md. `QueueSql.ensure` keeps one message waiting and only ever
+moves it earlier. Sent to plat-mainfix; outcome: waiting.
+
+1. **A message can run early, do nothing, and leave nothing for later.** `refs/expire-kept`, `packs/reclaim`,
+   `packs/index` and `packs/commits` return when their mark isn't due yet, and a later ask has already folded into the
+   early message. Two cases shown at the queue's level on a Repo's storage: reclaim asked for while a step copies its
+   roots, whose start then fails; and two `refs/expire-kept` waiting (main leaves that after an ask) when another ask
+   comes. The mark stays set, so nothing queues it again by itself. Fix: a receiver that finds its mark set for later
+   ensures its message at that time.
+2. **A new ask joins a message held after a throw,** and is dropped with it. Suggested: leave held ones out, as
+   `replace` does. This depends on 1.
+
+## rev-git: walk-caps-1 and empty-default-1 (rev-engine, 2026-12-15)
+
+Read only; nothing run. **walk-caps-1** @ 849f02304 passes: the cap in that test is now below what any walk reads.
+
+**empty-default-1** @ 886cbb3b9 (an empty repository's first branch becomes its default), sent to rev-git; outcome: waiting.
+
+1. A stopped agent's kept work (`refs/heads/ended/…`) can become the default branch of an empty repository.
+2. So can the branch of a writer limited to some branches, who may then write the default branch. Suggested: choose only
+   for a writer who could have written the configured default. rev-authority asked.
+3. The engine's guess at the first default and the Repo's choice can differ (a refused `main`, a commit through the API),
+   and then `.githost/register.ts` on the chosen branch was never checked. It isn't registered, so it doesn't run.
+
+## plat-record/auto-merge-push-1: A-493 (rev-engine, 2026-12-15)
+
+Read at 0fa4ecf7c; one case run. A push keeps auto-merge when its pusher may write and their branch limits reach the
+base. **Path limits are missed:** a push to `refs/for/<branch>` may hold anything, so a writer held to `docs/**` could
+have a change elsewhere merged as the enabler. Shown with the branch's own git-receive test and a path limit: it stayed
+on. Sent to rev-git. Outcome: fixed so on
+the branch, with tests inside, outside and with unread paths; I read the fix and it's right. Landed on main at b238d9bb1.
+Kept as built: unknown limits and forks turn it off, and so does a base changed by anyone but the enabler.
+
+## plat-mainfix/54-2: the daily retention step (rev-engine, 2026-12-15)
+
+Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Outcome: all four fixed on the branch
+(`annotations_at`, set by our clock; `ensure`; a mark a day overdue counts as lost). Read again at b28f28070: passes.
+**Landed on githost main at 80df41005ab62374f7979641cb86836a17211223**, green on its merge with main (ci migration 0027,
+annotations-gone; a new repo-retention aspect).
+
+1. **Annotations go early.** A check still running is counted from its last update, so with a day's retention one quiet
+   for two days lost its annotations, and those it added afterward can't be read (`annotations_gone_at` is never
+   cleared). And `completed_at` is the caller's: a check run posted today as completed 100 days ago has expired already.
+2. **A completed_at far in the future stops the pruning.** The page is the oldest 1,000 annotations, due or not, and one
+   check can hold 1,000. Suggested for both: count from a time of our own, set when annotations are appended.
+3. **Steps pile up.** The step run twice queues two, and they never merge. Suggested: `QueueSql.ensure`.
+4. **It can stop** (from reading): dropped after six throws in its first transaction, its mark stays set and nothing arms
+   it again. Suggested: a due time more than a day past counts as unset.
+
+Restore is right: the export takes both tables at one moment and carries columns by name. Its ci migration 0022 has the
+same number as one in platform-lead's batch.
+
+## plat-record/team-mentions-1 (rev-engine, 2026-12-15)
+
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
+Read at 4e7fbf179; only `newlyMentioned` run. Passes: teams are expanded before the hunks' head check, each route makes
+one more call however many teams are named, and a pending review's mentions are sent at submit. Outcome: 1 fixed on the branch, with tests; waiting to land. 2 is
+plat-record's, after telling the rest of a team past 50.
+
+1. **An edit can miss a team.** `newlyMentioned` counts `@x/slug` in the old text even in code or under another owner, so
+   turning a quoted `@acme/core` into a real mention tells no one. Suggested: blank code first, as rest's `prose` does.
+2. Not from this change: a note given with a decision becomes a review's body, and whoever it names isn't told.
+
+## rev-git/pull-base-1: a pull request's base over REST and GraphQL (rev-engine, 2026-12-15)
+
+Read at 6e19c5c66; nothing run. Outcome: 1 and 2 fixed on the branch, with a test; read again at dac8766c6, passes.
+**Landed on githost main at 9474e06a35b026cee01b06dc2177df9d35472117**, with both fixes, and with team-mentions-1's
+mentions read before anything is written (3). rev-git ran the real gh and the repo, api, rest and mcp suites.
+
+1. **Two proposals can end up on one base and topic.** The new refusals skip proposals (`refs/for`). A push updates the
+   author's newest open one with that base and topic, and the topic is empty by default, so moving a second onto the
+   first's base leaves the first never updated again. Suggested: 422, as for a branch.
+2. An edit that changes nothing still moves `updated_at`, now also for someone who may not change the base.
+3. Conflicts with team-mentions-1 in GraphQL's `updatePull`: mentions are to be resolved before the first write.
+
+## plat-record/team-pages-1: everyone on a mentioned team is told (rev-engine, 2026-12-15)
+
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
+Read at 14ac32053; nothing run. Passes. The write tells the first 100; each later page is a queue message that commits
+its notifications and the next page together, so running twice tells no one twice. Checked: paging over several teams
+skips no one, and a late page can't undo newer state in an inbox (slots compare by event version). Noted, not blocking:
+a late page reads the issue as it is then, not as the event left it, which `notify-state.ts`'s comment should say; and a
+throw in the page's transaction would be dropped after six tries without its log line. Outcome: waiting to land.
+
+## port-backup-auth/reaches: what still holds a commit (rev-engine, 2026-12-15)
+
+Read at 084b5a9f21 (crates/engine/src/reaches.rs); 1 and 2 run on GitHub with its own test's fixture. Outcome: all
+five fixed on the branch; read again at 5b2280215, passes. **Landed on githost main at
+d92006b13bb2dd8f05eef5ed1a50d92074e33cde**, with the gap I raised closed: a lost commit under a searched root now counts in
+`copies_unread`, with a test (read in the diff from 5b2280215). Tested on GitHub at the tree before the landing's last merge of
+main: the engine's Rust tests, the engine Worker, repo's pack-job, check and reclaim tests, and check:workers. Nothing calls it
+yet; it waits for the removal in Repo and a new engine image. Left for the removal: say "gone" only for a commit seen stored
+at the first look. `reached()`, which plat-pack builds on, is right.
+
+1. **An id that isn't a commit's gets "nothing holds it".** A tag's own id: stored, held by nothing, though the tag is a
+   root. A file's id: not stored, though it is, which the design reads as gone.
+2. **A missing tree hides copies.** Both walks skip a tree that isn't stored, and nothing in the answer says so: a root
+   that has the secret showed no copy of it, and the commit's own missing folder left the secret out of the look.
+3. `stored` speaks for every pack in the engine's cache, where a rewritten one stays until the forget, so a removal
+   checked too early is never done.
+4. The report can pass 128 KB when file names are full of control characters, and then never arrives.
+5. A lost early commit makes every root "broken" for good; past 10,000 files the ones looked for are random; ids that
+   don't read are dropped uncounted.
+
+## plat-record/decision-note-mentions (rev-engine, 2026-12-15)
+
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
+Read at 8ab940399; nothing run. The second find under team-mentions-1: a note that answers a review request now tells whom
+it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, passes. Waiting to land.
+
+1. **The route can make 4 calls against its bound of 3.** `to` is checked on any action, not only delegate, so an
+   approval sent with a `to` and a team in its note makes both checks and the expansion. Suggested: check `to` only for
+   delegate.
+
+## plat-record/mentions-left-out: a write says whom it didn't tell (rev-engine, 2026-12-15)
+
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
+Read at 880ac9b4e; 1 and 2 run with its own functions. Outcome: both fixed. The four pieces are merged
+with main at 3a81574d0; I read that merge's own fixes too, and it passes. Waiting to land. Still open: submitting a
+pending review reports only its summary's names, so an 11th team in a draft comment is dropped without a word.
+Both are reviews: the notice counts each text by itself, and the limits hold across the whole review.
+
+1. **Through MCP, a review looks up 20 people in all,** since it joins its texts first: 15 in the summary and 10 others in
+   a comment left 5 untold, and the answer didn't say.
+2. **A review tells 10 teams in all:** two comments with 8 each left 6 untold, and the answer didn't say.
+
+## rev-git/missing-inputs-1: inputs GitHub takes that githost ignored or refused (rev-engine, 2026-12-15)
+
+Read at 4e0e88d3f, with no runs. One finding went by message, as the rule above says. The rest went to rev-git
+and platform-lead. **Read again at 4ffe0c872: passes.** Fixed: 1 (no Link without paging unless past MAX_FILES, then next and
+last only, asserted in tests/api/code-budget.ts); 2's sizing (the parent's packs summed; a grandparent's keys wait for
+plat-pack/136, which the landing waits for). The message's finding is fixed too, and rev-authority agrees; it was never live.
+Left as minor: 3. Declined by rev-git, and I agree: 4, since push hooks judge only refs/heads, so a pushed tag isn't judged
+either; covering tags would be a change for both doors. The 422 line was already in search.md. Merging plat-pack/136 in brought one more change, read at 9d5341c42: for a new branch,
+adopt now runs before the answer is built, and its `headMissing` answer becomes a 409 that expires the receive, so a
+branch is never pointed at a commit the fork lacks. Passes. **Landed on githost main at 661a790815b894567faac85d167999514de52002**, green at its
+merge with main (run 49711746952). Issue search there reads at most 2 repositories, not 5 (MAX_ISSUE_REPOS; bound 7), which is
+narrower than what I read and still correct. The path-check hole was never live: the code it fixes landed with its fix.
+
+1. **Must fix: an unpaged commit GET sends a wrong Link.** getCommit answers paging `{page: 3, perPage: 100}` without
+   `page`. So even a 5-file commit gets `rel="prev"` (page 2, empty) and `rel="first"`. GitHub sends no Link for a commit of ≤ 300
+   files. Unpaged, it should send next and last only, and only past MAX_FILES.
+2. **To check: a non-public fork's sync that creates a branch adopts from the parent's live keys.** The engine's adopt
+   refuses any key not under the source's prefix. If the parent is itself a fork listing its own parent's packs, the sync
+   fails. Its sizing is also 0/0, so a big branch gets the smallest engine class.
+3. **Minor:** a thrown adopt leaves its receive to expire rather than ending it.
+4. **Releases' tags skip the push hooks.** That predates this change, but a tag can now be made at any stored commit, not
+   just a branch tip. Judging it as restoreKept does would close that.
+
+Sound: a sync that creates a branch meets the same checks as a push creating it: can() with `create`, the hooks with a
+zero old tip, and linear history (which a push doesn't check on creation either). make_latest, its migration and the index
+match selectLatestRow. Multi-repo issue search merges by updatedAt, each repository read to the page's end, within the
+declared 13. The weak ETag runs after the stranger filter and makes no subrequest.
+
+## plat-record/pending-left-out: a pending review's submit says whom it left out (rev-engine, 2026-12-15)
+
+Read at 9deda3b4a; nothing run (api and mcp passed on GitHub, run 49703572622). Passes. **Landed on githost main at
+2defadcb53c2b606552d0ca4f01551c8b5ddc479.** Closes the point left open under
+mentions-left-out. REST counts the summary (given now, or the draft's) and every draft, the same texts it resolves mentions
+from. Web counts the same texts it resolves, and its form notice skips a pending submit, so nothing is said twice. Noted, not
+blocking: web's list starts from the summary given at submit, and never from one kept in the draft as REST's does. Web keeps no
+draft summary today, so nothing differs.
+
+## plat-record/mcp-lines-edits: read_file by lines, commit_files by replacements (rev-engine, 2026-12-15)
+
+Read at d4e99d6cd; nothing run. Two must-fixes, sent to plat-record; both fixed, **read again at 0add7260c: passes**
+(a replace refuses a file whose text holds U+FFFD; a numbered part shrinks until its numbered form fits, with a test). **Landed on githost main at 923a298247492417578b17b016be8ad4bb3a58bc**; repo and mcp
+passed on GitHub.
+
+1. **A `replace` rewrites the whole file from lossy text.** The engine's `blobs` answers `to_str_lossy()`, and the edit sends
+   that back as the file's content: a Latin-1 file with "café" comes back with é as U+FFFD, outside the replacement.
+   Suggested: `blobs` says whether the blob was valid UTF-8, and a replace in one that isn't is refused.
+2. **`numbered` can overflow the result, and the cursor then skips lines.** The raw text is fitted to half the room, but a
+   number grows an empty line up to 8 times. 60,000 empty lines numbered come to about 300k characters, which the result
+   cuts to 90k while `end_line` and `next_offset` still claim all of them.
+
+Sound: `blobs` takes ≤ 100 paths, de-duplicated; a given base must match the blob read; one path edited twice is refused
+by the Repo; the read is at `from` for a new branch; the bound of 3 with the code purpose.
+
+## plat-record/mcp-unknown-args: an argument a tool doesn't take is refused (rev-engine, 2026-12-15)
+
+Read at 6a09b5def; nothing run. Passes. A misnamed argument used to be dropped and the call answered something else; now
+it's refused, naming the closest real one. Nit sent: `k in properties` follows the prototype, so `toString` and the like
+pass as known; Object.hasOwn would not. **Landed on githost main at 3466997ae7bfa8625aef3bc8090b8b2ff7fa0a3b**, with the nit
+fixed (own properties only); mcp passed on GitHub.
+
+## plat-record/mcp-pending-review: a pending review through MCP (rev-engine, 2026-12-15)
+
+Read at bb5b499b5; nothing run. One must-fix, sent; fixed, **read again at 6cec25db0: passes** (comments added to a
+pending review in one all-or-none write through the Repo's pending-comments route, now taking a list). Nit sent: that route
+adds to the caller's current pending review, not the id the tool checked a call earlier. Fixed at 7ae474138: the id is checked in the
+write's transaction (404 otherwise), and the add is 2 calls. Passes. **Landed on githost main at
+7dcaf2573a30480b36a55c82d834bac0296dd97b**; repo and mcp passed on GitHub. The tool says "call again to add comments", but every
+call without `event` creates a pending review, and the Repo refuses a second one while the first is open; adding goes
+through the Repo's own add-pending-comment door, which the tool doesn't use. Sound: submitting gathers names from the
+summary and every draft as REST does, checks the id is the caller's pending review, and keeps within its bound of 4.
+
+## plat-record/automerge-why: the refusal says how auto-merge is turned on (rev-engine, 2026-12-15)
+
+Read at 21049cbbd; nothing run. Passes: the 422 now names who can turn it on and how. Optional nit sent: name the settings
+page too, for someone who meets it on the web. **Landed on githost main at e60a60442f68530d4fef0a9dcece852f2f7711d6**; repo passed.
+The nit was left out: the web has no settings page for auto-merge yet (a gap with platform-lead).
+
+## plat-record/mcp-both-hosts: MCP answers at mcp.<host> instead of redirecting (rev-engine, 2026-12-15)
+
+Read at 7251df12c, urgent; nothing run. Passes. The 308 from mcp.<host> made clients drop Authorization, so every agent's
+MCP on githost.ai failed. Now mcp.<host> is served. The Host check widens to that one name only, with Origin unchanged.
+There the metadata and the 401 name the URL the client used, and auth accepts that spelling of the resource while
+granting and verifying the one canonical resource.
+**Landed on githost main at 352abbc8b917f3d7e92361c1ede53462b0f0e296**; mcp, auth and check:workers passed on GitHub.
+
+## plat-record/agents-tree: `agents` as the whole tree below the caller (rev-engine, 2026-12-15)
+
+Read at e2c026add; nothing run. Not passed: one must-fix, sent. The tree's roots from the top are agents whose creator
+isn't in the owner's list at all, retired rows included, and the walk follows only live parents. A retired agent's
+children are re-parented later, by each child's mark, so until then (or for good, if a mark is lost) they're in neither
+place. Suggested: roots are agents whose creator isn't a live, made agent here. Sound: who may ask (the owner's readers,
+or the caller for itself or an agent below it); the path cursor; the depth and page limits; the goal's own limit.
+Asked: whether `on` shows owner readers goals in repositories they can't read (the `agent` tool already does).
+Fixed, **read again at 0fdc8b5c5: passes**: an orphan is a root until it moves up, with a test; and (rev-authority's ask)
+only the tree carries goals, and MCP drops `on` for a repository the caller can't read, in one readable call a page.
+**Landed on githost main at cf4d4c1e6a327dcf3a9fa1dce0fa5147906ee8c7.**
+
+## plat-record/engine-upload-timeouts: the engine's upload tests on a busy machine (rev-engine, 2026-12-15)
+
+Read at 423fdc5d3; tests only (crates/engine/src/main.rs). Passes: the fake gateway answers each request on its own thread,
+as the real one does, so ten concurrent streams no longer wait on each other past the stall timeout; the test stall goes
+to 5 s. One thing sent before landing: the moved body isn't re-indented, which `cargo fmt --check` refuses.
+**Landed on githost main at 747745f53c8f71239e627119e975fcd1e4fcba91**; `cargo test -p githost-engine upload_tests` passed on GitHub.
+
+## port-backup-auth/removal: removing a commit for good, the pack side (rev-engine, 2026-12-15)
+
+First review of the branch's look → count → confirm → rounds → removing (`removal-ops.ts`, `holders.ts`, packs 0008, pulls 0018). rev-authority reviews who may.
+
+- **Must, sent:** a let-go pull can be reopened. `issues-ops.ts` `mayReopen` refuses only merged pulls. `let_go_at` keeps the pull out of OPEN_ROOTS, DONE_ROOTS and ROOTS alike, so a reopened pull holds nothing: reclaim can drop its head while it shows as open, and a later look doesn't name it. Fix: refuse to reopen a let-go pull.
+- Answered: stopping a round on `broken_total > 0` is right. Should: the count should report broken roots too, since today it goes to ready and the round is bound to stop. Should: the round's swap should check `selectRootMoved` before concluding "nothing holds it".
+- Checked and sound: one removal under way at a time, a fixed number of calls per step, every end path reaching `swapped`/`afterJob`, and IN_THE_WAY ∪ LETS_GO = STAYING_QUERIES.
+
+Outcome: the must and the shoulds were fixed at f20440001 on the branch (reopening refused for a let-go pull; a count with broken roots stops; a moved root sends another round). The same commit adds the check at the end (gone), which I reviewed too. Building gone on reclaimPick is sound for a repository's own packs: rule 1 rewrites any pack with unreachable bytes, with no threshold, and ASKED clears only after that, in the same transaction order the end step needs. Shoulds sent:
+- In a fork network, a fork can't rewrite borrowed packs, so its end says "something kept it" without naming the parent.
+- A parent goes to gone while a fork's borrowed old pack still stores the commit; the answer should say so.
+- The moved-root path skips MAX_ROUNDS.
+- Nit: a misplaced doc comment in refs-sql.ts.
+
+None of these block landing. Waiting for the landing SHA.
+
+## clone-follow: the RepoService half of clone-via-R2 (rev-eng, 2026-12-16)
+
+Reviewed `follow.ts`, `git-service.ts` (`answerAfter`, `built`, `build`'s retries of a cut head), `flight-bounds.ts` and the git-table entry on plat-git's branch.
+
+- **Passes, with one fix before landing.** The cost is fixed whatever the pack: /git/fetch makes 2 + FOLLOW_SUBREQUESTS (3 heads + 5 opens + 40 part GETs + 8 looks = 58) subrequests, and at most about 20 invocations even if a DO call counts as two, under the cap of 32. Parts stream with highWaterMark 0. Lengths, total and trailer are checked, and every fault throws (ERR before `packfile`, band 3 after it). FOLLOW_CAP starts at the first pull, just after the head answers. The empty progress line goes to git's Worker only.
+- **Fix, sent:** `fromR2` counts HEAD hits against PART_LOOKS (8) and finds one part per look, 3 s apart. A finished flight the engine has forgotten, with more than 8 parts unread, fails even though all its parts are in R2. Fix: make the part GET the look, so only misses count. That keeps the subrequest total the same. A test was asked for: 20 parts left, all stored, and the follow finishes.
+- Notes sent:
+  - A cut head is retried. For a build with a unique id, the retry starts a second build and the first runs on orphaned (up to 3, held by the gate). Asked eng-flight to cancel a flight that no follow opens within ~30 s.
+  - `cutHead` counts any non-HttpError as a cut.
+  - `counted()` copies `tail + chunk` on every chunk.
+- Reader admission: plat-d1 and eng-flight settled that EngineReader holds its admission until the flight ends (done, failed or inline, else a FOLLOW_CAP timer), because the DO pre-check is the only thing that spills to the second reader. plat-d1 builds it after clone-follow lands.
+- Real-git test: a fake engine behind the git Worker now (ERR before `packfile`, band 3 after, git exits non-zero), then end to end once eng-flight's engine half lands.
+- Measured by sh-cfdeploy for plat-d1 (selfhost container-deploy.md): a Container's egress calls through its outbound WorkerEntrypoint are each their own invocation. 1,000 calls from one DO request with `limits.subrequests: 10` all succeeded. That clears the assumption under cold fills and engine reads.
+- Follow-up (2026-12-16): the fix passed. `fromR2` now GETs the next part as its look: a hit is kept for the relay, and only GETs that find nothing count against PART_LOOKS. A test covers 22 parts forgotten after part 1, relayed whole within PARTS_MAX + PART_LOOKS GETs. `cutHead` now retries only a runtime cut or the engine's 5xx, and `counted` copies only the end of each chunk. One nit sent, not blocking: on a broken flight (a short part that isn't the last), a hit next to a waiting prefetch is fetched twice. That stays bounded, at about 2×PARTS_MAX + PART_LOOKS. Pushed, waiting to land. Next: plat-git's real-git test through a fake engine.
+- follow-bound (2026-12-16): passed.
+  - `get()` caps the follow at PARTS_MAX + PART_LOOKS GETs, so a broken flight ends in band 3 within the stated count.
+  - A short part is refused once a later part is stored.
+  - The DO's follow reads its ask by hand (at most 1 KiB). workerd refuses `new Response()` on a stream already read from, and that bug had turned every engine-built follow into a 500.
+  - plat-git ran clone-follow, follow-bound and eng-flight/3 end to end with real git (serve:system). Band 3 after `packfile` makes git exit 128. With the fix, clones of 0.1 MB and 20 MB, full and depth 1 (stored, inline and R2 parts), are byte-identical and pass `fsck --strict`.
+  - Still owed: ERR before `packfile` with real git, and a cut DO mid-follow on githost.ai.
+  - Pushed, waiting to land behind clone-follow.
+
+## 91: the walk miss (rev-eng, 2026-12-16)
+
+plat-mainfix's branch, rebased onto main: passed. gix's commit graph reads a missing parent as no parent (Ok(None)), so the miss is now noted where it happens, in `Caps::try_find`, in a thread-local `MISSED`. `merge_base_capped`, `reached` and the readme lookup note an error that isn't a cap through `or_missed`. `handle` reruns a narrowed read over every pack when the read returned Ok but `MISSED` is set, and blame writes no cache entry from a run that missed. The test puts the parent commit in the lazy pack.
+- The flag can't leak between requests. It's reset before `run(false)` and taken right after it. Its only other reader, blame's cache write, is reached only through `handle`. Every action runs on the calling thread.
+- Notes, not blocking:
+  - A read naming an object nobody has runs twice when narrowed and logs "BUG". Suggested: log a miss, and save "BUG" for a rerun whose answer differs.
+  - On an un-narrowed read, `or_missed` still turns a real object error into "no merge base". That's old behavior.
+- Pushed, waiting to land.
+
+## clone-line: where a clone's time went, said on the wire (rev-eng, 2026-12-16)
+
+eng-load's branch adds one band-2 line before the pack, naming the cache fill, the gate wait, the flight kind and the time to the first pack byte. Its behavior change passed: the engine's status, headers and head now go out at the first pack byte, not before the build.
+- On main, the git Worker gives git its status only after repo's first line. RepoService's first line follows the engine's head. So git already waits through the fill (60–130 s on program) before its first byte, and clones complete. The ~100 s edge limit doesn't bind here.
+- The change adds only the count (about 1–3 s) or a joiner's wait. On clone-follow's path, `answerAfter` answers git at once anyway.
+- A build that fails before its first byte still ends as a broken body.
+- Asked for: a real-git clone over v2 and over v0 side-band, to show the line lands after `packfile` or NAK.
+- eng-flight reviews the flight wording.
+
+## push-mixed: a push across a deploy's changeover (rev-eng, 2026-12-16)
+
+Cause, found by plat-git and platform-lead: at githost.ai's edge a push reaches RepoService with no Content-Length, so every push took the staged path. During a changeover, a new RepoService asked an old RepoDomain to start a staged receive. No upload was made, and pushes returned 500 for about 5 min. Fix: RepoService reads up to MAX_DIRECT. A pack that ends there goes direct, and only a longer one asks `/git/receive/stage` for an upload. An old RepoDomain answers 404 there (`routeGit` default), and the pack is piped to the engine once.
+- Passed:
+  - `peek`'s `rest` replays the held prefix before the remainder, so staged and piped packs both keep every byte in order.
+  - `setReceiveUpload` keeps each upload owned (`upload_id IS NULL AND exp >= now`, else abort and 410).
+  - Start still stages for an older RepoService.
+- Asked: tests with a position-dependent pattern over 5 MiB, compared byte-for-byte, because today's `LARGE` is one repeated byte. Nit: two doc comments sit above the wrong functions. Asked which repo-suite test failed.
+- The rule for every future change to a contract between objects: the new side must work against the old one in both directions, for the minutes of a changeover.
+- clone-line update (2026-12-16): passed. The real-git v2 and v0 test shows the line and fscks clean. `OPEN_AFTER` 10 s opens the head whatever the count takes.
+
+## eng-flight/3: clone-via-R2's engine half, reader mode, blob permits (rev-eng, 2026-12-16)
+
+Passed, with one must before deploying: **no R2 lifecycle rule covers `flights/`**. The code and docs rely on one, but `scripts/selfhost-system.ts` sets only `tmp/` and `ci/`. An engine restart mid-flight leaves up to 2.5 GiB per clone in R2 forever. Asked for `expire("expire-flights", "flights/", 1 * day)` (sh-cfdeploy) in the same landing.
+- Memory: the pack is built to a disk file, and each part's PUT streams from it (`read_at`). No part sits in RAM.
+- Disk: flight.rs's disk check refuses a build rather than evicting.
+- Subrequests: each egress PUT or DELETE is its own invocation. DELETEs come from the native Container.
+- Rust `part_len` and TS `flightPartSize` agree.
+- Egress: flights are written only under the token's own repository, take 1..64 MiB with a length, and accept metadata only in strict shapes. A reader may PUT and DELETE flights but not read them.
+- Unfollowed flights are cancelled at 30 s. Blob reads past 1 MiB hold a permit of 3× their size (a guess, to be measured).
+- Open, not this branch's: the Worker request-body limit for Container egress, under the 64 MiB part. Suggested a probe.
+- **91 landed on githost main at 9d5b6b7b1** (2026-12-16). It brings design B, fix 1 and the walk-miss fix.
+  - A walk miss is now logged as a miss, without "BUG".
+  - Merged with ranged-read: `by_range::read` runs ahead of `view_for` over all packs, lazy ones included. "Cold" means the visible packs aren't all cached (code.rs:118), so a lazy pack that's never filled doesn't keep every blob on the ranged path. I checked it and it's right.
+  - Flaky under load: `tests/flight.rs` `a_wave_of_clones_builds_each_pack_once…` (eng-flight's).
+- push-mixed, the subrequest ceiling (2026-12-16): contract.test's SUBREQUEST_CEILING 17 failed on /git/receive's honest count of 31. That's fixed by construction: at most 20 part calls, plus complete or abort, plus the route's own calls. platform-lead's call: land with 31. Workers Paid allows 10,000 per invocation (changelog 2026-02-11), so 17 was our own margin. My advice: a ceiling per route, each with its stated bound. clone-follow's /git/fetch is 58, also fixed. Don't shrink the count with bigger parts: in the isolate, memory is the binding limit, not subrequests.
+- eng-flight/3's three added commits (2026-12-16), landing: passed.
+  - The R2 lifecycle rule on `flights/` (1 day) is in selfhost-system.ts.
+  - The count's progress on the follow stream: the thread-local COUNTING is set by a guard in `fly` and cleared on drop, unwind included, so no build inherits another's counter. Non-flight builds get `Discard`.
+  - settle: it now drops only flights idle no later than its own. It runs under the map lock, so one of two survives. The residual case is equal Instants. Nit: return early when the flight was already dropped.
+- **push-mixed landed; githost main is green at 3e0c928b0** (2026-12-16). It carries:
+  - the byte-for-byte tests on 6 MiB of patterned data, with a chunked fallback;
+  - the doc comments back on their own functions;
+  - repo routes under a hard cap of 100, each route's fixed count stated;
+  - RepoDomain's alarm budget at 35, its costliest message being pushhooks/comment-file. I checked it: fixed, nothing growing.
+
+  clone-follow and then follow-bound go into land.ts next.
+
+## clone-follow and eng-flight/3 (rev-eng, 2026-12-16)
+
+- **clone-follow landed on githost main at c19e21a86** (2026-12-16).
+  - Main still has the DO follow's `new Response(rest)` (engine-domain.ts:2072), which fails every follow. It's dormant until eng-flight/3 makes the engine answer flights. follow-bound fixes it and lands first.
+  - Checked: /3 isn't on main yet. The order must stay follow-bound, then /3.
+- eng-flight/3 at 7924135d2, the diff from e66e0602a (2026-12-16). Held until follow-bound lands.
+  - The `begin` merge with clone-line's `Alone` passes: same admissions, tagged with why. Settle's early return passes.
+
+## reader-hold: a reader keeps a flight's room until it ends (rev-eng, 2026-12-16)
+
+plat-d1's branch: passed. EngineReader holds the admission from a flight's head until a follow through it sees `done`, `inline` or `failed`, or FOLLOW_CAP_MS passes. A second request for the same flight gives its room back at once. Holds and admission are in memory together, so a reset forgets both.
+- Nit: `watchingFollow` re-concatenates the partial line on every chunk, which is quadratic on an inline line of about 1.4 MiB. Suggested checking only each line's prefix.
+- Before readers go on: a live check that a reader's Container got `GITHOST_ENGINE_READER=1`, for instance that a code read on a reader returns 404.
+
+## 163: a clone whose cover wait is lost gets the engine's pack (rev-eng, 2026-12-16)
+
+plat-pack's branch: passed. The engine builds the pack from the wait's own head (the same wants). Its protocol lines are dropped because the wait already sent the negotiation, and only raw pack bytes follow, which git's Worker frames on the client's side-band. Every failure arrives after the packfile section began, so git gets band 3, never a short pack. The exception is clients without side-band, where only early EOF is possible, as on every path. The subrequests replace the concat and stay within /git/fetch's declared count. Asked for, before lines turn on: a real-git test of a fallback cut mid-pack.
+- **follow-bound landed on githost main at 5038b1b46** (2026-12-16). RepoService's whole half of clone-via-R2 is on main, and /3 may land.
+- **Live on githost.ai, about 22:40 UTC:** clone-line's line showed fetches with haves of githost/program waiting 99.5 s and 85.8 s in the gate on engine 2074, with a warm cache and the first pack byte 0–5 s later. That's close to WAIT_CAP (120 s). Asked eng-flight and eng-load what held the lane. Suspected: a build over the budget admitted alone, or many clones.
+
+## flight-count: git's "Counting objects" during a clone's count (rev-eng, 2026-12-16)
+
+plat-git's branch: one must. The pack line now comes from `followAnswer` only once the first byte arrives. A follow that fails before any byte (a failed build, the cap, the engine lost) therefore errors while git's Worker is still reading lines with `engined` set, and the Worker throws instead of sending band 3. git prints "early EOF". Fix: the Worker treats `engined && max > 0` like `sectioned` (cutShort), with protocol and follow tests for an error after a count. The rest passes: counts are said only before the first byte and only as they grow, and there are no new subrequests.
+- Fix: passed. Both git Worker paths now take cutShort when `(sectioned || engined) && max > 0`, `followAnswer` puts out the pack line before erroring, and the protocol and follow band-3 tests are in. Landing.
+- Gate waits (eng-load): a `Start::Alone` build holds its permit through `build(out)`, which writes straight into the client's response, so the permit is held at download speed (program, about 2 min). With /3, every upload-pack is an R2 flight (clone-follow asks `follow: true` on every head), and a Lead drops its permit right after the build into its file (flight.rs ~888). Deploying /3 removes it. New trade-off raised with eng-flight: an R2 flight short of disk is refused 503 instead of streaming alone. Suggested asking evict to free LRU repositories first. The engine log still isn't readable from outside; that waits on sh-cfdeploy's container-logs change.
+- /3 is out of land.ts until its full-disk fix is in: make_room_to before a flight, a fallback to Alone, and DISK_MARGIN.
+
+## 166: the orphan sweep names covers (rev-eng, 2026-12-16)
+
+plat-pack's data-loss fix: passed. `selectNamed` didn't name `pack_covers` keys, so a cover base serving longer than the sweep's 24 h would have been collected under the clones streaming it. The first base at risk was about 22:34 on 12-17, a day after cover-base went live. Now running, reported and ready covers are named. Failed and dropped ones go to `pack_garbage` (already named) as they end, so no state leaves a key unnamed. The sweep only looks at `.pack` keys.
+- eng-flight/3's full-disk commit (2026-12-16): passed. It makes room first (`make_room_to(room_for(bytes))`), then builds Alone rather than refusing (R2 too, no flight header), with a margin of min(disk/16, 1 GiB). Waiting on eng-load's eviction pass. Watch in the logs how often `alone (disk)` follows eviction.
+
+## cover-flight design (plat-pack; rev-eng, 2026-12-16)
+
+The shape is agreed: a whole cover built first and followed, the base only after it, EngineDomain only, no since-packs in v1. Raised:
+- (1) Deleting a parted cover takes up to 41 R2 calls, past RepoDomain's alarm budget of 35. The engine should delete the parts, or collect should step through them with a cursor, and the garbage row should carry the part count.
+- (2) The orphan sweep only sees `.pack` keys, so a lost cover row leaks up to 2.5 GiB forever. The sweep should learn the parted prefix.
+- (3) A concat of parts is up to 40 GETs. Declare it, and show that it and the follow are alternatives under the 100 cap.
+- The follow's prefix must be validated to the own repository's cover or flight shape.
+- cover-flight answers (plat-pack): accepted.
+  - The engine deletes a cover's parts in one call, `/packs/delete-parts`.
+  - The sweep folds part keys to their cover prefix.
+  - Covers use parts of at least estimate/16, so concat declares MAX_CONCAT_GETS = 40 as an alternative to the follow's 58.
+  - Asked: concat counts actual parts, since past the estimate a cover grows past 16, and a test with 17+ parts.
+  - v2 will be the cover plus since-packs with new headers.
+- cover-flight's engine half (2026-12-16; plat-pack and eng-flight to settle): a job-led cover flight must be `kept`. /3's idle expiry deletes a lingering flight's parts through `Parts::delete`, and with `CoverParts` that would delete a ready cover 10 min after its last follower. Only RepoDomain's garbage path may delete a cover. The cover job's build should also take its permit through `fly`'s Lead (`build_weight`).
+- Lanes (eng-flight): jobs share `builds()` at `build_weight`, waiting up to JOB_WAIT_CAP (30 min). That's one memory bound, which is right. Raised: in a FIFO, a queued heavy job holds up every request behind it past their 120 s WAIT_CAP. Proposed for /4: a request that fits passes queued jobs, with requests still FIFO among themselves.
+
+## Shallow clients' haves (plat-pack's diagnosis; rev-eng, 2026-12-16)
+
+A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a shallow client (githostd clones at depth 50) lacks history below its shallow lines. So a commit beyond the client's depth that a want now reaches is never sent: the client asked for bb3b0872f and didn't get it. Fix (plat-pack): when `client_shallow` is non-empty, compute the client's set by walking its haves down to its shallow commits, and stop the want walk there. Plus a guard: every want must be in the sent set or the client's set, or the answer is an error. Review points sent:
+- the walk is bounded by the client's held history, not its depth, so cap it and fall back to sending more;
+- `new_objects` is right on that boundary, and a test should cover it;
+- packs below the shallow line get bigger, as with git;
+- fold in 158's `--deepen` gap (shallows only in hidden packs).
+- **flight-count landed on githost main at a50dbdc55** (2026-12-16): "Counting objects" on band 2 during a flight's count, and band 3 for a failure after the engine's bytes, on any path. Next is plat-git's keepalive for `-q` clones. Advised: an empty band-1 packet after the packfile section has begun, side-band only, and never counted toward the pack's length.
+- keepalive (plat-git, 2026-12-16): passed. An empty band-1 packet is sent only inside the packfile section with side-band, replacing every progress line for `no-progress` clients and every empty one. It never counts toward the pack's length. The follow says `{alive}` every 5 s before the first byte.
+- shallow-haves (plat-pack, 2026-12-16): passed.
+  - The have walk stops at the client's shallow commits, with a 200k cap that over-sends past it.
+  - The tip walk skips what the client holds, and `new_objects` is right on the boundary. The test is real git: `index-pack` without `--fix-thin`, then `rev-list --objects` in a depth-1 clone.
+  - Shallows the view lacks are skipped and logged, which closes 158's gap.
+  - Notes: the guard as written can't fire (each want is either held or sent). Asked eng-flight to weigh a fetch after its count, since a deep shallow fetch can exceed FETCH_WEIGHT.
+- 163's merge (27c96a645): passed. `builtPack` returns its own pack line (`prefixed` for a stream, `followAnswer` for a flight), and a failure in either is band 3.
+- unpack-race (eng-load, 2026-12-16): passed. `store_counts` builds in `<data>/tmp`, uploads, then renames into `objects/pack` under `pack_files()`. A failed upload therefore deletes nothing a receive listed, the likely cause of the 21:38 "unpack failed: No such file or directory". `sweep_tmp` takes leftovers at startup, and every fs error now names its path. Noted: `ranged::a_fill_beside_a_repacks_drop_keeps_its_files` runs past 10 min on main and is skipped, so it needs fixing or moving.

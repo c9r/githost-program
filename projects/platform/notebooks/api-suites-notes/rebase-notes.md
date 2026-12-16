@@ -1,0 +1,5 @@
+- mcp.ts: carry plat-retire's "set_grant" (agent-admin-1) into the tool-name list and WRITES list, right after "stop_agent" in each.
+- run.ts: main's own-hosts list put "org-edit.ts", "auto-init.ts" inside the org-restore tuple; check and fix.
+- scripts/serve-system.ts header: keep both sys-battery's GITHOST_ENGINE_CLASS_* line and my GITHOST_TEST_RECEIVERS rewording.
+- engine-size.ts, settle.ts: take main's (sys-battery's ports).
+- After port-backup-auth's acceptance-events lands: drop run.ts's re-grant workarounds (POST /acceptance/repos now records the agent's home).

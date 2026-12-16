@@ -1,0 +1,19 @@
+// A throwaway: nothing here is githost's. README.md has how to run it and how to delete it.
+{
+  "name": "probe-keys-trust",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "RUN_KEY": "" },
+  "containers": [
+    {
+      "name": "probe-keys-trust",
+      "class_name": "Probe",
+      "scheduling_policy": "durable_object",
+      "images": { "probe": { "dockerfile": "./Dockerfile", "build_context": "." } },
+    },
+  ],
+  "durable_objects": { "bindings": [{ "name": "PROBE", "class_name": "Probe" }] },
+  "exports": { "Probe": { "type": "durable-object", "storage": "sqlite" } },
+}

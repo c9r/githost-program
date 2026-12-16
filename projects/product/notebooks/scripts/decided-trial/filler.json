@@ -1,0 +1,1402 @@
+[
+ [
+  "label-3",
+  "2026-06-01",
+  "A voided label stays in the shop's history with a grey \"voided\" badge. We never hide it, because support needs to see what was bought and cancelled."
+ ],
+ [
+  "label-4",
+  "2026-06-02",
+  "We let a shop reprint a label for 30 days after purchase and no longer. After that the carrier may have dropped the booking anyway."
+ ],
+ [
+  "label-5",
+  "2026-06-02",
+  "Labels download as PDF and nothing else for now. Thermal printer formats come only when three shops ask for them by name."
+ ],
+ [
+  "label-6",
+  "2026-06-03",
+  "We print \"RETURN\" in large letters on return labels, in the same place every time. Packers shouldn't have to read the address to tell them apart."
+ ],
+ [
+  "label-7",
+  "2026-06-04",
+  "The sender block on a label uses the shop's trading name, not the account holder's personal name. Shops told us customers got confused by the latter."
+ ],
+ [
+  "label-8",
+  "2026-06-04",
+  "If the address has a second line, we print it. We don't merge it into the first line to save space, because some carriers misread merged lines."
+ ],
+ [
+  "label-9",
+  "2026-06-05",
+  "Batch printing is capped at 50 labels per click. Beyond that the browser tab struggles and people think it froze."
+ ],
+ [
+  "label-10",
+  "2026-06-06",
+  "We add a small \"fragile\" icon to a label only when the shop ticks the box. We don't guess from the item names."
+ ],
+ [
+  "label-11",
+  "2026-06-07",
+  "Reprinting never contacts the carrier again. It shows the same document we bought the first time."
+ ],
+ [
+  "label-12",
+  "2026-06-07",
+  "The preview shows the label at real printed proportions, with a thin border around it. Shops kept asking whether the margins were cut off."
+ ],
+ [
+  "price-3",
+  "2026-06-08",
+  "We show prices to shops including VAT by default, with a switch for excluding it. Most of our shops are not VAT registered and don't care about the net figure."
+ ],
+ [
+  "price-4",
+  "2026-06-09",
+  "Our margin is a flat fee per label, not a percentage. A percentage punished shops for sending heavy things, which cost us nothing extra."
+ ],
+ [
+  "price-5",
+  "2026-06-09",
+  "We round displayed prices to the penny and never show fractions. Rounding happens once, at the end, never between steps."
+ ],
+ [
+  "price-6",
+  "2026-06-10",
+  "A quote is valid for 15 minutes in the UI. After that we ask the carrier again rather than honouring a stale number."
+ ],
+ [
+  "price-7",
+  "2026-06-11",
+  "We show the cheapest option first but never hide the fastest. Shops pick by speed more often than we expected."
+ ],
+ [
+  "price-8",
+  "2026-06-11",
+  "If a carrier invoices us a weight correction, we pass it on to the shop at cost with no extra fee. We aren't in the business of profiting from mistakes."
+ ],
+ [
+  "price-9",
+  "2026-06-12",
+  "Prices are stored as integer pence and nothing else. We were bitten once by floats and won't do it again."
+ ],
+ [
+  "price-10",
+  "2026-06-13",
+  "We don't offer volume discounts yet. We'd rather have one price list that fits on a page."
+ ],
+ [
+  "price-11",
+  "2026-06-13",
+  "The quote page says \"estimated\" until the label is bought. After purchase the price is final and the word goes away."
+ ],
+ [
+  "price-12",
+  "2026-06-14",
+  "We don't hide the carrier's fuel surcharge in the base price. Shops comparing us with going direct will find it and be annoyed."
+ ],
+ [
+  "carrier-3",
+  "2026-06-15",
+  "Each carrier has its own short code in lowercase, such as \"dpd\" or \"evri\". We use that code everywhere, including URLs and logs."
+ ],
+ [
+  "carrier-4",
+  "2026-06-15",
+  "We show the carrier's own service names, not ours. Support has enough to explain without a translation table."
+ ],
+ [
+  "carrier-5",
+  "2026-06-16",
+  "A carrier outage shows a banner on the booking page, and the carrier is greyed out. We don't quietly drop it from the list."
+ ],
+ [
+  "carrier-6",
+  "2026-06-17",
+  "Carrier credentials are entered by us, never by shops, until we have a safe place for them. A pasted password in a support chat is a disaster waiting."
+ ],
+ [
+  "carrier-7",
+  "2026-06-18",
+  "If a carrier rejects a booking, we show their reason in their words under our own sentence. Rewording it usually makes it wrong."
+ ],
+ [
+  "carrier-8",
+  "2026-06-18",
+  "Weekend collection is only offered for carriers who confirm it in writing. We won't take a salesperson's word for it."
+ ],
+ [
+  "carrier-9",
+  "2026-06-19",
+  "When a carrier changes their weight bands, we update the table on the same day and tell shops by email. We don't wait for the next release."
+ ],
+ [
+  "carrier-10",
+  "2026-06-20",
+  "Every carrier integration has a sandbox test that runs nightly. When a carrier's sandbox is down we mark the test skipped, not failed."
+ ],
+ [
+  "carrier-11",
+  "2026-06-20",
+  "Signature on delivery is an explicit tick box and never on by default. It costs the carrier more and makes redelivery likelier."
+ ],
+ [
+  "carrier-12",
+  "2026-06-21",
+  "We do not rank carriers by reliability in the UI. We don't have enough data to say it fairly."
+ ],
+ [
+  "support-3",
+  "2026-06-22",
+  "Support answers within one working day, and says so in the footer of the help page. We would rather promise a day and beat it."
+ ],
+ [
+  "support-4",
+  "2026-06-22",
+  "Support sees the same events a shop sees, plus our internal notes. We don't keep a separate hidden view of the parcel."
+ ],
+ [
+  "support-5",
+  "2026-06-23",
+  "Every support reply ends with the parcel's tracking link. People ask for it in the next message otherwise."
+ ],
+ [
+  "support-6",
+  "2026-06-24",
+  "Impersonation sessions expire after 30 minutes. If support needs longer, they start another one on purpose."
+ ],
+ [
+  "support-7",
+  "2026-06-24",
+  "Internal notes on a parcel are plain text, dated, and signed with the person's first name. No editing after saving, only adding a new note."
+ ],
+ [
+  "support-8",
+  "2026-06-25",
+  "Support doesn't refund over the phone. Everything goes through the refund screen so there's one record."
+ ],
+ [
+  "support-9",
+  "2026-06-26",
+  "The support inbox is shared, and the first person to reply owns the thread. Nobody should have to guess whether someone else is on it."
+ ],
+ [
+  "support-10",
+  "2026-06-26",
+  "Support macros are kept in the repo as markdown, reviewed like code. A rushed canned reply has caused more harm than a slow one."
+ ],
+ [
+  "support-11",
+  "2026-06-27",
+  "Support can't edit an address after a label is bought. They can only void and rebook, so the record stays honest."
+ ],
+ [
+  "support-12",
+  "2026-06-28",
+  "On a weekend we have a one-line out-of-hours reply and no on-call support. It's a small product and people understand."
+ ],
+ [
+  "support-13",
+  "2026-06-29",
+  "Chat is not offered. Email threads are easier to hand over and to learn from."
+ ],
+ [
+  "page-3",
+  "2026-06-29",
+  "We show the newest event at the top of the tracking page and older ones below. People want to know the latest first."
+ ],
+ [
+  "page-4",
+  "2026-06-30",
+  "The tracking page never shows the full street address of the recipient, only town and postcode district. Strangers do get hold of tracking links."
+ ],
+ [
+  "page-5",
+  "2026-07-01",
+  "Pages have one h1, which is the question the page answers. We found that useful for both readers and search."
+ ],
+ [
+  "page-6",
+  "2026-07-01",
+  "We use a single column layout on all pages, even on wide screens. Shops use us on small laptops between other tasks."
+ ],
+ [
+  "page-7",
+  "2026-07-02",
+  "The pricing page lists actual prices and no \"contact us\" buttons. If we can't state the price, we aren't ready to sell."
+ ],
+ [
+  "page-8",
+  "2026-07-03",
+  "Every page has its title set in the form \"Thing - parcel\". Browser tabs from our site should be tellable apart."
+ ],
+ [
+  "page-9",
+  "2026-07-03",
+  "We don't use modals for forms. They fail on small screens and trap keyboard focus when we get them wrong."
+ ],
+ [
+  "page-10",
+  "2026-07-04",
+  "The dashboard opens on the list of parcels needing action, not on a summary graph. People come to do something."
+ ],
+ [
+  "page-11",
+  "2026-07-05",
+  "Lists show 25 rows per page, with a visible page number. Infinite scroll made people lose their place."
+ ],
+ [
+  "page-12",
+  "2026-07-05",
+  "The status page is hosted separately from the product, so it still loads when we are down."
+ ],
+ [
+  "wording-3",
+  "2026-07-06",
+  "We say \"label\" and not \"waybill\" or \"consignment note\" in anything a shop reads. They know labels."
+ ],
+ [
+  "wording-4",
+  "2026-07-07",
+  "Buttons name what happens: \"Buy label\", \"Void label\", \"Print\". We don't use \"Submit\" or \"OK\"."
+ ],
+ [
+  "wording-5",
+  "2026-07-07",
+  "We write dates as \"3 Oct 2026\" in the interface and in emails, never as 10/03. British and American readers read it differently."
+ ],
+ [
+  "wording-6",
+  "2026-07-08",
+  "Emails to recipients are written in the shop's name, with a line at the bottom saying \"tracking by parcel\". The shop is the one they know."
+ ],
+ [
+  "wording-7",
+  "2026-07-09",
+  "We say \"carrier\" and not \"courier\" throughout. Not all of them carry by hand."
+ ],
+ [
+  "wording-8",
+  "2026-07-10",
+  "\"Delivered\" is only shown when the carrier says so. We never infer it from a long silence."
+ ],
+ [
+  "wording-9",
+  "2026-07-10",
+  "Error messages say what happened, what we did about it, and what the shop can do next. All three, in that order."
+ ],
+ [
+  "wording-10",
+  "2026-07-11",
+  "We spell out \"weight\" and \"dimensions\" in forms rather than \"wt\" and \"dims\". Space isn't that short."
+ ],
+ [
+  "wording-11",
+  "2026-07-12",
+  "Numbers in help text use digits for anything above nine. Nine and under are written out as words."
+ ],
+ [
+  "wording-12",
+  "2026-07-12",
+  "Our emails have plain subject lines that begin with the order reference. Shops search their inbox for it."
+ ],
+ [
+  "wording-13",
+  "2026-07-13",
+  "We avoid the word \"simply\" in docs. If it were simple they wouldn't be reading."
+ ],
+ [
+  "error-3",
+  "2026-07-14",
+  "Error codes are never reused once retired. An old code in an old email should still mean what it meant."
+ ],
+ [
+  "error-4",
+  "2026-07-14",
+  "When we can't reach a carrier, we say so and offer to try again. We don't show a stack trace or a generic \"something went wrong\"."
+ ],
+ [
+  "error-5",
+  "2026-07-15",
+  "We return HTTP 422 for bad input and 409 for a booking that conflicts with an earlier one. 400 is kept for broken requests only."
+ ],
+ [
+  "error-6",
+  "2026-07-16",
+  "A failed label purchase never leaves a charge behind. If we can't prove it failed cleanly, we roll back and tell the shop to check."
+ ],
+ [
+  "error-7",
+  "2026-07-16",
+  "We don't retry a carrier booking automatically more than twice. A third try without a person looking is how duplicates happen."
+ ],
+ [
+  "error-8",
+  "2026-07-17",
+  "The API returns errors as a JSON object with \"code\", \"message\" and \"field\" and nothing else on top. Keep it small and predictable."
+ ],
+ [
+  "error-9",
+  "2026-07-18",
+  "If the weight is missing we ask for it. We don't default it to 1kg and risk a surcharge."
+ ],
+ [
+  "error-10",
+  "2026-07-18",
+  "A timeout from a carrier is treated as unknown, not failed. We check the carrier before telling the shop to rebook."
+ ],
+ [
+  "test-3",
+  "2026-07-19",
+  "Every bug fix comes with a test that fails without the fix. No exceptions for \"obvious\" ones."
+ ],
+ [
+  "test-4",
+  "2026-07-20",
+  "We test carrier integrations against recorded responses by default, and only the nightly run touches the live sandboxes."
+ ],
+ [
+  "test-5",
+  "2026-07-21",
+  "We keep test data in small named fixtures, like \"heavy-parcel-to-norway\". Nobody should have to read 400 lines of JSON to see what's being tested."
+ ],
+ [
+  "test-6",
+  "2026-07-21",
+  "We don't mock our own code. Mocks are for things we don't control, such as carriers and email."
+ ],
+ [
+  "test-7",
+  "2026-07-22",
+  "The test suite has to finish in under two minutes on a laptop. If it goes beyond that, we fix the slow tests rather than accept the wait."
+ ],
+ [
+  "test-8",
+  "2026-07-23",
+  "Snapshot tests are only used for emails. Everywhere else they get approved without being read."
+ ],
+ [
+  "test-9",
+  "2026-07-23",
+  "Each carrier has at least one test with a parcel that's overweight and one with a bad postcode. Those are where integrations break."
+ ],
+ [
+  "test-10",
+  "2026-07-24",
+  "Test names are sentences describing behaviour, like \"rejects a postcode with no space\". We read the failure list as documentation."
+ ],
+ [
+  "test-11",
+  "2026-07-25",
+  "We run the tests on every push. A red build blocks merging even for a doc change."
+ ],
+ [
+  "test-12",
+  "2026-07-25",
+  "We test addresses from at least ten countries, including ones with no postcode at all. The default shouldn't be UK only."
+ ],
+ [
+  "style-3",
+  "2026-07-26",
+  "Files are named in lowercase with hyphens, like \"carrier-events.ts\". Mixed-case names broke on a colleague's laptop once."
+ ],
+ [
+  "style-4",
+  "2026-07-27",
+  "One export per module wherever it makes sense. When we want to find a thing, we can find it by the file name."
+ ],
+ [
+  "style-5",
+  "2026-07-27",
+  "Comments say why, not what. If the code needs a comment saying what it does, we rename things instead."
+ ],
+ [
+  "style-6",
+  "2026-07-28",
+  "Money is a type of its own, never a bare number. Mixing pence and pounds was a bug waiting."
+ ],
+ [
+  "style-7",
+  "2026-07-29",
+  "Functions take at most four parameters. Past that, we pass an object with names."
+ ],
+ [
+  "style-8",
+  "2026-07-29",
+  "We don't use default exports. Search and rename work much better without them."
+ ],
+ [
+  "style-9",
+  "2026-07-30",
+  "Dates are always passed around as ISO strings or as Date objects at the edge, never as numbers of unknown unit."
+ ],
+ [
+  "style-10",
+  "2026-07-31",
+  "We prefer a few plain functions to a class with state. Most of our code is a pipe from input to output."
+ ],
+ [
+  "style-11",
+  "2026-08-01",
+  "TODO comments need a name and a date. Otherwise they stay forever."
+ ],
+ [
+  "style-12",
+  "2026-08-01",
+  "Imports are ordered by the formatter, with no blank-line fights. Reviewers don't spend a comment on them."
+ ],
+ [
+  "dep-3",
+  "2026-08-02",
+  "Each dependency gets a line in the repo saying why we have it. When the reason goes away, so does the dependency."
+ ],
+ [
+  "dep-4",
+  "2026-08-03",
+  "We pin exact versions, and we update on the first Monday of each month. A bot opens the pull request and a human reads the changelog."
+ ],
+ [
+  "dep-5",
+  "2026-08-03",
+  "We avoid packages with a single maintainer and no activity for a year. We've been left holding one before."
+ ],
+ [
+  "dep-6",
+  "2026-08-04",
+  "We don't ship any third-party scripts to the browser, such as analytics or chat widgets. The pages should be ours alone."
+ ],
+ [
+  "dep-7",
+  "2026-08-05",
+  "The HTTP client is the one in the runtime. We don't bring in another one, even a nicer one."
+ ],
+ [
+  "dep-8",
+  "2026-08-05",
+  "Licences are checked at install time. Anything that isn't MIT, BSD, Apache or ISC needs an explicit yes from ines."
+ ],
+ [
+  "dep-9",
+  "2026-08-06",
+  "We don't use a full ORM. Our queries are few and we'd rather read the SQL."
+ ],
+ [
+  "dep-10",
+  "2026-08-07",
+  "Security updates are applied the same day they appear, even outside the monthly round. We tell the team in the channel afterwards."
+ ],
+ [
+  "hosting-3",
+  "2026-08-07",
+  "We run in a single region, in the UK, and say so on the website. Our shops are British and so are the carriers' depots."
+ ],
+ [
+  "hosting-4",
+  "2026-08-08",
+  "Deploys happen from a pipeline, never from a laptop. Nobody should be able to ship something nobody else can see."
+ ],
+ [
+  "hosting-5",
+  "2026-08-09",
+  "The database is backed up every night, and we restore one backup into a scratch environment every month. A backup we haven't restored is just a hope."
+ ],
+ [
+  "hosting-6",
+  "2026-08-10",
+  "We keep a staging environment that matches production in everything except data and size. Staging uses only fake addresses."
+ ],
+ [
+  "hosting-7",
+  "2026-08-10",
+  "We aim for 99.5% availability and don't advertise a number higher than that. We can't yet prove more."
+ ],
+ [
+  "hosting-8",
+  "2026-08-11",
+  "Each deploy can be rolled back with one command. We rehearse it before every bigger release."
+ ],
+ [
+  "hosting-9",
+  "2026-08-12",
+  "We use one cloud provider and avoid its special services where an ordinary one exists. Moving should be a month of work, not a rewrite."
+ ],
+ [
+  "hosting-10",
+  "2026-08-12",
+  "Scheduled jobs run at quiet times, away from the 4pm collection rush. We'd hate for a nightly job to slow down label purchase."
+ ],
+ [
+  "hosting-11",
+  "2026-08-13",
+  "Costs are reviewed on the first of every month, with the bill next to the number of labels. If the bill rises faster than labels, we find out why."
+ ],
+ [
+  "log-3",
+  "2026-08-14",
+  "We log one line per request with a request id, and we put that id in every error shown to a shop. It's the thread to pull on."
+ ],
+ [
+  "log-4",
+  "2026-08-14",
+  "We keep logs for 30 days and then delete them. If we need something longer, it belongs in the database on purpose."
+ ],
+ [
+  "log-5",
+  "2026-08-15",
+  "Log levels mean what they say: error is for when a person should look today. If everything is an error, nothing is."
+ ],
+ [
+  "log-6",
+  "2026-08-16",
+  "Logs are structured JSON in production and readable text in development. The fields are the same in both."
+ ],
+ [
+  "log-7",
+  "2026-08-16",
+  "API keys and tokens are masked in logs, showing only the last four characters. We check this with a test."
+ ],
+ [
+  "log-8",
+  "2026-08-17",
+  "Every log line includes the carrier code when there is one. \"Why are all the dpd bookings slow?\" should be a single search."
+ ],
+ [
+  "log-9",
+  "2026-08-18",
+  "We alert when the error rate on label purchase passes 2% over ten minutes. Anything lower we look at in the morning."
+ ],
+ [
+  "log-10",
+  "2026-08-18",
+  "Support notes and logs are different things. Nobody should have to read a log to know what we told a shop."
+ ],
+ [
+  "privacy-3",
+  "2026-08-19",
+  "We collect a recipient's name, address and phone number only because the carrier needs them. We use them for nothing else."
+ ],
+ [
+  "privacy-4",
+  "2026-08-20",
+  "We never sell or share data with anyone but the carrier handling the parcel. This is written in our terms in plain words."
+ ],
+ [
+  "privacy-5",
+  "2026-08-21",
+  "A shop can ask us to delete a recipient's data, and we do it within 14 days. We send a note when it's done."
+ ],
+ [
+  "privacy-6",
+  "2026-08-21",
+  "We don't track recipients on the tracking page. No analytics, no pixels, no fingerprinting."
+ ],
+ [
+  "privacy-7",
+  "2026-08-22",
+  "Phone numbers are optional unless the carrier needs one for that service. We say which, rather than demanding it everywhere."
+ ],
+ [
+  "privacy-8",
+  "2026-08-23",
+  "Data exports for a shop are sent as a link that expires after 24 hours. Emailing the data itself is too risky."
+ ],
+ [
+  "privacy-9",
+  "2026-08-23",
+  "We don't use real customer data in staging or in tests. Not even for one quick bug."
+ ],
+ [
+  "privacy-10",
+  "2026-08-24",
+  "The privacy policy is written for a shopkeeper, not a lawyer, and it's under 800 words. If it's longer, it's hiding something."
+ ],
+ [
+  "privacy-11",
+  "2026-08-25",
+  "We tell shops within 72 hours if we find out personal data was exposed. We won't wait to be sure of the details."
+ ],
+ [
+  "refund-3",
+  "2026-08-25",
+  "Refunds go back to where the money came from, not to a different method. This keeps things simple for our accounts."
+ ],
+ [
+  "refund-4",
+  "2026-08-26",
+  "If a carrier refuses a void because the label's been scanned, we tell the shop plainly and don't promise a refund."
+ ],
+ [
+  "refund-5",
+  "2026-08-27",
+  "We don't charge a fee for a refund. The 25p stays with us only if the label was used."
+ ],
+ [
+  "refund-6",
+  "2026-08-27",
+  "The refund screen needs a reason from a short list, so we learn why money goes back. \"Other\" requires a sentence."
+ ],
+ [
+  "refund-7",
+  "2026-08-28",
+  "Refunds above £100 need a second person to approve. It's mostly to protect the person doing them."
+ ],
+ [
+  "refund-8",
+  "2026-08-29",
+  "Refund requests older than 90 days after delivery aren't accepted unless it's a lost parcel claim. The carrier's own window forces this."
+ ],
+ [
+  "refund-9",
+  "2026-08-29",
+  "We don't refund labels for the wrong address if the carrier already collected it. We can try to redirect, at the carrier's price."
+ ],
+ [
+  "refund-10",
+  "2026-08-30",
+  "A balance can be paid out to the shop's bank on request, within five working days. We don't hold small balances hostage."
+ ],
+ [
+  "return-3",
+  "2026-08-31",
+  "A return label is valid for 60 days. After that it expires and the shop can issue a new one."
+ ],
+ [
+  "return-4",
+  "2026-09-01",
+  "Shops can send the return label to the customer by email, with a short note in the shop's voice. We don't make them copy and paste."
+ ],
+ [
+  "return-5",
+  "2026-09-01",
+  "Return parcels get their own tracking page link, labelled \"return\". Mixing them up with the outbound one upset recipients."
+ ],
+ [
+  "return-6",
+  "2026-09-02",
+  "We don't offer a returns portal for the customer yet. Shops have asked for one, but we want to do it well rather than soon."
+ ],
+ [
+  "return-7",
+  "2026-09-03",
+  "If a return is refused by the shop on arrival, we don't handle the dispute. We give them the evidence we have and stop there."
+ ],
+ [
+  "return-8",
+  "2026-09-03",
+  "When a parcel is returned to sender by the carrier, we mark it \"returned\" and email the shop. We don't call it \"failed\"."
+ ],
+ [
+  "return-9",
+  "2026-09-04",
+  "Return reasons are the shop's own field and we don't force a list. We just keep what they type."
+ ],
+ [
+  "return-10",
+  "2026-09-05",
+  "Returns from outside the UK need customs details of their own. We prefill what we can from the outbound parcel."
+ ],
+ [
+  "customs-3",
+  "2026-09-05",
+  "The description must be at least three words and can't be \"gift\" or \"goods\". Carriers' own checks reject those anyway."
+ ],
+ [
+  "customs-4",
+  "2026-09-06",
+  "We show duties as \"may apply\" and never give a figure unless the carrier does. Our guess might cost the shop a customer."
+ ],
+ [
+  "customs-5",
+  "2026-09-07",
+  "Shops are told, in the booking screen, when the destination needs a commercial invoice. We make the invoice from the same data."
+ ],
+ [
+  "customs-6",
+  "2026-09-07",
+  "For Northern Ireland we ask the same questions as for the rest of the world, and say why. The rules changed and people noticed."
+ ],
+ [
+  "customs-7",
+  "2026-09-08",
+  "The customs value is in pounds by default, with a currency choice. Shops mostly sell in pounds and mixing currencies is rare."
+ ],
+ [
+  "customs-8",
+  "2026-09-09",
+  "Delivered-duty-paid is not offered. We would need to hold money for duties, and that's a different business."
+ ],
+ [
+  "customs-9",
+  "2026-09-09",
+  "We warn, but don't block, when a declared value looks very low next to the shipping cost. A warning is enough for honest shops."
+ ],
+ [
+  "address-3",
+  "2026-09-10",
+  "Address lookup by postcode is a convenience that fills in fields. The shop can always overwrite what it fills."
+ ],
+ [
+  "address-4",
+  "2026-09-11",
+  "We keep addresses as separate fields: lines, town, region, postcode, country. We never store one block of text."
+ ],
+ [
+  "address-5",
+  "2026-09-12",
+  "Country is chosen from a list and stored as the two-letter code. Typed country names caused weeks of messy data."
+ ],
+ [
+  "address-6",
+  "2026-09-12",
+  "Names with accents and apostrophes are kept exactly as typed. We won't strip them to please a carrier; we transliterate only at the carrier boundary."
+ ],
+ [
+  "address-7",
+  "2026-09-13",
+  "Address lines longer than a carrier's limit are shortened by us at the end, with a warning in the preview. We don't cut silently."
+ ],
+ [
+  "address-8",
+  "2026-09-14",
+  "Business names go in a separate \"company\" field and print above the person's name. Postal workers look there first."
+ ],
+ [
+  "address-9",
+  "2026-09-14",
+  "We never auto-correct an address without showing the change and asking. A well-meant correction is how parcels go to the wrong flat."
+ ],
+ [
+  "address-10",
+  "2026-09-15",
+  "P.O. boxes are flagged because some carriers don't deliver to them. We tell the shop before they buy, not after."
+ ],
+ [
+  "weight-3",
+  "2026-09-16",
+  "Weights are entered in kilograms, with grams accepted as \"g\". We show everything in kilograms on screen."
+ ],
+ [
+  "weight-4",
+  "2026-09-16",
+  "Weight is stored in grams as a whole number. Rounding up to the carrier's band happens when we ask for a price, not on save."
+ ],
+ [
+  "weight-5",
+  "2026-09-17",
+  "We round up, never down, to the next band the carrier uses. Down is cheaper for a day and costly afterwards."
+ ],
+ [
+  "weight-6",
+  "2026-09-18",
+  "Dimensional weight is shown when the carrier uses it, with the calculation in one line. Shops are surprised by it every time."
+ ],
+ [
+  "weight-7",
+  "2026-09-18",
+  "The maximum weight for each carrier service is shown when choosing. Nobody should find the limit by being rejected."
+ ],
+ [
+  "weight-8",
+  "2026-09-19",
+  "A weight correction from a carrier is shown on the parcel with the old and new figures. The shop should see why the bill changed."
+ ],
+ [
+  "weight-9",
+  "2026-09-20",
+  "We offer a hint when the weight is under 100g and the service isn't a letter service. A cheaper option often exists."
+ ],
+ [
+  "weight-10",
+  "2026-09-20",
+  "We show the difference when we've rounded: \"You entered 1.2kg, the carrier will charge as 2kg\". It's the clearest way to explain it."
+ ],
+ [
+  "timezone-3",
+  "2026-09-21",
+  "Events from carriers carry the time zone of the depot where they happened, and we keep that alongside the UTC time. Local time at the depot answers \"was it before closing?\"."
+ ],
+ [
+  "timezone-4",
+  "2026-09-22",
+  "A date without a time, such as a delivery date, is kept as a date and never turned into a timestamp. Otherwise it drifts by a day near midnight."
+ ],
+ [
+  "timezone-5",
+  "2026-09-23",
+  "We handle the clock change by testing the last Sunday in March and October each year. We've had it go wrong, so we look at it every time."
+ ],
+ [
+  "timezone-6",
+  "2026-09-23",
+  "Reports use calendar days in the shop's time zone, not UTC days. A shop's day ends when they close."
+ ],
+ [
+  "timezone-7",
+  "2026-09-24",
+  "Emails show times as \"3 Oct, 2:15pm\" with the zone name only when it differs from the shop's. We don't clutter every line."
+ ],
+ [
+  "timezone-8",
+  "2026-09-25",
+  "The API sends times in ISO 8601 with an offset, never as a bare local time. A consumer shouldn't have to guess."
+ ],
+ [
+  "timezone-9",
+  "2026-09-25",
+  "Weekly summaries run on Monday at 08:00 in each shop's time zone. We spread the load by shop, not by our clock."
+ ],
+ [
+  "invoice-3",
+  "2026-09-26",
+  "Shops get one invoice a month, on the first, covering the previous calendar month. It lists each label with its date and price."
+ ],
+ [
+  "invoice-4",
+  "2026-09-27",
+  "We show VAT as a separate line and print our VAT number on the first page. It's the law and it's also what bookkeepers look for."
+ ],
+ [
+  "invoice-5",
+  "2026-09-27",
+  "Invoices can be downloaded as PDF and as CSV. Many shops put the CSV straight into their accounts software."
+ ],
+ [
+  "invoice-6",
+  "2026-09-28",
+  "If a payment fails, we retry once after three days and send a plain email each time. After a second failure, buying labels is paused, not the account closed."
+ ],
+ [
+  "invoice-7",
+  "2026-09-29",
+  "Refunds appear on the invoice as negative lines in the month they happen. We don't rewrite earlier invoices."
+ ],
+ [
+  "invoice-8",
+  "2026-09-29",
+  "An invoice's total is the sum of its lines, to the penny, checked by a test. If it ever differs, the invoice isn't sent."
+ ],
+ [
+  "invoice-9",
+  "2026-09-30",
+  "We don't produce credit notes by hand. All corrections go through a refund line so there's one way to do it."
+ ],
+ [
+  "invoice-10",
+  "2026-10-01",
+  "Small shops can pay by card on purchase instead of monthly. They told us a bill at month end scares them."
+ ],
+ [
+  "api-3",
+  "2026-10-01",
+  "IDs are opaque strings beginning with a short prefix, such as \"prc_\" for parcels. Someone reading a log should know what a thing is."
+ ],
+ [
+  "api-4",
+  "2026-10-02",
+  "Every list endpoint is paged with a cursor, not an offset. Offsets slip when something's added while you're reading."
+ ],
+ [
+  "api-5",
+  "2026-10-03",
+  "POST requests that spend money accept an \"Idempotency-Key\" header. A retried request must not buy a second label."
+ ],
+ [
+  "api-6",
+  "2026-10-04",
+  "We return only the fields a caller asks for when they use \"fields=\". The default response stays small."
+ ],
+ [
+  "api-7",
+  "2026-10-04",
+  "Rate limit is 60 requests a minute per key, and we say so in the response headers. A hard stop without warning isn't fair."
+ ],
+ [
+  "api-8",
+  "2026-10-05",
+  "API keys are shown once when they're made and then only their last four characters. Lost keys are replaced, not recovered."
+ ],
+ [
+  "api-9",
+  "2026-10-06",
+  "Amounts in the API are integer pence with a currency code next to them. No decimals, no strings."
+ ],
+ [
+  "api-10",
+  "2026-10-06",
+  "Webhooks carry a signature and a timestamp, and we resend failed ones for up to 24 hours. Receivers should check the signature."
+ ],
+ [
+  "api-11",
+  "2026-10-07",
+  "Dates in the API responses are ISO 8601 strings. We never use Unix numbers in a public field."
+ ],
+ [
+  "api-12",
+  "2026-10-08",
+  "A booking endpoint returns the label URL and the tracking number in the same response. Callers shouldn't have to come back for it."
+ ],
+ [
+  "name-3",
+  "2026-10-08",
+  "The product is called \"parcel\", in lowercase, everywhere including the logo. We aren't going to start capitalising it."
+ ],
+ [
+  "name-4",
+  "2026-10-09",
+  "We call people who use us \"shops\" in the product and in the code. Not \"merchants\", not \"sellers\", not \"customers\"."
+ ],
+ [
+  "name-5",
+  "2026-10-10",
+  "The people receiving parcels are \"recipients\" and nothing else. \"Customers\" belong to the shop."
+ ],
+ [
+  "name-6",
+  "2026-10-10",
+  "Branches are named with the kind of change first, like \"fix/void-refund\" or \"feat/return-email\". It shows up well in lists."
+ ],
+ [
+  "name-7",
+  "2026-10-11",
+  "Feature flags are named for the behaviour, like \"return-labels-by-email\", and are deleted when the feature's live for everyone."
+ ],
+ [
+  "name-8",
+  "2026-10-12",
+  "Environment names are \"development\", \"staging\" and \"production\". No \"prod\" or \"dev\" in config where someone has to guess."
+ ],
+ [
+  "name-9",
+  "2026-10-13",
+  "Carrier services keep the carrier's names in our data and get a plain name shown to shops only when the carrier's name is cryptic. The original stays visible in small type."
+ ],
+ [
+  "name-10",
+  "2026-10-13",
+  "Support tags and issue labels use the same words. When someone says \"damaged\", we all mean the same bucket."
+ ],
+ [
+  "doc-3",
+  "2026-10-14",
+  "Every decision we make goes in the decisions folder as a short note with a date. A decision that lives only in chat doesn't count."
+ ],
+ [
+  "doc-4",
+  "2026-10-15",
+  "Each carrier has a one-page note for staff: contacts, cut-offs, quirks. When something odd happens twice, it goes on the page."
+ ],
+ [
+  "doc-5",
+  "2026-10-15",
+  "We write runbooks for anything that can wake someone at night, with the first three things to check. The fourth thing is \"ask in the channel\"."
+ ],
+ [
+  "doc-6",
+  "2026-10-16",
+  "Docs are reviewed in the same pull request as the change they describe. A feature without its doc isn't done."
+ ],
+ [
+  "doc-7",
+  "2026-10-17",
+  "We keep a glossary of the words we use, and it's the final say on spelling and meaning. The wording decisions refer to it."
+ ],
+ [
+  "doc-8",
+  "2026-10-17",
+  "Help articles have a \"last checked\" date at the bottom. An old date is a prompt for someone to check."
+ ],
+ [
+  "doc-9",
+  "2026-10-18",
+  "The onboarding doc for a new person is walked through by the last person who joined. They know what's missing."
+ ],
+ [
+  "doc-10",
+  "2026-10-19",
+  "Postmortems are blameless, one page, and shared with shops if they were affected. We say what went wrong, plainly."
+ ],
+ [
+  "meeting-3",
+  "2026-10-19",
+  "Meetings have a written agenda the day before and notes after. If neither exists, the meeting is cancelled."
+ ],
+ [
+  "meeting-4",
+  "2026-10-20",
+  "We don't hold meetings on Fridays after midday. People ship things on Fridays and shouldn't be pulled out."
+ ],
+ [
+  "meeting-5",
+  "2026-10-21",
+  "A monthly review of support threads is held, where we read ten at random. It's the best product feedback we get."
+ ],
+ [
+  "meeting-6",
+  "2026-10-21",
+  "We keep a daily standup out of the calendar. Updates are written in the channel by 10:00, and calls are for blockers."
+ ],
+ [
+  "meeting-7",
+  "2026-10-22",
+  "Once a quarter, we sit down for half a day to decide what we won't do. The list of \"not now\" items is as important as the plan."
+ ],
+ [
+  "meeting-8",
+  "2026-10-23",
+  "One-to-ones with ines are every other week and don't get skipped for deadlines. They're how problems come out early."
+ ],
+ [
+  "meeting-9",
+  "2026-10-24",
+  "If a meeting has more than five people, we ask who really needs to be there. Larger ones turn into talks."
+ ],
+ [
+  "release-3",
+  "2026-10-24",
+  "We release on Tuesdays and Thursdays, never on Fridays or before a bank holiday. Support needs time to catch what we missed."
+ ],
+ [
+  "release-4",
+  "2026-10-25",
+  "New features go out behind a flag, first to our own account, then to a few shops, then to all. A week at each step at most."
+ ],
+ [
+  "release-5",
+  "2026-10-26",
+  "A release can be stopped by anyone on the team saying so in the channel. They don't have to explain it first."
+ ],
+ [
+  "release-6",
+  "2026-10-26",
+  "We tag every release with the date and a number, like 2026.11.2. Semantic versions mean little for a product with no library users."
+ ],
+ [
+  "release-7",
+  "2026-10-27",
+  "After a release, someone watches the error rate and the label purchases for 30 minutes. We don't deploy and leave."
+ ],
+ [
+  "release-8",
+  "2026-10-28",
+  "The changelog is kept in the repo and is the source of the shop-facing release note. One place, two audiences."
+ ],
+ [
+  "release-9",
+  "2026-10-28",
+  "We tell shops a week before any change that affects how they work every day, like a changed button or a moved screen."
+ ],
+ [
+  "release-10",
+  "2026-10-29",
+  "A release that touches money needs sign-off from ines before it goes out. Everything else is the engineer's call."
+ ],
+ [
+  "label-13",
+  "2026-10-30",
+  "We keep a short list of printers that we know work, in the help page, and say we can't promise others. Shops ask first thing about printers."
+ ],
+ [
+  "carrier-13",
+  "2026-10-30",
+  "We record which carrier staff contacted and when, in the parcel notes. When a carrier says \"we never heard\", we can say when we did."
+ ],
+ [
+  "support-14",
+  "2026-10-31",
+  "Support never closes a thread about a lost parcel until the shop has the refund or the claim is rejected in writing. A closed thread with no answer breeds anger."
+ ],
+ [
+  "wording-14",
+  "2026-11-01",
+  "The word \"sorry\" appears in a message only when we caused the problem. It means less when it's said for everything."
+ ],
+ [
+  "error-11",
+  "2026-11-01",
+  "Unknown country codes are rejected at the edge with a clear message. We don't pass them on to a carrier to reject."
+ ],
+ [
+  "test-13",
+  "2026-11-02",
+  "We keep a short checklist of manual checks for a release, in the repo, and trim it when a check is automated. It must fit on one screen."
+ ],
+ [
+  "dep-11",
+  "2026-11-03",
+  "We don't depend on anything that phones home. A library that makes network calls on its own isn't coming in."
+ ],
+ [
+  "hosting-12",
+  "2026-11-04",
+  "A health check endpoint reports the status of each carrier connection separately. One carrier down doesn't make the whole product look down."
+ ],
+ [
+  "log-11",
+  "2026-11-04",
+  "When support looks at a parcel, the lookup is logged with the staff member's id. It's about knowing who looked, not about suspicion."
+ ],
+ [
+  "refund-11",
+  "2026-11-05",
+  "Credit given as goodwill is recorded as such and separately from refunds. The accounts need to tell them apart."
+ ],
+ [
+  "return-11",
+  "2026-11-06",
+  "Unclaimed return labels are listed on the dashboard, so a shop knows what they've issued and nobody has used."
+ ],
+ [
+  "address-11",
+  "2026-11-06",
+  "We keep the address the shop typed and the address we sent the carrier as two records. If they differ, support can see how."
+ ],
+ [
+  "weight-11",
+  "2026-11-07",
+  "The default weight on a repeat order is the last used for that product, with an edit button. People mostly reuse what worked."
+ ],
+ [
+  "timezone-10",
+  "2026-11-08",
+  "When a shop travels, their time zone doesn't change unless they change it. We don't guess from the browser."
+ ],
+ [
+  "api-13",
+  "2026-11-08",
+  "Sandbox keys and live keys look different at a glance. A live key starts with \"live_\" and a test key with \"test_\"."
+ ],
+ [
+  "name-11",
+  "2026-11-09",
+  "Error codes start with an area prefix: ADDR, WGT, CARR, PAY. People learn to read them like words."
+ ],
+ [
+  "meeting-10",
+  "2026-11-10",
+  "When two people disagree on something small, the one who'll do the work decides. We don't hold a vote on a button's colour."
+ ],
+ [
+  "release-11",
+  "2026-11-10",
+  "We keep the last ten releases deployable at any time. Rolling back further needs a conversation, not a button."
+ ],
+ [
+  "label-14",
+  "2026-11-11",
+  "Labels can be emailed to a third party, such as a warehouse, from the preview screen. The link expires after seven days."
+ ],
+ [
+  "carrier-14",
+  "2026-11-12",
+  "If two carriers offer the same price and speed, we list the one with the better record on collections first. It's the less visible factor."
+ ],
+ [
+  "support-15",
+  "2026-11-12",
+  "Every support thread gets a plain-text summary when closed. In six months nobody remembers a long thread."
+ ],
+ [
+  "page-13",
+  "2026-11-13",
+  "The shop's address book has a search box that matches on any part of the name or postcode. Scrolling through 300 addresses was the main complaint."
+ ],
+ [
+  "error-12",
+  "2026-11-14",
+  "Messages that mention a carrier name it. \"DPD couldn't find that postcode\" helps more than \"carrier error\"."
+ ],
+ [
+  "test-14",
+  "2026-11-15",
+  "We keep one end-to-end test per carrier that goes from address entry to a tracking page. When it breaks, something important broke."
+ ],
+ [
+  "dep-12",
+  "2026-11-15",
+  "Our front-end has no framework build step beyond the bundler. A new person should be running it in ten minutes."
+ ],
+ [
+  "hosting-13",
+  "2026-11-16",
+  "We separate the tracking page's servers from the booking servers. A spike in recipients checking their parcel shouldn't slow a shop buying labels."
+ ],
+ [
+  "log-12",
+  "2026-11-17",
+  "Authentication failures are logged with the IP address, which we delete after seven days. We want to see patterns without keeping people's data."
+ ],
+ [
+  "refund-12",
+  "2026-11-17",
+  "We show the shop the expected refund time when they void: \"usually within 2 working days\". A promise with no timing is worth nothing."
+ ],
+ [
+  "return-12",
+  "2026-11-18",
+  "Return instructions printed on the label say \"Take to any drop-off point\" only where the carrier allows it. We don't print wishes."
+ ],
+ [
+  "address-12",
+  "2026-11-19",
+  "We don't offer address validation as a paid add-on. It's part of making sure parcels arrive, and we'd be selling a fix for our own gaps."
+ ],
+ [
+  "weight-12",
+  "2026-11-19",
+  "The scale hint in the weight field links to a help article on weighing a parcel packed. People forget to include the box."
+ ],
+ [
+  "timezone-11",
+  "2026-11-20",
+  "\"Today\" in any screen means today in the shop's time zone. Crossing midnight in UTC shouldn't change the list of parcels on screen."
+ ],
+ [
+  "api-14",
+  "2026-11-21",
+  "The API's test mode never contacts a real carrier and returns labels marked \"SAMPLE\". Someone testing shouldn't buy anything by accident."
+ ],
+ [
+  "name-12",
+  "2026-11-21",
+  "The staff view is called \"Desk\", and not \"Admin\". It's where support works, and \"admin\" suggests power we don't want to hand out."
+ ],
+ [
+  "doc-11",
+  "2026-11-22",
+  "We write the help article before we build a feature, and see if it reads sensibly. A confusing article means a confusing feature."
+ ],
+ [
+  "release-12",
+  "2026-11-23",
+  "The release note's first line says what shops can now do, and not what we changed. It's what they read."
+ ],
+ [
+  "label-15",
+  "2026-11-23",
+  "We name a label's contents on the screen as \"1 parcel, 1.2kg, to Leeds LS1\". Shops scan a list of these to find the one they want."
+ ],
+ [
+  "carrier-15",
+  "2026-11-24",
+  "We keep each carrier's holiday closure dates, and we show them when a shop books around them. Christmas week is the worst for surprises."
+ ],
+ [
+  "support-16",
+  "2026-11-25",
+  "Support always replies in the shop's own language when it's English, Welsh or French, and in English with a translation offer otherwise. We aren't a translation service."
+ ],
+ [
+  "page-14",
+  "2026-11-26",
+  "The login page has no marketing on it. A shop in the middle of a rush wants a box and a button."
+ ],
+ [
+  "error-13",
+  "2026-11-26",
+  "We cap error messages at 200 characters, and offer a \"more detail\" link for longer ones. Walls of red text get ignored."
+ ],
+ [
+  "test-15",
+  "2026-11-27",
+  "We write at least one test for each way a carrier can say \"no\". The happy path breaks least often."
+ ],
+ [
+  "dep-13",
+  "2026-11-28",
+  "The build is reproducible: the same commit gives the same files. We check this once a quarter by building twice and comparing."
+ ],
+ [
+  "hosting-14",
+  "2026-11-28",
+  "Maintenance windows are announced a week ahead and kept outside 8am to 6pm on working days. We don't take the product away mid-day."
+ ],
+ [
+  "log-13",
+  "2026-11-29",
+  "Request ids are passed to carriers where they accept a reference, so their logs can be matched with ours. It saves a lot of emailing."
+ ],
+ [
+  "refund-13",
+  "2026-11-30",
+  "When we refund by mistake, we don't claw it back from the shop. We note it and fix the cause."
+ ],
+ [
+  "return-13",
+  "2026-11-30",
+  "Shops can set a default returns address in settings, and it's used for every return label unless they change it. Most have one warehouse."
+ ],
+ [
+  "customs-10",
+  "2026-12-01",
+  "We tell shops that the commercial invoice must be in the box or attached. Carriers often reject a parcel with no paperwork even when the data was sent."
+ ],
+ [
+  "weight-13",
+  "2026-12-02",
+  "Weights sent by a shop's API are checked against a sensible range per service. An obviously wrong figure is rejected with the limit in the message."
+ ],
+ [
+  "timezone-12",
+  "2026-12-02",
+  "When we show an event time and the depot zone is unknown, we say \"time zone not given\". We don't assume."
+ ],
+ [
+  "api-15",
+  "2026-12-03",
+  "List endpoints return at most 100 items per page, whatever the caller asks for. The default is 20."
+ ],
+ [
+  "name-13",
+  "2026-12-04",
+  "Statuses use lowercase single words such as \"booked\", \"collected\", \"in-transit\", \"delivered\". We don't invent two names for the same state."
+ ],
+ [
+  "doc-12",
+  "2026-12-04",
+  "We keep a \"things we tried\" page, listing ideas that failed and why. It saves us from having the same bright idea twice."
+ ],
+ [
+  "release-13",
+  "2026-12-05",
+  "A feature that has been behind a flag for 60 days is either released or removed. Flags that linger become hidden settings."
+ ],
+ [
+  "label-16",
+  "2026-12-06",
+  "A label purchase shows the remaining balance or the card charge on the confirmation, so shops see the cost exactly as it happens."
+ ],
+ [
+  "support-17",
+  "2026-12-07",
+  "A shop can add a note to a parcel that only they and we can see, such as \"customer rang twice\". The carrier never sees it."
+ ],
+ [
+  "page-15",
+  "2026-12-07",
+  "Settings are grouped in four sections: account, addresses, carriers, billing. We said no to a fifth."
+ ],
+ [
+  "error-14",
+  "2026-12-08",
+  "If the same error happens three times in a row for the same shop, we show a link to contact support. Repeating the same advice a fourth time is no help."
+ ],
+ [
+  "style-13",
+  "2026-12-09",
+  "CSS uses plain class names and a small set of variables for spacing and colour. No utility class system."
+ ],
+ [
+  "privacy-12",
+  "2026-12-09",
+  "Marketing emails need a separate tick box at sign-up, off by default. Service emails are always sent, because shops need them."
+ ],
+ [
+  "price-13",
+  "2026-12-10",
+  "We list the fee on each invoice line, and not just the total. It stops a \"why am I paying 25p\" email."
+ ]
+]

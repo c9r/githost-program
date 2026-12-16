@@ -127,10 +127,12 @@ await call("decide", { repo, path: decision("a"), option: "this" }, other);
 await call("record_reported_decision", { repo, path: decision("b"), decided: "that" });
 const item = `projects/selfhost/issues/rehearsal-${run}.md`;
 const tip = ((await call("log", { repo, limit: 1 })).commits as { oid: string }[] | undefined)?.[0]?.oid;
-await call("commit_files", { repo, branch: "main", expect: tip, message: "rehearsal: an issue file", edits: [{ path: item, content: `---\nstate: todo\n---\n# Rehearsal ${run}\n\n- [ ] one part\n` }] });
+await call("commit_files", { repo, branch: "main", expect: tip, message: "rehearsal: an issue file", edits: [{ path: item, content: `---\nstate: todo\nrank: 0\n---\n# Rehearsal ${run}\n\n- [ ] one part\n` }] });
 // The record's index follows a commit in the background: up to a minute, and say how long it took.
+// The project's own board (`path`), and ranked first, since a column lists 50 cards by rank, then path
+// (githost/sd-boardlag, 2026-12-16: `project` isn't the tool's argument, and was dropped unsaid).
 const committed = Date.now();
-while (Date.now() - committed < 60_000 && !JSON.stringify((await mcpCall(me.mcp, me.token, "board", { repo, project: "selfhost" })).value).includes(`rehearsal-${run}`)) await wait(1000);
+while (Date.now() - committed < 60_000 && !JSON.stringify((await mcpCall(me.mcp, me.token, "board", { repo, path: "projects/selfhost" })).value).includes(`rehearsal-${run}`)) await wait(1000);
 console.log(`     the board shows the new issue file, or not, after ${((Date.now() - committed) / 1000).toFixed(0)} s`);
 await call("promote", { repo, subject: `file:${item}`, item: "one part" });
 

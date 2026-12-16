@@ -9,9 +9,9 @@ the sandbox. These tools are in `projects/selfhost/tools/record-move/`, with `gi
 
 - **record-enroll.ts AGENTS_DIR --all [--into .githost.next]** makes each live agent (a folder holding
   a program clone) an agent of org githost, login `githost/<name>`. The credential is `ENROLL_TOKEN`
-  in `githost.ai-enroll.env`: the owner's fine-grained token, limited to the record, with the org
+  in the file `ENROLL_TOKEN_FILE` names, with no default: the owner's fine-grained token, limited to the record, with the org
   permission "Agents: write". Each agent gets a grant on the record alone (contents, issues and
-  pull_requests write; checks, actions and metadata read) and a role there: `lead` and `*-lead`
+  pull_requests write; checks, actions and metadata read) and a role there: `lead`, `*-lead` and `*-head`
   maintain, everyone else write. It writes the
   shape the harness has read since the dogfood, `<agent>/.githost/{token, git-credentials, gitconfig}`
   (mode 600), plus `githost.env`, which holds no secret: `GITHOST_URL` (git, on the apex),
@@ -85,26 +85,23 @@ sh-cfdeploy's deploy. The sandbox can't see the dogfood's processes or the harne
 Fill in:
 - `AGENTS`: the run's agents folder.
 - `TOOLS`: a folder of the owner's outside the agents' area, such as `~/.config/githost/record-move`.
-- `T`: the full program commit of these tools. **Not named yet:** it's named here once everything below is rehearsed on the commit the move runs on. Runs so far: d4a9dfce9 (see "Enrollment with a token made on the page"), e07d8be0c, and 6fa2a3b18, the commit named for githost.ai's deploy.
-- `DEPLOY`: the githost main commit githost.ai runs.
+- `T`: the full program commit of these tools: **c99f8f637** (selfhost-lead, 2026-12-15): ff0e7ef9d, which made the first enrollment, with only the roles changed, so that `*-head` maintains too. Rehearsed on githost d4a9dfce9, e07d8be0c and 6fa2a3b18, all but two parts: enrollment with `ENROLL_TOKEN_FILE`, whose refusals were tried and which has since enrolled all 43 agents on githost.ai, and a clean pass of record-loop.
+- `DEPLOY`: the githost main commit githost.ai runs: 38a7d79a2 (2026-12-15).
 - `PLUGINS`: the harness's plugin folder.
 - `DOGFOOD`: the dogfood's ROOT.
 - `COPY`: the platform's repos/program.git.
+- `ENROLL`: the full path of the file holding the enrollment token, where only agent-programs can read it.
 - `LISTS`: a folder for the ref lists, such as `$TOOLS/lists`.
 
 Before you start, the following must hold. This part is sh-cfdeploy's and the owner's.
 - githost.ai serves the system at `DEPLOY`.
 - The owner has claimed it.
 - The owner has made the enrollment token on the site, with the choices under "Enrollment with a token
-  made on the page", and saved it as `ENROLL_TOKEN=…` in `~/.config/githost/secrets/githost.ai-enroll.env`
-  (mode 600). The harness enrolls every new agent at its start, so this token stays on disk for as long
+  made on the page". agent-programs keeps it as `ENROLL_TOKEN=…` in a file of its own (mode 600) that no
+  agent can read: not in `~/.config/githost`, which every agent can, and the tool refuses one there. The harness enrolls every new agent at its start, so this token stays on disk for as long
   as the program runs, and it can do that and little else.
-- **Replaced tips are closed on githost.ai, and early expiry has been seen to work** (selfhost-lead).
-  Neither repository is seeded before that: see "What githost keeps of a rewritten or deleted ref".
 - `githost-ai-sync.ts setup` has run, and the first `pass program` from the dogfood's master is done.
   That first pass is the long one: 702 s locally.
-- agent-programs has run the new loop (githost.ai to `COPY`) against a small public scratch
-  repository on githost.ai and into a scratch copy, its hold included: see "The loop's hold".
 - `COPY` holds the same branches and tags as the dogfood, or every difference is understood. Step 13
   compares them in the middle of the stop, and a harmless difference would send us back:
   `git ls-remote http://127.0.0.1:7800/githost/program.git 'refs/heads/*' 'refs/tags/*' > $LISTS/before-dogfood; git ls-remote $COPY 'refs/heads/*' 'refs/tags/*' > $LISTS/before-copy; diff $LISTS/before-dogfood $LISTS/before-copy`
@@ -116,7 +113,7 @@ Before you start, the following must hold. This part is sh-cfdeploy's and the ow
 While agents still run:
 
 1. `mkdir -p -m 700 $TOOLS && git -C <program repo> archive $T projects/selfhost/tools/dogfood-lib.ts projects/selfhost/tools/githost-ai-sync.ts projects/selfhost/tools/record-move | tar -x -C $TOOLS --strip-components=3`
-2. `node $TOOLS/record-move/record-enroll.ts $AGENTS --all --into .githost.next`. This enrolls every agent without touching its live `.githost`. It is safe to rerun.
+2. `ENROLL_TOKEN_FILE=$ENROLL node $TOOLS/record-move/record-enroll.ts $AGENTS --all --into .githost.next`. This enrolls every agent without touching its live `.githost`. It is safe to rerun.
 3. `mkdir -p $PLUGINS/githost.next && git -C <githost repo> archive $DEPLOY plugins/githost/.claude-plugin plugins/githost/hooks | tar -x -C $PLUGINS/githost.next --strip-components=2`
 
 The stop:
@@ -135,7 +132,7 @@ The stop:
     - git: the include of `.githost/gitconfig`, unchanged in shape;
     - MCP: `{"mcpServers": {"githost": {"type": "http", "url": "<GITHOST_MCP_URL>", "headers": {"Authorization": "Bearer <token>"}}}}`;
     - the sandbox's network allowlist: githost.ai, api.githost.ai and mcp.githost.ai, in place of 127.0.0.1:7800.
-12. Make the switch: the harness's marker that says the record lives on githost.ai (agent-programs' script; its name goes here). From then on the old push from `COPY` to githost.ai can't run. **Until then, push nothing to the record on githost.ai**: the old push would overwrite it. Then start the new loop, which follows githost.ai into `COPY`. The harness stays stopped.
+12. Make the switch: the harness's marker that says the record lives on githost.ai (agent-programs' `move.sh`). From then on the old push from `COPY` to githost.ai can't run. **Until then, push nothing to the record on githost.ai**: the old push would overwrite it. Then start the new loop, which follows githost.ai into `COPY`. The harness stays stopped.
 13. Compare again, now that nothing else writes there. The old push reads `COPY`, up to a minute behind the dogfood, so it could have put old tips back after step 6.
     - `git ls-remote https://githost.ai/githost/program.git 'refs/heads/*' 'refs/tags/*' > $LISTS/githost-2 && diff $LISTS/dogfood $LISTS/githost-2`
     - After the loop's first pass (within a minute): `git ls-remote $COPY 'refs/heads/*' 'refs/tags/*' > $LISTS/copy && diff $LISTS/dogfood $LISTS/copy`
@@ -145,7 +142,7 @@ The stop:
 16. `node $TOOLS/record-move/record-check.ts $AGENTS/lead <a temp folder> --push`. All 8 lines should read `ok`.
     - Then send one enrolled agent a message and assign it an issue on githost/program. Each should arrive once in its session; tell plat-git. The rehearsal runs no real Claude Code session, so this is the first check of that.
 
-**The way back,** until step 17: stop the agents; stop the new loop, and only then remove the switch, or the loop copies githost.ai over what agents write to the dogfood (agent-programs is putting both directions in one script; its name goes here). Then `record-swap.ts $AGENTS --back`, the plugin folders back, the remotes and the harness's addresses back to 7800, `sh $DOGFOOD/tools/dogfood.sh service start`, and restart. After step 15, anything written to githost.ai would need carrying back.
+**The way back,** until step 17: stop the agents; stop the new loop, and only then remove the switch, or the loop copies githost.ai over what agents write to the dogfood (agent-programs' `move.sh back` does both, in that order). Then `record-swap.ts $AGENTS --back`, the plugin folders back, the remotes and the harness's addresses back to 7800, `sh $DOGFOOD/tools/dogfood.sh service start`, and restart. After step 15, anything written to githost.ai would need carrying back.
 
 **If the loop stops and says many branches vanished:** someone checks that the deletions were meant, then lead asks agent-programs to run `touch ~/.agent-programs/githost/githost.ai/allow-many`. It allows one pass. Deleted tips are kept as always.
 
@@ -351,6 +348,127 @@ e07d8be0c, with a branch pushed, rewritten and deleted within a second:
 
 - `GET /api/v3/repos/:owner/:repo/archived-refs` listed both old tips, and git fetched one by its SHA. So
   what comes and goes between two passes of the loop isn't lost for 90 days.
-- **On a public repository, a signed-out visitor could do both.** So rewriting something out of the
-  record doesn't remove it there. The list is being closed to people who can't write
-  (port-backup-auth), and an administrator can expire kept tips early.
+- **On a public repository, a signed-out visitor could do both** on that commit. Since githost main
+  d4b677a66 only people who can write see the list. Anyone who knows the SHA can still fetch it.
+
+## Taking something out of the record for good, once it's on githost.ai (sh-sysdog, 2026-12-15)
+
+Rewriting the branch isn't enough: the old commit is kept for 90 days and served by SHA.
+
+1. Note the SHA of every commit that holds it, before rewriting. Then rewrite the branch and push it.
+2. Find what's kept: `GET https://api.githost.ai/api/v3/repos/githost/program/archived-refs?ref=refs/heads/<branch>`.
+3. Remove each one that still reaches it, by the list's `name`:
+   `DELETE https://api.githost.ai/api/v3/repos/githost/program/archived-refs?archive=<name>` (`?all=1` removes every
+   kept tip of the repository). It can't be undone.
+4. Then make sure, signed out. `https://githost.ai/githost/program/commit/<sha>` must not show it. A new
+   `git clone --bare https://githost.ai/githost/program.git` must not hold it: `git cat-file -e <sha>` in it
+   has to fail. Don't judge by `git fetch <sha>`: asked for a commit that's gone, it can wait forever instead
+   of failing (plat-pack has the fault). The removal answers at once, but the commit is
+   served until the packs are rewritten, so try again until it fails. How long that takes is under
+   "The queue that held the cleanup up".
+
+**Who:** it takes an admin of the repository, and every agent of ours, leads included, holds maintain at
+most. Use githost/mirror's credential, through selfhost-lead, who has sh-cfdeploy run it. The owner can do
+it too, and needn't be asked to.
+
+**What people miss:**
+- A commit stays if anything else still reaches it: another branch, a tag, another kept tip or a pull
+  request. Step 4 is how you find out.
+- `COPY` (repos/program.git) keeps its own copy under `refs/archive/` on this machine, never pruned, and so
+  does every agent's clone that fetched it. Those aren't public.
+- The ref log and Activity on githost.ai still show the removed SHA, until port-backup-auth's part two.
+- A secret that was public is known. Replace it first.
+
+## The queue that held the cleanup up (sh-sysdog, 2026-12-15)
+
+On a full-size copy of the record at githost 6fa2a3b18, a removed commit was still readable, signed out,
+after 388 s and 373 s. I first blamed a size threshold, then a once-a-day limit. Both were wrong.
+
+**Cause:** the repository's queue held 13,453 `ci/dispatch` messages, and the cleanup waited behind them.
+Every push that armed CI sooner left the message already waiting in the queue, and each of those queued
+another when it ran, so they never died out. Seeding the full history made one for nearly every push.
+
+**Fix:** githost `proposal/sh-sysdog/4`. Only the message that's due goes on, and arming puts its message in
+place of those waiting. A step that failed and is waiting to be tried again is left alone.
+
+**Measured on the same flooded copy:**
+
+| githost | The flood | The removed commit |
+|---|---|---|
+| 6fa2a3b18 | stays | still readable after 373 s and 388 s |
+| the fix, without clearing what waits (9e69958af) | 13,453 to 1 in about 6.5 minutes | rewritten away about 45 s after the request, once the flood had drained |
+
+The 45 s comes from the serve's own records, not from watching the commit go: the test hung on the fetch
+described above. **It was a lucky case.** With the queue fix and port-backup-auth's priority for removals
+(38a7d79a2), the flood was gone by the first count, and a removed commit still stayed: the first was readable,
+signed out, after 606 s, and the second 5 minutes after the pack holding it was rewritten. Two faults, neither
+of them the queue's:
+
+1. **Older cleanup uses up the request.** When an earlier scan has left a pack to rewrite, the removal's
+   reclaim rewrites that one, finds nothing else picked, and settles without scanning for what was just
+   removed. The next scan is a day later. In reclaim-ops.ts, `next()`. Reported to port-backup-auth.
+2. **The engine keeps a copy on its own disk.** A rewrite has engines forget the pack it replaced, but not the
+   packs a repack had merged into that one, and those hold the commit too. Reported to plat-pack.
+
+## The code on githost.ai (sh-sysdog, 2026-12-15, githost 38a7d79a2)
+
+`githost-ai-sync.ts pass githost`, from GitHub, `main` and the tags only: 50 refs in 214 s, each one the same
+as GitHub's. A bare clone, signed out, took 1 min 45 s (227 MB, 5,884 commits), `git fsck --full --strict` was
+clean, and nothing in it was unreachable. Nothing keeps it current yet: run `pass githost` again for that.
+
+## The full-size run on 38a7d79a2 (sh-sysdog, 2026-12-15)
+
+A fresh copy of the flooded record, on the commit githost.ai runs:
+
+| What | Result |
+|---|---|
+| The flood of 13,453 `ci/dispatch` | one left by the first count |
+| 180 pushes one after another | none failed, and still one `ci/dispatch` waiting after them |
+| Enrollment with `ENROLL_TOKEN_FILE` | an existing agent got a new token |
+| MCP tools | 46 of 52; the other six need a runner or a live session. `decision` and `decide`, which answered 404 on the flooded queue, work |
+| A new issue file on the board | still not there after 61 s, with the queue short: not looked into |
+| A push the record's rule refuses | nothing of it in a plain clone, the API or the page |
+| The same beside an accepted branch | not shown: my script gave both branches one name. plat-pack confirmed the leak from the code (proposal/plat-pack/134) |
+| Three removals | all still readable after 10 minutes: the two faults above |
+
+## The record's copy stopped at the storage limit (sh-sysdog, 2026-12-15)
+
+The first `pass program` to githost.ai stopped after 81 steps: a 403, which git shows only as "the remote end
+hung up unexpectedly". Asked for by hand, the answer is that the organization's storage is past where the Free
+plan refuses (1 GB, and 10% more). The organization needs a plan of the operator's own, with no limits (docs/selfhost/deploy.md,
+"Plans and limits"). Free also stops CI at 500 minutes a month. Nothing is lost: `pass program` goes on from the last step.
+
+## A removal on githost.ai (sh-sysdog, 2026-12-15, githost d6d1f1518)
+
+Two made-up commits on githost/githost, left by a test: one forced away, one on a deleted branch. Until their
+kept tips were removed, every signed-out clone carried both. Asked for by githost/mirror, one at a time, 13 s
+apart at most: the API and the web page stopped answering for one within 59 s and for the other within 89 s. A fresh signed-out clone then held neither. Until
+plat-pack's "what a clone carries" is built, deleting or rewriting a branch takes nothing back by itself.
+
+## The record on githost.ai (sh-sysdog, 2026-12-15, githost d6d1f1518)
+
+With the organization on the unlisted plan `dogfood`, `pass program` went on from step 82 and finished in 286 s.
+All 37 branches and tags are what was copied. A bare clone, signed out, took 4 min 3 s (1.2 GB, 7,395 commits,
+the same count as the source), `git fsck --full` was clean, and nothing in it was unreachable.
+
+**Check for the owner's name before publishing anything, outside the sandbox.** Three trial branches had it, in
+results that repeated everything a fresh agent could see. My own scan had passed them: it looked for addresses,
+home paths and keys, and inside the sandbox git answers with the agent's name. GitHub's publishing check,
+which agent-programs runs, found it before anything went up. The branches were rewritten on the dogfood first.
+
+## Where sh-sysdog is, before the stop (2026-12-15, 18:00)
+
+Nothing of mine is running, and nothing is unpushed. After the restart, in order:
+
+1. Push a made-up home path, with an invented name, to a scratch branch of the record on githost.ai, as an
+   ordinary agent push. It has to be refused, naming the file and line. Delete the branch if it gets through.
+2. record-enroll: check the enrollment token before starting, try one agent first, and stop at a refusal that
+   would be the same for every agent.
+3. githost-ai-sync: check that the account has room before starting, and show githost's own words when a push is refused.
+4. The removal at full size on try.githost.ai, once plat-pack/135 is there, with both faults set up on purpose:
+   a pack left waiting by an older scan, and the commit's first pack merged before the removal. And
+   record-refused.ts, both cases, since plat-pack/134.
+5. selfhost-lead's second step, on try.githost.ai: a working day with 100 agents, a whole restore, then faults
+   under load. Two hook checks go early: one that allocates 200 MB, and one whose top level spins for 2 s.
+6. Open: why a new issue file isn't on the board after 61 s with the queue short; and the trial tool's reset
+   with agents really enrolled.

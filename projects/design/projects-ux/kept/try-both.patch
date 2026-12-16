@@ -1,0 +1,1119 @@
+From 91aa7434fe3f3bc52021e93c8ce266340870eb94 Mon Sep 17 00:00:00 2001
+From: projects-ux <projects-ux@agents.invalid>
+Date: Tue, 15 Dec 2026 11:58:30 -0800
+Subject: [PATCH 1/2] Record: a project's status is dated and signed by the
+ commit that wrote it, not the project's newest work
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ crates/engine/src/record.rs | 118 ++++++++++++++++++++++++++++++++----
+ 1 file changed, 106 insertions(+), 12 deletions(-)
+
+diff --git a/crates/engine/src/record.rs b/crates/engine/src/record.rs
+index fb54ca205..59453fd8a 100644
+--- a/crates/engine/src/record.rs
++++ b/crates/engine/src/record.rs
+@@ -109,7 +109,7 @@ pub fn record(g: &gix::Repository, o: &Value) -> Res<Value> {
+     // Link templates for rendered status documents (`links`: blob, tree and raw, each with `{ref}`
+     // and `{path}`), as the README's: without them, relative links are left as written.
+     let links = ["blob", "tree", "raw"].map(|k| o.get("links").and_then(|l| l.get(k)).and_then(Value::as_str).map(str::to_string));
+-    let mut r = Rec { g, commits: HashMap::new(), reaches: HashMap::new(), budget: TREE_BUDGET, entry_budget: ENTRY_BUDGET, attributed: HashMap::new(), links };
++    let mut r = Rec { g, commits: HashMap::new(), reaches: HashMap::new(), budget: TREE_BUDGET, entry_budget: ENTRY_BUDGET, attributed: HashMap::new(), shown: HashMap::new(), links };
+     // Tips with their commit times; ones that don't read as commits are left out.
+     let mut tips: Vec<(String, ObjectId, i64)> = Vec::new();
+     for (name, id) in pairs("tips") {
+@@ -229,6 +229,25 @@ pub fn record(g: &gix::Repository, o: &Value) -> Res<Value> {
+     if o.get("summary") == Some(&Value::Bool(false)) {
+         return Ok(json!({"githost": true, "places": places_memo, "built_from": head.to_string(), "issues": issues}));
+     }
++    let tip_of: HashMap<&str, ObjectId> = tips.iter().map(|t| (t.0.as_str(), t.1)).collect();
++    // A project's branch and its tip, when it has one: where its files are read.
++    let branch_of = |path: &str| -> Option<(String, ObjectId)> {
++        let name = path.rsplit('/').next().unwrap_or("");
++        let b = branch_pattern.as_ref().filter(|_| !path.is_empty())?.replace("{name}", name);
++        tip_of.get(format!("refs/heads/{b}").as_str()).map(|t| (b, *t))
++    };
++    // The status documents the walks look for the makers of.
++    r.limits(TREE_BUDGET, ENTRY_BUDGET);
++    for p in places.projects.iter().filter(|p| !p.is_empty()) {
++        let branch = branch_of(p);
++        let at = branch.as_ref().map_or(head, |b| b.1);
++        if let Some(f) = r.first_file(at, p, &status_names)? {
++            let tree = r.tree_of(at)?;
++            if let Some((_, blob)) = r.entry_path(Some(tree), &f)? {
++                r.shown.insert(f, Shown { blob, on_branch: branch.is_some(), made: None });
++            }
++        }
++    }
+     r.limits(WALK_TREES, WALK_ENTRIES);
+     let walk = r.default_walk(head, &places)?;
+     r.limits(BRANCH_TREES, BRANCH_ENTRIES);
+@@ -241,7 +260,6 @@ pub fn record(g: &gix::Repository, o: &Value) -> Res<Value> {
+         }
+         None => Value::Null,
+     };
+-    let tip_of: HashMap<&str, ObjectId> = tips.iter().map(|t| (t.0.as_str(), t.1)).collect();
+     let mut for_you: Vec<Value> = Vec::new();
+     // Every project: its files, and its work: non-merge commits attributed to it (the deepest
+     // project holding a changed path), on the default branch and on any other branch.
+@@ -283,8 +301,7 @@ pub fn record(g: &gix::Repository, o: &Value) -> Res<Value> {
+         // The root's lines date from its status document's last change, not its newest work.
+         let root_last = if p.path.is_empty() { walk.status_last.map(|id| r.commit(id)).transpose()? } else { None };
+         let mut at = (head, default_name.clone(), root_last.unwrap_or_else(|| last.clone()));
+-        let branch_name = branch_pattern.as_ref().filter(|_| !p.path.is_empty()).map(|b| b.replace("{name}", &name));
+-        let branch = match branch_name.as_ref().and_then(|b| tip_of.get(format!("refs/heads/{b}").as_str()).map(|t| (b, *t))) {
++        let branch = match branch_of(&p.path) {
+             Some((bname, tip)) => {
+                 let (ahead, behind, ac, bc) = r.ahead_behind(tip, head)?;
+                 let own = r.own_last(tip, head)?.unwrap_or(tip);
+@@ -299,10 +316,15 @@ pub fn record(g: &gix::Repository, o: &Value) -> Res<Value> {
+             None => Value::Null,
+         };
+         let (fc, fb, fl) = at;
++        // A project's status is its writer's: the commit that made it, never the project's newest
++        // work (a card moved after it isn't a word of it). Null past the walks' bounds.
++        let status_file = r.first_file(fc, &p.path, &status_names)?;
++        let made = status_file.as_ref().and_then(|f| r.shown.get(f)).and_then(|s| s.made);
++        let made = made.map(|id| r.commit(id)).transpose()?;
+         let mut lines = Vec::new();
+-        for names in [&status_names, &plan_names] {
+-            if let Some(f) = r.first_file(fc, &p.path, names)? {
+-                r.for_owner(&mut lines, fc, &f, &fb, Some(p.path.as_str()).filter(|x| !x.is_empty()), &fl)?;
++        for (file, last) in [(status_file.clone(), made.as_ref().unwrap_or(&fl)), (r.first_file(fc, &p.path, &plan_names)?, &fl)] {
++            if let Some(f) = file {
++                r.for_owner(&mut lines, fc, &f, &fb, Some(p.path.as_str()).filter(|x| !x.is_empty()), last)?;
+             }
+         }
+         for l in &lines {
+@@ -316,9 +338,9 @@ pub fn record(g: &gix::Repository, o: &Value) -> Res<Value> {
+             None => None,
+         };
+         // Its status document, for its page (the root's is `status`), from where its status is fresh.
+-        let document = match r.first_file(fc, &p.path, &status_names)? {
++        let document = match status_file {
+             Some(f) if !p.path.is_empty() => {
+-                let d = r.document(fc, &f, PROJECT_STATUS_BYTES.min(docs_left), fl.clone(), &fb)?;
++                let d = r.document(fc, &f, PROJECT_STATUS_BYTES.min(docs_left), made.unwrap_or(Value::Null), &fb)?;
+                 docs_left -= d["markdown"].as_str().map_or(0, str::len).min(docs_left);
+                 d
+             }
+@@ -538,10 +560,20 @@ struct Rec<'a> {
+     /// The deepest project each attributed commit counts toward (`Places::hit`), as the walks find
+     /// them: activity rows read their `project` here before diffing again.
+     attributed: HashMap<ObjectId, String>,
++    /// Each project's status document, by path: who made the version its page shows.
++    shown: HashMap<String, Shown>,
+     /// Link templates for rendered documents: blob, tree, raw.
+     links: [Option<String>; 3],
+ }
+ 
++/// A project's status document as its page shows it, and the commit that made that version.
++struct Shown {
++    blob: ObjectId,
++    /// Read from the project's branch: the default branch's walk may never meet its commit.
++    on_branch: bool,
++    made: Option<ObjectId>,
++}
++
+ /// What a base reaches (`Rec::reach`): its commits in the order reached, each with its parents.
+ struct Reach {
+     order: Vec<ObjectId>,
+@@ -861,6 +893,7 @@ impl Rec<'_> {
+                     None => None,
+                 };
+                 let changed = self.diff(tree, parent_tree)?;
++                self.note_made(id, &changed, tree, parent_tree)?;
+                 let hit = places.hit(&changed);
+                 self.attributed.insert(id, places.holding(&hit));
+                 for i in hit {
+@@ -917,7 +950,8 @@ impl Rec<'_> {
+             if parents.len() > 1 {
+                 continue;
+             }
+-            let done = (out.status_last.is_some() || places.status.is_none()) && note_commits >= NOTE_COMMITS && projects.iter().all(|p| p.hits.len() >= PROJECT_COMMITS);
++            let done = self.shown.values().all(|s| s.made.is_some() || s.on_branch)
++                && (out.status_last.is_some() || places.status.is_none()) && note_commits >= NOTE_COMMITS && projects.iter().all(|p| p.hits.len() >= PROJECT_COMMITS);
+             if done || self.budget == 0 {
+                 break;
+             }
+@@ -936,6 +970,7 @@ impl Rec<'_> {
+                 out.status_last = Some(id);
+             }
+             let changed = self.diff(tree, parent_tree)?;
++            self.note_made(id, &changed, tree, parent_tree)?;
+             let hit = places.hit(&changed);
+             self.attributed.insert(id, places.holding(&hit));
+             for i in hit {
+@@ -959,6 +994,38 @@ impl Rec<'_> {
+         Ok(out)
+     }
+ 
++    /// Note `id` as the maker of each status document whose shown version it wrote, unless a newer
++    /// commit already is. A diff cut at DIFF_FILES may have left one out, so those are looked up.
++    fn note_made(&mut self, id: ObjectId, changed: &[Changed], tree: Option<ObjectId>, parent: Option<ObjectId>) -> Res<()> {
++        for (path, new, _) in changed {
++            if let Some(s) = self.shown.get_mut(path)
++                && s.made.is_none()
++                && *new == Some(s.blob)
++            {
++                s.made = Some(id);
++            }
++        }
++        if changed.len() < DIFF_FILES {
++            return Ok(());
++        }
++        let left: Vec<(String, ObjectId)> = self.shown.iter().filter(|(_, s)| s.made.is_none()).map(|(p, s)| (p.clone(), s.blob)).collect();
++        for (path, blob) in left {
++            let now = self.entry_path(tree, &path)?.map(|e| e.1);
++            let before = self.entry_path(parent, &path)?.map(|e| e.1);
++            // A spent budget reads as absent on either side: leave it unknown.
++            if self.budget == 0 || self.entry_budget == 0 {
++                break;
++            }
++            if now == Some(blob)
++                && before != now
++                && let Some(s) = self.shown.get_mut(&path)
++            {
++                s.made = Some(id);
++            }
++        }
++        Ok(())
++    }
++
+     /// Whether no file named in `markers` came or went between a commit and the tree `now`: a
+     /// diff of what changed, within the current budget. False when the diff ran out (a push over
+     /// DIFF_FILES files, or the budget) or the commit can't be read: detection runs again.
+@@ -1309,6 +1376,33 @@ mod tests {
+         assert_eq!((v["for_you"][0]["project"].clone(), v["for_you"][1]["project"].clone()), (Value::Null, json!("projects/web")));
+     }
+ 
++    #[test]
++    fn a_projects_status_is_its_writers_whatever_moved_after_it() {
++        let r = Repo::new("record-status-writer");
++        // The status comes in with more files than a diff lists, sorting after all of them.
++        for i in 0..DIFF_FILES + 5 {
++            r.write(&format!("a/{i}.txt"), "x\n");
++        }
++        r.write("projects/web/STATUS.md", "# Web\n\nPages.\n");
++        r.write("projects/api/issues/a.md", "---\nstate: todo\n---\n# A\n");
++        r.commit("projects/api/STATUS.md", "# API\n\nRoutes.\n\n## For you\n\n- Pick one.\n", "statuses");
++        r.commit("projects/api/issues/a.md", "---\nstate: done\n---\n# A\n", "move a card");
++        let made = |v: &Value, p: &str| project(v, p)["status"]["last"]["subject"].clone();
++        let v = run(&r, "refs/heads/main", &[]);
++        assert_eq!((made(&v, "projects/api"), made(&v, "projects/web")), (json!("statuses"), json!("statuses")));
++        assert_eq!(project(&v, "projects/api")["last"]["subject"], "move a card", "the project's newest work is still that");
++        assert_eq!(v["for_you"][0]["last"]["subject"], "statuses", "an ask dates from the status that makes it");
++        r.commit("projects/api/STATUS.md", "# API\n\nRoutes done.\n", "routes done");
++        assert_eq!(made(&run(&r, "refs/heads/main", &[]), "projects/api"), "routes done");
++        // On the project's branch: its own status, not the branch's newest commit.
++        r.git(&["checkout", "-q", "-b", "project/web"]);
++        r.commit("projects/web/notes.md", "# Notes\n", "notes");
++        assert_eq!(made(&run(&r, "refs/heads/main", &[]), "projects/web"), "statuses", "written before the branch");
++        r.commit("projects/web/STATUS.md", "# Web\n\nShipped.\n", "shipped");
++        r.commit("projects/web/notes.md", "# Notes\n\nMore.\n", "more notes");
++        assert_eq!(made(&run(&r, "refs/heads/main", &[]), "projects/web"), "shipped");
++    }
++
+     fn project(v: &Value, path: &str) -> Value {
+         v["projects"].as_array().unwrap().iter().find(|p| p["path"] == path).unwrap_or_else(|| panic!("no project {path:?}: {}", v["projects"])).clone()
+     }
+@@ -1437,7 +1531,7 @@ mod tests {
+         r.commit("STATUS.md", "# root\n", "many");
+         let g = open(&r);
+         let head = g.head_id().unwrap().detach();
+-        let mut rec = Rec { g: &g, commits: HashMap::new(), reaches: HashMap::new(), budget: 0, entry_budget: 0, attributed: HashMap::new(), links: [None, None, None] };
++        let mut rec = Rec { g: &g, commits: HashMap::new(), reaches: HashMap::new(), budget: 0, entry_budget: 0, attributed: HashMap::new(), shown: HashMap::new(), links: [None, None, None] };
+         let markers = vec!["STATUS.md".to_string()];
+         let none = (Vec::new(), Vec::new());
+         rec.limits(1_000, 1_000);
+@@ -1581,7 +1675,7 @@ mod tests {
+             base = commit_at(&r, &format!("e{i}"), &format!("base {i}"), &format!("1999-0{}-01T00:00:00Z", i.min(9)));
+         }
+         let g = open(&r);
+-        let mut rec = Rec { g: &g, commits: HashMap::new(), reaches: HashMap::new(), budget: TREE_BUDGET, entry_budget: ENTRY_BUDGET, attributed: HashMap::new(), links: [None, None, None] };
++        let mut rec = Rec { g: &g, commits: HashMap::new(), reaches: HashMap::new(), budget: TREE_BUDGET, entry_budget: ENTRY_BUDGET, attributed: HashMap::new(), shown: HashMap::new(), links: [None, None, None] };
+         assert_eq!(rec.ahead_behind(tip, base).unwrap(), (1, 8, false, false), "one commit ahead, eight behind");
+         assert_eq!(rec.own_last(tip, base).unwrap(), Some(tip));
+         // The other way round: the branch's clock behind.
+-- 
+2.50.1 (Apple Git-155)
+
+
+From 8f3bc122e712a8e9abf0ca035eb1662aa6e2972b Mon Sep 17 00:00:00 2001
+From: projects-ux <projects-ux@agents.invalid>
+Date: Tue, 15 Dec 2026 12:02:36 -0800
+Subject: [PATCH 2/2] Projects: an assignee's mark is their account's; progress
+ is one color; lanes keep their column names
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ apps/web/src/components/IdentityMark.astro    |  9 +--
+ apps/web/src/components/Who.astro             |  2 +-
+ .../web/src/components/record/BoardCard.astro |  6 +-
+ .../src/components/record/BoardColumns.astro  | 22 +++++--
+ .../web/src/components/record/BoardDrag.astro |  5 ++
+ .../src/components/record/BoardRoadmap.astro  |  6 +-
+ .../src/components/record/BoardTable.astro    |  6 +-
+ .../web/src/components/record/IssueFile.astro | 17 +++--
+ apps/web/src/lib/board-order.ts               | 47 ++++++++++++-
+ apps/web/src/lib/board-page.ts                | 17 +++--
+ apps/web/src/lib/record.ts                    |  4 ++
+ apps/web/src/lib/repo/collab.ts               | 66 +++++++++++++++++--
+ apps/web/src/lib/repo/issue-file.ts           |  8 +++
+ apps/web/src/lib/repo/project-overview.ts     | 41 +++++++-----
+ apps/web/src/lib/table-fields.ts              |  1 -
+ .../[owner]/[repo]/issues/[...path].astro     | 24 ++++---
+ apps/web/src/styles/components.css            |  7 ++
+ apps/web/test/board-order.test.ts             | 17 +++++
+ tests/web/budget.ts                           |  2 +-
+ tests/web/run.ts                              | 29 ++++++--
+ 20 files changed, 267 insertions(+), 69 deletions(-)
+
+diff --git a/apps/web/src/components/IdentityMark.astro b/apps/web/src/components/IdentityMark.astro
+index 2d5f8bdc6..39c37b2c7 100644
+--- a/apps/web/src/components/IdentityMark.astro
++++ b/apps/web/src/components/IdentityMark.astro
+@@ -4,13 +4,14 @@
+  * generated from its name, so the same identity looks the same everywhere, on a tile tinted by kind:
+  * **round** for a person, a **slab** for an agent (shared decision 1), so the shape tells them apart
+  * without color. An organization is its first letter on a soft square in a hue from its name.
+- * Decorative: the name always sits beside it (see Who), so it is hidden from assistive tech.
++ * A name that's no account's (`unknown`: an assignee only a file names) is its letter on a plain
++ * outlined disc: a creature would say whose it is. Decorative: the name always sits beside it (see Who), so it is hidden from assistive tech.
+  *
+  * @example <IdentityMark name="builder-7" kind="agent" size={20} />
+  */
+ import { critter, critterId } from "../lib/critters";
+ import { identityHue } from "../lib/format";
+-export type MarkKind = "agent" | "user" | "admin" | "User" | "Bot" | "Organization" | null | undefined;
++export type MarkKind = "agent" | "user" | "admin" | "User" | "Bot" | "Organization" | "unknown" | null | undefined;
+ interface Props {
+   name: string;
+   kind?: MarkKind;
+@@ -20,10 +21,10 @@ interface Props {
+ }
+ const { name, kind, size = 20, class: cls } = Astro.props;
+ const person = kind === "user" || kind === "User";
+-const shape = person ? "round" : kind === "Organization" ? "org" : "square";
++const shape = person ? "round" : kind === "Organization" ? "org" : kind === "unknown" ? "nobody" : "square";
+ // Both moods are drawn; CSS shows the page's. The letter stays, unseen, as the mark's baseline, so a
+ // mark in a line sits as a lettered mark does: its middle on the name's capitals (docs/contributing/ui.md, Baselines).
+-const c = shape === "org" ? null : critter(name, person, size, critterId());
++const c = shape === "org" || shape === "nobody" ? null : critter(name, person, size, critterId());
+ ---
+ {c ? (
+   <span class:list={["mark", "critter", shape, cls]} style={`--size:${size}px`} aria-hidden="true"><Fragment set:html={c.day} /><Fragment set:html={c.night} /><span class="critter-l">{name.slice(0, 1)}</span></span>
+diff --git a/apps/web/src/components/Who.astro b/apps/web/src/components/Who.astro
+index a76c58ee5..d8d182607 100644
+--- a/apps/web/src/components/Who.astro
++++ b/apps/web/src/components/Who.astro
+@@ -15,7 +15,7 @@ import IdentityMark from "./IdentityMark.astro";
+ import Label from "./Label.astro";
+ interface Props {
+   name: string;
+-  kind?: Kind | "User" | "Bot" | "Organization" | undefined;
++  kind?: Kind | "User" | "Bot" | "Organization" | "unknown" | undefined;
+   /** Link the name to the identity's page. Default true. */
+   link?: boolean;
+   /** Show an "agent" Label after an agent's name (people and organizations get none). */
+diff --git a/apps/web/src/components/record/BoardCard.astro b/apps/web/src/components/record/BoardCard.astro
+index 6cd29a7a8..c23e2c9c9 100644
+--- a/apps/web/src/components/record/BoardCard.astro
++++ b/apps/web/src/components/record/BoardCard.astro
+@@ -18,7 +18,7 @@ import IdentityMark from "../IdentityMark.astro";
+ import Menu from "../Menu.astro";
+ import Due from "./Due.astro";
+ import Label from "../Label.astro";
+-import { titleOf } from "../../lib/board-order";
++import { markOf, titleOf } from "../../lib/board-order";
+ import { blobPath } from "../../lib/format";
+ import { issueFilePath, shortRef, type Card } from "../../lib/record";
+ import type { CardField } from "../../lib/board-page";
+@@ -106,7 +106,7 @@ const facts = due !== null || progress !== null || labels.length > 0 || people.l
+       {people.length > 0 && (
+         <p class="board-people" title={people.join(", ")}>
+           <span class="sr-only">Assigned to {people.join(", ")}</span>
+-          {people.slice(0, 3).map((a) => <IdentityMark name={a} size={20} />)}
++          {people.slice(0, 3).map((a) => <IdentityMark {...markOf(a, card.assignee_accounts?.[a])} size={20} />)}
+           {people.length > 3 && <span class="small muted" aria-hidden="true">+{people.length - 3}</span>}
+         </p>
+       )}
+@@ -162,7 +162,7 @@ const facts = due !== null || progress !== null || labels.length > 0 || people.l
+   .board-saving { margin: 0; }
+   /* Steering: the Move menu at the top right, above the stretched link; with a fine pointer it shows
+      when the card is hovered or holds focus (so Tab still reaches it); on touch, always. */
+-  .board-card.steer { padding-right: calc(var(--space-3) + 2rem); }
++  .board-card.steer :is(.board-card-top, .board-card-t) { padding-right: 2rem; }
+   .board-card :global(.board-move) { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 2; }
+   .board-card :global(.board-move-b) { padding-inline: var(--space-1); color: var(--fg-muted); }
+   @media (pointer: fine) {
+diff --git a/apps/web/src/components/record/BoardColumns.astro b/apps/web/src/components/record/BoardColumns.astro
+index 8c74aa73a..fc874dc10 100644
+--- a/apps/web/src/components/record/BoardColumns.astro
++++ b/apps/web/src/components/record/BoardColumns.astro
+@@ -289,6 +289,14 @@ const newIssue = (state: string | null) => `${repoPath(repo)}/issues/new?${new U
+   };
+   const rows = () => document.querySelectorAll<HTMLElement>(".board-cols");
+   const all = () => rows().forEach(mark);
++  // On a phone a lane shows one column at a time: it opens on the first that holds a card, not on an
++  // empty one that reads as nothing to do. Every column is still there, either way.
++  if (matchMedia("(max-width: 719.98px)").matches)
++    for (const row of document.querySelectorAll<HTMLElement>(".laned .board-cols")) {
++      const slot = row.querySelector(".board-card")?.closest<HTMLElement>(".board-slot");
++      const first = row.querySelector<HTMLElement>(".board-slot");
++      if (slot != null && first !== null) row.scrollLeft = slot.offsetLeft - first.offsetLeft;
++    }
+   all();
+   addEventListener("resize", all);
+   document.addEventListener("scroll", (e) => { if (e.target instanceof HTMLElement && e.target.matches(".board-cols")) mark(e.target); }, { capture: true, passive: true });
+@@ -376,14 +384,16 @@ const newIssue = (state: string | null) => `${repoPath(repo)}/issues/new?${new U
+   .board-lane-goal { display: inline-flex; align-items: center; gap: var(--space-3); margin-inline-start: var(--space-4); }
+   .board-lane-prog { display: inline-flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }
+   .board-lane-prog .board-progress-bar { display: block; flex: none; width: 3rem; height: 6px; border: 1px solid var(--border-default); border-radius: 3px; overflow: clip; }
+-  .board-lane-prog .board-progress-bar > span { display: block; height: 100%; background: var(--fg-success, var(--fg-accent)); }
++  .board-lane-prog .board-progress-bar > span { display: block; height: 100%; background: var(--fg-done); }
+   .board-lane-h { display: inline-flex; align-items: baseline; gap: var(--space-2); margin: 0 0 0 var(--space-1); font-size: var(--text-body); font-weight: var(--fw-semibold); }
+-  /* Lanes are rows of cells under one row of column heads, as in Linear: the heads show in the first
+-     lane only (later lanes keep them for screen readers), and an empty cell stays a slim drop target. */
+-  /* Side by side, one row of heads serves every lane; on a phone, one column at a time, each lane
+-     names its column. */
++  /* Lanes are rows of cells. The first lane's heads are whole; a later lane's are its column's name
++     and count, small, over the cells that hold cards, so a card far down the page still says its state.
++     An empty cell there keeps its head for screen readers and stays a slim drop target. */
+   @media (min-width: 720px) {
+-    .laned .board-lane + .board-lane .board-col-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
++    .laned .board-lane + .board-lane .board-col-head { min-height: 24px; }
++    .laned .board-lane + .board-lane .board-col-h { font-size: var(--text-sm); font-weight: var(--fw-medium); color: var(--fg-muted); }
++    .laned .board-lane + .board-lane .board-col-acts { display: none; }
++    .laned .board-lane + .board-lane .board-col:has(.board-list:empty) .board-col-head { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+   }
+   .laned .board-col { min-height: 3rem; }
+   .laned .board-col:has(.board-list:empty) .board-none { display: none; }
+diff --git a/apps/web/src/components/record/BoardDrag.astro b/apps/web/src/components/record/BoardDrag.astro
+index f33158f3b..9b94496f5 100644
+--- a/apps/web/src/components/record/BoardDrag.astro
++++ b/apps/web/src/components/record/BoardDrag.astro
+@@ -423,11 +423,16 @@
+ 
+   /** The board, and the outcome above it, as the answer drew them; focus back on a card the keyboard moved. */
+   function swap(doc: Document, focus: string | null) {
++    // Each row of columns stays where it was scrolled to: on a phone, the column that was dropped on.
++    const rows = () => [...document.querySelectorAll<HTMLElement>("[data-board] .board-cols")];
++    const at = rows().map((r) => r.scrollLeft);
+     for (const sel of ["[data-board]", "[data-board-flash]"]) {
+       const now = document.querySelector(sel);
+       const next = doc.querySelector(sel);
+       if (now !== null && next !== null) now.replaceWith(document.adoptNode(next));
+     }
++    const drawn = rows();
++    if (drawn.length === at.length) drawn.forEach((r, i) => (r.scrollLeft = at[i] ?? 0));
+     // A move that went through says so on the card (its landing edge); only a refusal keeps a flash.
+     const flash = document.querySelector("[data-board-flash]");
+     if (flash !== null && flash.querySelector("[data-kind]") === null) flash.replaceChildren();
+diff --git a/apps/web/src/components/record/BoardRoadmap.astro b/apps/web/src/components/record/BoardRoadmap.astro
+index 1ec7efcc1..655e50a59 100644
+--- a/apps/web/src/components/record/BoardRoadmap.astro
++++ b/apps/web/src/components/record/BoardRoadmap.astro
+@@ -16,7 +16,7 @@
+ import Icon from "../Icon.astro";
+ import IdentityMark from "../IdentityMark.astro";
+ import RoadmapDrag from "./RoadmapDrag.astro";
+-import { closedOf, inOrder, titleOf } from "../../lib/board-order";
++import { closedOf, inOrder, markOf, titleOf } from "../../lib/board-order";
+ import { issueFilePath, type Board, type Card } from "../../lib/record";
+ import type { Group, RoadmapOrder } from "../../lib/board-page";
+ import { dayLabel, dayOf, firstOf, isDate, isoOf, lengthLabel, monthKey, monthLines, monthSpan, rangeLabel, rulerOf, spanOf, stepped, windowOf, yearOf, type Span, type Zoom } from "../../lib/roadmap";
+@@ -281,7 +281,7 @@ const unscheduled = allItems.filter((x) => x.span === null);
+                             class:list={["rm-bar", `rm-${sp.kind}`, { "rm-done": !it.open, "rm-late": it.late !== null || k.past_due, "rm-fade-in": sp.fadeIn && !c.cutStart, "rm-fade-out": sp.fadeOut && !c.cutEnd, "rm-cut-s": c.cutStart, "rm-cut-e": c.cutEnd, "rm-outside": !inside, "rm-landed": steer?.focus === k.path }]}
+                             aria-label={words(it)} data-bar data-path={k.path} data-start={k.start ?? ""} data-due={k.due ?? ""} data-s={sp.s - w.start} data-e={sp.e - w.start} data-title={k.title} data-edit={steer !== undefined && k.movable ? "" : undefined}>
+                             {inside && <span class="rm-bar-t">{k.title}{lay.wordsIn && lateWord(it) !== null && <span class="rm-late-w"> · {lateWord(it)}</span>}</span>}
+-                            {lay.whoIn && c.off === null && who(k).length > 0 && <span class="rm-who">{who(k).slice(0, 2).map((a) => <IdentityMark name={a} size={16} />)}</span>}
++                            {lay.whoIn && c.off === null && who(k).length > 0 && <span class="rm-who">{who(k).slice(0, 2).map((a) => <IdentityMark {...markOf(a, k.assignee_accounts?.[a])} size={16} />)}</span>}
+                             {(it.late !== null || k.past_due) && <span class="rm-cap" aria-hidden="true"></span>}
+                             <span class="rm-handle rm-handle-s" aria-hidden="true"></span><span class="rm-handle rm-handle-e" aria-hidden="true"></span>
+                           </button>
+@@ -293,7 +293,7 @@ const unscheduled = allItems.filter((x) => x.span === null);
+                         )}
+                         {c.off === null && !inside && (
+                           <span class:list={["rm-outlabel", { "rm-outlabel-before": !after }]} style={after ? `--s:${c.s + c.n}` : `--e:${c.s}`} aria-hidden="true">
+-                            <span>{k.title}{lateWord(it) !== null && <span class="rm-late-w"> · {lateWord(it)}</span>}</span>{who(k).length > 0 && <span class="rm-who">{who(k).slice(0, 2).map((a) => <IdentityMark name={a} size={16} />)}</span>}
++                            <span>{k.title}{lateWord(it) !== null && <span class="rm-late-w"> · {lateWord(it)}</span>}</span>{who(k).length > 0 && <span class="rm-who">{who(k).slice(0, 2).map((a) => <IdentityMark {...markOf(a, k.assignee_accounts?.[a])} size={16} />)}</span>}
+                           </span>
+                         )}
+                       </span>
+diff --git a/apps/web/src/components/record/BoardTable.astro b/apps/web/src/components/record/BoardTable.astro
+index 75c76b43e..b77a32e35 100644
+--- a/apps/web/src/components/record/BoardTable.astro
++++ b/apps/web/src/components/record/BoardTable.astro
+@@ -24,7 +24,7 @@ import Menu from "../Menu.astro";
+ import Time from "../Time.astro";
+ import Due from "./Due.astro";
+ import { repoPath } from "../../lib/format";
+-import { closedOf, inOrder, titleOf } from "../../lib/board-order";
++import { closedOf, inOrder, markOf, titleOf } from "../../lib/board-order";
+ import { issueFilePath, type Board, type Card } from "../../lib/record";
+ import type { BoardPage, Group } from "../../lib/board-page";
+ import { fieldOf, sortCards, sortWords, type FieldKey, type SortBy } from "../../lib/table-fields";
+@@ -160,7 +160,7 @@ let n = 0;
+                     if (f === "assignees") return (
+                       <td class="bt-c bt-assignees small" title={people.join(", ")}>
+                         <span class="bt-who">
+-                          {people.length > 0 ? people.slice(0, 2).map((a) => <span class="bt-person"><IdentityMark name={a} size={16} /><span>{a}</span></span>) : <span class="muted bt-none">No one</span>}
++                          {people.length > 0 ? people.slice(0, 2).map((a) => <span class="bt-person"><IdentityMark {...markOf(a, k.assignee_accounts?.[a])} size={16} /><span>{a}</span></span>) : <span class="muted bt-none">No one</span>}
+                           {people.length > 2 && <span class="muted">+{people.length - 2}</span>}
+                         </span>
+                       </td>
+@@ -260,7 +260,7 @@ let n = 0;
+   .bt-labels-in { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+   .bt-prog { display: inline-flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+   .bt-prog-bar { display: block; flex: none; width: 3rem; height: 6px; border: 1px solid var(--border-default); border-radius: 3px; overflow: clip; }
+-  .bt-prog-bar > span { display: block; height: 100%; background: var(--fg-success, var(--fg-accent)); }
++  .bt-prog-bar > span { display: block; height: 100%; background: var(--fg-done); }
+   .bt-num { text-align: end; }
+   /* Figures and times align right, their heads with them; words align left. */
+   .btable :is(td, th).bt-updated, .btable :is(td, th).bt-num { text-align: end; }
+diff --git a/apps/web/src/components/record/IssueFile.astro b/apps/web/src/components/record/IssueFile.astro
+index 6b36d5c01..0dc4f93e7 100644
+--- a/apps/web/src/components/record/IssueFile.astro
++++ b/apps/web/src/components/record/IssueFile.astro
+@@ -29,7 +29,7 @@ import EventRow from "../collab/EventRow.astro";
+ import type { Readme } from "../../lib/api";
+ import type { IssueEvent, User } from "../../lib/collab";
+ import { fileEntries } from "../../lib/entries";
+-import { assigneeNames, titleOf } from "../../lib/board-order";
++import { accountOf, assigneeNames, markOf, titleOf, type Named } from "../../lib/board-order";
+ import { blobPath, commitsPath, plural, repoIssuesPath } from "../../lib/format";
+ import { outline } from "../../lib/doc";
+ import { nested } from "../../lib/nest";
+@@ -43,12 +43,14 @@ interface Props {
+   doc: Readme | null;
+   /** Each file's blob as the page read it (the issue's and its comments'), sent as a write's `base`; null where the record has none yet. */
+   oids?: ReadonlyMap<string, string | null> | undefined;
++  /** The account each assignee's name is, for its mark. */
++  named: Named;
+   /** What the last post did, from the redirect. */
+   note: { kind: "ok" | "bad"; text: string } | null;
+   /** What was typed into a write the page refused, kept in the reply box. */
+   draft?: string | undefined;
+ }
+-const { name, repo, conv, doc, oids = new Map<string, string | null>(), note, draft = "" } = Astro.props;
++const { name, repo, conv, doc, oids = new Map<string, string | null>(), named: accountNamed, note, draft = "" } = Astro.props;
+ const baseOf = (file: string) => oids.get(file) ?? undefined;
+ const path = conv.subject.path ?? "";
+ const { subject, parent, children, viewer } = conv;
+@@ -72,7 +74,12 @@ const doneWhen = /^#{1,6}\s+done when\b/im.test(opening?.markdown ?? "");
+ // Children: the open ones first, as on the board; then the done.
+ const kids = children !== null ? [...children.items.filter((k) => k.state === "open"), ...children.items.filter((k) => k.state === "closed")] : [];
+ // One name for each account the children name (`builder-7` and `ines/builder-7` are one), as the board's lanes.
+-const named = assigneeNames(kids.flatMap((k) => k.assignees));
++const named = assigneeNames([...subject.assignees, ...kids.flatMap((k) => k.assignees)]);
++/** An assignee as Who draws it: its account's login and kind, said by its own name. */
++const whoIs = (a: string) => {
++  const m = markOf(named.name(a), accountOf(named.name(a), named, accountNamed));
++  return { name: m.name, kind: m.kind, saidFor: m.kind === "agent" && m.name.includes("/") ? m.name.split("/")[0] : undefined };
++};
+ const done = children?.closed ?? 0;
+ const total = children?.total ?? 0;
+ // A child's date has passed once it's before today in UTC, as the API reads `past_due`.
+@@ -179,7 +186,7 @@ const historyHref = commitsPath(name, { ref: branch, path });
+                   {/* Whose it is and when it's due, one piece that wraps whole. */}
+                   {(k.assignees.length > 0 || (k.due !== null && k.state === "open")) && (
+                     <span class="kid-m small muted">
+-                      {[...new Set(k.assignees.map((a) => named.name(a)))].map((a, i) => <>{i > 0 && ", "}<Who name={a} size={16} link={false} /></>)}
++                      {[...new Set(k.assignees.map((a) => named.name(a)))].map((a, i) => <>{i > 0 && ", "}<Who {...whoIs(a)} size={16} link={false} /></>)}
+                       {k.due !== null && k.state === "open" && <>{k.assignees.length > 0 && " · "}<Due date={k.due} past={k.due < today} /></>}
+                     </span>
+                   )}
+@@ -237,7 +244,7 @@ const historyHref = commitsPath(name, { ref: branch, path });
+ 
+       <aside class="issue-side small" aria-label="About this issue">
+         {contents.length > 0 && <div class="issue-outline-side"><Outline id="issue-outline-side" heads={contents} place="aside" /></div>}
+-        <div><h2 class="side-h">Assignees</h2>{subject.assignees.length > 0 ? <ul class="side-list">{subject.assignees.map((a) => <li><Who name={login(a)} size={20} /></li>)}</ul> : <p class="muted">No one</p>}</div>
++        <div><h2 class="side-h">Assignees</h2>{subject.assignees.length > 0 ? <ul class="side-list">{subject.assignees.map((a) => <li><Who {...whoIs(a)} size={20} link={whoIs(a).kind !== "unknown"} /></li>)}</ul> : <p class="muted">No one</p>}</div>
+         {subject.labels.length > 0 && <div><h2 class="side-h">Labels</h2><p class="side-labels">{subject.labels.map((l) => <Label size="sm">{l}</Label>)}</p></div>}
+         <div><h2 class="side-h">Board</h2><p><a href={boardPath(name, project)}>{projectName}</a>{subject.column !== null && <> · {titleOf(subject.column)}</>}</p></div>
+         {subject.comments > 0 && <div><h2 class="side-h">Comments</h2><p>{subject.comments}</p></div>}
+diff --git a/apps/web/src/lib/board-order.ts b/apps/web/src/lib/board-order.ts
+index 394247531..98f786411 100644
+--- a/apps/web/src/lib/board-order.ts
++++ b/apps/web/src/lib/board-order.ts
+@@ -498,11 +498,50 @@ export function assigneeNames(written: readonly string[]): AssigneeNames {
+   };
+ }
+ 
++/** An account a written name is: its whole login, which with its kind is what its mark is drawn from. */
++export interface Account {
++  login: string;
++  kind: "user" | "agent";
++}
++export type Named = (name: string) => Account | undefined;
++
++/** The account `name` (as `names` calls it) is: the login the page itself writes for it, else `named`'s. */
++export function accountOf(
++  name: string,
++  names: AssigneeNames,
++  named: Named,
++): Account | undefined {
++  const written = names.forms(name).find((f) => f.includes("/"));
++  return written !== undefined
++    ? { login: written, kind: "agent" }
++    : named(name);
++}
++
++/** What an assignee's mark is drawn from: its account, or its bare name, known to be nobody's. */
++export const markOf = (
++  name: string,
++  account: Account | undefined,
++): { name: string; kind: "user" | "agent" | "unknown" } => ({
++  name: account?.login ?? name,
++  kind: account?.kind ?? "unknown",
++});
++
++/** Every assignee a board's cards name, as written. */
++export const assigneesOf = (board: {
++  columns: { cards: { assignees: string[] }[] }[];
++}): string[] =>
++  board.columns.flatMap((c) => c.cards.flatMap((k) => k.assignees));
++
+ /** The board with each card's assignees by `names` (one account once), for drawing and grouping. */
+ export function namedAssignees<
+   C extends Card & { assignees: string[] },
+   B extends { columns: { cards: C[] }[] },
+->(board: B, names: AssigneeNames): B {
++>(
++  board: B,
++  names: AssigneeNames,
++  /** The account each name is, for its mark. */
++  named: Named = () => undefined,
++): B {
+   return {
+     ...board,
+     columns: board.columns.map((c) => ({
+@@ -510,6 +549,12 @@ export function namedAssignees<
+       cards: c.cards.map((k) => ({
+         ...k,
+         assignees: [...new Set(k.assignees.map((a) => names.name(a)))],
++        assignee_accounts: Object.fromEntries(
++          k.assignees.map((a) => [
++            names.name(a),
++            accountOf(names.name(a), names, named),
++          ]),
++        ),
+       })),
+     })),
+   };
+diff --git a/apps/web/src/lib/board-page.ts b/apps/web/src/lib/board-page.ts
+index 4ddeb42ac..eaf8cac14 100644
+--- a/apps/web/src/lib/board-page.ts
++++ b/apps/web/src/lib/board-page.ts
+@@ -26,6 +26,7 @@ import * as RecordClient from "@githost/repo/record-client";
+ import { ApiError, type Readme } from "./api";
+ import {
+   assigneeNames,
++  assigneesOf,
+   namedAssignees,
+   place,
+   placeAt,
+@@ -87,7 +88,7 @@ import {
+   type RecordProject,
+ } from "./record";
+ import { boardOf } from "./repo/board";
+-import { onRepo, people } from "./repo/collab";
++import { onRepo, peopleAndNames } from "./repo/collab";
+ import { repoPage, type FoundRepo } from "./repo/page";
+ import { projectOf, projectPeople } from "./repo/record-summary";
+ 
+@@ -584,8 +585,13 @@ export async function boardPage(
+       ),
+     ]);
+     const read = board === null ? null : boardOf(board);
+-    const [who, summary] = await Promise.all([
+-      people(s, projectPeople(listed.projects)),
++    const [{ who, named }, summary] = await Promise.all([
++      peopleAndNames(
++        s,
++        projectPeople(listed.projects),
++        read === null ? [] : assigneesOf(read),
++        name.split("/")[0] ?? "",
++      ),
+       read === null
+         ? onRepo(s, "repo record", (a) =>
+             RecordClient.readRecord(a, repoId, project),
+@@ -597,6 +603,7 @@ export async function boardPage(
+     ]);
+     return {
+       read,
++      named,
+       listed: {
+         projects: listed.projects.map((p) => projectOf(p, who)),
+         next: listed.next,
+@@ -606,7 +613,7 @@ export async function boardPage(
+     };
+   });
+   if (data instanceof Response) return data;
+-  const { read, listed, summary, views: viewsRead } = data;
++  const { read, named, listed, summary, views: viewsRead } = data;
+   // Saved views: this project's views.yaml, else the nearest above it, as the repo reads them
+   // (Record.Views): the page no longer reads the file itself.
+   const viewsFile = {
+@@ -1376,7 +1383,7 @@ export async function boardPage(
+   const names = assigneeNames(
+     asRead?.columns.flatMap((c) => c.cards.flatMap((k) => k.assignees)) ?? [],
+   );
+-  const board = asRead === null ? null : namedAssignees(asRead, names);
++  const board = asRead === null ? null : namedAssignees(asRead, names, named);
+   const rootName = name.split("/").pop() ?? name;
+   const projectName =
+     project !== "" ? (project.split("/").at(-1) ?? project) : rootName;
+diff --git a/apps/web/src/lib/record.ts b/apps/web/src/lib/record.ts
+index 0ebded504..0b2501c40 100644
+--- a/apps/web/src/lib/record.ts
++++ b/apps/web/src/lib/record.ts
+@@ -162,6 +162,10 @@ export type Card = {
+   assignees: string[];
+   /** Each assignee (as written) and their last ref update in this repository (ISO 8601); null: none. */
+   assignees_active: { [login: string]: string | null };
++  /** The account each assignee is, as the page names them; undefined: the directory knows none. */
++  assignee_accounts?: {
++    [name: string]: { login: string; kind: "user" | "agent" } | undefined;
++  };
+   labels: string[];
+   /** When the file last changed (its newest commit); null when unknown. */
+   updated: string | null;
+diff --git a/apps/web/src/lib/repo/collab.ts b/apps/web/src/lib/repo/collab.ts
+index 8e21aa7a3..f36ae95ae 100644
+--- a/apps/web/src/lib/repo/collab.ts
++++ b/apps/web/src/lib/repo/collab.ts
+@@ -52,6 +52,7 @@ import {
+   type Viewer,
+   type WaitingOn,
+ } from "../collab";
++import type { Account, Named } from "../board-order";
+ import type { CheckRun, CommitStatus, Decision, DiffFile } from "../api";
+ import { pullPath, sessionPath } from "../format";
+ import type { Commented, TimelineEntry, TimelineWindow } from "../timeline";
+@@ -89,20 +90,63 @@ export async function people(
+   s: Services,
+   ids: readonly number[],
+ ): Promise<People> {
++  return (await peopleAndNames(s, ids, [], "")).who;
++}
++
++/**
++ * The people `ids` name, and the account each of `names` (as an issue's `assignees:` writes them)
++ * is, from the same one directory batch. A name with a "/" is an agent's login. A bare one is read
++ * as the record reads it, `owner`'s agent of that name first, then the person's login; then, to
++ * draw it, the one agent of that name among `ids` (who has worked here). Undefined where none is,
++ * or where two owners' agents share the name: a page never guesses whose it is.
++ */
++export async function peopleAndNames(
++  s: Services,
++  ids: readonly number[],
++  names: readonly string[],
++  owner: string,
++): Promise<{ who: People; named: Named }> {
+   const unique = [...new Set(ids)].slice(0, PEOPLE_NAMED);
+-  if (unique.length === 0)
+-    return (id) => userOf({ accounts: new Map(), agents: new Map() }, id);
+-  const chunks = (xs: number[]): number[][] =>
++  const key = (n: string) => n.replace(/^@/, "").toLowerCase();
++  const bare = [...new Set(names.map(key))]
++    .filter((n) => n !== "" && !n.includes("/"))
++    .slice(0, PEOPLE_NAMED);
++  const accountsNamed = new Map<string, Account>();
++  const named: Named = (n) =>
++    n.includes("/")
++      ? { login: n.replace(/^@/, ""), kind: "agent" }
++      : accountsNamed.get(key(n));
++  if (unique.length === 0 && bare.length === 0)
++    return {
++      who: (id) => userOf({ accounts: new Map(), agents: new Map() }, id),
++      named,
++    };
++  const chunks = <T>(xs: T[]): T[][] =>
+     Array.from({ length: Math.ceil(xs.length / MAX_LOOKUP) }, (_, i) =>
+       xs.slice(i * MAX_LOOKUP, (i + 1) * MAX_LOOKUP),
+     );
+   const accountChunks = chunks(unique.filter((id) => !isAgentId(id)));
+   const agentChunks = chunks(unique.filter(isAgentId));
++  const nameChunks = chunks(bare);
+   s.budget.spend("directory people by id");
+-  const rows = await batch(await s.directory(), [
++  const all = await batch(await s.directory(), [
+     ...accountChunks.map((c) => accountsByIdsQuery(c)),
+     ...agentChunks.map((c) => agentsByIdsQuery(c)),
++    ...nameChunks.map((c) => accountsByLoginsQuery(c)),
++    ...nameChunks.map((c) => agentsByLoginsQuery(c.map((n) => `${owner}/${n}`))),
+   ]);
++  const rows = all.slice(0, accountChunks.length + agentChunks.length);
++  // The people first, then the owner's agents over them.
++  for (const x of all.slice(rows.length).flat())
++    if ("asked" in x && typeof x.asked === "string") {
++      if ("owner_id" in x)
++        accountsNamed.set(x.asked.slice(x.asked.indexOf("/") + 1), {
++          login: `${x.owner}/${x.name}`,
++          kind: "agent",
++        });
++      else if (x.type === "User")
++        accountsNamed.set(x.asked, { login: x.login, kind: "user" });
++    }
+   const accounts = new Map<number, NamedAccount>();
+   const agents = new Map<number, NamedAgent>();
+   // An agents query's rows carry their owner; an accounts query's don't.
+@@ -114,8 +158,18 @@ export async function people(
+         ownerType: x.owner_type,
+       });
+     else accounts.set(x.id, { login: x.login, type: x.type });
+-  const named: Names = { accounts, agents };
+-  return (id) => userOf(named, id);
++  for (const n of bare.filter((b) => !accountsNamed.has(b))) {
++    const here = new Set(
++      [...agents.values()]
++        .map((a) => a.login)
++        .filter((l) => l.slice(l.indexOf("/") + 1).toLowerCase() === n),
++    );
++    const [login] = here;
++    if (login !== undefined && here.size === 1)
++      accountsNamed.set(n, { login, kind: "agent" });
++  }
++  const known: Names = { accounts, agents };
++  return { who: (id) => userOf(known, id), named };
+ }
+ 
+ interface NamedAccount {
+diff --git a/apps/web/src/lib/repo/issue-file.ts b/apps/web/src/lib/repo/issue-file.ts
+index efe6675f1..71cfad344 100644
+--- a/apps/web/src/lib/repo/issue-file.ts
++++ b/apps/web/src/lib/repo/issue-file.ts
+@@ -61,6 +61,14 @@ export function issueFilePeople(c: Record_.Conversation): number[] {
+   ];
+ }
+ 
++/** The names its files assign: its own and its children's. */
++export function issueFileNames(c: Record_.Conversation): string[] {
++  return [
++    ...strings(c.file.front["assignees"]),
++    ...(c.children?.items ?? []).flatMap((k) => [...k.assignees]),
++  ];
++}
++
+ function whoOf(w: Record_.Who, who: People): ConversationWho {
+   if (w.accountId === null)
+     return { login: null, name: w.name, kind: null, pushed_by: null };
+diff --git a/apps/web/src/lib/repo/project-overview.ts b/apps/web/src/lib/repo/project-overview.ts
+index 5deea831f..679f35057 100644
+--- a/apps/web/src/lib/repo/project-overview.ts
++++ b/apps/web/src/lib/repo/project-overview.ts
+@@ -12,8 +12,9 @@ import { markSeen } from "../inbox/read";
+ import type { Services } from "../services/request";
+ import { load } from "../page";
+ import { shortRef, type Card } from "../record";
++import { assigneeNames, assigneesOf, namedAssignees } from "../board-order";
+ import { boardOf } from "./board";
+-import { onRepo, people, type People } from "./collab";
++import { onRepo, peopleAndNames, type People } from "./collab";
+ import { repoPage, type FoundRepo } from "./page";
+ import { recordOf, recordPeople } from "./record-summary";
+ 
+@@ -61,9 +62,9 @@ const notFound = <T>(e: unknown): T | null => {
+ /**
+  * The project at `project`'s overview, or the not-found page where there's no project there.
+  *
+- * Calls: the repository (2), the record summary (1), then together the people it names (1), its
+- * status and plan rendered (1 each), the read marker (1, signed in), the viewer's watches (1, signed
+- * in) and its board (1, a project with issues). At most 9.
++ * Calls: the repository (2), the record summary and the board (1 each), then together the people
++ * they name (1), its status and plan rendered (1 each), the read marker (1, signed in) and the
++ * viewer's watches (1, signed in). At most 9.
+  */
+ export async function projectOverview(
+   Astro: AstroGlobal,
+@@ -77,9 +78,14 @@ export async function projectOverview(
+   const signedIn = Astro.locals.me !== null;
+   const code = await s.code();
+   const data = await load(Astro, async () => {
+-    const summary = await onRepo(s, "repo record", (a) =>
+-      RecordClient.readRecord(a, found.repoId, project),
+-    ).catch((e: unknown) => notFound<Record_.Summary>(e));
++    const [summary, read] = await Promise.all([
++      onRepo(s, "repo record", (a) =>
++        RecordClient.readRecord(a, found.repoId, project),
++      ).catch((e: unknown) => notFound<Record_.Summary>(e)),
++      onRepo(s, "repo board", (a) =>
++        RecordClient.readBoard(a, found.repoId, { project }),
++      ).then(boardOf, (e: unknown) => notFound<null>(e)),
++    ]);
+     if (summary === null || summary.project === null) return null;
+     // The status as the engine renders it, from the branch it was read on.
+     const ref = shortRef(
+@@ -88,10 +94,16 @@ export async function projectOverview(
+     const activity = summary.projectActivity;
+     const newest = Math.max(0, ...activity.map((a) => a.at));
+     // A project page: its plan's outline and what's being worked (its board), read beside the status.
+-    const steering = summary.issues !== null;
+-    const [who, statusHtml, planHtml, seenAt, watches, board] =
++    const drawn = summary.issues !== null ? read : null;
++    const assigned = drawn === null ? [] : assigneesOf(drawn);
++    const [{ who, named }, statusHtml, planHtml, seenAt, watches] =
+       await Promise.all([
+-        people(s, recordPeople(summary)),
++        peopleAndNames(
++          s,
++          recordPeople(summary),
++          assigned,
++          name.split("/")[0] ?? "",
++        ),
+         summary.status === null
+           ? null
+           : code
+@@ -117,12 +129,11 @@ export async function projectOverview(
+               () => [],
+             )
+           : [],
+-        steering
+-          ? onRepo(s, "repo board", (a) =>
+-              RecordClient.readBoard(a, found.repoId, { project }),
+-            ).then(boardOf, (e: unknown) => notFound<null>(e))
+-          : null,
+       ]);
++    const board =
++      drawn === null
++        ? null
++        : namedAssignees(drawn, assigneeNames(assigned), named);
+     return {
+       record: recordOf(summary, project, who, (i) => i.forYou.map(forYouCard)),
+       statusHtml,
+diff --git a/apps/web/src/lib/table-fields.ts b/apps/web/src/lib/table-fields.ts
+index 940a6c008..77b3fa4f8 100644
+--- a/apps/web/src/lib/table-fields.ts
++++ b/apps/web/src/lib/table-fields.ts
+@@ -56,7 +56,6 @@ export const FIELDS: readonly Field[] = [
+   {
+     key: "progress",
+     label: "Progress",
+-    numeric: true,
+     sort: (k) =>
+       k.children !== null && k.children.total > 0
+         ? k.children.closed / k.children.total
+diff --git a/apps/web/src/pages/[owner]/[repo]/issues/[...path].astro b/apps/web/src/pages/[owner]/[repo]/issues/[...path].astro
+index 29092b1ce..96dcdc003 100644
+--- a/apps/web/src/pages/[owner]/[repo]/issues/[...path].astro
++++ b/apps/web/src/pages/[owner]/[repo]/issues/[...path].astro
+@@ -5,8 +5,9 @@
+  * reaches first). Its forms post back here: a comment, a close or a reopen, a comment's edit or
+  * delete, or a checklist line made an issue, each a commit by the caller through repo's record.
+  *
+- * Reads: the repository (2), the file's conversation from repo's record (1), the people it names
+- * (1), its comments' bodies as HTML (at most 3), and the file rendered (1). At most 8.
++ * Reads: the repository (2), the file's conversation from repo's record (1), who has worked
++ * here (1), the people it names (1), its comments' bodies as HTML (at most 3), and the file
++ * rendered (1). At most 9.
+  * A post: the people a comment names (1), the conversation (1, a close or reopen, for its schema),
+  * and at most two writes (a comment, then the close or reopen), made only once both are checked.
+  * Each write carries the blob the page showed, so a change made since is refused (409), never
+@@ -24,8 +25,9 @@ import { repoParam } from "../../../../lib/format";
+ import { flash, load } from "../../../../lib/page";
+ import { reachChoices } from "../../../../lib/reach";
+ import { issueFilePath } from "../../../../lib/record";
+-import { accountIds, bodies, onRepo, people } from "../../../../lib/repo/collab";
+-import { issueFileOf, issueFilePeople } from "../../../../lib/repo/issue-file";
++import { accountIds, bodies, onRepo, peopleAndNames } from "../../../../lib/repo/collab";
++import { issueFileNames, issueFileOf, issueFilePeople } from "../../../../lib/repo/issue-file";
++import { projectPeople } from "../../../../lib/repo/record-summary";
+ import { repoPage } from "../../../../lib/repo/page";
+ 
+ const name = repoParam(Astro.params);
+@@ -137,19 +139,23 @@ if (Astro.request.method === "POST") {
+ }
+ 
+ const data = await load(Astro, async () => {
+-  const c = await readConversation();
+-  const [who, html, doc] = await Promise.all([
+-    people(s, issueFilePeople(c)),
++  // Who has worked in the projects here, as the board reads it: whose agent a bare assignee is.
++  const [c, worked] = await Promise.all([
++    readConversation(),
++    onRepo(s, "repo projects", (a) => RecordClient.listProjects(a, found.repoId, "", null)).then((l) => projectPeople(l.projects), () => []),
++  ]);
++  const [{ who, named }, html, doc] = await Promise.all([
++    peopleAndNames(s, [...issueFilePeople(c), ...worked], issueFileNames(c), name.split("/")[0] ?? ""),
+     bodies(s, place, c.comments.map((x) => x.body)),
+     // The file rendered from the branch it's read on.
+     code.readme(name, { ref: (c.file.branch ?? branch).replace(/^refs\/heads\//, ""), path }).catch(() => null),
+   ]);
+-  return { conv: issueFileOf(c, who, html), doc, oids: new Map([c.file, ...c.comments].map((f): [string, string | null] => [f.path, f.oid])) };
++  return { conv: issueFileOf(c, who, html), named, doc, oids: new Map([c.file, ...c.comments].map((f): [string, string | null] => [f.path, f.oid])) };
+ });
+ if (data instanceof Response) return data;
+ // A file that isn't an issue file has no issue page.
+ if (data.conv === null) return Astro.rewrite("/404");
+ ---
+ <Layout title={`${data.conv.subject.title} · ${repo.name}`} repo={{ name, tab: "issues", detail: repo, openPulls: found.openPulls }}>
+-  <IssueFile name={name} repo={repo} conv={data.conv} doc={data.doc} oids={data.oids} note={kept.failed === null ? flash(Astro.url) : { kind: "bad", text: kept.failed }} draft={kept.text} />
++  <IssueFile name={name} repo={repo} conv={data.conv} doc={data.doc} oids={data.oids} named={data.named} note={kept.failed === null ? flash(Astro.url) : { kind: "bad", text: kept.failed }} draft={kept.text} />
+ </Layout>
+diff --git a/apps/web/src/styles/components.css b/apps/web/src/styles/components.css
+index 2d8d3f124..61d18f3ca 100644
+--- a/apps/web/src/styles/components.css
++++ b/apps/web/src/styles/components.css
+@@ -1287,6 +1287,13 @@ legend {
+   background: light-dark(oklch(0.9 0.035 var(--hue)), oklch(0.4 0.05 var(--hue)));
+   box-shadow: inset 0 0 0 1px light-dark(oklch(0.38 0.07 var(--hue) / 0.18), oklch(0.9 0.04 var(--hue) / 0.14));
+ }
++.mark.nobody {
++  /* A name that's no account's: no tone and no creature, only its letter. */
++  border-radius: var(--radius-full);
++  color: var(--fg-muted);
++  background: none;
++  box-shadow: inset 0 0 0 1px var(--border-control);
++}
+ .mark.org {
+   /* Organizations: a tile in their own identity tone like an agent's, with a softer corner. */
+   border-radius: min(calc(var(--size) / 5), 10px); /* spacing: an identity mark's drawn shape (an org), out of curvature's scope */
+diff --git a/apps/web/test/board-order.test.ts b/apps/web/test/board-order.test.ts
+index 3b03d4c32..fa1ae231f 100644
+--- a/apps/web/test/board-order.test.ts
++++ b/apps/web/test/board-order.test.ts
+@@ -4,9 +4,11 @@
+ import { test } from "node:test";
+ import assert from "node:assert/strict";
+ import {
++  accountOf,
+   assigneeNames,
+   inOrder,
+   lanesOf,
++  markOf,
+   place,
+   rankBetween,
+   reassigned,
+@@ -332,6 +334,21 @@ void test("an agent named bare and by its login is one account, called by its na
+   assert.equal(two.name("bot"), "bot");
+ });
+ 
++void test("a mark is drawn from the whole login, however the board calls the account", () => {
++  const names = assigneeNames(["builder-7", "ines/builder-7", "ines", "scout", "gone"]);
++  const named = (n: string) =>
++    n === "ines"
++      ? { login: "ines", kind: "user" as const }
++      : n === "scout"
++        ? { login: "ines/scout", kind: "agent" as const }
++        : undefined;
++  const mark = (n: string) => markOf(n, accountOf(n, names, named));
++  assert.deepEqual(mark("builder-7"), { name: "ines/builder-7", kind: "agent" }, "the login a card writes");
++  assert.deepEqual(mark("ines"), { name: "ines", kind: "user" });
++  assert.deepEqual(mark("scout"), { name: "ines/scout", kind: "agent" }, "the directory's, where no card says");
++  assert.deepEqual(mark("gone"), { name: "gone", kind: "unknown" }, "nobody's: no creature");
++});
++
+ void test("reassigning from a lane takes the account as the file wrote it, and keeps the rest as written", () => {
+   const names = assigneeNames(["builder-7", "ines/builder-7", "ada"]);
+   assert.deepEqual(
+diff --git a/tests/web/budget.ts b/tests/web/budget.ts
+index c0eb26287..aceea51d2 100644
+--- a/tests/web/budget.ts
++++ b/tests/web/budget.ts
+@@ -61,7 +61,7 @@ export const CEILINGS: Record<string, number> = {
+   // /projects. Filters, swimlanes and the list are drawn from the same board read.
+   "[owner]/[repo]/projects/index.astro": 9,
+   "[owner]/[repo]/projects/[...path].astro": 11, // a project's board (9, above), or its overview: repo, its record summary (one Repo DO read), the status rendered, the read marker, the watches, its plan rendered, its board, plus the shell's fixed calls
+-  "[owner]/[repo]/issues/[...path].astro": 6, // an issue file (…/issues/<path>.md): repo, its conversation, the file rendered (a comment, close or reopen: the entry and the state, then a redirect), plus the shell's fixed calls
++  "[owner]/[repo]/issues/[...path].astro": 7, // an issue file (…/issues/<path>.md): repo, its conversation, who has worked here (whose agent a bare assignee is), the file rendered (a comment, close or reopen: the entry and the state, then a redirect), plus the shell's fixed calls
+   "[owner]/[repo]/decisions/[...path].astro": 10,
+   // The older board address: a 301, or the board (9, above) of a folder named board or overview.
+   "[owner]/[repo]/projects/[...path]/board.astro": 9,
+diff --git a/tests/web/run.ts b/tests/web/run.ts
+index 8eaa5b96a..14b6cac52 100644
+--- a/tests/web/run.ts
++++ b/tests/web/run.ts
+@@ -5750,7 +5750,7 @@ try {
+           .html;
+         const line = /Written by[\s\S]{0,8000}?<\/p>/.exec(html)?.[0] ?? "";
+         const said =
+-          /<a href="\/acceptance\/brd\/projects\/launch">(\d+) cards? changed since<\/a>/.exec(
++          /<a href="\/acceptance\/brd\/projects\/launch"[^>]*>(\d+) cards? changed since<\/a>/.exec(
+             line,
+           );
+         const since = said === null ? 0 : Number(said[1]);
+@@ -5823,16 +5823,22 @@ try {
+         /Part of\s*<a href="\/acceptance\/brd\/issues\/launch\/issues\/goal\.md"[^>]*>Ship the docs<\/a>/.test(
+           kid.html,
+         ) &&
+-          /launch\/issues\/gone\.md<\/code>\s*<span[^>]*>\(not found\)/.test(
++          />gone\.md<\/code>\s*<span[^>]*>\(not found\)/.test(
+             stray.html,
+           ),
+-        "a child names the issue it's part of; a parent that isn't there reads as its path, not found",
++        "a child names the issue it's part of; a parent that isn't there reads as written, not found",
+       );
+       const gv = await audit(issue, g.html);
+       expect(gv.length === 0, gv.join("\n    "));
++      // Each write below carries the blob its form on the page shows, as a browser posts it.
++      const baseIn = (html: string, from: string) =>
++        /name="base" value="([0-9a-f]+)"/.exec(
++          html.slice(Math.max(0, html.indexOf(from))),
++        )?.[1] ?? "";
+       const closed = await b.post(issue, {
+         markdown: "Landed the start page; timed it **twice**.",
+         action: "close",
++        base: baseIn(g.html, ">Children</h2>"),
+       });
+       const c = await b.get(closed.location ?? issue);
+       // githost indexes its own commit in the call that makes it (noteCommitted): the page the
+@@ -5873,6 +5879,7 @@ try {
+       const saved = await b.post(issue, {
+         action: "edit-comment",
+         entry,
++        base: baseIn(ed.html, 'class="comment-edit"'),
+         markdown: "Landed the start page; timed it three times.",
+       });
+       const afterEdit = await b.get(saved.location ?? issue);
+@@ -5892,7 +5899,11 @@ try {
+       );
+       const dv = await audit(`${issue}?delete-comment`, del.html);
+       expect(dv.length === 0, dv.join("\n    "));
+-      const gone = await b.post(issue, { action: "delete-comment", entry });
++      const gone = await b.post(issue, {
++        action: "delete-comment",
++        entry,
++        base: baseIn(del.html, "Delete this comment?"),
++      });
+       const afterDelete = await b.get(gone.location ?? issue);
+       expect(
+         gone.status === 303 &&
+@@ -5908,7 +5919,7 @@ try {
+         "a card on the board opens its issue page",
+       );
+       // On the board, a card names the goal it's part of under its title, and a goal says how
+-      // many of its children are done; a parent that isn't there reads as its path, not found.
++      // many of its children are done; a parent that isn't there reads as written, not found.
+       const goalCard = fromBoard.html.slice(
+         fromBoard.html.indexOf(">Ship the docs</a>"),
+       );
+@@ -5917,7 +5928,7 @@ try {
+           /1 of 2<span[^>]*> done/.test(
+             goalCard.slice(0, goalCard.indexOf("</li>")),
+           ) &&
+-          /Part of <code[^>]*>launch\/issues\/gone\.md<\/code> \(not found\)/.test(
++          /Part of <code[^>]*>gone\.md<\/code> \(not found\)/.test(
+             fromBoard.html,
+           ),
+         `cards name their parent and a goal its progress: ${/<span class="board-progress[\s\S]*?<\/span><\/span>/.exec(fromBoard.html)?.[0].replace(/<[^>]*>/g, "") ?? "no progress"}`,
+@@ -6078,9 +6089,15 @@ try {
+         !outsider.html.includes("Convert to issue"),
+         "someone signed out gets no Convert to issue",
+       );
++      // As the form posts it: with the blob the page showed, which the page refuses to do without.
++      const base = /<form[^>]*class="convert"[^>]*>[\s\S]*?name="base" value="([0-9a-f]+)"/.exec(
++        r.html,
++      )?.[1];
++      expect(base !== undefined, "the form carries the blob the page showed");
+       const made = await b.post(page, {
+         action: "promote",
+         item: "Write the copy",
++        base: base ?? "",
+       });
+       const back = await b.get(made.location ?? page);
+       expect(
+-- 
+2.50.1 (Apple Git-155)
+

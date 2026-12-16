@@ -18,6 +18,36 @@ plat-d1, 2026-12-15.
   - "this host accepts at most 5000 ref updates in one push" (engine)
   - "… 20 refs/for refs …" (gateway)
   - "… 1024 KiB of ref update commands …" (engine)
+- **What git prints for a refusal, measured (plat-d1, 2026-12-16; git 2.x against a stub server).**
+  git never shows the body of a failed POST. Any 413, Cloudflare's HTML or our own plain text alike,
+  prints only "error: RPC failed; HTTP 413 curl 22 … fatal: the remote end hung up unexpectedly …
+  Everything up-to-date", which is what keys-door saw on githost.ai. Our 413 text never reached a
+  person. A **200 carrying git's own report-status** does reach them: band 2 prints as
+  `remote: <why>`, the unpack error as "error: remote unpack failed: <why>", and each ref as
+  "! [remote rejected] … (<why>)". The push exits 1. That holds with a fixed body that has no ref
+  lines (git adds "remote failed to report status") and whatever the Content-Type. Answering before
+  the upload ends is fine **only while the server keeps reading**: cut the connection and git prints
+  "curl 55 Send failure: Broken pipe" and loses the reason.
+- **So, in the git Worker (plat-d1; landed at 5eaf0e4947d201a07bd4e19355071501eeb2b60a):** a push over
+  the cap is refused in report-status, with each ref named and the cap stated, after reading the rest
+  of the body. That read stops at MAX_DRAIN (twice the cap), then the request is cut off: below the
+  edge nothing else bounds it (rev-git's review). Real git, pushing 110 MB against those bytes, prints
+  "error: remote unpack failed: this host takes at most 100 MB in one push, and nothing was stored.
+  Bring a history this large as an import" and "! [remote rejected] main -> main (push over 100 MB)". The edge's own cap
+  bounds that read in production.
+- **At the edge:** a zone Custom Error Rule can replace a Cloudflare-generated error's body and status,
+  and a Response Header Transform Rule can set its headers. A rule on `http.response.code eq 413 and
+  ends_with(http.request.uri.path, "/git-receive-pack")` that serves status 200 and the fixed
+  report-status bytes above would make the edge's refusal readable. Two things I haven't checked:
+  Custom Errors are for **paid plans only** (Free and Pro both cap requests at 100 MB, so Pro would do
+  it), and the docs don't say whether the request-size 413 passes through the custom-errors phase.
+  Both are for sh-cfdeploy to check on the zone. Without a paid plan, the edge's refusal stays git's
+  generic error, and the docs carry the cap and point to import.
+  - **Answered (plat-d1, 2026-12-15, from platform-lead):** the githost.ai zone is on the Free plan, and
+    an upgrade is billed, which is a reserved call nobody is raising. So there's no edge rule. A push
+    over 100 MB on githost.ai gets git's generic "RPC failed; HTTP 413" message. The docs state the cap
+    and point to import. The Worker's own refusal (below the edge cap, and in development) is the one
+    we control, and it answers in report-status.
 - LFS is parked. It is ordinary LFS support, built when it comes up, and not an answer to the cap.
 
 ## Imports straight to R2 (direct-imports-1 on main; -platform merged into project/platform)
@@ -139,3 +169,23 @@ to do. docs/using/troubleshooting.md carries the what-to-do (refusal-words-1 on 
     (choke-points.md), the same window as G-git-13.
   - Moved, not dropped: token, grant and account expiry go to auth verify; chain cap and
     creator-left to the Tenant's role(); force-push protection into can().
+
+## Big histories come in by import (plat-d1, 2026-12-16)
+
+- **What's there:** a big first push is covered by import as it stands on main. A bundle of any size,
+  in 64 MiB parts. Where the repo Worker has R2's S3 keys (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
+  R2_S3_ENDPOINT, R2_BUCKET), each part goes straight to R2 at a URL githost signs, so the bytes never
+  pass through a Worker (`direct: true`). Without them, each part is one PUT through the Worker, at
+  most 64 MiB, under the 100 MB edge cap. The battery's strict mode brings its large repository in
+  this way, so it's tested on the assembled system.
+- **What isn't:** githost doesn't fetch from a source URL (a mirror, or "import from GitHub"). The
+  brief allowed either way, and the parts path is the one port-backup-auth's imports already take.
+  Anyone with a history that large has a clone of it, and `git bundle create` makes the import from
+  that. A fetch from a URL would be the engine's Container's work (no Worker can hold that negotiation
+  or that pack). It's a feature to build when it's wanted, not something the cap requires.
+- **Measured live** (sh-cfdeploy, run.githost.ai at main 9e60755d1, 2026-12-16): a 150,046,621-byte
+  bundle in 3 parts, `direct: true`. Each part's signing took 0.2 to 0.5 s; the PUTs straight to R2 took
+  14.6 s and 13.8 s for the 64 MiB parts and 3.4 s for the last 15.8 MB (32.7 s in all, the uploader's
+  bandwidth). complete answered 200 in 11.3 s, with `refs/heads/main` set and no error.
+- **Unchecked:** whether githost.ai has direct set up, and a live import over 100 MB there. I've asked
+  sh-cfdeploy for both.
