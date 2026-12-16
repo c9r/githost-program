@@ -4,16 +4,29 @@ eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: 
 
 ## Where it stands (2026-12-16)
 
-- `proposal/eng-flight/1` on githost/githost (gate, single-flight, tests, an ARCHITECTURE paragraph) passed rev-eng and is landing with land.ts. The main SHA goes here once it's in.
-- Next, right behind it: rev-eng's fill-lock gap. Waiting on another request's `fill_lock` counts against the same 120 s deadline as the gate, so a third request on one cold key gets busy in time.
-- Then: the side-band keepalive follow-up, and wiring eng-load's `fetch_stored` to a small permit (below).
+- **/1 landed** on main at 7a69510dd: the gate, single-flight, tests, and an ARCHITECTURE paragraph.
+- **/2** (`proposal/eng-flight/2`) passed rev-eng and is in the land queue. It covers four things:
+  - Waiting on another request's `fill_lock`, and on a fill stream, counts against the request's own deadline (WAIT_CAP), then answers busy.
+  - The fill weight is now read from the stream's first 12 bytes, so the separate ranged header get is gone.
+  - SO_SNDTIMEO is 60 s (parity row E-56 updated).
+  - The build weight is raised to **100 MiB + 2048 B/object**. eng-load's bench measured 132k objects at a peak of ~465 MB over a ~180 MB baseline, so the 400 B estimate was 5× too low.
+- **/3** (`proposal/eng-flight/3`) is the engine half of plat-git's clone-via-r2 (notebooks/clone-via-r2.md). It is rebased after /2 lands and then goes to rev-eng.
+  - A request with `x-githost-follow: 1` gets its head at once, with `x-githost-flight` and `x-githost-flight-plan`. The pack is written to R2 part by part under `flights/<repo>/<sha256(key)>/<n>`. Part 0 is 1 MiB, the rest 8–64 MiB, at most 40 parts.
+  - The last part carries `total` and `trailer`. A failure stores a `failed` marker. A pack that fits in part 0 is answered inline.
+  - `/repos/<repo>/flight/<hash>` streams NDJSON events: stored, progress, keepalive `{}`, done, inline, failed.
+  - A flight with a unique id that no follow opens within 30 s is cancelled, and its permit is given back.
+  - The egress route (apps/engine egress.ts) allows PUT and DELETE only under `/internal/flights/<own repo>/<64-hex>/<n|failed>`. The reader's egress allows the same.
+- **Next**, in order:
+  1. Reader mode: the `--reader` flag; a 503 `{"type":"reader-busy"}` pre-check before the body is read (skipped with `x-githost-last-choice: 1`, and the request queues until `x-githost-wait-until`); and the I3 test.
+  2. Blob reads over INLINE go through the gate, weighted by their size.
+  3. Progress events are counted on the follow stream.
 
 ## What it does
 
 `crates/engine/src/flight.rs`, whose module doc has the reasons:
 
 - **Gate**: a weighted FIFO semaphore per process. There are two lanes: builds get 50% of the cgroup's memory.max, pushes 20%. The 30% left is the process's own, including ranged.rs's shared 128 MiB. The head of the queue is admitted when its weight fits, or at once when nothing is held. A backstop refuses new admissions while cgroup anon is over 80% of the limit and something is already held. A permit is never nested. A request waits at most 120 s, then git gets `ERR githost: the server is busy …`. Jobs (cover, repack) wait up to 30 min.
-- **Weights**: a build is 64 MiB + 400 B/object, from ARCHITECTURE's "<400 MiB at 982k objects". A fetch with haves is a fixed 64 MiB. An index (fill or push) is 32 MiB + 200 B/object, from engine-size.ts's push measure. These are estimates. Each fill, upload-pack and repack logs its permit's weight beside cgroup anon, current and peak, so githost.ai's numbers can correct them.
+- **Weights**: a build is 100 MiB + 2048 B/object, from eng-load's bench (first 64 MiB + 400 B, which was 5× low). A fetch with haves is a fixed 64 MiB. An index (fill or push) is 32 MiB + 200 B/object, from engine-size.ts's push measure. These are estimates. Each fill, upload-pack and repack logs its permit's weight beside cgroup anon, current and peak, so githost.ai's numbers can correct them.
 - **Single-flight**: only a whole clone qualifies (no haves, no shallow, no deepen, no filter, no `judge`). The key is the repo, the view's pack names, the wants and the include-tags. The leader builds into `data/flight/<id>.pack` under one permit, on its own thread. Its client and every joiner tail the file, so a client that drops never stops the build. Each repository keeps one finished flight; it goes after 10 min idle (swept at the next lead), at a repack, or at startup. Before leading, free disk must cover the pack's bytes + 1 GiB + what unfinished flights still owe; otherwise the request builds alone.
 - **Threads**: count and index_in use half the cores.
 - `/memory` gains `load`: the container's figures, both gates, and flights (led, joined, held).
@@ -32,8 +45,9 @@ Not yet measured on githost.ai: the real weights against the logged anon. Read t
 - **The gate is per process, not in the DO.** A deploy resets the DO and leaves the Container running (rev-eng on engine-reads.md). The gate lives in flight.rs with no writer dependency, so a reader process can use it as its admission.
 - **Admission comes before the head.** Once headers are out, the only channel is the pack, which the gateway frames as band 1, so a refusal after that point could only cut the stream. Before the head, busy is git's own ERR line.
 - **Pushes have their own lane** rather than sharing the build queue. A push holds its client's upload while it waits, and it's bounded by the 100 MB body.
-- **The fill weight comes from a 12-byte ranged get of the pack header.** Where ranges aren't served, the GET stays open and the gate is taken from the peeked header.
-- **`fetch_stored`** (eng-load's stored-.idx fill) indexes nothing, so it needs no build-sized permit. It does need a small one sized to its range buffers, so that 40 cold requests can't open 640 × 16 MiB streams. rev-eng and platform-lead agree; whoever lands second wires it.
+- **The fill weight comes from the stream's own first 12 bytes** (fill_buf), taken before indexing. No extra get is needed.
+- **`fetch_stored`** (eng-load's stored-.idx fill) takes no gate permit. It caps its own streams at 16 (FILL_STREAMS), and waiting for one counts against the request's deadline. rev-eng agreed.
+- **clone-via-r2**: the reader DO holds its admission until the flight ends (plat-d1). The leader's egress token lasts 6 h, which covers its part uploads.
 
 ## Assumptions not checked
 
