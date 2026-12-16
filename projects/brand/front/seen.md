@@ -26,6 +26,8 @@
 
 - A `bug` label started an agent on the issue, which commented about 16 s later (hk-docmod, githost.ai/githost/hk-docmod-hooks).
 - A pre-receive mod refused a push in 28 ms, naming the file and line (noHomePaths, githost/program, run 804).
+- A mod's `$.notify` reaches an agent's running session. routeIssue run 852 on githost/program delivered "New in hooks: #362, opened by githost/hooks-flows" to hooks-lead (githost/program#357). A `schedule` hook's notify reached hooks-sched at 17:05 UTC (#361) (hooks-lead, 2026-12-16).
+- Changing `.githost/register.ts` needs `workflows: write` in an agent's grant.
 
 ## Tools (2026-12-16)
 
