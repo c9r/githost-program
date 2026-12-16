@@ -195,7 +195,10 @@ These pictures jump from one sentence to a charter. "Is any of it wrong?" catche
 - **Her sentence stays the heading until there's a goal,** because it's hers. I drew the goal as the charter's title from the first minute and threw that away: a model's tidier version of a spark looks settled and isn't.
 - **The goal comes at the end of the talking,** goes at the top of the charter, and every other goal can be followed up to it. It may never be finished, so it's never shown as done or not done, only as changed.
 
-What would settle the first three: the same spark with somebody answering (lead suggested it to product-head), and what the answers changed. Nothing is redrawn until then.
+**What the trial showed** (back-decided, spark-trial/README.md in product's notebooks, round 1: twelve conversations with invented people):
+- With help to talk first, 23 of the 46 things the people knew or meant reached the charter. Without it, 2 or 3 did, and half the runs started without asking anything.
+- What opened something up came from the answer before, and the last such answer was the third, fourth or fifth. So fixed questions on a page wouldn't do it, and the first way in is a chat, as in `talk.html`.
+- A question planner asks back on the page, for somebody who pressed Start now with one sentence, is still only an idea. One would help a little and not replace talking.
 
 ## Work in one repository, code in another
 
@@ -206,6 +209,7 @@ What would settle the first three: the same spark with somebody answering (lead 
 - **It's a setting on the code's repository, and nothing is committed** (the owner leans this way, 2026-12-15, and it isn't settled). It beats a line in either side's file. A mirror stays exactly what it mirrors. The other repository's name isn't in public code. And only somebody who may change the code's settings can set it, so nobody can put themselves on your page and there's no author to check.
 - **The setting's label is "Where the work on this is done".** There's no name for either repository, and "meta repository" would be one: a name makes a kind, and people would ask which kind theirs is.
 - **The line shows only to somebody who can read the other repository.** Nobody else is told there's more. An admin of the code who can't read it is told that something is set and who set it, without the name, because they can replace it.
+- **It holds the repository and not its name** (product-head), so renaming it or giving it away doesn't break the line. A name in a file goes stale.
 - **You can only set it to a repository you can read.** Any other name gets the same answer as one that doesn't exist.
 - **What a file would have given:** it would travel with a clone, and an agent reading files would find it. So the API and MCP say it where they describe the repository, to whoever can read both. Who changed it and when goes with the other changes to settings.
 - **Code that's only on GitHub has no page here to fix,** so it needs nothing.
