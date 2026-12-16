@@ -68,9 +68,31 @@ Read whole by lead, product-head and me. It isn't counted with the rest, because
 
 ### Round 1 (`results/round-1`, twelve conversations, $3.71, help as at 7c7df00d)
 
-My reading of all twelve. Two readers who don't know the versions are sorting the charters, and the counts come after that.
+Two readers who weren't told the versions sorted every note in every charter, and agreed on 98 of 104. I read all twelve, and the six they disagreed on, all in `bare`. None of them changes what follows.
 
-**The line goes in.** The rule was three of the six `talk` charters. By my reading it's five: noor-talk-2 (where the code lives), both of henrik's (whether any data is restricted; the first also lists the languages), and both of bea's (whether there's any money).
+| | `bare` | `talk` |
+| --- | --- | --- |
+| Answers before it started | 0, 1, 0, 0, 1, 1 | 4, 4, 4, 5, 6, 4 |
+| What the person knows and means that reached the charter whole, of 46 | 2 or 3 | 23 |
+| Listed as not known, and the person knew | 7 to 10 | 6, in five of the six charters |
+| Words in the charter, on average | 514 | 737 |
+| Cost of a conversation, on average | $0.08 | $0.54 |
+
+**It needs the help.** Left alone, Claude started three times of six without a question, and three times after one round. The charters it wrote for noor and henrik without a question describe much the same invented product. They say plainly that it's a guess. My guess about `bare` was right.
+
+**With the help, all six charters hold what the person was really after.** Half of everything else they knew or meant is still missing. noor's two charters don't mention that the code can't leave their own servers, or that one client's work must never be seen by an agent working for another. No charter mentions henrik's lack of money or the August review.
+
+**It stops on the first thin answers.** Five of the six ended right after an answer that opened nothing, and the sixth after an answer that was half "not sure".
+
+**Which questions drew something out (design-head's first question).** Two kinds. Asking for the moment that set it off opened the real occasion in all four conversations with noor and henrik, and in one of bea's. It can be asked of anybody. The rest came from saying back something particular and slightly wrong: "the script, the data and the software versions that made it" for henrik, a plot turned down by phone for bea. Remember that I wrote the rule that a concrete case opens those notes.
+
+**Could one question at a time on a page be enough (the second)?** Not a page of fixed questions. The last answer that opened a note was the third in three conversations, the fourth in two and the fifth in one, and those came from what had been said just before. These are lower bounds, because Claude stopped too early.
+
+**Was the keeper fair?** Of the 31 notes it opened, two shouldn't have been: bea's council (asked who looks after the list) and one of henrik's on GitHub (asked where a script was found). Two more are arguable. That's 6 to 13 in a hundred, around the one in ten I'd set, so read the counts as rough. The gap between the versions is far bigger than that.
+
+**What counts against `bare` unfairly:** it asks four questions in a list, and these people answer only two. And a real person would see the first charter and correct it, which the trial leaves out.
+
+**The line goes in.** The rule was three of the six `talk` charters. It's five, and both readers found the same: noor-talk-2 (where the code lives), both of henrik's (whether any data is restricted; the first also lists the languages), and both of bea's (whether there's any money).
 
 ### Round 2, written before it runs
 
