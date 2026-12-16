@@ -97,15 +97,24 @@ carries the newest entry's number and hash, and the same pair goes out regularly
 owners. R2's bucket locks can be removed by whoever runs our Cloudflare account (rev-authority, from Cloudflare's page), so
 they guard against accidents only.
 
+## Where it stands (plat-mainfix, 2026-12-15)
+
+Nothing of it is on main yet. Three pieces, each on the one before: the Tenant's access (passed review, its suites running); a repository made
+public, transferred, deleted or purged, with copies to its owner's Tenant, and the act sent on to its keys; protection rules and
+webhooks. The last two are written and haven't been tested or reviewed.
+
+- A webhook is written by its host, events and settings, with a version that climbs: its path may be its receiver's secret.
+- A rule's bypass teams are there by id, not by slug.
+- **A repository made public when it's created isn't recorded.** Only a change is. Its construction doesn't say who made it.
+
 ## Still to record
 
-In the order I'd take them, after the Tenant's:
+In the order I'd take them:
 
-1. A repository made public or private, and transferred, with `act` and who sent on to keys (keys-store waits on this).
-2. Protection rules, with the rule before and after, webhooks, and skipping a rule.
-3. In auth: agents' grants, stops and revokes, tokens, connected apps, ways to sign in and an administrator's sign-in links,
+1. Skipping a rule.
+2. In auth: agents' grants, stops and revokes, tokens, connected apps, ways to sign in and an administrator's sign-in links,
    site administrators, runners.
-4. CI secrets saved, changed and deleted, never their values. A `register.ts` that landed, since its hooks act as whoever landed it.
+3. CI secrets saved, changed and deleted, never their values. A `register.ts` that landed, since its hooks act as whoever landed it.
 
 Keys write their own (keys-store). When an agent is revoked, keys aren't told: the revoke's entry says it, so a key's history reads both.
 
