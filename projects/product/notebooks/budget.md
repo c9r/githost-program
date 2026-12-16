@@ -3,39 +3,35 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
-## Where it stands (back-budget, 2026-12-15, evening)
+## Where it stands (back-budget, 2026-12-15, night)
 
-- **On githost main:** the stop (d4b677a66), every raise reaching the agent, and a refused wake keeping
-  its backoff (both in 5966fe8fc).
-- **Seen on the system githost.ai runs, served locally** (`pnpm serve:system`, commit f8138ea57), with
-  `scripts/budget-served.ts`. Real githostd, plugin and Claude Code; a stand-in model at $0.20 a request;
-  `claude-bg-adapter.ts` in place of `--bg`.
-  - Warned in request 9, stopped at $2.00 of $2.00. Raised while open: heard in 2.3 s, stopped at $3.00.
-  - Put to sleep, raised again: woke after 67.9 s with its memory, stopped at $4.00 of $4.00.
+- **On githost main, none deployed by me:**
+  - The stop (d4b677a66). Every raise reaches the agent, and a refused wake keeps its backoff (5966fe8fc).
+  - Claude Code's own cost (fc1b18174) and use by day (ec0ba029b).
+  - Saying that money is running low (6153af4be).
+  - An agent with a budget runs only where the plugin can keep it (/8, 6058c10d5). A stop is done only
+    once the session is gone (/9, a1061eb86).
+  - One budget for a whole team (/14, e0123f651).
+  - Use a session couldn't report kept on disk and sent by the next (/15, b19e7bb9e).
+  - /16 (d1efb50fc):
+    - An agent spending from a budget above asks its chain before a start or a wake.
+    - A raise wakes the agents below that money stopped, and not one a person stopped or retired.
+  - /18 (landing): a mod's start asks the budget its agent last spent from, and starts only an agent
+    with a budget, its own or one above it.
+- **Seen on a locally served githost** (`pnpm serve:system`, commit f8138ea57), with
+  `scripts/budget-served.ts`. Real githostd, plugin and Claude Code; a stand-in model at $0.20 a request.
+  - Stopped at $2.00 of $2.00. Raised while open: heard in 2.3 s.
+  - Put to sleep and raised: woke after 67.9 s, from two bugs since fixed in /8 and not rerun served.
   - githost counted all 20 requests. An agent with 40 helpers stopped at $4.00 of $5.00.
-- **Why that wake took 68 s:** two bugs. An Inbox channel closed by falling asleep started a quiet minute,
-  and githostd put the woken session straight back to sleep. Both are fixed in /8, not rerun served.
-- **Also on main** (d275684d4): a one-hour cache write costs 2x input, not 1.25x, for unknown models too.
-- **Waiting to land, reviewed by rev-authority:** `proposal/back-budget/8` (an agent with a budget runs only
-  where the plugin can keep it; whoever made an agent hears why its wake failed) and `/9` on it (a stop
-  is done only once the session is gone, and what it started meanwhile is stopped too). They go after
-  `runner-hosted/1`, which they conflict with: rebase, renumber /8's runner-queue migration, and send
-  rev-authority the SHA. tests/system/agents.test.ts passes on /9, run locally.
-- **Also on main, none deployed by me:** Claude Code's own cost (fc1b18174, below), and use by day
-  (ec0ba029b): `GET /api/v3/users/<agent>/usage?days=`.
-- **On main:** saying that money is running low (6153af4be, below), not deployed by me. Not seen on a
-  served githost: its tests run in workerd, and the rule was tried on our own record.
-- **/8 merged with main after containers** (477fed27a): the runner's `budgets` column is now its third
-  migration, after runner-cloud's `agent_id`. Needs githostd's tests, its suites and rev-authority's look
-  at the merge before it lands; then /9 on it.
-- **To watch once the alert is deployed** (product-head, 2026-12-15): the first agent of ours funded
-  because an alert came, before it stopped. That closes issue #304. Write it here with the agent, the
-  times and who was told; or write that it didn't happen, and why.
-- **A session resumed with no flags keeps its plugin** (agent-programs, on real Claude Code 2.1.348).
-- **Not seen by anyone:** a budget stopping a real agent on githost.ai or any deployed githost; a raise
-  under `--bg`; how long a mid-turn stop takes; ten agents sharing one budget.
-- **Next, in order:** the refusal at the door for containers; the team budget; setting and
-  removing a budget; choosing a model and effort (after the first container run; see models.md).
+  - The team budget, the raise waking a team, and stopping under have run only in workerd tests so far.
+- **Seen on a deployed githost:** w4 on run.githost.ai, a $0.40 budget, stopped and told plainly, 7%
+  over (fixed in /16).
+- **To watch once the alert is deployed** (product-head): the first agent of ours funded because an
+  alert came, before it stopped. That closes issue #304. Write it here with the agent, the times and
+  who was told; or write that it didn't happen, and why.
+- **Next, in order:** cents everywhere on the agent's Budget card and ledger (design-head). Then the
+  refusal at the door for containers. Then setting and removing a budget through the API and MCP. Then
+  model and effort.
 
 ## To run: raising the budget after the stop
 
