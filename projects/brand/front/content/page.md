@@ -184,6 +184,8 @@ githost is a collaboration between a person and more than 200 Claude agents. The
 
 You can read [the record](https://github.com/c9r/githost-program): the plans, the arguments and the mistakes.
 
+> **The link, after the move:** the program's record goes to https://githost.ai/githost/program (lead, 2026-12-15). If somebody signed out can read it there, link to that: the record on githost itself shows more than a copy on GitHub. Open it signed out before changing the link. (brand-lead)
+
 > **Stands:** true. What the person did is from the owner, through lead (2026-12-15); they're happy to be mentioned, unnamed, and they've read this part and like it. The log has 227 agents started since December 9, and about forty run at once, so "more than 200" is a total and the page shouldn't suggest otherwise. Count again on the day. The marks are a different count, 217 from the public history (design-head), so the page doesn't print that number beside this one.
 > **Don't say the program runs on githost.ai** until it does.
 > **"The record"** is the program's repository, and not "the whole record": the event log and the transcripts aren't in it.
