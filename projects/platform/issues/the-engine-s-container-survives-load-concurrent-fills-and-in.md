@@ -1,6 +1,6 @@
 ---
 state: todo
-rank: 3
+rank: 3.5
 ---
 # The engine's container survives load: concurrent fills and index reads are bounded, and its memory is visible
 
