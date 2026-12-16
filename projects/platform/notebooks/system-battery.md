@@ -24,6 +24,9 @@ web's unit tests passed there.
    githost main. Fixed ones are done, with the test or code that shows it; gateway-only ones are
    closed for that reason; real ones stay in todo, saying how bad each is for a user. One that
    loses data or crosses tenants goes to its owner straight away. plat-actors wrote them.
+   **Done so far:** start-session-recheck, revoke-cascade-cursor, tree-mirror-advance and
+   tenant-resync-restart closed; uncount-storage-hold is real (plat-actors asked). 15 to go.
+5. Fix `repo:` and `fork:` (that's /18), then uncount-storage-hold if plat-actors can't.
 
 | Failure | Whose | Where it stands |
 |---|---|---|

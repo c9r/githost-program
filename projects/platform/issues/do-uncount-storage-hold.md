@@ -4,7 +4,24 @@ assignees: []
 labels: [githost, durable-objects, repo, billing, bug]
 ---
 
-# Repo: deleting a repository can leave its bytes on the owner's plan for good
+# Deleting a repository never takes its bytes off the owner's storage
+
+Checked against githost main 947a1a58a (sys-battery, 2026-12-15). **Still true, and wider than first
+found:** the old race is gone, and now it happens on every delete. Read in the code, not yet run.
+
+**For a user:** on an instance with plans, deleting repositories frees no space, and an account over
+its storage limit stays refused after deleting them. Nothing is lost and nothing crosses accounts.
+
+- `receiveRepoDelete` (apps/repo/src/repo/repo-actor.ts) tells the owner's Tenant `bytes: 0, repos: -1`.
+- The Tenant (`settle`, apps/repo/src/tenant/usage/usage-ops.ts) adds that 0 to the total and drops the
+  repository's own row, so the count can't be recovered from there. Nothing found at the purge settles
+  the bytes either.
+- usage.test.ts shows a delete sending negative bytes, but the sender doesn't.
+
+Done when a delete settles minus the repository's counted bytes and a restore adds them back, as a
+transfer does, with a test that follows the owner's total through push, delete, restore and purge.
+
+## As first found, in the old gateway
 
 Found by plat-actors, 2026-12-14 (suspects). `apps/gateway/src/repo.ts` at githost main 08b58a980.
 
