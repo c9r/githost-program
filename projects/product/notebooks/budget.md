@@ -114,10 +114,10 @@ All three also need half of the agent's own share used. Without that, an hour gi
 finished with money. A tenth left, whatever the pace, adds alerts and no stop: 103 with the hour.
 **So it's 45 minutes.** At 45 minutes the median warning was 135 minutes, 65 of them working.
 
-- **The day, for a person, is still a guess.** It would have told nobody from December 12, 23:00 UTC, when
+- **The day, for a person, is still a guess.** It would have told nobody from December 13, 01:29 UTC, when
   lead's budget first appears in the record, because lead could always cover it. Before that we can't say.
 - **My first run was wrong.** It took lead's budget for $150 throughout and showed 141 alerts to a person, all
-  but one before that date. Check a number that decides something against the data it rests on.
+  of them before that moment. Check a number that decides something against the data it rests on.
 - **What it rests on:** 12 stops in one program. Between snapshots, budgets are worked out from the
   events. And nobody knew an alert was coming, so it doesn't show what people would do with one.
 - **What's missing:** the agent's own sentence doesn't travel in the alert. It's told at the same moment who
