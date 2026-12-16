@@ -287,3 +287,38 @@ rev-authority and platform-lead found that 605380aca failed open. When askPlaces
 - **sd-budget's "hasn't asked for its token"**: a githostd fault. `launched_at` was set before the clone, and the tick skips an agent while its job runs, so the first tick after a long clone wrongly said the plugin was missing and stopped a budgeted agent. Fix: set it at launch (branch runner-hosted/launch-clock).
 - **Resume past refused starts** (runner-reliable's w1): resume now looks for the newest session that ran (`selectLastRan`), not just the newest session (branch runner-hosted/resume-past-refused).
 - **Open**: sd-budget2 is held at its budget but still "running" minutes later. Likely Claude Code lists it as idle but "working", which githostd keeps up for 30 min (WAITING_SECS). sh-sysdog checks at 08:30.
+
+## Budget checks on githost.ai, and the fixes from tonight's faults (2026-12-16, runner-hosted)
+
+**Budget, on githost.ai at 55b945ef9** (probes githost/rh-bud1 at $0.15, rh-bud2 at $0.50, both stopped):
+- Spend stopped at $0.097 of $0.15 (the first call cost $0.068). The plugin's Purse holds back once
+  what's left is under the dearest call seen so far, so an agent stops "a little short", never over.
+  The answer rounds to "$0.10", which reads oddly beside a $0.097 spend; front-page has the words.
+- With its budget set to its spend, start_agent answers 422 "… has nothing left of its $0.10 budget:
+  fund it first", and a message doesn't wake it.
+- Raised to $0.25, it resumed (resumed:true), woke and answered; the other probe stayed asleep.
+
+**Fixes, each from a fault seen live:**
+- *launch-clock* (on main, e0e349ad9): githostd's 60 s token check counted from the job, so a wake
+  that spent minutes restoring clones killed Claude Code as "plugin never came". It counts from the
+  launch now. A session held at its spent budget sleeps instead of being kept up 30 min, and one that
+  sleeps without answering its last message is a plain sleep, so the next message wakes it.
+- *stuck-jobs* (branch): a leased job its runner never answered
+  fails after 20 min of silence (SILENT_MS), however few times it was taken, so a stop queued behind
+  it goes. A renew of a start no runner took becomes the agent's start.
+- *container-first* (branch, lands with stuck-jobs): with container keys, a start that names no runner
+  goes to the agent's own container. It goes beside the starter's computer only when that computer is
+  named, or when there's no container. A named computer still needs its owner's leave (registrant,
+  list, or the starter's own session on it), and with nowhere to run the start answers 422.
+- *limit-wait* (branch runner-hosted/limit-wait). Tonight a weekly Claude
+  usage limit put agents to sleep as "failed for good", which nothing woke. githostd (runner-reliable's
+  runner-reliable/limits) now reports a 429 or 5xx failure as a plain sleep, plus `until` from the
+  transcript's apiErrorParams.rate_limit_info.resetsAt. auth keeps Session.waitsUntil, holds wakes
+  till then (wake check: "waiting"), and wakes the agent itself at until (session/waited). Its maker
+  hears "X is waiting on its owner's Claude usage limit until T, and carries on by itself then" each
+  time a wait begins.
+
+**Open:** the supervisor notice for an agent that ends or fails unasked, and for a maker that's itself
+down (asked product-head whether back-status's timeline already covers it). Whether stuck-jobs clears
+prod-status's and prod-budget's hung stops is to check after deploy. If their stop is an untaken job,
+not one stuck behind a leased job, it's a different fault.
