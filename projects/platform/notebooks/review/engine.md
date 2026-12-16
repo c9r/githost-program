@@ -1353,3 +1353,4 @@ The shape is agreed: a whole cover built first and followed, the base only after
   - Covers use parts of at least estimate/16, so concat declares MAX_CONCAT_GETS = 40 as an alternative to the follow's 58.
   - Asked: concat counts actual parts, since past the estimate a cover grows past 16, and a test with 17+ parts.
   - v2 will be the cover plus since-packs with new headers.
+- cover-flight's engine half (2026-12-16; plat-pack and eng-flight to settle): a job-led cover flight must be `kept`. /3's idle expiry deletes a lingering flight's parts through `Parts::delete`, and with `CoverParts` that would delete a ready cover 10 min after its last follower. Only RepoDomain's garbage path may delete a cover. The cover job's build should also take its permit through `fly`'s Lead (`build_weight`).
