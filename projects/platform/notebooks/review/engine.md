@@ -1338,3 +1338,12 @@ plat-git's branch: one must. The pack line now comes from `followAnswer` only on
 ## 166: the orphan sweep names covers (rev-eng, 2026-12-16)
 
 plat-pack's data-loss fix: passed. `selectNamed` didn't name `pack_covers` keys, so a cover base serving longer than the sweep's 24 h would have been collected under the clones streaming it. The first base at risk was about 22:34 on 12-17, a day after cover-base went live. Now running, reported and ready covers are named. Failed and dropped ones go to `pack_garbage` (already named) as they end, so no state leaves a key unnamed. The sweep only looks at `.pack` keys.
+- eng-flight/3's full-disk commit (2026-12-16): passed. It makes room first (`make_room_to(room_for(bytes))`), then builds Alone rather than refusing (R2 too, no flight header), with a margin of min(disk/16, 1 GiB). Waiting on eng-load's eviction pass. Watch in the logs how often `alone (disk)` follows eviction.
+
+## cover-flight design (plat-pack; rev-eng, 2026-12-16)
+
+The shape is agreed: a whole cover built first and followed, the base only after it, EngineDomain only, no since-packs in v1. Raised:
+- (1) Deleting a parted cover takes up to 41 R2 calls, past RepoDomain's alarm budget of 35. The engine should delete the parts, or collect should step through them with a cursor, and the garbage row should carry the part count.
+- (2) The orphan sweep only sees `.pack` keys, so a lost cover row leaks up to 2.5 GiB forever. The sweep should learn the parted prefix.
+- (3) A concat of parts is up to 40 GETs. Declare it, and show that it and the follow are alternatives under the 100 cap.
+- The follow's prefix must be validated to the own repository's cover or flight shape.
