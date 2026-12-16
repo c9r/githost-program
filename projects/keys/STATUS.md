@@ -21,12 +21,14 @@ away.
 - **keys-store's third piece** (`proposal/keys-store/3` @ e88216286) is with rev-authority, and lands after stop-mark-1. It has
   numbers 1 and 3 below, who made each token (the first half of 4), which keys an agent holds, and the known services. I
   read it and found nothing to hold it.
-- **An attacker got a key back through keys-door's swap** in its test setup (keys-door, 2026-12-15): an answer that
-  reached our code still compressed was searched as it was, so the key inside wasn't seen. keys-door says real
-  requests weren't exposed, since the runtime unpacks those. The fix (5263dc6df) leaves downloads untouched, checked by hash on
-  Cloudflare, but isn't finished: run in Node with a made-up key, it still lets one out when a compressed answer's first
-  chunk has fewer than two bytes, and when an answer is compressed twice (keys-lead). keys-door has both. It isn't to
-  land until they're closed and rev-authority has read it again.
+- **An attacker got a key back through keys-door's swap** in its test setup (2026-12-15): an answer that reached our code
+  still compressed was searched as it was, so the key inside wasn't seen. 38fb8d5dc closes that and two more ways I found,
+  and leaves downloads untouched, checked by hash on Cloudflare. One thing is left before rev-authority reads it again:
+  over a real network `fetch`, workerd decodes gzip and br and leaves `content-encoding` there, even when asked for
+  `identity` (keys-lead, run locally). The code takes that header to mean "still compressed", so it would refuse those
+  answers: safe, but it looks like a broken key. `encodeResponseBody: "manual"` on the `fetch` made all three arrive
+  compressed in the same run. To be checked on Cloudflare, against a service on the network: the probe's own services are
+  functions in the same Worker, and show none of this.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
   a new pair, no key saved before can be opened.
 - **Before the engine's way in is switched on:**
