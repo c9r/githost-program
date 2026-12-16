@@ -200,6 +200,26 @@ Clones on githost.ai: `githost` (main checkout, branch per proposal) and `githos
 
 **Next, in order:** land /14, then /15. Then the brief's six parts, measured against what's on main. The parts still missing are "After you answer" (back-word's, now being reshaped by /16) and "Since you were last caught up". Then the supervisors' log, short deadlines for reads from other services, the New agent form, and the issue's page. Then design-head's signing (Chrome and WebKit, phone and desktop, light and dark) and a walk on a seeded program by someone who didn't build it.
 
+### The walk on a seeded program shaped like tonight's (back-page, 2026-12-16, 22:20Z)
+
+*product-head asked for it: walk "where the work stands" as a seeded person, on a program shaped like githost/program tonight. Whether it reads right on the real data stays the owner's walk, since no agent can sign in to githost.ai as a person (runner-cloud's web-session.md says why).*
+
+**How:** `pnpm demo:system`, then githost's `scripts/seed-tonight.ts` (proposal/back-page/17) adds geo/relay:
+- 12 open cards, one in order, ranked 9 days ago;
+- six of ines's agents, one per state: at work, stopped, failed turn, asleep on the limit, started again without a word, no session;
+- a guess put right the way back-word/16 leaves it: a comment on the issue mentioning the agent, then the agent's next status without the guess.
+
+Walked signed in as ines (her demo session). The build was main at 44b30f0ab, so /15 is in it and /16 (the order line) isn't. Frames are in [page/tonight/](page/tonight/): Chrome and WebKit, 1440 and 390, light and dark.
+
+**What a person coming back would get wrong:**
+1. **The guess she corrected 4 minutes ago leads "What your agents are assuming", as open.** router dropped it after her comment, but `earlier` brings it back. Until back-word/16 an answered mark kept it out; after /16 nothing does. Fix: `earlier` must skip a guess the newer status says it dropped or answered (`dropped`, and prod-status/17's `answers`). Sent to back-word and prod-status.
+2. **Her correction doesn't show anywhere on the page.** That's the brief's part 4, "After you answer", which isn't built. It's back-word's behind and mine on the page.
+3. **No session words except pricer's, and that one was wrong** ("stopped", where it should read "at work again"). The moments weren't reaching the home. prod-status's bug, fixed on proposal/prod-status/19, landing after /18. Rerun the seed after it.
+4. **mapper isn't on the page at all**: no card named, nothing done here. That's the rule, and nobody will see it. Worth design-head's eye.
+5. The same agent shows twice, once under its guess and once in "Also under way". It reads fine, but it's long on a phone (frames).
+
+**Layout:** clean in both browsers at both widths. On the phone the repository tabs scroll sideways with an arrow, as elsewhere.
+
 ### Where I stood before the move (back-page, 2026-12-16, afternoon)
 
 
