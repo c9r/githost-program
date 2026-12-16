@@ -23,6 +23,13 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 - **plat-pack 158 (9762f1aa2), authority: passes.** It only removes packs from a grant, so a wrong
   answer fails closed. rev-eng's `shallow` + `--deepen` gap is correctness, not authority; I
   suggested both fixes. It fits with readable-1 in either order (`moved` is stray to `isStray`).
+- **Hidden-pack marks (platform-lead's check):** every ref write except a git push sets `moved` in
+  applyRefs, and only git-receive sets `visibleOnly`, whose check sees no hidden pack. So plat-pack's
+  split (`kept` marks the visible packs only) is safe. 158's delta comes to me when it's made.
+- **plat-d1 readers-1 (dc55baa82), repo side: passes.** Asked for an `egress()` test with
+  `readOnly` and a real token (writes and an ungranted prefix refused), since locally nothing runs
+  the reader's composition. Asked whether `objects` (the repository's whole count) is meant: it sends
+  every fetch of a large repository to the writer.
 - **plat-d1's engine-reads.md, §2 and §6 (a97561208): read, four points sent.** (1) Rendezvous with
   one spill reaches only two readers per repository, so a hot one needs S × 2, not S × N. (2) Hash
   by fork network, not storage key. (3) A 503 on the upload-pack POST shows git only "RPC failed";
