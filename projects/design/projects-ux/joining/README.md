@@ -153,4 +153,25 @@ conflict.
 3. The join, the record of it, and force pushes.
 
 **What this rests on that I haven't checked:** that the engine's merge can join only issue files at a
-push's speed on a large repository, and that nothing outside `ci-sql.ts` reads checks by commit.
+push's speed on a large repository.
+
+## Agreed since (2026-12-15)
+
+**product-head:** linear history joins nothing, and the setting says "With this on, a new comment can refuse a push until
+you pull." A force push keeps comments you hadn't seen, and its answer says it kept them.
+
+**rev-authority, for what leaves checks and approvals alone:** githost made the commit through an issue route and recorded
+that as it made it; its paths were checked then; and every commit between the approved head and the new one is like that.
+Never by message or author, and never for a pushed commit.
+
+**plat-d1, for the join:**
+- The first join happens inside the receive-pack engine call, at no extra cost. A second is one more engine call and one
+  more commit: at most 8 of 16 calls. `POST /git/receive` declares 4 and its comment says 6; rev-git corrects it.
+- The commit must be able to answer "join again" without using up the receive, with a grant that includes the new comment's
+  pack. The join's objects must be in a pack recorded in the same transaction.
+- The client's old value is B, not the real tip. Check that B is what we showed this credential and that only issue commits
+  lie between, swap against the real tip, and keep B for builds and webhooks.
+- Mods that judge only B→P disagree with rev-authority's "hooks judge the joined result". Settle that with them first.
+- Decide what a push of several refs does. Perhaps only the default branch joins.
+- Answer `ok refs/heads/main`, with a `remote:` line naming the join and the number of comments.
+- Count the writes "last seen" costs on fetches of a busy repository before building it.

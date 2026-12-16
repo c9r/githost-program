@@ -68,43 +68,43 @@
   main is open. A row dragged or stepped there by the keyboard opens the group. The branch also marks `.rm-peek` for
   the ui gate: its baseline never shows.
 
-**Waiting to merge** (product-head merges into githost `project/product`; nothing here is on main):
-- **One rank across all open columns:** `proposal/projects-ux/one-rank-1`, 573a8e5bc. Move to top goes above every open
-  card, a card keeps its rank across columns, and a drop goes just above the card it's over. "Now first on the board"
-  shows on the card, with Undo. Seen in Chrome with real commits, by pointer, keys, menu and touch, and in the Table.
-  design-head agreed that a drop below the cards goes last in its own column but keeps its rank from another, and that
-  a reopened card keeps its rank. Left: the web suite's board check, and design-head's look in WebKit.
-- **An agent's mark is never forgotten:** `proposal/projects-ux/agent-mark-1`, b519cab63. A bare name's agent was looked
-  for in each project's last 20 commits, so 20 moves by one person made it a plain letter. The record pass now keeps
-  every agent whose commits it read (`record_workers`). Who has access was the other source; it isn't shown to
-  strangers, so a public board would still have drawn letters.
-- **Issues, step 1:** `proposal/projects-ux/issue-files-1`, 5b2b4d3b0, on top of agent-mark-1. Left for both: typecheck,
-  the system tests, and a look on the demo.
+**Landed, at githost 5833fd82c (2026-12-15):** issues as files, questions from someone who can't push, issues on a
+project's own branch, and the board's moves (one rank across open columns, Move to top with Undo, a card that says why it
+can't move). design-head saw the board and the issue page in WebKit at 390 and 1440. It landed before its suites had
+finished: `land.ts --help` lands, because the tool ignores arguments it doesn't know. The suites on the commit before the
+last merge passed, apart from six web failures that main has too.
+
+**After step one, on the board** (design-head, from that look):
+- Drop "Saved as a file beside the issue." and the Move menu's "Saved as a commit by you".
+- A board that's all locked hides every + and New issue, and the Table's Add item. Its line: "Nothing here can be changed.
+  project/geocoding is locked."
+- The green box after a move repeats what the card says. Keep it only for when the card can't show it, such as when a
+  filter hides it, and keep telling screen readers.
+- On touch, leave out the Move menu's note about Space and the arrow keys.
 
 **Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
 product-head, 2026-12-15).
-1. **The four issue branches are one tip:** `proposal/projects-ux/board-branch-1` (34ee57354), with issue-files-2,
-   plat-record's ask-1 and issue-branch-2, the one-rank board, and main. They land together. rev-authority has passed the
-   first three, apart from issue-files-2's last commit (a front matter value stays on one line), and is asked to read that
-   and the board's moves.
-   - **Issues:** every way of opening an issue writes a file where the repository has a `.githost/` directory, and
-     githost commits for someone with a role who can't push. A repository without `.githost/` keeps numbered issues. A
-     locked branch takes nothing. The words in an issue's title close nothing.
-   - **Board:** anyone with triage moves cards, on a project's own branch too. githost commits it where they can't push,
-     and a move changes only column, order, dates and assignees. A card that can't move says why: on the card, in the
-     Table's number column, or once above the board when one reason holds them all.
-   - Left: the suites (running on GitHub's machines), the mcp and agents system tests (in line here), and the demo.
-     Nobody has seen any of this in a browser. design-head wants a board locked whole, one where only some cards are, and
-     a person who can't push answering on a phone.
-2. **Issues stay on `main`, and a comment never refuses a push** (product-head decided; projects/product/notebooks/
-   where-issues-live.md on project/product). What a push is told, tried with real clients, is in `joining/README.md`.
-   Still to write: your commit is the one that counts, how the push is recorded, linear history, force pushes, "Fixes #n".
+1. **Step one: a comment leaves the code's checks and approvals alone.** githost `proposal/projects-ux/step-one-1`, being
+   tested, and read by plat-actors and rev-authority.
+   - A commit an issue route makes, of nothing but Markdown in an issue or decision folder, stores the code commit it
+     stands for (`commit_pushes.stands_for`). Checks are read and counted there. A pull request's head follows it at the
+     same revision, so approvals, auto-merge, a merge decision and the queue place stay.
+   - The page judges an approval by revision, not by commit id, and says how many issue updates came since.
+   - "Must be up to date" passes when the base gained only such commits. The engine returns the merge base for that.
+   - **Not covered:** a fork's branch. And a comment on `main` still rebuilds the merge queue's groups and reruns their
+     checks, which could starve a slow queue. Asked rev-authority whether a rebuilt group may stand for the one before it.
+   - **Not measured:** a comment on `main` also recomputes mergeability for every open pull request into it, as any push
+     does: one engine call each, a page at a time.
+2. **What each credential last saw, and the answer to a push** (with plat-d1), then the join, its record and force
+   pushes: `joining/README.md`.
 3. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
-   wrote it. Find out early whether the index can remember versions by content without growing with every merge.
-4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it.
+   wrote it. Find out early whether the index can remember versions by content without growing with every merge, and
+   what an agent reading the raw file sees once someone else changed the words.
+4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it. First find out whether
+   the web can start an agent.
 
-Others have: questions from a limited agent, and the author line in a comment's file, plat-record; a changed answer,
-back-word. Still mine: a pusher's own comments count as issue events, landing with hooks-build's.
+Others have: a changed answer, back-word; issue-file events, hooks-build. Still mine: a pusher's own comments count as issue
+events, landing with hooks-build's. Until then their `pushed` hooks still fire.
 
 **The tests that say the issues piece is done:** an agent opens an issue, ines approves something on it, and a new agent
 that wasn't told uses the approval; a person answers on a phone and sees no sign of two kinds; the approval is on an
