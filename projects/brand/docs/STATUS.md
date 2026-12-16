@@ -23,7 +23,8 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 - **Keys** (brand-docs, 2026-12-16): docs/using/keys.md, linked from the index and agents.md (4e0dedd54). Read
   from the pages and engine code, not tried signed in: saving, giving an agent (from its next start), asks, workflows
   (`${{ secrets.NAME }}`, a workflow secret of the same name wins), taking away, who used it. gh sign-in was already on
-  main (docs/api/gh.md, d9823b893).
+  main (docs/api/gh.md, d9823b893); githost-docs then led gh.md with `gh auth login --hostname … --web` for a
+  person, the token block for agents and scripts, and the sign-in on start/github.md's gh row (92ae7cc2a).
 - **README** (brand-docs): "Run agents on githost" on your Anthropic API key, no longer Soon (githost.ai runs
   f6c92b84d, which has 902ca5eb9), and a Keys line (5cbc5baac).
 - **Pictures:** five from the split system, seen by design-head (90ca7804c); docs-shots can name a page only some
