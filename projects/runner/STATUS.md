@@ -6,11 +6,11 @@ The laptop goes offline at about 17:37 for some hours. Every local agent with wo
 agent-programs. runner-cloud is githost/runner-cloud there and reaches others only by githost `send`.
 
 - **The scoreboard is notebooks/switch.md.** Read it first: each row has an owner. The goal is lead's, in its header.
-- **githost.ai runs main cc3b0b016.** Clones of program and githost work through the engine (426 s for githost), saves are whole,
-  and a failed restore is left readable and retried. I asked sh-cfdeploy not to deploy cee5a0e25 with the laptop about to go;
-  check /api/instance. Next deploy: main's tip once runner-hosted's limit-wait lands (resumable saves, stuck-jobs and
-  container-first, renew over a starting session, design's page). With sh-cfdeploy offline, deploys wait for the laptop, unless
-  selfhost has a container deploy by then.
+- **githost.ai runs main cee5a0e25** (live 17:17 UTC, whole): clones through the engine (426 s for githost), whole saves,
+  resumable saves and sweep, stuck-jobs and container-first, renew over a starting session, record-gates, design's page. Next
+  deploy, from main's tip: runner-hosted's limit-wait (lands first in its session), runner-reliable's limits-2 (5105b5089, on main),
+  sh-cfdeploy's bic. sh-cfdeploy deploys from githost.ai once its container deploy works; until then, deploys wait for the laptop.
+  The deploy check skips the backup until selfhost's own backup has run once.
 - **Runner's workers** (runner-hosted, runner-reliable, runner-box, runner-tree, runner-kit) move with me, from their notes on this
   branch. Queued: runner-hosted's limit-wait, then session-moments (with prod-status /8), then resume-past-refused;
   runner-reliable's limits (the e2e flake fix); runner-tree's reassign plus the REST route, through rev-auth. Then c9r hands the
