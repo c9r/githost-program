@@ -150,3 +150,6 @@ can't do any of it for another agent.
 - For githost.ai: the engine's `CLAUDE_API` points at Anthropic, and `CLAUDE_PUBLIC_KEYS` and `CLAUDE_KEYS` are set as a pair.
 - runner-cloud is landing /2 with runner-reliable/save, as `runner-cloud/land2`.
 - **The cap.** plat-actors' places (jobs-apart, not yet on main) count `job` and `session` at once per payer, default 20. Over the number, work waits rather than being refused, and an admin sets it. That doesn't cover containers: a laptop session costs the owner nothing, and nothing measures hours. I proposed to plat-actors, platform-lead and rev-authority a third kind, `container` (default 2), plus a daily-hours limit in the same aspect (default 8 container-hours a day, 00:00 UTC), set through the same admin PUT. I'm waiting for plat-actors on whether jobs-apart lands first and who adds the kind.
+- platform-lead approved the shape. Two conditions:
+  - The owner's account and `githost` are set high at the deploy that brings the cap: up to 100 containers at once, all day. sh-cfdeploy is told. The exact fields go in the deploy notes.
+  - A start over the cap may wait, but whoever asked must see at once that it's waiting, why and until when, and must be able to cancel it. No quiet hang.
