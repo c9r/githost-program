@@ -48,10 +48,19 @@ that githost re-implements GitHub's mechanisms compatibly, even where we think w
   - Adding an item to a folder-Project, or removing one, is judged on that Project's folder, so a move between
     folders is judged at both ends.
   - This keeps 5c7b1667b's rule with nothing on the issue. rev-auth reads the piece that builds it.
+  - A folder-Project's own item writes (values, Status, position, drafts) are judged on its folder too.
+    Relinking it, unlinking it or deleting it is judged on the folder it leaves as well as the one it takes.
+  - The rule narrows a role in the folder's repository. Someone with no role there (an organization member
+    writing an org Project, say) isn't narrowed by that repository's paths: the Project's own permission
+    judges them. rev-auth accepted this on path-rule-1; the rule doesn't reach them.
   - Otherwise a Project write takes the Project's own permission (read, write, admin, as on GitHub), plus the
     item's repository for what it changes on the issue.
 - **Closing from a commit:** "closes #n" in a commit on the default branch already closes a database issue
   (issues-closing.ts; test/closing.test.ts). idb-fields checks it once on githost.ai.
+  - An issue in a folder-Project closes only when the mover's paths (grant and reach now, and the push's
+    token, kept with the range) cover every such folder (platform-lead's call). When they don't, or can't be
+    known (a merge elsewhere, queued work), it stays open and its timeline says which commit and why.
+  - Follow-up: the merge queue records its enqueuer's token paths, so a queue landing can close these.
 - **A delivery is githost's reach-back, not a GitHub payload,** so a delivery's issue names its folder
   (`githost.project`, from its folder-Project) for hooks like the front page's mod.
 - **Questions:** an open question is an issue labeled `question`. No decision mechanism. back-word removes the
