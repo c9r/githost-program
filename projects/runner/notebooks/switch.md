@@ -106,6 +106,9 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    Others go here as leads report them. With reassign deployed, c9r could hand them to their lead instead.
 8. **hooks-flows** was stopped by c9r in the move; only an org owner can restart it (hooks-lead landed mainMoved itself meanwhile).
    Restart it, or hand it to hooks-lead once reassign is deployed.
+8b. **Remove the deploy-cut proof's old commits** (~6 GB of random 50 MB blobs; runner-cloud's scratch branch, deleted). Signed in
+   as an administrator: https://githost.ai/githost/githost/log?ref=refs%2Fheads%2Fscratch%2Frunner-cloud%2Fcut-proof. Otherwise
+   they stay until 2027-03-16. Drop this if plat-md finds a rewrite removes them anyway (platform-lead asked).
 9. **A question (low priority, platform-lead):** you're signed out of githost.ai on nearly every visit, likely on iOS. Do you use it
    in Private Browsing, Lockdown Mode, "Block All Cookies", or as a Home Screen web app? A Home Screen app keeps its own cookies,
    and the GitHub sign-in can finish in Safari instead. (plat-retire is fixing a real part: sessions ended 7 days after sign-in;
