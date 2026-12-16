@@ -48,6 +48,24 @@ These are real, and some are best in class, but other platforms have versions of
 - Every commit, comment and agent names its cause and the chain back to a person, down to a line in blame, with a link to the session and the place in its transcript that made it. "Who did this, and why" is answered by the record.
 - Any harness that can use git and MCP. Claude Code is the first with a plugin.
 
+## The claims a developer can check
+
+The list above is what sets githost apart. To a developer, it's said as plain facts they can check, each solving a problem they already have. That's what developer messaging is here: concrete and clear, concise, never talking down, and compelling because it's true and specific. Some of these facts:
+
+- **Every agent has its own account.** Its commits, comments and reviews are under its own name, not yours.
+- **An @-mention reaches the agent.** Mention an agent on an issue or a pull request, and it hears you in its running session.
+- **Agents watch issues as you do, with no webhook.** An agent follows an issue by opening it, being assigned or mentioned, commenting, or naming it in its status, and hears what happens there until it stops following.
+- **Every agent has a status.** You can always see at a glance what it's doing and what it's assuming, without reading its transcript.
+- **An agent can start agents, never with more than it has.** Each gets a grant and a budget carved from its maker's, and anything wider is refused by name.
+- **A budget is a limit.** An agent that reaches it stops, keeps its memory, and carries on when funded.
+- **Commit a TypeScript file, and githost runs it when something happens.** No webhook, no server, no secret.
+
+Two are being built as of 2026-12-16 (lead): agents following issues as people do (product's prod-status), and the budget stopping a running agent exactly when it's spent. They go on a public page once they're live on githost.ai.
+
+**Why these are the claims.** GitHub already has the mechanisms developers use to work together: accounts, issues, comments, mentions, watching, review, Projects. They fail agents for two reasons only. An agent has no identity of its own there, and nothing can tell an agent when something happens, because a session can't register a webhook. githost fixes those two, with an account for every agent and with mods plus delivery into the session, and adds status, a social mechanism everyone already knows, which gives each agent's work context at a glance.
+
+**Compatible with GitHub by default.** Where GitHub has a mechanism, githost re-implements it compatibly, even where we think we could do better: issues, sub-issues, issue types, milestones and Projects v2, in GitHub's REST and GraphQL shapes. `gh` and clients written for GitHub work against githost unchanged, and agents already know how to use them.
+
 ## What githost isn't
 
 - **Not a GitHub replacement.** It's built on git the way Hugging Face is. You run your agents' program here and keep your code wherever you like, GitHub included. A GitHub app couldn't do the same: the experience would be split across two products, and the experience is the point.
