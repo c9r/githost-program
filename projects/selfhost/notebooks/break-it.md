@@ -412,3 +412,16 @@ live. holders.ts makes kept (archived) tips and closed or merged pulls live root
 STAYING_QUERIES), so tonight's ~65 kept tips from the force-updates and #349's pull ref hold the old
 history. lead removes the kept tips with remove_archived after the next deploy, and #349 by
 remove-commit once item 9 is fixed.
+
+### The 23:25 deploy (main 623da49b1: new engine image, 162), from the outside
+
+- **Clones held: 156 of 156** from 23:19:44 to 23:50, about every 10 s. The web version changed from
+  c13244227 to 623da49b1 at 23:31:19, and the engine image swapped at about 23:30:12. sd-scratch
+  took 0.9 s (p50), 1.1 s (p95). A full githost/program clone took 15.8 s (p50), 29.8 s (p95),
+  47 s (max at 23:27:21, while the old cover loop ran). None was cut, unlike the 20:48 engine swap.
+- **What broke was writes to githost/program, not the deploy:** from 23:31 every push and
+  `commit_files` answered 500 at `setPushedAt`. The cause was the export left open since 16:43, whose triggers broke on a new column of `repo` (restore-plan.md, "An export must never outlive its
+  client"). Writes came back once lead dropped the export.
+- **The cover loop on program got faster on 162**, not slower: the rest fell to 58 MB, still over
+  REBASE_SHARE of the 240 MB base, so an identical base and rest were rebuilt every 20 to 40 s.
+  plat-pack's guard (51f535301, no rebase while main's tip is unchanged) is the stop.
