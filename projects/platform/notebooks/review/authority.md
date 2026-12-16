@@ -6,7 +6,7 @@ Scope: `apps/auth` (accounts, credentials, sessions, agents and their creator ch
 
 ## Status
 
-As of 2026-12-15, 22:30 UTC, on githost main `6fa2a3b18`, the candidate for githost.ai. The first review (the tables below) is finished. Since then rev-authority reads each change to who may do what before it lands. The newest section, "Changes read on and after batch four", has every verdict and what's still open.
+As of 2026-12-16, 02:00 UTC. The first review (the tables below) is finished. Since then rev-authority reads each change to who may do what before it lands. The newest section, "Changes read on and after batch four", has every verdict and what's still open.
 
 ## What was read
 
@@ -423,6 +423,22 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
   - **Tokens that end** (product-head's rule, agreed 2026-12-15, not built): "a token runs out, and an agent doesn't". A limited token's end date no longer limits the agents it makes or manages. See `projects/product/issues/agents-and-their-tokens-end.md`.
   - **Where an agent runs** (the owner's question, through lead): whoever may start an agent may name any of its owner's runners, and the grant says nothing about machines, so an agent in the cloud can start one on the owner's laptop. With no runner named, githost picks the one with the most room, which can be the laptop. Proposed: each runner says who may start agents on it, and a person's own computer takes only that person's starts unless they add an agent.
   - **Access checks no test misses** (2026-12-15, GitHub run 49683924751, tree `0651b5406`). Each access check in auth and repo was taken out in turn and that app's suite run; 24 of them made no test fail, read by hand. The checks are right today. **16 need a test, which rev-authority is writing:** merge-gate.ts:267, 324, 367, 404; tenant-auth.ts:124; issues-ops.ts:1038; pulls-ops.ts:1861; merge-queue-http.ts:107; reach-ops.ts:710; and in auth account-ops.ts:191, credential-domain.ts:168 and 264, tree-ops.ts:116, signin-ops.ts:375, agents-ops.ts:864, usage-ops.ts:144. The other 8 are checked again further on or let nobody in.
+  - **The afternoon and evening of 2026-12-15.** All read, none run by rev-authority unless it says so.
+    - **mcp-address** (runner-cloud, `72120354a`): passed. With `ade35ba21` and `e317e378e` it's what may carry the owner's token; the commit deployed to run.githost.ai is compared with it before the token goes in.
+    - **runner-docker-1** (`e78a8f5a8`): passed, on main at `9fd2cdab8`. The registry password did reach the mirror before; a local stand-in now passes on only Accept and Range.
+    - **runner-caches-1** (plat-md, `c04e3106d`): passed. A job can do no more through it than `actions/cache` allows, and Cloudflare exposes a container's port only through its Durable Object. It doesn't keep one step from another, which a job never had.
+    - **back-budget/12** (`ce0e26062`): passed.
+    - **token-end-1** (plat-d1, `b527f893f`): passed, with product-head's two additions. It deploys to every Worker together.
+    - **late-access-1** (plat-git, `fac5f5b3a`): passed, with a limit of 20 a repository that rev-authority asked for.
+    - **landing-1** (projects-ux): passed. On main at `5833fd82c`.
+    - **org-team-delete-1** (`277549daf`), **auto-merge-push-1** (plat-record's now, `f3a344192`), **step-one-1**'s authority side (`3cf4eb4ab`): passed.
+    - **keys-store/3** (`e88216286`): passed. A key's uses go when an account is deleted or an agent retired (done on /4). It and token-end-1 change the same type, so whoever lands second checks that a token's end date is still passed on.
+    - **revoke-stops-1** (plat-retire, `fbabfd92b`): the last hour for a retired agent, saving its work only, is safe. Two fixes sent: `DELETE /stop` doesn't refuse a retired agent, which frees its last hour from the stop; and its home keeps its real grant after the session ends, so its `issues` hook goes on acting. **Open until the new SHA is read.**
+  - **Answers given, not code:**
+    - *Who could alter the audit log:* an owner or administrator can't, with no route and the triggers. We could, so we promise "you could tell", and only because somebody else holds a copy of the newest hash. R2's bucket locks can be removed by whoever runs the account. The design is in [audit-log.md](../audit-log.md).
+    - *Starting an agent from a chat:* a page on githost with the same card, never the view's own button. githost can't tell a person's press in a view from a call the model made.
+    - *A computer taken back while an agent sleeps there:* it may wake, as a running one may go on. A start, a resume and a renewal are refused.
+    - *What an agent reaches on a person's computer:* it can read most files there and writes only in its own folder. Claude Code runs commands with no sandbox when the sandbox can't start, so runner-cloud adds `failIfUnavailable` and `allowUnsandboxedCommands: false`. Until then the page doesn't promise that commands reach only githost.
   - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. The rest was read later, below.
   - **hooks-watch/1** (`f757d858f`), "wait for one thing": passed, with the mute finding in the table, fixed at `df674a7ed` (passed too). Muting a repository no longer drops an answer already waiting. A stranger's act can wake an agent without a budget when its own act waits too: accepted (hooks-lead agrees), since it's one wake for each watch the agent asked for.
 
