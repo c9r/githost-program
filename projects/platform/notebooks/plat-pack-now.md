@@ -22,7 +22,7 @@ plat-pack, 2026-12-16. For whoever picks this up.
   is reading it. The engine's other walks are sound: `new_objects` has no shared seen set, and `walk_missing` is plain.
 - **Repair:**
   - Set apart: once 150 is deployed, reclaimPick's step 2 rewrites the hidden pack and the object comes back
-    visible. That needs a scan due on r59: a deletion there, or a site admin's `POST …/kept/expire`.
+    visible. That needs a scan due on r59: a deletion there, or a branch deletion there (not `kept/expire`, which removes kept tips for good).
   - Dropped outright: a site admin's `GET /api/admin/repos/:repo/check` over every repository finds them. Bringing
     one back needs a holder's copy and a path to take it in; I'll write that if any turn up.
 - **The engine memory bound (try's 137)** went to eng-load, with my start on proposal/plat-pack/149 (an admission gate,
