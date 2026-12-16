@@ -114,7 +114,8 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    inside the engine's bound and single-flight (eng-load); covers that survive pushes (plat-pack).
    **Live on cc3b0b016** (sh-cfdeploy): a fresh whole clone of githost through the engine took 426 s, complete and under the 600 s bound.
    Wakes go three at a time (brand-lead, hooks-work, then failed-restore sleepers), and runner-box measures rb-ai2's wake after. Making
-   the engine's whole-clone build faster is with platform-lead (lead's ask).
+   the engine's whole-clone build faster (platform-lead): eng-load measures where the 426 s goes, fixes the biggest part, and makes
+   builds single-flight per repository and tip set (#372); plat-pack's cover-base makes clones stream again. rev-eng reviews both.
    runner-hosted makes a limit a timed wait (the agent sleeps until the reset, then carries on) and has a failed or stopped agent
    reach its supervisor; runner-reliable makes githostd report a limit as passing, not failed. design moves (web image, main 27e955a08) once
    it's deployed.
