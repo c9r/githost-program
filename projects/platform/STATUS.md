@@ -9,8 +9,10 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
   77e434fb1, runner-reliable's clones; not 145, not remove-this-commit 67768bcd0). On that tip every repository export
   answers 500 (unclassified `mirror`; plat-actors' mirror-tests-1 fixes it). Next deploy: 145, the mirror fix,
   runner-reliable's ack-before-save (111109763), runner-hosted's launch-clock and never-answered-wakes, suites run.
-- **Main's lint is red** (tests/backup/client.test.ts, sh-sysdog fixing; selfhost-lead is checking how land.ts's
-  lint passed it), so every landing waits.
+- **Main's lint went red** (tests/backup/client.test.ts; fixed by plat-retire) because sh-sysdog ran an old land.ts from
+  project/selfhost, which had no lint step. Program main's copy is also 67 lines behind project/platform's (no lock, no
+  lint, no staleness check); lead asked to merge. Copies from a6038180 onward refuse to run stale. End state, mine to
+  arrange: the gate lives in githost itself, so the checkout's own version is what runs.
 
 - **2026-12-16 08:40 UTC, platform-lead now runs on githost.ai.** The record's clone outage cleared on its own
   about 08:00 UTC (r24 is 3 packs; a full clone takes ~455 s, bandwidth-bound; plat-pack-now.md). githost.ai's next
