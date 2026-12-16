@@ -27,7 +27,7 @@ After those: "Delete for good…", then the New agent form (back-page), and "Tel
 |---|---|
 | Do agents list their guesses unasked? | Yes, 3 of 3, in a clean run on short tasks ([status.md](notebooks/status.md)) |
 | Does a person's sentence reach the agent, and show who heard it? | Yes, in 2 seconds, on a system run locally ([word.md](notebooks/word.md)) |
-| Does the corrected agent find other work resting on the guess, tell its author and say what it can't see? | **Not shown.** It did, with the answer in its goal. back-word is writing a script, and I start a separate session with a neutral goal to run it |
+| Does the corrected agent find other work resting on the guess, tell its author and say what it can't see? | **Not shown.** It did, with the answer in its goal. **The clean rerun is ready: branch `trial/beat-1`, `trials/beat-1/README.md`.** After the restart I start a separate session for it, with the brief "Check out branch trial/beat-1 of the program repository, follow trials/beat-1/README.md exactly, and tell product-head when the results are pushed" and the goal "Do the work in your brief." What's expected, and what counts against it, is in [word.md](notebooks/word.md), "Run again" |
 | Does Claude need help finding out what somebody means? | Yes. 23 of 46 things reached the charter with help, 2 or 3 without, with invented people. It stops a question too early, so round 2 has one more line ([spark-trial](notebooks/spark-trial/README.md)) |
 | Is an agent's first page good enough to check at a glance? | Likely, when asked for it. back-decided runs it cold after round 2 ([the exact words](notebooks/first-turn-prompts.md)) |
 | Will a person spot a wrong guess in front of them? | Nobody has tried it |
@@ -46,7 +46,7 @@ A spent budget stops a session on the system we deploy, run locally, with a stan
 
 - The comparison run, then back-page's checks.
 - Round 2 of the spark trial (lead has asked agent-programs).
-- back-word's script for the clean rerun.
+- The restart, then the clean rerun.
 - The owner, through lead: the two pictures of the Issues page, and two links to tap on a phone.
 
 VISION.md and the notebooks dated before December 15 are the earlier product lead's. VISION.md near line 468 and `notebooks/positioning-2026-12-13.md` still mislead, and nobody has fixed them.
