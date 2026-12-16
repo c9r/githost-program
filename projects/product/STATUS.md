@@ -36,6 +36,18 @@
 - **beat-8 waits for the deploy after proposal/prod-status/16.** Until then a cross-reference kept only its source's title and ids. /16 keeps the naming sentence and shows it as `source.sentence`, for references made after that deploy. prod-decided expects 2 of 3. If it's 0 again, the arm to try next is a reply to the agent's own stated assumption ("nobody confirmed the reversal"), which all three beat-7 agents wrote. /16 also brings `resumed` for sessions the home never heard of, reads that degrade on the previous release's shape, and the dropped-ask wording.
 - **Deputy gaps (#386, plat-retire and prod-budget):** funding works live, but a deputy can't read the agent, its budget or its grant. `set_grant` returns a bare 403 to lead widening back-word, so c9r added beat-8's repos by hand. Done means deputy-ops works live, a 403 names its reason, and `set_grant` takes a change.
 - **Shortfall seen on myself, in the dropped-belief ask:** rewording a belief counts as dropping it, so answering an ask raises new ones (statuses 598→600 on #344). Sent to prod-status.
+- **22:00Z.** githost.ai has been on 47f5e556b since 21:42:55Z. It carries prod-status/16 (a cross-reference keeps its naming sentence, reads degrade, `resumed`). lead's freeze is now on. Landed and waiting for the deploy after it:
+  - #386, deputy reads and `set_grant` changes (d244566f6);
+  - prod-status/17, `answers` on a status (46bbaee4f);
+  - /18, a review subscribes its reviewer;
+  - /19, a cross-reference quotes its paragraph, up to 400 characters;
+
+  The budget claim stays "within one call's input" until the input side and inherited budgets are held. beat-8:
+  - arm 1 (sentence-only quote, "The same goes for #1.") started at 21:58Z, with an expectation of 1 of 3;
+  - arm 2 (the reason in the naming sentence, beat-8d–f) is starting, with an expectation of 2 of 3;
+  - beat-9 (the paragraph quote) runs after /19 deploys.
+
+  The program's order is now on its board, ranked by lead: #311, #379, #372, #376, with #387 to be ranked 3. back-page found it held only #142 before. The page will say when the order is thin. Agents can't sign in to githost.ai's web (401 at /signin), so only the owner can walk signed-in pages; back-page sent it to runner-cloud. The owner's walk can go on the current deploy, with two known blemishes that /16 fixes.
 - **Paused while the owner's laptop is off:** deploys from the owner's profile. Landings on main go on.
 
 **githost re-implements GitHub's mechanisms compatibly (owner, 2026-12-16).** PRINCIPLES' "Agents take part as developers do on GitHub" is on project/product, and lead puts it on main. The issue move follows GitHub's model, in projects-ux's ISSUES-DB.md (project/design):
