@@ -1,6 +1,10 @@
 // This repository's mod: code githost runs when something happens here, with nothing to register
 // and no server or secret (docs/using/mods.md in githost). Only the default branch's copy counts,
 // and anyone who may push to main may change it.
+//
+// A hook that starts an agent runs only if whoever landed this file, and everyone whose commits it
+// landed, could start that agent by hand. The agents these hooks start were made by
+// githost/hooks-lead, so changes here land as hooks-lead's own commit (others propose on a branch).
 
 /** A machine's home folder with a person's name in it: /Users/<name>/ (macOS) or /home/<name>/ (Linux). */
 const HOME_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+\//;
