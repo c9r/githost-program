@@ -45,6 +45,8 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   body also put the request's message on the tip, which may be another's commit. The fix maps
   `already` back to the 422 or the 409 in `putContents`; `already` stays for commit_files. Assumed
   from GitHub's documented behavior; no live call made.
+- **plat-retire files-already-1 (githost's own `POST /files`): passes.** 200 with `already: true`,
+  and the tip's commit shape without a `message` (it may be another's commit).
 - **plat-fetch cut-before-pack-1: passes, landed at main 47f5e556b** (2026-12-16). A fetch answer that breaks now tells git
   why. Band 3 goes out only once `sectioned` is set, which is after the negotiation lines (v2's
   `packfile`, v0's NAK) and only when a pack follows. An ERR goes out only before that, and the
