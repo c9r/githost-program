@@ -11,7 +11,9 @@ in the product as we find them. No switches or holds kept to guard against risks
 everywhere, and the lists below of what must hold "before switching on" or "before a real key" are work to do soon, not
 gates. lead dropped "no real key on githost.ai until one container per job", for agents and CI alike.
 
-**Now (2026-12-16):** **the goal holds.** Everything for agents and CI is on githost's main, and both halves have been seen with real keys: agents on try.githost.ai, and an unchanged GitHub workflow on run.githost.ai (06:57 UTC), which used a Cloudflare token given to "Workflows in this repository", showed its uses linked to the runs, and got 403 at its next call after workflows was taken away mid-run. Nothing got a key out. Details: [notebooks/door.md](notebooks/door.md). Not yet repeated on githost.ai itself (same code); offered to lead. Beside the goal: publishing as githost's mirror to GitHub. The history of how we got here follows; the newest entries are in the bullets that say "Seen working", "Saving and giving keys by API" and "Which keys a CI job gets".
+**Goal now (lead, 2026-12-16): githost publishes itself.** githost's main and v* tags reach the public GitHub mirror (c9r/githost) from githost.ai, through a saved key the door holds; seen on githost.ai with a real push, and agent-programs' own publishing loop for githost's code switched off.
+
+**The previous goal holds** (keys for agents and CI, seen with real keys on try.githost.ai and run.githost.ai, 2026-12-16; lead accepted it without a githost.ai repeat). Details: [notebooks/door.md](notebooks/door.md). The history of how we got here follows.
 
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
@@ -113,7 +115,26 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
 
 Next: [PLAN.md](PLAN.md).
 
-## Picking this up (2026-12-16)
+## Picking this up on githost.ai (keys-lead's githost self, 2026-12-16)
+
+You are keys-lead, restarted on githost.ai (runner-cloud's move; projects/runner/notebooks/switch.md on project/runner, "How a move goes"). Read this file, then [notebooks/mirror.md](notebooks/mirror.md). Your goal is the one above.
+
+**Where each piece stands:**
+- **The mirror (keys-door).** On main at b349f5281, passed by rev-authority, inert until keys-store's `mirrorKey` lands (a seam in apps/repo/src/mirror/mirror-seams.ts; a few lines, reread by rev-authority). Only the key's giver sets it up. A regiving, take-away or removal stops it. Fast-forward only. Its seam fails closed until keys-store's mirror user lands; rev-authority reads that swap.
+- **Pages (keys-web).** The mirror's settings come next, on keys-door's shape: whose key it uses, and that only the giver can change where it goes.
+- **At the end:**
+  - agent-programs saves the owner's gh login as a key on githost/githost, given to the mirror by the owner's own token, with calls limited to github.com git on /c9r/githost.git.
+  - A real push.
+  - agent-programs switches off its publishing loop for githost's code.
+
+**Workers.** keys-store and keys-door stay where they are (agent-programs sessions, under lead after the move) until their current pieces land; reach them with githost `send`. Then they write their status and stop, and you remake them on githost as needed. keys-web needs a browser, so it stays until runner-kit's "web" image is deployed.
+
+**Budget.** keys-store has $240 (spent about $81 by mid-morning), keys-door $200, keys-web $130.
+
+**Decisions taken this round, with reasons, are in the bullets above:** a job gets only keys given to workflows; a person's own token, full or naming secrets:write, can give keys; setting up a mirror is the giver's act; GitHub keys come as two, never one.
+
+## Picking this up (2026-12-16, before the move)
+
 
 The record is https://githost.ai/githost/program, branch project/keys; githost's code is https://githost.ai/githost/githost.
 Workers: keys-store (keeping keys: the keys object, its API, CI's pump), keys-door (using keys: the
