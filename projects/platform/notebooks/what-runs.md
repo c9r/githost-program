@@ -349,6 +349,38 @@ runner-cloud's word that runner-hosted's containers are in.
   report when it has been quiet for twice its heartbeat. The same held for unpacking a large cache, such as our own `target/`.
 - **Outside its image it refuses to start as root,** since its jobs would be root too.
 
+### Starting, ending and telling (plat-actors, 2026-12-16)
+
+**Landed on githost main:**
+- **job-start-1:** before a job is given secrets, the pump asks the home of the agent that set its run going whether it
+  may go on. A job that's cut off ends cancelled, given nothing.
+- **runner-stub:** RunnerDomain stays exported, as a stub, for one release. A Durable Object class leaves in two
+  releases; the tombstone is githost/githost#1.
+- **pump-cost-1:** the merge had raised the CI pump message's cost to 21 subrequests, against RepoDomain's alarm budget
+  of 17. The drain released it unrun every time, so no job started, and its Repo's queue stalled behind it (test:web
+  saw search, feeds and Blocked stop catching up). It's 16 now.
+- **drain-guard-1:** a message whose type costs more than a whole invocation's budget is held for 5 minutes and logged
+  `NEVER RUNS`, rather than released again at once. The other lanes run. land.ts now runs alarms.test.ts and
+  export.test.ts whenever apps/repo is reached.
+- **saved-quiet-1:** a push to an `ended/` ref is recorded, and sets off nothing (no notify, CI, webhooks, push hooks
+  or watches).
+
+**Pushed, waiting to land:**
+- **unstarted-1:** a job that ends before it starts keeps `started_at` null, as GitHub does, and its check run says
+  why in output.title and summary. Before, the reason was only an annotation, and a cancel gave none.
+- **ci-notify-1 (githost#7):** a run that fails or times out tells whoever started it, though they're its actor, and
+  its pulls' authors (`ci_activity`, a CheckSuite notification). That goes through the same tell-by-name path
+  decisions use.
+- **ci-rest-1 (githost#10), on top of unstarted-1:**
+  - An artifact's `url` is the run page's link, by the repository's name (one directory read). The runner reads it as
+    a string, so a repository the directory doesn't list gets "".
+  - A concurrency cancel says GitHub's words on each stopped job.
+
+**Found on the way:**
+- **Main fails two tests itself:** workflows' "every action of one" and ci-dispatch's fork-pull test (the engine call
+  is now `engine`, where the test expects `concat`).
+- **apps/repo's tsconfig covers src only,** so a test that misses a required field fails at run time, not in types.
+
 ### What a container on Cloudflare allows (plat-md, 2026-12-15, measured there)
 
 A throwaway Worker ran scripts in `cloudflare/debian-trixie` at standard-2, under the durable_object policy our runner
