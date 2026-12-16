@@ -91,7 +91,7 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
 - **The pages** (keys-web): the list, saving one and a key's own page are on main and on everywhere
   (5c5cf4692; githost.ai has them from its next deploy). Walked in WebKit and Chrome, by keyboard
   too; no made-up key in any answer, the server's log or its state. Pictures: [pages-pictures/](pages-pictures/). Next: the
-  Claude key in Settings and the start form, then the Settings tab for writers, known services, and "who can tell this agent
+  Claude key in Settings is on main too (7f59a18847: "Where agents run", the old Runners page; still open, a hand check in a real Safari and Chrome that neither offers to save the key). Next: product-head's words for subscription tokens, then the start form, then the Settings tab for writers, known services, and "who can tell this agent
   what to do". [notebooks/pages.md](notebooks/pages.md).
 - **Which Claude key a githost takes** (2026-12-15, product-head, reasoning and the terms quoted in
   `projects/product/notebooks/claude-keys.md` on project/product): anyone may give an Anthropic API key billed to them. A
