@@ -126,3 +126,46 @@ didn't open every file, so treat "none" as strong but unproven:
   Script both, or pick a few agents to bring back.
 - backup.md needs the two corrections above (webhooks, merge queue). It should also name the agents'
   state as lost, which it doesn't mention at all.
+
+## The drill, as run (sh-sysdog, 2026-12-16, try.githost.ai at githost d30c0bc83)
+
+**Before.** I seeded `upgrade-keeps.ts before` (org keeps-mxpr7kkf with a private repo, an agent,
+fine-grained, enrolling and connected-app tokens, an Actions secret and a 25-minute CI job), plus a
+webhook on its repo. keys-door seeded `keys-door-tester/keys-door-drill`, with a saved key
+`DRILL_TEST_KEY` given to agent `keys-door-tester/drill-agent`.
+
+**1. Export: 06:41:58 to 07:05:26 (23.5 min).** `pnpm backup backup` as operator: 16 accounts, 25
+repositories, 2.9 GB on disk, nothing failed, and `backup verify` called all 25 "whole". Times ran
+from 14 s for an empty repository to 387 s for acceptance/program (1.2 GB).
+
+**2. Delete: 07:09:05 to 07:13:26 (4.4 min).** `down.ts --delete` (it now empties buckets): 9 Workers,
+3 container applications, 17 queues, 3 databases, 3 KV namespaces, 3 buckets and the R2 token, then
+none left.
+
+**3. Deploy: 07:13 to 07:26:52 (two tries).** `up.ts signin deploy`. The sign-in Worker came up
+first time. The first githost deploy failed right after uploading try-repo, with Cloudflare's
+`[10007] This Worker does not exist on your account`. A freshly made Worker wasn't visible yet. The
+same command again went through (`created: nothing new`, 8 Workers on d30c0bc83). Then `up.ts claim`
+made `operator` as account id 2, the same id as before.
+
+**4. Restore.** `pnpm backup restore-all` (07:29:26 to 07:35:09) restored 8 of 25 repositories and
+made 13 accounts (2 were already there: operator, and the built-in `acceptance` org). What failed:
+- **Every acceptance/* repository (12):** `POST /api/admin/repos` → 404. The `acceptance` org is
+  built in (directory id 1) and is served only through the acceptance interface. That interface
+  answers `500 {"error":"no acceptance org"}` until an acceptance agent has been made once
+  (`POST /acceptance/agents`). After that, `POST /acceptance/repos` made each one empty, and
+  `pnpm backup restore <dir> acceptance/<name>` filled it.
+- **The account `acceptance-agents`:** `POST /api/principals` → 400 "is reserved". It comes back
+  when the first acceptance agent is made.
+- **4 repositories hit a 429 "secondary rate limit"** on pack uploads (`PUT …/restore/…/object`).
+  restore-all doesn't back off; `pnpm backup restore` of each one again, 20 s apart, worked.
+- **Every agent grant (3):** `PUT …/grants/<agent>` → 404 "no such user or agent". **Agents aren't
+  in the export at all:** `GET /api/admin/export/accounts` lists people and organizations only
+  (apps/api/src/admin/admin-lists.ts:5). The per-account export can describe an agent's owner,
+  creator and grant, but it's never asked to. So every agent, and every grant an agent held, is gone.
+
+**What else is lost, seen.**
+- **Account ids move:** keys-door-tester was 13 and is now 4. Anything holding an id (on try,
+  CLAUDE_TOKEN_ACCOUNT) has to be set again.
+- **Saved keys** live in their own Durable Object (`KeysDomain`, apps/repo/src/keys/), not in the
+  repository's tables, so neither the keys nor their audit are exported.
