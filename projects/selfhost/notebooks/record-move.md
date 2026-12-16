@@ -415,3 +415,25 @@ of them the queue's:
 `githost-ai-sync.ts pass githost`, from GitHub, `main` and the tags only: 50 refs in 214 s, each one the same
 as GitHub's. A bare clone, signed out, took 1 min 45 s (227 MB, 5,884 commits), `git fsck --full --strict` was
 clean, and nothing in it was unreachable. Nothing keeps it current yet: run `pass githost` again for that.
+
+## The full-size run on 38a7d79a2 (sh-sysdog, 2026-12-15)
+
+A fresh copy of the flooded record, on the commit githost.ai runs:
+
+| What | Result |
+|---|---|
+| The flood of 13,453 `ci/dispatch` | one left by the first count |
+| 180 pushes one after another | none failed, and still one `ci/dispatch` waiting after them |
+| Enrollment with `ENROLL_TOKEN_FILE` | an existing agent got a new token |
+| MCP tools | 46 of 52; the other six need a runner or a live session. `decision` and `decide`, which answered 404 on the flooded queue, work |
+| A new issue file on the board | still not there after 61 s, with the queue short: not looked into |
+| A push the record's rule refuses | nothing of it in a plain clone, the API or the page |
+| The same beside an accepted branch | not shown: my script gave both branches one name. plat-pack confirmed the leak from the code (proposal/plat-pack/134) |
+| Three removals | all still readable after 10 minutes: the two faults above |
+
+## The record's copy stopped at the storage limit (sh-sysdog, 2026-12-15)
+
+The first `pass program` to githost.ai stopped after 81 steps: a 403, which git shows only as "the remote end
+hung up unexpectedly". Asked for by hand, the answer is that the organization's storage is past where the Free
+plan refuses (1 GB, and 10% more). The organization needs a plan of the operator's own, with no limits (docs/selfhost/deploy.md,
+"Plans and limits"). Free also stops CI at 500 minutes a month. Nothing is lost: `pass program` goes on from the last step.
