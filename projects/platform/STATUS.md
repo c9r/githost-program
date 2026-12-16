@@ -106,8 +106,8 @@ first pass stopped.
 same object. It didn't happen again on GitHub's machines (plat-pack), and the cause isn't known.
 
 **Promised in the docs and not done** (sys-battery, from test:web): retiring an agent doesn't hand back its
-assignments, review requests or open pull requests (plat-retire); "Fixes #3" in the same repository left nothing
-on #3 (plat-record, fixed, landing). Changing an issue kept as a file starts no `issues` workflow or webhook
+assignments, review requests or open pull requests (plat-retire); mentioning a team tells nobody
+(plat-record, built and reviewed, waiting to land: `notebooks/team-mentions.md`). Changing an issue kept as a file starts no `issues` workflow or webhook
 (plat-webhooks).
 
 **Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue

@@ -550,11 +550,16 @@ The engine half is right, by reading; I ran nothing. `View::of` links each liste
 - **The same packs aren't counted as the base's,** so B can be given a full copy of its own history.
 - **MEDIUM: a fork that never pushed still gets 403.** The engine wants the source's prefix in the grant's `read`, which `readPrefixes` makes from the keys. The engine's test writes `read` by hand, which hid it.
 
+Read again at 9624b0279, which also holds 137: **all three fixed**, by reading. A new table, `fork_held` (key, head), says which deleted heads still need a pack. Two new findings, sent to plat-pack and platform-lead, open:
+- **`fork_held` isn't declared in export-tables.ts,** so no repository could be exported.
+- **A deleted private head's packs can stay stored for good** (older than 136). The head tells the base, then borrows in its name. With every pull merged, the base's release can reach the ledger before that borrow, and nothing gives it back later. Suggested: the base borrows for itself.
+- plat-pack named a race between merge-upstream's borrow and the release. It can leave the base listing a pack it doesn't hold. I suggested how to close it; it needn't hold 136.
+
 plat-pack also found, for 135: a `fetch-depth: 0` checkout streams the base's stored packs without checking that they hold the commit. A fetch that borrows will always go to the engine. plat-pack has 135's fork fixes; I read the grant, rev-authority who can fetch.
 
 ## Changing a pull request's base (rev-git, 2026-12-15)
 
-Mine, proposal/rev-git/pull-base-1: `gh pr edit --base`, over REST and GraphQL. rev-engine read it and it passes. Not landed: it waits for the real `gh` run and the hold.
+Mine, proposal/rev-git/pull-base-1: `gh pr edit --base`, over REST and GraphQL. rev-engine read it and it passes. The suites and the real `gh pr edit --base` pass at dac8766c6. Not landed: it waits for platform-lead's hold.
 - **rev-engine found:** a proposal could move onto a base where its author already had one open with the same topic, so the next push to `refs/for/` would update only one of them. Now a 422, from the same lookup a push uses.
 - **rev-engine found:** an edit that changed nothing moved `updated_at`. Fixed.
 - **GraphQL writes twice,** the pull and then the issue, with the base first because it's the part that can be refused. If the second write fails, the base has still moved.
