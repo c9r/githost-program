@@ -119,6 +119,11 @@ its pack kept, and a clone of somewhere else is kept whole. What I learned build
   paragraph with the start or wake naming the clone, why, and where its pack is, and how to reach those objects
   meanwhile (index-pack into a fresh clone). That call site has no test: githostd's e2e runs without a container's
   memory. The githost.ai trial below covers it.
+- Shallow clones (77e434fb1): runner-reliable's githostd clones at `--depth 50 --no-single-branch`, so kept_lean
+  now accepts a shallow clone. Its `shallow` file is saved, and the save records a depth: the most commits any
+  origin branch it saw has there. A wake now fetches the commits the clone saw at origin by id, to that depth
+  when shallow, instead of every branch origin has now. That's only what the clone needs, in one fetch. The test
+  checks that a depth-1 clone wakes without origin's older commit, and fails with the depth dropped.
 
 ### The plan as written before building it
 
