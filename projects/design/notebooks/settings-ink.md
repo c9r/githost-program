@@ -84,3 +84,30 @@ organization's settings page. Frames: `projects/design/frames/settings-ink/`.
 leaves empty (see the frames' README). To restart on the same state with a code change, serve:system
 needs the mock IdP's env too, or Sign-in methods shows the provider as no longer enabled: claimIdp from
 `tests/signin/claim.ts` and pass its env to `scripts/serve-system.ts`, as demo-system does.
+
+## Merge options on a repository's General settings (2026-12-16)
+
+design-head's second brief: General settings had no merge options, so auto-merge could only be turned on
+through `PATCH /repos/{owner}/{repo}`, and an agent trying githost.ai got stuck there.
+
+- **A "Pull requests" section** for whoever may change the repository's settings (the About form's
+  `members:admin`). Under "Merge by" are Merge commit, Squash and Rebase. Under "Also" are
+  "Auto-merge: writers may choose Merge when ready" and "Delete the head branch after merging". There's
+  one Save. These are rarely changed, so the boxes are the facts, nothing is explained twice, and only
+  auto-merge says what it's for, because its name doesn't. Saving with no merge method is refused, as on
+  GitHub, and nothing changes. The page's own check is in `lib/repo/settings.ts setMergeSettings`,
+  because the Repo object doesn't refuse it.
+- **For who can see settings but not change them**, the same three as facts in the Repository list:
+  Merges by, Auto-merge (On/Off), After merging.
+- **On a pull request** into a merge queue base, "Merge when ready" is auto-merge. Before this, a writer
+  saw the button with auto-merge off, and pressing it was refused. Now `withMergeBox` gives the reason
+  `auto-merge off`, and the merge box says: "Merge when ready needs auto-merge, which is off for this
+  repository. Its admins turn it on in Settings › General, under Pull requests", with a link to the
+  section. Someone who can't merge is told that instead, as before.
+- **Not done: "Always suggest updating branches."** GitHub has it, but githost's Repo settings have no
+  such field (`allow_update_branch` isn't in `packages/rest` or the Repo's settings), so a checkbox here
+  would save nothing. If wanted, it's API work first.
+- Frames: `projects/design/frames/merge-options/` (WebKit, 390 and 1440, light and dark): geo/atlas's
+  General settings, and pull request #18 into `next` (a queue base) with auto-merge off. There are no
+  "before" frames: the section didn't exist, and #18's merge box offered "Merge when ready", which failed
+  when pressed.
