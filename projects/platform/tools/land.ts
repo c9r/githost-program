@@ -25,6 +25,12 @@ import { join } from "node:path";
 
 const LOGS = join(tmpdir(), "land");
 const TRIES = 5;
+const unknown = process.argv.slice(2).filter((a) => a !== "--dry-run" && a !== "--all");
+if (unknown.length > 0) {
+  // Landing is no answer to a mistyped flag, or to --help.
+  console.error(`land: no such option: ${unknown.join(" ")}\nusage, inside your githost clone: land.ts [--all] [--dry-run]`);
+  process.exit(2);
+}
 const dryRun = process.argv.includes("--dry-run");
 const all = process.argv.includes("--all");
 
