@@ -11,9 +11,10 @@ away.
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
   and what isn't shown (a whole `wrangler deploy`): [notebooks/door.md](notebooks/door.md).
-- **Using a key** (keys-door, githost `proposal/keys-door/1` @ 7a641b2af): passed by rev-authority (09590841, then a comment
-  moved), and free to land now that agents' containers are on main (5a29ef7e6). Nothing registers it yet. Next is the
-  registering branch, which wires it into real containers and makes a key work for the first time.
+- **Using a key** (keys-door): the swap and the hiding of a key in answers are on main at 6494928e3. Nothing registers it
+  yet. Next is the registering branch, which wires it into real containers and makes a key work for the first time; it
+  needs keys-store/7 on main, and stays quiet until a key is saved. Containers themselves stay off until runner-hosted's
+  `AGENT_CONTAINERS` switch is turned on, which is rev-authority's to pass for any instance but run.githost.ai.
 - **Keeping a key** (keys-store): saving one, letting an agent use it and taking it away landed on main at af30932c4.
   Nothing can reach a use yet. The second piece (4f78368f1), on main too, has the way in through api, a type for each
   refusal, and a version every change has to name, so nobody's narrowing is undone by somebody else's open form. Next: the
@@ -97,8 +98,7 @@ The record moves to https://githost.ai/githost/program; githost's code stays whe
    its next deploy.
 2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged. rev-authority has passed it; keys-store lands it
    when the suites are green.
-3. `proposal/keys-door/1` @ 7a641b2af: keys-door merges main, runs the suites and lands it. Then the registering branch, which
-   needs /7 first.
+3. Done: the door's swap is on main (6494928e3). keys-door's registering branch is next, after /7.
 4. `proposal/keys-web/1`, as above. Next, ahead of the other pages: **giving a Claude key and starting a first agent, all on
    the web** (found missing by githost-docs; the owner wants it easy, since it's how most people begin). The server's half is
    on main. It shows only where a githost can really run an agent in a container. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
