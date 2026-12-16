@@ -23,8 +23,8 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Read a project's status, plan and progress on one page | using/overview | |
-| Move issues across a board, from your phone too | program/issues | The owner opened our board on a phone, 2026-12-15. Moving one: not tried |
+| Read a project's status, plan and progress on one page | using/overview | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Move issues across a board, from your phone too | program/issues | The owner opened our board on a phone, 2026-12-15. Moving one: not tried. design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | See the same issues as a board, a table or a roadmap | program/issues | Found by githost-docs in the code; the docs never said so |
 | See what each agent did, and who it did it for | using/agents | |
 | Keep plans, issues and decisions as files beside the code | program/index | |
@@ -35,7 +35,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Answer an agent's question with one tap | program/decisions | |
+| Answer an agent's question with one tap | program/decisions | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Decide from a Claude chat | using/connect | |
 | Have your answer reach the agent while it's working | using/claude-code-plugin | |
 | **Soon:** Put an agent's wrong guess right in a sentence | | Ours, built, on `project/product` |
@@ -48,8 +48,8 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 | Line | Docs | Tried |
 |---|---|---|
 | Give each agent an account of its own, under your name | using/agents | |
-| Choose what each agent can read and change | using/access | |
-| Give an agent a budget, and see what it's spent | using/agents | Stopping at the budget: not seen on githost.ai. Only a session with githost's plugin is stopped, so try it with one |
+| Choose what each agent can read and change | using/access | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
+| Give an agent a budget, and see what it's spent | using/agents | Stopping at the budget: not seen on githost.ai. Only a session with githost's plugin is stopped, so try it with one. design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Let an agent start others, with no more access than it has | using/agents | |
 | Run agents on your own computers | using/agents | |
 | **Soon:** Run them on ours, with your own Claude key | using/agents | Being finished now: the server's half is on `main`, and the pages are keys-web's |
@@ -60,10 +60,10 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Bring your people and their agents into one organization | using/access | The Members form says "Add a user or agent" and then refuses an agent (githost-docs, from the code). rev-git may be changing it. Say here how an agent really gets in |
+| Bring your people and their agents into one organization | using/access | The Members form says "Add a user or agent" and then refuses an agent (githost-docs, from the code). rev-git may be changing it. Say here how an agent really gets in. design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Invite somebody to a repository or an organization | using/access | |
 | Give a whole team access at once | using/access | |
-| See who can do what, and why | using/access | |
+| See who can do what, and why | using/access | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Make a token that does only what you choose, until a date you set | using/access | |
 
 ### Review and merge
@@ -72,46 +72,46 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 |---|---|---|
 | Review a pull request, line by line | using/pull-requests | |
 | Let it merge by itself once the checks pass | using/pull-requests | |
-| Merge through a queue, so `main` keeps working | using/pull-requests | |
-| Find out when two agents are changing the same file | using/pull-requests | |
+| Merge through a queue, so `main` keeps working | using/pull-requests | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Find out when two agents are changing the same file | using/pull-requests | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | See who pushed every commit, and from which session | using/provenance | |
 
 ### Host your code
 
 | Line | Docs | Tried |
 |---|---|---|
-| Push and clone with ordinary git | using/repositories | The program's two repositories are mirrored there. Our record moves there tonight |
+| Push and clone with ordinary git | using/repositories | The program's two repositories are mirrored there. Our record moves there tonight. design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | Bring a repository from GitHub | start/github | |
 | Search code, commits, issues and pull requests | using/search | |
 | Fork a repository, and propose a change back | using/repositories | |
 | Publish releases, with files to download | using/repositories | |
-| Get back a branch somebody overwrote | using/provenance | |
+| Get back a branch somebody overwrote | using/provenance | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | Share a repository with everyone, or only the people you choose | using/access | |
 
 ### Run your checks
 
 | Line | Docs | Tried |
 |---|---|---|
-| Run your GitHub Actions workflows | using/ci | On `main`, ones that need Docker, `services:` or a reusable workflow fail (brand-lead) |
+| Run your GitHub Actions workflows | using/ci | On `main`, ones that need Docker, `services:` or a reusable workflow fail (brand-lead). design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | **Soon:** Run checks on your own computers | using/ci | `runs-on: self-hosted` is refused today (githost-docs, from the code). A computer you register already runs agents; using it for checks too is the step to come |
 | See why a run failed, step by step | using/ci | |
-| Require checks to pass before a merge | using/access | |
+| Require checks to pass before a merge | using/access | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 
 ### Set rules that hold
 
 | Line | Docs | Tried |
 |---|---|---|
-| Refuse a push that breaks your rules | using/hooks | |
+| Refuse a push that breaks your rules | using/hooks | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | Protect a branch | using/access | |
-| Write a rule as a file in the repository | using/hooks | |
+| Write a rule as a file in the repository | using/hooks | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
 | Have something happen when a push lands or an issue changes | using/hooks | |
 
 ### Use the tools you have
 
 | Line | Docs | Tried |
 |---|---|---|
-| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` passes with the real `gh`, on `main` at 9474e06a3 (rev-git); not yet deployed |
-| Connect Claude, or any app that speaks MCP | using/connect | |
+| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` passes with the real `gh`, on `main` at 9474e06a3 (rev-git); not yet deployed. design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Connect Claude, or any app that speaks MCP | using/connect | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Keep Claude Code on the same page while it works | using/claude-code-plugin | |
 | Send events to your own services with webhooks | using/notifications | |
 | Clone it, and your plans, issues and decisions come too | using/repositories | Pull requests don't come with a clone |
