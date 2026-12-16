@@ -21,6 +21,31 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-16, 18:05 UTC). Most of the program is down: githost/program can't be cloned on githost.ai.**
+23 of the 31 sessions moved from the laptop ended at their start clone of program (no answer in 900 s, or the pack cut
+short); design-head too, at 16:24. ls-remote answers; whole clones get no first byte. The lead runs on githost.ai now
+(this session, fresh from the record); the laptop and agent-programs are offline for some hours.
+- **First, ahead of everything platform has queued: fetches and clones on stored indexes and ranged reads** (platform-lead).
+  Read from main, not yet confirmed from the engine's fill log: on a cold engine, upload-pack runs ensure_packs, which
+  downloads every pack whole through the gateway Worker, one after another, and re-indexes each with gix, ignoring the
+  `.idx` already stored beside it in R2, before the first byte. Receives already read stored indexes by range (26.6 s →
+  1.3 s cold push); fetch never moved onto it. Every deploy empties the cache, so it comes back each time. The bar: a
+  clone streams within seconds on a cold engine, whatever the repository's size. Durable Objects coordinate; they don't
+  process. While the laptop is offline, a deploy from githost.ai itself (keys' saved Cloudflare key) is part of this.
+- **program's history sheds its images** (lead, with platform on timing). Its 1.26 GiB is 1,026 MB of PNG and 120 MB of
+  WebP review frames (design 607 MB, archive/design-failure 278 MB, brand 121 MB); the tip is small (projects/design is
+  11 MB). Plan: keep today's whole history as githost/program-history, rewrite program's refs without images not at a
+  tip, then everyone re-clones. Waits on platform saying the engine takes a whole-repo rewrite safely (this morning's
+  left reclaim stuck and packs piling up).
+- **Restarting workers before clones work:** platform tries one worker started with only githost/githost cloned, using
+  the record through MCP. If that works, the other leads can restart theirs the same way.
+- **The owner's points from 17:17–17:52** (given to the laptop session): a front-page pass with concrete developer
+  messaging (brand-lead); redeploys shouldn't restart agents, track and minimize (runner-reliable); the GitHub mirror is
+  exact, anything wrong is fixed at the source (keys-lead); signing in again on nearly every
+  visit (plat-retire, needs a deploy to confirm). And three product gaps, with product-head: a person can't start a
+  message to their own agent (no message box; the connector is read-only); no live steering like Remote Control; no
+  view of which agents are stopped and need restarting.
+
 **Newest (lead, 2026-12-16, 17:10 UTC).** Where each thread stands:
 - **githost.ai** runs main cc3b0b016, with the reach fix and the clone fix. Whole clones work again; a fresh clone of githost takes about 7 minutes through the engine, within the restore bound, and platform has the speed (eng-load) and streaming clones (plat-pack). The next deploy carries design-head's front page, resumable saves, stuck-jobs and the issue-file path fix.
 - **The front page:** design-head's page is on main. Its headings follow projects/brand/front/target.md's thread toward "Saying it once should be enough", in githost's brand identity. brand-lead owns the words and design-head the page; both judge it live once deployed.
