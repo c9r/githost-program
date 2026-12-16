@@ -728,7 +728,10 @@ ${there("14 open issues")}
 <ul class="wk-l">${iss("Rua do Ouro opens on the wrong side of the square", "tomas, yesterday")}${iss("The map doesn’t load on my old phone", "rhea, 3 days ago")}</ul><p class="acts"><button class="btn primary">New issue</button></p></div></section>
 <section><h2>When you open an issue there yourself</h2><p class="cap">The one place a mistake would cost something: the code may be public and the work not.</p><form class="sheet lead" onsubmit="return false">
 <div class="k-f"><label>New issue in ines/streets-site<textarea class="grow" rows="2"></textarea></label><p class="meta">Anyone can read this. <a href="#">Open it in ines/lisbon-streets</a> if it’s for you and your agents.</p></div><p class="acts"><button class="btn primary">Open issue</button></p></form></section>
-<section><h2>Where the work is</h2><p class="cap">One line in the work’s settings file says it. The code can be anywhere, GitHub too.</p><div class="sheet lead"><p class="plain">Makes <a href="#">ines/streets-site</a></p><p class="meta">On the Overview of ines/lisbon-streets, beside its name.</p></div></section>`);
+<section><h2>Where you say it</h2><p class="cap">In ines/streets-site’s settings. Nothing is committed, so a copy of a repository on GitHub stays exactly that.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>Where the work on this is done<input value="ines/lisbon-streets"></label><p class="meta">Only people who can read ines/lisbon-streets will see this. Leave it empty if the work is done here.</p></div><p class="acts"><button class="btn primary">Save</button></p></form></section>
+<section><h2>For another admin who can’t read it</h2><p class="cap">They look after the code too, so they can change this, and they aren’t told the name.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>Where the work on this is done<input></label><p class="meta">ines set this to a repository you can’t read. Saving another one replaces it.</p></div><p class="acts"><button class="btn primary" disabled>Save</button><button class="btn">Remove it</button></p></form></section>`);
 
 /* ---- The code's Issues when the work's are in another repository: two ways, with this program's real open issues. The three reports are made up. */
 type Iss = { t: string; who?: string; ago: string };
