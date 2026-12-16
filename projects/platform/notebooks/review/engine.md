@@ -122,6 +122,15 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      walk, which eng-load measures. A Container R2 credential, if added, lives only in the engine Container,
      read-only and scoped to packs; rev-auth reads it. On a cold engine only stored-byte streams (cover-base)
      meet "seconds".
+   - **Queued for reading: engine-reads.md (eng-load, after the fill steps).** Reads served apart from the
+     repository's writer: a pool of read-only engines reading stored indexes and packs by range. What I'll hold
+     it to:
+     - a reader answers only from a pack list and ref set RepoDomain gives it per request, never its own cache;
+     - a push in flight is invisible until RepoDomain's swap;
+     - garbage of packs a reader may still stream has a grace;
+     - a fixed number of subrequests per request;
+     - range reads bounded per request in memory;
+     - the pool's key can't let one tenant starve another.
 
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
