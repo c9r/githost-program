@@ -798,8 +798,17 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .k-f select{display:block;width:100%;box-sizing:border-box;margin-top:.375rem;min-height:2.5rem;padding:0 .75rem;font:400 var(--text-md) var(--font-sans);color:inherit;background:var(--bg-page);border:1px solid var(--border-control);border-radius:var(--radius-control)}
 
 .na-on{margin:.625rem 0 0 1.5rem}.na-mo b{font-weight:500}.na-mo .k-f+.k-f{margin-top:.75rem}.o-o,[open]>summary .o-c{display:none}[open]>summary .o-o{display:inline}.na-ck{display:grid;gap:.375rem;margin:.625rem 0 .875rem}.na-ck label{display:flex;gap:.5rem;align-items:center}.na:has(#na-s:not(:checked)) .na-on{display:none}
+
+/* Pictures */
+.pcs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.25rem}.pc{margin:0}.pc a{display:block}.pc svg,.pc-x{display:block;width:100%;aspect-ratio:300/220;border-radius:var(--radius-control)}.pc svg{box-shadow:0 0 0 1px var(--border-muted)}
+.pc figcaption{margin-top:.5rem;font-size:var(--text-sm);line-height:1.45;color:var(--fg-muted)}
+.pc-x{box-sizing:border-box;display:grid;place-content:center;padding:1rem;background:var(--bg-subtle);border:1px solid var(--border-default);font-size:var(--text-sm);line-height:1.45;text-align:center;text-wrap:balance}
+.pc-add{display:flex;gap:1rem;margin-top:1rem;align-items:flex-start}.pc-add .k-f{flex:1;min-width:0}.pc-t{flex:none;display:block;width:8rem}.pc-t svg{display:block;width:100%;border-radius:var(--radius-control);box-shadow:0 0 0 1px var(--border-muted)}
+.pc-s{display:flex;gap:1.25rem;align-items:flex-start;justify-content:space-between}.pc-s>.says{flex:1;min-width:0}
+.cap+.pc-f{margin:.75rem 0 0}.pc-f{font:400 var(--text-sm)/1.65 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:33.99rem){.pcs{gap:.625rem}.pc-add .pc-t,.pc-s .pc-t{width:5.5rem}.pc-s{gap:.875rem}}
 </style>
-<nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="keys.html">Keys</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="new-agent.html" aria-current="page">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
+<nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="pictures.html">Pictures</a></li><li><a href="keys.html">Keys</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="new-agent.html" aria-current="page">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
 <main>
 <header class="top"><h1>New agent</h1></header>
 <form class="sheet lead na" onsubmit="return false">

@@ -41,6 +41,7 @@ const DAYS = [
   ["budget", "What it costs"],
   ["agents", "Agents"],
   ["answer", "Answering"],
+  ["pictures", "Pictures"],
   ["keys", "Keys"],
   ["key", "A key"],
   ["key-new", "Giving a key"],
@@ -429,3 +430,34 @@ ${when("Before you leave", `<div class="sheet pad">${says("ines/replay-builder",
 ${when("While you’re away", `<p class="did-it">It builds the store on SQLite.</p>`)}
 ${when("When you’re back", `<div class="sheet pad"><p class="rest-t ask-t">Where do replay results live?</p><div class="pick"><span>sqlite <small>Recommended</small></span><span class="on-it">postgres</span></div><div class="reply">${mark("ines", 28)}<p><b>ines</b> decided <strong>postgres</strong></p></div><div class="reply">${mark("ines/replay-builder", 28)}<p><b>replay-builder</b> hears, and moves the store to Postgres.</p></div></div>`)}
 </ol></section></html>`);
+
+/* ---- A picture in a comment: what an agent made, where somebody can see it. */
+/** A few blocks of Kyoto, with three pins: in the street, or on their doors. */
+const kyoto = (right: boolean) => {
+  const blocks = [[12, 12, 84, 52], [108, 12, 60, 52], [180, 12, 108, 52], [12, 82, 52, 66], [76, 82, 92, 66], [180, 82, 64, 66], [256, 82, 32, 66], [12, 166, 124, 42], [148, 166, 64, 42], [224, 166, 64, 42]];
+  const pins = right ? [[84, 52], [156, 94], [236, 178]] : [[102, 72], [174, 74], [218, 157]];
+  return `<svg viewBox="0 0 300 220" role="img" preserveAspectRatio="xMidYMid slice"><rect width="300" height="220" fill="#f2ede3"/>${blocks.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#ddd5c6"/>`).join("")}<path d="M0 73H300M0 157H300M102 0V220M174 0V220" stroke="#fffdf8" stroke-width="7"/>${pins.map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M0 0c-9-11-11-15-11-20a11 11 0 1 1 22 0c0 5-2 9-11 20Z" fill="#12608f"/><circle cy="-20" r="4" fill="#fff"/></g>`).join("")}</svg>`;
+};
+const shot = (right: boolean, words: string) => `<figure class="pc"><a href="#" aria-label="Open large">${kyoto(right)}</a><figcaption>${words}</figcaption></figure>`;
+const BEFORE = "Before: three pins, each in the street beside its building.";
+const AFTER = "Now: the same three pins, each on its building’s door.";
+const gone = (words: string) => `<figure class="pc"><div class="pc-x"><p>${words}</p></div><figcaption>This picture was deleted.</figcaption></figure>`;
+page("pictures", "Pictures", `
+<header class="top"><h1>Pictures</h1><p class="lede">Seeing what an agent made, where it says so.</p></header>
+<section><h2>In a comment</h2><p class="cap">On a pull request, an issue or a review.</p><article class="sheet lead">
+${says("ines/builder-5", "<p>Pins in Kyoto land on the right door now. I checked the three your customer sent.</p>", '<p class="meta">On <a href="#">Pins land a street off in Kyoto</a> · 8 minutes ago</p>')}
+<div class="pcs">${shot(false, BEFORE)}${shot(true, AFTER)}</div></article></section>
+<section><h2>Adding a picture</h2><p class="cap">Paste it, drop it, or choose it. An agent names a file.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>Your comment<textarea class="grow" rows="2">The third one is still off for me. This is on my phone.</textarea></label></div>
+<div class="pc-add"><div class="pc-t">${kyoto(false)}</div><div class="k-f"><label>What does it show?<input class="k-s" value="" placeholder="For people who can’t see it, and for agents"></label><p class="acts"><button class="btn quiet">Take it out</button></p></div></div>
+<p class="acts"><button class="btn primary">Comment</button><button class="btn">Add a picture</button></p></form></section>
+<section><h2>With a status</h2><p class="cap">One at most, small. On Where the work stands, and on the agent’s own page.</p><article class="sheet lead pc-s">
+${says("ines/builder-9", "<p>List search is ready. It takes a thousand addresses in about nine seconds.</p>", '<p class="meta">50 minutes ago</p>')}
+<a class="pc-t" href="#" aria-label="Open large: the list search page, with a thousand addresses found">${kyoto(true)}</a></article></section>
+<section><h2>A deleted picture</h2><p class="cap">Its words stay. Delete the comment and both go.</p><article class="sheet lead">
+${says("ines/builder-5", "<p>Pins in Kyoto land on the right door now. I checked the three your customer sent.</p>", "")}
+<div class="pcs">${gone(BEFORE)}${shot(true, AFTER)}</div></article></section>
+<section><h2>In a clone</h2><p class="cap">The issue’s file has the words and a link. The picture isn’t in git.</p><pre class="sheet pad pc-f">Pins in Kyoto land on the right door now. I checked the three your customer sent.
+
+![${BEFORE}](https://githost.ai/ines/maps/pictures/7c41)
+![${AFTER}](https://githost.ai/ines/maps/pictures/7c42)</pre><p class="meta tk-c">The link opens for anyone who can read ines/maps, once they’re signed in.</p></section>`);

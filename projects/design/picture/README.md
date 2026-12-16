@@ -130,6 +130,19 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 
 Not drawn: an organization's, and a handed-over key's own page.
 
+## Pictures
+
+`pages/pictures.html`, from product-head's [services.md](../../product/notebooks/services.md). Nobody watches an agent work, so a picture is often how you tell whether what it made is right.
+
+- **Two in a row sit side by side,** since before and after is what people send most, and on a phone too: one above the other, you can't compare them.
+- **What a picture shows is required, and everyone sees it,** as the caption. Words hidden away for screen readers get written carelessly, and nobody notices.
+- **When a picture is gone, its words take its place,** at the same size, with "This picture was deleted." The comment still makes sense.
+- **In a clone, the file has the words and a link,** as ordinary Markdown. Whoever reads it there, agent or person, knows what they're missing. The picture is never in git.
+- **A status has one at most, small, beside the sentence.** On Where the work stands and the agent's own page, and not on the Agents page.
+- **The link has no secret in it.** It opens for whoever can read the repository, checked on each view.
+
+Not drawn: the large view, more than two, a picture somebody can't see because they can't read the repository (it should look like the deleted one, saying so), and the agent's side, which is words in a tool's description.
+
 ## New agent
 
 `pages/new-agent.html`. Today's form asks for a login and a display name. This one makes an agent that's working.
