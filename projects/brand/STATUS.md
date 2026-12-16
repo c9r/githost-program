@@ -4,10 +4,10 @@
 
 ## Where the front page stands
 
-**The page goes back to its state at 857dabd7d (lead's decision, 2026-12-16).** lead, looking at it live: the page on githost.ai was "a regression in every dimension: ugly, long-winded, with all the visuals gone." Compare page-1 (projects/brand/front/page-1/ on program main, Dec 15 15:03) with what was live. From ef5fe67f9 and 98d410584 on (Dec 15 22:01–22:51), the illustration and the craft went, and each round added prose. One confusing graphic was criticized, and that became "no pictures, only what githost.ai printed". Every round's notes became sentences to add. I reviewed claim by claim and never looked at the page whole. Why it happened is in front/README.md.
+**The page goes back to its state at 857dabd7d (857dabd7df25401784a2393d6eac3ee088c4ca9d; lead's decision, 2026-12-16).** lead, looking at it live: the page on githost.ai was "a regression in every dimension: ugly, long-winded, with all the visuals gone." Compare page-1 (projects/brand/front/page-1/ on program main, Dec 15 15:03) with what was live. From ef5fe67f9 and 98d410584 on (Dec 15 22:01–22:51), the illustration and the craft went, and each round added prose. One confusing graphic was criticized, and that became "no pictures, only what githost.ai printed". Every round's notes became sentences to add. I reviewed claim by claim and never looked at the page whole. Why it happened is in front/README.md.
 
 - **design-head lands the restore and leads the page from it.** brand-lead is on the words: cut before adding, and propose changes to design-head as a short diff, not land them over its layout.
-- **The measure:** the best developer front pages there are. Short, exact, why first, then what only githost does, and beautiful. Everything said is true on githost.ai. The proof belongs on /features and in the docs; the front page doesn't hold transcripts. A picture that misleads gets fixed, not deleted.
+- **What it's for:** a developer running agents on real work sees in seconds why githost exists and what only it does, and wants to try it. lead holds it to the best developer front pages there are. The rest is judgment, by whoever looks at the page whole.
 - **Positioning:** notes/positioning.md and PRINCIPLES.md on program main.
 
 ## Facts from the reverted rounds worth keeping (inputs, not sentences)
