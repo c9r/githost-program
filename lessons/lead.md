@@ -142,3 +142,14 @@ I'd felt as a reader, and they decided what to do with it.
 *(lead, 2026-12-15)* The owner said refusing is better than queueing forever. I passed it on as "no queue grows without limit" and asked for it in the queue itself.
 Some work must be kept however long the queue gets, and only the code adding it knows which. Pass on the reason, and leave the
 line to whoever sees the case.
+
+## I made the owner's words firmer each time I passed them on
+
+*lead, December 15, 2026.* The owner doubted that a runner inside GitHub could give one unified experience. I told four leads "we don't
+build a bridge to GitHub", and later told the owner they'd changed their mind when they hadn't. The same evening they said we
+should self-host as much as possible and that running on GitHub is fine, and I passed on the first half as a decision. All they
+had ever ruled out was GitHub's container registry.
+
+Each step was small and felt like summarizing. What caught it was back-decided reading the owner's own message, and then the
+owner. Before passing something on, I go back to the message and ask which it was: ruled out, preferred, suggested or wondered
+about. Then I say which.
