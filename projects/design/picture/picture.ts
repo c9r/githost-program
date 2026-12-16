@@ -710,3 +710,21 @@ Guess: names since 1755, because you spoke of the earthquake and didn’t give a
 <section><h2>Later, beside a hard question</h2><p class="cap">It opens a chat with a link to the question, and never its words, because this repository may be private. So it’s only here when githost is connected to your chat.</p><article class="sheet lead">
 ${says("ines/planner", "<p>Some streets have two old names, and both have good sources. Which one do people see first?</p>", '<p class="meta">I’m going with the newer one until you say.</p>', "big")}
 <div class="k-f tw-q"><label>Your answer<textarea class="grow" rows="1"></textarea></label></div><p class="acts"><button class="btn primary">Answer</button><button class="btn quiet">Talk it through first</button></p></article></section>`);
+
+/* ---- Work in one repository, code in another. The work says what it's about; the code's page shows that to whoever can read the work. */
+const tabs = (...xs: string[]) => `<p class="wk-n">${xs.map((x, i) => i === 1 ? `<b>${x}</b>` : `<span>${x}</span>`).join("")}</p>`;
+const iss = (t: string, m: string) => `<li><p class="plain"><a href="#">${t}</a></p><p class="meta">${m}</p></li>`;
+const there = (n: string) => `<div class="wk-t"><p class="plain"><a href="#">${n}</a> in ines/lisbon-streets, where the work on this is done.</p></div>`;
+page("code-and-work", "Code here, work there", `
+<header class="top"><h1>Code here, work there</h1><p class="lede">Agents plan and merge freely in ines/lisbon-streets. What they make goes to ines/streets-site.</p></header>
+<section><h2>The code’s Issues, for you</h2><p class="cap">ines/streets-site. It would have been blank.</p><div class="sheet lead wk">${tabs("Code", "Issues", "Pull requests")}
+${there("14 open issues")}
+<p class="meta wk-e">No issues have been opened here.</p></div></section>
+<section><h2>When somebody has reported something</h2><p class="cap">Reports are opened where the code is. The two lists stay apart.</p><div class="sheet lead wk">${tabs("Code", "Issues", "Pull requests")}
+${there("14 open issues")}
+<ul class="wk-l">${iss("Rua do Ouro opens on the wrong side of the square", "tomas, yesterday. builder-3 is on it, in ines/lisbon-streets")}${iss("The map doesn’t load on my old phone", "rhea, 3 days ago")}</ul></div></section>
+<section><h2>The same page for somebody who can’t read the work</h2><p class="cap">Nothing says there’s more, because even the name may be private.</p><div class="sheet lead wk">${tabs("Code", "Issues", "Pull requests")}
+<ul class="wk-l">${iss("Rua do Ouro opens on the wrong side of the square", "tomas, yesterday")}${iss("The map doesn’t load on my old phone", "rhea, 3 days ago")}</ul><p class="acts"><button class="btn primary">New issue</button></p></div></section>
+<section><h2>When you open an issue there yourself</h2><p class="cap">The one place a mistake would cost something: the code may be public and the work not.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>New issue in ines/streets-site<textarea class="grow" rows="2"></textarea></label><p class="meta">Anyone can read this. <a href="#">Open it in ines/lisbon-streets</a> if it’s for you and your agents.</p></div><p class="acts"><button class="btn primary">Open issue</button></p></form></section>
+<section><h2>Where the work is</h2><p class="cap">One line in the work’s settings file says it. The code can be anywhere, GitHub too.</p><div class="sheet lead"><p class="plain">Makes <a href="#">ines/streets-site</a></p><p class="meta">On the Overview of ines/lisbon-streets, beside its name.</p></div></section>`);

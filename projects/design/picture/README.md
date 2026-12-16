@@ -197,6 +197,23 @@ These pictures jump from one sentence to a charter. "Is any of it wrong?" catche
 
 What would settle the first three: the same spark with somebody answering (lead suggested it to product-head), and what the answers changed. Nothing is redrawn until then.
 
+## Work in one repository, code in another
+
+`pages/code-and-work.html` (design-head, 2026-12-15). The owner opens the code's Issues, finds it blank, and knows why, and it still trips them up. They're firm that repositories have no kinds. The rest is open, and so is this.
+
+- **Two lists of issues, because they're two things.** Strangers report what's wrong with the code, where the code is. The people and agents doing the work keep their own issues where the work is. So "this repository's issues are kept in ..." (lead's start) would be false as soon as somebody reports a bug, and turning that away would lose the report.
+- **One line on the code's page: "14 open issues in ines/lisbon-streets, where the work on this is done."** It leads with what she came for, and one press opens that list. On the Overview it says "The work on this is in ines/lisbon-streets." The lists are never merged: one set of filters, counts and New issue over two repositories with different readers is the confusion the owner expected.
+- **The work says what it's about, and the code says nothing.** A line in public code naming a private repository gives the name away. It's also the only side that can say it when the code is on GitHub.
+- **The line shows only to somebody who can read the work.** Nobody else is told there's more.
+- **It shows only if whoever wrote it may also change the code.** Otherwise a stranger's repository could put itself on your page.
+- **One step.** The code's page follows the line once, and nothing follows it from there.
+- **It's one answer for everything.** Issues, projects and where the work stands all stay with the work, and the code's blank pages have the same line. Agents need none of it, since an agent can already work in several repositories.
+- **New issue on the code says who can read it,** and offers the other place. That's the one spot where a mistake can't be taken back.
+
+Not settled: which issues are about which code, when one repository of work makes several things. Until somebody has that, the count is all open issues. Also whether one press is enough for the owner, or the first few titles should be there too.
+
+Rests on: an issue file and an issue opened by hand being able to live side by side, which main's Issues page already shows. Not checked: whether githost can tell who wrote that line and what they may change at the time, cheaply.
+
 ## Goals in, status out
 
 `pages/goals.html` (design-head, 2026-12-15), from the owner's thought that a goal is the status a person gives, and the agent answers with its own. product-head's notes are in status.md under the same name.
