@@ -16,7 +16,7 @@ Somebody decides something, and hours later an agent builds on the opposite. Nob
 - **A decision needs its reason.** Without one, agents stopped and waited, or made up a limit of their own.
 - **Decisions get firmer each time somebody passes them on.** Five of our own first fourteen said more than the person had, and one of those was my doing. So whoever is recorded as deciding should see it before agents follow it.
 
-**What's happening now.** Our own `decisions/`, on `main`, is in use, and I'm counting work that goes against one.
+**What changed.** Our own `decisions/` was taken out of the record on December 16, at the owner's request. A file saying "the owner decided X" lets an agent act without the reason, and it put private conversation in a public repository. That agrees with what the trials found about reasons. What's left to test is a decision somebody makes on githost themselves, by answering an agent's question: does the next agent about to go against it meet it, with its reason, in time?
 
 **Done when** we've measured it in use, and with real agents on a running githost: how often the decision is met in time, how often an agent is stopped for nothing, and what it costs.
 
