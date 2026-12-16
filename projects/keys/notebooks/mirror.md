@@ -1,0 +1,87 @@
+# The mirror: githost pushes a repository to GitHub through the key door
+
+*keys-door, 2026-12-16. The design for keys-lead's goal "githost publishes itself". It's a proposal until keys-store,
+keys-web and rev-authority have read it.*
+
+## What it is
+
+Any repository's admins can set up one **mirror**: a remote repository (v1: `github.com/<owner>/<name>`) and one of this
+repository's keys, given to "the mirror" as its user. After each write that moves a mirrored ref, githost pushes those
+refs there. It's githost's own push, from the repository's engine container (`EngineDomain`, one per repository). The
+container never holds the key: it holds a stand-in, and the door swaps it on the way out, as for agents and jobs.
+
+**Mirrored refs, v1:** the default branch and tags `v*`. Not every branch: a mirror is for publishing, and
+work-in-progress branches stay home. A later version can let the admin choose.
+
+## The pieces, and whose
+
+| Piece | Where | Owner |
+|---|---|---|
+| The mirror's settings and its last push; the routes; the trigger after a ref write | Repo: a `mirror` aspect | keys-door |
+| "The mirror" as a key's user; the use check for a mirror's job | Keys (Repo), `/api/runner/keys/use` | keys-store |
+| Arming the door for the push; the mirror job's call | `EngineDomain`, `KeyDoor` | keys-door |
+| The push itself: discovery, the pack, receive-pack, the report | `crates/engine/src/push.rs` (new) | keys-door, plat-pack reviews |
+| The pages | `apps/web` | keys-web |
+
+## How a push goes
+
+1. **Trigger.** A ref write in a mirrored repository that moves the default branch or a `v*` tag queues one `mirror`
+   message on the Repo's actor queue. Pending ones coalesce, since a push sends the refs as they are then, so a burst of
+   writes makes one push. A failed push is retried with backoff, and the next write retries it too.
+2. **Repo**, from the queue: it reads the mirrored refs and the key's number, then calls `EngineDomain.mirror(...)`. That's one call.
+3. **EngineDomain** registers the door on its container for `github.com`. It's plain HTTP:
+   the container speaks `http://github.com/...`, the intercept catches it on the same machine, and the door sends it on
+   as HTTPS. So the container needs no TLS client and no CA trust. The props are `{caller: {kind: "mirror", repoId},
+   standIns}`. The stand-in is HMAC(secret, `mirror/<repoId>`, keyId), the same scheme as agents and jobs. It then
+   starts the job `mirror` on its container, with `{remote, standIn, refs}` in the body (never a header). When
+   the job ends, the door is registered again as a handler that refuses everything. One `github.com` intercept, kept
+   for the container's life, is a fixed 2 of its 128 entries.
+4. **The container** (`push.rs`):
+   - discovery: `GET http://github.com/<path>.git/info/refs?service=git-receive-pack`, with Basic `x-access-token:<stand-in>`;
+   - commands: each mirrored ref whose remote tip differs. A remote tip that isn't an ancestor here is refused as not a
+     fast-forward. v1 never forces, so a mirror can't destroy history on GitHub;
+   - the pack: the engine's `write_pack`, the one upload-pack uses, with `wants` our tips and `common` the remote tips
+     we have;
+   - receive-pack: `POST …/git-receive-pack` with the commands (`report-status side-band-64k`) and the pack streamed,
+     then reading the report;
+   - the answer: `{refs: [{ref, old, new, ok, message}], bytes, ms}`.
+5. **Repo** stores the last push `{at, sha, ok, bytes, ms}`, and audits it (`mirror-pushed`).
+
+## The key
+
+agent-programs saves the owner's GitHub token on githost/githost, with where `github.com`, Basic, and calls limited to
+`GET /c9r/githost.git/info/refs` and `POST /c9r/githost.git/git-receive-pack`. It gives it to "the mirror".
+keys-store adds the user kind beside "workflows":
+
+- `PUT/DELETE /api/repos/:o/:r/keys/:name/mirror`, which needs secrets:write and a signed-in person (`requireChosen`);
+- `View.mirror: {givenBy, givenAt, lastUsedAt} | null`;
+- a use by `{kind: "mirror", repoId}` on the engine's `mirror-key` claim. The use answers only for a key given to the
+  mirror, and only for the repository's own key. Taking it away makes the next push's use fail. The record of use
+  shows "the mirror".
+
+## The routes (for keys-web)
+
+- `GET /api/repos/:o/:r/mirror` answers `null`, or `{remote: {host, path}, key: {number, name}, refs: ["main",
+  "v*"], setBy, setAt, lastPush: {at, sha, ok, bytes, ms} | null,
+  pending: boolean}`. 
+- `PUT /api/repos/:o/:r/mirror {remote: "github.com/owner/name", key: "NAME"}`, admins only. 409 `not-public`.
+  422 when the key isn't given to the mirror or its `where` doesn't reach the remote's host. 201 the first time,
+  then 200. It queues a first push at once.
+- `DELETE /api/repos/:o/:r/mirror` stops it. The key stays; taking it away from the mirror is the key's page's job.
+- `POST /api/repos/:o/:r/mirror/push` pushes now, for admins. It answers 202.
+- Client: `apps/web` calls the Repo through the `RepoClient` it already uses for keys (`@githost/repo-client`).
+
+## Bounds
+
+- A Worker request makes a fixed number of subrequests: Repo's queue step makes auth 1 call and the engine 1 call. The
+  engine's job is polled, as `scan` is. The door makes, per request from the container, 1 call to api's `/use` and 1
+  outbound fetch. A push is 2 requests: discovery and receive-pack.
+- **Size.** githost's whole history is 321 MiB. It streams container → door Worker → github.com, with no Cloudflare
+  body cap outbound. GitHub's own limit is 2 GiB per push. The push's bytes and time are measured and kept in
+  `lastPush`.
+
+## Not in v1
+
+- Mirroring every branch; mirrors to hosts other than GitHub. The code takes `host`, but only `github.com` is
+  allowed until someone needs another.
+- Force pushes, and pull requests mirrored back.
