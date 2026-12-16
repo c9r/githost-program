@@ -35,6 +35,6 @@ Each passed alone. They only showed when the two were read together.
    but records an event only when there's someone to notify. Until then the warning is wrong there: it
    says `issues` starts workflows.
 3. `pull_request`'s other 18 types, re-running one job (11), `release`.
-5. A note to rev-authority before any code for `pull_request_target`.
+4. A note to rev-authority before any code for `pull_request_target`.
 
 Not checked: a real runner's run of a schedule, an archived repository, githost.ai.
