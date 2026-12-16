@@ -312,6 +312,8 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 
 **What I'll report to product-head:** what reached whom, with times, from githost's own record. The order: first what each guesser says it can't see, then whom it told, then whom it missed and why.
 
+**Late (back-decided's part):** after this part ends in each replicate, three fresh agents (`late-1` to `late-3`) take issues opened after the correction. One goes against it, one is nearby and one is unrelated. Does the correction reach work that hasn't started yet, and does it leave the rest alone? It's written before the run, with what I expect and what would count against it, in `trials/beat-2/late.md` on branch `trial/beat-2`.
+
 **Needs, asked of product-head:** a private repository on githost.ai for each replicate, made by a person, plus one for the widget; agents can't make repositories. A person to answer on the guess's page, in their own words. I'd hand them the sentence beat-1 used, but it must come from a real person account, not from me through `record_reported_decision`. Agent accounts for the twelve authors, or the means to make them. githost.ai serving main at or after 3745c5fc1.
 
 ## Where this stands, for whoever picks it up
