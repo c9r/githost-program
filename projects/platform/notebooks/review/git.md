@@ -20,7 +20,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   To check: whether reclaim's grace before deleting unpinned packs outlasts one long object download.
   It doesn't (plat-d1): COLLECT_GRACE_MS counts from when a pack became garbage, so a long-pinned
   one can go at the unpin. Recommended the server half too: a drop arms collection at now + grace;
-  backup.ts checks lengths and reads the manifest every 10 minutes.
+  backup.ts checks lengths and reads the manifest every 10 minutes. plat-d1's export-grace
+  (b9028b211) passes: `drop` resets the pinned packs' garbage time to now, so the selection holds
+  them COLLECT_GRACE_MS past the unpin whatever arms collect.
 - **plat-git cover-follow, the wire half (postFetch's wait branch, `coverFollowed`): passes, one
   question** (2026-12-16 23:15). The stream line comes first, so progress is band 2 inside the
   section; the pack line precedes the bytes; any follow error, `ownPrefix`'s included, reaches git
