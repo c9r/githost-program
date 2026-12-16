@@ -16,10 +16,14 @@
 | The audit log outlives a purge: copies to the owner's Tenant, `audit-not-sent`, `cause` | githost main, 7b71d0608 | reviewed, landed |
 | The record of use: who used a key and when, an hour a row by who, host and call, sent or refused; never the path; `lastUsedAt`; kept 90 days | githost main, cbfa39211 | reviewed, landed |
 | The API by name for programs (`/api/repos/{o}/{r}/keys/{name}`, `/agents/{login}`); a value sealed as gh seals one; a token its person made signed in may give keys (`madeSignedIn` on the claim) | githost main, 759ca163c | reviewed, landed |
+| A fine-grained token's writes to `/api/repos/{o}/{r}/keys` reach the Repo, which decides by secrets:write; `where.calls` stays required (null for any, said) | githost main, 1c6f26523 | reviewed, landed |
+| An agent asks for a key it lacks: `POST …/keys/asks`; a person answers (with their own `where`), or declines; 3 asks an agent, 20 a repository; `usual`/`usualHosts` from the name | githost main, f473d13f4 | reviewed, landed |
+| An answer whose value looks like another service's key than `where` reaches: 422 `looks-elsewhere`, `sure: true` | proposal/keys-store/16 | in review, suites running |
 
-**To pick up from here** (*2026-12-15, night*): /11, /12 (the API) and /13 (the record of use) landed; keys-door saves the first real key with OWNER_TOKEN once githost.ai runs main. plat-actors wires the pump to jobs
-(startJob, endJob, `everyKey`). Then: an agent asking for a key it lacks,
-transfers that remove keys unless sent along, one person's keys and uses, and agent_keys ordered by when each was given
+**To pick up from here** (*keys-store, 2026-12-15, late*): /11 to /15 landed; /16 (rev-authority's
+follow-up on asks) is in review. keys-web's page shows the record of use (a16374ba1) and builds the answer form next.
+Next of mine: e2e check that an agent's token is refused on the REST give (run.ts's `api()` throws on ≥300, so raw
+fetch), an auth test that a token an admin makes for someone else carries no `madeSignedIn`; then transfers that remove keys unless sent along, one person's keys and uses, and agent_keys ordered by when each was given
 (rev-authority's note; a migration on the home). lead has dropped holds and switches: land when green.
 
 Nothing asks for a real key yet. What has to be true first is in [STATUS.md](../STATUS.md).
@@ -181,6 +185,29 @@ place's call name, or the method alone; a refusal for the call is kept as "<NAME
 agent is told the whole of it. Host is kept.
 
 Not done: the key's page showing it (keys-web has the shapes).
+
+## An agent asks for a key it lacks (/14, /16)
+
+`keys_asks` in the keys object: one per (agent, name), asking again replaces it. Any agent with a role may ask
+(`contents:read`, inside the repository); it gives the agent nothing. 409 `has-it` if it was already given the key.
+Read, answered and declined by secrets:write; answering with a value also needs a person who chose (requireChosen).
+
+**Where is the person's** (rev-authority, /14): the ask's place is only the agent's suggestion, and a familiar name
+can come with an address that isn't the service's, so an answer with a value needs its own `where`; there's no
+fallback. An answer to an ask whose name is already saved gives the saved key as it is (a value is 409 `name-taken`).
+**Caps**: 3 an agent, so one agent can't fill the repository's 20. **The hint**: `usual`/`usualHosts` from
+KNOWN_KEYS by exact name, hosts compared whole, for the page to start from the service's hosts and show the agent's
+others plainly. **The value's look** (/16): a name hint misses `DEPLOY_TOKEN` answered with an npm key, so the value's
+longest known prefix (`knownKeyByValue`) is checked too: none of `where`'s hosts the service's is 422
+`looks-elsewhere`, until `sure: true`. Only on answers; a plain save's `where` was the person's from the start.
+A transfer ends the asks.
+
+## A fine-grained token at api (/15)
+
+api's gate turned away every fine-grained write it didn't know, so a narrow token with secrets:write couldn't save a
+key (keys-door found it). The keys routes now pass to the Repo, which reads the token's permission and repositories
+itself, as it does for `/api/v3/repos`. `calls` stays required: any call is the widest, so it's said (`null`), never
+fallen into.
 
 ## Names a key may not have
 
