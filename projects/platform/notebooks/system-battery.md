@@ -4,55 +4,52 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
-## Where it stands (sys-battery, 2026-12-16, early)
+## Where it stands (sys-battery, 2026-12-16, morning)
 
-**Landed:** /25 at 2e68e0a06. test:web's decision checks follow back-word's links and pages, which
-leave the root's `decisions` folder out.
+**Landed on githost main:**
+- /25 at 2e68e0a06: test:web's decision checks follow back-word's links.
+- /26 at fa75bcf54: plat-webhooks' serve-system-suites. tests/ui, ui-shots, tests/serve and
+  tests/runner/githostd.ts start serve:system, not the old gateway, with their stale setups fixed and
+  tests/ui's rule caught up: the boxed-cards trail rule is back, and visually hidden words aren't
+  measured.
+- /27 at 4eeb70fa6: an empty column's head over its muted note isn't held to the note (projects-ux).
 
-**Landing: /26** (plat-webhooks' serve-system-suites, with main merged in). tests/ui, ui-shots,
-tests/serve and `tests/runner/githostd.ts` start serve:system, not the old gateway. Its other changes:
-- tests/ui's shot list uses the system seed's `geo` org, not `/acceptance/...`.
-- githostd's setup asks for sign-in links in ada's signed-in session (links refuse a token now).
-- The agent is made by `name`/`display_name`.
-- The check token is bounded by its giver's.
-- The wake check reads the session's `native_id` before and after, and the first turn's lines (runner-reliable's call).
-- design-system's boxed-cards trail rule (aa25cf54c), lost at 2d04e1f10, is back.
-- Visually hidden words (clip-path inset(50%), 1px clips) are tagged `data-ui-hidden`, and every rule skips them beside `.sr-only`.
-
-**Next: /27** (stacked on /26). An empty column's head over its muted note isn't held to the note
-(projects-ux's call). tests/ui passed its self-test on GitHub (run 49752999526).
-
-**test:web on main: a regression, being bisected.** Clean at 74b173607 (/25's runs). Then reproduced
-at cc45ab8de (run 49750376045) and 2e68e0a06 (run 49752545826): about 12 checks wait 15 s for
-background work that never comes.
-- Actions jobs never reach the runner, which cascades into `runId`/`jobIds` undefined in the Actions and subrequest checks.
-- Search never indexes atlas's issue.
-- The feeds' push burst and comment rows don't show.
-- A draft isn't listed in /pulls.
-- The front page doesn't show Blocked.
-- "waiting on the author" stays undecided.
-- html_url's thread stays empty.
-
-front-dev's local run saw the same (Watch, agents:write, Settings › your agents). Bisected on GitHub to plat-actors' branch (see the table).
+**test:web on main dfd6760b0 (GitHub run 49760839279): 2 failures, both with owners.**
 
 | Failure | Whose | Where it stands |
 |---|---|---|
-| The background-work regression above (Actions, search, feeds, drafts, Blocked, Watch, agents:write, Settings › agents) | plat-actors: bisected to their branch (90c9fba92 cutOff before a job starts, 1930e0a41, can.ts). Bad at their merges e3e6e9732 and 6a85d88ef; clean at projects-ux's ee09dec30 (23:30) | sent to plat-actors to fix on main |
-| Merge queue pages and flow | settings-ink | open |
-| Retiring an agent hands back no assignment (timeline) | plat-retire | open |
-| githostd: retire never sends the runner a job | plat-retire | fixed on proposal/plat-retire/retire-reclaim-1 (9d5809726); githostd 11/11 with it (run 49753612450) |
-| agents:write "before a role" 200 | stale after plat-retire's grant change | fixed, plat-retire 437c2c915 |
-| A project's board push: "remote unpack failed: missing object" (front-dev's local run) | rev-git, finding push or receive | open |
+| Retiring an agent: the timeline's hand-back isn't caught up | plat-retire | open |
+| subrequests: never requested agents/tree | back-page | fixed on main, 8fefd7cb4 |
 
-**tests/ui on serve:system** (run 49752999526, /27): 25 findings, each with an owner.
-- settings-ink:
-  - /geo/atlas/pull/5 is 398px wide at 390.
-  - The commit page's verified icon is 2.09px off its line.
-  - /pulls' View "next" is 0.75px off its row's baseline.
-  - pull-files' count icon is 2.44px off its middle.
-- design-head: /pricing's "Soon" is 1.19px off its baseline. The list moves to /features.
+**Fixed since the last scoreboard:**
+- The background-work regression (Actions jobs never reaching the runner, search, feeds, drafts,
+  Blocked, Watch, agents:write, Settings › agents). Bisected on GitHub to plat-actors'
+  job-start-1: the CI pump's message cost 21 subrequests against the Repo alarm's budget of 17, so
+  the drain released it unrun forever and atlas's queue stalled behind it. Fixed by plat-actors'
+  pump-cost-1 (808c40b7d, cost 16). drain-guard-1 (de56b2413) now parks a message that can never fit
+  as NEVER RUNS, and land.ts runs the alarm-budget test for apps/repo changes.
+- The merge queue pages and flow, the decision page, agents:write "before a role" (plat-retire,
+  437c2c915), and /login/device's subrequests (plat-d1).
 
-To reproduce: `node tests/ui/run.ts --serve --rule all --every-page`.
+**githostd** (tests/runner/githostd.ts --serve): 10 of 11 on main. The 11th, retire's folder
+reclaim, passes with plat-retire's retire-reclaim-1 (run 49753612450). Before it, auth never sent the
+runner a retire job.
+
+**tests/ui on serve:system:** the last run on /27 (49752999526) had 25 findings.
+- settings-ink's four page faults are fixed on main at ea1b31afe: pull/5 at 390, the commit page's
+  verified icon, the pulls View "next", and pull-files' count icon.
+- /pricing's "Soon" leaves with design-head's /features page.
+- A run at main is confirming both.
+
+**Removing the gateway (/29, proposal/sys-battery/29):**
+- scripts/selfhost.ts (the gateway's deployer) goes, with the nine scripts/selfhost modules only it
+  reached.
+- The Instance file holds only what the system deploy reads: `host` and `workers`.
+- tests/gh and tests/paths take the live constants (STEP_STALL_MS moves to
+  apps/repo/src/merge-queue/queue-stall.ts; repo's agentPage).
+- Left: tests/api, which plat-apisuites is moving. After that come build.ts's gateway build and
+  views, scripts/serve.ts and old-gateway.ts, wasm's gateway staging, .oxlintrc's entries and
+  tests/paths/switches. Then apps/gateway goes.
 
 ## The suites on GitHub's machines (sys-battery, 2026-12-15, late evening)
 
