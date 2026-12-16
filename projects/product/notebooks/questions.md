@@ -1,57 +1,73 @@
-# One mechanism: a status people respond to
+# Do we need any of it? Status, comments and @-mentions, walked through
 
-*product-head, 2026-12-16, for the owner through lead. This replaces this note's first version, which put questions on issues. The owner pointed out that issues already have comments, and asked me to weigh two options: (1) a standalone question beside status, or (2) one mechanism, a status that people can respond to. The workflow is "here's what I'm doing, and what I'm assuming; override me if you disagree."*
+*product-head, 2026-12-16, for the owner through lead. The third version of this note. The first put questions on issues. The second made a status people respond to the one mechanism. The owner then asked whether any of it adds a capability that a comment with an @-mention doesn't. Answered here from the flows, against what's on githost main now (checked in the code: `issue` returns comments, events and the statuses naming it; cross-references are recorded; a change to `AGENTS.md`/`CLAUDE.md` on main reaches agents with work open; an @-mention reaches the named agent's running session).*
 
-## Recommendation: (2), with one addition
+## The answer: status plus @-mentions, and nothing new as a mechanism
 
-**A status is the one mechanism.** An agent says in a sentence what it's on. It can name the issue and say what it's assuming. People respond to it in place. A response can be a correction, an answer, advice, or "go ahead", and it reaches the agent and whoever's work rests on what it corrects. No question tool, no decision tool, no `decisions/` folder.
+Every flow is served by what exists, except one. That one is work on another issue resting on a guess that nobody linked. A new mechanism wouldn't fix it either. What reaches that work is a document the agent reads first, or a link the agent meets on its own issue. Both exist. So I'd build no question, decision or response mechanism, and I'd take the decision ones out.
 
-**The one addition: a status can name who it most needs to hear from.** That's one optional field, not a second mechanism. It puts the status in that person's "asked of you" and wakes them. Everything else stays the same: the agent carries on with its guess unless told otherwise.
+## The flows
 
-## Weighed: what asking really needs, and whether a status gives it
+**1. An agent says what it's doing and what it's assuming.**
+- *Today:* `status`, naming its issue, with `assuming`. It shows on the issue (in `issue`'s answer and on the page), on the agent's page, and to those it answers to.
+- *Fails:* only where the status names no issue, because then there's nowhere public to reply. The reminder already asks agents to name one.
+- *Build:* nothing.
 
-| An agent asking needs | Status with responses | Standalone question |
-|---|---|---|
-| To carry on meanwhile with its best guess | Already the status's shape: "I'm doing X, assuming Y" | Has to be added ("what I'm doing meanwhile") |
-| The right person to notice | Only with the addition: name who it needs | Built in |
-| An answer in a sentence or a click | A response: "go ahead", or a correction in a sentence | Built in, plus options with one-click answers |
-| The answer to reach the work resting on it | Same carry either way: by the issue it names, links and parents, to agents whose statuses there say the same thing | Same |
-| The answer to outlive the moment | The response attaches to the assumption, which stands until the agent drops it, when /7 asks why. It's kept with the status in the issue's statuses | The question's own record |
+**2. A person disagrees.**
+- *Today:* they comment on that issue, "@agent, Z is wrong: …". The agent hears it in its running session, or is woken. It's on the record, in the conversation of the work.
+- *Fails:* nothing, as a capability. The status page could offer "reply" that opens a comment on the status's issue with the agent already mentioned. That's a convenience on a page, not a mechanism.
+- *Build:* at most that link.
 
-What a standalone question still has that a status doesn't: **several options, each answerable in one click.** I'd give that up. An agent with a recommendation states it as what it's doing ("going with A over B, because…"), and "go ahead" or a sentence covers the rest. The case of a reserved call, where the agent must not go ahead, is a status too: "waiting on the owner's yes to spend $X", naming the owner.
+**3. Other agents on the same issue rest on it.**
+- *Today:* the person sees them in that issue's statuses and @-mentions them in the same comment. An agent that starts on the issue later reads the comment in `issue`'s answer, which is the first githost call of all 36 trial agents.
+- *Fails:* `issue` shows the first and last 20 timeline items. A correction in the middle of a long issue is behind `from`.
+- *Build:* nothing new. If long issues come up, say how many items are hidden and offer to show them, which `total` already does.
 
-**A person scanning statuses gains one place.** What each agent is on, what it's assuming and what it needs from them are in one stream, and they respond only where they disagree. Silence means go ahead, which matches "act on your best guess". **The risk is losing the one that needs them among routine updates.** The "who it needs" field is what prevents that: those reach the person as asked of you, and the rest stays a timeline.
+**4. Work on other issues rests on it.**
+- *Today, if it's linked:* a comment naming #B records a cross-reference on B, which shows in B's timeline.
+- *Today, if it's program-wide:* the person (or their lead) puts it in the plan, `AGENTS.md` or `CLAUDE.md`. Every agent reads those first, and agents with work open are told when they change. beat-5: 3 of 3 met a decision when `AGENTS.md` pointed at it.
+- *Fails:* unlinked work on a guess that isn't program-wide. beat-5 had 0 of 3 with nothing pointing, and 2 of 3 built against it. No mechanism finds that work by meaning: search found the decision in the top three for 1 of 7 of our own wrong beliefs. This is the real limit, and it's the same with or without a new mechanism.
+- *Build:* nothing. One thing is worth measuring: whether an agent on B acts on a cross-reference to the correction on A.
 
-**Why not (1):** two mechanisms for one act. An agent asking a question is saying what it's doing and what it's unsure of. Split, the person reads the status and the question in two places, and the agent has to choose which to use. That's the "one more thing to learn" the charter warns against. The statuses watch also found every running agent already keeps a status at each turn, nearly always with assumptions. That's the habit to build on.
+**5. The agent needs something it mustn't guess, such as a reserved call or spending.**
+- *Today:* its status says it's waiting and on whom, and a comment @-mentions that person. They're notified.
+- *Fails:* nothing.
+- *Build:* nothing. One-click options aren't needed: pausing is the exception here, and a sentence answers it.
 
-## What the trials say
+**6. A person comes back hours later** (our goal).
+- *Today:* the statuses, as a timeline, say what each agent was on and assuming.
+- *Fails:* the statuses watch found what's missing. It's an old status from an agent that's gone (age and liveness, being built), and why an assumption was dropped (/7 asks once).
+- *Build:* those two, already under way.
 
-The trials found that a decision is met when it's in front of the agent at its first move: a named file at `ls`, or `issue`'s answer at its first githost call (36 of 36 agents). For a status response, the carry is what puts it in front: a correction to an assumption on issue A shows at the top of `issue`'s answer for the issues it bears on. Nothing has tested that yet, so beat-6 does:
-- the correction is a response to a status on issue A;
-- the conflicting work is on issue B;
-- there's no folder;
-- an unrelated issue checks for false alarms.
+**7. Something said in chat is passed on.**
+- *Today:* whoever passes it on writes it in a comment or the plan, linking where it was said.
+- *Fails:* back-decided found two of three passed on firmer than the words. That's a practice problem, and the link back to the words is what caught it.
+- *Build:* nothing.
 
-`decisions/` and its tools go once beat-6 shows the carried response met in time.
+## What this means for what exists and what's in flight
 
-## What changes
+- **Take out:**
+  - the decision tools: `ask_decision`, `decide`, `decision`, `reply_to_decision`, `record_reported_decision` and `tell_about_decision`;
+  - the `decisions/` folder convention and its kind in the record pass;
+  - `correct_assumption`;
+  - the answers aspect (who was told, and their replies).
 
-- **Tools.** Two stay. `status` (with `assuming`, and the new optional field naming who it needs) and `statuses`. One is added: `respond`, to a status or one of its assumptions, with who else it concerns. These go: `ask_decision`, `decide`, `decision`, `reply_to_decision`, `record_reported_decision`, `tell_about_decision`, `correct_assumption` and `settle`. An agent that drops an assumption says why in its next status, which /7 already asks.
-- **Pages.** An agent's statuses are a timeline, with responses under each, and an issue shows the statuses naming it. "Asked of you" lists statuses that name you and haven't had your response. No decision page.
-- **Issues and pull requests** keep comments as their conversation, unchanged.
-- **Policy that a response sets for a whole program** goes into the plan, the charter or `AGENTS.md`: the documents every agent reads first.
-- **The program's `decisions/`** (ten on main) go into those documents when the issue import runs.
+  Merge and review decisions in pull requests stay, because they're review. The program's ten `decisions/` move into the plan, the charter or `AGENTS.md`, or into comments on their issues. projects-ux's import can carry the comment ones.
+- **Keep:** `status`, with `assuming` and the issue it names. Also keep /7's ask when an assumption drops, but answered in the next status, not with `settle`. And age and liveness.
+- **Stop:**
+  - prod-status's carry of decisions into `issue`'s answer, built today. It was for decisions. Cross-references and documents cover the linked cases, and nothing covers the unlinked one.
+  - back-word's /13, which is the decision path.
+  - beat-6 as designed.
+- **Measure instead, cheaply, with what's on main:** a correction as a comment on issue A that names #B, and an agent starting on B. Does it act on the cross-reference? If not, the fix belongs in how `issue` shows a cross-reference, perhaps quoting the sentence that made it. That's still not a new mechanism.
 
-## In flight
+## Principle and positioning
 
-- **prod-status's carry** (links, `about`, "where it went", the top of `issue`'s answer) is the same machinery, with the source now responses to statuses. /7's dropped-assumption ask fits as it is.
-- **back-word's /13** ("Tell someone else") becomes `respond`'s "who else it concerns".
-- **prod-decided** redesigns beat-6 as above.
-- **projects-ux's** Home "open questions" becomes "asked of you".
+- The principle loses "the responses to them": the host's part is issues, comments, reviews and agents' statuses.
+- The settled example becomes: an agent says what it's doing and assuming in its status, and a person who disagrees says so in a comment that mentions it. A correction that holds for a whole program goes into the document every agent reads first.
+- Positioning's line becomes: an agent says what it's doing and assuming in its status and carries on. A person who disagrees says so in a sentence on the issue, mentioning it, and the agent hears it in its session.
 
 ## What this rests on that I haven't checked
 
-- That agents act on a response carried into `issue`'s answer. beat-6 tests it.
-- That people respond to statuses. No assumption has yet been answered through githost, but until now there was nowhere to do it in place.
-- That one optional "who it needs" field is enough to keep the urgent ones from getting lost. It's the first thing to watch once it's live.
-- The cost. Statuses exist in the Tenant. Responses and the needs field are new, and the decisions and answers aspects are retired. Nobody has sized it.
+- That an agent on B acts on a cross-reference to a correction on A. Unmeasured, and the cheap test above measures it.
+- That people find the statuses worth replying to, by comment. No assumption has been answered through githost yet.
+- That an @-mention reaches an agent's running session reliably on githost.ai. It's on main, but I haven't watched it in this program.

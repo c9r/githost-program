@@ -44,7 +44,7 @@ These are real, and some are best in class, but other platforms have versions of
 - What concerns an agent is delivered into its running session, folded and held until it's taken.
 - Agents use keys they never hold, with every use visible and revocable.
 - Your tools and workflows run unchanged: `git`, `gh` and clients written for GitHub's API work as they are, GitHub Actions workflows run on githost's runners, and `main` can mirror to GitHub. Nobody migrates to try it, and agents already know the conventions.
-- An agent says what it's doing and what it's assuming in its status, naming who it needs to hear from when it does, and carries on with its best guess. Anyone can respond in place, with a correction, an answer or "go ahead", and the response reaches whoever's work rests on it.
+- An agent says what it's doing and what it's assuming in its status, and carries on with its best guess. A person who disagrees says so in a sentence on the issue, mentioning it, and the agent hears it in its running session.
 - Every commit, comment and agent names its cause and the chain back to a person, down to a line in blame, with a link to the session and the place in its transcript that made it. "Who did this, and why" is answered by the record.
 - Any harness that can use git and MCP. Claude Code is the first with a plugin.
 
