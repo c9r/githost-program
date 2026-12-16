@@ -104,3 +104,23 @@ Built as GitHub has them; landing as "issues: GitHub's issue types".
   Tenant read, or the held copy served by the Repo); an org settings page for types; GraphQL
   `Organization.issueTypes`; `type:` in search; the `issues.typed`/`untyped` webhooks.
 - **Rebase note.** Main took issues migration 15 (subscriptions) while I worked; mine became 16.
+
+## Landed after issue types (githost/idb-fields, 2026-12-16)
+
+- **Issue types** landed as b97f9a4e6 (main took issues migration 15 meanwhile; mine is 16).
+- **Webhooks**, 3fe44f37c: `sub_issues` fires on both ends, as GitHub does: sub_issue_* from the
+  parent's event and parent_issue_* from the sub-issue's. Each carries parent_issue and sub_issue
+  whole, plus their repository. `issues.typed` and `.untyped` carry `type` and show the issue as the
+  event left it: the type the event names, looked up in the held copy, not whatever type the issue
+  has by delivery time.
+- **Search**, aac2d9667:
+  - Review entries carry `parent` and `typeId` (reviews migration 10, filled by
+    replication-translate from the issue row). `parent-issue:` and `type:` narrow on them.
+  - `type:` matches the Tenant's own issue_types by name, so a rename needs no reindex.
+  - `type:issue` and `type:pr` keep gh's meaning; any other value is an issue type, issues only.
+  - `parent-issue:owner/name#n` sets `repo:`, because a sub-issue lives in its parent's
+    repository. A second, different `repo:` matches nothing, in both REST and web.
+  - Assumes the entry's Tenant is the owner org's (the payer). I haven't checked repositories
+    whose payer isn't their owner.
+- **Open in piece 1:** web sidebar pickers for type and parent; an org settings page for types;
+  `has:`/`no:parent-issue` and `no:type`.
