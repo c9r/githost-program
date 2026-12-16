@@ -7,9 +7,11 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 
 **Now:**
 - hooks-build/2 (an agent with a spent budget isn't started) is approved and in platform-lead's next branch, `wip/platform-lead/next-3`. Not on main yet.
-- hooks-build/3 (issue events, notify and comment; 9363541f5) is approved by hooks-lead and rev-authority. The engine's and repository's whole suites are queued again after the restart.
-- hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 70dd40b01) is approved by hooks-lead and rev-authority. It waits on the whole suite and a system test.
-- Next: every event a webhook gets, then issues that are files.
+- hooks-build/3 (issue events, notify and comment; 004f67dcd) is approved. Its suites passed before main was merged in and are queued again. It conflicts with main in one line of apps/repo/src/routes.ts (keep 15). When it's green it goes straight to platform-lead.
+- hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 0640729a1) is approved. It takes main once, after /3 lands.
+- hooks-build/7 (a hook hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; 69bf42dfe) is approved by hooks-lead from reading it. It still needs rev-authority's read of the authority parts, suites, tests/system/hooks.test.ts, and two fixes: the merge queue registers a new register.ts after recording its push, so the file's own `push` hooks miss it; and a writer pushing to their own fork counts as a stranger.
+- This repository's own .githost/register.ts now asks for `pre-receive` and falls back to `push`, so /7 can land without timing it. As soon as githost.ai has /7, drop the fallback and push: a registration stored before then is still filed under `push`, which no longer refuses, and the edit is what registers it again. I checked both sides by calling the file directly, not on a running githost.
+- Next from hooks-build: the design for githost's API as whoever landed the mod, starting an agent included. Then issues that are files.
 - hooks-watch is running again. "Tell me once when this finishes" is written and pushed (proposal/hooks-watch/1) and mostly untested: next is installing, type check, tests, then review. notebooks/watch.md has where it stands.
 - Starting agents: the budget stop is on main (d4b677a66). What else it waits for is in workflows.md, "Needs from others".
 - Calls to other services are designed and reviewed, and not built (notebooks/calls-out.md).
