@@ -768,3 +768,11 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
   - The 11 pre-rewrite idx-less packs are gone.
 - 14 small idx-less packs, 0.4 MiB, written 23:00–23:38, fit the 500'd receives. The orphan sweep (ORPHAN_AGE_MS 24 h) should take them by about 23:40 on 12-17. **Check after then.**
 - A follow-up for plat-d1: a short export hold, extended by each page read.
+
+## 23:58: r24's idx-less packs (plat-mainfix)
+
+- sh-cfdeploy's reading at 23:55: 20 r24 packs without an `.idx`, none of them 32 bytes, so not empty packs.
+- The 7 from before 23:38 are the failed receives. Each is named in `receives` until its window runs out (pushWindowMs: about 53 min with no declared size), then goes to garbage through receive-expire and is deleted 15 min later. All should be gone by about 00:55. **Check after 01:00.**
+- The 13 since 23:38 are server-side commits (commit_files, the contents API). commits-ops builds the pack in commit.wasm and stores it with `engine.putPack`, a plain R2 put, so it never has an `.idx`. They're listed in `packs` and merged at the next repack. Reads fall back to indexing the pack (main.rs fetch_stored returns None on 404).
+- A possible improvement after the hold: have commit.wasm write the `.idx` too, since it already has each object's offset and CRC.
+- r23's 16 covers at 23:48 are the loop, not failed collection: covers on R2 ≈ builds per 15-min grace + 2.
