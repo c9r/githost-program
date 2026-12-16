@@ -878,3 +878,4 @@ Read at 7251df12c, urgent; nothing run. Passes. The 308 from mcp.<host> made cli
 MCP on githost.ai failed. Now mcp.<host> is served. The Host check widens to that one name only, with Origin unchanged.
 There the metadata and the 401 name the URL the client used, and auth accepts that spelling of the resource while
 granting and verifying the one canonical resource.
+**Landed on githost main at 352abbc8b917f3d7e92361c1ede53462b0f0e296**; mcp, auth and check:workers passed on GitHub.
