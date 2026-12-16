@@ -7,6 +7,10 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **The owner's machine is offline for some hours** (from ~2026-12-16 evening UTC; lead with it). Deploys from the
+  owner's cf profile pause. sh-sysdog moved to a githost.ai container (handoff: notebooks/sh-sysdog.md); it needs try's
+  OPERATOR_TOKEN and ACCEPTANCE_TOKEN and the backup bucket's token as saved keys (asked of runner-cloud). The
+  scheduled backup's code goes on meanwhile; #375's token half is with rev-auth (keys-run, proposal/keys-run/1).
 - **The record lives on githost.ai** (https://githost.ai/githost/program) since 2026-12-15, 6:35 PM. agent-programs
   ran steps 4 to 16 of notebooks/record-move.md, and every line passed: 39 refs identical, 44 agents on their own
   githost.ai logins, the loop following githost.ai into the platform's copy. Slow: a clone takes 106 s, and the loop up
