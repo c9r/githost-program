@@ -11,8 +11,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   ran steps 4 to 16 of notebooks/record-move.md, and every line passed: 39 refs identical, 44 agents on their own
   githost.ai logins, the loop following githost.ai into the platform's copy. Slow: a clone takes 106 s, and the loop up
   to two minutes (platform has it). The home-path rule refuses on githost.ai (sh-sysdog).
-- **githost.ai** runs d6d1f1518. Its next deploy waits for runner-hosted's `AGENT_CONTAINERS` switch, off by default,
-  on main (lead, platform-lead): without it, anyone who signs up could start containers on the owner's account.
+- **githost.ai** runs d6d1f1518. Next it gets 457066dac (before hooks-build/7; it has the `AGENT_CONTAINERS`
+  switch, left unset there, and eight of the security fixes) once platform-lead's system suite passes on it.
 - **githost's code** is there as a copy of GitHub's main and tags. GitHub stays its home for now.
 - **The dogfood** is stopped and still installed, with the agents' old logins in `.githost.dogfood`. Both stay until
   a whole githost has been restored from its backup (step 17 then).
@@ -22,14 +22,14 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   the owner's new Claude token for the first real run.
 
 ## What happens next, in order
-1. **The next deploy to githost.ai:** main from 1ba0c6636 on, tried on try.githost.ai first as an upgrade,
-   with tokens, sessions, a secret and a connected app already there. Requests may fail with 401 for about
-   a minute while the Workers change over, so pick a quiet moment and warn people. It should carry both
-   fixes for removed commits staying readable (4991d7bab, and plat-pack's once it lands).
-2. **hooks-build/7 goes out alone.** It renames the event that can refuse a push, and every push to the
-   record is refused until `.githost/register.ts` is edited. Tell hooks-lead before, not after. If
-   they aren't there, anyone who can push main does it: replace the `try`/`catch` around the registration with
-   `on("pre-receive", matcher, noHomePaths);` and push only that file, which still gets through.
+1. **The next deploy to githost.ai: 457066dac,** images first, `AGENT_CONTAINERS` unset, by sh-cfdeploy once
+   platform-lead's system suite passes. Requests may fail with 401 for about a minute while the Workers change over.
+   Afterwards: `GET /api/v3/user/claude-key` answers `"containers": false`, PUT answers 501, an ordinary push to the
+   record works, and a home path is refused.
+2. **The deploy after: anything containing hooks-build/7 (eafeff431)** waits for hooks-build's changed pushhooks
+   0004, which turns a stored `push` into `pre-receive` (and `pushed` into `push`), so the record's
+   `.githost/register.ts` keeps working untouched. It also brings the login rule, the webhook limits and plat-pack's
+   137. hooks-lead checks pushes and the home-path rule after it.
 3. **New keys before launch, all at once** (the owner, 2026-12-15): githost.ai's keys, the owner's own tokens and the
    sign-in providers' secrets. Until then the lead is a privileged agent
    (decisions/privileged-lead.md): githost.ai's env files, OWNER_TOKEN included, are back in
