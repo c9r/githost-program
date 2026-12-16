@@ -63,8 +63,8 @@ Each passed alone. They only showed when the two were read together.
    repository has `.githost/`, so that's the case our own users meet. The record pass knows what changed,
    but records an event only when there's someone to notify. Until then the warning is wrong there: it
    says `issues` starts workflows.
-3. `pull_request`'s other 18 types, re-running one job (11), `release`.
-4. A note to rev-authority before any code for `pull_request_target`.
+3. `pull_request`'s other 18 types, re-running one job (11), `release`. Done: 756062812; bd704e0e2 and 7eac899f7; d468eacd4.
+4. A note to rev-authority before any code for `pull_request_target`. Done, built and passed (below).
 
 Not checked: a real runner's run of a schedule, an archived repository, githost.ai.
 

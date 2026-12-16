@@ -140,7 +140,7 @@ end-to-end test still run on it, so a pass there may say nothing about what's de
    CI on a fork's pull request, which works today only by luck (137). Then a deleted or force-pushed branch's.
 7. **Events that start workflows** (plat-webhooks): `schedule` and `issues` on main as 732a12376; the warning
    for a workflow nothing starts as 98d08277b; hook limits (#168) as e9782cda9. Issues kept as files
-   start workflows and webhooks (hooks-build's record-events; warning and docs 94f2bfee8). All of `pull_request`'s types as 756062812. Next: re-running one job, `release`.
+   start workflows and webhooks (hooks-build's record-events; warning and docs 94f2bfee8). All of `pull_request`'s types as 756062812. Re-running one job as bd704e0e2 and 7eac899f7; `release` as d468eacd4. `pull_request_target` passed rev-authority and is landing.
    [notebook](notebooks/workflow-events.md)
 
 **Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
