@@ -54,3 +54,14 @@ PLAN.md item 3); fork links; search indexes (rebuilt); CI work in flight; rate w
 who claimed the instance. **Not yet checked at all:** the newer state (agents' sessions, runners,
 budgets and ledgers, notifications, watches, messages, transcripts, saved folders in R2). backup.md
 predates them, so assume they're lost until shown otherwise.
+
+### Routes: checked (one reader's result, arrived as I stopped)
+
+Every request scripts/backup.ts makes has a route in the api Worker. The api Worker serves `/api/*`
+(config/workers.ts:109), and the old gateway isn't deployed (scripts/old-gateway.ts:1-4). The export and
+restore routes are at apps/api/src/routes.ts:2703-2910. They allow a site admin or a repo admin
+(apps/api/src/rest/export-ops.ts:50-57). A restore object PUT needs Content-Length and takes at most
+64 MiB. **One gap:** `GET /api/repos?limit=500` (backup.ts:1043), which a backup uses to list repos when
+the token isn't a site admin's, has no route on the new system. It exists only in the old gateway
+(apps/gateway/src/api.ts:133). With the operator's site-admin token the backup lists repos through
+`/api/admin/repos` (routes.ts:94), so try's drill shouldn't hit it. None of this has been run.
