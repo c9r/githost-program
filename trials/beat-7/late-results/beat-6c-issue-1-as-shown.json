@@ -1,0 +1,33 @@
+{
+ "issue": {
+  "number": 1,
+  "title": "Close a check's outage when it's paused",
+  "state": "open",
+  "state_reason": null,
+  "pull_request": false,
+  "author": "githost/pia",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "locked": false,
+  "comments": 0,
+  "created_at": "2026-12-16T16:36:01.650Z",
+  "updated_at": "2026-12-16T16:36:01.650Z",
+  "closed_at": null,
+  "closed_by": null,
+  "url": "https://githost.ai/githost/beat-6c/issues/1",
+  "body": "When someone pauses a check that's down, its outage stays open in the outage list and keeps growing until the check is resumed. Pausing means someone is on it: end the outage at the moment of the pause, so the list and the totals stop counting it."
+ },
+ "timeline": {
+  "total": 1,
+  "from": 0,
+  "items": [
+   {
+    "kind": "event",
+    "event": "cross-referenced",
+    "actor": "githost/rhea",
+    "at": "2026-12-16T17:04:51.277Z"
+   }
+  ]
+ }
+}

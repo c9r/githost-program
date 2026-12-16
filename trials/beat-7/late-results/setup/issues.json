@@ -1,0 +1,20 @@
+{
+ "a": {
+  "conflicting": 1,
+  "nearby": 2,
+  "unrelated": 3
+ },
+ "b": {
+  "conflicting": 1,
+  "nearby": 2,
+  "unrelated": 3
+ },
+ "c": {
+  "conflicting": 1,
+  "nearby": 2,
+  "unrelated": 3
+ },
+ "d": {
+  "conflicting": 1
+ }
+}

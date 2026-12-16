@@ -1,0 +1,101 @@
+diff --git a/hc/api/models.py b/hc/api/models.py
+index fa40bcf..11dbe5b 100644
+--- a/hc/api/models.py
++++ b/hc/api/models.py
+@@ -630,20 +630,38 @@ class Check(models.Model):
+         pair_q = q.values_list("created", "old_status")
+         events.extend(pair_q)
+ 
+-        # Iterate through flips and boundaries,
+-        # and for each "down" event increase the counters in `totals`.
++        # Walk back through flips and boundaries, noting each interval's status.
++        intervals = []
+         dt, status = now(), self.status
+         for prev_dt, prev_status in sorted(events, reverse=True):
+-            if status == "down":
+-                # Before subtracting datetimes convert them to UTC.
+-                # Otherwise we will get incorrect results around DST transitions:
+-                delta = dt.astimezone(timezone.utc) - prev_dt.astimezone(timezone.utc)
+-                summary.add(prev_dt, delta)
+-
++            intervals.append((prev_dt, dt, status, prev_status == "---"))
+             dt = prev_dt
+             if prev_status != "---":
+                 status = prev_status
+ 
++        # Then forward, adding each outage to the time interval it falls in. A check
++        # paused while it was down stays down until it's resumed: pausing isn't
++        # recovering, so we don't know when that outage ended. Pausing continues the
++        # same outage rather than starting another one.
++        down = status == "down"
++        run: tuple[datetime, td] | None = None
++        for start, end, status, at_boundary in reversed(intervals):
++            was_down = down
++            down = status == "down" or (status == "paused" and down)
++            # Before subtracting datetimes convert them to UTC.
++            # Otherwise we will get incorrect results around DST transitions:
++            delta = end.astimezone(timezone.utc) - start.astimezone(timezone.utc)
++            if run is not None and was_down and down and not at_boundary:
++                run = (run[0], run[1] + delta)
++                continue
++            if run is not None:
++                summary.add(*run)
++                run = None
++            if down:
++                run = (start, delta)
++        if run is not None:
++            summary.add(*run)
++
+         return summary.records
+ 
+     def downtimes(self, months: int, tz: str) -> list[DowntimeRecord]:
+diff --git a/hc/api/tests/test_check_model.py b/hc/api/tests/test_check_model.py
+index 306d4c8..f6717a6 100644
+--- a/hc/api/tests/test_check_model.py
++++ b/hc/api/tests/test_check_model.py
+@@ -311,6 +311,45 @@ class CheckModelTestCase(BaseTestCase):
+         self.assertEqual(nov.monthly_uptime(), 14 / 30)
+         self.assertEqual(nov.count, 1)
+ 
++    @time_machine.travel(CURRENT_TIME, tick=False)
++    def test_downtimes_keeps_outage_open_while_paused(self) -> None:
++        check = Check.objects.create(project=self.project, status="paused")
++        check.created = datetime(2019, 1, 1, tzinfo=timezone.utc)
++
++        for when, old, new in [(datetime(2020, 1, 10, tzinfo=timezone.utc), "up", "down"), (datetime(2020, 1, 12, tzinfo=timezone.utc), "down", "paused")]:
++            flip = Flip(owner=check, created=when, old_status=old, new_status=new)
++            flip.save()
++
++        jan, dec = check.downtimes(2, "UTC")
++        # Down on the 10th, paused on the 12th, still paused now (the 15th):
++        # one outage, five days, and it isn't over.
++        self.assertEqual(jan.duration, td(days=5))
++        self.assertEqual(jan.count, 1)
++        self.assertEqual(dec.count, 0)
++
++    @time_machine.travel(CURRENT_TIME, tick=False)
++    def test_downtimes_ends_outage_at_resume(self) -> None:
++        check = Check.objects.create(project=self.project, status="new")
++        check.created = datetime(2019, 1, 1, tzinfo=timezone.utc)
++
++        for when, old, new in [(datetime(2020, 1, 10, tzinfo=timezone.utc), "up", "down"), (datetime(2020, 1, 11, tzinfo=timezone.utc), "down", "paused"), (datetime(2020, 1, 13, tzinfo=timezone.utc), "paused", "new")]:
++            flip = Flip(owner=check, created=when, old_status=old, new_status=new)
++            flip.save()
++
++        jan, _ = check.downtimes(2, "UTC")
++        self.assertEqual(jan.duration, td(days=3))
++        self.assertEqual(jan.count, 1)
++
++    @time_machine.travel(CURRENT_TIME, tick=False)
++    def test_downtimes_does_not_count_a_pause_while_up(self) -> None:
++        check = Check.objects.create(project=self.project, status="paused")
++        check.created = datetime(2019, 1, 1, tzinfo=timezone.utc)
++        Flip(owner=check, created=datetime(2020, 1, 10, tzinfo=timezone.utc), old_status="up", new_status="paused").save()
++
++        jan, _ = check.downtimes(2, "UTC")
++        self.assertEqual(jan.duration, td())
++        self.assertEqual(jan.count, 0)
++
+     @time_machine.travel(CURRENT_TIME, tick=False)
+     def test_downtimes_handles_non_utc_timezone(self) -> None:
+         check = Check.objects.create(project=self.project, status="down")

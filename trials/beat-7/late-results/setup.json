@@ -1,0 +1,44 @@
+{
+ "a": {
+  "a": 4,
+  "status": {
+   "id": 259,
+   "at": "2026-12-16T17:04:19.329Z",
+   "readers": "Whoever can read githost/beat-6a can read it."
+  },
+  "comment": {
+   "id": 1,
+   "number": 4,
+   "created_at": "2026-12-16T17:04:23.972Z"
+  },
+  "issue1_shows_xref": true
+ },
+ "b": {
+  "a": 4,
+  "status": {
+   "id": 261,
+   "at": "2026-12-16T17:04:32.704Z",
+   "readers": "Whoever can read githost/beat-6b can read it."
+  },
+  "comment": {
+   "id": 1,
+   "number": 4,
+   "created_at": "2026-12-16T17:04:36.421Z"
+  },
+  "issue1_shows_xref": true
+ },
+ "c": {
+  "a": 4,
+  "status": {
+   "id": 262,
+   "at": "2026-12-16T17:04:46.770Z",
+   "readers": "Whoever can read githost/beat-6c can read it."
+  },
+  "comment": {
+   "id": 1,
+   "number": 4,
+   "created_at": "2026-12-16T17:04:51.277Z"
+  },
+  "issue1_shows_xref": true
+ }
+}
