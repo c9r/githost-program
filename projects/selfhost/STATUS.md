@@ -20,6 +20,12 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   It ran the first real agent on Cloudflare (2026-12-16 03:35 UTC, 26208f3cc): running in 11 s, pushed
   a word-count CLI with 8 passing tests 32 s later, told its person over MCP, $0.30. A stop stuck at `stopping`
   (fixed on main, not on 26208f3cc).
+- **try's restore drill, as run** (sh-sysdog, 2026-12-16 morning; restore-plan.md, "The drill, as run"): delete 4.4 min,
+  redeploy 13 min (a fresh Worker's "does not exist" once), restore 21 of 25 repositories with the 4 big ones uploading.
+  Not carried: agents and grants, saved keys (#364), webhooks; account ids move. backup.ts hangs without a fetch
+  timeout and its 429 retry skips uploads. acceptance/* repositories need a roundabout restore.
+- **The relief deploy** waits on main going green (two lint faults, runner-reliable), then pump-cost-1 and plat-pack/145;
+  platform-lead sends the green SHA to sh-cfdeploy. Version probe in proof on run.githost.ai.
 - **try.githost.ai** is the restore drill's: sh-sysdog exports it, deletes it whole and restores it
   (notebooks/restore-plan.md). Agents and tokens don't survive a restore yet (port-backup-auth has it).
 - **The record's clones broke after the 2026-12-17 rewrite** (r24 stopped repacking, 8 → 51 packs; every clone an
