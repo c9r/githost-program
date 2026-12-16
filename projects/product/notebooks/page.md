@@ -162,6 +162,19 @@ Everything githost needs is on main now: stop-mark-1 (`POST /api/v3/users/<agent
 - **Calls:** +1 on the overview (`stopLeft`, 404 when not stopped), +1 when stopped (the agents it started): ceiling 16 → 18. Measured 16 before, 17 after Stop on the seed.
 - **Not yet:** Stop them too (waits for tree stop), Cancel beside each CI run (the run's page has it), keys.
 
+### Landed (back-page, 2026-12-16)
+
+The Stop page is on githost main at **0d0407d4a**, with design-head's two notes ("Stopped on githost." for an agent githost didn't start; "To stop it sooner, stop it on ines-mac."). Its suites failed only where main's did. Delete for good is on main at a2f1d0a73. Still to do on githost.ai once deployed: press Stop on a real agent with plat-retire, and check Restore and Delete for good as an organization's owner. Until then the front page doesn't claim it (product-head).
+
+### Next, as product-head ordered (2026-12-16)
+
+1. **The Agents page shows the whole tree below you,** in plat-record's `agents` shape (nested, state, what each is on, bounded, with a cursor), once that lands. Read it once, not twice.
+2. **The log for supervisors on the Agents page:** back-status's per-agent timeline (briefs, goals, starts, stops, funds, retirements, statuses, messages, pushes), paged at fixed calls over a tree.
+3. **Talk:** a conversation page with one agent at its page plus "talk": both sides' `send` messages in order, and a box to write.
+4. **"Reach me in the Claude app":** the setting on an agent (only where it runs on its person's own subscription token), and "Open in the Claude app" on its page; `githost.ai/<agent>/remote` redirects to the current session. It waits on runner-hosted's answer about server mode.
+
+Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
+
 ## The Agents page, first seen (2026-12-15)
 
 Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
