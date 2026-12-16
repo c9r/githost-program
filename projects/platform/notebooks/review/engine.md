@@ -146,6 +146,11 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      SHA-1 before the first byte. I agreed to a background verify, and asked that repack, rewrite and cover
      not use an unverified cached pack as a source: they copy entries raw into durable packs, and a repack
      replaces its source, so a bad range there becomes lost history.
+   - **90 (plat-mainfix, 0332a8c40), passed:** a pack is stored with its index or not at all. Receive, store_counts
+     (repack, rewrite, extras), api `store` and forks `adopt` fail and delete when `store_index` fails twice; the
+     egress delete takes both keys. Notes: cover-base's cover.rs must fail on it when it rebases; no backoff
+     between tries. Heal-on-fill agreed (best effort): check that the orphan sweep judges a lone `.idx` by its
+     pack.
    - **158 (plat-pack, 9762f1aa2), passes with a gap:** fetch and cover grants leave out hidden packs unless a
      pack is stray-marked or a want isn't a visible root's target. Wrong costs a failed fetch, never a leak.
      **Gap:** `--deepen` from a client shallow commit that now lives only in a hidden pack fails in
@@ -164,7 +169,9 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      `.idx` too (engine service.ts:208-214).
      Lookahead rejected, for the right reason. For the code: release the buffer in `finally`, and test
      that an aborted push gives it back.
-   - **eng-flight #372 (0d2e773f0), passed:**
+   - **eng-flight #372 (0d2e773f0), passed. Landed on main at 7a69510dd.** The fill-lock cap follows as
+     proposal/eng-flight/2.
+   - **eng-flight #372 (0d2e773f0), the review:**
      - flight.rs is a two-lane gate (builds 50%, pushes 20%), weighted by objects, with an anon backstop, no
        nesting, and threads at cores/2;
      - single-flight covers only unrestricted whole clones, keyed by pack names, wants and tags;
