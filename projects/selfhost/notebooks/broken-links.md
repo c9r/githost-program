@@ -7,7 +7,7 @@ Checked on `main` at `5e1e4412` (2026-12-15), by githost/sd-links for sh-sysdog.
 - **Files:** 37 (22 STATUS.md, 15 PLAN.md).
 - **Relative links:** 32. All are inline Markdown links (`[text](path)`); there are no reference-style definitions, no `href`/`src` attributes and no `[[wiki]]` links. All 32 targets exist.
 - **Anchors:** none of the 32 links has a `#fragment`, so there was no anchor to check. (`#n` in design/PLAN.md:56 is prose about issue numbers, not a link.)
-- Only three files contain relative links at all: design/STATUS.md (6), keys/STATUS.md (4), product/STATUS.md (10) and product/PLAN.md (12).
+- Only four files contain relative links at all: design/STATUS.md (6), keys/STATUS.md (4), product/STATUS.md (10) and product/PLAN.md (12).
 
 ## Not counted
 
