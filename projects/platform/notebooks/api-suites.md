@@ -123,3 +123,11 @@ Counting, not timing: a bound is a count (subrequests, calls, rows), never a dur
 | Part (run.ts) | Files | Porter | State |
 |---|---|---|---|
 | setup | run.ts main(), on-system.ts | plat-apisuites | moved: agents, persons, repo R, protection |
+| core, accounts, code, search; run.ts's inline checks | run.ts | plat-apisuites (porter) | in progress: code 3/5, search 7/10 at the last run |
+| ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | in progress |
+| v3, acceptance, tokens, agents | v3.ts, acceptance.ts, tokens.ts, agents.ts | plat-apisuites (porter) | in progress: v3 3/22, the other three 6/19 |
+| collab | collab.ts, pulls-engine.ts, protection.ts, queue.ts, pending.ts, bypass-teams.ts, overlap.ts, mergeable.ts | plat-apisuites (porter) | in progress: 1/14 |
+| limits | limits.ts | plat-fetch | moved: 10/10 on serve:system here (2026-12-16) |
+| plans | plans.ts | plat-fetch | gap: "CI minutes" fails here too, plans.ts:816: used 12 after one 1-job run at 10, want 11. Owner asked of platform-lead |
+
+Partial work is saved on githost proposal/plat-apisuites/1 as it goes. A platform restart stopped the first porters partway through, and they carried on from there.
