@@ -25,7 +25,7 @@ How this works: a newly found hole (someone reaching, changing or spending what 
     - A separate cause in how creation records roles is on the private list with plat-retire. It gets recorded here once its fix is live.
     - To do (plat-retire, which owns grants): show where each role comes from on the collaborators list and in creation's answer, and say what "all" with administration means when it's set.
   - plat-pack/unstarted-1 is fine on who sees what: its check run text repeats what the annotation already showed.
-  - keys-store/27 (agents saving keys) was read at `c6510fdeaf6c` against /26. One finding was sent to keys-store and keys-lead: when a person inherits a retired agent's key, the key becomes any person's to give. It's to be fixed before landing. `sure` on a change is also to be audited, as keys-lead asked.
+  - keys-store/27 (agents saving keys) was read at `c6510fdeaf6c` against /26. **Passed** at `56abf58637bf`, after two fixes. A key inherited by a person stays that person's alone. Every `sure` override is audited.
   - The sweep for chain-wide role writes on main is done. Only `made()` writes roles for a chain, and that case is already with plat-retire.
   - c02b81343 wasn't confirmed live on githost.ai as of this writing. The closing checks below still wait on it.
 - **Live checks waiting:** read receipts' privacy fix (`1eca6910d`, live on f6c92b84d): runner-tree, with a second person outside the owner's chain on run.githost.ai. pull_request_target (`2400826d9`): a public repository's run held until an admin allows it.
