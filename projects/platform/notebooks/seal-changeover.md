@@ -37,8 +37,19 @@ code, and no deploy script can wait it out.
 `pnpm selfhost --rotate-key <ring>` takes one step per run (scripts/selfhost/rotate-key.ts), as
 design/secrets.md set out:
 1. Publish: the new key goes second in the ring, with its public half on every Worker.
-2. Switch: at least 15 min later. The new key alone signs.
-3. Retire: after the longest seal plus 15 min (24 h 15 min for repo). The old public key goes.
+2. Switch: at least 15 min later. The new key signs, and the old key stays second until retire.
+3. Retire: after the longest seal plus 15 min (24 h 15 min for repo). The old key goes, private and public.
+
+**Containers (platform-lead asked).** Every ring but the engine's is opened and signed only in Workers and
+Durable Objects. Containers only carry seals, whose lifetimes the retire wait already counts, so the 15 min
+holds for those rings. The engine's ring is different, and `--rotate-key engine` refuses for now:
+- its pack container gets GITHOST_ENGINE_SECRET and GITHOST_PROXY_KEY, derived from the ring's first key,
+  when it starts, and keeps them for its life. A switch would make EngineDomain send a secret that the
+  containers already running don't know.
+- its egress tokens (6 h) are HMACs from the ring's private keys, which is why the switch keeps the old
+  key second for every ring.
+What would unblock it: EngineDomain sends the inbound secret of the kid it started the container with
+(kept in its storage), and retire waits out the container's life, or restarts it.
 
 The 15 min is three times the measured Durable Object lag. It's a guess with margin, not a measurement
 of the worst case. If a later measurement finds longer, raise PUBLISH_WAIT_MS.
