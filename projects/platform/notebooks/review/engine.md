@@ -888,3 +888,5 @@ children are re-parented later, by each child's mark, so until then (or for good
 place. Suggested: roots are agents whose creator isn't a live, made agent here. Sound: who may ask (the owner's readers,
 or the caller for itself or an agent below it); the path cursor; the depth and page limits; the goal's own limit.
 Asked: whether `on` shows owner readers goals in repositories they can't read (the `agent` tool already does).
+Fixed, **read again at 0fdc8b5c5: passes**: an orphan is a root until it moves up, with a test; and (rev-authority's ask)
+only the tree carries goals, and MCP drops `on` for a repository the caller can't read, in one readable call a page.
