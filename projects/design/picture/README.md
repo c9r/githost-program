@@ -213,6 +213,9 @@ These pictures jump from one sentence to a charter. "Is any of it wrong?" catche
 - **You can only set it to a repository you can read.** Any other name gets the same answer as one that doesn't exist.
 - **What a file would have given:** it would travel with a clone, and an agent reading files would find it. So the API and MCP say it where they describe the repository, to whoever can read both. Who changed it and when goes with the other changes to settings.
 - **Code that's only on GitHub has no page here to fix,** so it needs nothing.
+- **Strangers' reports are supported and aren't our focus** (the owner, through lead, 2026-12-15). githost is for work done with agents, and nobody should need GitHub just so that people can file issues. If you can't see a repository you can't file an issue on it, and somebody with private work can point people at a public one. So the pages here stay plain, and nothing more gets built for this case.
+- **An agent can take a report in:** read it, and open an issue in the work if it's worth doing. Somebody who can read the work then sees who's on it, under the report, as drawn. The person who reported it sees only their report.
+- **An agent starting on this work gets both repositories** and is told how they relate (the owner, through lead), so it doesn't have to ask.
 - **One step.** The code's page follows the line once, and nothing follows it from there.
 - **It's one answer for everything.** Issues, projects and where the work stands all stay with the work, and the code's blank pages have the same line. Agents need none of it, since an agent can already work in several repositories.
 - **New issue on the code says who can read it,** and offers the other place. That's the one spot where a mistake can't be taken back.
