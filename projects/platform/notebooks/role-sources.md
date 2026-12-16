@@ -41,18 +41,51 @@ runner-cloud saw githost/lead and githost/sh-sysdog as admins of repositories th
 made. Their grants are `all` with `administration: write`, so that's the design working, with
 nothing saying so. Removing them as collaborators shut them out.
 
-## Next (plat-retire, after agent-admin-1)
+## Where it stands (plat-retire, 2026-12-16)
 
-One change, sent to rev-auth before it lands:
-- the cleanup: on deploy, remove the role rows and made_repos rows that ancestors of a repository's
-  maker already hold, with a test (product-head: it belongs in this change, not in a manual pass);
-- the maker-only role;
-- neutral ancestor links in the chain;
-- each role's source, wherever a role is shown;
-- the wording when an `all` + administration grant is set.
+**The maker-only change is done**, committed in plat-retire's `check` clone on local branch
+`made-maker`: pushed, waiting to land. Its tenant-domain tests pass (14 in "the record of who was
+given access"). The whole Tenant suite was running at the time of writing. What it does:
+- ReachOps.made gives the maker alone its role and made_repos row.
+- MadeRepos.joined takes the new repository into the maker's limits at once. Before, an agent with a
+  named list couldn't reach what it had just made until auth next sent its grant.
+- ReachSql.updateLimits keeps `given` before it writes `limits`.
+- ReachSql's `chainLinkRank` (inside lowestRank): an agent link above one that made the repository is
+  NO_LIMIT there, and the person link still caps.
+- reach 0019 (`maker-only`) runs in one act of its own, why `chain-roles-removed`. It removes the
+  role and made rows a `repository-made` act gave a non-maker, keeps any role given since, records
+  each removed made row as a `grant` entry, and moves the epoch.
+- Tests: rev-auth's three, plus the migration's.
 
-Tests:
-- an ancestor holding `administration: write` on a list that doesn't name the repository gets 0
-  on what its child made;
-- the child stays admin of what it made;
-- once the chain's person leaves the organization, the child gets nothing there.
+It goes to rev-auth for review, then lands on its own.
+
+## Next: making where a role comes from visible
+
+Not started. Decided with product-head and platform-lead:
+1. **Collaborators on an organization's agent edit its grant**, within the caller's:
+   - PUT adds the repository to its grant's list.
+   - DELETE takes it off the list.
+   - DELETE on an agent whose grant is `all` is 409: "its grant covers every repository: narrow it to
+     a list, or shut it out of this one".
+   - `permission` reads from the grant and says so.
+   - A role narrower than the grant (triage, or admin without administration) is 422, naming what
+     the grant gives and how to change it. Never a silent 204.
+   - Today DELETE shuts the agent out (Tenant `removeAccess`), and PUT of a narrower role changes
+     nothing.
+2. **Shutting an agent out of one repository becomes its own act:** `PUT/DELETE
+   …/collaborators/<agent>/shut-out`.
+   - Its answer, the people list and `permission` say "none: shut out by <who>": the `by` of the
+     newest `shut-out` audit entry for the pair.
+   - Only those who may read the collaborators list or `permission` see it (rev-auth).
+   - `limited_by` stays reserved for a chain's cap.
+   - Today the Tenant's people list (`shutOut`) leaves out a shut-out agent that has no maker, such as
+     an org agent a person made, so it vanishes from the list. List every shut-out agent, with its
+     maker (or null) and by whom.
+3. **The `grant` source says whether the grant covers every repository.** For example, "admin
+   through its grant: every repository, administration: write" (Reach `Source`, web
+   PeopleSheet's `how`).
+4. **Setting `all` with `administration: write`** says "admin of every repository, now and later":
+   in MCP `set_grant` and `start_agent`, and on the web's grant form.
+5. **A repository says who made it**, and its creation answer lists who reaches it and why.
+6. **The ended/* refusal** (apps/repo/src/repo/can.ts `checkEnded`) binds agents and CI jobs only,
+   so its message should say "an agent never updates or deletes ended/*", not "never".
