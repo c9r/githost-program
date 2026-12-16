@@ -196,6 +196,12 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
   Suites are running on GitHub (run 49696990844: hooks, api, mcp, packages, repo in two halves, two system tests). One web test fails, "the Actions tab lists repo's runs": it's main's own, where the page's wording changed and the test didn't.
   **To land it:** merge main, run what the merge touched, then land.ts on `proposal/hooks-build/7`. Tell hooks-lead the SHA, because the record's own `register.ts` has to change right after it's deployed.
 - **What that merge decided:** a CI job's token still can't change `register.ts`, on any branch (main's rule, newer than the gate's removal). An issue or comment githost writes as a commit sets off no `push` mod.
+- **Issue files raise events: built on `proposal/hooks-build/10`** (on `/7`; not yet reviewed or run whole). `record-events.ts` from `/4`, with:
+  - the writer's standing, kept with the commit; a row that doesn't say on an issue commit is a stranger's; a mod's stays a mod's, so a mod that answers comments doesn't hear its own;
+  - a fork's commit put down to the opener of the pull request that brought it, merged or squashed, never as a writer; else whoever moved the branch (pulls migration 15, an index on merged pulls by base);
+  - one push's events share the limits on what a hook does (`push:<tip>` as the cause);
+  - `/7`'s skip of issue commits for `push` hooks removed, as a webhook gets the push.
+  Tests: 11 of 12 in record-events pass; the new merge test's setup was wrong (fixed, not rerun). Still to do: the system test that opens an issue through the API after the record knows `.githost/`, docs, and merging projects-ux's step-one-1.
 - **Next for hooks-build: issue files** (`/4`, parked at 33cda4743, to be rebuilt on `/7`). It matters more than it looked. A repository that has a `register.ts` has a `.githost/`, and there every new issue by someone with a role is a file, which no mod hears.
   hooks-lead found it by reading, and the code agrees (`keepsIssueFiles`, record-ops.ts). Our system test passed only because it opened its issue before the record had read `.githost/`; it now sets `issues: []`, and the docs say to.
   - **Standing** (settled by hooks-lead, hooks-watch and rev-authority): taken from `standingOf` when the person acts, kept on the commit's row, passed on as it is. An issue commit whose row doesn't say is a stranger's. A mod's own comment stays a mod's.
