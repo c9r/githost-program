@@ -209,11 +209,47 @@ passed 09590841; 7a641b2a only moved a comment). In the lib merge I took main's 
 build, because my clone's install was stale and `@githost/github-shapes` wasn't linked. `pnpm install` fixed it, so
 when only mcp's builds fail, reinstall before suspecting the change.
 
+### The registering branch (keys-door, 2026-12-15): githost `proposal/keys-door/2`
+
+Based on main (not on keys-store/7: merging main into /7 conflicts in auth files that are keys-store's to settle,
+and the engine speaks /7's API over HTTP only, so it needs none of /7's code).
+
+- **At an agent's container start** (ContainerDomain's `options`, before `start()`), one call: `GET /api/runner/keys`
+  with no `repo`, on an engine `key` claim for the agent (aud api, repo). keys-store is adding that route on /8: the
+  agent's keys across its repositories, ≤32, asking its home once and ≤8 keys objects. Each key gets a stand-in under
+  its name, and each host gets `interceptOutboundHttps(host, KeyDoor{of, who, host, standIns})`. Hosts never taken:
+  githost's own origin, CLAUDE_API's and api.anthropic.com. Hosts per container are capped at 32, and a key that would
+  pass the cap is left out whole. Names the container needs (PATH, HOME, NODE_OPTIONS, the trust variables, GITHOST*/
+  CLAUDE*/ANTHROPIC*/GIT_*/XDG_*…) are refused, and so is a name given twice.
+- **Each use:** KeyDoor (index.ts) runs `keyEgress` with `ask` = `POST /api/runner/keys/use {uses: [one]}`, a
+  verdict read with care (anything malformed means no answer, so the key isn't sent), `send` = `egressSend`, and the
+  runtime's FixedLengthStream.
+- **Stand-ins' secret:** HKDF-SHA-256 of KEYS_PRIVATE_KEYS's first private key, info `githost stand-in v1`, so the box
+  key's bytes never do two jobs (keys-store's ask). Stable across restarts, and it changes at a rotation, when old
+  stand-ins become worthless.
+- **Quiet:** no KEYS_PRIVATE_KEYS on the engine, no key held, or no list (404 until /8 lands, or any error) means no
+  intercept, no variable and no certificate. The cost is one call at each container start once a deploy gives the
+  engine KEYS_PRIVATE_KEYS (config/keys.ts shares it with every Worker that declares it).
+- **The image:** `crates/githostd/trust-intercept.sh` runs before githostd (ENTRYPOINT) and adds Cloudflare's
+  intercept certificate to the system's list only when `GITHOST_INTERCEPT=1`. The engine sets the trust variables
+  (NODE_EXTRA_CA_CERTS, SSL_CERT_FILE, …) only with keys, because Node warns at every start about a missing extra-CA
+  file. githostd's container config reads `GITHOST_PASS_ENV` (names) into `pass_env`, and puts those into each session's
+  settings `env` as well as the daemon's.
+- **Tests:** `agent-keys.test.ts` (11): quiet cases, one call a start and the claim it carries, stable and
+  per-agent stand-ins not made from the raw key, refused names and hosts, the host cap, the start's variables, the use's
+  form, malformed verdicts refused, and the door end to end with the engine's own questions.
+  `key-door-workerd.test.ts` (3, Miniflare, the service as outboundService): a call with no stand-in gets gzip
+  compressed once with a true content-length; with a key, the service is asked `identity`, gets the key, and the key is
+  starred, length true; a ranged download through the door keeps 206, content-range and length. Found on the way: an
+  in-process service binding carries no content-length unless the service sets it, so the test service sets it as a
+  server does on the wire. And the door stars the key out of response *headers* too, so an echo of it in a header
+  comes back starred.
+- **Not yet:** CI jobs (RunnerDomain, `?repo=<job's repo>`, the workflow's `secrets.X` getting the stand-in), then
+  batching in ContainerDomain. A key given after a container starts reaches it at its next start. Intercepts stay
+  on a running container (what's intercepted stays), so a host whose key was taken away stays intercepted and
+  is refused at each use.
+
 Still to do (mine):
-- **Registering branch:** wire the key door into real agent/CI containers — intercept setup at container start
-  (`apps/engine/container/trust-intercept.sh`, parked on githost `proposal/keys-door/registering-wip`), env vars through runner-cloud's
-  and plat-md's images, no intercept where one already stands, and a ContainerEgress that uses `egressSend`. This is
-  where the `encodeResponseBody: "manual"` integration test (real compressing origin) belongs. door.ts is on main now. It stays quiet: nothing switches on without a saved key.
 - **Batching:** adopt keys-store's `POST /api/runner/keys/use {uses:[…]}` (proposal/keys-store/7, a3fcc952c) — one
   use is a list of one, no `caller` field, ≤32, one repo, body ≤256 KiB. Coalescing must live in the per-container
   ContainerDomain DO (ContainerEgress is a stateless WorkerEntrypoint and can't wait across requests); measure the
