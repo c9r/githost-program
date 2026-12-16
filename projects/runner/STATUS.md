@@ -52,10 +52,8 @@ it's on main.
 - docs/api/runners.md calls a runner's orders "jobs", which workflows need for their own: they become "orders".
 - githostd doesn't bring githost's plugin itself: outside our image, `plugin_dir` has to be set by hand. Build the
   plugin into the binary (three files, 54 KB), after the first run and back-budget's /8 (runner-cloud).
-- **Before any agent in our containers may start others:** each computer has to keep a list of who may
-  start agents on it, only its owner at first. Today an agent can name its owner's laptop and nobody is asked (read by
-  rev-authority too, not tried). runner-hosted, after
-  the landing; design in projects/product/notebooks/runners.md.
+- **Who may start agents on someone's computer:** each computer keeps a list, only whoever registered it at first, checked
+  at every start (githost main 635e9f00a, runner-hosted, passed by rev-authority). Missing: the web pages for the list.
 - On a person's computer, Claude Code runs commands with no sandbox when the sandbox can't start, and may ask to
   leave it. Set `failIfUnavailable` and `allowUnsandboxedCommands: false` there, not in containers, and say what to
   install (rev-authority's find; runner-cloud, after the first run).
