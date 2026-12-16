@@ -89,11 +89,6 @@ export function register(on) {
     });
   });
 
-  // Temporary (githost/program#361, hooks-sched): proves `schedule` fires on githost.ai. Take it out after one run.
-  on("schedule", { every: "hour", at: ":05" }, function scheduleProbe($, e) {
-    $.notify("githost/hooks-sched", `schedule probe: due ${e.due_at}, as ${e.sender.login}`, { key: "schedule-probe" });
-  });
-
   // The record is public, and a machine's home path names the person whose machine it is. Agents
   // write one into a note without noticing, so every branch is checked. Only lines a push adds
   // count, so a file that still has an old one can be edited. With partial: true, what the push is
