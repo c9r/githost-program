@@ -20,7 +20,18 @@ audit-seen, 2026-12-16. Supervisor: platform-lead. Reviewer for who may read wha
    by `what`; REST `GET /orgs/{org}/audit-log` (GitHub's route) for the org's owners and site admins; a page. Who may read: org
    admins of that org, site admins (admin flag on the seal); nobody else. rev-auth reviews.
 
-## Built (local, githost main 25551376f; not pushed yet)
+## Landed on githost main
+
+- bypass-seen-1: **55645ac4c**. audit-read-1: **413b21d0d** (rev-auth PASSED: owners and site admins only; an agent is never
+  an org owner (requireMemberRole), so none reads it; a person's own log over REST is fine to add for them alone).
+- Waiting: `audit-seen/audit-page-1` (both read as sentences after shots; page in ui-pages and tests/web budget), behind
+  main's parity E-52 (plat-git's engine-domain change).
+- Left: the live check on githost.ai after a deploy carries both; the merge box's "Merged" state doesn't mention a bypass (only
+  the timeline does); /activity's merge row doesn't either.
+- Lesson: never symlink a worktree's node_modules to the clone's. pnpm re-pointed 529 hoisted links into the worktree, and
+  removing it broke lint's types (`@astrojs/react` resolving no `astro`).
+
+## Built (as first written)
 
 - **bypass-seen-1**: `Issues.Bypass` = `{pattern, skipped: [{rule, reason}], checks: [{context, state}]}` (required checks not
   passed at the head; from the gate's `requiredChecks`). It goes on the `merged` timeline event as `bypass` (absent when none),
