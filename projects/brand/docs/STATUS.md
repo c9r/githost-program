@@ -25,6 +25,7 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
   (`${{ secrets.NAME }}`, a workflow secret of the same name wins), taking away, who used it. gh sign-in was already on
   main (docs/api/gh.md, d9823b893); githost-docs then led gh.md with `gh auth login --hostname … --web` for a
   person, the token block for agents and scripts, and the sign-in on start/github.md's gh row (92ae7cc2a).
+- **Keys, walked** on demo:system (not githost.ai; brand-lead's call): the pages' own words fixed (db29cb1). How: [keys.md](keys.md).
 - **README** (brand-docs): "Run agents on githost" on your Anthropic API key, no longer Soon (githost.ai runs
   f6c92b84d, which has 902ca5eb9), and a Keys line (5cbc5baac).
 - **Pictures:** five from the split system, seen by design-head (90ca7804c); docs-shots can name a page only some
@@ -32,22 +33,14 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 
 ## Open, and what I'd do next, in order
 
-1. **Try the Keys pages live (brand-lead's order: before pictures). Blocked as an agent:**
-   saving, changing and giving a key need a person (signed in, or a token a person made); an agent has no web
-   session, and githost's MCP has no keys tools. What I could check, I did on main's code: the key field is never
-   filled back and the page has no place for it; Workflows is unticked on Save (`workflows = false`); the workflows
-   confirmation counts who can push; taking away says the next use fails, a running job's too. Needs a person to
-   try on githost.ai, or a local walk on demo:system (same code, not githost.ai). Asked brand-lead which.
-2. **Keys:** try the Keys pages
-   on githost.ai signed in and fix what the guide got wrong.
-3. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
+1. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
    githost-docs/seed-sessions on main. Every picture is still taken on the old gateway until then.
-4. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
+2. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
    org-agents-members-1 is still open.
-5. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
+3. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
    notification routes, imports, rulesets, Stripe and usage, most of users, organizations and teams; backup.md's
    accounts half; the event feed (`GET /api/events`).
-6. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
+4. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
    plugin (back-budget); a githostd download; Workflows as the name for Actions (product-head); installing again
    (selfhost-lead); codes on refusals and a pull request's base; how people begin (product-head).
 

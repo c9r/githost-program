@@ -22,3 +22,5 @@
 - **Not walked:** an agent's ask (the seed has none; the API's POST …/keys/asks needs an agent with a role),
   the uses record with rows (nothing used the key: needs an agent in a container calling out), the writer's
   way in through Actions › Secrets and variables, and anything that needs a container (the stand-in itself).
+- **Restarting demo:system on an old state dir** fails sign-in (`/join/refused?reason=email_in_use`): the mock IdP is
+  new each start. Wipe the state and demo dirs and seed again.
