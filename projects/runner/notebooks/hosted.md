@@ -13,8 +13,14 @@ runner-cloud's.*
   break; slept, woke, stopped and resumed; and was stopped by a $5 budget, at $5.60, since a step's cost is
   known only after it. Before the owner's token: `CLAUDE_API` back at Anthropic and read from the live
   engine, then the stand-in Worker deleted (sh-cfdeploy, after the restart).
-- **`runner-hosted/2` has the follow-ups,** merged onto the landing, tests passing, not reviewed. Next on it:
-  1. the old session left at `stopping` when a new one was started 13 s after a stop (seen in the run);
+- **The session left at `stopping` in that run is fixed,** on githost `runner-hosted/kept` (one commit on
+  the landing), sent to runner-cloud. auth dropped the "ended" message whenever the stopped session's
+  folder held a repository: the queue left out the empty fields of what was kept, and auth wants them
+  null. It was on main too, for any runner. The types were declared twice, once on each side, so nothing
+  caught it; the queue now sends auth's own. Shown by a test, not from run.githost.ai's logs.
+- **`runner-hosted/2` has the follow-ups,** merged onto the landing, tests passing, sent to runner-cloud for
+  review; rev-authority reads it after. Next on it:
+  1. auth's half of `why` on "asleep", which is back-budget's `proposal/back-budget/8`;
   2. the report's `warnings` kept by the queue and shown ("the work isn't being saved");
   3. each computer's list of who may start agents on it (product-head's runners.md, "Where a new agent
      runs, and who decides"). Starts, resumes after a stop and renewals are refused to anyone off the list;
