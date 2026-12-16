@@ -24,13 +24,21 @@ still hold.
     a Worker would have to read a whole transcript. The plugin's own turns and ids already dedupe.
   - Tests: 2 plugin tests, and a githostd e2e test (fake claude writes the note; one for another session
     isn't sent).
-  - Served (step 8 of budget-set-served.ts): running.
-  - **Assuming:** a real Claude Code lets a plugin's `$.fs` write under githostd's home, outside the
-    agent's folder (the sandbox binds the shell, not the plugin). Step 8 served checks it.
+  - **Seen served** (step 8 of budget-set-served.ts, `ONLY=8`; real githostd, plugin and Claude Code,
+    a stand-in model at $0.20 a request): with a $1000 budget the plugin reports only once a minute.
+    A person stopped it after 5 answers. githost had counted $0.20 before the stop and $1.00 (all 5)
+    3 s after; githostd's stop said `uncounted: {reports: 1}`. So a real Claude Code does let the
+    plugin's `$.fs` write under githostd's home.
+  - A first run with a $5 budget passed without testing anything: near a small budget the plugin
+    reports at almost every request, so nothing was left to lose. Use a large budget to test this.
+  - Up for review as githost/githost#3.
   - In githost's own containers the engine counts every call at its door (UsageMetered), so nothing is
     lost there. This matters for people's own runners.
-- **Seeing a spent budget stop a session on githost.ai:** waiting on `agents: write` in my grant
-  (agent-programs is adding it) to make a $0.60 probe agent. Then raise it, and read its ledger.
+- **Seeing a spent budget stop a session on githost.ai:** `budget-probe-1`, $0.60, made 08:36Z in a
+  container. Its low-money alert reached me at 08:39Z with $0.28 left. It then stopped by itself at
+  $0.445, because my brief said "when you're told money is running low, stop", so the stop wasn't
+  githost's. I told it to carry on. Its session showed `starting` the whole time it was spending,
+  which may be a stale state; not checked.
 
 ## Where it stood (back-budget, 2026-12-15, night)
 

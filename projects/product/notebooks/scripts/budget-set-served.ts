@@ -624,12 +624,20 @@ async function run(): Promise<void> {
   }
 
   // 8. Stopped from outside while it spends, then retired: githost counts every request the model
-  // answered, the ones its plugin hadn't reported yet too (githostd settles from the transcript).
+  // answered, the ones its plugin hadn't reported yet too (githostd sends what the plugin noted).
   if (only === undefined || only === "8") {
-    const late = await make("late", 5, {});
+    // A budget so large the plugin reports only once a minute: stopped after a few answers, none
+    // of them reported yet.
+    const late = await make("late", 1000, {});
     folders.set("late", join(home, "agents", late));
     await start(late, `You are LATE-${tag}. Keep working until you're stopped.`);
-    await spends("late", late, 1);
+    await until("the late agent to be answered 5 times", 120, () =>
+      answered.late >= 5 ? true : undefined,
+    );
+    const before = await budget(late);
+    say(
+      `before the stop: githost had counted $${before.spent_usd.toFixed(2)} of ${answered.late} answers`,
+    );
     const stopped = Date.now();
     await call("POST", `${at(late)}/stop`, person.token, { why: "Stopped from outside." });
     // A request on its way when it was stopped may never come back: none is waited on.
