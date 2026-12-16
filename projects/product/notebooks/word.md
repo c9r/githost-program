@@ -368,13 +368,14 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 
 **Status, 2026-12-16 17:15 UTC: moving to githost.ai's containers. Start here.**
 - **Goal** (lead): githost's separate question and decision machinery is gone from main, as `questions.md` and `redundant.md` set out. Merge and review decisions stay. product-head gets each landing's SHA.
-- **Landing 1 of 2, `proposal/back-word/14` on githost (db3ecef60, WIP, unchecked):**
-  - What it removes: the MCP decision tools, `show_decision` and `view_decide`, `@githost/lib/pass-on`, the decision pages and components, and their docs and tests. 20 files changed so far.
-  - It was pushed mid-work, before the machine went offline. Next: finish it, then grep for leftovers (`ask_decision|reply_to_decision|record_reported_decision|tell_about_decision|show_decision|view_decide|pass-on|DecisionHeard|DecisionChoice`, outside apps/gateway and CHANGELOG).
-  - Run the checks: oxfmt, oxlint, tsc in mcp, web and lib, astrocheck and the astro-check typecheck, the mcp `tools.test.ts`, the lib tests, and the web `ui.test.ts`.
-  - Rebase onto prod-status's landing, which removes `settle` and `correct_assumption` (apps/mcp/src/tools/assumption-tool.ts) and goes first. Then land with land.ts from project/platform.
-  - Then send the SHA to product-head and projects-ux.
-  - open-words leaves the web half to me: the decision pages, `connect.astro`'s line, and the decision fetches in `lib/home/read.ts`, `lib/inbox/read.ts`, `lib/account/at-work.ts`, ForYou and RecordHome.
+- **Landing 1 of 2 is on githost main at aab42387c** (2026-12-16). It removed:
+  - the MCP decision tools, and `show_decision` and `view_decide`;
+  - `@githost/lib/pass-on`;
+  - the decision and guess pages and the lists that led to them;
+  - `docs/program/decisions.md`, whose address redirects to `using/agents#talk-to-it`;
+  - their tests.
+  - `decision-tools.ts` keeps `decisionPage` and `untilRecorded` for prod-status's `correct_assumption`, which goes with them.
+  - Left over for landing 2: the delivery text in github-shapes that links to decision pages, `standing/telling.ts`, the `record`/`brief` lines in mcp.md, the plugin's "MCP issue, pull_request or decision" text, `docs/shots/decision.*`, and tests/api (old gateway only).
 - **Landing 2:**
   - What it removes: the record pass's decision-file kind and the decisions feed (`apps/repo/src/decisions/decisions-feed.ts` and record migration 0006), the inbox decisions slot, the `decisions-repo` migrations, and the answers aspect (`apps/repo/src/answers`). DROP migrations go in new numbered files.
   - The `ask` decision kind in `apps/repo/src/decisions` (decisions-http `kind: ask|merge`, and inbox `slots-ops` SettleKind "ask") goes too, if only the tools use it.
