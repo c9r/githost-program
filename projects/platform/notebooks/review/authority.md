@@ -521,6 +521,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
     - **plat-pack 136 and 138 landed** (`22236fde2`, `9e38ce405`), storage only, needing 137's engine image.
     - **keys-store/10 landed** at `c7b904b70`. **plat-mainfix/63 landed** at `4dd057db8` (purges no longer a site admin's).
     - **The first real agent ran** on run.githost.ai (26208f3cc, the owner's token, CLAUDE_API at Anthropic; sh-cfdeploy, 03:35 UTC). It pushed its work in 32 s and spent $0.30, and no other agent appeared. Its stop stayed at "stopping", the known fault fixed on main. Next, the token on githost.ai's engine. The one check asked, on what the first go-ahead rested on: CLAUDE_API is exactly Anthropic on githost.ai's engine and auth, and CLAUDE_TOKEN_ACCOUNT is the owner's, so only the owner's agents run on it.
+    - **The CLAUDE_TOKEN go-ahead, restated on code** (asked by runner-cloud for the shakedown, where run-engine redeploys after every fix). It holds at any commit of main, on run.githost.ai and githost.ai, while:
+      1. CLAUDE_API on the engine and auth is exactly https://api.anthropic.com, and CLAUDE_TOKEN_ACCOUNT is the owner's;
+      2. agent-githost.ts spendOf gives the token only when auth's ownerId and the engine's CLAUDE_TOKEN_ACCOUNT both match, and onlyToAnthropic refuses any other destination;
+      3. agent-egress.ts adds it only on the outgoing call to claudeApi, never in a body, error or log;
+      4. auth's runsOnToken, spend and pick allow only that account's agents, with containers on.
+      Engine tests are to pin (2) and (3). Changes there are read after they ship, not before. Why: deploys come with every fix, and a review gate per deploy would stall the shakedown, while a test catches what a reading would.
+    - **org-restore-1 landed** at `96e0c5500`.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
