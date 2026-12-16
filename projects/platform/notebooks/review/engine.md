@@ -164,6 +164,12 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      `visible`, so kept-only objects aren't listed for clones. Protocol: send full roots and the current
      pack list; keep E1's `older` guard; count the walk in the build lane; a 202 or a lost `.json` falls back.
      plat-md's probe: on a quiet repository the scan comes, so #28 is the busy-repository livelock.
+     **collect-1 (plat-md, 988af5962): fixes 1-3 pass** (a View, the hidden rule, a hidden `extra_kept`, one test).
+     **Open:** `.reach` mixes visible and kept-only reach, so a visible root that newly reaches the run's kept
+     closure (a kept tip promoted to a ref, or a branch at its parent) gets nothing copied, and its objects are
+     only in a hidden pack. Recommended: split `.reach` and walk visible roots against the visible part. The
+     alternative is safe only if a scan never clears a hidden pack's stray mark while a visible root reaches
+     into it (asked plat-pack).
    - **readers-1 (plat-d1, dc55baa82), engine side, can land switched off:** EngineReader, a pre-check
      admission, and a read-only egress. Subrequests are fixed. Before ENGINE_READERS goes on:
      - (1) a reader's disk grows with every repository it serves (never outgrown, no eviction across
