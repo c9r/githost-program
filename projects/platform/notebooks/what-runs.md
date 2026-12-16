@@ -209,7 +209,9 @@ builds `RunEnv` and calls it. Four things it has to carry or settle:
 **What being root in its own container changes in the runner:** `sudo` becomes real, jobs can install packages, the
 job's user and `act_as` go, and so does bubblewrap. The tool cache can then be one folder in the image, as on GitHub's
 machines, with common Node and Python versions already there. That's worth having: in Docker here, setup-node took
-about 50 s to download and unpack a version with two other jobs running. Not measured on Cloudflare yet.
+about 50 s to download and unpack a version with two other jobs running.
+On Cloudflare it took 4 to 5 s, and setup-python 8 s (sh-cfdeploy, try.githost.ai, 2026-12-15), so having them in the
+image would save seconds, not a minute.
 
 **Until then,** the runner touches a job's folder only with that job's user's rights (Linux's fsuid, `act_as` in
 exec.rs), which closes the link attack. Tested as root in the image, by crates/runner/tests/image.sh.
@@ -232,11 +234,11 @@ before the engine uses it. One test drives the binary over HTTP, against a stand
 
 - **runner-own-1**, on main at de39f5bfc: `GITHOST_RUNNER_ISOLATION=job`. One job, then 409. Steps
   are `runner` (uid 1001) with a real `sudo`, and the job's folder has the same path every time.
-- **proposal/plat-md/runner-docker-1**, in review: `services:`, `container:` and Docker actions, in a container of the job's own
+- **runner-docker-1**, on main at 9fd2cdab8: `services:`, `container:` and Docker actions, in a container of the job's own
   only. Docker starts when something first connects to its socket. Its test passed in the image on GitHub's x86 machines.
   **Docker sends a registry mirror the password it has for Docker Hub,** if the mirror answers 401 (rev-authority suspected it;
   tried with Docker 28.5.2). So the runner stands between Docker and mirror.gcr.io and passes on no sign-in (`dockerd.rs`).
-- **proposal/plat-md/runner-caches-1**, tested here, its image test still to pass: GitHub's cache service.
+- **runner-caches-1**, on main at 693863b20, passed by rev-authority: GitHub's cache service.
   - GitHub's cache library decides by the server's name which protocol to speak, and to a host like ours it's the first
     version, at `ACTIONS_CACHE_URL`. Without that variable every setup action quietly caches nothing. The runner now
     answers it on the machine itself (`job/caches.rs`) and streams to and from githost's caches.
@@ -255,6 +257,19 @@ libraries 65 MB to download and 264 MB unpacked; with the fonts and Xvfb, under 
 kernel.apparmor_restrict_unprivileged_userns` is Ubuntu's own setting, so it will probably fail on Cloudflare's kernel.
 Our built-in `actions/cache` zips on one core, which a whole `target/` may show up. With the cache service there, GitHub's
 own action could run instead (tar and zstd), and the built-in one go. Time both before deciding.
+
+### The runner after dispatches (plat-md, 2026-12-15, on `proposal/plat-md/runner-one-job-1`, not on main)
+
+- **It runs jobs and nothing else.** `POST /job`, `POST /cancel {repoId, jobId}`, and calls for that one job. dispatch.rs is
+  gone, and with it registering, waiting for a group, workflow files, diffs and the shared container with a user per job.
+- **A machine githost doesn't have is the planner's to refuse** (`jobs.<id>.runs-on`), so no container starts for it. It
+  doesn't stop the rest of its matrix unless the file writes `fail-fast`.
+- **The end-to-end tests play Repo with the real planner** (`push` in tests/e2e.rs): `plan::start`, `plan::step`, one
+  `POST /job`'s worth at a time. Repo's own driving isn't tested there. That's for tests/system.
+- **Silence would have ended long checkouts.** The runner sent no reports during its own work, and a container unheard for
+  5 minutes is stopped. Another job of the dispatch used to cover for it; alone, nothing does. It now repeats its last
+  report when it has been quiet for twice its heartbeat. The same held for unpacking a large cache, such as our own `target/`.
+- **Outside its image it refuses to start as root,** since its jobs would be root too.
 
 ### What a container on Cloudflare allows (plat-md, 2026-12-15, measured there)
 

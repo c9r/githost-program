@@ -1,6 +1,19 @@
 # Stopping an agent and everyone under it
 
-plat-retire, 2026-12-15. A design, not built yet. Read from the code on githost's main (3da797d57); nothing here has been run. rev-authority reads "Who may" first.
+plat-retire, 2026-12-15. The design was written from the code on githost's main (3da797d57) before anything was built. Where it stands is next. What was built differs in places, and that section wins.
+
+## Where it stands (plat-retire, 2026-12-15, evening)
+
+**On main:** the five faults below, and the mark (1abcf7eec). An agent's Account keeps one stop: when, and by whom, ranked `agent` < `person` < `owner` of its organization. Every seal carries it and so does `account/grant`, so a stopped agent's other tokens are held too, not only its session's. It may read, and push to a new `ended/<agent>/…` branch. Whoever made the stop, or someone above them, undoes it, and the same tokens work again.
+
+**Waiting to land** (`proposal/plat-retire/revoke-stops-1`): revoking or retiring stops the session on its runner. Revoked, its token is done at once. Retired, the token may save its work for up to an hour, under a stop nobody can lift. The home's grant empties when the session ends, and a session whose runner never answers is ended after the hour.
+
+**With rev-authority** (`proposal/plat-retire/stop-work-1`), what the agent had set going:
+- **CI jobs** of a run an agent started can't write once it's stopped, revoked or retired. Starting it again doesn't bring that run back: the home keeps when the agent last began again (`resumed_at`), and a run from before is refused. A person re-running it makes it theirs.
+- **Auto-merge and merge-queue places** go, the timeline says why, and a stopped agent is told.
+- **`GET /stops/:accountId`** at the home: how many merges that was, and up to 20 runs still running then.
+
+**Still to build:** the whole tree, below. Agreed with design-head and back-page since: "Stop them too", pressed after an agent's own stop, **joins that stop**, so "Start them again" brings back the agent and exactly those it reached. One somebody stopped separately stays stopped. "Stop all N" says which work runs outside githost and so can't be ended there (their tokens are held all the same).
 
 ## What it has to do
 

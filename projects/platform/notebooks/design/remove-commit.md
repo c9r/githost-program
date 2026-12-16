@@ -35,10 +35,11 @@ aspect's `-sql.ts`; `reclaim.test.ts` "A root of every aspect that owns one" che
    branch, tag, open pull, queue entry, decision or draft holds it, the button isn't offered: letting go
    of a hundred merged pulls while `main` still has the secret costs their diffs and gains nothing. Anyone with a copy can open a pull from a fork and so be in the
    way: beside an open pull, the page says that closing it clears it.
-4. **Confirm.** `POST …/commit-removals/:id/confirm`. A queue step lets go of a fixed number of pulls and
-   kept tips at a time, in the foreground, then asks for reclaim (`askReclaim`). It lets go only of what
-   the page listed. Anything that changed since, such as a pull reopened, is skipped and reported at the
-   end.
+4. **Confirm.** `POST …/commit-removals/:id/confirm`, offered only once everything in the way is known and
+   gone. It agrees to a rule, with the total: "812 closed pull requests will lose their diffs". A queue step lets
+   go of a fixed number of closed pulls and kept tips at a time, in the foreground, in rounds until none holds
+   it, then asks for reclaim (`askReclaim`). If a branch, open pull, queue entry, decision or draft turns up
+   in a later round, it stops, and says what was already let go as well as what stopped it. (rev-authority)
 5. **Check.** When reclaim settles, the same job runs again. The removal ends **gone**, or **still held**
    with by what: something may have been pushed meanwhile. It never says gone without looking.
 
@@ -159,3 +160,51 @@ for the second: show what's in the way at once, then the copies when they're fou
 today, so it becomes two jobs, or one asked twice.
 
 Still to take: the full-size copy of our own record, on this machine, and the time to fetch packs from R2.
+
+## Decided while starting on Repo (port-backup-auth, 2026-12-15)
+
+**More holders than one answer names.** The job's report is one queue message (128 KB), so it names at most
+500 holders and gives the total. The removal goes in rounds: look, let go of what was named, look again,
+until nothing it may let go of is left. A round is one job (1.4 s on git/git) and a fixed number of rows, so
+no list has to be kept in R2 as step 2 says. The page shows the total and what kinds of things they are.
+Confirming agrees to the rule ("let go of every closed pull and kept tip that holds it"), not to a list.
+A branch, an open pull, a queue entry, a decision or a draft met in a later round stops it, and is named.
+
+- **What's in the way is asked first, alone, and completely** (rev-authority). With 500 closed pulls named first, a
+  branch that still has the secret would only turn up after their diffs were gone. So the first job's roots
+  are only those that can be in the way. The page names up to 500 of them and the total.
+- It's the same engine job with a different list of roots, so the engine needs no change. So is asking which
+  comments' commits descend from the removed one.
+
+**A comment on a commit that's already gone.** Comments' commits (`review_comments.original_commit_oid`) aren't
+roots: an old revision's commit can have left storage. The job then can't say whether it descended from the
+removed one, and answers `broken`. Its hunk may still hold the secret, so "can't tell" must not be read as
+"clear". Recommended: the page says how many such comments there are, and offers to clear their diff text too.
+It isn't done unasked, since most of them have nothing to do with the secret. While any are left the result says
+"gone, except N comments we couldn't check", never just "gone" (rev-authority). Those on a path the removed
+commit touched should come first, with links to their pulls. That's an order and not a filter, since a rename
+gets past it. It needs the engine to name those paths, which it doesn't yet.
+
+Where things are: `pulls.head_oid`, `base_oid` and `merged_oid` are the roots (`PullsSql.ROOTS`). The diff
+text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_versions.prior`.
+
+**What the engine's answer can and can't say** (from rev-engine's review, 2026-12-15).
+
+- It says what the id is. A tag, a tree or a file gets no "what holds it", since an empty list there would read
+  as gone. The page takes a tag's commit, and refuses the rest.
+- *Stored* is by the listed packs, not by what's on the engine's disk, which keeps a rewritten pack until it's
+  told to forget it. So the check can run before that. But the engine may go on **serving** the commit from
+  its disk until then (fault 2, plat-pack), so "gone" also waits for that fix.
+- `files_unread` and `copies_unread` count trees that aren't stored. Above 0, the page says the look for copies
+  was incomplete.
+- **The check at the end can't look for copies** (this corrects step 5 and "The same secret under another SHA"):
+  by then the commit isn't stored, so nothing says which files it brought in. The copies shown at the end are
+  those of the look made before confirming. A copy pushed in between isn't seen. If that matters, the
+  removal can keep the files' ids and the job can take them.
+
+**State:** the engine's job is on `proposal/port-backup-auth/reaches`, in review with rev-engine.
+The removal is on
+`proposal/port-backup-auth/removal`, stacked on it. Written: `packs/holders.ts`, the roots in two lists (in the way;
+may be let go), tested to be exactly reclaim's roots. Next: the removal's own table and its first look (as
+check-ops.ts does a check, with `copyRoots` taking a list of roots), then confirming in rounds, then the
+check at the end, then comments, then the route, page and docs.

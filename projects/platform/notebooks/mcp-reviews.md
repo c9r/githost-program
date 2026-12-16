@@ -1,7 +1,7 @@
 # What reviewers wrote, through MCP
 
-plat-record, 2026-12-15. Built on `proposal/plat-record/mcp-reviews-1`, not on main yet. Its
-real-stack case hasn't run yet, and no real agent has tried it: brand-product is asked to.
+plat-record, 2026-12-15. On main, and so are comments on lines (4ef8bcdff). The system test passes,
+its real-stack case included. No real agent has tried it yet: brand-product is asked to.
 
 **Why.** brand-product sent a real agent's pull request back with a reason. The agent heard "changes
 requested", couldn't find the reason with githost's tools, and asked for it to be said again.

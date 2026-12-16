@@ -52,11 +52,13 @@ lead's direction: close the window by marking the dispatch handed over before th
   missed it; the branch's own tests caught it as soon as they ran, well after it was pushed.
 - Restore and verify still haven't run.
 
-**To add once that and plat-mainfix/48 are both on main: agents shut out of a repository** (the
-Tenant's `shut_out`, reach migration 0013). A backup doesn't hold them, so a restore would let such an
-agent back in through its maker. Restore them after the grants, since giving an agent a role clears
-its shut-out, and one agent can have both (plat-mainfix). `made_agents` needs no backup if a restore
-delivers account/chain events, which nobody has checked; it only feeds lists.
+**Agents shut out of a repository are in the backup now** (e36b0c05c; plat-d1, 2026-12-15). A restore
+shuts them out again before it gives anyone access, so none gets in through its maker meanwhile.
+`made_agents` stays out: making the agent again through auth fills it (plat-mainfix, by reading).
+
+**round-trip.ts gave the copy its grants as main's administrator did,** through the ordinary
+collaborators route, and got a 404: a restore gives its administrator no role here. It uses
+backup.ts's `regrant` now, the path restore-all takes, so the test covers it too (plat-d1).
 
 ## How the seed changed for the system, and why
 
