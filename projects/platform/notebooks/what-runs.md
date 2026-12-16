@@ -258,6 +258,19 @@ kernel.apparmor_restrict_unprivileged_userns` is Ubuntu's own setting, so it wil
 Our built-in `actions/cache` zips on one core, which a whole `target/` may show up. With the cache service there, GitHub's
 own action could run instead (tar and zstd), and the built-in one go. Time both before deciding.
 
+### The runner after dispatches (plat-md, 2026-12-15, on `proposal/plat-md/runner-one-job-1`, not on main)
+
+- **It runs jobs and nothing else.** `POST /job`, `POST /cancel {repoId, jobId}`, and calls for that one job. dispatch.rs is
+  gone, and with it registering, waiting for a group, workflow files, diffs and the shared container with a user per job.
+- **A machine githost doesn't have is the planner's to refuse** (`jobs.<id>.runs-on`), so no container starts for it. It
+  doesn't stop the rest of its matrix unless the file writes `fail-fast`.
+- **The end-to-end tests play Repo with the real planner** (`push` in tests/e2e.rs): `plan::start`, `plan::step`, one
+  `POST /job`'s worth at a time. Repo's own driving isn't tested there. That's for tests/system.
+- **Silence would have ended long checkouts.** The runner sent no reports during its own work, and a container unheard for
+  5 minutes is stopped. Another job of the dispatch used to cover for it; alone, nothing does. It now repeats its last
+  report when it has been quiet for twice its heartbeat. The same held for unpacking a large cache, such as our own `target/`.
+- **Outside its image it refuses to start as root,** since its jobs would be root too.
+
 ### What a container on Cloudflare allows (plat-md, 2026-12-15, measured there)
 
 A throwaway Worker ran scripts in `cloudflare/debian-trixie` at standard-2, under the durable_object policy our runner
