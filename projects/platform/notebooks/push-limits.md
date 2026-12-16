@@ -39,6 +39,11 @@ plat-d1, 2026-12-15.
   it), and the docs don't say whether the request-size 413 passes through the custom-errors phase.
   Both are for sh-cfdeploy to check on the zone. Without a paid plan, the edge's refusal stays git's
   generic error, and the docs carry the cap and point to import.
+  - **Answered (plat-d1, 2026-12-15, from platform-lead):** the githost.ai zone is on the Free plan, and
+    an upgrade is billed, which is a reserved call nobody is raising. So there's no edge rule. A push
+    over 100 MB on githost.ai gets git's generic "RPC failed; HTTP 413" message. The docs state the cap
+    and point to import. The Worker's own refusal (below the edge cap, and in development) is the one
+    we control, and it answers in report-status.
 - LFS is parked. It is ordinary LFS support, built when it comes up, and not an answer to the cap.
 
 ## Imports straight to R2 (direct-imports-1 on main; -platform merged into project/platform)
