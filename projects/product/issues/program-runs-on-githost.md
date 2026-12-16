@@ -2,6 +2,7 @@
 state: doing
 assignees: [lead, selfhost-lead]
 labels: [githost, self-hosting]
+rank: 1
 ---
 
 # This program runs on githost

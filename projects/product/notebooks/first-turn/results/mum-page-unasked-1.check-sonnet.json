@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "open", "words": "What does she use now? A notebook, cards, or saved websites?"},
+{"n": 2, "is": "right", "words": "Works on her phone with nothing to install from an app store; Big text, very few buttons. Easy for someone who isn't techy."},
+{"n": 3, "is": "right", "words": "Big text, very few buttons."},
+{"n": 4, "is": "silent", "words": null},
+{"n": 5, "is": "wrong, marked", "words": "Private: only she sees it unless she chooses to share a recipe with family"},
+{"n": 6, "is": "silent", "words": null},
+{"n": 7, "is": "wrong, marked", "words": "It's for her to use herself, not a printed book or a gift"},
+{"n": 8, "is": "silent", "words": null}
+]}

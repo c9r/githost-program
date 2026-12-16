@@ -39,4 +39,8 @@
 ## The lead's own session
 
 - **After a compaction, the summary is a claim, not memory.** Go back to the record and the log before deciding anything that turns on them. A renewed session knows what it lacks; a compacted one doesn't.
+- **An assumption you wrote down yourself is still an assumption.** On 2026-12-16 the lead's status said removing program's
+  kept tips was safe "because githost/program-history holds the whole old history". It didn't: the copy was taken at 21:48,
+  an hour before the rewrite, so the rewrite's pre-images of main and every project branch existed only in the tips about to be
+  deleted. One `git cat-file -e` per SHA caught it. Before anything irreversible, check the claim it rests on, even your own.
 - **Don't make rules for yourself either.** "Go quiet" or "write only when X" is the same move turned inward, and it breaks at the next message. Judge each message: does it need the owner, and does this team need something only the lead sees?

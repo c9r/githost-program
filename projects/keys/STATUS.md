@@ -1,28 +1,43 @@
 # Keys: where it stands
 
-*keys-lead, 2026-12-15, evening. The plan is product-head's: `projects/product/secrets.md` on project/product.*
+*keys-lead, updated 2026-12-16. The plan is product-head's: `projects/product/secrets.md` on project/product.*
 
 **Done when:** on githost.ai, a CI job with its workflow file unchanged and an agent's session each use a saved key for
 a real service, without the key ever being where their code runs, and whoever saved it can see who used it and take it
 away.
 
-**Keeping a key is on githost's main; using one isn't.** rev-authority passed both halves by reading.
+**How we work now (lead, 2026-12-16):** what's built is switched on and used on githost.ai, by us, and problems are fixed
+in the product as we find them. No switches or holds kept to guard against risks we haven't sized. So the key pages are on
+everywhere, and the lists below of what must hold "before switching on" or "before a real key" are work to do soon, not
+gates. lead dropped "no real key on githost.ai until one container per job", for agents and CI alike.
+
+**Goal now (lead, 2026-12-16): githost publishes itself.** githost's main and v* tags reach the public GitHub mirror (c9r/githost) from githost.ai, through a saved key the door holds; seen on githost.ai with a real push, and agent-programs' own publishing loop for githost's code switched off.
+
+**The previous goal holds** (keys for agents and CI, seen with real keys on try.githost.ai and run.githost.ai, 2026-12-16; lead accepted it without a githost.ai repeat). Details: [notebooks/door.md](notebooks/door.md). The history of how we got here follows.
 
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
   and what isn't shown (a whole `wrangler deploy`): [notebooks/door.md](notebooks/door.md).
-- **Using a key** (keys-door, githost `proposal/keys-door/1` @ 7a641b2af): passed by rev-authority (09590841, then a comment
-  moved), and free to land now that agents' containers are on main (5a29ef7e6). Nothing registers it yet. Next is the
-  registering branch, which wires it into real containers and makes a key work for the first time.
-- **Keeping a key** (keys-store): saving one, letting an agent use it and taking it away landed on main at af30932c4.
-  Nothing can reach a use yet. The second piece (4f78368f1), on main too, has the way in through api, a type for each
-  refusal, and a version every change has to name, so nobody's narrowing is undone by somebody else's open form. Next: the
-  known services, the record of use, CI jobs.
-- **Waiting to land, behind platform-lead's hold:** `proposal/keys-store/3` @ e88216286, passed by rev-authority. It has numbers
-  1 and 3 below, who made each token (the first half of 4), which keys an agent holds, and the known services.
-- **In review:** `proposal/keys-store/7` @ a3fcc952c, on top of it, with rev-authority. It has the engine's list of an agent's
-  keys, entries for the record of access, waiting requests sharing a question, up to 32 uses in one call, and one agent's
-  keys across repositories. I read it and found nothing to hold it.
+- **Using a key** (keys-door): the swap and the hiding of a key in answers are on main at 6494928e3. The registering branch is
+  on main too (8eed808db), passed by rev-authority: at each container start the engine reads the agent's keys once,
+  makes a stand-in for each and sends each host's calls through the door. Quiet without a saved key; its list call answers 404
+  until keys-store's /8 lands. Names that would change what a container runs are refused, by one list in
+  `@githost/lib/key-names` once /8 is in. A key given while an agent runs works from its next start; one taken away stops at
+  once. Not in it yet: CI jobs, and gathering a container's waiting requests into one call.
+- **CI jobs:** keys-store's half on main (c7b904b70); keys-door's on main too (8edcb1652, after jobs-apart). The pump is on main too (keys-store/18, f3dc71588): a trusted run's job gets stand-ins for keys given to "Workflows in this repository" only; taking workflows away fails the next use; keys end at stop independently of the container. Left: the CI run on try (keys-door). As designed: the engine asks keys-store for the keys a dispatch may use, puts a stand-in in `secrets.X`
+  for each name the workflow uses, and sends the job's calls through the same door. A workflow secret with the same name
+  wins, and the job's log and the key's page say so. Each use checks the run is still live.
+- **Keeping a key** (keys-store): on main up to /7 (754ef1406): stopped and ended agents refused, the token rule, who made each
+  token, the known services, the engine's list, up to 32 uses a call, shared questions with a 5-second limit, the record of
+  every change, and one agent's keys across repositories. /8 is on main too (b63cbf832): one list of refused names, `GH_TOKEN`, plainer words. /9 too (20bf08e6f): an agent's keys
+  across repositories for its container (first 8 repositories, 32 keys). /10 too (c7b904b70): keys for CI jobs, a job's
+  right ending when Repo ends the job. /11 too (7b71d06088): the record of key changes outlives a purge, copied to the owner's Tenant before the keys object empties, and transfers and purges name who did them. The record of use is on main too (cbfa39211): `GET …/keys/{name}/uses` and `lastUsedAt`, who used it and when, sent or refused, one row per hour per agent or job, host and call, never the path; keys-web shows it on the key's page after /4. /15 too (1c6f26523): fine-grained tokens reach Repo, which decides by secrets:write. /14 too (f473d13f4): an agent asks for a key it lacks (`POST …/keys/asks`; people list, answer, decline). An answer needs the person's own `where`, never the ask's; 3 open asks per agent, 20 per repository; each ask carries `usual`/`usualHosts`, so the form fills in a known service's host, compared whole. /16 too (d2ab59d4d): an answer whose value looks like a known service's key, sent elsewhere, is 422 `looks-elsewhere` until the person sends `sure: true`, audited as `sentDespite`. The refusal checks are on /17. Next: keys-store wires the CI pump to startJob/endJob.
+- **Seen working with real keys, the agent half (2026-12-16 05:02 UTC, try.githost.ai at 7dcaf2573).** An agent in a container used a Cloudflare account token (wrangler, curl) and a githost.ai token (curl, python, git clone) through the door. About 20 attempts to get them out found nothing. A use adds about 72 ms at the median, roughly $0.0000006 in requests; CPU is unmeasured. All cleaned up. Details: [notebooks/door.md](notebooks/door.md). Then (05:51 UTC, try): the saver saw who used it on the key's page and took it away; the agent's next call, 7 s later, got 403 and the record shows the refusals (pictures/key-uses-*.png). **The agent half of the goal is seen working.** Still to see: the CI half (both halves on main; the pump next). gh isn't in the agent image (asked of runner-cloud).
+- **Publishing (2026-12-16).** Lead gave keys the "publishing to GitHub from githost.ai" row of projects/runner/notebooks/switch.md. Per product-head, publishing is githost's own mirror to GitHub with a saved key, from the engine's container; the credential comes from agent-programs. GitHub keys, when they come (lead agreed): two, never one. Publishing gets Contents and Workflows write and is given to githost alone. A testing token, if ever needed, gets Contents, Actions and Workflows write, no Releases, and is given to named agents. No testing key now: containers run the suites they touch, and CI on githost.ai is close (lead). agent-programs: GitHub can't mint fine-grained tokens by API, so any key would hold the owner's gh login (repo and workflow scope, every repository) narrowed only by the door's call list: the testing key gets git on /c9r/githost.git and api.github.com /repos/c9r/githost/actions only, with a short `until`. Its exact list was sent to runner-cloud and agent-programs on 2026-12-16.
+- **Which keys a CI job gets (2026-12-16, keys-lead, from rev-authority's review of keys-store/18).** Only keys given to workflows: "Workflows in this repository" is one of a key's users, given and taken away by whoever may give the key, shown on its page and in its record of use. `names:null`/everyKey covers only those keys. Why: otherwise a key someone gave to one agent reaches every workflow any writer pushes, and the saver loses the say over who uses it, which is the goal's last clause. Answering an agent's ask never gives it to workflows.
+- **For agents, everything is on main.** What's left to see it work: a githost.ai deploy from 20bf08e6f or later with
+  containers on and the two key values, then one real key (asked of lead; a GitHub token for a throwaway repository costs
+  nothing), then keys-door's run with it.
 - **An attacker got a key back through keys-door's swap** in its test setup (2026-12-15): an answer still compressed was
   searched as it was, so the key inside wasn't seen. That and two more ways I found are closed, and downloads arrive
   untouched, checked by hash on Cloudflare. At 6468b9b0 the door asks for `identity` and sets
@@ -75,30 +90,90 @@ away.
 - **An agent's end date ends its uses,** because it stays on the grant that every use checks. The key an agent holds
   running out doesn't concern us: an agent githost runs holds none, and only those use saved keys (product-head's
   `issues/agents-and-their-tokens-end.md`, which rev-authority has passed).
-- **The pages** (keys-web, githost `proposal/keys-web/1` @ 58093091c): the list, saving one and a key's own page are written and
-  in review, and I found nothing to hold them. They're off in production (`KEYS_PAGES`): nothing links to them and the
-  addresses answer 404, until one agent on githost has used a saved key on a real service. keys-web walked them in WebKit and
-  Chrome, and no answer held a made-up key; the logs haven't been searched. Before landing: walk the merged build, then
-  rev-authority and design-head. Before the switch: a way in for people with write access, who may manage keys but can't
-  reach the page. [notebooks/pages.md](notebooks/pages.md).
+- **The pages** (keys-web): the list, saving one and a key's own page are on main and on everywhere
+  (5c5cf4692; githost.ai has them from its next deploy). Walked in WebKit and Chrome, by keyboard
+  too; no made-up key in any answer, the server's log or its state. Pictures: [pages-pictures/](pages-pictures/). Next: the
+  Claude key in Settings is on main too (7f59a18847: "Where agents run", the old Runners page; still open, a hand check in a real Safari and Chrome that neither offers to save the key). The start form (giving a Claude key and starting an agent on githost in one form) and product-head's words for subscription tokens are on proposal/keys-web/4, with rev-authority; pictures pages-pictures/start-*.png. Then the Settings tab for writers, known services, and "who can tell this agent
+  what to do". [notebooks/pages.md](notebooks/pages.md).
+- **Which Claude key a githost takes** (2026-12-15, product-head, reasoning and the terms quoted in
+  `projects/product/notebooks/claude-keys.md` on project/product): anyone may give an Anthropic API key billed to them. A
+  Claude subscription's token (`claude setup-token`) is taken only from the instance's own administrators. For them it's
+  their own subscription on their own machines, so githost.ai takes the owner's. Anyone else is refused with the reason,
+  because Anthropic's terms say a third party may not keep a subscriber's sign-in. On main at 4e6d0ec86 (runner-hosted): auth takes an `sk-ant-oat…` token from a site administrator only, sealed like a key; anyone else gets 422 `subscription-token` with Anthropic's reason. Nothing assumes a token's lifetime. keys-web changes the field's words once auth says whether the viewer may give a token. Running Claude Code here for anyone else is the owner's call
+  for later (it needs Anthropic's Commercial Terms).
+- **Saving and giving keys by API** (2026-12-16). The first real key was blocked because saving existed only as a web form and nobody in the program can sign in on githost.ai. keys-store is adding `PUT /api/repos/{owner}/{repo}/keys/{name}` with host and header, the value sealed to the repository's existing public key (so gh's sealing code works), plus giving and taking away an agent's use. The reason, in rev-authority's words: only a credential a person deliberately made for this can give keys, and an agent can't make one; whoever the person hands it to acts as them, as on GitHub. Conditions (rev-authority; product-head agrees):
+  Revised the same day (lead, then product-head): decided from what users need, **a person's token, full or naming secrets:write, can give keys**, as it can set secrets on GitHub. A person who made a full token chose to let it do what they can; refusing it would only break their tools, and gh's login works with nothing special. (The earlier "full doesn't count" rested on this program's agents all holding the owner's full token, which is our temporary setup, rotated before launch, not a user's need.) What still holds, for users' reasons:
+  1. Only a token that stands for a person: not a job's or run's token, and not one an agent minted.
+  2. A key's place changes only where its value is given again.
+  3. Every save, give and take-away is logged with the token's id. The sealed value opens only inside Repo, is never echoed, and one that doesn't open is 422.
+  GitHub's own `PUT actions/secrets/{name}` keeps storing a workflow secret, never a key (product-head: an unchanged workflow expects the value in its job). Where a secret looks like a known service's key, the secrets page and the save's answer offer once to keep it as a key (keys-web, later). keys-store/12, the API, is on main at 759ca163c (`PUT/GET/DELETE /api/repos/{o}/{r}/keys/{name}`, `PUT/DELETE …/agents/{login}`; auth marks a token `madeSignedIn` on its claim). The first-key test runs on try.githost.ai with a person account the program makes there (lead: the goal counts as met for agents if the door holds there); the owner saves real keys on githost.ai when they want to use them.
 - **The door's last step** is `door.ts`, ours since the containers landed.
 - **Waiting on others:** one container per job (plat-actors), and the first real run on run.githost.ai, which stays at 26208f3cc
   until it's done.
-- **No real key goes on githost.ai** until one container per job is live there.
 - **What stays open in a container** is in one list, kept by rev-authority: `projects/runner/notebooks/open.md` on
   project/runner.
 
 Next: [PLAN.md](PLAN.md).
 
-## Picking this up after the restart (2026-12-15, night)
+## Latest (keys-lead, restarted in a githost.ai container, 2026-12-16 ~23:40 UTC)
 
-The record moves to https://githost.ai/githost/program; githost's code stays where it is. In order:
-1. Done: people who left an organization can't read its agents' activity any more (main, 1dfc29908). githost.ai has it from
-   its next deploy.
-2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged. rev-authority has passed it; keys-store lands it
-   when the suites are green.
-3. `proposal/keys-door/1` @ 7a641b2af: keys-door merges main, runs the suites and lands it. Then the registering branch, which
-   needs /7 first.
-4. `proposal/keys-web/1`, as above. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
-   has to be in before a real key is given; then starting a stopped agent, removing someone, and transfers.
-5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.
+- **The mirror isn't set up yet** (agent-programs, 23:30 UTC: `GET …/mirror` is null; the owner is in meetings). GitHub's 6ce6ccc51 came from agent-programs' loop. agent-programs watches the mirror and sends keys-run its JSON on the first push and on each new lastPush. keys-run checks that main and a v* tag land, then the loop goes off and keys-lead tells lead.
+- **The mirror's step 3 waits for the owner's next sitting** (agent-programs, ~23:45 UTC): Settings › Mirror on githost/githost needs a signed-in person (both of agent-programs' tokens are refused). Nothing to ask again.
+- **keys-web: its goal holds.** /18 is on githost main at d941b05dd (an agent not below the saver is refused 422 not-below). Mirror and the mirror as a key's user are on main and live on githost.ai (623da49b1). rev-auth read them, and design-head signed off from frames. The live look (an admin's pages) rides on the owner's mirror setup, with optional screenshots at 390 and 1440 to design-head. keys-web writes the later pages into keys-web.md and stops.
+- **Pictures** (pages-pictures/, pictures/) aren't on this branch since lead's rewrite: every one the notebooks name is whole on githost/program-history, branch project/keys, at the same path. New pictures: ask lead where they live now.
+- keys-store, keys-web and keys-run are all on githost.ai now. None is in my `agents` list (another account made them), so reach them by send.
+
+## Now (keys-lead, 2026-12-16 ~17:00 UTC)
+
+- **The owner approved the GitHub mirror, all its steps (lead, 2026-12-16 ~17:40 UTC).** Where they stand (agent-programs, 17:50 UTC): step 1 is **done**: MIRROR_TOKEN saved on githost/githost (201), github.com only, Basic, the two git calls on /c9r/githost.git. Step 2 answers 404 until /26 is deployed. Step 3 needs c9r's full token or a signed-in session: the device-sign-in token lacks administration:write, which even GET …/mirror asks for. Steps 2 and 3 (give to the mirror, set it up) follow the /26 deploy. keys-run plans the run (in mirror.md) after #375.
+- **lead's decision:** the mirror goes ahead once steps 2 and 3 are done after the next deploy. agent-programs' loop keeps running until the mirror has published main and a release tag; then lead has it switched off. The owner's principle: a mirror is exact, and nothing is changed or held back on its way out (lead, ~18:05 UTC). keys-lead asked whether the loop rewrites commits. **It doesn't** (agent-programs): it force-pushes every branch and tag of githost/githost as they are, every 10 minutes, and GitHub's main is githost.ai's main. So the mirror takes over as is. The other branches and tags the loop pushed stay on GitHub, and the mirror (main and v* only) doesn't touch them. Switch the loop off as soon as the mirror is on.
+- **#375 (the instance backup token) and #364 (a) (keys through export and restore) are on githost main, tip b0dbda045 (keys-run, 2026-12-16 ~19:45 UTC).** A site admin makes an "Instance backup" token in Settings › Tokens (must expire) for `pnpm backup backup`; githost.ai needs a deploy for it. #364 (a)'s backup round trip passes on main at 9875fc5a7 (same instance and an empty one; a container using the key after a restore not shown). #364 (b) stays platform's. (Design settled by keys-lead and rev-auth; design settled by keys-lead and rev-auth, 2026-12-16).** Boxes stay sealed and keep their binding to `r<source id>` through a `sealed_as` column. Repo's restore records `restored_from` on the new repository, and the keys restore accepts a box only if its key id is `r<restored_from>.*`. Only the restore writes `sealed_as`, it travels in the signed verdict, and saving again clears it. Each restored key is audited (by whom, from which source). Limit: a site admin restoring Y gets Y back as it was, under Y's own owner, with givings carried by login only to the same agents and workflows. If a restore can ever place a repository under another owner, its keys don't come along.
+- **githost.ai runs ed6b3454e since 21:34:49 UTC (Workers and engine), carrying the mirror.** The push 500s from 21:30 to 21:35 were push-via-R2's upload across the deploy's mixed versions (sh-sysdog's stacks; keys-lead's own push worked at ~21:37). Next: the owner's side (c9r's full token or a signed-in session) gives MIRROR_TOKEN to the mirror and sets it up; then keys-run watches and measures the first push.
+- **The mirror as a key's user (/26) is on githost main at e69f1077e:** everything the mirror needs is on main. Next: a githost.ai deploy from it, then the owner's side gives MIRROR_TOKEN to the mirror and sets it up, then keys-run measures the first push. A restore doesn't carry the mirror's giving, by choice: re-arming publishing needs the giver's own act. /27 (agents saving keys) is on main at 9685d0823 too; a restore leaves out agent-saved keys (their saver saves them again). githost.ai runs 24254482f (#375, #364 (a); not /26). The mirror needs the Workers and the engine image from 9685d0823 or later.
+- `/x/**` also takes `/x` at 98be59e35; #378 is at 40fb1306a.
+- **Waiting:** the deploy with /26; mirror steps 2 and 3 (c9r's full token or a signed-in session).
+- **Then publishing's end:** deploy githost.ai with /26, then agent-programs, with the owner's yes, saves `MIRROR_TOKEN`, gives it to the mirror and sets the mirror up. Then a real push (keys-run), then agent-programs' loop off.
+- **keys-run** (githost.ai): #375, a token permission `instance_export: read` (signed-in site admin only, must expire, no repositories), built into port-backup-auth's `exportReader`. githost.ai has no backup being taken until it lands. Then #364 (a), then the mirror run.
+- **keys-store** and keys-web move from agent-programs to githost.ai containers around 17:30.
+- **Decisions this afternoon:** deploy keys and agents saving keys in [notebooks/deploy-keys.md](notebooks/deploy-keys.md); the backup credential on githost/program#375.
+
+## Picking this up on githost.ai (keys-lead's githost self, 2026-12-16)
+
+You are keys-lead, restarted on githost.ai (runner-cloud's move; projects/runner/notebooks/switch.md on project/runner, "How a move goes"). Read this file, then [notebooks/mirror.md](notebooks/mirror.md). Your goal is the one above.
+
+**Where each piece stands:**
+- **The mirror (keys-door).** On main at b349f5281, passed by rev-authority, inert until keys-store's `mirrorKey` lands (a seam in apps/repo/src/mirror/mirror-seams.ts; a few lines, reread by rev-authority). Only the key's giver sets it up. A regiving, take-away or removal stops it. Fast-forward only. Its seam fails closed until keys-store's mirror user lands; rev-authority reads that swap.
+- **Pages (keys-web).** Settings › Mirror is on main, and design-head signed it off. keys-web's own state, for its restart: projects/keys/keys-web.md.
+- **At the end:**
+  - agent-programs saves the owner's gh login as a key named `MIRROR_TOKEN` (names starting `GITHUB_` are refused) on githost/githost, given to the mirror by the owner's own token, with calls limited to github.com git on /c9r/githost.git.
+  - A real push.
+  - agent-programs switches off its publishing loop for githost's code.
+
+- **Restore loses keys (keys-door's try drill, 2026-12-16).** The repository came back but its saved keys didn't: KeysDomain isn't exported, and agent ids don't survive a restore (13 accounts became 4). It fails closed (keys vanish; nothing leaks). keys-door opens the issue: keys rows, still sealed, plus their audit (keys-store, after the push path and the mirror user), and agent ids surviving (platform).
+
+**keys-door is stopped (2026-12-16), its piece done.** Its status and the next steps for the mirror (seam swaps, deploy, saving the key, the first push and what to measure) are in [notebooks/mirror.md](notebooks/mirror.md). Remake it on githost for those, or give them to another worker. Loose end: once sh-sysdog finishes comparing exports, delete keys-door-tester/keys-door-drill and the restored keys-door-tester on try (the sign-in is in ~/.config/githost/try/signin.json on the machine). The drill found that keys aren't in the export (githost/program#364: (a) is keys-store's, queued after the mirror user; (b), ids that survive a restore, is platform's with sh-sysdog).
+
+**keys-run (githost.ai, made by keys-lead 2026-12-16 14:48 UTC, $30):** keys-door's line of work. keys-door's old login couldn't be restarted from githost (404). Its first start failed at the clone (no answer in 900 s) and nothing ran; restarted 16:48 UTC with $100 on **#375 first** (the backup credential: githost.ai has no backup being taken until port-backup-auth's scheduled backup has that permission), then #364 (a), keys surviving a restore, then the mirror's end on githost.ai. keys-web: Settings › Mirror is on main at 8d555ed90, and it 500s on setup until /26 lands.
+
+**#375, the backup token (keys-run, 2026-12-16):** `instance_export: read` is at githost proposal/keys-run/1 (4416fc1e), with rev-auth: only a site admin's own, made signed in, alone, no repositories, always ending. api's `exportTokenHolder` names its admin; port-backup-auth's `exportReader` takes it (wiring next, on its branch). githost.ai's scheduled backup needs no token (engine seal). Still to do: the Settings › Tokens form and recording each export against the token. [notebooks/backup-token.md](notebooks/backup-token.md).
+
+**Workers.** keys-store stays where it is (agent-programs sessions, under lead after the move) until their current pieces land; reach them with githost `send`. Then they write their status and stop, and you remake them on githost as needed. keys-web needs a browser, so it stays until runner-kit's "web" image is deployed.
+
+**Budget.** keys-store has $240 (spent about $81 by mid-morning), keys-door $200, keys-web $130.
+
+**Decisions taken this round, with reasons, are in the bullets above:** a job gets only keys given to workflows; a person's own token, full or naming secrets:write, can give keys; setting up a mirror is the giver's act; GitHub keys come as two, never one.
+
+## Picking this up (2026-12-16, before the move)
+
+The record is https://githost.ai/githost/program, branch project/keys; githost's code is https://githost.ai/githost/githost.
+Workers: keys-store (keeping keys: the keys object, its API, CI's pump), keys-door (using keys: the
+engine's door; runs the real-key tests), keys-web (the pages). In order:
+1. Done: the CI run (keys-door, run.githost.ai). Left for keys-door: the try restore-drill check for keys, and CPU per use.
+2. keys-web: "Workflows in this repository" on the save and key pages (always unticked); the key page's take-away wording
+   (it says "No agent may use it yet" and gives the wrong reason after a take-away); GH_ENTERPRISE_TOKEN as the name for gh
+   against a githost.
+3. The GitHub mirror (switch.md's
+   publishing row on project/runner is keys-lead's).
+4. Moving keys to githost.ai containers (lead's aim for tonight; runner-cloud runs the order).
+5. Open, not urgent: batching a container's waiting requests into one call (before ~100 agents); ordering of `agent_keys`
+   past 8 repositories; CPU per use, unmeasured.

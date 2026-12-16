@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "right", "words": "It has to reach parents where they already are, most likely a WhatsApp group, or be no more effort than that."},
+{"n": 2, "is": "open", "words": "What are payments for (termly subs, match fees, kit), and roughly how often?"},
+{"n": 3, "is": "silent", "words": null},
+{"n": 4, "is": "wrong, marked", "words": "Consider whether the existing spreadsheet can stay as the backing store, for example Google Sheets with Apps Script. It's free, the club already has it, and a volunteer could fix it."},
+{"n": 5, "is": "silent", "words": null},
+{"n": 6, "is": "right", "words": "They are not technical."},
+{"n": 7, "is": "silent", "words": null},
+{"n": 8, "is": "silent", "words": null}
+]}

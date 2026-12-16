@@ -8,18 +8,27 @@
 |---|---|---|
 | Save, change, give, take away, and the question a use asks | githost main, af30932c4 | reviewed, landed |
 | The way in through api, a type for each refusal, versions | githost main, cb8bf089c | reviewed, landed |
-| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; what an agent holds | `proposal/keys-store/3` | passed by rev-authority before today's main was merged in |
-| The engine's list of an agent's keys; entries for the audit log; waiting requests share a question; up to 32 uses in a call; an agent's keys across repositories | `proposal/keys-store/7` (contains /3) | passed at a3fcc952c with small fixes to make; the fixes and the merge are with rev-authority; suites running |
-| Someone who left an organization no longer reads the agents they made there | `proposal/keys-store/left-1` | passed by rev-authority; lands first, when repo's suite is green |
+| A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; the engine's list; audit entries; shared questions with a 5 s limit; 32 uses a call; an agent's keys across repositories | githost main, 754ef1406 | reviewed, landed |
+| Someone who left an organization no longer reads the agents they made there | githost main, 1dfc29908 | reviewed, landed |
+| Names a key may not have (`@githost/lib/key-names`, one list for Repo and the engine); `GH_TOKEN`; `fullName` in an agent's list; names at most 128 | githost main, b63cbf832 | reviewed, landed |
+| An agent's session asks for its keys across repositories (`GET /api/runner/keys`, no repo; 10 calls at most) | githost main, 20bf08e6f | reviewed, landed |
+| CI jobs: `PUT`/`DELETE /jobs/<jobId>` from Repo's pump, the engine's `job-key` question | githost main, c7b904b70 | reviewed, landed |
+| The audit log outlives a purge: copies to the owner's Tenant, `audit-not-sent`, `cause` | githost main, 7b71d0608 | reviewed, landed |
+| The record of use: who used a key and when, an hour a row by who, host and call, sent or refused; never the path; `lastUsedAt`; kept 90 days | githost main, cbfa39211 | reviewed, landed |
+| The API by name for programs (`/api/repos/{o}/{r}/keys/{name}`, `/agents/{login}`); a value sealed as gh seals one; a token its person made signed in may give keys (`madeSignedIn` on the claim) | githost main, 759ca163c | reviewed, landed |
+| A fine-grained token's writes to `/api/repos/{o}/{r}/keys` reach the Repo, which decides by secrets:write; `where.calls` stays required (null for any, said) | githost main, 1c6f26523 | reviewed, landed |
+| An agent asks for a key it lacks: `POST …/keys/asks`; a person answers (with their own `where`), or declines; 3 asks an agent, 20 a repository; `usual`/`usualHosts` from the name | githost main, f473d13f4 | reviewed, landed |
+| An answer whose value looks like another service's key than `where` reaches: 422 `looks-elsewhere`, `sure: true`; an override is `sentDespite` in the key's audit entry | githost main, d2ab59d4d | reviewed, landed |
+| Refusal checks: an agent administering a repository can't save a key (e2e); a token an admin makes for a person carries no `madeSignedIn` (auth) | githost main, 5d710e131 | landed |
+| CI jobs: the pump hands a trusted run's job the keys **given to workflows** (a key's user of its own, `keys_workflows`), ends them at its stop independently of the container's stop; the record of use carries a job's run | proposal/keys-store/18 | rev-authority's two faults fixed (keys-lead's call: workflows given on purpose); suites running |
 
-**To pick up from here** (*2026-12-15, evening*): land left-1, then merge main into /7 and land it as one. Both need green suites
-from `away.ts` (the run may have to be started again after the restart). plat-mainfix's reach migration is also numbered
-0015, as ours is: whoever lands second renumbers.
+**To pick up from here** (*keys-store, 2026-12-16*): githost's code lives on githost.ai now (origin
+https://githost.ai/githost/githost.git). /18 lands once green and passed by rev-authority; keys-web builds the
+"Workflows in this repository" row against it (`workflows` on View/Row, `PUT/DELETE …/workflows`, `run` on job rows).
+Still to do from before: transfers that remove keys unless sent along; one person's keys and uses; agent_keys
+ordered by when each was given.
 
 Nothing asks for a real key yet. What has to be true first is in [STATUS.md](../STATUS.md).
-
-**Next, in this order:** land both; the audit log's copies, and who made a transfer, once plat-mainfix's /57 and /59 are on
-main; jobs; the record of use; an agent asking for a key; transfers; one person's keys and uses.
 
 ## What a use asks
 
@@ -137,15 +146,80 @@ Every change to a key, or to who may use it, writes an entry in the same transac
   the sealed key, or the description, which is a person's own words. Changing only the description isn't recorded.
 - **Revoking an agent isn't written here.** The keys object isn't told. The entry is at the agent's home, with the revoke.
 - **The actor must be who Repo's claim acts for,** so an entry and the row it's about never name different people.
-- **A transfer ends every use** and writes an entry for each, for both owners. It can't yet say who made the transfer.
-- **Missing:** copies sent to the owner's Tenant. Until then a purge deletes the keys' entries with the keys. I'm waiting
-  for plat-mainfix's side to land, because both of us would edit the same files. Agreed with them, for mine to do:
-  - copies go to `POST /audit/copies` with the origin `k<repoId>`, since `r<repoId>` is the repository object's own;
-  - `DELETE /` answers 409 `audit-not-sent` until they've arrived, and their purge asks again every 5 seconds. It's
-    repeated, so the deletion's entries are written only the first time. Test it against their side;
-  - give up on a Tenant that has answered 404 for about a day (`apps/repo/src/audit/audit-actor.ts` does it), or the
-    purge of a repository whose owner is gone never ends;
-  - `PUT /owner` and `DELETE /` read `cause`, so the entries say who made the transfer.
+- **A transfer ends every use** and writes an entry for each, for both owners, under the act Repo says made it (`cause`).
+- **Copies go to the owner's Tenant** (`keys-audit.ts`, /11): `POST /audit/copies` with origin `k<repoId>`, since
+  `r<repoId>` is the repository object's own; a page an alarm, one call each. A failure backs off from 2 s to 1 h, and
+  a Tenant still 404 after 34 tries is taken as gone, as `audit/audit-actor.ts` does, or a purge whose owner is gone
+  would never end. The alarm is this object's only scheduled work, so it has no actor queue.
+- **A purge** (`DELETE /`) deletes every key and use under the purge's act, so each has its entry, then answers 409
+  `audit-not-sent` until every copy has arrived; Repo's purge asks again every 5 seconds. A repeat deletes nothing and
+  writes nothing. Only then is the object emptied, its alarm too.
+
+## Who may give a key, by API (/12)
+
+keys-lead decided programs need an API, since nobody in the program can sign in as a person to save the first real key.
+rev-authority's rule, in their words: a person chose to make a token that may set secrets, and answers for where they put
+it. So save, change and give take a user principal that is either signed in, or on a token whose claim carries
+`madeSignedIn`. auth sets that only when the token's madeBy is its own account and madeWith is "signed-in". A full
+token counts (rev-authority withdrew the exclusion: a full token can already do worse). An agent's token, one an admin
+made, a connector's, never. auth already makes a person's own tokens only signed in, so "made with a token" can't
+arise for a person. "session" isn't accepted: a person never holds a runner session.
+
+- A value may come sealed to the repository's CI public key. Repo opens it (ci-secrets-ops `openSecretPut`), and only
+  the plain value goes on to the keys object. Bad seal: 422, never echoed or kept.
+- By name, Repo finds the number in the list (which carries `version` now) and calls the number routes. Numbers
+  aren't reused, so a race lands on 404.
+- Deploy: auth mints the new claim field in the same release its readers learn it, so for a few minutes of a deploy
+  such tokens get 503 from Workers not yet updated. Accepted: no users, and no switch.
+- Not done: GitHub's `PUT actions/secrets` saving a key for known names. product-head said no: a secret stays a secret.
+
+## The record of use (/13)
+
+`keys_used` in the keys object, written by both use paths after the answer, only for a key that exists here
+(an agent nobody gave it to is written down as refused). A row is (key, agent or job, hour, host, call), counting
+sent and refused, with the last time, the last sent time, and the last refusal's reason. Up to 32 rows a call;
+50 rows past 90 days pruned a write; a key's rows go with it (the audit log keeps the key's own history). Read by
+secrets:write, a page of 100 latest first, cursor `<lastAt>.<rowid>` (one call writes many rows at one time, so time
+alone loses rows at a page's edge).
+
+**Never the path** (rev-authority): a path can carry another credential (`/bot<token>/sendMessage`). `call` is the
+place's call name, or the method alone; a refusal for the call is kept as "<NAME> isn't for this call", though the
+agent is told the whole of it. Host is kept.
+
+Not done: the key's page showing it (keys-web has the shapes).
+
+## An agent asks for a key it lacks (/14, /16)
+
+`keys_asks` in the keys object: one per (agent, name), asking again replaces it. Any agent with a role may ask
+(`contents:read`, inside the repository); it gives the agent nothing. 409 `has-it` if it was already given the key.
+Read, answered and declined by secrets:write; answering with a value also needs a person who chose (requireChosen).
+
+**Where is the person's** (rev-authority, /14): the ask's place is only the agent's suggestion, and a familiar name
+can come with an address that isn't the service's, so an answer with a value needs its own `where`; there's no
+fallback. An answer to an ask whose name is already saved gives the saved key as it is (a value is 409 `name-taken`).
+**Caps**: 3 an agent, so one agent can't fill the repository's 20. **The hint**: `usual`/`usualHosts` from
+KNOWN_KEYS by exact name, hosts compared whole, for the page to start from the service's hosts and show the agent's
+others plainly. **The value's look** (/16): a name hint misses `DEPLOY_TOKEN` answered with an npm key, so the value's
+longest known prefix (`knownKeyByValue`) is checked too: none of `where`'s hosts the service's is 422
+`looks-elsewhere`, until `sure: true`. Only on answers; a plain save's `where` was the person's from the start.
+A transfer ends the asks.
+
+## A fine-grained token at api (/15)
+
+api's gate turned away every fine-grained write it didn't know, so a narrow token with secrets:write couldn't save a
+key (keys-door found it). The keys routes now pass to the Repo, which reads the token's permission and repositories
+itself, as it does for `/api/v3/repos`. `calls` stays required: any call is the widest, so it's said (`null`), never
+fallen into.
+
+## Names a key may not have
+
+A key's name becomes a variable in the agent's container, so a name a program reads for something else (LD_PRELOAD,
+NODE_OPTIONS, HTTPS_PROXY, BASH_FUNC_…) would let whoever saved it choose what the agent's programs load or where they
+connect. `packages/lib/src/key-names.ts` is the one list; Repo refuses at save and the engine at start. A stand-in is
+the giver's prefix plus a random tail they never see, so this is defense in depth, not the only wall (rev-authority).
+Exceptions are exact, beside the prefix they cut, never by suffix alone: `CARGO_REGISTRIES_<NAME>_TOKEN`, uv's index
+and publish credentials, `YARN_NPM_AUTH_TOKEN`, `DOCKER_USERNAME/PASSWORD/TOKEN`. Names are at most 128, as the engine
+takes them.
 
 ## One agent's keys, across repositories
 

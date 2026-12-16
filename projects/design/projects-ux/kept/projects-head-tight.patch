@@ -1,0 +1,180 @@
+From e7f06ff83a01fd914d27fd5dd7d66e3c167bea6a Mon Sep 17 00:00:00 2001
+From: projects-ux <projects-ux@agents.invalid>
+Date: Tue, 15 Dec 2026 13:27:51 -0800
+Subject: [PATCH 1/2] Projects: a state with no rows folds to its head in the
+ table
+
+- Grouped by state, an empty group shows its name and 0, and opens to Add item. A row dragged or
+  stepped there by the keyboard opens it first, as Done already did for the pointer.
+- The roadmap's out-of-view chip says why its baseline never shows, so the ui gate stops flagging it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ apps/web/src/components/record/BoardDrag.astro    | 4 ++--
+ apps/web/src/components/record/BoardRoadmap.astro | 3 ++-
+ apps/web/src/components/record/BoardTable.astro   | 5 +++--
+ 3 files changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/apps/web/src/components/record/BoardDrag.astro b/apps/web/src/components/record/BoardDrag.astro
+index 9b94496f5..db2e274d5 100644
+--- a/apps/web/src/components/record/BoardDrag.astro
++++ b/apps/web/src/components/record/BoardDrag.astro
+@@ -209,11 +209,11 @@
+     const i = here.indexOf(item);
+     if (key === "ArrowUp") {
+       if (i > 0) list.insertBefore(item, here[i - 1]!);
+-      else if (at > 0) lists[at - 1]!.insertBefore(item, tail(lists[at - 1]!));
++      else if (at > 0) { unfold(lists[at - 1]!); lists[at - 1]!.insertBefore(item, tail(lists[at - 1]!)); }
+       else return say("At the top of the first column.");
+     } else if (key === "ArrowDown") {
+       if (i < here.length - 1) list.insertBefore(item, here[i + 1]!.nextElementSibling);
+-      else if (at < lists.length - 1) lists[at + 1]!.insertBefore(item, items(lists[at + 1]!)[0] ?? tail(lists[at + 1]!));
++      else if (at < lists.length - 1) { unfold(lists[at + 1]!); lists[at + 1]!.insertBefore(item, items(lists[at + 1]!)[0] ?? tail(lists[at + 1]!)); }
+       else return say("At the end of the last column.");
+     } else {
+       const to = lists[at + (key === "ArrowLeft" ? -1 : 1)];
+diff --git a/apps/web/src/components/record/BoardRoadmap.astro b/apps/web/src/components/record/BoardRoadmap.astro
+index 655e50a59..147d7e482 100644
+--- a/apps/web/src/components/record/BoardRoadmap.astro
++++ b/apps/web/src/components/record/BoardRoadmap.astro
+@@ -527,7 +527,8 @@ const unscheduled = allItems.filter((x) => x.span === null);
+   .rm-off { position: absolute; top: 9px; display: inline-flex; align-items: center; gap: 2px; padding: 0 6px 0 2px; height: 20px; border-radius: var(--radius-full); background: var(--bg-neutral); font-size: var(--text-xs); color: var(--fg-default); white-space: nowrap; }
+   .rm-off-before { position: sticky; left: calc(var(--title) + 4px); }
+   .rm-off-after { right: 4px; padding: 0 2px 0 6px; }
+-  /* A bar out of view: a chip at that edge of the timeline (made by the script), sticky to it. */
++  /* A bar out of view: a chip at that edge of the timeline (made by the script), sticky to it.
++     baseline: never shows, as the chip is alone in its track and set by its top. */
+   :global(.rm-peek) { position: sticky; top: 9px; margin-top: 9px; display: inline-block; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; height: 20px; border: 0; border-radius: var(--radius-full); background: var(--bg-neutral); color: var(--fg-muted); font: inherit; font-size: var(--text-xs); cursor: pointer; vertical-align: top; }
+   :global(.rm-peek-before) { left: calc(var(--title) + 4px); }
+   /* At its track's far end, so sticking to the right edge brings it into view. */
+diff --git a/apps/web/src/components/record/BoardTable.astro b/apps/web/src/components/record/BoardTable.astro
+index b77a32e35..7f59862a8 100644
+--- a/apps/web/src/components/record/BoardTable.astro
++++ b/apps/web/src/components/record/BoardTable.astro
+@@ -54,7 +54,8 @@ const sorted = (cards: Card[]) => sortCards(cards, sort, order, ctx);
+ 
+ type G = { key: string; name: string; value: string | null; cards: Card[]; folded: boolean };
+ let groups: G[];
+-if (group === "state") groups = board.columns.map((c) => ({ key: c.value ?? ":none", name: titleOf(c.value), value: c.value, cards: sorted(c.cards), folded: c.value !== null && c.value === done && c.cards.length > 5 }));
++// A state with no rows folds to its head: its 0 says it all, and a row dragged there opens it.
++if (group === "state") groups = board.columns.map((c) => ({ key: c.value ?? ":none", name: titleOf(c.value), value: c.value, cards: sorted(c.cards), folded: c.cards.length === 0 || (c.value !== null && c.value === done && c.cards.length > 5) }));
+ else if (group === "none") groups = [{ key: "all", name: "", value: null, cards: sorted(ordered), folded: false }];
+ else {
+   const m = new Map<string, G>();
+@@ -188,7 +189,7 @@ let n = 0;
+                 </tr>
+               );
+             })}
+-            {/* An empty group: its head's 0 says so, and Add item is its one row. Someone who can't add
++            {/* An empty group is folded, and opens to Add item. Someone who can't add
+                 sees a quiet None instead (still a place a row can be dropped). */}
+             {g.cards.length === 0 && add === null && <tr class="bt-none" data-list-end={draggable ? "" : undefined}><td colspan={span} class="small">None</td></tr>}
+             {add !== null && (
+-- 
+2.50.1 (Apple Git-155)
+
+
+From 17b34096834814398242bd6915a58798eb77fa2f Mon Sep 17 00:00:00 2001
+From: projects-ux <projects-ux@agents.invalid>
+Date: Tue, 15 Dec 2026 13:27:52 -0800
+Subject: [PATCH 2/2] Projects: a shorter head over the work (unfinished, not
+ looked at)
+
+- Every project: the picker and the views share a row from 1012px.
+- The count reads "5 of 13" in the filter box; its sentence stays only beside Add column.
+- A project's description is small, under the picker.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../src/components/record/ProjectsPage.astro  | 23 +++++++++++++++----
+ apps/web/src/components/record/QueryBox.astro |  5 +++-
+ 2 files changed, 22 insertions(+), 6 deletions(-)
+
+diff --git a/apps/web/src/components/record/ProjectsPage.astro b/apps/web/src/components/record/ProjectsPage.astro
+index d3800b562..8dfd369e6 100644
+--- a/apps/web/src/components/record/ProjectsPage.astro
++++ b/apps/web/src/components/record/ProjectsPage.astro
+@@ -63,6 +63,7 @@ const mine = f.mine || (p.me !== undefined && f.assignee !== null && f.assignee.
+ // Filters set by the shortcuts (assignee, label, project; Mine is an assignee): the phone's Filter says how many.
+ const setCount = [f.assignee, f.label, f.project].filter((v) => v !== null).length;
+ const steer = p.canSteer ? { action: p.action, focus: p.error === undefined ? p.moved?.path : undefined } : undefined;
++const addColumn = p.canColumns && a.view === "board" && a.lanes === "none";
+ const startId = p.canStart ? "start-project" : undefined;
+ const folders = p.projects.map((x) => x.path).filter((x) => x !== "");
+ const LANES: [Lanes, string][] = [["none", "None"], ["assignee", "Assignee"], ["project", "Project"], ["parent", "Goal"]];
+@@ -96,7 +97,7 @@ const title = `${project !== "" ? `${p.projectName} · ` : ""}Projects · ${p.re
+ const newIssue = `${repoPath(name)}/issues/new?${new URLSearchParams({ kind: "file", ...(project !== "" ? { project } : {}) })}`;
+ ---
+ <Layout title={title} repo={{ name, tab: "projects", detail: p.repo, openPulls: p.openPulls }}>
+-  <div class="projects stack">
++  <div class:list={["projects stack", { "pj-one": p.description === null && project === "" }]}>
+     <h1 class="sr-only">{project !== "" ? `${p.projectName}: ${viewName}` : `Every project: ${viewName}`}</h1>
+     <div class="pj-where">
+       <ProjectPicker current={project} name={p.projectName} projects={p.projects} more={p.projectsMore} href={p.scopeHref} all={`${repoPath(name)}#projects`} start={startId} />
+@@ -263,13 +264,15 @@ const newIssue = `${repoPath(name)}/issues/new?${new URLSearchParams({ kind: "fi
+           {p.renamed !== null && <Flash variant="success" title="Column renamed:" focus>{titleOf(p.renamed.from)} is now {titleOf(p.renamed.to)}{Number.isInteger(p.renamed.n) && p.renamed.n > 0 ? `, and ${p.renamed.n === 1 ? "1 issue" : `${p.renamed.n} issues`} moved with it` : ""}, in one commit by you.{catchUp}</Flash>}
+         </div>
+         {board.pending && !ownLag && <p class="flash flash-attention small" role="status">Catching up with the latest push. This is the last complete board.</p>}
+-        <div class="pj-sum">
++        {/* The count is in the filter box, seen and read aloud. Its sentence shares Add column's row
++            where there is one, and takes no row of its own: the work starts higher. */}
++        {addColumn && <div class="pj-sum">
+           <p class="small muted">
+             {filtered ? <>{total} of {issues(totalAll)} match</> : <>{openAll === 1 ? "1 open issue" : `${openAll} open issues`}{doneAll > 0 && <> and {doneAll} done</>}</>}{project !== "" ? <> in {p.projectName}{p.projects.some((x) => x.path.startsWith(`${project}/`)) && " and the projects below it"}</> : <> in every project</>}{roadmap && a.group !== "none" && <>, by {a.group === "parent" ? "goal" : a.group}</>}{a.view === "board" && a.lanes !== "none" && <>, in lanes by {a.lanes === "parent" ? "goal" : a.lanes}</>}{list && a.group !== "state" && <>, by {a.group === "parent" ? "goal" : a.group}</>}.
+             {filtered && <> <a href={p.href({ filters: { q: "" } })}>Clear filters</a></>}
+           </p>
+-          {p.canColumns && a.view === "board" && a.lanes === "none" && <BoardAddColumn action={p.action} before={board.closed !== null ? titleOf(board.closed) : null} open={p.columnForm?.op === "add" ? p.columnForm : undefined} />}
+-        </div>
++          <BoardAddColumn action={p.action} before={board.closed !== null ? titleOf(board.closed) : null} open={p.columnForm?.op === "add" ? p.columnForm : undefined} />
++        </div>}
+         {totalAll === 0 ? (
+           <Blankslate icon="issue-opened" title="No issues yet" level={2}>
+             An issue is a Markdown file in a project's issue folder, with <code>{board.column}:</code> in its front matter. <a href={treePath(name, p.base, project)}>Browse {project !== "" ? project : "the files"}</a>
+@@ -350,10 +353,20 @@ const newIssue = `${repoPath(name)}/issues/new?${new URLSearchParams({ kind: "fi
+   .pj-status { color: var(--fg-default); max-width: 60rem; }
+   .pj-sum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+   .pj-sum p { margin-block-end: 0; }
+-  .pj-about { max-width: 48rem; color: var(--fg-muted); }
++  /* What it is, quieter than how it's going: a line in most projects. */
++  .pj-about { max-width: 60rem; color: var(--fg-muted); }
++  .pj-about :global(.markdown) { font-size: var(--text-sm); }
+   .pj-about :global(.markdown > h1:first-child) { display: none; }
+   .pj-about :global(.markdown > :first-child), .pj-about :global(.markdown > h1:first-child + *) { margin-top: 0; }
+   .pj-about :global(.markdown > :last-child) { margin-bottom: 0; }
++  /* Every project has no words of its own between the picker and the views: they share a row where
++     there's room. */
++  @media (min-width: 1012px) {
++    .pj-one { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-4); }
++    .pj-one > :global(*) { grid-column: 1 / -1; }
++    .pj-one > .pj-where { grid-column: 1; align-self: center; }
++    .pj-one > :global(.vt) { grid-column: 2; margin-top: 0; }
++  }
+   .pj-outcome:focus { outline: none; }
+   [data-board-flash]:empty { display: none; }
+   .pj-start { width: min(40rem, calc(100vw - 2 * var(--space-4))); padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-container); background: var(--bg-canvas); color: var(--fg-default); box-shadow: var(--shadow-floating, 0 12px 32px rgba(0,0,0,.2)); }
+diff --git a/apps/web/src/components/record/QueryBox.astro b/apps/web/src/components/record/QueryBox.astro
+index ed971cc66..9bc74d053 100644
+--- a/apps/web/src/components/record/QueryBox.astro
++++ b/apps/web/src/components/record/QueryBox.astro
+@@ -81,7 +81,7 @@ const suggest = JSON.stringify({ keys: ["is", "assignee", "label", "state", "pro
+       enterkeyhint="search"
+     />
+   </div>
+-  <span id="pj-q-count" class="qb-count"><span aria-hidden="true">{filtered ? shown : total}</span><span class="sr-only">{filtered ? `${issues(shown)} match${ignoring.length > 0 ? `, ignoring ${ignoring.join(" ")}` : ""}` : issues(total)}</span></span>
++  <span id="pj-q-count" class="qb-count"><span aria-hidden="true">{filtered ? shown : total}{filtered && shown !== total && <span class="qb-of"> of {total}</span>}</span><span class="sr-only">{filtered ? `${shown !== total ? `${shown} of ${issues(total)}` : issues(shown)} match${ignoring.length > 0 ? `, ignoring ${ignoring.join(" ")}` : ""}` : issues(total)}</span></span>
+   <ul id="pj-q-list" class="qb-list pop-panel" role="listbox" aria-label="Suggestions" hidden></ul>
+   <script type="application/json" data-query-suggest set:html={suggest.replace(/</g, "\\u003c")} />
+   {help && (
+@@ -204,6 +204,9 @@ const suggest = JSON.stringify({ keys: ["is", "assignee", "label", "state", "pro
+   .qb-field { position: relative; flex: 1 1 100%; min-width: 0; }
+   .qb input, .qb-mirror { width: 100%; min-height: 28px; padding: 3px 3.5rem 3px calc(var(--space-2) + 20px); font: inherit; font-size: var(--text-sm); line-height: 20px; letter-spacing: normal; }
+   .qb input { position: relative; }
++  /* Room for "12 of 138" at the field's end; a phone shows the 12. */
++  @media (min-width: 720px) { .qb input, .qb-mirror { padding-inline-end: 6rem; } }
++  @media (max-width: 719.98px) { .qb-of { display: none; } }
+   .qb-mirror { display: none; position: absolute; inset: 0; border: 1px solid transparent; white-space: pre; overflow: hidden; color: var(--fg-default); pointer-events: none; }
+   /* With the script, the mirror draws the text and the field's own goes transparent (its caret and
+      selection stay). */
+-- 
+2.50.1 (Apple Git-155)
+

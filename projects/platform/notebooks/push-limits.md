@@ -183,5 +183,9 @@ to do. docs/using/troubleshooting.md carries the what-to-do (refusal-words-1 on 
   Anyone with a history that large has a clone of it, and `git bundle create` makes the import from
   that. A fetch from a URL would be the engine's Container's work (no Worker can hold that negotiation
   or that pack). It's a feature to build when it's wanted, not something the cap requires.
+- **Measured live** (sh-cfdeploy, run.githost.ai at main 9e60755d1, 2026-12-16): a 150,046,621-byte
+  bundle in 3 parts, `direct: true`. Each part's signing took 0.2 to 0.5 s; the PUTs straight to R2 took
+  14.6 s and 13.8 s for the 64 MiB parts and 3.4 s for the last 15.8 MB (32.7 s in all, the uploader's
+  bandwidth). complete answered 200 in 11.3 s, with `refs/heads/main` set and no error.
 - **Unchecked:** whether githost.ai has direct set up, and a live import over 100 MB there. I've asked
   sh-cfdeploy for both.

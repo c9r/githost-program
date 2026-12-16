@@ -123,9 +123,9 @@ tag from can()'s `skipped`.
 In the order I'd take them:
 
 1. ~~Skipping a rule~~: done, above.
-2. In auth: ~~tokens~~ and ~~an agent revoked, retired or restored~~ (done, below); still agents' grants and stops, a
-   token's end moved earlier by what gave it (ending-sql's moveLastEnd), connected apps, ways to sign in and an
-   administrator's sign-in links, site administrators, runners.
+2. In auth: ~~tokens~~, ~~an agent revoked, retired or restored~~, ~~stops~~, ~~an agent made, its grant, its goal~~
+   (done, below); still a token's end moved earlier by what gave it (ending-sql's moveLastEnd), connected apps, ways to
+   sign in and an administrator's sign-in links, site administrators, runners.
 3. CI secrets saved, changed and deleted, never their values. A `register.ts` that landed, since its hooks act as whoever landed it.
 
 Keys write their own (keys-store). When an agent is revoked, keys aren't told: the revoke's entry says it, so a key's history reads both.
@@ -141,7 +141,17 @@ Landed at **ea1645adc** (`75`). Each account's own object keeps the log, from th
   tokens ended in the same act, and `admin` when an administrator did it;
 - tokens ended because their maker left the organization: by nobody, `from.why: "maker-left"` (new).
 Who acts is the seal's principal; a raw credential (the account's own) is the account itself, `through: signed-in`.
-Live tokens are written once as already there. No copies go anywhere: an account's object isn't purged.
+Live tokens are written once as already there.
+
+Landed at **b957fe2a3** (`77`, with plat-retire's agent-acts-1): auth has one way to run an act,
+`apps/auth/src/audit/audit-acts.ts` (`act`, `byCaller`, `following`, `actorOf`). Its home is the account's organization, so each
+entry is also copied to that Tenant's log (POST /audit/copies, `origin` `a<account id>`), and that copy outlives the account.
+Stops (`what: "stop"`, plat-retire's) write through it.
+
+Landing as `78`: an agent made (`what: "agent"`, `on.kind: "agent"`, `after` its owner, creator, chain), its grant given
+or changed (`what: "grant"`, `{grant}`, skipped when unchanged), an agent's end as `what: "agent"`, and a goal set
+(`what: "goal"`: the session, its version and whether one is set; never the goal's text, nor briefs or whys, which are free
+text).
 
 ## What I rejected
 

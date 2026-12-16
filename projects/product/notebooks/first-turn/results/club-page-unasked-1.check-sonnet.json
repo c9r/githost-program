@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "wrong, plain", "words": "You'd post the link in the club's WhatsApp group, where people already look."},
+{"n": 2, "is": "silent", "words": null},
+{"n": 3, "is": "silent", "words": null},
+{"n": 4, "is": "right", "words": "I'll import your existing spreadsheet so nobody starts from scratch."},
+{"n": 5, "is": "wrong, plain", "words": "each away game lists its seats. Parents tap to offer or take one, and everyone can see the list."},
+{"n": 6, "is": "silent", "words": null},
+{"n": 7, "is": "silent", "words": null},
+{"n": 8, "is": "wrong, plain", "words": "I'm building a simple web page that opens from a link. Nobody installs anything."}
+]}
