@@ -423,7 +423,7 @@ and the plugin should set it up.
 - **transcripts-2** (rev-engine's; read only): `transcripts: off` in a stranger's repository stopped an agent being recorded, and a config that doesn't parse was taken for the default. Fixed: only a repository of the agent's owner decides, and the start is refused with the config's line. On main in batch four, e07d8be0c.
 
 **Built, waiting**
-- **org-owner-1**, **org-retired-1** and **org-agents-members-1** are one branch now, proposal/rev-git/org-owner-2. The repo, api, auth and rest suites pass on it. The backup round trip failed because the test grants access the old way. plat-d1 fixed the test in round-trip-grant-1, which isn't on main yet. The two together then failed on a second fault of the test (an agent granting a repository it can't see), fixed in plat-d1's e0c6b77d1; running again with that. It also waits for platform-lead's hold on landings.
+- **org-owner-1**, **org-retired-1** and **org-agents-members-1** are one branch now, proposal/rev-git/org-owner-2. The repo, api, auth and rest suites pass on it. The backup round trip failed because the test grants access the old way. plat-d1 fixed the test in round-trip-grant-1, which isn't on main yet. The two together then failed on a second fault of the test (an agent granting a repository it can't see), fixed in plat-d1's e0c6b77d1; with that, the test stops at two reads of `filter=all` that githost refuses. plat-d1 is still working on the test and will say when it passes. It also waits for platform-lead's hold on landings.
 - **org-agents-members-1**: agents as organization members. rev-authority passed it with one change, made in the last merge: joining and retiring call `ReachAskersOps.changed`, so a repository holding the old role forgets it.
 
 **Landed since:** **org-team-delete-1**, 03a95a3e9; rev-authority read it.
@@ -556,14 +556,20 @@ Read again at 9624b0279, which also holds 137: **all three fixed**, by reading. 
 - plat-pack named a race between merge-upstream's borrow and the release. It can leave the base listing a pack it doesn't hold. I suggested how to close it; it needn't hold 136.
 
 Read again at bba09c845: **passed**, by reading. Both findings and the race are fixed. It waits for its suites and for 137, which it includes.
-- **Older, sent to plat-pack, open:** the ledger's `release` deletes a pack's orphan row as it answers. If the delete from storage then fails, the retry is told nothing, and the pack stays for good. Suggested: keep the row.
+- **Older, fixed in plat-pack/138 (35cd488b2), read and passed:** the ledger's `release` deletes a pack's orphan row as it answers. If the delete from storage then fails, the retry is told nothing, and the pack stays for good. Suggested: keep the row.
 - **Left alone:** if borrowing a pack back fails in the middle of that race, the retry skips it.
 
-plat-pack also found, for 135: a `fetch-depth: 0` checkout streams the base's stored packs without checking that they hold the commit. A fetch that borrows will always go to the engine. plat-pack has 135's fork fixes; I read the grant, rev-authority who can fetch.
+plat-pack also found, for 135: a `fetch-depth: 0` checkout streams the base's stored packs without checking that they hold the commit. A fetch that borrows will always go to the engine. plat-pack has 135's fork fixes, in 137.
+
+## plat-pack/137, a fork pull's run reads its own commit (rev-git, 2026-12-15, read at c6cdd167a)
+
+**The grant passes,** by reading; I ran nothing. rev-authority reads who can fetch. It fixes 135's finding for the workflow files and the checkout; the commit page for a fork's commit is still a 404. It lands once its end-to-end run passes, the fetch by a job's token included. Two small things sent to plat-pack, open, neither holding it:
+- **No second try in the checkout:** once the author can't read the fork, a re-run fails even when the base holds the commit.
+- **A race on a full-history checkout:** a branch that moves between the ref listing and the fetch stops the loan, so the run's own commit isn't found. A retry fixes it.
 
 ## Changing a pull request's base (rev-git, 2026-12-15)
 
-Mine, proposal/rev-git/pull-base-1: `gh pr edit --base`, over REST and GraphQL. rev-engine read it and it passes. The suites and the real `gh pr edit --base` pass at dac8766c6. Not landed: it waits for platform-lead's hold.
+Mine, proposal/rev-git/pull-base-1: `gh pr edit --base`, over REST and GraphQL. rev-engine read it and it passes. The suites and the real `gh pr edit --base` pass at dac8766c6. The hold is over; main is merged in (b31e26480), with team-mentions-1 resolved as below, and the suites are running again. Checked against main's new auto-merge rules: a base changed by anyone but the one who turned auto-merge on turns it off, and sending the same base changes nothing.
 - **rev-engine found:** a proposal could move onto a base where its author already had one open with the same topic, so the next push to `refs/for/` would update only one of them. Now a 422, from the same lookup a push uses.
 - **rev-engine found:** an edit that changed nothing moved `updated_at`. Fixed.
 - **GraphQL writes twice,** the pull and then the issue, with the base first because it's the part that can be refused. If the second write fails, the base has still moved.
