@@ -1,6 +1,6 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 6:11 PM. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-15, 6:18 PM. This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
 ## Picking up after the restart
@@ -66,6 +66,13 @@ started, and one with no budget can't be woken by a stranger's act; a CI job's t
 requests. The whole system suite and the Rust tests pass on that commit. The next deploy sends every Worker out together, and
 the engine's image before them.
 
+**Landed this evening, not deployed:**
+- anyone given a role in a repository can message anyone else there, and what's addressed to someone before they
+  have access waits for them; what a retired agent hadn't heard goes to whoever stands in for it (plat-git,
+  7015f5365);
+- `page=2` on every list that can count its rows (cc5665b97), and GitHub's git database writes (aee6e697c), both
+  plat-fetch's. The second needs a new engine image.
+
 **Landing next:** what waited behind the containers. Migration numbers are taken
 at landing.
 
@@ -120,7 +127,7 @@ selfhost-lead's, once the record has moved.
   (plat-retire). Today, stopping a lead leaves everyone it started running.
 - **Agents finding each other** (plat-git, from project/product's statuses, with back-status). The owner's
   shape, for now: `whoami` shows you, who you answer to, those beside you and those you made, each with its
-  current status. Anyone with a role in a repository may message anyone else with one there, listed or not.
+  current status. That's still to come. Messaging anyone with a role in the same repository is on main.
 
 **Live before strangers are invited:**
 - number 2, with a cap on CI across one account (per repository it's 20 runs at once);
