@@ -181,6 +181,18 @@ Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
 
 **"Reach me in the Claude app"** is only for an agent on its person's own computer, logged in there by them; it waits for runner-hosted's computer-side test (product-head).
 
+### Where I stand (back-page, 2026-12-16, late: for a renewed session)
+
+Everything is pushed to githost.ai (`origin` = https://githost.ai/githost/githost.git). Nothing lives only on my machine except screenshots scripts in `$TMPDIR`, which a renewed session rewrites.
+
+- **proposal/back-page/9, Talk** (on main as of the Stop landing, plus main merged). Waits for back-status's `/timeline` (proposal/back-status/19) on main. When it lands: merge main, drop my placeholder `tenantAgentTimeline` and its types from `apps/repo/src/tenant/tenant-client.ts` (take back-status's `TenantClient.agentTimeline` and `Timeline.Page` from `apps/repo/src/tenant/timeline/timeline.ts`), keep only `kind === "message"` events in `apps/web/src/lib/account/talk.ts`, run ui.test, typecheck, lint and suites against main's, land. Two decisions since it was built:
+  - **A 404 from the timeline is an empty conversation** (back-status: 404 means "nothing here you may read" on purpose, so a stranger can't learn the agent exists); the page shows the box and the Inbox decides who may send. 403/401 are real refusals.
+  - **It reads as a record, not a chat** (product-head, after PRINCIPLES.md said githost has no chat): "Between you and <agent>", reached by "Messages with <agent>" on the agent's page, oldest first, no ⌘+Enter, hint "<agent> reads it when it next looks, whole and as plain text. Those who answer for <agent> can read what's here too." URL stays the agent's page plus `/talk`. Statuses in it, as supervising-on-githost.md lists, wait for the timeline's shape with `with`.
+- **proposal/back-page/10, Who started whom** (from main at cf4d4c1e6, after plat-record's tree landed). `/agents/tree` (and `?org=`): auth's `GET /agents?tree=1` (depth 8, 50 a page, cursor via `?after=`), nested as lists inside lists, each agent's state (or "revoked", "stopped: the person it worked for left", "not running"), the issue it's on only where the viewer reads its repository (one `readable` per page, as mcp's `agents` does), "started N" / "and N more it started" for those the page doesn't hold. An agent viewer sees those below itself. 7 calls at most; the Agents page (19 of 20 already) only links to it, "Who started whom". Not landed: platform-lead holds all landings tonight until runner-stub is in. Next for it: design-head's look in Chrome and WebKit, phone and desktop, light and dark, then land.
+- **Next after those:** the supervisors' log on the Agents page (back-status's timeline over a tree), then "Reach me in the Claude app" (waits on runner-hosted), the New agent form, the issue's page.
+- **Live checks after githost.ai deploys:** Stop on a real agent with plat-retire; Restore and Delete for good on an org's repositories settings as an owner.
+- **Overlap alerts** on /9 and /10 are rev-git's bug (proposal/rev-git/overlap-base-1): ignore until it's deployed and the branch is pushed again.
+
 ## The Agents page, first seen (2026-12-15)
 
 Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
