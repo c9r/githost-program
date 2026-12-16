@@ -27,6 +27,7 @@ How this works: a newly found hole (someone reaching, changing or spending what 
   - plat-pack/unstarted-1 is fine on who sees what: its check run text repeats what the annotation already showed.
   - keys-store/27 (agents saving keys) was read at `c6510fdeaf6c` against /26. **Passed** at `56abf58637bf`, after two fixes. A key inherited by a person stays that person's alone. Every `sure` override is audited.
   - The sweep for chain-wide role writes on main is done. Only `made()` writes roles for a chain, and that case is already with plat-retire.
+  - plat-git/invites-1 (#7, telling an invitee in their Inbox): **passed**. The `invitation` reason skips the private-repository hold only for notices the Tenant sends, and a person's own invitation list includes their agents'.
   - c02b81343 wasn't confirmed live on githost.ai as of this writing. The closing checks below still wait on it.
 - **Live checks waiting:** read receipts' privacy fix (`1eca6910d`, live on f6c92b84d): runner-tree, with a second person outside the owner's chain on run.githost.ai. pull_request_target (`2400826d9`): a public repository's run held until an admin allows it.
 - **hand-back-1 (plat-retire):** landed on main at `a81093d5e`, matching what passed at `e726c7bae`. Its own files are unchanged, and the rest is main's merge. Record the finding (sent by message) once a deploy carries a81093d5e.
