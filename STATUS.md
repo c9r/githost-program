@@ -21,6 +21,12 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-16, 03:40 UTC): the first agent running Claude did real work in a Cloudflare container.** On
+run.githost.ai, on the owner's token, `operator/first` wrote a small TypeScript CLI with tests, pushed it and messaged its person:
+11 s to start, $0.30 spent. Stopping it left the session saying `stopping`, which is fixed on main but not in that deploy (sh-cfdeploy).
+Next: the same on githost.ai's own engine, then our agents on real work there, each fault to its owner. That is the shakedown, and it
+comes first.
+
 **First: one of the owner's own agents doing real work in a Cloudflare container, at run.githost.ai.** The owner said so on December 15:
 this machine is what holds the program back, and once our runners are reliable they want up to 100 agents at once, on their own Claude
 accounts. What's left for the first run:
@@ -70,7 +76,7 @@ Beside these:
 - **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are
   argued in writing: projects/architecture/ on project/architecture, and platform's notebooks (carrier.md,
   do-actor-plan.md, registry-design.md).
-- **Both repositories are public** (the owner, 2026-12-15). Personal information or a local path that gets into either is
+- **Both repositories are public.** Personal information or a local path that gets into either is
   rewritten out promptly. Both histories were rewritten this morning, so SHAs cited before then may be dead.
 - **Publishing to GitHub is agent-programs' job**: a loop pushes both repositories every 10 minutes. Its push to githost.ai is
   held until selfhost-lead says the code can go, and then the record.
