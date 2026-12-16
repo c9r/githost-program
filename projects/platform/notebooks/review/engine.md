@@ -834,7 +834,8 @@ draft summary today, so nothing differs.
 
 ## plat-record/mcp-lines-edits: read_file by lines, commit_files by replacements (rev-engine, 2026-12-15)
 
-Read at d4e99d6cd; nothing run. Not passed: two must-fixes, sent to plat-record.
+Read at d4e99d6cd; nothing run. Two must-fixes, sent to plat-record; both fixed, **read again at 0add7260c: passes**
+(a replace refuses a file whose text holds U+FFFD; a numbered part shrinks until its numbered form fits, with a test).
 
 1. **A `replace` rewrites the whole file from lossy text.** The engine's `blobs` answers `to_str_lossy()`, and the edit sends
    that back as the file's content: a Latin-1 file with "café" comes back with é as U+FFFD, outside the replacement.
@@ -845,3 +846,9 @@ Read at d4e99d6cd; nothing run. Not passed: two must-fixes, sent to plat-record.
 
 Sound: `blobs` takes ≤ 100 paths, de-duplicated; a given base must match the blob read; one path edited twice is refused
 by the Repo; the read is at `from` for a new branch; the bound of 3 with the code purpose.
+
+## plat-record/mcp-unknown-args: an argument a tool doesn't take is refused (rev-engine, 2026-12-15)
+
+Read at 6a09b5def; nothing run. Passes. A misnamed argument used to be dropped and the call answered something else; now
+it's refused, naming the closest real one. Nit sent: `k in properties` follows the prototype, so `toString` and the like
+pass as known; Object.hasOwn would not.
