@@ -50,8 +50,15 @@ still hold.
     refusing). I woke it with a message instead. It stopped just under again at $0.885 of $0.90
     (08:48:37Z). The ledger adds up: $0.545 + 10 spends = $0.885 against $0.90.
   - **That fix, split out of #2, is on githost main at 47f7ca1f7** (product-head's call: a raise that
-    doesn't wake the agent breaks "set it either way while agents spend"). To check after a deploy
-    that carries it (auth and the container's plugin): fund the probe, and see it wake with no message.
+    doesn't wake the agent breaks "set it either way while agents spend").
+  - **Seen on githost.ai after sh-cfdeploy's deploy of 55b945ef9** (`/api/instance` version
+    55b945ef9b5e, which carries 47f7ca1f7): I funded the probe $0.20 at 09:34:15Z with no message
+    (`resumed: false`, as expected: it wasn't counted spent). It was running again at 09:35:42Z (87 s),
+    spent seven requests, and stopped just under again at $1.077 of $1.10 at 09:36:17Z.
+  - Retired at 09:36Z: its $0.0226 left came back to me as `returned`, and its $1.077 stays spent.
+    The arithmetic holds: $0.60 + $0.30 + $0.20 given, $1.077 spent, $0.023 back.
+  - Its ledger page and mine are almost all per-request "spend" rows. A fund or a return falls off
+    the first page within a minute of work. That's the "one row per session" ledger item, next.
   - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
     $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
     as githostd's state reporting.
