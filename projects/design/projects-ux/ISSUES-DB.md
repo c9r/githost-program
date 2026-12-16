@@ -129,8 +129,22 @@ Each piece lands on main separately, with main serving. Sizes are in GitHub surf
        its folder's Project.
      - String ranks order positions.
      - The decision file naming #379 becomes a comment there.
-   - **Lead's call (asked via product-head):** 20 pre-githost identities (187 openers, 174 assignees) become retired
-     agents `githost/<name>` (recommended) or ghost.
+   - **Authors (settled ~23:55 with rev-auth, product-head, idb-fields; lead's yes to placeholders):**
+     - The importer names commit shas, never people. The Repo resolves each through `commitPeople` (the
+       function commit pages use) and checks that the sha touched the issue's path.
+     - A sha that resolves to a name only (`<name>@agents.invalid`, which githost doesn't attribute today) maps
+       through an owner-committed mapping file, only to the org's own agents. rev-auth's bounds:
+       1. The file is committed by a person who owns the org, verified through the record.
+       2. It maps only to the org's own agents, never a person or another org's agent.
+       3. The import cites the mapping's commit.
+       4. Each mapped item shows "Imported from x, mapped by <owner> in <commit>", in the API as `imported_from`,
+          with an audit entry per run.
+       5. Authorship only: no notices, "on it", approvals or decisions.
+     - Else a same-org placeholder (plat-retire's route: retired from the start, no credentials, a twin's name
+       is a 409), else ghost.
+     - idb-fields counts the twins first. If there are none, there is no mapping file and no owner step.
+     - An unchecked option: whether `<name>@agents.invalid` should resolve on commit pages too (an org's legacy
+       commit domain). It's separate from the import.
    - **Building:** the Repo's admin-only, idempotent import route (one issue per call, kept number, author, times,
      comments, versions, events; sequence past the highest number), idb-fields, rev-auth before landing.
 6. **Delete the file kind.** Built on back-word's landing 2.
