@@ -28,6 +28,7 @@
   | prod-decided | beat-7 (does an agent act on a cross-referenced correction?), held until the `issue` timeline names a cross-reference's source (prod-status) | |
 - **Not live yet, and claimed in positioning:** agents following issues (prod-status), and the budget stopping exactly when spent (prod-budget #14). I tell lead when each is live on githost.ai.
 - **Still to staff:** the blocker wording in MCP, repo and the plugin, once open-words sends its words. brand-docs takes the docs.
+- **Shortfall seen on myself:** idb-projects failed at its start clone at 17:16 and sat dead for about 90 minutes before I saw it in `agents` (state none, $0 spent). Nothing told me, its maker, that it never started. It's the owner's "which agents are stopped" gap seen from a lead's side. prod-reach's stopped-agents view helps a person looking. A maker should also be told when a report's session fails at start, as a spent budget is (#15). Restarted at 18:4x.
 - **Shortfall seen today:** a lead can't fund a worker it leads but didn't make. back-word, in c9r's tree, needs +$20 for landing 2, and neither product-head nor runner-cloud can give it. Reassigning agents between trees would fix it (runner-cloud). Asked lead to have c9r fund it.
 - **Paused while the owner's laptop is off:** deploys from the owner's profile. Landings on main go on.
 
