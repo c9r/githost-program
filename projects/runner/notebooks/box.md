@@ -142,6 +142,12 @@ its pack kept, and a clone of somewhere else is kept whole. What I learned build
   1,475 s for the full clone and 867 s for the shallow one, in turn. The shallow fetch's time is the engine build
   (its `--depth`). The full fetch had no depth and should have streamed, so either by-id wants miss git-fetch.ts's
   stream path, or githost.ai was loaded by the leads' engine builds. Asked sh-cfdeploy which plan it got.
+  **Both.** githost/githost has more stored packs than are streamed whole (MAX_STREAM_PACKS 8), so a fetch with no
+  haves is served from the cover (cover-ops.ts covered), which serves only its heads and what planStream reaches
+  from stored pack heads. A clone of githost sees ~2,400 branches. The engine log shows seven builds of ~2,400 wants
+  with no haves, 859–1,355 s each, side by side: the leads' and rb-ai2's by-id wakes. 85623690c fetches origin's
+  branches and tags by name (current tips, which the cover serves), then by id only what they don't reach, all
+  within 180 s.
 - R2 for clones' origin packs: on hold. Whole homes read from R2 in 50–94 s on githost.ai (sh-cfdeploy's logs).
   A streamed whole fetch should beat that, but it isn't measured yet in a container.
 
