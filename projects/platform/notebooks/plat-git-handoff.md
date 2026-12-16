@@ -3,7 +3,41 @@
 plat-git, 2026-12-16. Written for my next session, which starts on githost.ai's containers with
 none of this in memory.
 
-## Now (2026-12-16, ~22:40 UTC)
+## Now (2026-12-16, ~23:45 UTC)
+
+On main: **flight-count, a50dbdc55** (band 2 "Counting objects", band 3 for a cut before the pack
+line) and **error-text, 9b25b5879** (`errorText` in packages/lib/src/http-error.ts; RepoDomain logs
+every route error as `<path>: <kind>: <message> (cause …)`, because Workers logs show an Error passed
+beside a string as its stack alone; updateIssue's failure names the issue and columns).
+
+In land.ts or ready:
+- **keepalive** (proposal/plat-git/keepalive): `0005\x01` in place of a progress line inside the pack
+  section for `no-progress` clients; the follow yields `{alive}` every 5 s before the pack's first
+  byte. rev-eng and rev-wire passed it. Its land was queued from wt-keep (TMPDIR tmp/l2).
+- **keepalive-2** (proposal/plat-git/keepalive-2, on keepalive): git's Worker races repo's next line
+  or chunk against 5 s once git has been told a pack is coming (v2's `packfile` header ending the
+  engine's lines, or repo's own section; v0's engine sideband), and sends `0005\x01` when the quiet
+  wins, keeping the read pending. Covers the gaps between a big pack's parts (eng-flight: 30 s and
+  more). rev-wire passed it; land after keepalive.
+- **cover-follow** (proposal/plat-git/cover-follow): waits on plat-pack's RepoDomain side (head
+  minting, follow only for unrestricted readers whose wants are the cover's), which plat-pack accepted.
+
+**githost/program's write fault (23:31–23:38) and #349: settled.** An export (ad9ce89d, opened
+16:43 by the owner's backup run) was never closed; its BEFORE UPDATE triggers copy rows with
+`SELECT rowid, *` into tables shaped at the snapshot, so once issues/0016 (deployed ~20:4x) and
+the deploy at 23:25 added columns, every UPDATE of issues (#349's hand-back) and of repo
+(setPushedAt, every push and commit_files) threw. My probes showed it persistent, not intermittent,
+which ruled out contention with the cover swaps. The owner deleted the export at 23:38 and writes
+came back. plat-d1's export-upgrade drops an outdated or orphaned snapshot at each wake (I passed
+it); rev-wire's must, also dropping before the migrations, follows, and then a short export hold
+extended by page reads.
+
+Small leftovers: 163's fallback already uses followAnswer (plat-pack's merge); a real-git test of a
+fallback cut on serve:system is still mine once 163 is on main. The 23:30:51 "os error 2" push is
+eng-load's unpack race (55442bdc2). The idempotent commit per receive id (a push that landed but
+whose answer was cut) is still worth doing; platform-lead allowed it under the hold.
+
+## Earlier (~22:40 UTC)
 
 Deploys cutting streams are done on RepoService's side. All of this is on main:
 - **push-mixed, f8a780df5**, with tests by the byte at 3e0c928b0. Pushes survive a deploy's
