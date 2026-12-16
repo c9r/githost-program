@@ -4,27 +4,52 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
-## The suites on GitHub's machines (sys-battery, 2026-12-15, in progress)
+## The suites on GitHub's machines (sys-battery, 2026-12-15 evening, in progress)
 
-Suites run there through `away.ts` now. None of web's unit tests, test:web and test:system passes
-there yet. **No failure so far is Linux's or the machines'**: each is githost's, or a check that had
-fallen behind. What's on sys-battery/16 hasn't been shown passing yet.
+Suites run there through `away.ts` now. **No failure has been Linux's or the machines'**: each was
+githost's, or a check that had fallen behind. test:system passed whole on GitHub (440 s), before the
+evening's large batch. test:web went from 18 failures to 4 at 83dea5355, also before the batch, and
+web's unit tests passed there.
+
+**Where it stands, to pick up from:**
+1. `proposal/sys-battery/16` (pushed, c9a6a41f8, main's batch merged in) is in line on GitHub with web
+   unit, test:web, astro-check, and repo's search, rest and api tests. Land it with `land.ts` once only
+   two test:web checks are red: the retiring one, and code search in two repositories. The batch
+   may bring failures these checks haven't met.
+2. `proposal/sys-battery/18` (pushed, on top of /16) makes that search work. Types and lint are
+   clean. Its new tests in repo and web's ui.test.ts, and its page ceiling of 9, haven't run yet.
+   Run the same suites, then land it.
+3. Then the battery and test:system on the next commit platform-lead names.
+4. Behind /16 and /18 (platform-lead, 2026-12-15): check the 20 `projects/platform/issues/do-*` against
+   githost main. Fixed ones are done, with the test or code that shows it; gateway-only ones are
+   closed for that reason; real ones stay in todo, saying how bad each is for a user. One that
+   loses data or crosses tenants goes to its owner straight away. plat-actors wrote them.
+   **Done so far:** start-session-recheck, revoke-cascade-cursor, tree-mirror-advance and
+   tenant-resync-restart closed; uncount-storage-hold is real, and stays in todo until
+   plat-fetch's permission-limits-1 lands. 15 to go.
 
 | Failure | Whose | Where it stands |
 |---|---|---|
-| `#n` in its own repository never reaches n's timeline | githost: issues-xref.ts skips its own repository | plat-record, own-refs-1 |
-| Retiring an agent hands back no assignment, review request or pull request | githost: the Repo ignores `account/retired` | plat-retire |
-| `/issues/n` of a pull request answers 302, was 301 | githost: lost in a page rewrite | sys-battery/16 |
-| Four page counts one low (web unit) | test: the Access panel reads who is added directly | sys-battery/16 |
-| Push devices 422 | harness: serve-system.ts didn't pass on `GITHOST_PUSH_ORIGINS` | sys-battery/16 |
-| Organization members: critic, guild-reader | test: agents can't join an organization; hale does now | sys-battery/16 |
-| `POST /git/refs` 3 calls, bound 2 (git.test) | trace: an alarm's calls credited to it; seen in one run of two | `alarmsQuiet` in sys-battery/16 |
-| Subrequest audit: 49 pages over, 18 unlisted | test: ceilings were the gateway's | measured again, sys-battery/16 |
-| Search results' `/blob/<ref>/<path>` links 404 | githost: web never served GitHub's form | sys-battery/16 |
+| `#n` in its own repository never reaches n's timeline | githost: issues-xref.ts skipped its own repository | landed (plat-record, 77c6727ec) |
+| Retiring an agent hands back no assignment, review request or pull request | githost: the Repo ignores `account/retired` | open, plat-retire |
+| A repository's search ignores `repo:`, and the API ignores `fork:only` | githost: the page read one index, and the engine takes `repo:` as true | sys-battery/18 |
+| Search's "Involving you" leaves out issues you opened or are mentioned in | githost: it asked for what waits on you | sys-battery/16 |
+| An approved run's page still offers Approve until a runner takes it | githost | sys-battery/16 |
+| `/blob/<ref>/<path>` and `/tree/<ref>/<path>` 404 | githost: web never served GitHub's form | sys-battery/16 |
 | An agent's Repositories tab is blank to a stranger | githost | sys-battery/16 |
+| `/issues/n` of a pull request answers 302, was 301 | githost: lost in a page rewrite | fixed on main too, in the batch |
+| Push devices 422 | harness: serve-system.ts didn't pass on `GITHOST_PUSH_ORIGINS` | sys-battery/16 |
+| `POST /git/refs` 3 calls, bound 2 (git.test) | trace: an alarm's calls credited to it; seen in one run of two | `alarmsQuiet`, sys-battery/16 |
+| Page ceilings, agents joining organizations, invitation forms, a held run's wording, and other stale checks | test | sys-battery/16; each new behavior checked as one we meant |
 
 The held fork run's page lacked its notice in the first run and had it in the second, also on Linux.
-I didn't find out why, so it's worth watching.
+I didn't find out why.
+
+**Reading a run's failures.** The log hosts were closed until the restart, so the command printed each
+failing check as a GitHub annotation (`echo "::error title=…::…"`), read with
+`gh api repos/c9r/githost/check-runs/<job>/annotations`. With the hosts open, the log itself will do.
+All agents share one GitHub account's hourly limit of 5,000 calls; when it runs out, a start is
+refused with a bare 404.
 
 **Where a ref ends in `/blob/<ref>/<path>`.** A ref can hold slashes, so the address doesn't say.
 `GET /refs?leads=<path>` gives the Repo the whole path and gets back the branches and tags whose name

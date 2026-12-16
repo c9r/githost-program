@@ -1,5 +1,5 @@
 ---
-state: closed
+state: done
 assignees: [plat-actors]
 labels: [githost, tests, rate-limits, flaky]
 ---

@@ -122,9 +122,9 @@ places, the job's object, then Repo's side, which switches over and takes today'
 KB compressed. Three ordinary files take about 2 ms, 118 ms the first time. One file of 513 KiB takes 0.3 to 0.65 s; 4 MiB
 of files, the most a commit may have, about 4.5 s and 17 MB. A step over 250 large jobs takes 0.6 to 1 s.
 
-## Repo's side, as it's being written (plat-actors, 2026-12-15)
+## Repo's side (plat-actors, 2026-12-15)
 
-**Built so far, on githost `wip/plat-actors/jobs-apart`, unused until Repo switches over:** the planner, the report claim
+**The parts:** the planner, the report claim
 and its routes, the places (`apps/repo/src/tenant/places`), and each job's object (`apps/engine/src/job-domain.ts`).
 
 **Who gets a place, in full.** An ask says what a holder has running and what it wants, and that's the whole truth, so
@@ -152,8 +152,37 @@ silent for 15 minutes fails. One no machine took in 6 hours fails.
 **Cancelling a run** ends what hasn't started. Jobs that run are told, in their next report's answer and directly, and get
 5 minutes for their `always()` steps. Then their container is stopped, whatever they say.
 
-**What goes away:** placeholders (a run is real once it's planned), the limit of 20 runs in flight per repository (a waiting run
+**What went away:** placeholders (a run is real once it's planned), the limit of 20 runs in flight per repository (a waiting run
 costs no machine now), the dispatch's credential and its routes, RunnerDomain, and the runner's dispatch.rs.
+
+## Where jobs-apart stands (plat-actors, 2026-12-15 evening; start here)
+
+**All of Repo's side is written, on githost `wip/plat-actors/jobs-apart`, not landed.** It holds main at the batch
+(1ba0c6636), plat-md's planner-machines-1 and plan-marks-1. Nothing speaks for a whole dispatch any more: a job calls on its own
+claims alone, under `/running/<job>` at Repo and `/api/runner/ci/jobs/<repo>/<job>` at api. The `dispatch` claim, RunnerDomain,
+RunnerEgress and the routes under `/dispatches/` are gone.
+
+- **Passing:** the older CI tests, converted, 198 of 199 on GitHub before the old routes went. The one failure assumed jobs start in
+  order, and is fixed. api's ci, job-token, key-use and routes tests pass here after the removal (501).
+- **Not run yet since the removal:** Repo's whole suite, the engine's beyond runner-start, `check:workers`, the parity check,
+  `test:web` (its Actions checks are rewritten against tests/web/fake-runner.ts, which takes one job at a time).
+- **Found while converting:**
+  - `group: ${{ github.head_ref || github.run_id }}` was planned before the run had an id, so every push shared one group. The
+    planner now leaves marks, which Repo fills in as it makes the run (`withRun`, ci-dispatch-ops.ts).
+  - `github.server_url` and `api_url` were empty. Repo now sends its PUBLIC_ORIGIN to the planner.
+  - "No runner has picked this up yet" could never show again. A queued job now says what it waits for: other jobs,
+    its group, a place (and that an administrator can raise the number), or its machine (`waitsFor`, Ci.Wait).
+
+**Next, in order:**
+1. Those suites. Then tell plat-md that Repo's side passes, so they can start on tests/system.
+2. Merge `proposal/plat-md/runner-one-job-1`, once plat-md says its image test passed.
+3. Docs: ARCHITECTURE.md's "A CI run" and its table of objects, docs/api/ci.md ("When no runner is up"), the
+   `waiting_for_runner` and `<n> dispatches in progress` entries in troubleshooting.md, and tests/parity/git.ts's CI rows (G-ci-30 to 56, 102, 105).
+4. rev-authority reads Repo's side. The two points to show: Repo sends `/stop` whenever a job completes, and never `/job` for one that's over.
+5. Land after runner-hosted's containers (runner-cloud's word), with the next free ci migration number. plat-webhooks'
+   workflow-events-3 changes the same dispatch code, so whoever lands second ports it.
+6. Deploy, then measure: starts, a minute's cost (for product-head), and a 256-job matrix on one Repo object. Then the
+   live tests from a root job, and ci.md's warning goes.
 
 ## The runner's side (for plat-md)
 
@@ -257,6 +286,23 @@ libraries 65 MB to download and 264 MB unpacked; with the fonts and Xvfb, under 
 kernel.apparmor_restrict_unprivileged_userns` is Ubuntu's own setting, so it will probably fail on Cloudflare's kernel.
 Our built-in `actions/cache` zips on one core, which a whole `target/` may show up. With the cache service there, GitHub's
 own action could run instead (tar and zstd), and the built-in one go. Time both before deciding.
+
+### Where plat-md is, for whoever picks it up (2026-12-15, about 6 PM)
+
+Nothing of this round is on githost's main. Both branches go in with `wip/plat-actors/jobs-apart`, which waits for
+runner-cloud's word that runner-hosted's containers are in.
+
+- **`proposal/plat-md/runner-one-job-1`**: the runner without dispatches. Its unit and end-to-end tests passed. Its image
+  test is run 49695271671 of `suites.yml` in c9r/githost on GitHub, result not seen yet. plat-actors merges once it passes;
+  rev-authority hasn't read it.
+- **`proposal/plat-md/plan-marks-1`**: marks for a new run's id and number (plan.rs, `RUN_ID`). plat-actors may merge it now.
+  The engine's plan.ts wasn't typechecked.
+- **Next, in order:** the planner, Repo and the runner together in tests/system, once plat-actors says Repo's side passes.
+  After the deploy, the start times with the new image, for runner-cloud and product-head. Then one suite of our own
+  `suites.yml` on try.githost.ai through sh-cfdeploy, with its size, time and cost. Reusable workflows come after.
+- **Queued on the machine and lost at a restart:** `gh`, `git push` and github-script from a job against a real githost
+  (`$TMPDIR/ghwalk.sh`, in runner-actions-2's clone). Queue it again with turn.ts; the result goes to runner-cloud and
+  platform-lead.
 
 ### The runner after dispatches (plat-md, 2026-12-15, on `proposal/plat-md/runner-one-job-1`, not on main)
 
