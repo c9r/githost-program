@@ -8,13 +8,20 @@ away.
 
 **Nothing of ours is on githost's main yet.**
 
-- **The certificate question is answered, short of Cloudflare itself.** 18 of 18 programs get through Cloudflare's own
-  interceptor, run locally, if the container sets itself up for it at its start: [notebooks/intercept.md](notebooks/intercept.md).
-  The run on Cloudflare is with sh-cfdeploy.
-- **The door exists:** runner-hosted's `apps/engine/src/door.ts` on githost `runner-hosted/1`, for the Claude key. We
-  take it over when the container is on main.
-- **Waiting on others:** one container per job (plat-actors, `wip/plat-actors/jobs-apart`), and agents' containers on
-  main (runner-hosted).
+- **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
+  swap code, and a host with no intercept kept its own certificate (keys-door's run, reported 2026-12-15; its output
+  isn't in the record yet). What a container needs for it: [notebooks/intercept.md](notebooks/intercept.md).
+- **Using a key** (keys-door, githost `proposal/keys-door/1`): the swap is written and unit-tested, and nothing registers
+  it yet. rev-authority read it, found no way to get a key out by the request side, and asked for two fixes first.
+  Still to come: what a call costs, agents attacking it on Cloudflare, then wiring it into real containers.
+- **Keeping a key** (keys-store, githost `proposal/keys-store/1`): rev-authority passed the design,
+  [notebooks/where-a-key-lives.md](notebooks/where-a-key-lives.md). The first piece is being built.
+- **The pages** are drawn (`projects/design/picture/pages/key*.html` on project/design). Somebody has to build them in web
+  once the API has a shape.
+- **The door's last step** is runner-hosted's `door.ts`, which becomes ours when the container is on main.
+- **Waiting on others:** one container per job (plat-actors), and agents' containers on main (runner-hosted).
 - **No real key goes on githost.ai** until one container per job is live there.
+- **What stays open in a container** is in one list, kept by rev-authority: `projects/runner/notebooks/open.md` on
+  project/runner.
 
 Next: [PLAN.md](PLAN.md).
