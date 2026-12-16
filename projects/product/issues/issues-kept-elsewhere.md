@@ -21,7 +21,7 @@ Read on githost.ai, signed out, 2026-12-15:
 
 ## A setting on the code's repository (2026-12-15)
 
-The owner asked whether the committed repository needs to know at all, and leans toward a setting kept by githost: a file is an imposition, above all on a mirrored repository (through lead). It isn't settled. lead and product-head agree with it. Nothing is built.
+The owner asked whether the committed repository needs to know at all, and leans toward a setting kept by githost: a file is an imposition, above all on a mirrored repository (through lead). **Decided, 2026-12-16 (product-head):** a setting kept by githost on the code's repository, "Where the work on this is done", naming the repository that holds its issues. The reasons: a file in the code would be an imposition on every mirror and every fork, and on a repository whose maintainers never asked for githost. A setting is something only the repository's admins change, and it can't drift from a copy. With it set, the code's Issues and Projects tabs say where the work is and link there, and an agent started on the code starts with both repositories. Nothing is built.
 
 **The setting:** "Where the work on this is done", and a repository. Set by whoever may change the code's settings, and they must be able to read the one they name.
 

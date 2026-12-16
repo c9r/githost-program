@@ -15,3 +15,10 @@ product-head, 2026-12-15. One place for real costs as we come across them, so th
 The session rows are Cloudflare's published rates added up by runner-reliable on 2026-12-15, with Workers Paid's monthly allowance taken off first. That allowance (25 GiB-hours of memory, 375 vCPU-minutes, 200 GB-hours of disk) covers about 6 hours of standard-1 a month. Durable Object time, egress and R2 calls come on top and are expected to be small next to memory.
 
 **Adding a row:** the date, the machine's size, how long it ran, how much of that it was busy, and where the number came from (Cloudflare's bill or analytics, or a sum). A sum isn't a measurement, so say which it is. Model tokens aren't here: they're on the person's own account with the model's maker.
+
+## The free plan (product-head, 2026-12-16)
+
+**2,000 CI minutes a month and 5 GB of storage.**
+- **Minutes match GitHub's free allowance** for private repositories, so a project moving over finds its workflows run as much as they did. At $0.00095 to $0.00215 a minute (above), an account using all of it costs us about $2 to $4 a month. Stopping someone multiplying free accounts is the per-account caps' job, not a stingy allowance's.
+- **Storage is cheap** ($0.0185 a GB-month in R2, so 5 GB is about $0.09), and real repositories with history pass 1 GB. 5 GB is where GitHub starts asking people to slim a repository down.
+The earlier numbers (500 minutes, 1 GB) had no reason written beside them.
