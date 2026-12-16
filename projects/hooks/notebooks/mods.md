@@ -385,3 +385,19 @@ Landed at e0a31204b, with hooks-lead's and rev-authority's approval. Issue and c
 plat-webhooks' issue-files-2 also raised issue-file acts (`record.issue_action`), for webhooks and workflows. Mine, from record-events.ts, already reach workflows, webhooks, hooks and watches through events/record.ts, so both together would have sent every webhook and started every workflow twice. Agreed with plat-record and platform-lead: mine is the one source; plat-webhooks drops `record.issue_action` and brings its shaping (CI's assignee as an account, github-shapes fields) onto these events. No "only when something hears it" filter.
 
 Fixed on main at db4d26aa3: a title-only change is `issues.edited`, and a comment added in the push that moves its issue is a new comment. Still not done: a deleted issue file raises no `issues.deleted`; an issue moved between projects with different closed values may read as closed or reopened.
+
+## 2026-12-15, night (hooks-build): issue files' gaps closed; `$.start`'s auth half built
+
+- **On main at f25497466:** a deleted issue file raises `issues.deleted`, as whoever brought the push. Its last row rides in the event (`was`), since the file is gone, and webhooks-body shapes the issue from it. CI starts `issues: deleted` workflows. A move between projects is judged by each project's own closed value. Earlier on main: cbef8a7b4 fixed record-events' lint, which land.ts now catches; db4d26aa3 made a title-only change an edit and a comment added with its issue's move a comment.
+- **`$.start`, auth's half,** is on proposal/hooks-build/15 (91cb1be2e), on top of hooks-watch's /4 (the repository's half). It's waiting for the joint suites, and then we land together.
+  - The consumer `githost-mod-start` asks the agent's Account `POST /session/mod` (internal, purpose `mod-start`), then answers the repository `POST /push-hooks/start-answer` (purpose `pushhooks/start`).
+  - The start is made as the lander. It needs the lander to be able to start the agent by hand. A site admin counts for nothing, so a mod borrows no one's administration.
+  - It needs a budget row with something left: a missing budget is refused, unlike a start by hand. A stop is refused, never lifted. A live session is refused.
+  - It's answered once per key (`ModStart`, 30 days). The session keeps `cause` (session 0004) and hears "register.ts's hook X in R started you, on E (S) by L." above the words.
+  - The start itself is shared with startSession as `startAs`.
+  - Tests: apps/auth/test/workerd/mod-start.test.ts (5).
+- **Decided, and why:**
+  - the lander's kind and login ride in the message, because the repository knows them and auth would otherwise need a lookup;
+  - a missing budget refuses, because the goal says a mod's agent must have one;
+  - a site admin counts for nothing, so a mod borrows only what whoever landed it could do by hand.
+- **Not yet:** waiting and trying again once the agent is funded; a limit over a person's whole tree; refusing an agent whose helpers have no budget. hooks-watch's docs say so.
