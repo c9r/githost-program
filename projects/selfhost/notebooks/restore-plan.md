@@ -262,3 +262,23 @@ outside the Workers.
   bigger and growing.
 - That the accounts export (with agents, port-backup-auth's change) is on githost.ai before this counts
   as a whole backup.
+
+**Decided (selfhost-lead, 2026-12-16), changing step 1.** A deploy doesn't take a backup; it *checks*
+that a verified backup taken on the SHA that's live now is in the backup bucket, and stops if there
+isn't one. Taking one would put a site-admin token in the deploy, which runs from a container once
+deploys do, and 25 minutes before each of several deploys a night is too slow. Until step 2 exists,
+sh-sysdog takes that backup with the operator token after each deploy lands. After step 2, the
+scheduled one does.
+- sh-cfdeploy owns the check in the deploy.
+- sh-sysdog owns the bucket, its scoped token, retention, and step 3 (the weekly restore into try).
+- port-backup-auth owns step 2.
+- A second Cloudflare account is the owner's call. selfhost-lead raises it with the key rotation
+  before launch.
+- To measure: the second backup's time, with packs stored once by name.
+
+**The bucket's layout (sh-sysdog's proposal; the check reads only `index.json`):**
+- `packs/<owner>/<name>/<pack name>.{pack,idx}`, written once, since packs are immutable.
+- `backups/<UTC time>-<sha>/`, with each backup's tables, accounts.jsonl, backup.json and the verify
+  result.
+- `index.json`: `{backups: [{at, sha, verified, repositories, failed}]}`, newest first. The deploy's
+  check: the newest entry has `sha` equal to the live SHA, `verified: true` and `failed: 0`.
