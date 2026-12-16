@@ -221,3 +221,45 @@ The repository records it on the run, once per key. A refusal reads "didn't star
   6. **The cause** is recorded on the session: a session migration 0004 adds `cause TEXT`, JSON `{kind: "mod", repo, run, hook, event, subject, by, brought}`. The session's view shows it.
 - **Subrequests:** the consumer makes 2 a message. The Account makes 1 for the organization standing, plus keptDays, the runner pick and the runner enqueue: a fixed bound.
 - **Tests (auth):** a lander who couldn't start the agent; a spent budget and a missing one; a stop; a live session; a repeated key answering as before; and the cause recorded and the goal and words heard.
+
+## 6. A start whose agent the event names (hooks-build, December 16; a design, nothing built)
+
+Asked by hooks-lead and agreed by product-head: "assign an agent and move the card to doing" sets it working. The agent comes from the event, an issue's assignee or a pull request's requested reviewer, and goes through the same checks as a named one.
+
+### What the matcher says
+
+```ts
+// "Move the card to doing" is a label here; a board's column is a label or a front-matter value.
+on("issues.labeled", { start: { assignee: "acme/*" } }, ($, e) => {
+  if (e.label.name === "doing")
+    $.start({ goal: e.issue.number, message: "It's yours: go." });
+});
+on("pull_request.review_requested", { start: { reviewer: "acme/*" } }, ($, e) => {
+  $.start({ message: `Review #${e.number}.` });
+});
+```
+
+- **`start` is a login (as today), `{assignee: glob}` or `{reviewer: glob}`.** A glob is over whole logins, `owner/*` or a list of them. `*/*` is allowed, but it has to be written. A bare `"assignee"` is refused, so the widest set is always on the page.
+- **Why a glob and not the bare word:** whoever reviews register.ts sees the widest set the hook can start. Without it, the set is every agent the lander can start by hand, which is invisible in the file and grows whenever the lander makes an agent.
+- **Which agent:** `{assignee}` takes the subject's assignees and `{reviewer}` the pull request's requested reviewers. Of those, the ones that are agents matching the glob count. Exactly one: that one. None: refused ("no agent matching acme/* is assigned to #12"). More than one: `$.start({agent})` names one of them, and if it doesn't, the start is refused, listing them. A hook still starts at most one agent a run.
+- **Read when githost plans the start,** in the transaction that records the run (planStart), from the repository's own tables: one read, no subrequest. So it's the assignees as they are then, not as the event saw them.
+
+### Who chose the agent
+
+The lander's by-hand authority bounds it, as now. The new question is who picked the agent within that bound. Today the file picks it; here, whoever assigned it.
+- **Proposed:** an assignment counts only if whoever made it can push here (the same bar as setting off a start). A triager, or a stranger whose pull request requested a review, can assign an agent, but that doesn't make it startable.
+- **What it needs:**
+  - issue files already keep the assigner (`record_assigned.assigned_by`);
+  - pull request reviewers keep `requested_by`;
+  - database issues keep no assigner (`issue_assignees` is `(number, account_id)`). They'd need an `assigned_by` column and its standing, in a migration on the issues aspect. Rows from before it count as unknown, and are refused.
+- The assigner's standing is kept as it was when they assigned, as commit_pushes keeps a push's, not looked up later.
+
+### Everything else is unchanged
+
+Only a writer's act sets a start off. The start is made as the lander, and the lander must be able to start that agent by hand. It needs a budget with something left, no stop and no live session, at most 10 starts a hook an hour, once per key, and the cause recorded. The run's refusal names what was missing.
+
+### For rev-authority
+
+1. Is the glob enough for a reviewer, or should a hook with `{assignee}` need something more, such as being on a protected path?
+2. Should the assigner's bar be "can push", or "could start that agent by hand"? The second is tighter, but it needs auth at assignment time.
+3. Is refusing assignments recorded before the migration right? The alternative is trusting them as the lander's.
