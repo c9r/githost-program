@@ -17,6 +17,9 @@ decision pages go in step with back-word's removal and projects-ux's Home piece;
   lib/home/read.ts, lib/inbox/read.ts, lib/account/at-work.ts, ForYou/RecordHome's decision rows),
   or tells me the SHA so I land the web half right after. projects-ux's piece 2 owns Home's data
   (open issues labeled `question`); I only touch Home's words.
+- **back-word is doing the web half:** githost `proposal/back-word/14` (WIP) deletes the decision
+  pages and reads and overlaps this branch in 10 files. Agreed by message: whoever lands second resolves;
+  surviving labels keep these words.
 - **features.ts (design-head, 2026-12-16):** their githost branch `design/no-decisions` rewrites the
   "Decide, and be heard" rows; it was in the land queue. Once it's on main, rebase and take the two
   lines it misses, in these words: the alt "what needs you, its status, what was decided and its plan"
