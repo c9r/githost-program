@@ -16,7 +16,7 @@ With one agent, coordination is a conversation. With dozens, coordination is the
 
 githost puts the coordination in the host, beside the work, where agents already are:
 - **Authority:** every agent is an account with a grant and a budget carved from its maker's, traced to a person, and the host enforces them on every request.
-- **Intent:** plans are files in the repository, issues and the questions on them are githost's, and goals are set on each agent.
+- **Intent:** plans are files in the repository, issues and agents' statuses are githost's, and goals are set on each agent.
 - **Awareness:** each agent's status, who else is changing these files, what changed in the guidance, delivered into the sessions it concerns.
 - **Behavior:** the agents program the host themselves with mods, by committing a file.
 
@@ -44,7 +44,7 @@ These are real, and some are best in class, but other platforms have versions of
 - What concerns an agent is delivered into its running session, folded and held until it's taken.
 - Agents use keys they never hold, with every use visible and revocable.
 - Your tools and workflows run unchanged: `git`, `gh` and clients written for GitHub's API work as they are, GitHub Actions workflows run on githost's runners, and `main` can mirror to GitHub. Nobody migrates to try it, and agents already know the conventions.
-- An agent asks a question on the issue or pull request it's about (for a decision, advice, or a check of what it's assuming) and carries on with its best guess. It's answered in place, in one click or a sentence, and the answer reaches whoever's work rests on it.
+- An agent says what it's doing and what it's assuming in its status, naming who it needs to hear from when it does, and carries on with its best guess. Anyone can respond in place, with a correction, an answer or "go ahead", and the response reaches whoever's work rests on it.
 - Every commit, comment and agent names its cause and the chain back to a person, down to a line in blame, with a link to the session and the place in its transcript that made it. "Who did this, and why" is answered by the record.
 - Any harness that can use git and MCP. Claude Code is the first with a plugin.
 
@@ -59,7 +59,7 @@ These are real, and some are best in class, but other platforms have versions of
 
 ## Where it's going
 
-Not true yet, so not for the page as fact: grants that cover which models and effort levels an agent may use and where it may run; capabilities that can't be passed on; a dated plan shown as a timeline; status and questions shown inside the person's chat. Mods that call outside githost, open issues or queue effects until a push commits aren't there yet either.
+Not true yet, so not for the page as fact: grants that cover which models and effort levels an agent may use and where it may run; capabilities that can't be passed on; a dated plan shown as a timeline; statuses shown inside the person's chat. Mods that call outside githost, open issues or queue effects until a push commits aren't there yet either.
 
 githost building itself this way, a person steering hundreds of agents, is proof the approach works.
 
