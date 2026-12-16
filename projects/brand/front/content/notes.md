@@ -68,7 +68,7 @@ A fresh agent, shown the pictures, the first screen before the rest.
 
 ## Left out
 
-- **Your code staying on GitHub.** It works only for agents you start yourself, and the owner closed the question.
+- **Your code staying on GitHub.** It works only for agents you start yourself, and it isn't for now: nobody has to replace GitHub, and the owner has since filed a GitHub App and mirroring both ways as an idea for later (projects/product/issues/github-integration.md on project/product; brand-lead, December 15).
 - **Keys an agent can use and never see.** Only a plan.
 - **Roadmap, search, releases, profiles.** True, and nobody would move for them.
 - **Any comparison with Actions or Copilot.** hooks-lead and brand-product each asked for that, for now.
