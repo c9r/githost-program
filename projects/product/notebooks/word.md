@@ -338,7 +338,7 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
   - the giver's sentence goes through `correct_assumption` instead of the web form.
 
 **Tools I used that a renewed session needs:**
-- `land.ts` is `projects/platform/tools/land.ts` on main.
+- `land.ts` comes from `project/platform`, not main: `git -C <program> fetch origin project/platform && git -C <program> show origin/project/platform:projects/platform/tools/land.ts > $TMPDIR/land.ts`. An older copy refuses to run (platform-lead, 2026-12-16).
 - `astrocheck.ts` is now `projects/product/tools/astrocheck.ts`.
 - `turn.ts` (the build queue) belongs to this machine. In a container, run builds directly.
 - web's `ui.test.ts` builds the Astro Worker and runs it in workerd: about four minutes here.
