@@ -113,6 +113,15 @@ It goes last, with `acceptance:serve`; `apps/gateway` follows in a change of its
 
 ## The served suites (plat-d1, 2026-12-15): proposal/plat-d1/serve-suites-1, not landed
 
+**Late on the 15th:** githost-docs asked for the demo part alone, so it's on proposal/plat-d1/demo-split-1:
+GITHOST_PREBUILT and prebuild, serve:system's keys, demo-system, demo-served, ui-shots, docs-shots, ui-same,
+the UI gate and tests/serve on the split system. The runner test stays on main's version there. On GitHub,
+tests/serve, check:workers and the key and gate-reach tests passed. The UI gate found one real fault: the
+file tree's thread count icon is 12px but was centered as if 16px, 2.4px low. Fixed on the branch. The
+runner test (main's version) fails on GitHub on main too, from starting a session onward. On
+serve-suites-1, the runner test's sign-in link is made in the administrator's session now (the 403
+`sign-in-required` at setup).
+
 - **tests/serve/run.ts** passed on GitHub on an earlier commit of the branch.
 - **tests/runner/githostd.ts --serve** gets through starting, pushing, sleeping and being woken by a
   mention. Four checks failed on 1ebc7c17d: the transcript of a wake showed no resume; a stop never read

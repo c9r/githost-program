@@ -202,20 +202,98 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
   those of the look made before confirming. A copy pushed in between isn't seen. If that matters, the
   removal can keep the files' ids and the job can take them.
 
-**State, 2026-12-15 evening, before the restart (port-backup-auth).** Everything is pushed; nothing is half landed.
+**State, 2026-12-15, after the restart (port-backup-auth).**
 
-1. *The engine's job:* `proposal/port-backup-auth/reaches` at 06c94843b: **rev-engine passed 5b2280215**. Since then, the
-   small gap it left to us (a lost commit on the way now counts in `copies_unread`) and a merge of main. Its tests
-   are running on GitHub (the suites run for 06c94843b). The containers are in, so land it
-   when they're green, after the restart if that's close (needs an image). Then send the SHA to rev-engine and plat-pack.
-2. *The removal in Repo:* `proposal/port-backup-auth/removal`, stacked on an earlier commit of the above, with main
-   merged (tests not run since the merge). Merge `reaches` into it first. Written: `packs/holders.ts`, the roots in
-   two lists (in the way; may be let go), tested to be exactly reclaim's roots.
+1. *The engine's job:* **on main, d92006b13** (rev-engine passed it; tested at a608b6ad2). Nothing calls it yet.
+2. *The removal in Repo:* `proposal/port-backup-auth/removal`, not reviewed. Written and tested here:
+   - `packs/holders.ts`: the roots in two lists (in the way; may be let go), tested to be exactly reclaim's.
+   - `packs/removal-ops.ts`: **ask** (one removal looks at a time) and **look** (the repository's one pack job,
+     kind `reaches`, with the IN_THE_WAY roots and the look for copies; waits for a running job, whose end sends
+     it again). **state** answers looking, shown (the engine's answer), refused or failed. Table
+     `commit_removals` (packs migration 0008: renumber at landing). `copyRoots` takes the list of roots.
+   - Tests: `apps/repo/test/removal.test.ts`. A test has to take the queued look off the queue, or the
+     object's alarm runs it between visits.
    **Rule (rev-engine):** `kind: null` is also the answer for an id that never existed. So the first look must
    have found it as a stored commit, or the removal is refused; only then can the check end as "gone".
-3. *Next there, in order:* the removal's own table and its first look (as check-ops.ts does a check, with
-   `copyRoots` taking a list of roots; its one-copy-at-a-time rule must then be per list); confirming in rounds;
+3. *Next there, in order:* the total of what it may let go of, for the confirmation (a second look, the
+   LETS_GO roots, no files); confirming in rounds;
    the check at the end; comments' diff text; the route, page and docs.
 4. *Waiting on others:* sh-sysdog's full-size proof of a kept tip's removal (fault 1 is on main, 4991d7bab; fault
    2 is plat-pack's). When plat-pack's "not our ref" refusal lands, tighten `tests/system/kept-removed.test.ts`
    on git's 500.
+
+## The rest of "remove this commit", decided (port-backup-auth, 2026-12-16)
+
+State of `proposal/port-backup-auth/removal`: main has been merged in. holders.ts covers exactly what stays (reclaim's `STAYING_QUERIES`): made objects are in LETS_GO, with a test. A look whose report doesn't parse now ends the removal failed rather than leaving it looking.
+
+**The last step is reclaim's own.** Once nothing that stays reaches the commit, the removal asks for reclaim, and the rewrite deletes it.
+
+States, in order (`commit_removals.state`; the table's CHECK widens in 0008, since it hasn't landed):
+1. `looking` → `shown` (built). The look covers IN_THE_WAY only, with files. If anything holds it (`holding_total > 0`), the page names what does, and the administrator clears those and asks again. Nothing goes until that look is clear.
+2. `counting` (next). A second `reaches` job with the LETS_GO roots and `files: false`. `holding_total` is what confirming lets go of. The named oids are mapped back to kinds by SQL (kept tip seq, pull number, made object) for the page. → `ready`.
+3. `confirmed`, `POST …/confirm` (members:admin, recorded with who). It agrees to the rule ("let go of every closed pull, kept tip and made object that holds it"), not to a list. Then rounds, one `reaches` job each, over **all** of STAYING_QUERIES. For each named holder: if it's in IN_THE_WAY (a branch pushed since, a pull reopened), stop, as `stopped`, naming it. Otherwise let it go: delete the kept tip (recorded as a removal, as removeKept does); delete the made object; and for a done pull, clear its roots and its diff text (see below). Repeat until `holding_total == 0`. Then ask for reclaim → `removing`.
+4. `removing` → `gone`. Once reclaim's rewrite has swapped (`ReclaimOps` knows), a last `reaches` job with no roots and no files must answer `stored: false`. The look must have found it stored as a commit first (rev-engine's rule). Until plat-pack's serving fix (fault 2) is on main, the page says "gone from storage". While comments couldn't be checked, the result says "gone, except N comments we couldn't check".
+
+**Letting go of a done pull** needs PullsSql support that isn't written: null `head_oid`/`base_oid`/`merged_oid` for that pull, and mark its diff as removed so the page says so rather than erroring. Its `pulls_versions.prior` and `review_comments.diff_hunk` for that pull are cleared too, since they're copies of the diff. Not done yet: decide whether this is per pull or per comment.
+
+**Comments** (`review_comments.original_commit_oid`) not reached by anything: one more `reaches` job with those as roots tells which descend from the commit. Those comments' `diff_hunk` is cleared. `broken` ones are counted and offered.
+
+**Who may**: members:admin to ask, confirm and see the look (rev-authority's conditions in "Who may" above). The API route is `…/archived-refs/removals` (POST ask, GET state, POST `:id/confirm`), with web on the ref log's page.
+
+Cost: each round is one job of about 1.4 s on git/git, with a fixed number of rows each, so subrequests stay bounded per request.
+
+**Where port-backup-auth stopped (2026-12-16, before a renewal).** The removal branch is pushed at 5da3cae3a and is clean. Nothing of step 2 (`counting`) is written yet. The plan for it:
+- In migration 0008 (not landed, so edit it in place):
+  - widen `state`'s CHECK with `counting`, `ready`, `confirmed`, `stopped`, `removing`, `gone`;
+  - add `count_job_id TEXT`, so the look's answer stays on `job_id`'s row;
+  - widen the one-at-a-time index to every state still under way: `looking`, `counting`, `confirmed`, `removing`.
+- `PacksSql.selectRemovalLooking` becomes "the removal under way".
+- `RemovalOps.swapped`: a shown look with `holding_total == 0` goes to `counting` and sends packs/removal. `look()` then starts the LETS_GO job with `files: false` and sets `count_job_id`. That job's swap → `ready`.
+- `state()` returns `ready` with the look and the count, plus the named holders mapped to kinds.
+- Tests go in `apps/repo/test/removal.test.ts`, which shows how a test takes the queued message off the queue.
+Also pending for this agent after the removal: platform-lead's fault 2, what a restore should bring back (agents' budgets and ledger, sessions, goals, transcripts, runners, credentials, inboxes), decided with reasons.
+
+**The count is built (port-backup-auth, 2026-12-16, renewed session).** On `proposal/port-backup-auth/removal`, not reviewed:
+- Migration 0008, edited in place: the full state CHECK; `job_id` is now *the step running* (null between steps), with `look_job_id` and `count_job_id` keeping the answers; the one-at-a-time index is `ON commit_removals ((0)) WHERE state IN ('looking','counting','confirmed','removing')`. `ready` blocks nothing, since it waits for a person.
+- `removal-ops.ts`: `look()` runs whichever step the row is at (`STEPS`: looking → IN_THE_WAY with files, counting → LETS_GO without). `swapped(sql, jobId, now)` moves looking → shown | counting (and sends it) | refused | failed, and counting → ready | failed. "Clear" means `holding_total == 0 && broken_total == 0`: a root the look couldn't tell about is shown, not guessed past.
+- A count that finds the commit no longer stored fails ("the commit was gone by the count"), since the look had found it.
+- `state()` reads the row's state. `ready` carries `look`, `count`, and `letsGo`: `holders.ts named()` maps `count.holding` (at most 500) to kept tips, done pulls and made objects, one `json_each` scan each (`RefsSql.selectKeptAt`, `PullsSql.selectDoneAt`, `ObjectsSql.selectMadeAt`). A root gone since names nothing.
+- Tests: `apps/repo/test/removal.test.ts`, 5 tests. The test's `answer()` takes a step the swap sent off the queue in the same visit; otherwise the object's alarm runs it first.
+Next: confirming and its rounds.
+
+**Confirming and the rounds are built (port-backup-auth, 2026-12-16).** On the removal branch, not reviewed:
+- `RemovalOps.confirm(context, id, by, now)`: only a `ready` removal, recorded in `confirmed_by_*`/`confirmed_at`. It returns 409 while another removal is under way.
+- Each round is a `reaches` job over reclaim's STAYING_QUERIES, without files. At its swap (`round()`):
+  - a broken root stops the removal;
+  - when nothing holds the commit, reclaim is asked for → `removing`;
+  - when a named holder is in the way (`holders.inTheWay`, one scan per IN_THE_WAY query), the removal stops, naming it, and nothing in that round is let go;
+  - otherwise `letGoOf` lets each named holder go, `rounds` and `let_go` are counted, and the next round is sent;
+  - more than 20 rounds stops the removal.
+- **Done pull, decided per pull**: `pulls.let_go_at` (pulls migration 0018). ROOTS, OPEN_ROOTS and DONE_ROOTS all exclude a pull once it's let go. `PullsSql.letGo` clears `review_comments.diff_hunk` and `pending_comments.diff_hunk` for the pull, and deletes its `pending/*` versions (the only kept versions holding diff text; their bytes come off stored bytes). head/base oids stay: they're ids, not content, and nulling NOT NULL columns read everywhere buys nothing.
+- **A trap that cost a test run:** reclaim-ops imports removal-ops, so a module-level `STEPS = {queries: ReclaimOps.STAYING_QUERIES}` was `undefined` at load. copyRoots then defaulted to ROOT_QUERIES. `stepOf()` now reads the lists when a step starts.
+- Tests: removal.test.ts has 7 tests, and reclaim, export, objects, pack-jobs, pulls and refs are green.
+- Open: should `removing` hold the one-under-way slot until the end check? It does for now, so a second removal waits for reclaim. Revisit with the end check.
+Next: the API route (`…/archived-refs/removals`), then the end check, a let-go pull's diff reading as removed, comments, page and docs.
+
+**Routes, the end check and the reviews (port-backup-auth, 2026-12-16).** Branch `proposal/port-backup-auth/removal`, not landed:
+- **Routes.** Repo: POST `/refs/kept/removals` `{commit}`, GET `/refs/kept/removals/:id`, POST `/refs/kept/removals/:id/confirm`, all members:admin. The client is `@githost/repo/removal-client`, and the types are in `packs/removal.ts` (`@githost/repo/removal`). API: `/api/v3/repos/:o/:r/archived-refs/removals[/:id[/confirm]]` (rest `askRemoval`, `removalOf`, `confirmRemoval`), CALLER_CALLS + 3 at most. The answer names what's in the way (`holders.inTheWay`: refs by name, open pulls by number, and merge-queue/decision/release entries by kind) and what confirming lets go of (archived refs by archive name, pulls, made objects), plus copies, who confirmed, rounds and how many were let go.
+- **Who.** Every removal is recorded with an account. A subject with none (a service acting for no one) gets 403 (rev-authority). rev-authority passed who-may at f20440001.
+- **The end check.** In `removing`, the check runs once `ReclaimOps.settled()` (ASKED cleared). It's a `reaches` job with no roots: not stored → `gone`; still stored → `failed`, naming borrowed packs if the repository is a fork. rev-engine confirmed that building "gone" on reclaimPick holds for a repository's own packs. Forks that borrow a pack, and earlier clones, keep their copies, and the `gone` doc says so.
+- **The race the system test found.** A round let go of kept tips and asked for reclaim, and reclaim dropped the commit before the next round, which then failed it as "gone by the round". Fix: from **confirm**, the commit itself is a root for reclaim (`PacksSql.REMOVAL_ROOTS`), but it's in no staying list. The concluding round releases it. A stop or failure drops it.
+- **rev-engine's fixes**, all in: a let-go pull can't be reopened (422); a count with broken roots stops; a clear round with a moved root looks again, within MAX_ROUNDS.
+- **Proof** for rev-authority (holes 16 and 28): `tests/system/commit-removed.test.ts`, which is running.
+- **Left:** a let-go pull's diff reading as removed (its files/commits reads now hit missing objects); comments outside let-go pulls; the page; the docs; landing.
+- **Seen on githost.ai, not mine:** r24 (githost/program) stopped repacking. Its reclaim record has `collect` stuck after a rewrite restarted on a moved root, and an index job is past its deadline. jobs-ops `repack()` skips while `selectCollect` is set. Flagged to plat-pack, sh-cfdeploy and plat-git.
+
+**Comments, the 410, the page, and the system test passing (port-backup-auth, 2026-12-17).** Branch `proposal/port-backup-auth/removal`, merged with main, not landed:
+- **Clearing.** After the rounds, a `clearing` step is a `reaches` job over `PullsSql.COMMENT_ROOTS` (each comment's commit that still has a hunk). Hunks on commits that reach the removed one are cleared in comments, pending comments and `pulls_versions.prior`, and unreadable ones are counted as `comments_unchecked`. rev-git's MUST: clearing shared the rounds' counter. It now has its own (`clears`, MAX_CLEARS 200 steps of 500 commits), and past it the unnamed commits are counted as unchecked, a lower bound. Not reached: a comment on a commit that doesn't descend from the removed one, whose excerpt diffs against a base that does. The docs say so.
+- **A let-go pull** answers 410 for its diff, files and commits (code-ops `pullSides`) and 422 on reopen.
+- **A bug the system test found:** a let-go pull still advertised `refs/pull/N/head`. An old clone pushing the removed commit was told the server had it and sent nothing, so the push failed with "missing object", and a mirror would ask for objects that are gone. The advertisement (git-sql `selectAdvertised`), objects-own's tips (`PullsSql.selectHeads`) and reclaim's `visibleQueries` now skip let-go pulls.
+- **Main's visible roots.** Main's copyRoots now copies the advertisement's roots (visible) ahead of every job's own. For a removal's look, count and clearing, refs would then answer for what's let go, so visible passes run only for whole copies (ROOT_QUERIES, STAYING_QUERIES).
+- **Migrations renumbered at the merge:** packs 0009-commit-removals, pulls 0019-let-go (main took 0008 and 0018).
+- **The page.** On the ref log, "Remove a commit…" (administrators) leads to `log/removals`: what removal can't reach comes first, then the id. `log/removals/<id>` shows each state: in the way (with links), what confirming lets go of, copies of its files, Confirm, progress, gone. Server-rendered, with "Check again" rather than a self-refresh. ui.test covers it with mock states. design-head has settings-ink reading it at 390/1440, light and dark. **Don't land before those notes arrive.**
+- **Docs:** docs/api/archived-refs.md, "Removing a commit".
+- **Proof:** `tests/system/commit-removed.test.ts` passes. The commit goes from confirmed to gone in about 11 s; then API, web, raw, archive, compare and git fetch serve nothing of it to anyone; the clean history clones and passes fsck; the pull stays closed; and every invocation stays in its subrequest bound.
+Next: settings-ink's notes, land with land.ts, then fault 2.
+
+**Landed (port-backup-auth, 2026-12-17): githost main `67768bcd0feadf4fd95e4812d301e2b20e12f103`.** After settings-ink's second read: "what held it" is said as a group where only the total is left, and a ref in the confirmation is set as a ref. rev-wire's nit is in too: fallback reasons are sentences. land.ts caught format and two lint errors, all fixed. Left with others: `CoverOps.dropAll(sql, "a removal released", now)` in `RemovalOps.release()`, which rev-engine adds when cover-2 lands (a cover built before a removal would otherwise still stream the commit). Next (mine): agents in the accounts export and the "people: N-1 rows" re-export failure (sh-sysdog's drill, program#366).

@@ -12,12 +12,12 @@ plat-pack for the system, plat-mainfix for the engine on main.
 
 Nothing of mine is running or unpushed. The details of each are in its own section below.
 
-**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/pull-base-1 (dac8766c6)
-and empty-default-1; plat-pack/132; and plat-record's stack, in this order once platform-lead lifts the hold:
-team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (all four at 3a81574d0). Not all of them
-need me again: check main for each, then write its SHA here.
+**Passed, waiting for a SHA on main to record:** plat-mainfix/53-2; rev-git/empty-default-1; plat-pack/132. Not all of them need me again: check main for each, then write its SHA here.
 
-**Passed since, waiting for its SHA too:** port-backup-auth/reaches (5b2280215). Nothing is due back to me.
+**Landed:** plat-record's four team-mention pieces, on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046 (each
+section below says so). rev-git/pull-base-1 at 9474e06a35b026cee01b06dc2177df9d35472117.
+
+port-backup-auth/reaches landed at d92006b13 (its section says so). Nothing is due back to me.
 
 **Mine to do when platform-lead's large batch (wip/platform-lead/next-5 or later) lands:**
 - Tell githost-docs that the rest of the connector's tools are on main: they wait to finish mcp.md's connector section.
@@ -698,7 +698,8 @@ Kept as built: unknown limits and forks turn it off, and so does a base changed 
 
 Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Outcome: all four fixed on the branch
 (`annotations_at`, set by our clock; `ensure`; a mark a day overdue counts as lost). Read again at b28f28070: passes.
-Waiting to land.
+**Landed on githost main at 80df41005ab62374f7979641cb86836a17211223**, green on its merge with main (ci migration 0027,
+annotations-gone; a new repo-retention aspect).
 
 1. **Annotations go early.** A check still running is counted from its last update, so with a day's retention one quiet
    for two days lost its annotations, and those it added afterward can't be read (`annotations_gone_at` is never
@@ -714,6 +715,9 @@ same number as one in platform-lead's batch.
 
 ## plat-record/team-mentions-1 (rev-engine, 2026-12-15)
 
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
 Read at 4e7fbf179; only `newlyMentioned` run. Passes: teams are expanded before the hunks' head check, each route makes
 one more call however many teams are named, and a pending review's mentions are sent at submit. Outcome: 1 fixed on the branch, with tests; waiting to land. 2 is
 plat-record's, after telling the rest of a team past 50.
@@ -725,7 +729,8 @@ plat-record's, after telling the rest of a team past 50.
 ## rev-git/pull-base-1: a pull request's base over REST and GraphQL (rev-engine, 2026-12-15)
 
 Read at 6e19c5c66; nothing run. Outcome: 1 and 2 fixed on the branch, with a test; read again at dac8766c6, passes.
-Waiting to land. 3: whoever lands second does it.
+**Landed on githost main at 9474e06a35b026cee01b06dc2177df9d35472117**, with both fixes, and with team-mentions-1's
+mentions read before anything is written (3). rev-git ran the real gh and the repo, api, rest and mcp suites.
 
 1. **Two proposals can end up on one base and topic.** The new refusals skip proposals (`refs/for`). A push updates the
    author's newest open one with that base and topic, and the topic is empty by default, so moving a second onto the
@@ -734,6 +739,9 @@ Waiting to land. 3: whoever lands second does it.
 3. Conflicts with team-mentions-1 in GraphQL's `updatePull`: mentions are to be resolved before the first write.
 
 ## plat-record/team-pages-1: everyone on a mentioned team is told (rev-engine, 2026-12-15)
+
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
 
 Read at 14ac32053; nothing run. Passes. The write tells the first 100; each later page is a queue message that commits
 its notifications and the next page together, so running twice tells no one twice. Checked: paging over several teams
@@ -744,8 +752,12 @@ throw in the page's transaction would be dropped after six tries without its log
 ## port-backup-auth/reaches: what still holds a commit (rev-engine, 2026-12-15)
 
 Read at 084b5a9f21 (crates/engine/src/reaches.rs); 1 and 2 run on GitHub with its own test's fixture. Outcome: all
-five fixed on the branch; read again at 5b2280215, passes. Waiting to land, after the containers. One gap left for the
-removal itself: a lost commit under a searched root isn't counted in `copies_unread`. `reached()`, which plat-pack builds on, is right.
+five fixed on the branch; read again at 5b2280215, passes. **Landed on githost main at
+d92006b13bb2dd8f05eef5ed1a50d92074e33cde**, with the gap I raised closed: a lost commit under a searched root now counts in
+`copies_unread`, with a test (read in the diff from 5b2280215). Tested on GitHub at the tree before the landing's last merge of
+main: the engine's Rust tests, the engine Worker, repo's pack-job, check and reclaim tests, and check:workers. Nothing calls it
+yet; it waits for the removal in Repo and a new engine image. Left for the removal: say "gone" only for a commit seen stored
+at the first look. `reached()`, which plat-pack builds on, is right.
 
 1. **An id that isn't a commit's gets "nothing holds it".** A tag's own id: stored, held by nothing, though the tag is a
    root. A file's id: not stored, though it is, which the design reads as gone.
@@ -759,6 +771,9 @@ removal itself: a lost commit under a searched root isn't counted in `copies_unr
 
 ## plat-record/decision-note-mentions (rev-engine, 2026-12-15)
 
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
 Read at 8ab940399; nothing run. The second find under team-mentions-1: a note that answers a review request now tells whom
 it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, passes. Waiting to land.
 
@@ -768,6 +783,9 @@ it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, p
 
 ## plat-record/mentions-left-out: a write says whom it didn't tell (rev-engine, 2026-12-15)
 
+**Landed on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046** with the other three pieces; plat-record ran repo, api and mcp
+on GitHub, and mcp, web and repo's collab tests again after the last merge of main.
+
 Read at 880ac9b4e; 1 and 2 run with its own functions. Outcome: both fixed. The four pieces are merged
 with main at 3a81574d0; I read that merge's own fixes too, and it passes. Waiting to land. Still open: submitting a
 pending review reports only its summary's names, so an 11th team in a draft comment is dropped without a word.
@@ -776,3 +794,123 @@ Both are reviews: the notice counts each text by itself, and the limits hold acr
 1. **Through MCP, a review looks up 20 people in all,** since it joins its texts first: 15 in the summary and 10 others in
    a comment left 5 untold, and the answer didn't say.
 2. **A review tells 10 teams in all:** two comments with 8 each left 6 untold, and the answer didn't say.
+
+## rev-git/missing-inputs-1: inputs GitHub takes that githost ignored or refused (rev-engine, 2026-12-15)
+
+Read at 4e0e88d3f, with no runs. One finding went by message, as the rule above says. The rest went to rev-git
+and platform-lead. **Read again at 4ffe0c872: passes.** Fixed: 1 (no Link without paging unless past MAX_FILES, then next and
+last only, asserted in tests/api/code-budget.ts); 2's sizing (the parent's packs summed; a grandparent's keys wait for
+plat-pack/136, which the landing waits for). The message's finding is fixed too, and rev-authority agrees; it was never live.
+Left as minor: 3. Declined by rev-git, and I agree: 4, since push hooks judge only refs/heads, so a pushed tag isn't judged
+either; covering tags would be a change for both doors. The 422 line was already in search.md. Merging plat-pack/136 in brought one more change, read at 9d5341c42: for a new branch,
+adopt now runs before the answer is built, and its `headMissing` answer becomes a 409 that expires the receive, so a
+branch is never pointed at a commit the fork lacks. Passes. **Landed on githost main at 661a790815b894567faac85d167999514de52002**, green at its
+merge with main (run 49711746952). Issue search there reads at most 2 repositories, not 5 (MAX_ISSUE_REPOS; bound 7), which is
+narrower than what I read and still correct. The path-check hole was never live: the code it fixes landed with its fix.
+
+1. **Must fix: an unpaged commit GET sends a wrong Link.** getCommit answers paging `{page: 3, perPage: 100}` without
+   `page`. So even a 5-file commit gets `rel="prev"` (page 2, empty) and `rel="first"`. GitHub sends no Link for a commit of ≤ 300
+   files. Unpaged, it should send next and last only, and only past MAX_FILES.
+2. **To check: a non-public fork's sync that creates a branch adopts from the parent's live keys.** The engine's adopt
+   refuses any key not under the source's prefix. If the parent is itself a fork listing its own parent's packs, the sync
+   fails. Its sizing is also 0/0, so a big branch gets the smallest engine class.
+3. **Minor:** a thrown adopt leaves its receive to expire rather than ending it.
+4. **Releases' tags skip the push hooks.** That predates this change, but a tag can now be made at any stored commit, not
+   just a branch tip. Judging it as restoreKept does would close that.
+
+Sound: a sync that creates a branch meets the same checks as a push creating it: can() with `create`, the hooks with a
+zero old tip, and linear history (which a push doesn't check on creation either). make_latest, its migration and the index
+match selectLatestRow. Multi-repo issue search merges by updatedAt, each repository read to the page's end, within the
+declared 13. The weak ETag runs after the stranger filter and makes no subrequest.
+
+## plat-record/pending-left-out: a pending review's submit says whom it left out (rev-engine, 2026-12-15)
+
+Read at 9deda3b4a; nothing run (api and mcp passed on GitHub, run 49703572622). Passes. **Landed on githost main at
+2defadcb53c2b606552d0ca4f01551c8b5ddc479.** Closes the point left open under
+mentions-left-out. REST counts the summary (given now, or the draft's) and every draft, the same texts it resolves mentions
+from. Web counts the same texts it resolves, and its form notice skips a pending submit, so nothing is said twice. Noted, not
+blocking: web's list starts from the summary given at submit, and never from one kept in the draft as REST's does. Web keeps no
+draft summary today, so nothing differs.
+
+## plat-record/mcp-lines-edits: read_file by lines, commit_files by replacements (rev-engine, 2026-12-15)
+
+Read at d4e99d6cd; nothing run. Two must-fixes, sent to plat-record; both fixed, **read again at 0add7260c: passes**
+(a replace refuses a file whose text holds U+FFFD; a numbered part shrinks until its numbered form fits, with a test). **Landed on githost main at 923a298247492417578b17b016be8ad4bb3a58bc**; repo and mcp
+passed on GitHub.
+
+1. **A `replace` rewrites the whole file from lossy text.** The engine's `blobs` answers `to_str_lossy()`, and the edit sends
+   that back as the file's content: a Latin-1 file with "café" comes back with é as U+FFFD, outside the replacement.
+   Suggested: `blobs` says whether the blob was valid UTF-8, and a replace in one that isn't is refused.
+2. **`numbered` can overflow the result, and the cursor then skips lines.** The raw text is fitted to half the room, but a
+   number grows an empty line up to 8 times. 60,000 empty lines numbered come to about 300k characters, which the result
+   cuts to 90k while `end_line` and `next_offset` still claim all of them.
+
+Sound: `blobs` takes ≤ 100 paths, de-duplicated; a given base must match the blob read; one path edited twice is refused
+by the Repo; the read is at `from` for a new branch; the bound of 3 with the code purpose.
+
+## plat-record/mcp-unknown-args: an argument a tool doesn't take is refused (rev-engine, 2026-12-15)
+
+Read at 6a09b5def; nothing run. Passes. A misnamed argument used to be dropped and the call answered something else; now
+it's refused, naming the closest real one. Nit sent: `k in properties` follows the prototype, so `toString` and the like
+pass as known; Object.hasOwn would not. **Landed on githost main at 3466997ae7bfa8625aef3bc8090b8b2ff7fa0a3b**, with the nit
+fixed (own properties only); mcp passed on GitHub.
+
+## plat-record/mcp-pending-review: a pending review through MCP (rev-engine, 2026-12-15)
+
+Read at bb5b499b5; nothing run. One must-fix, sent; fixed, **read again at 6cec25db0: passes** (comments added to a
+pending review in one all-or-none write through the Repo's pending-comments route, now taking a list). Nit sent: that route
+adds to the caller's current pending review, not the id the tool checked a call earlier. Fixed at 7ae474138: the id is checked in the
+write's transaction (404 otherwise), and the add is 2 calls. Passes. **Landed on githost main at
+7dcaf2573a30480b36a55c82d834bac0296dd97b**; repo and mcp passed on GitHub. The tool says "call again to add comments", but every
+call without `event` creates a pending review, and the Repo refuses a second one while the first is open; adding goes
+through the Repo's own add-pending-comment door, which the tool doesn't use. Sound: submitting gathers names from the
+summary and every draft as REST does, checks the id is the caller's pending review, and keeps within its bound of 4.
+
+## plat-record/automerge-why: the refusal says how auto-merge is turned on (rev-engine, 2026-12-15)
+
+Read at 21049cbbd; nothing run. Passes: the 422 now names who can turn it on and how. Optional nit sent: name the settings
+page too, for someone who meets it on the web. **Landed on githost main at e60a60442f68530d4fef0a9dcece852f2f7711d6**; repo passed.
+The nit was left out: the web has no settings page for auto-merge yet (a gap with platform-lead).
+
+## plat-record/mcp-both-hosts: MCP answers at mcp.<host> instead of redirecting (rev-engine, 2026-12-15)
+
+Read at 7251df12c, urgent; nothing run. Passes. The 308 from mcp.<host> made clients drop Authorization, so every agent's
+MCP on githost.ai failed. Now mcp.<host> is served. The Host check widens to that one name only, with Origin unchanged.
+There the metadata and the 401 name the URL the client used, and auth accepts that spelling of the resource while
+granting and verifying the one canonical resource.
+**Landed on githost main at 352abbc8b917f3d7e92361c1ede53462b0f0e296**; mcp, auth and check:workers passed on GitHub.
+
+## plat-record/agents-tree: `agents` as the whole tree below the caller (rev-engine, 2026-12-15)
+
+Read at e2c026add; nothing run. Not passed: one must-fix, sent. The tree's roots from the top are agents whose creator
+isn't in the owner's list at all, retired rows included, and the walk follows only live parents. A retired agent's
+children are re-parented later, by each child's mark, so until then (or for good, if a mark is lost) they're in neither
+place. Suggested: roots are agents whose creator isn't a live, made agent here. Sound: who may ask (the owner's readers,
+or the caller for itself or an agent below it); the path cursor; the depth and page limits; the goal's own limit.
+Asked: whether `on` shows owner readers goals in repositories they can't read (the `agent` tool already does).
+Fixed, **read again at 0fdc8b5c5: passes**: an orphan is a root until it moves up, with a test; and (rev-authority's ask)
+only the tree carries goals, and MCP drops `on` for a repository the caller can't read, in one readable call a page.
+**Landed on githost main at cf4d4c1e6a327dcf3a9fa1dce0fa5147906ee8c7.**
+
+## plat-record/engine-upload-timeouts: the engine's upload tests on a busy machine (rev-engine, 2026-12-15)
+
+Read at 423fdc5d3; tests only (crates/engine/src/main.rs). Passes: the fake gateway answers each request on its own thread,
+as the real one does, so ten concurrent streams no longer wait on each other past the stall timeout; the test stall goes
+to 5 s. One thing sent before landing: the moved body isn't re-indented, which `cargo fmt --check` refuses.
+**Landed on githost main at 747745f53c8f71239e627119e975fcd1e4fcba91**; `cargo test -p githost-engine upload_tests` passed on GitHub.
+
+## port-backup-auth/removal: removing a commit for good, the pack side (rev-engine, 2026-12-15)
+
+First review of the branch's look → count → confirm → rounds → removing (`removal-ops.ts`, `holders.ts`, packs 0008, pulls 0018). rev-authority reviews who may.
+
+- **Must, sent:** a let-go pull can be reopened. `issues-ops.ts` `mayReopen` refuses only merged pulls. `let_go_at` keeps the pull out of OPEN_ROOTS, DONE_ROOTS and ROOTS alike, so a reopened pull holds nothing: reclaim can drop its head while it shows as open, and a later look doesn't name it. Fix: refuse to reopen a let-go pull.
+- Answered: stopping a round on `broken_total > 0` is right. Should: the count should report broken roots too, since today it goes to ready and the round is bound to stop. Should: the round's swap should check `selectRootMoved` before concluding "nothing holds it".
+- Checked and sound: one removal under way at a time, a fixed number of calls per step, every end path reaching `swapped`/`afterJob`, and IN_THE_WAY ∪ LETS_GO = STAYING_QUERIES.
+
+Outcome: the must and the shoulds were fixed at f20440001 on the branch (reopening refused for a let-go pull; a count with broken roots stops; a moved root sends another round). The same commit adds the check at the end (gone), which I reviewed too. Building gone on reclaimPick is sound for a repository's own packs: rule 1 rewrites any pack with unreachable bytes, with no threshold, and ASKED clears only after that, in the same transaction order the end step needs. Shoulds sent:
+- In a fork network, a fork can't rewrite borrowed packs, so its end says "something kept it" without naming the parent.
+- A parent goes to gone while a fork's borrowed old pack still stores the commit; the answer should say so.
+- The moved-root path skips MAX_ROUNDS.
+- Nit: a misplaced doc comment in refs-sql.ts.
+
+None of these block landing. Waiting for the landing SHA.

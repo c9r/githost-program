@@ -23,17 +23,17 @@ try {
   for (let i = 0; i < 60; i++) { wfs = await call("GET", "/repos/ada/den/actions/workflows"); if (wfs.total_count >= 3 && wfs.workflows.some((w: any) => !w.can_start)) break; await new Promise((r) => setTimeout(r, 500)); }
   console.log(JSON.stringify(wfs.workflows.map((w: any) => [w.id, w.name, w.can_start, w.unsupported_events])));
   const b = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!);
-  for (const [theme, width] of [["light", 1280], ["dark", 390]] as const) {
+  for (const [theme, width] of [["light", 1280], ["dark", 390], ["light", 390]] as const) {
     const c = await b.newContext({ viewport: { width, height: 800 }, colorScheme: theme });
     await c.addCookies([{ name: "githost_session", value: session, url: base }]);
-    for (const w of wfs.workflows) if (w.name !== "CI") {
+    for (const w of [...wfs.workflows, { name: "list", id: "" }]) if (w.name !== "CI") {
       const p = await c.newPage();
-      await p.goto(`${base}/ada/den/actions?workflow=${w.id}`);
+      await p.goto(w.id === "" ? `${base}/ada/den/actions` : `${base}/ada/den/actions?workflow=${w.id}`);
       const s = await c.newCDPSession(p);
       const got = new Promise<string>((ok) => s.on("Page.screencastFrame", (f) => ok(f.data)));
       await s.send("Page.startScreencast", { format: "png" });
       await p.evaluate(() => document.body.style.setProperty("outline", "0"));
-      writeFileSync(`${out}${w.name}-${theme}.png`, Buffer.from(await got, "base64"));
+      writeFileSync(`${out}${w.name}-${theme}-${width}.png`, Buffer.from(await got, "base64"));
       await p.close();
     }
   }

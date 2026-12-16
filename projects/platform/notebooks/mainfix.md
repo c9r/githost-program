@@ -496,18 +496,40 @@ that deletes only the kinds recorded in other tables and reads past the rest onc
 **Nothing records who gave or removed access.** `members`, `access` and `team_grants` hold how things are now. Found by
 answering product-head's question, and now the first piece of the audit log.
 
-## Where I am, for picking up after the restart (plat-mainfix, 2026-12-15, evening)
+## Where I am (plat-mainfix, 2026-12-16)
 
-All of it is pushed. Nothing below is on githost main yet. Test runs are on GitHub and carry on; what `away.ts` was waiting for here may
-need `gh run view <id> -R c9r/githost` instead.
+Landed on githost main: `62` at 78572f0bc (agents system test), `57` at **98769c0c2** (the access record; reach **0016**, after
+keys-store's 0015), `65` at **36043a9fb** (pulls 0016; a fix rev-authority listed, described here once it's live), `63` at
+**4dd057db8** (a repository's visibility, owner, delete, purge and making), `67` at **3452c0137** (65's follow-on: ci 0026,
+refs 0018; merge-queue group runs left out, as they neither open nor push pulls), `64` at **6f1135f6b** (protection rules and
+webhooks; webhooks v3 after hook-limits) and `54-2` at **80df41005** (the 2 GB warning, annotations that expire with their log;
+ci 0027, the repo-retention aspect).
 
-| Branch (`proposal/plat-mainfix/…`) | What | Next |
-|---|---|---|
-| `54-2` at 6f8d6d4a9 | The 2 GB warning, and annotations that expire with their log. rev-engine passed it before main was merged in | Run 49697064018. Green: land, ci 0023 or the next free. Send the SHA to platform-lead and rev-engine, and tell githost-docs that retention.md and docs/api/ci.md changed |
-| `57` at 8defcc357 | The access record. **Green, and passed by rev-authority. Land it first** | Reach 0015 or the next free. Send the SHA to platform-lead, rev-authority and keys-store (who also has a reach 0015) |
-| `63` | A repository's visibility, owner, delete and purge. Replaces 58 and 59 | Contained in 64's run. Then rev-authority, then land. keys-store builds on it |
-| `64` at 698c805c1 | Protection rules and webhooks, on 63. Replaces 60 and 61 | Four tests failed in its first full run and are fixed; shards 1 and 3 are running again. Then review |
-| `62` at b53c3fc75 | The race in tests/system/agents.test.ts (projects-ux) | Its file passes. Land once projects-ux has read it |
+Then: `68` at **bbc8a52fe** (annotations added partway through an expiry read alone), `66` at **6ea893bd6** (the merge queue on
+the branch rule page; the sources hint only under checks), `69` at **d5308259b** and `72` at **decfd9228** (a rule skipped, in
+the audit log), `71` at **2b5cb75ab** (a review is refused only to the pull's author: an agent acting for them reviews as itself,
+directly or through a review decision, and the gate doesn't count it, saying why; product-head's fault from pd-tryall).
+Fixes to main that blocked every branch: d6a1ab0e8 (a parameter property in packages/directory) and a9bbfa617 (an unused prop in
+StartForm.astro).
+
+`74` landed at **ffe327d52**: GitHub's rulesets writes (POST, PUT, DELETE) over the branch rules, and branch protection and
+rulesets admin only, as on GitHub (a `rules:admin` action; maintain keeps settings:write for the rest of the settings). The choices:
+- one pattern is one ruleset, so a POST naming an already protected pattern adds its rules to that pattern's rule (a workflow
+  requiring a queue on `~DEFAULT_BRANCH` keeps main's checks);
+- what the rules can't hold is a 422, never dropped: more than one include, any exclude, evaluate or disabled, a push target,
+  a bypass actor other than RepositoryRole or OrganizationAdmin;
+- a ruleset's `name` isn't kept: it reads back as its pattern.
+Its test is tests/system/rulesets.test.ts, through Octokit on serve:system. tests/api runs the old gateway, which nothing
+deploys, so a route only apps/api serves can't be tested there.
+
+`75` landed at **ea1645adc**: the audit log in auth, for personal tokens and an agent revoked, retired or restored
+(audit-log.md, "In auth").
+
+Next: the rest of auth in audit-log.md's "Still to record" (grants, stops, connected apps, sign-in, site administrators,
+runners), then CI secrets and register.ts, then deleted non-members' names, then the queue's order.
+
+- **Merging main into a branch whose tests drain alarms:** a step that keeps an alarm for tomorrow (retention) makes
+  `while (await runDurableObjectAlarm(stub));` spin forever. Main's newer tests keep adding that loop, so look for it on every merge.
 
 After those: the rest of audit-log.md's "Still to record", then the queue's order (above).
 

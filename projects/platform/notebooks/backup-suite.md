@@ -73,6 +73,24 @@ is abandoned); each run goes to GitHub with `node tests/backup/run.ts`.
 - **The export now has to hold the plan** set for uporg while its administrator is a member of it, since
   the plan route hid `assignment` from such an administrator (plat-fetch's fix).
 
+## The first real restores (plat-d1, 2026-12-15, late)
+
+- **Same instance, c4d1ac93d:** everything matched except the check runs and statuses (missing), their
+  suites' counts, and a pull's mergeability ("unknown"). Restore rebuilt the tables that own rows, but not
+  the ones derived from them, which no trigger keeps. **Fixed on main at 50a4ceb9b** (restore-derived-1):
+  the commit rebuilds checks' latest, pulls' verdicts, open merges and watch globs, and queues each open
+  pull's base. The retention sweeps and marks the export says a restore arms (issues_sweep, pulls_sweep,
+  merge_sweep, decisions_sweep, watches_marks, kept_expiry, ci_prune_armed) still aren't armed. By
+  reading, the next write that arms each one covers it; not tested.
+- **On an empty instance:** uporg/svc restored. acme/upa failed only because the seed used the test
+  interface's built-in organization, which a real instance never has. The seed now makes an ordinary one:
+  ada makes `acme` and names herself its owner (an administrator who names no owner makes an ownerless
+  one, and then can't make its agents). bot-a, rot and gone are its agents.
+- The snapshot asks for a pull until its mergeability is known (up to 30 s), so a restored pull isn't
+  compared before it's worked out. A repository with no tags answers 404 for its tags list, as GitHub
+  does, and the snapshot reads that as none.
+- **Still: no restore verified whole.** The next run is on round-trip-grant-2 at 3024b89b2.
+
 ## How the seed changed for the system, and why
 
 - **Admins.** Each instance's first administrator is claimed through the mock IdP with a

@@ -4,47 +4,112 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
-## The suites on GitHub's machines (sys-battery, 2026-12-15 evening, in progress)
+## Where it stands (sys-battery, 2026-12-16, morning)
+
+**Landed on githost main:**
+- /25 at 2e68e0a06: test:web's decision checks follow back-word's links.
+- /26 at fa75bcf54: plat-webhooks' serve-system-suites. tests/ui, ui-shots, tests/serve and
+  tests/runner/githostd.ts start serve:system, not the old gateway, with their stale setups fixed and
+  tests/ui's rule caught up: the boxed-cards trail rule is back, and visually hidden words aren't
+  measured.
+- /27 at 4eeb70fa6: an empty column's head over its muted note isn't held to the note (projects-ux).
+
+**test:web on main dfd6760b0 (GitHub run 49760839279): 2 failures, both with owners.**
+
+| Failure | Whose | Where it stands |
+|---|---|---|
+| Retiring an agent: the timeline's hand-back isn't caught up | plat-retire | open |
+| subrequests: never requested agents/tree | back-page | fixed on main, 8fefd7cb4 |
+
+**Fixed since the last scoreboard:**
+- The background-work regression (Actions jobs never reaching the runner, search, feeds, drafts,
+  Blocked, Watch, agents:write, Settings › agents). Bisected on GitHub to plat-actors'
+  job-start-1: the CI pump's message cost 21 subrequests against the Repo alarm's budget of 17, so
+  the drain released it unrun forever and atlas's queue stalled behind it. Fixed by plat-actors'
+  pump-cost-1 (808c40b7d, cost 16). drain-guard-1 (de56b2413) now parks a message that can never fit
+  as NEVER RUNS, and land.ts runs the alarm-budget test for apps/repo changes.
+- The merge queue pages and flow, the decision page, agents:write "before a role" (plat-retire,
+  437c2c915), and /login/device's subrequests (plat-d1).
+
+**githostd** (tests/runner/githostd.ts --serve): 10 of 11 on main. The 11th, retire's folder
+reclaim, passes with plat-retire's retire-reclaim-1 (run 49753612450). Before it, auth never sent the
+runner a retire job.
+
+**tests/ui on serve:system at main 4eeb70fa6** (GitHub run 49762444649): 25 findings, all baseline.
+- settings-ink's ea1b31afe fixed pull/5's width, the commit page's verified icon, pull-files' count
+  icon and /pulls' View "next".
+- 13 new findings come from that fix. A long agent's wrapped "for …" (`.who:has(> .who-for)`) sits
+  21–24px off its flex row's baseline at 390, and its critter mark is 15–17px off the name's middle.
+  That's on 9 pages: people, commit, compare, search pulls, /pulls ×2, atlas pulls ×2, and pull/5.
+- design-head's call: the rule stays. The name wraps as running text, not as a flex item and not
+  truncated, because an agent's full name says who did it. settings-ink is fixing all 13 that way.
+- 12 are /pricing's "Soon" (design-head, leaving with /features).
+
+**Removing the gateway (/29, proposal/sys-battery/29):**
+- scripts/selfhost.ts (the gateway's deployer) goes, with the nine scripts/selfhost modules only it
+  reached.
+- The Instance file holds only what the system deploy reads: `host` and `workers`.
+- tests/gh and tests/paths take the live constants (STEP_STALL_MS moves to
+  apps/repo/src/merge-queue/queue-stall.ts; repo's agentPage).
+- Left: tests/api, which plat-apisuites is moving. After that come build.ts's gateway build and
+  views, scripts/serve.ts and old-gateway.ts, wasm's gateway staging, .oxlintrc's entries and
+  tests/paths/switches. Then apps/gateway goes.
+
+## The suites on GitHub's machines (sys-battery, 2026-12-15, late evening)
 
 Suites run there through `away.ts` now. **No failure has been Linux's or the machines'**: each was
 githost's, or a check that had fallen behind. test:system passed whole on GitHub (440 s), before the
 evening's large batch. test:web went from 18 failures to 4 at 83dea5355, also before the batch, and
 web's unit tests passed there.
 
-**Where it stands, to pick up from:**
-1. `proposal/sys-battery/16` (pushed, c143b7030, main's batch merged in) is in line on GitHub with web
-   unit and test:web (run 49699200571); /18 is there too (5452b76f9, run 49699254187). At c9a6a41f8
-   everything but test:web passed, and test:web had five red, three of them fixed since. Land it with `land.ts` once only
-   two test:web checks are red: the retiring one, and code search in two repositories. The batch
-   may bring failures these checks haven't met.
-2. `proposal/sys-battery/18` (pushed, on top of /16) makes that search work. Types and lint are
-   clean. Its new tests in repo and web's ui.test.ts, and its page ceiling of 9, haven't run yet.
-   Run the same suites, then land it.
-   When merging, the pull request page's ceiling is back-page's 20, with their reasons, not /16's 15.
-   **Then, before the rest:** web's retries. `middleware.ts` enforces the page's limit of 20 in every
-   mode, and a retry on a stale or pending seal counts against it, so a page at its full 20 fails for
-   an agent whose grant has just changed. Count retries apart, with a cap for the whole page, and
-   test a full page meeting `grant-stale` and one meeting `grant-pending` (found by back-page).
-3. Then the battery and test:system on the next commit platform-lead names.
-4. Behind /16 and /18 (platform-lead, 2026-12-15): check the 20 `projects/platform/issues/do-*` against
-   githost main. Fixed ones are done, with the test or code that shows it; gateway-only ones are
-   closed for that reason; real ones stay in todo, saying how bad each is for a user. One that
-   loses data or crosses tenants goes to its owner straight away. plat-actors wrote them.
+**Where it stands, to pick up from (late evening):**
+1. Landed on githost main: /16 at f881e7852 (blob/tree, `#L` kept, a SHA for a ref, an agent's
+   empty Repositories tab, and the stale test:web checks), and /18 at 142c282ce (a repository's search
+   page searches the repositories `repo:` names, at most 5, as the reader; `fork:only`; `org:` and
+   `user:` said to be left out). Their last run (49702265287) had one red in test:web: retiring an
+   agent, plat-retire's.
+2. Two fixes from rev-authority's list landed too, 9ad3df42c and 843a00074. They're written up here
+   once they're live on githost.ai.
+3. mcp.test.ts's `code/tree` at 9 against a bound of 5 (run 49700367375) wasn't a landing. At main's
+   2defadcb5 it was 3 (run 49705410832), and nothing on the route's path had changed. An alarm in the
+   same Repo was counted under the read. plat-record's ce35a8503 waits for alarms to be quiet before each
+   tool call. The bound stays 5.
+4. **Next:** web's retries. `middleware.ts` enforces the page's limit of 20 in every mode, and a retry
+   on a stale or pending seal counts against it, so a page at its full 20 fails for an agent whose
+   grant has just changed. Count retries apart, with a cap for the whole page, and test a full page
+   meeting `grant-stale` and one meeting `grant-pending` (found by back-page).
+5. Then the remaining 15 `projects/platform/issues/do-*` against githost main (platform-lead,
+   2026-12-15). Fixed ones are done, with the test or code that shows it; gateway-only ones are
+   closed for that reason; real ones stay in todo, saying how bad each is for a user.
    **Done so far:** start-session-recheck, revoke-cascade-cursor, tree-mirror-advance and
-   tenant-resync-restart closed; uncount-storage-hold is real, and stays in todo until
-   plat-fetch's permission-limits-1 lands. 15 to go.
-   One that turns out to let someone reach, change or spend what isn't theirs goes in a message to
-   rev-authority and the code's owner, and is written up here once its fix is live on githost.ai.
+   tenant-resync-restart closed; uncount-storage-hold is real, in todo until plat-fetch's
+   permission-limits-1 lands. explicit-construction is fixed on main, and closed once that's live.
+   One that lets someone reach, change or spend what isn't theirs goes in a message to rev-authority
+   and the code's owner, and is written up here once its fix is live on githost.ai.
+6. The battery and test:system on the next commit platform-lead names.
+
+**test:web on main e0598bce2 (GitHub run 49711140203, sys-battery, 2026-12-15 late):** 4 of test:web's
+checks red, and 1 of web's unit tests. There were never 20 on main.
+
+| Failure | Whose | Where it stands |
+|---|---|---|
+| `/pricing` isn't in `nav.ts` TOP_LEVEL (unit: routes.test.ts) | brand-page, e2c2a8d3d | fixed, bf95d3f84 |
+| A fork's pull request never reaches the runner (Actions: a fork's run waits for approval) | stale check: it gave atlas no workflow, and the fork pull reached the runner only because the base couldn't read the fork's commit; since plat-pack's 137 the base reads it and rightly sends nothing | fixed, plat-pack 4c428eba4 (the fork's commit carries a pull_request workflow) |
+| `/agents` lacks other people's agents for a site administrator | stale check: plat-git's bfc1199f1 made an administrator's /agents their own, with everyone's at `?everyone=1` | fixed, 2974fe1e8 |
+| GET /agents 11 calls, ceiling 10 | meant: an administrator gets the own view (11, a stale cursor 12) | ceiling 12, plat-git, 53109f6f7 |
+| Retiring an agent hands back no assignment | githost, plat-retire | open, plat-retire |
+
+**Before:**
 
 | Failure | Whose | Where it stands |
 |---|---|---|
 | `#n` in its own repository never reaches n's timeline | githost: issues-xref.ts skipped its own repository | landed (plat-record, 77c6727ec) |
 | Retiring an agent hands back no assignment, review request or pull request | githost: the Repo ignores `account/retired` | open, plat-retire |
-| A repository's search ignores `repo:`, and the API ignores `fork:only` | githost: the page read one index, and the engine takes `repo:` as true | sys-battery/18 |
-| Search's "Involving you" leaves out issues you opened or are mentioned in | githost: it asked for what waits on you | sys-battery/16 |
-| An approved run's page still offers Approve until a runner takes it | githost | sys-battery/16 |
-| `/blob/<ref>/<path>` and `/tree/<ref>/<path>` 404 | githost: web never served GitHub's form | sys-battery/16 |
-| An agent's Repositories tab is blank to a stranger | githost | sys-battery/16 |
+| A repository's search ignores `repo:`, and the API ignores `fork:only` | githost: the page read one index, and the engine takes `repo:` as true | landed, 142c282ce |
+| Search's "Involving you" leaves out issues you opened or are mentioned in | githost: it asked for what waits on you | landed, f881e7852 |
+| An approved run's page still offers Approve until a runner takes it | githost | landed, f881e7852 |
+| `/blob/<ref>/<path>` and `/tree/<ref>/<path>` 404 | githost: web never served GitHub's form | landed, f881e7852 |
+| An agent's Repositories tab is blank to a stranger | githost | landed, f881e7852 |
 | `/issues/n` of a pull request answers 302, was 301 | githost: lost in a page rewrite | fixed on main too, in the batch |
 | Push devices 422 | harness: serve-system.ts didn't pass on `GITHOST_PUSH_ORIGINS` | sys-battery/16 |
 | `POST /git/refs` 3 calls, bound 2 (git.test) | trace: an alarm's calls credited to it; seen in one run of two | `alarmsQuiet`, sys-battery/16 |
