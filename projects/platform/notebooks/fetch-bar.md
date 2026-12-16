@@ -10,6 +10,8 @@ after one is the cold engine's.*
 - **first pack byte**: git's first "Receiving objects" (the pack is streaming). The bar is this, in seconds.
 - **clone**: `git clone --no-checkout` of the default branch. **fetch (20 behind)**: a repository holding the
   default branch 20 commits back fetches the rest (haves negotiated), an agent's everyday fetch.
+- **path** (from 47f5e556b on): the `x-githost-path` header of each upload-pack answer, `stream` (stored packs
+  served whole) or `engine` (a pack built in the Container), read from git's GIT_TRACE_CURL headers.
 
 | when (UTC) | version | repository | operation | first line | first pack byte | total | received | exit |
 |---|---|---|---|---|---|---|---|---|
@@ -25,6 +27,19 @@ after one is the cold engine's.*
 | 2026-12-16 20:58 | d3f09e6a3 | githost/githost | fetch (20 behind) | 1.2 s | 1.2 s | 3.3 s | 40.93 MiB | 0 |
 | 2026-12-16 20:58 | d3f09e6a3 | githost/program | clone | 89.9 s | 89.9 s | 162.5 s | 1.29 GiB | 0 |
 | 2026-12-16 20:58 | d3f09e6a3 | githost/program | fetch (20 behind) | never | never | 0.8 s | – | 0 |
+| 2026-12-16 21:39 | ed6b3454e | githost/githost | clone | 26.9 s | 26.9 s | 54.0 s | 488.47 MiB | 0 |
+| 2026-12-16 21:39 | ed6b3454e | githost/githost | fetch (20 behind) | 23.8 s | 23.8 s | 25.0 s | 19.71 MiB | 0 |
+| 2026-12-16 21:39 | ed6b3454e | githost/program | clone | 133.1 s | 133.1 s | 312.3 s | 1.29 GiB | 0 |
+| 2026-12-16 21:39 | ed6b3454e | githost/program | fetch (20 behind) | never | never | 2.4 s | – | 0 |
+
+From 47f5e556b, with the path:
+
+| when (UTC) | version | repository | operation | path | first line | first pack byte | total | received | exit |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 21:47 | 47f5e556b | githost/githost | clone | engine | 7.9 s | 7.9 s | 37.0 s | 491.54 MiB | 0 |
+| 2026-12-16 21:47 | 47f5e556b | githost/githost | fetch (20 behind) | engine | 1.5 s | 1.5 s | 2.2 s | 12.15 MiB | 0 |
+| 2026-12-16 21:47 | 47f5e556b | githost/program | clone | engine | 118.0 s | 118.0 s | 183.7 s | 1.29 GiB | 0 |
+| 2026-12-16 21:47 | 47f5e556b | githost/program | fetch (20 behind) | engine | never | never | 0.7 s | – | 0 |
 
 - **cee5a0e25** (live since 17:17): before clone-walk, stored-fill and single-flight. The baseline.
 - **24254482f** (Workers only, 20:30:53; the engine image unchanged): both clones were cut by deploys, not
@@ -37,7 +52,21 @@ after one is the cold engine's.*
   unpacks fewer than 100 objects without a "Receiving" line). A hand check at 21:05 got the commits in under a
   second. The probe now counts "Unpacking objects" too.
 
-**Where it stands (21:05):** a clone streams in 18–27 s (githost, 481 MiB) and about 90 s (program, 1.29 GiB),
+- **ed6b3454e** (an engine image, src-0609b867, live 21:34:49; first run on it about 4 minutes later): githost's
+  fetch took 23.8 s to its first byte, against about a second before. It didn't repeat: on 47f5e556b (Workers only,
+  the same engine) eight minutes later it took 1.5 s. So it was a one-off on the new engine, most likely a fill on a
+  reader that was new or emptied, not a regression. Program's clone, 133 s to the first byte and 312 s in all, was
+  the slowest since stored-fill.
+- **47f5e556b** (Workers only, deployed about 21:50; the 21:47 run read its version from /api/instance, so the
+  Workers were already answering as it): every answer, clone and fetch, came from the engine path; none was
+  streamed from stored packs. githost's clone streamed in 7.9 s, the best yet. Program's still waited 118 s.
+
+**Where it stands (21:52):** every clone is an engine build (`x-githost-path: engine`). githost streams in
+8–27 s, program in 90–133 s, and a fetch in about a second, barring a one-off fill. The bar (seconds, for any
+size) waits on the engine serving a stored cover (plat-pack's cover-base) and on eng-load's band-2 line, which
+will say where program's two minutes go.
+
+**Where it stood (21:05):** a clone streams in 18–27 s (githost, 481 MiB) and about 90 s (program, 1.29 GiB),
  warm or cold. A fetch takes about a second. Warm is no faster than cold, so what's left before the first byte
 isn't the fill. It's what runs on every clone (count, build, or a cover that isn't served).
 
