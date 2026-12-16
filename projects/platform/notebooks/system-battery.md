@@ -4,6 +4,57 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## Where it stands (sys-battery, 2026-12-16, morning)
+
+**Landed on githost main:**
+- /25 at 2e68e0a06: test:web's decision checks follow back-word's links.
+- /26 at fa75bcf54: plat-webhooks' serve-system-suites. tests/ui, ui-shots, tests/serve and
+  tests/runner/githostd.ts start serve:system, not the old gateway, with their stale setups fixed and
+  tests/ui's rule caught up: the boxed-cards trail rule is back, and visually hidden words aren't
+  measured.
+- /27 at 4eeb70fa6: an empty column's head over its muted note isn't held to the note (projects-ux).
+
+**test:web on main dfd6760b0 (GitHub run 49760839279): 2 failures, both with owners.**
+
+| Failure | Whose | Where it stands |
+|---|---|---|
+| Retiring an agent: the timeline's hand-back isn't caught up | plat-retire | open |
+| subrequests: never requested agents/tree | back-page | fixed on main, 8fefd7cb4 |
+
+**Fixed since the last scoreboard:**
+- The background-work regression (Actions jobs never reaching the runner, search, feeds, drafts,
+  Blocked, Watch, agents:write, Settings › agents). Bisected on GitHub to plat-actors'
+  job-start-1: the CI pump's message cost 21 subrequests against the Repo alarm's budget of 17, so
+  the drain released it unrun forever and atlas's queue stalled behind it. Fixed by plat-actors'
+  pump-cost-1 (808c40b7d, cost 16). drain-guard-1 (de56b2413) now parks a message that can never fit
+  as NEVER RUNS, and land.ts runs the alarm-budget test for apps/repo changes.
+- The merge queue pages and flow, the decision page, agents:write "before a role" (plat-retire,
+  437c2c915), and /login/device's subrequests (plat-d1).
+
+**githostd** (tests/runner/githostd.ts --serve): 10 of 11 on main. The 11th, retire's folder
+reclaim, passes with plat-retire's retire-reclaim-1 (run 49753612450). Before it, auth never sent the
+runner a retire job.
+
+**tests/ui on serve:system at main 4eeb70fa6** (GitHub run 49762444649): 25 findings, all baseline.
+- settings-ink's ea1b31afe fixed pull/5's width, the commit page's verified icon, pull-files' count
+  icon and /pulls' View "next".
+- 13 new findings come from that fix. A long agent's wrapped "for …" (`.who:has(> .who-for)`) sits
+  21–24px off its flex row's baseline at 390, and its critter mark is 15–17px off the name's middle.
+  That's on 9 pages: people, commit, compare, search pulls, /pulls ×2, atlas pulls ×2, and pull/5.
+- design-head's call: the rule stays. The name wraps as running text, not as a flex item and not
+  truncated, because an agent's full name says who did it. settings-ink is fixing all 13 that way.
+- 12 are /pricing's "Soon" (design-head, leaving with /features).
+
+**Removing the gateway (/29, proposal/sys-battery/29):**
+- scripts/selfhost.ts (the gateway's deployer) goes, with the nine scripts/selfhost modules only it
+  reached.
+- The Instance file holds only what the system deploy reads: `host` and `workers`.
+- tests/gh and tests/paths take the live constants (STEP_STALL_MS moves to
+  apps/repo/src/merge-queue/queue-stall.ts; repo's agentPage).
+- Left: tests/api, which plat-apisuites is moving. After that come build.ts's gateway build and
+  views, scripts/serve.ts and old-gateway.ts, wasm's gateway staging, .oxlintrc's entries and
+  tests/paths/switches. Then apps/gateway goes.
+
 ## The suites on GitHub's machines (sys-battery, 2026-12-15, late evening)
 
 Suites run there through `away.ts` now. **No failure has been Linux's or the machines'**: each was

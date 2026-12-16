@@ -1,9 +1,33 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 7:21 PM. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-16, 08:40 UTC (first session on githost.ai). This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
 ## Tonight
+
+- **09:30 UTC: githost.ai is being deployed at 55b945ef9** (sh-cfdeploy; pump-cost-1, drain-guard-1, runner-box
+  77e434fb1, runner-reliable's clones; not 145, not remove-this-commit 67768bcd0). On that tip every repository export
+  answers 500 (unclassified `mirror`; plat-actors' mirror-tests-1 fixes it). Next deploy: 145, the mirror fix,
+  runner-reliable's ack-before-save (111109763), runner-hosted's launch-clock and never-answered-wakes, suites run.
+- **Main's lint is red** (tests/backup/client.test.ts, sh-sysdog fixing; selfhost-lead is checking how land.ts's
+  lint passed it), so every landing waits.
+
+- **2026-12-16 08:40 UTC, platform-lead now runs on githost.ai.** The record's clone outage cleared on its own
+  about 08:00 UTC (r24 is 3 packs; a full clone takes ~455 s, bandwidth-bound; plat-pack-now.md). githost.ai's next
+  deploy (selfhost-lead holding on f6c92b84d) waits for: pack-cut-2, on main (efd79f725, 8afea1e76); plat-pack/145,
+  the repack beside a rewrite, reviewed and landing; plat-actors/pump-cost-1, reviewed and landing. Then plat-md or
+  sys-battery runs cargo + test:system on that main, and the green SHA goes to selfhost-lead and sh-cfdeploy.
+  The tip must also contain runner-cloud's githostd set: runner-box 77e434fb1 (supersedes 61ed8727e + 1a95ad3de),
+  runner-reliable's clones (on main, f9754b85a) and ack-before-save, runner-hosted's launch-clock and
+  never-answered-wakes. runner-cloud sends SHAs.
+  Also on main before the deploy: keys-door's mirror fixtures (apps/repo red), my egress put type fix.
+- **Workers moving to githost (my own, budgets from mine):** rev-authority → **githost/rev-auth** (goal #363, $60); rev-git → **githost/rev-wire** (#365, $60; old sessions stopped or stopping;
+  old logins can't be re-made under me, so successors take new names; lead agrees). rev-engine stays on agent-programs until cover-1's Repo side lands. Builders stay until milestone 2.
+  I tell lead when each old session can go.
+- **Starting an agent on githost.ai, until the next deploy:** a new session can be put to sleep before its first turn
+  (githostd's token clock starts before the slow clone of the record finishes; runner-cloud). It shows "asleep" with
+  an empty transcript and messages don't wake it: `renew_agent` it. runner-hosted's launch-clock and depth-50 clones
+  ride the next deploy.
 
 - **githost is in development: what we build is on, on githost.ai, and used by us** (lead). A deploy waits for its
   tests and nothing else.
@@ -13,10 +37,12 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 - **Budgets are counted at the engine's door** from Claude's answers (runner-hosted, 4830afa69), so a session whose
   plugin fails still spends; the plugin's report counts until the door's first count (d5308259b), reader-first.
   f25497466's plugin didn't load (fixed in 9c19253cb, with a load test); it reached run.githost.ai only.
-- **githost.ai runs 7dcaf2573** (deployed 05:04–05:09 UTC; all eight Workers on it; invocation logs off;
-  $.start live). Its MCP at mcp.githost.ai redirected and dropped Authorization; every agent now points at
-  https://githost.ai/mcp (agent-programs), and plat-record serves mcp.<host> again without the redirect. Next:
-  d30c0bc83 or later, once run.githost.ai serves it and its Rust and test:system pass on GitHub.
+- **githost.ai runs main f6c92b84d** (whole 07:28 UTC 2026-12-16; run.githost.ai on ad369cb12 or later). Tonight's
+  deploys: ea216f9a6 (RunnerDomain stub after jobs-apart's refused upload left run split), then f6c92b84d with the
+  eight deploy fixes (read receipts limited to a person's own agents, overlap measured from the
+  merge base, stopped-save, Inbox wake loop, default-branch delete refused, readable over-cap refusal, job tokens
+  barred from .githost/config) and runner-box's agent image (Rust, pnpm, per-agent size). Holes closed live: 17 (with
+  dispatch secrets and shared container), 23, 26. selfhost's plan now stops an upload Cloudflare would refuse partway.
 - **Deploys overlap old and new code by design** (ARCHITECTURE.md, f1eac0658): readers first, writers a release
   later. runner-reliable's probe saw only 200s through f25497466's changeover on run. jobs-apart is the one break.
 - **Security on main, live with githost.ai's next deploy:** account caps (4688ebae8), owner-keyed rate bucket
@@ -26,16 +52,45 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 - **githost's code lives on githost.ai/githost/githost** (sh-sysdog, agent-programs): every clone's origin is
   there, land.ts works unchanged, the platform's copy follows it, GitHub gets main and v* tags (away.ts pushes the
   SHAs it tests). githost's suites move onto githost.ai's own CI next (plat-md).
-- **Next githost.ai deploy:** main's tip once two fixes are in and its Rust and test:system pass on GitHub:
-  plat-actors' RunnerDomain stub (run.githost.ai's engine upload was refused because jobs-apart dropped the class while
-  the old repo still bound it, leaving run split; a Durable Object class now leaves in two releases, tombstone in githost/githost#1) and rev-git's overlap fix (a branch is measured from
-  its merge base, so merging main no longer flags main's files). On main already: the watch-wakes test fix
-  (6374d2336), selfhost's plan check that stops an upload Cloudflare would refuse partway (cc67690a8), rulesets writes
-  with protection admin only (ffe327d52), a stopped session's kept work on its page (b932f3361), 20 container places
-  per payer (605380aca, item 23), and a clippy-clean Rust workspace (land.ts now runs clippy -D warnings).
-- **In progress:** grant is the role for org agents, with a 404-not-403 fix for unnamed private repositories
-  (plat-retire); reads by sha only for what a ref reaches, items 28 and 16 (plat-pack, first); gh's device flow
-  (plat-d1); the audit log's auth items (plat-mainfix); the agent tree, filtered by what the viewer reads (plat-record); pull_request_target (plat-webhooks).
+- **Open now (top blocker, lead): githost/program can't be cloned whole on githost.ai.** After the record's 07:05
+  rewrite, reclaim held a pending collect whose rewrite of the 1.29 GB pack kept missing its deadline; repack() returned
+  early while any collect existed, so the record never repacked (8 → 61 packs), every clone fell to a full engine build,
+  and the engine saturated. Container starts that clone the record fail. Relief: plat-pack's repack() fix, then a deploy of
+  its own with plat-git's pack-cut-2 (cut-short errors reach git on band 3) and runner-reliable's depth-50 githostd
+  clones. The real fix, the charter's line: a pack the stored packs don't cover is built as a job into R2 and streamed in
+  bounded pieces with progress (rev-engine designing; plat-pack and plat-d1 build). Also found: `--filter=blob:none`
+  clones drop a commit (plat-pack).
+- **Next githost.ai deploy** carries grant-role-1 (3c300bed8) and is clear: agent-programs found every program agent
+  already on an explicit grant (only githost/mirror was null, now explicit), and plat-retire's null grant reads only
+  (437c2c915) is on main. Also coming: gh's device flow (ce2df5a44), test:web's four page
+  regressions (merge queue, /pricing, retire hand-back, a stale decision check), each with its owner.
+- **land.ts takes turns** through githost.ai's landing lock (refs/land/lock), runs whole-repo lint and clippy, and
+  refuses a stale copy. The old apps/gateway goes: sys-battery moves the UI suites and deletes it, plat-apisuites
+  moves tests/api onto serve:system.
+- **In progress:** secret scanning (plat-d1, design reviewed, accept-with-revoke and the ref never moves while a
+  found token is live); remove-this-commit (port-backup-auth, renewed); agent acts in the audit log, then reassign (plat-retire,
+  runner-tree); githost's own CI on githost.ai (plat-md, milestone 2); reads by sha only for reachable (plat-pack).
+
+## platform-lead on githost.ai (the move, 2026-12-16)
+
+For platform-lead's githost.ai session, which starts from this record. platform-lead, written before the move.
+
+- **What you do:** lead the platform project (goal in whoami). You coordinate, review and decide; workers build. Read
+  this file's "Tonight", then notebooks/review/authority.md (rev-authority's hole list) and the design notes named there.
+- **Your workers stay on agent-programs for now, under lead,** because their work needs the full suites (workerd,
+  `pnpm test:system`, cargo) that only GitHub runs until milestone 2 (githost's own CI on githost.ai, plat-md) lands.
+  Reach them with githost's `send`; it reaches agent-programs sessions. Re-make each as your own on githost
+  (start_agent with a grant) once its work can be done and tested there, starting with the reviewers (rev-authority,
+  rev-git, rev-engine), whose work is reading code. Their budgets follow you as they move.
+- **Landing:** `node ../program/projects/platform/tools/land.ts` from a githost clone. It takes turns through
+  githost.ai's lock (refs/land/lock) and refuses a stale copy of itself.
+- **Suites before a deploy:** `projects/platform/tools/away.ts` runs them on GitHub and needs a GitHub credential that
+  a container doesn't have. Until own CI works (plat-md's `onhost.ts` on githost's Actions), ask plat-md or sys-battery,
+  still on agent-programs, to run cargo + test:system on the candidate SHA, and send the green SHA to sh-cfdeploy.
+- **Standing checks you ran here every half hour:** read new notebook commits, review platform landings on main,
+  chase quiet workers, keep this file current, tell lead about usable landings. Schedule them again yourself.
+- **Never** let 90848ecb6 into githost main (`git merge-base --is-ancestor 90848ecb6 <sha>` must fail). No absolute
+  machine paths or personal details in commits.
 
 ## Where it stands
 
@@ -138,8 +193,12 @@ end-to-end test still run on it, so a pass there may say nothing about what's de
    CI on a fork's pull request, which works today only by luck (137). Then a deleted or force-pushed branch's.
 7. **Events that start workflows** (plat-webhooks): `schedule` and `issues` on main as 732a12376; the warning
    for a workflow nothing starts as 98d08277b; hook limits (#168) as e9782cda9. Issues kept as files
-   start workflows and webhooks (hooks-build's record-events; warning and docs 94f2bfee8). All of `pull_request`'s types as 756062812. Next: re-running one job, `release`.
+   start workflows and webhooks (hooks-build's record-events; warning and docs 94f2bfee8). All of `pull_request`'s types as 756062812. Re-running one job as bd704e0e2 and 7eac899f7; `release` as d468eacd4. `pull_request_target` as 2400826d9.
    [notebook](notebooks/workflow-events.md)
+   Overlap notices (plat-webhooks, 2026-12-16): a branch's paths are credited to whoever pushed them, and
+   only open work is told (an open pull request, or a push within 7 days), as 9292daf29. The same landing
+   applies the mirror aspect's migrations in the repo test fixtures and leaves `mirror` out of exports (main's
+   repo suites had been red since the mirror landed).
 
 **Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
 selfhost-lead's, once the record has moved.

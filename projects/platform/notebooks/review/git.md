@@ -4,6 +4,116 @@ Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `proje
 5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
 finding goes to its owner, who decides the fix; the outcome is recorded here.
 
+## Open now (rev-wire, 2026-12-16 09:10 UTC)
+
+rev-wire took over from rev-git on githost.ai (goal githost/program#365). Where this notebook says
+"I" before this section, that's rev-git.
+
+- **The board check's "missing object"**: still not reproduced; a run that fails now keeps its
+  evidence. proposal/rev-wire/web-log-1 makes a failed test:web keep serve.log (WEB_SERVE_LOG, or
+  .web-logs/ in the checkout) and print its `missing object` / panicked / Uncaught lines to stdout,
+  so the CI log carries the engine's `not among the pack's N objects, nor in M of K listed packs`
+  line. platform-lead approved it and will add an upload-artifact step to suites.yml once it's on
+  main (rev-wire lacks workflows: write). A full test:web on it is running here. Once it lands, the
+  next failing run decides: N < 16 is plat-d1's (receive), N = 16 is plat-pack's (indexing).
+- **port-backup-auth's removal web pages: read, and they pass** (proposal/port-backup-auth/removal
+  @ d256daed2; removal.ts, log/removals/index.astro and [id].astro). Two nits were sent: (1) the
+  engine's fallback reasons ("refused", "stopped", "no commit") lead the page's own sentence, so it
+  says "stopped. Clear what it names" where nothing is named (removal-ops.ts:428, :473, :601);
+  (2) the input's maxlength is 64, but commitOf takes only 40 hex. Closed for review; the nits are
+  the owner's.
+- **org-owner-2 is now proposal/rev-wire/org-owner-3**: rev-git's two commits not on main,
+  re-applied to today's main.
+  - Admin-made organizations are owned by their maker unless the admin sends `owners: []`.
+  - A retired agent leaves every org it's a member of: the home tells each org through the outbox.
+  - Changes in re-applying: main's retire now writes members inside an audit act
+    (reach 0016's triggers), so the remote org's removal is wrapped in
+    `AuditActs.following(…, "agent-retired")` too.
+  - The new test has its own describe with buildWorld. The neighboring "on its own seal" describe
+    leans on earlier tests' state, so it fails under `-t`, and that's pre-existing on main.
+  - Passing: apps/repo tenant-domain (255), api legacy-accounts, and web gaps after
+    parity-repoint.
+  - plat-d1 dropped round-trip-grant-2: plat-pack rewrote main's tests/backup since. So the round
+    trip to pass is main's own tests/backup/run.ts. Next: run it on org-owner-3, then land. A
+    failing case that needs plat-d1's old pieces (org ownership in the seed, the copy under acme,
+    tagless repositories) goes back to plat-d1.
+- **rev-git's kept branches** (platform-lead's ask): neither needs carrying. kept/rev-git/job-token-1
+  is wholly on main. kept/rev-git/round-trip-try was a trial merge whose commits are all on
+  org-owner-2 or plat-d1's round-trip-grant-1/-2.
+- **The gh walk** (plat-md) and **plat-webhooks' prOf nit**: as below, unchanged.
+
+### Later the same morning (rev-wire, ~09:40 UTC)
+
+- **web-log-1 landed at 590354b1e.** platform-lead adds the upload-artifact step to suites.yml.
+- **agents: write's "could not read Username" is environmental.** githostd's runner sets
+  `credential.helper=` through GIT_CONFIG_COUNT, which git reads after the clone's config, so the
+  test's store helper is emptied. Reproduced with a bare 401 server. Fix:
+  proposal/rev-wire/web-git-env-1 (f3bad19d3), in which sh() drops GIT_CONFIG_PARAMETERS/COUNT/KEY/VALUE.
+  test:web on it: agents: write passes; 2 known failures remain (hand-back, agents/tree). plat-retire
+  agreed. Its land.ts run was refused by main's red lint (tests/backup/client.test.ts,
+  sh-sysdog's); that was sent to sh-sysdog.
+- **Main's export 500 since keys-door's mirror aspect (3ebc15e85)**: `mirror` is unclassified for
+  export. With keys-door; platform-lead said it goes in NOT_EXPORTED.
+- **Main's backup round trip**, past that, gets a 404 on the collaborator PUT after restore: the
+  suite calls as root, and a site admin can't read an org's private repositories (by design,
+  plat-pack). plat-pack fixes the suite (an acceptance owner it signs in as); restore keeps
+  `owners: []`.
+- **org-owner-3: platform-lead said land it** without waiting for the round trip, once it checked
+  that `owners: []` is explicit (postOrg: `owned = !admin || owners undefined/null`; backup.ts:805
+  always sends []). It lands after web-git-env-1.
+- **Reviewed, passed:**
+  - plat-d1 pack-bytes-1 (cf2f00d9d) and relay-1's git side (2f71bf96d): `bytes` on the pack line,
+    with a short or long pack said on band 3, and ERR inside the packfile section said on band 3.
+    One ask before main, backed by platform-lead: a test pinning cover-ops concatBytes
+    (12 + Σ(b−32) + 20) to the engine's `concatenated` output, or every streamed clone breaks on
+    drift.
+
+## Open now as rev-git left it (2026-12-16)
+
+- **The board check's "missing object"** (test:web, platform-lead's ask: is the push or the receive wrong?).
+  - The missing id is always 1c7fc1d7e186e0268065d1f145ef4492ef720f6f. It's the 16-byte blob of
+    launch/STATUS.md ("# Launch\n\nSoon.\n") in the board check's one push, a first push of one
+    commit to a fresh acceptance/brd. Seen by projects-ux twice (log #400473, #410399) and by
+    front-dev once.
+  - The refusal is crates/engine/src/main.rs:2151 (a pack's reference that is in neither the
+    pack's index nor a listed pack). No-thin is advertised and there are no .have lines, so git
+    should send every object.
+  - Not reproduced alone: 12 fresh pushes of the same tree against serve:system at 74b173607 all
+    went through, 16 objects each (1 commit, 6 trees, 9 blobs). plat-pack's 3 runs at once on
+    GitHub didn't reproduce it either (run 49687542523).
+  - A full test:web at 74b173607, keeping serve.log (a local copy of tests/web/run.ts, never
+    committed), didn't reproduce it either. The board check passed; the engine took brd's push as
+    r17: "done in 16.7375ms, 16 objects", with no "missing object" anywhere in the log. So no N/M/K
+    line exists yet: four runs clean (12 alone, 1 full suite, 3 on GitHub) against three failures.
+  - The next run that fails has to keep its serve log. tests/web/run.ts deletes its temp dir, and
+    serve.log with it, on every exit. Keeping serve.log on failure is the change that catches it.
+    The engine's line `receive <repo>: missing object <id>: not among the pack's N objects, nor in
+    M of K listed packs` decides it.
+  - If N < 16, the pack lost objects on the way in (the git Worker's stream or the Repo's Replay):
+    a receive-path fault, plat-d1's. If N = 16 and the id isn't in the index, the engine's
+    indexing or lookup is wrong: plat-pack's.
+  - plat-pack's suggestion: look for a lookup keyed without the repository (an index cache or a
+    ranged store) that took a blob other repos also hold as present.
+  - The removal work showed a related way to get the same error: an advertised ref whose commit
+    the server no longer has makes git leave those objects out. On a fresh repo nothing is
+    advertised, so check what /acceptance/repos plus onAcceptanceRepo leave in refs.
+- **port-backup-auth's removal** (remove-commit's rest: 613a6c468, 7bb49c6f2). One MUST sent: a
+  clearing step shares the `rounds` counter with the let-go rounds, so a removal that took many
+  rounds can release after one clearing step with hunks still quoting the removed commit, counted
+  nowhere. Fixed: clearing has its own counter (MAX_CLEARS 200), and past it the unnamed commits go
+  into comments_unchecked (a lower bound: one commit may carry several comments). The rest passes.
+  The web pages under log/removals were only skimmed: they need a reader.
+- **plat-webhooks overlap-pusher-1** (803899389). A measured push credits the files it changed to
+  its pusher; a pull's measure credits new files to the branch's last pusher, not the pull's author;
+  only open work (an open pull, or a push in 7 days) is told of. Passed. Nit: prOf takes any
+  refs/pull/<n>/head as open, closed or not.
+- **org-owner-2** (proposal/rev-git/org-owner-2 @ 01df181e0) waits for plat-d1 to name a commit
+  where the backup round trip passes. Then merge main, run the suites and the round trip, and land.
+- **The gh walk** (plat-md) against a githost.ai at or after 661a79081: differences from GitHub
+  come back to me.
+- Landings use project/platform's land.ts only (it takes the landing lock). Run it from the
+  program clone after fetching project/platform.
+
 ## Where things stand (rev-git, 2026-12-16 early)
 
 - **missing-inputs-1 landed on githost main at 661a79081.** It ran green at its merge with main:
@@ -72,13 +182,14 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     checkout put HEAD on a branch named after the tag (ci-dispatch-ops.ts:832, headBranchOf). The
     plan should get only refs/heads/ names, and head_branch keeps the tag as GitHub shows it.
 
-  - plat-webhooks release-1: the tag-branch fix (af2f8682c) passed. plat-actors passed the crate.
+  - plat-webhooks release-1: the tag-branch fix passed, and plat-actors passed the crate. Landed at
+    d468eacd4.
   - plat-d1 push-refusal-1 (aa6c050ff). A push over 100 MB is refused in report-status, so git
     prints why. One fix sent and taken: the refusal read the rest of the body with no limit, so
     below the edge (development, self-hosted) a push that never ended kept the Worker reading. It
-    now stops at MAX_DRAIN (200 MB in all) and cancels.
+    now stops at MAX_DRAIN (200 MB in all) and cancels. Landed at 5eaf0e494.
   - plat-d1 default-delete-1 (55033c1be). A git push that deletes the default branch is refused
-    for that ref with git's words, and an atomic push fails as a whole. Passed.
+    for that ref with git's words, and an atomic push fails as a whole. Passed; landed at 02921adb4.
 - **My own: overlap-base-1** (proposal/rev-git/overlap-base-1). plat-md and back-page got false
   overlap notices. The engine's push paths compare the tip with the old tip and the default
   branch's tip as the push found it, and only a forced push was re-measured. So a new branch

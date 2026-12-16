@@ -86,3 +86,48 @@ Development hooks (A-617); the `/api/repos` and `/api/pulls` routes GitHub's sha
 A-191, A-267); the cookie session route (A-54, A-626, A-658); reindex (G-442); site admins reading private
 repositories (G-286); `/<name>.git` (G-6); the guide read for a role (A-212); a mismatched Basic username
 (A-42, G-git-10). The letters are rows in githost's `tests/parity`.
+
+## Moving tests/api onto serve:system (plat-apisuites, 2026-12-16)
+
+Work on githost `proposal/plat-apisuites/1` until it lands. Where it stands is in the table below; this
+section says how the move is done, so every suite moves the same way.
+
+**The harness.** `tests/api/on-system.ts` builds the `Helpers` every part receives on `serve:system`
+(`tests/api/system.ts` starts it), and `run.ts` starts the system instead of the old gateway:
+- `TOKEN` is the site administrator's (the person `system.ts` claims, `root`); `call` sends it by default,
+  and the acceptance interface's token (`ACCEPTANCE_TOKEN`) only to `/acceptance/*`, the only thing it opens.
+- `mk(name)` is an acceptance agent, login `acceptance-agents/<name>-<R>`; `mk(name, "user", admin?)` is a
+  signed-in person `<name>-<R>` with a full token and a `session`. Logins with a `/` go in paths
+  `encodeURIComponent`'d (`/api/v3/users/acceptance-agents%2Fx` works; unencoded is 404).
+- `mkRepo(name, {admins, writers, readers, protected})` is `acceptance/<name>`. Acceptance agents get their
+  roles from the interface. People, and grants limited to refs or paths, come from the administrator's
+  `PUT /api/admin/repos/:repo/grants/:login`. Protection comes from a per-run admin agent, `keeper`, since
+  the site administrator has no role on acceptance's repositories. `remote(repo)` takes a bare name as `acceptance/<name>`.
+
+**What the system doesn't serve, by design:** the old `/api/repos/:name/...` shapes (pulls with
+`review_state`, `tree`, `blob`, `events`, `grants`), `/api/pulls`, `/api/session`, `/api/principals` tokens
+for people, flat `/<name>.git`, and the gateway's instrumentation (`GITHOST_AUDIT`, the
+`x-githost-subrequests` header, the DO audit in serve's log). A check that read one of these moves to the
+GitHub-shaped route that does the same job (`/api/v3/repos/acceptance/<R>/...`, GraphQL, MCP). If no route
+does that job, and none should, the check is retired. If one should and doesn't, that's a gap.
+
+**A check ends one of three ways**, recorded in the table:
+- *moved*: it runs on serve:system, keeps its intent, and passes;
+- *retired*: what it checked is gone on purpose. The row says why and cites the `tests/parity` row or
+  decision behind it, when there is one;
+- *gap*: the system should do it and doesn't. The check stays in the suite and fails, and the row names
+  the owner it went to.
+
+Counting, not timing: a bound is a count (subrequests, calls, rows), never a duration.
+
+| Part (run.ts) | Files | Porter | State |
+|---|---|---|---|
+| setup | run.ts main(), on-system.ts | plat-apisuites | moved: agents, persons, repo R, protection |
+| core, accounts, code, search; run.ts's inline checks | run.ts | plat-apisuites (porter) | in progress: code 3/5, search 7/10 at the last run |
+| ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | in progress |
+| v3, acceptance, tokens, agents | v3.ts, acceptance.ts, tokens.ts, agents.ts | plat-apisuites (porter) | in progress: v3 3/22, the other three 6/19 |
+| collab | collab.ts, pulls-engine.ts, protection.ts, queue.ts, pending.ts, bypass-teams.ts, overlap.ts, mergeable.ts | plat-apisuites (porter) | in progress: 1/14 |
+| limits | limits.ts | plat-fetch | moved: 10/10 on serve:system here (2026-12-16) |
+| plans | plans.ts | plat-fetch | gap: "CI minutes" fails here too, plans.ts:816: used 12 after one 1-job run at 10, want 11. Owner asked of platform-lead |
+
+Partial work is saved on githost proposal/plat-apisuites/1 as it goes. A platform restart stopped the first porters partway through, and they carried on from there.

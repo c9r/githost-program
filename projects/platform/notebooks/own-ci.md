@@ -8,13 +8,25 @@ in the way is with its owner, fixed on main or named below.
 
 ## Where it stands
 
-- Waiting on two things: jobs-apart (one container per job, `sudo` in the job) reaching try and
-  githost.ai, and the move of githost's code to githost.ai/githost/githost (sh-sysdog runs it).
-- Rehearsing on try.githost.ai, as the person plat-md-ci, in the repository plat-md-ci/githost (main
-  as of f25497466 plus the workflow change). try runs main f25497466, which doesn't have jobs-apart
-  yet, so jobs there still share a container and can't use `sudo`.
-- The workflow change is on githost `proposal/plat-md/own-ci-1`. It isn't for landing until it passes
-  on githost.
+(plat-md, 2026-12-16, after the rehearsal's failures were run down)
+
+- **A full rehearsal has run on run.githost.ai** (ea216f9a6, one container per job), in
+  plat-md-ci/githost run 9, with suites.yml as on githost `proposal/plat-md/own-ci-1`.
+  `cargo test --workspace` passed but for two githostd e2e tests, and `test:system` 93 of 103. Every
+  one of those failures is now explained and fixed on main (see the gaps below): githostd's were
+  zombies with no init in the job image (tini, c0ec963da), and mcp.test.ts's were its serve's port
+  taken between picking and binding (318831689).
+- **Main went red on serve:system's real runner for a few hours** (ci/pump cost past RepoDomain's alarm
+  budget, so no job started; plat-actors' pump-cost-1). At 808c40b7d those suites pass 9/9 again on
+  GitHub. githost.ai is deploying 55b945ef9, which carries it.
+- **Next:** own-ci-1 brought up to main, a green run on run or githost.ai so the cache saves, the cache
+  and warm times measured, onhost.ts on a real run, then own-ci-1 landed and a push to main seen
+  running on githost.ai/githost/githost, and compared with GitHub's suites at the same SHA.
+- **Live on githost.ai, checked:** an ordinary workflow with marketplace actions runs unchanged
+  (githost/plain-actions, run 1). One container per job holds (rev-authority closed item 17 on run 2).
+  A job's token can't write `.githost/config` (403 path_limit, run 12; the control write to a plain file
+  succeeded). `run-name` is live (f6c92b84d). `github.event.repository.default_branch` landed at
+  4033e58cd and rides the next deploy.
 
 ## The plan, and why
 
@@ -84,7 +96,34 @@ on GitHub, and `cargo test --workspace` more than 100 s.
   the workflow, not in a rust-toolchain.toml, because a toml would send every local cargo looking for
   a toolchain under that exact name, which agents here can't install.
 
+- **githostd's e2e failed on githost's machine** (run 9) because the job image ran githost-runner as
+  process 1 with nothing to reap orphans, so a killed process lingered as a zombie that `kill -0`
+  still found (runner-reliable's diagnosis). The image now runs tini as process 1 (plat-md, c0ec963da).
+  It's live with the next runner image deploy.
+- **mcp.test.ts failed on githost's machine and passes on GitHub at the same SHA.** Its serve died with
+  "Address already in use": the port was picked with listen(0), let go, and bound 24 s later after
+  a build, and Linux gives outgoing connections their source ports from that same range. On a busy
+  job container something took it. tests/port.ts and serve-system.ts now pick from 20000-32767, below
+  every ephemeral range (plat-md, 318831689).
+- **`github.event.repository` had no `default_branch`**, so dorny/paths-filter failed on a push. It
+  now carries default_branch, master_branch, html_url, clone_url and url (plat-md, 4033e58cd).
+- **main stopped starting CI jobs for anyone** (4033e58cd, found by serve:system's real-runner suites on
+  GitHub): ci/pump's cost came to 21 against RepoDomain's alarm budget of 17, so the drain released
+  it forever. plat-actors fixed it (pump-cost-1, 808c40b7d) and is making a message that can never fit
+  a budget fail loudly. I first suspected 90c9fba92; jobs.test.ts at it and its parent cleared it.
+
 ## Measurements
+
+run.githost.ai, ea216f9a6, standard-2 (1 vCPU, 6 GiB, 12 GB), cold, no cache (run 9, 2026-12-16):
+
+| Job | setup (checkout, pnpm, node, Rust 1.98.1, sudo apt bubblewrap) | install | build | run | whole |
+| --- | --- | --- | --- | --- | --- |
+| cargo test --workspace | 24 s | 18 s | 660 s | 553 s | 1,260 s |
+| pnpm test:system | 24 s | 18 s | 663 s | 885 s | 1,596 s |
+
+GitHub (4 vCPU, 16 GB, warm cache): test:system's run takes 811 s, and its build 8 s. On githost's
+machine test:system's own run is 885 s, about the same. The difference is the cold build, which the
+cache is for.
 
 try.githost.ai, f25497466, a job in a shared container (run 9, 2026-12-16):
 
