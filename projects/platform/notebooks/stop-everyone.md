@@ -102,3 +102,5 @@ A later stop wins: a member refuses a start that was asked for before its newest
 - A computer that's offline keeps running its agent and spending until it's back. We can't change that from here, so the answer names it. Its token stops being useful at once.
 - The runner's push of kept work and its transcript upload need nothing beyond `ended/<agent>/*`. Checked when the first part is built.
 - 8 agents a step is fast enough. To be measured with a few hundred.
+
+- 2026-12-15 (plat-retire): queue lanes on main since 41c6304cb. A held billing/stripe no longer holds session/stop; the purge waits on a queued forks/head-gone. rev-authority passed it. The per-Domain check is in do-convention.md §2.
