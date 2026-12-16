@@ -54,6 +54,10 @@ function git(...args: string[]): { ok: boolean; out: string } {
 const LOCK = "refs/land/lock";
 const STALE_S = 30 * 60;
 let held: string | undefined;
+/** Where this lander waits its turn, while it waits (refs/land/queue/<ms since epoch>-<login>). Declared
+ * here, above the stale-copy check, because stop() releases it: a stale copy must stop with its advice,
+ * not with a ReferenceError from reading it before its declaration (design-head, 2026-12-16). */
+let queued: string | undefined;
 
 function must(...args: string[]): string {
   const r = git(...args);
@@ -86,12 +90,10 @@ function stop(why: string): never {
   }
 }
 
-/** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
-/** Where this lander waits its turn, while it waits (refs/land/queue/<ms since epoch>-<login>). */
-let queued: string | undefined;
 /** A waiter whose place hasn't been renewed this long has gone (killed, out of budget): skipped and cleared. */
 const QUEUE_STALE_S = 3 * 60;
 
+/** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
 function release(): void {
   if (queued !== undefined) git("push", "-q", "origin", "--delete", queued);
   queued = undefined;
