@@ -4,6 +4,9 @@ port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
 ## Landed on main
+- **scheduled-backup: 9bcbe4c08** (2026-12-16 ~19:40 UTC, githost.ai session; platform-lead counted it a data-loss fix under the cold-engine freeze). Checked after merging main: the unit tests for api instance-export, auth admin-reads, engine backup-egress and upload.test, plus types, lint and land.ts's checks. tests/backup/scheduled.ts (end to end) wasn't rerun. api routes.test fails the same 2 tests main does: POST /api/admin/repos/:repo/reclaim has no case and no bound (151; plat-pack told). keys-run rebases #375 onto it. Not live until a deploy with the secrets and Container below.
+- agents-export (e9639ed60) and attribution are on main too.
+- On a fresh githost.ai container, land.ts's repo check needs apps/repo/build/commit.wasm: `buildWasm()` from scripts/build.ts takes about 36 s. Fetch land.ts through the contents API (the record's clone is too slow); its hash is checked by hand.
 - "Remove this commit": 67768bcd0. Its system test is 76ad03342, and the test:web ceilings plus a kept-tips check in run.ts are c02b81343.
 - Fault 2 (what a restore brings back) is decided in design/restore-brings-back.md.
 
@@ -20,7 +23,9 @@ All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 After 2 and 3 land, tell plat-apisuites, whose #9/#10/#18 checks they satisfy.
 
 ## Top priority: githost.ai's own scheduled backup (selfhost "step 2")
-**Status:** scheduled-backup @ dd0fdc360 passed rev-auth and rev-eng and is landing (land.ts). keys-run/2 (`instance_export: read` tokens for an off-site run) lands right after it.
+**Status:** on main at 9bcbe4c08; waiting for a deploy (sh-cfdeploy). keys-run's #375 stack (`instance_export: read` tokens for an off-site run) lands on top of it.
+
+Still open: **acceptance-events** (githost#9), 205 behind main, left for after the cold-engine work.
 
 **The design.** The rule is no site-admin token in a container, at any stage.
 - The engine's hourly cron calls BackupDomain. BackupDomain starts the backup Container when a run is due: at once when there's been none, a day after a success, 3 h after a failure or an end it didn't see. So a deploy's first backup comes within the hour.
