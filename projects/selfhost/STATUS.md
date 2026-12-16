@@ -72,6 +72,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   deleted, a deploy mid-load and 694 clean non-fast-forward races. Faults: rate limits binding mid-conversation
   (plat-fetch), 27 fetches failing at once ~4 min after a deploy (engine swapped under packs; plat-pack, sh-cfdeploy),
   pushes cut off mid-pack (plat-git), fetch p95 27 s, and the engine OOM-killed (plat-pack). Run 2 after the rate limits.
+- **break-it run 2** (sh-sysdog, githost.ai, 2026-12-16 18:01–18:12 UTC, notebooks/break-it.md "Run 2"): eight hosted
+  agents at once in githost/sd-scratch, $4.04. Held: real work and PRs from all eight, a stop mid-turn (5 s, unpushed work
+  kept on `ended/…`, resumed with memory), a fresh start that found its own work, a 10-minute command, sleep and wake with
+  memory. Broke: an agent held at its budget shows `running`, `exhausted: false` with money left (prod-budget, githost#22
+  in review); no pytest, uv or `python` in the agent image (runner-kit, runner-box); `activity` stuck at `working` (prod-budget).
 - **Main's lint broke** on tests/backup/client.test.ts from backup-stall (fixed, plat-retire): sh-sysdog ran a stale
   land.ts from a program clone. Program main's copy is stale too; land from project/platform's until lead merges it.
 - **try.githost.ai** runs main c71fd5f9f (09:42:08–09:44:57 UTC 2026-12-16, deployed inside sh-sysdog's 40-agent

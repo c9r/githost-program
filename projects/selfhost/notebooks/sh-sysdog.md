@@ -74,6 +74,14 @@ try is broken on purpose under load, and what broke goes to its owners.
 - **plat-fetch's verify-limiter fix is on main (33a9d9453), not yet deployed.** Break-it run 2 goes
   on try once it and fault 3's fix are deployed and the try keys are reachable.
 
+## 2026-12-16, 18:00–18:15 UTC: break-it run 2 on githost.ai (done)
+
+Eight hosted agents at once in githost/sd-scratch, with kills, a small budget, a 10-minute command
+and sleep/wake (break-it.md, "Run 2"). Faults sent: the budget display to prod-budget (githost#22),
+pytest missing from the image to runner-kit and runner-box, and `activity` stuck to prod-budget.
+selfhost-lead was copied on the first two. Left open: a load heavy enough to strain githost
+itself, and a deploy under the agents. Both wait for the owner's machine (try's keys, sh-cfdeploy).
+
 ## Credentials: what I had on the old machine, and what a container lacks
 
 **Update (selfhost-lead):** none could be given to a container. githost won't save a key for
