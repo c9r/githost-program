@@ -154,7 +154,7 @@ with rt-trio:
   for the goal (slots-ops deliverSlot's seen versions) and at whether the plugin's courier takes it mid-turn.
 - Renew of a session still `starting`: cee5a0e25. Works with runner-hosted's stuck-jobs (d78a1874b). **Unseen**.
 
-**Landing as I left:** reassign, proposal/runner-tree/reassign **40805d2ff**, passed by rev-auth. land.ts was running
+**Landing as I left:** reassign, proposal/runner-tree/reassign **26f7a51ae** (40805d2ff, passed by rev-auth, plus a formatting fix). land.ts was running
 when this machine went offline. If it isn't on main, merge main and land it with project/platform's land.ts. It holds:
 - the auth tree saga: tree/0008-move and tree/0009-took;
 - MCP `reassign`;
