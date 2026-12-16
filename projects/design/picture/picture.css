@@ -287,3 +287,8 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .sheet > .k-dl:first-child { margin-top: 0; }
 /* What the agents it starts may do shows once it may start any. */
 .na-2 > div:has(#na-s:not(:checked)) .na-on { display: none; }
+/* A program a minute old: what the lead took you to mean, a line each. */
+.fm { list-style: none; margin: 0; padding: 0; display: grid; gap: .875rem; }
+.fm .rest-s { margin-top: .125rem; }
+.fm-f { margin-top: 1.5rem; }
+.fm-e { margin-top: 1rem; }

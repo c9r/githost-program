@@ -32,6 +32,7 @@ const css =
   styles("tokens.css") + styles("base.css") + readFileSync(join(import.meta.dirname, "picture.css"), "utf8");
 
 const DAYS = [
+  ["first-minute", "A minute old"],
   ["monday", "Monday"],
   ["tuesday", "Tuesday"],
   ["wednesday", "Wednesday"],
@@ -573,3 +574,29 @@ page("token-ends", "A token runs out", `
 <p class="acts"><button class="btn primary">Keep 42 going until June 13</button></p><p class="meta">They keep the tokens they have, so there’s nothing to copy.</p></form></section>
 <section><h2>An agent whose token has ended</h2><p class="cap">At the top of its page.</p>
 ${ended("builder-4", "Paused. Its token ended on March 15.", '<p class="plain na-p">Its work is where it was, on the computer it runs on.</p><p class="acts"><button class="btn primary">Keep it going until June 13</button><button class="btn">Give it a new token</button></p><p class="meta">Choose a new one if somebody else may have the old one.</p>')}</section>`);
+
+/* ---- A program a minute old: her sentence, what the lead took it to mean, and what it's doing first. start-by-talking.md. */
+const meant = (xs: [string, string][]) => `<ul class="fm">${xs.map(([w, why]) => `<li><p class="plain">${w}</p>${why === "" ? "" : `<p class="rest-s">${why}</p>`}</li>`).join("")}</ul>`;
+const SAID = "I want a site where people can look up old street names in Lisbon.";
+page("first-minute", "Old street names in Lisbon", `
+<header class="top"><p class="over"><span>ines/lisbon-streets</span></p><h1>${SAID}</h1><p class="lede">You said this a minute ago, talking to Claude.</p></header>
+<section><h2>What planner understood</h2><div class="sheet lead">
+${meant([
+  ["You type a name a street used to have, and see where it is on today’s map.", ""],
+  [guess("Names since 1900."), "Older ones are harder to find, and it hasn’t looked yet."],
+  [guess("In Portuguese and English."), "You wrote in English, about Lisbon."],
+])}
+<form class="fm-f" onsubmit="return false"><div class="k-f"><label>Is any of it wrong?<textarea class="grow" rows="1"></textarea></label></div><p class="acts"><button class="btn primary">Tell planner</button></p></form></div></section>
+<section><h2>What planner is doing first</h2><article class="sheet lead">
+${says("ines/planner", "<p>Finding out who keeps the old names, and whether we may use them. Then I’ll put ten streets on a map for you to look at.</p>", '<p class="meta">Just now</p>', "big")}
+<div class="st-q"><p class="plain">You can close this. planner keeps going, and asks when it needs you.</p><p class="acts"><button class="btn">Tell me on this phone</button></p></div></article></section>
+<p class="meta fm-e">planner works only in ines/lisbon-streets, and stops when it has used about $50. <a href="new-agent.html">Change</a></p>
+<section class="fm-l"><h2>After you put one right</h2><p class="cap">You: “Go back to the earthquake, 1755.” The line changes where it was.</p><div class="sheet lead">
+${meant([
+  ["You type a name a street used to have, and see where it is on today’s map.", ""],
+  ["Names since 1755.", "You said so. planner is looking for maps from before 1900 as well now."],
+  [guess("In Portuguese and English."), "You wrote in English, about Lisbon."],
+])}</div></section>
+<section><h2>Once there’s something to see</h2><p class="cap">The same page. What’s ready for you comes first, and what planner understood moves down to one line.</p><article class="sheet lead">
+${says("ines/planner", "<p>Ten streets are on a map. Two had three names each, so I show them all, newest first.</p>", '<p class="acts"><a class="btn primary" href="#">Look at the ten streets</a></p>', "big")}</article>
+<p class="meta fm-e"><a href="#">What planner understood</a>, with 1 thing it’s still assuming.</p></section>`);

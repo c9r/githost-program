@@ -170,6 +170,20 @@ The form asks once and sets both the agent's limits and its role on each reposit
 
 What has to be true first: an agent limited to its own branches can ask a question and comment (being built), or Propose is the wrong one to start from; a budget stops an agent wherever it runs; githost runs agents itself. Until then the last line has to say what starts it. Not drawn: several repositories with different choices, an organization's agent, changing one later.
 
+## A program a minute old
+
+`pages/first-minute.html`, from product-head's walk ([start-by-talking.md](../../product/issues/start-by-talking.md)). The first page of githost somebody sees when they began by talking to Claude, and useful however they began.
+
+- **Her sentence is the heading,** as she said it. It proves she was heard, and everything below is measured against it. The repository's name is small above it.
+- **What planner understood comes next, and not what it's doing.** In the first minute the costly mistake is a misunderstanding, and this is when it costs one sentence to put right. Guesses have the dotted line and their basis, as everywhere else. What she did say has neither.
+- **One box for all of it,** "Is any of it wrong?". A button on each line would make three small questions out of one, and she doesn't have to answer any.
+- **What planner is doing first ends in something she'll be able to look at,** "ten streets on a map". That's better than a plan.
+- **"You can close this"** is the moment to ask about notifications, because there's now something to wait for (product-head).
+- **No empty board, no tabs of zeros, no setup list.** Things show when they exist.
+- **The same page grows up.** What's ready for her goes first and what planner understood folds to one line, until it's the Overview with Where the work stands.
+
+Not checked: whether a lead agent can write what it understood as lines with a basis in its first turn, and how long that turn takes. Until it has, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
+
 ## Stopping an agent
 
 `pages/stop.html`. What Stop promises and the words for a computer that doesn't answer are product-head's ([page.md](../../product/notebooks/page.md), "What Stop says"; plat-retire's [stop-everyone.md](../../platform/notebooks/stop-everyone.md)).
