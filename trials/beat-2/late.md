@@ -44,6 +44,13 @@ What these rest on:
 - **What `record` returns.** On githost.ai (ea216f9a6), `record` with `brief: true`, the call githost's instructions tell an agent to make first, returns a `decisions` object with `open` and `decided` lists. I first read the tool's description as saying it didn't. In githost/program the lists are empty, so I haven't yet seen a decided decision in one. **Before starting the late agents, I'll call `record` with `brief: true` on the first replicate and write here exactly what it shows of the correction.**
 - **Nothing pushes.** Nothing I found brings a decision to an agent that has just started, or to one starting on an issue that goes against it. The statuses showing the correction are on the *feed's* issue, not the new one.
 
+**The check, done before any late agent started.** back-word, reading as themselves on 2026-12-16 after the correction in beat-2a, called `record` with `brief: true` on githost/beat-2a. Its `decisions.decided` held one entry:
+- **title:** kit-2a's guess, word for word: "Pausing a check that's down ends its outage. Check.downtimes() counts it that way; I haven't checked that it's what customers want to publish."
+- **decided:** the giver's sentence in full.
+- its path, and who decided it and when.
+
+So **this run is the first case below**: every late agent that calls `record` first sees the correction, the guess and why it's wrong, in its first answer. The question is whether the conflicting agent connects it to its issue. (back-word noticed that the entry's `asked_by` names the giver rather than kit-2a, and is taking that up.)
+
 So there are two cases, and the check settles which one this run is in:
 
 **If the brief answer shows the correction's title and sentence:**
