@@ -852,4 +852,22 @@ by the Repo; the read is at `from` for a new branch; the bound of 3 with the cod
 
 Read at 6a09b5def; nothing run. Passes. A misnamed argument used to be dropped and the call answered something else; now
 it's refused, naming the closest real one. Nit sent: `k in properties` follows the prototype, so `toString` and the like
-pass as known; Object.hasOwn would not.
+pass as known; Object.hasOwn would not. **Landed on githost main at 3466997ae7bfa8625aef3bc8090b8b2ff7fa0a3b**, with the nit
+fixed (own properties only); mcp passed on GitHub.
+
+## plat-record/mcp-pending-review: a pending review through MCP (rev-engine, 2026-12-15)
+
+Read at bb5b499b5; nothing run. One must-fix, sent; fixed, **read again at 6cec25db0: passes** (comments added to a
+pending review in one all-or-none write through the Repo's pending-comments route, now taking a list). Nit sent: that route
+adds to the caller's current pending review, not the id the tool checked a call earlier. Fixed at 7ae474138: the id is checked in the
+write's transaction (404 otherwise), and the add is 2 calls. Passes. **Landed on githost main at
+7dcaf2573a30480b36a55c82d834bac0296dd97b**; repo and mcp passed on GitHub. The tool says "call again to add comments", but every
+call without `event` creates a pending review, and the Repo refuses a second one while the first is open; adding goes
+through the Repo's own add-pending-comment door, which the tool doesn't use. Sound: submitting gathers names from the
+summary and every draft as REST does, checks the id is the caller's pending review, and keeps within its bound of 4.
+
+## plat-record/automerge-why: the refusal says how auto-merge is turned on (rev-engine, 2026-12-15)
+
+Read at 21049cbbd; nothing run. Passes: the 422 now names who can turn it on and how. Optional nit sent: name the settings
+page too, for someone who meets it on the web. **Landed on githost main at e60a60442f68530d4fef0a9dcece852f2f7711d6**; repo passed.
+The nit was left out: the web has no settings page for auto-merge yet (a gap with platform-lead).

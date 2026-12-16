@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-d1]
 ---
 # The engine's key can't be rotated
@@ -24,3 +24,11 @@ Plan:
 - Then remove the engine's NOT_YET entry and add a test with a container started before the switch.
 
 ## Notes
+
+- plat-d1, 2026-12-16: landed on githost main at a0b6a7276. EngineDomain keeps the kid each Container
+  started on (`container-kid`; a Container from before has the ring's first recorded at its next call),
+  sends it that key's secret, and restarts it on the new key at its first moment with no call open and
+  no polled job running. One still on a retired key is stopped with its calls drained, and a call that
+  stop cuts answers 503 with Retry-After. `--rotate-key engine` works; retire waits 6 h 15 min for the
+  egress tokens. The real-Container path has no test: the engine tests stand the native engine in for
+  the Container. sh-cfdeploy's rehearsal is to cover it with a push in flight.

@@ -8,14 +8,16 @@
 //   here, since scripts/parity-repoint.ts writes those again; any other conflict is left for you.
 // - Checked: the types of every package the change touches, and of the packages that depend on them
 //   (pnpm's `...[origin/main]`), web's .astro pages included; the root's types; the parity record; the
-//   changed files' format and lint.
+//   changed files' format; when crates/ changed, `cargo check --workspace --tests`; and the whole
+//   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s).
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
 //   takes what fails to whoever landed it: the machine can't carry a full run for every landing.
-// - Pushed without force. When main moved meanwhile, main is merged in again and the root's types and
-//   the parity record are checked again before the next try, not the whole suite: two changes that
-//   pass alone and fail together can get through, and the battery on main is what catches them.
+// - Pushed without force. When main moved meanwhile, main is merged in again and the parity record, the
+//   lint and every type check are run again before the next try (two changes that pass alone can fail
+//   together, and a broken main stops everyone's landing). Tests aren't rerun: the suites on main's tip
+//   catch what only they can.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
@@ -118,22 +120,29 @@ const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HE
 // `reach` never includes it: run it whenever web is reached.
 const reached = spawnSync("pnpm", ["-s", ...reach, "ls", "--depth", "-1", "--parseable"], { encoding: "utf8" });
 const pages = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/web"));
+// What cargo builds, or the tests beside it read: the engine, the runner, githostd.
+const rust = (): boolean =>
+  must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
+/** What main has to pass for everyone to keep landing: lint, every type check the change reaches, and Rust's compile. */
+const fast = (): boolean[] => [
+  // Astro's generated types, which lint and the pages' check read; nothing to do when they're current.
+  check("astro-types", "node", ["scripts/astro-types.ts"]),
+  check("lint", "pnpm", ["-s", "exec", "oxlint"]),
+  rootTypes(),
+  check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
+  !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  // Tests included: a merge that never compiled its tests broke main's engine once.
+  !rust() || check("rust-check", "cargo", ["check", "--workspace", "--tests", "--offline"]),
+];
 const quick = [
   check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
   repoint(),
   changed.length === 0 || check("format", "pnpm", ["-s", "exec", "oxfmt", "--check", ...changed]),
-  // Astro's generated types, which lint and the pages' check read; nothing to do when they're current.
-  check("astro-types", "node", ["scripts/astro-types.ts"]),
-  changed.length === 0 || check("lint", "pnpm", ["-s", "exec", "oxlint", ...changed]),
-  rootTypes(),
-  check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
-  !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  ...fast(),
 ];
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
-// What cargo builds, or the tests beside it read: the engine, the runner, githostd.
-const rust = must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
 const slow = !all ? [] : [
-  !rust || check("rust", "cargo", ["test", "--workspace", "--offline"]),
+  !rust() || check("rust", "cargo", ["test", "--workspace", "--offline"]),
   check("tests", "pnpm", [...tested, "--if-present", "--no-bail", "test"]),
   check("config", "pnpm", ["-s", "check:workers"]),
 ];
@@ -143,7 +152,7 @@ for (let i = 0; i < TRIES; i++) {
   must("fetch", "-q", "origin", "main");
   if (!git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) {
     mergeMain();
-    if (!repoint() || !rootTypes()) stop("Main moved while this was checked, and the two fail together.");
+    if (!repoint() || fast().includes(false)) stop("Main moved while this was checked, and the two fail together.");
     continue;
   }
   const sha = must("rev-parse", "HEAD");

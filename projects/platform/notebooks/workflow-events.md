@@ -28,7 +28,7 @@
 
 ## `pull_request`'s other types (pull-types-1)
 
-*plat-webhooks, 2026-12-16.*
+*plat-webhooks, 2026-12-16. On githost main as 756062812; passed by rev-git.*
 
 - **What starts:** a pull event's action comes from webhooks' own mapping (github-shapes), so every type
   GitHub has dispatches; the runner judges each workflow's `types`, as before. ci-asks' STARTS reads
@@ -132,3 +132,21 @@ back (record-ops.ts `tellsOf`). Webhooks and workflows want the same thing in Gi
   opened and closed in between is only closed, as its notifications already are.
 - **What it isn't:** a file on a project branch isn't on the default branch. GitHub's `issues` runs the
   default branch's workflows whatever the issue, so these do too.
+
+## pull_request_target: design note sent to rev-authority (plat-webhooks, 2026-12-15)
+
+Not built. Asked rev-authority before any code. What GitHub does now:
+- Since 2025-12-08, the workflow and checkout come from the default branch's tip (GITHUB_REF is the default branch, GITHUB_SHA its tip). The run gets the base repository's secrets and the workflow's `permissions:` token, even for a fork pull, with no approval. ([changelog](https://github.blog/changelog/2025-11-07-actions-pull_request_target-and-environment-branch-protections-changes/))
+- Since 2026-12-02, it's blocked by default in public repositories: a failed run with an annotation, and a repository allows it in an Actions event policy, which can target workflow files. ([changelog](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2))
+- actions/checkout v7 refuses a fork pull's head or merge commit under pull_request_target and workflow_run, unless the step sets `allow-unsafe-pr-checkout`. ([changelog](https://github.blog/changelog/2026-06-18-safer-pull_request_target-defaults-for-github-actions-checkout))
+
+Proposed: read workflows from the default branch tip; the run stands as the repository's own and is billed to it. It's off by default in every repository and shows as a failed run saying how to allow it. One setting allows it; whether per repository or per workflow file is open. Our built-in checkout refuses a fork pull's ref there unless `allow-unsafe-pr-checkout`; I haven't checked whether the real checkout v7 would see our payload as a fork pull. Open: whether a stranger's fork pull may start it once it's allowed.
+
+**Decided (platform-lead, 2026-12-15):** points 1, 3 and 4 as proposed, with these changes:
+- Match GitHub rather than go stricter. Public repositories block it by default, with a failed run saying how to allow it; private ones run it as GitHub does, since only readers can fork them.
+- Allowing it is one per-repository setting and takes admin, because it hands the base's secrets to runs a stranger can start. No per-workflow-file targeting until someone needs it.
+- Anyone's fork pull may start it once it's allowed, as on GitHub. The safety is the opt-in plus the checkout refusal.
+- The checkout refusal applies wherever githost resolves a checkout, the built-in one or the real actions/checkout, unless `allow-unsafe-pr-checkout` is set.
+Order: after `release`; rev-authority reads the code before it lands.
+- Added (rev-authority, kept by platform-lead): with no `permissions:`, these runs get a read-only token, not the repository's default write. These runs, and `workflow_run` runs set off by a fork's run, may read the default branch's cache but never write it; they write under a key of their own. `workflow_run` gets the same checkout refusal when its source was a fork's. Each of these gets a test.
+- Admin here means `administration: write`. The settings page lists which workflow files on the default branch name the trigger. On strangers, rev-authority accepted platform-lead's call to match GitHub (anyone may start it once allowed), so it doesn't wait for fork approval.

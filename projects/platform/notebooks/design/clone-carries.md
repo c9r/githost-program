@@ -67,6 +67,45 @@ scan sooner for repositories that are cloned often; I'd measure before adding it
 **Forks:** a borrowed pack is its owner's to rewrite, so a fork whose parent had a marked pack clones through
 the engine for good, or until it's repacked into its own. That's right and slower. I'd take it.
 
+### Step 2 as built (plat-pack, 2026-12-16; proposal/plat-pack/141, not landed)
+
+What changed from the plan above, and why:
+- **Visible roots** are what the advertisement shows: every ref but `refs/reviews/*`, and the heads of
+  pull requests whose head is here. Everything else only keeps: kept tips, review refs, other pulls'
+  heads, bases and merge commits, the queue, open decisions, drafts, objects made by the API. The
+  roots object lists the visible first and the job says how many (`visible`), so one R2 object
+  carries both, and an engine or EngineDomain from before it reads the job as before.
+- **The mark is the stray mark.** A deletion or forced update (any write whose old tip is kept)
+  marks every listed pack `unknown`; a ref moved by anything but a git push, while a hidden pack
+  exists, marks the hidden packs. A marked hidden pack stops every clone streaming. The scan is due
+  ten minutes after the last at most (as step 1's). A scan clears a mark only if no marking came after
+  its roots were copied (pack_work `hidden-marked`), and only when the pack holds nothing
+  unreachable and nothing it mayn't (a visible pack: nothing only kept roots reach; a hidden pack:
+  nothing a visible root reaches).
+- **A git push never needs a hidden pack**, so it doesn't mark: its receive is given only the packs
+  that aren't hidden, so what it builds on is always in a pack a clone is given. That is the "push
+  whose check never used that pack" exception, made true by construction instead of measured. API
+  commits, restores, merges and git-database writes do mark.
+- **A pack that isn't hidden never counts a hidden one as holding its objects**: in the engine's
+  live and duplicate counts, in insertPack's overlap, and in a repack, which is given only the packs
+  that aren't hidden. Otherwise a merge or rewrite could drop an object from the visible packs
+  because a hidden one held it, and a streamed clone would lack it.
+- **Repacks never merge a hidden pack.** Forks are lent a parent's hidden packs as stray.
+- **reclaimPick's new rule 2**, after unreachable bytes: a visible pack holding what only kept roots
+  reach, or a hidden pack holding what a visible root reaches; the rewrite splits either.
+- **A rewrite's extras are marked stray**: they hold what roots that moved during it reach, which may
+  be a kept root's. Rare, and the next scan clears them.
+- **Old engines**: a scan without `split: true` clears only step 1's marks while a step-2 marking is
+  outstanding; a rewrite asked for `kept` that answers without it marks every pack.
+
+Tests: engine `a_rewrite_keeps_what_only_kept_roots_reach_apart`; repo stream-plan and reclaimPick;
+tests/system/kept-removed.test.ts, which clones after a force push before reclaim looks, after the
+split, and after a restore to a new branch (marked, then settled).
+
+Unchecked: whether a pull request's old head (a proposal's moved head, not a branch) leaves a pack
+streamable before the scan; it's unreachable then, not kept, so nothing marks it until reclaim's
+next scan on its usual cadence.
+
 ## Step 3: wants by id
 
 The engine serves any stored object somebody names. Kept commits are served by id until removed, on purpose
