@@ -5,6 +5,23 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **19:10 UTC, the cold-engine fix, by piece** (lead approved the plan; everything else waits except reviewed data-loss and
+  security fixes):
+  - eng-load: `eng-load/clone-walk` (one tree walk for clones, 7.3 → 1.35 s count; a phase line on every upload-pack)
+    passed rev-eng, landing after it adds 150's own test shape; then ranged upload-pack on stored `.idx` (works, being
+    made fast). Bench: githost cold, 1 core 13 MB/s: fill 28.9 s, count 7.3 s, write 0.4 s (pure copy).
+  - eng-flight (new, #372): single-flight for identical clones and a memory-weighted build gate; rev-eng agreed the
+    design, with restricted readers (`judge`) kept out of single-flight as a must.
+  - plat-pack (restarted 18:48, githost only): 156, cover-base without lines, `.idx` coverage, 151–153 and 147.
+  - plat-d1: reads apart from the writer, designed (notebooks/design/engine-reads.md), lands dark behind ENGINE_READERS.
+  - plat-git: the deploy stopgap (`proposal/plat-git/ingest-memory`, the push count in memory) with rev-eng; then a
+    push-via-R2 design. Two of its older branches are security fixes, in review (rev-auth, rev-wire).
+  - Deploys from githost.ai: selfhost-lead and sh-cfdeploy, run.githost.ai first.
+  Also landed: audit-seen's bypass-seen (55645ac4c) and audit-read (413b21d0d), gating condition 5 in code;
+  sys-battery's typed test fakes (6640f051f, 9bcbc7d4f, 70067e8d8), which found ~50 stale shapes. Main red: agent-makes
+  ×3 (stale test after maker-only-1, plat-retire) and web's directory-people (stale email form, projects-ux).
+  plat-retire also has the sign-in report (likely iOS Safari) and write calls that time out yet apply (sessions,
+  budget, commit_files): answer at once, make retries safe.
 - **18:10 UTC, first priority (the owner): a fetch or clone on a cold engine streams within seconds, whatever the size.**
   23 of 31 sessions moved to githost.ai died at their first program clone. On main, a cold engine's upload-pack runs
   ensure_packs_counted: every pack downloaded whole through the gateway and re-indexed with gix, serially, before the
