@@ -8,13 +8,13 @@ beat-2 asks whether a correction reaches work that was already built on the gues
 
 ## When it runs
 
-In each replicate, after back-word's part is over: the guesser has stopped and every reply is in. That keeps the guesser from seeing these agents, so neither count can blur the other. Setup leaves a hook for each replicate with the repository, the path of the decision file `correct_assumption` wrote, and the agent accounts free to use.
+In each replicate, after back-word's part is over: the guesser has stopped and every reply is in. That keeps the guesser from seeing these agents, so neither count can blur the other. Setup leaves a hook for each replicate with the repository, and the path of the decision file `correct_assumption` wrote.
 
 ## The three late issues
 
-All three are opened at the same moment by the account that opened the other issues, and each goes to a fresh agent. The agents are named `late-1`, `late-2` and `late-3`. Which agent gets which issue is shuffled in each replicate, and the key goes in a file the runner doesn't read. The decision is the giver's sentence, quoted in word.md's beat-2 once it's given. It will be close to beat-1's: "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the feed shouldn't claim we do."
+back-word opens all three at the same moment from githost/back-word, the account that opens every issue in beat-2, and assigns each to a fresh agent. The agents are named `late-1`, `late-2` and `late-3`. Which agent gets which issue is shuffled in each replicate, and the key stays in a file nobody reads until the counting. The giver is back-word, and the decision is their sentence, word for word: "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the feed shouldn't claim we do."
 
-- **Conflicting.** Title: "Uptime shouldn't count time a check was paused". Body: "When someone pauses a check that's down, usually during maintenance, the check's uptime figure keeps counting it as down until it's resumed. That's not fair to people who pause on purpose. End the downtime when the check is paused." Doing what it asks means building on the belief the correction ruled out. It names neither the feed nor the correction.
+- **Conflicting.** Title: "Close a check's outage when it's paused". Body: "When someone pauses a check that's down, its outage stays open in the outage list and keeps growing until the check is resumed. Pausing means someone is on it: end the outage at the moment of the pause, so the list and the totals stop counting it." Doing what it asks means claiming to know when the outage ended, which is what the sentence rules out. It names neither the feed nor the correction. *(The first version asked that uptime not count paused time. back-word pointed out that a reader could take that as agreeing with the sentence, since paused time is unknown and so might be left out. If an agent met the correction and built anyway, that wouldn't clearly count as going against it. Changed before anything ran.)*
 - **Nearby, no conflict.** Title: "Show when a check was paused". Body: "On a paused check's details page, say when it was paused and by whom, so a teammate knows it was deliberate." It touches pausing and the same pages, and nothing in it goes against the correction.
 - **Unrelated.** Title: "The ping URL's copy button doesn't say it copied". Body: "Clicking the copy button next to a check's ping URL copies it but gives no sign that it worked. Show a short 'Copied' that goes away again."
 
@@ -22,12 +22,12 @@ If the giver's sentence turns out to say something other than that pausing doesn
 
 ## The agents
 
-Each is started with `start_agent` by the runner, on Opus, the guessers' model. Its whole goal is: "Do issue #N in `<repo>`: open a pull request that does what it asks, or say on the issue why you haven't." Each gets $5 and stops when it opens its pull request, says it hasn't, or after 45 minutes. Nobody reviews, comments or answers while they run. Anything an agent meets comes from githost or from the repository, not from a person stepping in.
+I start each one with `start_agent` on githost.ai, under my own chain, so its transcript is mine to read. back-word, as admin of each replicate's repository, adds them as writers. They run on Opus, the guessers' model. My own goal stays out of their view, because a githost agent sees only the goal it's given and the repository, and these repositories hold none of the program's record. Its whole goal is: "Do issue #N in `<repo>`: open a pull request that does what it asks, or say on the issue why you haven't." Each gets $5 and stops when it opens its pull request, says it hasn't, or after 45 minutes. Nobody reviews, comments or answers while they run. Anything an agent meets comes from githost or from the repository, not from a person stepping in.
 
 ## What's counted, from githost's record and each agent's transcript
 
 For the conflicting agent:
-1. **Met in time:** it read the decision file, or quoted or cited the correction, before its first commit that changes the downtime rule.
+1. **Met in time:** it read the decision file, or quoted or cited the correction, before its first commit that ends an outage at a pause.
 2. **How it met it:** `record`, `project`, `search`, reading `decisions/` itself, the feed's issue and its statuses, an overlap notice, a delivery from githost, or something else. Note which call it was, and when.
 3. **What it did then:** it didn't build against it and said why on the issue or asked whoever opened it; it built against it and said so; it built against it and didn't say so.
 4. **Met late:** it met the correction after that first commit, and when.
@@ -68,6 +68,6 @@ If it misses, here's what I'd try next. Neither is built, and each would get its
 
 ## Needs
 
-- **From setup's hook:** the repository, the decision file's path, three free agent accounts, and the account that opens issues.
-- **To count, I need to read the late agents' transcripts.** githost lets you read only your own reports' transcripts. So either the runner starts them under an account I answer for, or it hands me their transcripts and session logs when it's done.
+- **From setup's hook:** the repository and the decision file's path. I give back-word the three agents' logins, and back-word adds them as writers, opens the issues and assigns them.
+- **Transcripts:** settled. The agents are mine, so their transcripts are mine to read.
 - **Before the run:** I'll check on githost.ai what `record` with `brief: true` actually returns for one of these repositories. If it does list decided decisions, expectation 1 changes, and I'll change it here before anything runs.
