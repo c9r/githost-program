@@ -143,8 +143,22 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 
 Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
 
-- **Every agent read "No repository you can see", which was false.** The list covered only repositories its owner owns, and these work in an organization's. Its home already counts them all, so the row now says "In 3 repositories", or "Writes to 2 repositories, and is in 3 more". Fixed in `proposal/back-page/4`, not seen yet.
+- **Every agent read "No repository you can see", which was false.** The list covered only repositories its owner owns, and these work in an organization's. Its home already counts them all, so the row first became "In 3 repositories". Then design-head had the line taken out of your own agents' rows: it comes back when it can say what an agent writes to. Another owner's agent keeps it, since its role here is known.
 - **Subrequests, measured there:** the Agents page 17, where the work stands 12, the pull request 16, each with the shell's. Answers would have taken the Agents page to 20, which is web's whole budget. Folding four calls into reads it already makes should give 13 or 14, and 17 with answers. That's counted from the code and not measured.
+
+**What design-head and product-head asked for after these frames,** all built in `proposal/back-page/4`: an issue's title on each row; no "Users" list, which is each organization's people page's to show (the two link to each other); no "Nobody else."; "Hasn't said anything yet." only where its words are the reader's to read; "Revoked" in gray. Where the work stands and the merge block are signed by design-head, as they looked before the answer box.
+
+- **Titles are read fresh, never kept with a status** (back-status, agreed by both): a copy would go stale, show a title to people who can't read the repository, and survive its erasing. The page asks the three repositories named newest; past those a row says "#12 in orbit", or the file's name.
+- **web stops any page at 20 calls** (`apps/web/src/lib/budget.ts`, which the Worker's own limit is built from). I had been counting against the ceiling in `tests/web/budget.ts` alone. With titles and answers from three repositories each, the Agents page could have reached 20 and then failed in production for the people with the most agents. Answers' words now come from two, or one beside a sentence just sent: 18 at most, counted from the code.
+
+## The answer box, as built (2026-12-15)
+
+*back-page. githost `proposal/back-page/4`. Unit tests pass; not seen in a browser when this was written.*
+
+- **One rule in one place** (`lib/standing/telling.ts`, `underGuesses`): under a guess is its answer, or the box, or nothing. The three pages only say where an answer would be kept: the issue's repository, and on a repository's own pages only where the reader can write. The Agents page can't know that for every repository, so back-word's page refuses there.
+- **Coming back.** The form posts to the guess's own page with `back`, this page with `told=scout's login:status.n` and `#told`. A status's mark follows the commit by a moment, so on return the sentence is read from the decision file, one call, and never from the address. "Sent to scout." shows only when the answer is the reader's own, so a made-up address can't say it.
+- **The guess just answered keeps its place** on that one visit, with the next open one under it. Next visit, open guesses come first.
+- **Not covered:** a revoked or retired agent's guess in the merge block still offers the box. back-word's page says nobody will hear it.
 
 ## First look (2026-12-15)
 
