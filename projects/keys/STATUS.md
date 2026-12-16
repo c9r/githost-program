@@ -7,8 +7,8 @@ a real service, without the key ever being where their code runs, and whoever sa
 away.
 
 **How we work now (lead, 2026-12-16):** what's built is switched on and used on githost.ai, by us, and problems are fixed
-in the product as we find them. No switches or holds kept to guard against risks we haven't sized. So the key pages lose
-`KEYS_PAGES`, and the lists below of what must hold "before switching on" or "before a real key" are work to do soon, not
+in the product as we find them. No switches or holds kept to guard against risks we haven't sized. So the key pages are on
+everywhere, and the lists below of what must hold "before switching on" or "before a real key" are work to do soon, not
 gates. lead dropped "no real key on githost.ai until one container per job", for agents and CI alike.
 
 **Keeping a key is on githost's main; using one isn't.** rev-authority passed both halves by reading.
@@ -22,6 +22,9 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
   until keys-store's /8 lands. Names that would change what a container runs are refused, by one list in
   `@githost/lib/key-names` once /8 is in. A key given while an agent runs works from its next start; one taken away stops at
   once. Not in it yet: CI jobs, and gathering a container's waiting requests into one call.
+- **CI jobs** (keys-door, starting): the engine asks keys-store for the keys a dispatch may use, puts a stand-in in `secrets.X`
+  for each name the workflow uses, and sends the job's calls through the same door. A workflow secret with the same name
+  wins, and the job's log and the key's page say so. Each use checks the run is still live.
 - **Containers are off** wherever runner-hosted's `AGENT_CONTAINERS` switch (main, f54a7eee4) isn't `on`; turning it on
   anywhere but run.githost.ai is rev-authority's to pass.
 - **Keeping a key** (keys-store): on main up to /7 (754ef1406): stopped and ended agents refused, the token rule, who made each
@@ -79,8 +82,8 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
 - **An agent's end date ends its uses,** because it stays on the grant that every use checks. The key an agent holds
   running out doesn't concern us: an agent githost runs holds none, and only those use saved keys (product-head's
   `issues/agents-and-their-tokens-end.md`, which rev-authority has passed).
-- **The pages** (keys-web): the list, saving one and a key's own page are on main at 3a8ad0689. keys-web is
-  taking out `KEYS_PAGES`, so they're on in production. Walked in WebKit and Chrome, by keyboard
+- **The pages** (keys-web): the list, saving one and a key's own page are on main and on everywhere
+  (5c5cf4692; githost.ai has them from its next deploy). Walked in WebKit and Chrome, by keyboard
   too; no made-up key in any answer, the server's log or its state. Pictures: [pages-pictures/](pages-pictures/). Next: the
   Claude key in Settings and the start form, then the Settings tab for writers, known services, and "who can tell this agent
   what to do". [notebooks/pages.md](notebooks/pages.md).
