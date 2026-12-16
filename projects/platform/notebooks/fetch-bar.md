@@ -61,7 +61,75 @@ From 47f5e556b, with the path:
   Workers were already answering as it): every answer, clone and fetch, came from the engine path; none was
   streamed from stored packs. githost's clone streamed in 7.9 s, the best yet. Program's still waited 118 s.
 
-**Where it stands (21:52):** every clone is an engine build (`x-githost-path: engine`). githost streams in
+On c13244227 (engine src-dcbd365a, cover-base and clone-line live; settled about 22:40), a cold clone and an
+immediate second of each, with the engine's own line:
+
+| when (UTC) | version | repository | operation | path | first line | first pack byte | total | received | exit |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 22:41 | c13244227 | githost/githost | clone | – | never | never | 0.5 s | – | 128 |
+| 2026-12-16 22:41 | c13244227 | githost/githost | clone 2 | – | never | never | 0.5 s | – | 128 |
+| 2026-12-16 22:41 | c13244227 | githost/program | clone | engine | 58.1 s | 125.1 s | 195.3 s | 1.30 GiB | 0 |
+| 2026-12-16 22:41 | c13244227 | githost/program | clone 2 | engine | 10.8 s | 81.8 s | 148.4 s | 1.30 GiB | 0 |
+| 2026-12-16 22:41 | c13244227 | githost/program | fetch (20 behind) | engine | 16.7 s | never | 16.8 s | – | 0 |
+
+- githost/program clone: `githost engine 2074: cache warm; gate 47.1 s; flight alone (disk); no pack byte yet 10.0 s after it`
+- githost/program clone 2: `githost engine 2074: cache warm; gate 0.0 s; flight alone (disk); no pack byte yet 10.0 s after it`
+- githost/program fetch: `githost engine 2074: cache filled by another request, waited 9.7 s; gate 0.0 s; flight alone (a fetch with haves); first pack byte 0.1 s after it`
+
+- **githost/githost was refused** at plan time: "a whole clone of this repository would be about 4.3 GiB, past the
+  2.5 GiB githost streams in one clone". It sends 491 MiB. The estimate summed every live pack's bytes, counting
+  objects held by several packs again (git-fetch.ts, from 0534ad5f6). platform-lead had the refusal removed
+  (plat-d1's unrefuse); an honest early refusal comes back later from deduplicated figures.
+- **program's base** (sh-sysdog's r24 lines): ready at 22:42:57, 57,521 objects, 1.29 GB, built in 249.5 s from
+  about 22:38:48, started by a request before the cold clone. The cold clone queued 47 s at the engine's gate
+  behind it.
+- **The second clone wasn't served from the base.** It began 1.5 minutes after the base was ready and was still an
+  engine build, alone, about 70 s from the answer opening to the first byte.
+- **Why (sh-sysdog, from the logs and the code):** on c13244227 a whole clone streams [base, rest, ...since] and
+  needs both; with no rest ready the engine builds it (git-service.ts sends no `accept: LINES` yet). program's
+  rest never became ready: `22:48:24 cover … failed: engine: the engine doesn't know the job: it restarted`, and
+  a repack was refused the same way at 22:48:29. Engine 2074 restarted at about 22:48 (the only error,
+  `22:48:12 Network connection lost`), cause unknown, as Workers Observability carries no Container exit reason.
+  The r23 rest elsewhere built fine at 22:46:49 (36k objects, 108 MB, 35 s).
+- **`flight alone (disk)` (eng-load):** a flight is declined when the flight dir's free bytes are under the plan's
+  bytes (about 1.3 GiB for program) plus what other flights owe plus a 1 GiB margin, and eviction keeps only
+  total/5 free, so on a disk under about 12 GiB a program flight never fits and clones can't join each other
+  (eng-flight's /3: evict to what the plan needs, then fall back to alone). The bigger number is clone 2's build:
+  about 70 s from the answer opening to the first byte on a warm cache with no gate, where the same packs take
+  about 4 s locally (walk 0.05 s, count 2.7–3.6 s, write 1.1 s). The engine was building the rest and serving the
+  fetch then, so starvation is likely; unconfirmed until the Container logs' upload-pack line is readable.
+
+After lead's rewrite of githost/program (landed 22:50:19; new base ready 22:50:53, 49,830 objects, 240 MB, in
+33.4 s; rest ready 22:53:44, 34,566 objects, 1.08 GB, in 93.3 s), with base and rest both ready:
+
+| when (UTC) | version | repository | operation | path | first line | first pack byte | total | received | exit |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 22:55 | c13244227 | githost/program | clone | stream | 0.6 s | 0.6 s | 40.2 s | 1.22 GiB | 0 |
+| 2026-12-16 22:55 | c13244227 | githost/program | clone 2 | stream | 0.5 s | 0.5 s | 34.2 s | 1.22 GiB | 0 |
+| 2026-12-16 22:55 | c13244227 | githost/program | fetch (20 behind) | engine | 0.6 s | never | 0.7 s | – | 0 |
+
+- githost/program fetch: `githost engine 2074: cache warm; gate 0.0 s; flight alone (a fetch with haves); first pack byte 0.0 s after it`
+- **Bytes past what the clone asked for (sh-sysdog):** a default clone of the rewritten program needs 284 MiB
+  (lead: heads and tags, 58,898 objects, 20 s), but the streamed clone sends 1.22 GiB: the rest was built from
+  every advertised oid, and `refs/pull/349/head` still reaches the old history. That's 4× the bytes, and 34–40 s in
+  all where about 8 s would do. The matrix's `--single-branch` finding (extra bytes, never a leak), now measured.
+  plat-pack: already fixed on main by 162 (708c4d8d1, not yet deployed), whose rest takes refs/heads/ and
+  refs/tags/ only; after the next deploy a clone of program should come to about 284 MiB.
+- plat-git pushed, force-updated and deleted 20 scratch heads on githost/githost around 23:00, which likely
+  dropped its rest: a githost/githost clone just after isn't the code's reading.
+
+**Where it stands (23:00):** cover-base meets the bar for githost/program when its cover is whole: a whole clone
+streams its first byte in half a second (`x-githost-path: stream`), against 82–125 s on the engine path at
+22:41. Still open, and whose:
+- the gap between a base being dropped and its rest being ready (about 3.5 minutes here), when a clone is an
+  engine build: plat-pack's 165 asks for the rest at once; cover-flight would close it;
+- a cover lost in an engine restart isn't asked for again: plat-pack's 167;
+- the clone's bytes: refs/pull/* in the rest, fixed by 162, not yet deployed;
+- githost/githost's whole clone, refused by the plan-time estimate until plat-d1's unrefuse is deployed;
+- engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
+  that run alone for want of disk: eng-flight's /3.
+
+**Where it stood (21:52):** every clone is an engine build (`x-githost-path: engine`). githost streams in
 8–27 s, program in 90–133 s, and a fetch in about a second, barring a one-off fill. The bar (seconds, for any
 size) waits on the engine serving a stored cover (plat-pack's cover-base) and on eng-load's band-2 line, which
 will say where program's two minutes go.
