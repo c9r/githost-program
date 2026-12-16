@@ -39,4 +39,4 @@ way here.
 
 - All 18 programs get through, and a host with no intercept keeps its own certificate.
 - **`container.exec` doesn't pass on the variables set in the image.** Locally it does, so this shows only once deployed.
-- Not known yet: the time an intercept adds.
+- An intercept adds about 10 ms, and a use of a key about 40 ms more against a stand-in object. Runs and output: [door.md](door.md).
