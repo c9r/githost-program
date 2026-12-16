@@ -40,8 +40,8 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 
 ## Where this stands (2026-12-16)
 
-- **The three pages are on githost's main at 3a8ad068960ec52ecc27011ae1380848e6f14a50,** switched off in production
-  (`KEYS_PAGES`). Read by keys-lead, rev-authority and design-head. Pictures of the landed version: `pages-pictures/`.
+- **The three pages are on githost's main at 3a8ad068960ec52ecc27011ae1380848e6f14a50,** and on everywhere since
+  5c5cf4692a2a274018e8c2fc363792e0e7e4b70b, which took `KEYS_PAGES` out (lead: what we build is switched on and used). Read by keys-lead, rev-authority and design-head. Pictures of the landed version: `pages-pictures/`.
 - **Checked before landing:** 8 walks (WebKit and Chrome, 390 and 1440, light and dark) clean, every response searched
   for the made-up keys, none; the keyboard alone saves, gives, takes away and removes in both; the server's log and
   state hold no made-up key; the suites fail only what main fails (plat-d1's `settings/tokens/ending.astro` has no
@@ -94,9 +94,8 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 The path somebody new takes: give a Claude key, start an agent, all on the web. Mine, ahead of the other key pages
 (keys-lead, product-head). Drawn: `key-claude.html` and `start-agent.html` on project/design (design-head).
 
-- **When it shows:** only where `GET /claude-key` answers `containers: true`. runner-hosted is adding the operator switch
-  `AGENT_CONTAINERS` (off by default, off on githost.ai until rev-authority and the first real run say so); a deploy's
-  CLAUDE_PUBLIC_KEYS alone isn't enough. `KEYS_PAGES` isn't this one's switch.
+- **When it shows:** where `GET /claude-key` answers `containers: true` (auth's `AGENT_CONTAINERS`, on at githost.ai).
+  No switch of its own.
 - **The key is checked with Anthropic as it's given** (runner-hosted's branch: `GET /v1/models`). Refusals by `type`:
   `subscription-token`, `key-refused`, `anthropic-away` (nothing saved). It proves the key valid, not that it has credit.
 - **What it may spend:** a start takes no budget. Set the agent's budget first, then start; with none it runs
@@ -107,3 +106,27 @@ The path somebody new takes: give a Claude key, start an agent, all on the web. 
   ended can't, so that's where the form is off. Check a start with every token ended in the end-to-end test.
 - The start form moves into a component of its own (platform-lead agreed). plat-d1's token-ending-2 and sys-battery/16
   touch the same page.
+
+## The Claude key in Settings (proposal/keys-web/3, 2026-12-16)
+
+- **Where:** Settings › Runners is now "Where agents run" (a person's and an organization's). Its first section, "On
+  githost", gives the Claude key, then "On your computers" (design-head). Not its own side-list entry: the start form
+  is the main way in, and this is where you come back to replace or remove it.
+- **The key field is a text field with its characters hidden** (`-webkit-text-security`), `autocomplete="off"` and the
+  password managers' ignore attributes, here and on the keys pages, so no browser keeps a key as the githost password
+  (rev-authority). Cost: where a browser doesn't hide them the characters show, and a screen reader may read them.
+- **Refusals** in design-head's words (lib/account/claude-key.ts `claudeRefusal`); Anthropic not answering is said under
+  the form, not as a fault of the key.
+- **Locally:** `GITHOST_AGENT_CONTAINERS=on GITHOST_CLAUDE_API=http://127.0.0.1:8951` for `serve:system`/`demo:system`,
+  with a stand-in answering `/v1/models` (`pages-walk/standin.ts`: `sk-ant-stand-in-ok…` taken, `-bad…` refused,
+  `-away…` a 500). auth sends a stand-in only `sk-ant-stand-in-…` keys.
+- **Checking types:** `node scripts/astro-types.ts` reads the .astro files; tsc doesn't. I broke main's land.ts check once
+  by trusting tsc (an unused import left in SettingsLayout).
+
+## On the keys pages' next branch (from the readings)
+
+- The name field's `maxlength` is 128, as keys-store/8 has it; `@githost/lib/key-names` refuses the names programs use.
+- Remove: "ines/builder-7 uses it now. Its next use will fail." (design-head).
+- Where a workflow secret has a saved key's name, the key's page and the list say the workflow's wins, with a link to
+  remove it (keys-lead).
+- "A key works from the agent's next start" when giving (keys-lead).
