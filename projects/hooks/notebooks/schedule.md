@@ -34,7 +34,15 @@ githost proposal/hooks-sched/1: `on("schedule", {every, at?, start?, name?}, ($,
   at the start). Names failing: retried with the events' backoff, but never past the hook's next due
   time; then recorded `threw`. No landing recorded: recorded `skipped`, no retry.
 
-**Subrequests:** tick 0; a run 2, fixed (≤ 64 hooks share them); replanning 0 (local SQL in the
+**Standing (hooks-lead's review):** before anything else, a run asks can(contents:write) as it
+stands now for the lander. One who can't
+push: every due hook's run is `skipped`, naming them. Downstream checks, for the record: a comment
+already checks the lander at effect time (pushhooks-landing.ts commentsAs/writerOf); a start
+is checked in auth (session-ops.ts modStart: each must be able to start the agent by hand, which is
+about the agent, not this repository); a notice checks nobody's standing. So the schedule-level
+check is what stops a removed lander's notices and starts.
+
+**Subrequests:** tick 0; a run at most 7 (standing 5, names 1, leaf 1), fixed (≤ 64 hooks share them); replanning 0 (local SQL in the
 registration's own transaction). What a run's effects cost is what an event's cost, in their own
 messages.
 
