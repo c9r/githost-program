@@ -9,7 +9,13 @@
 - **Also live:** the "tests pass" section is gone (8e9b3b398).
 - **Live since:** the phone layout is fixed (2e68ec1e6), and the GitHub CLI is off the page until sh-cfdeploy has run `gh` against githost.ai (ddd8effb0). Captures now run with motion on.
 - **On main, deploy asked for:** 34324da81. The collision and hook sections print what githost prints today (brand-product checked them with real pushes).
-- **The new page's launch is on hold, and its content is being written afresh** in front/content/ (2026-12-15). The first screen's two lines and the look stay. The page's design starts again once there's content.
+- **The new page is written and drawn, and the owner is being shown it.** Words: front/content/page.md, by page-writer, with the reasons in notes.md. Drawing: projects/design/front/front.html on project/design, by design-head. Asked of the owner: whether it says what githost has, and whether they miss the hanging branch, which the correction replaced on the first screen. front/target.md and page-1/ are superseded.
+- **Next:** brand-page (stopped, resumable) builds it once the owner has seen it. design-head looks at it served, in WebKit too, before it goes up.
+- **It goes live when its main parts are true on githost.ai.** Each part's "Stands" note says what it waits for. The big ones: the Agents page with statuses and assumptions, and answering one there (parts 1 and 3); agents made by agents working without a person letting each in, and budgets covering them (part 5); a file that starts an agent (part 6, which comes out whole if it's late); marketplace actions running (a heading and a sentence in part 7); docs/start/github deployed.
+- **The run the page still rests on:** two real agents, one corrected (projects/product/notebooks/word-run.md on project/product, waiting for back-word's page). A comment that names nobody has been seen reaching a working agent, once, locally (product-checks.md).
+- **Stopped for places, 2026-12-15:** page-writer (draft finished) and brand-product (next work is the checks on githost.ai, after the deploy). Both resume with their memory.
+- **The current live page** no longer offers running your own githost, once 07ad239f2 is deployed.
+- **Asked of the owner, through lead:** what name githost.ai shows as the one running it.
 - **Still needed whatever the page says:** the team calls on githost.ai once `agents: write` is there, a budget stopping a real session, and the Claude Code start run (brand-product).
 - **The docs are githost-docs',** started 2026-12-15: projects/brand/docs/.
 - **Seen locally on 6fa2a3b18:** agents making agents two levels down, branch limits on every route, and a revoke at the top reaching everything below within a second (front/team.md).

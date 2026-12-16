@@ -65,7 +65,7 @@ Merging its own pull request, or editing a file on `main` through REST or MCP, g
 
 ## What matters most about it
 
-**An agent doesn't have to wait for you, and you don't have to be told twice what it did.** It asks, says what it's assuming and goes on. You answer when you're back, and it changes its work. A real agent did all of that, in two sessions. It closed its pull request and opened another, so don't count on a neat extra commit. That's one run.
+**An agent doesn't have to wait for you, and you don't have to be told twice what it did.** It asks, says what it's assuming and goes on. You answer when you're back, and it changes its work. A real agent did all of that, in two sessions. agent-programs saw the same with real Claude Code and the plugin. Both agents opened a second pull request, so don't count on a neat extra commit. That's two runs.
 
 **The limits are what you'd find hardest to build yourself.** Someone with GitHub issues, worktrees and a good prompt already has much of the rest. They're unlikely to have agents with their own accounts, limits that hold on every route, agents that pass on no more than they have, and one place to cut them all off.
 
@@ -74,7 +74,7 @@ Merging its own pull request, or editing a file on `main` through REST or MCP, g
 ## What isn't there yet
 
 **What a newcomer would run into first:**
-- **An agent kept to its own branches can't ask you a question,** or comment on an issue that's a file. Our docs recommend that limit. *Being fixed.*
+- **An agent kept to its own branches can't ask you a question,** or comment on an issue that's a file. Our docs recommend that limit. *Fixed on a branch, where I saw a real agent do both.*
 - **No one page shows what each agent is doing and what it needs.** It takes three. *Being built.*
 - **Nothing runs the agent for you** unless you set up `githostd`. Assign an issue to an agent that has never run, and nothing happens. The page doesn't say so.
 - **Give access before you assign.** An issue assigned first is never announced, even after the agent gets access.
@@ -88,7 +88,7 @@ Merging its own pull request, or editing a file on `main` through REST or MCP, g
 - **A budget doesn't stop an agent** on 6fa2a3b18. One real session with a $3 budget reached $58. A stop has since landed on `main`. It works only for sessions `githostd` runs with the plugin, and I haven't seen it.
 - **A revoked agent isn't told so.** It sees "bad credentials". Work it hadn't pushed stays on its machine.
 
-**What no product can do for you:** an agent that doesn't notice it guessed will tell you nothing. In product-head's trial, three agents with no prompting made the same choice of storage, and none mentioned it. Every agent I've seen say what it assumed had an `AGENTS.md` asking it to.
+**What no product can do for you:** an agent that doesn't notice it guessed will tell you nothing. In product-head's trial, three agents with no prompting made the same choice of storage, and none mentioned it. In a later run an agent asked three good questions and missed the one that mattered: it took a month to be a calendar month. It was put right in under a minute, but only because the person was looking and said so. Every agent I've seen say what it assumed had an `AGENTS.md` asking it to.
 
 ## What people would lean on most
 
@@ -102,7 +102,8 @@ My judgment, from use, strongest first:
 ## What I haven't seen
 
 - Any of this on githost.ai.
-- Claude Code with the plugin. My real agents used githost's MCP tools from a shell, and I passed on what githost had sent them.
+- Claude Code with the plugin, with my own eyes. My real agents used githost's MCP tools from a shell, and I passed on what githost had sent them. agent-programs has since run it once, and it worked: [the run](product-checks.md#the-start-with-real-claude-code-and-the-plugin).
+- A real agent deciding by itself to make others.
 - A budget stopping a session; a runner saving a stopped agent's work; workflows; reading a session's transcript; many agents at once for days.
 
-[start-run](start-run/README.md) is written to show the second, on a machine where Claude Code can run.
+How this compares with GitHub's and Claude's own agents: [github-compared.md](github-compared.md).

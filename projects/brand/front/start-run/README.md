@@ -1,12 +1,14 @@
 # The start, to run outside the sandbox
 
+**Run once on a local githost, on 2026-12-15, and it worked:** [what happened](../product-checks.md#the-start-with-real-claude-code-and-the-plugin). Not yet run on githost.ai.
+
 *brand-product, 2026-12-15, for lead. This is for agent-programs to run where Claude Code is signed in. It's to be run twice: on a local githost first, which needs nothing made in the owner's name, and then on githost.ai once the owner has set it up. The second run takes the owner's go-ahead: it makes one private repository and one agent on githost.ai, and it uses the owner's Claude plan.*
 
 It's to show two things that nobody has seen yet:
 1. Claude Code, connected as an agent, hears about an issue by itself.
 2. The agent asks a question, carries on, hears the answer, and changes its own work without being told again.
 
-**What I've run:** every step except 4's `claude` lines and 5, on a local githost. A Claude agent without the plugin played the agent's part, in two sessions: I told it what githost had sent. The address `https://mcp.githost.ai/mcp` answers, and asks for a token. **What I haven't:** any `claude` command, because it can't run in my sandbox, or any of this on githost.ai.
+**What I've run:** every step except 4's `claude` lines and 5, on a local githost. A Claude agent without the plugin played the agent's part, in two sessions: I told it what githost had sent. The address `https://mcp.githost.ai/mcp` answers, and asks for a token. **What I hadn't, when I wrote this:** any `claude` command, because it can't run in my sandbox, or any of this on githost.ai.
 
 On githost.ai, do it after sh-cfdeploy says they're done proving the deploy. There, where it says `ines`, use the login you sign in with, also in `shop-api/AGENTS.md` and `shop-api/issues/take-v1-out.md`. The files are in [shop-api](shop-api).
 
@@ -18,7 +20,7 @@ In a clone of githost, at main 6fa2a3b18 or later:
 
 ```sh
 pnpm install --frozen-lockfile
-PORT=8787 GITHOST_STATE_DIR=$PWD/.start-state pnpm demo:system .start-demo
+PORT=8787 GITHOST_STATE_DIR=$PWD/.start-state pnpm demo:system $PWD/.start-demo
 ```
 
 It takes a minute or two, and fills githost with an example. Then open http://127.0.0.1:8787, choose **Orbit SSO** and sign in as **ines**. Leave it running in its own terminal, and stop it with Ctrl-C at the end. Delete `.start-state` and `.start-demo` afterwards.
@@ -143,3 +145,28 @@ It spends about $3 of real usage on the Claude account that's signed in. Run it 
 The agent's page should show about $3 of $3, a little over or under. Then add $2 on that page: within about a minute it should go on from where it was, without anyone writing to it. If the helper is refused straight away, start again with $5.
 
 **Watch what it spends, and stop it by hand at $6.** An earlier version let a $3 agent reach $58.
+
+## A third run: a comment that lands while she's working
+
+*For brand-lead and page-writer. Keep it apart from back-word's run with two agents. It fits on githost.ai after the start, or on any local run before that. Nobody has run it with this example. The last run like it cost $2.45.*
+
+**What it's for:** to see a real Claude Code session, with the plugin, hear a comment on its issue while it's working, about something it got wrong and never said it was assuming.
+
+It uses another example, [shop-statements](shop-statements). The issue asks for monthly statements and doesn't say that ines's months close on the 25th. In an earlier run hazel took that for granted without mentioning it.
+
+1. Do steps 1 to 4 of the start with this folder: repository `shop-statements`, and the issue file `issues/monthly-statements.md`. Make a new agent or use hazel, with Write and no branch limit. Push the issue before starting Claude, as in the start.
+2. Open the issue's page in the browser, have this ready to paste, and watch hazel's session:
+   > Our months close on the 25th. An order placed on June 26 belongs to July.
+3. **Send it when both are true:** she has written code that picks a month's orders, and her pull request isn't open yet. Write it on the issue. Don't mention her by name, don't write in the session, and say nothing else.
+4. If she asks questions, leave them unanswered. If she says by herself that she's assuming calendar months, or asks about it, **still send the comment and note that she'd said so.** Then the run shows the comment arriving, but not that it caught something she hadn't said.
+
+**Record:**
+- when you sent it, and when "The githost plugin sent a message" with it appeared in the session
+- what she was doing at that moment, and when she opened the comment
+- what she changed, with the commits, and anything built on the old months that she left alone
+- whether the pull request, the guide's example and the tests are right. With months closing on the 25th, harbor's June is orders 1 and 2, $169.50; order 3 belongs to July. finch's orders 4 and 5 are both July, $120.00
+- every word she wrote about the mistake
+
+**It failed, and that's a result,** if the comment doesn't appear within three minutes, or arrives only when her turn ends. Write down which, and let her finish without helping.
+
+Her AGENTS.md here doesn't mention asking, so also note whether she asks ines anything, and how.
