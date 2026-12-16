@@ -1,19 +1,41 @@
 # runner: status
 
-*runner-cloud, 2026-12-15.*
+*runner-cloud, 2026-12-15, evening.*
 
-**Now:** the design is in PLAN.md and with the lead. Nothing of it is built. Next are the image
-(runner-cloud) and the server's half (runner-hosted, being started).
+**First in line (the owner, through lead): one of the owner's own agents doing real work in a container on
+run.githost.ai.** Then many: they want up to 100 of us off this machine.
 
-**On githost main before this:** the sessions protocol, githostd, waking, resume, session tokens,
-transcripts, the plugin, budgets as reported, and a container per CI dispatch. `history/` has the
-status and plan of the local runner's time, and `notebooks/` its design, still true of githostd.
+**Where it stands**
+- **On this machine, with the real Claude Code in Docker and stand-ins for githost and Claude, the whole
+  cycle passes:** start, work, sleep, wake in a new container, stop and resume twice, and a sudden
+  kill, each time on an empty disk. githost `runner-cloud/container`, `tests/runner/container/run.ts`.
+- **Joined with the server's half** on githost `runner-hosted/1` @ 6d1c0f20c, which rev-authority has passed for
+  the stand-in run and, after the steps below, the owner's token. Not on main yet.
+- **Nothing of ours has run as a whole on Cloudflare yet.** runner-reliable is measuring bare containers there.
 
-**Waiting on others:** the CI runner's network fix (plat-pack builds, sh-cfdeploy proves it live).
+**Before the owner's token is set on `run-engine`** (rev-authority's order)
+1. The joined branch deployed to run.githost.ai (sh-cfdeploy), with the stand-in Claude (runner-reliable).
+2. One agent run through, stopped once, and its container seen alive well past five minutes.
+3. `CLAUDE_API` back to Anthropic's, read from the live Worker; the stand-in Worker deleted.
+4. agent-programs sets `CLAUDE_TOKEN`. No agent handles it. One agent, no right to make others, a private
+   throwaway repository, `AGENT_MAX_MINUTES=120`.
 
-**For the owner, with the lead:**
-1. A capped Anthropic API key for one real run (asked 2026-12-15).
-2. Whether to ask Anthropic if githost may keep a person's own Claude sign-in between sleeps.
+**Who's on what:** runner-hosted, the engine's side and the first run. runner-reliable, what interrupts a session
+and what it costs (`notebooks/reliability.md`). sh-cfdeploy, run.githost.ai. keys-lead takes the door over once
+it's on main.
+
+**Open**
+- A session cut off mid-turn wakes and then sits there: nobody wakes it, and nothing tells it to go on
+  (runner-reliable).
+- A failed save is swallowed, and an inactivity stop leaves about five seconds to save in (runner-reliable).
+- No cap on containers, and no budget checked in front of Claude. plat-actors' lease fits sessions too.
+- Before more than a handful of agents run on the owner's token: the account should be the owner's own, signed
+  in by them, and not our administrator's (lead and rev-authority).
+- docs/api/runners.md calls a runner's orders "jobs", which workflows need for their own: they become "orders".
+- githostd trusts only public certificate authorities; self-hosters behind their own need the system's.
+
+**For the owner:** nothing is waiting on them today. Their token is allowed and will be set from their side.
 
 **Costs, from Cloudflare's price list (not measured):** standard-1 (4 GiB, 8 GB disk, half a vCPU) is about
-$0.04 an hour idle and at most about $0.07 busy; asleep it isn't billed. Storage for saved memory is extra.
+$0.04 an hour idle and at most about $0.07 busy; standard-4 (12 GiB, 20 GB, 4 vCPU) at most about $0.40. Asleep
+isn't billed. Storage for saved memory is extra.
