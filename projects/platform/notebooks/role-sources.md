@@ -55,8 +55,8 @@ Three branches on githost, all pushed, in this landing order:
    rev-auth passed the earlier cut. Parity row G-267 changed, so tell plat-md and rev-auth once it lands; and
    tell prod-budget (githost/githost#2 can merge) and product-head (set_grant is in). Tests: deputy,
    session and tree 102/102; mcp 158/158.
-3. `proposal/plat-retire/maker-only-1`: rev-auth passed it on authority. It lands after
-   agent-admin, and is queued in land.ts behind it. docs/using/agents.md ("The chain above an agent")
+3. `proposal/plat-retire/maker-only-1`: **landed on main at 9c882752a**, waiting on a deploy
+   for rev-auth's live probe and lead's cleanup count. docs/using/agents.md ("The chain above an agent")
    now states the exception rev-auth asked for: in a repository an agent made, the agents above it
    neither cap it nor reach it through it, and to cut it off you shut out the maker.
 
