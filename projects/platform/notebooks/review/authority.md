@@ -543,6 +543,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
     - **missing-inputs-1 landed** at `661a79081` (rev-git). The path-check fix I passed landed with it. That hole was never live, because the code it fixes landed in the same merge.
     - **plat-mainfix /67 landed** at `3452c0137`: run people are counted along push → dispatch → run → re-run, and on schedules too. Merge-queue group runs are left out because they neither open nor push pulls (platform-lead). Recorded as live after the next githost.ai deploy.
     - **plat-mainfix /64 landed** at `6f1135f6b`: changes to protection rules and webhooks are written to the audit log in the change's own transaction (webhooks migration v3).
+    - **keys-store/11** (`56f7cbeba`, the keys' audit log outlives a purge): passed.
+      - Cause: taken as Repo states it, behind Repo's `keys` claim only.
+      - Purge: the first call deletes every key and job in its act, so nothing is usable while the call answers 409 audit-not-sent. Only the emptying waits for the copies.
+      - Copies: they go to homes taken from the object's own owner rows, under Repo's `audit` claim, with origin k<id>.
+      - Alarm: it's deleted before deleteAll.
+      - Note, no change asked: only a 404 gives up, so a Tenant answering 5xx holds the purge saga, and only the log shows it.
+      Landing to follow.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
