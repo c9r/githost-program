@@ -90,3 +90,75 @@ failed during the Worker turnover, 09:42 to 09:45, other than the rate limits), 
   to 15 minutes before SIGKILL; `destroy()` is immediate. Whether the engine finishes packs on
   SIGTERM is up to its own handler.
 - Container agents on githost.ai under load, with kills mid-turn: the githost.ai side of the goal.
+  Done as run 2, below.
+
+## Run 2: eight hosted agents on githost.ai at once, with faults (2026-12-16, from 18:01 UTC)
+
+*(sh-sysdog, from a githost.ai container. try's keys can't reach a container, so this ran on
+githost.ai itself. It was kept small and confined to the scratch repository githost/sd-scratch,
+because githost.ai holds the record and has no backup yet: eight agents is below the program's
+own everyday load.)*
+
+**How:** eight agents, each made by `start_agent` with a grant on sd-scratch alone (refs `load/*`),
+started within 20 s of each other on githost.ai at cee5a0e25. Each did real work in its own folder of
+sd-scratch, in stages, with a push after each stage and a pull request at the end:
+| agent | work | fault injected |
+| --- | --- | --- |
+| ld-rust | SemVer crate, Rust | none (control) |
+| ld-py | cron expression parser, Python | none |
+| ld-ts | LRU cache with TTL, TypeScript | none |
+| ld-kill1 | RFC 6901 JSON Pointer, Rust | `stop_agent` mid-turn 25 s in, before its first push; resumed with memory |
+| ld-kill2 | ISO 8601 durations, Python | `stop_agent` mid-turn after its first push; started again `fresh` |
+| ld-budget | expression evaluator, TypeScript | budget $0.15, too small for the task, then funded |
+| ld-long | one 10-minute foreground command | runs past five minutes |
+| ld-sleep | `wc` clone, Python | ends its turn, sleeps, woken by a message with a question about its first task |
+
+My container ran `git ls-remote` on sd-scratch every 15 s throughout. It answered in 0.6 to 0.75 s.
+
+### What held
+
+- **Real work at once:** ld-rust, ld-py, ld-ts, ld-kill1 and ld-kill2 each did all five stages
+  and opened a PR (#1 to #5) within about 3 minutes of starting. Every push took about 1 s, and no
+  agent reported a git, MCP or container failure.
+- **A kill mid-turn, resumed:** the stop took 5 s (`stopping` to `ended`). The runner kept the
+  uncommitted work on `ended/githost/ld-kill1/20261216T180148Z`, and `agent` said where. Resumed in
+  the same runner, ld-kill1 knew it had been cut off mid-command, found its files on disk, saw they
+  matched the kept branch, committed and went on. Lost: nothing.
+- **A kill, started fresh:** ld-kill2's stop came with everything pushed (`agent` said "nothing"
+  kept). Started `fresh`, it had a new clone at main and no memory, and found its stage 1 itself
+  through `git fetch` and `log` on its branch. Lost: nothing; it cost about $0.36 to find its feet.
+- **Budget warnings reach the creator:** a delivery "githost/<agent> has $X left, about 5 minutes
+  at its pace" arrived for ld-budget, ld-kill1 and ld-kill2.
+- **Sleep after idle is githostd's rule, not a fault:** a finished agent stays `running` until
+  `GITHOSTD_IDLE_SECS` (120 s) of quiet, then sleeps.
+
+### What broke
+
+1. **An agent held at its budget looks like one that's working, and githost still shows money left.**
+   ld-budget was held from 18:01:47 to 18:03:19: no request for 92 s, with no sign of it. `agents`
+   and `budget` said `state: running`, `exhausted: false`, $0.023 headroom. The plugin
+   (plugins/githost/hooks/register.ts, `ask` → `SPENT`) refuses once its own count of what's
+   unreported uses up the headroom. It was right: the true total was $0.154 against $0.15. But that
+   spend reached githost only at 18:03:26, after I funded it. So a person looking sees an agent with
+   money, running, doing nothing. `fund` then answered `resumed: false`, though the agent made its
+   next request 7 s later.
+   Inside the agent, all was clear: after its first push it was told about $0.07 was left and its
+   helpers were stopped, then its turn and two more prompts each ended "budget spent, nothing sent
+   to the model". The fund's delivery woke it in the same session with its files intact, and it
+   finished the other four stages and PR #6 within 30 s. So the hold works. What fails is what
+   githost shows everyone else.
+   **Repro:** start an agent with `budget_usd: 0.15` on a task that costs more. When it goes quiet,
+   `budget` shows headroom > 0 and `exhausted: false`. `fund` it: `resumed: false`, then a spend row
+   seconds later. **Expected:** when the plugin refuses, it reports what it counted, so githost shows
+   `exhausted: true` (and the creator is told it stopped, not "about 5 minutes left"). `fund`'s
+   `resumed` says whether a held session went on.
+   Earlier, sd-budget2 ($0.05) ended at $0.0676, 35% over: one request's worth. Over-spend by up to a
+   request is expected from metering after the fact; worth saying in the docs.
+2. **No pytest in the agent image, and system pip refuses (PEP 668).** All three Python agents
+   (ld-py, ld-kill2, ld-sleep) hit it. Two made a venv each time (about 10 s and some money every
+   session). ld-sleep didn't, and its fifth test never ran under pytest. crates/githostd/Dockerfile
+   installs python3, pip and venv, but no pytest, and no uv. The standard image is meant to be "what
+   people expect on a machine they develop on".
+3. **`activity` stays `working` after a turn ends.** `agents` showed ld-ts `working` since 18:01:14
+   well after it had sent its final message and stopped making requests (18:02:30 onward), while
+   others in the same state showed `idle`. Minor: a person reads it as busy.
