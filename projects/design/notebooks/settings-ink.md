@@ -1,5 +1,8 @@
 # Settings in ink (settings-ink, 2026-12-15)
 
+Status: frames passed by design-head with two corrections (one fact is a phrase; no "user" kind), both
+made; `after/` is retaken with them. Landing on githost main.
+
 **The principle** (design-head's brief, from the token page the owner misread): a fact about this
 particular thing (a date, a count, a permission, a state, who did something) has its name beside it
 and is in ink. Gray is for explanation that would read the same for everyone. Tokens already did this
@@ -14,9 +17,13 @@ organization's settings page. Frames: `projects/design/frames/settings-ink/`.
   instead of a fixed 5rem: "Restorable until", "Last heard from" and "Last notified" didn't fit 5rem,
   and a fixed column wide enough for them would push "Expires" values far right on tokens.
 - **Links inside a fact** get the ink, hairline-underlined link style `.set-row-d a` had.
-- **`.set-kind` (user / agent / team beside a name) is ink**, normal weight; the name's medium weight
-  separates them. Whether a member is a person or an agent is a fact you come for. This also reaches
-  the repository Access page, which shares it.
+- **One fact alone is a phrase, all in ink** (design-head's review): "Invited 41 minutes ago by ines",
+  "Created Dec 16", "1 member". A column of names earns its place only when a row has two or more facts
+  to tell apart; "Members 1" was heavier and no clearer. `.set-facts` with one fact renders that way by
+  itself (`:has(> div:only-child)`), and `.set-fact` is the same for a phrase written as one.
+- **A person's kind is left out; an agent gets a Label "Agent"** (design-head's review). "ines user"
+  in ink read as one name. A person is the default and an agent's mark already differs, so the pill is
+  enough. `.set-kind` stays as it was, gray, for the repository Access page that still uses it.
 - **A state is a `Label`**, not gray words: instance invites' "pending", providers' "enabled", a
   sign-in provider "No longer enabled here", an invitation "Expired" (beside the name, as tokens do).
 
@@ -47,12 +54,12 @@ organization's settings page. Frames: `projects/design/frames/settings-ink/`.
 - **Connections.** "From host, returning to host" was gray above the facts → From, Returns to. Not
   framed: the local demo can't connect an app.
 - **Instance sign-in.** Invites: Pending label, Invited (when, by whom), Joined. Providers: Enabled label.
-- **Org Settings.** Members: Role in ink ("Owner", "Member") with its explanation after it in gray
-  (": its settings, members and teams"); the separate "owner" label went, since Role says it. "The only
+- **Org Settings.** Members: the role as a phrase in ink ("Owner", "Member") with its explanation after
+  it in gray (": its settings, members and teams"); the separate "owner" label went, since that says it. "The only
   owner" is ink. Invited (`InvitedRow`, shared with repository Access): Role, Invited, Expires. Teams:
-  Members, a number.
-- **Org Members tab.** The role ("Owner") and "agent" beside a login were gray; now ink. The role word
-  names itself, so it needs no label.
+  "1 member", in ink.
+- **Org Members tab.** The role ("Owner") beside a login was gray; now ink. The role word names itself,
+  so it needs no label. "agent" became an "Agent" Label.
 - **Org Teams tab.** "1 member, 2 repositories" at the row's side was gray; now ink. Counts named by
   their nouns need no other label.
 - **Billing / plan (`PlanUsage`).** "of 2,000", "used, no limit", "up to" and the price were gray →
