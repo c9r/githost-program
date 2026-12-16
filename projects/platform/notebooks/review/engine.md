@@ -1313,3 +1313,5 @@ Passed, with one must before deploying: **no R2 lifecycle rule covers `flights/`
 - **clone-follow landed on githost main at c19e21a86** (2026-12-16).
   - Main still has the DO follow's `new Response(rest)` (engine-domain.ts:2072), which fails every follow. It's dormant until eng-flight/3 makes the engine answer flights. follow-bound fixes it and lands first.
   - Checked: /3 isn't on main yet. The order must stay follow-bound, then /3.
+- eng-flight/3 at 7924135d2, the diff from e66e0602a (2026-12-16). Held until follow-bound lands.
+  - The `begin` merge with clone-line's `Alone` passes: same admissions, tagged with why. Settle's early return passes.
