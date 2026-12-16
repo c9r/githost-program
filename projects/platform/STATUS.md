@@ -5,6 +5,11 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **20:00 UTC.** plat-git's stopgap is on main (97ed1b55a); runner-cloud proves it live across the first deploy carrying
+  it (a scratch repository asked of lead). eng-load's clone-walk re-points the parity anchor 97ed1b55a moved, then lands.
+  engine-reads.md took rev-eng's review whole (admission in the process gate, reads only through the grant's keys);
+  rev-wire's §2/§6 and eng-load's measured peak remain. port-backup-auth lands scheduled-backup (data loss: githost.ai
+  has no backup); plat-mainfix lands /86 (docs and one test), with 80–89 rebased and held.
 - **19:10 UTC, the cold-engine fix, by piece** (lead approved the plan; everything else waits except reviewed data-loss and
   security fixes):
   - eng-load: `eng-load/clone-walk` (one tree walk for clones, 7.3 → 1.35 s count; a phase line on every upload-pack)
@@ -14,8 +19,8 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
     design, with restricted readers (`judge`) kept out of single-flight as a must.
   - plat-pack (restarted 18:48, githost only): 156, cover-base without lines, `.idx` coverage, 151–153 and 147.
   - plat-d1: reads apart from the writer, designed (notebooks/design/engine-reads.md), lands dark behind ENGINE_READERS.
-  - plat-git: the deploy stopgap (`proposal/plat-git/ingest-memory`, the push count in memory) with rev-eng; then a
-    push-via-R2 design. Two of its older branches are security fixes, in review (rev-auth, rev-wire).
+  - plat-git: the deploy stopgap (the push count in memory) landed as 97ed1b55a; next `/busy` before any stop, since an
+    engine-image deploy still cuts streams; then a push-via-R2 design. Its two older branches are ordinary work now.
   - Deploys from githost.ai: selfhost-lead and sh-cfdeploy, run.githost.ai first.
   Also landed: audit-seen's bypass-seen (55645ac4c) and audit-read (413b21d0d), gating condition 5 in code;
   sys-battery's typed test fakes (6640f051f, 9bcbc7d4f, 70067e8d8), which found ~50 stale shapes. Main red: agent-makes
