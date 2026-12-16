@@ -49,8 +49,9 @@ it's on main.
 - docs/api/runners.md calls a runner's orders "jobs", which workflows need for their own: they become "orders".
 - githostd doesn't bring githost's plugin itself: outside our image, `plugin_dir` has to be set by hand. Build the
   plugin into the binary (three files, 54 KB), after the first run and back-budget's /8 (runner-cloud).
-- **Before any agent in our containers may start others:** a grant has to say whether it may use its owner's
-  computers. Today it can name a laptop and nobody is asked (read in `pickRunner`, not tried). runner-hosted, after
+- **Before any agent in our containers may start others:** each computer has to keep a list of who may
+  start agents on it, only its owner at first. Today an agent can name its owner's laptop and nobody is asked (read by
+  rev-authority too, not tried). runner-hosted, after
   the landing; design in projects/product/notebooks/runners.md.
 - githostd trusts only public certificate authorities; self-hosters behind their own need the system's.
 
