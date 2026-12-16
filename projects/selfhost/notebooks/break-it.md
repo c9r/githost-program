@@ -48,8 +48,15 @@ d30c0bc83 and then main. Faults injected from outside while it ran:
    meant to bind at a conversation's start, where git prints the body. → plat-fetch.
 4. **27 fetches failed at the same moment, 09:49:01, about 4 minutes after the deploy was whole.**
    20 got `HTTP 500 … expected 'acknowledgments'`, and 7 got `remote: githost: the pack was cut short
-   (Container port connection closed unexpectedly.); fetch again`. That looks like the engine's
-   container being replaced, or failing, under packs in flight. → plat-pack and sh-cfdeploy.
+   (Container port connection closed unexpectedly.); fetch again`. **The engine's container was
+   SIGKILLed (exit 137), most likely out of memory**, with no rollout involved. From sh-cfdeploy's
+   reading of try's engine logs: 09:48:45–56, dozens of receive-packs a second into the load
+   repository (r44); 09:48:50, a repack of 73 packs; 09:48:51–56, many concurrent "packs r44: 34–73 of
+   78–105 not cached, read through their indexes"; 09:49:00, about 40 concurrent fills each "5–10 s
+   waiting"; 09:49:01, exit 137; 09:49:02, restarted in place and serving again by 09:49:08. So
+   about 40 fills and index reads at once, over a pack count climbing from 78 to 105, took the engine
+   past its memory. The logs carry no memory figure; Cloudflare's container metrics for the instance
+   would confirm it. → plat-pack.
 5. **Pushes cut off mid-pack:** 7 times `send-pack: unexpected disconnect while reading sideband
    packet`, between 09:41:21 and 09:48:43, around the big push and the deploy. → plat-git.
 6. **Latency under 40 agents:** fetch p95 27 s, max 76 s; a raced push's max was 68 s. Pushes were
