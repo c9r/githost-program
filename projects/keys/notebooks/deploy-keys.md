@@ -51,3 +51,12 @@ agent-programs saves the keys. This is the decision, and what it rests on.*
   sh-cfdeploy's first deploy through the door will show anything else: refusals are in the key's record of use, and
   we add calls by name as they show up.
 - Secrets Store is beta (Cloudflare docs, 2026-10), with 100 secrets per account.
+
+## Public halves and config (sh-cfdeploy's proposal, agreed 2026-12-16)
+
+A deploy from a container can't derive the `*_PUBLIC_KEYS` vars from the private rings (it has no key file). So the
+operator's side writes the public halves and the instance's non-secret config to a private repository,
+`githost/instance-githost.ai`, and a container deploy reads them from there and puts no secret. Minting (a deploy from
+nothing, a new key ring, a rotation) stays with agent-programs or the operator, never in the container, which is
+stricter than point 3 above. The public halves aren't secret but need integrity: whoever changes KEYS_PUBLIC_KEYS there gets every key sealed afterwards. So only those who could deploy anyway write to that
+repository.
