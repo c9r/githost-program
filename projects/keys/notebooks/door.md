@@ -272,8 +272,14 @@ Agreed with keys-store, plat-actors and keys-lead:
 - **Runner half:** githost `proposal/keys-door/3` @ e7990ceac (on jobs-apart): steps get the variables GITHOST_PASS_ENV
   names; JobReq `shadowed` → a log line each; the runner image runs trust-intercept.sh first. Runner lib tests 28/0.
   (Don't run `cargo fmt` on crates/runner: the crate isn't rustfmt-formatted, and it rewrites every file.)
-- **Engine half:** waits for jobs-apart to have main merged in (it needs agent-keys.ts and JobDomain together).
-  agent-keys.ts gets a caller that's an agent or a job, and JobDomain the wiring above.
+- **Engine half:** built on jobs-apart (c5efee64e has main's agent-keys.ts), githost `proposal/keys-door/3` @ 525093277
+  with the runner half, in review with rev-authority. agent-keys.ts takes a caller that's an agent or a job, and
+  KeyDoor's props say which. JobDomain reads `keys` only from repo's start body. A job's use is `{job: <jobId>, uses}`
+  on the anonymous `job-key` claim (keys-store's JobUseBody, /10 @ c72e33a28, which rev-authority passed). Tests:
+  agent-keys 17, the suites around it 58/0, check:workers 35/0, runner lib 28/0. The branch still has the interim name
+  list: rebasing onto main once jobs-apart lands brings `refusedName` (688c31213).
+- **Then:** plat-actors wires the pump (startJob beside secretsFor, endJob where the job's token dies) once /10 and
+  jobs-apart are on main.
 - **Not covered:** jobs that run in their own Docker containers (`container:`, service containers) don't get the trust
   variables or the certificate.
 
