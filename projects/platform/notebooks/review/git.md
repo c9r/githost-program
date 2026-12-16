@@ -15,6 +15,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   (`ExportOps.migrate`: drop before when a migration is pending, migrate, drop after if outdated);
   its test reproduces the wedge without the pre-drop. Passes; `initContext` runs before any write
   on every path, once a wake.
+- **plat-d1 export-hold (57da0e113): passes.** A snapshot is held 30 minutes past its last read
+  (manifest, page or keys; objects read the manifest first), and expire re-queues at a later hold.
+  To check: whether reclaim's grace before deleting unpinned packs outlasts one long object download.
 - **plat-git cover-follow, the wire half (postFetch's wait branch, `coverFollowed`): passes, one
   question** (2026-12-16 23:15). The stream line comes first, so progress is band 2 inside the
   section; the pack line precedes the bytes; any follow error, `ownPrefix`'s included, reaches git
