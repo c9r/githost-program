@@ -394,7 +394,7 @@ each place that adds queued work, what happens if it piles up? **This is from re
 everything behind it until its backoff ends. An alarm has 12 subrequests in a Repo and each type declares a cost, so a
 costly type runs one to an alarm, even when it has nothing to do.
 
-### Bad answers, to fix
+### Bad answers (fixed on githost main at bcfc7cf12, with `QueueSql.ensure`)
 
 | Place | What piles up | Answer it should have |
 |---|---|---|
@@ -416,6 +416,18 @@ Every message in a Repo is background, so nothing a person waits for goes ahead 
 **The risk in raising them:** a foreground message that fails holds all background work through its backoff, and steady
 foreground work could starve repacking. Both want a look before the numbers change.
 
+**Looked at again, 2026-12-15 (from reading; not built or measured).** Raising the types above is enough, with no new
+mechanism, because the claim takes the lowest priority first:
+- A background message that's held doesn't stop a foreground one. A foreground one that's held stops everything for about a
+  minute at most (6 attempts), which any held message does today.
+- Starving upkeep looks unlikely. Most of these types have one message waiting for each pull, branch or destination, so
+  the rate of pushes bounds them. `forks/copy-refs` pages itself and ends. Check this with a test that keeps pushing.
+- Raise `merge/base` with `merge/compute`, or the computes wait behind upkeep to be asked for. Raise each type's own
+  successor too (paging, backoff), or its second step drops to the back.
+- Leave background: `pushhooks/*` (a hook's reaction), `webhooks/fanout`, `overlap/fold`, every `packs/*` and sweep.
+- `watches/done` and `watches/ring` wake an agent that's asleep, so somebody waits on them too. They weren't in the list above.
+- Not checked: whether a raised type relies on a background one having run before it.
+
 In a Tenant, `views/deliver` is background too, and in auth `session/line`, `session/listed` and `tree/step` (a revoke).
 
 ### Good answers, to keep
@@ -434,3 +446,52 @@ In a Tenant, `views/deliver` is background too, and in auth `session/line`, `ses
   upload finished. A push leaves one for the length of its window.
 
 Not read closely: `protection/changed` (one chain for each rule edit), `search` and `commits` retries, and the old gateway.
+
+## How big one repository's database gets (plat-mainfix, 2026-12-15)
+
+Cloudflare holds an object's SQLite to 10 GB. This is what each write adds, measured with `tools/repo-size.ts`: the whole
+system with the real engine and runner, on a GitHub machine, bytes counted by SQLite's dbstat with each table's indexes.
+
+| Write | Bytes used | Largest parts |
+|---|---|---|
+| A push of one commit (200, githost's own history) | 2,056 | commit_index 434, ci_dispatches 305, repo_events 250, ref_log 198, commit_pushes 177 |
+| A comment of 800 characters (200) | 1,287 | issue_comments 873, repo_events 414 |
+| A push that runs CI: 3 jobs of 5 or 6 steps, 10 warnings (40) | 10,374 | repo_events 3,087, ci_checks 2,886, ci_annotations 1,279, actor_queue 524 |
+
+**At our pace** (4,239 ref updates and 11,561 messages in a day, from the program's log), if it all went to one
+repository:
+
+| What a day holds | Before | Years to 10 GB | With the limits below | Years to 10 GB |
+|---|---|---|---|---|
+| Pushes | 8.7 MB | 3.4 | 7.7 MB | 3.8 |
+| Pushes, and every message a comment | 23.6 MB | 1.2 | 17.7 MB | 1.6 |
+| Every push a CI run | 44.0 MB | 0.7 | 25.5 MB | 1.1 |
+| Every push a CI run, and every message a comment | 58.9 MB | 0.5 | 35.6 MB | 0.7 |
+
+The last row is the worst case, not today: the pushes are over two repositories, and messages aren't comments. The rows
+with limits are a little pessimistic, since some of what's left (queued messages, pack garbage) goes by itself. Not
+measured: pull requests and reviews, our program repository's own files in `record_*`, and CI with more jobs than three.
+
+**The limits (proposal/plat-mainfix/54-2):** events 30 days, because a webhook delivery can be sent again from them that
+long; annotations as long as the log, which the API docs already promised. Site administrators are notified at each 2 GB.
+
+**What's left, largest first:** `ci_checks`, nearly 1 KB a job, kept forever by the docs' promise. Moving a job's steps and
+output to R2 after 90 days is the next saving, and the old system's docs described it. Then `pack_jobs` (315 bytes for each
+CI push), `ci_dispatches` (305) and `ci_registrations` (151), which are bookkeeping no page shows and could go once done.
+Rows of expired artifacts and evicted caches are small and weren't measured.
+
+## What reads a repository's event log (plat-mainfix, 2026-12-15)
+
+Asked by lead and platform-lead before anything trims `repo_events`. From reading the code:
+- Read by: webhook fan-out and redelivery (deliveries last 30 days); the repository object's `GET /events`, which nothing in
+  api, mcp or web was found to call; **exports, which carry the whole log**; a restore, which needs the newest number.
+- Not read by: the `log` tool (git history), Activity and `/api/events` (the owner's feed, 90 days), who moved a branch
+  (`ref_log`), issue timelines (`issue_events`), replication and CI dispatch (they act as the event is written).
+- **Only there:** who changed a protection rule, a webhook, a label or the repository's settings. Protection keeps the last
+  `updated_by` only. The events don't say what a rule or a webhook was changed to.
+
+So trimming waits (platform-lead), and the owner is at ease with the size. `proposal/plat-mainfix/55` has a version, untested,
+that deletes only the kinds recorded in other tables and reads past the rest once.
+
+**Nothing records who gave or removed access.** `members`, `access` and `team_grants` hold how things are now. Found by
+answering product-head's question, and now the first piece of the audit log.

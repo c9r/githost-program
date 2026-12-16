@@ -499,7 +499,7 @@ The parity record goes when apps/gateway does (plat-d1), so each needs an answer
 |---|---|---|---|---|
 | A-218 | An organization's owner outside an agent's chain can't fund it | Change | plat-retire | To be changed: the organization pays for its agents (platform-lead). plat-retire has it, after the stop work |
 | A-75 | An agent can't manage the tokens of agents it made | Keep | plat-retire | Kept (platform-lead): the agent's person, the organization's owners and administrators can |
-| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | Built: proposal/plat-record/auto-merge-push-1. Reviewed; path limits need a fix first (below) |
+| A-493 | Any push by someone other than the enabler turns auto-merge off, teammates who can merge included | Change, to GitHub's rule | plat-record | Built: proposal/plat-record/auto-merge-push-1. Reviewed; path limits fixed on the branch (below) |
 | A-469 | A merge into a base with no branch yet is refused | Keep | platform-lead | Declined: kept as it is (platform-lead) |
 | A-527, A-572 | Issue files are written and closed only on the default branch | Keep | platform-lead | Not yet: projects-ux's branches for issue files are moving toward it (platform-lead) |
 | A-392 | Issue-file comments had no REST comment id | | | Done: they can be edited and deleted by it (record-numbers.ts) |
@@ -667,5 +667,23 @@ Read only; nothing run. **walk-caps-1** @ 849f02304 passes: the cap in that test
 Read at 0fa4ecf7c; one case run. A push keeps auto-merge when its pusher may write and their branch limits reach the
 base. **Path limits are missed:** a push to `refs/for/<branch>` may hold anything, so a writer held to `docs/**` could
 have a change elsewhere merged as the enabler. Shown with the branch's own git-receive test and a path limit: it stayed
-on. Sent to rev-git. Outcome: waiting.
+on. Sent to rev-git. Outcome: fixed so on
+the branch, with tests inside, outside and with unread paths; I read the fix and it's right. Landing when its suite is green.
 Kept as built: unknown limits and forks turn it off, and so does a base changed by anyone but the enabler.
+
+## plat-mainfix/54-2: the daily retention step (rev-engine, 2026-12-15)
+
+Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Not passed yet: 1 and 2 come back,
+since they change the schema. Sent to plat-mainfix; outcome: waiting.
+
+1. **Annotations go early.** A check still running is counted from its last update, so with a day's retention one quiet
+   for two days lost its annotations, and those it added afterward can't be read (`annotations_gone_at` is never
+   cleared). And `completed_at` is the caller's: a check run posted today as completed 100 days ago has expired already.
+2. **A completed_at far in the future stops the pruning.** The page is the oldest 1,000 annotations, due or not, and one
+   check can hold 1,000. Suggested for both: count from a time of our own, set when annotations are appended.
+3. **Steps pile up.** The step run twice queues two, and they never merge. Suggested: `QueueSql.ensure`.
+4. **It can stop** (from reading): dropped after six throws in its first transaction, its mark stays set and nothing arms
+   it again. Suggested: a due time more than a day past counts as unset.
+
+Restore is right: the export takes both tables at one moment and carries columns by name. Its ci migration 0022 has the
+same number as one in platform-lead's batch.
