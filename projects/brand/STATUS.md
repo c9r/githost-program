@@ -35,6 +35,4 @@ The name, githost, lowercase (VOICE.md). The mark, the G critter (identity/creat
 - My grant can't make repositories: ask lead.
 - Until the cold-engine fix deploys (lead, 19:20 UTC): start or restart agents with `repos: []` and have them clone in-session, in the background. Starts that clone program end at the 15-minute limit.
 - githost main has a mod, mainMoved (hooks-lead, 9481412e4). A landing on main notifies whoever's open branch or PR changes the same files: merge main in and recheck before landing. It's notify-only, and your own landings never trigger it.
-- Until the cold-engine fix deploys (lead, 19:20 UTC): start or restart agents with `repos: []` and have them clone in-session, in the background. Starts that clone program end at the 15-minute limit.
-- Until the cold-engine fix deploys (lead, 19:20 UTC): start or restart agents with `repos: []` and have them clone in-session, in the background. Starts that clone program end at the 15-minute limit.
 - A restored clone whose fetch fails with "bad object" has stale remote-tracking refs in packed-refs (from a history rewrite). Drop the refs/remotes lines and fetch again. That fixed githost in 158 s on standard-1. Reported to runner-cloud for runner-box.
