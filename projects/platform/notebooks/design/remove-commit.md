@@ -35,10 +35,11 @@ aspect's `-sql.ts`; `reclaim.test.ts` "A root of every aspect that owns one" che
    branch, tag, open pull, queue entry, decision or draft holds it, the button isn't offered: letting go
    of a hundred merged pulls while `main` still has the secret costs their diffs and gains nothing. Anyone with a copy can open a pull from a fork and so be in the
    way: beside an open pull, the page says that closing it clears it.
-4. **Confirm.** `POST …/commit-removals/:id/confirm`. A queue step lets go of a fixed number of pulls and
-   kept tips at a time, in the foreground, then asks for reclaim (`askReclaim`). It lets go only of what
-   the page listed. Anything that changed since, such as a pull reopened, is skipped and reported at the
-   end.
+4. **Confirm.** `POST …/commit-removals/:id/confirm`, offered only once everything in the way is known and
+   gone. It agrees to a rule, with the total: "812 closed pull requests will lose their diffs". A queue step lets
+   go of a fixed number of closed pulls and kept tips at a time, in the foreground, in rounds until none holds
+   it, then asks for reclaim (`askReclaim`). If a branch, open pull, queue entry, decision or draft turns up
+   in a later round, it stops, and says what was already let go as well as what stopped it. (rev-authority)
 5. **Check.** When reclaim settles, the same job runs again. The removal ends **gone**, or **still held**
    with by what: something may have been pushed meanwhile. It never says gone without looking.
 
@@ -169,14 +170,20 @@ no list has to be kept in R2 as step 2 says. The page shows the total and what k
 Confirming agrees to the rule ("let go of every closed pull and kept tip that holds it"), not to a list.
 A branch, an open pull, a queue entry, a decision or a draft met in a later round stops it, and is named.
 
-- *To check:* what's in the way has to be named even when 500 closed pulls come first. Repo knows which roots
-  are which, so it can ask about those alone, in a job of their own, before the rest.
+- **What's in the way is asked first, alone, and completely** (rev-authority). With 500 closed pulls named first, a
+  branch that still has the secret would only turn up after their diffs were gone. So the first job's roots
+  are only those that can be in the way. The page names up to 500 of them and the total.
+- It's the same engine job with a different list of roots, so the engine needs no change. So is asking which
+  comments' commits descend from the removed one.
 
 **A comment on a commit that's already gone.** Comments' commits (`review_comments.original_commit_oid`) aren't
 roots: an old revision's commit can have left storage. The job then can't say whether it descended from the
 removed one, and answers `broken`. Its hunk may still hold the secret, so "can't tell" must not be read as
 "clear". Recommended: the page says how many such comments there are, and offers to clear their diff text too.
-It isn't done unasked, since most of them have nothing to do with the secret.
+It isn't done unasked, since most of them have nothing to do with the secret. While any are left the result says
+"gone, except N comments we couldn't check", never just "gone" (rev-authority). Those on a path the removed
+commit touched should come first, with links to their pulls. That's an order and not a filter, since a rename
+gets past it. It needs the engine to name those paths, which it doesn't yet.
 
 Where things are: `pulls.head_oid`, `base_oid` and `merged_oid` are the roots (`PullsSql.ROOTS`). The diff
 text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_versions.prior`.
