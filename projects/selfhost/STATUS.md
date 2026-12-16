@@ -11,8 +11,12 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   the backup Container image added; D1 migrations first; secrets kept). For ~5 min after, MCP `whoami` and `status`
   500'd for every agent (`status` wrote, then failed) while old Durable Objects answered beside new code; it cleared by
   20:36 without a rollback. Asked: the end check waits for MCP `whoami` and a write to succeed (sh-cfdeploy); reads
-  that meet an older shape degrade rather than 500 (product). Next: the engine-image deploy from e69f1077e or later
-  (stored-fill, /26's mirror key).
+  that meet an older shape degrade rather than 500 (product).
+- **Engine-image deploy live ~20:47 UTC** (version d3f09e6a3126: 24254482f's Workers plus new images): engine
+  src-86cbf108 (stored-fill), runner src-84a77be0, agent src-6b0b53f9 (start-behind). Fetches in flight were cut at the
+  swap (~20:45); a fresh depth-1 clone of githost/githost on the cold new engine took 83 s at 20:49. Next: Workers and
+  engine from main ≥ 9685d0823 (keys /26 and /27, for the GitHub mirror), then try from design/words-5 and plat-d1's
+  egress probe.
 - **Deploys run from a githost.ai container** (sh-cfdeploy, 2026-12-16 evening): run.githost.ai deployed with no laptop
   by `pnpm selfhost --keep-live --keep-images --account <id> --zone-id <id>` (proposal/sh-cfdeploy/keep-live): vars and
   public halves from the live versions, secrets declared by name only, the saved deploy key. Next: the VerifyLimiter
