@@ -115,5 +115,8 @@ It writes one JSON line per repository to stdout, and a summary to stderr. What 
 | `missing` | `missing_total` objects reached and stored in no listed pack. Up to 250 are listed with the root they hang from (`is_root`: the root itself is gone) | lost from storage: send the list to plat-pack (the take-back path) |
 | `error` | not checked: why is in `error` | run again with `--only` for that repository. A 409 is retried for 10 minutes, and a settle wait gives up after 30 |
 
+Only `missing` means objects are lost. `apart` means they're stored and a rescan puts them back, whatever order the
+rescan and the check ran in.
+
 The check reads exactly the packs repo lists, never what else an engine has cached. So a warm engine and a cold one
 answer the same, and an object that only an unlisted pack from before a rewrite holds counts as missing.

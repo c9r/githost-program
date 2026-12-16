@@ -29,7 +29,7 @@ if (token === undefined || token === "") {
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
-async function call(method: string, path: string): Promise<{ status: number; body: unknown; link: string | null }> {
+async function call(method: string, path: string): Promise<{ status: number; body: unknown; link: string | null; date: string | null }> {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(base + path, { method, headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
     const text = await res.text();
@@ -44,7 +44,7 @@ async function call(method: string, path: string): Promise<{ status: number; bod
     } catch {
       // Not JSON: kept as text, for the report.
     }
-    return { status: res.status, body, link: res.headers.get("link") };
+    return { status: res.status, body, link: res.headers.get("link"), date: res.headers.get("date") };
   }
 }
 
@@ -88,7 +88,10 @@ async function settled(repo: string, since: number): Promise<string | null> {
     const due = b.due_at === null ? Infinity : Date.parse(b.due_at);
     // Nothing stored has nothing to scan; a step refused (too many roots, say) won't scan again by
     // itself. Either way the check goes ahead, and says what it finds.
-    if (b.packs_total === 0 || (b.error !== null && b.job === null)) return null;
+    // A refused step's error may be one left from before pass 1: taken as settled only once a few
+    // minutes have passed with no job running.
+    if (b.packs_total === 0) return null;
+    if (b.error !== null && b.job === null && Date.now() - since > 180_000) return null;
     if (scanned >= since && b.job === null && due > Date.now() + 60_000) return null;
     await sleep(5_000);
   }
@@ -136,11 +139,13 @@ async function checkOne(repo: string, since: number | null): Promise<Outcome> {
 const names = await repositories();
 console.error(`check-all: ${names.length} repositories on ${base}${rescan ? ", each scan made due first" : ""}`);
 // Pass 1: every scan due at once, so they run side by side, each on its own repository's engine.
-const since = rescan ? Date.now() : null;
+// The server's clock, a minute early: a scan that ended just before pass 1 isn't taken for its rescan.
+let since: number | null = null;
 const refused = new Map<string, string>();
 if (rescan)
   for (const repo of names) {
     const due = await call("POST", `/api/admin/repos/${encodeURIComponent(repo)}/reclaim`);
+    if (since === null) since = (Date.parse(due.date ?? "") || Date.now()) - 60_000;
     if (due.status !== 202) refused.set(repo, `reclaim due: ${due.status} ${JSON.stringify(due.body)}`);
   }
 const outcomes: Outcome[] = [];
@@ -161,7 +166,7 @@ await Promise.all(
 );
 const count = (s: Outcome["state"]): number => outcomes.filter((o) => o.state === s).length;
 console.error(
-  `check-all: ${count("ok")} whole, ${count("missing")} missing objects, ${count("apart")} with objects set apart, ${count("empty")} empty, ${count("error")} not checked`,
+  `check-all: ${count("ok")} whole, ${count("missing")} that lost objects (only these), ${count("apart")} with objects stored but set apart, ${count("empty")} empty, ${count("error")} not checked`,
 );
 for (const o of outcomes.filter((o) => o.state === "missing")) console.error(`  ${o.repo}: ${o.missing_total} missing`);
 for (const o of outcomes.filter((o) => o.state === "apart")) console.error(`  ${o.repo}: ${o.set_apart_total} set apart`);
