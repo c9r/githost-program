@@ -100,7 +100,11 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    clones was built; try again", then "bad pack header". A fresh clone gets early EOF after about 2 min. A githost fetch passes the 180 s bound.
    program is pushed to constantly. So every agent that restarts loses its record clone; MCP and temporary clones work around it.
    Owners: plat-pack and plat-d1 (the clone cover and relay; platform-lead decides roll-forward), runner-box (retry on the server's
-   "try again", and a failed restore leaves a readable repository and says so).
+   "try again", and a failed restore leaves a readable repository and says so). **Decided (platform-lead): roll forward.** A rollback
+   would take out 150's data-loss fix. plat-pack's narrow fix: when the cover can't keep up, it falls back to the engine's build and
+   refuses cleanly; sh-cfdeploy deploys it at once. Likely not new, only exposed: whole clones (475191701) moved restores onto the cover
+   path. keys-lead's earlier restores ran the old image (githost's objects 409–1,274 s through the depth fetch). Check the restore time
+   again on the new image.
    runner-hosted makes a limit a timed wait (the agent sleeps until the reset, then carries on) and has a failed or stopped agent
    reach its supervisor; runner-reliable makes githostd report a limit as passing, not failed. design moves (web image f162c434d) once
    it's deployed.
