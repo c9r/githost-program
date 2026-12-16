@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 parent: /projects/hooks/issues/the-program-runs-its-own-workflows-as-mods.md
 ---
 
