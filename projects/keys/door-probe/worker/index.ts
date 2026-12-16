@@ -302,15 +302,19 @@ async function encProbe(): Promise<Response> {
         const r = await fetch("https://httpbin.org/" + how, init as RequestInit);
         const buf = new Uint8Array(await r.arrayBuffer());
         const head = [...buf.subarray(0, 4)];
+        const cl = r.headers.get("content-length");
         rows.push({
           how,
           accept,
           manual,
           ce: r.headers.get("content-encoding"),
-          status: r.status,
+          cl,
           bytes: buf.length,
+          // The danger keys-lead named: a content-length left from the compressed body while the body we
+          // get is the longer decoded one. clMatchesBody false with a cl set would be the trap.
+          clMatchesBody: cl === null ? "no-cl" : Number(cl) === buf.length,
+          status: r.status,
           head,
-          gzipMagic: head[0] === 0x1f && head[1] === 0x8b,
           startsText: head[0] === 0x7b,
         });
       } catch (e) {
