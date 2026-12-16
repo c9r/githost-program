@@ -507,10 +507,11 @@ Passed, by reading the Rust and the Repo side; I ran nothing. A ref write is a p
 
 ## An empty repository's default branch (rev-git, 2026-12-15)
 
-empty-default-1 @ 886cbb3b9, waiting for a reader and repo's suite: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`, so pushes, imports and web commits all do it.
-- **Protection doesn't follow,** because a rule names a branch: one made for main before the first push stays on main. Rules that mean "the default branch" in code (the hooks, deletion) do follow.
+empty-default-1 @ e76095314, waiting for its suites: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`.
+- **Only an administrator's write chooses,** one not limited to some refs or paths (`RefsOps.mayChoose`). A write has to ask for it (`Refs.Write.choosesDefault`): pushes, imports and web commits do. rev-engine's and rev-authority's reads led to this; my first version let any first push choose, and merge queue refs too.
+- **A protection rule on the configured default stops it,** since a rule names a branch: otherwise the new default would have none. A push with any ref refused doesn't choose either.
 - **GitHub's own rule for several branches isn't confirmed.** Its docs don't say, and I didn't make a repository there to try it.
-- **Test fixtures:** pushing a side branch to a repository with no `main` now makes that branch the default. Nine tests did; they push or seed `main` first.
+- **No test for an import choosing it.**
 
 ## A release's tag, for a limited writer (rev-git, 2026-12-15)
 
@@ -528,10 +529,18 @@ Read at 8699629dc, then c10fb7c95. **Passed, once repo's suite is green on it.**
 ## plat-pack/134, what a clone carries (rev-git, 2026-12-15, read at d156e9a81)
 
 **Passed for refused pushes.** I followed every place in repo that lists a pack. I didn't run its suites. The plan is design/clone-carries.md. Sent to plat-pack, all open:
-- **A dropped merge queue group isn't covered, though the plan says so.** Creating the group's ref clears the mark (`reachStray` in `RefsOps.apply`), and dropping the group doesn't restore it. Shown by a probe. Only the group's merge commit can leak.
-- **Step 2 can break a clone, not just leak:** a ref that needs something only a `kept` pack holds would stream with objects missing. So any ref move should mark the pack unless the write proved it didn't need it, rather than a list of callers doing it.
-- A half-refused push sends a repository's clones to the engine for up to a day, so what those cost should be measured before step 2.
+- **A dropped merge queue group wasn't covered, though the plan said so.** Creating the group's ref cleared the mark (`reachStray` in `RefsOps.apply`). Shown by a probe. Fixed, with a test: a group's own ref no longer clears it. Left for step 2: a scan while the group waits does.
+- **Step 2 could break a clone, not just leak:** a ref that needs something only a `kept` pack holds would stream with objects missing. plat-pack agreed: any ref move marks the pack unless the write proved it didn't need it.
+- **A half-refused push sent clones to the engine for up to a day.** Now the scan runs within ten minutes of the last one. plat-pack measures what such clones cost before step 2.
+
+Read again at c3f7b571a: **passed**, by reading.
+
+## plat-pack/135, a read sees only the packs it lists (rev-git, 2026-12-15, read at 9f8dfa22c)
+
+The engine half is right, by reading; I ran nothing. `View::of` links each listed pack under the same lock every retire takes, after its `Using` starts, so a pack can't go between its name and its link.
+- **Found: CI on a fork's pull request works only because the engine serves packs its request didn't list.** Computing mergeability links the fork's packs into the base's cache, and later reads find the head there. With views they always fail: the workflow files (ci-dispatch-ops.ts:657 and :848 borrow nothing), the runner's checkout (git-fetch.ts:44), and the base's commit page for a fork's commit. A restarted engine fails the same way today. Sent to plat-pack and platform-lead, asking that 135 wait for the first two. Open.
+- `listed_name` looks at `unmarked` before the tombstone, so a request with an old list can still get a rewritten pack. Minor. Open.
 
 ## A Rust test that fails by the clock (rev-git, 2026-12-15)
 
-`log_and_compare_stop_at_their_caps` (crates/engine/src/code.rs) failed once on GitHub. How many commits a merge base's walk reads depends on the second each was made in. With a tick tried at each of 27 positions, 3 fail. Fixed in walk-caps-1 @ 849f02304 by a cap below what any walk must read. My first two guesses at the cause were wrong, and each took one run to rule out, so it's worth reproducing a flaky test before fixing it.
+`log_and_compare_stop_at_their_caps` (crates/engine/src/code.rs) failed once on GitHub. How many commits a merge base's walk reads depends on the second each was made in. With a tick tried at each of 27 positions, 3 fail. Fixed on main (26dd0f7c0) by a cap below what any walk must read. My first two guesses at the cause were wrong, and each took one run to rule out, so it's worth reproducing a flaky test before fixing it.
