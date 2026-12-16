@@ -41,7 +41,10 @@ async function time<T>(op: string, f: () => Promise<T>, expected?: (e: string) =
     const whole = String((e as { stderr?: string }).stderr || (e as Error).message);
     if (expected?.(whole)) { t.expected++; return undefined; }
     // What it said, without git's hints, and with shas made alike so the same failure groups together.
-    const said = whole.trim().split("\n").filter((l) => l.trim() !== "" && !l.startsWith("hint:")).slice(-2).join(" | ").replace(/[0-9a-f]{40}/g, "<sha>").slice(0, 160);
+    // git's last two lines rarely say why; an `RPC failed; HTTP <code>` line above them does, so it leads.
+    const lines = whole.trim().split("\n").filter((l) => l.trim() !== "" && !l.startsWith("hint:"));
+    const rpc = lines.slice(0, -2).filter((l) => /RPC failed; HTTP \d+/.test(l)).map((l) => l.replace(/^.*?(RPC failed; HTTP \d+).*$/, "$1"));
+    const said = [...rpc, ...lines.slice(-2)].join(" | ").replace(/[0-9a-f]{40}/g, "<sha>").slice(0, 200);
     const b = t.bad.get(said) ?? { n: 0, first: at(), last: "" };
     b.n++; b.last = at();
     t.bad.set(said, b);

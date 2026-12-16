@@ -64,6 +64,11 @@ d30c0bc83 and then main. Faults injected from outside while it ran:
    would confirm it. → plat-pack.
 5. **Pushes cut off mid-pack:** 7 times `send-pack: unexpected disconnect while reading sideband
    packet`, between 09:41:21 and 09:48:43, around the big push and the deploy. → plat-git.
+   **Cause (plat-git):** they weren't cut off. Their POST got an HTTP error status, and git then
+   prints `error: RPC failed; HTTP <code>` above exactly these two lines. load.ts kept only the last
+   two, so the status was lost (it now keeps that line). Most likely they were 429s from 1 and 3. git
+   never reads a POST's error body, so plat-git is making a push's refusal or failure answer 200 with
+   report-status (`unpack`/`ng` and band 3), so git prints the reason.
 6. **Latency under 40 agents:** fetch p95 27 s, max 76 s; a raced push's max was 68 s. Pushes were
    about 2.5 s at p50 throughout. The worst stretch was during the deploy and around 09:49.
 7. **Deleting 4,000 refs took 101 s**, against 43 s to make them. It ran during the deploy, so
