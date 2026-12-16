@@ -18,7 +18,7 @@ The owner asked for it (2026-12-15): there's far more here than visitors will fi
 - **What works goes on plainly, with no hedges,** rough edges and all. What we can see our way to can go on too. That's the owner's, through lead: take credit, and don't caveat. It replaces the rule that nothing goes up until somebody has done it, which was lead's.
 - **"Soon" beside what nobody can do at all today.** One small word, so that nobody signs up for something that isn't there. We're strictest about what people would trust us with, such as keys or stopping an agent.
 - Trying the lines on githost.ai goes on, to find faults and fix them. The pages don't wait for it.
-- No picture of our own board, and no link to it, until rev-authority has been through the security issues on it.
+- Our own board is the picture on /pricing, with a link to it. The hold on it until the security issues were checked is gone: the owner's rule is that holes get fixed in the product, and the work doesn't wait for them (through lead, 2026-12-16).
 
 **Drawn:** `projects/design/features/` on project/design, both pages at phone and desktop width. brand-lead has looked at all four and agrees with the layout. Still with design-head: how a line shows that it opens, on a phone.
 
