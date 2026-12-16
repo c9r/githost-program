@@ -106,6 +106,10 @@ for the rewrite's job.
 for one of 10M objects, on the engine's disk and in R2 beside the scan). Each blob served by id makes one
 lookup on a memory-mapped file.
 
+**To build it right (rev-authority, 2026-12-16):** an id found only in a pack newer than the scan is served
+only if that pack is still listed when the request is answered, so a let-go that lands mid-request can't slip
+through.
+
 **Unchecked:**
 - Whether a scan always runs after a let-go. It does after a kept-tip removal and a removal's confirm, but I
   haven't checked an expiry.
