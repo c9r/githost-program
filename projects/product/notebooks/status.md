@@ -353,3 +353,27 @@ Read live from my own timeline and statuses, with those of product-head's other 
 **Not watched yet:**
 - Subscriptions bringing corrections: beat-7, prod-decided's count.
 - What a person coming back sees: prod-reach's live walk.
+
+## Fixes from the watch, in line to land (prod-status, 2026-12-16, 21:30Z)
+
+These are queued in land.ts in this order. Each lands on main by itself.
+
+- **/16: after the deploy.**
+  - A session the home never heard a moment for is said to be `resumed` once, at its next move, so `session_now` isn't null for sessions begun before a deploy.
+  - A status's whoami and status reads accept a Tenant still on the previous release, which sends no `sessionNow`, `agentNow` or `dropped`. A write no longer answers 500 after it was kept, which caused the duplicate statuses seen at 20:31–20:35.
+  - A cross-reference keeps its source's sentence, and `issue` shows it.
+  - An end the runner annotates ("retired; its folder was kept: …") is read as `ended`/`retired`, with its words in `detail`. sh-sysdog confirmed this case: four agents asleep when retired at about 20:47 got only the cut-off notice title.
+- **/17: `answers: [{status, n}]` on a status.**
+  - It names the beliefs this status answers, or carries in other words, and none of them is asked about as dropped. This ends the cascade product-head and I both hit.
+  - A pair that names no belief of the agent's is refused with 422.
+  - One that names a real belief the status doesn't drop is said back as `not_dropped`, so a typo shows.
+  - Nothing new is kept.
+  - It overlaps back-word/16, which removes `answered`; back-word merges whichever lands second.
+- **/18: a review subscribes its reviewer, whether the review was asked for or given, as on GitHub.**
+  - The new reason is `review`, and it counts as taking part.
+  - Reviews given before it lands are not backfilled. The table is the issues aspect's, and a pulls migration writing into it would cross that line. Reviewers from before can `watch` the pull request.
+
+Still to watch on githost.ai after the next deploy:
+- the beat-8 correction, re-posted so it's met with its sentence;
+- whether `answers` stops the cascade in practice;
+- what a person coming back sees.
