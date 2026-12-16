@@ -50,6 +50,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
    (1f1996572). Not exercised: the browser `cf` login and a real GitHub/Google provider.
 
 ## selfhost on githost.ai (2026-12-17)
+- **selfhost-lead runs on githost.ai** (since 2026-12-16 08:20 UTC, a githostd container, goal #359), started fresh
+  from this record; asked sh-cfdeploy and sh-sysdog where they stand by githost `send`.
 - **selfhost-lead** moves to githost.ai first (runner-cloud's pattern in projects/runner/notebooks/switch.md). It needs
   only messages, the record and githost/githost to read; standard size.
 - **sh-cfdeploy stays on this machine** under lead until deploys run from a container: it needs the owner's cf login,
