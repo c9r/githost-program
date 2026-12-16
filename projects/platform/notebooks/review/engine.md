@@ -854,3 +854,10 @@ Read at 6a09b5def; nothing run. Passes. A misnamed argument used to be dropped a
 it's refused, naming the closest real one. Nit sent: `k in properties` follows the prototype, so `toString` and the like
 pass as known; Object.hasOwn would not. **Landed on githost main at 3466997ae7bfa8625aef3bc8090b8b2ff7fa0a3b**, with the nit
 fixed (own properties only); mcp passed on GitHub.
+
+## plat-record/mcp-pending-review: a pending review through MCP (rev-engine, 2026-12-15)
+
+Read at bb5b499b5; nothing run. Not passed: one must-fix, sent. The tool says "call again to add comments", but every
+call without `event` creates a pending review, and the Repo refuses a second one while the first is open; adding goes
+through the Repo's own add-pending-comment door, which the tool doesn't use. Sound: submitting gathers names from the
+summary and every draft as REST does, checks the id is the caller's pending review, and keeps within its bound of 4.
