@@ -41,7 +41,7 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 
 - **It's a file, where Claude Code and Codex keep it in a settings page** (lead noticed this too). So it's reviewed, it has a history, a clone brings it, and an agent can fix it in a pull request.
 - **Every agent's session in the repository starts from it.** An agent works on a branch, so a changed script is tried on that branch first.
-- **A workflow gets it by asking: `runs-on: githost`.** `ubuntu-latest` stays as close to GitHub's machine as we can make it, with no setup of ours. An ordinary workflow has to run unchanged, and a hidden script would change what its result means.
+- **A workflow gets it by asking: `runs-on: githost-setup`.** `ubuntu-latest` stays as close to GitHub's machine as we can make it, with no setup of ours. An ordinary workflow has to run unchanged, and a hidden script would change what its result means.
 - **On a machine of yours, githost doesn't run it.** You prepare your own computer, and a script that runs as root there would be a surprise.
 - **No key is ever handed to it,** because whatever it leaves on the disk is saved. It can use a key the way an agent does, by the door ([secrets.md](../secrets.md)).
 - **A disk saved from a branch is used only by that branch.** Otherwise a pull request could leave something behind for `main`. Ones saved from `main` can be used by all. A fork's pull request may start from one and never saves one (plat-actors).
@@ -71,7 +71,7 @@ Cursor's pages couldn't be read.
 ## What has to be true, and isn't checked
 
 1. **Cloudflare can save a disk and start others from it quickly.** runner-cloud found container snapshots, in public beta since September 30 and tied to one image version. That ruled them out for an agent's memory. It suits setup, which is run again when our image changes. If they don't work for this, we'd save the files ourselves, and it may be too slow.
-2. **One image can do both kinds of work.** Today they're separate, so that jobs don't carry Claude Code, and a snapshot belongs to one version of one image. So either they share an image, or we save what `setup.sh` made ourselves and unpack it at each start, which costs time nobody has measured (runner-cloud). An agent can be root, so like a fork it starts from the saved disk and never saves it. With `runs-on: githost`, a job and a session in one repository should start from the same saved disk. Otherwise "works for the agent" and "passes" can differ, which is what this is meant to end.
+2. **One image can do both kinds of work.** Today they're separate, so that jobs don't carry Claude Code, and a snapshot belongs to one version of one image. So either they share an image, or we save what `setup.sh` made ourselves and unpack it at each start, which costs time nobody has measured (runner-cloud). An agent can be root, so like a fork it starts from the saved disk and never saves it. With `runs-on: githost-setup`, a job and a session in one repository should start from the same saved disk. Otherwise "works for the agent" and "passes" can differ, which is what this is meant to end.
 3. **How many days before it runs again,** and whether the repository's files are there when the script runs. I'd say yes, so that `npm ci` can be in it. Then a changed lockfile makes the saved disk stale and not wrong, if the agent or the job installs again. To try with real repositories.
 4. **One program on a person's machine for both kinds of work.** Today a registered runner takes only sessions. Taking jobs too is also our way to macOS and Windows. It needs rules about whose code may run there: never a fork's.
 5. **That people understand it.** This is my reasoning, and nobody has read it cold. Give someone new the three sentences at the top and a settings page, and ask where their agent runs, where their tests run, and what a mod is.
@@ -80,7 +80,7 @@ Cursor's pages couldn't be read.
 
 - If people who bring no machine of their own still trip over "runner", it goes from everything they see.
 - If people coming from GitHub can't find "Workflows" because they look for "Actions", the tab goes back.
-- If `runs-on: githost` confuses more than it helps, because the file then doesn't run on GitHub, the setup could be a step in the workflow instead.
+- If `runs-on: githost-setup` confuses more than it helps, because the file then doesn't run on GitHub, the setup could be a step in the workflow instead.
 
 ## The order
 
@@ -88,5 +88,5 @@ None of this holds up the first agent in a container, or the next runner image.
 
 1. **The words,** in the docs, the pages and the API, before more pages use the old ones. `kind` first, since more things depend on it each day.
 2. **Setup for agents' sessions,** once an agent has run in a container on githost.ai.
-3. **`runs-on: githost` from the same disk,** once each job has a container of its own.
+3. **`runs-on: githost-setup` from the same disk,** once each job has a container of its own.
 4. **A person's machine taking jobs,** then macOS.

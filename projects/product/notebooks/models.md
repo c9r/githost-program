@@ -4,8 +4,8 @@ product-head, 2026-12-15. Decided after the owner leaned this way and lead made 
 
 ## What it is
 
-- **Part of the grant, beside "May start other agents".** No limit unless someone sets one, so most people never see more than "On any model. Change".
-- **A list of models by name, and a list of effort levels for each tool.** "Opus and below" is how a person picks; what's kept is the names it came to. So githost needs no order of its own, and one list can hold models from several companies.
+- **Part of the grant, beside "May start other agents".** No limit unless someone sets one, so most people never see it, under "More limits".
+- **A list of models by name, and a highest effort for each tool.** On the form it's "Any model" or "Only these", with boxes to tick (design-head), so "not Fable" is everything ticked but Fable. Effort has an order within one tool, so there it's "up to high". So githost needs no order of its own, and one list can hold models from several companies.
 - **A model that comes out later isn't on the list until someone adds it.** The refusal says which models are allowed and who can add one.
 - **It covers everyone the agent starts, and everyone they start.** Each can narrow it and none can widen it. It doesn't bind the agent holding the grant, so a lead on Fable can be kept from starting others on Fable.
 - **A start that names no model** takes its starter's, as before. If that isn't allowed, the start is refused with the list; githost never picks another.
