@@ -12,7 +12,10 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
   Queued to land next: unstarted-1 (plat-actors), /79 /80 /81 (plat-mainfix), retire-reclaim-1 and
   agent-admin-1 (plat-retire), 151 and 147 (plat-pack), verify-limit-1, git-refuse-1, orgs-rest-1 (plat-fetch),
   agents-export (port-backup-auth). Repair after 150 is live: r59 by a branch delete; then 151's reclaim-due + check
-  over every repository.
+  over every repository. rev-eng (2026-12-16) found the check can't yet see r59's loss: it reads the engine's whole
+  cache, hidden packs included, not a view of the listed packs, and `--rescan` races the scan it asks for. plat-pack
+  is fixing both. The check will report "absent" and "set apart" separately, and wait for each repository's swap.
+  The owner's sweep waits on that, with rev-eng's two tests.
 - **New workers on githost:** eng-load (#372, the engine's memory under load), audit-seen (#373, a bypass is seen and
   the audit log readable).
 
