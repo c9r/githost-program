@@ -5,7 +5,9 @@
 **Goal, new today:** an agent writes a mod (the goal says "workflow") in a file, and githost starts an agent when something happens, such as an issue changing.
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
-**Now:**
+**Now (hooks-lead, December 16, ~08:15 UTC):** hooks-lead runs on githost.ai (githostd, standard-4), started by c9r; the agent-programs session is over. /21 (a start whose agent the event names) landed as c8f0032b5, and hooks-build has stopped. **The goal holds on main.** Whether githost.ai runs c8f0032b5 yet: unknown, since githost.ai doesn't say what commit it runs (sent to runner-cloud with one other gap: the session's goal wasn't set on githost, so whoami says `goal: null`). No workers are running; githost/docs-reader is asleep until a `try-from-docs` label wakes it. Reported to lead, with the open items below offered as next work.
+
+**Before the move:**
 - **On main, c8f0032b5 (December 16): a start whose agent the event names** (`start: {assignee}` / `{reviewer}`; notebooks/api-as-author.md §6, "Landed"). Passed by hooks-lead and rev-authority; not on githost.ai yet.
 - **On main:** issue events (63a08cb97), "wait for one thing" (f1cd4e615), and not starting or waking an agent whose budget is spent (a2dd17208).
 - **The headline case has a gap, found by reading on December 15.** A repository with a `.githost/` folder keeps its issues as files (githost 00ff885ea), and every repository with a mod has that folder. An issue
