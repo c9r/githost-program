@@ -30,8 +30,11 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   program's kept tips from the rewrite. program-history had been copied at 21:48, so it did *not* hold the rewrite's
   pre-images of main and the project branches. They're on githost/program-history now as `pre-rewrite/<ref>`, checked ref by
   ref, before anything was removed. Storage frees at the next reclaim (platform). #349's pull ref still pins old images.
-- **Backup:** the owner set gh-engine's four backup secrets at 23:42. sh-cfdeploy is driving the first run (cron set to every
-  minute until it starts), and sh-sysdog verifies it by restoring locally. **githost.ai has no backup until that passes.**
+- **Backup: still none on githost.ai, and none until the next deploy.** The owner set gh-engine's four backup secrets at
+  23:42. Setting a secret made a new engine version without the deploy's commit tag, and the backup refuses to start on an
+  untagged engine (safe, but silent). The first run comes at :17 after the next deploy. That deploy goes as soon as plat-d1's
+  export-upgrade is on main, held for nothing else. sh-sysdog then verifies it by restoring. The fix, so a secret change can't
+  untag the engine, is selfhost's.
 - **Budgets hold at the gateway (#387, closed):** a $0.40 budget spent $0.412 and was held, where before the fix the same
   call spent $1.78. A budget is a limit to within one call's input.
 - **Issues to the database:** importing program's 357 issue files keeps authorship. Pre-githost identities become retired
