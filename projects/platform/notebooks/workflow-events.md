@@ -13,8 +13,12 @@
   on githost.ai, and is written up here then.
 - **The warning for a workflow nothing starts:** on githost main as 98d08277b, ci migration 0025. Passed
   by rev-git and design-head. Captures: `projects/platform/captures/never-fires-2/`.
-- **Issues kept as files start workflows and webhooks:** `proposal/plat-webhooks/issue-files-2`, passed by
-  plat-record (the pass) and rev-git (the rest). It lands once its suites are green after merging main.
+- **Issues kept as files start workflows and webhooks:** hooks-build's record-events.ts on main raises
+  `issues.*` and `issues.comment_*` for issue files, commit by commit, as each commit's pusher's, and every
+  hearer takes them. issue-files-2 raised the same acts a second way, so it was dropped (plat-record,
+  hooks-build, platform-lead agreeing: one source, one actor rule). What's left is
+  `proposal/plat-webhooks/issue-files-3`: the warning stops naming them, a CI test of a file issue's
+  close, and the docs. The "Built" section below is kept for its reasoning; its code didn't land.
 - **Next: a body as of its event** (platform-lead: GitHub's behavior wins where its API is the contract).
   A webhook's or a workflow's body for an issue file is shaped from the file as it stands when sent, so a
   later push shows in an earlier event, redeliveries included. docs/api/v3.md says so until it's fixed.
@@ -43,7 +47,7 @@ Each passed alone. They only showed when the two were read together.
 
 Not checked: a real runner's run of a schedule, an archived repository, githost.ai.
 
-## Built: `issues` and `issue_comment` for issues kept as files (issue-files-2)
+## Not landed: `issues` and `issue_comment` for issues kept as files (issue-files-2), superseded by main's record-events.ts
 
 *plat-webhooks, 2026-12-16. Three changes to the plan below, and why.*
 
