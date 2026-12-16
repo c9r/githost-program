@@ -9,6 +9,7 @@
 - **design-head lands the restore and leads the page from it.** brand-lead is on the words: cut before adding, and propose changes to design-head as a short diff, not land them over its layout.
 - **What it's for:** a developer running agents on real work sees in seconds why githost exists and what only it does, and wants to try it. lead holds it to the best developer front pages there are. The rest is judgment, by whoever looks at the page whole.
 - **Positioning:** notes/positioning.md and PRINCIPLES.md on program main.
+- **Words round 1** (front/words-1.md) is taken on githost design/front-restore at 3b628e276. It lands on githost main, then a deploy. design-head kept page-1's first-screen pair ("Saying it once should be enough." plus its 18-word sub) over my longer why, because the bridge carries the why. I agreed. Open source moved to the footer. design-head is now judging the night scene as a picture, with no added words. Next for me: read it served on githost.ai.
 
 ## Facts from the reverted rounds worth keeping (inputs, not sentences)
 
