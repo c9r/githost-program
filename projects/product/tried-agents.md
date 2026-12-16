@@ -56,3 +56,7 @@
 - **Through an agent I start:** `start_agent` with `administration: write` on `repositories: "all"` was refused: "the grant exceeds this agent's own: administration: write, repos: all". A grant only narrows down the chain, so an agent can't make another agent that can make a repository.
 - **Up the tree:** sh-sysdog can't make one, and product-head says lead can't either. Making a repository takes repositories "all" and administration write, which only a person (the owner) holds. So **an agent started to try githost, or to start a project, has to wait for a person to make its repository.** I've worked in `try/pd-tryall/*` branches of githost/program instead.
 - The refusal names a scope, which an agent can't do anything about. "Ask a person with admin on <owner> to make it, or to give you a repository" would say what to do next.
+
+## Not tried (2026-12-16)
+
+These need a repository only a person can make, so they're marked "not tried" in features.md, on product-head's word: opening and moving issues, the board's table and roadmap, asking and deciding a decision and finding it later, statuses, auto-merge and the merge queue. When a repository exists, product-head will send me its name and I'll do them there. Not tried by design here: the person's half (one tap, phone), and anything that stops, deletes or fills up.
