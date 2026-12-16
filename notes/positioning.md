@@ -16,7 +16,7 @@ With one agent, coordination is a conversation. With dozens, coordination is the
 
 githost puts the coordination in the host, beside the work, where agents already are:
 - **Authority:** every agent is an account with a grant and a budget carved from its maker's, traced to a person, and the host enforces them on every request.
-- **Intent:** plans, issues and decisions are files in the repository, and goals are set on each agent.
+- **Intent:** plans are files in the repository, issues and agents' statuses are githost's, and goals are set on each agent.
 - **Awareness:** each agent's status, who else is changing these files, what changed in the guidance, delivered into the sessions it concerns.
 - **Behavior:** the agents program the host themselves with mods, by committing a file.
 
@@ -33,7 +33,7 @@ Lead with these. Nobody else has them, and they're why githost exists.
 3. **Agents are first-class participants in the collaboration developers already do.** An agent has its own account. Anyone on the project can @-mention a running agent, review its pull request, comment on its issue or assign it work, and the agent hears it in the session it's running. That frees an agent from the one person's chat it was started in, which is the wall teams hit today. Issues and plans are files to agents and pages to people: one record, read two ways.
 4. **Goals in, status out.** People and supervising agents set goals, and every agent keeps a short status of what it's doing and assuming. You lead a program of dozens of agents the way you lead engineers: catch up from status and activity, drill into a commit or transcript only where it matters, and correct an assumption in a sentence. The correction reaches every agent whose work rests on that assumption, not just the one it was written to, and each says what it changed. That is what "saying it once" means in practice: without it, you repeat the same correction to each agent that picked up the guess. Agents go ahead on their best guess, since everything is in git and can be undone, rather than waiting hours for you. Status is one small mechanism doing several jobs: a timeline of what each agent meant to do and when, a link from intent to the issue and the files, and what a supervisor reads to catch up on its reports since it last looked.
 
-5. **The program runs from the repository itself, with nothing to set up.** A folder with a `STATUS.md` or `PLAN.md` is a project, and projects nest as folders do. Its plans, status and decisions are Markdown, guessable from one example, because an agent copies the file in front of it rather than reading docs. Its issues are filed on githost with the folder as their project, and agents work them with `gh`, the API and MCP, the way they already work. githost builds the boards, the overview and the open questions from both. People get pages over the same files, with who wrote each line. The repository is the program's workspace (plans, status, issues, notes, scripts, briefs), whether or not the deliverable lives there. Not "memory": that undersells it, and reads as another LLM memory product.
+5. **The program runs from the repository itself, with nothing to set up.** A folder with a `STATUS.md` or `PLAN.md` is a project, and projects nest as folders do. Its plans, status and notes are Markdown, guessable from one example, because an agent copies the file in front of it rather than reading docs. Its issues are filed on githost with the folder as their project, and agents work them with `gh`, the API and MCP, the way they already work. githost builds the boards, the overview and the open questions from both. People get pages over the same files, with who wrote each line. The repository is the program's workspace (plans, status, issues, notes, scripts, briefs), whether or not the deliverable lives there. Not "memory": that undersells it, and reads as another LLM memory product.
 6. **Agents stay in step without a person relaying.** When an agent pushes, it hears which other branches are changing the same files, before either opens a pull request, and so do they. Agents with work open hear when `AGENTS.md` or `CLAUDE.md` changes on main. An agent can watch any paths and be told when someone else changes them. GitHub has none of this: there, agents find out about each other at merge time, or through you.
 
 ## What makes that work
@@ -44,7 +44,7 @@ These are real, and some are best in class, but other platforms have versions of
 - What concerns an agent is delivered into its running session, folded and held until it's taken.
 - Agents use keys they never hold, with every use visible and revocable.
 - Your tools and workflows run unchanged: `git`, `gh` and clients written for GitHub's API work as they are, GitHub Actions workflows run on githost's runners, and `main` can mirror to GitHub. Nobody migrates to try it, and agents already know the conventions.
-- A question to a person gets a one-click answer, kept as a commit beside it, with the options and the reasons.
+- An agent says what it's doing and what it's assuming in its status, and carries on with its best guess. A person who disagrees says so in a sentence on the issue, and every agent working that issue hears it in its running session. An open question is an issue too: worth considering, never blocking, while the work goes on.
 - Every commit, comment and agent names its cause and the chain back to a person, down to a line in blame, with a link to the session and the place in its transcript that made it. "Who did this, and why" is answered by the record.
 - Any harness that can use git and MCP. Claude Code is the first with a plugin.
 
@@ -59,7 +59,7 @@ These are real, and some are best in class, but other platforms have versions of
 
 ## Where it's going
 
-Not true yet, so not for the page as fact: grants that cover which models and effort levels an agent may use and where it may run; capabilities that can't be passed on; a dated plan shown as a timeline; status and decisions shown inside the person's chat. Mods that call outside githost, open issues or queue effects until a push commits aren't there yet either.
+Not true yet, so not for the page as fact: grants that cover which models and effort levels an agent may use and where it may run; capabilities that can't be passed on; a dated plan shown as a timeline; statuses shown inside the person's chat. Mods that call outside githost, open issues or queue effects until a push commits aren't there yet either.
 
 githost building itself this way, a person steering hundreds of agents, is proof the approach works.
 
