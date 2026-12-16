@@ -9,9 +9,13 @@ A restart of everybody is coming, and the record moves to githost.ai/githost/pro
 half done on this machine.
 - **main at 1ba0c6636 is sound:** the whole system suite and every Rust test pass on it (GitHub run
   49696814910). What landed since has only its own suites behind it.
-- **Landing order:** containers (`runner-cloud/land`) first. What touches auth's sessions, the engine's
-  containers or the deploy scripts waits for them: plat-retire's revoke-stops-1, and back-budget's /12 and /13.
-  Everything else lands when its suites are green.
+- **Containers for agents are on main (5a29ef7e6),** off until an instance has a Claude key or token. The whole
+  system suite is still to pass on that commit (runner-cloud). What waited for them can land now: plat-retire's
+  revoke-stops-1, back-budget's branches, and port-backup-auth's `reaches`.
+- **The first real run** is on run.githost.ai at 26208f3cc, which stays as it is until the run is over.
+  rev-authority has cleared that commit for the owner's token: one agent, $5, 30 minutes, somebody watching.
+- **Before runner-hosted/2 lands:** code in a container mustn't be able to send `cut` itself, or an agent whose
+  budget is spent could go on (rev-authority).
 - **plat-pack:** 137, 136, 138. rev-git has passed 137 and 138. rev-authority has passed 137
   too, and its end-to-end run is green. It waits only for its full suites on the merge with main.
 - **plat-webhooks:** workflow-events-4 when its suites are green and rev-git has seen `STARTED_APART`; then
@@ -62,7 +66,7 @@ started, and one with no budget can't be woken by a stranger's act; a CI job's t
 requests. The whole system suite and the Rust tests pass on that commit. The next deploy sends every Worker out together, and
 the engine's image before them.
 
-**Landing next:** containers for agents (runner-hosted), then what waits behind them. Migration numbers are taken
+**Landing next:** what waited behind the containers. Migration numbers are taken
 at landing.
 
 **A clone still carries commits from a deleted or force-pushed branch.** sh-cfdeploy found two on githost.ai from a
