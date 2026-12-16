@@ -27,7 +27,12 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   test:selfhost runs tests/backup. Next for sh-sysdog: break-it.
 - **The relief deploy** of main 55b945ef9 to githost.ai is under way (sh-cfdeploy, ~08:50 UTC): pack-cut-2, pump-cost-1,
   /api/instance `version`. plat-pack/145 (repack relief) isn't in it; the record cleared itself, so 145 is about
-  recurrence and goes in a later deploy.
+  recurrence and goes in a later deploy. platform-lead: no suites run on this tip that they know of, and every
+  repository export answers 500 on it ("unclassified tables mirror") until mirror-tests-1, so **githost.ai can't be
+  backed up until the next deploy**. That one waits for platform-lead's green SHA with 145, the mirror fix and
+  runner-hosted's two. After this deploy: watch clones of githost/program and agent starts.
+- **Main's lint broke** on tests/backup/client.test.ts from backup-stall; sh-sysdog fixing it first, and finding why
+  land.ts's lint let it through.
 - **try.githost.ai** is the restore drill's: sh-sysdog exports it, deletes it whole and restores it
   (notebooks/restore-plan.md). Agents and tokens don't survive a restore yet (port-backup-auth has it).
 - **The record's clones broke after the 2026-12-17 rewrite** (r24 stopped repacking, 8 → 51 packs; every clone an
