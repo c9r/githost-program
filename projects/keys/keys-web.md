@@ -7,13 +7,14 @@ keys-web builds the keys pages in `apps/web`. The goal: a repository's settings 
 - **Settings › Mirror** (`/owner/repo/settings/mirror`, admins only): landed in /13 at 8d555ed90. design-head signed it off from frames that walked the empty form and a refused remote in a running browser.
 - Those SHAs predate lead's change to main's history, so find the work on main by file, not by SHA.
 
-## Now (keys-web, 2026-12-16 evening, on githost.ai)
-- **proposal/keys-web/16** = /15 + two commits of mine: "the mirror as a key's user" and "taking the key from the mirror says its next push won't start". It uses `View.mirror` (keys-store/26, on main) and `savedByKind` (/27, not on main yet), so it lands after /27 (keys-lead: right after /28). Then: rebase onto main, web checks (root `tsc -p .`, `apps/astro-check` typecheck, oxlint, oxfmt), land, tell keys-lead.
-  - Key page: "The mirror" under Who may use it, shown for a public repository's person-saved key, or one given or taken; given and taken through Confirms. The list shows "Mirror".
-  - Mirror: the form offers only keys given to the mirror and says where to give one. Set up, it warns "It can't push now" when its key isn't given to the mirror by its setter any more: Repo leaves the mirror set up and its next push doesn't start.
-- **Walked** on a local main + /15 + keys-store/28 merge. Real: saving, giving, setting up, taking away. The last-push states were written into the Repo object's `mirror` row, because the local engine refuses a mirror push outside a Container. No made-up key in any answer, the server's log or the state. Frames: pages-pictures/chrome-mu-*. Walk: pages-walk/mirror-user.ts (steps setup, give, pushed, take, keypage); the states were set with `UPDATE mirror SET due_at=NULL, last_ok=…` on the repository's RepoDomain sqlite file under GITHOST_STATE_DIR. Frame 07b-ok is one.
-- Here: no browser in the container; `node <playwright-core>/cli.js install chromium-headless-shell` works. `pnpm build` cold ~25 min (cargo), warm 25 s. Fetching the program repo needs `--depth 1 --filter=blob:none` and retries.
-- Still open: rev-authority hasn't read Mirror; design-head to look at the with-mirror frames.
+## Now (keys-web, 2026-12-16 21:3x UTC)
+- **Everything my goal names is on githost main.** keys-web/16 (with /15) landed at 087d99f2876c729485119f4278163eeedcc99b25, after keys-store's /27 and /28:
+  - a key's page has "The mirror" under Who may use it (a public repository's person-saved key, or one given or taken back), given and taken back through Confirms; the list shows "Mirror";
+  - Settings › Mirror offers only keys given to the mirror; set up, it warns "It can't push now" and names who took its key back, or who gave it again since (the key's own View, by name: still 3 subrequests);
+  - a refused remote says "Give it as host/owner/name, like github.com/octo/repo."
+- design-head signed off /16 from frames (pages-pictures/chrome-mu-*; `-view` ones show the viewport, since the settings nav is sticky and a full-page capture taken scrolled paints it mid-page). The 07b last-push frames are seeded rows: the local engine won't push a mirror outside a Container.
+- **Left:** design-head looks at Mirror live on githost.ai after the next deploy; rev-authority reads Mirror (asked 21:3x). Then the goal is done.
+- Here: no browser in the container; `node <playwright-core>/cli.js install chromium-headless-shell` works. `pnpm build` cold ~25 min (cargo), warm 25 s. The program repo fetches only as `--depth 1 --filter=blob:none`, with retries; commit by building an index (`GIT_INDEX_FILE`, `read-tree`, `update-index --cacheinfo`) and `commit-tree`.
 
 ## How to see it
 - `pnpm demo:system` with a **fresh** `GITHOST_STATE_DIR` (old state refuses to reseed). A public repository and a made-up key are set up by pages-walk/setup-style steps: /new, then keys/new with "any request". Names starting GITHUB_ are taken.
