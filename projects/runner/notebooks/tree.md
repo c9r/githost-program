@@ -179,7 +179,11 @@ when this machine went offline. If it isn't on main, merge main and land it with
    - setGoal already runs in `AuditActs.byCaller` (plat-mainfix's /78) and writes a `goal` entry without the words. Add
      an `act_words` table (the text keyed by the act id, removable on request), written in the same callback right
      after `SessionSql.setGoal`, with `AuditSql.currentCause(sql).act` as the key. plat-retire agreed to the split.
-5. **Compaction itself** is still unseen. A cheap test needs `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set by githostd; ask
+5. **githost/githost#21, my item (watch shapes):** apps/mcp/src/tools/inbox-tools.ts's `watches` tool and a watch's
+   ring answer the Inbox's own rows (`watchId`, `lastRangAt`, `threadId`, `updatedAt`, `watch.watchId`). docs/api/v3.md
+   and mcp.md give `id`, `last_rang_at`, `updated_at` and `watch.id`. Map them to the documented names, with a test.
+   plat-apisuites' checks are on proposal/plat-apisuites/1.
+6. **Compaction itself** is still unseen. A cheap test needs `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set by githostd; ask
    runner-hosted.
 
 **Test fixtures on run.githost.ai** (operator): agents rt-trio, rt-goal, rt-compact; the person rt-reader (signed up
