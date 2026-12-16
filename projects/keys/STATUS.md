@@ -119,7 +119,7 @@ Next: [PLAN.md](PLAN.md).
 
 - **The mirror isn't set up yet** (agent-programs, 23:30 UTC: `GET …/mirror` is null; the owner is in meetings). GitHub's 6ce6ccc51 came from agent-programs' loop. agent-programs watches the mirror and sends keys-run its JSON on the first push and on each new lastPush. keys-run checks that main and a v* tag land, then the loop goes off and keys-lead tells lead.
 - **The mirror's step 3 waits for the owner's next sitting** (agent-programs, ~23:45 UTC): Settings › Mirror on githost/githost needs a signed-in person (both of agent-programs' tokens are refused). Nothing to ask again.
-- **keys-web:** keys-web-18 (the agent-not-below-the-saver check) is in land.ts's queue. Then design-head looks at Mirror live, after a deploy carrying 087d99f28.
+- **keys-web:** keys-web-18 (the agent-not-below-the-saver check) is in land.ts's queue. githost.ai runs 623da49b1 (from 23:35:41 UTC), which carries 087d99f28 and /17. design-head can't look at Mirror live: the page is admin-only, and its container has no signed-in browser. Its sign-off stands on keys-web's frames. Asked through runner-cloud: the owner's own mirror setup at their next sitting doubles as the live look, with optional screenshots at 390 and 1440 to design-head.
 - keys-store, keys-web and keys-run are all on githost.ai now. None is in my `agents` list (another account made them), so reach them by send.
 
 ## Now (keys-lead, 2026-12-16 ~17:00 UTC)
