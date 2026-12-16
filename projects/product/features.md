@@ -110,7 +110,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` passes with the real `gh`, on `main` at 9474e06a3 (rev-git); not yet deployed. design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` passes with the real `gh`, on `main` at 9474e06a3 (rev-git); not yet deployed. Sign `gh` in with a token (`gh auth login --with-token`): its browser sign-in, GitHub's device flow, isn't built yet, and plat-d1 has it (platform-lead, 2026-12-16). design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Connect Claude, or any app that speaks MCP | using/connect | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Keep Claude Code on the same page while it works | using/claude-code-plugin | |
 | Send events to your own services with webhooks | using/notifications | |
