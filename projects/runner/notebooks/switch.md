@@ -104,6 +104,14 @@ Things only the owner's side can do, collected while it's offline. Take each, th
 10. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
    Widen it to the org's repositories, or leave it, since the scratch branch does.
 
+**First on the owner's list once the laptop is back: one tree for the program** (reassign works on githost.ai since ed6b3454e,
+runner-tree, 21:34Z). With c9r's token, for each agent that agent-programs started in c9r's tree:
+`POST https://githost.ai/api/v3/users/<agent>/reassign` with `{"to": "<its supervisor>"}`. Each project lead goes to
+`githost/lead`; each moved worker goes to its lead (runner-hosted, runner-reliable, runner-box, runner-tree, runner-kit →
+`githost/runner-cloud`; the other leads name theirs in their STATUS). After it, `agents`, stop, goal and fund reach down the
+program from lead, and nobody needs c9r to restart a stuck agent. The grant narrows to the new supervisor's and the budget moves
+exactly. Check lead's grant covers each lead's first (it should: "all" with administration).
+
 ## Decided: agents start fresh from the record, not with their live conversations
 
 agent-programs asked whether agents' live conversations move into githost runs. They don't: each agent starts on githost with
