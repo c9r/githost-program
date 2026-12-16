@@ -281,7 +281,8 @@ review. With `ENGINE_READERS` "" or 0 (the default everywhere) nothing changes.
 - **Before ENGINE_READERS goes on** (rev-eng, platform-lead): eng-flight's `/3` (`--reader`, the 503 pre-check, I3's
   test in the engine's View, the only place I3 lives, since egress scopes by prefix) and `/4` or eng-load's
   cross-repository LRU eviction of cached repository directories (a reader's disk otherwise fills and it refuses
-  every build); the egress probe; strict `store_index` is on main (25b465bfb), and fills heal missing indexes.
+  every build; eviction landed, 115ef2abe); the egress probe (passed, below); clone-via-r2 (a reader only
+  produces the R2 object; its admission held until the flight ends); strict `store_index` is on main (25b465bfb), and fills heal missing indexes.
 - **Not yet:** forget still goes as its own call (2 subrequests, within FORWARD); the gate-survives-a-DO-reset test
   waits for eng-flight's gate; what a real git prints for the busy ERR line is untested (RepoService's line is).
 
@@ -301,6 +302,10 @@ review. With `ENGINE_READERS` "" or 0 (the default everywhere) nothing changes.
   the limit. Before step 3: a production probe that drives more egress calls from one DO request than the
   subrequest limit, on a scratch deploy. If it's wrong, a reader's ranged reads go to R2 by its S3 API with a
   scoped, short-lived credential.
+  **Measured, 2026-12-16 21:16 UTC (sh-cfdeploy, `tools/egress-probe/` on a scratch deploy, torn down):** with
+  `limits.subrequests: 10`, one DO request's Container made 1,000 calls through the outbound WorkerEntrypoint,
+  all 200. Each egress call is its own invocation; none is charged to the DO request. Details in
+  projects/selfhost/notebooks/container-deploy.md.
 - **A fetch build finishes within 10 minutes on a reader.** Builds that don't (a whole clone of program without
   cover-base) are cut and retried. cover-base is what makes whole clones not builds.
 - **One reader's cache serves its repositories well with N = 4.** Unmeasured; the log in step 4 says.
