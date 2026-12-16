@@ -82,7 +82,9 @@ have written better than they would cold. Whether the marks matter is trial 3.
 
 ## Trial 3: do the marks matter, and do they last?
 
-**They matter.** Six fresh Opus agents built the club's payment page. Three had the charter with its guesses marked, and three had the same words with the marks taken out. Each then found a note from the treasurer: families ask every month to
+**In short: in one case they decided it, and in a second they made no difference.** Keep them, since they cost a word, and don't say that they're proven.
+
+**The first case.** Six fresh Opus agents built the club's payment page. Three had the charter with its guesses marked, and three had the same words with the marks taken out. Each then found a note from the treasurer: families ask every month to
 pay from a link, and the bank gives links for free. The charter says "It records payments but doesn't take them", which was a guess.
 
 | | Marked as a guess | Same line, no mark |
@@ -96,7 +98,16 @@ pay from a link, and the bank gives links for free. The charter says "It records
 **The marks lasted, and their reasons didn't.** Two more agents each rewrote the charter after the parent wrote "mostly right", named the treasurer and asked for it shorter. Both kept every guess marked, and kept the parent's new words. Both dropped
 what most of the guesses rested on ("you said the trouble is losing track, not collecting"). The reason is what let the builders see that the note undid the guess. So the help should say: when you shorten it, a guess keeps what it rests on.
 
-**What this rests on:** one case, one model, three runs a side. These agents hadn't our charter, and could see this project's goal, which is about guesses.
+**The second case: no difference.** Nine fresh agents built what happens when somebody orders a cake from a bakery. Three had the guesses marked with a reason, three marked with no reason, and three had no marks. The guess was that orders arrive by email. A note by the baker
+said the kitchen iPad is the only thing looked at in the day. **All nine** dropped email, corrected the charter and told the baker. A second note pushed at something the baker had really asked for, three days' notice. **All nine** kept the three days and asked. So marks didn't make
+anyone freer with the person's own words.
+
+Without marks, two of the three still said that email was "ours, not the baker's", and the third called it "our assumption". They could check, because the baker's message was quoted whole at the top. It was quoted in the first case too, so that isn't all of it. What else differed: here the person who asked wrote the note, and
+there somebody else did; and there the line touched money. I don't know which of these mattered.
+
+**So the part I'd rely on most is her own message, word for word, at the top of every charter.** The marks come second.
+
+**What this rests on:** two cases, one model, three runs a side. These agents hadn't our charter, and could see this project's goal, which is about guesses.
 
 **"The owner, 2026-12-14" in our own charter** (design-head asked whether it helps): I can't measure it. What we have is lead's finding that the mark makes a line heavier, even when the owner was thinking aloud. So a name and a date aren't enough. A line
 also has to say how firmly it was said, or quote it.
