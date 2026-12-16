@@ -107,6 +107,12 @@ webhooks. The last two are written and haven't been tested or reviewed.
 - A rule's bypass teams are there by id, not by slug.
 - **A repository made public when it's created isn't recorded.** Only a change is. Its construction doesn't say who made it.
 
+- **A purge waits for its copies with no end, but for a Tenant that answers 404 for about a day.** A Tenant that answers 500 for good
+  keeps the deleted repository's data until someone mends it. That's chosen: dropping audit copies over an error that may pass is
+  worse than a purge that waits. Whoever runs githost should be told of a purge that has waited a day (not built). (rev-authority)
+- A repository's log begins with its making: who made it, whose it is and who could see it. The roles its makers get in the
+  owner's Tenant are part of the same act. One made before this has only "already there".
+
 ## Still to record
 
 In the order I'd take them:
