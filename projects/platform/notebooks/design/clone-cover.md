@@ -220,3 +220,4 @@ Open:
   - Every whole clone of program is now an engine build taking minutes, with nothing bounding how many run at once (eng-load, #372: single-flight per repository and tip set).
   - githostd's 180 s fetch bound doesn't fit such a clone (runner-cloud).
   - Covers that survive ref moves (plat-pack, rev-engine, with 155's drop-reason logging).
+- **Live (sh-cfdeploy, 2026-12-16):** githost.ai runs cc3b0b016. A fresh bare clone of githost/githost completed in 426 s, built by the engine as expected. That is well past githostd's 180 s fetch bound, so the bound, not the host, is now what fails a whole clone from githostd. A bound on progress (no bytes for N seconds) rather than on total time would fit such a clone.
