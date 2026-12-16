@@ -8,7 +8,7 @@
 //   --from-env <file>:<VAR>   a line VAR=value in a mode-600 file (try.githost.ai's get.ts writes one)
 //   --from-cf-token           a test-named Cloudflare account token, made here by spawning
 //                             `cf accounts tokens create` (needs CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_AUTH_PROFILE and
-//                             CF_PERMISSION_GROUP in the environment): one read permission, a day's expiry
+//                             CF_PERMISSION_GROUP in the environment, and CF_BIN for cf's path): one read permission, a day's expiry
 //
 // --hosts and --how say where it may go (any call): each host, with an authorization header in each form named.
 // --owner-env names the file and variable holding the token the save is made with: a person's own, made while signed
@@ -49,7 +49,7 @@ function fromCloudflare(): { value: string; id: string } {
   if (account === "" || group === "")
     throw new Error("save-key: CLOUDFLARE_ACCOUNT_ID and CF_PERMISSION_GROUP are required");
   const body = {
-    name: "githost-keys-door-test (delete after the test)",
+    name: "githost-keys-door-test",
     policies: [
       {
         effect: "allow",
@@ -59,7 +59,8 @@ function fromCloudflare(): { value: string; id: string } {
     ],
     expires_on: new Date(Date.now() + 24 * 3600_000).toISOString().replace(/\.\d+Z$/, "Z"),
   };
-  const r = spawnSync("cf", ["accounts", "tokens", "create", "--json", JSON.stringify(body)], {
+  // cf comes from a githost checkout (CF_BIN, e.g. githost/node_modules/.bin/cf); it prints the API's result object.
+  const r = spawnSync(process.env.CF_BIN ?? "cf", ["accounts", "tokens", "create", "--body", JSON.stringify(body), "--profile", process.env.CLOUDFLARE_AUTH_PROFILE ?? "githost"], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
