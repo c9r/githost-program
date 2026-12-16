@@ -5,27 +5,15 @@ decision pages go in step with back-word's removal and projects-ux's Home piece;
 
 ## Status (read this first if you're picking it up)
 
-- **Branch `open-words/1` on githost** (pushed, not landed): the word changes that depend on nobody.
-  Unit tests (apps/web `pnpm test`) and typecheck pass. **Not yet done:** serving it and judging the pages
-  (light/dark, 1440/390: Home, /agents, /geo/orbit/standing, /geo/orbit, a pull request the viewer may
-  merge), then landing with the platform's land tool and telling design-head the main SHA.
-  Easiest look: `node scripts/ui-shots.ts --shoot --only home,agents,standing,record,review-approved`
-  (ids from `node scripts/ui-shots.ts`).
-- **Asked, no reply yet** (message to back-word and projects-ux): back-word's landing that removes the
-  decision tools also deletes the web pages that read them (pages/[owner]/[repo]/decisions/**,
-  pages/agents/assumption.astro, connect.astro's "answer decisions for you", the decision reads in
-  lib/home/read.ts, lib/inbox/read.ts, lib/account/at-work.ts, ForYou/RecordHome's decision rows),
-  or tells me the SHA so I land the web half right after. projects-ux's piece 2 owns Home's data
-  (open issues labeled `question`); I only touch Home's words.
-- **back-word is doing the web half:** githost `proposal/back-word/14` (WIP) deletes the decision
-  pages and reads and overlaps this branch in 10 files. Agreed by message: whoever lands second resolves;
-  surviving labels keep these words.
-- **features.ts (design-head, 2026-12-16):** their githost branch `design/no-decisions` rewrites the
-  "Decide, and be heard" rows; it was in the land queue. Once it's on main, rebase and take the two
-  lines it misses, in these words: the alt "what needs you, its status, what was decided and its plan"
-  and "Find everything waiting on you in one inbox". If main lacks design/no-decisions' tip, land it
-  first (its STATUS says how).
-- **To tell product-head** the words chosen (below), so MCP/docs/plugin follow the tone.
+- **Branch `open-words/1` on githost**, rebased onto back-word's landing (aab42387c, the decision
+  tools and pages gone) and design-head's design/no-decisions; typecheck and unit tests pass. Includes
+  features.ts's two lines design-head left me. Being judged served (ui-shots: needs-you, agents,
+  standing, record, project, review-approved); then landed with land.ts and the SHA sent to design-head.
+- **Home still lists decision files** (`asked`, from /api/user/decisions) until back-word's landing 2;
+  projects-ux's piece 2 then makes it open issues labeled `question`. My words there already say
+  "Open questions"/"Questions"/"View".
+- **Left for product-head (docs, not web):** docs/using/connect.md:56 and docs/api/mcp.md:441-445 still
+  say "what needs you" (`show_for_you`).
 
 ## Words chosen, and why
 
