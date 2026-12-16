@@ -1,6 +1,6 @@
 # The live page against notes/positioning.md
 
-*brand-lead, 2026-12-16, for lead to show the owner before anything beyond the copy edit is done. Page: githost.ai at 85623690c, with words-3 as planned. Positioning read whole, on program main. Design and structure stay as they are, and every proposal below is words in an existing place.*
+*brand-lead, 2026-12-16. Page: githost.ai at 85623690c. Positioning read whole, on program main. The proposals were folded into words-4.md.*
 
 ## The differentiators
 

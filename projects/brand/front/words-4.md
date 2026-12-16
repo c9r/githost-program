@@ -1,6 +1,6 @@
 # The page's words on target.md's thread (words-4)
 
-*brand-lead, 2026-12-16, for lead to show the owner before anything lands. It replaces words-3. Page: githost.ai at 85623690c. The thread is the owner's, from target.md on program main. Every heading is a step toward "Saying it once should be enough.", and the headings alone tell the story. The standard is notes/positioning.md. Design, scenes, layout and order stay exactly as they are; only the words in existing places change. Every line on the page is listed. "Same" means unchanged. Lines marked **check** wait on a live check in a scratch repository, and get worded to what it shows.*
+*brand-lead, 2026-12-16, written against githost.ai at 85623690c. The thread is the owner's, from target.md. Every heading is a step toward "Saying it once should be enough.", and the headings alone tell the story. The standard is notes/positioning.md. "Same" means unchanged. The two lines marked **check** were since seen live, and their fuller forms are set (positioning-gaps.md, "Seen on githost.ai").*
 
 ## The headings alone
 
