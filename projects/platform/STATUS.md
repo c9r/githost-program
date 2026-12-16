@@ -5,6 +5,16 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **21:00 UTC.** githost.ai runs d3f09e6a3 (main 24254482f's Workers code; engine image with stored fill, from
+  ~20:47). First live numbers (plat-fetch): githost cold clone **18 s to first pack byte** (was 563 s), 48 s total;
+  fetch 20 behind 1.1 s. program's clone is being measured; its git failed for everyone 20:29–20:50 (500/503) during
+  the two deploys. Not yet confirmed settled. The engine swap at ~20:48 cut in-flight fetches again: the fix is the
+  R2 clone-bytes design (plat-git). Landed since 20:00: silent-container with both guards (488769ee2), evict
+  (115ef2abe), record-race (01110093a), keys /28 (40fb1306a), the image-tag test fix (d040f1e1a). eng-load shelved
+  ranged upload-pack (a cold fill beats a scattered walk); a clone measures ~2 KB per object, so eng-flight and
+  plat-d1 are raising the build weight from 400 B. plat-md: a scan swapped live on githost and old ancestors fetch by
+  id, so #28 (1) is fixed live. Open: a hand-back retry loop on githost.ai (~60 errors/min since 20:47, updateIssue
+  refusing an assignee), which is plat-actors'. 91 waits on merge_base_capped recording its miss.
 - **20:00 UTC.** Landed: eng-flight's single-flight and build gate (7a69510dd), audit-seen's hardenings (2cc666c95),
   plat-retire's agent-makes test (ec43875de), projects-ux's directory-people (eb44e96a0). Passed, landing: eng-load's
   stored fill (40/40 on plat-fetch's real-git matrix, warm and cold; must check each range's start and verify a
