@@ -83,15 +83,15 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    c9r's token from runner-cloud's call, with budget_usd = what it has left here; once runner-cloud sees it working, lead stops its
    session here, its workers write status and stop, their budget goes to the lead on githost, and the lead re-makes those it needs
    as its own (start_agent with a grant). reassign (runner-tree) would keep workers' identities once deployed.
-   **State, ~10:30 UTC.** Six project leads run on githost.ai, each confirmed by a reply and a push from there: hooks, product,
-   selfhost, platform, brand and keys. Their agent-programs sessions are stopped (lead). design moves when runner-kit's "web"
-   image (WebKit, chosen at start) is deployed; it's in review with sh-cfdeploy. Workers that need what githost lacks stay here under
-   lead and are reached by githost send: platform's ~20 until milestone 2, sh-cfdeploy and sh-sysdog (Cloudflare login, Docker),
-   keys-web and product's back-word and back-page (WebKit; back-word's chain waits for reassign).
-   githost.ai runs 55b945ef9 (/api/instance `version`): depth-50 clones (runner-reliable), saved memory without what githost holds,
-   shallow-aware, checked end to end and written conditionally (runner-box), the pipe cap and wake-loop fix, r24's relief. A full
-   clone of the record takes 132 s. Next deploy: ack before save (111109763), launch-clock and never-answered-wakes (runner-hosted,
-   landing), plat-pack's 145. Until then a new agent can be stopped by a false "never answered" during its start; renew it.
+   **State, ~15:00 UTC.** Six leads were moved (hooks, product, selfhost, platform, brand, keys), but at ~10:00 the Claude account
+   hit its weekly limit (transcript: apiError usage_limit_reached, resetsAt) and every agent on it failed and stayed down until the
+   owner switched accounts at 14:26Z. Since then keys, selfhost, brand and hooks leads are stuck: each wake restores two lean
+   clones (program, githost) with depth-50 fetches through the engine's build path, and wake_clones has no time limit, so Claude
+   never launches (sh-cfdeploy's logs). Fix: c02b81343 (launch-clock) deploys, then runner-box's whole-wake (no --depth) and a bound
+   on each clone's fetch, then each lead is woken by message. product and platform leads work.
+   runner-hosted makes a limit a timed wait (the agent sleeps until the reset, then carries on) and has a failed or stopped agent
+   reach its supervisor; runner-reliable makes githostd report a limit as passing, not failed. design moves (web image f162c434d) once
+   it's deployed.
    Gaps found by moved leads, each with an owner: set_grant (plat-retire's agent-admin-1); create_repository (projects-ux); a goal
    as plain text (runner-tree with plat-retire); a goal set on a running agent dropped after its first session (runner-tree, landing);
    a worker's old identity sits in c9r's tree, so leads re-make it under a new name or wait for reassign (runner-tree, after
