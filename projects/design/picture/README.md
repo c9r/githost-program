@@ -214,6 +214,8 @@ What would settle the first three: the same spark with somebody answering (lead 
 
 **For the owner to choose** (`pages/issues-elsewhere.html`, and the two phone pictures): the line alone (`issues-link-phone.png`), or the line with the three newest titles under the code's own issues (`issues-both-phone.png`). I'd take the titles. The page is never blank, the strangers' reports still come first, and what's newest is often what she came for. It costs a little more to read and to build.
 
+Not drawn: a codebase with fifty reports of its own, where the titles from the work end up below all of them (product-head). Then the line at the top of the first picture is there as well, and opens the work's list.
+
 Not settled: which issues are about which code, when one repository of work makes several things. Until somebody has that, the count is all open issues.
 
 Rests on: an issue file and an issue opened by hand being able to live side by side, which main's Issues page already shows.
