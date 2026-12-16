@@ -28,8 +28,12 @@ plat-d1, 2026-12-15.
   lines (git adds "remote failed to report status") and whatever the Content-Type. Answering before
   the upload ends is fine **only while the server keeps reading**: cut the connection and git prints
   "curl 55 Send failure: Broken pipe" and loses the reason.
-- **So, in the git Worker (plat-d1, push-refusal-1):** a push over the cap is refused in report-status,
-  with each ref named and the cap stated, after reading the rest of the body. The edge's own cap
+- **So, in the git Worker (plat-d1; landed at 5eaf0e4947d201a07bd4e19355071501eeb2b60a):** a push over
+  the cap is refused in report-status, with each ref named and the cap stated, after reading the rest
+  of the body. That read stops at MAX_DRAIN (twice the cap), then the request is cut off: below the
+  edge nothing else bounds it (rev-git's review). Real git, pushing 110 MB against those bytes, prints
+  "error: remote unpack failed: this host takes at most 100 MB in one push, and nothing was stored.
+  Bring a history this large as an import" and "! [remote rejected] main -> main (push over 100 MB)". The edge's own cap
   bounds that read in production.
 - **At the edge:** a zone Custom Error Rule can replace a Cloudflare-generated error's body and status,
   and a Response Header Transform Rule can set its headers. A rule on `http.response.code eq 413 and
