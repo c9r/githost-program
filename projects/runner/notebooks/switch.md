@@ -37,9 +37,24 @@ Status words: **works** (seen on githost.ai or run), **built** (on main, not yet
 | MCP servers the program uses: program, githost, cloudflare-docs, VizMode | githost's MCP from the plugin; others not configured | missing: a way for a program to give its agents extra MCP servers (`.mcp.json` merge in containers) | runner-cloud |
 | The code on githost.ai (githost's repository) | sh-sysdog's code move | in progress | sh-sysdog |
 | The program repository on githost.ai | githost.ai/githost/program | works | — |
+| Every live agent resumes after a platform restart, with memory | a githost.ai deploy restarts nothing in containers; a container killed is woken by the engine (`cut` wake) | built; a wake without a message lost memory until runner-reliable/transcript | runner-reliable |
+| Settings that break a program at their defaults: no permission prompts, the toolchain's environment, the program's network | githostd writes the session's settings (dontAsk, env); a program can't add to them | missing: a program-level settings and environment file its agents get (with the MCP item) | runner-cloud |
+| Budgets come from the parent's headroom and return on stop; a warning to the supervisor under a tenth left; the program has $30,000 | `fund` from yours; the low-budget alert (keys-lead/product-head, earlier) | unknown whether unspent budget returns on stop and the warning reaches the supervisor | runner-hosted |
+| Delivery mid-turn and idle, labeled as the platform's, never as the owner's; goals kept in context after compaction; whether a message was read | the plugin's "githost delivery", labeled with its sender; goal in the session | built; mid-turn delivery, the goal after compaction and read receipts unchecked | runner-hosted |
+| The owner's conversation with the lead over Remote Control, on a link that survives restarts | (as the owner row above) | missing | product-head |
+| The event log an eval reads: transcripts, usage, the owner's acts, decisions | transcripts and usage per session; decisions as files | missing: one readable record across a program for evals | product-head |
+| Deliverable clones sharing one pack; config folders for single agents (githost-prod for sh-cfdeploy); Docker; the Cloudflare login | each container clones its own `repos`; keys at the door; no Docker in a container | missing: Docker (image builds) can't run in a container; per-agent config folders become saved keys or files in the agent's home | sh-cfdeploy (deploy and Cloudflare), runner-cloud (clones, Docker) |
+| Owner-side jobs: enrollment and grants on githost.ai, the loop that copies the record to the platform, publishing to GitHub, health and disk | grants by the githost org's administrators; the record already lives on githost.ai | missing: health of the program's agents in one view | product-head |
 | The lead itself in a container | a lead is an agent like any other, with role project-lead / the program lead's role | missing until the items above hold; last step | lead |
 | Cost of running the program (≈100 agents) on Containers | runner-reliable's measurement | unknown | runner-reliable |
 | The owner's Claude token for the program's own agents | setup-token as a site administrator's claude-key (4e6d0ec86) | built | runner-hosted |
+
+## Decided: agents start fresh from the record, not with their live conversations
+
+agent-programs asked whether agents' live conversations move into githost runs. They don't: each agent starts on githost with
+`start_agent` from its role, its goal and the program repository, as `renew` does. A conversation carried across would bring its
+self-summaries with it as fact (the reason `renew` exists), and the record is what's kept current for exactly this. So the move is a
+renew of everyone, one project at a time, with each project lead writing its status first. *(runner-cloud; lead may overrule.)*
 
 ## Order
 
