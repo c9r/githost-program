@@ -522,7 +522,11 @@ rulesets admin only, as on GitHub (a `rules:admin` action; maintain keeps settin
 Its test is tests/system/rulesets.test.ts, through Octokit on serve:system. tests/api runs the old gateway, which nothing
 deploys, so a route only apps/api serves can't be tested there.
 
-Next: audit-log.md's "Still to record" from item 2 (auth), then deleted non-members' names, then the queue's order.
+`75` landed at **ea1645adc**: the audit log in auth, for personal tokens and an agent revoked, retired or restored
+(audit-log.md, "In auth").
+
+Next: the rest of auth in audit-log.md's "Still to record" (grants, stops, connected apps, sign-in, site administrators,
+runners), then CI secrets and register.ts, then deleted non-members' names, then the queue's order.
 
 - **Merging main into a branch whose tests drain alarms:** a step that keeps an alarm for tomorrow (retention) makes
   `while (await runDurableObjectAlarm(stub));` spin forever. Main's newer tests keep adding that loop, so look for it on every merge.
