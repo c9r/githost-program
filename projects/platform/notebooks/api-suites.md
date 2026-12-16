@@ -123,8 +123,8 @@ Counting, not timing: a bound is a count (subrequests, calls, rows), never a dur
 | Part (run.ts) | Files | Porter | State |
 |---|---|---|---|
 | setup | run.ts main(), on-system.ts | plat-apisuites | moved: agents, persons, repo R, protection |
-| core, accounts, code, search; run.ts's inline checks | run.ts | plat-apisuites (porter) | in progress: code 3/5, search 7/10 at the last run |
-| ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | in progress |
+| core, accounts, code, search; run.ts's inline checks | run.ts | plat-apisuites (porter) | in progress: code 12/12, accounts 7/7, limits and fetch all pass; core 18/24 and search 18/23, every failure a gap |
+| ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | in progress: the real-runner end to end passes on serve:system but for two gaps; the fake runner now speaks JobDomain's /job and /cancel |
 | v3, acceptance, tokens, agents | v3.ts, acceptance.ts, tokens.ts, agents.ts | plat-apisuites (porter) | moved: v3 23/31, acceptance 4/4, tokens 7/7, agents 4/6; every failure left is a gap below (2026-12-16) |
 
 ### v3, acceptance, tokens, agents on serve:system (2026-12-16)
@@ -160,7 +160,7 @@ Gaps (the check stays and fails; owners to be named):
 Fixed in the harness: scripts/serve-system.ts gave the test receivers (`r<port>.receiver.test`) to auth only, so repo's
 webhook deliveries to a test's receiver failed to connect; repo has them now.
 
-| collab | collab.ts, pulls-engine.ts, protection.ts, queue.ts, pending.ts, bypass-teams.ts, overlap.ts, mergeable.ts | plat-apisuites (porter) | in progress: 1/14 |
+| collab | collab.ts, pulls-engine.ts, protection.ts, queue.ts, pending.ts, bypass-teams.ts, overlap.ts, mergeable.ts, watches.ts, decisions-feed.ts | plat-apisuites (porter) | in progress: all off the old routes and typechecking; collab-audit's call retired |
 | engine-size | engine-size.ts | sys-battery | moving (githost proposal/sys-battery/30): its own serve:system with tiny classes; serve-system passes GITHOST_ENGINE_CLASS_OBJECTS/_BYTES to the engine Worker (it already declared them). The log check reads the system's `/acceptance/repos/:r/log`, the disk check its native engine's `state/engine` |
 | settle | settle.ts | sys-battery | moving (proposal/sys-battery/30): its own serve:system with production's waits (the board's minute), so a few minutes a run and no knob. Nothing else covers the board's "you're next": apps/repo/test/inbox-domain.test.ts settles assignment and state only |
 | forks-gc | forks-gc.ts | sys-battery | retired: it needed the gateway's dev clock to pass the 15-minute collection grace, and the system has no clock (tests/signin/run.ts notes it). Covered by apps/repo/test/collect.test.ts "in a fork network, deletes only what the ledger lets go", forks.test.ts (the ledger keeps a borrowed pack past its owner's release), pack-jobs.test.ts (a repack covers only the repository's own packs); its CI-cleanup check by ci-retention.test.ts and repo-domain.test.ts. Parity E-81 |
@@ -171,3 +171,34 @@ webhook deliveries to a test's receiver failed to connect; repo has them now.
 | plans | plans.ts | plat-fetch | gap: "CI minutes" fails here too, plans.ts:816: used 12 after one 1-job run at 10, want 11. Owner asked of platform-lead |
 
 Partial work is saved on githost proposal/plat-apisuites/1 as it goes. A platform restart stopped the first porters partway through, and they carried on from there.
+
+### ci, run.ts's own checks and collab, partway (2026-12-16, morning)
+
+The porters stopped on the API's weekly usage limit partway; their work is saved on githost proposal/plat-apisuites/1.
+
+**ci, runner-box's list, answered on serve:system:** with the real runner, these pass: a push without workflow
+files, dispatch/jobs/masked logs, dispatch while the runner is down, a hanging runner, push, pull request,
+concurrency cancel, fork PR, vars, cache, `::error` annotations, and a job's GITHUB_TOKEN on REST. **So the
+inventory's GITHUB_TOKEN gap is refuted: the token works on REST, and secrets are 403.** The failures on GitHub were the
+old gateway's. On the system, two fail as gaps: `ci_activity` is never produced, so a failed run tells nobody (apps/repo
+declares it in inbox.ts and nothing makes it); and a merge blocked by a required check answers 405 `protected branch`
+without the blockers (merge-path.ts:195 passes them; they're dropped). A job's place: acceptance has 20 job places
+(DEFAULT_PLACES), which a big run fills; the suite raises acceptance's places at setup.
+More ci gaps, each asserted last in its check: `check_name` and `sort=state` filters 422 "isn't supported yet"
+(packages/rest/src/ci.ts:267); logs while running 404 (docs/api/ci.md:42); an artifact's `url` names
+`https://repo/api/v3/...` (ci-artifacts-service.ts:340); the cache cap is in GB only (docs/api/ci.md:109); a job's `key`
+is null (docs/api/ci.md:40); concurrency gives no reason when it cancels; a >256-character credential is 422.
+
+**run.ts's own checks:** code 12/12, accounts 7/7, limits (inline and limits.ts) and fetch pass. Core 18/24 and search
+18/23; every failure left is a gap: a 405 merge's body has no `merge_blockers`/conflicts (packages/rest/src/pulls.ts:648);
+`/user/repos` items lack `default_branch`/`pushed_at` (packages/github-shapes/src/repos.ts:233); code search's 422 has no
+`errors[]`; **grants made by POST /acceptance/repos never reach the grantee's `/user/repos` or repository search** (the
+administrator's grant route does); anonymous code/commit search on a private repository is 401, not 404; search has no
+Link; commits a refs/for push brought have `pushed_by` null (docs/using/provenance.md:24); a merge makes two
+PullRequestEvent `closed`, one without `merged`; issue search `sort=comments` sorts after paging.
+The run.ts limits 429 on GitHub was the gateway's: the inline check passes on the system.
+
+**collab:** gaps so far: `waiting_on` logins come out "ghost" (packages/rest/src/pulls.ts:152); a reader's COMMENT review
+is 403 though the docs open it to readers (apps/repo/src/repo/actions.ts:77); code owners aren't asked for review; a
+scoped agent's `id+login@noreply` form isn't read back (record-people.ts); a repeated reaction is 201, not 200; an
+unreadable fork head is 404, not 422; overlap lines lack agent, owner and age.
