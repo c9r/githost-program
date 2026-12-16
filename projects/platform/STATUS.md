@@ -5,6 +5,15 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **20:00 UTC.** Landed: eng-flight's single-flight and build gate (7a69510dd), audit-seen's hardenings (2cc666c95),
+  plat-retire's agent-makes test (ec43875de), projects-ux's directory-people (eb44e96a0). Passed, landing: eng-load's
+  stored fill (40/40 on plat-fetch's real-git matrix, warm and cold; must check each range's start and verify a
+  cached pack before a durable write), plat-md's fetch-by-id fix, plat-mainfix's strict `.idx` (90). plat-pack's 158
+  (no hidden packs in fills) passed rev-wire; closing rev-eng's shallow gap. Found: on a busy repository reclaim's
+  rewrite never swaps (any ref move refuses it) and the scan behind it never runs (githost#28): plat-md interleaves
+  scans first, then designs a swap that survives pushes, for rev-eng. lead's program rewrite waits on 158 and both.
+  plat-d1's readers-1 lands dark; ENGINE_READERS stays off until reader disk eviction (eng-load), eng-flight/3's I3
+  test, and the egress wiring test.
 - **19:40 UTC.** The three deploy-cut stopgaps are on main: ingest-memory 97ed1b55a, `/busy` 8c56a7297, stale-idle
   ac9978244 (a stale image keeps serving until idle; 15 min ceiling). The first image deploy carrying `/busy` still cuts;
   runner-cloud proves the ones after. plat-git builds push-via-R2 (passed rev-eng; final key, 5 MiB parts, 6-buffer pool
