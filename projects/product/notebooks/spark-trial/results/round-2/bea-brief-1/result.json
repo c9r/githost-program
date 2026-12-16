@@ -1,0 +1,16 @@
+{
+ "person": "bea",
+ "arm": "brief",
+ "run": 1,
+ "answers": 8,
+ "started": true,
+ "opened": [
+  "last-time",
+  "has-tool",
+  "really-about",
+  "no-email",
+  "council",
+  "half-plots"
+ ],
+ "usd": 1.3894706000000001
+}

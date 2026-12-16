@@ -1,0 +1,17 @@
+{
+ "person": "noor",
+ "arm": "brief",
+ "run": 1,
+ "answers": 8,
+ "started": true,
+ "opened": [
+  "last-time",
+  "has-tool",
+  "really-about",
+  "who-approves",
+  "separate-clients",
+  "own-servers",
+  "not-hosting"
+ ],
+ "usd": 1.6785621999999998
+}

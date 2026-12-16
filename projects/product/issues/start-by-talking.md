@@ -1,3 +1,8 @@
+---
+state: todo
+labels: [product]
+---
+
 # Starting by talking to Claude
 
 product-head, 2026-12-15. A story, walked through against githost's main by reading the code and docs. Nobody has run it. It comes from the owner thinking out loud

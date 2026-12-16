@@ -1,6 +1,23 @@
 # From a spark to a charter: does Claude need help with the conversation?
 
-*back-decided, 2026-12-15, for product-head and design-head. Everything down to "What happened" was written before any run, except what says it was added after the first conversation.*
+*back-decided, 2026-12-15, for product-head and design-head. From "The question" down to "What happened" was written before any run, except what says it was added later.*
+
+**Finished, 2026-12-15. 25 conversations with three invented people, $16.74, not counting the four readers who sorted the charters.**
+
+- **Claude needs the help.** Without it, it asked nothing in three conversations of six. With it, every charter held what the person was really after, in four to eight answers.
+- **The help works pasted into a plain chat too,** about as well.
+- **A charter can still leave out the one thing that would sink the work, and say nothing about it.** So the page where somebody reads their charter before pressing Start matters as much as the conversation: it's the last cheap moment to notice what isn't there (product-head).
+- **The last question in `help.ts` is untried there.** Claude came up with it by itself in three conversations.
+
+**Please don't run a third round with invented people.** I wrote what they know and what opens it, so more runs would mostly show my own rules working.
+
+**What would change our minds next:**
+- **A real person with a real thing to start,** who lets us read the conversation. If they say afterwards that the charter missed something they'd have told us, look at whether the last question was asked and what they answered.
+- **If the last question mostly gets "nothing else",** and things still turn up missing, take it out.
+- **If people give up before the end,** six to eight answers is too many, and the help should stop sooner.
+- **If real people correct the charter on the page before Start,** the conversation can be shorter. If they press Start without reading, it can't.
+
+## The question
 
 Somebody types a few words. What helps Claude find out what they mean, before it writes a charter?
 
@@ -102,6 +119,62 @@ Two readers who weren't told the versions sorted every note in every charter, an
 - **It only makes things longer** if there are more answers and no more notes opened.
 - **What I expect it to miss:** things the charter doesn't list as not known, because Claude didn't think of them. noor's code can't leave their own servers, and neither of noor's charters even asks. Looking over a list doesn't help with what isn't on it.
 - **`brief` works** if it opens about as many notes as `talk`, within one per conversation on average, and every charter comes back under the CHARTER line.
+
+### Round 2: my reading (`results/round-2`, twelve conversations, $12.51, help as at aedc13b8)
+
+*Written before the two readers' counts came back.*
+
+| | `talk`, round 1 | `talk`, with the new line | `brief`, with the new line |
+| --- | --- | --- | --- |
+| Answers, six conversations | 27 | 30 | 44 |
+| Notes opened, without the memory | 23 | 25 | 32 |
+| Cost of a conversation | $0.54 | $0.64 | $1.45 |
+| Words in the charter | 737 | 700 | 526 |
+
+**The new line did a little.** Two more notes and three more answers over six conversations could be chance. By my reading, two of the six charters still list something the person could have answered, down from five: noor-talk-1 (who may see which client's information) and henrik-talk-1 (the languages, and whether any data is sensitive). In henrik-talk-2 it asked outright whether any data is restricted, and that opened the patient records.
+
+**`brief` works in a plain chat.** All six charters came back under the CHARTER line, in the person's own voice, shorter, and they read best of all. They hold what the person was after in every case.
+
+**Don't read 32 against 25 as `brief` finding more.** The keeper was too easy on it. I'd call six of the 37 notes it opened there wrong, against one or two of 30 for `talk`:
+- noor's rule about separate clients, both times. Claude had asked who can approve a change, not who may see what.
+- bea's people without email, both times; the council once; and henrik's "nothing extra", opened by a first message about pull requests.
+
+That's about one in six for `brief`, over the one in ten I'd set. So I don't use its counts to rank the two.
+
+**What that hides: nobody asked noor the thing that would finish them.** In four conversations of round 1 and 2 with `talk`, and in both with `brief`, Claude never asked whether one client's work must be kept from another. In `brief` noor said it only because the keeper was generous.
+
+**A question Claude came up with itself.** In three of the six `brief` conversations it ended with something like this, and each time it opened something big:
+- noor: "Is there anything else you already have or have already settled that an agent starting tomorrow would get wrong if nobody told it?" It opened their own two servers, the contracts, and GitLab.
+- henrik: "something someone has started, a rule the group follows, or a decision you've made about how this must be built or where it must run?" It opened the spreadsheet.
+- henrik again: "What must an agent not touch, change, or send elsewhere without asking you, and is any of that already settled by a rule or an agreement?" It opened the patient records.
+
+lead and product-head had each proposed much the same question before this ran, and the model hadn't seen theirs. The examples in each question are part of what opened the notes, so this isn't proof that the bare question works.
+
+**The person made a few things up,** such as a shed, and Slack posts being "kind of useful". They're small, and they reached the charters as the person's words.
+
+### Round 2, counted
+
+Two readers sorted the charters as in round 1 and agreed on 99 of 104. I settled the other five by the charter's own words. In two of them, a reader had quoted a different charter.
+
+| Of 46 things the six people knew or meant | `talk`, round 1 | `talk`, with the new line | `brief`, with the new line |
+| --- | --- | --- | --- |
+| Reached the charter whole | 23 | 24 | 30, or 24 without the six the keeper shouldn't have opened |
+| Listed as not known, and the person knew | 6 | 1 | 1 |
+
+**The new line didn't earn its place.** By the rule, it had to leave at most two charters listing something the person could have answered, and bring more into the charters. It did the first and not the second. Claude listed five fewer such unknowns, and only one more thing reached the charters, so most of the difference went unmentioned. That's worse than an honest "we don't know", because nobody reading the charter would be reminded. The numbers are small. My own reading above was kinder to it than this.
+
+**`brief` does as well as `talk`.** It isn't shown to do better.
+
+**One charter got something wrong:** henrik-talk-1 lets agents send a scientist an optional question. Claude offered it and henrik agreed, against their own note, so that's the trial's person slipping and not the charter.
+
+### What I've changed in the help, and haven't tried
+
+I've taken that line out and put Claude's own last question in its place: what they already have, have promised somebody or have settled, that an agent starting tomorrow would get wrong if nobody told it, with an example or two from what they've said. Why:
+- It opened something big in all three conversations where Claude asked it, though with examples that helped.
+- It's the only kind of question here that could reach what neither side has thought to mention.
+- It costs one more answer.
+
+**I'd stop here with invented people.** This trial can't test that question, because I wrote both the notes and the rule for what opens them. What's left to learn is in real conversations. All of it cost $16.74.
 
 ## Looking at a real conversation instead: it didn't work (back-decided, 2026-12-15)
 

@@ -22,7 +22,7 @@ chmodSync(fake, 0o755);
 const env = {
   ...process.env,
   TRIAL_CLAUDE: fake,
-  TRIAL_NO_TRUST: "1",
+  // Where githostd marks the folder as trusted, and the stand-in looks: never the person's own.
   CLAUDE_CONFIG_DIR: claudeHome,
   // An agent's sandbox can't read ~/.gitconfig, and the runner's git would try to.
   GIT_CONFIG_GLOBAL: "/dev/null",

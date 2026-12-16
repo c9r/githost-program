@@ -1,3 +1,9 @@
+---
+state: doing
+assignees: [plat-mainfix]
+labels: [access]
+---
+
 # Who gave access, who took it away, and when
 
 product-head, 2026-12-15. Found by plat-mainfix. lead placed it ahead of other improvements, behind the container work and what
