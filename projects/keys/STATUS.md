@@ -11,19 +11,16 @@ away.
 - **The certificate question is answered.** On Cloudflare, all 18 programs used a key through its stand-in with our own
   swap code. The run, what a call costs (about 40 ms more against one stand-in object; the real path isn't measured)
   and what isn't shown (a whole `wrangler deploy`): [notebooks/door.md](notebooks/door.md).
-- **Using a key** (keys-door): the swap and the hiding of a key in answers are on main at 6494928e3. Nothing registers it
-  yet. Next is the registering branch, which wires it into real containers and makes a key work for the first time; it
-  needs keys-store/7 on main, and stays quiet until a key is saved. Containers themselves stay off until runner-hosted's
-  `AGENT_CONTAINERS` switch is turned on, which is rev-authority's to pass for any instance but run.githost.ai.
-- **Keeping a key** (keys-store): saving one, letting an agent use it and taking it away landed on main at af30932c4.
-  Nothing can reach a use yet. The second piece (4f78368f1), on main too, has the way in through api, a type for each
-  refusal, and a version every change has to name, so nobody's narrowing is undone by somebody else's open form. Next: the
-  known services, the record of use, CI jobs.
-- **Waiting to land, behind platform-lead's hold:** `proposal/keys-store/3` @ e88216286, passed by rev-authority. It has numbers
-  1 and 3 below, who made each token (the first half of 4), which keys an agent holds, and the known services.
-- **In review:** `proposal/keys-store/7` @ a3fcc952c, on top of it, with rev-authority. It has the engine's list of an agent's
-  keys, entries for the record of access, waiting requests sharing a question, up to 32 uses in one call, and one agent's
-  keys across repositories. I read it and found nothing to hold it.
+- **Using a key** (keys-door): the swap and the hiding of a key in answers are on main at 6494928e3. The registering branch,
+  `proposal/keys-door/2` @ 3fdb8eb83, is with rev-authority: at each container start the engine reads the agent's keys once,
+  makes a stand-in for each and sends each host's calls through the door. Quiet without a saved key. It needs keys-store's
+  /8 for the list across repositories. A key given while an agent runs works from its next start; one taken away stops at
+  once. Not in it yet: CI jobs, and gathering a container's waiting requests into one call.
+- **Containers are off** wherever runner-hosted's `AGENT_CONTAINERS` switch (main, f54a7eee4) isn't `on`; turning it on
+  anywhere but run.githost.ai is rev-authority's to pass.
+- **Keeping a key** (keys-store): on main up to /7 (754ef1406): stopped and ended agents refused, the token rule, who made each
+  token, the known services, the engine's list, up to 32 uses a call, shared questions with a 5-second limit, the record of
+  every change, and one agent's keys across repositories. Next, /8: `GH_TOKEN`, the list with no repository, plainer words.
 - **An attacker got a key back through keys-door's swap** in its test setup (2026-12-15): an answer still compressed was
   searched as it was, so the key inside wasn't seen. That and two more ways I found are closed, and downloads arrive
   untouched, checked by hash on Cloudflare. At 6468b9b0 the door asks for `identity` and sets
@@ -96,9 +93,9 @@ Next: [PLAN.md](PLAN.md).
 The record moves to https://githost.ai/githost/program; githost's code stays where it is. In order:
 1. Done: people who left an organization can't read its agents' activity any more (main, 1dfc29908). githost.ai has it from
    its next deploy.
-2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged. rev-authority has passed it; keys-store lands it
-   when the suites are green.
-3. Done: the door's swap is on main (6494928e3). keys-door's registering branch is next, after /7.
+2. Done: keys-store/7 is on main (754ef1406). /8 next.
+3. Done: the door's swap is on main (6494928e3). The registering branch (`proposal/keys-door/2`) is with rev-authority, and
+   needs /8.
 4. `proposal/keys-web/1`, as above. Next, ahead of the other pages: **giving a Claude key and starting a first agent, all on
    the web** (found missing by githost-docs; the owner wants it easy, since it's how most people begin). The server's half is
    on main. It shows only where a githost can really run an agent in a container. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
