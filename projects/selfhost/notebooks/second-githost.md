@@ -142,6 +142,20 @@ deploy, or have sign-up closed first. **try.githost.ai the same** (lead): its up
 (runner-hosted/switch): only `on` turns containers on. githost.ai and try leave it unset; **run.githost.ai needs
 `AGENT_CONTAINERS=on` once it moves past 26208f3cc**, in VARS, or its agents stop starting. Sign-up on githost.ai was open at 02:09 (the owner was asked to make it invite only).
 
+## New keys: the recipe for the rotation before launch (rehearsed on try at d6d1f1518, 2026-12-16 02:53 to 03:09)
+
+`tools/new-keys.ts <secrets folder>` rewrites the kept file (every Worker's signing keys, PRINCIPAL_KEYS, AUTH_SEAL_KEYS,
+IMAGE_PROXY_KEYS, RUNNER_SECRET, the Claude-key and saved-key sealing keys, ADMIN_CLAIM, ACCEPTANCE_TOKEN; a new first
+DATA_KEYS entry, the old kept to open what it sealed; R2's credentials dropped, so the deploy makes a new token; VAPID
+kept), then an ordinary deploy installs them (2 min here, no images to build). Afterwards delete the old R2 token by
+the id in `githost-system.prod.env.before-new-keys`. **What broke: nothing, once the deploy ended.** Made before it and
+all working after: a signed-in session (API and web), a full token, a fine-grained token, an enrolling token (it still
+made an agent), an agent's token (API and MCP), a connected app (MCP, and its refresh), and a CI secret (a job on the
+new keys read it). **During it, for about five minutes** (02:55 to 03:00), every kind of login got 401s (a session on the
+web was sent to sign in) and about a third of pushes failed (an unpacker error, or an internal error), as Workers with
+old and new keys answered side by side. So the rotation wants a quiet moment, not a re-enrollment. Not covered: the
+owner's Google and GitHub client secrets, and OWNER_TOKEN, which are the owner's to renew.
+
 ## Next on try: the upgrade to 1ba0c6636 or later (not started)
 
 `tools/upgrade-keeps.ts before` has run there (01:51): an organization, tokens of five kinds, a connected app, a secret,
