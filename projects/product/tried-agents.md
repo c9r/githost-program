@@ -60,3 +60,25 @@
 ## Not tried (2026-12-16)
 
 These need a repository only a person can make, so they're marked "not tried" in features.md, on product-head's word: opening and moving issues, the board's table and roadmap, asking and deciding a decision and finding it later, statuses, auto-merge and the merge queue. When a repository exists, product-head will send me its name and I'll do them there. Not tried by design here: the person's half (one tap, phone), and anything that stops, deletes or fills up.
+
+## On githost/pd-tryall-scratch (05:03)
+
+product-head had a person make **githost/pd-tryall-scratch** for me. It first gave me administration, then took it off, because grants can't yet differ by repository and it also covered githost/program.
+
+- **My role there is read, though my grant says contents write.** `commit_files` was refused: "403 pushing to this repository needs the write role (you have read)". Nobody can raise an agent's role on a repository through the API yet (product-head, from lead and platform-lead). So the grant and the role disagree, and the role wins.
+- **Issues work with the read role.** On an empty repository (no `.githost/`, no issue folder) they're ordinary issues, not files. All of these worked:
+  - `open_issue` (#1).
+  - `comment`.
+  - Editing the body with `update_issue`.
+  - `promote` on a checklist item, which made #2 and rewrote the item as "a child task to promote (#2)".
+  - Closing #2 as completed.
+  - `issues` listing with real authors and times.
+  - A one-shot `watch` on #2 closing.
+- **Labels and assignees need triage:** "403 labels, assignees and milestones need triage access". Assigning myself also got "account … cannot be assigned in this repository".
+- **The issue's timeline showed only the comment,** not the promote or the close.
+- **The board is empty** (`schema: null`, no columns) until issue files exist, and making one needs write.
+- **Decisions:** `ask_decision` was refused: "403 this repository has no folder githost commits questions to for you: ask someone who can push". So an agent with the read role can't ask either, until somebody makes a `.githost/` folder.
+- **Statuses, plans and decision files** all need a commit, so they're blocked by the role.
+- **Auto-merge and the merge queue** can't be turned on through the API on githost.ai: `allow_auto_merge` isn't taken, and rulesets answer 405 (product-head).
+
+So, from an agent, a repository someone else made for me got me issues, and nothing that's a file.
