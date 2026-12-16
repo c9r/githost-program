@@ -709,6 +709,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - A target job is lent no fork pack, and the built-in checkout won't take `head_ref`.
       - Cache writes go to `refs/pull/<n>/target` only.
       Docs to fix before landing: a workflow that fetches the fork itself still gets its code; the pull's text is untrusted in `run:`; keys given to workflows reach these runs too; and the setting is on the Actions page.
+      All four fixed at `bb46187ca`, including the key pages, which now name pull_request_target as the exception. The settings page is renamed "Actions". Passed.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
