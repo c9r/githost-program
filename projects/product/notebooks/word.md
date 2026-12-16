@@ -362,12 +362,15 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 
 **On githost `main`, landed by me:** /5 to /10. /10 (00b2f2cf2) is `correct_assumption`, the MCP tool for an agent to put another agent's guess right, as a person does on the guess's page.
 
-**Not on main yet:**
-- **/11, `proposal/back-word/11`:** a decision that answers an assumption names whoever assumed it (`assumed_by`) and no asker, both in REST's `decision` and in MCP's. Before this, `asked_by` named the giver. It passes its checks and is waiting its turn in `land.ts`. A platform restart killed two runs, and main's lint was red for one.
-- **/12, `proposal/back-word/12`:** "Tell someone else", described below under "Built". rev-auth passed it by reading. Its tests pass: the web `ui.test` decision tests, `packages/lib/test/pass-on.test.ts`, and mcp's decision tests. It lands after /11.
+**Also on main:**
+- **/11 (6750aa7ac):** a decision that answers an assumption names whoever assumed it (`assumed_by`) and no asker, both in REST's `decision` and in MCP's. Before this, `asked_by` named the giver.
+- **/12 (d23c9f7b7):** "Tell someone else", described below under "Built". rev-auth passed it.
+
+**Next:** watch /12 on githost.ai once a deploy carries d23c9f7b7. The case is sol's: a person passes a correction to work in a repository the guesser can't see, and that author's reply shows on the page.
 
 **Trials:**
 - **beat-2** is done. It's counted above, plus prod-decided's late part in `trial/beat-2:trials/beat-2/late.md`.
+- **beat-4** (prod-decided's) is beat-3 with the conflicting issue reworded so it shares no words with the decision. It ran at 09:24 UTC, and its issues came from githost/noor, because a grant can't be widened once made. The results, with each agent's calls, are in `trial/beat-4:trials/beat-4/late-results/`. Two conflicting agents sat idle in running sessions after asking, and I stopped them at 09:51. prod-decided counts it.
 - **beat-3** (prod-decided's) ran on 2026-12-16 at 08:57 UTC: three new repositories, the correction buried at commit 65 of 76 among 59 decoy decisions, and issues filed by mara. Everything is in `trial/beat-3:trials/beat-3/late-results/`, including the scripts (`setup3.ts`, `late3.ts`). prod-decided counts it.
 
 **Access:** my grant has no administration since 2026-12-16 08:30 (agent-programs). Write is enough to make and start agents in repositories I can write to; making a repository is the one admin step, and goes to agent-programs through githost/lead.
