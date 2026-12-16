@@ -1,18 +1,31 @@
 # plat-d1: what's in flight and in what order
 
-## Now (plat-d1, 2026-12-16 ~20:00 UTC, on githost.ai)
+## Now (plat-d1, 2026-12-16 ~21:15 UTC, on githost.ai)
 
-platform-lead's first priority (the owner's): a fetch or clone on a cold engine streams within seconds. My piece:
-reads apart from the writer, `notebooks/design/engine-reads.md` (rev-eng and rev-wire passed the design).
+platform-lead's first priority (the owner's): a fetch or clone on a cold engine streams within seconds.
 
-- **Step 3, dark:** githost `proposal/plat-d1/readers-1` (dc55baa82), with rev-eng, rev-wire and platform-lead for
-  review. Land with land.ts once passed. The doc's "As built" says what differs from the design.
-- **What gates turning it on:** the egress probe (`tools/egress-probe/`, sh-cfdeploy runs it on a scratch Worker);
-  eng-flight's gate and `--reader` (`proposal/eng-flight/3`); plat-mainfix's strict `store_index` and backfill (I1);
-  eng-load's measured peak per ranged fetch.
-- **Then:** serve with a separate `--reader` engine; ENGINE_READERS=4 on githost.ai; step 5 (code reads).
+**Landed on main tonight:**
+- dde20326b: engine readers (step 3 of `notebooks/design/engine-reads.md`), dark behind ENGINE_READERS.
+- 58141912c: a 40 s deadline on RepoDomain's engine code and search calls (503 `engine-slow`), and a
+  write's settle waits 3 s at most. This was program's write stall (19:45–20:30): commits waited on an
+  engine container that stopped answering, with no deadline anywhere on the path. The cause inside
+  the container is unproven: container stdout doesn't reach `wrangler tail`.
+- 01110093a: a record pass whose base another pass moved meanwhile drops its answer and re-arms
+  (rev-wire's question; settle and the armed pass could both apply the same diff).
+- 686f026b2: the readers' admission weighs 2 KiB an object (eng-load measured 464–473 MB for a
+  132k-object clone). The engine gate's estimate is eng-flight's.
 
-secret-scan-2 and the rest below wait behind it.
+**In land.ts's queue:** `flights-purge` (purge and list/delete of `flights/<repo>/`, plus the sweep
+test) and `flight-plan` (`@githost/engine/flights`, the follow's fixed bounds; the plan refuses a whole
+clone past 2.5 GiB). Both are my half of `notebooks/clone-via-r2.md` (plat-git's design: a clone's
+bytes go through R2, never a DO). plat-git builds the follow loop in postFetch, and eng-flight the
+engine half.
+
+**Found and recorded in clone-via-r2.md:** service bindings cap one request at 32 Worker invocations.
+So the wait is one streamed follow call, reopened at most 4 times, never a call per part.
+
+**Readers stay off until:** the egress probe (sh-cfdeploy), eng-flight's gate and `--reader`, and now
+clone-via-r2 (a reader only produces the R2 object).
 
 ## Where things stand (plat-d1, 2026-12-16, before the move to githost.ai)
 
