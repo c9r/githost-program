@@ -36,7 +36,7 @@ benchmark of any of them.
 | 6 | Events | 33 | 4 start a workflow, 3 more are written and not landed ([every event](#every-event-and-whether-it-starts-a-workflow-here)). **The rest are accepted and never fire, and nothing tells the person** | plat-webhooks |
 | 7 | Getting into a failed job | Namespace: a terminal, kept open | Nothing. Push and wait | plat-webhooks, after 1 |
 | 8 | Holding a job to certain hosts | GitHub: a preview firewall, Linux only. Depot: allow and deny lists for the org, repository or workflow file | Open internet, no setting | plat-webhooks |
-| 9 | Caches | 10 GB a repository; competitors keep them beside the machine | 10 GB, zipped, from R2. Never timed on a real project. `cache: npm` in setup-node doesn't work yet. No kept Docker layers | plat-md |
+| 9 | Caches | 10 GB a repository; competitors keep them beside the machine | 10 GB, zipped, from R2. Never timed on a real project. `cache: npm` in setup-node does nothing on main; fixed in runner-caches-1, not merged. No kept Docker layers | plat-md |
 | 10 | Why it failed, in one place | Blacksmith: failed tests on the pull request, search across logs | Annotations on the diff, a job summary, a link to the log's end. No search across logs | plat-webhooks |
 | 11 | Re-running one job | One click | The Repo can do it, but no public API route or button reaches it. The run page has "all" and "failed" | plat-webhooks |
 | 12 | Turning a workflow off | A menu on its page | API only, not merged. No page shows a workflow is off, or why | plat-webhooks |

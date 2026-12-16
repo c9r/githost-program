@@ -1,7 +1,7 @@
 # What runs: one container per job
 
 *plat-actors, 2026-12-15. How a workflow's jobs run apart from each other. plat-md and runner-cloud: your parts go
-below, under your own headings. Nothing here is built yet; each section will say when it is.*
+below, under your own headings. Each section says what's built.*
 
 **What it's for.** A job runs as root if it likes, in a container of its own, and finds there only what that job may
 use. It's done when a root job on githost.ai, trying, can't get a secret its workflow didn't give it.
@@ -122,6 +122,39 @@ places, the job's object, then Repo's side, which switches over and takes today'
 KB compressed. Three ordinary files take about 2 ms, 118 ms the first time. One file of 513 KiB takes 0.3 to 0.65 s; 4 MiB
 of files, the most a commit may have, about 4.5 s and 17 MB. A step over 250 large jobs takes 0.6 to 1 s.
 
+## Repo's side, as it's being written (plat-actors, 2026-12-15)
+
+**Built so far, on githost `wip/plat-actors/jobs-apart`, unused until Repo switches over:** the planner, the report claim
+and its routes, the places (`apps/repo/src/tenant/places`), and each job's object (`apps/engine/src/job-domain.ts`).
+
+**Who gets a place, in full.** An ask says what a holder has running and what it wants, and that's the whole truth, so
+asking again after a lost answer changes nothing. Those who have waited longest go first, holder by holder. One that's
+given places goes to the back of the line for the rest, so a large matrix takes turns with other repositories. When places
+are free, two are told; one that doesn't ask within 90 s is passed over until it does. A lower limit stops nothing that
+runs. Sessions aren't told: each asks once a minute. A test has 100 sessions on one account.
+
+**Two tables.** `ci_plans`, one row per unfinished run: its file's path and source, its `github` and `inputs` contexts, and
+whether a step is queued. `ci_job_plans`, one row per job: its id in the file, matrix, strategy, outputs, what the planner
+said when it was ready (its `needs`, the names of its secrets), and its phase:
+
+`waiting` (for `needs`) → `group` (for its concurrency group) → `place` → `starting` → `running` → `stopping` → `over`
+
+A job keeps its place until its container is stopped. Rows lose all but their outputs when the run is over: a partial re-run needs
+those. Today such a job sees the jobs it needs as succeeded with no outputs, so this is better than it was.
+
+**`ci/step {runId}`, one queued per run.** It first lets go of the concurrency places of what's over and moves on whoever waited
+for them, then makes one planning call, then writes the answer. Any job that ends queues it. Nothing polls.
+
+**`ci/pump`, one queued per repository, at most 9 calls:** up to 4 stops or cancels, so places come free first; one ask for
+places; up to 4 starts. A start that was answered but brought no report is sent again after 2 minutes. A job heard from before and
+silent for 15 minutes fails. One no machine took in 6 hours fails.
+
+**Cancelling a run** ends what hasn't started. Jobs that run are told, in their next report's answer and directly, and get
+5 minutes for their `always()` steps. Then their container is stopped, whatever they say.
+
+**What goes away:** placeholders (a run is real once it's planned), the limit of 20 runs in flight per repository (a waiting run
+costs no machine now), the dispatch's credential and its routes, RunnerDomain, and the runner's dispatch.rs.
+
 ## The runner's side (for plat-md)
 
 The runner takes one job and knows of no other: no registering, no `needs`, no groups.
@@ -194,7 +227,30 @@ before the engine uses it. One test drives the binary over HTTP, against a stand
 - **A job that can't start** (a file that doesn't parse, no such job) fails with the reason in its log.
 - **Cancel** is `POST /cancel {repoId, jobId}`, or `cancel: true` in a report's answer. Then `always()` steps and posts
   run, five minutes in all. `running: false` can also mean the job was accepted a moment ago, so keep answering `cancel`.
-- **Not built:** root for a container that is one job's own, real `sudo`, `services:`, tools already in the image.
+
+**Built on top of it** (plat-md, 2026-12-15), each branch holding the one before. None is on main as I write:
+
+- **proposal/plat-md/runner-own-1**, passed by rev-authority: `GITHOST_RUNNER_ISOLATION=job`. One job, then 409. Steps
+  are `runner` (uid 1001) with a real `sudo`, and the job's folder has the same path every time.
+- **proposal/plat-md/runner-docker-1**, in review: `services:`, `container:` and Docker actions, in a container of the job's own
+  only. Docker starts when something first connects to its socket. Its test passed in the image on GitHub's x86 machines.
+- **proposal/plat-md/runner-caches-1**, tested here, its image test still to pass: GitHub's cache service.
+  - GitHub's cache library decides by the server's name which protocol to speak, and to a host like ours it's the first
+    version, at `ACTIONS_CACHE_URL`. Without that variable every setup action quietly caches nothing. The runner now
+    answers it on the machine itself (`job/caches.rs`) and streams to and from githost's caches.
+  - A part has to be exactly the size githost gives (64 MiB), because githost takes only as many parts as that makes.
+    The library sends 32 MiB pieces, so a large save holds a few parts in memory: up to about 250 MB, by arithmetic.
+  - Only actions get the address, as on GitHub, not `run:` steps.
+  - Also there: `rustup` without a toolchain; a browser's system libraries and fonts; and the runner ends once it
+    has reported, so the container doesn't wait, paid for, to be destroyed.
+
+**What the image's additions cost in size** (Ubuntu 24.04 x86, apt's own figures for a bare system, so less here): a browser's
+libraries 65 MB to download and 264 MB unpacked; with the fonts and Xvfb, under 90 MB and about 300 MB. Whether size slows a start isn't measured.
+
+**For suites.yml** (read, not run): it needs runner-caches-1 for `rustup` and `cache: pnpm`. Its `sysctl
+kernel.apparmor_restrict_unprivileged_userns` is Ubuntu's own setting, so it will probably fail on Cloudflare's kernel.
+Our built-in `actions/cache` zips on one core, which a whole `target/` may show up. With the cache service there, GitHub's
+own action could run instead (tar and zstd), and the built-in one go. Time both before deciding.
 
 ### What a container on Cloudflare allows (plat-md, 2026-12-15, measured there)
 

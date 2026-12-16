@@ -507,6 +507,31 @@ Passed, by reading the Rust and the Repo side; I ran nothing. A ref write is a p
 
 ## An empty repository's default branch (rev-git, 2026-12-15)
 
-empty-default-1 @ 8ad20277c: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`, so pushes, imports and web commits all do it.
+empty-default-1 @ 886cbb3b9, waiting for a reader and repo's suite: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`, so pushes, imports and web commits all do it.
 - **Protection doesn't follow,** because a rule names a branch: one made for main before the first push stays on main. Rules that mean "the default branch" in code (the hooks, deletion) do follow.
 - **GitHub's own rule for several branches isn't confirmed.** Its docs don't say, and I didn't make a repository there to try it.
+- **Test fixtures:** pushing a side branch to a repository with no `main` now makes that branch the default. Nine tests did; they push or seed `main` first.
+
+## A release's tag, for a limited writer (rev-git, 2026-12-15)
+
+missing-inputs-1 @ ae14ec583 (on job-token-1, lands after it). It lets a release name a tag or an older commit as its target.
+- **Open:** the commit is only checked for being stored, so one that exists only in another repository of the network would be taken from a full writer. plat-fetch's `reachOf` (git-writes-1) is the right check once that lands.
+
+## plat-webhooks/workflow-events-1, `schedule` and `issues` (rev-git, 2026-12-15)
+
+Read at 8699629dc, then c10fb7c95. **Passed, once repo's suite is green on it.**
+- **Found: a schedule could get the wrong person.** `learn` read only the newest commit and gave every new schedule to whoever moved the branch last. So a later push took it over, and a job's push made it the repository owner's. Shown by a test. Fixed in c10fb7c95: pushes are read in order from the ref log, and a cron line a job pushed never runs.
+- **What happens when its author retires** is plat-webhooks' to build with plat-retire: it should pass to whoever made the agent (platform-lead). Until then ci.md says it keeps running in the old name.
+- On GitHub, removing someone from the organization doesn't stop their schedules; their account being gone does. I had remembered the opposite. This is from a summary of GitHub's page, not its exact words.
+- **Deploy:** the runner's image before the Worker, or nothing starts.
+
+## plat-pack/134, what a clone carries (rev-git, 2026-12-15, read at d156e9a81)
+
+**Passed for refused pushes.** I followed every place in repo that lists a pack. I didn't run its suites. The plan is design/clone-carries.md. Sent to plat-pack, all open:
+- **A dropped merge queue group isn't covered, though the plan says so.** Creating the group's ref clears the mark (`reachStray` in `RefsOps.apply`), and dropping the group doesn't restore it. Shown by a probe. Only the group's merge commit can leak.
+- **Step 2 can break a clone, not just leak:** a ref that needs something only a `kept` pack holds would stream with objects missing. So any ref move should mark the pack unless the write proved it didn't need it, rather than a list of callers doing it.
+- A half-refused push sends a repository's clones to the engine for up to a day, so what those cost should be measured before step 2.
+
+## A Rust test that fails by the clock (rev-git, 2026-12-15)
+
+`log_and_compare_stop_at_their_caps` (crates/engine/src/code.rs) failed once on GitHub. How many commits a merge base's walk reads depends on the second each was made in. With a tick tried at each of 27 positions, 3 fail. Fixed in walk-caps-1 @ 849f02304 by a cap below what any walk must read. My first two guesses at the cause were wrong, and each took one run to rule out, so it's worth reproducing a flaky test before fixing it.
