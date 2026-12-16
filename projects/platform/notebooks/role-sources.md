@@ -49,8 +49,8 @@ Three branches on githost, all pushed, in this landing order:
    session ended before a landing, run land.ts again from that branch). A retired
    agent's sessions get a retire job, and the newest session's runner gets `session/retire` with
    backoff. Auth tsc clean; session and tree tests 96/96.
-2. `proposal/plat-retire/agent-admin-2`: pushed, held out of land.ts until rev-auth rereads it
-   (it asked to, since this changes who administers an org's agents); queue it once it passes. This is the
+2. `proposal/plat-retire/agent-admin-2`: pushed, waiting to land (land.ts queued; rev-auth
+   passed this cut too). This is the
    deputies change: an org agent with agents:write acts within its covers (`coverOf`). It adds
    PUT /grant for agent callers and MCP `set_grant`, with `requireEndKept` on every agent path.
    rev-auth passed the earlier cut. Parity row G-267 changed, so tell plat-md and rev-auth once it lands; and
