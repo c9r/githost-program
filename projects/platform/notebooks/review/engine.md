@@ -105,6 +105,14 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      deciding when a run is due (1 call per hour). The suite is `backup-scheduled`. My two notes are going into
      port-backup-auth's notebook. Check again when the instance passes about 12 GB.
 
+   - **Deploys cut pushes and fetches (runner-reliable's finding; platform-lead's plan: packs via R2, with the
+     Worker streaming).** Cloudflare's lifecycle doc says that at a code-update reset, in-flight requests finish
+     unless they touch the object's storage. On main, a push's body stream does a KV get/put of `ingested` every
+     MiB (engine-domain.ts:2004-2018 `ingest`), so any push over 1 MiB at the reset is cut. Stopgap sent: keep
+     the count in memory while streaming, and audit the rest of the in-flight path for storage calls. Not tested
+     on githost.ai; it needs a deploy during a 50 MB push and a clone. `code_update_strategy.max_delay` doesn't
+     help an object that's never idle.
+
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
    likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
