@@ -197,6 +197,19 @@ These pictures jump from one sentence to a charter. "Is any of it wrong?" catche
 
 What would settle the first three: the same spark with somebody answering (lead suggested it to product-head), and what the answers changed. Nothing is redrawn until then.
 
+## Goals in, status out
+
+`pages/goals.html` (design-head, 2026-12-15), from the owner's thought that a goal is the status a person gives, and the agent answers with its own. product-head's notes are in status.md under the same name.
+
+- **What was asked is the row's heading, and the agent's newest words are under it.** On your own agents it's always there, and it takes the place of the "On ..." line at the bottom, so a row grows by about a line.
+- **That differs from product-head's proposal,** which shows the goal only when the two have come apart. Then githost has to decide when that is, and whatever it says about it ("You asked for ...") sounds like blame, because it appears only when something's off. A heading that's always there accuses nobody, and the person sees for herself. Both are guesses until somebody reads a real page of ten agents.
+- **One thing is said, because it's a fact:** the agent's words are older than the goal. "20 minutes ago, before you changed this", and the words before are kept until it answers.
+- **A goal is replaced and not finished.** No tick, no percentage, no state.
+- **A lead's goals for its agents look the same,** on the lead's page. She can read them and needn't.
+- **In an organization's list,** where most agents aren't yours, the agent's name leads, as now, and what it was asked is on its page.
+
+It needs a goal to be a sentence. On main today it's an issue with a message beside it (apps/web/src/lib/sessions.ts). An issue's title works as the heading until then.
+
 ## A program a minute old
 
 `pages/first-minute.html`, from product-head's walk ([start-by-talking.md](../../product/issues/start-by-talking.md)). The first page of githost somebody sees when they began by talking to Claude, and useful however they began.

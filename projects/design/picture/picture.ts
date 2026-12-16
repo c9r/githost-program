@@ -635,3 +635,27 @@ ${kfield("Claude API key", '<input type="password" autocomplete="off">', "Anthro
 <textarea class="grow bg-t" rows="3" aria-label="What do you want made?">The same for Porto, with the names people still use for places that never had a sign.</textarea>
 <details class="na-mo bg-m"><summary>Set up like ines/lisbon-streets, up to $20 <span>Change</span></summary><p class="meta">The new lead reads what you’ve put right there, and has the same model and limits. It doesn’t get that repository’s keys.</p><div class="k-f"><label>Set up like<select><option>ines/lisbon-streets</option><option>ines/maps</option><option>Nothing yet</option></select></label></div><div class="k-f"><label>The most it may spend<span class="na-m"><input inputmode="decimal" value="20"></span></label></div></details>
 <p class="acts"><button class="btn primary">Start</button></p></form></section>`);
+
+/* ---- Goals in, status out: what somebody wants now, and under it where the agent is now. */
+const pair = (want: string, from: string, l: string, at: string, when: string, rest = "") =>
+  `<article class="gs-p"><h3 class="gs-g">${want}</h3><p class="meta">${from}</p>${says(l, `<p>${at}</p>`, `${rest}<p class="meta">${when}</p>`)}</article>`;
+const bas = (g: string, b: string) => `<p class="gs-b">Assuming: ${guess(g)} ${b}</p>`;
+page("goals", "What you want, and where it is", `
+<header class="top"><h1>What you want, and where it is</h1></header>
+<section><h2>Yours</h2><p class="cap">What you’ve asked for, in your words, and the newest thing each agent has said about it.</p><div class="sheet gs">
+${pair("Ten streets I can look at by Friday", "You, this morning. <a href=\"#\">Change</a>", "ines/planner", "Seven are on the map. The other three have names that moved from one street to another.", "20 minutes ago", bas("A name that moved belongs on both streets.", "The 1856 atlas shows it on both."))}
+${pair("Find out whether we may use the city’s own maps", "You, yesterday. <a href=\"#\">Change</a>", "ines/scout", "We may, if each page says where the map came from. I’m reading the two older ones now.", "2 hours ago")}
+</div></section>
+<section><h2>Just after you change one</h2><p class="cap">The agent’s words are older than yours now, and the page says so until it answers.</p><div class="sheet gs">
+${pair("Twenty streets by Friday, and leave out any we’re not sure of", "You, just now. Before: “Ten streets I can look at by Friday”", "ines/planner", "Seven are on the map. The other three have names that moved from one street to another.", "20 minutes ago, before you changed this")}
+</div></section>
+<section><h2>Once it answers</h2><p class="cap">What it says is about the new words, so the old ones can go.</p><div class="sheet gs">
+${pair("Twenty streets by Friday, and leave out any we’re not sure of", "You, 5 minutes ago. <a href=\"#\">Change</a>", "ines/planner", "Six are on the map and sure. I took one off, and scout and builder-3 are finding the rest.", "Just now", bas("“Sure” means two sources agree.", "You didn’t say, and most streets have two."))}
+</div></section>
+<section><h2>When an agent is on something else</h2><p class="cap">Nothing marks it. Both are there to read, and the agent may be right.</p><div class="sheet gs">
+${pair("Write down how we switch over to the new maps", "You, on Monday. <a href=\"#\">Change</a>", "ines/scout", "Making the busiest pages load before the morning. The switch is slow without it.", "10 minutes ago, on <a href=\"#\">Load the busiest pages early</a>")}
+</div></section>
+<section><h2>What planner asked of its agents</h2><p class="cap">On planner’s page. planner sets these, and you can read them and needn’t.</p><div class="sheet gs">
+${pair("Eight more streets where two sources agree", "planner, 4 minutes ago", "ines/scout", "Starting with Baixa, because it was rebuilt to a plan and the plan survives.", "3 minutes ago")}
+${pair("Show on each street where its names come from", "planner, yesterday", "ines/builder-3", "It shows the source and the year. Next is what to show when two sources disagree.", "An hour ago")}
+</div></section>`);

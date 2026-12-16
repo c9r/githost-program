@@ -857,6 +857,14 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .ch-y { color: var(--fg-muted); font-size: var(--text-sm); }
 .ch > .meta { margin-top: 1.5rem; }
 .fm-w { color: var(--fg-muted); font-size: var(--text-sm); }
+
+/* What somebody asked for, and under it where the agent is. Read together, it shows when they've come apart. */
+.gs > .gs-p { padding: 1.25rem; }
+.gs > .gs-p + .gs-p { border-top: 1px solid var(--border-default); }
+.gs-g { font-size: var(--text-lg); font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+.gs-g + .meta { margin: .25rem 0 1rem; }
+.gs-p .says + .acts { margin-top: 1rem; }
+.gs-b { margin-top: .5rem; font-size: var(--text-sm); line-height: 1.55; }
 </style>
 <section class="away"><div class="away-t"><h2>Go away. They’ll keep&nbsp;going.</h2><p>An agent that isn’t sure says what it’s going with, and goes. Its question is on the first page you open when you’re back. If it guessed right, there’s nothing to do. If it didn’t, one click changes the answer, and the agent that asked hears.</p></div>
 <ol class="away-a">
