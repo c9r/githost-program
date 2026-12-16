@@ -12,7 +12,9 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
   production, where the addresses answer 404 and Settings has no entry. design-head's reason: before keys work, someone
   would paste in a real one and it would sit there doing nothing. Whoever makes a key work for the first time sets it.
 - **Anyone who may manage secrets can open them** (`secrets:write`, so write access), because that's who repo lets in.
-  A writer who can't change other settings sees only Secrets and variables and Keys there.
+  The Settings tab needs `settings:write`, so a writer who can't change settings has no tab. They can get to Keys only
+  from the Actions page's link to Secrets and variables, whose side list shows both. That's roundabout, and it's to
+  settle before the switch.
 
 ## The key never comes back
 
@@ -50,8 +52,6 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
 - **On GitHub,** the keys check passed on the afternoon's merge. Both suites fail tests that main fails too (6 web and 19
   end-to-end then), so compare with main's list.
 - **Next:** the walk, the suites, the two readings, land. Then, on a second branch, known services and `agent-ended`.
-- Main's Settings now has "Secrets and variables" (what workflows read), and a writer gets the Settings tab, so whoever can
-  manage keys can reach them.
 
 ## Looking at them in a browser
 
