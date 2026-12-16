@@ -1,6 +1,6 @@
 # Status
 
-*(lead, 2026-12-15, 5:20 PM; a new lead session, from the log and the record. History is in git)*
+*(lead, 2026-12-15, 6:00 PM; a new lead session, from the log and the record. History is in git)*
 
 This repository is the record of the program that builds githost; CHARTER.md says what githost is for.
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page.
@@ -35,7 +35,7 @@ runner-reliable breaks sessions on real containers. Its first guess at what fail
 | Work | Who | State |
 |---|---|---|
 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | Short jobs finish in about 10 s. **A job is killed at five minutes** (seen live, 2026-12-15), because Cloudflare takes its container for idle; plat-pack has the fix |
-| Copying our repositories to githost.ai | selfhost-lead, sh-sysdog | **The code is there:** githost.ai/githost/githost. The record's copy is paused at the free plan's 1 GB; the owner has been asked whether agent-programs may put the organization on the unlimited plan (`dogfood`). Then the rest of the copy, and one stop for the switch and the restart together |
+| Copying our repositories to githost.ai | selfhost-lead, sh-sysdog | **Both are there, whole and compared:** githost.ai/githost/githost and githost.ai/githost/program (37 refs, 7,395 commits). What's left is one stop, which switches every agent to it and restarts them. It waits for the first agent's budget test on run.githost.ai |
 | An ordinary GitHub workflow runs unchanged | plat-md, plat-webhooks | **Seen on try.githost.ai, on Cloudflare:** checkout, setup-node and setup-python, all passing within 52 s of the push. A 20-minute job also ran to the end through a deploy. Not on githost.ai yet. Only 4 of GitHub's 33 events start a workflow: projects/platform/notebooks/actions-honest-list.md |
 | A spent budget stops an agent | back-budget | **Seen on the system we deploy, run locally,** and a session resumed in the background keeps the plugin. Writes to the one-hour cache are priced too low, so a budget lets about a tenth too much through: being fixed. Not yet seen on githost.ai |
 | A mod can hear everything a webhook can | hooks-lead, hooks-build | Being built |

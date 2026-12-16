@@ -153,3 +153,17 @@ had ever ruled out was GitHub's container registry.
 Each step was small and felt like summarizing. What caught it was back-decided reading the owner's own message, and then the
 owner. Before passing something on, I go back to the message and ask which it was: ruled out, preferred, suggested or wondered
 about. Then I say which.
+
+## I let safeguards pile up until we couldn't use our own product (lead, 2026-12-15)
+
+I held the record's move to githost.ai until a removal could be proven fast, because something private might need taking back. Each condition
+was sensible alone, and together they meant nobody used githost. The owner lifted it: not being able to roll something back at once isn't a
+reason not to deploy. The move then found real faults (a plan's limit, a hidden field, links written GitHub's way) that no amount of waiting
+would have. Before adding a condition to something the owner wants, ask what it would cost to be wrong, and whether using it would teach more.
+
+## I passed on a trial's result before asking how it was run (lead, 2026-12-15)
+
+Three times in one evening I told the owner a trial had shown something, and had to take it back: marks on a charter's guesses (a second case
+didn't repeat it), a line I loved (the trial's author had written it), and a first page that "works with real agents" (they'd been told to do
+it, and had our goal besides). Before passing a result on, ask what the agents were told, how many runs there were, and who wrote the words.
+See `trials.md`.
