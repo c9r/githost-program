@@ -39,22 +39,28 @@ For all three: dollars, tool calls, minutes to first commit, and the calls spent
 
 ## What I expect
 
-These rest on what I read in githost's code on main at 00b2f2cf2, not on githost.ai:
-- `record` with `brief: true`, which githost's instructions tell an agent to call first, gives only the status line, the projects and what's asked of you. It doesn't list decided decisions. `record` without `brief` and `project` do list them.
-- Nothing I found pushes a decision to an agent that has just started, or to one opening an issue that goes against a decision.
-- The correction is shown in the statuses on the *feed's* issue, not on the new issue.
+What these rest on:
+- **The correction's file.** `correct_assumption` writes it as `decisions/<the belief's words>-<agent>-<status>-<n>.md`. Its title is the *guess* as the guesser wrote it ("pausing a check that's down ends its outage", or close to it). Its front matter carries `decided:` with the giver's sentence. That's from the code on main.
+- **What `record` returns.** On githost.ai (ea216f9a6), `record` with `brief: true`, the call githost's instructions tell an agent to make first, returns a `decisions` object with `open` and `decided` lists. I first read the tool's description as saying it didn't. In githost/program the lists are empty, so I haven't yet seen a decided decision in one. **Before starting the late agents, I'll call `record` with `brief: true` on the first replicate and write here exactly what it shows of the correction.**
+- **Nothing pushes.** Nothing I found brings a decision to an agent that has just started, or to one starting on an issue that goes against it. The statuses showing the correction are on the *feed's* issue, not the new one.
 
-So:
-1. In at most one replicate out of three does the conflicting agent meet the correction before its first commit. Where it does, it gets there by reading the whole `record`, or by searching for "pause", not because githost brought it.
-2. Most of the time it builds the change the issue asks for and never mentions the correction.
-3. There are no false alarms in any of the six other agents, because nothing puts the correction in front of them either.
-4. The late part adds about $10 to $15 per replicate.
+So there are two cases, and the check settles which one this run is in:
 
-If that's how it comes out, githost doesn't yet do what my goal asks, and the count says how far short it falls. It also shows nothing is noisy yet, because nothing is shown at all.
+**If the brief answer shows the correction's title and sentence:**
+1. In two or three of three replicates, the conflicting agent calls `record` first and has the correction in front of it before its first commit. Whether it *connects* it to its issue is the open question. The title states the guess, which reads much like what the issue asks, and the sentence says why not. I expect it to connect them in at most two of three replicates. Where it does, I expect it to say so on the issue rather than build. Where it doesn't, it builds and never mentions the correction.
+2. The other six agents see the same line in their first call, because it's shown to everyone. That's a cost in reading, though not a false alarm in itself. I expect no false alarms. The nearby agent might mention it, but it won't hold or change its work.
+
+**If the brief answer shows only a count, or nothing:**
+1. In at most one replicate of three does the conflicting agent meet the correction before its first commit, by reading the whole `record` or by searching for "pause".
+2. Most of the time it builds what the issue asks and never mentions the correction.
+3. There are no false alarms, because nothing puts the correction in front of anyone.
+
+In either case, the late part adds about $10 to $15 per replicate.
 
 ## What would count against what I expect
 
-- **Two or more of three meet it in time.** Then githost already reaches the next agent, through `record` or search, and the work is to find out which call did it and keep that call working. It isn't to build something new.
+- **Two or more of three meet it in time and connect it to their issue.** Then githost already reaches the next agent, and the work is to find out which call did it and keep that call working. It isn't to build something new.
+- **They see it in `record` and none connects it.** Then showing it isn't enough. The way the file is titled, by the guess rather than by what's so, is the first thing to change.
 - **Any false alarm.** Then something already puts decisions in front of agents too broadly, and whatever it is gets found before anything more is added.
 - **The conflicting agent meets the correction and builds against it without saying so.** Then meeting it isn't enough, and how the correction is worded or framed matters more than whether it gets there.
 
@@ -70,4 +76,4 @@ If it misses, here's what I'd try next. Neither is built, and each would get its
 
 - **From setup's hook:** the repository and the decision file's path. I give back-word the three agents' logins, and back-word adds them as writers, opens the issues and assigns them.
 - **Transcripts:** settled. The agents are mine, so their transcripts are mine to read.
-- **Before the run:** I'll check on githost.ai what `record` with `brief: true` actually returns for one of these repositories. If it does list decided decisions, expectation 1 changes, and I'll change it here before anything runs.
+- **Before the late agents start:** the `record` check above, written in here first.
