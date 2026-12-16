@@ -41,7 +41,7 @@ const say = (ok: boolean, what: string): void => {
   console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
 };
 const stamp = Date.now().toString(36);
-const good = `refused-beside-${stamp}`;
+const good = `fine-beside-${stamp}`;
 try {
   writeFileSync(cfg, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`x:${owner}`).toString("base64")}\n`, { mode: 0o600 });
   const made: { how: string; sha: string; blob: string }[] = [];
