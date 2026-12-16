@@ -301,7 +301,15 @@ for (let i = 0; i < TRIES; i++) {
   // a grant, a rule) says why in git's words, and trying again can't change it (hooks-flows, 2026-12-16).
   must("fetch", "-q", "origin", "main");
   const moved = git("log", "--format=  %h %an %s", `${before}..origin/main`).out;
-  if (moved === "") stop(`githost.ai refused the push:\n${pushed.out}`);
+  // A connection githost.ai dropped mid-push (an engine object reset by a deploy, runner-reliable 2026-12-16)
+  // is the one refusal worth another try while main stands still.
+  const dropped = /unpack failed: io:|connection reset|pack was cut short|early EOF|HTTP 50[234]/i.test(pushed.out);
+  if (moved === "" && !dropped) stop(`githost.ai refused the push:\n${pushed.out}`);
+  if (moved === "") {
+    console.log(`githost.ai dropped the push (try ${String(i + 1)} of ${String(TRIES)}); trying again:\n${pushed.out}`);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20_000);
+    continue;
+  }
   console.log(`main moved meanwhile, though this held the lock (try ${String(i + 1)} of ${String(TRIES)}):\n${moved}`);
 }
 stop(`Main kept moving through ${String(TRIES)} tries, though this held the lock; who moved it is printed above.`);
