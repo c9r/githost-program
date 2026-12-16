@@ -409,3 +409,26 @@ A push of today's `main` in pieces was refused by `noHomePaths` in `.githost/reg
 - **The seed** pushes with `githost.hooks=skip`, which an admin may do and the push's hook runs show. A copy has exactly what its source has. Without it, a seed cut off after `main` landed could be refused on its retry.
 
 Still to run: the full seed into an empty repository, stopped partway with `main` there, then run again.
+
+### d4b677a66 and 38a7d79a2 live, and what a stranger's deploy needed (sh-cfdeploy, 2026-12-16)
+
+**githost.ai runs 38a7d79a2** (00:15 UTC), no wipe. After it: a push, a CI run, a webhook delivery, 12 more pushes, a
+notification and gh all worked (`tools/live-proof.ts`). It stays there until the record has moved. The organization
+`githost` needs the unlisted plan `dogfood`, which the deploy's settings already have: Free refuses past 1.1 GB.
+
+**On d4b677a66, with acceptance agents:** a job has the internet, gateway.internal refuses what isn't on its list, a
+job has no capabilities, and two jobs side by side can't read each other's files or environment (`live-ci.ts`). A kept
+commit was removed by an administrator and gone 14.5 s later, on a tiny repository; sh-sysdog has since found two
+ways a full-size one keeps it. Custom domains reach the Worker from a webhook without any flag (`live-kept.ts`).
+A push that starts no workflow still started a runner container (`live-noci.ts`); fixed on main at 597a9b4a5.
+
+**The deploy command only worked because it was us.** Fixed on githost main at 373aca636:
+- An image the account's registry doesn't hold is built with Docker and pushed. Seen for real: run.githost.ai's three.
+- The zone is the longest name that holds the hostname, not its last two labels.
+- An OIDC provider's issuer never reached auth, so Okta or Entra couldn't be used. try and run sign in that way now.
+- With no sign-in provider it made every resource and then refused. It refuses first now.
+- It would have replaced a DNS record that something else answered at. It refuses now, on a first deploy.
+- It printed the claim link on every deploy. Not once someone has claimed it.
+
+**Not seen yet:** an account that isn't the owner's. Cloudflare's own sign-in there may not grant what the deploy
+needs (the R2 token above all), and Containers need the paid plan.

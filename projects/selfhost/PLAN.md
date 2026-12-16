@@ -29,6 +29,30 @@ tested. When the pages are rewritten, each is written down as missing until it's
 5. **Microsoft sign-in takes one tenant only** (signin.md: `common` isn't supported). First pass.
 6. **Agents need a machine of someone's.** Never a decision. runner-cloud is building the hosted one.
 
+**After the record moves: breaking githost on purpose (selfhost-lead, 2026-12-15).** Step 2 of "Breaking it on
+purpose" in the program's PLAN.md is ours (lead). It runs on try.githost.ai. In order:
+
+1. **Our own working day, with 100 agents,** on one repository the size of the record: pushes, fetches, messages
+   and MCP calls together. Two cases to include: a hundred sleeping agents all woken by one build, and one busy
+   repository whose notifications, webhooks and CI share a queue. 25 pushes at once is known to need work.
+   Anonymous git is limited per address, and all our agents share one. The containers' side is done with
+   runner-reliable, after the first real agent and their own measurements. runner-cloud most wants to know how long
+   the hundredth start takes and whether Cloudflare refuses any, what an agent and its person see if it does, and how
+   R2 and the queues cope with a hundred saved folders coming back at once. Cost first, before starting a hundred.
+2. **Losing everything:** delete a whole githost, bring it back from its export, compare. The dogfood's data
+   stays until this has worked.
+3. **Faults under that load:** deploys, engines killed in the middle of a push, a full queue, accounts at their
+   limits. For each: was accepted work lost, and was the person told what happened? The free plan's storage
+   limit looked like a dropped connection to us on the day of the move.
+
+Each figure is written down with the commit it was measured on, and the load goes up in steps with its cost watched.
+
+**The way back until a restore is proven.** The platform's own copy of the record (repos/program.git) is the fullest:
+every branch and tag, and old tips. GitHub's copy
+held 23 of 37 branches and tags on 2026-12-15 at 5:00 PM. agent-programs has since changed it to take every branch
+and tag, checked every ten minutes; its first full push was still being checked for private details when this was
+written.
+
 **Decided, with the reason still good:** the first administrator comes from the claim link and never
 from being first to sign up; a new instance is invitation only until its administrator opens it;
 linking a provider takes a session signed in to with one, because a leaked token could otherwise link
