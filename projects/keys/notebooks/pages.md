@@ -66,4 +66,6 @@ design-head's (`projects/design/picture/pages/key*.html`, project/design).*
   keys-store/3's `GET /tokens`. It has to be in before anyone gives a real key. The key's page already makes 10 of its 10
   subrequests, so something has to give.
 - Transferring a repository, removing a person and starting a stopped agent each list keys. All three are drawn.
-  For starting an agent, keys-store/7 has `TenantClient.agentKeyUses`; I've asked for who else can take a key away.
+  For starting an agent, keys-store/7 has `TenantClient.agentKeyUses`; `fullName` follows it.
+  Where the reader can't take a key away, no checkbox: "It belongs to rhea/ledger, so you can't take it away here.",
+  with the name as plain text (design-head). Start waits until every page of the list is in.
