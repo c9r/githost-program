@@ -796,8 +796,12 @@ Both are reviews: the notice counts each text by itself, and the limits hold acr
 
 ## rev-git/missing-inputs-1: inputs GitHub takes that githost ignored or refused (rev-engine, 2026-12-15)
 
-Read at 4e0e88d3f, with no runs. Not passed yet. One finding went by message, as the rule above says. The rest went to rev-git
-and platform-lead:
+Read at 4e0e88d3f, with no runs. One finding went by message, as the rule above says. The rest went to rev-git
+and platform-lead. **Read again at 4ffe0c872: passes.** Fixed: 1 (no Link without paging unless past MAX_FILES, then next and
+last only, asserted in tests/api/code-budget.ts); 2's sizing (the parent's packs summed; a grandparent's keys wait for
+plat-pack/136, which the landing waits for). The message's finding is fixed too, and rev-authority agrees; it was never live.
+Left as minor: 3. Declined by rev-git, and I agree: 4, since push hooks judge only refs/heads, so a pushed tag isn't judged
+either; covering tags would be a change for both doors. The 422 line was already in search.md.
 
 1. **Must fix: an unpaged commit GET sends a wrong Link.** getCommit answers paging `{page: 3, perPage: 100}` without
    `page`. So even a 5-file commit gets `rel="prev"` (page 2, empty) and `rel="first"`. GitHub sends no Link for a commit of ≤ 300
@@ -813,3 +817,11 @@ Sound: a sync that creates a branch meets the same checks as a push creating it:
 zero old tip, and linear history (which a push doesn't check on creation either). make_latest, its migration and the index
 match selectLatestRow. Multi-repo issue search merges by updatedAt, each repository read to the page's end, within the
 declared 13. The weak ETag runs after the stranger filter and makes no subrequest.
+
+## plat-record/pending-left-out: a pending review's submit says whom it left out (rev-engine, 2026-12-15)
+
+Read at 9deda3b4a; nothing run (api and mcp passed on GitHub, run 49703572622). Passes. Closes the point left open under
+mentions-left-out. REST counts the summary (given now, or the draft's) and every draft, the same texts it resolves mentions
+from. Web counts the same texts it resolves, and its form notice skips a pending submit, so nothing is said twice. Noted, not
+blocking: web's list starts from the summary given at submit, and never from one kept in the draft as REST's does. Web keeps no
+draft summary today, so nothing differs.
