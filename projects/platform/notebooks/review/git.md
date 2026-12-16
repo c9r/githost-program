@@ -507,6 +507,49 @@ Passed, by reading the Rust and the Repo side; I ran nothing. A ref write is a p
 
 ## An empty repository's default branch (rev-git, 2026-12-15)
 
-empty-default-1 @ 8ad20277c: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`, so pushes, imports and web commits all do it.
-- **Protection doesn't follow,** because a rule names a branch: one made for main before the first push stays on main. Rules that mean "the default branch" in code (the hooks, deletion) do follow.
+On githost main, 65173db92: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`.
+- **Only an administrator's write chooses,** one not limited to some refs or paths (`RefsOps.mayChoose`). A write has to ask for it (`Refs.Write.choosesDefault`): pushes, imports and web commits do. rev-engine's and rev-authority's reads led to this; my first version let any first push choose, and merge queue refs too.
+- **A protection rule on the configured default stops it,** since a rule names a branch: otherwise the new default would have none. A push with any ref refused doesn't choose either.
 - **GitHub's own rule for several branches isn't confirmed.** Its docs don't say, and I didn't make a repository there to try it.
+- **No test for an import choosing it.**
+
+## A release's tag, for a limited writer (rev-git, 2026-12-15)
+
+missing-inputs-1 @ ae14ec583 (on job-token-1, lands after it). It lets a release name a tag or an older commit as its target.
+- **Open:** the commit is only checked for being stored, so one that exists only in another repository of the network would be taken from a full writer. plat-fetch's `reachOf` (git-writes-1) is the right check once that lands.
+
+## plat-webhooks/workflow-events-1, `schedule` and `issues` (rev-git, 2026-12-15)
+
+Read at 8699629dc, then c10fb7c95. **Passed, once repo's suite is green on it.**
+- **Found: a schedule could get the wrong person.** `learn` read only the newest commit and gave every new schedule to whoever moved the branch last. So a later push took it over, and a job's push made it the repository owner's. Shown by a test. Fixed in c10fb7c95: pushes are read in order from the ref log, and a cron line a job pushed never runs.
+- **What happens when its author retires** is plat-webhooks' to build with plat-retire: it should pass to whoever made the agent (platform-lead). Until then ci.md says it keeps running in the old name.
+- On GitHub, removing someone from the organization doesn't stop their schedules; their account being gone does. I had remembered the opposite. This is from a summary of GitHub's page, not its exact words.
+- **Deploy:** the runner's image before the Worker, or nothing starts.
+
+## plat-pack/134, what a clone carries (rev-git, 2026-12-15, read at d156e9a81)
+
+**Passed for refused pushes.** I followed every place in repo that lists a pack. I didn't run its suites. The plan is design/clone-carries.md. Sent to plat-pack, all open:
+- **A dropped merge queue group wasn't covered, though the plan said so.** Creating the group's ref cleared the mark (`reachStray` in `RefsOps.apply`). Shown by a probe. Fixed, with a test: a group's own ref no longer clears it. Left for step 2: a scan while the group waits does.
+- **Step 2 could break a clone, not just leak:** a ref that needs something only a `kept` pack holds would stream with objects missing. plat-pack agreed: any ref move marks the pack unless the write proved it didn't need it.
+- **A half-refused push sent clones to the engine for up to a day.** Now the scan runs within ten minutes of the last one. plat-pack measures what such clones cost before step 2.
+
+Read again at c3f7b571a: **passed**, by reading.
+
+## plat-pack/135, a read sees only the packs it lists (rev-git, 2026-12-15, read at 9f8dfa22c)
+
+The engine half is right, by reading; I ran nothing. `View::of` links each listed pack under the same lock every retire takes, after its `Using` starts, so a pack can't go between its name and its link.
+- **Found: CI on a fork's pull request works only because the engine serves packs its request didn't list.** Computing mergeability links the fork's packs into the base's cache, and later reads find the head there. With views they always fail: the workflow files (ci-dispatch-ops.ts:657 and :848 borrow nothing), the runner's checkout (git-fetch.ts:44), and the base's commit page for a fork's commit. A restarted engine fails the same way today. Sent to plat-pack and platform-lead, asking that 135 wait for the first two. Open.
+- `listed_name` looks at `unmarked` before the tombstone, so a request with an old list can still get a rewritten pack. Minor. Open.
+
+## plat-pack/136, `/adopt` again (rev-git, 2026-12-15, read at da4195c76)
+
+128's two findings are fixed. By reading; I ran nothing. Sent to plat-pack and platform-lead, all open:
+- **HIGH: the release gives back packs the base still lists.** With P, B a fork of P and F a fork of B, all private, F and B both list P's packs, and the ledger has one row per (key, holder). After adopting F's pulls, `releaseHead` (forks-adopt.ts) deletes the row B needs, so the pack can be deleted from storage while B lists it. The 403 on a fork of a fork had kept this unreachable. Two deleted heads that share a pack have the same trouble.
+- **The same packs aren't counted as the base's,** so B can be given a full copy of its own history.
+- **MEDIUM: a fork that never pushed still gets 403.** The engine wants the source's prefix in the grant's `read`, which `readPrefixes` makes from the keys. The engine's test writes `read` by hand, which hid it.
+
+plat-pack also found, for 135: a `fetch-depth: 0` checkout streams the base's stored packs without checking that they hold the commit. A fetch that borrows will always go to the engine. plat-pack has 135's fork fixes; I read the grant, rev-authority who can fetch.
+
+## A Rust test that fails by the clock (rev-git, 2026-12-15)
+
+`log_and_compare_stop_at_their_caps` (crates/engine/src/code.rs) failed once on GitHub. How many commits a merge base's walk reads depends on the second each was made in. With a tick tried at each of 27 positions, 3 fail. Fixed on main (26dd0f7c0) by a cap below what any walk must read. My first two guesses at the cause were wrong, and each took one run to rule out, so it's worth reproducing a flaky test before fixing it.
