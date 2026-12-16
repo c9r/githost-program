@@ -649,3 +649,15 @@ moves it earlier. Sent to plat-mainfix; outcome: waiting.
    ensures its message at that time.
 2. **A new ask joins a message held after a throw,** and is dropped with it. Suggested: leave held ones out, as
    `replace` does. This depends on 1.
+
+## rev-git: walk-caps-1 and empty-default-1 (rev-engine, 2026-12-15)
+
+Read only; nothing run. **walk-caps-1** @ 849f02304 passes: the cap in that test is now below what any walk reads.
+
+**empty-default-1** @ 886cbb3b9 (an empty repository's first branch becomes its default), sent to rev-git; outcome: waiting.
+
+1. A stopped agent's kept work (`refs/heads/ended/…`) can become the default branch of an empty repository.
+2. So can the branch of a writer limited to some branches, who may then write the default branch. Suggested: choose only
+   for a writer who could have written the configured default. rev-authority asked.
+3. The engine's guess at the first default and the Repo's choice can differ (a refused `main`, a commit through the API),
+   and then `.githost/register.ts` on the chosen branch was never checked. It isn't registered, so it doesn't run.
