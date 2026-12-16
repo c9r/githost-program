@@ -139,7 +139,7 @@ for (;;) {
       failed++;
       mkdirSync(LOGS, { recursive: true });
       log = join(LOGS, `${sha.slice(0, 10)}-${String(job.id)}.log`);
-      writeFileSync(log, run("gh", ["api", `repos/${REPO}/actions/jobs/${String(job.id)}/logs`]).out);
+      writeFileSync(log, run("gh", ["api", "--allow-escape-sequences", `repos/${REPO}/actions/jobs/${String(job.id)}/logs`]).out);
     }
     console.log(`${job.conclusion === "success" ? "ok  " : "FAIL"} ${String(took).padStart(4)} s  ${job.name}${log === "" ? "" : `  ${log}`}`);
   }
