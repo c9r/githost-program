@@ -137,6 +137,7 @@ Not drawn: an organization's, and a handed-over key's own page.
 - **A sentence above the button says what it all comes to,** and a second says what it can't do. People check a grant by asking what could go wrong, and a list of what's allowed doesn't answer that. Without JavaScript the choices carry the same words, and the sentence shows after a press.
 - **What it should do first is part of making it.** With it, the button is "Create and start".
 - **The budget starts empty,** in back-budget's words, with "about". No amount is suggested until somebody has measured one. The drawing has $50 filled in to show the sentence.
+- **The model and effort are one quiet line, already answered** (product-head): "Opus 5.5, high effort", with Change. It's under the budget, because it's what the budget is spent on. Pressing it opens two choices in Claude Code's own words. An agent that uses another tool would show that tool's.
 - **"May start other agents" sits beside the budget,** because it's the budget that makes it safe. It stays off the built form until githost holds both halves of its sentence.
 
 `pages/new-agent-after.html` is what follows the button. **Running on githost** is the ending to head for: what it started on, what it can do, and a way to watch. **Without a Claude key it needs a computer:** one command, and it starts on the same piece of work once connected; the token is behind a press, for other tools. **When a step fails,** it says what was done, what wasn't and why, then offers to start with what there is.

@@ -391,6 +391,10 @@ ${level("write", "Write", "Also merge, and push to any branch that isn’t prote
 </fieldset>
 <div class="na-2">${kfield("Budget", '<span class="na-m"><input id="na-b" inputmode="decimal" value="50"></span>', "The most it can spend on its model, at Anthropic’s list prices. githost doesn’t charge you for it.")}
 <label class="k-r na-k"><input type="checkbox" id="na-s" checked><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label></div>
+<details class="na-mo"><summary>Opus 5.5, high effort <span>Change</span></summary><div class="na-2">
+<div class="k-f"><label>Model<select><option>Opus 5.5</option><option>Fable 5.2</option><option>Sonnet 5.5</option><option>Haiku 5.5</option></select></label></div>
+<div class="k-f"><label>Effort<select><option>low</option><option>medium</option><option selected>high</option><option>xhigh</option><option>max</option></select></label></div></div>
+<p class="meta">This is what your agents get unless you choose. Simple work costs less on a smaller model.</p></details>
 <details class="k-d"><summary>More limits</summary><p class="meta">An end date, only some files, branches by name, keys it may use, and each permission on its own.</p></details>
 <div class="na-sum" aria-live="polite"><p id="na-can"></p><p id="na-not"></p></div>
 <p class="acts"><button class="btn primary">Create and start</button><button class="btn">Cancel</button></p>
@@ -405,7 +409,7 @@ q("#na-not").textContent="It can’t "+not+"."};document.addEventListener("input
 const made = (line: string, body: string) => `<div class="sheet lead">${says("ines/builder-10", `<p>${line}</p>`, body, "big")}</div>`;
 page("new-agent-after", "New agent: after", `
 <header class="top"><h1>After you press Create</h1></header>
-<section><h2>It’s running on githost</h2>${made("builder-10 is starting on issue #21.", '<p class="plain na-p">It can read ines/maps, push to its own branches, and open issues and pull requests.</p><p class="acts"><a class="btn" href="#">Watch it work</a><a class="btn" href="agents.html">All your agents</a></p>')}</section>
+<section><h2>It’s running on githost</h2>${made("builder-10 is starting on issue #21.", '<p class="plain na-p">It can read ines/maps, push to its own branches, and open issues and pull requests.</p><p class="meta">Opus 5.5, high effort</p><p class="acts"><a class="btn" href="#">Watch it work</a><a class="btn" href="agents.html">All your agents</a></p>')}</section>
 <section><h2>It needs a computer to run on</h2><p class="cap">With no Claude key saved, or when you choose your own computer.</p>
 ${made("builder-10 is ready. It needs somewhere to run.", `<div class="na-w"><p class="rest-t">Run it on your computer</p><pre class="na-code">githostd join --host githost.ai&#10;githostd run</pre><p class="rest-s">It starts on issue #21 as soon as the computer connects.</p></div>
 <div class="na-w"><p class="rest-t">Or save a Claude key</p><p class="rest-s">Then it runs on githost, and no computer has to stay on. <a href="key-claude.html">Save one</a></p></div>
