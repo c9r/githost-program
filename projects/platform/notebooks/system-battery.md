@@ -4,6 +4,37 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## The suites on GitHub's machines (sys-battery, 2026-12-15, in progress)
+
+Suites run there through `away.ts` now. None of web's unit tests, test:web and test:system passes
+there yet. **No failure so far is Linux's or the machines'**: each is githost's, or a check that had
+fallen behind. What's on sys-battery/16 hasn't been shown passing yet.
+
+| Failure | Whose | Where it stands |
+|---|---|---|
+| `#n` in its own repository never reaches n's timeline | githost: issues-xref.ts skips its own repository | plat-record, own-refs-1 |
+| Retiring an agent hands back no assignment, review request or pull request | githost: the Repo ignores `account/retired` | plat-retire |
+| `/issues/n` of a pull request answers 302, was 301 | githost: lost in a page rewrite | sys-battery/16 |
+| Four page counts one low (web unit) | test: the Access panel reads who is added directly | sys-battery/16 |
+| Push devices 422 | harness: serve-system.ts didn't pass on `GITHOST_PUSH_ORIGINS` | sys-battery/16 |
+| Organization members: critic, guild-reader | test: agents can't join an organization; hale does now | sys-battery/16 |
+| `POST /git/refs` 3 calls, bound 2 (git.test) | trace: an alarm's calls credited to it; seen in one run of two | `alarmsQuiet` in sys-battery/16 |
+| Subrequest audit: 49 pages over, 18 unlisted | test: ceilings were the gateway's | measured again, sys-battery/16 |
+| Search results' `/blob/<ref>/<path>` links 404 | githost: web never served GitHub's form | sys-battery/16 |
+| An agent's Repositories tab is blank to a stranger | githost | sys-battery/16 |
+
+The held fork run's page lacked its notice in the first run and had it in the second, also on Linux.
+I didn't find out why, so it's worth watching.
+
+**Where a ref ends in `/blob/<ref>/<path>`.** A ref can hold slashes, so the address doesn't say.
+`GET /refs?leads=<path>` gives the Repo the whole path and gets back the branches and tags whose name
+it starts with: one call and an index seek per segment, however many refs there are. Listing by
+prefix wouldn't do, since `agents/` alone can hold thousands. web redirects (302, since what a name
+covers can change) rather than serving the page there, so each file keeps one page.
+
+**Reading a log by hand:** `gh api` refuses output with escape sequences unless it's given
+`--allow-escape-sequences`. The Bash tool's folder goes back to this clone after a `cd` outside it.
+
 ## Latest: the githost.ai candidate 6fa2a3b18 (2026-12-15)
 
 No failure open against it. It was checked in two parts, since it follows e07d8be0c with nothing
