@@ -20,6 +20,20 @@ audit-seen, 2026-12-16. Supervisor: platform-lead. Reviewer for who may read wha
    by `what`; REST `GET /orgs/{org}/audit-log` (GitHub's route) for the org's owners and site admins; a page. Who may read: org
    admins of that org, site admins (admin flag on the seal); nobody else. rev-auth reviews.
 
+## Built (local, githost main 25551376f; not pushed yet)
+
+- **bypass-seen-1**: `Issues.Bypass` = `{pattern, skipped: [{rule, reason}], checks: [{context, state}]}` (required checks not
+  passed at the head; from the gate's `requiredChecks`). It goes on the `merged` timeline event as `bypass` (absent when none),
+  REST's event and timeline (`bypass`), `Merge.Done.bypass` (null when none), REST's merge `message` ("Pull Request successfully
+  merged, bypassing the rule on `main` (checks failing): failing check `test`") and MCP merge_pull_request's text, the audit entry's
+  `after` (`pattern`, `blockers`, `checks`; null for a push), and the pull request page's merged row. Words in
+  `apps/repo/src/merge/merge-bypass.ts`. The queue's merge passes null: it skips nothing.
+- **audit-read-1**: Tenant `GET /audit?before=&limit=&what=&why=` (audit-read.ts): owner (requireOwner read: administration:read
+  on an all-repository token) or S(api, admin); member 403, outside 404. Reads at most 1000 rows a page (no index on what/why),
+  so a narrow filter answers short with `next`. REST `GET /api/v3/orgs/:org/audit-log` (org-people-ops getAuditLog, standingOf
+  "owner", site admin through auth): GitHub's keys (`@timestamp`, `_document_id`, `action`=what, `actor`, `org`, `repo`, `user`)
+  plus `why`, `origin`, `entry`; Link `before`. Page `/orgs/:org/settings/audit-log`, owners only, linked from Settings.
+
 ## Open
 
 - "Why": the brief asks who did it and why. The entry says what was skipped; a person's reason is free text, which the audit log
