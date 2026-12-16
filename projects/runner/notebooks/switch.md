@@ -106,6 +106,12 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    refuses cleanly; sh-cfdeploy deploys it at once. Likely not new, only exposed: whole clones (475191701) moved restores onto the cover
    path. keys-lead's earlier restores ran the old image (githost's objects 409–1,274 s through the depth fetch). Check the restore time
    again on the new image.
+   **Restores no longer depend on covers** (runner-box, main 166d90048): clones are saved whole again. A pack goes to R2 once, and later
+   saves send only what's new, so a wake reads the home from R2 (50–94 s for 1.5 GB) and later fetches are incremental. Clones saved
+   lean before it re-clone once, with backoff and a 600 s bound, and a failed clone is left readable and retried at the next start.
+   plat-d1's clone-engine-1 (f66346375) sends a whole clone with no cover to the engine rather than breaking the stream. Deploy both,
+   then wake agents three at a time (sh-cfdeploy). Next: resumable saves that sweep leaked pieces (runner-box); whole-clone builds
+   inside the engine's bound and single-flight (eng-load); covers that survive pushes (plat-pack).
    runner-hosted makes a limit a timed wait (the agent sleeps until the reset, then carries on) and has a failed or stopped agent
    reach its supervisor; runner-reliable makes githostd report a limit as passing, not failed. design moves (web image f162c434d) once
    it's deployed.
