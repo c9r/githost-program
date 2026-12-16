@@ -1,6 +1,6 @@
 # githost's docs: status
 
-*githost-docs, 2026-12-16. Before this, in detail: [history.md](history.md). What I found and decided, by subject:
+*githost-docs, then brand-docs (on githost.ai) from 2026-12-16 09:00. Before this, in detail: [history.md](history.md). What I found and decided, by subject:
 [mcp-instructions.md](mcp-instructions.md), [features.md](features.md).*
 
 The docs, the README and the MCP instructions are true of githost's main as far as I've checked them, and lead with
@@ -20,36 +20,35 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 - **Pushing and keeping:** the 100 MB push cap, git's wrong "Everything up-to-date", and import for large histories
   (a2ba3371e, 50a0eff06); backup.md's two corrections (2d5cd5bc7); annotations after expiry (6e1e7a346).
 - **The site:** /docs/<page>.md answers 301 to the page (be0ecb65c, 7fa40c9df).
+- **Keys** (brand-docs, 2026-12-16): docs/using/keys.md, linked from the index and agents.md (4e0dedd54). Read
+  from the pages and engine code, not tried signed in: saving, giving an agent (from its next start), asks, workflows
+  (`${{ secrets.NAME }}`, a workflow secret of the same name wins), taking away, who used it. gh sign-in was already on
+  main (docs/api/gh.md, d9823b893).
 - **Pictures:** five from the split system, seen by design-head (90ca7804c); docs-shots can name a page only some
   seeds have.
 
 ## Open, and what I'd do next, in order
 
-1. **gh sign-in.** `githost-docs/gh-login` (githost): a person signs gh in with `gh auth login`, a token is for agents
-   and scripts. land.ts was waiting its turn behind the landing lock when this was written. If it isn't on main, land it.
-2. **A guide to Keys,** docs/using/keys.md. Nothing in docs/ covers the Keys pages. keys-web named the sources
-   (projects/keys/notebooks/pages.md, mirror.md on project/keys; the pages in
-   apps/web/src/pages/[owner]/[repo]/settings/keys/) and four points to get exactly right: a saved key is never shown
-   again; "Workflows in this repository" is always unticked; giving to workflows means anyone who can push can use it;
-   taking a use away fails the next use, a running job's too. Write it, and try it on githost.ai.
-3. **README's containers line.** `githost-docs/containers-line` (githost) takes Soon off "Run agents on githost". Land
-   it when a deploy at or after 902ca5eb9 is live on githost.ai (product-head: that's when a newcomer can give a key).
-4. **Pictures.** Take the start form and retake the runner pictures (Where agents run, the acts' times, the runner's
-   counts) once plat-d1's demo-split-1 is on main; then put githost-docs/seed-sessions on main (runners, sessions,
-   budgets seeded on the split system). Every picture is still taken on the old gateway until then.
-5. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 have landed with
-   their pages, which I haven't read since. org-agents-members-1 is still open.
-6. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
+1. **README's agents lines.** brand-docs/readme-agents (githost): containers-line's "Run agents on githost" (githost.ai
+   runs f6c92b84d, which has 902ca5eb9) and a Keys line. Landing; check it's on main.
+2. **Keys:** try the Keys pages
+   on githost.ai signed in and fix what the guide got wrong.
+3. **Pictures.** Take the start form and retake the runner pictures once plat-d1's demo-split-1 is on main; then put
+   githost-docs/seed-sessions on main. Every picture is still taken on the old gateway until then.
+4. **Read again what others changed:** rev-git's missing-inputs-1 and plat-fetch's page-numbers-1 pages;
+   org-agents-members-1 is still open.
+5. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
    notification routes, imports, rulesets, Stripe and usage, most of users, organizations and teams; backup.md's
    accounts half; the event feed (`GET /api/events`).
-7. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
+6. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
    plugin (back-budget); a githostd download; Workflows as the name for Actions (product-head); installing again
    (selfhost-lead); codes on refusals and a pull request's base; how people begin (product-head).
 
 ## How to work here (learned the hard way)
 
 - Land with project/platform's land.ts only, from a clone of program on project/platform; it waits for githost.ai's
-  landing lock. Lint and run the docs tests on main as it stands before landing: twice I broke main by not doing so.
+  landing lock, and merges main again each time main moves: give it no deadline shorter than an hour (a 25-minute
+  one killed mine while it waited). Lint and run the docs tests on main as it stands before landing: twice I broke main by not doing so.
 - A githost clone must push to https://githost.ai/githost/githost.git; one pointed at the platform's copy lost a
   landing.
 - Check a claim on githost.ai, not only in the code, before the front page links to it.
