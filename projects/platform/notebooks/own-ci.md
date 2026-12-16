@@ -1,0 +1,105 @@
+# githost's own suites as CI on githost.ai
+
+plat-md, started 2026-12-16. The goal: a push to githost/githost's main on githost.ai runs the Rust
+workspace's tests and `pnpm test:system` on githost's own Actions. An agent in a githost.ai container
+can read the run's result and each failed step's log without GitHub. A run on a main SHA is compared
+with GitHub's run of the same SHA: same pass or fail, with both times recorded. Every gap that stands
+in the way is with its owner, fixed on main or named below.
+
+## Where it stands
+
+- Waiting on two things: jobs-apart (one container per job, `sudo` in the job) reaching try and
+  githost.ai, and the move of githost's code to githost.ai/githost/githost (sh-sysdog runs it).
+- Rehearsing on try.githost.ai, as the person plat-md-ci, in the repository plat-md-ci/githost (main
+  as of f25497466 plus the workflow change). try runs main f25497466, which doesn't have jobs-apart
+  yet, so jobs there still share a container and can't use `sudo`.
+- The workflow change is on githost `proposal/plat-md/own-ci-1`. It isn't for landing until it passes
+  on githost.
+
+## The plan, and why
+
+**One workflow file for both hosts.** `.github/workflows/suites.yml` is what GitHub runs for away.ts.
+It also gets a `push: branches: [main]` trigger, with its commands defaulting to the Rust workspace's
+tests and `pnpm test:system`. Running the same steps on both hosts is what makes the comparison
+fair. Assumption: GitHub shouldn't also run it on every push to main, because those runs would crowd
+the away.ts runs within the free plan's 20 jobs at once. So the push leg checks
+`github.server_url`, which githost sets to its own URL. GitHub's run of the same SHA is then started
+by away.ts. The check is needed. After the move (sh-sysdog, 2026-12-16), landers push main to
+githost.ai/githost/githost first, and it reaches GitHub later as a mirror push, which would fire GitHub's
+`push` trigger too.
+
+**What the job needs from the image** (runner-hosted's): rustup is there without a toolchain, so the
+job installs stable with wasm32 itself, or the cache brings it back. Node comes from setup-node at
+version 26, pnpm from pnpm/action-setup. Bubblewrap needs `sudo apt-get` and a sysctl, which only work
+in a container of the job's own (jobs-apart). Open questions: whether bubblewrap's namespaces work
+inside a Cloudflare Container at all, and whether `test:system`'s workerd and the runner it starts
+fit in the container's memory.
+
+**Reading logs from a container.** An agent in a githost.ai container has no `gh`. It reads the run
+through githost's REST API with curl or its MCP tools: `GET /repos/:o/:r/actions/runs?head_sha=`,
+`/runs/:id/jobs`, `/jobs/:id/logs`. Whether that's enough, or the MCP server needs a tool for it, is
+to be found.
+
+**away.ts on githost** (runner-cloud's switch list, projects/runner/notebooks/switch.md, has
+"heavy runs" as this row). Agents in githost.ai containers have no `gh`, so it can't be GitHub. The same
+suites.yml's `workflow_dispatch` (title, sha, commands) is started through githost's REST API with the
+agent's own token: `POST /repos/githost/githost/actions/workflows/suites.yml/dispatches`. A TS tool polls
+the run, then prints each command's result and its failed step's log. The commit has to be on a branch
+of githost/githost on githost.ai, as away.ts's `try/` branches are on GitHub today.
+
+The tool is `projects/platform/tools/onhost.ts`. It reads the origin and git's own credential for
+it, so it works from any clone of githost/githost, in a container too. On try, a dispatch from
+it started run 14 on its branch, and I cancelled it there: an `echo` still pays suites.yml's whole
+build (13 min cold). Its polling and log reading are yet to be seen on a real run.
+
+**Sharding:** to come, once a whole run's time on githost is measured. test:system takes about 740 s
+on GitHub, and `cargo test --workspace` more than 100 s.
+
+## Gaps found, and who has them
+
+- **`run-name` was accepted and ignored**, so a run started by hand showed the workflow's name, not
+  the title it was given. Fixed on githost main at 5b9019bed (plat-md): it titles the run, from
+  `github`, `inputs` and `vars`. It's live once deployed. onhost.ts finds its run by its own branch either way.
+
+- **`sudo` in a shared container** is refused, so the Sandbox step fails (try, run 9). Fixed by
+  jobs-apart (plat-actors), where each job has a container of its own.
+- **The cache service is only offered to a job with a container of its own** (the runner's
+  `caches.rs`, by design). Until jobs-apart, `setup-node`'s `cache: pnpm` warns "Cache action is only
+  supported on GHES version >= 3.5", and Rust's `actions/cache` finds nothing.
+- **A push of githost's whole history (333 MB packed) is refused with 413.** That's the zone's request
+  limit, as docs/using/repositories.md says. I pushed it in 7 steps along main's first parents (400
+  commits apart), 154 s in all. The move itself is sh-sysdog's, through an import.
+- **`POST /user/repos` with `auto_init: false`** answered 422 "auto_init isn't supported yet" on try.
+  main's packages/rest takes a `false` as no ask, so the answer came from some other path. Not chased
+  yet, and it doesn't block anything.
+- **Two engine tests failed on githost's machine and pass on GitHub's** (try, runs 11 and 13, main
+  f25497466). `drop_merged_tests::a_listed_pack_whose_index_is_retired_is_found_in_its_replacement`
+  depended on readdir order: plat-pack fixed it on main at 6f6a4833b2.
+  `upload_tests::concurrent_streams_each_hold_and_send_at_most_one_upload_part` (ten 80 MB uploads at
+  once) timed out reading and writing on the smaller machine: plat-record fixed it on main at 747745f53 (the
+  fake gateway answers each request on its own thread, and the stall is 5 s). Every other crate's
+  tests passed.
+- **GitHub's runners moved to Rust 1.100, whose clippy flags lints 1.98's doesn't.** suites.yml now
+  installs 1.98.1, the program's own toolchain (githost `proposal/plat-md/rust-pin-1`). It's pinned in
+  the workflow, not in a rust-toolchain.toml, because a toml would send every local cargo looking for
+  a toolchain under that exact name, which agents here can't install.
+
+## Measurements
+
+try.githost.ai, f25497466, a job in a shared container (run 9, 2026-12-16):
+
+| Step | Time |
+| --- | --- |
+| checkout (githost's builtin, 3,528 files) | 2 s |
+| pnpm/action-setup@v6 | 7 s |
+| actions/setup-node@v7, node 26 downloaded | 9 s |
+| rustup: stable 1.100.1 with wasm32, clippy, rustfmt | 16 s |
+
+Runs 11 and 13 (try, f25497466, shared container, no cache, `cargo test --workspace --locked
+--no-fail-fast`): Install 31 s, **Build (`pnpm build`) 802–840 s cold**, Run 736 s. GitHub's warm
+run of the same steps: Build 8 s, its cache restoring in 14 s (rust 1.1 GB, pnpm 248 MB compressed).
+So on githost the cache decides how long CI takes. githost's builtin cache takes at most 65,000 files
+and 4 GiB per entry, and whether `target/` fits that is the first thing to measure once jobs-apart is on try.
+
+Logs: `GET /api/v3/repos/:o/:r/actions/jobs/:id/logs` answers the whole job's log as text, with a
+token and curl, without GitHub. Each step's state and times come from `GET …/actions/runs/:id/jobs`.

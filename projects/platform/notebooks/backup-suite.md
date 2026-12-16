@@ -52,11 +52,44 @@ lead's direction: close the window by marking the dispatch handed over before th
   missed it; the branch's own tests caught it as soon as they ran, well after it was pushed.
 - Restore and verify still haven't run.
 
-**To add once that and plat-mainfix/48 are both on main: agents shut out of a repository** (the
-Tenant's `shut_out`, reach migration 0013). A backup doesn't hold them, so a restore would let such an
-agent back in through its maker. Restore them after the grants, since giving an agent a role clears
-its shut-out, and one agent can have both (plat-mainfix). `made_agents` needs no backup if a restore
-delivers account/chain events, which nobody has checked; it only feeds lists.
+**Agents shut out of a repository are in the backup now** (e36b0c05c; plat-d1, 2026-12-15). A restore
+shuts them out again before it gives anyone access, so none gets in through its maker meanwhile.
+`made_agents` stays out: making the agent again through auth fills it (plat-mainfix, by reading).
+
+**round-trip.ts gave the copy its grants as main's administrator did,** through the ordinary
+collaborators route, and got a 404: a restore gives its administrator no role here. It uses
+backup.ts's `regrant` now, the path restore-all takes, so the test covers it too (plat-d1).
+
+## Where the suite stands (plat-d1, 2026-12-15, 6 PM)
+
+**No restore has been verified whole yet.** The suite is on proposal/plat-d1/round-trip-grant-2 (grant-1
+is abandoned); each run goes to GitHub with `node tests/backup/run.ts`.
+- **The comparison was nearly empty.** The snapshot read as the site administrator, who has no role on a
+  repository, so both copies answered 404 and matched. It reads as someone who administers each one now,
+  and stops when a read has no answer.
+- **A fault of main's:** `GET /repos/:o/:r/teams`, and an owner's own export of who has access, answer 401
+  to everyone but a site administrator. The Tenant's routes didn't list `S(api, reach)`. The fix is
+  proposal/plat-d1/teams-401-2. Only reading as an owner could show it.
+- **The export now has to hold the plan** set for uporg while its administrator is a member of it, since
+  the plan route hid `assignment` from such an administrator (plat-fetch's fix).
+
+## The first real restores (plat-d1, 2026-12-15, late)
+
+- **Same instance, c4d1ac93d:** everything matched except the check runs and statuses (missing), their
+  suites' counts, and a pull's mergeability ("unknown"). Restore rebuilt the tables that own rows, but not
+  the ones derived from them, which no trigger keeps. **Fixed on main at 50a4ceb9b** (restore-derived-1):
+  the commit rebuilds checks' latest, pulls' verdicts, open merges and watch globs, and queues each open
+  pull's base. The retention sweeps and marks the export says a restore arms (issues_sweep, pulls_sweep,
+  merge_sweep, decisions_sweep, watches_marks, kept_expiry, ci_prune_armed) still aren't armed. By
+  reading, the next write that arms each one covers it; not tested.
+- **On an empty instance:** uporg/svc restored. acme/upa failed only because the seed used the test
+  interface's built-in organization, which a real instance never has. The seed now makes an ordinary one:
+  ada makes `acme` and names herself its owner (an administrator who names no owner makes an ownerless
+  one, and then can't make its agents). bot-a, rot and gone are its agents.
+- The snapshot asks for a pull until its mergeability is known (up to 30 s), so a restored pull isn't
+  compared before it's worked out. A repository with no tags answers 404 for its tags list, as GitHub
+  does, and the snapshot reads that as none.
+- **Still: no restore verified whole.** The next run is on round-trip-grant-2 at 3024b89b2.
 
 ## How the seed changed for the system, and why
 

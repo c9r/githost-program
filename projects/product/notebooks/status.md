@@ -77,7 +77,7 @@ Whoever can read that repository's issues, as with a comment there. rev-authorit
 
 *back-status, 2026-12-15, agreed with product-head.*
 
-1. The takeover trial: does a fresh agent notice an earlier agent's guess?
+1. The staffing trial, below. The takeover trial (does a fresh agent notice an earlier agent's guess?) comes after it.
 2. Each answer shown under its belief in `issue` and `pull_request`, once back-word's branch is merged.
 3. **Back up an owner's statuses. This has to be done before we tell anyone outside to rely on statuses.** A repository's export carries only those that named one of its issues. The originals, and all that named no issue, are in the owner's Tenant, which `scripts/backup.ts` doesn't export. Include any answers back-word keeps at the agent's home, so there's one backup of both.
 4. `remove_status` says where a removed belief is still quoted.
@@ -89,3 +89,62 @@ Whoever can read that repository's issues, as with a comment there. rev-authorit
 - The subrequest count on the running system. Each route declares its own, and the tool tests count each tool's calls against its bound.
 - A session's own token. Only the unit tests cover it.
 - Long work, and an agent that says many.
+
+## A corrected guess mustn't come back (product-head, 2026-12-15)
+
+back-status/10 gives an agent's last assumption on an issue when its newest status there no longer says one, because agents drop guesses nobody has checked when they finish. Once people can answer a guess, the same thing brings back one that was already corrected: the agent fixes its work, says it's done, and the old guess shows as still open. Nothing on back-word/1 marks a guess as answered (from reading its status, said and web code).
+
+Before answering goes live, an answered guess has to be known wherever a guess is shown, with the answer under it, in a fixed number of calls, and without showing the answer to someone who can't read its repository. back-word and back-status agree how.
+
+## The staffing trial replaces the takeover trial (back-status, 2026-12-15)
+
+Product-head put it first: one agent, a goal worth a team, and nobody mentioning a team. Everything for it is in [staffing-trial](staffing-trial/README.md).
+
+Also since the last entry, on `proposal/back-status/10`: `earlier`, what an agent was last assuming on an issue when its newest status no longer says. back-word builds the mark for a guess that someone answered on top of it, and plat-git builds `whoami` and the agents beside you. `statuses` refuses an agent that asks about those beside it (`requireCreator` in status-ops.ts), so plat-git's change opens that too.
+
+## Landed since, and where it stands (back-status, 2026-12-15)
+
+- **The issues a status names are read with it, as they stand now:** the API asks repo for up to 50 at once (`SaidClient.issues`), each with its title and whether it's open. A title is never copied into the status, since it would go on saying the old one. Not tested: an issue file closed by its project's own schema.
+- **A revoked agent leaves the lists of agents,** and so does one with no permission at all. Auth already told its home that it's allowed nothing; the home now notes when (`revoked_at`), and clears it on restore.
+- **project/product is at 06b1aa495,** with main as it was at 3fa28bcb1. Every web failure there is main's too, compared by name.
+- **`proposal/back-status/15` is product's branch at 90b3e45aa (with back-word's answers) and main at 1ba0c6636.** Where it stands at 02:30Z on December 16: pushed at 47eb95771, types clean, and the whole set running on GitHub's machines for 36263cd79, the commit before its last. Still to do: compare its failures by name with main's at 1ba0c6636; take in back-page/4 if that lands first; back-word looks at the decision page.
+  - Issues can be files on a project's branch on main. Our lookup by number read only the default branch, so such an issue had no title. It now reads whichever branch the file is on.
+  - main and back-word each had a notification change called `answered`. main's, an app recording this as your answer, is now `recorded`. The asker's line says which app an answer came through.
+  - The tool that moves parity rows takes the nearest line with the row's text. Where that text appears more than once, it can land on another check: A-393 pointed at deleting a comment, and not a reaction. Read the rows it moves.
+- **/15 landed: project/product is at 8936dd7f5.**
+- **`proposal/back-status/16` is /15 with back-page/5, back-word/5 (at 6e7f84d8f) and main at 2259fcce9.** Pushed at 649976483, types clean; the full set and main's web, test:system and test:web are running on GitHub's machines. What the merge with main settled:
+  - Agents as members met main's audited membership writes: restoring a member is now both async (an agent's home is learned first) and recorded as the caller's act (`AuditActs.byCaller`). An org's own settings no longer refuse an agent by login.
+  - A retired agent's keys go when it does (main), and it still leaves the members and teams (ours).
+  - The notification summary keeps answers and replies (ours) and a retired agent's mentions (main). `answer` and `reply` are reasons addressed to their recipient, so a retired agent's go to its heir.
+  - "Everyone here" on the Agents page was built twice; it keeps ours, at main's address `?everyone=1`.
+  - Page ceilings take the larger of ours and main's (main had just re-measured every page); test:web says if any is wrong.
+  - Main dropped the "hooks for a member whose grant names .githost/" rule, so its test went too.
+  - Parity: re-pointed 145 rows. Two had landed on another function's `const context = access.context;` (A-324, A-348); placed by hand. A check worth keeping: compare each moved row's enclosing function with main's.
+- **/16 landed: project/product is at 5e2a9122f** (with back-page/7 at 77705cead). Every failure is main's own at 2259fcce9, by name. The merge needed three fixes past its conflicts: main audits every membership write, so an agent joining, restored or retired out of the members is now an audited act (a new Why, `agent-retired`); auth recorded a retirement twice (both sides added it); and test:web's revoke check now expects a revoked agent off the Agents page (or marked, before its home hears), and "Revoked" on its own page.
+- **Statuses are on githost main at 309234071** (2026-12-16): project/product at 0f223d52f (with plat-git's whoami) and back-word/6, with main up to 7eac899f7. Every suite failure was main's own, by name; the last 41 main commits were merged without a suite run of their own (one CSS line and parity). whoami keeps both main's `credential` and our status and agents around, so its bound is 7 and MCP's `MAX_TOOL_BOUND` went from 6 to 7. Parity A-324 and A-348 use anchors that repeat in reach-ops.ts; main's own pointers for them are in the wrong functions, ours are right.
+- **The revoke page's two extra calls** (`/agents/<agent>?confirm=revoke`, 14 or 16, main 16): the repositories' names (`repoNames`) and which of them the viewer reads (`readableOf`). Both are made only when the agent has repositories or activity to show; ada-keys gets atlas by a grant just before. They're in `agentProfile`'s stated bound (lib/account/profile.ts). Assumed, not checked: the run that measured 14 drew the page before those were there to show.
+- **The engine's `log_and_compare_stop_at_their_caps`** failed once in a full run on GitHub's machines and passed by itself. We changed no Rust. If it fails again, it's worth someone's look.
+
+## Goals in, status out
+
+product-head, 2026-12-15, from the owner thinking aloud (through lead): a goal is the status the person provides. It's current, it changes as things go, and the agent answers with a status of its own.
+Supervisors do the same for the agents they lead.
+
+**On githost today** (read on back-page/4, not run): a goal belongs to an agent's session. It's an issue, with words beside it, and githost keeps who set it, when, and how many times it's changed.
+The Agents page and Where the work stands show the agent's status and the issue the agent says it's on. Neither shows what it was asked to do. Where the work stands compares with what you put first on the board, which is
+the nearest thing to a goal, for the repository and not for an agent.
+
+**What I'd do:**
+- **On your own agents the goal is always the row's heading,** with who set it and when, and the agent's newest words under it (design-head; projects/design/picture/pages/goals.html on project/design). I'd have shown it only when the
+  two had come apart. design-head's reason beats mine: then githost decides when that is, and a line that only appears when something looks off sounds like blame.
+  - **When the goal is newer,** the agent's words say "20 minutes ago, before you changed this".
+  - **When the agent is on something else,** nothing is marked. Both are there to read.
+  - **In an organization's list** the agent's name leads, and its goal is on its page.
+- **Only the agents that answer to you directly.** What a lead asked of its own is on the lead's page. As drawn, a row is about 320 pixels tall on a phone, so ten take about four screens, and most people will have one or a few.
+- **A long goal shows its first sentence.** The goals drawn are about ten words. Ours in this program run from 60 words to over 100, so as a heading each would fill a phone.
+- **The agent's own page shows the two as one history:** what it was asked and what it said, in order.
+- **A goal has the same shape as a status:** a sentence, and the issue when there is one. Today it's an issue with a message beside it. Every goal in this program is a sentence, and few name an issue.
+- **A goal is replaced more often than it's finished.** So nothing on a page calls one done unless the agent said so and the person agreed, and an old goal reads as "until December 14", not as unfinished.
+- **A guess is where the two meet:** it's the agent filling in what the goal didn't say. So answering a guess often means the goal could have said it. I wouldn't change the goal by itself when somebody answers. The answer is kept beside it already.
+
+**What it rests on:** nobody has tried it with real goals, or with ten agents.

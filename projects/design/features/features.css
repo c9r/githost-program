@@ -1,0 +1,38 @@
+/* /features: a section's name on the left, what you can do on the right. The names alone show the range. */
+.fe-top { padding-block: clamp(2rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4rem); }
+.fe-top h1 { white-space: normal; max-width: 12em; }
+.fe-top .sub { margin-top: 1.25rem; }
+.fe { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem clamp(1.5rem, 4vw, 4rem); padding-block: 2.25rem 2.5rem; border-top: 1px solid var(--border-default); }
+.fe h2 { font-size: clamp(1.625rem, 2.3vw, 2rem); line-height: 1.12; letter-spacing: -.035em; }
+.fe ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: clamp(1.5rem, 4vw, 4rem); }
+.fe li { break-inside: avoid; }
+.fe a { display: block; padding-block: .5rem; color: var(--fg-default); font-size: 1.0625rem; line-height: 1.45; text-decoration: none; text-wrap: pretty; }
+.fe a:hover { color: var(--fg-accent); text-decoration: underline; text-underline-offset: .25em; }
+.fe code { font-size: .92em; }
+.fe-pic { margin-block: .5rem 3.5rem; }
+.fe-pic img { display: block; width: 100%; border-radius: var(--radius-container); box-shadow: 0 0 0 1px var(--border-default), var(--shadow-card); }
+.fe-pic figcaption { margin-top: .875rem; }
+.fe-pic a { color: var(--fg-accent); }
+.fe-go { margin-block: 1.5rem 5rem; }
+@media (max-width: 55rem) {
+  .w { width: min(77rem, 100% - 2.5rem); }
+  .bar { gap: 1rem; } .bar span { gap: 1.125rem; }
+  .fe { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-block: 1.75rem; }
+  .fe ul { columns: 1; }
+  .fe a { padding-block: .625rem; }
+  .fe-pic { margin-bottom: 2.5rem; }
+}
+
+/* The front page's section: every area at once, two lines each, and the rest a link away. */
+.wy { padding-block: clamp(3rem, 6vw, 5rem) clamp(4rem, 8vw, 7rem); }
+.wy ul { list-style: none; margin: 0; padding: 0; }
+.wy-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(2rem, 4vw, 3.25rem) !important; }
+.wy-g > li { border-top: 1px solid var(--border-default); padding-top: 1.125rem; }
+.wy h3 { margin: 0 0 .625rem; font: 600 1.25rem/1.2 "Host Grotesk", var(--font-sans); letter-spacing: -.025em; }
+.wy-g ul li { color: var(--fg-muted); line-height: 1.45; text-wrap: pretty; }
+.wy-g ul li + li { margin-top: .4375rem; }
+.wy code { font-size: .92em; }
+.wy .go { margin-top: 2.75rem; }
+.wy .go a { color: inherit; font-weight: 600; text-underline-offset: .3em; }
+@media (max-width: 62rem) { .wy-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .wy-g { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }

@@ -2,6 +2,8 @@
 // A budget stopping a runner's session on a served githost, then raised: githost, githostd, its plugin
 // and Claude Code are all real, and only the model is a stand-in (back-budget, 2026-12-15).
 //   GITHOST=<githost checkout> node budget-served.ts
+// It serves the system that's deployed (`serve:system`), not the old gateway (`acceptance:serve`), which
+// the first two runs tested by mistake.
 // Claude Code runs in `-p` behind claude-bg-adapter.ts, since an agent's sandbox can't reach the
 // daemon `--bg` uses. Prints what happened, with times; exits 1 if a check fails.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -26,6 +28,7 @@ const root = process.env.GITHOST ?? "";
 const claude = process.env.CLAUDE_CODE_EXECPATH ?? "";
 if (root === "" || claude === "") throw new Error("GITHOST and CLAUDE_CODE_EXECPATH");
 const ADMIN = randomBytes(16).toString("hex");
+const CLAIM = randomBytes(16).toString("hex");
 const tag = Date.now().toString(36);
 const tmp = mkdtempSync(join(tmpdir(), "served-"));
 const home = join(tmp, "h");
@@ -222,9 +225,15 @@ interface BudgetView {
 
 async function run(): Promise<void> {
   const log = createWriteStream(join(tmp, "serve.log"));
-  const served = spawn("pnpm", ["acceptance:serve"], {
+  // As tests/system signs in: an identity provider of the test's own, and the first administrator.
+  const { claimFirstAdmin, claimIdp } = (await import(join(root, "tests/signin/claim.ts"))) as {
+    claimIdp: (base: string, logins: string[]) => Promise<{ env: Record<string, string> }>;
+    claimFirstAdmin: (base: string, claim: string, login: string) => Promise<string>;
+  };
+  const idp = await claimIdp(BASE, ["ines"]);
+  const served = spawn(process.execPath, ["scripts/serve-system.ts"], {
     cwd: root,
-    env: { ...process.env, PORT: String(PORT), ACCEPTANCE_TOKEN: ADMIN },
+    env: { ...process.env, PORT: String(PORT), ACCEPTANCE_TOKEN: ADMIN, ADMIN_CLAIM: CLAIM, ...idp.env },
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,
   });
@@ -237,18 +246,17 @@ async function run(): Promise<void> {
     });
     served.on("exit", (c) => reject(new Error(`serve exited ${c}: ${join(tmp, "serve.log")}`)));
   });
-  say(`githost is serving on ${BASE}`);
+  say(`githost (serve:system) is serving on ${BASE}`);
   execFileSync("cargo", ["build", "--offline", "-q", "-p", "githostd"], { cwd: root, stdio: "inherit" });
   const githostd = join(root, "target", "debug", "githostd");
 
-  const person = await call<{ token: string }>("POST", "/api/users", ADMIN, { login: `owner-${tag}` });
+  const person = { token: await claimFirstAdmin(BASE, CLAIM, "ines") };
   const repo = await call<{ full_name: string }>("POST", "/api/v3/user/repos", person.token, {
     name: `work-${tag}`,
   });
   const make = async (name: string, budget: number): Promise<string> => {
     const { login } = await call<{ login: string }>("POST", "/api/v3/user/agents", person.token, {
-      login: `${name}-${tag}`,
-      name,
+      name: `${name}-${tag}`,
       grant: {
         permissions: { contents: "write", issues: "write", metadata: "read" },
         repositories: [repo.full_name],
@@ -313,14 +321,13 @@ async function run(): Promise<void> {
   const { runners } = await call<{ runners: { id: string }[] }>("GET", "/api/v3/user/runners", person.token);
 
   const start = (login: string, message: string) =>
-    call(`POST`, `/api/v3/users/${login}/sessions`, person.token, {
+    call(`POST`, `/api/v3/users/${encodeURIComponent(login)}/sessions`, person.token, {
       runner: runners[0]?.id,
-      repos: [],
       message,
     });
-  const budget = (login: string) => call<BudgetView>("GET", `/api/v3/users/${login}/budget`, person.token);
+  const budget = (login: string) => call<BudgetView>("GET", `/api/v3/users/${encodeURIComponent(login)}/budget`, person.token);
   const state = async (login: string) =>
-    (await call<Sessions>("GET", `/api/v3/users/${login}/sessions`, person.token)).sessions[0]?.state;
+    (await call<Sessions>("GET", `/api/v3/users/${encodeURIComponent(login)}/sessions`, person.token)).sessions[0]?.state;
   /** Nothing has reached the model for `ms`, after something did. */
   const quiet = (since: () => number, from: number, ms: number) =>
     until("the session to stop", 120, () => (since() > from && Date.now() - last > ms ? true : undefined));
@@ -337,7 +344,7 @@ async function run(): Promise<void> {
   // 2. Raised while the session is still open.
   let before = count();
   check((await state(alone)) === "running", "the session is still open");
-  await call("POST", `/api/v3/users/${alone}/budget`, person.token, { amount_usd: 1 });
+  await call("POST", `/api/v3/users/${encodeURIComponent(alone)}/budget`, person.token, { amount_usd: 1 });
   const raised = Date.now();
   await until("a request after the raise", 60, () => (count() > before ? true : undefined));
   say(`     raised by $1: it went on by itself after ${((Date.now() - raised) / 1000).toFixed(1)} s`);
@@ -353,7 +360,7 @@ async function run(): Promise<void> {
   await until("it to be put to sleep", 120, async () => ((await state(alone)) === "asleep" ? true : undefined));
   check(true, `githostd put it to sleep ${((Date.now() - stopped) / 1000).toFixed(0)} s later (idle_sleep_secs is 45 here, 300 by default)`);
   before = count();
-  await call("POST", `/api/v3/users/${alone}/budget`, person.token, { amount_usd: 1 });
+  await call("POST", `/api/v3/users/${encodeURIComponent(alone)}/budget`, person.token, { amount_usd: 1 });
   const again = Date.now();
   await until("a request after it woke", 120, () => (count() > before ? true : undefined));
   say(`     raised by $1: it woke and went on after ${((Date.now() - again) / 1000).toFixed(1)} s`);

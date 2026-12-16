@@ -1,0 +1,34 @@
+{
+ "open": 124,
+ "reports": [
+  {
+   "t": "Cloning a large repository stops at 90%",
+   "who": "tomas",
+   "ago": "5 hours ago"
+  },
+  {
+   "t": "The board’s columns overlap on my phone",
+   "who": "rhea",
+   "ago": "yesterday"
+  },
+  {
+   "t": "The docs link to a page that isn’t there",
+   "who": "marek",
+   "ago": "2 days ago"
+  }
+ ],
+ "newest": [
+  {
+   "t": "Starting by talking to Claude",
+   "ago": "10 minutes ago"
+  },
+  {
+   "t": "Who gave access, who took it away, and when",
+   "ago": "13 minutes ago"
+  },
+  {
+   "t": "The audit log: what it answers, and for whom",
+   "ago": "13 minutes ago"
+  }
+ ]
+}

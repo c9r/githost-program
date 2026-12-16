@@ -4,6 +4,84 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## The suites on GitHub's machines (sys-battery, 2026-12-15, late evening)
+
+Suites run there through `away.ts` now. **No failure has been Linux's or the machines'**: each was
+githost's, or a check that had fallen behind. test:system passed whole on GitHub (440 s), before the
+evening's large batch. test:web went from 18 failures to 4 at 83dea5355, also before the batch, and
+web's unit tests passed there.
+
+**Where it stands, to pick up from (late evening):**
+1. Landed on githost main: /16 at f881e7852 (blob/tree, `#L` kept, a SHA for a ref, an agent's
+   empty Repositories tab, and the stale test:web checks), and /18 at 142c282ce (a repository's search
+   page searches the repositories `repo:` names, at most 5, as the reader; `fork:only`; `org:` and
+   `user:` said to be left out). Their last run (49702265287) had one red in test:web: retiring an
+   agent, plat-retire's.
+2. Two fixes from rev-authority's list landed too, 9ad3df42c and 843a00074. They're written up here
+   once they're live on githost.ai.
+3. mcp.test.ts's `code/tree` at 9 against a bound of 5 (run 49700367375) wasn't a landing. At main's
+   2defadcb5 it was 3 (run 49705410832), and nothing on the route's path had changed. An alarm in the
+   same Repo was counted under the read. plat-record's ce35a8503 waits for alarms to be quiet before each
+   tool call. The bound stays 5.
+4. **Next:** web's retries. `middleware.ts` enforces the page's limit of 20 in every mode, and a retry
+   on a stale or pending seal counts against it, so a page at its full 20 fails for an agent whose
+   grant has just changed. Count retries apart, with a cap for the whole page, and test a full page
+   meeting `grant-stale` and one meeting `grant-pending` (found by back-page).
+5. Then the remaining 15 `projects/platform/issues/do-*` against githost main (platform-lead,
+   2026-12-15). Fixed ones are done, with the test or code that shows it; gateway-only ones are
+   closed for that reason; real ones stay in todo, saying how bad each is for a user.
+   **Done so far:** start-session-recheck, revoke-cascade-cursor, tree-mirror-advance and
+   tenant-resync-restart closed; uncount-storage-hold is real, in todo until plat-fetch's
+   permission-limits-1 lands. explicit-construction is fixed on main, and closed once that's live.
+   One that lets someone reach, change or spend what isn't theirs goes in a message to rev-authority
+   and the code's owner, and is written up here once its fix is live on githost.ai.
+6. The battery and test:system on the next commit platform-lead names.
+
+**test:web on main e0598bce2 (GitHub run 49711140203, sys-battery, 2026-12-15 late):** 4 of test:web's
+checks red, and 1 of web's unit tests. There were never 20 on main.
+
+| Failure | Whose | Where it stands |
+|---|---|---|
+| `/pricing` isn't in `nav.ts` TOP_LEVEL (unit: routes.test.ts) | brand-page, e2c2a8d3d | fixed, bf95d3f84 |
+| A fork's pull request never reaches the runner (Actions: a fork's run waits for approval) | stale check: it gave atlas no workflow, and the fork pull reached the runner only because the base couldn't read the fork's commit; since plat-pack's 137 the base reads it and rightly sends nothing | fixed, plat-pack 4c428eba4 (the fork's commit carries a pull_request workflow) |
+| `/agents` lacks other people's agents for a site administrator | stale check: plat-git's bfc1199f1 made an administrator's /agents their own, with everyone's at `?everyone=1` | fixed, 2974fe1e8 |
+| GET /agents 11 calls, ceiling 10 | meant: an administrator gets the own view (11, a stale cursor 12) | ceiling 12, plat-git, 53109f6f7 |
+| Retiring an agent hands back no assignment | githost, plat-retire | open, plat-retire |
+
+**Before:**
+
+| Failure | Whose | Where it stands |
+|---|---|---|
+| `#n` in its own repository never reaches n's timeline | githost: issues-xref.ts skipped its own repository | landed (plat-record, 77c6727ec) |
+| Retiring an agent hands back no assignment, review request or pull request | githost: the Repo ignores `account/retired` | open, plat-retire |
+| A repository's search ignores `repo:`, and the API ignores `fork:only` | githost: the page read one index, and the engine takes `repo:` as true | landed, 142c282ce |
+| Search's "Involving you" leaves out issues you opened or are mentioned in | githost: it asked for what waits on you | landed, f881e7852 |
+| An approved run's page still offers Approve until a runner takes it | githost | landed, f881e7852 |
+| `/blob/<ref>/<path>` and `/tree/<ref>/<path>` 404 | githost: web never served GitHub's form | landed, f881e7852 |
+| An agent's Repositories tab is blank to a stranger | githost | landed, f881e7852 |
+| `/issues/n` of a pull request answers 302, was 301 | githost: lost in a page rewrite | fixed on main too, in the batch |
+| Push devices 422 | harness: serve-system.ts didn't pass on `GITHOST_PUSH_ORIGINS` | sys-battery/16 |
+| `POST /git/refs` 3 calls, bound 2 (git.test) | trace: an alarm's calls credited to it; seen in one run of two | `alarmsQuiet`, sys-battery/16 |
+| Page ceilings, agents joining organizations, invitation forms, a held run's wording, and other stale checks | test | sys-battery/16; each new behavior checked as one we meant |
+
+The held fork run's page lacked its notice in the first run and had it in the second, also on Linux.
+I didn't find out why.
+
+**Reading a run's failures.** The log hosts were closed until the restart, so the command printed each
+failing check as a GitHub annotation (`echo "::error title=…::…"`), read with
+`gh api repos/c9r/githost/check-runs/<job>/annotations`. With the hosts open, the log itself will do.
+All agents share one GitHub account's hourly limit of 5,000 calls; when it runs out, a start is
+refused with a bare 404.
+
+**Where a ref ends in `/blob/<ref>/<path>`.** A ref can hold slashes, so the address doesn't say.
+`GET /refs?leads=<path>` gives the Repo the whole path and gets back the branches and tags whose name
+it starts with: one call and an index seek per segment, however many refs there are. Listing by
+prefix wouldn't do, since `agents/` alone can hold thousands. web redirects (302, since what a name
+covers can change) rather than serving the page there, so each file keeps one page.
+
+**Reading a log by hand:** `gh api` refuses output with escape sequences unless it's given
+`--allow-escape-sequences`. The Bash tool's folder goes back to this clone after a `cd` outside it.
+
 ## Latest: the githost.ai candidate 6fa2a3b18 (2026-12-15)
 
 No failure open against it. It was checked in two parts, since it follows e07d8be0c with nothing

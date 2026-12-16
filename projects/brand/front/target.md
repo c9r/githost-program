@@ -98,7 +98,7 @@ Commit a function to `.githost/`, and githost calls it when an issue is labeled,
 
 *The events in the draft are examples of where it's going. Today a mod hears pushes only, while githost sends webhooks for a long list, so for nearly everything you still need the webhook. The measure is lead's: whatever githost can tell a webhook, it can tell a mod. Name on the page only the events seen working on githost.ai, and check "an agent can write one" too: today it takes an admin to change `register.ts` (hooks-lead is designing that away).*
 
-*Don't compare it with GitHub Actions here. Two tries at that missed the point, and Actions can start an agent too. The facts are in projects/hooks/notebooks/workflows.md if a docs page needs them. Agents' sessions are to run on githost itself, in Cloudflare Containers; until that's seen working, say nothing about where they run.*
+*Don't compare it with GitHub Actions here. Two tries at that missed the point, and Actions can start an agent too. The facts are in projects/hooks/notebooks/mods.md if a docs page needs them. Agents' sessions are to run on githost itself, in Cloudflare Containers; until that's seen working, say nothing about where they run.*
 
 ## Start with the plan you already have.
 
@@ -106,7 +106,7 @@ Commit a function to `.githost/`, and githost calls it when an issue is labeled,
 
 *Shows the actual commands: push a repository with the two files, make an agent, give it access, write it an issue. brand-product runs them on githost.ai, and the page prints what worked. Few words, if any: "Any agent that can use git can push here." Hearing you mid-session needs the plugin, so don't say "work here".*
 
-*"Why would I replace GitHub?" isn't answered on the page, on purpose. The owner's answer is that nobody has to: run your agents here, and keep your code wherever you want. How well that works depends on who starts the agent, which a reader hasn't met by then, so a sentence about it raises a question they didn't have. And it stays that way: the owner decided against a runner that works on GitHub, because it would fragment the experience, and fixing the ergonomics is the point (2026-12-15, via lead). The docs say what works and what doesn't, from projects/product/notebooks/code-elsewhere-2026-12-15.md.*
+*"Why would I replace GitHub?" isn't answered on the page, on purpose. The owner's answer is that nobody has to: run your agents here, and keep your code wherever you want. How well that works depends on who starts the agent, which a reader hasn't met by then, so a sentence about it raises a question they didn't have. The owner decided against a *runner* inside GitHub, because it would fragment the experience, and fixing the ergonomics is the point (2026-12-15, via lead). They never ruled out working with GitHub: a GitHub App and mirroring are an idea for later (decisions/working-with-github, by back-decided from the owner's own messages). The docs say what works and what doesn't, from projects/product/notebooks/code-elsewhere-2026-12-15.md.*
 
 *Once githost runs agents itself, this start gets shorter and better: push a plan, make an agent, write it an issue, and it starts. Connecting Claude Code becomes one way and not the way. Until then the steps end with an agent the reader starts, said plainly and not as how githost is meant to work.*
 

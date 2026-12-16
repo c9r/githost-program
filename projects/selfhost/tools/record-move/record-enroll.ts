@@ -27,17 +27,17 @@
 // grant. A revoke also ends the agents it made and only an org owner can undo it, so that is for a
 // leak or a permanent end.
 // Idempotent: an agent whose folder token works, as itself (MCP whoami), keeps it; one that
-// doesn't gets a new one. The credential is ENROLL_TOKEN in githost.ai-enroll.env in the secrets
-// folder (GITHOST_SECRETS_DIR, else ~/.config/githost/secrets): a fine-grained token of an org owner's,
+// doesn't gets a new one. The credential is ENROLL_TOKEN in the file ENROLL_TOKEN_FILE names, which has
+// to be where no agent can read it (enroll-token.ts): a fine-grained token of an org owner's,
 // limited to the record, with the org permission "Agents: write". It stays on disk as long as the
 // program enrolls agents, so it is never the owner's broader OWNER_TOKEN. Runs as the owner,
 // unsandboxed, writing into agents' folders: dogfood-lib's checks refuse symlinks there.
 // Addresses: GITHOST_AI_URL (https://githost.ai), GITHOST_AI_API_URL (api.<host>),
 // GITHOST_AI_MCP_URL (mcp.<host>/mcp). Node built-ins only. sh-sysdog, 2026-12-15.
 import { existsSync, readdirSync, readFileSync, rmdirSync } from "node:fs";
-import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { LOGIN, agentDir, errorMessage, readPlain, writeSecret } from "../dogfood-lib.ts";
+import { enrollFile, enrollToken } from "./enroll-token.ts";
 import { mcpCall } from "./mcp.ts";
 
 const ORG = "githost";
@@ -45,8 +45,7 @@ const HOST = (process.env.GITHOST_AI_URL ?? "https://githost.ai").replace(/\/+$/
 const API = (process.env.GITHOST_AI_API_URL ?? HOST.replace("://", "://api.")).replace(/\/+$/, "");
 const MCP = process.env.GITHOST_AI_MCP_URL ?? `${HOST.replace("://", "://mcp.")}/mcp`;
 const RECORD = process.env.RECORD_REPO ?? `${ORG}/program`;
-const SECRETS = process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets");
-const ENROLL_FILE = join(SECRETS, "githost.ai-enroll.env");
+const ENROLL_FILE = enrollFile(API);
 /**
  * What an agent may do, whatever its role: what agents do on the record, through git, the API and
  * the MCP tools (notebooks/record-move.md). The enrollment token must hold at least this.
@@ -58,13 +57,6 @@ const GRANT = {
 
 const say = (s: string): void => console.log(`enroll: ${s}`);
 
-function enrollToken(): string {
-  const line = existsSync(ENROLL_FILE) ? readFileSync(ENROLL_FILE, "utf8").split("\n").find((l) => l.startsWith("ENROLL_TOKEN=")) : undefined;
-  const t = line?.slice("ENROLL_TOKEN=".length).trim() ?? "";
-  if (t === "") throw new Error(`no ENROLL_TOKEN in ${ENROLL_FILE}: the credential that makes ${ORG}'s agents goes there`);
-  return t;
-}
-
 /** The enrollment token was refused, or a grant didn't hold: no other agent would fare better, so the run stops. */
 class Refused extends Error {}
 
@@ -73,7 +65,7 @@ async function api<T>(method: string, path: string, body?: unknown, ok: number[]
   const r = await fetch(API + path, {
     method,
     headers: {
-      authorization: `Bearer ${enrollToken()}`,
+      authorization: `Bearer ${enrollToken(ENROLL_FILE)}`,
       accept: "application/vnd.github+json",
       ...(body !== undefined ? { "content-type": "application/json" } : {}),
     },
@@ -142,8 +134,8 @@ async function requireGrant(login: string, token: string): Promise<void> {
   if (!same) throw new Refused(`its grant isn't what was sent. githost says ${JSON.stringify(grant ?? null)}; no new token was written. Revoke ${login} on ${HOST} and don't go on`);
 }
 
-/** The role each agent gets on the record. */
-const permissionOf = (name: string): string => (name === "lead" || name.endsWith("-lead") ? "maintain" : "write");
+/** The role each agent gets on the record. Those who lead a project maintain it: `*-lead`, and `*-head` (product-head, design-head). */
+const permissionOf = (name: string): string => (/^(.+-)?lead$|-head$/.test(name) ? "maintain" : "write");
 
 async function enroll(agentsDir: string, name: string, { rotate, newOnly, into }: { rotate: boolean; newOnly: boolean; into: string }): Promise<"kept" | "made" | "new" | "skipped"> {
   const dir = agentDir(agentsDir, name, into);

@@ -1,0 +1,16 @@
+{
+ "person": "henrik",
+ "arm": "brief",
+ "run": 2,
+ "answers": 8,
+ "started": true,
+ "opened": [
+  "who-for",
+  "last-time",
+  "really-about",
+  "has-tool",
+  "other-groups",
+  "patient-data"
+ ],
+ "usd": 1.6786173999999996
+}

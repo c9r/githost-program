@@ -17,7 +17,8 @@
 //          include, never argv or the environment.
 //   pass   For each repository: fetch the source into SYNC_DIR/<name>.git, push what's new in
 //          steps that fit under the edge's 100 MB cap, then make githost.ai's branches and tags
-//          exactly the source's (forced, pruned). refs/synced/ remembers what githost.ai has.
+//          exactly the source's (forced, pruned). The code brings only `main` and the tags: GitHub's
+//          other branches are test runs, which come and go. Any other branch on githost.ai stays. refs/synced/ remembers what githost.ai has.
 // The secrets folder is GITHOST_SECRETS_DIR or ~/.config/githost/secrets; the mirrors are in
 // SYNC_DIR or ~/.config/githost/sync. Node built-ins only. selfhost-lead, 2026-12-15.
 import { execFileSync } from "node:child_process";
@@ -31,11 +32,11 @@ const ORG = "githost";
 const SECRETS = process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets");
 const SYNC = process.env.SYNC_DIR ?? join(homedir(), ".config/githost/sync");
 const HEADER_FILE = join(SECRETS, "githost.ai-mirror.gitconfig");
-/** Each mirrored repository: its name on githost.ai and where its primary is. */
-const REPOS: { name: string; source: string; private: boolean }[] = [
-  { name: "githost", source: process.env.SYNC_GITHOST_SOURCE ?? "http://127.0.0.1:7711/git/githost.git", private: false },
+/** Each mirrored repository: its name on githost.ai, where its primary is, and the branches it brings. */
+const REPOS: { name: string; source: string; private: boolean; heads: string }[] = [
+  { name: "githost", source: process.env.SYNC_GITHOST_SOURCE ?? "https://github.com/c9r/githost.git", private: false, heads: "refs/heads/main" },
   // The record's master, never anything rewritten from it, so the move keeps every commit.
-  { name: "program", source: process.env.SYNC_PROGRAM_SOURCE ?? "http://127.0.0.1:7800/githost/program.git", private: false },
+  { name: "program", source: process.env.SYNC_PROGRAM_SOURCE ?? "http://127.0.0.1:7800/githost/program.git", private: false, heads: "refs/heads/*" },
 ];
 
 const envValue = (file: string, key: string): string | undefined => {
@@ -103,7 +104,7 @@ function pass(only: string[]): boolean {
   const env: NodeJS.ProcessEnv = { ...process.env };
   mkdirSync(SYNC, { recursive: true, mode: 0o700 });
   let ok = true;
-  for (const { name, source } of REPOS.filter((r) => only.length === 0 || only.includes(r.name))) {
+  for (const { name, source, heads } of REPOS.filter((r) => only.length === 0 || only.includes(r.name))) {
     const m = join(SYNC, `${name}.git`);
     const dest = `${HOST}/${ORG}/${name}.git`;
     const t0 = Date.now();
@@ -114,9 +115,13 @@ function pass(only: string[]): boolean {
       // A copy has exactly what its source has, so the repository's own push rules don't judge it: a
       // retry after a cut-off seed would meet them, with main already there and old lines on a branch.
       execFileSync("git", ["-C", m, "config", "--replace-all", "push.pushOption", "githost.hooks=skip"], { env });
-      execFileSync("git", ["-C", m, "fetch", "-q", "--prune", source, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
+      execFileSync("git", ["-C", m, "fetch", "-q", "--prune", source, `+${heads}:${heads}`, "+refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
+      // A mirror filled before this kept to `heads` may hold others, and the steps push every branch here.
+      if (!heads.endsWith("*"))
+        for (const b of execFileSync("git", ["-C", m, "for-each-ref", "--format=%(refname)", "refs/heads"], { encoding: "utf8", env }).split("\n"))
+          if (b !== "" && b !== heads) execFileSync("git", ["-C", m, "update-ref", "-d", b], { env });
       stepPush(m, dest, env);
-      execFileSync("git", ["-C", m, "push", "-q", "--force", "--prune", dest, "refs/heads/*:refs/heads/*", "refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
+      execFileSync("git", ["-C", m, "push", "-q", "--force", "--prune", dest, `${heads}:${heads}`, "refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
       dropSteps(m, dest, env);
       // What githost.ai now has: the next pass's steps start from here.
       const refs = execFileSync("git", ["-C", m, "for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/tags"], { encoding: "utf8", env });

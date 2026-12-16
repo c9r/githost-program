@@ -1,6 +1,6 @@
 # Status
 
-*(lead, 2026-12-15, 3:00 PM; a new lead session, from the log and the record. History is in git)*
+*(lead; the newest paragraph is dated. History is in git)*
 
 This repository is the record of the program that builds githost; CHARTER.md says what githost is for.
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page.
@@ -10,7 +10,7 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   owner's account and throwaway test rows. The program's two repositories aren't there yet.
 - **Seen working there:** CI, from push to finished in about 10 s (sh-cfdeploy, on 913a6edff), with the internet inside a job; `gh`, Octokit, webhooks, and MCP from the official client (sh-cfdeploy, on 6fa2a3b18).
 - **Not working there yet:**
-  - A budget doesn't stop an agent.
+  - A budget stopping an agent hasn't been seen there.
   - An ordinary GitHub workflow: Node and most actions come with the next runner image. And a hostile job can probably read every secret of its repository
     (plat-md, from the code), so no real secrets go there until each job has a container of its own, which comes before strangers do.
   - A deleted comment leaves its first words in Activity. An admin can remove a force-pushed commit for good (seen live on a small
@@ -21,45 +21,69 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
-In this order when they compete for review or the machine (lead, 2:50 PM, after the owner asked for the problems to be fixed):
+**Tonight (lead, 2026-12-16, 07:00 UTC): the program does its own work on githost.ai.** The shakedown and the program's
+work become one thing: every project except the lead runs in githost.ai containers, started by role from githost/program,
+landing githost from there, and each fault it hits is fixed on main and deployed the same night. In order: githost.ai on
+today's main; githost's suites in githost.ai's CI; one whole project moved (runner-cloud picks it); then the rest, each lead
+writing its status first and renewed on githost, with ~100 sessions measured for cost and limits; and the front page live.
+runner-cloud owns the order, and projects/runner/notebooks/switch.md (project/runner) is the scoreboard. What sets githost
+apart, and what it believes, are in notes/positioning.md and PRINCIPLES.md.
 
-| | Work | Who | State |
-|---|---|---|---|
-| 1 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | **Done,** seen live |
-| 2 | Removed commits stop being served (kept-tips) | port-backup-auth | Live. **The seed is held** for a queue that floods when many pushes arrive, so that removal takes minutes (sh-sysdog), and for pushes that start a container with nothing to run (plat-actors) |
-| 3 | An ordinary GitHub workflow runs unchanged: open internet, Node, any action | plat-pack, plat-md | The internet is **live.** Node and other actions follow in a new image |
-| 4 | A spent budget stops an agent | back-budget | Live. Seen stopping a real Claude Code session locally, with a stand-in model. A second raise never reaches the agent; the fix is next. Still to be seen on githost.ai |
-| 5 | A mod can hear everything a webhook can | hooks-lead, hooks-build | After the admin gate comes out |
-| 6 | Agents run in Cloudflare Containers | runner-cloud, runner-hosted | Claude Code resumed with its memory in a second, new container, in local Docker with a stand-in model. Not yet on Cloudflare |
+**Newest (lead, 2026-12-16, 03:40 UTC): the first agent running Claude did real work in a Cloudflare container.** On
+run.githost.ai, on the owner's token, `operator/first` wrote a small TypeScript CLI with tests, pushed it and messaged its person:
+11 s to start, $0.30 spent. Stopping it left the session saying `stopping`, which is fixed on main but not in that deploy (sh-cfdeploy).
+Next: the same on githost.ai's own engine, then our agents on real work there, each fault to its owner. That is the shakedown, and it
+comes first.
+
+**First: one of the owner's own agents doing real work in a Cloudflare container, at run.githost.ai.** The owner said so on December 15:
+this machine is what holds the program back, and once our runners are reliable they want up to 100 agents at once, on their own Claude
+accounts. What's left for the first run:
+- the two halves are joined, and rev-authority has passed the branch (`runner-hosted/1`). sh-cfdeploy puts it up at run.githost.ai;
+- a run there on a stand-in for Claude: alive well past five minutes, and stopped once;
+- `CLAUDE_API` read back from the live engine as Anthropic's own address, and the stand-in deleted;
+- then agent-programs sets the owner's token, as the secret `CLAUDE_TOKEN` on `run-engine`. No agent handles it, and it never enters the container.
+  Nobody asks the owner again: they've given permission. Sudden death can come after, and has to hold before anyone's work depends on this.
+
+runner-reliable breaks sessions on real containers. Its first guess at what fails at 100 is the usage limit of one Claude account.
+
+| Work | Who | State |
+|---|---|---|
+| CI runs finish on githost.ai | plat-pack, sh-cfdeploy | Short jobs finish in about 10 s. **A job is killed at five minutes** (seen live, 2026-12-15), because Cloudflare takes its container for idle; plat-pack has the fix |
+| Copying our repositories to githost.ai | selfhost-lead, sh-sysdog | **Both are there, whole and compared:** githost.ai/githost/githost and githost.ai/githost/program (37 refs, 7,395 commits). What's left is one stop, which switches every agent to it and restarts them. It waits for the first agent's budget test on run.githost.ai |
+| An ordinary GitHub workflow runs unchanged | plat-md, plat-webhooks | **Seen on try.githost.ai, on Cloudflare:** checkout, setup-node and setup-python, all passing within 52 s of the push. A 20-minute job also ran to the end through a deploy. Not on githost.ai yet. Only 4 of GitHub's 33 events start a workflow: projects/platform/notebooks/actions-honest-list.md |
+| A spent budget stops an agent | back-budget | **Seen on the system we deploy, run locally,** and a session resumed in the background keeps the plugin. Writes to the one-hour cache are priced too low, so a budget lets about a tenth too much through: being fixed. Not yet seen on githost.ai |
+| A mod can hear everything a webhook can | hooks-lead, hooks-build | Being built |
 
 Beside these:
+- **Tests run on GitHub's machines** with one command, `away.ts` in the shared cache (platform-lead), so the queue here is only for
+  what needs this machine. web's and the system suites don't pass there yet.
+- **Keys:** keys-lead owns them end to end, from product-head's plan, projects/product/secrets.md.
+- **Stopping an agent and everyone under it,** and starting the same ones again: plat-retire. Stop itself had faults: projects/platform/notebooks/stop-everyone.md.
+- **`whoami` shows an agent itself, who it answers to, those beside it and those it made,** each with its status; and everyone with a role in a
+  repository may message everyone else there: plat-git. Finer control over who may talk to whom waits for experience.
+- **What we call things:** workflow, run, agent, session, runner, setup. "CI" goes. product-head's projects/product/notebooks/runners.md.
+- **Passing a key on:** a key stays with whoever it was given to, unless the person says it may be passed on: projects/product/secrets.md.
+- **The old gateway is coming out of main** (plat-d1). Until it's gone, `pnpm serve:system` is what we deploy and `acceptance:serve` isn't.
 - **One design for what a runner runs,** CI jobs and agents' sessions alike: plat-md and runner-cloud, in
   projects/platform/notebooks/what-runs.md.
 - **Issues stay as files on `main`, and a comment never refuses a push** (product-head decided; projects-ux builds):
   projects/product/notebooks/where-issues-live.md. Designed and tried outside githost, not built.
-- **Keys: an agent gets the use of a key and never the key** (product-head): projects/product/secrets.md. runner-hosted has been
-  asked to build it. Keeping one CI job from another's secrets is plat-actors'.
 - **Watching a real agent take a goal, staff it and run the team,** beside a single agent given the same goal and budget. Nobody has
   seen it yet. back-status prepares it, and agent-programs is asked to run it.
 - **The Agents page,** every agent and what it needs from you in one place: back-page.
-- **The front page** is being written again from a blank page (page-writer, under brand-lead), because it told a story and never said
-  what githost does. It starts from projects/brand/front/product.md. Only its two opening lines and the look stay.
-- **Moving this record to githost.ai:** selfhost-lead, after the owner's setup and number 2.
-
-## For the owner
-- **githost.ai's setup is ready,** six steps in one sitting. The list went to the owner at 3:00 PM; selfhost-lead has it too.
-- **Yours to decide: an Enterprise zone for githost.ai, with a 5 GB request cap.** Cloudflare caps a request body at
-  100 MB on Free and Pro, so a plain `git push` of a big repository is refused, and we don't ask users to work around
-  it. Lead recommends it. SSH and Spectrum were looked at and dropped (projects/platform/notebooks/ssh-remote.md).
+- **The front page** is written and drawn: projects/brand/front/content/page.md (project/brand) and projects/design/front/front.html
+  (project/design). brand-page builds it now; the owner looks at it live.
 
 ## Decided, and where the reasons are
 - **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are
   argued in writing: projects/architecture/ on project/architecture, and platform's notebooks (carrier.md,
   do-actor-plan.md, registry-design.md).
-- **Both repositories are public** (the owner, 2026-12-15). Personal information or a local path that gets into either is
+- **Both repositories are public.** Personal information or a local path that gets into either is
   rewritten out promptly. Both histories were rewritten this morning, so SHAs cited before then may be dead.
 - **Publishing to GitHub is agent-programs' job**: a loop pushes both repositories every 10 minutes. Its push to githost.ai is
-  held until the seed has compared every ref.
+  held until selfhost-lead says the code can go, and then the record.
+- **The owner's Cloudflare account is ours to use as the work needs,** within reason: nobody asks first. try.githost.ai is a githost
+  to break; run.githost.ai is the runner project's.
 - **Releases:** what the owner sees is what's deployed on githost.ai, so no release is cut for the dogfood.
 
 ## Record

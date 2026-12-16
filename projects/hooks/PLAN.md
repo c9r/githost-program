@@ -7,27 +7,29 @@ do, and no more. Refusing a push is one small use of it.
 
 **The measure:** whatever githost can tell a webhook, it can tell a mod, and whatever a webhook's handler can do, a mod can do.
 
-The reasons and the details are in notebooks/workflows.md. Where the work stands is in STATUS.md.
+The reasons and the details are in notebooks/mods.md. Where the work stands is in STATUS.md.
 
 ## Order
 
 1. **Issues' events, with notify and comment.** hooks-build/3.
 2. **The admin gate comes out.** If you may push a file to a branch, you may push this one. `pushed` acts as whoever landed it in the same change, or any writer's code would speak as the next admin who pushes.
 3. **Every event a webhook gets,** from the same list, so neither falls behind.
-4. **Issues that are files** raise the same events as the rest.
-5. **A branch's own copy** is live for what happens on that branch.
-6. **githost's API as whoever landed the mod:** label, close, assign, request a review, merge, start a build. One of those calls **starts or wakes an agent,** which is the goal's main case. It waits on the conditions in workflows.md, "Needs from others".
+4. **Issues that are files** raise the same events as the rest, for mods and webhooks. Every repository with a mod has a `.githost/` folder, and with that folder new issues are files, so without this a mod doesn't hear the issues of the people who work there.
+5. **githost's API as whoever landed the mod:** label, close, assign, request a review, merge, start a build. One of those calls **starts or wakes an agent,** which is the goal's main case, and the only honest answer to "why not a GitHub
+   workflow?" It waits on the conditions in mods.md, "Needs from others". One is ours: a limit over a person's whole tree.
+6. **A branch's own copy** is live for what happens on that branch.
 7. **Calls to other services,** through one door githost holds (notebooks/calls-out.md), with secrets as product-head settles them.
-8. **A mod hears what another mod did,** within a small limit. It goes with 6.
+8. **A mod hears what another mod did,** within a small limit. It goes with 5.
 9. A new agent for each event; a schedule; more than one file, and imports.
 
 Beside these, hooks-watch is building **"tell me once when this finishes",** which needs no code at all.
 
-6 may move ahead of 4 and 5 if what starting an agent waits for is ready first, since it's what the goal is about.
+*(December 15: calling githost's API moved ahead of a branch's own copy, since it's what the goal is about. Later that day issue files moved ahead of it, when we saw that they're what an issue is wherever there's a mod.)*
 
 ## How we'll know
 
-- Someone who didn't build it attacks it.
+- Someone who didn't build it attacks it. Beyond who may do what, they try load, which the owner wants raised as we go (PLAN.md at the top, "Breaking it on purpose"): one busy repository whose mods, webhooks, notifications and CI share a queue;
+  one push that becomes hundreds of events; a hundred agents asleep on one build; and two repositories whose mods and an agent keep each other going until a budget ends it.
 - An agent with only the docs writes one that starts an agent.
 - It's seen on githost.ai: an issue changes, and an agent starts work on it.
 - The docs say what's missing, as missing.
