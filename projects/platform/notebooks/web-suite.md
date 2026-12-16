@@ -110,3 +110,15 @@ It goes last, with `acceptance:serve`; `apps/gateway` follows in a change of its
 **What the UI tools lose for now (plat-webhooks, 2026-12-15).** `demo:system` seeds no CI runs, runners, sessions or kept tips: `seed-ci.ts` and `seed-runners.ts` drive old main's gateway. So the UI gate, the shots and the README's run picture skip those pages until a seed for the system makes them. They're unchecked, not passing.
 
 **One state, served twice.** `serve:system` used to make new keys at every start, so a kept `GITHOST_STATE_DIR` lost its sessions and what it had sealed. The keys now stay with the state (`keys.json`), and `demo:system` serves an existing story again instead of seeding. `ui-same` relies on both: it seeds at the base, then serves the changed tree on that state, since without the demo clock two seedings differ in commit ids and times. Its base must therefore be a commit that has this change. Not tried on a real restart yet.
+
+## The served suites (plat-d1, 2026-12-15): proposal/plat-d1/serve-suites-1, not landed
+
+- **tests/serve/run.ts** passed on GitHub on an earlier commit of the branch.
+- **tests/runner/githostd.ts --serve** gets through starting, pushing, sleeping and being woken by a
+  mention. Four checks failed on 1ebc7c17d: the transcript of a wake showed no resume; a stop never read
+  `ended`; starting again had `resumes` null; a retired agent's folder stayed. Not explained yet. The
+  runner's log was empty, so a failed run now prints its records and the sessions too.
+- **The UI rule aa25cf54c** (a head over cards ends on the cards' edge) was lost from main's tree at
+  2d04e1f10 and is back on this branch. It accounted for most of the board's 105 findings
+  (projects-ux). The Display button's finding at 390 is probably false: the rule doesn't skip text
+  hidden with `clip-path`.
