@@ -115,6 +115,25 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
 - graphql: "fork create plans 10" got 9 on the system. Its exact count is the planner's to keep (apps/api/test/graphql.test.ts), so the check holds the fork's plan within the bound (PLAN_BOUND, 10) instead. graphql then passed whole locally on serve:system.
 - **GitHub run: blocked.** In githost.ai's containers `gh` isn't signed in, so away.ts can't reach the c9r/githost mirror; asked platform-lead. 
 - **Local run, the whole `node tests/api/run.ts --serve` at 4fc860650** (a githost.ai container, 4 CPUs, ~55 min): 353 pass, 98 fail. Most failures are the filed gaps (#6–#11, #18–#21), many fixed on main after that SHA. New since: back-word's 34edaa379 took out the decision files and their MCP tools (ask_decision, decide, decision, record_reported_decision, tell_about_decision, reply_to_decision, show_decision, view_decide), with a second landing to come for the record's decisions and their feed. mcp's tool lists and decision checks, oauth's views, and record's and decisions-feed's decision checks are to be rewritten or retired against that. Next: re-run at main 18d537608 (two shards), then triage each failure into test drift (fix), retired (with reason), or gap (filed).
+- **Run at main 18d537608** (two local shards): 355 pass, 97 fail.
+
+**Landing 3: on main at a84157052400e9360eef84029e8f78858b845087** (2026-12-16). Each failure at 18d537608 was sorted (four helpers, one per group), then fixed, retired or left failing as a filed gap:
+- **Retired, each with its reason in the file:**
+  - the decision-file checks in mcp (ask_decision, decide, record_reported_decision and the rest), in oauth (`decide` as the owner, show_decision/view_decide binding and refusals) and in record (open decisions): back-word's 34edaa379, parity A-714..A-719;
+  - forks' `/forks/network` read: the gateway's operator view, G-113;
+  - pushhooks' queue-audit subrequest ceilings: the gateway's audit lines; tests/system/subrequests.ts counts them.
+  - decisions-feed.ts stays until back-word's landing 2 takes `/api/user/decisions` out.
+- **Drift fixed to the docs:**
+  - mcp: the tool lists (adding create_repository and timeline), `cancel_merge` twice succeeding, delete-after-edit's 409 until the index pass;
+  - oauth: the connector's 15 tools, `show_open`/`show_project`/`view_mark_seen`;
+  - forks: reads `/activity`; path grants: minted as the owner;
+  - record: MCP card fields, the opening body; conversations: pages of 50, mention reach (b62b33917), two flaky reads now polled;
+  - collab: the inbox's one thread per issue, `/api/events` shapes, code owners and sizes waited for; queue: the owner prefix; releases: ReleaseEvent once;
+  - ci: `check_name` 422 (docs/api/ci.md:76); plans: its own host blanks RUNNER_URL, which run.ts's fake runner had leaked (a harness bug); settle: the bare "you're next" line.
+- **Gaps, newly filed:** comments on #18 (merged-then-closed order, commit `author.id`, a suggestion's 409, a reported gate's reporter), #19 (provenance's feed event and squash `via`, retire's 405 for a person, `handed_from`, the lead's notices, a path grant's 409 before 403), #20 (a fork's `already_exists`, the forker's own private fork, a release's `changes`), #21 (`show_open`'s row page), #11 (a set-back API commit rings its watch), and #38 (hooks' notify/comment effects never appear; hooks-lead).
+- **Local results by group after the fixes:** ci 29/10; plans and settle pass; collab 72/20; delegation, retire, record, conversation(s) and provenance 71/15 (most wait on plat-mainfix's /87, /88 and /89); mcp, plugin and oauth 27/5, then oauth 11/3; files, paths, scoped, forks, messages and roles 31/3. Every failure left is a filed gap, apart from the environment below.
+- **Environment:** this container lacks WebKit's binary (/opt/githost/browsers/ms-playwright/webkit-2405), so oauth's browser checks run Chromium only here.
+- **Still to do:** the whole run on GitHub with away.ts (gh isn't signed in here; asked platform-lead), linked here; re-runs as owners' fixes land.
 - Lesson: from a container, cloning githost/program can hang on a cold engine; the tools read fine through `GET /api/v3/repos/githost/program/contents/<path>?ref=project/platform` with `Accept: application/vnd.github.raw` (land.ts's hash matched project/platform's).
 
 *What follows was written before landing 2:* **`proposal/plat-apisuites/3`, built off main after landing 1, in land.ts.**
