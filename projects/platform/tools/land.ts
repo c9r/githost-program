@@ -124,10 +124,15 @@ function acquire(): void {
   let renewed = 0;
   for (;;) {
     // Renew this place each minute: its commit's time is how the others know this waiter is still here.
+    // A renewal that fails (githost.ai resetting a connection mid-receive, plat-git 2026-12-16) is tried
+    // again on the next pass rather than ending the run: the place stays live for QUEUE_STALE_S.
     if (Date.now() - renewed > 60_000) {
       const place = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land queue: ${who}`);
-      must("push", "-q", "--force", "origin", `${place}:${queued}`);
-      renewed = Date.now();
+      const pushed = git("push", "-q", "--force", "origin", `${place}:${queued}`);
+      if (pushed.ok) renewed = Date.now();
+      else if (renewed === 0 || Date.now() - renewed > (QUEUE_STALE_S - 60) * 1000)
+        stop(`couldn't hold a place in the queue:\n${pushed.out}`);
+      else console.log(`land: renewing the queue place failed; trying again shortly:\n${pushed.out}`);
     }
     const ahead = queue().filter((r) => r < (queued ?? ""));
     if (ahead.length === 0) {
