@@ -1,5 +1,6 @@
 ---
 state: todo
+rank: 4
 ---
 # Issues to the database: fields, and the reads moved onto them
 
