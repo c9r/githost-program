@@ -67,7 +67,10 @@ already holds (and staged pushes, which a fetch can only see once listed, and li
     half-read by a fetch that got a 503 can't be replayed), so it sends the request once, as the last choice.
   - **`x-githost-last-choice: 1`** marks a try with nothing after it: the second choice, or the only one for a
     body over 1 MiB. On a last choice the engine doesn't answer `503` at the queue's 20 s; it waits in the queue
-    up to the grant's `exp` less a margin for the build, and only then refuses.
+    up to the grant's `exp` less a margin for the build, and only then refuses. The margin is at least a
+    typical incremental build (start at 3 min; the reader's log gives the real distribution), and the reader
+    logs the wait beside any cut (`reader: cut at exp after <wait> queued`), so a margin too short shows up
+    (rev-wire).
   - **What git sees** (rev-wire): git doesn't retry a 503 on the upload-pack POST, and prints only "RPC failed;
     HTTP 503", losing the body. So a last refusal reaches the client as **200 with an `ERR` pkt-line**, which git
     prints as `remote error: busy: githost's readers are full; try again in a minute`. RepoService makes it
