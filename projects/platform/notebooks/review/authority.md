@@ -565,7 +565,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       The sealed value uses the repository's existing CI key pair. Its private half is in Repo's SQL, sealed at rest, and opened only in Repo, which passes the plain value only to the keys object. The value is never echoed. A value that doesn't open is 422.
       Revised (lead's challenge): condition 2's exclusion of full-access tokens is withdrawn. Its reason, that every agent here holds the owner's full token, described this program's temporary setup, not users. For a user, a full token already does everything they can: push, change protection, delete. Carving out keys protects nothing they'd notice. Rule: a person's own token with secrets:write, explicit or through full access, as GitHub's classic `repo` scope allows. Agent-made and token-minted tokens stay refused, because delegating work to an agent doesn't choose to let it hand on keys. The first real key is tested on try.githost.ai.
       product-head decided: a person's token, full or naming secrets:write, gives keys. A job's, a run's or an agent-minted token does not. A key's place changes only where its value is given again. Everything is logged.
-      Waiting on keys-store's branch.
+      **keys-store/12** (`d7a6c2453`): passed.
+      - Who: the token claim carries `madeSignedIn` only when madeBy is the account itself and madeWith is signed-in. Repo's requireChosen takes a signed-in user, or a user token with the mark, for save, change and give.
+      - Routes: by name, found in the list and then called by number; numbers aren't reused.
+      - Values: a sealed value is opened in Repo, never echoed, and 422 when it doesn't open.
+      - Unchanged: the place changes only with key-needed.
+      - Deploy note, not authority: auth mints the new field in the same release that teaches readers it, so while a deploy is under way those tokens get 503 for minutes. Left to keys-store.
+      Landing to follow.
     - **account-caps-1 landed** at `4688ebae8` (plat-fetch). Per-account caps hold whatever the plan says: 10 organizations, 500 agents, 500 personal tokens, 100 runners, 1,000 repositories. Going over is 422 with code instance_limit. A site administrator raises a cap only in a session they signed in to (auth's sign-in-required guard, so no token), and each change is kept with who, when and why. The repository cap reaches the Tenant on the Account's stream before the raise answers. The caps are per account, so 10 organizations make 10 × 1,000 repositories: bounded, and asked to be said in limits.md. Still to come: the owner-keyed rate bucket (plat-fetch) and plat-actors' caps with jobs-apart.
     - **runner-cloud/land2 landed** at `9f8641fe8` (runner-hosted/2 and runner-reliable/save), read on its own side. No faults:
       - Claude token path unchanged. Anthropic's 401 or 403 now reaches the container as 400 with Anthropic's body, which carries no key.
