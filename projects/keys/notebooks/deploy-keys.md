@@ -105,3 +105,12 @@ this after publishing (the mirror user comes first).
 - One rule for replacing: a replacer may replace a key only if the key's saver is the replacer or below it. Persons
   replace as now.
 - An agent saves only for a repository its own grant can write with secrets:write. A job's or run's token never saves.
+
+## The deploy key's calls, first use (sh-cfdeploy, 2026-12-16)
+
+The saved deploy key works from a githost.ai container. Its first deploys were refused on collection roots, because
+`/x/**` matches one or more segments and never `/x` itself. keys-lead added (for the owner's side to apply, as a
+person's change to the key): `GET, POST` on `accounts/<acct>/queues`, `zones/<zone>/dns_records` and
+`zones/<zone>/workers/routes`; `GET /zones` (the name lookup); and `GET, PATCH zones/<zone>/settings/browser_check`,
+which is the deploy turning off Browser Integrity Check, the fix for Error 1010 refusing scripted API clients. Lesson
+for any call list: name the collection root beside its `/**`.
