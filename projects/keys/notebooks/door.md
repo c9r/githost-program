@@ -171,19 +171,26 @@ accept and whether we set `encodeResponseBody: "manual"`:
 
 So: the runtime *does* decode gzip and brotli on a real network answer (confirming keys-lead's local run, not my
 in-Worker one), and production and local even differ on whether the stale header survives. `encodeResponseBody:
-"manual"` is what stops the decode, and only on the fetch call. The fix (1a1e8699b): the door asks for `gzip` only
-and the send sets `manual`, so the body always reaches the scrubber as the origin sent it, and a `content-encoding`
-that comes back means it really is still compressed — true now because we asked for it that way, not by luck. The
-option can't live on the Request the door builds, so `key-egress.ts` exports `egressSend` for whoever wires a
-ContainerEgress, with a unit test that fails if it's dropped. Brotli is refused until a real service needs it (the
-runtime's DecompressionStream can't undo it).
+"manual"` stops the decode, and only on the fetch call, never on the Request.
+
+**The answer, after keys-lead's second point (6468b9b0): ask for `identity`, keep `manual`.** I first switched to
+`accept-encoding: gzip`, which would have made the compressed answer the ordinary one — losing `content-length`
+(HEAD and a resumed range would disagree), breaking a compressed ranged download, and risking a streamed answer
+arriving in lumps. keys-lead caught it. The table shows the better choice: `identity` + `manual`. Almost every
+service honors identity and answers plain, so it passes through with its length kept — ranges, HEAD and streaming
+all intact. A service that compresses anyway is decoded by the edge in production (plain, header stripped) and left
+raw with a true header locally by `manual`, which hidden.ts undoes. Either way a `content-encoding` that reaches the
+scrubber means the body really is still compressed (something nothing could decode, e.g. zstd), never a readable
+answer wearing a stale label. The option can't live on the Request the door builds, so `key-egress.ts` exports
+`egressSend` for whoever wires a ContainerEgress, with a unit test that fails if it's dropped. Brotli is refused
+until a real service needs it (the runtime's DecompressionStream can't undo it).
 
 ### Where this stands (2026-12-15, before the restart/move to githost.ai)
 
-The key door (githost `proposal/keys-door/1`, tip **1a1e8699b**) is built, tested, and measured on Cloudflare:
+The key door (githost `proposal/keys-door/1`, tip **6468b9b0**) is built, tested, and measured on Cloudflare:
 downloads pass byte-exact (hashes checked, npm install works), the attacker's leak and the two keys-lead found
-are closed, and the content-encoding handling is settled with `accept-encoding: gzip` + `egressSend`'s `manual`.
-Waiting on: rev-authority to re-read from 1a1e8699b (keys-lead asked them to hold for it); runner-hosted's `door.ts`
+are closed, and the content-encoding handling is settled with `accept-encoding: identity` + `egressSend`'s `manual`.
+Waiting on: rev-authority to re-read from 6468b9b0 (keys-lead asked them to hold for it); runner-hosted's `door.ts`
 to land on githost main (not there yet) so this can rebase onto main and land. Not blocked on me.
 
 Still to do (mine):
