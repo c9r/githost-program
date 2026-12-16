@@ -64,7 +64,11 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    per agent, Rust and pnpm in the image, and the front page. Places: githost 120, c9r 50 (agent-programs). Deploys continue as main
    gets fixes. Seen on run.githost.ai: wakes keep memory and transcript, a standard-4 container builds githost (runner-box), starts
    beyond the places wait rather than fail, and the engine's count is the spend (runner-hosted).
-2. **githost's suites in githost.ai's CI** (platform: plat-md), so an agent in a container tests and lands without this machine.
+2. **githost's suites in githost.ai's CI** (platform: plat-md). **Passed in full on githost.ai's own machines** (run 69, standard-2,
+   cold): `cargo test --workspace` 1,522 s, `pnpm test:system` 1,920 s; caches pnpm 262 MB, Rust 827 MB. own-ci-1 landing makes every
+   push to main run both. Next: a warm main run, the GitHub comparison, then platform's workers move. Images on githost CI: dockerd
+   runs in a job container; engine 745 s, runner 643 s cold; the agent image's job died at ~20 min (disk or memory, run 79): the first
+   case for a job asking for standard-4. Earlier notes: so an agent in a container tests and lands without this machine.
    Rust tests pass in a CI container on try; push trigger, concurrency and the 1.98.1 pin ready. Left, all needing jobs-apart
    live (the same deploy as 1): bubblewrap in the job's container for test:system, test:system's memory and time on its instance
    type, a cold `pnpm build` of 800+ s against GitHub's warm 8 s (the cache), and onhost.ts on a real run.
