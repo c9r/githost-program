@@ -7,7 +7,7 @@
 //
 // - Every repository the backup lists as done is verified first (backup.ts's verifyExport from the
 //   githost clone). A backup that doesn't verify isn't uploaded.
-// - Packs (an export's objects/packs/) go to `<host>/packs/<owner>/<name>/…` once: one already there
+// - Packs (an export's objects/packs/) go to `<host>/packs/<week>/<owner>/<name>/…` once a week: one already there
 //   at the same size is skipped, since a pack never changes once written.
 // - Everything else goes to `<host>/backups/<UTC stamp>-<sha12>/…`, with verify.json, and files.json,
 //   which lists every file and where it is in the bucket, so backup-from-r2.ts needs no listing.
@@ -55,6 +55,10 @@ console.log(`verified ${backup.done.length} repositories in ${((Date.now() - t0)
 // --- Upload: packs once, the rest under this backup's own prefix.
 const stamp = backup.at.replace(/[-:]|\.\d{3}/g, "");
 const prefix = `backups/${stamp}-${sha.slice(0, 12)}`;
+// Packs go in the week (its Monday, UTC) of the backup, as githost's backup-upload.ts does, so
+// retention can go by age alone: backups/ N days, packs/ N + 7 (restore-plan.md).
+const t = new Date(backup.at);
+const week = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() - ((t.getUTCDay() + 6) % 7))).toISOString().slice(0, 10);
 const repoOf = (rel: string): string | undefined => backup.done.find((n) => rel.startsWith(n + "/objects/packs/"));
 const listed: { path: string; key: string; size: number }[] = [];
 let packsNew = 0,
@@ -66,7 +70,7 @@ await pool([...files(dir)], 8, async (file) => {
   const repo = repoOf(rel);
   const size = statSync(file).size;
   if (repo !== undefined) {
-    const key = `${host}/packs/${repo}/${rel.slice(repo.length + "/objects/packs/".length)}`;
+    const key = `${host}/packs/${week}/${repo}/${rel.slice(repo.length + "/objects/packs/".length)}`;
     listed.push({ path: rel, key, size });
     if ((await b.head(key)) === size) {
       packsHeld++;

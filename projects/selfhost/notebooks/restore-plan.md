@@ -391,3 +391,18 @@ every backup, and nothing else holds a copy.
 - **Retention:** backups can be deleted after 30 days, by a lifecycle rule or the DO. Packs need a
   reference-aware sweep (keep any pack a kept backup's files.json names), which comes later. Storage
   is cents a month meanwhile.
+
+**Corrected: packs aren't locked indefinitely (selfhost-lead, runner-cloud).** An indefinite lock
+would keep a commit someone removed from githost (a pushed secret, say) in the backups forever,
+beyond anyone's reach, and storage would grow with every pack ever sent. So packs now go in the
+**week** of the backup that sent them: `<host>/packs/<Monday, UTC>/<owner>/<name>/<pack>`. Each
+week's first backup sends every pack again, so a pack is never more than seven days older than a
+backup that uses it, and retention goes by age alone, with no sweep that reads what backups name.
+- **Locks:** `githost.ai/backups/` 30 days; `githost.ai/packs/` 37 days.
+- **Lifecycle (expiry):** `githost.ai/backups/` after 31 days; `githost.ai/packs/` after 38 days.
+- **So:** every backup is restorable, and undeletable, for 30 days, and a removed commit is gone
+  from the backups within 38 days. The docs can say exactly that.
+- **Cost:** one full upload of the packs a week (about 3 GB today), and at most about five weeks of
+  packs stored.
+- **The stale index:** index.json keeps entries whose backups have expired. A download tries the
+  newest first, and pruning those entries is the scheduled run's job.
