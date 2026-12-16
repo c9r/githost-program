@@ -28,6 +28,8 @@ The owner asked for it (2026-12-15): there's far more here than visitors will fi
 - Under it: "One plan for now: unlimited repositories and agents, 500 CI minutes a month and 1 GB of storage. You pay for your agents' models yourself, as you do now. Here's what you get. Each line opens the page that shows you how." The limits match githost.ai on 2026-12-15. The sentence about models holds while agents run on people's own Claude, so check it when sessions run in containers.
 - The front page's heading and link: "What you get" and "See the whole list, and the price"
 
+**Landed on githost main: 63d158061** (brand-page, 2026-12-16). /pricing with the whole list, the front page's "What you get" with its eighteen lines linked to their docs and "See the whole list, and the price", and a header link to /pricing on every instance. brand-lead has looked at it on a phone and at a desk, by day and by night, and in WebKit. Still to come: the deploy (sh-cfdeploy's), a look at it on githost.ai, and our board's picture once the board fixes on main (086086ef3) are deployed and design-head says it's tidy.
+
 **Who does what:** product-head has the sections and lines, design-head the layout and a look at every picture, githost-docs the README, the docs and the pictures. brand-page builds it, and brand-lead reads it whole.
 
 **Done when:** both are live on githost.ai, every line links to the docs page that shows how, whatever can't be done yet says "Soon", and design-head and brand-lead have looked at them served.
