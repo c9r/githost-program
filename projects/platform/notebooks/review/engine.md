@@ -635,3 +635,17 @@ few seconds, then carry on. Outcome: waiting for plat-pack.
 
 To check live: that `inspect().image` and `images.engine` are written the same way. If they aren't, every restart
 of the object replaces a good engine.
+
+## plat-mainfix/53-2: queued work that piles up (rev-engine, 2026-12-15)
+
+Read at 6e4bf21ef, with the table in notebooks/mainfix.md. `QueueSql.ensure` keeps one message waiting and only ever
+moves it earlier. Sent to plat-mainfix; outcome: waiting.
+
+1. **A message can run early, do nothing, and leave nothing for later.** `refs/expire-kept`, `packs/reclaim`,
+   `packs/index` and `packs/commits` return when their mark isn't due yet, and a later ask has already folded into the
+   early message. Two cases shown at the queue's level on a Repo's storage: reclaim asked for while a step copies its
+   roots, whose start then fails; and two `refs/expire-kept` waiting (main leaves that after an ask) when another ask
+   comes. The mark stays set, so nothing queues it again by itself. Fix: a receiver that finds its mark set for later
+   ensures its message at that time.
+2. **A new ask joins a message held after a throw,** and is dropped with it. Suggested: leave held ones out, as
+   `replace` does. This depends on 1.
