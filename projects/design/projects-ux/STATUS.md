@@ -32,8 +32,20 @@
   one actor-queue hop (under a second), retried with backoff. The board never reads issues (no per-card fan-out),
   so "updating…" marks only the person's own just-made change, by the `updatedAt` the web wrote; the column
   read's rows carry the facts' `updatedAt` (agreed).
-- **Waiting on:** idb-projects' landings 3 and 4 to review (4 is the board's column read: look hardest there). Told roadmap-ux to take the table's filter
-  bar, View menu, slice panel and add row.
+- **Landing 3a (51723455c):** per-issue memberships, facts through the Repo's queue (1 per message), Done only on a
+  change from open. No changes asked. 3b (path rule, projectItems, Status tell, folder link) passed rev-auth.
+- **Landing 4 plan, my asks for 4b (the read the board and table draw from), sent ~22:40:** one read for both,
+  `groups[] × columns[]`, each cell paged (≤20 groups first, per_cell ≤50, a single-cell request for Load more);
+  columns by any single-select or iteration field; unsaved `filter`/`sort_by`/`group_by`/`vertical_group_by` as
+  query overrides (the URL carries an unsaved view, as GitHub's "unsaved changes · Save"); per-view
+  `column_limits` and `hidden_columns` (githost's own, like `roadmap`); a filter slice with free text, `@me`, comma
+  OR, repo/milestone/type/parent-issue, iteration @current, has:/no:, updated: comparisons, else a 422 naming it;
+  rows carry only what a card or row draws; `manual_order: false` when sorted (no Move to top or reorder, drag
+  across columns still sets the value). Field sums later. Asked for the read's TypeScript types before the SQL.
+- **idb-fields** (piece 1 done: sub-issues, types, sidebar parent and type, 89ea1b8f7): told to do the org issue
+  types settings page next, then `no:`/`has:` qualifiers; not the board.
+- **Waiting on:** idb-projects' 4b types to check against the board and table. Told roadmap-ux to take the table's
+  filter bar, View menu, slice panel and add row.
 - **The session goal's first part (board moves) is old:** they landed at 5833fd82c, and the drop-to-first Undo was
   dropped with GitHub's model. The second part (an agent finds what was said on an issue, either kind) passed
   end to end (see below).
