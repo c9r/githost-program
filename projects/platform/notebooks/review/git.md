@@ -6,6 +6,13 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-git cover-follow, the wire half (postFetch's wait branch, `coverFollowed`): passes, one
+  question** (2026-12-16 23:15). The stream line comes first, so progress is band 2 inside the
+  section; the pack line precedes the bytes; any follow error, `ownPrefix`'s included, reaches git
+  as band 3, since `followAnswer` goes to pack mode first; totals and trailers are checked. Open: a
+  `-q` clone gets no byte during a long count (progress dropped, `quiet` yields nothing). git's own
+  upload-pack sends `0005\x01` keepalives (uploadpack.keepAlive) for this. Whether Cloudflare cuts
+  an idle mid-body Worker response is unmeasured; try a large `-q` clone before the lines switch.
 - **plat-actors ci-notify-3 (a failed run notifies): asked for GitHub's shape** (2026-12-16 22:50).
   `ci_activity` and `CheckSuite` match. GitHub tells only the run's triggering actor, not the
   authors of its pulls; its title reads "<workflow> workflow run failed for <branch> branch"; and a
