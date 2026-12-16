@@ -45,6 +45,11 @@ function git(...args: string[]): { ok: boolean; out: string } {
   return { ok: r.status === 0, out: (r.stdout + r.stderr).trim() };
 }
 
+/** The landing lock: whoever's commit is at this ref is landing, and nobody else pushes main through land.ts. */
+const LOCK = "refs/land/lock";
+const STALE_S = 30 * 60;
+let held: string | undefined;
+
 function must(...args: string[]): string {
   const r = git(...args);
   if (!r.ok) stop(`git ${args[0] ?? ""} failed:\n${r.out}`);
@@ -75,11 +80,6 @@ function stop(why: string): never {
     );
   }
 }
-
-/** The landing lock: whoever's commit is at this ref is landing, and nobody else pushes main through land.ts. */
-const LOCK = "refs/land/lock";
-const STALE_S = 30 * 60;
-let held: string | undefined;
 
 /** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
 function release(): void {
