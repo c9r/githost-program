@@ -17,7 +17,11 @@ At 85737985a, on serve:system, on a githost.ai container at load 2:
 - test:system: **104 of 105**. The one failure was a stale check. connected-chat expected a person's
   connection to have no writing tools, but prod-reach's 13e18a9dc (program#379) gave it `comment`,
   `send` and a restart-only `start_agent` on purpose. The check now names exactly those three
-  (sys-battery/40).
+  (landed as sys-battery/41 at b49903ab1; prod-reach confirmed exactly those three).
+- test:web at b49903ab1: projects-ux's four checks pass. 3 new reds, not bisected: two in Keys
+  (saving a key as an agent; the settings/keys/asks/[id] page has no worst-case request), sent to
+  keys-web; and starting a project twice answers 303 where the check expects a refusal, sent to
+  idb-projects and projects-ux.
 
 Main's other reds tonight, none of them /33's (each was the same on main without it):
 - test:web, 4 stale checks after the issue-file to numbered-issue move: fixed by projects-ux at
