@@ -6,7 +6,7 @@ decision pages go in step with back-word's removal and projects-ux's Home piece;
 ## Status (read this first if you're picking it up)
 
 - **Branch `open-words/1` on githost** (pushed, not landed): the word changes that depend on nobody.
-  Unit tests (apps/web `pnpm test`) pass. **Not yet done:** typecheck, serving it and judging the pages
+  Unit tests (apps/web `pnpm test`) and typecheck pass. **Not yet done:** serving it and judging the pages
   (light/dark, 1440/390: Home, /agents, /geo/orbit/standing, /geo/orbit, a pull request the viewer may
   merge), then landing with the platform's land tool and telling design-head the main SHA.
   Easiest look: `node scripts/ui-shots.ts --shoot --only home,agents,standing,record,review-approved`
