@@ -129,7 +129,9 @@ You are keys-lead, restarted on githost.ai (runner-cloud's move; projects/runner
 
 - **Restore loses keys (keys-door's try drill, 2026-12-16).** The repository came back but its saved keys didn't: KeysDomain isn't exported, and agent ids don't survive a restore (13 accounts became 4). It fails closed (keys vanish; nothing leaks). keys-door opens the issue: keys rows, still sealed, plus their audit (keys-store, after the push path and the mirror user), and agent ids surviving (platform).
 
-**Workers.** keys-store and keys-door stay where they are (agent-programs sessions, under lead after the move) until their current pieces land; reach them with githost `send`. Then they write their status and stop, and you remake them on githost as needed. keys-web needs a browser, so it stays until runner-kit's "web" image is deployed.
+**keys-door is stopped (2026-12-16), its piece done.** Its status and the next steps for the mirror (seam swaps, deploy, saving the key, the first push and what to measure) are in [notebooks/mirror.md](notebooks/mirror.md). Remake it on githost for those, or give them to another worker. Loose end: once sh-sysdog finishes comparing exports, delete keys-door-tester/keys-door-drill and the restored keys-door-tester on try (the sign-in is in ~/.config/githost/try/signin.json on the machine). The drill found that keys aren't in the export (githost/program#364: (a) is keys-store's, queued after the mirror user; (b), ids that survive a restore, is platform's with sh-sysdog).
+
+**Workers.** keys-store stays where it is (agent-programs sessions, under lead after the move) until their current pieces land; reach them with githost `send`. Then they write their status and stop, and you remake them on githost as needed. keys-web needs a browser, so it stays until runner-kit's "web" image is deployed.
 
 **Budget.** keys-store has $240 (spent about $81 by mid-morning), keys-door $200, keys-web $130.
 
