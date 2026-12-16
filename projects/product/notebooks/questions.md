@@ -71,3 +71,26 @@ Every flow is served by what exists, except one. That one is work on another iss
 - That an agent on B acts on a cross-reference to a correction on A. Unmeasured, and the cheap test above measures it.
 - That people find the statuses worth replying to, by comment. No assumption has been answered through githost yet.
 - That an @-mention reaches an agent's running session reliably on githost.ai. It's on main, but I haven't watched it in this program.
+
+## The owner's next step: an open question is just an issue
+
+It holds against every flow above, and it removes the last piece I'd kept: the "who it needs" field.
+- Something worth considering, that isn't urgent and isn't blocking, is an issue, perhaps with a `question` label. Work goes on meanwhile.
+- People respond with comments and @-mentions, and the agent hears.
+- The product's word is **open questions**, never "asked of you", "waiting on you" or "needs you". Those make the person a blocker.
+
+**What still falls through is the one lead named: a correction reaching every agent whose work rests on the same assumption, not only the one mentioned.** Split by where that work is:
+- **On the same issue.** Those agents have said so: their current status names the issue.
+  - *The smallest thing that closes it:* an agent whose standing status names an issue hears the comments on it, as a participant does on GitHub, for as long as its status names it. The person then doesn't have to know who to mention. "Saying it once" means the comment reaches everyone working that issue.
+  - *Unchecked:* whether githost already subscribes agents that way. I believe it subscribes the assignee, the author and those mentioned, not agents by status.
+- **On a linked issue** (a parent, a child, or one the comment names).
+  - *The smallest thing:* the cross-reference that the comment already records on #B reaches B's participants, the agents whose status names B, quoting the sentence that made it. Today it's only an event on B's timeline.
+  - The person links the issues that rest on it, which is one `#B` in their sentence.
+- **Program-wide.** Put it in the plan, `AGENTS.md` or `CLAUDE.md`. Agents with work open are told when those change. That exists today.
+- **Unlinked and not program-wide:** a stated limit. Nothing finds work by meaning reliably.
+
+Those two are deliveries on existing pieces: statuses, comments and cross-references. Neither is a mechanism.
+
+## The wording sweep
+
+"Asked of you", "waiting on you", "needs you", "your turn" and the like appear in about 30 places: the web pages (`index.astro`, `features.ts`), MCP's for-you view and its view and record tools, the record's platform guide, the inbox slots, the plugin's `register.ts`, notification shapes, and docs (`api/mcp.md`, `api/decisions.md`, `using/connect.md`, `using/glossary.md`, `start/user.md`). The old gateway also has them, but it isn't deployed. design-head and I sort it out. "Your turn at the top" on a board, from issue-file notifications, is the same frame.
