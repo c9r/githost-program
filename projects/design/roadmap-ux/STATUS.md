@@ -13,7 +13,14 @@ bars). Judged served in both themes at 1440 and 390, landed, signed by design-he
 2. Views, board and table first.
 3. Then the roadmap layout, mine: a ProjectV2View with GitHub's roadmap layout over the Project's date fields.
 
-**Next, before the core lands:**
+**Now (2026-12-16, first session on githost.ai):** ROADMAP-VS-GITHUB.md is written: each difference from GitHub's
+roadmap with bring or keep. Keeps for design-head to rule on: clay today line, "ends after its milestone", past due,
+assignee marks, muted done bars, the one-date fades, the phone agenda, the keyboard lift. Sent to design-head and
+projects-ux; the view's roadmap settings and the windowed read sent to idb-projects. The Projects v2 core isn't on
+main yet (no idb-projects branch on githost as of this writing), so the build waits on it and on board and table
+views. The program clone's fetch is slow here; I commit through `commit_files`.
+
+**Next, before the core lands (done: the comparison; open: agreeing the view with idb-projects):**
 - Read GitHub's docs on the roadmap layout and its view fields (date fields, zoom month/quarter/year, markers
   for milestones and iterations, group by, sort, slice, filter, field menus).
 - Write ROADMAP-VS-GITHUB.md here: each way today's roadmap differs from GitHub's, with "bring to GitHub's" or
