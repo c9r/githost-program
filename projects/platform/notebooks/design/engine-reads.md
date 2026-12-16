@@ -46,21 +46,47 @@ already holds (and staged pushes, which a fetch can only see once listed, and li
   needs; eng-load's number), and a long idle (30 min): a reader serves every repository, so it's rarely idle
   and a cold one is the exception, not every first fetch of a repository.
 
-### 2. Routing: RepoService picks the reader; RepoDomain's plan is unchanged
+### 2. Routing: RepoService picks the reader; RepoDomain's plan gains one field
 
 - RepoDomain keeps deciding *what* a fetch gets (authorize, stream or build, the grant). It needn't know where it
-  runs. RepoService, which already makes the engine call, picks the reader: **rendezvous hashing** of the
-  storage key over `0..N-1` (highest `hash(repo, i)` first). The same repository goes to the same reader, so its
-  `.idx` ranges and pack bytes cached on that reader's disk are reused, and eng-load's single-flight works
-  (identical builds meet on one reader). Changing N moves 1/N of repositories.
+  runs. Its plan gains one field, `affinity`: the fork network's id when the repository is in one
+  (`ForksSql.selectNetwork`), else its own storage key (rev-wire). A fork and its parent list mostly the same
+  packs from the same `.idx` ranges, so they should meet on one reader's cache, and single-flight can meet
+  across forks.
+- RepoService, which already makes the engine call, picks the reader: **rendezvous hashing** of `affinity` over
+  `0..N-1` (highest `hash(affinity, i)` first). The same network goes to the same reader, so its `.idx` ranges
+  and blocks cached there are reused, and eng-load's single-flight works (identical builds meet on one reader).
+  Changing N moves 1/N of networks. Correctness doesn't depend on any of it (eng-load): any reader is right.
 - `engine-client.ts` gets `reader(access, head, preference)` beside `domain(access, head)`: `uploadPack` takes
   which one. Config: `ENGINE_READERS` (N). `0` means today's path, EngineDomain `r<id>`, so it lands dark and
   turns on by config, and back off the same way.
-- **Spill, at most once.** A reader admits at most S builds (step 4). A full reader answers `503` with
-  `x-githost-busy` at once, before it reads the body. RepoService then tries the second choice, once. For that
-  it buffers the client's request (`rest`) up to 1 MiB; a request larger than that isn't spilled and waits in
-  the first reader's queue. A second `503` goes to the client as git's "try again" error with the reason. No
-  third try: the bound below is fixed.
+- **Spill, at most once.** A full reader's engine answers `503` with `x-githost-busy` before it reads the body
+  (§5). RepoService then tries the second choice, once. No third try: the bound below is fixed.
+  - **The body is read before the first try** (rev-wire): RepoService reads the client's request (`rest`) up to
+    1 MiB + 1 byte first. At most 1 MiB, it holds a copy and can resend it. Larger, it can't (a stream
+    half-read by a fetch that got a 503 can't be replayed), so it sends the request once, as the last choice.
+  - **`x-githost-last-choice: 1`** marks a try with nothing after it: the second choice, or the only one for a
+    body over 1 MiB. On a last choice the engine doesn't answer `503` at the queue's 20 s; it waits in the queue
+    up to the grant's `exp` less a margin for the build, and only then refuses.
+  - **What git sees** (rev-wire): git doesn't retry a 503 on the upload-pack POST, and prints only "RPC failed;
+    HTTP 503", losing the body. So a last refusal reaches the client as **200 with an `ERR` pkt-line**, which git
+    prints as `remote error: busy: githost's readers are full; try again in a minute`. RepoService makes it
+    from the reader's 503 through the plan's existing `error` line (the same path as deepen-not's ERR). A v2
+    response may begin with ERR. Step 3 tests what a real git (v0 and v2) prints.
+- **v2's negotiation rounds are separate POSTs,** each planned and routed afresh. A spill can put later rounds on
+  the other reader. That's fine: upload-pack holds no state between rounds, and with single-flight it costs only
+  a cold cache.
+- **Capacity: N spreads many repositories; one reader's room serves one busy one** (rev-wire). With one spill, a
+  network only ever reaches its first two readers, whatever N is. So a burst of one repository (program's ~30
+  clones) needs two readers' gates to hold it, not N. What makes that hold:
+  - single-flight: identical fetches (a clone wave of one tip, the usual burst) are one build, whatever their
+    count;
+  - whole clones are cover-base's streams, not builds, once it serves;
+  - the queue: a last choice waits rather than refuses;
+  - and the instance size: a reader is the largest instance the engine's bound needs.
+  If the log shows one network's builds refused while other readers sit idle, the remedy is more choices for
+  a plan whose `objects` or measured load is large, still within a fixed number of subrequests per request. It's
+  not built until the log asks for it.
 - Whole-clone builds (`kind: "whole"`, clone-engine-1's fallback while cover-base isn't serving) go to readers
   too: they're upload-pack.
 
@@ -160,15 +186,19 @@ arrive resolved, and the engine's own check is "in the listed packs".
 
 ### 6. The charter's subrequest bound
 
-- **RepoService `/git/fetch`:** D1 (1), RepoDomain's plan (1), a reader (1), a spill (1): **at most 4**, the
-  declared bound today, fixed whatever the repository, its history or the number of readers. The spill replaces
-  nothing else.
+- **RepoService `/git/fetch`:** D1 (1), RepoDomain's plan (1), then one of three, all within **at most 4**, the
+  declared bound today, fixed whatever the repository, its history or the number of readers. The budget audit
+  names all three:
+  - a stream: EngineService concat (1), unchanged;
+  - a build: a reader (1), and its spill (1);
+  - a build too large for a reader: the writer, EngineDomain `r<id>` (1), as RepoService's first choice from
+    `objects`, never after a reader.
 - **EngineReader per request:** verify the seal (no subrequest), its Container (1). No `forget` call of its own:
   the forget list rides in the upload-pack body and the native engine applies it, so it's one call, not two as
   EngineDomain's `forward` makes today.
 - **The Container's R2 reads** are EngineEgress calls, each its own Worker invocation with one R2 operation.
   Their number grows with the repository and that's allowed: the Container drives bounded pieces one request at
-  a time, which is the charter's own way out. (Assumption below.)
+  a time, which is the charter's own way out. (Assumption below; rev-wire: check it before step 3.)
 
 ### 7. Durable Objects coordinate; they don't process
 
@@ -200,7 +230,9 @@ per-prefix grant. A reader serves many repositories, so:
    forgotten key still on the reader's disk, asked for by id, refused (I3) and then deleted; a reader refusing
    a write grant, an expired grant, and a read of another repository's prefix; the gate's `503` before the body
    and the spill; the gate's count surviving a reader DO's reset; a build over a reader's size going to the
-   writer; the budget audit at 4.
+   writer; a body over 1 MiB sent once as last choice; what git v0 and v2 print on a last refusal (`remote
+   error: busy…`); a fork and its parent routed to the same reader; the budget audit at 4 naming concat,
+   reader + spill, and writer.
 4. Turn on: `ENGINE_READERS=4` on githost.ai; watch the per-request log.
 5. Code reads' read-only actions to readers (tree, blob, log, blame, diff, archive…). That also ends a crawler
    waking one Container per repository (anonymous-engine-reads-wake-containers.md), since readers are shared
@@ -216,10 +248,14 @@ Jobs (repack, rewrite, covers) stay on the writer: they write, and one place ser
 - **Memory per ranged fetch is not measured.** eng-load is measuring peak RSS; admission uses eng-flight's bound
   until then.
 - **A Container's calls to EngineEgress are separate Worker invocations,** each with its own subrequest count,
-  not charged to the DO request that's running the build. That's how a service entrypoint in `ctx.exports`
-  behaves for outbound Container traffic as I understand it; to check in Cloudflare's current Containers docs
-  before step 3. If it's wrong, the Container's reads must go to R2 by its S3 API directly with a scoped,
-  short-lived credential.
+  not charged to the DO request that's running the build. Cloudflare's docs (Containers, outbound traffic,
+  updated 2026-11-09) say each intercepted request invokes the `WorkerEntrypoint` in the Workers runtime; they
+  don't say how its subrequests are counted. Evidence it holds: the writer on githost.ai already makes a number
+  of egress calls that grows with the repository inside one DO request (a cold upload-pack fills every listed
+  pack through egress; receive's ranged `.idx` reads), and isn't cut. That's evidence, not a measurement at
+  the limit. Before step 3: a production probe that drives more egress calls from one DO request than the
+  subrequest limit, on a scratch deploy. If it's wrong, a reader's ranged reads go to R2 by its S3 API with a
+  scoped, short-lived credential.
 - **A fetch build finishes within 10 minutes on a reader.** Builds that don't (a whole clone of program without
   cover-base) are cut and retried. cover-base is what makes whole clones not builds.
 - **One reader's cache serves its repositories well with N = 4.** Unmeasured; the log in step 4 says.
