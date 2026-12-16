@@ -126,6 +126,15 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      with one `TreeContents` walk and a shared seen set (githost: 7.3 to 1.35 s, 132,310 objects on both paths).
      Phase timings are logged per upload-pack. Test gap sent: the equivalence test still passes with the 150
      bug (Additions) swapped into the fast path, so it should add 150's exact history shape.
+     **Landed on main at 239d619e2**, with 150's shape as a test (8aaec458e).
+   - **plat-git's /busy (c54bd5547), passed:** the engine process counts the requests it's serving, and every
+     stop asks `/busy` (8 asks, about 60 s) before destroying, so a fresh instance after a deploy doesn't cut
+     the old instance's streams. Follow-ups sent: a stale image should stop only when `/busy` is 0, with no
+     deadline, since streams over 60 s are still cut; jobs aren't counted (outgrown and retired stops never
+     held for them). The first deploy carrying /busy still cuts.
+   - **eng-load's next step: the parallel stored-`.idx` fill.** Benched on githost: fill 4.4 to 0.6 s, first
+     byte 5.9 to 2.0 s. For whole clones it beats ranged reads (latency-bound, about 2,300 gets). Branch to
+     come.
    - **eng-flight** (new) has single-flight for identical whole-clone builds and the per-Container build bound
      (#372). I sent it the findings so far. **Its design (flight.rs), agreed 2026-12-16:**
      - The gate is one weighted FIFO semaphore per process, its budget 60% of the cgroup's memory.max. Weights:
