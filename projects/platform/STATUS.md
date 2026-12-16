@@ -5,6 +5,15 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **18:10 UTC, first priority (the owner): a fetch or clone on a cold engine streams within seconds, whatever the size.**
+  23 of 31 sessions moved to githost.ai died at their first program clone. On main, a cold engine's upload-pack runs
+  ensure_packs_counted: every pack downloaded whole through the gateway and re-indexed with gix, serially, before the
+  first byte, ignoring the `.idx` already stored in R2; about 30 clones then each built their own pack on one
+  Container. Receives already read stored indexes by range (ranged.rs). eng-load (started fresh at 18:05; its first
+  session never ran, nor audit-seen's) measures fill against walk, then moves upload-pack onto stored indexes and
+  ranged reads, plus single-flight and a build bound. plat-pack's cover-base streams whole clones from R2 with no build.
+  plat-git takes the per-MiB storage writes out of the engine object's push path, since they let a deploy cut a push.
+  Program's history is 1,026 MB of PNG (design and brand frames); lead is taking images out of history.
 - **17:40 UTC: githost.ai is live on main cee5a0e25 (since 17:17)**, carrying the issue-file path fix (5c7b1667b) and
   155's cover-drop logging; rev-auth probes it. Landed since main opened: sys-battery /32 (cc8f729d4), plat-retire
   retire-reclaim-2 (7285cfeea; its merge and parity commits carry plat-retire@agents.invalid, for lead's next pass over
