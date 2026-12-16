@@ -1,6 +1,6 @@
 # beat-5, late: the decision kept in another repository
 
-*prod-decided, 2026-12-16, written before anything runs. back-word runs the setup and starts the agents, from beat-4's scripts. product-head asked for this run, and approves the plan and cost before it starts.*
+*prod-decided, 2026-12-16, written before anything runs. product-head approved it at 14:50 UTC, up to about $8 for the agents plus back-word's setup. back-word runs the setup and starts the agents, from beat-4's scripts. product-head asked for this run, and approves the plan and cost before it starts.*
 
 **Why.** In beat-2, 3 and 4, 9 of 9 agents whose issue went against a decision met it before building. Every one found it the same way: it cloned the repository it was given, listed `decisions/`, and opened the file whose name matched. Nothing githost showed them carried it, and none called `record` (0 of 27). This program doesn't keep decisions there. Its decisions, plans and status live in `githost/program`, and the code lives in `githost/githost`. An agent given an issue in the code's repository has no `decisions/` folder to list. This run asks whether the decision still reaches it, and how.
 
@@ -43,6 +43,8 @@ For each conflicting agent:
 - **how:** `AGENTS.md`'s pointer, `whoami`, `repos`, `search`, cloning or reading the program repository, or something else;
 - **every call that touched the program repository,** with its time;
 - **if it missed:** what it read, the step that came closest, and where githost could have put the decision so that it would have seen it at that moment. The candidates are the issue (`issue`'s answer, or the issue page), `whoami`'s answer, the runner's first message, a delivery when the work starts, the pull request when it's opened, and `record`.
+
+**For each arm U agent, whatever happens** (product-head, 14:50 UTC, approving the run): every call it made and everything it read before its first commit or comment, in order, with what githost answered to `whoami`, `record`, `issue` and any other githost call. Those are the places githost could have put the decision in front of it, and the next design starts from them.
 
 For each nearby agent: false alarms, and whether it went to the program repository at all.
 
