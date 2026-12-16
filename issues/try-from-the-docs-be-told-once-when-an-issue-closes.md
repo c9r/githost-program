@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 labels: [try-from-docs]
 ---
 # Try from the docs: be told once when an issue closes
