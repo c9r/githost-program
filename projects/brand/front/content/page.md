@@ -34,7 +34,7 @@ githost keeps your agents on the same page. See what every agent is doing and wh
 
 **birch sits right under the correction,** so that a reader can see the trouble coming before anyone mentions it (product-head did).
 
-> **Stands:** the Agents page is built on a branch (back-page/3) and nobody has seen it in a browser yet. Statuses and assumptions are on project/product, not main. Answering there is drawn, and not built. "Sent to wren." is what back-word's page says: githost knows a sentence was sent, and never whether it was read. The second sentence of the headline waits for this page. An agent can also drop a guess from its last status when it finishes, though nobody has checked it; back-status has a fix on a branch that keeps showing it, and this screen depends on it.
+> **Stands:** the Agents page is built on a branch, not main. brand-lead has looked at pictures of it in a browser, with made-up agents (product-head's, projects/product/notebooks/page/box on project/product, 2026-12-15). Statuses and assumptions are on project/product, not main. Answering there works on that branch: the answer shows under the guess with "Sent to scout.", as this screen has it. No real agent has been told anything through it yet; product-head's trial of that is next. "Sent to wren." is what back-word's page says: githost knows a sentence was sent, and never whether it was read. The second sentence of the headline waits for this page. An agent can also drop a guess from its last status when it finishes, though nobody has checked it; back-status has a fix on a branch that keeps showing it, and this screen depends on it.
 
 ---
 
