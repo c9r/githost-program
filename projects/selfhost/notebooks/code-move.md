@@ -37,7 +37,21 @@ env GITHOST_AI_URL=https://try.githost.ai GITHOST_AI_ORG=acceptance GITHOST_SECR
   node projects/selfhost/tools/githost-ai-sync.ts pass githost
 ```
 
-Result: *(running; filled in when it ends)*.
+Result, against try's f25497466-era deploy, 2026-12-16 about 05:10–05:40 UTC:
+
+- **The first pass took 1,496 s (25 min):** main in 18 steps of up to 64 MB (7,373 commits), then 2,329
+  branches and tags in 7 pushes. Exit 0, nothing refused. Most of the time is git on this machine asking
+  about each of 2,275 branches, not the network.
+- **A second pass took 88 s** (35 refs that had moved meanwhile, in 1 push), after `stepPush` learned
+  to skip branches whose tip githost.ai already has. That is what the window's last pass costs.
+- After each pass the lists differ only by branches agents pushed while it ran, main included: with
+  pushes held (the window), they match.
+- **CI:** each push gives events to at most 20 refs' workflows (apps/repo/src/git/git-receive.ts:1023),
+  and githost says so in the push's output. githost's own workflows don't run on a copy: `suites.yml`
+  is `workflow_dispatch` only, `gate.yml` is `pull_request`/`merge_group`, and `images.yml` runs
+  only for pushes to main that touch `crates/**`. try started no runs at all.
+- Each prune leaves the step branches (`import/<n>`) as kept tips for 90 days; they only hold what main
+  holds.
 
 ## The commands agent-programs runs, in order
 
