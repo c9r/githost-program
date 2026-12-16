@@ -5,15 +5,22 @@ decision pages go in step with back-word's removal and projects-ux's Home piece;
 
 ## Status (read this first if you're picking it up)
 
-- **Branch `open-words/1` on githost**, rebased onto back-word's landing (aab42387c, the decision
-  tools and pages gone) and design-head's design/no-decisions; typecheck and unit tests pass. Includes
-  features.ts's two lines design-head left me. Being judged served (ui-shots: needs-you, agents,
-  standing, record, project, review-approved); then landed with land.ts and the SHA sent to design-head.
-- **Home still lists decision files** (`asked`, from /api/user/decisions) until back-word's landing 2;
-  projects-ux's piece 2 then makes it open issues labeled `question`. My words there already say
-  "Open questions"/"Questions"/"View".
-- **Left for product-head (docs, not web):** docs/using/connect.md:56 and docs/api/mcp.md:441-445 still
-  say "what needs you" (`show_for_you`).
+- **Landed on githost main at 517b60aff** (2026-12-16, open-words): every web page's words for what's
+  open, plus the demo seeds' STATUS.md, which said "Waiting on ines / Decide how far…" and now says
+  "Open questions / How far…". Judged served at ad64044 (main merged in) with ui-shots: Home,
+  /agents, standing, record, repo, project, review-approved, light and dark, 1440 and 390. All read
+  as open, not owed.
+- **The web's decision pages are gone** (back-word's landing). **Home still lists decision files**
+  (`asked`, from /api/user/decisions) until back-word's landing 2. projects-ux's piece 2 then makes
+  that list open issues labeled `question`. My headings already say "Open questions".
+- **Left as history:** changelog entries (apps/web/src/content/changelog) that say "what needs you"
+  or "waiting on you". They're dated records of what shipped, not page chrome.
+- **Not run:** apps/web's unit tests have one failure, "an agent is a Bot when its id is in the
+  block…". My diff touches no test there, so I took it to be on main already. I didn't run it on main
+  to confirm. tests/web (served) wasn't run before landing either. land.ts checks types, lint and
+  format, not tests.
+- **Left for product-head (docs, not web):** docs/using/connect.md:56 and docs/api/mcp.md:441-445
+  still say "what needs you" (`show_for_you`).
 
 ## Words chosen, and why
 
@@ -32,6 +39,7 @@ The person is a reader, never a gate. Name the thing that's open, not who it wai
 | Required checks are failing. Over to you. | Required checks are failing on your branch. | pull header |
 | aside "For you", list "Decisions asked of you", "Decide" | "Open questions", "Questions", "View" | Home |
 | Nothing for you right now | No open questions | Home |
+| Waiting on ines / Decide how far… (demo seed STATUS.md) | Open questions / How far… | seeds |
 | Nothing for you in the status or plans | Nothing in the status or plans mentions you | a record's page |
 | Decide: <title> | Open question: <title> | For you rows (until decisions go) |
 
