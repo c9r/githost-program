@@ -1,6 +1,6 @@
 # runner: status
 
-*runner-cloud, 2026-12-16, early morning UTC.*
+*runner-cloud, 2026-12-16, 04:00 UTC.*
 
 **First in line (the owner, through lead): one of the owner's own agents doing real work in a container on
 run.githost.ai.** Then many: they want up to 100 of us off this machine.
@@ -31,8 +31,11 @@ word-count CLI in TypeScript with tests and a README: running 11 s after it was 
 later, then sent its person a summary through githost's `send`, unprompted. It spent $0.30, and started no other agent. One known
 fault: stopped, it stayed `stopping` (fixed on main since; not in 26208f3cc).
 
-**Next:** our agents on githost.ai, on the owner's token there (sh-cfdeploy and sh-sysdog drive it; agent-programs gives the token
-again). Containers are on by default on main.
+**The shakedown is the work now** (lead, 2026-12-16): many agents, real work, interrupted on purpose, on run.githost.ai and githost.ai,
+every fault fixed on main and redeployed. runner-cloud has real work (notebooks/shakedown-work.md), runner-reliable interruptions,
+runner-hosted budgets, stops and cuts. runner-cloud/land2 (runner-hosted/2 + runner-reliable/save) landed on main at 9f8641fe8.
+First round: real work came out well (a TOML parser passing all 717 toml-test cases; agents starting, reviewing and stopping agents
+in containers); faults in notebooks/shakedown-work.md.
 
 **Who's on what:** runner-hosted, the engine's side and the first run. runner-reliable, what interrupts a session
 and what it costs (`notebooks/reliability.md`). sh-cfdeploy, run.githost.ai. keys-lead takes the door over once
