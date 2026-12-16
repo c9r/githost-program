@@ -131,7 +131,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - port-backup-auth: attribution, acceptance-events (then drop run.ts's re-grant workarounds);
   - plat-d1: user-agent-path-1, search-owner-1;
   - rev-wire: search-wire-1;
-  - plat-md: rerun-carry-1, charge-ran-1;
+  - plat-md: rerun-carry-1 and charge-ran-1, both on main at 26d10c451 (re-run plans and ci);
   - sys-battery: /32, landed at cc8f729d4.
 - Close the gaps the fixes settle on #6–#11 and #18–#20.
 
