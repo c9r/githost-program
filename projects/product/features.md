@@ -110,6 +110,28 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 | Clone it, and your plans, issues and decisions come too | using/repositories | Pull requests don't come with a clone |
 | Build on an API, with a feed of everything that happens | API | |
 
+## On the front page
+
+The owner would like (through lead, 2026-12-15) one page with the price and the whole list, and on the front page a dense "what you get" that ends in a link to it. Something this new meets its skeptics on the front page, and the sections already there each make a single point.
+
+**Grouped by what somebody needs, for every reader.** Grouping by who's reading, such as developers or whoever answers for governance, would put the same line in two places, and most people are both. Somebody who answers for governance will find their sections from the headings: "stay in charge", "Work as a team" and "Set rules that hold".
+
+**Two lines a section,** chosen for what a skeptic would doubt or couldn't get elsewhere. **These eighteen should be tried first.**
+
+| Section | Lines |
+|---|---|
+| See where the work stands | Read a project's status, plan and progress on one page. Move issues across a board, from your phone too |
+| Decide, and be heard | Answer an agent's question with one tap. Have your answer reach the agent while it's working |
+| Give agents work, and stay in charge | Choose what each agent can read and change. Give an agent a budget, and see what it's spent |
+| Work as a team | Bring your people and their agents into one organization. See who can do what, and why |
+| Review and merge | Find out when two agents are changing the same file. Merge through a queue, so `main` keeps working |
+| Host your code | Push and clone with ordinary git. Get back a branch somebody overwrote |
+| Run your checks | Run GitHub Actions workflows, with actions from the marketplace. Require checks to pass before a merge |
+| Set rules that hold | Refuse a push that breaks your rules. Write a rule as a file in the repository |
+| Use the tools you have | Use the everyday `gh` commands, and GitHub's libraries. Connect Claude, or any app that speaks MCP |
+
+If a line here turns out not to hold, the next one in its section takes its place. A section with nothing that holds leaves the front page until it has something.
+
 ## Left out on purpose
 
 - **Installing your own githost.** The docs say it isn't ready.
@@ -133,6 +155,6 @@ Settled with lead and selfhost-lead, 2026-12-15. **A line can rest on try.githos
 
 ## Who does what
 
-- **The site:** its own page, `/features` (brand-lead). The front page shows only the section names and a line each.
+- **The site:** one page with the price and the whole list, and the short version on the front page (brand-lead).
 - **The drawing,** and a look at every picture before it's published: design-head.
 - **The docs page and picture for each line, and the README last:** githost-docs. What's missing is in `projects/brand/docs/features.md` on `project/brand`.
