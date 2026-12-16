@@ -12,8 +12,8 @@ work, chosen per agent, with the program's toolchain ready, so that it can clone
   readable and tried again with backoff (bound 600 s). Purged commits are skipped. Resumable saves and the sweep
   are fc62ada56 and 38ded072b (section below). Nothing of mine is half-done or unlanded. My local branches
   (runner-box/*) are all landed, so I didn't push them.
-- **Deploys:** githost.ai went live on cc3b0b016 (whole saves and retry). sh-cfdeploy is deploying cee5a0e25,
-  which carries 38ded072b (resumable saves and the sweep).
+- **Deploys:** githost.ai went live on cc3b0b016 (whole saves and retry). githost.ai has been live on cee5a0e25 since
+  17:17 UTC, with 38ded072b (resumable saves and the sweep).
 - **Next, in order:**
   1. brand-lead's two broken clones (githost, program: .git without objects/, from a failed wake in a container
      older than cc3b0b016). runner-cloud left it to brand-lead to choose a restart (a new container's githostd
