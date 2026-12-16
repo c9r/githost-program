@@ -29,8 +29,40 @@ Fine.
 ### 3. Sign `cf` in (not exercised)
 cf's profile `githost` is the owner's stored sign-in, in ~/Library/Preferences/cloudflare. An agent can't
 do the browser login, so the existing profile stands in for step 3 (sh-cfdeploy's advice). My sandbox
-couldn't read that folder at first: every cf call said `Auth profile "githost" not found`. Waiting on
-the sandbox to allow it.
+couldn't read that folder at first: every cf call said `Auth profile "githost" not found`. It took
+agent-programs restarting the platform on current code (about 20:56) for my session to get it.
+
+Then `cf accounts list` failed with `APIError fetch failed / Envelope Error`: Node ignores the sandbox's
+proxy unless `NODE_USE_ENV_PROXY=1`. That's this machine's proxy, not something a stranger hits; every
+later command sets it. Checked: no Worker, bucket or D1 database named walk* in the account.
+
+### 4. A sign-in provider (the program's OIDC provider in place of GitHub's app, 12 s)
+- Secrets folder: the page's default is `$XDG_CONFIG_HOME/githost/secrets`, which on this machine holds
+  githost's dev files, so the walk keeps its own with `--secrets-dir ~/.config/githost/walk` (on the page).
+- Made the provider's values (client secret, passphrase, ES256 key) and `githost-auth.prod.env` with
+  `OIDC_CLIENT_ID=githost` and `OIDC_CLIENT_SECRET`, by hand as try/up.ts does.
+- `githost.config.jsonc` at the checkout's root (the page's default; it's gitignored) with
+  `signin.oidc = { issuer: "https://signin.walk.githost.ai", name: "the walk's sign-in" }`, as
+  docs/selfhost/signin.md says for OIDC. Step 4 only shows the GitHub env file; that an OIDC provider also
+  needs `signin.oidc.issuer` in the config is on signin.md, not on deploy.md. A one-line pointer would help.
+- Deployed the provider as Worker `walk-signin` at signin.walk.githost.ai with `cf deploy` (12 s).
+
+### 5. Plan (127 s, then 85 s)
+- First run: exit 0, "Plan complete", everything `would create`. A sandbox note showed
+  workers.cloudflare.com refused (the build's request.cf fetch, probably); it didn't affect the plan.
+- **The images already existed.** The registry's repositories are `<account>/githost-<key>`, the same
+  for every instance in the account, and tags are hashes of each image's sources. So the plan found
+  engine, runner and agent from githost.ai/try/run's deploys, and a deploy here would have built nothing.
+  The brief wants Docker to build all three, as in an account that has none. So, in my clone only, on a
+  local branch never pushed: a comment appended to crates/engine, crates/runner and crates/githostd's
+  Dockerfiles, committed (the plan refuses uncommitted changes to an image's sources). New tags; the
+  second plan said "not in the registry: a deploy builds it here with Docker and pushes it" for all
+  three. This adds three tags to the shared repositories and touches none of the existing ones.
+- Observation, not a fault: an account's images are shared across its instances, keyed by source. That's
+  good (a second instance builds nothing), but deploy.md says "builds and pushes the container images
+  the account doesn't have yet" without saying they're shared, which matters to whoever tears one down.
+
+### 6. Deploy (started 21:0x)
 
 ## Findings so far
 
