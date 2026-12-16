@@ -1244,3 +1244,10 @@ Reviewed `follow.ts`, `git-service.ts` (`answerAfter`, `built`, `build`'s retrie
 - Real-git test: a fake engine behind the git Worker now (ERR before `packfile`, band 3 after, git exits non-zero), then end to end once eng-flight's engine half lands.
 - Measured by sh-cfdeploy for plat-d1 (selfhost container-deploy.md): a Container's egress calls through its outbound WorkerEntrypoint are each their own invocation. 1,000 calls from one DO request with `limits.subrequests: 10` all succeeded. That clears the assumption under cold fills and engine reads.
 - Follow-up (2026-12-16): the fix passed. `fromR2` now GETs the next part as its look: a hit is kept for the relay, and only GETs that find nothing count against PART_LOOKS. A test covers 22 parts forgotten after part 1, relayed whole within PARTS_MAX + PART_LOOKS GETs. `cutHead` now retries only a runtime cut or the engine's 5xx, and `counted` copies only the end of each chunk. One nit sent, not blocking: on a broken flight (a short part that isn't the last), a hit next to a waiting prefetch is fetched twice. That stays bounded, at about 2×PARTS_MAX + PART_LOOKS. Pushed, waiting to land. Next: plat-git's real-git test through a fake engine.
+- follow-bound (2026-12-16): passed.
+  - `get()` caps the follow at PARTS_MAX + PART_LOOKS GETs, so a broken flight ends in band 3 within the stated count.
+  - A short part is refused once a later part is stored.
+  - The DO's follow reads its ask by hand (at most 1 KiB). workerd refuses `new Response()` on a stream already read from, and that bug had turned every engine-built follow into a 500.
+  - plat-git ran clone-follow, follow-bound and eng-flight/3 end to end with real git (serve:system). Band 3 after `packfile` makes git exit 128. With the fix, clones of 0.1 MB and 20 MB, full and depth 1 (stored, inline and R2 parts), are byte-identical and pass `fsck --strict`.
+  - Still owed: ERR before `packfile` with real git, and a cut DO mid-follow on githost.ai.
+  - Pushed, waiting to land behind clone-follow.
