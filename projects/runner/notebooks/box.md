@@ -77,6 +77,21 @@ rb-1, started with REST `size: "standard-4"` (agent-run.ts with SIZE), cloning g
 So the goal's run works with nothing installed. **Size for program agents on githost: standard-4** for builds and the
 gate, standard-3 for lighter work. standard-1 fits the disk but has ½ vCPU.
 
+## WebKit in everyone's image? No (2026-12-16)
+
+On run.githost.ai, standard-4, cold start from start to running: main's image (2.53 GB) took 14 s on its first start
+after the deploy. runner-kit's WebKit variant (34b993e8c, ~3.3 GB) took 51 s on its first start and 25 s on a
+second fresh agent. Disk used at start was 1864M against 1502M. One sample each. runner-cloud read it as option
+(b): WebKit stays out of the shared image, and runner-kit chooses how the agents that need it get it.
+
+## A wake's corrupt pack (2026-12-16, githost 8afea1e76)
+
+sd-budget's wake on githost.ai failed with "pack-…: corrupt deflate stream", and a retry restored it. Packs are
+written once under random names, so the read was bad, not the object: the body was cut short without an error.
+githostd now checks the read's length against Content-Length and reads again, and it re-reads a pack or manifest
+that won't decompress up to three times. Where the cut happens (R2, the egress Worker's stream, the container's
+outbound) is not known. If short reads keep showing up in logs, look there.
+
 ## Not yet seen on githost.ai
 
 - **The check that says product's workers can move** (runner-cloud, from back-budget): githost's
