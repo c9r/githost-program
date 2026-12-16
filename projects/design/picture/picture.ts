@@ -187,21 +187,45 @@ const SCALE = 450;
 const money = (spent: number, given: number, total: number) => `<div class="m-bar" aria-hidden="true"><i class="m-spent" style="width:${(100 * spent) / total}%"></i><i class="m-given" style="width:${(100 * given) / total}%"></i></div>`;
 const spentAll = OWN + MONEY.reduce((n, [, , s]) => n + s, 0);
 const givenAll = MONEY.reduce((n, [, , s, b]) => n + b - s, 0);
+/* What the money bought, in tokens. Worked back from dollars at Opus 5.5's prices in githost's own list
+   (a million: $4 in, $5 written to the cache, $0.20 read from it, $20 out), so the two always agree. */
+interface Used { who: string; usd: number; write: number; read: number; fresh: number; out: number }
+const used = (who: string, usd: number, share: number): Used => {
+  const input = (usd * 0.8) / (share * 0.2 + (1 - share) * (0.06 * 4 + 0.94 * 5));
+  return { who, usd, read: input * share, write: input * (1 - share) * 0.94, fresh: input * (1 - share) * 0.06, out: (usd * 0.2) / 20 };
+};
+const total = (who: string, us: Used[]): Used =>
+  us.reduce((a, u) => ({ who, usd: a.usd + u.usd, write: a.write + u.write, read: a.read + u.read, fresh: a.fresh + u.fresh, out: a.out + u.out }), { who, usd: 0, write: 0, read: 0, fresh: 0, out: 0 });
+const tok = (m: number) => (m >= 10 ? `${Math.round(m)}M` : m >= 1 ? `${m.toFixed(1)}M` : `${Math.round(m * 1000)}K`);
+const share = (u: Used) => Math.round((100 * u.read) / (u.read + u.write + u.fresh));
+const TOK = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="1" y="3.5" width="9" height="3.5" rx="1.2"/><rect x="11.5" y="3.5" width="3.5" height="3.5" rx="1.2"/><rect x="1" y="9" width="4" height="3.5" rx="1.2"/><rect x="6.5" y="9" width="8.5" height="3.5" rx="1.2"/></svg>';
+const tokCard = (u: Used, more = "") => `<dl><dt>Uncached input</dt><dd>${tok(u.write + u.fresh)}</dd><dt class="in">saved to the cache</dt><dd class="in">${tok(u.write)}</dd><dt>Cached input</dt><dd><span>${share(u)}%</span>${tok(u.read)}</dd><dt>Output</dt><dd>${tok(u.out)}</dd></dl>${more}<p>Cost is at Anthropic’s list prices.</p>`;
+let cards = 0;
+/** An amount of money, with its tokens one press, hover or focus away. */
+const spent = (u: Used, words: string, more = "") => {
+  const id = `tk${cards++}`;
+  return `<button type="button" class="tk-b" popovertarget="${id}" aria-label="${words}: tokens">${words}${TOK}</button><div class="tk" id="${id}" popover>${tokCard(u, more)}</div>`;
+};
+const NINE = [used("Today, 9:10 AM", 11, 0.97), used("Yesterday, 2:30 PM", 27, 0.71), used("Monday, 10:05 AM", 9, 0.96)];
+const TEAM = [used("planner", OWN, 0.96), used("builder-4", 88, 0.97), used("builder-5", 61, 0.96), used("builder-7", 54, 0.97), total("builder-9", NINE), used("scout", 22, 0.95)];
 page("budget", "The right door, anywhere", `
 <header class="top"><h1>The right door, anywhere</h1><p class="lede">Led by planner</p></header>
 <section class="two"><div><p class="m-k"><b>6 of 14 done</b></p><div class="m-bar done" aria-hidden="true"><i style="width:${(100 * 6) / 14}%"></i></div></div>
 <div><p class="m-k"><b>$${spentAll} of $${TOTAL} spent</b></p><div id="all">${money(spentAll, givenAll, TOTAL)}</div><p class="meta" id="all-w">$${givenAll} more is with five agents, and planner has $${TOTAL - spentAll - givenAll} left to give.</p><p class="meta">rhea/site also works on this, outside githost, so what it spends isn’t here.</p></div></section>
 <section class="split"><div class="m-h"><h2>How planner divided it</h2><button class="btn" id="change">Change</button></div><article class="sheet lead">
 ${says("ines/planner", "<p>I’ve given the builders $120 each, going by what the last move cost. <span style='white-space:nowrap'>builder-4</span> has $150, because the import is the biggest piece.</p>", "", "big")}
-<ul class="m-list">${MONEY.map(([l, what, s, b]) => `<li data-who="${short(l)}" data-spent="${s}" data-was="${b}"><div class="m-t">${mark(l, 28)}<div><p class="rest-t">${short(l)}</p><p class="rest-s">${what}</p></div><p class="m-n"><b>$<output>${b}</output></b><span>$${s} spent</span></p></div>
+<ul class="m-list">${MONEY.map(([l, what, s, b]) => `<li data-who="${short(l)}" data-spent="${s}" data-was="${b}"><div class="m-t">${mark(l, 28)}<div><p class="rest-t">${short(l)}</p><p class="rest-s">${what}</p></div><p class="m-n"><b>$<output>${b}</output></b><span>${spent(TEAM.find((u) => u.who === short(l))!, `$${s} spent`)}</span></p></div>
 <div class="m-row" style="--spent:${(100 * s) / SCALE}%;--end:${(100 * b) / SCALE}%"><i class="m-line"></i><i class="m-given"></i><i class="m-spent"></i><input type="range" hidden min="0" max="${SCALE}" step="5" value="${b}" aria-label="${short(l)}’s budget, in dollars"></div><p class="m-say" role="status"></p></li>`).join("")}</ul></article></section>
 <section><h2>On an agent’s page</h2><div class="sheet rows">
 <div><p class="m-k"><b>$54 of $120 spent</b></p>${money(54, 0, 120)}</div>
 <div><p class="m-k"><b>$${spentAll} of $${TOTAL} spent</b></p>${money(spentAll, givenAll, TOTAL)}<p class="meta">$${OWN} by planner, and the rest by the five agents it gave money to. $${TOTAL - spentAll - givenAll} left to give.</p></div>
 <div><p class="m-k"><b>$122 of $120 spent</b></p>${money(120, 0, 120)}<p class="meta">builder-7 stopped when its last turn finished. Give it more and it carries on from there.</p></div>
 <div><p class="m-k"><b>$31 spent</b></p><p class="meta">No budget set.</p></div>
-</div></section>`,
-`const T=${TOTAL},OWN=${OWN},S=${SCALE},rows=[...document.querySelectorAll(".m-list li")];
+</div></section>
+<section><h2>builder-9’s sessions</h2><p class="cap">On its page, under what it has spent.</p><ul class="sheet rows tk-s">${NINE.map((u, i) => `<li><a href="#">${u.who}</a><span>${share(u)}% cached</span>${spent(u, `$${u.usd}`, i === 1 ? '<p>2 helpers used $4 of this.</p>' : "")}</li>`).join("")}</ul></section>
+<section><h2>The card, open</h2><p class="cap">Rest on an amount, tap it, or press Enter on it.</p><div class="tk tk-open">${tokCard(NINE[1]!, "<p>2 helpers used $4 of this.</p>")}</div></section>`,
+`for(const b of document.querySelectorAll(".tk-b")){const c=document.getElementById(b.getAttribute("popovertarget"));b.addEventListener("pointerenter",(e)=>{if(e.pointerType==="mouse")c.showPopover({source:b})});b.addEventListener("pointerleave",(e)=>{if(e.pointerType==="mouse")c.hidePopover()})}
+const T=${TOTAL},OWN=${OWN},S=${SCALE},rows=[...document.querySelectorAll(".m-list li")];
 document.querySelector("#change").onclick=(e)=>{const on=document.querySelector(".split").classList.toggle("changing");e.target.textContent=on?"Done":"Change";for(const r of rows){r.querySelector("input").hidden=!on;if(!on)r.querySelector(".m-say").textContent=""}};
 const val=(r)=>+r.querySelector("input").value,spent=(r)=>+r.dataset.spent;
 const draw=()=>{const s=OWN+rows.reduce((n,r)=>n+spent(r),0),g=rows.reduce((n,r)=>n+val(r)-spent(r),0),l=T-s-g;
