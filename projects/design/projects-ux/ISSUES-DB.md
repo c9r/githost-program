@@ -115,6 +115,24 @@ Each piece lands on main separately, with main serving. Sizes are in GitHub surf
    - `decisions/` move into plans, AGENTS.md/CLAUDE.md, or comments on their issues.
    - Delete the `issues/` folders in one commit. Roles and briefs say "open an issue in the folder's Project".
    - Before importing, check that `issue_numbers` holds a number for every file, closed ones included.
+   - **Where it stands (2026-12-16, late):** idb-fields' read-only dry run (project/product 72dcf33dc,
+     projects/product/notebooks/issues-import/) shows 357 files on program, 118 open, 239 closed, 82 sub-issues;
+     every number unique, every parent resolves. issues-e2e clean.
+   - **Decided (projects-ux):**
+     - The body is the opener's own text.
+     - Text someone else appended becomes their comment at that commit's time.
+     - A rewrite of someone else's text: the body is the latest text, and each commit is a version in
+       issues_versions, by whoever made it.
+     - Front matter is never text: another person's change to it becomes that field's event, by them.
+     - Nothing is attributed to the importer, and an unknown date stays unknown.
+     - Off-schema states: `open` becomes todo and `closed` becomes done. `building` is added as a Status option of
+       its folder's Project.
+     - String ranks order positions.
+     - The decision file naming #379 becomes a comment there.
+   - **Lead's call (asked via product-head):** 20 pre-githost identities (187 openers, 174 assignees) become retired
+     agents `githost/<name>` (recommended) or ghost.
+   - **Building:** the Repo's admin-only, idempotent import route (one issue per call, kept number, author, times,
+     comments, versions, events; sequence past the highest number), idb-fields, rev-auth before landing.
 6. **Delete the file kind.** Built on back-word's landing 2.
    - The engine's `issues.rs`.
    - `record-numbers.ts` and the issue parts of `record-writes.ts`; 5c7b1667b's `narrowed` goes with what it
