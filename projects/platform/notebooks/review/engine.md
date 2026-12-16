@@ -146,6 +146,24 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      SHA-1 before the first byte. I agreed to a background verify, and asked that repack, rewrite and cover
      not use an unverified cached pack as a source: they copy entries raw into durable packs, and a repack
      replaces its source, so a bad range there becomes lost history.
+   - **push-r2 (plat-git, ab5765310), passes:** a pack over 256 KiB goes to R2 at `packs/<key>` (one put, or
+     5 MiB parts from a pool of 6 per isolate), and the engine receives it from R2 (`x-githost-stored`).
+     `ReceiveTurn` makes a retry answer the same. Staged keys are garbaged unless the commit lists them.
+     Subrequests and memory are fixed. **Finding:** the multipart upload's only owner is the Worker
+     invocation. A client disconnect cancels it, so the abort never runs and the parts wait 7 days for the
+     bucket rule; deploy.md's rule that every upload has an owner doesn't hold. Fix: record the upload id
+     on the receive, and `expireReceive` aborts it. Measured: +16-18% on 50-95 MB; p99 of 20 at once 31 → 39 s.
+   - **stored-fill fixes (eng-load, 23a9b3f5c), passed:** content-range checked at both ends. Packs filled by
+     ranges are marked `.unverified` until `verify_filled` reads them through: repack's merge, rewrite `run` and
+     `collect`, and cover do this before writing. Heal on fill stores the index it built (own keys only,
+     best effort). Follow-up: fork adopt (forks.rs:160) also copies raw and should verify its sources.
+   - **githost#28 (2), plat-md's design for rewrites that swap under steady moves (comment 54):** agreed in
+     direction, a synchronous collect inside the swap step. Three fixes to collect first (reclaim.rs:520):
+     walk a View of `r.packs`, not `odb` (153's lesson); `only_there` must use `held_older`'s hidden rule, or
+     a visible root's object ends up only in a hidden pack, which 158 no longer grants; and split extras by
+     `visible`, so kept-only objects aren't listed for clones. Protocol: send full roots and the current
+     pack list; keep E1's `older` guard; count the walk in the build lane; a 202 or a lost `.json` falls back.
+     plat-md's probe: on a quiet repository the scan comes, so #28 is the busy-repository livelock.
    - **readers-1 (plat-d1, dc55baa82), engine side, can land switched off:** EngineReader, a pre-check
      admission, and a read-only egress. Subrequests are fixed. Before ENGINE_READERS goes on:
      - (1) a reader's disk grows with every repository it serves (never outgrown, no eviction across
@@ -155,8 +173,8 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      - (3) I3 lives only in the engine's View, since the egress scopes by prefix, not key. Its test is in
        eng-flight/3.
      ENGINE_READERS stays off until /3 and the eviction are on main.
-   - **unstarted-2 (plat-actors, e3ad45e57), passed** (CI, no engine impact). Asked whether `failJob` should
-     replace the title of a job that did start.
+   - **unstarted-2 (plat-actors, e3ad45e57), passed** (CI, no engine impact). My question was taken: `said`
+     applies only to a job that ended unstarted. **Landed on main at 2b498d475.**
    - **90 (plat-mainfix, 0332a8c40), passed:** a pack is stored with its index or not at all. Receive, store_counts
      (repack, rewrite, extras), api `store` and forks `adopt` fail and delete when `store_index` fails twice; the
      egress delete takes both keys. Notes: cover-base's cover.rs must fail on it when it rebases; no backoff
