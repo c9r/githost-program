@@ -18,7 +18,7 @@
 
 Read alone, the headings say: saying it once should be enough; today every agent has to be told again; an agent asks, keeps working and hears your answer; every agent says what it's doing and assuming; change AGENTS.md once and they all hear; set the limits once and an agent builds its own team; something happens and your code runs; more agents, less to manage. Five of target.md's six steps are there, in the page's existing order. ch2 becomes a "say it once" step and stops being a separate claim.
 
-**One of target.md's steps has no place: "Start with the plan you already have."** The live page has no start section, so adding one is a structure change. That's for lead and the owner.
+**One of target.md's steps has no place: "Start with the plan you already have."** I proposed it to design-head as a new step before the close, drawn in the brand: the PLAN.md you already have becomes orbit's project page and board, and an agent's critter picks up the first card. It's not a block of commands; terminal output and prose are what failed overnight. Words: the heading, and "Push the PLAN.md you already have. githost shows it as a project, and its issue files as a board." If it can't be drawn as well as the night, it stays off. design-head's call.
 
 ## Every line
 
