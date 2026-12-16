@@ -22,6 +22,10 @@ the gateway waits on this page going green at a tip SHA.
 `children` (with `late`) and `diverged`, as docs/api/issues.md gives a card, and the docs say `write_to`,
 as REST and MCP answer it. mcp 158/158 on GitHub. Anonymous on a private record stays 404, which is
 GitHub's answer, and `assignees_active` was the gateway's. Both are test changes, plat-apisuites'.
+Also on /32: MCP's `issue` with `from` answered nothing on any timeline short enough to come whole.
+The Repo's window puts a slice only between its head and tail, so any offset came back as an empty
+slice, and the tool showed that alone. The tool now numbers head, slice and tail together and
+answers the items from `from`. mcp 158/158.
 
 **Main's red (sys-battery, 2026-12-16, afternoon).** Each bisected on
 GitHub to the commit, and each with its owner.
