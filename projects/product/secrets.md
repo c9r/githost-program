@@ -24,13 +24,32 @@ You save a key and say **where it may go**. That one answer decides the rest.
 
 For keys we recognize, githost fills in the host, the header and the safe paths, and you can change them.
 
+**The first key on the page is the Claude key** that a person's agents run on in githost's containers (runner-hosted has its API on a branch). A Claude subscription's token is refused, and the page says why, from [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance), "Authentication and credential use" *(runner-cloud read them; I haven't)*.
+
 **On each key you see** who may use it, and who has: which agent, job or mod, for which commit, where it went, how often and when last. Remove it, and the next use fails.
 
 **When an agent needs a key it doesn't have,** it asks, the way it asks for a decision: which key, where it would go, what for. You paste the key into githost's page and never into the conversation. The agent hears only that it may use it, and by what name.
 
 ## Who may use it
 
-No new kind of permission: **a grant can include the use of a key.** It narrows on the way down like everything else. A lead can pass the use on to its agents, never more than it has, and cutting off the lead cuts off those below.
+No new kind of permission: **a grant can include the use of a key.**
+
+**A key stays with whoever you gave it to, unless you say they may pass it on.** (The owner raised this on December 15: "you may do this" and "you may let others do this" are different kinds of trust. What follows is product-head's answer.)
+
+- **What a person sees:** they choose who may use the key. Only if that agent may start others is there one more line, not ticked: "planner may pass it on to agents it starts." Leaving it alone is the safe answer, so nobody has to think about it to be safe.
+- **Passing on is a choice the agent makes,** for each agent it starts, by naming the key in that agent's grant. Starting an agent never carries keys along.
+- **It goes one step.** The one who receives it can't pass it on again unless the giver says so, and only someone who may pass it on can say so.
+- **An agent without it can ask,** and that's the best moment to choose (keys-lead), because the person has a real case in front of them: let this agent use it, or let its lead decide for its agents from now on.
+- **The key's page shows how each one got it:** "builder-7, from planner". Taking it from planner takes it from those who got it through planner.
+
+**Three rules from rev-authority's reading (December 15):**
+- **A key works only in a session githost started, or in a job,** never with an agent's long-lived token. Whoever makes an agent can hold its token, and could otherwise use a key they weren't given.
+- **Only a person signed in gives a key's use.** A token isn't enough. Taking a use away is open to any token that may manage keys.
+- **Widening where a key may go, or how, takes whoever saved it, or pasting it again,** because whoever widens the paths can get the key. Any admin may narrow them.
+
+**Why keys and not everything:** an agent that starts others has to give them some of its repositories and its budget, or they can't work. Those narrow on the way down, and a stop or a revoke undoes them. What's done with a key happens outside githost, where nothing here can undo it. So access to repositories stays as it is, with no new choice. If a case turns up there, such as merging to `main`, the same line could be used for it.
+
+**What it can't do:** an agent that may use a key can still do with it what another agent asks. The record shows who used it, and that's who answers for it.
 
 - **A key belongs to** a repository, an organization or a person.
 - **A job gets only the keys its workflow names** (plat-actors is building this now).
@@ -67,7 +86,9 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 
 **A hole I found in the door's log, which nobody used.** The door checked the path after tidying it, then passed on the path as it was written: `/v1/debug/request/../../me` was let through as `/v1/me`. The test's service tidies paths the same way, so nothing came of it. A real service that reads it differently would have served the page that repeats the request. **So the door must send exactly what it checked,** rebuilt from the parts, and refuse a path it would have to tidy.
 
-**Ordinary tools with a stand-in:** curl, Node, npm and git's extra-header setting all had theirs swapped. Git asking for a password, and Node without `NODE_EXTRA_CA_CERTS`, failed here. Node refuses the certificate. For git, the password never reached the door, and I haven't found out why.
+**Ordinary tools with a stand-in:** curl, Node, npm and git's extra-header setting all had theirs swapped. Git asking for a password, and Node without `NODE_EXTRA_CA_CERTS`, failed here. Node refuses the certificate. Git failed because my test's service answered 401 without a `WWW-Authenticate` header, and git sends a password only when asked for one. With the header it works (keys-lead).
+
+**Since then (keys-lead, December 15):** all 18 programs they tried get through Cloudflare's own interceptor, run locally, when the container's start adds its certificate to the system store and sets seven variables. With the store alone, 10 do. Not yet tried on Cloudflare itself. See projects/keys/notebooks/intercept.md on project/keys.
 
 **What it doesn't show:** it isn't Cloudflare, and the door was a test and not our code. The attackers shared one pair of containers for each kind of door. Real services have pages we don't know about. Not tried: Python, Docker inside a job, `gh`, `wrangler`, publishing, or tools that insist on their own certificates.
 
@@ -76,6 +97,17 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 - **An agent that may use a key can misuse it.** It can deploy the wrong thing. The key's own permissions, the paths, and the record of what was done are what limit that.
 - **A key that can make keys** is safe only where the paths are named. Where a service puts everything behind one address, only the key's own permissions help.
 - **On someone's own computer,** an agent can read whatever they can. Keys kept in githost stay hidden there, if githostd passes those requests to the same door. Keys already lying on that machine don't.
+
+## The hard case: githost's own deploy
+
+*From selfhost-lead, who runs it.* It needs three things a stand-in can't give, so it's the deploy that doesn't work yet:
+- **It uses its key to make others,** an R2 token and short-lived registry credentials, and those come back in the answer. githost can take out only the keys it knows. So the paths we fill in leave out whatever creates or lists credentials, and for a key we don't recognize the page warns that one able to make keys gives away more than its use.
+- **It signs in somewhere else with what came back.** `docker login` needs the real value, so that job is one that keys are handed to.
+- **It uploads image layers,** which can pass the 100 MiB cap on intercepted requests. A registry has to stay outside the door.
+
+The first real deploy to try is a small Worker with no containers.
+
+**Who may deploy githost.ai** is a good first use of "may not pass it on" (lead). Today every agent on this machine can, because the sign-in is a file here, and nobody decided that. githost can hold this only once the key is taken off the machine. Until then, saying who holds it would be a label and not a limit. And githost.ai must stay deployable when githost.ai is down, so a person keeps a way in that doesn't go through githost.
 
 ## What others do
 
@@ -94,7 +126,9 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 
 ## Open
 
+- **First to check: which tools in our image trust an added certificate.** It can start now with a made-up one, on the image from `crates/githostd/Dockerfile` (githost `runner-cloud/container`). Cloudflare makes the real one when a container starts, so the last step needs a container there.
 - What the real door costs in time on each request.
-- Whether Cloudflare's certificate can be trusted by everything in our image, and inside Docker in a job.
+- The same inside Docker in a job.
 - Whether most keys people bring have a host we can fill in.
 - AWS: signing on the way out should work, because the signature is made from the request. Not tried.
+- **Someone who keeps every key in a password manager** has a second copy to look after once they save one here, and to replace when it changes. Does that matter to them? Either way the key's page should make replacing one quick. Having githost fetch a key from the password manager when it's used is the other way, and it needs a key of its own to do that. Not looked into (lead raised it, December 15).

@@ -2,6 +2,8 @@
 // A budget stopping a runner's session on a served githost, then raised: githost, githostd, its plugin
 // and Claude Code are all real, and only the model is a stand-in (back-budget, 2026-12-15).
 //   GITHOST=<githost checkout> node budget-served.ts
+// It serves the system that's deployed (`serve:system`), not the old gateway (`acceptance:serve`), which
+// the first two runs tested by mistake.
 // Claude Code runs in `-p` behind claude-bg-adapter.ts, since an agent's sandbox can't reach the
 // daemon `--bg` uses. Prints what happened, with times; exits 1 if a check fails.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -26,6 +28,7 @@ const root = process.env.GITHOST ?? "";
 const claude = process.env.CLAUDE_CODE_EXECPATH ?? "";
 if (root === "" || claude === "") throw new Error("GITHOST and CLAUDE_CODE_EXECPATH");
 const ADMIN = randomBytes(16).toString("hex");
+const CLAIM = randomBytes(16).toString("hex");
 const tag = Date.now().toString(36);
 const tmp = mkdtempSync(join(tmpdir(), "served-"));
 const home = join(tmp, "h");
@@ -222,9 +225,15 @@ interface BudgetView {
 
 async function run(): Promise<void> {
   const log = createWriteStream(join(tmp, "serve.log"));
-  const served = spawn("pnpm", ["acceptance:serve"], {
+  // As tests/system signs in: an identity provider of the test's own, and the first administrator.
+  const { claimFirstAdmin, claimIdp } = (await import(join(root, "tests/signin/claim.ts"))) as {
+    claimIdp: (base: string, logins: string[]) => Promise<{ env: Record<string, string> }>;
+    claimFirstAdmin: (base: string, claim: string, login: string) => Promise<string>;
+  };
+  const idp = await claimIdp(BASE, ["ines"]);
+  const served = spawn(process.execPath, ["scripts/serve-system.ts"], {
     cwd: root,
-    env: { ...process.env, PORT: String(PORT), ACCEPTANCE_TOKEN: ADMIN },
+    env: { ...process.env, PORT: String(PORT), ACCEPTANCE_TOKEN: ADMIN, ADMIN_CLAIM: CLAIM, ...idp.env },
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,
   });
@@ -237,11 +246,11 @@ async function run(): Promise<void> {
     });
     served.on("exit", (c) => reject(new Error(`serve exited ${c}: ${join(tmp, "serve.log")}`)));
   });
-  say(`githost is serving on ${BASE}`);
+  say(`githost (serve:system) is serving on ${BASE}`);
   execFileSync("cargo", ["build", "--offline", "-q", "-p", "githostd"], { cwd: root, stdio: "inherit" });
   const githostd = join(root, "target", "debug", "githostd");
 
-  const person = await call<{ token: string }>("POST", "/api/users", ADMIN, { login: `owner-${tag}` });
+  const person = { token: await claimFirstAdmin(BASE, CLAIM, "ines") };
   const repo = await call<{ full_name: string }>("POST", "/api/v3/user/repos", person.token, {
     name: `work-${tag}`,
   });

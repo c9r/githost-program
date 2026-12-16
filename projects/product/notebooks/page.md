@@ -95,6 +95,57 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - **`about` is one call for each repository,** so the Agents page can't look answers up for every row. Open with back-word.
 - **A belief from a status that names no issue** can be read only by those the agent answers to. An answer kept in a repository could show it to more people (back-status raised it; back-word's to settle).
 
+**Settled since with back-word, back-status and design-head (2026-12-15):**
+- One place to answer, used four times: the Agents page, where the work stands, the merge block and the issue's page (which is mine to build). Where the status named no issue, there's no box and, at first, no link either: an answer kept in an organization's repository wouldn't mark the guess, so it would still read as open. Once back-word lets an answer from someone the agent answers to count from any repository, that row links to back-word's page, where the person chooses where the answer is kept (product-head). Where the person may only comment, it's the comment box.
+- After sending it says "Sent to scout.", and "It isn't running now." when that's known. Never "read" or "heard": githost doesn't know either.
+- The Agents page looks nothing up for its rows. It carries which belief was answered in `back`, and makes one call on return.
+- One assumption to a row there, with "and 2 more" leading to where the work stands.
+- back-status is adding `earlier` to the newest statuses: the last one that assumed something, when the newest doesn't. That replaces reading `of: all`.
+- **`earlier` is used on both pages** (githost `proposal/back-page/3`): a guess the newest status leaves out is shown from the status that made it, with that one's date. Not seen in a browser yet.
+- **A guess someone answered mustn't come back as open** (product-head found that `earlier` would do this). back-word is adding a mark without words to each answered guess, in `latest`, `newest`, `statuses` and inside `earlier`. The pages fetch the words with `about`, so people see only what they may read.
+- **The Agents page spans repositories,** so it asks `about` in the three with the newest answers and no more. Past those it says "ines answered 2 hours ago", the whole phrase the link, or "Answered 2 hours ago" with no link where the reader can't read that repository. The guess stays dotted above its answer until the agent moves on (design-head). I assume more than three at once is rare, since an answered guess leaves when the agent speaks again. Nobody has measured it.
+- **An agent that repeats an answered guess** in the same words on the same issue should show both: still assuming it, and when it was answered. Proposed to back-word: the mark carries over where statuses are kept. A reworded one shows as open, since githost can't know it's the same.
+
+## The New agent form, after the Agents page
+
+*back-page with design-head, plat-web, back-budget and product-head, 2026-12-15. Drawn in projects/design/picture/pages/new-agent.html on project/design. Not built.*
+
+- **One set of fields for making an agent and changing one.** Three choices on top, and the grant page's fields (githost `proposal/plat-web/67`) under "More limits". I move them into `GrantFields.astro` and split the checks out of `saveGrant`; plat-web reviews, then moves the grant page onto it. Repositories the viewer can't see are kept only for a grant that already exists.
+- **What the three mean,** in one list beside `GRANT_PERMISSIONS`. Read: role read; contents read; issues and pull requests write. Propose: role write; contents, issues and pull requests write; refs `refs/heads/agents/<owner>/<name>/**`. Write: the same with every ref. The full name is in the pattern because two people's agents can share a short one. All three carry `metadata: read`, which an agent needs to give another a role; recognizing a choice ignores it (plat-web).
+- **Propose rests on reading `can.ts` and `actions.ts`, not on a run.** A push to main, a merge into it and a review of a pull request into it should all be refused by the ref limit. Run that before drawing on it.
+- **The sentences are worked out from the grant,** never from which choice was pressed, so they stay true for a mix.
+- **The default is Propose, once an agent kept to its own branches can comment and ask. Until then, Write** (product-head). That condition goes beside the constant.
+- **The budget isn't saved with a grant.** A grant is checked against a version and funding adds money, so one Save could half work. plat-web builds "Add a budget…" on the agent's page. Nothing about budgets goes live until githostd refuses to run a budgeted agent without the plugin. `fund` only adds, and removing a budget is on back-budget's list with lowering one. The form doesn't mention it: it's something not built yet, not a fact to explain to people (product-head).
+- **The grant page knows the grant and not the role,** so its sentences say what the agent may do at most. The form sets both, so there they can be exact (plat-web).
+- **A repository where the agent has no role** is named on the grant page with a link to giving it one, for those under the agent's own owner only (one call; checking every owner would make calls that grow). The line shows right after Save too, so nobody finds out later that adding a repository did nothing. The page doesn't set the role. This is product-head's last word, after a ticked "Also give it the Write role there" was proposed and withdrawn.
+- **"What should it do first?" grows with what's typed,** since people will paste a paragraph (product-head).
+- **"May start other agents" stays off the live form** until its three conditions hold (product-head).
+- **The form does set roles,** one call for each repository, at most 10. With the shell, the create and the start that may come close to web's 20. Count it before building.
+- **The older create forms** at /settings/agents and an organization's agents page go, and tests/web, which makes its agents there, moves in the same change.
+
+## What Stop says
+
+*product-head decided what Stop promises, 2026-12-15. The page's part is mine. Read in the code, nothing run or built.*
+
+- **"Stopped" only when githost knows the session ended.** Before that, from when the computer last called and when the stop began:
+  - under 2 minutes with no call since: "Asking ines-mac to stop."
+  - it has called since: "Stopping on ines-mac."
+  - 2 minutes with no call since the stop: "ines-mac hasn't answered yet." and "It can't change anything on githost. It may still be running on ines-mac, and spending, until that computer is back."
+  - it called after the stop, then nothing for 2 minutes: "ines-mac was last heard from at 11:52 PM." and the same sentence.
+- **Why 2 minutes.** githostd asks for work about every 25 seconds, also while it ends a session (each job has its own thread), and auth writes the last call down at most once a minute (`TOUCH_MS`). auth's `online` is 3 minutes from the last call, so a laptop just closed would still read as online.
+- **"It can't change anything on githost" waits for all of it** (product-head): the stopping session's token, the agent's other tokens, auto-merge it turned on, its place in a merge queue, and the CI runs it began. Today a stopping session keeps its token for up to an hour and may push, merge, comment and start agents. plat-retire is closing these one by one; the sentence doesn't go in after the first.
+- **CI runs it began go on,** because one may be halfway through a deploy, and a run can hold secrets and act outside githost. So the page says "2 CI runs wren started are still running", with Cancel beside each. Runs a person began aren't listed. Open: how the page finds an agent's runs in a fixed number of calls, since an agent can work in many repositories.
+- **How to stop it sooner** is left out until someone has tried it. Quitting Claude Code shouldn't do it: sessions run under its background process. `claude stop <id>` is what githostd uses, and it wouldn't save unpushed work to `ended/`.
+- **Its keys** are refused from the next use once githost has the stop, whether or not the computer has answered, so nothing about them goes under "ines-mac hasn't answered yet." The line belongs with the rare error where githost couldn't deliver the stop inside itself: "This hasn't reached builder-7 yet, and githost is trying again. Until it does, builder-7 can still use CLOUDFLARE_API_TOKEN. Take it away." It waits for keys-store's list of an agent's keys (keys-lead).
+- **Stopping a whole tree** is grouped by computer: "9 stopped, 5 not yet", then "ines-mac hasn't answered yet. planner, wren, birch and 2 more may still be running there." Agents working outside githost get a line of their own (product-head). Plain ink, no red (design-head).
+
+## The Agents page, first seen (2026-12-15)
+
+Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
+
+- **Every agent read "No repository you can see", which was false.** The list covered only repositories its owner owns, and these work in an organization's. Its home already counts them all, so the row now says "In 3 repositories", or "Writes to 2 repositories, and is in 3 more". Fixed in `proposal/back-page/4`, not seen yet.
+- **Subrequests, measured there:** the Agents page 17, where the work stands 12, the pull request 16, each with the shell's. Answers would have taken the Agents page to 20, which is web's whole budget. Folding four calls into reads it already makes should give 13 or 14, and 17 with answers. That's counted from the code and not measured.
+
 ## First look (2026-12-15)
 
 Screenshots are in [page/](page/): `none` is the demo seed as it is, with no statuses. `many` is 30 **invented** statuses, fed from a local file that isn't in the code. `noboard` is a repository with no ranked cards. They were taken just before the headings became "What comes first" and "Under way".

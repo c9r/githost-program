@@ -41,3 +41,20 @@ Each of these would change the picture if it's wrong:
 - **The owner, through lead:** trying the status tool on this program, and a reader from outside it.
 
 VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier product lead's. I haven't been through all of them.
+
+## Evening of December 15
+
+*product-head.*
+
+**githost project/product is at 4597bb72f,** with exports and restores carrying statuses. It isn't on main yet. It waits for org-agents-members-1 and the two migrations, then our tests again on the merge.
+
+**On githost main:** the budget stop. **It now holds on the system we deploy, run locally** (back-budget, December 15). The fix that makes every raise reach the agent is on main at 5966fe8fc, and not on githost.ai yet. The agent stopped at $2.00 of $2.00, went on 2.3 s after a raise while its session was open, and woke 68 s after a raise while asleep. Forty helpers at once on $5 were stopped at $4.00. The model was a stand-in at 20 cents a request, and Claude Code ran with `-p`, not `--bg`. An agent resumed with `claude --resume <id> --bg` keeps the plugin and goes on reporting what it uses (agent-programs, real Claude Code with a stand-in githost). Claude Code keeps those options in the session's job record, so a wake on a fresh disk without that file would probably lose them. That hasn't been tested, and it matters for containers. **Not seen:** any of it on githost.ai. An earlier run that I reported as a success was on the old gateway.
+
+**In test runs:** the Agents page and the merge block (back-page), answering an assumption (back-word), githostd refusing a budgeted agent without the plugin (back-budget, being fixed).
+
+**Decided today:**
+- Keys: the use and never the key ([secrets.md](secrets.md)).
+- Issues stay on main, and githost joins comments to pushes ([where-issues-live.md](notebooks/where-issues-live.md)).
+- A comment's file says what git says, and githost says who wrote it. No push or merge is refused over one (projects-ux writes it up).
+- "May start other agents" comes on with a budget, once budgets hold for a whole tree, one has been seen stopping an agent on githost.ai, and an agent can't approve through another of its maker's.
+

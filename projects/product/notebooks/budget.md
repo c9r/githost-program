@@ -6,12 +6,15 @@ from githost's main), then a budget that can be set to a number, up or down (on 
 ## Where it stands (2026-12-15, after the platform's restart)
 
 - **The stop is on githost main** (d4b677a66).
-- **Seen on a served githost,** with real githostd, plugin and Claude Code and a stand-in model
+- **Seen on the old gateway only, which isn't what's deployed.** `pnpm acceptance:serve` starts
+  `apps/gateway`; githost.ai runs what `pnpm serve:system` starts. I took one for the other. The script
+  now uses `serve:system`, and that run is queued. On the old gateway, with real githostd, plugin and Claude Code and a stand-in model
   (`scripts/budget-served.ts`, with `claude-bg-adapter.ts` in place of `--bg`): stopped at $2.00 of
   $2.00, put to sleep by githostd, raised, woke with its memory, stopped at $3.00 of $3.00.
 - **That run found a bug:** an agent heard only the first raise of its budget, ever, because its Inbox
   drops what's as it last saw it and a raise always said "funded". Fixed in `proposal/back-budget/5`,
-  which also has a raise arrive in 2 seconds instead of 30.
+  which also sets a raise to settle in 2 seconds instead of 30. It waits for the `serve:system` run to
+  show a second raise reaching a sleeping agent; then it goes to main by itself.
 - **githostd refusing a budgeted agent without the plugin** (`proposal/back-budget/4`) is withdrawn
   until product-head's points are fixed:
   - A session started without the plugin can still be woken without it once `plugin_dir` is set. The
