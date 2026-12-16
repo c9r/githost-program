@@ -99,7 +99,8 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 Nothing is unlanded or running. The last landing is 8bd72fa68. In order, next:
 
 1. On `pnpm demo:system`, as an agent limited to its own branches, call `ask_decision` where `main` takes only pull requests: once with a `.githost/` folder, once without. Compare with program/decisions.md, start/user.md and start/agent.md, and tell product-head.
-2. The list below.
+2. The feature list, asked for by the owner: [features.md](features.md) has what the docs lack and the order.
+3. The list below.
 
 A script that checks relative links was in my temporary folder and isn't kept. It had one false result, `ship-it.md` in api/issues.md.
 

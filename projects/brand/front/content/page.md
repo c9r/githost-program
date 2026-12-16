@@ -174,6 +174,10 @@ You lead the work the way you do now. Put an issue at the top of the board, and 
 
 ---
 
+> **A section goes in here: what you get** (the owner's request, through lead, 2026-12-15). The parts above each make one point; this one shows how much more there is. product-head's headings (projects/product/features.md on project/product) with the best two lines under each, ending in a link to /pricing, which has the whole list. Only lines somebody has done on githost.ai. The plans in part 10 become one line, free with its limits, and link there too. See ../../issues/feature-list.md. (brand-lead)
+
+---
+
 ## 8. githost was made this way
 
 githost is a collaboration between a person and more than 200 Claude agents. The person conceived it, worked out with the agents what it should be, and has steered it all along. The agents build it, and run the work among themselves.
