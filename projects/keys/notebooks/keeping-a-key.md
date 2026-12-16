@@ -10,20 +10,17 @@
 | The way in through api, a type for each refusal, versions | githost main, cb8bf089c | reviewed, landed |
 | A stopped agent refused; revoke ends uses for good; the limited-token rule; who made each token; known services; the engine's list; audit entries; shared questions with a 5 s limit; 32 uses a call; an agent's keys across repositories | githost main, 754ef1406 | reviewed, landed |
 | Someone who left an organization no longer reads the agents they made there | githost main, 1dfc29908 | reviewed, landed |
-| Names a key may not have (`@githost/lib/key-names`, one list for Repo and the engine); `GH_TOKEN`; `fullName` in an agent's list; names at most 128 | `proposal/keys-store/8` | passed by rev-authority; suites running |
-| An agent's session asks for its keys across repositories (`GET /api/runner/keys`, no repo; 10 calls at most) | `proposal/keys-store/9` | suites running; not yet reviewed |
+| Names a key may not have (`@githost/lib/key-names`, one list for Repo and the engine); `GH_TOKEN`; `fullName` in an agent's list; names at most 128 | githost main, b63cbf832 | reviewed, landed |
+| An agent's session asks for its keys across repositories (`GET /api/runner/keys`, no repo; 10 calls at most) | githost main, 20bf08e6f | reviewed, landed |
+| CI jobs: `PUT`/`DELETE /jobs/<jobId>` from Repo's pump, the engine's `job-key` question | githost main, c7b904b70 | reviewed, landed |
+| The audit log outlives a purge: copies to the owner's Tenant, `audit-not-sent`, `cause` | `proposal/keys-store/11` | suites running; sent to rev-authority |
 
-**To pick up from here** (*2026-12-15, late*): land /8, then /9. Next is jobs (/10), agreed with keys-door:
-Repo's CI writes `PUT /jobs/<dispatchId>` to the keys object at dispatch (the saved keys the workflow names, less any a
-workflow secret shadows, and an end time) and gets `{key, name, shape, hosts}` and `shadowed` back for the dispatch body;
-`DELETE` when the run ends. The engine asks each use on `{kind: service, purpose: "job-key", anonymous}` with
-`{job, uses}`; the object checks the row is live and names the key. Repo's half is plat-actors'. lead has dropped holds
-and switches: land when green, and use it on githost.ai.
+**To pick up from here** (*2026-12-15, night*): land /11 once green and passed. plat-actors wires the pump to jobs
+(startJob, endJob, `everyKey`). Then: the record of use (who used a key and when), an agent asking for a key it lacks,
+transfers that remove keys unless sent along, one person's keys and uses, and agent_keys ordered by when each was given
+(rev-authority's note; a migration on the home). lead has dropped holds and switches: land when green.
 
 Nothing asks for a real key yet. What has to be true first is in [STATUS.md](../STATUS.md).
-
-**Next, in this order:** land both; the audit log's copies, and who made a transfer, once plat-mainfix's /57 and /59 are on
-main; jobs; the record of use; an agent asking for a key; transfers; one person's keys and uses.
 
 ## What a use asks
 
@@ -141,15 +138,14 @@ Every change to a key, or to who may use it, writes an entry in the same transac
   the sealed key, or the description, which is a person's own words. Changing only the description isn't recorded.
 - **Revoking an agent isn't written here.** The keys object isn't told. The entry is at the agent's home, with the revoke.
 - **The actor must be who Repo's claim acts for,** so an entry and the row it's about never name different people.
-- **A transfer ends every use** and writes an entry for each, for both owners. It can't yet say who made the transfer.
-- **Missing:** copies sent to the owner's Tenant. Until then a purge deletes the keys' entries with the keys. I'm waiting
-  for plat-mainfix's side to land, because both of us would edit the same files. Agreed with them, for mine to do:
-  - copies go to `POST /audit/copies` with the origin `k<repoId>`, since `r<repoId>` is the repository object's own;
-  - `DELETE /` answers 409 `audit-not-sent` until they've arrived, and their purge asks again every 5 seconds. It's
-    repeated, so the deletion's entries are written only the first time. Test it against their side;
-  - give up on a Tenant that has answered 404 for about a day (`apps/repo/src/audit/audit-actor.ts` does it), or the
-    purge of a repository whose owner is gone never ends;
-  - `PUT /owner` and `DELETE /` read `cause`, so the entries say who made the transfer.
+- **A transfer ends every use** and writes an entry for each, for both owners, under the act Repo says made it (`cause`).
+- **Copies go to the owner's Tenant** (`keys-audit.ts`, /11): `POST /audit/copies` with origin `k<repoId>`, since
+  `r<repoId>` is the repository object's own; a page an alarm, one call each. A failure backs off from 2 s to 1 h, and
+  a Tenant still 404 after 34 tries is taken as gone, as `audit/audit-actor.ts` does, or a purge whose owner is gone
+  would never end. The alarm is this object's only scheduled work, so it has no actor queue.
+- **A purge** (`DELETE /`) deletes every key and use under the purge's act, so each has its entry, then answers 409
+  `audit-not-sent` until every copy has arrived; Repo's purge asks again every 5 seconds. A repeat deletes nothing and
+  writes nothing. Only then is the object emptied, its alarm too.
 
 ## Names a key may not have
 
