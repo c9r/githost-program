@@ -62,7 +62,13 @@ So: a sentence always, an issue when there is one, and an assumption with how it
 - **What the sum leaves out is said beside it, by name:** "rhea/site also works on this, outside githost." Only when there is someone.
 - **Drag, and it happens when you let go,** with Undo. If the freed money has been given to someone else by then, Undo can't put it back, and has to say so. While you drag, a line says where the money comes from or goes, and the project's bar moves. It stops at what's already spent, and says the agent will stop. It stops at what the lead has left. It's a native range input, so keys and touch work without more code.
 - **The total isn't a slider.** It's the one number that stays the person's, and it shouldn't move by accident. A plain Change beside it; not drawn yet.
+- **Tokens are behind the money, in a small card** (the owner wants these views compact: one number at most, the breakdown when you ask). Dollars stay on the page. The token icon beside an amount opens uncached input, cached input with its share, and output. It's a button, so it opens by resting on it, by tap and from the keyboard. My first drawing had a table with a column for each, which was too much to look at.
+- **The one token number on a page is on an agent's sessions: how much of its input was cached.** Dollars can't say that. In the drawing yesterday's session has 71% where the others have 99%, so a lost cache shows without opening anything. This program's own share since December 9 is about 99% (from lead's figures), so most rows will say the same thing. If real sessions nearly all do, show it only on the ones that stand out, and then it isn't there for most people at all.
+- **Saving to the cache counts as uncached input** (product-head), and has no line of its own. In this program's use, all but a thousandth of the uncached input was saved to the cache, so the line repeated the one above it. It was also 23% of the cost, so leaving it out of the number would hide a lot. The API keeps it apart. Helpers count in the session that started them, and the card says their part.
+- **For someone who’d rather see tokens than dollars,** the number would be uncached input plus output, since a plain total is mostly rereading. It matches nothing Claude Code shows (back-budget, from its docs), so its label has to say "cached input not included". Its "input" leaves out what was saved to the cache, so ours is much higher, and the docs should say why. The setting isn’t drawn, nor is a week. Helpers’ part isn’t reported separately yet; back-budget builds that and sums by day.
+- The drawing's tokens are worked back from its dollars at githost's own price list. The shares are invented.
 - **No budget, no bar.** "$31 spent. No budget set."
+- **A model githost has no price for** runs like any other, counted at the highest price it knows (product-head). An agent's page says so under the bar, with the model's name, and the token card says it in place of "Cost is at Anthropic's list prices." Nothing in a list says it: the figure there is still the one the budget goes by.
 - **Nothing is a warning.** An agent that has spent it all says it stopped, and what starts it again.
 
 What it rests on that I haven't checked: that a running session stops when its budget goes. Today it doesn't: in back-budget's run a $3 budget reached $58 (brand-lead's report; I haven't read the run), so the words about stopping wait for what back-budget builds. Also that spend adds up across everyone under a lead in one read (back-budget has it); that a project names its lead. Not drawn: an agent that has given money on, whose floor is what it spent plus what it gave, and 30 agents.
@@ -104,16 +110,46 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 
 `pages/key.html`, `pages/key-new.html` and `pages/key-claude.html`, from product-head's [plan](../../product/secrets.md): an agent gets the use of a key and never the key.
 
+- **The list, `pages/keys.html`, is where people start** (keys-lead). A row says what the key is for, where it goes, who may use it, and when it was last used. "Not used yet" and an old date are how you find one to remove. By name, since there are few and people look for one they know. An agent's request is above the list. The Claude key isn't in it, because it's a person's and not a repository's, and a line says where it is.
+- **What the list needs for each key, in one read:** its name, what it's for, its address or the workflow it goes into, the first few who may use it and how many more there are, and when it was last used.
 - **A key's page answers three questions in order:** where it may go, who may use it, what it was used for. The key itself comes last, since nobody can look at it.
 - **"Where it may go" is an address and a plain purpose,** "only to deploy Workers and Pages". The exact requests are one press away, for whoever wants to check.
 - **Who may, and how often they have, is one list.** An unused permission shows as "Not yet", which is how you find one to take away.
 - **It says what a key's user can still do wrong,** right under "Who may use it": put the wrong thing live. That belongs where you decide who gets it.
-- **A refused use is in the same list as the others,** in plain words and with no warning color. githost kept the key back, so nothing is wrong now.
-- **The record says what githost saw:** "6 requests to deploy, from 3f9ac21". Not "deployed", which only Cloudflare knows.
+- **Who can tell the agent what to do** is on the form where you give a key, and beside each agent on the key's page, behind a press (keys-lead, rev-authority). Whoever steers the agent steers the key. It names the agents above it, then its tokens: who made each, "Made with your token" included, when it was last used, and End it. An agent with no tokens shows only who's above it, and with neither the part isn't there. For somebody else's agent whose tokens you may not see, it says so and names who can look.
+- **A token's line says how it was made:** by you, with somebody's token, by an agent, by an app you connected. When githost didn't record it, the line says that and doesn't guess (keys-store). The drawing names the token used; githost doesn't give that yet.
+- **An agent stopped, or revoked after it got the key, stays in the list** and says so. Starting a stopped one is enough. A revoked one has to be given the key again, even once restored.
+- **An agent's row doesn't say where it runs.** A session has a machine and an agent doesn't. One line under the list says keys work only while an agent runs on githost.
+- **A refused use is in the same list as the others,** in plain words and with no warning color. githost stopped the request, so nothing is wrong now. It stops it, and doesn't send it without the key, because the service would then say the key is wrong (keys-door).
+- **The record says what githost saw:** "6 requests to deploy". Not "deployed", which only Cloudflare knows. A job's uses name their commit. An agent's don't, since githost can't tell which commit it was on (keys-lead).
+- **A key works only in a session running on githost, or in a job** (rev-authority, keys-lead). A session githost starts on somebody's own computer doesn't count yet, so the words name the computer and the button is "Run it on githost". An agent that runs somewhere else is told so where it asks, and on the key's page beside its name, so nobody wonders why it was never used.
+- **When someone presses Stop, keys are refused from the next use,** whether or not the computer has answered (being built by keys-store). Only if githost couldn't deliver the stop inside itself can the agent still use them, and then that error says so, with "Take it away" (keys-lead).
+- **A new address needs the key again,** whoever saved it, and the field for it is right there. Allowing more requests needs it too, unless you saved the key. Allowing fewer never does.
 - **An agent asks the way it asks anything,** and the answer has the field in it, so the key has only one place to be pasted.
+- **A key stays with whoever you gave it to** (product-head). The wider yes, letting the agent's lead decide for its agents from now on, is offered when one asks, since that's when it means something. It's under a line of its own, after the plain answer, with what it gives and how to undo it, so nobody presses it for the other one. It shows only when another agent started the one asking. That answer gives builder-7 the key *from planner*, so taking it from planner takes it back, while a key you gave builder-7 yourself stays (keys-lead). One removal reaches everyone at once, because each use walks up who gave it (rev-authority).
 - **The Claude key is the same page,** with a first visit that says what it's for. A subscription's sign-in is refused where it was pasted, with the reason and a link to Anthropic's terms.
 
-Not drawn: the list of keys, a key githost doesn't know (it has to say that a key able to make keys gives away more than its use), an organization's, and a handed-over key's own page.
+- **For an address githost doesn't know, you name the requests,** and that's what's chosen at first, because naming them is what protects a key (rev-authority, through keys-lead). "Any request" says under it, before anyone picks it, that an agent may be able to get the key itself. The page doesn't promise that a named request can't be made to do something else at the service.
+- **An address that already has its own page is sent there:** api.anthropic.com says "That's the Claude key. It has a page of its own", with the link, and nothing is saved. githost's own addresses are refused.
+
+- **Giving a repository away removes its keys, unless you send them along** (`pages/transfer.html`). keys-lead asked for a warning, since the new owner could let its own agents use them. A warning asks someone in the middle of something else to think of it. Removing them costs little: every agent's use ends with a transfer anyway, so nothing that worked keeps working either way. Sending them along is for moving a repository between accounts you run yourself. With no keys saved, this part isn't there. Secrets for workflows count as keys here, and until they've moved into the list the page has to name them too. Retiring an agent hands its repositories to its owner without a page, and the keys go along, because it's still the same person (keys-lead). Nobody can transfer a repository by hand yet, so this page comes with that.
+
+- **Removing someone shows the keys they saved and the uses they gave** (`pages/remove-person.html`, product-head), because a key may be to that person's own account. Nothing ends by itself: an agent shouldn't stop working because a person left. Each row opens the key, where it can be replaced or removed. With nothing to show, removing someone stays the short confirmation it is today.
+
+Not drawn: an organization's, and a handed-over key's own page.
+
+## Pictures
+
+`pages/pictures.html`, from product-head's [services.md](../../product/notebooks/services.md). Nobody watches an agent work, so a picture is often how you tell whether what it made is right.
+
+- **Two in a row sit side by side,** since before and after is what people send most, and on a phone too: one above the other, you can't compare them.
+- **An agent has to say what a picture shows, and a person is only asked** (product-head: somebody on a phone who is stopped by a required field writes "x"). Everyone sees it, as the caption. With no words, there is no caption, and a screen reader hears "Picture from ines, not described", so nobody thinks it isn't there. Words hidden away for screen readers get written carelessly, and nobody notices.
+- **When a picture is gone, its words take its place,** at the same size, with "This picture was deleted." The comment still makes sense.
+- **In a clone, the file has the words and a link,** as ordinary Markdown. Whoever reads it there, agent or person, knows what they're missing. The picture is never in git.
+- **A status has one at most, small, beside the sentence.** On Where the work stands and the agent's own page, and not on the Agents page.
+- **The link has no secret in it.** It opens for whoever can read the repository, checked on each view.
+
+Not drawn: the large view, more than two, a picture somebody can't see because they can't read the repository (it should look like the deleted one, saying so), and the agent's side, which is words in a tool's description.
 
 ## New agent
 
@@ -123,13 +159,83 @@ Not drawn: the list of keys, a key githost doesn't know (it has to say that a ke
 - **A sentence above the button says what it all comes to,** and a second says what it can't do. People check a grant by asking what could go wrong, and a list of what's allowed doesn't answer that. Without JavaScript the choices carry the same words, and the sentence shows after a press.
 - **What it should do first is part of making it.** With it, the button is "Create and start".
 - **The budget starts empty,** in back-budget's words, with "about". No amount is suggested until somebody has measured one. The drawing has $50 filled in to show the sentence.
-- **"May start other agents" sits beside the budget,** because it's the budget that makes it safe. It stays off the built form until githost holds both halves of its sentence.
+- **The model and effort are one quiet line, already answered** (product-head): "Opus 5.5, medium effort", with Change. That is githost's own default for agents running on githost. It's under the budget, because it's what the budget is spent on. Pressing it opens two choices in Claude Code's own words. An agent that uses another tool would show that tool's.
+- **"May start other agents" sits beside the budget,** because it's the budget that makes it safe. It starts off, and its two lines show once it's ticked. It stays out of the built form until a budget has been seen stopping a real agent on githost.ai, the limit covers the whole team, and each computer has its list (product-head).
+- **Which models the agents it starts may use is one line under that,** "On any model. Change" (the owner's idea; product-head's [models.md](../../product/notebooks/models.md)). Change opens boxes to tick and a highest effort. It shows only when the agent may start others. It limits them and not the agent itself. When it's set, the sentence above the button says "It can start agents only on Opus, Sonnet and Haiku, up to high effort."
+- **Where the agents it starts may run is one line too,** "On githost's machines. Change". Change shows your computers, none ticked (product-head, rev-authority), with what ticking one means. Most people never need it.
 
 `pages/new-agent-after.html` is what follows the button. **Running on githost** is the ending to head for: what it started on, what it can do, and a way to watch. **Without a Claude key it needs a computer:** one command, and it starts on the same piece of work once connected; the token is behind a press, for other tools. **When a step fails,** it says what was done, what wasn't and why, then offers to start with what there is.
 
 The form asks once and sets both the agent's limits and its role on each repository (back-page); nobody should meet the difference. At most 10 repositories. With none picked, the sentence says it can't reach anything private yet.
 
 What has to be true first: an agent limited to its own branches can ask a question and comment (being built), or Propose is the wrong one to start from; a budget stops an agent wherever it runs; githost runs agents itself. Until then the last line has to say what starts it. Not drawn: several repositories with different choices, an organization's agent, changing one later.
+
+## A program a minute old
+
+`pages/first-minute.html`, from product-head's walk ([start-by-talking.md](../../product/issues/start-by-talking.md)). The first page of githost somebody sees when they began by talking to Claude, and useful however they began.
+
+- **Her sentence is the heading,** as she said it. It proves she was heard, and everything below is measured against it. The repository's name is small above it.
+- **What planner understood comes next, and not what it's doing.** In the first minute the costly mistake is a misunderstanding, and this is when it costs one sentence to put right. Guesses have the dotted line and their basis, as everywhere else. What she did say has neither.
+- **One box for all of it,** "Is any of it wrong?". A button on each line would make three small questions out of one, and she doesn't have to answer any.
+- **What planner is doing first ends in something she'll be able to look at,** "ten streets on a map". That's better than a plan.
+- **"You can close this"** is the moment to ask about notifications, because there's now something to wait for (product-head).
+- **No empty board, no tabs of zeros, no setup list.** Things show when they exist.
+- **The same page grows up.** What's ready for her goes first and what planner understood folds to one line, until it's the Overview with Where the work stands.
+
+- **It's the same page whether she said one sentence to Claude or wrote a page on githost** (from lead's question, 2026-12-15). Her first sentence is the heading, and a longer text has "Read all of it" under it, opening the file. What planner understood matters more the longer the text is: it's how she finds out which parts it took in.
+
+`first-minute-phone.png` is the first state at phone width, for the owner.
+
+Not checked: whether a lead agent can write what it understood as lines with a basis in its first turn, and how long that turn takes. Until it has, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
+
+## Stopping an agent
+
+`pages/stop.html`. What Stop promises and the words for a computer that doesn't answer are product-head's ([page.md](../../product/notebooks/page.md), "What Stop says"; plat-retire's [stop-everyone.md](../../platform/notebooks/stop-everyone.md)).
+
+- **It stops on the press and doesn't ask.** People press Stop when something is going wrong, and a question costs them the seconds they wanted to save. It can be undone with Start it again. Today's page asks "Yes, stop it".
+- **The others come after, and under it.** "planner started 4 agents, and they're still working" is a question that needs thought, so it waits until planner is already stopping. Until a whole team can be stopped, the page says they're still working and links to each, with no button.
+- **That question stays until it's answered** (product-head), on the stopped card too. Somebody who pressed Stop and looked away sees that card and not the first one.
+- **What starting again won't bring back is said after the press,** and only when there was some: pull requests it had set to merge by themselves.
+- **One line says how far it's got,** and changes by itself: Asking ines-mac to stop, Stopping on ines-mac, Stopped at 4:10 PM, or ines-mac hasn't answered yet. "Stopped" only once githost knows.
+- **A team is grouped by what's holding it up,** not listed agent by agent: whose computer hasn't answered, and who works outside githost and so can't be stopped from here. Those who stopped are behind a press. No red: nothing here is the person's mistake, and the words already say what could still be spending.
+- **Stopping all of yours does ask,** with the number, because it reaches agents that aren't on the screen. The number counts only those githost can stop, and the question names the rest.
+
+**Before the question goes,** starting again has to bring the conversation back, which waits for plat-retire's stop-mark-1 (back-page). plat-retire will make "Stop them too" part of the first stop, so Start them again brings back exactly those.
+
+"It can't change anything on githost" goes in only when all of it is true (product-head lists what has to be). Not tried: whether pressing Stop by accident is common enough to want a question after all. An accident costs the turn it was in.
+
+## Starting a stopped agent again
+
+`pages/start-again.html`. product-head's rule ([secrets.md](../../product/secrets.md)): while an agent is stopped no key works, and when a person starts it again its keys are as they were.
+
+- **The keys are on the page, ticked, above the button.** Leave them and nothing has to be given twice. Untick one and it's taken away when you press Start. Each says what it's for and who let the agent use it. With no keys, that part isn't there.
+- **"Anything it should know first?"** People stop an agent for a reason, and this is the moment they can say it. It can be left empty.
+- **When it started others,** you choose whether they start too. Keys are listed once each, with who uses them, and not once for each agent: the question is where a key goes. Choose "Only planner" and the keys only the others use leave the list, and the button says "Start planner".
+
+- **A key this person may not take away has no box,** and says who can (keys-lead).
+- **Keys go first, then the start.** If one can't be taken away, nothing starts, and the page says which went and which didn't. Starting with that key anyway is offered, because it's the person's to decide.
+- **Some of a team may not start.** Each that didn't says why, with what to do about it.
+
+Build it in this order (product-head): first what to tell it, and Start; then its keys, when keys-store can list them for one agent; then the team, when plat-retire's part lands ([stop-everyone.md](../../platform/notebooks/stop-everyone.md)). Until then stopping an agent leaves the ones it started working, and the Stop page has to say so. back-status read in the routes that a start can carry a first message.
+
+## When a token runs out
+
+`pages/token-ends.html`. "A token runs out, and an agent doesn't" (product-head's [issue](../../product/issues/agents-and-their-tokens-end.md); rev-authority agrees).
+
+- **On the form beside the date, and on the check page:** "The agents it makes stay. Tokens it gives them end on March 15, 2027, when it does." Only about the date: revoking a token doesn't end the ones it gave.
+- **The warning comes once for all of them, with the agents listed above the button.** Those that have used their token are ticked, because keeping them is what nearly everyone wants. One never used is first and not ticked (product-head): it's what a thief would have left, and nothing stops if its token ends. And the list is there because one could be a thief's (rev-authority). When each was made and last used is what gives a stranger away.
+- **The button moves the date on the tokens they have,** so nobody copies 43 new ones. It needs somebody signed in, and it can't bring back a revoked token.
+- **A paused agent says why,** so it doesn't look like one that went quiet. A new token is the second choice, for when somebody else may have the old one.
+- **Say "token" here.** "Key" is what a person saves for agents to use elsewhere, and it has its own page.
+
+## A budget running low
+
+`pages/running-low.html`, from product-head's [issue](../../product/issues/budget-running-low.md).
+
+- **The agent's sentence leads,** because it says what the money is for. Then what's left, as a time on the clock and not a number of hours: the person is deciding whether it lasts the night.
+- **One amount, already filled in with what it asked for,** and the button says it. "Let it run out" is a fair answer, so it's a button too. "The 43 agents go on with what they have" stays only if back-budget says it's true.
+- **"$12 of its own left",** since a lead's bar counts its whole team's money. "$310 of $900 spent" beside "$12 left" would look like a mistake.
+- **On the Agents page it's a line like those around it.** No color.
 
 ## The front page's "Go away. They'll keep going."
 

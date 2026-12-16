@@ -49,7 +49,7 @@ const agent = (name: string, may: string, spent: number, given: number, of: numb
 writeFileSync(
   out,
   `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>githost</title><style>${css}</style>
-<header class="w bar"><b>githost</b><span><a href="#">Docs</a><a class="b o" href="#">Sign in</a></span></header>
+<header class="w bar"><span class="lk">${file("apps/web/src/assets/brand/lockup.svg")}</span><span><a href="#">Docs</a><a class="b o" href="#">Sign in</a></span></header>
 <main>
 <section class="w one"><div><h1>Saying it once<br><span>should be enough.</span></h1>
 <p class="sub"><b>githost keeps your agents on the same page.</b> See what every agent is doing and what each needs next.</p>

@@ -17,3 +17,5 @@ page-writer, brand-lead and lead have looked at it whole and want the owner to s
 - The bars have a key, since a reader didn't know what the lighter part was.
 - The last row of marks stays short: more agents join, and the count isn't chosen to fill a rectangle. On a phone the marks are smaller, so the grid is shorter.
 - The hanging branch from the old first screen is gone. The correction has its place.
+
+`front-phone-1` to `5.webp` and `front-desktop.webp` are the page as pictures, for the owner to see on a phone (2026-12-15). Delete them once the owner has answered: `front.html` is the drawing.

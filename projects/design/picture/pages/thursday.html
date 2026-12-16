@@ -773,8 +773,77 @@ summary{cursor:pointer;font-size:var(--text-sm);font-weight:500}
 
 /* A box that grows with what's written in it. */
 textarea.grow { field-sizing: content; min-block-size: 4.5em; }
+
+/* An amount of money opens a small card with its tokens. */
+.tk-b{all:unset;display:inline-flex;align-items:center;gap:.375rem;cursor:pointer;padding:.25rem 0;border-radius:4px}.tk-b:focus-visible{outline:2px solid var(--focus-ring,currentColor);outline-offset:2px}.tk-b svg{color:var(--fg-muted);opacity:.75}.tk-b:hover svg{opacity:1}
+.tk{width:15rem;box-sizing:border-box;padding:.75rem .875rem;font-size:var(--text-meta);line-height:1.5;text-align:left;color:var(--fg-default);background:var(--bg-canvas);border:1px solid var(--border-default);border-radius:var(--radius-control);box-shadow:0 8px 28px -8px rgb(60 40 10/.3)}
+.tk[popover]{margin:.25rem 0;inset:auto;position-area:block-end span-inline-start;position-try-fallbacks:flip-block}
+.tk dl{display:grid;grid-template-columns:1fr auto;gap:.25rem 1rem;margin:0;font-variant-numeric:tabular-nums}.tk dt{color:var(--fg-muted)}.tk dd{margin:0;text-align:right}.tk dd span{color:var(--fg-muted);margin-right:.5rem}.tk p{margin-top:.625rem;color:var(--fg-muted)}.tk p+p{margin-top:.25rem}.tk-open{margin-top:.75rem}
+.tk-s{list-style:none;margin:.75rem 0 0;padding:0;font-size:var(--text-sm)}.tk-s li{display:flex;align-items:center;gap:1.25rem;font-variant-numeric:tabular-nums}.tk-s a{flex:1;color:inherit;text-decoration:none;font-weight:500}.tk-s li>span{color:var(--fg-muted)}.tk-s .tk-b{min-width:3.25rem;justify-content:flex-end}
+
+/* The wider yes, set apart from the plain one. */
+.k-pass { margin-block-start: 1.5rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--border-muted); } .k-pass .btn { padding-inline: .75rem; max-inline-size: 100%; }
+
+.lead>div+.plain{margin-top:1rem}
+
+.k-f .k-mono{font-family:var(--font-mono);padding:.5rem .75rem;min-block-size:3.5em}
+
+/* The list of keys */
+.kl{display:flex;gap:1rem;align-items:baseline;justify-content:space-between}.kl>div{min-width:0}.k-name{font-family:var(--font-mono);font-weight:500;overflow-wrap:anywhere}.k-name a{color:inherit;text-decoration:none}.kl .plain{margin-top:.25rem}.kl .meta{margin-top:.25rem}
+.kl-w{display:flex;flex-wrap:wrap;gap:.375rem .875rem;align-items:center}.kl-w:empty{display:none}.kl-w span{display:inline-flex;align-items:center;gap:.375rem}
+.k-f input.k-s{font-family:var(--font-sans)}
+
+/* The model and effort: one line until somebody wants to change it. */
+.na-mo{margin-top:1.25rem;font-size:var(--text-sm)}.na-mo summary{list-style:none;cursor:pointer}.na-mo summary::-webkit-details-marker{display:none}.na-mo summary span{margin-left:.5rem;color:var(--fg-accent);text-decoration:underline;text-underline-offset:.2em}.na-mo[open] summary span{display:none}.na-mo .na-2{margin-top:.75rem}.na-mo .k-f+.k-f{margin-top:0}
+.k-f select{display:block;width:100%;box-sizing:border-box;margin-top:.375rem;min-height:2.5rem;padding:0 .75rem;font:400 var(--text-md) var(--font-sans);color:inherit;background:var(--bg-page);border:1px solid var(--border-control);border-radius:var(--radius-control)}
+
+.na-on{margin:.625rem 0 0 1.5rem}.na-mo b{font-weight:500}.na-mo .k-f+.k-f{margin-top:.75rem}.o-o,[open]>summary .o-c{display:none}[open]>summary .o-o{display:inline}.na-ck{display:grid;gap:.375rem;margin:.625rem 0 .875rem}.na-ck label{display:flex;gap:.5rem;align-items:center}.na:has(#na-s:not(:checked)) .na-on{display:none}
+
+/* Pictures */
+.pcs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.25rem}.pc{margin:0}.pc a{display:block}.pc svg,.pc-x{display:block;width:100%;aspect-ratio:300/220;border-radius:var(--radius-control)}.pc svg{box-shadow:0 0 0 1px var(--border-muted)}
+.pc figcaption{margin-top:.5rem;font-size:var(--text-sm);line-height:1.45;color:var(--fg-muted)}
+.pc-x{box-sizing:border-box;display:grid;place-content:center;padding:1rem;background:var(--bg-subtle);border:1px solid var(--border-default);font-size:var(--text-sm);line-height:1.45;text-align:center;text-wrap:balance}
+.pc-add{display:flex;gap:1rem;margin-top:1rem;align-items:flex-start}.pc-add .k-f{flex:1;min-width:0}.pc-t{flex:none;display:block;width:8rem}.pc-t svg{display:block;width:100%;border-radius:var(--radius-control);box-shadow:0 0 0 1px var(--border-muted)}
+.pc-s{display:flex;gap:1.25rem;align-items:flex-start;justify-content:space-between}.pc-s>.says{flex:1;min-width:0}
+.cap+.pc-f{margin:.75rem 0 0}.pc-f{font:400 var(--text-sm)/1.65 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:33.99rem){.pcs{gap:.625rem}.pc-add .pc-t,.pc-s .pc-t{width:5.5rem}.pc-s{gap:.875rem}}
+.opt{font-weight:400;color:var(--fg-muted);margin-left:.25rem}
+
+/* Starting again: a key's name is long and has no spaces. */
+.sa-k { overflow-wrap: anywhere; }
+.k-r > span > .kl-w { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.k-r > span > .kl-w > span { display: inline-flex; align-items: center; gap: 6px; }
+.sa > fieldset:first-child { margin-top: 0; }
+/* "Only planner": the keys only the others use go, and the button says who starts. */
+.sa:has([value="one"]:checked) .sa-o, .sa:not(:has([value="one"]:checked)) .sa-1 { display: none; }
+/* A key only somebody else can take away has no box, and its words line up with those that do. */
+.sa-n { padding-left: 1.5rem; }
+/* Who can steer an agent that gets a key: its tokens, each with a way to end it. */
+.k-sb { border-top: 1px solid var(--border-muted); padding-top: 1.25rem; }
+.k-tk { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .75rem; }
+.k-tk > li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.k-l > li:has(> .k-st) { flex-wrap: wrap; }
+.k-st { flex-basis: 100%; margin-left: 2.5rem; }
+/* Stopping: the question about the others comes after the stop, and under it. */
+.st-q { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border-muted); }
+.st-q .kl-w, .st-t .kl-w { margin-top: .5rem; }
+.st-t { display: grid; gap: 1.25rem; }
+.st-t .acts { margin: 0; }
+.st-h { margin: 0; font-size: var(--text-lg); font-weight: 500; }
+/* Running low is a line like its neighbors: no color. Who keeps going is a list to look through. */
+.ag-r .lo { color: var(--fg-default); }
+.te-l { display: grid; gap: .25rem; }
+.lo-a { margin-top: 1.25rem; }
+.sheet > .k-dl:first-child { margin-top: 0; }
+/* What the agents it starts may do shows once it may start any. */
+.na-2 > div:has(#na-s:not(:checked)) .na-on { display: none; }
+/* A program a minute old: what the lead took you to mean, a line each. */
+.fm { list-style: none; margin: 0; padding: 0; display: grid; gap: .875rem; }
+.fm .rest-s { margin-top: .125rem; }
+.fm-f { margin-top: 1.5rem; }
+.fm-e { margin-top: 1rem; }
 </style>
-<nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html" aria-current="page">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="new-agent.html">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
+<nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="first-minute.html">A minute old</a></li><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html" aria-current="page">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="running-low.html">Running low</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="pictures.html">Pictures</a></li><li><a href="keys.html">Keys</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="token-ends.html">A token runs out</a></li><li><a href="transfer.html">Giving away a repository</a></li><li><a href="remove-person.html">Removing someone</a></li><li><a href="stop.html">Stopping</a></li><li><a href="start-again.html">Starting again</a></li><li><a href="new-agent.html">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
 <main>
 <header class="top"><details class="since-m"><summary><h1>Since Tuesday evening</h1></summary><ul>
 <li aria-current="true"><b>You were last caught up</b><span>Tuesday evening</span></li><li><b>You last looked</b><span>This morning, 8:10</span></li><li><b>You put Kyoto first</b><span>Tuesday, 3 PM</span></li><li><b>This all started</b><span>Monday</span></li></ul></details>
