@@ -75,6 +75,10 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      remainder's walk on program (marking the base tip's ancestry); (6) test that a deleted branch's commits
      leave the next clone; (7) count base builds in #372's bound. Path-restricted readers stay on the engine.
 
+   - **147 (plat-pack, bea3455b8), passed 2026-12-16:** code.rs `at_another_kind`. A read at a commit named by
+     a blob's, tree's or tag's id is answered 404 in the words of an id not here, never naming the kind. One
+     header lookup in the read's own View. In main's open train; record its SHA when it lands.
+
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
    likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
