@@ -94,8 +94,9 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    plat-retire's grant-cover-1 and agent-acts-1).
    **Deploys from a container** (selfhost): keys-lead decided the keys (projects/keys/notebooks/deploy-keys.md). githost.ai's own
    secrets stay Worker secrets, out of every container. Three scoped, expiring Cloudflare tokens: deploy (sh-cfdeploy, 14 days),
-   observe (sh-sysdog), CI images (githost/githost's Actions secret). A key is saved only with a person's own token, so the owner runs
-   agent-programs' mint-and-save script once (lead asks); until then deploys run from agent-programs. Also: the deploy mints only
+   observe (sh-sysdog), CI images (githost/githost's Actions secret). Saving a key takes a person's own token today; agent-programs'
+   tool refused minting and saving them. Not the owner (lead): whether an org admin agent may save keys for the org is put to
+   keys-lead and product-head. agent-programs' mint-and-save script waits for that route; deploys run from agent-programs meanwhile. Also: the deploy mints only
    missing self-made secrets and never touches existing ones (sh-cfdeploy); a no-Docker deploy fails on a missing image (sh-cfdeploy);
    images built by githost.ai's CI on main, ported from images.yml (plat-md, after own-ci's main trigger).
    Next after hooks: **product** (offered; its workers' workerd suites need milestone 2 or the bigger containers). product's checks
