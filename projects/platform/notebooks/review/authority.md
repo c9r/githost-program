@@ -625,13 +625,14 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - Fault sent: answering falls back to the ask's place (`body.where ?? asked.place`). An agent, perhaps steered by text it read, can choose where a person's pasted secret goes, e.g. STRIPE_KEY to a look-alike host. Fix asked: `where` required in the answer, pre-filled at most and sent by the person, and 422 without it.
       - Smaller: the 20 open asks per repository are shared, so add a per-agent cap.
       - keys-lead adds, and I agree: where the name or the value's shape matches a known service and the asked host isn't its own, pre-fill the known host and say so beside it. The check is in Repo, matching whole hosts only.
-      Outcome pending.
+      Outcome: fixed at `08a6f5503` and passed. The answer requires the person's `where` (422 without it). Asks are capped at 3 per agent and 20 per repository. GET /keys/asks carries `usual` and `usualHosts`, compared as whole hosts. Follow-up asked: also check the value's shape against the person's hosts at answer time.
     - **plat-d1's gh device flow, the design** (before it's built). The shape is right: typed code, hashed secret, the token returned once, approval on a session no token opened, the token always expires. Asked to build in:
       - Against code phishing: show when, where (IP, place, user-agent) and with what client the code was asked for. "Says it's GitHub CLI", since client_id is unverifiable. What the token can do in words, keys included, because madeSignedIn makes it a key-giver. Deny as prominent as Approve.
       - No user_code collision.
       - AnonLimiter on the token endpoint too.
       - read:org maps to members: read, workflow falls within actions: write, gist maps to nothing. Repositories can be narrowed on approval.
       - Creation audited with both places.
+      plat-d1 builds it with all of these. Storage is a D1 row keyed by user code, redrawn on conflict, and platform-lead asks that expired rows be swept. No new permission names in this change.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
