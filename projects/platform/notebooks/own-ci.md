@@ -52,12 +52,13 @@ a removal's let-go) marks `unknown`. None of those is a removal of commits; the 
 **Second bug, githost/githost#28 (mine): reclaim's scan never runs on a busy repository.**
 - At 19:50 every main merge 18:37–19:26 was refused by id, so no reach set had swapped in 70+ min.
   A small-repo probe (githost/plain-actions branch `scan-probe`, A = 079b0d80c, refused at 19:57)
-  tells whether a scan comes at all.
+  tells whether a scan comes at all. It was served at 20:11, so a scan does come on a quiet
+  repository, and the busy-repository livelock is the cause.
 - Cause, from the code: the step scans only when nothing is left to rewrite. A rewrite's swap is
   refused whenever any root moved since its roots were copied, and each collect-again is a whole
   step lasting minutes, so on githost/program (a ref moves every 1–2 min) it livelocks.
-- (1) `proposal/plat-md/scan-turn-1`: a stale scan (≥ RECLAIM_STRAY_MS old, with packs since its
-  set or marks unseen) goes ahead of a rewrite. In land.ts.
+- (1) scan-turn-1, **on main at 8d9694a22**: a stale scan (≥ RECLAIM_STRAY_MS old, with packs since its
+  set or marks unseen) goes ahead of a rewrite.
 - (2) The design in #28 (comment 53): when the swap finds roots moved, collect again synchronously in
   the swap's own step (one engine call, ≤2 tries, then fall back). rev-eng agreed (comment 54), on
   condition that three collect holes in reclaim.rs are fixed first:
@@ -66,8 +67,23 @@ a removal's let-go) marks `unknown`. None of those is a removal of commits; the 
   - kept-only additions go to a hidden extra.
   Send full current roots and the current pack list; keep E1's `older` guard. lead's rewrite of
   program waits on (2).
+- The collect fixes (plat-md, 2026-12-16 evening):
+  - collect-1 (rev-eng passed, in land.ts) covers those three. A moved root that isn't stored is
+    skipped, with a log line.
+  - collect-2 (`proposal/plat-md/collect-2`, with rev-eng for review) is the "promotion" fix: the run
+    writes `.apart` (what only kept roots reached) and records how many roots were visible. A visible
+    moved root, including a kept tip that is now visible, then walks against reach − apart and copies
+    what it needs into the visible extra.
+  - plat-pack writes two Repo-side guards beside them (platform-lead's call): the scan sets a hidden
+    pack's mark when a visible root reaches into it, and the swap lists its hidden output marked until
+    the next scan.
+  - Then (2).
 
-**Next:** once that's fixed and an images run has pushed the images, set GitHub's copy of images.yml to skip with
+**Deploy images (done):** images.yml now builds the backup image too (7d172d827). GitHub's images run
+49893726665 pushed `githost-engine:src-97a796d1c23cd30692354c17` and
+`githost-backup:src-368911aee3025bfa7a27bdc8`; sh-cfdeploy has been told.
+
+**Next:** once readable-1 is live and a githost images run has checked out a superseded SHA, set GitHub's copy of images.yml to skip with
 `if: github.server_url != 'https://github.com'` and tell sh-cfdeploy (whether githost.ai has the
 registry secrets isn't checked yet). Then machine size, measured before anything is built for it.
 A new GitHub comparison needs a GitHub token, which a githost.ai container doesn't have; run 86's
