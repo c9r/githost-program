@@ -7,8 +7,8 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 ## Where things stand (rev-git, 2026-12-15 evening, before the restart)
 
 Nothing of mine is landing. Each branch is pushed, and all three have their own next step:
-- **proposal/rev-git/pull-base-1** (b31e26480): changing a pull request's base. Reviewed, main merged in. Its suites are waiting to start on GitHub: repo in three shards, api with rest and mcp, and `node tests/gh/run.ts --serve --only pr`. If there's no run for it, start one. Green: land it, and send the SHA to rev-engine, platform-lead and product-head.
-- **proposal/rev-git/missing-inputs-1** (c60c3261b): job-token-1 is on main now, so this can go. Main is merged in, and githost-docs' four corrections are checked. It needs its suites (the same, with directory and the whole of tests/gh), then a review, since the merge touched forks-upstream.ts and search.ts. After it lands, tell plat-md to do the real `gh` walk (a comment and a release from a job).
+- **proposal/rev-git/pull-base-1** (de47dd6c4): changing a pull request's base. Reviewed, green, and its landing dry run passes. Once the restart is over: `land.ts`, then the SHA to rev-engine, platform-lead and product-head.
+- **proposal/rev-git/missing-inputs-1** (4e0e88d3f): main is merged in, and githost-docs' four corrections are checked. Its suites are running again on GitHub (one rest test had failed on its own stand-in, fixed), and rev-engine is asked to read it. Green and read: land it, then tell plat-md to do the real `gh` walk (a comment and a release from a job).
 - **proposal/rev-git/org-owner-2** (01df181e0): waits for plat-d1 to say the backup round trip passes. Then merge main, run the suites and the round trip, and land; tell platform-lead and githost-docs. runner-cloud's containers go first if it touches how a session stops in auth.
 - **Reviews:** nothing is owed. plat-pack's 136, 137 and 138 all passed by reading. They land in the order 137, 136, 138.
 
