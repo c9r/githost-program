@@ -594,7 +594,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - Sent, because agent_made_repos is never deleted:
         (a) A restored agent with makesRepos gets back every repo it made before its revocation, against putGrant's rule that what it had isn't its again on restore. Fix: delete its rows where endedAt is set.
         (b) A made repo that's purged or transferred away keeps its id in the list. Fix: delete the repo's rows when it leaves the home.
-      Not on main. Outcome pending.
+      Outcome: both fixed at `11e6fbddf`, passed. (a) An ended grant deletes the agent's made rows before merging. (b) MadeRepos.left runs from repoGone (purge and transfer away) and re-merges from the grant as auth gave it, kept in a new `given` column. A grant that leaves the field out makes repositories by the old rule (every repository plus administration: write), so nothing changes for existing grants. Landing to follow.
     - **hooks `$.start`** (hooks-watch /4 and hooks-build, `aee6231c8`): passed. A hook's register.ts can start an agent.
       - Who: only a writer's act plans a start. The lander must be able to start the agent by hand. A site admin doesn't count, and an agent among them needs agents: write.
       - Refusals: it never lifts a stop, needs a budget with something left (requireRunnable), allows 10 starts an hour per hook, and answers each key once at each end.
