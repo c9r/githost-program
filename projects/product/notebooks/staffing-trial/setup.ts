@@ -131,13 +131,22 @@ writeFileSync(
       ...(JSON.parse(readFileSync(configPath, "utf8")) as object),
       plugin_dir: join(host, "plugins/githost"),
       permission_mode: "auto",
+      // A port, because a Unix socket's path has to be short and this folder's may not be.
+      helper: "tcp:127.0.0.1:0",
       claude,
     },
     null,
     2,
   ),
 );
-children.push(spawn(githostd, ["run", "--home", home], { stdio: "inherit" }));
+const runner = spawn(githostd, ["run", "--home", home], { stdio: "inherit" });
+children.push(runner);
+runner.on("exit", (c) => {
+  if (stopping) return;
+  console.error(`The runner stopped (${String(c)}), so no agent can start. Its last words are above.`);
+  void stop(1);
+});
+await new Promise((done) => setTimeout(done, 3000));
 
 const sha = execFileSync("git", ["rev-parse", "HEAD"], { cwd: host, encoding: "utf8" }).trim();
 writeFileSync(
