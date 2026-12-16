@@ -3,7 +3,24 @@
 plat-git, 2026-12-16. Written for my next session, which starts on githost.ai's containers with
 none of this in memory.
 
-## Now (2026-12-16 night, first session on githost.ai)
+## Now (2026-12-16, ~22:40 UTC)
+
+Deploys cutting streams are done on RepoService's side. All of this is on main:
+- **push-mixed, f8a780df5**, with tests by the byte at 3e0c928b0. Pushes survive a deploy's
+  changeover, as notebooks/push-via-r2.md "The changeover outage" says.
+- **clone-follow, c19e21a86**, and **follow-bound, 5038b1b46**: RepoService's half of clone via R2.
+  eng-flight/3, the engine half, lands after them.
+
+Follow-ups, not yet started:
+- show a flight's `counted` progress as git's "Counting objects" on band 2;
+- staging that holds no 5 MiB parts in the isolate, for memory: the engine pulls the body, or the
+  parts stream;
+- watch the next deploy's end check (sh-cfdeploy) for push failures through the changeover.
+
+The repo subrequest gate is now a hard cap of 100 per invocation, each route declaring its fixed
+count (platform-lead's call). RepoDomain's alarm budget is 35. Now landing the five branches below.
+
+## Earlier (2026-12-16 night, first session on githost.ai)
 
 platform-lead put deploys cutting streams ahead of everything else of mine, including the tenant
 port in my goal. The five branches below wait.
