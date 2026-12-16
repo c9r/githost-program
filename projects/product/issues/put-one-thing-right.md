@@ -8,7 +8,7 @@ labels: [product]
 
 Somebody handed work to agents and went away. They come back, see in minutes how it stands against what they put first and what their agents are assuming, and put one wrong guess right in a sentence. The sentence reaches the work that rests on the guess.
 
-It's built, on branches, and isn't on githost's `main` yet. [STATUS.md](../STATUS.md) has which branches, in what order, and what each is waiting for.
+It's on githost's `main` since 309234071 (2026-12-16). It isn't live on githost.ai yet: the deploy that carries it comes next. [STATUS.md](../STATUS.md) has what's left.
 
 - **back-word:** the answer, who it reaches, and who was told.
 - **back-page:** where the work stands, the Agents page, and answering a guess where you read it.
