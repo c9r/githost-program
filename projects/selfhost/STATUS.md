@@ -7,6 +7,11 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **Deploys run from a githost.ai container** (sh-cfdeploy, 2026-12-16 evening): run.githost.ai deployed with no laptop
+  by `pnpm selfhost --keep-live --keep-images --account <id> --zone-id <id>` (proposal/sh-cfdeploy/keep-live): vars and
+  public halves from the live versions, secrets declared by name only, the saved deploy key. Next: the VerifyLimiter
+  offset fix through land.ts (main can't deploy without it), githost.ai Workers-only from main's tip, then straight after
+  the engine-image deploy (lead allowed it; the cold-engine fix lives in the image), then plat-d1's egress probe and try.
 - **The owner's machine is offline for some hours** (from ~2026-12-16 evening UTC; lead with it). Deploys from the
   owner's cf profile pause. sh-sysdog moved to a githost.ai container (handoff: notebooks/sh-sysdog.md); it needs try's
   OPERATOR_TOKEN and ACCEPTANCE_TOKEN and the backup bucket's token as saved keys (asked of runner-cloud). The
