@@ -5,6 +5,25 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **16:55 UTC: main is open; the queued trains land in this order:** keys' four, then unstarted-1 (plat-actors), /79–/84 (plat-mainfix), retire-reclaim-1, agent-admin-1 and the maker-only roles change (plat-retire),
+  151, 152, 153, 147 (plat-pack; all reviewed), plat-fetch's six, then agents-export, plat-apisuites /2, sys-battery
+  /32, plat-md's CI-minutes fix.
+- **r59 is repaired** (150 live; a branch delete rescanned it; a whole clone fscks clean with e69de29 back). The
+  owner's sweep (check-all.ts) goes to runner-cloud once 151 and 153 are live.
+- **Clone outage, from about 16:00:** whole clones of program and githost failed ("changed faster than a pack for its
+  clones was built", then a broken pack). Cause: relay-1 made whole clones wait on a cover, and covers drop whenever a
+  ref moves away. Fixed by plat-d1's clone-engine-1 (main cc3b0b016, being deployed): no ready cover means the engine
+  builds the clone. That is minutes for program, so runner-box now saves clones whole (restores read R2 and fetch
+  incrementally), and plat-pack builds cover-base (design in notebooks/design/cover-base.md, rev-eng's seven
+  conditions). 155 (main 43ea7384f) logs which ref dropped a cover. eng-load counts whole-clone builds in the engine's
+  bound (#372).
+- **Security fixes:** the issue-file path limit (main 5c7b1667b, in the second deploy with 155; rev-auth checks it
+  live). The read receipts' own-agent half is closed live. Removed-commit and hand-back probes are with agent-programs.
+- **The owner's decision:** issues move from files to the database (projects/product/notebooks/issues-as-files.md);
+  projects-ux leads it, and platform reviews. Platform work on issue files waits for it.
+- **Open:** plat-pack is recounting RepoService /git/fetch's subrequests (6 against a budget of 4; plat-d1 and rev-eng
+  read a fixed 3). #19's four delegation items are plat-mainfix's.
+
 - **15:20 UTC: plat-pack's 150 (data loss, on main at af90bad37) goes live first.** A rewrite's reach set missed
   objects under a tree put back as it was, so a forced update could set them apart into a hidden pack or drop them
   (gate-scratch lost e69de29). Deploys, in order: c02b81343; then main with whole-wake 3532ef044, whole clones
