@@ -201,7 +201,7 @@ stream whose first chunk is under four bytes reaches the reader before the rest 
 
 ### Where this stands (2026-12-15, before the restart/move to githost.ai)
 
-The key door (githost `proposal/keys-door/1`, tip **09590841**) is built, tested, and measured on Cloudflare:
+The key door (githost `proposal/keys-door/1`, tip **7a641b2a**) is built, tested, and measured on Cloudflare:
 downloads pass byte-exact (hashes checked, npm install works), the attacker's leak and the two keys-lead found
 are closed, and the content-encoding handling is settled with `accept-encoding: identity` + `egressSend`'s `manual`.
 rev-authority passed 6468b9b0 by reading; 09590841 adds only their non-blocking streaming point on top. Waiting on:
