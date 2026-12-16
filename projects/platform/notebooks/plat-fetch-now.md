@@ -34,20 +34,21 @@ send platform-lead the main SHA. Each branch is up to date except for main's own
    `rendered.ts`. A rendered pull's bound is 12, api's largest; rendering is at most 3 calls whatever the
    body holds (bodies.ts batches the lookups). routes.test names that route as the most.
 
-Also pushed, not yet in the order (ask platform-lead where it goes):
-- `proposal/plat-fetch/rest-20-1` (#20): `GET /repos/:o/:r/tags` lists names descending, as the docs say.
-  The Repo's `GET /refs` takes `order=desc`. Tests pass.
+Also pushed, to land after those:
+- `proposal/plat-fetch/rest-20-1` (#20): tags list names descending (the Repo's `GET /refs` takes
+  `order=desc`), and a release asset can be uploaded in parts: begin (`POST …/releases/:id/assets/uploads`,
+  R2 multipart created at the Repo, its id kept on the row by releases migration 0003), parts through
+  RepoService (`PUT …/releases/assets/:id/parts/:n`), complete (`POST …/releases/assets/:id/complete`, 422
+  on a size mismatch). Bounds 7, 5, 7. Reviewed; repo releases 31, rest 202, api 1101 pass.
+- `proposal/plat-fetch/mcp-21-1` (#21): docs only. An unknown `Mcp-Session-Id` is 404 by MCP's transport
+  (the client initializes again), and the doc now says so; code search's `matches` shape.
+
+Landing as of 17:15 UTC: verify-limit-1, git-refuse-1 and ci-rest-1 are each queued in land.ts from their
+own clone (githost-v, githost, githost-x). Queue the rest as clones free up.
 
 ## Half done
 
-- **#20, release assets uploaded in parts.** A subagent was building it in my clone when the machine went
-  offline; its uncommitted work is saved, unreviewed, as `proposal/plat-fetch/rest-20-wip` (one commit on
-  rest-20-1). The design: `POST …/releases/:id/assets/uploads` (reserve plus R2 createMultipartUpload, the
-  upload id kept on the asset row via a new releases migration), `PUT …/releases/assets/:id/parts/:n`
-  (uploader only, while `uploading`; bumps `updated_at` so expiry waits), `POST …/releases/assets/:id/complete`
-  (R2 complete, then the object's complete with R2's size, 422 on a mismatch). Review it whole, run the api
-  and repo release tests, then fold it into rest-20-1 and replace the "in parts is missing" sentence in
-  docs/api/releases.md. Then comment on #20 with both items.
+Nothing.
 
 ## Next, after those
 
