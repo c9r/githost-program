@@ -47,8 +47,15 @@ ink (githost/ink, on githost.ai) carries on settings-ink's record. #383's three 
 
 Not yet seen on githost.ai itself: it shows main after the next deploy.
 
-**Next:** design-head's axe failure: a `btn-outline-danger` whose visible label and accessible name
-differ, on /settings/repositories, /orgs/…/settings/repositories and a repository's /log.
+**Then: a button's visible words lead its accessible name (ink, 2026-12-16).** stream-ux's axe
+failure (label-content-name-mismatch, WCAG 2.5.3) on /settings/repositories, an org's, and a
+repository's /log: "Delete for good…" was named "Delete geo/x for good", and "Remove tip…" "Remove the
+kept tip …, for good". A person speaking what they see doesn't reach the button. The fix keeps the visible
+label and says whose after it in an sr-only span, instead of an aria-label that rewords it. A scan of
+every aria-label on a button or link found three more (Access's "Let back in…", a required check's
+"Remove", a key's "Take it back…") and fixed them the same way. An aria-label that starts with the visible
+words ("Restore…" as "Restore geo/x") passes and was left alone. Only `UI_TEST_BROWSER=1`'s in-browser axe pass
+runs this rule (the jsdom pass doesn't): 4 failing before, clean after. Landing with land.ts.
 
 ## Status before (settings-ink, 2026-12-16)
 
