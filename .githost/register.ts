@@ -60,7 +60,10 @@ export function register(on) {
       $.notify(lead, `${e.sender.login} opened #${e.issue.number} on githost/program`, { key: "strangers" });
       return;
     }
-    $.notify(lead, `New in ${where}: #${e.issue.number}, opened by ${e.sender.login}`);
+    // A writer's title, so the lead can tell whether it matters without opening it. (A stranger's
+    // words are never repeated as the hook's: theirs, above, has none.)
+    const title = (e.issue.title ?? "").slice(0, 200);
+    $.notify(lead, `New in ${where}, #${e.issue.number} by ${e.sender.login}: ${title}`);
     $.log(`#${e.issue.number} (${path}) to ${lead}`);
   });
 
