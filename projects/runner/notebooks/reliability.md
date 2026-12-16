@@ -142,15 +142,38 @@ A correction: a `--filter=blob:none` clone of rr-probe looked like githost had d
 background maintenance repacked the clone while a lazy fetch was running; with `maintenance.auto=false` the same history read
 succeeds. githostd doesn't use partial clones anyway: on that repository they saved nothing.
 
-## Where this is (2026-12-16 09:10 UTC)
+## The afternoon on githost.ai and run.githost.ai (2026-12-16, 09:10 to 17:10 UTC)
 
-- **Waiting** for githost.ai and run.githost.ai at or after f9754b85a and ack-first (sh-cfdeploy). Then the retests: a
-  wake with no message followed by a message; a kill mid-turn; a stop with unpushed work (its `ended/` branch on the
-  session's page); a start with depth-50 clones (one log line per step); a sleep and wake with an unpushed commit in a
-  shallow clone.
-- **Open:** `renew_agent`, never seen working. An hour's measured cost, and what about 100 agents would cost (to be
+| What happened | What it cost | Where that stands |
+|---|---|---|
+| A fresh start on run.githost.ai (rr-g, after ack-first) | Nothing: "running" in 10 s | |
+| A wake with no message, then a message (rr-g) | Nothing: answered in 13 s, remembering its first message word for word | The wake-loop fix holds |
+| A stop of a sleeping agent with an unpushed commit (rr-g) | **Not saved**: its clone came back from memory without objects, and only a wake put them back. Kept "skipped", the work still on disk and in memory | runner-box: an end makes lean clones whole first (on main) |
+| A start on githost.ai with githost/program (rr-start1) | **Never took its first turn**: 4 min of clone (50 branches × 50 commits, built by the engine), then the 60 s token check, counted from the job, stopped claude | launch-clock (runner-hosted); whole clones (below) |
+| Depth-50 clones | Slower than whole: githost streams a whole clone from stored packs and builds anything shallow in its engine. githost/program: whole 145 s, 50 of every branch 261 s, 50 of one branch 23 to 41 s | githostd clones whole again (on main) |
+| Four project leads woken after the account change | **Unheard for 10+ minutes**: their wakes fetched shallow clones by id through the engine, 14 to 23 minutes each, seven at once | runner-box: whole, by-name wakes, each clone's fetch bounded at 180 s (on main, deployed at 85623690c) |
+| A start's answer waiting on a save (budget-probe-1) | "starting" for 5 minutes while it worked | ack-first (on main) |
+| A turn that failed on Claude's usage limit | Never woken again: the failure's why blocked every wake | runner-reliable/limits-2: a limit, overload or 5xx sleeps plainly, with `until` from the transcript's resetsAt; runner-hosted holds wakes until then |
+| A stop with linked git worktrees (prod-status, four) | **Their work lost**: ".git is a file or symlink" | runner-reliable/limits-2: worktrees found and kept, each on `<ended>-<folder>` |
+| A start's clone of a busy repository (rr-start2, githost/program) | **The start failed for good**: "changed faster than a pack for its clones was built; try again" | runner-reliable/limits-2 retries such a clone 3 times; the server side is plat-pack's |
+
+## Where this is (2026-12-16 17:10 UTC, moving to githost.ai)
+
+- **Landing:** `runner-reliable/limits-2` on githost: the limit sleep with `until`, worktrees kept, a start's clone retried,
+  and the e2e flake fix (`a_session_with_a_budget_that_woke_without_the_plugin_is_stopped`: the first start's plugin
+  had 3 s). It was in land.ts's queue when this machine went offline. If it isn't on main, land it with
+  project/platform's current land.ts, then tell runner-cloud and sh-cfdeploy.
+- **Next retests**, once limits-2 and plat-pack's busy-repository fix are deployed:
+  - a start with githost/program (`start_agent`, read-only, a $0.5 grant: rr-start2's shape);
+  - rr-g on run.githost.ai: start it again, let it sleep, stop it, and check its `ended/` branch has the unpushed commit;
+  - a stop with a worktree holding uncommitted work;
+  - a kill mid-turn.
+- **Still open:** `renew_agent` never seen working. An hour's measured cost, and what about 100 agents would cost (to be
   priced before anyone starts them). An operator route to kill one agent's container (runner-hosted).
 - **Proposed:** ARCHITECTURE.md "Old and new code side by side", githost `runner-reliable/overlap`, for platform-lead.
+- **Agents of mine:** githost.ai: rr-start1 and rr-start2 (stopped or ended). run.githost.ai: operator/rr-a to rr-g,
+  repository operator/rr-probe. `projects/selfhost/tools/agent-run.ts` drives them (`FOLDER=~/.config/githost/run`); mine
+  also had `wake <name>`: POST `/users/operator%2F<name>/sessions/<id>/wake`.
 
 ## To remove when done
 
