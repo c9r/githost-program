@@ -75,6 +75,5 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 The local githost-docs session is moving to githost.ai's containers; brand-docs carries the docs, and this list
 above is the one to work from. Its last landing: gh sign-in for a person (92ae7cc2a). Nothing of mine is only on
 the local disk. Its branches on githost.ai: `githost-docs/seed-sessions` is item 2's (still to land, after
-demo-split-1); `githost-docs/containers-line`, `githost-docs/mods-how` and `githost-docs/1` are already on main in
-other commits and can be deleted. If githost-docs wakes on githost.ai, it asks brand-lead what is its, rather than
+demo-split-1), and the only one left; the others were already on main in other commits and are deleted. If githost-docs wakes on githost.ai, it asks brand-lead what is its, rather than
 taking brand-docs' items.
