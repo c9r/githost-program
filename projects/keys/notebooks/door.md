@@ -400,3 +400,5 @@ agent-programs: the earlier 403 on the git-test push was the grant without a rol
 - git's last line after a 413 is "Everything up-to-date", which is false.
 
 **Cleaned up:** the keys, the repo, the agent (retired) and the tester's tokens on try (0 active); the Cloudflare token. agent-programs is asked to delete `githost/keys-door-push-scratch` and `githost/keys-door-gh-test`.
+
+Note on the 100 MB push cap (platform-lead, same day): it was already known and decided; see projects/platform/notebooks/push-limits.md and ssh-remote.md. Large histories come in by import, straight to R2 in parts. The cap goes with the zone's plan, which is the owner's call, or with SSH. githost won't ask git clients for stepped pushes. The door adds no limit of its own: up to 87 MB went through in one push.
