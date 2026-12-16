@@ -17,9 +17,11 @@ decision pages go in step with back-word's removal and projects-ux's Home piece;
   lib/home/read.ts, lib/inbox/read.ts, lib/account/at-work.ts, ForYou/RecordHome's decision rows),
   or tells me the SHA so I land the web half right after. projects-ux's piece 2 owns Home's data
   (open issues labeled `question`); I only touch Home's words.
-- **To ask design-head:** lib/features.ts on main still has "Decide, and be heard" (one-tap answers,
-  program/decisions docs), "what needs you", "Find everything waiting on you in one inbox". They said
-  /features was done; either their change hasn't landed or it's mine to do.
+- **features.ts (design-head, 2026-12-16):** their githost branch `design/no-decisions` rewrites the
+  "Decide, and be heard" rows; it was in the land queue. Once it's on main, rebase and take the two
+  lines it misses, in these words: the alt "what needs you, its status, what was decided and its plan"
+  and "Find everything waiting on you in one inbox". If main lacks design/no-decisions' tip, land it
+  first (its STATUS says how).
 - **To tell product-head** the words chosen (below), so MCP/docs/plugin follow the tone.
 
 ## Words chosen, and why
