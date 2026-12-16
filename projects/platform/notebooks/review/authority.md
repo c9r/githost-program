@@ -572,6 +572,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - /ended stays out of RUNNER_CALLS.
       - New POST /forget: it takes only Repo's container.forget seal acting for the agent named in the body. runnerId must equal the object's name, so it deletes only that container's folder prefix, 1,000 objects per alarm, in 2 subrequests.
       - A retired container refuses boot with 422.
+    - **back-budget/16** (`48c5ebc55`): passed.
+      - A spent budget above holds back a start or a wake: the chain is asked again (at most 7 calls), then refused with 422.
+      - A raise wakes the agents below a page at a time, through POST /budget/above. That route takes only auth's `budget` claim acting for the holder, and only from the holder the child last spent from.
+      - A stale raise that arrives after the holder is spent again only wakes the child, which is then refused at start. Every charge goes through the holder.
+      - Subrequests: 16 and 10 are declared and counted.
+      - The plugin now stops just under a budget.
+      Landing to follow.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
