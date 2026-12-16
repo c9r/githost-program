@@ -455,3 +455,15 @@ Neither the engine's door entrypoint nor api's `/keys/use` stands apart in this 
 **A use costs about 3 ms of CPU**: about 1.3 ms in the door's engine request and about 1.5 ms in api's `/keys/use`, with a p99 near 10 ms each. It also costs 2 Worker requests and 1 outbound fetch.
 
 At Workers Paid ($0.30 per million requests, $0.02 per million CPU-ms), that's about **$0.0000007 a use, $0.66 per million**. It adds **about 72 ms** of wall time at the median, nearly all of it the `/use` round trip and the real host's TLS.
+
+## The try restore drill (keys-door, 2026-12-16)
+
+sh-sysdog deleted try whole and restored it from export (d30c0bc83). Before: keys-door-tester/keys-door-drill held a
+made-up key DRILL_TEST_KEY (example.com, Bearer), given to drill-agent. After, as the restored tester (a new account,
+id 4, was 13):
+- The repository came back (private, tester admin). **The key didn't**: the Keys page says "No keys yet." KeysDomain
+  isn't in the export, so the key, where it may go, its givings and its record of use are all lost. Agents aren't
+  exported, so drill-agent and its giving are gone.
+- KEYS_PRIVATE_KEYS was unchanged, so sealed boxes would reopen if they were exported.
+- **Gap, raised with keys-lead for keys-store:** export the keys object's rows with boxes still sealed, plus their
+  audit. Givings to agents need ids that survive a restore, and today account ids change.
