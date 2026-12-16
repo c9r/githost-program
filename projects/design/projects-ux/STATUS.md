@@ -47,6 +47,10 @@
 - Not changed, and why: the web's Table and Roadmap build on the board read, so numbered issues already show in
   both. The repo's `layout=list` route (no caller) stays files-only; a numbered issue has no dates to place.
 
+**Landed on githost main at 2ad912034 (2026-12-16):** MCP `create_repository` (product-head's (4)): an empty
+repository through RepoService's POST /repos on S(mcp, create), with REST's checks, under the caller's home (an
+agent's owner's) or a named organization; answers `full_name`, `clone_url`, `page` and `first_steps`.
+
 **Next (design-head, 2026-12-16):** after the deploy carrying this, the issues piece end to end on githost.ai, its
 three tests: (a) an agent opens an issue, a person approves something on it, and a new agent that wasn't told uses
 the approval; (b) a person answers on a phone, light and dark, and sees no sign of two kinds; (c) on an issue
