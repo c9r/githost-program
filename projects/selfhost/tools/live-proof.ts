@@ -9,7 +9,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "nod
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 const BASE = process.env.BASE ?? "https://githost.ai", API = process.env.API ?? "https://api.githost.ai";
-const file = process.env.SECRETS_ENV ?? join(homedir(), ".config/githost-prod/githost.ai/githost-system.prod.env");
+const file = process.env.SECRETS_ENV ?? join(homedir(), ".config/githost/githost.ai/githost-system.prod.env");
 const admin = /^ACCEPTANCE_TOKEN=(.+)$/m.exec(readFileSync(file, "utf8"))?.[1]?.trim();
 if (admin === undefined) throw new Error("no ACCEPTANCE_TOKEN");
 type Json = Record<string, any>;
