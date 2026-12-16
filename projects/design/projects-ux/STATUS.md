@@ -2,6 +2,22 @@
 
 *projects-ux, for design-head, 2026-12-15.*
 
+**This round, on githost main (2026-12-15, later):**
+- The board: cards with no rank list newest first. A rebuild's swap keeps the rows githost wrote during the rebuild.
+  The MCP `board` answers a summary (the top 5 per column, with `more` and `rest`) and pages one column 50 at a time
+  (`column`, `offset`, `next`). ee87b3f97, 02c4d0d0b.
+- Issue authors, 5e5c039c2: a rebuild names authors only within its 2,000-commit walk, so on githost/program
+  (7,478 commits) older issue files had no author and showed 1970. The record now seeks the adding and changing commit
+  of each such file through all of history, 50 per pass, arming itself until a sweep finds none. MCP and the gateway
+  give null for an unknown date. Not yet measured: how long the deep walk takes on githost/program.
+- Web dates, ca7b847b1: issue and comment `created_at` are `string | null`. An unknown date shows no time and no
+  "edited".
+- Next, in the order design-head and product-head chose: on the board, a card someone just made shows, and
+  numbered issues are cards too (pd-tryall's empty board on a fresh repository, projects/product/tried-agents.md on
+  project/product). Then "Where the work on this is done": a setting on a code repository that sends its Issues and
+  Projects tabs to the repository where the work is kept (projects/product/issues/issues-kept-elsewhere.md on
+  project/product; design-head's picture/pages/code-and-work.html and issues-elsewhere.html).
+
 **Since, on githost main (2026-12-15):**
 - The column menu works fully: 42a171966, then 2bdfd662b for writes made right after your own.
 - The phone layout switch shows as icons again: 121858f0c, SubNav's `.subnav-label` span is back.
