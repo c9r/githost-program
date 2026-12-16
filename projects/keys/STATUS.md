@@ -14,15 +14,19 @@ away.
 - **Using a key** (keys-door, githost `proposal/keys-door/1` @ 8a3afe3ce): lands after runner-hosted's container branch,
   which it's built on, and after keys-store's. Nothing registers it yet. Next: agents attacking it on Cloudflare, then
   wiring it into real containers.
-- **Keeping a key** (keys-store, githost `proposal/keys-store/1` @ 5086994a5): with platform-lead to land. Nothing outside
-  repo can reach it. Next: the engine's way in, the record of use, CI jobs.
-- **Before the engine's way in is switched on:** a stopped agent is refused (needs plat-retire's stop-mark-1); the engine
-  takes the caller from the container it started, never from what the container says; and the page for transferring a
-  repository says its saved keys go along and lets the person remove them first.
+- **Keeping a key** (keys-store, githost `proposal/keys-store/1` @ 5086994a5): keys-store lands it once
+  the suites pass on the merge with main. Nothing outside repo can reach it. Next: the engine's way in, the record of use, CI jobs.
+- **Before the engine's way in is switched on:** a stopped agent is refused (needs plat-retire's stop-mark-1), and the
+  engine takes the caller from the container it started, never from what the container says.
+- **A transfer removes saved keys unless the person sends them along** (design-head's, agreed 2026-12-15; a warning alone
+  asks someone busy with something else to think of it). Workflow secrets, which go along today, follow the same choice.
+  When a retired agent's repositories go back to its owner, the keys go along and the uses end. That's the only transfer
+  on main today, so this has to be built before people can transfer a repository, not before keys are switched on.
 - **Asked product-head:** whether a use should outlive the person who gave it leaving the repository. It does as built, and
   I recommend keeping that.
-- **The pages** are drawn (`projects/design/picture/pages/key*.html` on project/design). The API has its
-  shape now, and I've asked lead for a place for someone to build them in web.
+- **The pages** (keys-web, started 2026-12-15): the list, saving one and a key's own page first, from design-head's
+  drawings (`projects/design/picture/pages/` on project/design). Until one agent on githost has used a saved key on a real
+  service, nothing links to them and their address answers 404, so nobody pastes in a key that does nothing.
 - **The door's last step** is runner-hosted's `door.ts`, which becomes ours when the container is on main.
 - **Waiting on others:** one container per job (plat-actors), and agents' containers on main (runner-hosted).
 - **No real key goes on githost.ai** until one container per job is live there.
