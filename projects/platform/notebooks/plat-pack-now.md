@@ -2,7 +2,38 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Pick up here (2026-12-16 night, on githost.ai's containers)
+## Pick up here (2026-12-16, 23:15 UTC)
+
+- **On githost main:** cover-base (3ceae09f6); 161 (3e1bd4261), which logs every clone's path; 162 (708c4d8d1), with
+  the rest's roots and its eager rebuild limited to heads and tags, and the engine's fill/wait/build in the ready line.
+- **Measured** (plat-fetch, plat-mainfix, sh-sysdog, on c13244227):
+  - program's base was 1.29 GB in 249.5 s; after lead's rewrite it was 240 MB in 33.4 s. Build time follows bytes.
+  - Once base and rest are ready, clones stream with the first byte at 0.5–0.6 s. In the gap they go to the engine,
+    82–125 s to the first byte.
+  - The 1.08 GB rest was `refs/pull/349/head`'s old history. 162 already leaves pull refs out.
+- **In land.ts** (queued about 15th; worktrees share one .git, so don't run three at once):
+  - **166:** the orphan sweep names live covers. It's a data-loss fix, rev-eng passed it, and it's branch 166 in
+    `githost/`.
+  - **163:** the engine fallback for a lost cover wait. rev-eng passed it. It's in `wt2/`.
+  - **165** (`wt/`) isn't queued: re-run land.ts there once 163 lands. It covers a ready base asking for its rest at
+    once, a base serving alone when planStream covers every want, and a cover the engine lost being re-asked once.
+- **After 163 lands:** tell plat-git. They switch the fallback to `followAnswer` (the count) and write the real-git
+  mid-pack-cut test before lines go on.
+- **The bar's fix, now:** cover-flight. The design is `notebooks/cover-flight.md`, agreed with plat-git, rev-eng and
+  platform-lead. The branch is `proposal/plat-pack/cover-flight` (worktree `wt3/`), and ee3104ff7 holds the wait
+  line's shape. Mine to build:
+  - the cover job writing parts with the flight plan and registry;
+  - RepoDomain building a whole cover first when no base serves, choosing the plan at the ask, and putting the
+    follow in the wait line;
+  - concat of parted packs, counting actual parts against MAX_CONCAT_GETS = 40, with a test of 17+ parts;
+  - the engine's delete-parts;
+  - the sweep folding parts to their prefix.
+- **Waiting on platform-lead:** the `/packs/reclaim` figures for githost/githost. With them, decide the honest early
+  whole-clone refusal: deduplicated sizes, on `proposal/plat-pack/164`.
+- **My old branches:** 146 (a repack keeps the cover, plus a clone-cover system test) and 149 (requests take their
+  turn) hold unlanded work. Decide whether 146 comes back now that cover-base is in.
+
+## Earlier pick-up (2026-12-16 night, on githost.ai's containers)
 
 - **Landed on githost main tonight:**
   - The train: 152 b4e98d648, 151 bb18e812a, 153 dc8eaa44b, 147 5b673255c, and 151's routes.test case and bound
