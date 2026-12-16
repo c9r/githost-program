@@ -673,8 +673,9 @@ Kept as built: unknown limits and forks turn it off, and so does a base changed 
 
 ## plat-mainfix/54-2: the daily retention step (rev-engine, 2026-12-15)
 
-Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Not passed yet: 1 and 2 come back,
-since they change the schema. Sent to plat-mainfix; outcome: waiting.
+Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Outcome: all four fixed on the branch
+(`annotations_at`, set by our clock; `ensure`; a mark a day overdue counts as lost). Read again at b28f28070: passes.
+Waiting to land.
 
 1. **Annotations go early.** A check still running is counted from its last update, so with a day's retention one quiet
    for two days lost its annotations, and those it added afterward can't be read (`annotations_gone_at` is never
