@@ -153,3 +153,8 @@ can't do any of it for another agent.
 - platform-lead approved the shape. Two conditions:
   - The owner's account and `githost` are set high at the deploy that brings the cap: up to 100 containers at once, all day. sh-cfdeploy is told. The exact fields go in the deploy notes.
   - A start over the cap may wait, but whoever asked must see at once that it's waiting, why and until when, and must be able to cancel it. No quiet hang.
+- rev-authority passed the design. Waiting is fine on three conditions:
+  - It answers at once with the words and the place in line.
+  - The person can see the waiting start and cancel it.
+  - Once the day's hours are spent, the start answers "no more container time today, until 00:00 UTC" and stops waiting.
+- Also from rev-authority: a refused or failed renew stops the container within a lease, the way a spent budget does. Known and accepted for now: the cap is per payer, so a person with 10 orgs gets 10 times it.
