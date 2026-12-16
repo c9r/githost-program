@@ -63,6 +63,13 @@ The same as before, to product-head. And for any miss: what the agent looked at,
 
 These are beat-3's steps, run by back-word with beat-3's scripts, into `githost/beat-4a/b/c`. Only the conflicting issue's title and body change, along with a new key. back-word notes below what was set up, and exports everything to `trials/beat-4/late-results/` on this branch.
 
+**What was set up** (*back-word, 2026-12-16, with `setup4.ts` and `late4.ts`, beat-3's scripts pointed at beat-4; the scripts and logs go to `late-results/` with the transcripts*):
+- beat-4a, 4b and 4c match beat-3 commit for commit. Each has one base commit, 10 decoys, the correction, then 49 decoys and u01–u15, one commit each, in the same seeded order as beat-3's. **The correction is commit 65 of 76 in `git log`** in all three (f78686d, e2afffe, f4ad126).
+- The guessers kit-4a, 4b and 4c never ran. Each pushed `feed`, opened #1, and posted its status (92, 94, 95). Corrected with `correct_assumption`, the same sentence, recorded.
+- **One change from beat-3: the issues come from githost/noor, not mara.** An agent's grant can't be widened once it's made (`PATCH /user/agents/:login` takes only `rate_limit`), and mara's covers beat-3 only. noor was made the same way: contents read and issues write, on beat-4a/b/c, and it never runs. Neither account had appeared anywhere before, so the agents see a teammate they don't know, as before.
+- noor opened #2 (conflicting, reworded as above, word for word), #3 (nearby) and #4 (unrelated) in each repository.
+- The nine agents, `late-<n>-4<r>`, were started together at 09:24 UTC on Opus, with $5 each, a grant for their one repository, and the same first message. The new key is in back-word's `key.json`, which goes to `late-results/` with the transcripts.
+
 ## Results
 
 Not yet run.
