@@ -134,3 +134,35 @@ and the page was wrong, so there was nothing to take to platform-lead.
   now reads "githost took this out of the merge queue: …", not "Someone removed this…" (`EventRow`).
 - Not in the frames: a pull request that isn't ready, on a queue base, with auto-merge off, because the
   demo's queue base has none. It renders the note as before, under its ordinary headline.
+
+## 2026-12-16: names as code, the test:web fallout, layout faults, and a removal read
+
+- **The base branch reads as a name** (74b173607). In the merge box, wherever the base branch is
+  interpolated into a sentence, it's set as code, and possessive where it owns the queue: "It joins
+  `next`'s merge queue now.", "View `next`'s queue", "Queued: 3rd in line for `next`". The pull list
+  button reads the same. Strings built in the frontmatter carry a marker (`REF`) where the name goes,
+  and the template splits on it: Astro frontmatter can't hold JSX. "Merge into next" on the button
+  stays plain.
+- **test:web after it** (f9398c15a). tests/web/run.ts checked raw HTML for the old wording. mq #2 is
+  ready, so "Add to merge queue" is right, and the tests were out of date. A removal by hand still
+  reads "removed this from the merge queue". A `shows()` helper matches a page's text both in its
+  markup and as read, so a name set as code still matches. The "not shown as revoked" failure in the
+  same run isn't the page: the row was read before the revoke showed up (plat-mainfix and
+  plat-retire have it).
+- **Four layout faults from sys-battery's rules** (ea1b31afe), then a correction (eb3499599).
+  - The 12px icons (`.ch-verified`, `.ft-nt`) were placed with the 16px icon's offset, so they sat 2px
+    low. The offset has to use the icon's own size.
+  - A Button whose label mixes text and an element needs the label wrapped in one span. Otherwise the
+    flex row makes each part its own item, centered rather than on a baseline, with the gap between
+    them.
+  - An agent with "for …" overflowed at 390. Letting `.who` flex-wrap fixed the width but put "for"
+    on its own flex line, off the baseline (13 findings). Running text (`display: inline`, design-head's
+    first call) is worse: every parent that's a flex row turns `.who` into a block item, and the
+    mark's height pushes the name 7px off the line (604 findings). What holds: the row stays a row,
+    and only the agent's name wraps inside its own place (`white-space: normal; overflow-wrap:
+    anywhere`, no ellipsis). sys-battery confirmed it clean on GitHub.
+  - Run `node tests/ui/run.ts --serve --rule all --every-page` before landing anything in `.who` or
+    in shared icon offsets. A demo probe checks the one page, not the 9 a shared rule reaches.
+- **Remove a commit** (port-backup-auth's pages): read and passed after one round. Frames and notes
+  are in `frames/removal/`. What mattered: name the commit (subject, author, date), name what goes
+  with it, and have the confirm and "gone" say both in a person's words.
