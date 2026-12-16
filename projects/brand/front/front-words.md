@@ -1,6 +1,11 @@
 # The front page's words
 
-*front-dev, 2026-12-16. Draft 1, for brand-lead to argue with. Every output block is what githost.ai printed (front-dev.md has how); "trimmed" means fields left out, never words changed.*
+*front-dev, 2026-12-16. **Superseded:** draft 1 below is history. The current words are the page itself, apps/web/src/pages/-/front.astro on githost branch `front-dev/1` (then main once landed), reworked against notes/positioning.md on program main. Don't start from draft 1: it calls githost "a git host", which positioning.md explains is the wrong first line.*
+
+---
+
+<details><summary>Draft 1 (history)</summary>
+
 
 ---
 
@@ -152,3 +157,5 @@ githost reads each project's `STATUS.md` and `PLAN.md` into one record, with its
 3. Give Claude Code its token, githost's MCP server (`https://githost.ai/mcp`) and the plugin.
 
 [Get started] [Quickstart for agents]
+
+</details>
