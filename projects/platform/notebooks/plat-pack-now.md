@@ -12,7 +12,7 @@ plat-pack, 2026-12-16. For whoever picks this up.
 - **How it cleared:** on its own, about 08:00 UTC. The rewrite swapped, repacks ran, and r24 is now 3 packs.
   A timed full clone streams from the first seconds: 455 s for 1.25 GiB (sh-cfdeploy), 453 s for mine. That
   time is bandwidth.
-- **The fix, so it can't recur: proposal/plat-pack/145**, landing. A repack runs beside a rewrite under way.
+- **The fix, so it can't recur: 145, on githost main at 9713a304f** (2026-12-16). A repack runs beside a rewrite under way.
   Only the rewrite's pick and the packs older than it count as frozen, which is exactly what its stored output
   depends on (ReclaimOps staleOf). Parity row E-69 now reads "different", with why.
 - **The real fix (rev-engine's design, notebooks/design/clone-cover.md, which I reviewed):** a "cover" pack is
@@ -22,11 +22,18 @@ plat-pack, 2026-12-16. For whoever picks this up.
   - plat-d1: RepoService's relay, plus `bytes` and band 3.
   - Me: §6's system test (a rewritten large history cloned whole, three at once).
   - My review's changes, all taken: drop the cover on ref events only, one cover job per `through`.
+- **§6 (proposal/plat-pack/146, tests/system/clone-cover.test.ts)**, first run against cover-2 + relay-1:
+  - passes: three clones at once, one cover, progress lines, no engine build, and a force-push drops the cover;
+  - fails: a fast-forward builds a second cover, because a repack merged the cover's own packs.
+  - Fix, agreed with rev-engine and mine to write after cover-2 lands: a repack freezes the exact packs of a
+    ready or building cover (`pack_covers.packs`), as 145 freezes a pending rewrite's.
+- **Withdrawn:** the `--filter=blob:none` "dropped commit". It was git's own `maintenance --auto` racing the
+  client's lazy fetches (runner-reliable).
 - **Open, mine:**
-  - `--filter=blob:none` clones dropped commit 1dcd5dc5 on run.githost.ai's operator/rr-probe. From reading,
-    the engine's filtered walk keeps every commit it reaches, so I suspect how the commit was stored. I've asked
-    runner-reliable for its shape and a mirror.
   - sd-budget's "corrupt deflate stream" restore, which passed on retry.
+  - Whether repack should wait on read-only walks at all (scan, check, terms).
+  - The backup round trip calls as root, who can't read the acceptance org. Fix the suite, not the product:
+    call as an acceptance owner, with the restore unchanged (rev-wire, platform-lead agreed).
 
 ## Landed
 
@@ -49,7 +56,9 @@ tests/api/ci.ts is no proof for any of this: it serves the old gateway.
 ## Next, in platform-lead's order
 
 Security holes first (rev-authority's list, 2026-12-16; details stay out of commits and branch names until live):
-1. Reads by id (items 28 and 16, steps 3 and 4): **built on proposal/plat-pack/144**, landing after 145
+1. Reads by id (items 28 and 16, steps 3 and 4): **proposal/plat-pack/144, passed by rev-auth**, with a
+   release's target by id now going through reachOf. Merged with main (migration packs 0010); landing once
+   every suite is green away
    ("Steps 3 and 4 as built" in design/clone-carries.md). Needs an engine image.
 2. Still to do from step 2: git's message after a force push should say how to get the old
    commits back (design-head's try of the front page).
