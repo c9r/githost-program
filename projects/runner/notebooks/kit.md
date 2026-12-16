@@ -7,7 +7,7 @@
 
 - On githost main: 489b08362 (kit read with the role, kit.rs, browsers.ts, Chrome in the image).
 - WebKit, as a second image an agent asks for at start (`image: "web"`), is on githost main as
-  f162c434d (landed with land.ts 2026-12-16, sh-cfdeploy reviewed). **Works on run.githost.ai** on f162c434d: rk-kit1 started with `IMAGE=web
+  27e955a08 (commits a31cbab21 and 2ad633ffa; landed with land.ts 2026-12-16, sh-cfdeploy reviewed). **Works on run.githost.ai** on that code: rk-kit1 started with `IMAGE=web
   tools/kit-check.ts start` cold-started in 27 s, webkit.connect($GITHOST_PLAYWRIGHT, header
   x-playwright-browser: webkit) gave WebKit 27.2, Chrome both ways 160.0.8195.19, / 1.9G used of
   7.5G. A standard agent (rk-kit2) on the same deploy: 23 s cold start (14 s on ad369cb12; one sample,
@@ -111,7 +111,7 @@ before, so a kit is no more than what the guide's text could already ask of the 
   (Dockerfile stages `agent`/`web`, a class listed once per image with a build `target`, the tag
   folding a target only when set, CI and selfhost building the stage). The deploy half waits on
   `workflows: write` for runner-kit's grant (images.yml).
-- **Done** (2026-12-16): sh-cfdeploy reviewed it, it landed as f162c434d, and run.githost.ai deployed it
+- **Done** (2026-12-16): sh-cfdeploy reviewed it, it landed on main at 27e955a08, and run.githost.ai deployed it
   without trouble (the two-image engine application applied in place). Measured above. design-head has
   been told. Asked runner-cloud to have lead add PROGRAM_WEBKIT=ws://127.0.0.1:7701/ and
   PROGRAM_WEBKIT_PLAYWRIGHT=1.66.0 to the program's .githost/settings.json. Those variables mean
