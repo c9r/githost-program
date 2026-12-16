@@ -87,3 +87,16 @@ away.
   project/runner.
 
 Next: [PLAN.md](PLAN.md).
+
+## Picking this up after the restart (2026-12-15, night)
+
+The record moves to https://githost.ai/githost/program; githost's code stays where it is. In order:
+1. `proposal/keys-store/left-1` @ ea4cfb2de lands first, once rev-authority has read it and the suite passes: people who left an
+   organization could still read its agents' activity.
+2. `proposal/keys-store/3` @ e88216286, passed, after merging main. Then /7, after rev-authority reads its fixes: the empty
+   `scope`, the actor in the body, the `mayTakeAway` comment, and a time limit on a shared question.
+3. keys-door sets `encodeResponseBody: "manual"` on its outgoing `fetch`, checks it on Cloudflare against a service on the
+   network, and rev-authority reads that SHA. It lands after runner-hosted's containers.
+4. keys-web proposes its first three pages. Then "who can tell this agent what to do" (project/design, key-new.html and
+   key.html), then starting a stopped agent, removing someone, and transfers.
+5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.
