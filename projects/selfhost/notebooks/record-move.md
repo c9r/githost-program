@@ -455,3 +455,20 @@ the same count as the source), `git fsck --full` was clean, and nothing in it wa
 results that repeated everything a fresh agent could see. My own scan had passed them: it looked for addresses,
 home paths and keys, and inside the sandbox git answers with the agent's name. GitHub's publishing check,
 which agent-programs runs, found it before anything went up. The branches were rewritten on the dogfood first.
+
+## Where sh-sysdog is, before the stop (2026-12-15, 18:00)
+
+Nothing of mine is running, and nothing is unpushed. After the restart, in order:
+
+1. Push a made-up home path, with an invented name, to a scratch branch of the record on githost.ai, as an
+   ordinary agent push. It has to be refused, naming the file and line. Delete the branch if it gets through.
+2. record-enroll: check the enrollment token before starting, try one agent first, and stop at a refusal that
+   would be the same for every agent.
+3. githost-ai-sync: check that the account has room before starting, and show githost's own words when a push is refused.
+4. The removal at full size on try.githost.ai, once plat-pack/135 is there, with both faults set up on purpose:
+   a pack left waiting by an older scan, and the commit's first pack merged before the removal. And
+   record-refused.ts, both cases, since plat-pack/134.
+5. selfhost-lead's second step, on try.githost.ai: a working day with 100 agents, a whole restore, then faults
+   under load. Two hook checks go early: one that allocates 200 MB, and one whose top level spins for 2 s.
+6. Open: why a new issue file isn't on the board after 61 s with the queue short; and the trial tool's reset
+   with agents really enrolled.
