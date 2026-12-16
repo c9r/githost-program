@@ -94,3 +94,30 @@ line 13 says `--dry-run` "checks them all without an account"; it doesn't: `--pl
 reading the zone through cf's `githost` auth profile. The doc never says to run `cf auth create
 githost`, or that the profile must be named `githost`. `--temporary-account` would make a real
 (temporary) Cloudflare account, so per my instructions I stopped here and didn't use it.
+
+## 7. Installing Rust, as a stranger would after step 4
+
+Nothing in the repo says how, and there's no rust-toolchain.toml to pin a version or targets. I used
+rustup's standard installer: `curl https://sh.rustup.rs | sh -s -- -y --profile minimal`. 26 s,
+cargo 1.100.1; 620 MB (~/.rustup 600 MB, ~/.cargo 21 MB). No wasm32 target added (nothing asked for
+it; see step 9 for whether the build needs it).
+
+`pnpm install --frozen-lockfile` again: **passes**, 18 s. `cargo fetch --locked` downloads the gix
+crates; the prebuild says `no engine in the bin cache for these sources; pnpm build or the first
+serve compiles it`. Disk now 4.3 GB free.
+
+## 8. What `--plan` does after the account (read from scripts/selfhost-system.ts; not run)
+
+Since the dry run stops at its first step, I read the rest to say what a stranger would meet next.
+In order: account (zone via cf's `githost` profile) → D1 → R2 → KV → Queues → **container images**
+→ secrets → instance file → `cf build --mode production` in each of the eight Worker dirs (engine,
+hooks, repo, auth, git, mcp, api, web) → "Plan complete". Without `--plan`: D1 migrations, deploy.
+
+The images step looks for `registry.cloudflare.com/<account>/githost-<container>:src-<hash>` in
+**the operator's own account**. Under `--plan` a missing image only prints "not in the registry yet
+(a deploy waits for CI's push)"; without `--plan` it fails: "isn't in the account's registry: CI's
+images workflow pushes each commit's on main. Wait for it, then rerun." A stranger's account will
+never get CI's push (that's githost's own .github/workflows/images.yml, into githost's account), and
+nothing builds and pushes the images locally. So **even with an account, a stranger's real deploy
+stops here**, which is what index.md says, and deploy.md doesn't. Docker isn't needed for
+`--plan`, and nothing in the path would use a local Docker even if it were installed.
