@@ -239,13 +239,16 @@ outside the Workers.
    touches. It's written with an R2 token scoped to that bucket alone. Packs are stored once, by name,
    since they're immutable, so each backup adds only new packs and the tables. Keep every backup for
    7 days and one a day for 30. Cost at 2.9 GB is cents a month.
-2. **Next: githost.ai backs itself up, with no admin token outside the Workers.** The export is
-   already bounded steps a client drives. A Cloudflare Workflow (or a Durable Object's alarm) can drive
-   the same steps on a schedule, copying packs from R2 to the backup bucket a bounded number per step.
-   That keeps the subrequest rule by construction, and needs no credential in any container, which
-   keeps keys-lead's decision that githost.ai's secrets go into no container. Daily, plus on demand
-   before a deploy. This is platform work (port-backup-auth's area), and it's the version people
-   running their own githost would get.
+2. **Next: githost.ai backs itself up, with no admin token outside the Workers.** A backup is work
+   that grows with the data, so by the charter it belongs in a Container, not a Worker or a
+   Workflow. (Cloudflare counts a Workflow's subrequests per instance, 10,000 by default and raisable
+   to 10 million, not per step, so one Workflow doing the whole backup would grow without bound.) A
+   backup Container, started on a schedule by its Durable Object's alarm, runs the same client
+   backup.ts runs. It reaches the export over an internal binding that only it holds, not with an
+   admin token, and writes to the backup bucket. No credential goes into a container that could act
+   on githost.ai, which keeps keys-lead's decision that githost.ai's secrets go into no container.
+   Daily, plus on demand before a deploy. This is platform work (port-backup-auth's area), and it's
+   the version people running their own githost would get.
 3. **Always: a weekly restore of the latest backup into try,** compared table by table against the
    export. That's this drill made routine, with the deploy of the backup's SHA, restore-all, and the
    comparison. It's the only evidence that the backups work, and it catches regressions like the
@@ -254,7 +257,7 @@ outside the Workers.
 **What this rests on, unchecked:**
 - That a bucket in the same Cloudflare account is far enough away. It survives a deleted deployment,
   not a lost account. A second account would be the owner's call.
-- That a Workflow step's subrequests are counted per step, not per instance.
+- (Checked, and wrong: a Workflow counts subrequests per instance, so step 2 uses a Container.)
 - That an export at githost.ai's size stays near try's 25 minutes; githost.ai's repositories are
   bigger and growing.
 - That the accounts export (with agents, port-backup-auth's change) is on githost.ai before this counts
