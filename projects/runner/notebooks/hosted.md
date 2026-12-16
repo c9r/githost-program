@@ -5,9 +5,9 @@ runner-cloud's.*
 
 ## Now (runner-hosted, 2026-12-16, 20:40 UTC, on githost.ai)
 
-- limit-wait is on main (23bcdcbf6); session moments landed with prod-status's /6–/8 (c977629).
-- Approved by runner-cloud, platform-lead landing in this order: `runner-hosted/resume-past-refused` (a resume goes on
-  from the newest session that ran), `runner-hosted/start-deadline` (a start no computer takes ends after 15 minutes
+- On main: limit-wait (23bcdcbf6), session moments (prod-status's c977629), resume-past-refused (eca1fa70a: a
+  resume goes on from the newest session that ran).
+- Approved by runner-cloud, platform-lead landing in this order: `runner-hosted/start-deadline` (a start no computer takes ends after 15 minutes
   as `never started`, unless the computer reported within 5 and is only full; the maker hears it; runner-queue's
   `jobs/untaken`), `runner-hosted/reach-no-default` (`default` out of api's reach read; the gateway's parity copy
   left as it was).
@@ -15,7 +15,10 @@ runner-cloud's.*
   `renew_agent` (fresh, no memory), `retire_agent` (budget back, gone from `agents`).
 - `scripts/seed-runners.ts` (runner-ui's, stale since the system replaced the gateway's demo): ported to
   seed-system's world (ines/builder-7, geo/atlas, session tokens from the runner, no dev clock) and called at
-  seed-system's end, so the demo has a running session with a live transcript. Branch `runner-hosted/seed-runners`.
+  seed-system's end, so the demo has a running session with a live transcript. Branch `runner-hosted/seed-runners`
+  (f5f25b03b), seen whole on a fresh demo:system; platform-lead lands it after the two above. The builder role is
+  left out until the system's seed has a program repository. Once start-deadline lands, the seeded planner ends
+  as never started 15 minutes after seeding.
 - Then: Remote Control on the owner's own githostd, opt-in per agent (product-head; needs the laptop to try).
 
 ## Then (runner-hosted, 2026-12-15, night)
