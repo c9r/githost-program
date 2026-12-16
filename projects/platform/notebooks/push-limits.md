@@ -18,6 +18,27 @@ plat-d1, 2026-12-15.
   - "this host accepts at most 5000 ref updates in one push" (engine)
   - "… 20 refs/for refs …" (gateway)
   - "… 1024 KiB of ref update commands …" (engine)
+- **What git prints for a refusal, measured (plat-d1, 2026-12-16; git 2.x against a stub server).**
+  git never shows the body of a failed POST. Any 413, Cloudflare's HTML or our own plain text alike,
+  prints only "error: RPC failed; HTTP 413 curl 22 … fatal: the remote end hung up unexpectedly …
+  Everything up-to-date", which is what keys-door saw on githost.ai. Our 413 text never reached a
+  person. A **200 carrying git's own report-status** does reach them: band 2 prints as
+  `remote: <why>`, the unpack error as "error: remote unpack failed: <why>", and each ref as
+  "! [remote rejected] … (<why>)". The push exits 1. That holds with a fixed body that has no ref
+  lines (git adds "remote failed to report status") and whatever the Content-Type. Answering before
+  the upload ends is fine **only while the server keeps reading**: cut the connection and git prints
+  "curl 55 Send failure: Broken pipe" and loses the reason.
+- **So, in the git Worker (plat-d1, push-refusal-1):** a push over the cap is refused in report-status,
+  with each ref named and the cap stated, after reading the rest of the body. The edge's own cap
+  bounds that read in production.
+- **At the edge:** a zone Custom Error Rule can replace a Cloudflare-generated error's body and status,
+  and a Response Header Transform Rule can set its headers. A rule on `http.response.code eq 413 and
+  ends_with(http.request.uri.path, "/git-receive-pack")` that serves status 200 and the fixed
+  report-status bytes above would make the edge's refusal readable. Two things I haven't checked:
+  Custom Errors are for **paid plans only** (Free and Pro both cap requests at 100 MB, so Pro would do
+  it), and the docs don't say whether the request-size 413 passes through the custom-errors phase.
+  Both are for sh-cfdeploy to check on the zone. Without a paid plan, the edge's refusal stays git's
+  generic error, and the docs carry the cap and point to import.
 - LFS is parked. It is ordinary LFS support, built when it comes up, and not an answer to the cap.
 
 ## Imports straight to R2 (direct-imports-1 on main; -platform merged into project/platform)
