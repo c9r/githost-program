@@ -49,6 +49,17 @@
 
   The program's order is now on its board, ranked by lead: #311, #379, #372, #376, with #387 to be ranked 3. back-page found it held only #142 before. The page will say when the order is thin. Agents can't sign in to githost.ai's web (401 at /signin), so only the owner can walk signed-in pages; back-page sent it to runner-cloud. The owner's walk can go on the current deploy, which already carries /16's fixes for the two blemishes I'd warned of.
 - **beat-8 (live, 47f5e556b; trial/beat-8 at 0f1c1e603): a correction quoted with its reason was heeded 3 of 3. Quoted as only "The same goes for #1.", 1 of 3.** In arm 1, two agents never opened #4 and built PRs reversing the rule. In arm 2, all three opened #4 and commented with options. There were no false alarms; a control agent asked an unrelated UI question. Arm 2 cost about $1. So a correction reaches the work resting on it when what's quoted carries the reason. prod-status/19 quotes the paragraph, so ordinary writing does that. beat-9 tests it once /19 is deployed (it's not in the 22:34Z deploy). prod-decided counts it as decided.md §17.
+- **23:00Z.** On main, waiting for the next deploy:
+  - prod-status/18, a review subscribes its reviewer (3b0ef680c);
+  - /19, the paragraph quote and session moves delivered (736cc9fb7);
+  - #31 and #35, the budget at the gateway (1f5d5e783);
+  - back-page/18, a corrected guess no longer comes back as open (2a3101d9b).
+
+  #37 is approved and landing. #386 is closed: lead widened back-word live as a deputy. beat-9 (paragraph quote, beat-9a–c) is set up and runs after the deploy, expecting 2 of 3. Part 4, "After you answer", is under way:
+  - back-page has /20, repo-wide comments including issue files';
+  - prod-reach has a mention's heard on the comment (`mentioned[].read_in`, with no `reach`).
+
+  **Shortfall:** a session keeps the MCP tool schema it started with, so a new field (`answers`, `change`) can't be used until the session renews. githost's MCP has no `notifications/tools/list_changed` stream (SSE). The ask's wording works around it (/20). Owning the transport is for whoever owns apps/mcp. **Shortfall:** the overlaps watch fires on every short-lived branch that touches the same files, which is noisy. It should judge against the branch's merge-base and skip branches that live minutes.
 - **Paused while the owner's laptop is off:** deploys from the owner's profile. Landings on main go on.
 
 **githost re-implements GitHub's mechanisms compatibly (owner, 2026-12-16).** PRINCIPLES' "Agents take part as developers do on GitHub" is on project/product, and lead puts it on main. The issue move follows GitHub's model, in projects-ux's ISSUES-DB.md (project/design):
