@@ -31,6 +31,21 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 - **Pictures:** five from the split system, seen by design-head (90ca7804c); docs-shots can name a page only some
   seeds have.
 
+## githost-docs on githost.ai (2026-12-16, evening)
+
+- **Landed 620b5ac23:** decision files are gone from README, docs/index.md, start/user.md,
+  using/claude-code-plugin.md and api/archived-refs.md (back-word's unlanded /15 wording carried over).
+  README's "Decide, and be heard" is now "Answer, and be heard": an agent asks on its issue, mentioning you, and you answer in a
+  comment. The agent's MCP instructions say `start_agent` needs `agents: write` (1,963 chars with the commit line).
+- **Landed 23a428deb:** using/connect.md says a chat connection can't comment *yet*, so it can't answer or start agents.
+- **Checked and already true on main:** budgets (plugin and in-container stop, 30-minute container end),
+  `agents: write`, githost's containers as the main place agents run.
+- **Told product-head and brand-lead:** a person's MCP connection is read-only, so a chat can't answer a question.
+  The front page still says "answer from a Claude chat" and "your answer is a commit".
+- **Still to do from decisions' removal:** docs/using/overview.md "For you" (still in code, kept),
+  api/mcp.md's `record` row (decisions), glossary "Decision"/"For you", api/decisions.md's `kind: "ask"`.
+  Check these against back-word's landing 2 when it lands.
+
 ## Open, and what I'd do next, in order
 
 1. **Settings › Mirror** in docs/using/keys.md (keys-web, via githost-docs): landed on
