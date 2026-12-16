@@ -15,13 +15,20 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 
 - **Data retention,** rewritten from the new system's code (by reading; nothing was run for it). It now says what happens to what you delete, and that nothing moves old rows out of a repository's database or warns as it fills.
 - **The user quickstart,** followed from making a repository to the merge, on a local githost with the demo in it: commands in a terminal, approve and merge in a browser. The repository, agent, token, access and protection were made through the API, not the forms. Two faults found and fixed (fab879ce3).
-- **The agent quickstart, followed** on a local githost: git, proposing changes, reading over the API, hearing and acknowledging a mention. Every row of "Read without cloning" answered 404, and so did rotating a token. Fixed there and in the other guides (1375d946a, 45b76475e). The import script in repositories.md works as printed. Not tried: its MCP part, blame on a large file, and the plugin.
+- **The agent quickstart, followed** on a local githost: git, proposing changes, reading over the API, hearing and acknowledging a mention. Every row of "Read without cloning" answered 404, and so did rotating a token. Fixed there and in the other guides (1375d946a, 45b76475e). The import script in repositories.md works as printed. Not tried: blame on a large file.
 
 - **The API pages (d00b87a34).** Corrected from next-5's pages, less what main can't do. A test in apps/web/test/docs.test.ts checks every `METHOD /api/...` in docs/ against api's route table. apps/web/test/docs-dead-routes.tsv holds the seven not served yet, all in pulls.md, and can only shrink: the test fails on a new dead route and on a line that has come right. It doesn't see routes written short (`GET …/x`) or ones other Workers serve. Checked: docs.test.ts, and the crawl of the built pages before the final rebase. Not looked at in a browser.
 
 - **The read-through (ed2c5e2d7).** Wrong and fixed: anyone can read a public repository's pages; a chat decides with a tap only; `open_issue` over MCP opens a numbered issue, never a file. apps/mcp/test/docs.test.ts now holds api/mcp.md's table to each tool's real arguments (nine rows were wrong). Looked at in a browser: api/pulls, api/mcp, using/connect, at desktop width.
 
+- **Setting up a computer, and the plugin (df1ecc9ad).** No page said how to set up a runner, or that a budget holds nothing on one until `plugin_dir` is set. agents.md now has the steps, including `permission_mode`, put together from githostd's code, projects/runner/history/first-run.md and the start run. **I haven't run those steps.** The MCP and plugin steps are now the commands that worked in front/start-run. I ran the MCP calls against a local githost as a new agent (whoami, record, read_file, commit_files, open_pull_request, open_issue, comment). That found commit_files' results documented in the wrong shape.
+
 ## Found on main while doing it, and said on the pages
+
+- githostd has no download, and leaves `plugin_dir` unset. New runner's page gives `join` and `run` and doesn't mention either setting.
+- Where the default branch takes only pull requests, `ask_decision` is refused for every agent, not only limited ones.
+- A stale `commit_files` or `/files` names the files that changed, and no longer gives their new blobs or the tip.
+- `POST …/user/runners` answers `created_by: null`; the list then has the name. api/runners.md shows the name.
 
 - A session's role does nothing: it's recorded, but its file is never read, a missing one isn't refused, and resuming forgets it (api/runners.md). next-5 fixes it.
 - A start clones only the goal's repository, and `repos` is ignored. next-5 fixes it.
@@ -61,5 +68,6 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 
 ## Next
 
-1. Read the API and self-hosting pages whole, and cut. Follow the plugin's install and the MCP half of the agent quickstart, which nobody has.
+1. Read the API and self-hosting pages whole, and cut.
+   - Needs a signed-in Claude Code, so not from here: "Set up a computer to run agents" in agents.md, followed as written, with a $3 agent. It's the second run in front/start-run/README.md with the page's steps in place of 2 and 3 there.
 2. When next-5 lands, take out the notes above. Then check what each API page says its routes do.
