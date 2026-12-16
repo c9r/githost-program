@@ -560,6 +560,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       1. A user principal, madeBy that same account, and madeWith signed-in or session. Not token, not connector, and not a token made by an agent for its owner.
       2. secrets:write named explicitly and limited to the repository. A full-access token doesn't count, since every agent here holds the owner's.
       3. Every other check is unchanged, and every save, give and take-away is audited with the token's id.
+      product-head: the routes take GitHub's own shapes (actions/secrets/public-key, and PUT with a sealed value). The docs say "a person chose to make a token that may set secrets", which is GitHub's guarantee. I agreed and added a fourth condition: the GitHub PUT sets or replaces only the value, never the key's host or header. A key it creates has no host until one is set through the route that asks for the value again, so a secrets:write token can't aim an existing key at its own server. The sealed box's private key never leaves the keys object.
       Waiting on keys-store's branch.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
