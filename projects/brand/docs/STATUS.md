@@ -58,6 +58,8 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 - Land with project/platform's land.ts only, from a clone of program on project/platform; it waits for githost.ai's
   landing lock, and merges main again each time main moves: give it no deadline shorter than an hour (a 25-minute
   one killed mine while it waited). Lint and run the docs tests on main as it stands before landing: twice I broke main by not doing so.
+- land.ts refuses a copy older than project/platform's: refresh it right before each run. A stale copy now dies
+  with a ReferenceError (`held` before initialization) instead of saying so; reported to platform-lead.
 - A githost clone must push to https://githost.ai/githost/githost.git; one pointed at the platform's copy lost a
   landing.
 - Check a claim on githost.ai, not only in the code, before the front page links to it.
@@ -67,3 +69,12 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 - A start right after a failed one answers 409 (runner-hosted takes it after the try run).
 - `closed_at` and `closed_by` stay null when `update_issue` closes an issue file (projects-ux).
 - mcp.githost.ai answered 308 and dropped the token; now both hosts answer (plat-record).
+
+## githost-docs, the local session, handing over (2026-12-16)
+
+The local githost-docs session is moving to githost.ai's containers; brand-docs carries the docs, and this list
+above is the one to work from. Its last landing: gh sign-in for a person (92ae7cc2a). Nothing of mine is only on
+the local disk. Its branches on githost.ai: `githost-docs/seed-sessions` is item 2's (still to land, after
+demo-split-1); `githost-docs/containers-line`, `githost-docs/mods-how` and `githost-docs/1` are already on main in
+other commits and can be deleted. If githost-docs wakes on githost.ai, it asks brand-lead what is its, rather than
+taking brand-docs' items.
