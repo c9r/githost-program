@@ -42,7 +42,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
    now, and rotating everything once before launch is simpler than narrowing access piece by piece. No work on key
    access until then. Try's rehearsal of the rotation is in notebooks/second-githost.md.
 4. **A whole restore,** then the dogfood goes (step 17).
-5. **Someone else's install:** sh-cfdeploy follows docs/selfhost/deploy.md from a fresh clone.
+5. **Someone else's install works** (sh-walk, 2026-12-16, notebooks/fresh-walk.md): a fresh clone, following only
+   docs/selfhost/deploy.md, deployed walk.githost.ai with Docker building all three images, was claimed in a browser,
+   served a push and a clone, and was torn down by down.ts (which now empties buckets). No code fix needed. Not
+   exercised: the browser `cf` login and a real GitHub/Google provider. sh-cfdeploy is folding the walk's doc notes into
+   deploy.md: a teardown section, that images are shared per account, and where the OIDC config goes.
 
 ## Known and open
 - A clone can carry commits that no ref reaches any more (plat-pack/134). Docs shouldn't promise that
