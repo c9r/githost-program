@@ -5,6 +5,11 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **19:30 UTC.** Landed: eng-load's clone-walk (239d619e2: one tree walk for clones, 150's shape as a test),
+  plat-mainfix's /86 (348d7cb9a, R2 goal done) and /80 (004b18e95). plat-git's `/busy` (the engine says how many
+  requests it serves; the stop waits for 0) is with rev-eng. eng-load's next: fill from the stored `.idx`, 4 packs ×
+  4 ranges at once: githost cold at 13 MB/s per get, first byte 31.9 → 9.8 s. Ranged reads stay for incremental fetches;
+  whole clones within seconds needs cover-base.
 - **19:20 UTC.** plat-git's stopgap is on main (97ed1b55a); runner-cloud proves it live across the first deploy carrying
   it (a scratch repository asked of lead). eng-load's clone-walk re-points the parity anchor 97ed1b55a moved, then lands.
   engine-reads.md took rev-eng's review whole (admission in the process gate, reads only through the grant's keys);
