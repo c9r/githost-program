@@ -136,6 +136,17 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      outlive `handle`, and a cut there costs a retry. On assumption 3: busy repositories rarely reach 0, so an
      image deploy now stalls new calls 60 s, then cuts. The stale-not-blocking follow-up (stop at the first 0,
      15 min ceiling) should land right behind it.
+   - **plat-git's stale-idle (329e716ef), passed:** a stale image records `staleSince`, stops at the first quiet
+     call (`/busy` 0), and drains only past 15 min. At the ceiling under load it's the old cut, later, and only
+     for streams that outlive a further 60 s drain. With cover-base, whole clones aren't in the container, so
+     that's almost nothing.
+   - **eng-flight #372 (0d2e773f0), passed:**
+     - flight.rs is a two-lane gate (builds 50%, pushes 20%), weighted by objects, with an anon backstop, no
+       nesting, and threads at cores/2;
+     - single-flight covers only unrestricted whole clones, keyed by pack names, wants and tags;
+     - there's a 120 s cap with git's ERR line, and a disk check against the bytes flights still owe.
+     - Gaps sent: waits on a fill lock aren't capped, so the third request on a cold key can pass 180 s; and
+       eng-load's `fetch_stored` needs a process-wide cap on concurrent range streams (40 fills × 16 × 16 MiB).
    - **eng-load's next step: the parallel stored-`.idx` fill.** Benched on githost: fill 4.4 to 0.6 s, first
      byte 5.9 to 2.0 s. For whole clones it beats ranged reads (latency-bound, about 2,300 gets). Branch to
      come.
