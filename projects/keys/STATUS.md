@@ -22,7 +22,8 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
   until keys-store's /8 lands. Names that would change what a container runs are refused, by one list in
   `@githost/lib/key-names` once /8 is in. A key given while an agent runs works from its next start; one taken away stops at
   once. Not in it yet: CI jobs, and gathering a container's waiting requests into one call.
-- **CI jobs** (keys-door, starting): the engine asks keys-store for the keys a dispatch may use, puts a stand-in in `secrets.X`
+- **CI jobs:** keys-store's half on main (c7b904b70); keys-door's (`proposal/keys-door/3` @ 6831905be, passed) lands after
+  plat-actors' jobs-apart; plat-actors wires the pump. As designed: the engine asks keys-store for the keys a dispatch may use, puts a stand-in in `secrets.X`
   for each name the workflow uses, and sends the job's calls through the same door. A workflow secret with the same name
   wins, and the job's log and the key's page say so. Each use checks the run is still live.
 - **Containers are off** wherever runner-hosted's `AGENT_CONTAINERS` switch (main, f54a7eee4) isn't `on`; turning it on
@@ -30,7 +31,8 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
 - **Keeping a key** (keys-store): on main up to /7 (754ef1406): stopped and ended agents refused, the token rule, who made each
   token, the known services, the engine's list, up to 32 uses a call, shared questions with a 5-second limit, the record of
   every change, and one agent's keys across repositories. /8 is on main too (b63cbf832): one list of refused names, `GH_TOKEN`, plainer words. /9 too (20bf08e6f): an agent's keys
-  across repositories for its container (first 8 repositories, 32 keys). Next: /10, keys for CI jobs.
+  across repositories for its container (first 8 repositories, 32 keys). /10 too (c7b904b70): keys for CI jobs, a job's
+  right ending when Repo ends the job. Next: the record of key changes surviving a purge (on plat-mainfix's /63).
 - **For agents, everything is on main.** What's left to see it work: a githost.ai deploy from 20bf08e6f or later with
   containers on and the two key values, then one real key (asked of lead; a GitHub token for a throwaway repository costs
   nothing), then keys-door's run with it.
