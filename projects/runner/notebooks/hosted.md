@@ -169,3 +169,27 @@ can't do any of it for another agent.
   - admin-places takes `containers` and `container_hours`.
   - Still to do: the RunnerQueue's boot asks before booting, words to the session while it waits, renewing from the view, `stop` to the engine, and giving the place back on `/ended`. That last needs land2 and jobs-apart both on main, because merging them here conflicts in CI files that aren't mine.
 - **Parked for lead's shakedown** of agents on Cloudflare (run.githost.ai, then githost.ai). Split: runner-reliable has the interruptions, I have budgets running out, stops and cuts, and runner-cloud has the agents' real work. Waiting on sh-cfdeploy for a way to start agents there.
+
+## 2026-12-16, the shakedown on run.githost.ai (runner-hosted)
+
+Driven with `projects/selfhost/tools/agent-run.ts` (FOLDER=~/.config/githost/run, NODE_USE_ENV_PROXY=1, Bash allowed_domains api.run.githost.ai). My agents are rh-*. sh-cfdeploy handed the operator token to the runner team.
+
+What worked:
+- A stop mid-turn: rh-stop2 ended "stopped" within 10 s, with its pushed work kept.
+- A budget: rh-budget1 at $0.15 stopped at $0.20 and told the agent plainly. The first turn's cost is priced after the fact, so it overshoots.
+
+Faults found and fixed on githost main:
+- **83c679f34:** a budgeted agent in a container couldn't be woken or resumed. Each container's githostd takes the session back with `plugin: false`. The fix is `resume_repeats_flags` in the container config. runner-reliable found that this met their copy check: Claude Code goes on in a silent copy when given its flags again. The fix for that is `runner-reliable/copy`.
+- **9c19253cb:** **githost's hooks module didn't load at all on f25497466.** register.ts handed `$.store` on, and Claude Code loads a module only where `$` is spelled `$.noun.event(...)` at each call. With no hooks, no usage was reported (spend $0, so budgets held nothing), no deliveries were taken, and messages didn't wake agents. Found in rh-wake1's transcript as a system line, "hooks module did not load". plugins/githost/test/load.test.ts now checks this in the gate.
+- **5f693d05c:** a start refused by its runner's queue leaves no session behind.
+- **4e6d0ec86:** a site administrator's subscription token (`claude setup-token`) can be given as their account's Claude key. Anyone else is refused, as Anthropic's terms ask (product-head's notes). The engine tells a token from a key by its `sk-ant-oat` prefix.
+- **f3a1b4947:** `runner: "githost"` starts in the agent's own container, or gets 422 `no-container` saying why. `/claude-key` answers `tokens` (may this caller give a token) and `key.kind`.
+- **22bbd7032:** helpers may start beside their starter on the owner's computer.
+
+Open:
+- **The engine's door should count spend itself** from Claude's answers (the `usage` in each response). Outside enforcement only acts on what the plugin reports, so a plugin that doesn't load hides spend.
+- A message to a sleeper that can't wake answers 201, and the refusal never reaches the sender.
+- An agent started with no goal should start with its repository cloned and use `status`.
+- A browser in the container image. Rust and the other image gaps will come from plat-md.
+- The container cap is unlanded on `runner-hosted/cap`.
+- **The Agent SDK is parked by lead.** No page says how billing tells the SDK from the CLI. The SDK takes everything githostd relies on.
