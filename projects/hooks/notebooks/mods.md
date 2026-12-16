@@ -281,8 +281,9 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
     place, and `githostd trust` at register and join covers "Workspace not trusted". Neither was seen with a spent session.
   - a session with no plugin refused at its start when the agent has a budget. Without the plugin nothing stops it, and githostd's
     `plugin_dir` is unset by default. Written by back-budget, about to go to review. A plugin that dies partway comes later; until then the docs say it isn't covered.
-  - **agents made before a budget was set: open** (back-budget). The fix is written, its tests about to run. They have no limit and don't count against the new one. Until that's closed, an agent's own mod could refuse to start it again while any agent below it has no
-    budget, and say which. That would meet rev-authority's condition without waiting. An idea, not checked against how auth reads the tree.
+  - **agents made before a budget was set: partly closed** (back-budget, December 15). back-budget/8 (7a7f8703be, in review) won't start, wake or renew an agent with a budget where the plugin can't keep it. An agent with no budget
+    of its own still isn't held by one above it; that's the team budget, not built. From reading auth on main, an agent with a budget can't make one without, so what's left is agents made earlier. **Decided (hooks-lead): `$.start` doesn't wait for
+    the team budget. It refuses an agent that has made one with no budget, and names it.** Whether auth can see that at the agent without another call is with hooks-build.
   - The stop keeps an honest agent inside its budget. It doesn't hold one that sets out to get round it, and it's close, not exact.
 - Issue events with notify and comment can land before any of that, and so can the check on starting.
 - **Whoever merges the file sees what it will start before they merge it** (product-head).
