@@ -1,7 +1,9 @@
-// A site administrator's sweep over every repository on a githost instance (notebooks/reach-loss.md):
-// for each, optionally make reclaim's next scan due (POST …/reclaim, 151: what puts back objects a
-// rewrite set apart into a hidden pack), then run the connectivity check (GET …/check) and report
-// every object the repository's roots reach that no listed pack holds.
+// A site administrator's sweep over every repository on a githost instance (notebooks/reach-loss.md).
+// With --rescan, two passes: first every repository's scan made due (POST …/reclaim, 151), which
+// puts back what a rewrite set apart into a hidden pack; then each repository checked once its scan,
+// and any rewrite after it, has settled (GET …/reclaim: scanned since, no job running, nothing due
+// now). The check (GET …/check, 153) reports each object the roots reach that no listed pack holds
+// (missing: lost) and each a clone may reach that only a hidden pack holds (set apart).
 //
 //   GITHOST_ADMIN_TOKEN=… node check-all.ts [--base https://githost.ai] [--rescan] [--only owner/name] [--parallel 4]
 //
@@ -62,13 +64,42 @@ async function repositories(): Promise<string[]> {
 }
 
 type Missing = { id: string; root: string; is_root: boolean };
-type Outcome = { repo: string; state: "ok" | "missing" | "empty" | "error"; objects?: number; missing_total?: number; missing?: Missing[]; error?: string };
+type Outcome = {
+  repo: string;
+  state: "ok" | "missing" | "apart" | "empty" | "error";
+  objects?: number;
+  missing_total?: number;
+  missing?: Missing[];
+  set_apart_total?: number;
+  set_apart?: Missing[];
+  error?: string;
+};
 
-async function checkOne(repo: string): Promise<Outcome> {
+type Reclaim = { packs_total: number; scanned_at: string | null; due_at: string | null; job: string | null; error: string | null };
+
+/** Reclaim settled since `since`: a scan ended after it, no job runs, and no step is due within a minute. */
+async function settled(repo: string, since: number): Promise<string | null> {
   const r = encodeURIComponent(repo);
-  if (rescan) {
-    const due = await call("POST", `/api/admin/repos/${r}/reclaim`);
-    if (due.status !== 202) return { repo, state: "error", error: `reclaim due: ${due.status} ${JSON.stringify(due.body)}` };
+  for (let polls = 0; polls < 360; polls++) {
+    const s = await call("GET", `/api/admin/repos/${r}/reclaim`);
+    if (s.status !== 200) return `reclaim state: ${s.status} ${JSON.stringify(s.body)}`;
+    const b = s.body as Reclaim;
+    const scanned = b.scanned_at === null ? 0 : Date.parse(b.scanned_at);
+    const due = b.due_at === null ? Infinity : Date.parse(b.due_at);
+    // Nothing stored has nothing to scan; a step refused (too many roots, say) won't scan again by
+    // itself. Either way the check goes ahead, and says what it finds.
+    if (b.packs_total === 0 || (b.error !== null && b.job === null)) return null;
+    if (scanned >= since && b.job === null && due > Date.now() + 60_000) return null;
+    await sleep(5_000);
+  }
+  return "reclaim not settled after 30 min";
+}
+
+async function checkOne(repo: string, since: number | null): Promise<Outcome> {
+  const r = encodeURIComponent(repo);
+  if (since !== null) {
+    const waited = await settled(repo, since);
+    if (waited !== null) return { repo, state: "error", error: waited };
   }
   // Started once another pack job lets it (409 meanwhile), then read until it ends.
   let id: string | null = null;
@@ -83,31 +114,55 @@ async function checkOne(repo: string): Promise<Outcome> {
   for (let polls = 0; polls < 360; polls++) {
     await sleep(5_000);
     const s = await call("GET", `/api/admin/repos/${r}/check?id=${encodeURIComponent(id)}`);
-    const b = s.body as { running?: boolean; error?: string; objects?: number; missing_total?: number; missing?: Missing[] };
+    const b = s.body as { running?: boolean; error?: string; objects?: number; missing_total?: number; missing?: Missing[]; set_apart_total?: number; set_apart?: Missing[] };
     if (s.status === 202 || b.running === true) continue;
     if (s.status !== 200) return { repo, state: "error", error: `check ${id}: ${s.status} ${JSON.stringify(s.body)}` };
     if (typeof b.error === "string") return { repo, state: "error", error: `check ${id}: ${b.error}` };
     const total = b.missing_total ?? 0;
-    return { repo, state: total > 0 ? "missing" : "ok", objects: b.objects, missing_total: total, missing: total > 0 ? b.missing : undefined };
+    const apart = b.set_apart_total ?? 0;
+    return {
+      repo,
+      state: total > 0 ? "missing" : apart > 0 ? "apart" : "ok",
+      objects: b.objects,
+      missing_total: total,
+      missing: total > 0 ? b.missing : undefined,
+      set_apart_total: apart,
+      set_apart: apart > 0 ? b.set_apart : undefined,
+    };
   }
   return { repo, state: "error", error: `check ${id}: still running after 30 min` };
 }
 
 const names = await repositories();
 console.error(`check-all: ${names.length} repositories on ${base}${rescan ? ", each scan made due first" : ""}`);
+// Pass 1: every scan due at once, so they run side by side, each on its own repository's engine.
+const since = rescan ? Date.now() : null;
+const refused = new Map<string, string>();
+if (rescan)
+  for (const repo of names) {
+    const due = await call("POST", `/api/admin/repos/${encodeURIComponent(repo)}/reclaim`);
+    if (due.status !== 202) refused.set(repo, `reclaim due: ${due.status} ${JSON.stringify(due.body)}`);
+  }
 const outcomes: Outcome[] = [];
 let next = 0;
 await Promise.all(
   Array.from({ length: Math.max(1, parallel) }, async () => {
     while (next < names.length) {
       const repo = names[next++]!;
-      const o = await checkOne(repo).catch((e: unknown): Outcome => ({ repo, state: "error", error: String(e) }));
+      const no = refused.get(repo);
+      const o =
+        no !== undefined
+          ? { repo, state: "error" as const, error: no }
+          : await checkOne(repo, since).catch((e: unknown): Outcome => ({ repo, state: "error", error: String(e) }));
       outcomes.push(o);
       console.log(JSON.stringify(o));
     }
   }),
 );
 const count = (s: Outcome["state"]): number => outcomes.filter((o) => o.state === s).length;
-console.error(`check-all: ${count("ok")} whole, ${count("missing")} missing objects, ${count("empty")} empty, ${count("error")} not checked`);
+console.error(
+  `check-all: ${count("ok")} whole, ${count("missing")} missing objects, ${count("apart")} with objects set apart, ${count("empty")} empty, ${count("error")} not checked`,
+);
 for (const o of outcomes.filter((o) => o.state === "missing")) console.error(`  ${o.repo}: ${o.missing_total} missing`);
+for (const o of outcomes.filter((o) => o.state === "apart")) console.error(`  ${o.repo}: ${o.set_apart_total} set apart`);
 for (const o of outcomes.filter((o) => o.state === "error")) console.error(`  ${o.repo}: ${o.error}`);

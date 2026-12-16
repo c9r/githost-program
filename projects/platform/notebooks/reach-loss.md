@@ -90,27 +90,30 @@ the rewritten pack that sat under a tree some commit put back as it was. A rever
 ## Running the sweep (projects/platform/tools/check-all.ts)
 
 Who runs it: a person who is a site administrator, on their own full credential (the admin routes refuse agents and
-tokens with 403). Here, that's the owner's, through runner-cloud. `--rescan` needs 151
-(`POST /api/admin/repos/:repo/reclaim`) live on the instance.
+tokens with 403). Here, that's the owner's, through runner-cloud. It needs, live on the instance:
+- 150 (the reach fix);
+- 151 (`POST /api/admin/repos/:repo/reclaim`, which makes a scan due and changes nothing else);
+- 153 (the check walks exactly the listed packs, and says what's set apart).
 
 ```sh
 GITHOST_ADMIN_TOKEN=<the site administrator's token> node projects/platform/tools/check-all.ts --rescan > check-all.jsonl
 # one repository: --only owner/name; another instance: --base https://…; how many at once: --parallel 4 (the default)
 ```
 
+With `--rescan` it runs two passes:
+1. It makes every repository's scan due.
+2. It checks each repository once reclaim there has settled: a scan ended after pass 1, no job is running, and no step
+   is due within a minute. So any rewrite that scan called for has swapped before the check looks.
+
 It writes one JSON line per repository to stdout, and a summary to stderr. What each `state` means:
 
 | state | meaning | what to do |
 | --- | --- | --- |
-| `ok` | every object the roots reach is in a listed pack | nothing |
+| `ok` | every object the roots reach is in a listed pack, and what a clone may reach is in packs a clone is given | nothing |
 | `empty` | the repository stores nothing | nothing |
-| `missing` | `missing_total` objects reached and stored nowhere. Up to 500 are listed with the root they hang from (`is_root`: the root itself is gone) | lost from storage: send the list to plat-pack (the take-back path) |
-| `error` | not checked: why is in `error` | run again with `--only` for that repository. A 409 is retried for 10 minutes before it's reported |
+| `apart` | `set_apart_total` objects a branch or pull reaches are stored only in a hidden pack, so clones and pushes needing them fail. Up to 250 are listed with their root | after a `--rescan` run this shouldn't happen, because the rewrite should have moved them: send it to plat-pack |
+| `missing` | `missing_total` objects reached and stored in no listed pack. Up to 250 are listed with the root they hang from (`is_root`: the root itself is gone) | lost from storage: send the list to plat-pack (the take-back path) |
+| `error` | not checked: why is in `error` | run again with `--only` for that repository. A 409 is retried for 10 minutes, and a settle wait gives up after 30 |
 
-What `--rescan` does and doesn't do:
-- It makes each repository's scan due. With 150 deployed, that scan sees what a hidden pack holds that a ref
-  reaches, and the rewrite that follows puts it back where clones and pushes see it.
-- The check runs right after and doesn't wait for that rewrite. That's fine, because the check reads every listed
-  pack, hidden ones included. An object set apart shows `ok`; only one dropped outright shows `missing`.
-- To confirm that a set-apart object really came back, clone the repository whole after its rewrite. For r59:
-  `git clone` with no `--depth`.
+The check reads exactly the packs repo lists, never what else an engine has cached. So a warm engine and a cold one
+answer the same, and an object that only an unlisted pack from before a rewrite holds counts as missing.
