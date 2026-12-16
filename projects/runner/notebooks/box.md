@@ -92,6 +92,45 @@ githostd now checks the read's length against Content-Length and reads again, an
 that won't decompress up to three times. Where the cut happens (R2, the egress Worker's stream, the container's
 outbound) is not known. If short reads keep showing up in logs, look there.
 
+Then a test showed a truncated body gives "incomplete deflate stream", not "corrupt", so the bytes were altered,
+not cut short. So 161c0dd86 checks bytes end to end. On a save, githostd sends each object's SHA-256 and R2 refuses
+a body that doesn't match. On a read, the egress returns R2's hash and githostd checks it. The manifest is also
+written only over the version this githostd last read (R2 `onlyIf`), so of two containers draining one agent the
+later one loses, says so, and deletes nothing. That covers a second writer as the cause too, which was the other
+candidate: sd-budget's home was 1.5 GB because it held a clone. (161c0dd86 went to main by hand, past land.ts's
+whole-repo lint, and turned main red. runner-reliable fixed it. Land through land.ts.)
+
+## Clones out of the saved home (plan, 2026-12-16, runner-box)
+
+A clone in an agent's home is mostly history githost already holds: githost's `.git` is 329 MB, against 58 MB of
+working tree, and both go to R2 at the first save and come back at every wake. Keep only what githost lacks.
+
+- **Which clones.** A repository (a `.git` folder) whose `origin` is on githost's own host. It must not be shallow
+  or partial, and must not be a linked worktree. Everything else is kept whole, as now: a GitHub clone, say, or a
+  repository with no remote. At a wake githostd can fetch only from githost, with the session's credential.
+- **What's saved of it.** Everything but `.git/objects`: the working tree file by file as now, so untracked,
+  ignored and uncommitted work come back exactly, plus refs, the index, config, hooks and logs. In place of
+  `objects`, one pack, `.git/githost-unpushed.pack`, written at each save by `git pack-objects`. It holds every
+  object reachable from any ref (`--all`, so local branches, tags and the stash) that isn't reachable from
+  `refs/remotes/origin/*`, plus the blobs the index holds that HEAD doesn't (staged and uncommitted). The pack is
+  rewritten only when that list of objects changes, so a clone with nothing unpushed costs nothing per save.
+- **The wake.** Memory comes back at boot as now, with each such clone lacking its objects. When the agent's
+  session starts, beside `clone_repos`, githostd fetches origin's heads and tags into a namespace of its own
+  (`refs/githost-wake/*`) and deletes it afterward. So the agent's remote-tracking refs stay exactly as it left
+  them, and the fetch only supplies objects. githostd then indexes the unpushed pack and checks that every ref's
+  history is whole (`git rev-list --objects --all`). If origin has rewound a branch the clone last saw, the
+  commit is fetched by id. If something is still missing, the wake says which clone and what's missing, and leaves
+  the pack in place. Until a clone is whole again, a save keeps that clone's previous pack and never sends a
+  broken repository.
+- **Costs.** A wake fetches each clone from githost (21 s for githost on run.githost.ai, about what reading the
+  same bytes from R2 takes) instead of from R2. The first save of a clone sends ~60 MB instead of ~390 MB, and a
+  home holding githost drops from ~1.5 GB to ~0.1 GB in R2.
+- **Lost at a wake.** Objects nothing references, and the reflog's entries for commits that only the reflog
+  holds. Git's own gc drops both anyway.
+- **Rests on (unchecked).** That githost serves a fetch of a commit by id that no ref advertises. If it doesn't,
+  a clone whose origin rewound a branch it had seen can't be woken, and the plan needs a fallback. Before relying
+  on it, I check on githost.ai what upload-pack allows.
+
 ## Not yet seen on githost.ai
 
 - **The check that says product's workers can move** (runner-cloud, from back-budget): githost's
