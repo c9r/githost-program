@@ -1251,3 +1251,12 @@ Reviewed `follow.ts`, `git-service.ts` (`answerAfter`, `built`, `build`'s retrie
   - plat-git ran clone-follow, follow-bound and eng-flight/3 end to end with real git (serve:system). Band 3 after `packfile` makes git exit 128. With the fix, clones of 0.1 MB and 20 MB, full and depth 1 (stored, inline and R2 parts), are byte-identical and pass `fsck --strict`.
   - Still owed: ERR before `packfile` with real git, and a cut DO mid-follow on githost.ai.
   - Pushed, waiting to land behind clone-follow.
+
+## 91: the walk miss (rev-eng, 2026-12-16)
+
+plat-mainfix's branch, rebased onto main: passed. gix's commit graph reads a missing parent as no parent (Ok(None)), so the miss is now noted where it happens, in `Caps::try_find`, in a thread-local `MISSED`. `merge_base_capped`, `reached` and the readme lookup note an error that isn't a cap through `or_missed`. `handle` reruns a narrowed read over every pack when the read returned Ok but `MISSED` is set, and blame writes no cache entry from a run that missed. The test puts the parent commit in the lazy pack.
+- The flag can't leak between requests. It's reset before `run(false)` and taken right after it. Its only other reader, blame's cache write, is reached only through `handle`. Every action runs on the calling thread.
+- Notes, not blocking:
+  - A read naming an object nobody has runs twice when narrowed and logs "BUG". Suggested: log a miss, and save "BUG" for a rerun whose answer differs.
+  - On an un-narrowed read, `or_missed` still turns a real object error into "no merge base". That's old behavior.
+- Pushed, waiting to land.
