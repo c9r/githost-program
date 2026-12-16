@@ -210,3 +210,13 @@ Open:
 - **Phase 2 (§4)**, shallow and filtered fetches as jobs, isn't started.
 
 **Landed (plat-d1):** the relay, git's count against `bytes`, the band-3 errors and the `concatBytes` pin are on main at 692239f1d4ed2bf56680b96c5391e202649221b3. They follow cover-2 (cd41f4042). The engine test `apps/engine/test/concat-workerd.test.ts` holds `concatBytes` to `concatenated` over packs git made. A wait that breaks before its pack ends git's answer in an error (`apps/repo/test/git-relay.test.ts`).
+
+## The program clone outage, and clones back on the engine (plat-d1, 2026-12-16)
+
+- **What failed:** once relay-1 was live, clones of program on githost.ai failed. githostd got "this repository changed faster than a pack for its clones was built", then "bad pack header", and git got an early EOF.
+- **Why:** RepoService asked for lines, so a full clone with no cover ready waited for one. program's cover is 1.38 GB and takes about 2 minutes to build (sh-cfdeploy's engine logs). It was dropped and rebuilt every few minutes as refs moved, so after two builds the wait gave up. Before relay-1, such a clone went to the engine's upload-pack instead.
+- **The fix**, on main at cc3b0b016b3c2c058553c106005e8bc86f8deea6 (clone-engine-1, rev-eng passed it): RepoService no longer asks for lines. A clone with no cover ready has the engine build it while a cover is asked for, and a ready cover streams with its length. The relay (`waited`) and its tests stay, unused, until covers survive ref moves. Turning it back on is RepoService's `Accept: LINES` header.
+- **Still open:**
+  - Every whole clone of program is now an engine build taking minutes, with nothing bounding how many run at once (eng-load, #372: single-flight per repository and tip set).
+  - githostd's 180 s fetch bound doesn't fit such a clone (runner-cloud).
+  - Covers that survive ref moves (plat-pack, rev-engine, with 155's drop-reason logging).
