@@ -19,10 +19,12 @@
   hooks-build, platform-lead agreeing: one source, one actor rule). What was left landed as 94f2bfee8:
   the warning stops naming them, a CI test of a file issue's close, and the docs. When hooks-build's
   `issues.deleted` lands, drop ci.md's clause saying an issue file's deletion sends nothing. The "Built" section below is kept for its reasoning; its code didn't land.
-- **Next: a body as of its event** (platform-lead: GitHub's behavior wins where its API is the contract).
-  A webhook's or a workflow's body for an issue file is shaped from the file as it stands when sent, so a
-  later push shows in an earlier event, redeliveries included. docs/api/v3.md says so until it's fixed.
-  Regular issues' events are shaped from live rows too, apart from their state, so look at both.
+- **A body as of its event: left as it is** (plat-webhooks and rev-git, 2026-12-16; platform-lead to
+  confirm). A redelivery resends the stored request unless it was cut at 64 KB, so a body is the event's
+  give or take the seconds before its first send (docs/api/v3.md says so, ab86472b8). Snapshotting every
+  issue event's whole shape would cost storage per event for those seconds. The one longer case is a
+  ci/trigger waiting behind an unread push. If a run there ever reads a later state than its event, put
+  the event's own facts (title, state, labels) on the queued trigger rather than a full snapshot.
 
 ## What main changed underneath it
 
