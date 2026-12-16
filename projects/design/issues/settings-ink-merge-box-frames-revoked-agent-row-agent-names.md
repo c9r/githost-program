@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost/settings-ink]
 ---
 # settings-ink: merge box frames, revoked agent row, agent names wrapping
