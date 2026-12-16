@@ -687,3 +687,12 @@ since they change the schema. Sent to plat-mainfix; outcome: waiting.
 
 Restore is right: the export takes both tables at one moment and carries columns by name. Its ci migration 0022 has the
 same number as one in platform-lead's batch.
+
+## plat-record/team-mentions-1 (rev-engine, 2026-12-15)
+
+Read at 4e7fbf179; only `newlyMentioned` run. Passes: teams are expanded before the hunks' head check, each route makes
+one more call however many teams are named, and a pending review's mentions are sent at submit. Outcome: waiting to land.
+
+1. **An edit can miss a team.** `newlyMentioned` counts `@x/slug` in the old text even in code or under another owner, so
+   turning a quoted `@acme/core` into a real mention tells no one. Suggested: blank code first, as rest's `prose` does.
+2. Not from this change: a note given with a decision becomes a review's body, and whoever it names isn't told.
