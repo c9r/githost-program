@@ -26,6 +26,25 @@
   ci/trigger waiting behind an unread push. If a run there ever reads a later state than its event, put
   the event's own facts (title, state, labels) on the queued trigger rather than a full snapshot.
 
+## `pull_request`'s other types (pull-types-1)
+
+*plat-webhooks, 2026-12-16.*
+
+- **What starts:** a pull event's action comes from webhooks' own mapping (github-shapes), so every type
+  GitHub has dispatches; the runner judges each workflow's `types`, as before. ci-asks' STARTS reads
+  WEBHOOK_EVENTS.pull_request, so the warning names none of them.
+- **`github.event`:** GitHub's pull_request body, shaped when the dispatch is sent (`pullBodyOf`, one names
+  read: DISPATCH_COST is 1 + 2 x 5). It travels as `pullPayload`, never `payload`. Old and new code run
+  side by side after a deploy (ARCHITECTURE.md, "Old and new code side by side"), and a running runner
+  keeps its image. An old runner reads `payload` as "judged" and would start every workflow at the head;
+  `pullPayload` it ignores, and makes its short body. So no deploy order is needed.
+- **Cost, as GitHub's:** every pull event is a dispatch, with an admission and a read of the head's
+  workflow files, and ends as "nothing starts" when no `types` name it. No filter in front.
+- **To watch on githost.ai (rev-git):** (a) `closed` or `labeled` on a fork pull whose fork is gone: the
+  head's files may be unreadable. Check it ends as one clear failure, not 6 hours of retries. (b) On a
+  fork pull, each label or edit makes its own held run awaiting approval, as on GitHub; a busy pull's list
+  may fill.
+
 ## What main changed underneath it
 
 Each passed alone. They only showed when the two were read together.

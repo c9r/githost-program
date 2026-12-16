@@ -565,7 +565,13 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       The sealed value uses the repository's existing CI key pair. Its private half is in Repo's SQL, sealed at rest, and opened only in Repo, which passes the plain value only to the keys object. The value is never echoed. A value that doesn't open is 422.
       Revised (lead's challenge): condition 2's exclusion of full-access tokens is withdrawn. Its reason, that every agent here holds the owner's full token, described this program's temporary setup, not users. For a user, a full token already does everything they can: push, change protection, delete. Carving out keys protects nothing they'd notice. Rule: a person's own token with secrets:write, explicit or through full access, as GitHub's classic `repo` scope allows. Agent-made and token-minted tokens stay refused, because delegating work to an agent doesn't choose to let it hand on keys. The first real key is tested on try.githost.ai.
       product-head decided: a person's token, full or naming secrets:write, gives keys. A job's, a run's or an agent-minted token does not. A key's place changes only where its value is given again. Everything is logged.
-      Waiting on keys-store's branch.
+      **keys-store/12** (`d7a6c2453`): passed.
+      - Who: the token claim carries `madeSignedIn` only when madeBy is the account itself and madeWith is signed-in. Repo's requireChosen takes a signed-in user, or a user token with the mark, for save, change and give.
+      - Routes: by name, found in the list and then called by number; numbers aren't reused.
+      - Values: a sealed value is opened in Repo, never echoed, and 422 when it doesn't open.
+      - Unchanged: the place changes only with key-needed.
+      - Deploy note, not authority: auth mints the new field in the same release that teaches readers it, so while a deploy is under way those tokens get 503 for minutes. Left to keys-store, who accepts the brief 503s rather than gating a release.
+      Landed at `759ca163c`.
     - **account-caps-1 landed** at `4688ebae8` (plat-fetch). Per-account caps hold whatever the plan says: 10 organizations, 500 agents, 500 personal tokens, 100 runners, 1,000 repositories. Going over is 422 with code instance_limit. A site administrator raises a cap only in a session they signed in to (auth's sign-in-required guard, so no token), and each change is kept with who, when and why. The repository cap reaches the Tenant on the Account's stream before the raise answers. The caps are per account, so 10 organizations make 10 × 1,000 repositories: bounded, and asked to be said in limits.md. Still to come: the owner-keyed rate bucket (plat-fetch) and plat-actors' caps with jobs-apart.
     - **runner-cloud/land2 landed** at `9f8641fe8` (runner-hosted/2 and runner-reliable/save), read on its own side. No faults:
       - Claude token path unchanged. Anthropic's 401 or 403 now reaches the container as 400 with Anthropic's body, which carries no key.
@@ -581,6 +587,21 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - A raise never undoes a person's stop. A test (session.test.ts, "a raise above wakes it only when money stopped it") shows that a person-stopped agent is told but not woken, since only a start lifts a stop, and a retired one isn't told at all.
       Landing to follow.
     - **keys-web: the Claude key in "Where agents run"**, on main at `7f59a18847`: passed. It acts on the viewer's seal, and auth decides. A refused key isn't echoed into the field, outcomes go back as codes, and the POST is under checkOrigin. Still open: a person checking in real Safari and Chrome on githost.ai that no save-password offer appears. Headless browsers can't show it.
+    - **plat-retire agent-creates-1** (`bf35d697d`, an agent's grant gains makesRepos so it can make repositories and reach what it makes).
+      - Shape right: off by default, wider in excessOf, ANDed down the chain, tokens by GitHub's rule. A made id only widens a list that is already ANDed with the chain's access.
+      - Readers of grant.repos: only the org-token check (errs closed) and the keys give check (right to see made repos).
+      - Sent, because agent_made_repos is never deleted:
+        (a) A restored agent with makesRepos gets back every repo it made before its revocation, against putGrant's rule that what it had isn't its again on restore. Fix: delete its rows where endedAt is set.
+        (b) A made repo that's purged or transferred away keeps its id in the list. Fix: delete the repo's rows when it leaves the home.
+      Not on main. Outcome pending.
+    - **hooks `$.start`** (hooks-watch /4 and hooks-build, `aee6231c8`): passed. A hook's register.ts can start an agent.
+      - Who: only a writer's act plans a start. The lander must be able to start the agent by hand. A site admin doesn't count, and an agent among them needs agents: write.
+      - Refusals: it never lifts a stop, needs a budget with something left (requireRunnable), allows 10 starts an hour per hook, and answers each key once at each end.
+      - Trust: the answer route takes only auth's claim. githost-mod-start is produced only by repo.
+      Landing to follow.
+    - **keys-web/4, the start form** (`0671a1c25`): passed. The key goes only to auth's PUT for the owner the directory names, and it isn't kept in the values shown again. Fund and start go on the viewer's seal, and the runner choice (field or cookie) is decided by auth. `left` is taken from the form, which is fine for authority because it only sets how much of the viewer's money is added. It can be stale, which affects accuracy, not authority. keys-web keeps it: the ledger and the Budget card show the truth. Later commits (`1854b111e`) change wording and layout only.
+    - **Our own log lines** (alongside item 25, sh-cfdeploy's invocation logs off): I grepped main's console.* calls for headers, tokens, seals and URLs. None prints a credential: they print rids, ids, hosts and errors.
+    - **plat-git token-perms-1** (X-Accepted-GitHub-Permissions on can()'s 403 for a permission the token, job or grant lacks): passed. That refusal is reached only with a role, so a private repository's existence isn't shown: an outside credential still gets notFound first. The value is the rule's public token list, and a caller's own permissions go back only to that caller.
     - **keys-store/7 landed** on githost main at `754ef1406`.
     - **hook-limits-1 landed** on githost main at `e9782cda9` (plat-webhooks). #168 closes once it's live.
     - **The containers switch** (runner-hosted, `c9e39d0ce`, auth's AGENT_CONTAINERS, off unless exactly "on"): passed. When it's off, `spend` refuses before anything else, and both the engine's boot and its Claude egress ask `spend`. pickRunner picks no container, and a key is refused (501). No config sets it. **Decided (rev-authority, handed the call by lead):** run.githost.ai on, since it's invite-only. try.githost.ai on only for the runner-hosted/2 + runner-reliable/save run, with sign-up there invite-only or closed and CLAUDE_TOKEN_ACCOUNT unset, then off again. githost.ai unset.
