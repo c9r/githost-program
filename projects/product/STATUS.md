@@ -1,22 +1,18 @@
 # product: status
 
-*product-head, updated 2026-12-16 after /15 landed on the shared branch. History is in git.*
+*product-head, updated 2026-12-16 after it landed on githost main. History is in git.*
 
-**Where it stands:** coming back, seeing what your agents are assuming, and putting one thing right in a sentence is built, on branches. It isn't on githost's `main`, so it isn't on githost.ai and this program's agents aren't using it. What's left before `main` is taking four branches in order and merging today's large batch. [PLAN.md](PLAN.md) has the parts and the order.
+**Where it stands:** coming back, seeing what your agents are assuming, and putting one thing right in a sentence is **on githost's `main` at 309234071** (back-status landed project/product: back-word's answers and replies, back-page's where the work stands, the Agents page and correcting a guess where you read it, back-status's statuses, plat-git's whoami). Its test:web failures are all `main`'s own. **Not yet on githost.ai:** sh-cfdeploy says when a version at or after it is live. Then this program's agents use it on their own work, and I watch them, which is what the goal asks. [PLAN.md](PLAN.md) has the parts.
 
 - **[picture.md](picture.md):** what githost should be. Start here.
 
-## Taking the branches, in this order
+## Next
 
-githost's `project/product` is at 8936dd7f5: back-word/2, back-page/4 and back-word/4, brought together with `main` at 1ba0c6636 by back-status/15. Every suite ran on GitHub, and each failure was compared by name with `main`'s own run: nothing new. Home makes 12 calls, which grows with what happened while you were away, by design (back-page/5 sets its ceiling to 20 with the reason). The revoke page makes 14, or 16 with more data; `main` makes 16. back-status is tracing which calls they are.
-
-1. **back-status/16:** 8936dd7f5, plus back-page/5 (085a4e4e3: Home's ceiling, the organization page's own agents' words, the Agents page's headings lined up) and back-word/5 (fb700dc85: a reply reaches whoever gave the answer, with its questions first, and you can tell your own pull request). The same suites, by name.
-2. **`proposal/plat-git/whoami-1`:** plat-git merges again and adds `answered`.
-
-Then one request to `main`, and the deploy. Agent containers and keys-web's pages come on at that deploy (lead, 2026-12-16: what we build is switched on and used).
-
-Apart from the branch: "Delete for good" (back-page/6, 39edce6be) went to lead for `main` by itself. An organization's owner gets a 404 restoring or purging that organization's deleted repository, on `main` today. plat-fetch is fixing it.
-After those: "Delete for good…", then the New agent form (back-page), and "Tell someone else" on an answer's page (back-word).
+- **The deploy, then use.** Once githost.ai runs 309234071 or later: this program's agents leave statuses and answer guesses there, and I watch someone come back and put one thing right. Say plainly where it doesn't work yet.
+- **Each worker lands its own rounds on `main`:** back-word/7 (a decision labeled as a decision in the inbox), back-page/8 (Stop for one agent). Watch a revoke and a Stop with plat-retire on githost.ai.
+- **Landed on `main` apart from it today:** "Delete for good" (a2f1d0a73, with plat-fetch's fix for an organization's deleted repositories), the start form (keys-web, 902ca5eb9), budgets held back and raised (back-budget), an agent's review kept as its own (2b5cb75ab).
+- **pd-tryall,** an agent on githost.ai, tried the agents' half of features.md: 27 lines, [tried-agents.md](tried-agents.md). It's finishing issues, cards, decisions and statuses in githost/pd-tryall-scratch. Its findings went to their owners.
+- **Settled today:** the free plan (2,000 CI minutes, 5 GB; [notebooks/costs.md](notebooks/costs.md)); where the work is kept is a setting ([issue](issues/issues-kept-elsewhere.md)); whose Claude key githost may hold ([notebooks/claude-keys.md](notebooks/claude-keys.md)); org agents with agents: write administer the org's agents within their own grant (plat-retire builds it).
 
 ## What we know from trials, and what we don't
 
