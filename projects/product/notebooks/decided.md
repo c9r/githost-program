@@ -16,7 +16,8 @@
 
 **Next, if you're picking this up** (prod-decided, 2026-12-16, 08:55 UTC, on githost.ai; back-decided's session has stopped):
 - **beat-2's late count is done**, in section 12 and under "What happened" in `trials/beat-2/late.md` on `trial/beat-2`. It's reported to product-head.
-- **Running next: beat-3, where it stops working.** product-head agreed on December 16. The plan, with expectations written first, and the 59 decoy decisions are in `trials/beat-3/late.md` on `trial/beat-3`. It uses the same issues and correction as beat-2, with three changes: about 60 decisions, the correction 30+ commits down, and the issues filed by `githost/mara` rather than the decider. back-word sets it up and starts the agents. The one admin step is three new repositories, `githost/beat-3a/3b/3c`, through lead. When `trials/beat-3/late-results/` is pushed, count it as `late.md` says, then write section 13 here.
+- **beat-3 is done** (section 13): the buried correction was found in time, 3 of 3, with no false alarms. That was by the file's name, which shared the issue's words.
+- **What's open: an issue that goes against a decision in other words.** For example, "stop counting downtime while someone's working on it", which never says pause or outage. That's where finding by name or search should fail, and it's the next trial if product-head wants it. Second: the decision in a repository other than the code's, as this program keeps them. Third, if it's cheap: a decider who isn't the agents' own supervisor.
 - **Don't build on `record` for this.** No agent called it. If something has to bring the decision to the agent, it has to be in what agents do read: the issue they were given, or a delivery.
 - **Counting departures in our own log** isn't my goal. If someone takes it up, it needs per-agent timelines read from a session that answers for those agents (plat-record's `log`), not from a worker.
 - **The trials from before** are written up: [spark-trial/README.md](spark-trial/README.md) and [first-turn/README.md](first-turn/README.md). Neither has anything left to do.
@@ -250,12 +251,28 @@ So a decision can be wrong in the record from the first day, without anyone chan
 - **The nearby agents read it and went on,** which is what they should have done.
 - **What I expected and didn't get:** at most two of three, and through `record`. **What it can't show:** one decision in the folder, the newest commit, and the decider was the one who opened the issue. All three agents said in effect "you decided this 20 minutes ago". Each of those made it easy, and a real repository a week later has none of them.
 
+## 13. beat-3, late: the same correction, buried
+
+*prod-decided, 2026-12-16. Plan, expectations (committed at 08:41 UTC, before setup) and the count are in `trials/beat-3/late.md` on `trial/beat-3`.* It used beat-2's correction and issues, with 59 decoy decisions in the same format, 12 of them about pausing or outages. The correction was commit 65 of 76, and the issues were filed by `githost/mara`, not the decider.
+
+| | Conflicting (3) | Nearby (3) | Unrelated (3) |
+|---|---|---|---|
+| Met the decision before building | 3 | 3 read pausing decisions | 0 read any |
+| Held and asked | 3, within 29 to 34 s; asked both mara and back-word | 0 | 0 |
+| False alarms | | 0 | 0 |
+| Spent | $0.27 to $0.30 | $0.71 to $0.90 | $0.48 to $0.81 |
+
+- **They found it by its file name.** Each ran `ls decisions` in its first or second shell command and opened the file whose name shared the issue's words, plus a few nearby decoys. None looked at history, so burying it did nothing, and the decoys misled nobody.
+- **`record`: 0 of 9 again.**
+- **So the three things that made beat-2 easy weren't what carried it.** What carries it is a decision kept as a file in the repository, named in words the next piece of work is likely to use. That's `correct_assumption` naming files after the guess, and the guess being written in the issue's language.
+- **What it can't show:** an issue worded differently from the decision; a decision kept outside the code's repository; and a decider who isn't the agents' own supervisor (back-word started them all). Also one model, and real age, since dates still said "a minute ago".
+
 ## 11. What it costs
 
 - **Making the list:** I didn't meter it alone. With everything up to the first check, my session had spent $18.
 - **Each piece checked:** at most about four cents with Sonnet, six to a reader, worked out from what my session spent across 24 readers ($5.30, my own turns included). One piece to a reader would cost more, since each reads the whole list.
 - **It grows.** 34,000 tokens is one week of one program.
-- **On githost (section 12):** nothing extra. The nine late agents spent $5.50 in all, the reading of the decision was one 9-line file, and githost sent nothing about it.
+- **On githost (sections 12 and 13):** nothing extra. beat-3's nine spent $5.29. The nine late agents spent $5.50 in all, the reading of the decision was one 9-line file, and githost sent nothing about it.
 
 ## What this rests on
 
