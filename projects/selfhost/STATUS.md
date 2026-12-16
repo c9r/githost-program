@@ -66,6 +66,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 2. **Deploys from a container** (keys-lead decided the keys, project/keys notebooks/deploy-keys.md): githost.ai's
    secrets stay Worker secrets and never enter a container; sh-cfdeploy alone gets a scoped *deploy* token (14 days,
    given again), sh-sysdog a read-only *observe* one. Images built by CI on main (sh-cfdeploy's list to runner-cloud).
+   **Keys saved on githost/githost** (runner-cloud, 2026-12-16): deploy to sh-cfdeploy, observe to both (without
+   Observability Read); images.yml builds all four images on main. Left: sh-cfdeploy's instance-repo (`--instance`:
+   config and public halves from githost/instance-githost.ai, no secret put, refuse mismatched halves, fail on a missing
+   image); agent-programs makes that repo private, writers sh-cfdeploy and agent-programs only, and fills it with one
+   operator deploy. Then the first container deploy to run.githost.ai, and both workers are re-made on githost.ai.
    Earlier plan, kept for its reasons: **Deploys from a container,** so selfhost's deploying moves too: a Cloudflare token reaching the container as a saved
    key (keys-door), and images built by githost's CI or Docker in the container. sh-cfdeploy owns the list.
 3. **The restore drill and break-it** (sh-sysdog): try deleted and restored whole, what didn't come back to
