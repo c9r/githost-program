@@ -59,11 +59,29 @@ still hold.
     The arithmetic holds: $0.60 + $0.30 + $0.20 given, $1.077 spent, $0.023 back.
   - Its ledger page and mine are almost all per-request "spend" rows. A fund or a return falls off
     the first page within a minute of work. That's the "one row per session" ledger item.
-- **The ledger, one row per run of a session's spends:** githost#4 (`proposal/prod-budget/4`), up for
-  product-head's review. In `writeBudget`, a spend right after a spend of the same session (and the
-  same by and other) adds to that row as of now. A fund, set or return between them starts a new row.
-  No migration. Waiting until #2 lands: a start time and count of reports per row, which needs a
-  column, and #2 holds budget migration 0006.
+- **The ledger, one row per session's spends: on main at 2615f5260** (githost#4), then
+  **97778c3fb** for interleaved spenders. Each session's spends since the last change that wasn't a
+  spend are one `spend` row, moved to the top at its latest report: `writeBudget` deletes that
+  spender's row and inserts the sum. So two sessions spending at once keep a row each, and a fund,
+  set or return between spends starts new rows. No migration. Still to come once #2 lands: a start
+  time and a count of reports per row, which needs a column, and #2 holds budget migration 0006.
+- **Money in words: on main at b50ed0410.** A budget is shown as it was set ($0.097, not $0.10). Spent,
+  left, headroom and pace are rounded down to the cent, never up. This covers the plugin (`asSet`,
+  `down`), auth's notices (`usd`, `usdDown`) and MCP's fund and set_budget texts.
+- **A retired agent readable: githost#12** (`proposal/prod-budget/7`), not landed yet.
+  - Auth's `GET /tree` replaces `retiredAt` with `retired: {at, by, returned}`. `by` is the retirer's
+    login as it was then (tree migration 0008, `TreeState.retiredBy`). `returned` is the return row's
+    amount, null without a budget.
+  - REST adds `retired_by` and `returned_usd` beside `retired_at`.
+  - api's reads (sessions, transcript, budget, usage) resolve a retired agent; writes still 404.
+  - Auth's Account reads never refused a retired account. The 404 came from the fronts' login lookup
+    (`agentsByLogins` defaulting to live).
+  - back-page builds the page (proposal/back-page/14) on this, and lands after it.
+- **Next, in order** (product-head, 14:4xZ, at full pace):
+  1. Land #12 when landings resume. 
+  2. Returns arithmetic and "Lowered to $X by Y" on the ledger.
+  3. Spend by what it bought.
+  4. #2 once agent-admin-1 lands.
   - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
     $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
     as githostd's state reporting.
