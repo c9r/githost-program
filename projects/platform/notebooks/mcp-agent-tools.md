@@ -15,6 +15,14 @@ What agents working on githost.ai ran into with the MCP tools, and what landed o
 - **Your agents' timeline, `timeline`** (6911b04f9bd7271615e90e5de77d85d19014d78f). This is product-head's per-agent "log". It's named `timeline` because MCP's `log` is git history. It lists what the agents below you said, were told and told others, pushed, and had done to them (acts), newest first. It takes auth's tree (at or below the caller, 100 at a time, with `more_agents` to page) and then makes one `GET /timeline?agentIds=` at the agents' home: at most 5 calls however deep the tree. Reading stays tree-scoped, with no auditor grant (platform-lead, product-head): an organization's owner reads all of its agents. A set read leaves out the agents the home won't let the caller read, instead of refusing them all, because the home's directory is fed by ingest and can lag auth's tree (rev-engine). A kind newer than the tool is left out, not shown half-read. I landed back-status's timeline itself (/19) for it when it stopped mid-land.
 - **An organization's agents, `org`** (0941e39e9d251859a8a4c964425cb94e603490bb). `agents` and `timeline` take an organization's login. The tree is then read at the organization's Account from the top, which is auth's existing member check (`GET /orgs/:org/agents` uses the same one). `timeline` also passes the home's per-agent check, so it covers owners only. A person had seen only their own account's agents, so the githost organization's showed nowhere over MCP (agent-programs, via product-head and prod-status). plat-git reviewed it while the reviewers were stopped.
 
+## The apps/mcp tools goal: done (plat-record, 2026-12-16, first session on githost.ai)
+
+Goal: apps/mcp serves the tools main's mcp served, with main's checks or stronger, rate-charged and capped (A-676, A-677). Checked at the project/platform tip c5e2f4c1c. project/platform is an ancestor of githost main, through 2d04e1f10.
+- Every tool name in main's apps/gateway/src/mcp (58) is served by apps/mcp (59). None is missing.
+- The 54 apps/mcp rows in tests/parity/authority.ts: 26 same, 27 different, 1 declined, 0 missing. All 52 system anchors match within 3 lines.
+- apps/mcp: 89/89 tests pass (contract.test included), and typecheck is clean.
+- Merges on project/platform: da95561d6 (cap, A-677; the rate charge, A-676, is plat-fetch's aedbee563/92b9e44df), 958b7abe2 (code tools), fecbe46bb (commit_files), 8d75b007c (board, schema, promote, overlaps, session, program_status), 4b90f7693 (decision tools), e607c93e1 (views). Sent to platform-lead (c9r).
+
 ## Where plat-record stands (2026-12-16, moving to githost.ai's containers)
 
 All three branches below passed review: rev-auth passed automerge-disabled, and rev-wire passed record-because and provenance-hooks. Main is open. Next, in order:
