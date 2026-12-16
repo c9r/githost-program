@@ -122,14 +122,35 @@ running and ended the container without telling githost. The Docker run caught i
 | A wake refused once (w1) | Never retried, and a wrong "Set plugin_dir" advice | runner-hosted: 2d5a9d4b6, 1b8b7d15e on main |
 | An agent stopped having changed nothing (githost.ai, hk-docmod-fixer, 05:20:41) | Its `kept` said `failed`, push answered 500. It pushed at all because the runner's own `.xdg/` folder, in the clone, counted as work | githostd: d5c4a1253 on main. The 500 itself: plat-d1 |
 
-## Where this is (2026-12-16 05:35 UTC)
+## The shakedown on run.githost.ai and githost.ai (2026-12-16, 05:35 to 09:10 UTC)
 
-- **Waiting** for main's tip (≥ d5c4a1253) on run.githost.ai (sh-cfdeploy, ~05:40). Then the retests: rr-c's wake, w5 and w8 by
-  message, w1's `start`, a wake with no message (memory and transcript after it), a crash mid-turn again. Agents are
-  driven with `projects/selfhost/tools/agent-run.ts`, `FOLDER=~/.config/githost/run`, names starting `rr-`.
+| What happened | What it cost | Where that stands |
+|---|---|---|
+| Deploys of ea216f9a6 and later, probed every 10 s (API) and 30 s (push) | Nothing: every API answer 200, no push failed | |
+| Wakes by message (rr-c, w5, w8) at ea216f9a6 | Nothing: awake in 25 to 35 s, memory kept. runner-cloud saw the same for rc-quick | |
+| A wake with no message, then a message (rr-e) | **Never answered.** The message was resumed from the empty copy the first wake made, and native_id changed every 15 s | githost main b687bbb12: a wake resumes the conversation that has a file. e2e test |
+| A whole clone of githost/program (300 MB) at start (hooks-lead on githost.ai) | **Stuck in "starting"**: 7 minutes, then early EOF | f9754b85a: clones are `--depth 50 --no-single-branch` (1 s on run). runner-box's 77e434fb1 keeps shallow clones lean in memory. The server's EOF: plat-pack |
+| githostd waiting on pipes that `claude --bg`'s children held after it exited | A start that never answered | b687bbb12: at most 3 s after the child exits |
+| A stop whose agent may only read a repository (sd-budget) | **The stop failed**: "refused reading program.git's refs: 403" | f9754b85a: such a repository is skipped, with githost's reason; the work stays on disk |
+| CI's e2e run on Linux | Two failures: zombies counted as alive, with no reaper in the job image | b687bbb12 (the tests); plat-md put tini in the job image (c0ec963da) |
+| A start on githost.ai (budget-probe-1, 08:36:55) | **"starting" for 5 minutes** while it worked: the start's answer waited for a 1.5 GB, 156 s save | runner-reliable/ack-first: a job that leaves its session running is answered before the save |
+| A retire after a stop (sys-battery's system test) | The agent's folder was never reclaimed: no retire job reached the runner | plat-retire: retire-reclaim-1 |
+| A session that didn't answer its last message | Never woken again: githost took "never answered" as a refusal | runner-hosted: never-answered-wakes |
+| Saved memory read back damaged (sh-cfdeploy's logs: 1 of 95 packs) | A wake failed, then succeeded on a re-read | runner-box: 8afea1e76 (re-read), 161c0dd86 (SHA-256 end to end, a manifest written only over the one its writer read) |
+
+A correction: a `--filter=blob:none` clone of rr-probe looked like githost had dropped a commit. It hadn't. git's own
+background maintenance repacked the clone while a lazy fetch was running; with `maintenance.auto=false` the same history read
+succeeds. githostd doesn't use partial clones anyway: on that repository they saved nothing.
+
+## Where this is (2026-12-16 09:10 UTC)
+
+- **Waiting** for githost.ai and run.githost.ai at or after f9754b85a and ack-first (sh-cfdeploy). Then the retests: a
+  wake with no message followed by a message; a kill mid-turn; a stop with unpushed work (its `ended/` branch on the
+  session's page); a start with depth-50 clones (one log line per step); a sleep and wake with an unpushed commit in a
+  shallow clone.
+- **Open:** `renew_agent`, never seen working. An hour's measured cost, and what about 100 agents would cost (to be
+  priced before anyone starts them). An operator route to kill one agent's container (runner-hosted).
 - **Proposed:** ARCHITECTURE.md "Old and new code side by side", githost `runner-reliable/overlap`, for platform-lead.
-- **Open:** an operator route to kill one agent's container (runner-hosted). An hour's measured cost (needs Cloudflare's usage
-  data; the cf CLI here can't query it). `renew_agent` on githost.ai, unseen.
 
 ## To remove when done
 
