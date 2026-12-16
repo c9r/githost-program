@@ -83,20 +83,22 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 
 ## Where a new agent runs, and who decides
 
-*product-head, 2026-12-15, from questions the owner was thinking aloud about, through lead. lead split it in two: what the work needs, and what I allow. rev-authority hasn't judged it.*
+*product-head, 2026-12-15, from questions the owner was thinking aloud about, through lead. lead split it in two: what the work needs, and what I allow. Keeping the second with the machine is rev-authority's, who confirmed today's rule by reading main.*
 
 **Today nobody is asked.** Whoever may start an agent may name any of its owner's runners, and with none named githost picks the online one with the most room (docs/api/runners.md). So an agent in the cloud that may start others can start one on its person's laptop. A container is the agent's own and is thrown away. A laptop has somebody's files and logins on it. Someone who allows "start other agents" with containers in mind hasn't agreed to that.
 
-**What I allow: a computer of yours is given like a key.**
-- "May start other agents" comes with the places: **githost's machines, and each of your computers by name.** A computer is ticked only by a person, and never by default. Someone who has only a computer sees that one box, with why it's needed.
-- **It isn't passed on** unless that's allowed too, as with keys. So an agent started on your laptop can't fill it with others.
-- **Taking it back** is on the computer's own page, which lists the agents that may start others there. It holds for the next start; the ones running there are listed, to stop or leave.
-- You can always start an agent there yourself.
+**What I allow is kept with the machine: each computer says who may start agents on it.**
+- **Your own takes only you, and the agents you add by name.** Nobody passes that on, so an agent started there can't start others there unless you add it too.
+- **githost's machines take anyone who may start the agent.** So "may start other agents" means those and nothing else, which is what someone ticking it has in mind.
+- **The New agent form shows your computers as boxes beside that permission,** unticked. Ticking one adds the agent to that computer's list. It's kept in one place and shown in both, like the use of a key. Someone who has only a computer, and no key for githost's machines, sees why they'd need to tick it.
+- **Taking it back** is on the computer's page. It holds for the next start; the ones running there are listed, to stop or leave.
+- **What the page has to say at the tick:** "An agent on this computer does what the agents above it ask, wherever they run." Letting one on means trusting all of them (rev-authority).
 
 **What the work needs: said in words, and githost picks** among the places allowed.
 - The computer reports its system and processor by itself: `macos`, `linux`, `arm64`. Its person adds others in their own words, such as `gpu` or `desktop`. githost can't check those, and the page says they're the person's.
 - **Its name is one more word,** so a particular machine can be asked for, and nothing else is needed for that.
-- **Nothing said means githost's machines,** where there are any. Today's pick, the one with the most room, would choose a laptop over the cloud.
+- **Nothing said means githost's machines,** for an owner whose agents can run there. runner-cloud's branch does this already. On main the pick is the one with the most room, so a laptop can be chosen when nobody named it.
+- **githost only ever picks among machines the starter may use.**
 - **Nothing that fits is refused at once,** with what's missing: "This needs macos. ines-mac has it, and planner may not start agents there. ines can allow it." One that fits and is offline is waited for, and the answer says so, as today.
 
 **Workflows ask with the same words,** in `runs-on`: `[self-hosted, macos]` is how GitHub writes it. What a person allows there is a repository and not an agent, and never a fork's pull request.
