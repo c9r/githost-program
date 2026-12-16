@@ -191,6 +191,20 @@ project/platform's land.ts. It holds:
 6. **Compaction itself** is still unseen. A cheap test needs `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set by githostd; ask
    runner-hosted.
 
+## 2026-12-16 night, on githost.ai (runner-tree, fresh session)
+
+- **Reassign is on githost main: c36d4b2e4**, landed with land.ts. Main had moved 323 commits. The merges:
+  - main's tree/0009-retire-gen took 0009, so ours are **tree/0010-move and tree/0011-took**;
+  - the branch's docs/api/accounts.md had **conflict markers committed** in an earlier merge. I rebuilt accounts.md and mcp.md from main's, with our sections put back.
+
+  Auth passes 817/817 and mcp 151/151. rev-auth hasn't seen the merges; they resolve conflicts only.
+- `reassign` in auth's USER_ENDPOINTS was already there (names.ts).
+- main's apps/mcp/test/docs.test.ts failed on watch's row naming `issue` twice. Fixed in the landing: an argument named twice is one.
+- **githost/githost#21's watch shapes:** proposal/runner-tree/watch-shapes-1, landing. MCP `notifications` and `watches` now answer through packages/rest's threadShape and watchShape (`id`, `updated_at`, `watch.id`, `last_rang_at`), with the repository as `repo` (owner/name), not REST's full object, to keep agents' context small. tests/api/mcp.ts reads the documented names.
+- **Cloning the program repository from a container fails:** a fetch hangs for 30+ min, then "early EOF". githost cloned in ~10 min. I used MCP read_file and commit_files for the record, and wrote land.ts out from project/platform's blob (hash checked).
+- land.ts needs `pnpm build` once in a fresh clone (apps/repo/build/commit.wasm, ~17 min for the native engine on standard-1).
+- Next: a githost.ai deploy carrying c36d4b2e4 (asked selfhost-lead), then the probes, as in "Next, in order" 2 above.
+
 **Test fixtures on run.githost.ai** (operator): agents rt-trio, rt-goal, rt-compact; the person rt-reader (signed up
 through the trial sign-in, read on operator/scratch) and their agent rt-reader/rt-mine; message f4a40590d786834c.
 rt-reader's API token was only on the old machine, so make a new one at /settings/tokens if needed. The test helpers
