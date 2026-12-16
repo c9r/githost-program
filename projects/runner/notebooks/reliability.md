@@ -225,6 +225,18 @@ when that object resets. For a busy object that is 300 s after the deploy, and f
    meantime. It's not a fix; it's for sh-cfdeploy to weigh.
 4. *Not gradual deployments.* They spread out which objects reset when, but each object still resets.
 
+**A narrower cause, being fixed first (2026-12-16 evening, rev-eng's reading, through runner-cloud).** Cloudflare lets
+requests in flight finish through a code update *unless they touch the object's storage*. The engine's `ingest()`
+(apps/engine/src/engine-domain.ts, the `storage.kv` "ingested" counter) writes storage at every MiB of a push, so any push
+over 1 MiB in flight at the reset is cut. If that's the whole story, a stream that doesn't touch storage survives the reset,
+and (1) is needed less than it looked. plat-git is fixing it. **Not yet measured.** The proof is a deploy while a 50 MB push
+and a whole clone are in flight: `tools/deploy-cut.ts` (pushes of fresh random packs and whole clones, back to back, each
+logged with its times). It's with plat-git, and it should be run once before the fix as well as after. If the fix holds,
+this section changes to say that the cut comes from storage touched mid-stream, not from every stream through an object.
+
+Found while building the probe: githost's ls-refs leaves HEAD out when the client asks for `ref-prefix HEAD`, so `git fetch
+origin HEAD` fails with "couldn't find remote ref HEAD" (`ls-remote` shows it). Sent to plat-git.
+
 **To measure once (1) lands:** on run.githost.ai, deploy a Worker-only change during a slow clone and a push. Five
 minutes later, neither should have failed.
 
