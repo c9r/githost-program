@@ -37,6 +37,22 @@ roadmap's windowed read, then iterations. I asked for `slice_by` and `field_sums
 roadmap-only), and for 4c to group by `group_by` with each group's span and sums computed over the whole group,
 not its page.
 
+**Building (2026-12-16):**
+- **The contract** (projects-ux, VIEWS.md on project/design): ProjectView makes the page's one read and hands
+  `LayoutProps<RoadmapRead>` to my `components/projects/RoadmapLayout.astro`. The ViewBar, ViewMenu (group, sort,
+  slice, field sums), SlicePanel and AddItem are shared. Date fields, Markers and Zoom are mine, in the ruler head,
+  built on projects-ux's `Menu.astro`/`MenuItem.astro`. `href.with` carries zoom, startField, targetField and
+  markers as unsaved overrides, saved in the view's one PATCH; `at` is carried but never saved. Writes are
+  `op=set` with several values (start and target in one), and `op=move` for rows.
+- **The model is on githost `proposal/roadmap-ux/3`:** `apps/web/src/lib/project-roadmap.ts`, with 9 node tests.
+  - bars from date or iteration values, clipped to the window; one date is a single day;
+  - markers (milestones, iterations, item dates, today), stacked where they crowd;
+  - each row's name in words, and what a drag or a click on an empty track writes.
+  - Its read types stand in for 4c's until idb-projects lands them. I asked idb-projects for each item's values of
+    the date fields its markers name.
+- **Not yet run:** tsc and oxlint (no deps installed in this container).
+- **Next:** RoadmapLayout, once projects-ux's skeleton (`proposal/projects-ux/views-1`) lands.
+
 **Next, before the core lands (done: the comparison, and the view agreed with idb-projects):**
 - Read GitHub's docs on the roadmap layout and its view fields (date fields, zoom month/quarter/year, markers
   for milestones and iterations, group by, sort, slice, filter, field menus).
