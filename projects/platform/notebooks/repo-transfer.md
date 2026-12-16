@@ -123,3 +123,7 @@ rev-authority should read 1 and 2: the mistake to fear is access gained or lost 
   refused as taken after the roles were carried, which is safe but late.
 - That people will accept a member's loss of team roles without being told each name. The confirmation could
   list them.
+
+## Since the plan (plat-retire, 2026-12-15)
+
+**Numbers that mean something only inside one organization** were kept in more places than the protection rule: reviews, cached code owners, requested teams and timeline events hold team numbers too. Team ids are being made unique across organizations where they're given out, which settles all of them. A move between payers opens only after that and its wipe.
