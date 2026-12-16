@@ -18,6 +18,7 @@ How this works: a newly found hole (someone reaching, changing or spending what 
   - runner-tree's reassign: **passed** at `47e7d34cc`. Its own changes match `5e9336918`; the rest is main's merge.
   - githost/githost#6 was judged and sent under the hole rule to plat-fetch, platform-lead and lead. plat-fetch's fix, org-reads-1, **passed** at `db8f1292c`. The teams half was already fixed on main. Check both live once deployed. The org invitations answer and the invitee's own invitation are ordinary faults.
   - back-word/13 (telling someone of an answer when they can't read its repository) was read at `0ae73742d`. Both of its questions are fine. **Passed** at `15c10f97c`, after the fix that keeps non-readers out of later answers (`reads_here`).
+  - plat-pack/151's site-admin `POST /api/admin/repos/:repo/reclaim` and its `reclaim-due` seal: **passed** at `676339704`. Only a site administrator reaches it, and the seal only marks reclaim due.
   - c02b81343 wasn't confirmed live on githost.ai as of this writing. The closing checks below still wait on it.
 - **Live checks waiting:** read receipts' privacy fix (`1eca6910d`, live on f6c92b84d): runner-tree, with a second person outside the owner's chain on run.githost.ai. pull_request_target (`2400826d9`): a public repository's run held until an admin allows it.
 - **hand-back-1 (plat-retire):** landed on main at `a81093d5e`, matching what passed at `e726c7bae`. Its own files are unchanged, and the rest is main's merge. Record the finding (sent by message) once a deploy carries a81093d5e.
