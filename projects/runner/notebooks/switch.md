@@ -65,7 +65,12 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    - `GET /client/v4/zones` (the `?name=` lookup)
    - `GET, PATCH /client/v4/zones/<zone>/settings/browser_check` (the deploy's own fix for Error 1010)
 3. **rev-auth's three live probes** waiting on c9r's token (rev-auth's status).
-4. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
+4. **The GitHub mirror** (keys-lead), once githost.ai is deployed with keys-store's /26 (keys-lead sends its main SHA). Both need
+   c9r's full token or a signed-in session (the device token lacks administration:write):
+   - `PUT /api/repos/githost/githost/keys/named/MIRROR_TOKEN/mirror`
+   - `PUT /api/repos/githost/githost/mirror` with remote `github.com/c9r/githost` and key `MIRROR_TOKEN` (pushes main and v* tags).
+   Then keys-lead tells lead when the first push lands, and agent-programs' publishing loop goes off.
+5. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
    Widen it to the org's repositories, or leave it, since the scratch branch does.
 
 ## Decided: agents start fresh from the record, not with their live conversations
