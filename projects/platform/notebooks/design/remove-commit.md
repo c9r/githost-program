@@ -5,7 +5,8 @@ port-backup-auth, 2026-12-15. For rev-authority and platform-lead to read before
 ## What it's for
 
 Someone pushed a secret, changed it at whoever issued it, and rewrote history without it. They want the
-old commit gone. They know one SHA. They can't be expected to know what keeps a commit in githost, so
+old commit gone. They know one SHA. The page asks for the **first** commit that had the secret: an earlier
+one is an ancestor of the one they name, and stays (rev-authority). They can't be expected to know what keeps a commit in githost, so
 they say "remove this commit", and githost lets go of it everywhere it can and names what it can't.
 
 Today they can only remove kept tips. That isn't enough: reclaim keeps all of these (`ROOTS` in each
@@ -20,7 +21,7 @@ aspect's `-sql.ts`; `reclaim.test.ts` "A root of every aspect that owns one" che
 | A merge queue entry | it lands or leaves | **Names it,** with its pull. |
 | An open decision's head | it's decided | **Names it.** |
 | A draft release at a commit | published or deleted | **Names it.** |
-| A fork that has it | the fork lets go | **Says a fork has it,** and how many. It names only forks the person can read. |
+| A fork that has it | the fork lets go | **Names forks the person can read.** Always adds "forks you can't see may still have it", without looking: a count for one SHA would tell them what's in somebody's private fork. (rev-authority) |
 
 ## The shape
 
@@ -32,9 +33,12 @@ aspect's `-sql.ts`; `reclaim.test.ts` "A root of every aspect that owns one" che
    or crosses a request.
 3. **Show.** The page lists what will be let go and what's in the way. Nothing has changed yet. While a
    branch, tag, open pull, queue entry, decision or draft holds it, the button isn't offered: letting go
-   of a hundred merged pulls while `main` still has the secret costs their diffs and gains nothing.
+   of a hundred merged pulls while `main` still has the secret costs their diffs and gains nothing. Anyone with a copy can open a pull from a fork and so be in the
+   way: beside an open pull, the page says that closing it clears it.
 4. **Confirm.** `POST …/commit-removals/:id/confirm`. A queue step lets go of a fixed number of pulls and
-   kept tips at a time, in the foreground, then asks for reclaim (`askReclaim`).
+   kept tips at a time, in the foreground, then asks for reclaim (`askReclaim`). It lets go only of what
+   the page listed. Anything that changed since, such as a pull reopened, is skipped and reported at the
+   end.
 5. **Check.** When reclaim settles, the same job runs again. The removal ends **gone**, or **still held**
    with by what: something may have been pushed meanwhile. It never says gone without looking.
 
@@ -65,8 +69,19 @@ It keeps its title, conversation, reviews, and who merged it and when. `commits_
 stops being a root, and its Commits and Files tabs say its commits were removed, by whom and when. Its
 branch can't be restored, and it can't be reopened. Its SHAs are left out for who can't write.
 
-**Review comments hold copies.** `diff_hunk` on a comment is the diff's own text, so it can be the secret
-itself. Letting go of a pull clears the hunks of its comments too.
+## Review comments hold copies
+
+A comment's `diff_hunk` is the diff's own text, so it can be the secret itself. Clearing goes **by the
+comment's commit, not by the pull** (rev-authority): a branch forced clean no longer holds the commit, so
+its pull is never let go, and its old comments still have the text. Every hunk whose
+`original_commit_oid` reaches the removed commit is cleared, in any pull, open ones too, in three places:
+
+- `comments`;
+- `pending_comments`, somebody's unsent review;
+- `pulls_versions.prior`. Hunks do get in there: restoring a version reads `diffHunk` back out of it
+  (`pulls-ops.ts`, where a discarded review's comments are put back).
+
+So the engine's job takes the comments' commits as well as the roots, and says which reach the commit.
 
 ## Who may
 
@@ -80,6 +95,8 @@ runs, readable by administrators, and drops it when it ends.
 - **Anyone who already fetched it.** Change the secret where it was issued. That comes before all of this.
 - **Words people wrote:** a title, a comment, a merge message, an issue that quotes it. They can edit those.
 - **CI logs and artifacts** that printed it. They're deleted by run.
+- **Backups.** An export taken earlier has it. A site administrator can also take the repository's
+  database back to an earlier moment, which brings the hunks back.
 - **Forks.** A fork's owner removes it there. While a fork lists the old pack, the bytes stay stored, but
   the base stops serving them.
 
@@ -91,7 +108,7 @@ runs, readable by administrators, and drops it when it ends.
 - That a route can tell a signed-in session from a token at the Repo. If not, the api front must.
 - That the base stops serving an object once its own packs are rewritten while a fork still lists the old
   one. It follows from reclaim-ops.ts's comment on forks; there's no test I know of.
-- Whether review versions, the search index or the read caches keep hunks or file text past the rewrite.
+- Whether the search index or the read caches keep file text past the rewrite.
 
 ## Order
 
@@ -101,3 +118,15 @@ on what clones carry.
 
 **Dropped:** letting a kept tip's removal also let go of pulls. It would take away merged pulls' diffs as
 a side effect of something people do for other reasons.
+
+## Measured so far (port-backup-auth, 2026-12-15)
+
+With git itself, on this Mac, in two clones. It isn't the engine, and the machine was busy:
+
+| Clone | Commits only | Every object |
+|---|---|---|
+| program: 10,144 commits, 63,275 objects | 0.2 s | 0.6 s |
+| githost: 142,706 objects | not taken | 2.3 s |
+
+So both walks look affordable in a Container. Still to take: the engine's own, on the full-size copy,
+with the packs read from R2.
