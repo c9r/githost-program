@@ -401,3 +401,12 @@ Fixed on main at db4d26aa3: a title-only change is `issues.edited`, and a commen
   - a missing budget refuses, because the goal says a mod's agent must have one;
   - a site admin counts for nothing, so a mod borrows only what whoever landed it could do by hand.
 - **Not yet:** waiting and trying again once the agent is funded; a limit over a person's whole tree; refusing an agent whose helpers have no budget. hooks-watch's docs say so.
+
+## 2026-12-15, late (hooks-build): `$.start` is on main
+
+Landed at 1def42608, both halves (hooks-watch's repository half and my auth half), approved by hooks-lead and rev-authority.
+- Fixes during review: the consumer's batch went from 10 to 5, so 2 calls a message stays within auth's 16-call bound (contract.test). `POST /session/mod` got its client fixture, call and case (client.test checks every route).
+- Checked: auth's whole suite and repo's workflows and export tests on GitHub; earlier joint runs passed repo shards 1–3, typecheck, check:workers, parity and the hooks system test. land.ts passed.
+- The deploy creates the `githost-mod-start` queue; sh-cfdeploy has been told.
+- Follow-up: a message the consumer's guard refuses is acked without an answer, so its run waits. That's impossible while the two bounds are one constant; if they're ever loosened, answer `why` from the key.
+- With this, the goal's pieces are all on main. A mod starts an agent when an issue changes, for an issue in the database or kept as a file. It runs as whoever landed the file, within what they could do by hand. The session hears its goal and words and keeps its cause, and refusals are readable on the hook's run. Tests cover authority, a missing or spent budget, strangers (only a writer's act starts one; a stranger's file refuses) and loops (a mod's own act sets off no mod; 10 starts a hook an hour). hooks.md teaches `$.start`.
