@@ -28,6 +28,10 @@ audit-seen, 2026-12-16. Supervisor: platform-lead. Reviewer for who may read wha
   main's parity E-52 (plat-git's engine-domain change).
 - Left: the live check on githost.ai after a deploy carries both; the merge box's "Merged" state doesn't mention a bypass (only
   the timeline does); /activity's merge row doesn't either.
+- **3896ca775**: Tenant `POST /audit/copies` takes auth's `audit` claim, origin bound to `a<acting.for>` (403 otherwise). auth's
+  Accounts' copies were all refused 401 and lost (plat-md, CI run 180). Landed before rev-auth's pass, which was wrong; its review
+  is asked after the fact.
+- **Rule (platform-lead):** anything that changes who may call what waits for rev-auth before land.ts.
 - Lesson: never symlink a worktree's node_modules to the clone's. pnpm re-pointed 529 hoisted links into the worktree, and
   removing it broke lint's types (`@astrojs/react` resolving no `astro`).
 
