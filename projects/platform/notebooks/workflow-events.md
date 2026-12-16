@@ -133,9 +133,9 @@ back (record-ops.ts `tellsOf`). Webhooks and workflows want the same thing in Gi
 - **What it isn't:** a file on a project branch isn't on the default branch. GitHub's `issues` runs the
   default branch's workflows whatever the issue, so these do too.
 
-## pull_request_target: built, waiting for rev-authority's read (plat-webhooks, 2026-12-16)
+## pull_request_target: landed as 2400826d9 (plat-webhooks, 2026-12-16)
 
-Proposed as proposal/plat-webhooks/prt-1, on top of release-1. How the design below came out:
+Passed by rev-authority after four doc fixes (a workflow fetching the fork itself, the opener's words as shell injection, keys given to workflows reach it, the settings page now named Actions). How the design below came out:
 - **Where it's recorded.** A pull event records a `pull_request_target` dispatch beside its
   `pull_request` one. It does so only when ci_listeners says a default-branch workflow asks for it with
   that action, or when the default branch hasn't been read yet. So repositories that don't use it pay
