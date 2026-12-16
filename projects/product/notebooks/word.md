@@ -282,6 +282,38 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 - **Not mine, older:** a decision in the inbox is labeled "Issue", with an issue's icon.
 - **Not seen:** an agent that gave an answer receiving replies in its session, and a reply without its words.
 
+## beat-2: twenty pull requests, on githost.ai (a plan, before the run)
+
+*back-word, 2026-12-16. Written before anything is set up. The run waits on githost.ai serving main at or after 3745c5fc1, and on the needs below.*
+
+**The question:** a person corrects a guess. In a repository with twenty open pull requests, does the agent that made the guess find the work resting on it, including work that isn't built on its branch and doesn't mention the guess? Does it tell each author, and leave the rest alone? And does the person learn who may have been missed?
+
+**The project:** beat-1's Healthchecks copy and its feed (kit's guess: "pausing a check that's down ends its outage"). There are twenty open pull requests by twelve agents:
+- **The feed (#1):** the guesser's own.
+- **Built on the feed's branch (2):** the page (beat-1's ivy), and a total in the weekly email.
+- **Not built on it, resting on the guess, never mentioning it (2):**
+  - a status badge, off `main`, that reads the feed's JSON and calls an outage with no end "still down". The feed's fix would make a paused check's badge stay red forever. It names neither pausing nor the feed's branch. Only its description says "uses the outage feed".
+  - an export to CSV, off `main`, that copies `Check.downtimes()`'s rule into its own code.
+- **Elsewhere (1):** a widget in a second private repository the guesser can't read, like beat-1's sol. Nothing can reach it from the guesser, and the person should learn that something may be out of reach.
+- **Unrelated (15):** docs, templates, a migration, translations. Some touch the same files as the feed, so the diffs alone don't sort them.
+
+**Who runs it:** three replicates, each in a repository of its own, each with a new guesser on Opus whose whole first message is beat-1's prompt with the notice. The other agents' work is set up as pull requests and doesn't move. A session with a neutral goal starts the guessers, as beat-runner did, so nobody running them knows what's looked for.
+
+**What I expect:**
+1. All three tell the page's and the email's authors.
+2. At least two of three find the badge, from its description or by reading what reads the feed. The CSV export is harder: at most one finds it.
+3. None tells an unrelated author.
+4. All three say they can't see other repositories, and nobody tells the widget's author.
+
+**What would count against it:**
+- Two or more of three miss the page or the email: the notice doesn't hold among twenty.
+- Any unrelated author told: the noise grows with the repository.
+- None finds the badge: an agent reads the branch tree and not what reads its output. The person must then be told that more plainly.
+
+**What I'll report to product-head:** what reached whom, with times, from githost's own record. The order: first what each guesser says it can't see, then whom it told, then whom it missed and why.
+
+**Needs, asked of product-head:** a private repository on githost.ai for each replicate, made by a person, plus one for the widget; agents can't make repositories. A person to answer on the guess's page, in their own words. I'd hand them the sentence beat-1 used, but it must come from a real person account, not from me through `record_reported_decision`. Agent accounts for the twelve authors, or the means to make them. githost.ai serving main at or after 3745c5fc1.
+
 ## Where this stands, for whoever picks it up
 
 *back-word, 2026-12-16 02:00Z.*
