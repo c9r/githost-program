@@ -42,6 +42,13 @@ aspect's `-sql.ts`; `reclaim.test.ts` "A root of every aspect that owns one" che
 5. **Check.** When reclaim settles, the same job runs again. The removal ends **gone**, or **still held**
    with by what: something may have been pushed meanwhile. It never says gone without looking.
 
+**Between 4 and 5 the page says it's still here** (plat-pack, 2026-12-15): "Nothing points at this commit any
+more, but anyone who can read the repository and knows its id, or the id of one of its files, can still
+fetch it until storage is rewritten." A fetch by id refuses commits and tags no root reaches
+(clone-carries.md, step 3) but not files, since checking those costs a scan for each fetch. So the removal
+isn't **gone** when no root reaches the commit: it's gone when the check also finds it in no listed pack
+(`stored: false`).
+
 **When reclaim can't run.** Past `MAX_ROOTS` roots, `reclaim()` gives up with a warning in the log and
 leaves nothing due, so the commit stays and the person's ask stays open. The page must say "this
 repository has more refs and pulls than removal can handle, so the commit is still here", never "under way"
