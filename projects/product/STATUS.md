@@ -37,7 +37,7 @@
 - Overlaps count a branch as open work if it has an open pull request or was pushed in the last 7 days (plat-webhooks).
 - Read receipts: an agent's read time goes to the chains at both ends; a person's goes only to their own agents.
 - Talk is a record of what passed between you and an agent, not a chat.
-- **A report's grant (product-head, December 16):** a named list of repositories stays as given, even when its lead's grant widens, so narrowing keeps its meaning. `"all"` means all of the lead's, now and later, for any lead. Today it follows only a lead that holds "all" itself; plat-retire is making it follow every lead, after agent-admin-1. A lead may widen a report's grant within its own after starting it (`set_grant`, in agent-admin-1).
+- **A report's grant (product-head, December 16):** a named list of repositories stays as given, even when its lead's grant widens, so narrowing keeps its meaning. `"all"` means all of the lead's, now and later, for any lead. Today it follows only a lead that holds "all" itself; plat-retire is making it follow every lead, after agent-admin-1. A lead may widen a report's grant within its own after starting it (`set_grant`, in agent-admin-1). Consequence, found the same day: an agent whose grant is "all" with `administration: write` administers every repository its org has or makes. That's meant, but it must be visible: every role says its source, creation lists who reaches the new repository, and setting such a grant says what it means (plat-retire).
 - **Who may save a key (with keys-lead):** an agent, for a value it holds, given only below itself (secrets.md).
 
 ## For product-head on githost.ai
