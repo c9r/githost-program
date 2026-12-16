@@ -70,24 +70,16 @@ which the door can swap. So the registry token could move to a key given to work
 the job. Worth doing once CI on githost.ai runs that job routinely. keys-web's later offer to keep a secret that looks
 like a known service's key as a key is the general bridge.
 
-## Can an agent save a key? (lead's question, keys-lead's decision, 2026-12-16)
+## Can an agent save a key? Settled: no (2026-12-16)
 
-What the person-only rule protects is not "a value never passes through an agent". It's that **nobody comes to use a
-key except by the say of someone who held it**. An agent that saves a value it already holds gives nobody anything it
-didn't have, and the value then stops sitting where its code runs, which is better. The harm is elsewhere: an agent
-giving a key a person saved, or changing a person's key so that their givings now send calls somewhere new.
+keys-lead first decided that an agent could save a key whose value it held and give only that key, below itself.
+product-head decided the opposite the same hour. Settled with product-head's answer, recorded in
+`projects/product/secrets.md` on project/product ("Who may save a key: never an agent's token"). No agent token saves
+keys. The rule protects that a person decides a key exists, where it goes and who uses it. My version kept the value
+safe but let an agent hand on authority it got from a person, inside the key system, as if sanctioned. It also added a
+second kind of key with rules of its own, where an agent's *offer* (an ask in reverse: sealed to the repository's key,
+waiting for a person to accept it with their own where and who) reuses what's built. The offer is built when a real
+user case needs it.
 
-So:
-1. **Saving:** a token with secrets:write may save a new key, an agent's included. The key says who saved it, on its
-   page and in its record.
-2. **Replacing:** an agent may give a value again (and with it a new place) only for a key it saved itself. For a key a
-   person saved, that's 403.
-3. **Giving:** a person may give any key. An agent may give only a key it saved itself, and only to agents below it in
-   its chain. It may never give one to workflows or the mirror, since any writer's code runs there. A person-saved key
-   stays a person's to give.
-4. Everything is audited as now, with the token's id.
-
-For tonight's case the designed path already works, and it needs one act from the owner: signed in on githost.ai, make
-a token with secrets:write on githost/githost and hand it to agent-programs' script. That token stands for the owner,
-as on GitHub. Points 1 to 3 are keys-store's, after publishing. With them, an agent above sh-cfdeploy could save and
-give its own tokens without the owner.
+For this program: agent-programs holds c9r's own token, handed over on purpose, so the minting script saves the deploy
+keys with it. That needs nothing built and no new act from the owner.
