@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # A schedule event for mods
 
