@@ -123,7 +123,7 @@ You are keys-lead, restarted on githost.ai (runner-cloud's move; projects/runner
 - **The mirror (keys-door).** On main at b349f5281, passed by rev-authority, inert until keys-store's `mirrorKey` lands (a seam in apps/repo/src/mirror/mirror-seams.ts; a few lines, reread by rev-authority). Only the key's giver sets it up. A regiving, take-away or removal stops it. Fast-forward only. Its seam fails closed until keys-store's mirror user lands; rev-authority reads that swap.
 - **Pages (keys-web).** The mirror's settings come next, on keys-door's shape: whose key it uses, and that only the giver can change where it goes.
 - **At the end:**
-  - agent-programs saves the owner's gh login as a key on githost/githost, given to the mirror by the owner's own token, with calls limited to github.com git on /c9r/githost.git.
+  - agent-programs saves the owner's gh login as a key named `MIRROR_TOKEN` (names starting `GITHUB_` are refused) on githost/githost, given to the mirror by the owner's own token, with calls limited to github.com git on /c9r/githost.git.
   - A real push.
   - agent-programs switches off its publishing loop for githost's code.
 
