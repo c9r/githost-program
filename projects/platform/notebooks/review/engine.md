@@ -122,6 +122,12 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      walk, which eng-load measures. A Container R2 credential, if added, lives only in the engine Container,
      read-only and scoped to packs; rev-auth reads it. On a cold engine only stored-byte streams (cover-base)
      meet "seconds".
+   - **eng-load/clone-walk (044e2a6c8), passed 2026-12-16:** a whole clone (no haves, no shallow, no filter) counts
+     with one `TreeContents` walk and a shared seen set (githost: 7.3 to 1.35 s, 132,310 objects on both paths).
+     Phase timings are logged per upload-pack. Test gap sent: the equivalence test still passes with the 150
+     bug (Additions) swapped into the fast path, so it should add 150's exact history shape.
+   - **eng-flight** (new) has single-flight for identical whole-clone builds and the per-Container build bound
+     (#372). I sent it the findings so far.
    - **Queued for reading: engine-reads.md (eng-load, after the fill steps).** Reads served apart from the
      repository's writer: a pool of read-only engines reading stored indexes and packs by range. What I'll hold
      it to:
