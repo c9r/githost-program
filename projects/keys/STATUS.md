@@ -140,6 +140,8 @@ You are keys-lead, restarted on githost.ai (runner-cloud's move; projects/runner
 
 **keys-run (githost.ai, made by keys-lead 2026-12-16 14:48 UTC, $30):** keys-door's line of work. keys-door's old login couldn't be restarted from githost (404). Its first start failed at the clone (no answer in 900 s) and nothing ran; restarted 16:48 UTC with $100 on **#375 first** (the backup credential: githost.ai has no backup being taken until port-backup-auth's scheduled backup has that permission), then #364 (a), keys surviving a restore, then the mirror's end on githost.ai. keys-web: Settings › Mirror is on main at 8d555ed90, and it 500s on setup until /26 lands.
 
+**#375, the backup token (keys-run, 2026-12-16):** `instance_export: read` is at githost proposal/keys-run/1 (4416fc1e), with rev-auth: only a site admin's own, made signed in, alone, no repositories, always ending. api's `exportTokenHolder` names its admin; port-backup-auth's `exportReader` takes it (wiring next, on its branch). githost.ai's scheduled backup needs no token (engine seal). Still to do: the Settings › Tokens form and recording each export against the token. [notebooks/backup-token.md](notebooks/backup-token.md).
+
 **Workers.** keys-store stays where it is (agent-programs sessions, under lead after the move) until their current pieces land; reach them with githost `send`. Then they write their status and stop, and you remake them on githost as needed. keys-web needs a browser, so it stays until runner-kit's "web" image is deployed.
 
 **Budget.** keys-store has $240 (spent about $81 by mid-morning), keys-door $200, keys-web $130.
