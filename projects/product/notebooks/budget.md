@@ -148,10 +148,10 @@ still hold.
   request's use, so the plugin refused while githost was still under: no `exhausted`, no `spent`
   notice, and `resumed: false` on a fund. `flush()` now sends both. The plugin test is sh-sysdog's
   case; without the fix githost had counted $0.09 of $0.15.
-- **activity stuck at `working` after sleep (item 3): githost#24, up for review.** auth reads a
+- **activity stuck at `working` after sleep (item 3): githost#24, on main at c146d23cc.** auth reads a
   session that isn't up as idle when its last report said working. Why the turn's end went unheard
   isn't known: the plugin reports idle at `turn.complete`.
-- **#2 rebuilt as githost#23** (`proposal/prod-budget/12`; #2 closed). It carries only who
+- **#2 rebuilt as githost#23, on main at ae286e018** (#2 closed). It carries only who
   lowered a budget. A refusal after a lowering reads SPENT first, then who lowered
   it, because githostd recognizes a held session by SPENT's first words.
 - **To check live once githost.ai is redeployed with #14, #15 and #22:** the stop happens once the
@@ -167,7 +167,6 @@ still hold.
        `session` set. auth can't read them without a subrequest.
      - So: either record the session's goal with each turn at report time (in auth, no subrequest), or
        join spend to statuses by session and time where the page is drawn.
-  3. #23 once approved.
   - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
     $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
     as githostd's state reporting.
