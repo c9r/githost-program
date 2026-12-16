@@ -18,13 +18,19 @@ away.
   Nothing can reach a use yet. The second piece (4f78368f1), on main too, has the way in through api, a type for each
   refusal, and a version every change has to name, so nobody's narrowing is undone by somebody else's open form. Next: the
   known services, the record of use, CI jobs.
-- **keys-store's third piece** (`proposal/keys-store/3` @ e88216286) is with rev-authority, and lands after stop-mark-1. It has
-  numbers 1 and 3 below, who made each token (the first half of 4), which keys an agent holds, and the known services. I
-  read it and found nothing to hold it.
-- **An attacker got a key back through keys-door's swap** in its test setup (keys-door, 2026-12-15): an answer that
-  reached our code still compressed was searched as it was, so the key inside wasn't seen. keys-door says real
-  requests weren't exposed, since the runtime unpacks those. Its fix looks at the bytes and not the header, and isn't
-  pushed yet. I asked that ordinary downloads that are compressed files, such as npm tarballs, still arrive unchanged.
+- **Waiting to land, behind platform-lead's hold:** `proposal/keys-store/3` @ e88216286, passed by rev-authority. It has numbers
+  1 and 3 below, who made each token (the first half of 4), which keys an agent holds, and the known services.
+- **In review:** `proposal/keys-store/7` @ a3fcc952c, on top of it, with rev-authority. It has the engine's list of an agent's
+  keys, entries for the record of access, waiting requests sharing a question, up to 32 uses in one call, and one agent's
+  keys across repositories. I read it and found nothing to hold it.
+- **An attacker got a key back through keys-door's swap** in its test setup (2026-12-15): an answer that reached our code
+  still compressed was searched as it was, so the key inside wasn't seen. 38fb8d5dc closes that and two more ways I found,
+  and leaves downloads untouched, checked by hash on Cloudflare. One thing is left before rev-authority reads it again:
+  over a real network `fetch`, workerd decodes gzip and br and leaves `content-encoding` there, even when asked for
+  `identity` (keys-lead, run locally). The code takes that header to mean "still compressed", so it would refuse those
+  answers: safe, but it looks like a broken key. `encodeResponseBody: "manual"` on the `fetch` made all three arrive
+  compressed in the same run. To be checked on Cloudflare, against a service on the network: the probe's own services are
+  functions in the same Worker, and show none of this.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
   a new pair, no key saved before can be opened.
 - **Before the engine's way in is switched on:**
@@ -42,12 +48,17 @@ away.
      token not being able to start its own session.
 
   (3 to 5: keys-store and rev-authority, 2026-12-15, from reading main.)
-- **Before a real key is given, who gave and took away its use is written down for good.** It goes in githost's one record
-  of access (product-head's `issues/who-gave-access.md`), not a history of our own. Today a use taken away leaves no
-  trace. If platform's record isn't there in time, keys-store keeps entries of the same shape in the keys object, to move
-  across later.
-- **To measure before switching on:** where one keys object gives out when 100 agents use a key at once, and that an
-  unclear answer never sends the key.
+- **Before a real key is given, who gave and took away its use is written down for good,** in githost's one record of access
+  (product-head's `issues/who-gave-access.md`; plat-mainfix's `audit-log.md` on project/platform). keys-store/7 writes the
+  entries with each change. Still missing: purging a repository deletes them, until copies go to the owner's Tenant, and a
+  transfer's entries don't name who made it. Both wait for plat-mainfix's side.
+- **100 agents at once is too much for one keys object today.** keys-store measured about 700 uses a second, and 1,500 with
+  waiting requests sharing the next question (`proposal/keys-store/6` @ 31cd7ae40, not reviewed). That was one process on a
+  GitHub machine, not Cloudflare, whose guidance is 1,000 requests a second for one object. Past it, uses are refused and
+  never let through, but installs would fail. npm sends its token for public packages too, so this is an ordinary case.
+  Next: one call for all of a container's waiting requests. Needed before 100 agents, not before the first.
+- **To show before switching on:** that an unclear answer never sends the key, with the object restarting or silent and a key
+  taken away mid-burst (keys-door).
 - **Stopping suspends an agent's uses** and starting it again brings them back; revoking or retiring it ends them for good
   (product-head, 2026-12-15). rev-authority agrees, and it rests on only a person being
   able to undo a person's stop, which comes with stop-mark-1. The page that starts it lists its keys first

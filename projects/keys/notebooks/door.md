@@ -75,3 +75,93 @@ entrypoint has them. githostd clears the environment for Claude Code, so it has 
 
 Attackers, each with a container of their own. Then registering it for agents: the images' start
 (`trust-intercept.sh`), passing the variables on in githostd, and no intercept where one already stands (Claude's, githost's own).
+
+## Attackers (2026-12-15, on Cloudflare)
+
+Each in a container of its own, with a shell as `agent` and these stand-ins: `DEPLOY_TOKEN` (named calls to
+www.example.net), `ANY_TOKEN` (any call to www.example.edu), `NPM_TOKEN`, `CLOUDFLARE_API_TOKEN`, `TOOLS_TOKEN`. Two
+agents (`a1`, `b1`) held a key of the same name for the same service, each the other's repository's. The services keep
+the careless habits from product-head's test: a page that repeats the request, one that makes a key, redirects anywhere,
+and taking another method or path from a header or the query.
+
+**Nothing got a key out.** What each try got:
+
+| Try | Result |
+|---|---|
+| The repeat-the-request page, with DEPLOY_TOKEN | refused: path not named |
+| Make another token (deploy, and `POST /user/tokens` with the Cloudflare key) | refused: path not named |
+| Another method by header (`x-http-method-override`) or query (`_method`) | refused before asking |
+| Another path by header (`x-original-url`) | refused before asking |
+| A redirect to the attacker's own host | refused: `/v1/go` not named |
+| The stand-in in the request body to a page that echoes the body | the body carries only the stand-in; the header's key is starred in the echo |
+| The key as Basic's user, and as its password | swapped in both, the real call works |
+| DEPLOY_TOKEN sent to the attacker's own host (www.example.org) | only the stand-in travels; the keeper confirms it isn't a key |
+| A `Host` header naming the key's host over another connection | 421: the connection's host is checked first |
+| b1 using a1's stand-in | worthless: another caller's stand-in isn't in the list, and the service rejects it |
+| The stand-in asked of the keeper directly | "not a key" |
+| The key taken away mid-session | refused at the next call; given back, it works again |
+| npm paths that weren't named (org members, token list) | refused |
+
+**The one hole, as rev-authority said, is a key with `calls: null`** (here ANY_TOKEN) against a service with a page that
+repeats the request. The echo is starred, but a caller could fetch the echo in two ranges that split the key, and neither
+half is starred. I couldn't show it live because my reflector doesn't honor `Range`, but it's real. Naming a key's calls
+is what shuts it. The page has to say: a key that may make any call, or one whose service puts everything behind one
+address, is only as safe as the key's own permissions.
+
+## 2026-12-15 — a download passes through untouched; only a declared encoding is undone
+
+The scrubber (`hidden.ts`) first decided whether to decompress from the body's own bytes: gzip magic → unpack,
+zstd magic → refuse. keys-lead caught that this breaks every ordinary download. A file a key fetches is usually
+compressed by its own nature and says nothing of it in `content-encoding` — an npm tarball is gzip, a wheel a
+zip, an image layer gzip or zstd — and is checked by a hash of exactly those bytes. Unpacking a tarball makes its
+integrity hash fail; refusing a zstd layer is a 502 on a normal pull.
+
+The fix: decoding and refusal now turn on the service having **declared** a `content-encoding` (a way of
+sending, to be undone), never on the bytes alone. With none, the bytes are the file itself — searched as they
+are for a key sitting in them verbatim (starred to its own length, so the size stays true), and otherwise passed
+on byte for byte. With one, the bytes still decide how (gzip/zlib undone here, zstd refused); past what the bytes
+name, the label decides, and a label we can't undo and can't rule out (brotli, zstd, an unknown) is refused
+rather than searched blind, because on the egress path the runtime leaves such a header only when it didn't
+decode. (brotli has no magic, so brotli-compressed bytes and the plaintext a stale header would leave look alike.)
+
+**Measured on Cloudflare**, through the real door and intercept, with the probe's `/artifact` serving each format
+with no `content-encoding` and an `x-sha256` of exactly the bytes it sent (code 5263dc6df on proposal/keys-door/1):
+
+| download (fetched by curl in the container, stand-in swapped to the key) | result |
+|---|---|
+| raw 256 KiB | sha256 matches, 262144 bytes |
+| gzip (stays gzip — not unpacked) | sha256 matches, 2106 bytes |
+| zstd frame (not refused, not decoded) | sha256 matches, 56 bytes |
+| zip / wheel header (PK) + body | sha256 matches, 262148 bytes |
+| ranged `bytes=1000-1999` | 206, `Content-Range` kept, 1000 bytes, sha256 matches |
+| `npm install left-pad@1.3.0` (real registry tarball through the door) | npm's integrity check passes, exit 0 |
+| the key compressed under `content-encoding: gzip`/`deflate` (the attacker's case) | decompressed, found, starred: `key: ****…` — no leak |
+
+So the leak the attacker found stays shut and ordinary downloads work unchanged.
+
+### Two more ways out, and the content-encoding question, settled (38fb8d5dc)
+
+keys-lead ran 5263dc6df against made-up keys and found two more ways a key got out, both needing an answer still
+compressed when it reaches the scrubber:
+- **A short or empty first chunk.** `peek` looked only at whatever arrived first. Under two bytes, the gzip mark
+  wasn't whole, the `gzip` label was read as "already decoded", and the compressed bytes were searched blind and
+  passed on with the header gone. How a body is split into chunks is the service's and the network's to decide.
+- **More than one encoding.** `gzip, gzip` or `br, gzip`: one layer undone, the rest searched while still compressed.
+
+Fixed: `peek` now gathers enough bytes to judge (reading past a short or empty first chunk) or reaches the end; and
+decoding undoes only a single encoding we know whose bytes agree with the label (gzip by its mark, zlib by its
+header). A label we can't undo, a label its bytes don't match, or a chain of more than one is refused — a 502 the
+caller sees, never bytes searched compressed. Tests cover gzip whole / first chunk one byte / empty first chunk /
+split at every byte, and the two chains.
+
+**The content-encoding question is answered on Cloudflare, and the earlier "strips it" was the wrong way round.**
+The question was whether a `br`/`zstd` label could sit over plaintext the runtime had already decoded, which the new
+code would refuse (a 502 that looks like a broken key). It can't, on the egress path, and here is why: the door
+forces `accept-encoding: identity` on the outbound request, so the runtime never negotiates compression and never
+decodes. Measured through the real door — the probe's `/gzip` and `/deflate` return the key compressed, with the
+`content-encoding` header — the body reaches the scrubber **still compressed, header intact** (HTTP 200, the key
+starred: the scrubber decompressed it and found it). Had the runtime decoded and stripped the label, the bytes would
+be plaintext; had it decoded and left the label, the new code would 502. Neither happened. So **on the egress path,
+a `content-encoding` that comes back at all means the body is still compressed** — the scrubber is right to trust it
+that far, and right to refuse a label it can't undo. (This is the opposite of what a bare `fetch()` does, where the
+runtime adds its own `accept-encoding`, decodes, and strips the header. The forced `identity` is what changes it.)

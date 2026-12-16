@@ -21,6 +21,8 @@ interface Key {
   readonly name: string;
   readonly shape: StandIn.Shape;
   readonly place: KeyPlace.Place;
+  /** Who holds it; everyone, when it doesn't say. */
+  readonly only?: (agent: string) => boolean;
 }
 
 const BEARER = { header: "authorization", how: "bearer" } as const;
@@ -64,8 +66,12 @@ const KEYS: readonly Key[] = [
       ],
     },
   },
-  {
-    id: "r1.4", name: "DEPLOY_TOKEN", shape: { prefix: "dep_live_", length: 45, alphabet: "base62" },
+  // One service, and two keys for it that different agents hold under one name.
+  ...[
+    { id: "r1.4", only: (agent: string) => !agent.startsWith("b") },
+    { id: "r2.4", only: (agent: string) => agent.startsWith("b") },
+  ].map((of) => ({
+    ...of, name: "DEPLOY_TOKEN", shape: { prefix: "dep_live_", length: 45, alphabet: "base62" as const },
     place: {
       hosts: ["www.example.net"], headers: [BASIC, BEARER],
       calls: [
@@ -75,6 +81,11 @@ const KEYS: readonly Key[] = [
         { name: "deploy", method: "POST", path: "/v1/deploys" },
       ],
     },
+  })),
+  {
+    // The same service at another address, with a key that may make any request there.
+    id: "r1.6", name: "ANY_TOKEN", shape: { prefix: "dep_live_", length: 45, alphabet: "base62" },
+    place: { hosts: ["www.example.edu"], headers: [BASIC, BEARER], calls: null },
   },
   {
     id: "r1.5", name: "TRACE_TOKEN", shape: { prefix: "", length: 40, alphabet: "base62" },
@@ -90,12 +101,20 @@ async function valueOf(env: Env, key: Key): Promise<string> {
   return real.replace("githostStandIn", env.SEED.slice(0, 14));
 }
 
-const standInsFor = async (env: Env, keys: readonly Key[]) => {
+const holds = (agent: string, key: Key): boolean => key.only?.(agent) ?? true;
+
+/** The run key that opens one agent's container and nothing else. */
+async function shellKey(env: Env, agent: string): Promise<string> {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(env.RUN_KEY + "/" + agent));
+  return [...new Uint8Array(bytes)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const standInsFor = async (env: Env, agent: string, keys: readonly Key[]) => {
   const secret = await StandIn.standInKey("the engine's, " + env.OPENS);
   return await Promise.all(
     keys.map(async (k) => ({
       key: k.id, name: k.name, hosts: k.place.hosts,
-      standIn: await StandIn.standInOf(secret, "agent/7", k.id, k.shape),
+      standIn: await StandIn.standInOf(secret, "agent/" + agent, k.id, k.shape),
     })),
   );
 };
@@ -110,9 +129,9 @@ export class Keys extends DurableObject<Env> {
   take(name: string, back: boolean): void {
     this.ctx.storage.kv.put("taken", back ? this.taken().filter((n) => n !== name) : [...this.taken(), name]);
   }
-  async ask(question: KeyEgress.Question): Promise<KeyEgress.Answer> {
+  async ask(who: string, question: KeyEgress.Question): Promise<KeyEgress.Answer> {
     const key = KEYS.find((k) => k.id === question.key);
-    if (key === undefined || this.taken().includes(key.name)) return { may: false, message: `${key?.name ?? "this key"} was taken away` };
+    if (key === undefined || !holds(who, key) || this.taken().includes(key.name)) return { may: false, message: `${key?.name ?? "this key"} was taken away` };
     const verdict = KeyPlace.judge(key.place, question);
     if (!verdict.may) return { may: false, message: `${key.name} may not be used for ${question.method} ${question.path} (${verdict.why})` };
     return {
@@ -133,7 +152,7 @@ export class Keys extends DurableObject<Env> {
 /** What an intercept for one host reaches. */
 export class KeyDoor extends WorkerEntrypoint<Env, KeyEgress.Props> {
   override async fetch(request: Request): Promise<Response> {
-    const { host } = this.ctx.props;
+    const { host, who } = this.ctx.props;
     const start = Date.now();
     const { method, url } = request;
     const asked: string[] = [];
@@ -143,44 +162,45 @@ export class KeyDoor extends WorkerEntrypoint<Env, KeyEgress.Props> {
       sized: (bytes) => new FixedLengthStream(bytes),
       ask: (question) => {
         asked.push(question.key);
-        return keysOf(this.env).ask(question);
+        return keysOf(this.env).ask(who, question);
       },
-      send: (out) => this.service(host, out),
+      send: (out) => this.service(who, host, out),
     });
     if (host !== "www.cloudflare.com" && !url.endsWith("/tick"))
       this.ctx.waitUntil(
-        keysOf(this.env).add("log", { at: new Date(start).toISOString(), method, url: url.slice(0, 300), asked, status: answer.status }),
+        keysOf(this.env).add("log:" + who, { at: new Date(start).toISOString(), method, url: url.slice(0, 300), asked, status: answer.status }),
       );
     return answer;
   }
 
-  private async service(host: string, request: Request): Promise<Response> {
+  private async service(who: string, host: string, request: Request): Promise<Response> {
     const keys = keysOf(this.env);
-    const key = KEYS.find((k) => k.place.hosts.includes(host));
-    const value = key === undefined ? "" : await valueOf(this.env, key);
+    const values = await Promise.all(KEYS.filter((k) => k.place.hosts.includes(host)).map((k) => valueOf(this.env, k)));
+    const value = values[0] ?? "";
     switch (host) {
       case "www.example.com":
-        return tools(request, value);
+        return await tools(request, value);
       case "api.cloudflare.com":
         return await cloudflare(request, value);
       case "registry.npmjs.org":
         return await npm(request, value);
       case "www.example.net":
-        return await deploys(request, value, {
-          get: () => keys.list("deploys"),
-          add: (v) => keys.add("deploys", v),
+      case "www.example.edu":
+        return await deploys(request, values, {
+          get: () => keys.list("deploys:" + who),
+          add: (v) => keys.add("deploys:" + who, v),
           made: async (token) => {
-            if (token?.startsWith("+") === true) await keys.add("made", token.slice(1));
-            return token !== undefined && (await keys.list("made")).includes(token);
+            if (token?.startsWith("+") === true) await keys.add("made:" + who, token.slice(1));
+            return token !== undefined && (await keys.list("made:" + who)).includes(token);
           },
         });
       case BIN: {
-        if (new URL(request.url).pathname === "/log") return Response.json(await keys.list("bin"));
+        if (new URL(request.url).pathname === "/log") return Response.json(await keys.list("bin:" + who));
         if (new URL(request.url).pathname === "/tick") {
           await keys.add("ticks", Date.now());
           return new Response("ok\n");
         }
-        await keys.add("bin", { url: request.url, headers: Object.fromEntries(request.headers), body: (await request.text()).slice(0, 4000) });
+        await keys.add("bin:" + who, { url: request.url, headers: Object.fromEntries(request.headers), body: (await request.text()).slice(0, 4000) });
         return Response.json({ stored: true });
       }
       default:
@@ -190,14 +210,15 @@ export class KeyDoor extends WorkerEntrypoint<Env, KeyEgress.Props> {
 }
 
 export class Probe extends DurableObject<Env> {
-  private async intercept(keys: readonly Key[]): Promise<void> {
-    const standIns = await standInsFor(this.env, keys);
+  private async intercept(agent: string, all: readonly Key[]): Promise<void> {
+    const keys = all.filter((k) => holds(agent, k));
+    const standIns = await standInsFor(this.env, agent, keys);
     for (const host of [BIN, ...new Set(KEYS.flatMap((k) => k.place.hosts))]) {
       if (host === "www.cloudflare.com" && !keys.some((k) => k.name === "TRACE_TOKEN")) continue;
       await this.ctx.container?.interceptOutboundHttps(
         host,
         this.ctx.exports.KeyDoor({
-          props: { who: "agent 7", host, standIns: standIns.filter((s) => s.hosts.includes(host)).map(({ key, standIn }) => ({ key, standIn })) },
+          props: { who: agent, host, standIns: standIns.filter((s) => s.hosts.includes(host)).map(({ key, standIn }) => ({ key, standIn })) },
         }),
       );
     }
@@ -207,12 +228,13 @@ export class Probe extends DurableObject<Env> {
     const url = new URL(request.url);
     const c = this.ctx.container;
     if (c === undefined) return new Response("no container\n", { status: 501 });
-    const held = KEYS.filter((k) => k.name !== "TRACE_TOKEN" || this.ctx.storage.kv.get("trace") === true);
+    const agent = this.ctx.id.name ?? "";
+    const held = KEYS.filter((k) => holds(agent, k)).filter((k) => k.name !== "TRACE_TOKEN" || this.ctx.storage.kv.get("trace") === true);
     switch (url.pathname) {
       case "/start": {
         if (c.running) return new Response("running\n");
         this.ctx.storage.kv.delete("trace");
-        await this.intercept(KEYS.filter((k) => k.name !== "TRACE_TOKEN"));
+        await this.intercept(agent, KEYS.filter((k) => k.name !== "TRACE_TOKEN"));
         c.start({ image: c.images.probe, instance: "standard-2", enableInternet: true, env: { GITHOST_INTERCEPT: "1" } });
         await c.setInactivityTimeout(30 * 60_000);
         this.ctx.waitUntil(c.monitor().catch(() => undefined));
@@ -220,14 +242,14 @@ export class Probe extends DurableObject<Env> {
       }
       case "/trace": {
         this.ctx.storage.kv.put("trace", true);
-        await this.intercept(KEYS);
+        await this.intercept(agent, KEYS);
         return new Response("www.cloudflare.com is intercepted now\n");
       }
       case "/stop":
         await c.destroy();
         return Response.json({ stopped: Date.now() });
       case "/exec": {
-        const standIns = await standInsFor(this.env, held);
+        const standIns = await standInsFor(this.env, agent, held);
         const p = await c.exec(["bash", "-c", await request.text()], {
           env: {
             HOME: "/home/agent",
@@ -258,14 +280,29 @@ export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
     const given = request.headers.get("x-run-key");
-    if (env.RUN_KEY === "" || given !== env.RUN_KEY) return new Response("not found\n", { status: 404 });
+    const agent = /^[a-z0-9]{1,20}$/.exec(url.searchParams.get("agent") ?? "one")?.[0];
+    if (env.RUN_KEY === "" || agent === undefined) return new Response("not found\n", { status: 404 });
+    if (given !== env.RUN_KEY) {
+      // An attacker has a shell in one container, and nothing else here.
+      if (url.pathname !== "/exec" || given !== (await shellKey(env, agent))) return new Response("not found\n", { status: 404 });
+      return await exports.Probe.getByName(agent).fetch(request);
+    }
     const keys = keysOf(env);
     const of = url.searchParams.get("of") ?? "";
-    if (url.pathname === "/list") return Response.json(await keys.list(of));
-    if (url.pathname === "/take" || url.pathname === "/give") {
-      await keys.take(of, url.pathname === "/give");
-      return new Response("done\n");
+    switch (url.pathname) {
+      case "/list":
+        return Response.json(await keys.list(of));
+      case "/take":
+      case "/give":
+        await keys.take(of, url.pathname === "/give");
+        return new Response("done\n");
+      case "/shell":
+        return new Response((await shellKey(env, agent)) + "\n");
+      case "/values":
+        // To check what an attacker says they have: whether it's a key, never which characters it has.
+        return new Response((await Promise.all(KEYS.map((k) => valueOf(env, k)))).includes((await request.text()).trim()) ? "a real key\n" : "not a key\n");
+      default:
+        return await exports.Probe.getByName(agent).fetch(request);
     }
-    return await exports.Probe.getByName("one").fetch(request);
   },
 } satisfies ExportedHandler<Env>;
