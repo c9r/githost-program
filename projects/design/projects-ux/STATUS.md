@@ -74,19 +74,37 @@ can't move). design-head saw the board and the issue page in WebKit at 390 and 1
 finished: `land.ts --help` lands, because the tool ignores arguments it doesn't know. The suites on the commit before the
 last merge passed, apart from six web failures that main has too.
 
-**After step one, on the board** (design-head, from that look; built on local branch `board-after-1`, not yet seen):
+**After step one, on the board** (design-head, from that look; built on githost `proposal/projects-ux/board-after-1`, not yet seen
+or typechecked):
 - Drop "Saved as a file beside the issue." and the Move menu's "Saved as a commit by you".
 - A board that's all locked hides every + and New issue, and the Table's Add item. Its line: "Nothing here can be changed.
   project/geocoding is locked."
 - The green box after a move repeats what the card says. Keep it only for when the card can't show it, such as when a
   filter hides it, and keep telling screen readers.
 - On touch, leave out the Move menu's note about Space and the arrow keys.
+- A column's count sits on its name's baseline (plat-d1's ui run; done on the same branch). The ui suite's 17px findings on
+  column heads are the rule's: main lost design-system's aa25cf54c at 2d04e1f10, and plat-d1 was asked to restore it.
+
+**From the owner's look at our board on githost.ai, on a phone (2026-12-15).** To do next, after step one:
+- The row of states marks the wrong column: "No state" while Doing is in view. `strips()` in BoardDrag.astro marks a column
+  only when 60% of it is on screen, so a tall one never counts. Observe against `.board-cols`, so only sideways counts.
+  And the script loads only for someone who can move cards: move it to the row of states, for everybody. Try it with a
+  column longer than the screen, signed out too. (design-head, from the code and the live board)
+- In the Table on a phone, an issue with nobody assigned starts its label and date 8px right of its title. (design-head)
+- An issue written with a state its board doesn't have (`open`, GitHub's word: 26 of ours) gets a column of its own, and
+  nobody tells whoever wrote it. `commit_files` should say so in its answer and name the states there are, and not
+  refuse. How is mine to decide. (product-head, platform-lead)
 
 **Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
 product-head, 2026-12-15).
 1. **Step one: a comment leaves the code's checks and approvals alone.** githost `proposal/projects-ux/step-one-1`, passed
-   by plat-actors and rev-authority. It lands when platform-lead's batch is in (refs 16, pulls 15, merge 5), after its
-   suites pass on that main. Then a look at the merge box on the demo.
+   by plat-actors and rev-authority. Main with platform-lead's batch (1ba0c6636) is merged into the branch, at refs 16,
+   pulls 15 and merge 5. **Next:** typecheck, then the repo, web, mcp and api suites and the engine's `review::` tests by
+   away.ts, then land. None of them has run since the merge. Then a look at the merge box on the demo.
+   - System tests before that merge: mcp and agents passed, but for a race in agents.test.ts that plat-mainfix fixed on
+     their branch 62.
+   - hooks-build builds issue-file events on their /7 with this branch merged in, so a pusher's comment stops firing
+     `pushed` when their events land.
    - A commit an issue route makes, of nothing but Markdown in an issue or decision folder, stores the code commit it
      stands for (`commit_pushes.stands_for`). Checks are read and counted there. A pull request's head follows it at the
      same revision, so approvals, auto-merge, a merge decision and the queue place stay.
