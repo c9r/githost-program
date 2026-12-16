@@ -57,7 +57,7 @@ function timed(op: string, repo: string, cwd: string, gitArgs: string[]): Promis
     let tail = "";
     const child = spawn("git", gitArgs, {
       cwd,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", GIT_PROGRESS_DELAY: "0" },
       stdio: ["ignore", "ignore", "pipe"],
       // Its own process group, so a timeout kills git's helpers too (git-remote-https, index-pack), which
       // would otherwise hold stderr open and keep the run from ending.
@@ -74,7 +74,8 @@ function timed(op: string, repo: string, cwd: string, gitArgs: string[]): Promis
       for (const line of chunk.split(/[\r\n]+/)) {
         if (line === "") continue;
         if (firstLine === undefined && (line.startsWith("remote:") || /objects|Enumerating/.test(line))) firstLine = at();
-        if (line.startsWith("Receiving objects")) {
+        // Under transfer.unpackLimit (100 objects) git unpacks instead of indexing, and says so.
+        if (line.startsWith("Receiving objects") || line.startsWith("Unpacking objects")) {
           firstPack ??= at();
           const m = /,\s*([\d.]+ [KMG]iB)/.exec(line);
           if (m?.[1] !== undefined) received = m[1];
