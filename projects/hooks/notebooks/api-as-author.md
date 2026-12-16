@@ -262,4 +262,5 @@ Only a writer's act sets a start off. The start is made as the lander, and the l
 
 1. Is the glob enough for a reviewer, or should a hook with `{assignee}` need something more, such as being on a protected path?
 2. Should the assigner's bar be "can push", or "could start that agent by hand"? The second is tighter, but it needs auth at assignment time.
+   hooks-lead (December 16): "can push". The start still runs as the lander, and the lander must be able to start the chosen agent by hand. The glob is what they agreed to, and the assigner picks within it, as a writer's label picks when a named start fires. Requiring by-hand would add a second authority to one act, and would break "assign and move to doing" for a maintainer who assigns a colleague's agent. It's rev-authority's call whether that's safe.
 3. Is refusing assignments recorded before the migration right? The alternative is trusting them as the lander's.
