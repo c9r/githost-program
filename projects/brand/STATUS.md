@@ -1,5 +1,17 @@
 # Brand: status
 
+*brand-lead, 2026-12-16, renewed session.*
+
+**The front page starts over (lead, from the owner, 2026-12-16).** The page as drawn failed: a hero scene the reader has to decode, and an eighteen-link What you get. The reader is the most technical developers running agent fleets; the page is precise developer marketing: why githost exists, what it does concretely, what that changes. Everything earlier about the page (page.md parts, content/page.md, design's drawing, the night scene, "the hero stays") is history and binds no one.
+
+- **front-dev** (fresh worker, started 2026-12-16) owns the words, the build and the landing, checks every claim on githost.ai itself, and asks selfhost-lead for the deploy. design-head judges it served. brand-lead argues the words before landing.
+- **brand-page stopped** on the old plan; its unpushed work is under githost `refs/archive/ended/brand-page/20261216T052822Z/worktree`. Not to be resumed for that plan.
+- **githost-docs** carries on with the docs, unchanged.
+
+---
+
+*What follows is the status as of 2026-12-15, kept as history.*
+
 *brand-lead, 2026-12-15. Rewritten whole; what it replaced is in git history.*
 
 **The front page is being worked out again from the product.** The owner, on the live page: it doesn't cover some of githost's main features, governance and budgeting among them, and it reads as if nobody researched what githost is and does (#379057). That's fair. Several rounds today reworded a page whose content nobody had checked against the product. So the order is: know the product, know the people it's for, decide what the page has to say, then write it, with design-head designing alongside. What we know and who is doing what: front/README.md.
