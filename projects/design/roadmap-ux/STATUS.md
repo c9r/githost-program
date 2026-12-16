@@ -28,8 +28,8 @@ pings me when the view schema is in a PR, and I review it then.
 **Agreed with projects-ux (2026-12-16):** the roadmap takes the table's filter bar, View menu, slice panel and add row.
 Group, sort, slice, sums and position come from idb-projects' landing 4 read, which pages each group in position
 order and says when a view is sorted. A sorted view can't be reordered by hand (GitHub's rule), and the roadmap's
-row drag follows it. proposal/roadmap-ux/2 (the issue-file roadmap check) is parked: the Projects roadmap replaces
-what it checks, so main moving under it needs nothing.
+row drag follows it. proposal/roadmap-ux/2 (the issue-file roadmap check) is deleted (2026-12-16; its tip was 81a2dc6be if it's ever
+wanted): the Projects roadmap replaces what it checked.
 
 **idb-projects' landing 4 (reviewed 2026-12-16):** views in the Project DO with a githost `roadmap` object
 `{start_field, target_field, zoom, markers}` beside GitHub's shape; then 4b, the board and table read; then 4c, the
