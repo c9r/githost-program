@@ -2,7 +2,41 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Now: lost objects after a rewrite (githost/gate-scratch, r59), 2026-12-16 afternoon
+## Now: covers that survive a busy repository (cover-base), 2026-12-16 evening
+
+- **Why:** githost/program and githost/githost move a non-default ref away every few minutes. A whole cover holds
+  every ref's commits, so each move dropped it, about as fast as its 100–120 s build. Clones failed (85623690c), then
+  went to the engine (clone-engine-1, 426 s for githost). The design and rev-eng's seven conditions are in
+  notebooks/design/cover-base.md.
+- **155 landed (43ea7384f):** every drop logs its reason and names the ref and how it moved
+  (`packs: cover <key> dropped: a ref moved away from what it holds: <ref> forced|deleted|moved (a queue ref)`), and a
+  cover passed over says why (`not served`).
+- **Built, on githost `proposal/plat-pack/cover-base` (from 43ea7384f), with rev-eng to read:**
+  - Engine: the cover job takes `haves`, `index` and `exclude` (`write_pack_with`: a skip set and index entries). A
+    base stores a v2 `.idx` beside it, and garbage deletes it with the pack. A rest leaves out what the base's index
+    lists, so base and rest joined are one pack that `git index-pack --strict` takes. The Rust test's moved-file case
+    fails strict without the exclusion; the EngineDomain test concats a real base and rest.
+  - RepoDomain:
+    - migration 0013 adds kind, ref, tip and base_id, with one building and one ready per kind;
+    - a base is dropped only when its own ref is replaced (`selectLastReplaced`, one index probe);
+    - a rest has the old cover's rules, plus "beside the base that serves";
+    - no clone waits for a base (the engine builds that clone's pack); clones wait only for a rest;
+    - a rest past 10% of its base asks for a new base;
+    - a ready base holds no packs from repacks;
+    - RepoService asks for lines again.
+  - Left: measure the rest's walk on program, a system test through real git (146's §6 adapted), the waiting fetch's
+    subrequest count, review, landing. 146's `replaceCoverPacks` isn't needed: a base doesn't depend on its packs, and
+    a rest is cheap to rebuild.
+- **The §6 run's subrequest failure:** RepoService `POST /git/fetch` counted 6 against 4 in the clone that waited
+  through a cover build. plat-d1 reads it as RepoDomain's object row, with the cover start's calls folded into the
+  open fetch's span. Not traced yet; the system test of cover-base will show it again, since clones wait once more.
+- **156 (`proposal/plat-pack/156`):** a `git fetch` of four or more refs got HTTP 500. ls-refs bound 4 values per
+  ref-prefix and git sends 6 per ref, which passes a Durable Object's 100 SQL variables. Numbered parameters bind 1 + 2
+  per prefix; past 49 the advertisement is whole. rev-wire reads it.
+- **The train:** 151, 152, 153 and 147 are rebased on main and passed; they land after plat-retire's. Once 150, 151 and
+  153 are live, platform-lead asks runner-cloud for the `--rescan` sweep (tools/check-all.ts).
+
+## Earlier: lost objects after a rewrite (githost/gate-scratch, r59), 2026-12-16 afternoon
 
 - **What happened:** r59 lost the empty blob e69de29 (entries/.keep, in every commit). From 09:58Z every clone and push
   failed with "missing object". Reading it by id still answered 200, size 0, because gix-object's `find_blob`

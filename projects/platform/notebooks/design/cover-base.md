@@ -72,3 +72,24 @@ one header and trailer).
 1. 146's drop-reason logging, alone, so the next hour of githost.ai says what drops covers.
 2. This design, agreed with rev-eng.
 3. Base and remainder, behind the same lines protocol (RepoService asks for lines again: plat-d1's one-line switch).
+
+## Agreed, and built (2026-12-16 evening)
+
+rev-eng agreed with seven conditions; platform-lead counted (1), (2) and (4) as must-haves. As built on
+`proposal/plat-pack/cover-base`:
+
+1. **Keyed to a ref name:** `pack_covers.ref`. The base is dropped when that ref is replaced (forced or deleted), whatever
+   the default branch is now.
+2. **Self-contained, no thin pack:** `write_counts` never writes a delta whose base isn't in the pack. The tests join
+   base and rest and run `git index-pack --strict` (Rust, and EngineDomain through concat).
+3. **Nothing twice:** the base's job stores a v2 `.idx` beside it. The rest's job leaves out every id it lists (rev-eng
+   showed strict index-pack refuses a duplicate). Packs listed since are as exposed as cover + since was.
+4. **Its own lane:** one building per kind, and covers already run outside the pack-job slot, so a rest never waits
+   behind a base or a repack.
+5. **The walk:** not measured yet on program. The rest's walk hides the base tip's history
+   (`traverse::commit::Simple::hide`), and `new_objects` runs only over commits beyond it.
+6. **A deleted branch:** any ref moving away drops the rest (cover.test.ts, "another ref moving away drops the rest
+   alone").
+7. **Memory:** a base build is today's cover build. It belongs in eng-load's bound.
+
+Not built: the rule that path-restricted readers go to the engine is unchanged (covers were never theirs).
