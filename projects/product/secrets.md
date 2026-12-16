@@ -96,6 +96,8 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 
 - **An agent that may use a key can misuse it.** It can deploy the wrong thing. The key's own permissions, the paths, and the record of what was done are what limit that.
 - **A key that can make keys** is safe only where the paths are named. Where a service puts everything behind one address, only the key's own permissions help.
+- **A key that may make any request to its address** can do everything the key can do there, and where the service repeats requests or makes keys, an agent may get a key out. The same goes for a service with everything behind one address, such as GraphQL. The page says then: limit the key at the service itself (rev-authority and keys-lead, from reading the real door's code).
+- **A named request might still be turned into another kind.** Some services accept that inside a form, where we don't look. So the page doesn't promise otherwise.
 - **On someone's own computer,** an agent can read whatever they can. Keys kept in githost stay hidden there, if githostd passes those requests to the same door. Keys already lying on that machine don't.
 
 ## The hard case: githost's own deploy
