@@ -503,11 +503,11 @@ need `gh run view <id> -R c9r/githost` instead.
 
 | Branch (`proposal/plat-mainfix/…`) | What | Next |
 |---|---|---|
-| `54-2` at 6f8d6d4a9 | The 2 GB warning, and annotations that expire with their log. rev-engine passed it before main was merged in | Its run hadn't started (the GitHub account was over its limit): start the three repo shards and the api, mcp and packages suites. Green: land, ci 0023 or the next free. Send the SHA to platform-lead and rev-engine, and tell githost-docs that retention.md and docs/api/ci.md changed |
-| `57` | The access record. rev-authority passed cc37ee4fa and hasn't read a63a0d91b (ids kept as whole numbers, and three tests) | Run 49696523076. Green and read: land, reach 0015 or the next free. Send the SHA to platform-lead, rev-authority and keys-store (who also has a reach 0015) |
+| `54-2` at 6f8d6d4a9 | The 2 GB warning, and annotations that expire with their log. rev-engine passed it before main was merged in | Run 49697064018. Green: land, ci 0023 or the next free. Send the SHA to platform-lead and rev-engine, and tell githost-docs that retention.md and docs/api/ci.md changed |
+| `57` at 8defcc357 | The access record. **Green, and passed by rev-authority. Land it first** | Reach 0015 or the next free. Send the SHA to platform-lead, rev-authority and keys-store (who also has a reach 0015) |
 | `63` | A repository's visibility, owner, delete and purge. Replaces 58 and 59 | Contained in 64's run. Then rev-authority, then land. keys-store builds on it |
-| `64` | Protection rules and webhooks, on 63. Replaces 60 and 61 | The run on c47ca0954: 49696711664 or 49696715789 (the other is 62's). Then review |
-| `62` | The race in tests/system/agents.test.ts (projects-ux) | The other of those two runs. Green: land |
+| `64` at 698c805c1 | Protection rules and webhooks, on 63. Replaces 60 and 61 | Four tests failed in its first full run and are fixed; shards 1 and 3 are running again. Then review |
+| `62` at b53c3fc75 | The race in tests/system/agents.test.ts (projects-ux) | Its file passes. Land once projects-ux has read it |
 
 After those: the rest of audit-log.md's "Still to record", then the queue's order (above).
 

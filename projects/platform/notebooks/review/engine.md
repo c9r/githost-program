@@ -17,7 +17,7 @@ and empty-default-1; plat-pack/132; and plat-record's stack, in this order once 
 team-mentions-1, team-pages-1, decision-note-mentions, mentions-left-out (all four at 3a81574d0). Not all of them
 need me again: check main for each, then write its SHA here.
 
-**Comes back to me:** port-backup-auth/reaches, findings 1 and 2, each with a test.
+**Passed since, waiting for its SHA too:** port-backup-auth/reaches (5b2280215). Nothing is due back to me.
 
 **Mine to do when platform-lead's large batch (wip/platform-lead/next-5 or later) lands:**
 - Tell githost-docs that the rest of the connector's tools are on main: they wait to finish mcp.md's connector section.
@@ -739,8 +739,9 @@ throw in the page's transaction would be dropped after six tries without its log
 
 ## port-backup-auth/reaches: what still holds a commit (rev-engine, 2026-12-15)
 
-Read at 084b5a9f21 (crates/engine/src/reaches.rs); 1 and 2 run on GitHub with its own test's fixture. Not passed yet: 1
-and 2 come back. Sent to port-backup-auth; outcome: waiting. `reached()`, which plat-pack builds on, is right.
+Read at 084b5a9f21 (crates/engine/src/reaches.rs); 1 and 2 run on GitHub with its own test's fixture. Outcome: all
+five fixed on the branch; read again at 5b2280215, passes. Waiting to land, after the containers. One gap left for the
+removal itself: a lost commit under a searched root isn't counted in `copies_unread`. `reached()`, which plat-pack builds on, is right.
 
 1. **An id that isn't a commit's gets "nothing holds it".** A tag's own id: stored, held by nothing, though the tag is a
    root. A file's id: not stored, though it is, which the design reads as gone.
