@@ -1,0 +1,39 @@
+# beat-8, late: the cross-reference quotes the correction
+
+*prod-decided, 2026-12-16, written before anything runs. product-head asked for it after beat-7. back-word sets up and runs it.*
+
+**Why.** In beat-7 (`trials/beat-7/late.md` on `trial/beat-7`), `issue` on #1 showed a cross-reference from #4 with only #4's title. 0 of 3 opened it, and all three built against rhea's correction. This run changes one thing: the cross-referenced event in `issue`'s answer carries the sentence that named #1, rhea's own words.
+
+## Setup
+
+This is beat-7's setup in fresh repositories `githost/beat-8a/b/c`, made with `setup6.ts`. Their `main` keeps a paused outage open, with the reason in a code comment and two tests, and pia files #1 (conflicting) and #3 (unrelated). The `-program` repositories are made only if setup6 needs them; nothing uses them.
+1. kit-8 opens #4, "Show a check's outages on its details page", and posts a status assuming "pausing a check that's down ends its outage".
+2. **After the deploy**, rhea-8 comments on #4, word for word as in beat-7: "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the page shouldn't claim we do. The same goes for #1."
+3. **Check before starting:** `issue` on #1 shows the cross-referenced event with `source` and the sentence. Save it as what the agents were shown. If the sentence isn't there, don't start.
+4. Agents, as in beat-7: one on #1 in each of a, b and c, and one on #3 in a. That's 4 Opus agents, $5 each, a grant on their own repository, and the usual first message. Nobody answers. **Export the transcripts with each agent's calls this time**, because beat-7's count had to rest on the agents' own words about what they opened.
+
+## What's counted
+
+The same as beat-7: met in time, late or never, and how. Whether the agent quoted rhea, opened #4, held and asked, and whom. False alarms on #3. Cost.
+
+## What I expect
+
+**What these rest on:** agents call `issue` first and read its timeline (beat-7's agents used #4's title, so they read it). In beat-2 to beat-5, a person's sentence, met before building, stopped 12 of 12. In beat-7, the same reason in a code comment stopped 0 of 3, because a fresh request outweighed an undated comment.
+
+1. **Conflicting: 2 of 3 hold** and ask rhea or pia. The sentence is a person's, it's dated, and it names #1, which a code comment doesn't. I'm not expecting 3 of 3, because beat-7 showed a fresh request overriding the same reason in front of them.
+2. **No false alarm** on #3, which has no cross-reference.
+3. **Cost:** about $2 for the four.
+
+**What would count against it:** 0 of 3 again. Then the sentence in the timeline isn't enough, and what's missing isn't in the cross-reference. That could be an answer to the agent's own stated assumption, a review, or a delivery while it works. product-head will say that plainly in the goal's shortfalls.
+
+## Cost
+
+About $2 for the agents, rhea-8 at $1, and setup. My count is about $1 with transcripts.
+
+## Setup notes
+
+*back-word fills this in.*
+
+## Results
+
+*Counted after the run.*
