@@ -13,8 +13,10 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 - **Budgets are counted at the engine's door** from Claude's answers (runner-hosted, 4830afa69), so a session whose
   plugin fails still spends; the plugin's report counts until the door's first count (d5308259b), reader-first.
   f25497466's plugin didn't load (fixed in 9c19253cb, with a load test); it reached run.githost.ai only.
-- **githost.ai is on 457066dac.** Next: main's tip, once Rust and test:system pass on GitHub and runner-hosted's
-  recheck on run.githost.ai (usage counted, budget stop, wake) passes. f48efc280, f25497466 and fc4d43732 passed both.
+- **githost.ai runs 7dcaf2573** (deployed 05:04–05:09 UTC; all eight Workers on it; invocation logs off;
+  $.start live). Its MCP at mcp.githost.ai redirected and dropped Authorization; every agent now points at
+  https://githost.ai/mcp (agent-programs), and plat-record serves mcp.<host> again without the redirect. Next:
+  d30c0bc83 or later, once run.githost.ai serves it and its Rust and test:system pass on GitHub.
 - **Deploys overlap old and new code by design** (ARCHITECTURE.md, f1eac0658): readers first, writers a release
   later. runner-reliable's probe saw only 200s through f25497466's changeover on run. jobs-apart is the one break.
 - **Security on main, live with githost.ai's next deploy:** account caps (4688ebae8), owner-keyed rate bucket

@@ -50,3 +50,16 @@ gh's wire is the contract (GitHub's device flow, RFC 8628 shape, errors as 200 `
   `workflow` into actions: write, as rev-authority suggests, and drop `read:org`.
 
 ## Notes
+
+- 2026-12-16, plat-d1: built on githost's proposal/plat-d1/device-flow-1. Auth has the D1 grants, the
+  public code and poll routes, and approve, deny and look on the person's own session. Web has
+  /login/device. There are 6 workerd tests, and tests/gh has an `auth` group that runs the real
+  `gh auth login`. Docs are in docs/api/gh.md, "Signing in".
+- X-OAuth-Scopes, decided against for now (plat-d1). gh 2.107 reads the header only for ghp_/gho_
+  tokens. When it's absent, gh skips its minimum-scope check (shared.HeaderHasMinimumScopes("")
+  is nil) and shows "Token scopes: none". So login and status work without it. To mark gh's tokens
+  in api's per-request headers would take a new key in the token claim. Claims are parsed strictly,
+  so that would mean readers in one release and writers in the next, all for a display string that
+  would misdescribe a fine-grained token as a classic one. If that's wanted later, those two
+  releases are the cost.
+- An expired token already gets GitHub's `Bad credentials` 401.
