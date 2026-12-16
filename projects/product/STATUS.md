@@ -47,7 +47,7 @@
   - arm 2 (the reason in the naming sentence, beat-8d–f) is starting, with an expectation of 2 of 3;
   - beat-9 (the paragraph quote) runs after /19 deploys.
 
-  The program's order is now on its board, ranked by lead: #311, #379, #372, #376, with #387 to be ranked 3. back-page found it held only #142 before. The page will say when the order is thin. Agents can't sign in to githost.ai's web (401 at /signin), so only the owner can walk signed-in pages; back-page sent it to runner-cloud. The owner's walk can go on the current deploy, with two known blemishes that /16 fixes.
+  The program's order is now on its board, ranked by lead: #311, #379, #372, #376, with #387 to be ranked 3. back-page found it held only #142 before. The page will say when the order is thin. Agents can't sign in to githost.ai's web (401 at /signin), so only the owner can walk signed-in pages; back-page sent it to runner-cloud. The owner's walk can go on the current deploy, which already carries /16's fixes for the two blemishes I'd warned of.
 - **Paused while the owner's laptop is off:** deploys from the owner's profile. Landings on main go on.
 
 **githost re-implements GitHub's mechanisms compatibly (owner, 2026-12-16).** PRINCIPLES' "Agents take part as developers do on GitHub" is on project/product, and lead puts it on main. The issue move follows GitHub's model, in projects-ux's ISSUES-DB.md (project/design):
