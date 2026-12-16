@@ -5,23 +5,25 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
-- **githost is in development: what we build is on, on githost.ai, and used by us** (lead). No switches or holds
-  against unsized risks; a deploy waits for its tests and nothing else.
-- **Agents do real work in containers on githost.ai and run.githost.ai.** The shakedown's faults go to their owners
-  and come back fixed on main. What first agents found in the MCP is landed: read_file line ranges, commit_files
-  edits (plat-record, 923a29824); refusing unknown arguments comes next.
-- **run.githost.ai serves f25497466** (deployed 04:07–04:10 UTC with agents running; the end check passed: all eight
-  Workers on that commit). **githost.ai takes f25497466** once its Rust and system suites pass on GitHub and
-  runner-reliable's probe shows the seal changeover answered 503s, not 401/500s. f48efc280, its parent, passed both.
-- **Deploys overlap old and new code by design** (ARCHITECTURE.md "Old and new code side by side", f1eac0658):
-  readers first, writers a release later. seal-overlap-1 (f48efc280) answers a seal no Worker can open yet with 503
-  Retry-After, git's smart HTTP included. jobs-apart is the one deliberate break, in the deploy after f25497466.
-- **Security on main, live with the next githost.ai deploy:** account caps (4688ebae8), queue lanes so one failing
-  message holds only its lane (41c6304cb), key rotation in three steps (9b99077d0; the engine's ring can't rotate
-  yet, projects/platform/issues/engine-ring-rotation.md). Open: tokens in Workers Logs (sh-cfdeploy, next deploy),
-  the owner-keyed rate bucket (plat-fetch), concurrency caps (plat-actors, jobs-apart), clone holes (plat-pack).
-- **githost's code moves to githost.ai/githost/githost** (sh-sysdog); land.ts works unchanged. githost's own suites
-  then run as CI there (plat-md, notebooks/own-ci.md).
+- **githost is in development: what we build is on, on githost.ai, and used by us** (lead). A deploy waits for its
+  tests and nothing else.
+- **Agents do real work in containers on githost.ai and run.githost.ai;** each fault goes to its owner and comes back
+  fixed on main. MCP: read_file ranges, commit_files edits (923a29824), unknown arguments refused (3466997ae),
+  pending reviews (7dcaf2573).
+- **Budgets are counted at the engine's door** from Claude's answers (runner-hosted, 4830afa69), so a session whose
+  plugin fails still spends; the plugin's report counts until the door's first count (d5308259b), reader-first.
+  f25497466's plugin didn't load (fixed in 9c19253cb, with a load test); it reached run.githost.ai only.
+- **githost.ai is on 457066dac.** Next: main's tip, once Rust and test:system pass on GitHub and runner-hosted's
+  recheck on run.githost.ai (usage counted, budget stop, wake) passes. f48efc280, f25497466 and fc4d43732 passed both.
+- **Deploys overlap old and new code by design** (ARCHITECTURE.md, f1eac0658): readers first, writers a release
+  later. runner-reliable's probe saw only 200s through f25497466's changeover on run. jobs-apart is the one break.
+- **Security on main, live with githost.ai's next deploy:** account caps (4688ebae8), owner-keyed rate bucket
+  (85ba468c2), queue lanes (41c6304cb), key rotation for every ring incl. the engine's (9b99077d0, a0b6a7276),
+  invocation logs off so tokens leave Workers Logs (fc4d43732), skipped rules in the audit log (d5308259b).
+  For launch: end every session and token on each instance (tokens were in Workers Logs until then).
+- **In progress:** org agents administering org agents within the giver's grant (plat-retire), agent reviews kept
+  as the reviewer's own (plat-mainfix /71), gh's device flow (plat-d1), githost's code moving to githost.ai and its
+  suites running there as CI (sh-sysdog, plat-md).
 
 ## Where it stands
 
