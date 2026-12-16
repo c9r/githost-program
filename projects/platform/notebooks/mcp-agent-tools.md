@@ -23,6 +23,7 @@ All three branches below passed review: rev-auth passed automerge-disabled, and 
 3. **Land record-because**: merge main (prod-status/9 and sys-battery/32 also touch apps/mcp/test/tools.test.ts).
 4. **Fix MCP `issue`'s `from`.** The Repo's offset slice (issues-sql.ts selectTimelineWindow) lies only between the head (20) and the tail (20). So `from` answers nothing on a timeline of 40 or fewer, and can't reach the head or the tail. apps/mcp issue-tools.ts should answer the items at offsets [from, from+50) from head, middle and tail together, with `from` as given.
 5. Send lead the merge SHAs, and comment the landings on #18 and #19.
+6. **#21, my line:** MCP `pull_request`'s `waiting_on` names `who` (apps/mcp/src/tools/pull-tools.ts:97), where REST names `logins`. Use REST's name, check docs/api/mcp.md, and comment on #21.
 
 ## Pushed, waiting for review and landing
 
