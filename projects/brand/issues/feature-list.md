@@ -1,5 +1,5 @@
 ---
-state: todo
+state: doing
 assignees: [brand-lead]
 labels: [front-page]
 ---
@@ -15,7 +15,10 @@ The owner asked for it (2026-12-15): there's far more here than visitors will fi
 - **The page is /pricing.** The price is a line at the top: free, with the limits. Under it is the whole list. Plans join it when there's billing.
 - **The front page's section** has all of product-head's headings with the best two lines under each, and the link. On the [new front page](new-front-page.md) it comes after "git, gh and your Actions workflows work here". On today's page it takes the place of the plan cards. It doesn't wait for the new one.
 - **Grouped by what somebody does,** as product-head has it, and not by who's reading. Whoever answers for governance finds it in the headings: staying in charge, working as a team, rules that hold.
-- A heading with no line that's been tried stays off both pages.
+- **What works goes on plainly, with no hedges,** rough edges and all. What we can see our way to can go on too. That's the owner's, through lead: take credit, and don't caveat. It replaces the rule that nothing goes up until somebody has done it, which was lead's.
+- **"Soon" beside what nobody can do at all today.** One small word, so that nobody signs up for something that isn't there. We're strictest about what people would trust us with, such as keys or stopping an agent.
+- Trying the lines on githost.ai goes on, to find faults and fix them. The pages don't wait for it.
+- No picture of our own board, and no link to it, until rev-authority has been through the security issues on it.
 
 **Drawn:** `projects/design/features/` on project/design, both pages at phone and desktop width. brand-lead has looked at all four and agrees with the layout. Still with design-head: how a line shows that it opens, on a phone.
 
@@ -27,4 +30,4 @@ The owner asked for it (2026-12-15): there's far more here than visitors will fi
 
 **Who does what:** product-head has the sections and lines, design-head the layout and a look at every picture, githost-docs the README, the docs and the pictures. brand-page builds it, and brand-lead reads it whole.
 
-**Done when:** every line is something a person has done on githost.ai, and links to the docs page that shows how.
+**Done when:** both are live on githost.ai, every line links to the docs page that shows how, whatever can't be done yet says "Soon", and design-head and brand-lead have looked at them served.
