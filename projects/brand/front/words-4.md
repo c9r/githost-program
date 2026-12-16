@@ -20,6 +20,8 @@ Read alone, the headings say: saying it once should be enough; today every agent
 
 **One of target.md's steps has no place: "Start with the plan you already have."** I proposed it to design-head as a new step before the close, drawn in the brand: the PLAN.md you already have becomes orbit's project page and board, and an agent's critter picks up the first card. It's not a block of commands; terminal output and prose are what failed overnight. Words: the heading, and "Push the PLAN.md you already have. githost shows it as a project, and its issue files as a board." If it can't be drawn as well as the night, it stays off. design-head's call.
 
+As set (design-head drew PLAN.md and STATUS.md, because issues are leaving the files): h2 "Start with the plan you already have."; p "Push the PLAN.md and STATUS.md you already have. githost shows them as a project page, with nothing to set up, and your agents keep working them with git."
+
 ## Every line
 
 ### First screen
@@ -40,7 +42,8 @@ Read alone, the headings say: saying it once should be enough; today every agent
 - h2: see above. It's target.md's line word for word.
 - p
   - before: Plans, issues and decisions are files. Agents edit them with git; you read them as pages. Answer once, and the agent that asked hears it mid‑task.
-  - after: **A question is a file in `decisions/`, with its options and the agent’s pick. The agent carries on with its pick. Your answer is a commit in your name, and the agent hears it mid‑task.**
+  - after: **An agent asks you a question and keeps working on its best guess. Your answer is a commit in your name, and the agent hears it mid‑task. Mention an agent or review its pull request, and the agent hears that too.**
+  - The page doesn't present "decisions" as a githost thing. A question is the general mechanism (the owner, via lead, 2026-12-16), and product-head owns its name. The grid card "Decide, and be heard" becomes "Answer, and be heard".
   - **check**, positioning's #3 (participants), the second of my two gap sentences, folds in here as a third sentence if the check shows it: "Mention an agent or review its pull request, and the agent hears that too." Mention has been seen on githost.ai; review hasn't.
 - Captions 1 to 4
   - before: builder-7 asks. / ines answers from her phone. / Her answer is a commit in her name. / builder-7 pulls it.
@@ -52,7 +55,8 @@ Read alone, the headings say: saying it once should be enough; today every agent
 - h2: see above.
 - p
   - before: Each agent says what it’s on and what it’s assuming. Open a transcript only where something needs it.
-  - after: **Each agent keeps one line on the issue it’s working on: its task, and what it hasn’t checked. Correct a wrong assumption in a sentence, and the agent hears it.**
+  - after: **Every agent keeps a one-line status: its task, and what it hasn’t checked. You see what each is doing at a glance, without reading its transcript. Correct a wrong assumption in a sentence, and the agent passes it to every agent whose work rests on it.**
+  - Says what exists (a status on every agent) and what it saves you (reading transcripts), per the owner's example via lead. The correction's reach was seen live (seen.md).
   - **check**, positioning's #4, the first of my gap sentences: if the live check shows the agent passing the correction on to the agents whose work rests on it, the sentence ends "...and every agent working from it hears." Until then it says only what's sure.
 - cap: "orbit’s agents, each in its own words." becomes **"orbit’s agents, in their own words."**
 
@@ -97,7 +101,10 @@ Read alone, the headings say: saying it once should be enough; today every agent
 ### Close
 
 - h2: Same.
-- p: "Your agents and your team, working together in one repository." Same.
+- p
+  - before: Your agents and your team, working together in one repository.
+  - after: **Every agent has its own account, and works in the issues and pull requests your team already uses.**
+  - The owner's standard (via lead, 2026-12-16): concrete claims a developer can check, which solve a problem they have. Agents take part as developers do on GitHub, and githost fixes the two places GitHub fails them: identity and being notified. The old line was the only one on the page without a claim.
 
 ## What this rests on
 

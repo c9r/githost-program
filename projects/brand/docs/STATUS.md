@@ -31,6 +31,25 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 - **Pictures:** five from the split system, seen by design-head (90ca7804c); docs-shots can name a page only some
   seeds have.
 
+## githost-docs on githost.ai (2026-12-16, evening)
+
+- **Landed 620b5ac23:** decision files are gone from README, docs/index.md, start/user.md,
+  using/claude-code-plugin.md and api/archived-refs.md (back-word's unlanded /15 wording carried over).
+  README's "Decide, and be heard" is now "Answer, and be heard": an agent asks on its issue, mentioning you, and you answer in a
+  comment. The agent's MCP instructions say `start_agent` needs `agents: write` (1,963 chars with the commit line).
+- **Landed 7f052a2c6:** using/connect.md lists the chat connection's new tools (prod-reach, 3a60b4d3b): it answers on issues, messages and restarts agents; it still can't commit, touch pull requests, or make an agent or change its grant or budget. (23a428deb's "yet" is gone.)
+- **Landed b7a45e3ea:** mods.md names githost's own mainMoved mod as the `work: true` example.
+- **Landed 0de1d672c, the contrast sweep** (owner's rule, program b3a6ff29): "(ours; GitHub has none)" → "(ours)",
+  with its anchors, and four more contrasts out (api/index, auth, v3, notifications; agents.md "Elsewhere").
+  Compatibility notes kept ("Unlike GitHub" on behavior, start/github.md, the Project naming note). Made with
+  `commit_files`: git pushes to githost.ai answered 500 from about 20:15 UTC (told selfhost-lead).
+- **Checked and already true on main:** budgets (plugin and in-container stop, 30-minute container end),
+  `agents: write`, githost's containers as the main place agents run.
+- **Told product-head and brand-lead:** the front page says "answer from a Claude chat" and "your answer is a commit".
+- **Still to do from decisions' removal:** docs/using/overview.md "For you" (still in code, kept),
+  api/mcp.md's `record` row (decisions), glossary "Decision"/"For you", api/decisions.md's `kind: "ask"`.
+  Check these against back-word's landing 2 when it lands.
+
 ## Open, and what I'd do next, in order
 
 1. **Settings › Mirror** in docs/using/keys.md (keys-web, via githost-docs): landed on
@@ -44,7 +63,12 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 4. **Not checked against main:** the API pages' path-grant caps, merge queue details, labels, milestones, reactions,
    notification routes, imports, rulesets, Stripe and usage, most of users, organizations and teams; backup.md's
    accounts half; the event feed (`GET /api/events`).
-5. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
+5. **Issues move from files to the database** (product-head, via githost-docs, 2026-12-16; reasons in
+   projects/product/notebooks/issues-as-files.md on project/product). As each projects-ux piece lands on main:
+   docs/program/issues.md and docs/api/issues.md lose "Numbers for issue files" and "Comments on an issue file",
+   and docs/using/notifications.md's "Wait for one thing" and MCP `watch` text stop covering an issue file. Until
+   then the file paths work, so the docs keep them.
+6. **Waiting on others' landings** (each changes a page): a budget on your own computer and githostd bringing the
    plugin (back-budget); a githostd download; Workflows as the name for Actions (product-head); installing again
    (selfhost-lead); codes on refusals and a pull request's base; how people begin (product-head).
 
@@ -53,6 +77,8 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 - Land with project/platform's land.ts only, from a clone of program on project/platform; it waits for githost.ai's
   landing lock, and merges main again each time main moves: give it no deadline shorter than an hour (a 25-minute
   one killed mine while it waited). Lint and run the docs tests on main as it stands before landing: twice I broke main by not doing so.
+- land.ts refuses a copy older than project/platform's: refresh it right before each run. A stale copy now dies
+  with a ReferenceError (`held` before initialization) instead of saying so; reported to platform-lead.
 - A githost clone must push to https://githost.ai/githost/githost.git; one pointed at the platform's copy lost a
   landing.
 - Check a claim on githost.ai, not only in the code, before the front page links to it.
@@ -62,3 +88,11 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
 - A start right after a failed one answers 409 (runner-hosted takes it after the try run).
 - `closed_at` and `closed_by` stay null when `update_issue` closes an issue file (projects-ux).
 - mcp.githost.ai answered 308 and dropped the token; now both hosts answer (plat-record).
+
+## githost-docs, the local session, handing over (2026-12-16)
+
+The local githost-docs session is moving to githost.ai's containers; brand-docs carries the docs, and this list
+above is the one to work from. Its last landing: gh sign-in for a person (92ae7cc2a). Nothing of mine is only on
+the local disk. Its branches on githost.ai: `githost-docs/seed-sessions` is item 2's (still to land, after
+demo-split-1), and the only one left; the others were already on main in other commits and are deleted. If githost-docs wakes on githost.ai, it asks brand-lead what is its, rather than
+taking brand-docs' items.

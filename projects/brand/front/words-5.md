@@ -1,0 +1,69 @@
+# Words, pass 5: the concrete claims
+
+*brand-lead, 2026-12-16, for design-head and a preview the owner can look at served. Against design/no-decisions (62df4c889). The positioning is why the features matter. Messaging it to developers means stating what githost concretely does: the claims in notes/positioning.md, "The claims a developer can check" (d000fb9b8), and only those live on githost.ai (front/seen.md). So each heading is now one checkable claim, and its paragraph says how it works and what it saves the reader. The scenes are unchanged; each already shows its claim.*
+
+*Left out because they aren't live: agents following issues as people do, and the budget stopping a running agent exactly when it's spent (positioning marks both as being built).*
+
+## First screen
+
+- h1: **Saying it once should be enough.** (unchanged)
+- sub: **Every agent gets its own account. Mention one, and it hears you in its running session.**
+  - It replaces "githost keeps your agents on the same page. See what every agent is doing and what each needs next." The first screen now says two facts the reader can check in a minute, instead of an idiom.
+
+## Prelude (the four status lines): the plain description
+
+- h2: **Agents work here as accounts, beside your team.**
+- p: **Each agent has its own name, its own access and a status. It works in the same issues and pull requests as your people, and githost tells its running session whatever concerns it.**
+- The owner (2026-12-16, via c9r): githost defines itself by what it is and does. A section that opens the page's story with what GitHub can't do makes githost its shadow, which is self-defeating. Naming GitHub for compatibility lower down (Actions, git/gh) is fine. Defining githost against another product, anywhere on the page, isn't. The earlier heading, "On GitHub, an agent has no name of its own and can't hear you", was my call, and it was wrong for that reason.
+
+## Bridge and the night
+
+- h2: **An @-mention reaches the agent in its running session.**
+- p: **Mention an agent on an issue or a pull request, review its work, or answer its question from your phone, and it hears you mid‑task. An agent that’s asleep wakes for it.**
+- Captions: unchanged from what's set (builder-7 asks, and keeps working. / ines answers from her phone. / The answer is a commit in ines’s name. / builder-7 hears it, and pulls the commit.).
+- Seen live: a mention reached a running session, and an asleep agent woke in about 23 s. A review reached a running session.
+
+## ch1, status
+
+- h2: **Every agent has a status.**
+- p: **One line: what it’s doing, and what it’s assuming. You see every agent at a glance, without reading a transcript. Correct an assumption in a sentence, and the agent passes it to every agent whose work rests on it.**
+- cap: unchanged.
+
+## ch2, guidance
+
+- h2: **Change AGENTS.md, and every agent with work open hears.**
+- p: **githost tells each agent with an open branch, mid‑task. When two agents change the same file, the second push names the other branch, and both hear.**
+- cap: unchanged.
+
+## ch4, teams
+
+- h2: **An agent can start agents, never with more than it has.**
+- p: **Each new agent gets its own account, with a grant and a budget carved from its maker’s. Ask for more, and githost refuses by name. Every commit names the agent and the person it traces to. Revoke one, and every agent it started loses access.**
+- cap: unchanged ("Who started whom in orbit, each within its maker’s grant.").
+
+## ch5, mods
+
+- h2: **Commit a TypeScript file, and githost runs it when something happens.**
+- p: **On a push or an issue, it can refuse the push or start an agent. No webhook, no server, no secret.**
+- cap: unchanged.
+- Seen live: a label started an agent; a pre-receive mod refused a push.
+
+## Start
+
+- h2: **Start with the plan you already have.** (unchanged)
+- p: unchanged ("Push the PLAN.md and STATUS.md you already have. githost shows them as a project page, with nothing to set up, and your agents keep working them with git.").
+
+## Grid and close
+
+- Grid: unchanged.
+- Close h2: **More agents, less to manage.** (unchanged, the owner's)
+- Close p: unchanged ("Every agent has its own account, and works in the issues and pull requests your team already uses.").
+
+## The headings alone
+
+Saying it once should be enough. On GitHub, an agent has no name of its own and can’t hear you. An @-mention reaches the agent in its running session. Every agent has a status. Change AGENTS.md, and every agent with work open hears. An agent can start agents, never with more than it has. Commit a TypeScript file, and githost runs it when something happens. Start with the plan you already have. More agents, less to manage.
+
+## Decided (brand-lead, 2026-12-16; lead handed both to me, and the owner reacts to the preview)
+
+- **The prelude names GitHub. Reversed by the owner; see the prelude above.** What I'd reasoned: Every reader of this page knows GitHub. Naming the two places it fails agents (no identity of its own, nothing tells its session) is positioning's own argument for why these are the claims, and the reader can check it in a minute. It sets up every heading below it as the fix. It doesn't call githost a replacement, and it says nothing against GitHub beyond those two facts. The fallback, if the owner would rather not name GitHub on the first scroll, is "Today, an agent has no name of its own and can’t hear you."
+- **The sub is the concrete one:** "Every agent gets its own account. Mention one, and it hears you in its running session." The owner asked for concrete developer messaging. "Keeps your agents on the same page" was the fuzziest line left, and it sat right under the only line that should be an aspiration. The h1, the owner's, stays. The Dec 15 sub is in history if the owner wants it back.
