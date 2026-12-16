@@ -230,10 +230,30 @@ when that object resets. For a busy object that is 300 s after the deploy, and f
 requests in flight finish through a code update *unless they touch the object's storage*. The engine's `ingest()`
 (apps/engine/src/engine-domain.ts, the `storage.kv` "ingested" counter) writes storage at every MiB of a push, so any push
 over 1 MiB in flight at the reset is cut. If that's the whole story, a stream that doesn't touch storage survives the reset,
-and (1) is needed less than it looked. plat-git is fixing it. **Not yet measured.** The proof is a deploy while a 50 MB push
+and (1) is needed less than it looked. plat-git is fixing it. Measured below. The proof was a deploy while a 50 MB push
 and a whole clone are in flight: `tools/deploy-cut.ts` (pushes of fresh random packs and whole clones, back to back, each
 logged with its times). It's with plat-git, and it should be run once before the fix as well as after. If the fix holds,
 this section changes to say that the cut comes from storage touched mid-stream, not from every stream through an object.
+
+**Measured (runner-cloud's deploy-cut runs on githost.ai, 2026-12-16 evening).** Raw results are below; the write-up is in
+notebooks/switch.md, in the deploy-interrupts row.
+- **(a) Workers-only deploy** (main 24254482f, engine image kept, gh-engine uploaded 20:30:00). The object reset at 20:34:54–55
+  **cut both clones in flight** (runner-cloud's, and design-head's), with "Container port connection closed unexpectedly". My own
+  21-minute single-branch fetch of program died with "bad pack header" at 20:34:55. **A 50 MB push across the same moment
+  (20:34:51→20:35:33) landed**, and so did all 8 pushes. A second clone was cut at 20:43:46 ("Network connection lost"), 13 s
+  before the next upload, which nothing explains yet.
+- **(b) Engine image changed** (stored-fill and /busy; uploaded 20:43:59, live about 20:47). A clone was cut at 20:48:58 ("Container
+  port connection closed"), with a push's HTTP 503 in the same second. Another clone was cut at 20:50:15 ("Network connection
+  lost"). After that, 7 of 7 clones passed, and so did every push except one, which failed cleanly at 20:54:10 with "storage was
+  rewritten during this push; push again".
+- **So:** pushes survive a Workers-only reset, consistent with rev-eng's reading. **Clones don't, even with no storage write and the
+  image unchanged.** The stream through the object dies with the object, so the fix for clones is in how the Worker serves them
+  (option 1 above: not through the object), and is plat-git's and plat-pack's. An image deploy also cuts pushes for a moment.
+  The cost to an agent: its clone or fetch in flight fails and has to start over. githostd retries a start's clone three times,
+  and a wake's fetch is retried.
+- **Stored-fill** (in (b)) made a whole clone of githost/githost take 37–104 s, against 231–494 s before, and a 50 MB push
+  7–13 s, against 17–26 s.
+- **Next:** case (c), the next image deploy after /busy, from main 488769ee2, which also carries silent-container.
 
 Found while building the probe: githost's ls-refs leaves HEAD out when the client asks for `ref-prefix HEAD`, so `git fetch
 origin HEAD` fails with "couldn't find remote ref HEAD" (`ls-remote` shows it). Sent to plat-git.
