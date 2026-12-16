@@ -345,3 +345,24 @@ with the key rotation.
   cheap locally as well.
 - A backup must be taken with the `backup.ts` of the version the instance runs. Main's client fails
   on try's older manifest (no `removed` field), which is the version rule doing its job.
+
+**Changed (2026-12-16, evening): no backups on the owner's machine.** agent-programs' daily job was
+removed, and its first backup was stopped with nothing uploaded. **githost.ai has no backup until its
+own scheduled one runs.** Until that has produced a first verified backup, the deploy check warns
+rather than refuses.
+
+The plan now (selfhost-lead):
+- A scheduling Durable Object's alarm (daily, plus an administrator's `POST /now`) starts one backup
+  Container. The Container runs backup.ts and backup-upload.ts: export, verify, upload to
+  `githost-backups`.
+- It holds no githost credential. Its requests leave through its DO's egress, which signs them
+  (keys-lead's no-token route). The fallback is a per-run `instance-export: read` token minted in
+  code (#375). No site-admin token at any stage.
+- port-backup-auth owns the DO, the egress and the wiring. sh-sysdog owns scripts/backup-upload.ts
+  (`pnpm backup upload|download`), the image (scripts/backup.Dockerfile) and the run's upload (on
+  proposal/sh-sysdog/backup-upload), then a local run, then the first restore of a scheduled backup
+  into try. sh-cfdeploy turns the check back to refusing after the first verified run.
+- Not covered yet: a copy off Cloudflare. selfhost-lead takes it to the owner with the key rotation.
+
+The way back above still holds. It reads the same bucket, and `pnpm backup download` does what
+tools/backup-from-r2.ts does.
