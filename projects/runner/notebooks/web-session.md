@@ -66,3 +66,26 @@ the person's word, would be a new mechanism; not needed yet.
 For a person's view without the owner (back-page, 22:06Z): a **seeded instance** (local `serve`, or try.githost.ai), where the
 walker signs in at `/signin` as a seeded *person* with that person's token, as ui.test does. That judges the design of a
 person's pages, the "comes back" walk and design-head's signing, on seeded data; githost.ai's own data stays the owner's to judge.
+
+## Condition 7, checked: signing in before hand-over reaches only one context (runner-kit, 2026-12-16)
+
+Measured in a githost.ai container (Playwright 1.66.0, the image's Chrome), with a local stand-in for `/signin/session` that
+sets an HttpOnly cookie and redirects:
+
+| the agent's browser, as it opens a page | cookie set by signing in first? |
+|---|---|
+| `connectOverCDP`, `contexts()[0].newPage()` | yes |
+| `connectOverCDP`, `browser.newPage()` | **no** |
+| `connectOverCDP`, `browser.newContext()` | **no** |
+| `chromium.connect` / `webkit.connect` (Playwright's server) | **no**: the server launches its own browser per connection, with no context until the client makes one |
+
+So "a browser already signed in" holds only for the default context over DevTools. `browser.newPage()`, the commonest
+pattern, and every WebKit page (Playwright's server is WebKit's only way in) come up signed out. The nonce fallback has
+the same gap: whatever is set lands in one context.
+
+**Proposed instead (not built; runner-cloud to choose):** a loopback sign-in door. `page.goto("http://127.0.0.1:7702/signin?next=/x")`
+makes githostd (which holds the session credential) call `POST /api/runner/web-session` and answer 302 to
+`https://githost.ai/signin/session?code=…&next=/x`. The browser consumes the code at once in whatever context or engine
+opened it. Nothing is printed, and the code is spent before any transcript reader could see it. It costs one line per
+context, and one auth subrequest per sign-in. Only in githost's containers, where loopback is the agent's alone. On a
+person's machine, sessions share loopback, so another session could take a code, and there's no image browser there anyway.
