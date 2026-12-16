@@ -188,6 +188,26 @@ working tree, and both go to R2 at the first save and come back at every wake. K
   a clone whose origin rewound a branch it had seen can't be woken, and the plan needs a fallback. Before relying
   on it, I check on githost.ai what upload-pack allows.
 
+## Saves resume, and what failed saves left is swept (githost main b6e834382, 2026-12-16, runner-box)
+
+- **The gap.** A save that failed partway (a dropped connection near the end of a first save of 1.5 GB, which
+  took 156 s) kept nothing of what it had sent. save_last's retries every 5 s sent it all again. The packs the
+  failed try stored stayed in R2 under names no manifest uses, so each failure leaked up to its whole size.
+- **Resume, in memory.** githostd keeps each file a failed save sent whole (its entry and its packs). The next
+  save takes any file still unchanged (same size, mode and ctime) from there. A save that stands deletes the
+  packs it didn't use. This isn't persisted in the manifest on purpose: a new container restores the older
+  files, whose ctimes never match what was sent, so a persisted copy would buy nothing.
+- **Sweep.** The first save that stands in a container, and the first after a failure, lists the agent's
+  folder (the egress's `GET /disk/`, `?cursor=`, 1000 names a page, one R2 call) and deletes every `pack-*`
+  its manifest doesn't name. That covers what earlier containers' failed saves left in R2. It's safe because
+  the manifest is conditional: another githostd saving the agent loses its next manifest write and deletes
+  nothing. It's tried once per container (and once after each failure), so an engine without the list costs
+  one try, not about 5 s at every save.
+- **Subrequests.** Fixed per request: the container drives the loop. Each list page and each delete is its own
+  egress request, with one R2 call.
+- **Not measured yet:** how much a sweep finds on githost.ai's existing agents once b6e834382 is deployed
+  (githostd logs "swept N packs no save uses").
+
 ## Seen on githost.ai (2026-12-16, main 161c0dd86, rb-ai1 at standard-4, $2 budget)
 
 rb-ai1 was started with githost.ai's start_agent (`size: "standard-4"`) and given only metadata and contents read on
