@@ -238,3 +238,18 @@ keep only top-level values that are small.
   that.
 - Still to do on run once the tip is deployed: lead's three budget checks (a spent team budget, a raise
   waking only money-stopped agents, the stop landing just under a small budget), and the door's count.
+
+## Container minutes, and Remote Control (runner-hosted, 2026-12-16)
+
+- **Minutes (bc76e0b94 on main):** product-head decided a container's time counts against the
+  account's CI minutes. The engine's /api/runner/ended now carries `ran_from`/`ran_to`. The
+  RunnerQueue charges the owner's Tenant (usage/ci/charge, keyed `container:<runner>:<start>`,
+  rounded up to a minute) before anything else moves, so a failed charge is told again.
+  Missing: refusing or stopping a container once the minutes are spent, and live charging for long
+  runs (a charge each hour on the engine's check would do it).
+- **Remote Control:** it can't run in githost's container. Its docs say it needs a full claude.ai
+  login (not a setup-token, not a key) and a direct connection to api.anthropic.com (no
+  ANTHROPIC_BASE_URL). Both would put a lasting credential in the container and bypass the door.
+  Server mode also documents no --plugin-dir or --mcp-config, and no way to pre-accept its y/n
+  prompt. It could work only on the person's own computer with their own login. That is untested and
+  needs a real login, which only the owner can provide.
