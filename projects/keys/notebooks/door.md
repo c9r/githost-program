@@ -209,7 +209,7 @@ passed 09590841; 7a641b2a only moved a comment). In the lib merge I took main's 
 build, because my clone's install was stale and `@githost/github-shapes` wasn't linked. `pnpm install` fixed it, so
 when only mcp's builds fail, reinstall before suspecting the change.
 
-### The registering branch (keys-door, 2026-12-15): githost `proposal/keys-door/2`
+### The registering branch (keys-door, 2026-12-15): on githost main at 8eed808db
 
 Based on main (not on keys-store/7: merging main into /7 conflicts in auth files that are keys-store's to settle,
 and the engine speaks /7's API over HTTP only, so it needs none of /7's code).
@@ -249,7 +249,14 @@ and the engine speaks /7's API over HTTP only, so it needs none of /7's code).
   on a running container (what's intercepted stays), so a host whose key was taken away stays intercepted and
   is refused at each use.
 
+**Landed** with rev-authority's pass and their one fix: a key's name is refused when it's a variable that changes
+what programs load or where they send (LD_, PYTHON, *_PROXY…), since the giver chooses it. The engine's list is
+interim. keys-store's `key-names.ts` (`refusedName`, proposal/keys-store/8) is the one list, and the engine switches to it
+once /8 is on main. Since the list is read once at start, a key given to a running agent works from its next start
+(keys-web puts that on the giving page).
+
 Still to do (mine):
+- **After /8 lands:** agent-keys.ts uses `refusedName` from `@githost/lib/key-names`; delete its own list.
 - **Batching:** adopt keys-store's `POST /api/runner/keys/use {uses:[…]}` (proposal/keys-store/7, a3fcc952c) — one
   use is a list of one, no `caller` field, ≤32, one repo, body ≤256 KiB. Coalescing must live in the per-container
   ContainerDomain DO (ContainerEgress is a stateless WorkerEntrypoint and can't wait across requests); measure the
