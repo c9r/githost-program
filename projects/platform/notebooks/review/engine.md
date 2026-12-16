@@ -736,8 +736,17 @@ and 2 come back. Sent to port-backup-auth; outcome: waiting. `reached()`, which 
 ## plat-record/decision-note-mentions (rev-engine, 2026-12-15)
 
 Read at 8ab940399; nothing run. The second find under team-mentions-1: a note that answers a review request now tells whom
-it names. Passes once 1 is fixed. Sent to plat-record; outcome: waiting.
+it names. Outcome: 1 fixed on the branch with a test; read again at 72752ca31, passes. Waiting to land.
 
 1. **The route can make 4 calls against its bound of 3.** `to` is checked on any action, not only delegate, so an
    approval sent with a `to` and a team in its note makes both checks and the expansion. Suggested: check `to` only for
    delegate.
+
+## plat-record/mentions-left-out: a write says whom it didn't tell (rev-engine, 2026-12-15)
+
+Read at 880ac9b4e; 1 and 2 run with its own functions. Passes once both are fixed. Sent to plat-record; outcome: waiting.
+Both are reviews: the notice counts each text by itself, and the limits hold across the whole review.
+
+1. **Through MCP, a review looks up 20 people in all,** since it joins its texts first: 15 in the summary and 10 others in
+   a comment left 5 untold, and the answer didn't say.
+2. **A review tells 10 teams in all:** two comments with 8 each left 6 untold, and the answer didn't say.
