@@ -269,3 +269,11 @@ waits (BootSql.restartWait keeps the give-up from firing), saying how many are r
 again each minute. /report renews the place within 10 minutes of its 15-minute lease, and /ended
 gives it back. A stop or retire never waits. Depth was already capped at 8 by auth. The old
 `runner-hosted/cap` branch is superseded.
+
+## The cap holds when the Tenant doesn't answer (2026-12-15, runner-hosted)
+
+rev-authority and platform-lead found that 605380aca failed open. When askPlaces didn't answer, the start booted. A payer can load their own Tenant, so every queued start could boot uncapped. Their reports then claimed `holds`, which the Tenant keeps whatever the number. Fixed on main at 0f7f1b164:
+- No answer waits like a full cap. It asks each minute, and its boot record says why.
+- A report claims `holds` only while its own lease is live. Otherwise it asks `wants`, which takes only a free place, and keeps running meanwhile ("running without a place").
+- The Tenant's places contract is unchanged, since CI's jobs rely on holds being kept.
+- Still open, offered to platform-lead: the minutes admit lets a start through when the Tenant doesn't answer.
