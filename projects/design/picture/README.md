@@ -128,6 +128,8 @@ What it rests on that isn't known: that a working agent gets it in time, which b
 - **For an address githost doesn't know, you name the requests,** and that's what's chosen at first, because naming them is what protects a key (rev-authority, through keys-lead). "Any request" says under it, before anyone picks it, that an agent may be able to get the key itself. The page doesn't promise that a named request can't be made to do something else at the service.
 - **An address that already has its own page is sent there:** api.anthropic.com says "That's the Claude key. It has a page of its own", with the link, and nothing is saved. githost's own addresses are refused.
 
+- **Giving a repository away removes its keys, unless you send them along** (`pages/transfer.html`). keys-lead asked for a warning, since the new owner could let its own agents use them. A warning asks someone in the middle of something else to think of it. Removing them costs little: every agent's use ends with a transfer anyway, so nothing that worked keeps working either way. Sending them along is for moving a repository between accounts you run yourself. With no keys saved, this part isn't there.
+
 Not drawn: an organization's, and a handed-over key's own page.
 
 ## Pictures

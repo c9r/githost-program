@@ -46,6 +46,7 @@ const DAYS = [
   ["key", "A key"],
   ["key-new", "Giving a key"],
   ["key-claude", "The Claude key"],
+  ["transfer", "Giving away a repository"],
   ["new-agent", "New agent"],
   ["new-agent-after", "After"],
 ] as const;
@@ -461,3 +462,14 @@ ${says("ines/builder-5", "<p>Pins in Kyoto land on the right door now. I checked
 
 ![${BEFORE}](https://githost.ai/ines/maps/pictures/7c41)
 ![${AFTER}](https://githost.ai/ines/maps/pictures/7c42)</pre><p class="meta tk-c">The link opens for anyone who can read ines/maps, once they’re signed in.</p></section>`);
+
+/* ---- Transferring a repository: who gets it, what stops, and what happens to its keys. */
+page("transfer", "Transfer ines/maps", `
+<header class="top"><p class="over"><span><a href="#">Settings</a> in ines/maps</span></p><h1>Transfer this repository</h1><p class="lede">Someone else becomes its owner.</p></header>
+<form class="sheet lead na" onsubmit="return false">
+${kfield("New owner", '<input value="geo" autocomplete="off">', "A person or an organization. Links to ines/maps will lead to geo/maps.")}
+<fieldset class="k-w"><legend>Its 2 saved keys</legend><p class="meta">CLOUDFLARE_API_TOKEN and TIDEWATER_KEY</p>
+<label class="k-r"><input type="radio" name="keys" checked><span><b>Remove them</b><span>geo saves its own.</span></span></label>
+<label class="k-r"><input type="radio" name="keys"><span><b>Send them along</b><span>Nobody at geo can read them, but geo can let its own agents use them, as you did. You can’t take them back from here afterwards.</span></span></label></fieldset>
+<div class="na-sum"><p>builder-4, builder-7 and planner lose the use of these keys either way.</p></div>
+<p class="acts"><button class="btn primary">Transfer to geo</button><button class="btn">Cancel</button></p></form>`);
