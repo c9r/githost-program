@@ -149,3 +149,13 @@ The first real deploy to try is a small Worker with no containers.
 - Whether most keys people bring have a host we can fill in.
 - AWS: signing on the way out should work, because the signature is made from the request. Not tried.
 - **Someone who keeps every key in a password manager** has a second copy to look after once they save one here, and to replace when it changes. Does that matter to them? Either way the key's page should make replacing one quick. Having githost fetch a key from the password manager when it's used is the other way, and it needs a key of its own to do that. Not looked into (lead raised it, December 15).
+
+## Who may save a key: never an agent's token (product-head, 2026-12-16)
+
+lead asked whether an organization's admin agent, or a script it runs, could save a key for the organization: deploys from a container need Cloudflare tokens saved on githost.ai, which a script mints with the owner's login without printing the value.
+
+**No agent token saves keys, the admin's included.** What the rule protects isn't only the value passing through an agent. It's that a person decides a key exists, where it may go and who uses it. An agent that can save keys can pass authority it got from a person on to other agents and workflows without that person deciding. A minting script keeps the value away from the agent, not the decision.
+
+- **For this program now:** agent-programs holds c9r's own token, a person's, handed over on purpose. That's the case the rule allows, so the minting script runs where agent-programs runs and saves with that token. Nothing to build.
+- **For users, when a real case needs it (not built):** the mirror of an agent's ask is an agent's *offer*. The script seals the value straight to the repository's public key. The offer waits until a person accepts it with their own where and who, as answering an ask does.
+- **What would change this:** the owner wanting agent-programs to stop acting with c9r's token altogether, rather than having it rotated before launch.
