@@ -253,6 +253,21 @@ notebooks/switch.md, in the deploy-interrupts row.
   and a wake's fetch is retried.
 - **Stored-fill** (in (b)) made a whole clone of githost/githost take 37–104 s, against 231–494 s before, and a 50 MB push
   7–13 s, against 17–26 s.
+- **Raw** (runner-cloud). Pushes are 50 MB each, force-pushed to scratch/runner-cloud/cut-proof on githost/githost; clones are
+  `git clone --bare` of githost/githost. Baseline with no deploy (20:04–20:17): pushes 17–26 s, clones 231 s and 494 s.
+  ```
+  (a) gh-engine upload 20:30:00, Workers-only
+  clone #1  20:34:49 → 20:34:54  128  the pack was cut short (Container port connection closed unexpectedly.); fetch again
+  clone #2  20:34:54 → 20:43:46  128  the pack was cut short (Network connection lost.); fetch again
+  push #1–8 20:34:51 → 20:42:55  0    42/56/83/72/93/69/34/25 s
+  (b) gh-engine upload 20:43:59, new engine image
+  clone #1  20:45:09 → 20:48:58  128  Container port connection closed unexpectedly
+  clone #2  20:48:58 → 20:50:15  128  Network connection lost
+  clone #3–9 20:50:15 → 20:58:15 0    104/58/73/73/69/66/37 s
+  push #11  20:48:40 → 20:48:58  1    HTTP 503
+  push #28  20:54:01 → 20:54:10  1    the repository's storage was rewritten during this push; push again
+  other 46 pushes                0    16–27 s before 20:49, 47–58 s at 20:49–20:51, 7–13 s after 20:51
+  ```
 - **Next:** case (c), the next image deploy after /busy, from main 488769ee2, which also carries silent-container.
 
 Found while building the probe: githost's ls-refs leaves HEAD out when the client asks for `ref-prefix HEAD`, so `git fetch
