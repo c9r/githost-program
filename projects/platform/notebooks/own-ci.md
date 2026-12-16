@@ -8,30 +8,37 @@ in the way is with its owner, fixed on main or named below.
 
 ## Where it stands
 
-(plat-md, 2026-12-16, late: moving to a githost.ai container; a fresh session starts here)
+(plat-md, 2026-12-16 19:35 UTC, from a githost.ai container)
 
 **Done and on main:** suites.yml runs both suites on every push to githost.ai/githost/githost's main
 (own-ci-1, own-ci-2). The first push-to-main run (86) was green, and GitHub's suites gave the same
-result at the same SHA. The times are under Measurements. onhost.ts reads a run's result and its
-failed steps' logs with no `gh`. The goal's core holds.
+result at the same SHA. Warm runs are now measured (Measurements). The run's result and each failed
+step's log are read from a githost.ai container with the agent's own git credential and curl
+(`/actions/runs?…`, `/runs/:id/jobs`, `/jobs/:id/logs`); done this session for runs 110, 130, 180.
+ci-fixes-1 is on main (26d10c451; plat-mainfix's 83-r renumbers its migration to 31, told).
+images-1 is on main (0cf6a0d0f): images.yml runs on githost too, each image built from and tagged by
+its own crates; its first push run is 214.
 
-**Pushed, in land.ts's queue or waiting for it** (githost.ai/githost/githost):
-- ci-fixes-1, landed at 26d10c451: three changes. The CI-minutes fix: a run's charge counts only jobs a
-  machine was asked for, so plans shows 11, not 12. The two githost/githost#10 items: a carried
-  job's log is kept through `log_of` (ci migration 30), and the approval stand-in leaves
-  ci_check_latest once its approved attempt starts. land.ts was running from the githost clone,
-  10th in the queue, when the laptop went down; if it didn't land, run land.ts on it again. The
-  ci-* tests pass except ci-dispatch's "fork's packs borrowed", which also fails on main and which
-  plat-pack/152 fixes. plat-mainfix's /83 also adds ci migration 30, so whichever lands second
-  renumbers to 31.
-- `proposal/plat-md/images-1`: images.yml runs on githost's own Actions too, and each image is built
-  from, and tagged by, its own crates (folds images-on-githost-1 and image-inputs-1 together).
-  selfhost's checks pass, and run 112 built all four images. Not yet given to land.ts; it comes
-  next. Once githost's images job has pushed from main, set GitHub's copy to skip with
-  `if: github.server_url != 'https://github.com'` and tell sh-cfdeploy.
+**Main's red runs on githost.ai** (7 finished push runs from 15:31 to 19:08, 3 red, each one test):
+- run 130 (e1b0cde57), githostd e2e `a_session_with_a_budget_that_woke_without_the_plugin_is_stopped`:
+  a 3 s token deadline too tight for 1 vCPU. Already fixed on main by runner-reliable (cadd3cd04).
+- run 110 (5ba5d181f), worst-calls "an agent opens an issue … team mention: 3": it read the trace
+  before workerd had handed the invocation's span to Miniflare's collector. Fixed by own-ci-3 (callsOf
+  waits up to 10 s for it; passes locally), in land.ts's queue.
+- run 180 (2b4b2e936), watch-wakes:204 "no watch_done line": **a real regression on main**, on any
+  machine. Since d303df840 (prod-status, subscriptions), MCP `watch` with issue/pull_request
+  subscribes instead of watching once and drops `id`/`why` (apps/mcp/src/tools/watch-tools.ts:201),
+  against docs/api/overlaps.md:208. With prod-status and product-head (sent 19:33, fix suggested).
+  githost's own CI caught it first: GitHub runs suites only by dispatch.
+- Also seen in run 180's serve log: auth's audit copies never reach their Tenant (401 "This route
+  takes other claims": auth signs, the Tenant's `/audit/copies` takes only repo). With plat-retire and
+  audit-seen.
 
-**Next:** land those two. A warm suites time on githost.ai, from the first push after them (main's
-caches were saved by run 86). Then machine size, measured before anything is built for it.
+**Next:** once run 214 has pushed the images, set GitHub's copy of images.yml to skip with
+`if: github.server_url != 'https://github.com'` and tell sh-cfdeploy (whether githost.ai has the
+registry secrets isn't checked yet). Then machine size, measured before anything is built for it.
+A new GitHub comparison needs a GitHub token, which a githost.ai container doesn't have; run 86's
+stands.
 
 **With others:** The apt 404s on the runner image were Ubuntu's mirrors lagging their index:
 runner-hosted keeps the Dockerfile as it is, and images.yml retries a failed build once.
@@ -150,6 +157,20 @@ on GitHub, and `cargo test --workspace` more than 100 s.
   the agent image build died once on it and didn't do so again. Measure before asking for sizes.
 
 ## Measurements
+
+githost.ai, warm (caches from main), standard-2 (1 vCPU, 6 GiB), runs 110–180:
+
+| Run | Job | cache restore | build | run | whole |
+| --- | --- | --- | --- | --- | --- |
+| 162 (25551376f, green) | cargo test --workspace | 36 s | 18 s | 707 s | 896 s |
+| 162 | pnpm test:system | 31 s | 24 s | 1,466 s | 1,623 s |
+| 130 | pnpm test:system | 41 s | 22 s | 1,294 s | 1,498 s |
+| 180 (Cargo.lock changed) | cargo test | 46 s | 837 s | 888 s | 1,944 s |
+
+So warm, a push to main is answered in about 27 minutes, bounded by test:system's run (GitHub's
+4 vCPU: about 15 min). A push arrives as a run about 2 minutes after it lands. A busy main (a landing
+every 2–4 minutes) gets every 8th–10th commit tested: the per-ref group keeps one running and the
+newest pending, as GitHub does.
 
 run.githost.ai, ea216f9a6, standard-2 (1 vCPU, 6 GiB, 12 GB), cold, no cache (run 9, 2026-12-16):
 
