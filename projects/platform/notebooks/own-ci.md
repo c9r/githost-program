@@ -40,6 +40,13 @@ through githost's REST API with curl or its MCP tools: `GET /repos/:o/:r/actions
 `/runs/:id/jobs`, `/jobs/:id/logs`. Whether that's enough, or the MCP server needs a tool for it, is
 to be found.
 
+**away.ts on githost** (runner-cloud's switch list, projects/runner/notebooks/switch.md, has
+"heavy runs" as this row). Agents in githost.ai containers have no `gh`, so it can't be GitHub. The same
+suites.yml's `workflow_dispatch` (title, sha, commands) is started through githost's REST API with the
+agent's own token: `POST /repos/githost/githost/actions/workflows/suites.yml/dispatches`. A TS tool polls
+the run, then prints each command's result and its failed step's log. The commit has to be on a branch
+of githost/githost on githost.ai, as away.ts's `try/` branches are on GitHub today.
+
 **Sharding:** to come, once a whole run's time on githost is measured. test:system takes about 740 s
 on GitHub, and `cargo test --workspace` more than 100 s.
 
