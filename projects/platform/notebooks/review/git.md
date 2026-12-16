@@ -36,14 +36,16 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   narrows the fill" holds only if a narrowed miss reaches the backstop. Otherwise a wrong `lazy`
   gives a wrong answer that outlives the call, in the Container's blame cache (keyed by commit
   and path, not by view) and in the repo's `cachedRead`. Archives are safe: `archive_over` errors
-  before the upload. Nit: `view_for`'s `all` lists the lazy keys twice.
+  before the upload. Nit: `view_for`'s `all` lists the lazy keys twice. Fix 1 and the nit are now in:
+  my condition is met. rev-eng still asks that `merge_base_capped`'s quiet miss be recorded and
+  rerun whole; I agree. Lands on rev-eng's pass.
 - **plat-retire commit-already-1: passes.** A stale `replace` whose result equals the tip answers
   `already`, not a 409. `base` guards against overwriting, and nothing is overwritten: every row,
   mode included, is already there. Other content on a stale base is still a 409. A retried delete
   isn't covered: it still gets the 409 "gone".
 - **plat-d1 engine-deadline (f803c4452, on main): passes.** Asked whether `applyIssues` is
   idempotent when settle's pass and the armed pass overlap (engine slower than 1.5 s; this predates
-  the change). It wasn't. plat-d1's record-race fixes it: `compute` notes the index's base before
+  the change). It wasn't. plat-d1's record-race (landed, main 01110093a) fixes it: `compute` notes the index's base before
   the engine call and drops an answer whose base moved, then arms again. It passes. Nit: the
   refusal branch's unpin isn't guarded, which can cost a rebuild restart but no duplicate.
 - **plat-d1 readers-1 (dc55baa82), repo side: passes.** Asked for an `egress()` test with
