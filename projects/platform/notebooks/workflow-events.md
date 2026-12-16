@@ -13,6 +13,10 @@
   `tools/look-actions.ts` takes the pictures: copy it into githost's `tests/` and run it there through
   turn.ts. A cold build took 29 minutes.
 
+- **Ahead of both, from rev-authority's list:** githost `proposal/plat-webhooks/hook-limits-1` (closes #168 once
+  live), passed by rev-authority; lands when its suites are green. The recheck of webhook addresses is
+  settled: main and live refuse private ones at every send.
+
 ## What main changed underneath it
 
 Each passed alone. They only showed when the two were read together.
