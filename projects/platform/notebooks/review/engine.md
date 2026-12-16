@@ -820,7 +820,8 @@ declared 13. The weak ETag runs after the stranger filter and makes no subreques
 
 ## plat-record/pending-left-out: a pending review's submit says whom it left out (rev-engine, 2026-12-15)
 
-Read at 9deda3b4a; nothing run (api and mcp passed on GitHub, run 49703572622). Passes. Closes the point left open under
+Read at 9deda3b4a; nothing run (api and mcp passed on GitHub, run 49703572622). Passes. **Landed on githost main at
+2defadcb53c2b606552d0ca4f01551c8b5ddc479.** Closes the point left open under
 mentions-left-out. REST counts the summary (given now, or the draft's) and every draft, the same texts it resolves mentions
 from. Web counts the same texts it resolves, and its form notice skips a pending submit, so nothing is said twice. Noted, not
 blocking: web's list starts from the summary given at submit, and never from one kept in the draft as REST's does. Web keeps no
