@@ -409,7 +409,7 @@ ${level("write", "Write", "Also merge, and push to any branch that isn’t prote
 <div class="k-f"><label>Model<select><option>Opus 5.5</option><option>Fable 5.2</option><option>Sonnet 5.5</option><option>Haiku 5.5</option></select></label></div>
 <div class="k-f"><label>Effort<select><option>low</option><option selected>medium</option><option>high</option><option>xhigh</option><option>max</option></select></label></div></div>
 <p class="meta">This is what your agents get unless you choose. Simple work costs less on a smaller model.</p></details></div>
-<div><label class="k-r na-k"><input type="checkbox" id="na-s" checked><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label>
+<div><label class="k-r na-k"><input type="checkbox" id="na-s"><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label>
 <details class="na-mo na-on"><summary><b class="o-c">On githost’s machines</b><b class="o-o">Where they may run</b> <span>Change</span></summary><p class="meta">githost’s machines, and any of yours you tick. An agent on your computer does what the agents above it ask, wherever they run.</p><p class="na-ck"><label><input type="checkbox"> ines-mac</label><label><input type="checkbox"> studio</label></p></details>
 <details class="na-mo na-on"><summary><b class="o-c">On any model</b><b class="o-o">Only on these</b> <span>Change</span></summary><p class="na-ck"><label><input type="checkbox"> Fable 5.2</label><label><input type="checkbox" checked> Opus 5.5</label><label><input type="checkbox" checked> Sonnet 5.5</label><label><input type="checkbox" checked> Haiku 5.5</label></p><div class="k-f"><label>Effort, at most<select><option>low</option><option>medium</option><option selected>high</option><option>xhigh</option><option>max</option></select></label></div>
 <p class="meta">This holds for everyone they start too. A new model isn’t allowed until you tick it.</p></details></div></div>
@@ -498,14 +498,15 @@ page("remove-person", "Remove rhea from ines/maps", `
 
 /* ---- Stopping an agent: it happens on the press, then the page says how far it has got. */
 const faces = (...ls: string[]) => `<p class="meta kl-w">${ls.map((l) => face(`ines/${l}`)).join("")}</p>`;
+const OTHERS = `<div class="st-q"><p class="plain">planner started 4 agents, and they’re still working.</p>${faces("builder-4", "builder-5", "builder-7", "builder-9")}<p class="acts"><button class="btn primary">Stop them too</button><button class="btn">Let them work</button></p></div>`;
 const ended = (who: string, line: string, under: string, more = "") =>
   `<article class="sheet lead st">${says(`ines/${who}`, `<p>${line}</p>`, under, "big")}${more}</article>`;
 page("stop", "Stopping planner", `
 <header class="top"><h1>Stopping planner</h1><p class="lede">You pressed Stop, and that was enough. Nothing asks if you’re sure, because you can start it again.</p></header>
 <section><h2>Just after</h2>
-${ended("planner", "Stopping on ines-mac.", '<p class="plain na-p">It can’t change anything on githost now. What it hadn’t pushed is being saved.</p>', `<div class="st-q"><p class="plain">planner started 4 agents, and they’re still working.</p>${faces("builder-4", "builder-5", "builder-7", "builder-9")}<p class="acts"><button class="btn primary">Stop them too</button><button class="btn">Let them work</button></p></div>`)}</section>
-<section><h2>When it has stopped</h2>
-${ended("planner", "Stopped at 4:10 PM.", '<p class="plain na-p">What it hadn’t pushed is saved. <a href="#">See what it saved</a></p><p class="acts"><a class="btn" href="start-again.html">Start it again</a></p>')}</section>
+${ended("planner", "Stopping on ines-mac.", '<p class="plain na-p">It can’t change anything on githost now. What it hadn’t pushed is being saved.</p>', OTHERS)}</section>
+<section><h2>When it has stopped</h2><p class="cap">The others are still asked about, until you answer.</p>
+${ended("planner", "Stopped at 4:10 PM.", '<p class="plain na-p">What it hadn’t pushed is saved. <a href="#">See what it saved</a></p><p class="acts"><a class="btn" href="start-again.html">Start it again</a></p><p class="meta">It had set 2 pull requests to merge by themselves. That’s off now, and stays off when it starts again.</p>', OTHERS)}</section>
 <section><h2>When its computer doesn’t answer</h2><p class="cap">After two minutes. It changes by itself as soon as the computer is back.</p>
 ${ended("planner", "ines-mac hasn’t answered yet.", '<p class="plain na-p">planner can’t change anything on githost. It may still be running on ines-mac, and spending, until that computer is back. Then it stops.</p><p class="meta">ines-mac was last heard from at 3:52 PM.</p>')}</section>
 <section><h2>Everyone it started</h2><p class="cap">By computer, with whoever hasn’t stopped first.</p><article class="sheet lead st-t">
@@ -515,8 +516,8 @@ ${ended("planner", "ines-mac hasn’t answered yet.", '<p class="plain na-p">pla
 <details class="k-d"><summary>The 9 that stopped</summary>${faces("planner", "builder-9", "builder-10", "builder-11", "builder-12", "builder-13", "builder-14", "builder-15", "builder-16")}</details>
 <p class="acts"><a class="btn" href="start-again.html">Start them again</a></p></article></section>
 <section><h2>All of yours</h2><p class="cap">At the foot of the Agents page. This one does ask, because it reaches agents you aren’t looking at.</p><div class="sheet lead">
-<p class="plain">Stop all 14 of your agents? They keep their work, and you can start the same ones again together.</p>
-<p class="acts"><button class="btn primary">Stop all 14</button><button class="btn">Cancel</button></p></div></section>`);
+<p class="plain">Stop 12 of your 14 agents? They keep their work, and you can start the same ones again together.</p><p class="plain">scout and auditor work outside githost, so it can’t stop them. They won’t be able to change anything on githost.</p>
+<p class="acts"><button class="btn primary">Stop 12 agents</button><button class="btn">Cancel</button></p></div></section>`);
 
 /* ---- Starting a stopped agent again: the keys it gets back are on the page before the button. */
 const again = (name: string, what: string, from: string, who: readonly string[] = []) =>
@@ -555,7 +556,7 @@ page("running-low", "Running low", `
 <section><h2>What you hear</h2><p class="cap">Once, on your phone and in your inbox.</p><form class="sheet lead" id="add" onsubmit="return false">
 ${says("ines/planner", "<p>About $20 more to finish moving the record. 43 agents are waiting on it.</p>", '<p class="plain na-p">planner has $12 of its own left. At today’s pace that’s gone by about 9 PM.</p>', "big")}
 <div class="k-f lo-a"><label>Add<span class="na-m"><input inputmode="decimal" value="20"></span></label></div>
-<p class="acts"><button class="btn primary">Add $20</button><button class="btn">Let it run out</button></p><p class="meta">If it runs out, planner stops with its work saved, and goes on when you add some.</p></form></section>
+<p class="acts"><button class="btn primary">Add $20</button><button class="btn">Let it run out</button></p><p class="meta">If it runs out, planner stops with its work saved, and goes on when you add some. The 43 agents go on with what they have.</p></form></section>
 <section><h2>On the Agents page</h2><p class="cap">One line, like the others around it.</p><div class="sheet rows">${lowRow("$12 of its own left, about 40 minutes.")}</div></section>`);
 
 /* ---- A token runs out, and an agent doesn't. product-head's agents-and-their-tokens-end.md. */
@@ -566,8 +567,9 @@ page("token-ends", "A token runs out", `
 <section><h2>Making one</h2><p class="cap">On the form once Agents is chosen, and again where you check it.</p><div class="sheet lead"><dl class="k-dl"><dt>Can write</dt><dd>Contents, pull requests, issues, and geo’s agents</dd><dt>Expires</dt><dd>March 15, 2027</dd></dl><p class="plain">${ENDS}</p></div></section>
 <section><h2>A week before, and the day before</h2><p class="cap">Once for all of them.</p><form class="sheet lead" onsubmit="return false">
 <p class="st-h">The tokens of 43 agents end on March 15</p><p class="plain">They’ll pause then, with their work where it is. They all got theirs from your token “phone setup”.</p>
-<fieldset class="k-w"><legend>Who keeps going</legend><label class="k-r"><input type="checkbox" checked><span><b>All 43 agents</b><span>Look through them first. Untick any you don’t know.</span></span></label>
-<div class="k-in te-l">${tick("ines/builder-4", "Made December 15, used an hour ago")}${tick("ines/builder-5", "Made December 15, used yesterday")}${tick("ines/scout", "Made December 15, used an hour ago")}${tick("ines/x-sync", "Made February 2, never used")}<p class="meta"><a href="#">39 more</a></p></div></fieldset>
-<p class="acts"><button class="btn primary">Keep 43 going until June 13</button></p><p class="meta">They keep the tokens they have, so there’s nothing to copy.</p></form></section>
+<fieldset class="k-w"><legend>Who keeps going</legend><div class="te-l">${tick("ines/x-sync", "Made February 2, never used. Tick it only if you know it.", false)}</div>
+<label class="k-r"><input type="checkbox" checked><span><b>All 42 that have used theirs</b><span>Look through them first. Untick any you don’t know.</span></span></label>
+<div class="k-in te-l">${tick("ines/builder-4", "Made December 15, used an hour ago")}${tick("ines/builder-5", "Made December 15, used yesterday")}${tick("ines/scout", "Made December 15, used an hour ago")}<p class="meta"><a href="#">39 more</a></p></div></fieldset>
+<p class="acts"><button class="btn primary">Keep 42 going until June 13</button></p><p class="meta">They keep the tokens they have, so there’s nothing to copy.</p></form></section>
 <section><h2>An agent whose token has ended</h2><p class="cap">At the top of its page.</p>
 ${ended("builder-4", "Paused. Its token ended on March 15.", '<p class="plain na-p">Its work is where it was, on the computer it runs on.</p><p class="acts"><button class="btn primary">Keep it going until June 13</button><button class="btn">Give it a new token</button></p><p class="meta">Choose a new one if somebody else may have the old one.</p>')}</section>`);

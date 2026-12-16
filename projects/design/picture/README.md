@@ -160,7 +160,7 @@ Not drawn: the large view, more than two, a picture somebody can't see because t
 - **What it should do first is part of making it.** With it, the button is "Create and start".
 - **The budget starts empty,** in back-budget's words, with "about". No amount is suggested until somebody has measured one. The drawing has $50 filled in to show the sentence.
 - **The model and effort are one quiet line, already answered** (product-head): "Opus 5.5, medium effort", with Change. That is githost's own default for agents running on githost. It's under the budget, because it's what the budget is spent on. Pressing it opens two choices in Claude Code's own words. An agent that uses another tool would show that tool's.
-- **"May start other agents" sits beside the budget,** because it's the budget that makes it safe. It stays off the built form until githost holds both halves of its sentence.
+- **"May start other agents" sits beside the budget,** because it's the budget that makes it safe. It starts off, and its two lines show once it's ticked. It stays out of the built form until a budget has been seen stopping a real agent on githost.ai, the limit covers the whole team, and each computer has its list (product-head).
 - **Which models the agents it starts may use is one line under that,** "On any model. Change" (the owner's idea; product-head's [models.md](../../product/notebooks/models.md)). Change opens boxes to tick and a highest effort. It shows only when the agent may start others. It limits them and not the agent itself. When it's set, the sentence above the button says "It can start agents only on Opus, Sonnet and Haiku, up to high effort."
 - **Where the agents it starts may run is one line too,** "On githost's machines. Change". Change shows your computers, none ticked (product-head, rev-authority), with what ticking one means. Most people never need it.
 
@@ -176,9 +176,11 @@ What has to be true first: an agent limited to its own branches can ask a questi
 
 - **It stops on the press and doesn't ask.** People press Stop when something is going wrong, and a question costs them the seconds they wanted to save. It can be undone with Start it again. Today's page asks "Yes, stop it".
 - **The others come after, and under it.** "planner started 4 agents, and they're still working" is a question that needs thought, so it waits until planner is already stopping. Until a whole team can be stopped, the page says they're still working and links to each, with no button.
+- **That question stays until it's answered** (product-head), on the stopped card too. Somebody who pressed Stop and looked away sees that card and not the first one.
+- **What starting again won't bring back is said after the press,** and only when there was some: pull requests it had set to merge by themselves.
 - **One line says how far it's got,** and changes by itself: Asking ines-mac to stop, Stopping on ines-mac, Stopped at 4:10 PM, or ines-mac hasn't answered yet. "Stopped" only once githost knows.
 - **A team is grouped by what's holding it up,** not listed agent by agent: whose computer hasn't answered, and who works outside githost and so can't be stopped from here. Those who stopped are behind a press. No red: nothing here is the person's mistake, and the words already say what could still be spending.
-- **Stopping all of yours does ask,** with the number, because it reaches agents that aren't on the screen.
+- **Stopping all of yours does ask,** with the number, because it reaches agents that aren't on the screen. The number counts only those githost can stop, and the question names the rest.
 
 **Before the question goes,** starting again has to bring the conversation back, which waits for plat-retire's stop-mark-1 (back-page). plat-retire will make "Stop them too" part of the first stop, so Start them again brings back exactly those.
 
@@ -203,7 +205,7 @@ Build it in this order (product-head): first what to tell it, and Start; then it
 `pages/token-ends.html`. "A token runs out, and an agent doesn't" (product-head's [issue](../../product/issues/agents-and-their-tokens-end.md); rev-authority agrees).
 
 - **On the form beside the date, and on the check page:** "The agents it makes stay. Tokens it gives them end on March 15, 2027, when it does." Only about the date: revoking a token doesn't end the ones it gave.
-- **The warning comes once for all of them, with the agents listed above the button.** All are ticked, because keeping them is what nearly everyone wants, and the list is there because one could be a thief's (rev-authority). When each was made and last used is what gives a stranger away.
+- **The warning comes once for all of them, with the agents listed above the button.** Those that have used their token are ticked, because keeping them is what nearly everyone wants. One never used is first and not ticked (product-head): it's what a thief would have left, and nothing stops if its token ends. And the list is there because one could be a thief's (rev-authority). When each was made and last used is what gives a stranger away.
 - **The button moves the date on the tokens they have,** so nobody copies 43 new ones. It needs somebody signed in, and it can't bring back a revoked token.
 - **A paused agent says why,** so it doesn't look like one that went quiet. A new token is the second choice, for when somebody else may have the old one.
 - **Say "token" here.** "Key" is what a person saves for agents to use elsewhere, and it has its own page.
@@ -213,7 +215,7 @@ Build it in this order (product-head): first what to tell it, and Start; then it
 `pages/running-low.html`, from product-head's [issue](../../product/issues/budget-running-low.md).
 
 - **The agent's sentence leads,** because it says what the money is for. Then what's left, as a time on the clock and not a number of hours: the person is deciding whether it lasts the night.
-- **One amount, already filled in with what it asked for,** and the button says it. "Let it run out" is a fair answer, so it's a button too.
+- **One amount, already filled in with what it asked for,** and the button says it. "Let it run out" is a fair answer, so it's a button too. "The 43 agents go on with what they have" stays only if back-budget says it's true.
 - **"$12 of its own left",** since a lead's bar counts its whole team's money. "$310 of $900 spent" beside "$12 left" would look like a mistake.
 - **On the Agents page it's a line like those around it.** No color.
 

@@ -285,3 +285,5 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .te-l { display: grid; gap: .25rem; }
 .lo-a { margin-top: 1.25rem; }
 .sheet > .k-dl:first-child { margin-top: 0; }
+/* What the agents it starts may do shows once it may start any. */
+.na-2 > div:has(#na-s:not(:checked)) .na-on { display: none; }
