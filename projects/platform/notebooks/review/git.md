@@ -19,7 +19,8 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   kept alive. keepalive-2 (f4be6fc88) moves it into git's Worker: `renderFetch` races each read
   against 5 s and keeps the read pending (`patient`). Passes: one read in flight per mode, taken up
   in order; no line read is pending when pack mode starts; nothing before the section. Asked to
-  confirm the engine's `r.lines` end with v2's `packfile\n`.
+  confirm the engine's `r.lines` end with v2's `packfile\n`. They needn't (a v2 NAK round), so
+  20499318f gates on `opened`: v2's bytes ending in `packfile\n`, v0's sideband > 0. Passes.
 - **plat-actors ci-notify-3 (a failed run notifies): asked for GitHub's shape** (2026-12-16 22:50).
   `ci_activity` and `CheckSuite` match. GitHub tells only the run's triggering actor, not the
   authors of its pulls; its title reads "<workflow> workflow run failed for <branch> branch"; and a
