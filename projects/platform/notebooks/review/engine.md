@@ -717,3 +717,18 @@ its notifications and the next page together, so running twice tells no one twic
 skips no one, and a late page can't undo newer state in an inbox (slots compare by event version). Noted, not blocking:
 a late page reads the issue as it is then, not as the event left it, which `notify-state.ts`'s comment should say; and a
 throw in the page's transaction would be dropped after six tries without its log line. Outcome: waiting to land.
+
+## port-backup-auth/reaches: what still holds a commit (rev-engine, 2026-12-15)
+
+Read at 084b5a9f21 (crates/engine/src/reaches.rs); 1 and 2 run on GitHub with its own test's fixture. Not passed yet: 1
+and 2 come back. Sent to port-backup-auth; outcome: waiting. `reached()`, which plat-pack builds on, is right.
+
+1. **An id that isn't a commit's gets "nothing holds it".** A tag's own id: stored, held by nothing, though the tag is a
+   root. A file's id: not stored, though it is, which the design reads as gone.
+2. **A missing tree hides copies.** Both walks skip a tree that isn't stored, and nothing in the answer says so: a root
+   that has the secret showed no copy of it, and the commit's own missing folder left the secret out of the look.
+3. `stored` speaks for every pack in the engine's cache, where a rewritten one stays until the forget, so a removal
+   checked too early is never done.
+4. The report can pass 128 KB when file names are full of control characters, and then never arrives.
+5. A lost early commit makes every root "broken" for good; past 10,000 files the ones looked for are random; ids that
+   don't read are dropped uncounted.
