@@ -25,9 +25,20 @@ byte 11.8 s. One core at 13 MB/s per get: fill 28.9 s.
   ~2,300 random gets, each paying the round trip. So for a whole clone the parallel fill wins; ranged
   is for incremental fetches (a few objects). Whole clones within seconds at any size: cover-base
   (plat-pack), which streams stored packs with no build.
-- Memory of a build (from the code, RSS not yet measured): the fill is fixed (16 x 1 MiB, nothing
-  re-indexed; it scales disk, not memory); walk and count scale with the objects sent (a clone: the
-  repository); the repository's size is otherwise mapped indexes and packs, page cache.
+- Ranged upload-pack for a fetch 20 behind, cold: 27.6 s, against a filled cold one at 1.2 s
+  unthrottled and 8.7 s at 13 MB/s. Shelved (eng-load/ranged-2, local).
+- Peak RSS of a build: clone ~465 MB, fetch ~200 MB, baseline ~180 MB: about 2 KB per object sent
+  (build_weight and the reader pre-check raised to it by eng-flight and plat-d1).
+- Cold code read by range (by_range.rs), githost's packs at 30 ms a get, main.rs at the tip:
+  245 ms (7 gets) against 0.7 s filled; at 13 MB/s, 0.53 s against 8.3 s.
+
+## Live whole clones (21:20, from my runner, `x-githost-path` via GIT_TRACE_CURL)
+
+- githost/githost (175,895 objects, 486 MiB): **engine**, first pack byte 6.3-7.9 s, 38-46 s total.
+- githost/program (66,158 objects): **engine**, first pack byte 136.5 s.
+- planClone declines on both and no cover is served. Fix: cover-base (plat-pack) plus 161's log of
+  why it declines; program's 136 s is a fill (count for 132k objects is 1.4-2.9 s), to split from the
+  engine's upload-pack line.
 
 ## Landed
 
@@ -36,16 +47,18 @@ byte 11.8 s. One core at 13 MB/s per get: fill 28.9 s.
   Every upload-pack line now ends: `view X, shallow X, walk X (N commits), count X (N objects),
   write X (C copied, D deltas, W whole), N bytes`.
 
+- main 24254482f: stored-fill. The stored `.idx` plus the pack in 16 MiB ranges, 4 at once;
+  content-range checked exactly; FILL_STREAMS caps the process at 16 ranges; filled packs marked
+  unverified until a job reads them through (`verify_filled`); the no-idx fallback logged and healed.
+- main 115ef2abe: evict. LRU eviction of repository directories down to a free-space target
+  (`GITHOST_ENGINE_DISK_FREE`, else a fifth of the disk) before each fill; skips live Usings,
+  running jobs, rewrites, the repository being filled.
+
 ## In review / in progress
 
-- `eng-load/stored-fill` 23a9b3f5c (rev-eng): the stored-index parallel fill; content-range checked
-  exactly; FILL_STREAMS caps the process at 16 ranges (1 MiB buffer each); filled packs marked
-  unverified until repack, rewrite or cover reads them through (`verify_filled`); the no-idx fallback
-  logged and healed (its index stored). plat-fetch's 40-case matrix passed on 23e9a9157.
-- Next: LRU eviction of repository directories (skip InUse and flight::reading), for readers and
-  writers.
-- `eng-load/ranged-upload` (local): upload_pack and write_pack generic over `Odb` (View handle or
-  `&ranged::Store`). Ranged only for fetches with haves on a cold cache; clones take the fill.
+- `eng-load/ranged-read` (rev-eng passed; in land): blob, blobs and contents of a file on a cold
+  cache read by range, nothing filled, same answers as the fill's; anything else, or past 2,000
+  gets, fills.
 
 ## Seams
 
