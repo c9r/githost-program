@@ -107,5 +107,5 @@ Step 2 relies on that: leaving a pack out of a fetch's list is enough to leave i
 
 A fork pull's CI leaned on that leftover (rev-git): the base never lists a private fork's packs, and its run
 found the fork's commit only because an earlier read had left them on the engine's disk. The run now borrows
-them for its own fetch of its own commit, and no one else's does (proposal/plat-pack/137, which lands with
-135; not yet proven end to end).
+them for its own fetch of its own commit, and no one else's does (proposal/plat-pack/137, which includes
+135; the real runner's checkout is shown, the fetch by the job's token not yet).
