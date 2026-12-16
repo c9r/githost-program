@@ -1,0 +1,67 @@
+20:34:42.958 do=d354d77391 v=de459483 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack not served: the 92 packs since don't stream from its heads
+20:34:55.101 do=d354d77391 v=de459483 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack not served: the 92 packs since don't stream from its heads
+20:35:01.090 do=d354d77391 v=de459483 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack not served: the 92 packs since don't stream from its heads
+20:37:09.207 do=d354d77391 v=419b44b3 packs: cover d48d9d05-7d52-4245-8fad-b176eb3372ac failed: no report by its deadline
+20:38:45.958 do=d354d77391 v=419b44b3 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack not served: the 92 packs since don't stream from its heads
+20:38:52.555 do=d354d77391 v=419b44b3 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack not served: the 92 packs since don't stream from its heads
+20:50:49.490 do=d354d77391 v=c7b683c5 packs: cover 1cd34361-6817-4eb7-bff7-814793b2e2e1 failed: engine: the engine doesn't know the job: it restarted
+20:53:13.020 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack not served: the 11 packs since don't stream from its heads
+20:53:23.846 do=d354d77391 v=c7b683c5 packs: r24 reclaim settled: under threshold: 10098 duplicated bytes of 1387862844 live, threshold 173482856
+20:54:35.071 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack not served: the 12 packs since don't stream from its heads
+20:55:06.527 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack not served: the 14 packs since don't stream from its heads
+20:56:54.757 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797447673681-2fcde1cb-d2eb-4b4d-9632-e0c22ed933a9.pack dropped: a newer cover is ready
+20:56:54.757 do=d354d77391 v=c7b683c5 packs: r24 cover ready: 65740 objects, 1387330721 bytes, in 221737 ms
+20:57:46.523 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797454393020-3b4aad24-50cd-4eeb-a2d6-e97b48a04f64.pack not served: the 4 packs since don't stream from its heads
+20:59:44.206 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797454393020-3b4aad24-50cd-4eeb-a2d6-e97b48a04f64.pack not served: the 7 packs since don't stream from its heads
+21:00:50.458 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797454393020-3b4aad24-50cd-4eeb-a2d6-e97b48a04f64.pack dropped: a newer cover is ready
+21:00:50.458 do=d354d77391 v=c7b683c5 packs: r24 cover ready: 65820 objects, 1387646423 bytes, in 183935 ms
+21:03:15.046 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797454666523-25de9e8f-6fed-458b-957d-5700b6dc3d56.pack not served: the 4 packs since don't stream from its heads
+21:07:24.737 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797454666523-25de9e8f-6fed-458b-957d-5700b6dc3d56.pack dropped: a newer cover is ready
+21:07:24.737 do=d354d77391 v=c7b683c5 packs: r24 cover ready: 65980 objects, 1389787208 bytes, in 249691 ms
+21:09:04.459 do=d354d77391 v=c7b683c5 packs: r24 reclaim settled: under threshold: 10802 duplicated bytes of 1390605193 live, threshold 173825649
+21:09:48.086 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797454995046-eb5ba857-8469-4788-9b24-02225cb826ed.pack not served: the 3 packs since don't stream from its heads
+21:10:16.962 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797454995046-eb5ba857-8469-4788-9b24-02225cb826ed.pack not served: the 3 packs since don't stream from its heads
+21:13:28.864 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797454995046-eb5ba857-8469-4788-9b24-02225cb826ed.pack dropped: a newer cover is ready
+21:13:28.864 do=d354d77391 v=c7b683c5 packs: r24 cover ready: 66070 objects, 1390086218 bytes, in 220778 ms
+21:19:40.416 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797455388086-5937830a-0ba1-436e-ae5a-2b7c803bfb2c.pack not served: the 3 packs since don't stream from its heads
+21:20:37.530 do=d354d77391 v=c7b683c5 packs: r24 reclaim settled: under threshold: 10546 duplicated bytes of 1390793844 live, threshold 173849231
+21:21:41.096 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797455388086-5937830a-0ba1-436e-ae5a-2b7c803bfb2c.pack not served: the 9 packs since don't stream from its heads
+21:23:43.980 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797455388086-5937830a-0ba1-436e-ae5a-2b7c803bfb2c.pack dropped: a newer cover is ready
+21:23:43.980 do=d354d77391 v=c7b683c5 packs: r24 cover ready: 66120 objects, 1390269410 bytes, in 243564 ms
+21:25:46.374 do=d354d77391 v=c7b683c5 packs: r24 reclaim settled: under threshold: 10930 duplicated bytes of 1391074540 live, threshold 173884318
+21:29:16.982 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797455980416-50cc87cb-cf46-4bf3-9fc2-b9a494fa568b.pack not served: the 2 packs since don't stream from its heads
+21:29:16.992 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797455980416-50cc87cb-cf46-4bf3-9fc2-b9a494fa568b.pack not served: the 2 packs since don't stream from its heads
+21:31:45.078 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797455980416-50cc87cb-cf46-4bf3-9fc2-b9a494fa568b.pack not served: the 3 packs since don't stream from its heads
+21:32:20.086 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797455980416-50cc87cb-cf46-4bf3-9fc2-b9a494fa568b.pack dropped: a newer cover is ready
+21:32:20.086 do=d354d77391 v=c7b683c5 packs: r24 cover ready: 66210 objects, 1390567100 bytes, in 183104 ms
+21:32:46.591 do=d354d77391 v=c7b683c5 packs: cover r24/cover-1797456556982-54f6eb61-f559-4c9d-bac9-eeeb8d6286f1.pack not served: the 1 packs since don't stream from its heads
+21:35:49.729 do=d354d77391 v=9ebefcc0 packs: cover r24/cover-1797456556982-54f6eb61-f559-4c9d-bac9-eeeb8d6286f1.pack dropped: a newer cover is ready
+21:35:49.729 do=d354d77391 v=9ebefcc0 packs: r24 cover ready: 66220 objects, 1390621584 bytes, in 183138 ms
+21:36:50.938 do=d354d77391 v=9ebefcc0 packs: r24 reclaim settled: under threshold: 10706 duplicated bytes of 1391213732 live, threshold 173901717
+21:39:32.188 do=d354d77391 v=9ebefcc0 packs: r24 reclaim settled: under threshold: 10930 duplicated bytes of 1391339187 live, threshold 173917398
+21:41:31.538 do=d354d77391 v=9ebefcc0 packs: cover r24/cover-1797456766591-9b7fa233-df12-40bf-ab34-41b588a26ac4.pack dropped: a ref moved away from what it holds: refs/heads/scratch/prod-status-probe deleted
+21:48:11.918 do=d354d77391 v=f0362f51 packs: r24 cover ready: 66335 objects, 1390998410 bytes, in 400380 ms
+21:48:22.354 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797457291538-15f3cfcf-35f5-403e-9f07-17fe5049b2b8.pack dropped: a pack it was built from (r24/1797457172188-92371866-9da9-4f50-830f-c2ed8fdfc943.pack) left the list
+21:50:31.854 do=d354d77391 v=f0362f51 packs: r24 reclaim settled: under threshold: 10738 duplicated bytes of 1391769602 live, threshold 173971200
+21:51:56.015 do=d354d77391 v=f0362f51 packs: r24 cover ready: 66403 objects, 1391223392 bytes, in 213661 ms
+21:55:32.511 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797457702354-790c0419-b30f-4d8c-a9f7-49b3114193e5.pack not served: the 1 packs since don't stream from its heads
+21:59:06.316 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797457702354-790c0419-b30f-4d8c-a9f7-49b3114193e5.pack not served: the 3 packs since don't stream from its heads
+21:59:06.331 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797457702354-790c0419-b30f-4d8c-a9f7-49b3114193e5.pack not served: the 3 packs since don't stream from its heads
+21:59:35.679 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797457702354-790c0419-b30f-4d8c-a9f7-49b3114193e5.pack dropped: a newer cover is ready
+21:59:35.679 do=d354d77391 v=f0362f51 packs: r24 cover ready: 66471 objects, 1391493183 bytes, in 243168 ms
+22:03:49.926 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458132511-6360ca16-8b04-4a80-9573-2367fe1935b2.pack not served: the 11 packs since don't stream from its heads
+22:03:49.938 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458132511-6360ca16-8b04-4a80-9573-2367fe1935b2.pack not served: the 11 packs since don't stream from its heads
+22:06:48.218 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458132511-6360ca16-8b04-4a80-9573-2367fe1935b2.pack not served: the 18 packs since don't stream from its heads
+22:06:48.228 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458132511-6360ca16-8b04-4a80-9573-2367fe1935b2.pack not served: the 18 packs since don't stream from its heads
+22:07:33.856 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458132511-6360ca16-8b04-4a80-9573-2367fe1935b2.pack not served: the 17 packs since don't stream from its heads
+22:10:29.171 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458132511-6360ca16-8b04-4a80-9573-2367fe1935b2.pack dropped: a newer cover is ready
+22:10:29.171 do=d354d77391 v=f0362f51 packs: r24 cover ready: 66662 objects, 1393262523 bytes, in 399245 ms
+22:11:32.330 do=d354d77391 v=f0362f51 packs: r24 reclaim settled: under threshold: 11314 duplicated bytes of 1393930987 live, threshold 174241373
+22:15:26.981 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458629926-dfb284be-16fe-409e-a53b-c7cb87860e16.pack not served: the 2 packs since don't stream from its heads
+22:15:26.983 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458629926-dfb284be-16fe-409e-a53b-c7cb87860e16.pack not served: the 2 packs since don't stream from its heads
+22:20:00.802 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797458629926-dfb284be-16fe-409e-a53b-c7cb87860e16.pack dropped: a newer cover is ready
+22:20:00.802 do=d354d77391 v=f0362f51 packs: r24 cover ready: 66734 objects, 1393413704 bytes, in 273821 ms
+22:22:13.816 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797459326981-e5186078-1e17-45d9-a3b3-c0909b140524.pack not served: the 4 packs since don't stream from its heads
+22:29:17.329 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797459326981-e5186078-1e17-45d9-a3b3-c0909b140524.pack dropped: a newer cover is ready
+22:29:17.329 do=d354d77391 v=f0362f51 packs: r24 cover ready: 66774 objects, 1395674962 bytes, in 423513 ms
+22:29:52.576 do=d354d77391 v=f0362f51 packs: job ae8df9a1-ef4b-40e3-a7b7-cc754ab4df17 (scan) of r24 refused: engine: the engine stopped: the job was lost
