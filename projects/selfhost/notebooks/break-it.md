@@ -169,7 +169,7 @@ My container ran `git ls-remote` on sd-scratch every 15 s for 25 minutes (97 cal
    (ld-py, ld-kill2, ld-sleep) hit it. Two made a venv each time (about 10 s and some money every
    session). ld-sleep didn't, and its fifth test never ran under pytest. crates/githostd/Dockerfile
    installs python3, pip and venv, but no pytest, no uv, and no `python` command (only `python3`,
-   which ld-sleep tripped on first). The standard image is meant to be "what
+   which ld-sleep tripped on first). → runner-box is adding python3-pytest from apt, landing with its restore fixes. The standard image is meant to be "what
    people expect on a machine they develop on".
 3. **`activity` stays `working` after a turn ends, even asleep.** `agents` showed ld-ts `working`
    since 18:01:14 well after its last request (18:02:30), and still `working` once `asleep` (from
