@@ -102,3 +102,25 @@ Answered to product-head in a message; the short of it:
 - Owner's account: a claude.ai login (Pro/Max/Ultra/Team/Enterprise); on Team/Enterprise an Owner
   enables the toggle. What's typed through Remote Control bypasses githost's stream: say so on the
   opt-in, or record it as a session moment.
+
+## Round 2 landed, and the live view (prod-reach, 2026-12-16)
+
+- **On githost main, waiting on a deploy:** round 2 at da8e43277: `/agents/stopped`, the "Which agents"
+  filter on `/agents`, the agent page's note box, and the Inbox's New message. The live session's note
+  box at dd32c939d.
+- **Live view:** a session's page (`/agents/<owner>/<name>/sessions/<id>`) already tailed its
+  transcript live. Its note box now sits under the log, and posts to the page itself. After a send it
+  says the note shows in the transcript when the session hears it, as a "told" row. Only a live,
+  current session that isn't the viewer's own shows it; the Inbox decides who may send.
+- **Judged:** at 390 and 1440, in light and dark, for agents-stopped, notifications-new and agent-busy.
+  The seed has no session moments, so every "why" reads "Not running". The live session box was not
+  shot: `scripts/seed-runners.ts` is stale on main (405s on its budget, sessions and token POSTs), so
+  the demo has no live session. Web's ui test asserts the box instead.
+- **Maker told of a failed start (product-head's idb-projects case):** this exists already.
+  runner-hosted's d9ed3767c calls `tellMaker` for "couldn't start" and for "stopped without being
+  asked" (apps/auth/src/session/session-ops.ts, after a move). Two gaps are open, and were told to
+  product-head:
+  1. A start job no runner takes makes no move, so it sends no notice.
+  2. Whether an agent maker's plugin delivers the `Session`/`state_change` line is unverified.
+- To polish later: "stopped by whom" in the why. The why reads "Not running" when there is no moment;
+  it could say "Never started".
