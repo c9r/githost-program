@@ -22,8 +22,9 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   the owner's new Claude token for the first real run.
 
 ## What happens next, in order
-1. **The next deploy to githost.ai: 457066dac,** images first, `AGENT_CONTAINERS` unset, by sh-cfdeploy once
-   platform-lead's system suite passes. Requests may fail with 401 for about a minute while the Workers change over.
+1. **The next deploy to githost.ai: 8eed808db (main, with hooks-build's changed 0004) or 457066dac, whichever passes
+   platform-lead's suite first; 8eed808db is preferred and needs a new engine image.** Images first, `AGENT_CONTAINERS` unset, by sh-cfdeploy once
+   it passes. Requests may fail with 401 for about a minute while the Workers change over.
    Afterwards: `GET /api/v3/user/claude-key` answers `"containers": false`, PUT answers 501, an ordinary push to the
    record works, and a home path is refused.
 2. **The deploy after: anything containing hooks-build/7 (eafeff431)** waits for hooks-build's changed pushhooks
