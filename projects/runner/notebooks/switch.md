@@ -109,8 +109,8 @@ Things only the owner's side can do, collected while it's offline. Take each, th
 8b. **The deploy-cut proof's old commits** (~6 GB of random 50 MB blobs; runner-cloud's scratch branch, deleted 21:41Z): every cold
    fill of githost downloads them until removed (plat-md), so they slow githost's first byte and press on the engine's disk. Asked of
    lead (repo admin on githost/githost) by platform-lead: `GET /api/v3/repos/githost/githost/archived-refs?ref=refs/heads/scratch/runner-cloud/cut-proof`,
-   then `DELETE …/archived-refs?archive=<name>`; the next scan and rewrite drop the bytes. Only the owner's if lead says no agent
-   holds admin there. *Lesson (runner-cloud): a load test's pushes go to a repository that can be deleted whole, never to a busy
+   then `DELETE …/archived-refs?archive=<name>`; the next scan and rewrite drop the bytes. Lead holds admin but has no REST client or MCP tool for archived refs (21:50Z), so it asked platform-lead
+   for an agent with admin and a working gh, and for archived-refs in MCP. **Not the owner's.** *Lesson (runner-cloud): a load test's pushes go to a repository that can be deleted whole, never to a busy
    one: a force-pushed branch keeps every old tip for 90 days.*
 9. **A question (low priority, platform-lead):** you're signed out of githost.ai on nearly every visit, likely on iOS. Do you use it
    in Private Browsing, Lockdown Mode, "Block All Cookies", or as a Home Screen web app? A Home Screen app keeps its own cookies,
