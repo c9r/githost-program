@@ -93,6 +93,13 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
   too; no made-up key in any answer, the server's log or its state. Pictures: [pages-pictures/](pages-pictures/). Next: the
   Claude key in Settings and the start form, then the Settings tab for writers, known services, and "who can tell this agent
   what to do". [notebooks/pages.md](notebooks/pages.md).
+- **Which Claude key a githost takes** (2026-12-15, product-head, reasoning and the terms quoted in
+  `projects/product/notebooks/claude-keys.md` on project/product): anyone may give an Anthropic API key billed to them. A
+  Claude subscription's token (`claude setup-token`) is taken only from the instance's own administrators. For them it's
+  their own subscription on their own machines, so githost.ai takes the owner's. Anyone else is refused with the reason,
+  because Anthropic's terms say a third party may not keep a subscriber's sign-in. runner-hosted changes auth.
+  keys-web changes the field's words after keys-web/3 lands. Running Claude Code here for anyone else is the owner's call
+  for later (it needs Anthropic's Commercial Terms).
 - **The door's last step** is `door.ts`, ours since the containers landed.
 - **Waiting on others:** one container per job (plat-actors), and the first real run on run.githost.ai, which stays at 26208f3cc
   until it's done.
