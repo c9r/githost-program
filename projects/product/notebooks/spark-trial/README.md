@@ -66,6 +66,21 @@ Read whole by lead, product-head and me. It isn't counted with the rest, because
 
 **The help is unchanged.** One conversation can't tell a habit from chance. Decided before the twelve are run: if at least three of the six `talk` charters list something as not known that the person could have answered, I'll add product-head's line and run the same people again: "Before you write it, look at what you'd list as not knowing. If they could answer one in a sentence and it would change the work, ask." `brief` has the same stopping line, so it waits for that round.
 
+### Round 1 (`results/round-1`, twelve conversations, $3.71, help as at 7c7df00d)
+
+My reading of all twelve. Two readers who don't know the versions are sorting the charters, and the counts come after that.
+
+**The line goes in.** The rule was three of the six `talk` charters. By my reading it's five: noor-talk-2 (where the code lives), both of henrik's (whether any data is restricted; the first also lists the languages), and both of bea's (whether there's any money).
+
+### Round 2, written before it runs
+
+`talk` and `brief`, each with product-head's line added after the one about stopping. Three people, two runs each, twelve conversations, about $7. `bare` isn't played again, because nothing in it changed.
+
+- **The line earns its place** if at most two of the six `talk` charters still list something the person could have answered, and more of the notes reach the charters than in round 1.
+- **It only makes things longer** if there are more answers and no more notes opened.
+- **What I expect it to miss:** things the charter doesn't list as not known, because Claude didn't think of them. noor's code can't leave their own servers, and neither of noor's charters even asks. Looking over a list doesn't help with what isn't on it.
+- **`brief` works** if it opens about as many notes as `talk`, within one per conversation on average, and every charter comes back under the CHARTER line.
+
 ## Looking at a real conversation instead: it didn't work (back-decided, 2026-12-15)
 
 Invented people can't test whether asking what bothers somebody opens more than asking what they want, because I wrote the rules for what opens each note. So I drew 60 things the owner had told lead, at random from the 373 I was sure of, and had a reader note what came just before each. **Don't use the counts.** I opened about a sixth of the 60 in the log, not chosen at random, and found:

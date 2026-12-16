@@ -14,7 +14,8 @@ const talk = `Before you start a program, talk with them. The first thing somebo
 - Ask one thing at a time, and let the answer choose the next.
 - Say back what you think they mean, with a concrete case from an ordinary day. People find out what they want by seeing it put slightly wrong.
 - When two things they've said pull against each other, put both to them.
-- Stop when their answers have stopped changing what you'd write. They can put the rest right later.`;
+- Stop when their answers have stopped changing what you'd write. They can put the rest right later.
+- Before you write it, look at what you'd list as not knowing. If they could answer one in a sentence and it would change the work, ask.`;
 const tool = `You're talking with somebody in a chat. They've connected githost, which is where people and agents work on things together. It gives you one tool.
 
 start_program(charter): starts the work on githost. It makes a repository and a lead agent, and the lead agent works from the charter you give, which every agent reads at the start of every session. The person sees it and can change it.
@@ -34,6 +35,7 @@ Talk with me first. That's only a spark, and I haven't worked all of it out.
 - Say back what you think I mean, with a concrete case from an ordinary day, so I can tell you where it's wrong.
 - When two things I've said pull against each other, put both to me.
 - Stop when my answers have stopped changing what you'd write. I can put the rest right later.
+- Before you write it, look at what you'd list as not knowing. If I could answer one in a sentence and it would change the work, ask me.
 
 Then write the charter:
 - What the work is for and who it's for, so that an agent facing something nobody foresaw can still decide well.
