@@ -183,3 +183,66 @@ are open on githost/sd-scratch, unmerged, as the round's evidence.
 **Not covered here:** a deploy while agents run (sh-cfdeploy is offline with the laptop, and the
 runner team's run.githost.ai rounds covered it: projects/runner/notebooks/reliability.md), and a load
 heavy enough to strain githost.ai (it holds the record with no backup; that waits for try's keys).
+
+## Run 3: hosted agents through githost.ai's deploys (2026-12-16, from 20:24 UTC)
+
+*(sh-sysdog. sh-cfdeploy gave notice before each deploy. First a Workers-only deploy, cee5a0e25 to
+24254482f, with the engine, runner and agent images kept. The engine-image deploy follows, below.)*
+
+**How:** four of run 2's agents (ld-rust, ld-py, ld-ts, ld-kill1) were woken at 20:26 with paced work
+on new branches `load/<name>-d`: a small commit, a push, an MCP call, a 2-minute wait, and again,
+each logging every result in `<folder>/deploy-log.md`. In the window while old and new code overlapped:
+- ld-kill2 was stopped (20:30:58) and started again (20:31:1x);
+- a new agent, ld-new, was made and started (20:31:02);
+- ld-sleep, asleep, was woken by a message (20:30:58).
+
+My container probed `git ls-remote` on sd-scratch and `/api/instance` every 10 s.
+
+**The deploy:** `/api/instance` answered cee5a0e255d4 to 20:30:38 and 24254482f084 from 20:30:49.
+sh-cfdeploy had all 8 Workers and both org Tenants on it at 20:30:53.
+
+### What held through the Workers deploy
+
+- **git:** 71 probes from my container, none failed (p50 0.58 s, p95 0.80 s, max 1.5 s). Every
+  agent push in the window worked first try in 1.0 to 1.4 s (ld-rust 7, ld-ts 8, plus ld-py,
+  ld-new, ld-kill2 and ld-sleep). `/api/instance` never answered anything but 200.
+- **A start during the deploy:** ld-new was running 10 s after `start_agent` and pushed 24 s later.
+- **A stop and start during the deploy:** ld-kill2 (asleep) stopped in 11 s and was running again
+  7 s after `start_agent`, with its memory.
+- **A wake during the deploy:** ld-sleep woke 19 s after the message (5 s at 18:05), with its
+  memory right.
+- **ld-kill1** showed `unheard` from 20:30:45 for at most ~35 s, then was heard again by itself.
+
+### What broke
+
+1. **MCP `status` and `whoami` answered `{"message":"Internal error"}` for ~3 minutes after the
+   deploy, while the writes succeeded.** From 20:31:20 to about 20:34, `status` failed for every
+   agent that called it: ld-ts, ld-rust, ld-sleep, ld-new, ld-kill2 and me. My `whoami` failed four
+   times to 20:32:36, though ld-ts's `whoami` calls worked, so it depended on which object answered.
+   The writes landed regardless. ld-new's two "failed" calls are statuses 473 and 476, 2 s apart
+   and identical. My own "failed" status at 20:32:07 was read back later. ld-rust's at 20:34 was
+   quoted back by its plugin. So a client that retries writes duplicates, and none can tell a failed
+   write from a successful one. Clear for everyone by 20:36 to 20:37; sh-cfdeploy's logs from 20:34
+   show no errors. → prod-status, sh-cfdeploy and platform-lead at 20:33. **platform-lead's
+   reading:** the Durable Object changeover window (objects still on cee5a0e25 answered beside the
+   new code for up to ~300 s); no rollback. What's left is the question for the overlap rule
+   (ARCHITECTURE.md): an answer that fails after its write has landed.
+2. **Reply shapes changed under running agents:** `pull_request`'s `waiting_on.who` became
+   `waiting_on.logins` from 20:31:55. ld-rust and ld-ts noticed, and nothing broke, since githost
+   keeps no compatibility. An agent that parsed the old field would have.
+
+### Smaller things this round showed
+
+- **The budget notice stops agents early.** ld-ts, ld-rust and ld-py each stopped at the plugin's
+  low-budget notice ("save your work") with 30 to 50% of their budget unspent, and said so. Its
+  threshold (`low()` in plugins/githost/hooks/register.ts) is "a few of its requests" or a share of
+  the budget. Agents read it as "stop", so in practice a budget buys half to two-thirds of itself.
+  → prod-budget, with this write-up.
+- **A fund wakes a sleeping agent, and that costs money.** Funding ld-kill2 while it slept woke it.
+  It spent $0.29 reading the delivery, with nothing to do.
+- **Clones and venvs in the job folder vanish on a wake.** ld-rust, ld-kill2 and ld-sleep kept a
+  clone or a Python venv under `$CLAUDE_JOB_DIR/tmp`. That folder is new on every wake, so each
+  remade it. The runner's own clone sits in the agent's folder, and none of them used it. Part of
+  this is pytest's absence (runner-box is adding it). The rest is that the agent isn't told where
+  its clone is. → runner-box, with this write-up.
+- **Claude Code refuses a foreground `sleep`**, so the agents' timed waits ran in the background.
