@@ -108,7 +108,7 @@ The record moves to https://githost.ai/githost/program; githost's code stays whe
 3. Done: the door's swap is on main (6494928e3). The registering branch is on main too (8eed808db); it starts
    working when /8 lands.
 4. Done: the three key pages are on main (3a8ad0689). Next, ahead of the other pages: **giving a Claude key and starting a first agent, all on
-   the web** (found missing by githost-docs; the owner wants it easy, since it's how most people begin). The server's half is
+   the web** (found missing by githost-docs; it's how most people will begin, so it has to be easy). The server's half is
    on main. It shows only where a githost can really run an agent in a container. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
    has to be in before a real key is given; then starting a stopped agent, removing someone, and transfers.
 5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.
