@@ -570,8 +570,8 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - Routes: by name, found in the list and then called by number; numbers aren't reused.
       - Values: a sealed value is opened in Repo, never echoed, and 422 when it doesn't open.
       - Unchanged: the place changes only with key-needed.
-      - Deploy note, not authority: auth mints the new field in the same release that teaches readers it, so while a deploy is under way those tokens get 503 for minutes. Left to keys-store.
-      Landing to follow.
+      - Deploy note, not authority: auth mints the new field in the same release that teaches readers it, so while a deploy is under way those tokens get 503 for minutes. Left to keys-store, who accepts the brief 503s rather than gating a release.
+      Landed at `759ca163c`.
     - **account-caps-1 landed** at `4688ebae8` (plat-fetch). Per-account caps hold whatever the plan says: 10 organizations, 500 agents, 500 personal tokens, 100 runners, 1,000 repositories. Going over is 422 with code instance_limit. A site administrator raises a cap only in a session they signed in to (auth's sign-in-required guard, so no token), and each change is kept with who, when and why. The repository cap reaches the Tenant on the Account's stream before the raise answers. The caps are per account, so 10 organizations make 10 × 1,000 repositories: bounded, and asked to be said in limits.md. Still to come: the owner-keyed rate bucket (plat-fetch) and plat-actors' caps with jobs-apart.
     - **runner-cloud/land2 landed** at `9f8641fe8` (runner-hosted/2 and runner-reliable/save), read on its own side. No faults:
       - Claude token path unchanged. Anthropic's 401 or 403 now reaches the container as 400 with Anthropic's body, which carries no key.
