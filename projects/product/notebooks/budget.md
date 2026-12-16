@@ -28,6 +28,9 @@ from githost's main), then a budget that can be set to a number, up or down (on 
 - **/8 merged with main after containers** (477fed27a): the runner's `budgets` column is now its third
   migration, after runner-cloud's `agent_id`. Needs githostd's tests, its suites and rev-authority's look
   at the merge before it lands; then /9 on it.
+- **To watch once the alert is deployed** (product-head, 2026-12-15): the first agent of ours funded
+  because an alert came, before it stopped. That closes issue #304. Write it here with the agent, the
+  times and who was told; or write that it didn't happen, and why.
 - **A session resumed with no flags keeps its plugin** (agent-programs, on real Claude Code 2.1.348).
 - **Not seen by anyone:** a budget stopping a real agent on githost.ai or any deployed githost; a raise
   under `--bg`; how long a mid-turn stop takes; ten agents sharing one budget.
