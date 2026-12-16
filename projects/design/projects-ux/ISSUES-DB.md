@@ -53,6 +53,9 @@ where `path` sits today.
    - The `file` kind in `issue_numbers` and `record_comment_ids`.
    - The file branches in MCP, notify, watches, webhooks, replication and web, and IssueFile.astro (the page
      keeps its address by number).
+   - The front page's mod (apps/web front.astro, the HOOK constant): `e.issue.githost.path.split("/")[1]`
+     becomes `e.issue.githost.project.split("/")[1]`, in the same landing that removes `path` (design-head:
+     it's a picture people copy, so no fallback before then; tests/web won't catch it).
    - docs: `docs/program/issues.md` and `docs/api/issues.md`; PRINCIPLES' "Documents are files; conversations
      are the host's" (product's text).
    - Decisions, plans and status stay in the record pass.
