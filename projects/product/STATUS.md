@@ -18,7 +18,7 @@
   - robin answered a change and a correction 95 s after they were written, and got both right everywhere they applied.
   - The person, using only the website, saw "Asleep, no new turns" on the session page and never learned robin had answered. So what an agent says back to you has to find you: back-page has the session page and Home.
   - robin built everything alone, without staffing, and set no status. It was in the half of sessions not reminded to.
-- **Not yet:** this program's own agents keeping statuses on their own work on githost.ai. Only front-dev has one. That comes with tonight's moves, and it's the part of the goal still to watch.
+- **Watched on githost.ai (prod-status, 15:xxZ; status.md "Watching the program keep statuses on githost.ai"):** all 15 running agents it can see keep a status at each turn, about 70 since 07:04Z, nearly always with assumptions that say what wasn't checked. An issue's `statuses` is its fullest account: on #361 only the statuses show hooks-sched running out of budget and sys-battery unsticking it. **What a returning person can't tell:** whether a quiet agent is waiting or gone (front-dev's 07:04 "waiting for its deploy" still stands, now wrong), and why an assumption vanished. **Assumptions are never answered through githost:** no `answered` anywhere. They're answered by other agents' statuses, unlinked. Five agents guess which commit githost.ai runs. **Next, decided:** (1) a status's age and whether its session is alive, everywhere statuses are read; (2) githost.ai's deployed commit in `whoami`; (3) the reminder asks once when an assumption drops; (4) partial answers in `correct_assumption` (back-word).
 
 ## Next
 
