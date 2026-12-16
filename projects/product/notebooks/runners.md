@@ -91,7 +91,8 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 - **Your own takes only you, and the agents you add by name.** Nobody passes that on, so an agent started there can't start others there unless you add it too.
 - **githost's machines take anyone who may start the agent.** So "may start other agents" means those and nothing else, which is what someone ticking it has in mind.
 - **The New agent form shows your computers as boxes beside that permission,** unticked. Ticking one adds the agent to that computer's list. It's kept in one place and shown in both, like the use of a key. Someone who has only a computer, and no key for githost's machines, sees why they'd need to tick it.
-- **Taking it back** is on the computer's page. It holds for the next start; the ones running there are listed, to stop or leave.
+- **Taking it back** is on the computer's page, and an agent off the list can no longer start, resume or renew one there. Its person always can, with nothing to tick. Sessions running or asleep there go on, and can be woken: they're listed when the permission is taken back, to stop or leave.
+- **Why with the machine and not in the grant:** an agent with no grant may do all its owner's roles allow, so a rule in the grant wouldn't stop it (rev-authority). Runner-hosted builds it after the first run.
 - **What the page has to say at the tick:** "An agent on this computer does what the agents above it ask, wherever they run." Letting one on means trusting all of them (rev-authority).
 
 **What the work needs: said in words, and githost picks** among the places allowed.
