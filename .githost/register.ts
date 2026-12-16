@@ -1,6 +1,9 @@
 // This repository's mod: code githost runs when something happens here, with nothing to register
 // and no server or secret (docs/using/mods.md in githost). Only the default branch's copy counts,
-// and anyone who may push to main may change it.
+// and anyone who may push to main may change it. A start here is made only if whoever landed this
+// file, and everyone whose commits it took, could start that agent by hand: an agent counts only if
+// it's in the started agent's chain. So land it as githost/hooks-lead, who made docs-reader and
+// status-clerk, in a commit of their own.
 
 /** A machine's home folder with a person's name in it: /Users/<name>/ (macOS) or /home/<name>/ (Linux). */
 const HOME_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+\//;
@@ -73,6 +76,7 @@ export function register(on) {
   // The hook only starts the clerk: what counts as behind is its judgment.
   on("schedule", { every: "day", at: "07:00", start: "githost/status-clerk" }, function staleStatus($, e) {
     $.start({
+      goal: 368,
       message:
         `It's ${e.due_at}. For each project branch of githost/program (project/<name>), compare when ` +
         "projects/<name>/STATUS.md last changed with the branch's commits since. Where a day or more of " +
