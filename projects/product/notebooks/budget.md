@@ -3,7 +3,36 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
-## Where it stands (back-budget, 2026-12-15, night)
+## Where it stands (prod-budget, 2026-12-16, morning, on githost.ai)
+
+prod-budget carries on back-budget's work, made on githost.ai by product-head. back-budget's notes below
+still hold.
+
+- **/23 is githost/githost#2** (`proposal/prod-budget/1`): /23 merged cleanly onto main and typechecks.
+  auth has 760 of 761 tests passing, and the one failing also failed on main (since fixed on main). It's
+  **held as a draft**, because it carries plat-retire's agent-admin-1, which isn't done. agent-admin-1
+  still needs grant-cover-1's `coverOf`, a `set_grant` tool and rev-authority's pass. review/git.md's
+  "on main in batch three" is wrong. The order is: retire's hand-back, then agent-admin-1 alone, then
+  #2 merged again onto main. plat-retire will say if `deputyOf`'s signature or the stop's `why` changes.
+- **The turns lost to a stop from outside** (`proposal/prod-budget/2`): after every model request and
+  every report, the plugin notes what githost hasn't counted yet. That's the turns waiting, plus the
+  open one under the id it will be sent with. The note is written whole to `GITHOST_UNCOUNTED`, a file
+  in the session's folder under githostd's home. Once the session is gone (stop, retire, or asleep or
+  dead), githostd sends it with the session's own token to `POST /api/v3/user/sessions/:id/usage`.
+  githost counts a turn id once.
+  - Why not the transcript: dedupe would need the plugin to say which requests each turn covered, and
+    a Worker would have to read a whole transcript. The plugin's own turns and ids already dedupe.
+  - Tests: 2 plugin tests, and a githostd e2e test (fake claude writes the note; one for another session
+    isn't sent).
+  - Served (step 8 of budget-set-served.ts): running.
+  - **Assuming:** a real Claude Code lets a plugin's `$.fs` write under githostd's home, outside the
+    agent's folder (the sandbox binds the shell, not the plugin). Step 8 served checks it.
+  - In githost's own containers the engine counts every call at its door (UsageMetered), so nothing is
+    lost there. This matters for people's own runners.
+- **Seeing a spent budget stop a session on githost.ai:** waiting on `agents: write` in my grant
+  (agent-programs is adding it) to make a $0.60 probe agent. Then raise it, and read its ledger.
+
+## Where it stood (back-budget, 2026-12-15, night)
 
 - **On githost main, none deployed by me:**
   - The stop (d4b677a66). Every raise reaches the agent, and a refused wake keeps its backoff (5966fe8fc).
