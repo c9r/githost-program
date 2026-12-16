@@ -53,7 +53,14 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   - plat-mainfix/65 (a job's pull request counts as its run's people). Passed with one gap: run
     people were compared as raw ids, not as whom they count as, so A could approve what its
     roleless agent B's run opened. rev-authority agreed; fixed in plat-mainfix/67. Schedules and
-    the merge queue are next, the same way.
+    the merge queue are next, the same way. /67 landed at 3452c0137, with schedules. platform-lead
+    left the merge queue's runs out.
+  - rerun-job-1 (284328ea0). Nits: hide the button while the workflow is turned off, and GitHub's
+    30-day limit on re-runs.
+  - plat-mainfix/71 (57ed3eb03): only the pull's author is refused a verdict, as on GitHub. An
+    agent acting for them may review, and the review is recorded as its own. The gate doesn't count
+    it, and its hint says so. Nit, sent: the hint's count includes approvals by a run's own people
+    and calls them "agents acting for the author".
 
 ## What was read
 
