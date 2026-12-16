@@ -496,5 +496,17 @@ Parity rows that were simply stale (the code had moved on): G-207, G-230, G-270,
 ## plat-pack/128, `/adopt` by range (rev-git, 2026-12-15, read at 62c6c6b3b)
 
 - No caller can bring over what they couldn't read: only the queue calls it, for a pull's recorded head.
-- **`headMissing` answers `objects: 0`, which forks-adopt.ts `adoptStep` takes as nothing to adopt,** so it would go on to release the packs that hold the head. Sent to plat-pack; unanswered.
-- **Already on main: a deleted private fork of a fork is never adopted.** `keptBy` lists the packs it borrows from its parent, and adopt refuses keys outside the source's prefix (403 each try). Sent to plat-pack; unanswered.
+- **`headMissing` answers `objects: 0`, which forks-adopt.ts `adoptStep` takes as nothing to adopt,** so it would go on to release the packs that hold the head. Sent to plat-pack, who is fixing it in 128.
+- **Already on main: a deleted private fork of a fork is never adopted.** `keptBy` lists the packs it borrows from its parent, and adopt refuses keys outside the source's prefix (403 each try). Sent to plat-pack, who is fixing it in 128.
+
+## plat-fetch/git-writes-1, GitHub's git/* writes (rev-git, 2026-12-15, read at 05f8284b6)
+
+Passed, by reading the Rust and the Repo side; I ran nothing. A ref write is a push with an empty pack through the ordinary receive, so path limits, protection and hooks hold unchanged. A commit that's only stored answers as a missing one does. Sent to plat-fetch:
+- Past the walk's caps, a commit that's stored but not the repository's gets a different 422 from a missing one, which says it exists in the network. Open.
+- A made object is in every clone until it expires, because clones stream stored packs whole. It goes with plat-pack's work on what a clone carries. Open.
+
+## An empty repository's default branch (rev-git, 2026-12-15)
+
+empty-default-1 @ 8ad20277c: the first branches to arrive choose it (main, then master, then the first named), in `RefsOps.apply`, so pushes, imports and web commits all do it.
+- **Protection doesn't follow,** because a rule names a branch: one made for main before the first push stays on main. Rules that mean "the default branch" in code (the hooks, deletion) do follow.
+- **GitHub's own rule for several branches isn't confirmed.** Its docs don't say, and I didn't make a repository there to try it.
