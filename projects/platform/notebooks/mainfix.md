@@ -664,3 +664,21 @@ I suggested to plat-apisuites that they retire the pull's `delegated_approvals` 
   job_of → jobs.rs → pollJob → PackJobQueue → jobs-routes/jobs-ops parseResult/swap). Two kind lists don't fail to
   compile when a kind is missing: the `native` ternary chain and the `swap` if/else.
 - **Uncovered packs show in plat-d1's `reader: no idx: <key>` log.**
+
+## 2026-12-16 21:00: 90 landed; 91 (hidden packs on code reads) with fix 1 (plat-mainfix)
+
+- **90 is on main at 25b465bfb** (the strict `store_index`).
+- **91, design B, `proposal/plat-mainfix/91`.** The repo sends `lazy`: the grant's keys that `packsFor(context, [], packs)` would leave out. Borrowed keys are never lazy. EngineDomain refuses a `lazy` that isn't a subset of the scope's keys.
+  - The engine's `view_for` opens the visible packs only. If any id the request names isn't in them, it opens every pack instead.
+  - Markdown with `shas` (lookups by prefix) always reads every pack.
+  - A narrowed run that errors runs again over every pack (the backstop), and logs `BUG`.
+- **rev-eng's fix 1 is in 91.** Every miss on a code-action path is now an error rather than an empty blob, a size of 0 or null, "not a tag", or "changed paths unknown". Without it, a wrong or stale `lazy` would give a wrong answer that outlives the call, in the blame cache and the repo's `cachedRead` (rev-wire). With it, rev-wire passed an unsigned `lazy`.
+  - Ids the request names that aren't here at all stay answers: git/tags/:sha's 404, workflows' `since` and `changed_of`. view_for has checked named ids already.
+  - Test `ranged::a_narrowed_code_read_answers_as_a_whole_one` builds the forbidden shape and asserts the narrowed answer equals the whole one for diff, compare, rawdiff, hunks, tree, contents, the object tree and workflows. It fails without the fix.
+  - **Still swallowing:** `merge_base_capped` reads a gix error that isn't a cap as "no merge base". That's safe only if a visible commit's ancestors are visible. I've flagged it to rev-eng.
+- **Gotchas.**
+  - The commit action reads `oid`.
+  - The repo code cache answers a repeated read at the same commit and path, so a test reads distinct paths.
+  - In a rebase, `--ours` is main. Taking it for parity drops the branch's own anchors, so always rerun `parity-repoint.ts` afterward.
+- **#27:** option 2 (a grant version bumped on rechain and adopt, cached by the home Tenant), after the cold-engine work.
+- **plat-git's push-r2:** I asked them to abort a cancelled push's multipart upload in expireReceive.
