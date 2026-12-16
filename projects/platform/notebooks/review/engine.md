@@ -61,6 +61,17 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      restores; runner-box's 180 s bound doesn't fit). Next: plat-pack's covers that survive ref moves, with 146's
      drop-reason logging.
 
+   - **155 (plat-pack, 459d40c69), passed:** logs why a cover is dropped or not served (cover-ops.ts `covered`,
+     `drop`). Logging only. Asked that the ref-moved-away line name the ref and how it moved.
+   - **cover-base.md (plat-pack), agreed 2026-12-16 with conditions:** a whole clone = base (what one ref, the
+     default branch, reaches) + remainder (what the other refs reach beyond it, built per ref state as a job).
+     Conditions sent: (1) key the base to a ref *name* and drop it when that ref moves away or the default
+     changes; (2) the remainder is self-contained, no thin pack, tested with `index-pack --strict`;
+     (3) exclude the base's objects from the remainder, since per-path `new_objects` can repeat them and strict
+     clients die on duplicates; (4) the remainder never queues behind a repack or scan; (5) measure the
+     remainder's walk on program (marking the base tip's ancestry); (6) test that a deleted branch's commits
+     leave the next clone; (7) count base builds in #372's bound. Path-restricted readers stay on the engine.
+
 2. **The engine's memory bound (#372), eng-load's.** Sent eng-load what a bound has to cover: an unbounded thread per
    request (main.rs:255); every fill indexing on all cores (`index_in` main.rs:991, `Options::default()`), and `count`
    likewise (main.rs:2687); index reads with no per-repository single-flight (ranged.rs `open`); waits that outlast
