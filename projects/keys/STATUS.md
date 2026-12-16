@@ -24,12 +24,17 @@ away.
   1. A stopped agent is refused. plat-retire's stop-mark-1 has passed rev-authority and isn't on main yet; then
      keys-store's check has to read `stopped`.
   2. The engine takes the caller from the container it started, never from what the container says.
-  3. Only a signed-in person may replace the token of an agent that can use a saved key, by any of the ways auth gives
-     one (rev-authority, 2026-12-15). Whoever holds that token is the agent, and could have it started. keys-store has it. The
-     shape: a mark at the agent's own Account in auth, set before the use is written and never cleared automatically,
-     since clearing could race with another key being given.
-  4. Giving a key shows the tokens the agent already has and who made each, with a way to end them. Somebody holding
-     an older one could steer the agent. To be drawn, then built by keys-web.
+  3. `/tokens/replace` on a limited token is refused when the agent, or any agent below it, has been given a key; a
+     signed-in owner may still do it. Its holder would become the agent, or a lead that can start and direct one with a
+     key. The agent's home keeps which repositories gave it a key, written before the use and never cleared
+     automatically; if it can't answer, the replace is refused. keys-store builds it. This replaced a wider rule (a mark
+     checked on every way to a token): the other ways give nobody more than they had.
+  4. Giving a key, and the key's own page, show the agent's live tokens with who made each and a way to end them, and name
+     the agents above it, which can start and direct it. auth's list doesn't say who made a token yet; keys-store adds it.
+  5. A use is answered only for a container githost started, with a test. Number 3 rests on this, and on an agent's own
+     token not being able to start its own session.
+
+  (3 to 5: keys-store and rev-authority, 2026-12-15, from reading main.)
 - **Stopping suspends an agent's uses** and starting it again brings them back; revoking or retiring it ends them for good
   (product-head, 2026-12-15). rev-authority agrees, and it rests on only a person being
   able to undo a person's stop, which comes with stop-mark-1. The page that starts it lists its keys first
