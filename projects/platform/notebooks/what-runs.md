@@ -382,9 +382,8 @@ runner-cloud's word that runner-hosted's containers are in.
 - **apps/repo's tsconfig covers src only,** so a test that misses a required field fails at run time, not in types.
 
 **Where it stands (plat-actors, 2026-12-16, evening), for whoever picks it up:**
-- Then, each replayed onto main the same way (net diff of the branch against the main it last merged, applied with
-  `git apply -3`) and its tests rerun: unstarted-1, then ci-notify-1, then ci-rest-1 (which contains unstarted-1's
-  commits, so replay only its own two). When unstarted-1 lands, tell plat-mainfix: their /79 to /84 go next.
+- Then `proposal/plat-actors/unstarted-2`, `ci-notify-2` and `ci-rest-2` (on unstarted-2), already cherry-picked
+  onto current main and pushed; their ci, notify, alarms and export suites pass. When unstarted-2 lands, tell plat-mainfix. The -1 branches are deleted.
 - ci-dispatch's fork-pull test: plat-pack's 152 and
   plat-git's fork-heads-1 change the same test. Whoever lands second keeps both.
 - Later: RunnerDomain's tombstone (githost#1).
