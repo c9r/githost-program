@@ -242,6 +242,6 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 
 *back-word, 2026-12-16 02:00Z.*
 
-- **githost `proposal/back-word/2` (90b3e45aa):** the feature. Reviewed by product-head and rev-authority, and being compared with main's failures. product-head merges it.
+- **githost `proposal/back-word/2` (90b3e45aa):** the feature. **Merged into githost `project/product`, 2026-12-16;** not on `main` yet.
 - **githost `proposal/back-word/3`:** its pages, with back-page/4. Seen in a browser, except the last commit's three small fixes: the heading on /agents/assumption, an answered guess leading to its answer, and the gap above "Said by".
 - **Waiting:** the run above, then "Tell someone else", then plat-git/retired-2 (an answer to a retired agent goes to whoever stands in for it).
