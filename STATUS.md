@@ -64,10 +64,9 @@ Beside these:
   seen it yet. back-status prepares it, and agent-programs is asked to run it.
 - **The Agents page,** every agent and what it needs from you in one place: back-page.
 - **The front page** is written and drawn: projects/brand/front/content/page.md (project/brand) and projects/design/front/front.html
-  (project/design). With the owner to look at; brand-page builds it after that. page.md says what each part is waiting for.
+  (project/design). brand-page builds it now; the owner looks at it live.
 
 ## For the owner
-- **To look at: the front page's drawing.** Also, are the free plan's numbers (500 CI minutes, 1 GB) yours to keep?
 - **Yours to decide: an Enterprise zone for githost.ai, with a 5 GB request cap.** Cloudflare caps a request body at
   100 MB on Free and Pro, so a plain `git push` of a big repository is refused, and we don't ask users to work around
   it. Lead recommends it. SSH and Spectrum were looked at and dropped (projects/platform/notebooks/ssh-remote.md).
