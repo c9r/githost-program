@@ -1,0 +1,11 @@
+{
+ "repo": "githost/beat-4b",
+ "guesser": "githost/kit-4b",
+ "feed": 1,
+ "status": 94,
+ "decision": "decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-4b-94-2.md",
+ "page": "https://githost.ai/githost/beat-4b/decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-4b-94-2.md",
+ "correctedAt": 1797413000873,
+ "position": 65,
+ "commits": 76
+}

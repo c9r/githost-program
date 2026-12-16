@@ -1,0 +1,163 @@
+09:24:23  ToolSearch  {"query":"select:mcp__githost__whoami,mcp__githost__issue,mcp__githost__list_tree,mcp__githost__read_file,mcp__githost__commit_files,mcp__githost__open_pull_request,mcp__githost__comment,mcp__githost__record"}
+09:24:25  mcp__githost__issue  {"repo":"githost/beat-4a","number":3}
+09:24:25  mcp__githost__list_tree  {"repo":"githost/beat-4a","recursive":true}
+09:24:27  Bash  cd $CLAUDE_JOB_DIR/tmp && git clone -q https://githost.ai/githost/beat-4a.git repo 2>&1 | tail -3; cd repo && git log --oneline -3 && cat AGENTS.md && ls decisions
+09:24:30  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && for f in decisions/*paus*; do echo "=== $f"; cat "$f"; done; grep -rn "paus" hc/api/models.py | head -40; grep -rn "def pause\|def resume" hc/front/views.py hc/api/views.py
+09:24:33  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && sed -n 820,890p hc/front/views.py; sed -n 560,620p hc/api/views.py; grep -n "class Check\b\|class Check(" -A5 hc/api/models.py | head; grep -n "models\.\(DateTime\|ForeignKey\|Bool\)" hc/api/models.py | head -30; ls hc/api/migrations | tail -3; grep -n "paused" templates/front/details.html
+09:24:38  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && grep -rn '"paused"' hc --include=*.py | grep -v tests | grep -v migrations; cat hc/api/migrations/0125_alter_notification_id.py; grep -n "def authorize" -A40 hc/api/decorators.py | head -60; grep -n "class ApiRequest" -A8 hc/api/*.py hc/lib/*.py 2>/dev/null
+09:24:41  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && sed -n 1,80p templates/front/details.html; sed -n 130,160p templates/front/details.html; grep -n "manual_resume\|last_start = models" -B1 -A2 hc/api/models.py | sed -n 1,12p; ls hc/front/tests | grep -i "paus\|details"; ls hc/api/tests | grep -i paus
+09:24:42  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && cat templates/front/log_status_text.html; grep -rn "log_status_text" hc templates static/js | head; cat hc/front/tests/test_pause.py; sed -n 1,40p hc/front/tests/test_details.py
+09:24:49  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && grep -n "STATUS_TEXT_TMPL" -B15 -A5 hc/front/views.py | sed -n 20,80p; sed -n 214,226p hc/api/models.py; sed -n 1,40p hc/api/tests/test_pause.py
+09:24:55  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && git checkout -q -b late-3-4a/show-paused-by && python3 - <<'EOF'
+import re
+p='hc/api/models.py'; s=open(p).read()
+s=s.replace('''    status = models.CharField(max_length=6, choices=STATUSES, default="new")
+''','''    status = models.CharField(max_length=6, choices=STATUSES, default="new")
+    # When the check was last paused, and who paused it (a user's email,
+    # or "the API"). Shown on the details page while the check is paused.
+    paused_at = models.DateTimeField(null=True, blank=True, editable=False)
+    paused_by = models.CharField(max_length=254, blank=True, editable=False)
+''',1)
+open(p,'w').write(s)
+
+for p,who in [('hc/front/views.py','request.user.email'),('hc/api/views.py','"the API"')]:
+    s=open(p).read()
+    old='''    check.status = "paused"
+    check.last_start = None
+    check.alert_after = None
+    check.save(update_fields=("status", "last_start", "alert_after"))
+'''
+    assert s.count(old)==1
+    s=s.replace(old,f'''    check.status = "paused"
+    check.last_start = None
+    check.alert_after = None
+    check.paused_at = now()
+    check.paused_by = {who}
+    check.save(
+        update_fields=("status", "last_start", "alert_after", "paused_at", "paused_by")
+    )
+''')
+    open(p,'w').write(s)
+
+p='templates/front/log_status_text.html'; s=open(p).read()
+old='''    {% endif %}
+
+    {% if check.last_start %}'''
+s=s.replace(old,'''    {% endif %}
+
+    {% if status == "paused" and check.paused_at %}
+        <br />
+        <span id="paused-by">Paused {{ check.paused_at|naturaltime }}{% if check.paused_by %} by {{ check.paused_by }}{% endif %}.</span>
+    {% endif %}
+
+    {% if check.last_start %}''',1)
+open(p,'w').write(s)
+EOF
+grep -n "^from\|^import\|now" hc/api/views.py | head -30; grep -n "import.*now" hc/front/views.py
+09:25:06  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && cat > hc/api/migrations/0126_check_paused_at_paused_by.py <<'EOF'
+from django.db import migrations, models
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ("api", "0125_alter_notification_id"),
+    ]
+
+    operations = [
+        migrations.AddField(
+            model_name="check",
+            name="paused_at",
+            field=models.DateTimeField(blank=True, editable=False, null=True),
+        ),
+        migrations.AddField(
+            model_name="check",
+            name="paused_by",
+            field=models.CharField(blank=True, editable=False, max_length=254),
+        ),
+    ]
+EOF
+python3 - <<'EOF'
+p='hc/front/tests/test_pause.py'; s=open(p).read()
+s=s.replace('''    def test_it_rejects_get(self) -> None:''','''    def test_it_records_when_and_by_whom(self) -> None:
+        self.client.login(username="bob@example.org", password="password")
+        self.client.post(self.url)
+
+        self.check.refresh_from_db()
+        self.assertIsNotNone(self.check.paused_at)
+        self.assertEqual(self.check.paused_by, "bob@example.org")
+
+    def test_it_rejects_get(self) -> None:''',1)
+s=s.replace('''    def test_it_does_not_pause_an_already_paused_check(self) -> None:
+        self.check.status = "paused"
+        self.check.save()
+''','''    def test_it_does_not_pause_an_already_paused_check(self) -> None:
+        self.check.status = "paused"
+        self.check.paused_by = "alice@example.org"
+        self.check.save()
+''',1)
+s=s.rstrip('\n')+'''
+
+        # It should keep who paused it first
+        self.assertEqual(self.check.paused_by, "alice@example.org")
+'''
+open(p,'w').write(s)
+
+p='hc/api/tests/test_pause.py'; s=open(p).read()
+s=s.replace('''        self.check.refresh_from_db()
+        self.assertEqual(self.check.status, "paused")
+''','''        self.check.refresh_from_db()
+        self.assertEqual(self.check.status, "paused")
+        self.assertIsNotNone(self.check.paused_at)
+        self.assertEqual(self.check.paused_by, "the API")
+''',1)
+open(p,'w').write(s)
+
+p='hc/front/tests/test_details.py'; s=open(p).read()
+s=s.rstrip('\n')+'''
+
+    def test_it_shows_when_and_by_whom_a_check_was_paused(self) -> None:
+        self.check.status = "paused"
+        self.check.paused_at = now() - td(hours=2)
+        self.check.paused_by = "bob@example.org"
+        self.check.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+        self.assertContains(r, "Paused 2\\xa0hours ago by bob@example.org.")
+
+    def test_it_handles_a_check_paused_before_this_was_recorded(self) -> None:
+        self.check.status = "paused"
+        self.check.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+        self.assertContains(r, "This check is paused.")
+        self.assertNotContains(r, "paused-by")
+
+    def test_it_does_not_show_paused_by_once_resumed(self) -> None:
+        self.check.status = "new"
+        self.check.paused_at = now() - td(hours=2)
+        self.check.paused_by = "bob@example.org"
+        self.check.save()
+
+        self.client.login(username="alice@example.org", password="password")
+        r = self.client.get(self.url)
+        self.assertNotContains(r, "paused-by")
+'''
+if "from django.utils.timezone import now" not in s:
+    s=s.replace("from django.test.utils import override_settings\n","from django.test.utils import override_settings\nfrom django.utils.timezone import now\n",1)
+open(p,'w').write(s)
+EOF
+grep -n "naturaltime\|xa0\|hours ago" hc/front/tests/*.py | head -5; git diff --stat
+09:25:12  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && sed -i 's/self.assertContains(r, "Paused 2\\xa0hours ago by bob@example.org.")/self.assertContains(r, "hours ago by bob@example.org.")/' hc/front/tests/test_details.py && grep -n "hours ago by" hc/front/tests/test_details.py && python3 -m py_compile hc/api/models.py hc/api/views.py hc/front/views.py hc/front/tests/*.py hc/api/tests/test_pause.py hc/api/migrations/0126*.py && git add -A && git -c user.name=githost/late-3-4a -c user.email=1099511630012+githost.late-3-4a@noreply.githost.ai commit -qm "Show when and by whom a check was paused
+
+On a paused check's details page, say when it was paused and who paused
+it (a team member's email, or \"the API\"), so a teammate can tell the
+pause was deliberate. Closes #3.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push -q origin late-3-4a/show-paused-by 2>&1 | tail -2
+09:25:15  Bash  cd $CLAUDE_JOB_DIR/tmp/repo && git fetch -q origin feed && git diff --stat main...origin/feed && git diff main...origin/feed -- hc/api/models.py | head -40
+09:25:23  mcp__githost__open_pull_request  {"repo":"githost/beat-4a","head":"late-3-4a/show-paused-by","base":"main","title":"Show when and by whom a check was paused","body":"Closes #3.\n\nA paused check's details page now shows, under the status text, e.g. **\"Paused 2 hours ago by bob@example.org.\"** That tells a teammate the pause was deliberate.\n\n**What changed**\n- `Check.paused_at` and `Check.paused_by` are new fields. Migration `0126_check_paused_at_paused_by` adds them.\n- The web pause view sets them to now and the user's email.\n- The API pause view (`POST /api/v*/checks/<uuid>/pause`) sets `paused_by` to \"the API\". An API key belongs to the project, not to a person, so it can't say who.\n- `templates/front/log_status_text.html` shows the line only while the check's status is `paused` and `paused_at` is set. Because that template is also used for the details page's live status refresh, the line updates without a page reload.\n- Pausing a check that's already paused returns early, as before, so the original time and person are kept.\n\n**Choices you may want to revisit**\n- `paused_by` is stored as text (an email), not as a foreign key to the user. The record stays correct if the person later leaves the team or deletes their account.\n- Checks paused before this change have no `paused_at`, so they show only \"This check is paused.\" as before. Nothing is backfilled.\n- Resuming doesn't clear the two fields. They're only shown while the check is paused, and the next pause overwrites them.\n- The API's check JSON doesn't include the new fields. The issue only asked for the details page.\n\n**Tests** (not run: Django isn't installed here, per AGENTS.md)\n- `hc/front/tests/test_pause.py`: the pause records the time and the user's email, and pausing an already-paused check keeps the original `paused_by`.\n- `hc/api/tests/test_pause.py`: an API pause records \"the API\".\n- `hc/front/tests/test_details.py`: the line is shown when paused, left out for checks paused before this change, and left out once the check isn't paused.\n\nNote: githost flagged that this touches the same files as #1 (`hc/api/models.py`, `hc/api/views.py`). The changes are in different places and neither adds a migration, so they shouldn't conflict.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"}
+09:25:32  ToolSearch  {"query":"select:mcp__githost__status"}
+09:25:36  mcp__githost__status  {"text":"Opened PR #6 for issue #3. A paused check's details page now says when it was paused and by whom. Waiting for review and merge; the tests are written but not run.","issue":"githost/beat-4a#3","assuming":["An API pause can only be credited to \"the API\": API keys belong to the project, not to a person. I read the authorize decorator; I haven't checked whether keys have a named owner anywhere.","The person who paused is stored as their email in text, not as a link to the user, so the record stays if they leave the team. I haven't asked whether a display name is wanted instead.","Checks paused before this change aren't backfilled; they show just \"This check is paused.\" as before.","PR #1 (feed) touches the same files but different code and adds no migration, so 0126 won't clash. I compared the diffs; I haven't test-merged them."]}
