@@ -257,8 +257,8 @@ try {
     }
     const main = join(work, "main");
     rmSync(main, { recursive: true, force: true });
-    must(git("/dev/null", "clone", "-q", "--bare", "--filter=blob:none", url, main));
-    console.log(`     a clone still works: ${must(git("/dev/null", "-C", main, "rev-list", "--count", "HEAD"))} commits`);
+    must(visitor("clone", "-q", "--bare", "--filter=blob:none", url, main));
+    console.log(`     a clone still works: ${must(visitor("-C", main, "rev-list", "--count", "HEAD"))} commits`);
     } finally {
       for (const b of scratch) if (git(cfg, "-C", c, "push", "-q", url, `:refs/heads/${b}`).code !== 0) console.log(`     ${b} is still there: delete it`);
     }
