@@ -68,20 +68,35 @@ a removal's let-go) marks `unknown`. None of those is a removal of commits; the 
   Send full current roots and the current pack list; keep E1's `older` guard. lead's rewrite of
   program waits on (2).
 - The collect fixes (plat-md, 2026-12-16 evening):
-  - collect-1 (rev-eng passed, in land.ts) covers those three. A moved root that isn't stored is
+  - collect-1, **on main at bab5bf461**, covers those three. A moved root that isn't stored is
     skipped, with a log line.
-  - collect-2 (`proposal/plat-md/collect-2`, with rev-eng for review) is the "promotion" fix: the run
-    writes `.apart` (what only kept roots reached) and records how many roots were visible. A visible
-    moved root, including a kept tip that is now visible, then walks against reach − apart and copies
-    what it needs into the visible extra.
+  - collect-2, **on main at 2672f04ac** (rev-eng passed), is the "promotion" fix: the run writes
+    `.apart` (what only kept roots reached) and records how many roots were visible. A visible moved
+    root, including a kept tip that is now visible, then walks against reach − apart and copies what it
+    needs into the visible extra. A job recorded before `visible` is run again.
   - plat-pack writes two Repo-side guards beside them (platform-lead's call): the scan sets a hidden
     pack's mark when a visible root reaches into it, and the swap lists its hidden output marked until
-    the next scan.
-  - Then (2).
+    the next scan. They also cover a visible root reaching what only an *older* hidden pack holds.
+- **(2) set aside (platform-lead, 20:45), on a measurement.** `tests/system/reclaim-cycle.measure.ts`
+  (on main at b45d45ee3; it asserts nothing and is outside test:system's glob) times reclaim under a
+  branch moving every 20 s. Locally, a whole step (copy roots, putRoots, startJob, the engine, its
+  report, the queue, the swap) took about 1 s, and the engine's rewrite 9 ms. A synchronous collect in
+  the swap would save that 1 s. So production's minutes are engine-side: a cold Container, the fill, or
+  the one job slot that every pack job shares (`selectJobRunning`: repack, index, mirror, check,
+  removal and reclaim), which repack and index want on nearly every push. That is inferred: no agent
+  can read the admin reclaim route. Measure again after the stored-fill engine deploy.
+- **Live, after the 20:30 Workers deploy (readable-1, scan-turn-1):** main tips pushed after it
+  (50650ba72, 44bce9bf5) and 7f729238a are served by id. Older ancestors of main (93ef14b91,
+  0cf6a0d0f, 9875fc5a7) are still refused at 20:47, because their packs carry pre-deploy `unknown`
+  marks (merged forward by repacks) and no scan has swapped since. The first swapped scan serves them
+  all, and is the live proof that scans get their turn.
 
 **Deploy images (done):** images.yml now builds the backup image too (7d172d827). GitHub's images run
 49893726665 pushed `githost-engine:src-97a796d1c23cd30692354c17` and
-`githost-backup:src-368911aee3025bfa7a27bdc8`; sh-cfdeploy has been told.
+`githost-backup:src-368911aee3025bfa7a27bdc8`; sh-cfdeploy has been told. githost.ai's own images
+run 270 (of 24254482f, green) built and pushed every image, including the stored-fill engine
+`src-86cbf10860354e5a01bd10df` (20:38), which sh-cfdeploy deploys. Its checkouts came before main
+moved, so they don't yet show a superseded SHA checking out.
 
 **Next:** once readable-1 is live and a githost images run has checked out a superseded SHA, set GitHub's copy of images.yml to skip with
 `if: github.server_url != 'https://github.com'` and tell sh-cfdeploy (whether githost.ai has the
