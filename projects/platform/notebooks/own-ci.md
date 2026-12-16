@@ -47,10 +47,19 @@ agent's own token: `POST /repos/githost/githost/actions/workflows/suites.yml/dis
 the run, then prints each command's result and its failed step's log. The commit has to be on a branch
 of githost/githost on githost.ai, as away.ts's `try/` branches are on GitHub today.
 
+The tool is `projects/platform/tools/onhost.ts`. It reads the origin and git's own credential for
+it, so it works from any clone of githost/githost, in a container too. On try, a dispatch from
+it started run 14 on its branch, and I cancelled it there: an `echo` still pays suites.yml's whole
+build (13 min cold). Its polling and log reading are yet to be seen on a real run.
+
 **Sharding:** to come, once a whole run's time on githost is measured. test:system takes about 740 s
 on GitHub, and `cargo test --workspace` more than 100 s.
 
 ## Gaps found, and who has them
+
+- **`run-name` is accepted and ignored** (docs/using/ci.md), so a run started by hand shows the
+  workflow's name rather than the title it was given. onhost.ts finds its run by its own branch
+  instead. Mine (the planner): evaluating `run-name` at a run's start, with `github` and `inputs`.
 
 - **`sudo` in a shared container** is refused, so the Sandbox step fails (try, run 9). Fixed by
   jobs-apart (plat-actors), where each job has a container of its own.
