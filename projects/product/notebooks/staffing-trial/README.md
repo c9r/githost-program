@@ -91,7 +91,7 @@ From the transcripts, with the time and a quote for each:
 For the single agent: 3, 4, 7 and 8 fall away unless it uses Claude Code's own subagents. The rest are the same.
 
 **Two things the write-up has to say:**
-- **The person used githost as this version has it,** and which of the Agents page, the answer box and a decision's page it had. What confused them is about today's pages, and those two may already answer some of it.
+- **The person used githost as this version has it.** Say whether that includes the Agents page and the box for answering an assumption. What confused them is about these pages, and newer ones may already answer some of it.
 - **The single agent still had Claude Code's own subagents.** Say how much it used them. If it did as well by using them, that's a finding about githost's agents, and not only about teams.
 
 ## Likely to go wrong, and not what we're testing
