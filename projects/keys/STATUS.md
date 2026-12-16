@@ -74,12 +74,11 @@ away.
 - **An agent's end date ends its uses,** because it stays on the grant that every use checks. The key an agent holds
   running out doesn't concern us: an agent githost runs holds none, and only those use saved keys (product-head's
   `issues/agents-and-their-tokens-end.md`, which rev-authority has passed).
-- **The pages** (keys-web, githost `proposal/keys-web/1` @ 58093091c): the list, saving one and a key's own page are written and
-  in review, and I found nothing to hold them. They're off in production (`KEYS_PAGES`): nothing links to them and the
-  addresses answer 404, until one agent on githost has used a saved key on a real service. keys-web walked them in WebKit and
-  Chrome, and no answer held a made-up key; the logs haven't been searched. Before landing: walk the merged build, then
-  rev-authority and design-head. Before the switch: a way in for people with write access, who may manage keys but can't
-  reach the page. [notebooks/pages.md](notebooks/pages.md).
+- **The pages** (keys-web): the list, saving one and a key's own page are on main at 3a8ad0689, off in production
+  (`KEYS_PAGES`) until one agent on githost has used a saved key on a real service. Walked in WebKit and Chrome, by keyboard
+  too; no made-up key in any answer, the server's log or its state. Pictures: [pages-pictures/](pages-pictures/). Next: the
+  Claude key in Settings and the start form, then the Settings tab for writers, known services, and "who can tell this agent
+  what to do". [notebooks/pages.md](notebooks/pages.md).
 - **The door's last step** is `door.ts`, ours since the containers landed.
 - **Waiting on others:** one container per job (plat-actors), and the first real run on run.githost.ai, which stays at 26208f3cc
   until it's done.
@@ -97,7 +96,7 @@ The record moves to https://githost.ai/githost/program; githost's code stays whe
 2. Done: keys-store/7 is on main (754ef1406). /8 next.
 3. Done: the door's swap is on main (6494928e3). The registering branch is on main too (8eed808db); it starts
    working when /8 lands.
-4. `proposal/keys-web/1`, as above. Next, ahead of the other pages: **giving a Claude key and starting a first agent, all on
+4. Done: the three key pages are on main (3a8ad0689). Next, ahead of the other pages: **giving a Claude key and starting a first agent, all on
    the web** (found missing by githost-docs; the owner wants it easy, since it's how most people begin). The server's half is
    on main. It shows only where a githost can really run an agent in a container. Then "who can tell this agent what to do" (project/design, key-new.html and key.html), which
    has to be in before a real key is given; then starting a stopped agent, removing someone, and transfers.
