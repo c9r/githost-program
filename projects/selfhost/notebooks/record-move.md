@@ -403,4 +403,19 @@ place of those waiting. A step that failed and is waiting to be tried again is l
 | the fix, without clearing what waits (9e69958af) | 13,453 to 1 in about 6.5 minutes | rewritten away about 45 s after the request, once the flood had drained |
 
 The 45 s comes from the serve's own records, not from watching the commit go: the test hung on the fetch
-described above. The timed runs, with the whole fix and with port-backup-auth's priority for removals, are next.
+described above. **It was a lucky case.** With the queue fix and port-backup-auth's priority for removals
+(38a7d79a2), the flood was gone by the first count, and a removed commit still stayed: the first was readable,
+signed out, after 606 s, and the second 5 minutes after the pack holding it was rewritten. Two faults, neither
+of them the queue's:
+
+1. **Older cleanup uses up the request.** When an earlier scan has left a pack to rewrite, the removal's
+   reclaim rewrites that one, finds nothing else picked, and settles without scanning for what was just
+   removed. The next scan is a day later. In reclaim-ops.ts, `next()`. Reported to port-backup-auth.
+2. **The engine keeps a copy on its own disk.** A rewrite has engines forget the pack it replaced, but not the
+   packs a repack had merged into that one, and those hold the commit too. Reported to plat-pack.
+
+## The code on githost.ai (sh-sysdog, 2026-12-15, githost 38a7d79a2)
+
+`githost-ai-sync.ts pass githost`, from GitHub, `main` and the tags only: 50 refs in 214 s, each one the same
+as GitHub's. A bare clone, signed out, took 1 min 45 s (227 MB, 5,884 commits), `git fsck --full --strict` was
+clean, and nothing in it was unreachable. Nothing keeps it current yet: run `pass githost` again for that.
