@@ -869,4 +869,5 @@ summary and every draft as REST does, checks the id is the caller's pending revi
 ## plat-record/automerge-why: the refusal says how auto-merge is turned on (rev-engine, 2026-12-15)
 
 Read at 21049cbbd; nothing run. Passes: the 422 now names who can turn it on and how. Optional nit sent: name the settings
-page too, for someone who meets it on the web.
+page too, for someone who meets it on the web. **Landed on githost main at e60a60442f68530d4fef0a9dcece852f2f7711d6**; repo passed.
+The nit was left out: the web has no settings page for auto-merge yet (a gap with platform-lead).

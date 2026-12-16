@@ -56,7 +56,10 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     the merge queue are next, the same way. /67 landed at 3452c0137, with schedules. platform-lead
     left the merge queue's runs out.
   - rerun-job-1 (284328ea0). Nits: hide the button while the workflow is turned off, and GitHub's
-    30-day limit on re-runs.
+    30-day limit on re-runs. rerun-job-1 landed at bd704e0e2. Both nits are addressed in
+    rerun-job-2 (d77dd202e): one pure rule, `CiRerun.rerunClosed`, counts the 30 days from the run's
+    creation and answers 403 past them, or 422 while the workflow is off, and the web hides the
+    buttons. It passed; nit sent: a misplaced doc comment in web's ci/read.ts.
   - plat-mainfix/71 (57ed3eb03): only the pull's author is refused a verdict, as on GitHub. An
     agent acting for them may review, and the review is recorded as its own. The gate doesn't count
     it, and its hint says so. Nit, sent: the hint's count includes approvals by a run's own people
