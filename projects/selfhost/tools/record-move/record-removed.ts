@@ -9,6 +9,13 @@
 // round removes it, default `one,one`: `one` (DELETE …/archived-refs?archive=NAME, a repository's admin),
 // `all` (the same with ?all=1) or `site` (a site administrator's POST /api/admin/repos/:repo/kept/expire). Ways in: git by SHA, the API's commit and file,
 // the web page, the list of kept tips, and once, before and after, a whole plain clone.
+// A round's way may add how the removal is set up to meet a fault plat-pack fixed: `one+merged` pushes
+// MERGE_PUSHES (default 9) small commits after the secret, one push each, and waits MERGE_WAIT s (default 120)
+// so a repack merges the secret's pack into another before the removal; `one+waiting` first removes a decoy's
+// kept tip, so a rewrite is pending when the secret's removal is asked for.
+// On try.githost.ai it runs as an acceptance agent from try's get.ts (GITHOST_AGENT_ENV, the .env it wrote),
+// the administrator of its own repository, which it makes public so a signed-out visitor can try; ways
+// `one` and `all` only. Seed the repository first (a full-size run wants the record's history in it).
 // On githost.ai it runs as githost/mirror (GITHOST_MIRROR_TOKEN in githost.ai-mirror.env), an admin of both
 // repositories, never with the owner's token, and only the way `one`: `all` and `site` would take every
 // kept tip there. Each round's scratch branch, `removed-…`, holds made-up text and is deleted at the end.
@@ -25,19 +32,29 @@ if (baseArg === undefined || repo === undefined || workArg === undefined) {
 }
 const base = baseArg.replace(/\/+$/, "");
 const local = ["127.0.0.1", "localhost"].includes(new URL(base).hostname);
-if (!local && base !== "https://githost.ai") throw new Error(`refusing ${base}: githost.ai or an instance on this machine`);
-const rounds = (waysArg ?? "one,one").split(",");
-if (!local && rounds.some((w) => w !== "one")) throw new Error("on githost.ai, only `one`: the others take every kept tip");
+const onTry = base === "https://try.githost.ai";
+if (!local && !onTry && base !== "https://githost.ai") throw new Error(`refusing ${base}: githost.ai, try.githost.ai or an instance on this machine`);
+const rounds = (waysArg ?? "one,one").split(",").map((w) => {
+  const [by = "", setup = ""] = w.split("+");
+  if (!["one", "all", "site"].includes(by) || !["", "merged", "waiting"].includes(setup)) throw new Error(`no way ${w}`);
+  return { by, setup };
+});
+if (!local && !onTry && rounds.some((w) => w.by !== "one" || w.setup !== "")) throw new Error("on githost.ai, only `one`: the others take every kept tip");
+if (onTry && rounds.some((w) => w.by === "site")) throw new Error("on try, no `site`: an acceptance agent isn't a site administrator");
 const api = local ? base : base.replace("://", "://api.");
 const work = resolve(workArg);
 const secrets =
   process.env.GITHOST_SECRETS_DIR ??
   (!local && existsSync(join(homedir(), ".config/githost/githost.ai/githost.ai-mirror.env")) ? join(homedir(), ".config/githost/githost.ai") : join(homedir(), ".config/githost/secrets"));
-const [file, key] = local ? ["githost.ai-owner.env", "OWNER_TOKEN="] : ["githost.ai-mirror.env", "GITHOST_MIRROR_TOKEN="];
-const admin = readFileSync(join(secrets, file), "utf8").split("\n").find((l) => l.startsWith(key))?.slice(key.length).trim() ?? "";
+const agentEnv = process.env.GITHOST_AGENT_ENV ?? "";
+if (onTry && !agentEnv.startsWith("/")) throw new Error("on try, GITHOST_AGENT_ENV names the .env try's get.ts wrote");
+const [file, key] = onTry ? [agentEnv, "GITHOST_TOKEN="] : local ? ["githost.ai-owner.env", "OWNER_TOKEN="] : ["githost.ai-mirror.env", "GITHOST_MIRROR_TOKEN="];
+const admin = readFileSync(onTry ? file : join(secrets, file), "utf8").split("\n").find((l) => l.startsWith(key))?.slice(key.length).trim() ?? "";
 if (admin === "") throw new Error(`no ${key.slice(0, -1)} in ${file}`);
 // Its git credential, in the secrets folder and gone at the end: never argv or the environment.
-const cfg = join(secrets, "record-removed.gitconfig");
+const cfg = onTry ? `${agentEnv}.record-removed.gitconfig` : join(secrets, "record-removed.gitconfig");
+/** Basic auth's user: an acceptance agent's own login on try (acceptance/<name> is its repository). */
+const user = onTry ? `acceptance-agents/${repo.split("/")[1] ?? ""}` : "x";
 const url = `${base}/${repo}.git`;
 /** A fetch of a commit that's gone can be left without an end, so git gets this long. */
 const GIT_MS = 10 * 60_000;
@@ -96,27 +113,69 @@ rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
 let bad = 0;
 try {
-  writeFileSync(cfg, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`x:${admin}`).toString("base64")}\n`, { mode: 0o600 });
-  for (const [i, by] of rounds.entries()) {
-    const round = `${String(i + 1)}-${by}`;
-    const secret = `made-up-secret-${round}-${Date.now().toString(36)}`;
-    const branch = `removed-${round}-${Date.now().toString(36)}`;
-    const c = join(work, round);
+  writeFileSync(cfg, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`${user}:${admin}`).toString("base64")}\n`, { mode: 0o600 });
+  const auth = { authorization: `Bearer ${admin}` };
+  if (onTry) {
+    const p = await fetch(`${api}/api/v3/repos/${repo}`, { method: "PATCH", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ private: false }) });
+    console.log(`made ${repo} public: ${String(p.status)}`);
+    const seen = await get(`/api/v3/repos/${repo}`);
+    if (seen.status !== 200) throw new Error(`a signed-out visitor can't see ${repo} (${String(seen.status)}), so the check would prove nothing`);
+  }
+  /** Rewrites a fresh commit on its own branch away and returns the branch, its old SHA and its secret. */
+  const rewritten = async (c: string, tag: string): Promise<{ branch: string; sha: string; secret: string }> => {
+    const secret = `made-up-secret-${tag}-${Date.now().toString(36)}`;
+    const branch = `removed-${tag}-${Date.now().toString(36)}`;
     must(git(cfg, "init", "-q", "-b", "x", c));
     writeFileSync(join(c, "secret.txt"), `${secret}\n`);
     must(git(cfg, "-C", c, "add", "-A"));
     must(git(cfg, "-C", c, "commit", "-q", "-m", "holds a secret"));
     const sha = must(git(cfg, "-C", c, "rev-parse", "HEAD"));
     must(git(cfg, "-C", c, "push", "-q", url, `HEAD:refs/heads/${branch}`));
+    return { branch, sha, secret };
+  };
+  const forget = async (c: string, branch: string): Promise<void> => {
     writeFileSync(join(c, "secret.txt"), "gone\n");
     must(git(cfg, "-C", c, "commit", "-q", "-a", "--amend", "-m", "the secret is gone"));
     must(git(cfg, "-C", c, "push", "-q", "-f", url, `HEAD:refs/heads/${branch}`));
-    console.log(`${round}: rewritten away; a visitor still has: ${(await ways(sha, secret)).join(", ") || "nothing"}`);
-    if (i === 0) console.log(`${round}: a plain clone, before: ${carries(sha) ? "holds it" : "doesn't hold it"}`);
-    const auth = { authorization: `Bearer ${admin}` };
+  };
+  const keptName = async (branch: string, sha: string): Promise<string> => {
     const list = (await (await fetch(`${api}/api/v3/repos/${repo}/archived-refs?ref=refs/heads/${branch}`, { headers: auth })).json()) as { name: string; sha: string }[];
     const name = list.find((k) => k.sha === sha)?.name;
     if (name === undefined) throw new Error(`no kept tip at ${sha}`);
+    return name;
+  };
+  for (const [i, { by, setup }] of rounds.entries()) {
+    const round = `${String(i + 1)}-${by}${setup === "" ? "" : `-${setup}`}`;
+    const c = join(work, round);
+    const { branch, sha, secret } = await rewritten(c, round);
+    const scratch: string[] = [branch];
+    if (setup === "merged") {
+      const fill = `${branch}-fill`;
+      scratch.push(fill);
+      for (let n = 0; n < Number(process.env.MERGE_PUSHES ?? 9); n++) {
+        writeFileSync(join(c, "fill.txt"), `${String(n)} ${Date.now().toString(36)}\n`);
+        must(git(cfg, "-C", c, "add", "-A"));
+        must(git(cfg, "-C", c, "commit", "-q", "-m", `fill ${String(n)}`));
+        must(git(cfg, "-C", c, "push", "-q", "-f", url, `HEAD:refs/heads/${fill}`));
+      }
+      must(git(cfg, "-C", c, "reset", "-q", "--hard", sha));
+      console.log(`${round}: ${process.env.MERGE_PUSHES ?? "9"} pushes after it; waiting ${process.env.MERGE_WAIT ?? "120"} s for a repack to merge its pack`);
+      await new Promise((w) => setTimeout(w, Number(process.env.MERGE_WAIT ?? 120) * 1000));
+    }
+    await forget(c, branch);
+    const before = await ways(sha, secret);
+    console.log(`${round}: rewritten away; a visitor still has: ${before.join(", ") || "nothing"}`);
+    if (before.length === 0) throw new Error("a visitor couldn't read it even before the removal, so the check would prove nothing");
+    if (i === 0) console.log(`${round}: a plain clone, before: ${carries(sha) ? "holds it" : "doesn't hold it"}`);
+    const name = await keptName(branch, sha);
+    if (setup === "waiting") {
+      const d = join(work, `${round}-decoy`);
+      const decoy = await rewritten(d, `${round}-decoy`);
+      scratch.push(decoy.branch);
+      await forget(d, decoy.branch);
+      const dr = await fetch(`${api}/api/v3/repos/${repo}/archived-refs?archive=${encodeURIComponent(await keptName(decoy.branch, decoy.sha))}`, { method: "DELETE", headers: auth });
+      console.log(`${round}: a decoy's kept tip removed first: ${String(dr.status)}`);
+    }
     const r =
       by === "site"
         ? await fetch(`${api}/api/admin/repos/${encodeURIComponent(repo)}/kept/expire`, { method: "POST", headers: { ...auth, "content-type": "application/json" }, body: "{}" })
@@ -149,7 +208,7 @@ try {
     rmSync(main, { recursive: true, force: true });
     must(git("/dev/null", "clone", "-q", "--bare", "--filter=blob:none", url, main));
     console.log(`     a clone still works: ${must(git("/dev/null", "-C", main, "rev-list", "--count", "HEAD"))} commits`);
-    if (git(cfg, "-C", c, "push", "-q", url, `:refs/heads/${branch}`).code !== 0) console.log(`     ${branch} is still there: delete it`);
+    for (const b of scratch) if (git(cfg, "-C", c, "push", "-q", url, `:refs/heads/${b}`).code !== 0) console.log(`     ${b} is still there: delete it`);
     if (!local) continue;
     const state = await fetch(`${api}/api/admin/repos/${encodeURIComponent(repo)}/reclaim`, { headers: { authorization: `Bearer ${admin}` } });
     console.log(`     reclaim: ${String(state.status)} ${(await state.text()).slice(0, 500)}`);
