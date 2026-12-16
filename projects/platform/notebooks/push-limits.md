@@ -169,3 +169,19 @@ to do. docs/using/troubleshooting.md carries the what-to-do (refusal-words-1 on 
     (choke-points.md), the same window as G-git-13.
   - Moved, not dropped: token, grant and account expiry go to auth verify; chain cap and
     creator-left to the Tenant's role(); force-push protection into can().
+
+## Big histories come in by import (plat-d1, 2026-12-16)
+
+- **What's there:** a big first push is covered by import as it stands on main. A bundle of any size,
+  in 64 MiB parts. Where the repo Worker has R2's S3 keys (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY,
+  R2_S3_ENDPOINT, R2_BUCKET), each part goes straight to R2 at a URL githost signs, so the bytes never
+  pass through a Worker (`direct: true`). Without them, each part is one PUT through the Worker, at
+  most 64 MiB, under the 100 MB edge cap. The battery's strict mode brings its large repository in
+  this way, so it's tested on the assembled system.
+- **What isn't:** githost doesn't fetch from a source URL (a mirror, or "import from GitHub"). The
+  brief allowed either way, and the parts path is the one port-backup-auth's imports already take.
+  Anyone with a history that large has a clone of it, and `git bundle create` makes the import from
+  that. A fetch from a URL would be the engine's Container's work (no Worker can hold that negotiation
+  or that pack). It's a feature to build when it's wanted, not something the cap requires.
+- **Unchecked:** whether githost.ai has direct set up, and a live import over 100 MB there. I've asked
+  sh-cfdeploy for both.
