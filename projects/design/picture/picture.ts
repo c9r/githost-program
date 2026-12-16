@@ -303,7 +303,7 @@ page("key", "CLOUDFLARE_API_TOKEN", `
 <li>${job("The Deploy workflow")}<p class="rest-s">From main</p></div><p class="k-n">31 times</p></li>
 ${user("ines/planner", "Until March 31, and may pass it on", "Not yet")}
 ${user("ines/builder-7", "From planner", "4 times")}
-${user("ines/builder-9", "Can’t use keys yet, because it runs outside githost.", "")}</ul><p class="acts"><button class="btn">Let someone use it</button></p></div></section>
+${user("ines/builder-9", "Can’t use it yet, because it runs on ines-mac.", "")}</ul><p class="acts"><button class="btn">Let someone use it</button></p></div></section>
 <section><h2>What it was used for</h2><div class="sheet pad"><ul class="k-l">
 ${use("10 minutes ago", by("ines/builder-7"), '6 requests to deploy.')}
 ${use("Yesterday", job("The Deploy workflow"), '9 requests to deploy, from <a href="#">b81e04d</a>, “Move billing to the new API”')}
@@ -325,10 +325,10 @@ ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example
 <p class="acts"><button class="btn primary">Let builder-7 use it</button><button class="btn">Not this</button></p>
 <p class="meta">builder-7 hears that it may, and the name to use it by. It never gets the key.</p>
 <div class="k-pass"><p class="plain">planner started builder-7, and may start others that need this too.</p><p class="acts"><button class="btn">Let planner decide for its agents from now on</button></p><p class="meta">builder-7 and planner could then use it, and planner chooses who else. Take it from planner, and everyone who got it through planner loses it too.</p></div></form></section>
-<section><h2>An agent asks that githost doesn’t run</h2><div class="sheet lead">
+<section><h2>An agent asks that isn’t running on githost</h2><div class="sheet lead">
 ${says("ines/builder-9", "<p>I need the Cloudflare key to put the search page live.</p>", '<p class="meta">On <a href="#">#9</a> · 3 minutes ago</p>', "big")}
-<p class="plain">builder-9 runs outside githost, so it can’t use keys yet. Start it from githost, or let a job do this part.</p>
-<p class="acts"><button class="btn primary">Start it from githost</button><button class="btn">Not this</button></p></div></section>
+<p class="plain">builder-9 runs on ines-mac, and keys only work on githost for now. Run it on githost, or let a job do this part.</p>
+<p class="acts"><button class="btn primary">Run it on githost</button><button class="btn">Not this</button></p></div></section>
 <section><h2>You save one</h2><form class="sheet lead" onsubmit="return false">
 ${kfield("Name", '<input value="CLOUDFLARE_API_TOKEN">', "What programs look for.")}
 ${kfield("The key", '<input type="password" autocomplete="off" value="cf_example_not_a_real_key">')}
