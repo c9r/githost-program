@@ -907,4 +907,10 @@ First review of the branch's look → count → confirm → rounds → removing 
 - Answered: stopping a round on `broken_total > 0` is right. Should: the count should report broken roots too, since today it goes to ready and the round is bound to stop. Should: the round's swap should check `selectRootMoved` before concluding "nothing holds it".
 - Checked and sound: one removal under way at a time, a fixed number of calls per step, every end path reaching `swapped`/`afterJob`, and IN_THE_WAY ∪ LETS_GO = STAYING_QUERIES.
 
-Outcome: waiting for the fixes.
+Outcome: the must and the shoulds were fixed at f20440001 on the branch (reopening refused for a let-go pull; a count with broken roots stops; a moved root sends another round). The same commit adds the check at the end (gone), which I reviewed too. Building gone on reclaimPick is sound for a repository's own packs: rule 1 rewrites any pack with unreachable bytes, with no threshold, and ASKED clears only after that, in the same transaction order the end step needs. Shoulds sent:
+- In a fork network, a fork can't rewrite borrowed packs, so its end says "something kept it" without naming the parent.
+- A parent goes to gone while a fork's borrowed old pack still stores the commit; the answer should say so.
+- The moved-root path skips MAX_ROUNDS.
+- Nit: a misplaced doc comment in refs-sql.ts.
+
+None of these block landing. Waiting for the landing SHA.
