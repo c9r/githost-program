@@ -33,9 +33,7 @@ failed steps' logs with no `gh`. The goal's core holds.
 **Next:** land those two. A warm suites time on githost.ai, from the first push after them (main's
 caches were saved by run 86). Then machine size, measured before anything is built for it.
 
-**With others:** `github.run_id` and `run_number` are empty when a run's concurrency group is
-evaluated (the planner runs before the run row exists). I sent it to platform-lead to place, as a
-planner change. The apt 404s on the runner image were Ubuntu's mirrors lagging their index:
+**With others:** The apt 404s on the runner image were Ubuntu's mirrors lagging their index:
 runner-hosted keeps the Dockerfile as it is, and images.yml retries a failed build once.
 
 Live on githost.ai, checked: an ordinary workflow with marketplace actions runs unchanged
@@ -127,10 +125,11 @@ on GitHub, and `cargo test --workspace` more than 100 s.
   a budget fail loudly. I first suspected 90c9fba92; jobs.test.ts at it and its parent cleared it.
 
 - **`cancel-in-progress: true` cancelled main's own runs** (runs 80–84): every push to main
-  cancelled the one before, so a busy main never finished one. And on githost `github.run_id` is
-  empty when a run's concurrency group is worked out, so dispatched runs fell into one group. own-ci-2
-  (4880693d9) groups pushes per ref without cancelling and dispatches by sha and title. The empty
-  run_id is a gap in githost's Actions, not yet with an owner: named here.
+  cancelled the one before, so a busy main never finished one. own-ci-2 (4880693d9) groups pushes
+  per ref without cancelling. I first named an empty `github.run_id` in the group as a second cause
+  and a gap. It isn't one: the planner leaves run_id and run_number as marks that the Repo fills
+  (2acbf9059, tested on both sides), and two dispatches grouped by `github.run_id` with
+  cancel-in-progress both ran (githost/plain-actions runs 23 and 24, branch runid-probe).
 - **A dispatched run shows up about 2 minutes after the 204.** onhost.ts waits for it. Worth a
   look by whoever owns dispatch (runner-hosted), not blocking.
 - **docker/build-push-action warns "Cannot parse GitHub Actions Runtime Token: missing part #2"**:
