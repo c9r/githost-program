@@ -66,7 +66,7 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    gets fixes. Seen on run.githost.ai: wakes keep memory and transcript, a standard-4 container builds githost (runner-box), starts
    beyond the places wait rather than fail, and the engine's count is the spend (runner-hosted).
 2. **Done: a push to main runs githost's suites on githost.ai** (plat-md; run 86 at 3532ef044 passed: cargo 2,004 s, test:system
-   2,340 s, cold, standard-2; a running run finishes and only the newest waiting push runs next). Earlier: **passed in full on githost.ai's own machines** (run 69, standard-2,
+   2,340 s, cold, standard-2; GitHub at the same SHA passed both too, cargo ~728 s and test:system ~950 s warm; a running run finishes and only the newest waiting push runs next). Earlier: **passed in full on githost.ai's own machines** (run 69, standard-2,
    cold): `cargo test --workspace` 1,522 s, `pnpm test:system` 1,920 s; caches pnpm 262 MB, Rust 827 MB. own-ci-1 landing makes every
    push to main run both. Next: a warm main run, the GitHub comparison, then platform's workers move. Images on githost CI: dockerd
    runs in a job container; engine 745 s, runner 643 s cold; the agent image's job died at ~20 min (disk or memory, run 79): the first
