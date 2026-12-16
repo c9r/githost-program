@@ -23,14 +23,12 @@ away.
 - **In review:** `proposal/keys-store/7` @ a3fcc952c, on top of it, with rev-authority. It has the engine's list of an agent's
   keys, entries for the record of access, waiting requests sharing a question, up to 32 uses in one call, and one agent's
   keys across repositories. I read it and found nothing to hold it.
-- **An attacker got a key back through keys-door's swap** in its test setup (2026-12-15): an answer that reached our code
-  still compressed was searched as it was, so the key inside wasn't seen. 38fb8d5dc closes that and two more ways I found,
-  and leaves downloads untouched, checked by hash on Cloudflare. One thing is left before rev-authority reads it again:
-  over a real network `fetch`, workerd decodes gzip and br and leaves `content-encoding` there, even when asked for
-  `identity` (keys-lead, run locally). The code takes that header to mean "still compressed", so it would refuse those
-  answers: safe, but it looks like a broken key. `encodeResponseBody: "manual"` on the `fetch` made all three arrive
-  compressed in the same run. To be checked on Cloudflare, against a service on the network: the probe's own services are
-  functions in the same Worker, and show none of this.
+- **An attacker got a key back through keys-door's swap** in its test setup (2026-12-15): an answer still compressed was
+  searched as it was, so the key inside wasn't seen. That and two more ways I found are closed, and downloads arrive
+  untouched, checked by hash on Cloudflare. At 6468b9b0 the door asks for `identity` and sets
+  `encodeResponseBody: "manual"` on its `fetch`, so an answer labeled as compressed still is (measured on Cloudflare by
+  keys-door, [door.md](notebooks/door.md)). It's with rev-authority. To check: that `content-length` goes when Cloudflare
+  unpacks an answer.
 - **The next deploy needs two new values,** `KEYS_PUBLIC_KEYS` (repo) and `KEYS_PRIVATE_KEYS` (engine), kept once made: with
   a new pair, no key saved before can be opened.
 - **Before the engine's way in is switched on:**
@@ -87,3 +85,15 @@ away.
   project/runner.
 
 Next: [PLAN.md](PLAN.md).
+
+## Picking this up after the restart (2026-12-15, night)
+
+The record moves to https://githost.ai/githost/program; githost's code stays where it is. In order:
+1. `proposal/keys-store/left-1` @ ea4cfb2de lands first, once rev-authority has read it and the suite passes: people who left an
+   organization could still read its agents' activity.
+2. `proposal/keys-store/7` @ 5a11535e9, which contains /3 and has main merged: rev-authority reads its last two commits, the
+   suites pass, and keys-store lands it whole.
+3. `proposal/keys-door/1` @ 6468b9b0: rev-authority reads it, and it lands after runner-hosted's containers.
+4. keys-web proposes its first three pages. Then "who can tell this agent what to do" (project/design, key-new.html and
+   key.html), then starting a stopped agent, removing someone, and transfers.
+5. Open between keys-store and keys-door: where a container's waiting requests are gathered into one call.

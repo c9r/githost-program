@@ -154,14 +154,57 @@ header). A label we can't undo, a label its bytes don't match, or a chain of mor
 caller sees, never bytes searched compressed. Tests cover gzip whole / first chunk one byte / empty first chunk /
 split at every byte, and the two chains.
 
-**The content-encoding question is answered on Cloudflare, and the earlier "strips it" was the wrong way round.**
-The question was whether a `br`/`zstd` label could sit over plaintext the runtime had already decoded, which the new
-code would refuse (a 502 that looks like a broken key). It can't, on the egress path, and here is why: the door
-forces `accept-encoding: identity` on the outbound request, so the runtime never negotiates compression and never
-decodes. Measured through the real door — the probe's `/gzip` and `/deflate` return the key compressed, with the
-`content-encoding` header — the body reaches the scrubber **still compressed, header intact** (HTTP 200, the key
-starred: the scrubber decompressed it and found it). Had the runtime decoded and stripped the label, the bytes would
-be plaintext; had it decoded and left the label, the new code would 502. Neither happened. So **on the egress path,
-a `content-encoding` that comes back at all means the body is still compressed** — the scrubber is right to trust it
-that far, and right to refuse a label it can't undo. (This is the opposite of what a bare `fetch()` does, where the
-runtime adds its own `accept-encoding`, decodes, and strips the header. The forced `identity` is what changes it.)
+**The content-encoding question — my first answer here was wrong, and here is the right one (1a1e8699b).**
+I first wrote that `/gzip` and `/deflate` through the probe proved "a content-encoding means still compressed." That
+was worthless: the probe's compressed answers come from a function inside the same Worker (`service()`), so they
+never cross the network, which is exactly where the runtime decodes. keys-lead caught it. I then measured a real
+network fetch on Cloudflare (probe `/enc`, fetching httpbin.org, which compresses regardless), varying what we
+accept and whether we set `encodeResponseBody: "manual"`:
+
+| we send | what reaches us |
+|---|---|
+| `accept-encoding: identity` (any encoding) | body **decoded**, header **stripped** (ce: null) in production; keys-lead saw the header kept stale locally |
+| `accept-encoding: gzip`, no manual | body **decoded**, header left as `gzip` (stale) — a readable answer the new code would refuse |
+| `accept-encoding: gzip` + `manual` | body **still gzip** (1f 8b), header `gzip` — decodable |
+| `accept-encoding: br` + `manual` | body still brotli, header `br` — we can't undo brotli, so refused |
+| `encodeResponseBody` set on the Request object, not the fetch | **no effect** — decoded; the option bites only on the `fetch()` call |
+
+So: the runtime *does* decode gzip and brotli on a real network answer (confirming keys-lead's local run, not my
+in-Worker one), and production and local even differ on whether the stale header survives. `encodeResponseBody:
+"manual"` stops the decode, and only on the fetch call, never on the Request.
+
+**The answer, after keys-lead's second point (6468b9b0): ask for `identity`, keep `manual`.** I first switched to
+`accept-encoding: gzip`, which would have made the compressed answer the ordinary one — losing `content-length`
+(HEAD and a resumed range would disagree), breaking a compressed ranged download, and risking a streamed answer
+arriving in lumps. keys-lead caught it. The table shows the better choice: `identity` + `manual`. Almost every
+service honors identity and answers plain, so it passes through with its length kept — ranges, HEAD and streaming
+all intact. A service that compresses anyway is decoded by the edge in production (plain, header stripped) and left
+raw with a true header locally by `manual`, which hidden.ts undoes. Either way a `content-encoding` that reaches the
+scrubber means the body really is still compressed (something nothing could decode, e.g. zstd), never a readable
+answer wearing a stale label. The option can't live on the Request the door builds, so `key-egress.ts` exports
+`egressSend` for whoever wires a ContainerEgress, with a unit test that fails if it's dropped. Brotli is refused
+until a real service needs it (the runtime's DecompressionStream can't undo it).
+
+### Where this stands (2026-12-15, before the restart/move to githost.ai)
+
+The key door (githost `proposal/keys-door/1`, tip **6468b9b0**) is built, tested, and measured on Cloudflare:
+downloads pass byte-exact (hashes checked, npm install works), the attacker's leak and the two keys-lead found
+are closed, and the content-encoding handling is settled with `accept-encoding: identity` + `egressSend`'s `manual`.
+Waiting on: rev-authority to re-read from 6468b9b0 (keys-lead asked them to hold for it); runner-hosted's `door.ts`
+to land on githost main (not there yet) so this can rebase onto main and land. Not blocked on me.
+
+Still to do (mine):
+- **Registering branch:** wire the key door into real agent/CI containers — intercept setup at container start
+  (`apps/engine/container/trust-intercept.sh`, still uncommitted on my githost clone), env vars through runner-cloud's
+  and plat-md's images, no intercept where one already stands, and a ContainerEgress that uses `egressSend`. This is
+  where the `encodeResponseBody: "manual"` integration test (real compressing origin) belongs. Needs door.ts on main.
+- **Batching:** adopt keys-store's `POST /api/runner/keys/use {uses:[…]}` (proposal/keys-store/7, a3fcc952c) — one
+  use is a list of one, no `caller` field, ≤32, one repo, body ≤256 KiB. Coalescing must live in the per-container
+  ContainerDomain DO (ContainerEgress is a stateless WorkerEntrypoint and can't wait across requests); measure the
+  extra DO hop before building. Needed before 100 agents, not before the first.
+- **keys-lead's load test (point 2):** key taken away / agent stopped / keeper silent mid-burst → confirm no unclear
+  answer ever sends the key, with numbers. The code fails safe by construction (audited); the live burst is still to run.
+- **Clean up** the probe Worker + container + image when the tests are done (`probe-keys-door`, `./run.sh delete`).
+
+The probe (`projects/keys/door-probe/`) is deployed at probe-keys-door.githost.ai with an `/enc` diagnostic and an
+`/artifact` endpoint; its container is running (30-min idle timeout). Deploys/containers on Cloudflare survive the restart.

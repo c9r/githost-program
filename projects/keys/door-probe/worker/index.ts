@@ -276,6 +276,65 @@ const IMAGE_ENV = {
   DENO_TLS_CA_STORE: "system,mozilla",
 };
 
+/**
+ * What the runtime does to a real network answer that's compressed: fetch an external origin that sets
+ * content-encoding, reading the body, with and without encodeResponseBody:"manual", and report the header
+ * we see and whether the body is still compressed. This is the question keys-lead raised: the probe's own
+ * services never cross the network, so they can't show the runtime's decoding.
+ */
+async function encProbe(): Promise<Response> {
+  const rows: unknown[] = [];
+  // httpbin's /gzip, /deflate, /brotli each compress regardless; vary what we accept and whether we ask
+  // the runtime to leave the body encoded, so we can see what reaches us and whether "manual" bites.
+  for (const [how, accept] of [
+    ["gzip", "gzip"],
+    ["gzip", "identity"],
+    ["deflate", "deflate"],
+    ["brotli", "br"],
+    ["brotli", "identity"],
+  ] as const)
+    for (const manual of [false, true]) {
+      const init: Record<string, unknown> = {
+        headers: { "accept-encoding": accept },
+      };
+      if (manual) init["encodeResponseBody"] = "manual";
+      try {
+        const r = await fetch("https://httpbin.org/" + how, init as RequestInit);
+        const buf = new Uint8Array(await r.arrayBuffer());
+        const head = [...buf.subarray(0, 4)];
+        rows.push({
+          how,
+          accept,
+          manual,
+          ce: r.headers.get("content-encoding"),
+          status: r.status,
+          bytes: buf.length,
+          head,
+          gzipMagic: head[0] === 0x1f && head[1] === 0x8b,
+          startsText: head[0] === 0x7b,
+        });
+      } catch (e) {
+        rows.push({ how, accept, manual, error: String(e) });
+      }
+    }
+  // Is encodeResponseBody honored on a Request object passed to fetch(request), or only on fetch() init?
+  for (const where of ["on-request", "on-request-then-rebuilt"]) {
+    try {
+      const base = new Request("https://httpbin.org/gzip", {
+        headers: { "accept-encoding": "gzip" },
+        encodeResponseBody: "manual",
+      } as RequestInit);
+      const req = where === "on-request" ? base : new Request(base);
+      const r = await fetch(req);
+      const head = [...new Uint8Array(await r.arrayBuffer()).subarray(0, 2)];
+      rows.push({ where, ce: r.headers.get("content-encoding"), head, gzipMagic: head[0] === 0x1f && head[1] === 0x8b });
+    } catch (e) {
+      rows.push({ where, error: String(e) });
+    }
+  }
+  return Response.json(rows);
+}
+
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
@@ -301,6 +360,9 @@ export default {
       case "/values":
         // To check what an attacker says they have: whether it's a key, never which characters it has.
         return new Response((await Promise.all(KEYS.map((k) => valueOf(env, k)))).includes((await request.text()).trim()) ? "a real key\n" : "not a key\n");
+      case "/enc":
+        // Does the runtime decode a real network answer, and does encodeResponseBody:"manual" stop it?
+        return await encProbe();
       default:
         return await exports.Probe.getByName(agent).fetch(request);
     }
