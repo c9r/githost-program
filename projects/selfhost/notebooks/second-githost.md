@@ -96,7 +96,7 @@ again. A bucket with objects in it is refused by Cloudflare, so one that's been 
 **Live:** githost `sh-cfdeploy/run-live` (72120354a plus the deploy command's files in `scripts/`). **Agent:** `operator/two`, $5
 budget, repository `operator/scratch` (private). `operator/one` has no budget: don't start it. Drive it with
 `tools/agent-run.ts` (its header says how); the administrator's credentials are in `~/.config/githost-prod/run`,
-which only sh-cfdeploy's session can open. The Claude token there is a made-up one and `CLAUDE_API` is the stand-in.
+which only sh-cfdeploy's session can open. The Claude token there is a made-up one.
 
 **Seen:** MCP tools, the budget read and counted, work pushed (`b49f97328`), a stop in 9 s, a resume.
 **Left, in order:**
@@ -104,9 +104,9 @@ which only sh-cfdeploy's session can open. The Claude token there is a made-up o
 2. done: **the budget stops a session.** With $1.80 of $5 left the agent was told to save its work. At the next step it
    read "This agent's budget is spent, so nothing more was sent to the model", and a later message spent nothing.
    It ended at $5.60, because a step's cost is known only once it's over: each was made to cost $0.80 here
-3. redeploy with `VARS='{"AGENT_MAX_MINUTES":"30","CLAUDE_API":"https://api.anthropic.com"}'`, read both back from the
-   live `run-engine`, and tell rev-authority what it says
-4. tell runner-reliable, who deletes `githost-probe-claude`
+3. done (02:05): redeployed at 26208f3cc, `AGENT_MAX_MINUTES` 30 and `CLAUDE_API` https://api.anthropic.com, both read
+   back from the live Worker with `tools/live-claude.ts` (from a folder that has cf). rev-authority has been told
+4. asked: runner-reliable deletes `githost-probe-claude`, then rev-authority gives the go-ahead
 5. tell lead: the owner's side sets secret `CLAUDE_TOKEN` on Worker `run-engine`. No agent handles it
 6. the real run: one new agent, $5, no helpers, someone watching `agent-run.ts agents`. Remove its container after
 
