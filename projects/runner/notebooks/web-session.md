@@ -89,3 +89,14 @@ makes githostd (which holds the session credential) call `POST /api/runner/web-s
 opened it. Nothing is printed, and the code is spent before any transcript reader could see it. It costs one line per
 context, and one auth subrequest per sign-in. Only in githost's containers, where loopback is the agent's alone. On a
 person's machine, sessions share loopback, so another session could take a code, and there's no image browser there anyway.
+
+**The loopback sign-in door** (decided 22:30Z, runner-kit's measurement and proposal; conditions from rev-auth and runner-cloud):
+it replaces condition 7's "signed in before hand-over", which reaches only `connectOverCDP`'s first context. In an isolated
+githost container only (a positive switch; off wherever loopback is shared), githostd listens on `127.0.0.1:7702`; the agent's
+browser opens `http://127.0.0.1:7702/signin?next=/x`, and githostd answers a 302 to `/signin/session?code=…&next=/x` with a
+fresh code, `Cache-Control: no-store`, no body, no CORS headers. It answers only when `Host` is exactly `127.0.0.1:7702` or
+`localhost:7702` (DNS rebinding: a rebound page's same-origin fetch sends no Origin and can drop Referer, so only Host gives it
+away), and also refuses an `Origin`, or a `Referer` not githost's or loopback's. `next` must be a same-origin path, checked at
+the door and at auth. **One session per container:** one agent per container (ContainerDomain's bootOf refuses another) and at
+most one unended session per agent, so the door signs in the session githostd runs, asked of githostd's own state, and refuses
+when none runs; an assertion fails if container mode ever holds more than one, when the door must become per session.
