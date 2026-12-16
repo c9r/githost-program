@@ -4,6 +4,8 @@
 
 **The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
+**No question or decision mechanism (owner, 2026-12-16; `notebooks/questions.md`).** A status says what an agent is doing and assuming. An open question is an issue. Comments and @-mentions answer. The word is "open questions", never "asked of you". The one gap is a correction reaching everyone resting on it: prod-status builds it as two deliveries (an agent hears comments on the issue its status names; a cross-reference reaches the linked issue's agents). back-word removes the decision tools, the `decisions/` kind and the answers aspect. prod-decided trials whether an agent acts on a cross-referenced correction. design-head sweeps the wording. prod-status's decision carry, /13 and beat-6 are stopped.
+
 **Issues move from files to the database (owner, 2026-12-16, on product-head's note `notebooks/issues-as-files.md`).** Plans, status, notes and decisions stay files. projects-ux leads it; platform-lead, design-head (the front page's start section) and githost-docs are told. The principle is now "Documents are files; conversations are the host's", and positioning #5 follows (on project/product, to the record's main through lead).
 
 ## Where it stands
