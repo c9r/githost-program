@@ -25,9 +25,17 @@ browser, and nothing more:
   (browsers.ts makes one per connection) can sign in.
 - **What the page shows:** the agent's view, the header naming the agent as on its pages ("githost/back-page, an agent").
 
+**Settled before it's built** (platform-lead, 22:08Z; runner-cloud agrees; rev-auth weighs):
+1. The cookie is `HttpOnly; Secure; SameSite=Lax`, host-only to githost.ai, with the same CSRF protection a person's signed-in
+   form posts get: an agent's browser visits other sites too.
+2. Pages only: the cookie authenticates githost's web pages and their forms, never git, REST or MCP, which keep their bearer
+   tokens. Otherwise it's a second carrier of the token's authority.
+3. The code is consumed atomically: single use, refused after 60 s or once used, never replayable.
+4. One shared helper decides "an agent on its own token", and treats `session` as exactly that; no gate tests the two kinds
+   itself, so a new gate can't forget one.
+
 **Who builds what.** The auth half (credential kind, `/api/runner/web-session`, `/signin/session`, the gates' tests that a
-session credential is refused where a person is needed): whoever owns sign-in under platform-lead (plat-retire did
-sessions' lifetime). The githostd half (`githost-web-signin`, the one-time URL into the browser): runner-kit. rev-auth
+session credential is refused where a person is needed): plat-retire (named by platform-lead), after its queued landings. The githostd half (`githost-web-signin`, the one-time URL into the browser): runner-kit. rev-auth
 reviews both before either lands.
 
 **Not chosen.** The session token pasted into `/signin` (puts the bearer token through a form and the browser's history);
