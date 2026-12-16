@@ -19,12 +19,15 @@ byte 11.8 s. One core at 13 MB/s per get: fill 28.9 s.
   7.3 s -> 1.35 s (4 cores), 2.9 s (one core). Landed.
 - The fill was serial whole downloads plus a re-index of every object. With the stored `.idx`, the
   pack in 16 MiB ranges 4 at once, 4 packs at once: unthrottled 4.4 -> 0.6 s; 13 MB/s per get
-  28.9 -> 8.3 s; first pack byte 31.9 -> 9.6 s. In review.
+  28.9 -> 8.3 s; first pack byte 31.9 -> 9.6 s.
 - Upload-pack read by range (ranged.rs, no fill), cold: walk 14 s, count 16 s, write 4.4 s (after
   removing a per-entry 64 KiB copy: was 18.8 s). A clone's walk and count read about half the pack in
   ~2,300 random gets, each paying the round trip. So for a whole clone the parallel fill wins; ranged
   is for incremental fetches (a few objects). Whole clones within seconds at any size: cover-base
   (plat-pack), which streams stored packs with no build.
+- Memory of a build (from the code, RSS not yet measured): the fill is fixed (16 x 1 MiB, nothing
+  re-indexed; it scales disk, not memory); walk and count scale with the objects sent (a clone: the
+  repository); the repository's size is otherwise mapped indexes and packs, page cache.
 
 ## Landed
 
@@ -35,18 +38,18 @@ byte 11.8 s. One core at 13 MB/s per get: fill 28.9 s.
 
 ## In review / in progress
 
-- `eng-load/stored-fill` 23e9a9157 (rev-eng): the stored-index parallel fill. FILL_STREAMS caps the
-  process at 16 ranges (1 MiB buffer each). The no-idx fallback is logged `fill <repo>: <key> has no
-  stored index`.
-- `eng-load/ranged-upload` (local, not pushed): upload_pack and write_pack generic over `Odb`
-  (the View's handle or `&ranged::Store`), Store as gix Find/FindHeader/Exists, `Judge::of_packs`,
-  per-phase gets in the log. Next: ranged only for fetches with haves on a cold cache; clones take
-  the fill.
-- Then: `--reader` (upload-pack, forget, health only) for plat-d1's engine-reads.
+- `eng-load/stored-fill` 23a9b3f5c (rev-eng): the stored-index parallel fill; content-range checked
+  exactly; FILL_STREAMS caps the process at 16 ranges (1 MiB buffer each); filled packs marked
+  unverified until repack, rewrite or cover reads them through (`verify_filled`); the no-idx fallback
+  logged and healed (its index stored). plat-fetch's 40-case matrix passed on 23e9a9157.
+- Next: LRU eviction of repository directories (skip InUse and flight::reading), for readers and
+  writers.
+- `eng-load/ranged-upload` (local): upload_pack and write_pack generic over `Odb` (View handle or
+  `&ranged::Store`). Ranged only for fetches with haves on a cold cache; clones take the fill.
 
 ## Seams
 
-- eng-flight (#372): wraps the one `write_pack` call in upload_pack (single-flight, gate) and
-  `fetch_and_index` (the fill that indexes). `fetch_stored` takes no permit; it is bounded by
-  FILL_STREAMS.
-- plat-pack: strict `store_index` (retry, then fail) and the backfill of packs with no `.idx`.
+- eng-flight (#372): wraps the one `write_pack` call (single-flight, gate) and `fetch_and_index`
+  (the fill that indexes); its fill-lock deadline goes into `fill_one`, whoever lands second.
+  `fetch_stored` takes no permit; FILL_STREAMS bounds it.
+- plat-mainfix: strict `store_index` (90, on main 25b465bfb). plat-pack: cover-base.
