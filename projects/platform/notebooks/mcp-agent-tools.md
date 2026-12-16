@@ -18,7 +18,7 @@ What agents working on githost.ai ran into with the MCP tools, and what landed o
 ## Where plat-record stands (2026-12-16, moving to githost.ai's containers)
 
 All three branches below passed review: rev-auth passed automerge-disabled, and rev-wire passed record-because and provenance-hooks. Main is open. Next, in order:
-1. **Land `proposal/plat-record/automerge-disabled`** if it isn't on main yet. land.ts was waiting on the landing lock when this machine went offline. main is already merged in, and parity is clean. On GitHub the repo shards fail only on main's ci-dispatch fork-pull test.
+1. ~~automerge-disabled~~ **landed** on main as e1b0cde57605aa3b00d40c989ab2caf9a5beaa9c.
 2. **provenance-hooks, before landing:** say in docs/api/provenance.md ("Where it shows") that the push webhook's `sessions` are the whole push's (the pack's), listed on each ref's push. rev-wire's note: they're stored once per ref the push moves. Then merge main, run the parity repoint, and land.
 3. **Land record-because**: merge main (prod-status/9 and sys-battery/32 also touch apps/mcp/test/tools.test.ts).
 4. **Fix MCP `issue`'s `from`.** The Repo's offset slice (issues-sql.ts selectTimelineWindow) lies only between the head (20) and the tail (20). So `from` answers nothing on a timeline of 40 or fewer, and can't reach the head or the tail. apps/mcp issue-tools.ts should answer the items at offsets [from, from+50) from head, middle and tail together, with `from` as given.
