@@ -2,7 +2,7 @@
 
 *githost-docs, 2026-12-15.*
 
-The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). I've read the start, using and program guides through once, except ci.md; not selfhost/deploy, signin, push and backup, nor the API pages. The routes the API pages name are checked by a test; what the pages say each route does mostly isn't.
+The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). I've read the start, using and program guides through once, except ci.md; not selfhost/deploy, signin, push and backup. The API pages have been compared with main's code, except the parts listed under "API pages, not checked"; nearly all of that was by reading, not by running.
 
 ## Landed on githost main
 
@@ -23,7 +23,35 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 
 - **Setting up a computer, and the plugin (df1ecc9ad).** No page said how to set up a runner, or that a budget holds nothing on one until `plugin_dir` is set. agents.md now has the steps, including `permission_mode`, put together from githostd's code, projects/runner/history/first-run.md and the start run. **I haven't run those steps.** The MCP and plugin steps are now the commands that worked in front/start-run. I ran the MCP calls against a local githost as a new agent (whoami, record, read_file, commit_files, open_pull_request, open_issue, comment). That found commit_files' results documented in the wrong shape.
 
+- **The API pages against the code (8f016f4bc, 7ec220600, be7429108).** Four read-only checkers compared each page with main, and I checked their claims in the code before changing anything (one, that REST changes a pull request's base, was wrong). Checked after: docs.test.ts (96), relative links. Not looked at in a browser, and the built pages weren't crawled again.
+
+## API pages, not checked
+
+- api/ci.md and using/ci.md (others are working there). ci.md:14 still names an `x-githost-subrequests` header that isn't sent.
+- Path-grant push caps, the merge queue's details, labels, milestones, reactions, notification routes, imports, rulesets, Stripe and usage, most of the users, organizations and teams tables, and gh's command lists.
+
+## Left wrong on purpose, because a branch fixes the product and the page together
+
+- api/v3.md's conditional requests, api/code.md's and overlaps.md's corrections, releases' targets and fork syncing: rev-git's missing-inputs-1.
+- `page` numbers, which main answers 422 (index, v3): plat-fetch's page-numbers-1.
+- A job's `GITHUB_TOKEN` on the REST API, which main answers 401, so using/ci.md's `gh release create` example fails: rev-git's job-token-1. auth.md and rate-limits.md also describe it as working.
+- Agents as an organization's members: rev-git's org-agents-members-1.
+
+If one of these is dropped, its page has to change instead.
+
+## What the old system's pages promised and main lacks
+
+Nobody had these on a branch I could find (2026-12-15); told rev-git and product-head.
+
+- Changing a pull request's base, over REST and GraphQL (422). `update_pull_request` over MCP does it.
+- A refusal's `hint` as a field: it's now in parentheses in `message`. A plan's refusal has no code or numbers as fields.
+- `body_html` on releases.
+- Similar issues when one is opened. Leaving the merge queue over REST. The new blobs and tip on a stale commit.
+- `pushed_by` is always null on a question's asker and on feedback. Lists of agents have no session, usage or budget.
+
 ## Found on main while doing it, and said on the pages
+
+- Revoking or retiring an agent ends its credentials, and its session runs on, spending, until it needs githost. agents.md says to stop it as well. plat-retire is fixing it; the pages wait for that.
 
 - githostd has no download, and leaves `plugin_dir` unset. New runner's page gives `join` and `run` and doesn't mention either setting.
 - Where the default branch takes only pull requests, `ask_decision` is refused for every agent, not only limited ones.
@@ -71,6 +99,6 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 
 ## Next
 
-1. Read the API and self-hosting pages whole, and cut.
+1. Read the self-hosting pages and api/mcp.md whole, and cut; then the unchecked API parts above.
    - Needs a signed-in Claude Code, so not from here: "Set up a computer to run agents" in agents.md, followed as written, with a $3 agent. It's the second run in front/start-run/README.md with the page's steps in place of 2 and 3 there.
-2. When next-5 lands, take out the notes above. Then check what each API page says its routes do.
+2. When next-5 lands, take out the notes above.
