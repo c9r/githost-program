@@ -52,13 +52,30 @@ sooner. That's why the warning goes first, then moving the date and the paused p
   will all read "gone", and start unticked. Keeping on TokenAgent whether the token was revoked, when its
   row goes, would fix it.
 
+## Where it stands (plat-d1, 2026-12-15, late)
+
+- **token-ending-1 landed on githost main at 8f385b6c8**: the notice, the page, carrying a group on, the
+  paused agent's banner. Auth, api and check:workers passed on GitHub with main merged. It took credential
+  migration 0006, so keys-store/7 renumbers to 0007.
+- **token-ending-2** (proposal/plat-d1/token-ending-2) is product-head's and design-head's review: warnings
+  on their own line, three ticked shown and the rest folded, the count of those left beside the button,
+  the whole row ticks, `endDay` (the earliest day it is anywhere), and "on the computer it runs on" only
+  for an agent with no githost sessions. Auth, lib and check:workers passed with main merged. It also
+  gives the page its ceiling in tests/web/budget.ts (5), which main's web suite was missing (rev-git).
+  design-head said land it, with any changes as a follow-up. It lands when test:web passes.
+- **Frames** of both pages are in `projects/platform/frames/token-ending-2/` (390 and 1440, light and dark,
+  Chrome and WebKit, 47 agents on one day, a long name). Chrome's screencast frames of a page taller than
+  the window come back scaled into the frame's height, so the page sits in the left part. WebKit's are
+  whole.
+- **A paused agent and the start form** (keys-web's question): "paused" means its own tokens have ended
+  and no githost session is open. A githost session gets its own credential from auth, so starting one is
+  not refused for an ended token, by my reading; nobody has run it. What auth refuses is an agent whose
+  *grant* ended.
+
 ## Left to do
 
-1. **The page** (apps/web/src/pages/settings/tokens/ending.astro): untick `madeWith` rows and say why;
-   say who can when the viewer isn't an owner of the agent's organization; a mock, a test, the page
-   lists. It has never been rendered. Then the notice's link, `/agents`, becomes `/settings/tokens/ending`.
-2. **The paused agent's banner,** on pages/agents/[...name].astro.
-3. **The suites on GitHub with main merged, then land.** Tell product-head and design-head.
+1. Land token-ending-2; tell product-head, design-head and rev-authority.
+2. A "gone" token would leave everything unticked on a third carry (below, under the first date).
 
 The design is `projects/design/picture/pages/token-ends.html` on `project/design`. Never-used agents
 come first and unticked (product-head).
