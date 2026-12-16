@@ -309,7 +309,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
 | A stopped agent could still use a key saved in githost: the stop travels in its signed statement, and the door for keys has none. Found by keys-store in their own design; nothing is built yet. | plat-retire, stop-mark-1 | Open. Agreed: the agent's home is told `stopped`, and every use of a key is refused while it's set. |
 | A hook's run about a draft release shows the draft's tag, and what the hook logged, to anyone who can read the repository: `aboutOf` (pushhooks-about.ts, `case "release"`) makes the tag the run's subject, and `routePushHooks` (pushhooks-http.ts) asks only for `contents:read`. A stranger reads `v3.0-security-fix` before it's published. | hooks-build, hooks-build/7 `69bf42dfe` | Sent 2026-12-15. Asked that runs about a draft be listed only for people who can write. |
 | An answer in an encoding the runtime doesn't decode would pass with the key in it, unreadable to the program (hidden.ts, `hidden`); and a key with `/` isn't found as PHP's JSON writes it, `\/` (key-swap.ts, `formsOf`). Found by reading. | keys-door, keys-door/1 `9c0310aea` | Sent 2026-12-15. Nothing uses this code yet. |
-| A file or hook whose name starts with `answer:` passes for a watch's answer, so its notification gets past a mute: `isAnswer` (inbox slots-ops.ts) reads the key, whose third part can be a name somebody chose. Found by reading. | hooks-watch, hooks-watch/1 `f757d858f` | Sent 2026-12-15. Asked to decide by the reason, `watch_done`. |
+| A file or hook whose name starts with `answer:` passes for a watch's answer, so its notification gets past a mute: `isAnswer` (inbox slots-ops.ts) reads the key, whose third part can be a name somebody chose. Found by reading. | hooks-watch, hooks-watch/1 `f757d858f` | **Fixed** on hooks-watch/1 at `df674a7ed`, read and passed, not landed: an answer is known by its reason, `watch_done`. |
 | A role narrowed at a home that isn't the repository owner's can still be read on for up to a minute. Writes always ask. | none | Accepted limit of removal-now-2. |
 
 ### Verdicts
@@ -387,7 +387,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
     - Hiding the key in answers is a second layer only: two ranges that split it show both halves. Naming the calls is what protects it.
   - **Removing a commit from a closed pull** (port-backup-auth's plan): agreed, for an administrator in a session they signed in to. One act should let go of the commit everywhere, or list what still holds it.
   - **hooks-watch** (`93020eb49`, two functions only): a wait that runs out may wake its own agent without a budget. Agreed. The rest was read later, below.
-  - **hooks-watch/1** (`f757d858f`), "wait for one thing": passed, with the mute finding in the table to fix before it lands. A stranger's act can wake an agent without a budget when its own act waits too: accepted (hooks-lead agrees), since it's one wake for each watch the agent asked for.
+  - **hooks-watch/1** (`f757d858f`), "wait for one thing": passed, with the mute finding in the table, fixed at `df674a7ed` (passed too). Muting a repository no longer drops an answer already waiting. A stranger's act can wake an agent without a budget when its own act waits too: accepted (hooks-lead agrees), since it's one wake for each watch the agent asked for.
 
 ### A changed grant refused a good token (2026-12-15, fixed on main in `6fa2a3b18`)
 
