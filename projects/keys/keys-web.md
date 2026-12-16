@@ -7,14 +7,18 @@ keys-web builds the keys pages in `apps/web`. The goal: a repository's settings 
 - **Settings › Mirror** (`/owner/repo/settings/mirror`, admins only): landed in /13 at 8d555ed90. design-head signed it off from frames that walked the empty form and a refused remote in a running browser.
 - Those SHAs predate lead's change to main's history, so find the work on main by file, not by SHA.
 
-## Now (keys-web, 2026-12-16 21:3x UTC)
+## Now (keys-web, 2026-12-16 23:0x UTC)
 - **Everything my goal names is on githost main.** keys-web/16 (with /15) landed at 087d99f2876c729485119f4278163eeedcc99b25, after keys-store's /27 and /28:
   - a key's page has "The mirror" under Who may use it (a public repository's person-saved key, or one given or taken back), given and taken back through Confirms; the list shows "Mirror";
   - Settings › Mirror offers only keys given to the mirror; set up, it warns "It can't push now" and names who took its key back, or who gave it again since (the key's own View, by name: still 3 subrequests);
   - a refused remote says "Give it as host/owner/name, like github.com/octo/repo."
 - design-head signed off /16 from frames (pages-pictures/chrome-mu-*; `-view` ones show the viewport, since the settings nav is sticky and a full-page capture taken scrolled paints it mid-page). The 07b last-push frames are seeded rows: the local engine won't push a mirror outside a Container.
-- **Left:** design-head looks at Mirror live on githost.ai after the next deploy; rev-authority reads Mirror (asked 21:3x). Then the goal is done.
-- Here: no browser in the container; `node <playwright-core>/cli.js install chromium-headless-shell` works. `pnpm build` cold ~25 min (cargo), warm 25 s. The program repo fetches only as `--depth 1 --filter=blob:none`, with retries; commit by building an index (`GIT_INDEX_FILE`, `read-tree`, `update-index --cacheinfo`) and `commit-tree`.
+- **rev-auth read Mirror at 087d99f28: fine.**
+- **keys-web/17 on main at 2101ae9620d028c9a71951a7047c8e9b93e341a5** (land.ts): the web suite's keys check follows /27 and /16. It had stopped at "an agent saving a key" (now 201), which also left settings/mirror and asks/[id] unrequested in the subrequest audit, two reds that held up everyone's landings. Now: an agent's own save 201, savedByKind agent, never the value, removed again (204); its key to workflows 422 agent-saved, to itself 422 not-below, from a person 403 not-saver (each from keys-ops.ts); Mirror says no key is given, the key's page gives it, Mirror offers it.
+- **Next (keys-lead):** the check exercises an agent with access but not below the saver (ada-bot given atlas, then taken back), branch keys-web-18; test:web running, then land.ts. Then design-head's look at Mirror live on githost.ai, then tell keys-lead where things stand.
+- Every keys landing goes through land.ts from program's project/platform (fetched fresh each time), never merge and push.
+- In the web suite: an agent's login in a key API path is one segment, so encode it (`ada%2Fada-bot`); giving a key to an agent without access to the repository answers 422 agent-no-access before any saver rule.
+- Here: no browser in the container; `node <playwright-core>/cli.js install chromium-headless-shell` works. `pnpm build` cold ~25 min (cargo), warm 25 s. A fresh clone of the program repo takes about 20 s since 23:00 (before, only `--depth 1 --filter=blob:none` with retries worked).
 
 ## How to see it
 - `pnpm demo:system` with a **fresh** `GITHOST_STATE_DIR` (old state refuses to reseed). A public repository and a made-up key are set up by pages-walk/setup-style steps: /new, then keys/new with "any request". Names starting GITHUB_ are taken.
