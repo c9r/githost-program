@@ -118,6 +118,20 @@ After lead's rewrite of githost/program (landed 22:50:19; new base ready 22:50:5
 - plat-git pushed, force-updated and deleted 20 scratch heads on githost/githost around 23:00, which likely
   dropped its rest: a githost/githost clone just after isn't the code's reading.
 
+In the gap (23:05; sh-sysdog: the rest rebuilt at 23:04:14 was stale 18 s later, with 7 packs since):
+
+| when (UTC) | version | repository | operation | path | first line | first pack byte | total | received | exit |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-16 23:05 | c13244227 | githost/program | clone | engine | 10.0 s | 10.1 s | 24.5 s | 282.99 MiB | 0 |
+| 2026-12-16 23:05 | c13244227 | githost/program | clone 2 | engine | 3.2 s | 3.3 s | 21.0 s | 282.99 MiB | 0 |
+| 2026-12-16 23:05 | c13244227 | githost/program | fetch (20 behind) | engine | 0.5 s | never | 0.7 s | – | 0 |
+
+- clone: `githost engine 2074: cache warm; gate 0.0 s; flight led; first pack byte 9.4 s after it`
+- clone 2: `githost engine 2074: cache warm; gate 0.0 s; flight joined; first pack byte 2.5 s after it`
+
+On the rewritten program a gap clone starts in 3–10 s, not minutes: the engine builds 283 MiB (what the clone
+wants), and the second clone joined the first's flight, where at 1.3 GiB every clone was `alone (disk)`.
+
 **Where it stands (23:00):** cover-base meets the bar for githost/program when its cover is whole: a whole clone
 streams its first byte in half a second (`x-githost-path: stream`), against 82–125 s on the engine path at
 22:41. Still open, and whose:
