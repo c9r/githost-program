@@ -246,3 +246,51 @@ sh-cfdeploy had all 8 Workers and both org Tenants on it at 20:30:53.
   this is pytest's absence (runner-box is adding it). The rest is that the agent isn't told where
   its clone is. → runner-box, with this write-up.
 - **Claude Code refuses a foreground `sleep`**, so the agents' timed waits ran in the background.
+
+### The engine-image deploy (20:40 to 20:45 UTC)
+
+The same Workers code was uploaded again with new images: engine `src-86cbf108…` (stored-fill),
+runner `src-84a77be0…` and agent `src-6b0b53f9…`. `/api/instance` answered d3f09e6a3126 from
+20:44:40. While it ran:
+- ld-py and ld-kill1 carried on with their paced steps (to 20:50);
+- ld-long ran 48 fresh clones of sd-scratch from its container (20:41:26 to 20:50:09);
+- my container cloned sd-scratch and a depth-1 githost/githost back to back, with fsck.
+
+**What held:** every agent push and MCP call (ld-py 14 pushes, ld-kill1 13, all first try in 1.0
+to 1.6 s). All 48 of ld-long's clones (0.9 to 1.5 s). All 17 of my sd-scratch clones, all fsck
+clean. All 138 of my `ls-remote` probes across both deploys (p95 0.87 s after 20:41).
+`/api/instance` was 200 throughout. No agent saw anything of this deploy.
+
+**Depth-1 clones of githost/githost:** 34 s, 89 s and 93 s while the deploy ran (20:41 to 20:45).
+Then 5 to 16 s on the new engine (stored-fill) from 20:45:22, then 30 to 62 s again from 20:48:58.
+
+### What broke on the large repositories after the engine deploy
+
+3. **503s and 500s on githost/githost and the program record, about 4 minutes after the new
+   engine, while sd-scratch was fine.**
+   - **20:48:58:** a depth-1 clone of githost/githost failed after 29.6 s with
+     `error: RPC failed; HTTP 503 … fatal: expected 'packfile'`.
+   - **~20:48:40:** deleting a branch of githost/githost failed with `HTTP 503`, then
+     `send-pack: unexpected disconnect while reading sideband packet`; the same delete at 20:49:02
+     worked.
+   - **~20:47 to 20:49:** a push of one commit to the program record ended once with `HTTP 500` and
+     the same disconnect. Another try hit my 300 s timeout. The one that landed (20:49:12) took
+     81 s.
+
+   ld-long's 48 sd-scratch clones from a container in the same minutes all worked, so it was the
+   big repositories, not the edge or the Workers. Both answers came in the middle of git's
+   conversation, so git printed nothing a person can act on (fault 3 of run 1, again). This looks
+   like the engine filling a big repository's packs after its image changed. That's a guess:
+   I haven't seen the engine's logs.
+   → plat-pack, plat-git, sh-cfdeploy (logs) and platform-lead.
+
+### Smaller things
+
+- **A retirement reads as "stopped without being asked".** Retiring my old shakedown agents sent
+  "githost/sd-budget2 stopped without being asked: retired" for each, though I had asked.
+  → prod-status.
+- **A wake loses the cargo registry cache.** ld-kill1's `cargo test --offline` failed after its
+  wake ("no matching package named `serde_json` found"), and an online build fixed it. The
+  container is new on a wake, and the registry isn't kept. It costs a fetch per wake, nothing more.
+
+**Cost of run 3:** about $5 across the agents, plus refunds from mid-run budget stops.
