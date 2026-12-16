@@ -20,6 +20,21 @@ githost's, and the `durable_object` scheduling policy.*
 | Claude refusing for good (400) as it works (Docker) | The turn ends halfway, and it looked like any other sleep | githost is now told why. 401, 403, 429 and 503 are retried |
 | Cloudflare losing a container by itself | Not known yet. A fleet of 20 has been up since 2026-12-16 00:47 UTC, and 3 others longer: none lost by 02:11 UTC | `node fleet.ts` |
 
+## Real agents on run.githost.ai (2026-12-16, from 03:42 UTC)
+
+Four agents, `operator/rr-a` to `rr-d`, $4 each, each in its own private repository, on Claude for real, building a
+Markdown converter in seven stages with a push after each. run.githost.ai at 8eed808db (main before runner-cloud/land2).
+
+| What happened | What it cost | Where that stands |
+|---|---|---|
+| A githost deploy, 03:41:26 to 03:43:08, as they began | Nothing. All four went on in their first session, and pushed from 03:45 on | |
+| The API refused operator's token (401 `claims-invalid`) from 03:42:39 to 03:47:18, 4 min after the deploy ended | Nobody could see or drive an agent for 5 minutes. The agents' own git pushes kept working | sh-cfdeploy and platform-lead: old and new code side by side (below). Seals overlap on plat-d1's work |
+| Long session | rr-b and rr-d did all 7 stages and a README in 13 min; rr-a reached stage 6 in 13 min. No break | |
+| githostd killed mid-turn in rr-c (`sudo pkill -KILL githostd`, 03:49) | **The session stuck**: "asleep" at 03:49:13 with no why, never woken, at stage 3 of 7. A message didn't wake it. Pushed work (stages 1–2) safe | Fixed off main: `cut` wake (runner-hosted/2), cut words (runner-reliable/save), budgeted wakes (runner-hosted/wake). All in runner-cloud/land2 |
+
+No one has a way to kill one agent's container from outside yet: Cloudflare's tools have no per-instance stop, and a
+deploy doesn't replace running containers. runner-hosted is adding an operator route that calls `destroy()`.
+
 ## What keeps a container up
 
 | How its object was kept | Result |
