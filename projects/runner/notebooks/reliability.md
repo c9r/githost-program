@@ -112,18 +112,26 @@ running and ended the container without telling githost. The Docker run caught i
 - 4.5 s is enough for githostd's save in ordinary work. A large change since the last save may not fit.
 - The fleet's loss rate will be for small containers, over a day or so.
 
-## Where this is (2026-12-16 04:05 UTC)
+## After the first fixes: copies and lost memory (2026-12-16, 04:05 to 05:35 UTC)
 
-- **Landed:** `runner-reliable/save` is on githost main at 9f8641fe8 (runner-cloud/land2, with runner-hosted/2). runner-hosted's
-  wake fix, 83c679f34, is in it too.
-- **Waiting** for 9f8641fe8's image on run.githost.ai. Then: wake rr-c after its crash, crash one mid-turn again, and
-  sh-sysdog's retests (w5's wake by message, w8's wake and its 40 MB push, w1's resume after a stop). Agents are driven with
-  `projects/selfhost/tools/agent-run.ts`, `FOLDER=~/.config/githost/run`, names starting `rr-`.
+| What happened | What it cost | Where that stands |
+|---|---|---|
+| Deploys of 9f8641fe8 and seal-overlap-1 (04:07–04:10), and of 7dcaf2573 (04:29–04:37, 04:41–04:50), probed every 10 s (API) and 30 s (a git push) | Nothing: 259 API answers and 34 pushes, all 200 | plat-d1's seal overlap holds |
+| A wake on run after runner-hosted's wake fix (rr-c, 04:09) | **Every wake refused.** Claude Code 2.1.348, given its flags again on a resume, always goes on in a copy under a new id, and my check refused copies | githost main 148771e92: a wake follows a copy made with githost's flags |
+| A wake with no message (Docker, main's image) | **The session's memory lost.** The copy writes no file until it takes a turn, so the next resume found nothing and started fresh. githost's transcript also stopped at the wake | githost main b9b82aae5: githostd records what each copy copied, resumes the newest file, and uploads only what a copy added. The container test fails at "stopped, then resumed: it remembers" on main before, and passes all 11 steps twice after |
+| A wake refused once (w1) | Never retried, and a wrong "Set plugin_dir" advice | runner-hosted: 2d5a9d4b6, 1b8b7d15e on main |
+| An agent stopped having changed nothing (githost.ai, hk-docmod-fixer, 05:20:41) | Its `kept` said `failed`, push answered 500. It pushed at all because the runner's own `.xdg/` folder, in the clone, counted as work | githostd: d5c4a1253 on main. The 500 itself: plat-d1 |
+
+## Where this is (2026-12-16 05:35 UTC)
+
+- **Waiting** for main's tip (≥ d5c4a1253) on run.githost.ai (sh-cfdeploy, ~05:40). Then the retests: rr-c's wake, w5 and w8 by
+  message, w1's `start`, a wake with no message (memory and transcript after it), a crash mid-turn again. Agents are
+  driven with `projects/selfhost/tools/agent-run.ts`, `FOLDER=~/.config/githost/run`, names starting `rr-`.
 - **Proposed:** ARCHITECTURE.md "Old and new code side by side", githost `runner-reliable/overlap`, for platform-lead.
 - **Open:** an operator route to kill one agent's container (runner-hosted). An hour's measured cost (needs Cloudflare's usage
-  data; the cf CLI here can't query it).
+  data; the cf CLI here can't query it). `renew_agent` on githost.ai, unseen.
 
 ## To remove when done
 
-Worker `githost-probe-reliable` (reliable-probe.githost.ai, with its container application and images; about $1.50 a
+Worker `githost-probe-standin` (reliable-standin.githost.ai, try's stand-in Claude) after the try run. Worker `githost-probe-reliable` (reliable-probe.githost.ai, with its container application and images; about $1.50 a
 day): `cf workers delete githost-probe-reliable --delete-containers`, then its images. `githost-probe-claude` is gone.
