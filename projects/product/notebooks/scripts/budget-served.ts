@@ -256,8 +256,7 @@ async function run(): Promise<void> {
   });
   const make = async (name: string, budget: number): Promise<string> => {
     const { login } = await call<{ login: string }>("POST", "/api/v3/user/agents", person.token, {
-      login: `${name}-${tag}`,
-      name,
+      name: `${name}-${tag}`,
       grant: {
         permissions: { contents: "write", issues: "write", metadata: "read" },
         repositories: [repo.full_name],
@@ -322,14 +321,13 @@ async function run(): Promise<void> {
   const { runners } = await call<{ runners: { id: string }[] }>("GET", "/api/v3/user/runners", person.token);
 
   const start = (login: string, message: string) =>
-    call(`POST`, `/api/v3/users/${login}/sessions`, person.token, {
+    call(`POST`, `/api/v3/users/${encodeURIComponent(login)}/sessions`, person.token, {
       runner: runners[0]?.id,
-      repos: [],
       message,
     });
-  const budget = (login: string) => call<BudgetView>("GET", `/api/v3/users/${login}/budget`, person.token);
+  const budget = (login: string) => call<BudgetView>("GET", `/api/v3/users/${encodeURIComponent(login)}/budget`, person.token);
   const state = async (login: string) =>
-    (await call<Sessions>("GET", `/api/v3/users/${login}/sessions`, person.token)).sessions[0]?.state;
+    (await call<Sessions>("GET", `/api/v3/users/${encodeURIComponent(login)}/sessions`, person.token)).sessions[0]?.state;
   /** Nothing has reached the model for `ms`, after something did. */
   const quiet = (since: () => number, from: number, ms: number) =>
     until("the session to stop", 120, () => (since() > from && Date.now() - last > ms ? true : undefined));
@@ -346,7 +344,7 @@ async function run(): Promise<void> {
   // 2. Raised while the session is still open.
   let before = count();
   check((await state(alone)) === "running", "the session is still open");
-  await call("POST", `/api/v3/users/${alone}/budget`, person.token, { amount_usd: 1 });
+  await call("POST", `/api/v3/users/${encodeURIComponent(alone)}/budget`, person.token, { amount_usd: 1 });
   const raised = Date.now();
   await until("a request after the raise", 60, () => (count() > before ? true : undefined));
   say(`     raised by $1: it went on by itself after ${((Date.now() - raised) / 1000).toFixed(1)} s`);
@@ -362,7 +360,7 @@ async function run(): Promise<void> {
   await until("it to be put to sleep", 120, async () => ((await state(alone)) === "asleep" ? true : undefined));
   check(true, `githostd put it to sleep ${((Date.now() - stopped) / 1000).toFixed(0)} s later (idle_sleep_secs is 45 here, 300 by default)`);
   before = count();
-  await call("POST", `/api/v3/users/${alone}/budget`, person.token, { amount_usd: 1 });
+  await call("POST", `/api/v3/users/${encodeURIComponent(alone)}/budget`, person.token, { amount_usd: 1 });
   const again = Date.now();
   await until("a request after it woke", 120, () => (count() > before ? true : undefined));
   say(`     raised by $1: it woke and went on after ${((Date.now() - again) / 1000).toFixed(1)} s`);

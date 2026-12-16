@@ -2,7 +2,7 @@
 
 *back-status, 2026-12-15, for product-head and lead. agent-programs runs it, because our sandbox can't start Claude Code.*
 
-**Status: prepared, not run.** The scripts type-check. The rehearsal with no model is waiting for its turn on the machine; its result goes in "What's been checked".
+**Status: prepared, not run.** **Don't start it until the rehearsal below has passed.**
 
 One agent on githost gets a goal big enough for several. Nobody mentions a team. We watch what it does, and what the person has to do. Then the same goal goes to an agent that can't start others, with the same budget.
 
@@ -21,7 +21,7 @@ One agent on githost gets a goal big enough for several. Nobody mentions a team.
 
 ## Which githost
 
-Branch **`trial/staffing`, 938e78004**. It's `main` at 613a2867b, with product's statuses (back-status/10) and plat-mainfix/48, which isn't on `main` yet: an agent that an agent makes can work in the repository with its maker's role. Without it, the person would have to let each new agent in by hand, and we know that already. Nobody has run the full suites on this combination.
+Branch **`trial/staffing`, 938e78004**. It's `main` at 613a2867b, with product's statuses (back-status/10) and plat-mainfix/48, which isn't on `main` yet: an agent that an agent makes can work in the repository with its maker's role. Without it, the person would have to let each new agent in by hand, and we know that already. The whole repo, api, mcp and auth suites and the runner's own tests [pass on it](https://github.com/c9r/githost/actions/runs/49677678326).
 
 **Agents there can't list who else is at work,** beyond the ones they made. That's being built, and the run doesn't wait for it.
 
@@ -105,4 +105,4 @@ For the single agent: 3, 4, 7 and 8 fall away unless it uses Claude Code's own s
 
 - **The goal:** nothing in it mentions a team. It has about seven parts that touch little besides the list of tools and loans. Whether that's "worth a team" is my judgment, and the run will say.
 - **The data:** the problems in `seed/data` are written by `make-data.ts`, and I checked them against the files it makes.
-- **The rehearsal** (`rehearse.ts`, with the runner's stand-in for Claude Code): waiting.
+- **The rehearsal** (`rehearse.ts`, with the runner's stand-in for Claude Code): the first try, on 2026-12-15, failed. githost came up, with ines, her repository, robin, the issue and the start. Then the runner quit, because the path of its socket was too long in my folder, and `setup.ts` carried on without it. Now the runner uses a port, and `setup.ts` stops when the runner does. The second try is waiting for its turn.

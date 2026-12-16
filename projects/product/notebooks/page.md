@@ -133,7 +133,7 @@ Two people new to githost expected "a row for each agent: its task, its state, a
   - 2 minutes with no call since the stop: "ines-mac hasn't answered yet." and "It can't change anything on githost. It may still be running on ines-mac, and spending, until that computer is back."
   - it called after the stop, then nothing for 2 minutes: "ines-mac was last heard from at 11:52 PM." and the same sentence.
 - **Why 2 minutes.** githostd asks for work about every 25 seconds, also while it ends a session (each job has its own thread), and auth writes the last call down at most once a minute (`TOUCH_MS`). auth's `online` is 3 minutes from the last call, so a laptop just closed would still read as online.
-- **"It can't change anything on githost" waits for all of it** (product-head): the stopping session's token, the agent's other tokens, auto-merge it turned on, its place in a merge queue, and the CI runs it began. Today a stopping session keeps its token for up to an hour and may push, merge, comment and start agents. plat-retire is closing these one by one; the sentence doesn't go in after the first.
+- **"It can't change anything on githost" waits for all of it** (product-head): the stopping session's token, the agent's other tokens, auto-merge it turned on, its place in a merge queue, and the CI runs it began. On main a stopping session keeps its token for up to an hour, and may only read and save its work to `ended/`; the agent's other tokens keep their full power (corrected 2026-12-15, product-head, after rev-authority). plat-retire is closing these one by one; the sentence doesn't go in after the first.
 - **CI runs it began go on,** because one may be halfway through a deploy, and a run can hold secrets and act outside githost. So the page says "2 CI runs wren started are still running", with Cancel beside each. Runs a person began aren't listed. Open: how the page finds an agent's runs in a fixed number of calls, since an agent can work in many repositories.
 - **How to stop it sooner** is left out until someone has tried it. Quitting Claude Code shouldn't do it: sessions run under its background process. `claude stop <id>` is what githostd uses, and it wouldn't save unpushed work to `ended/`.
 - **Its keys** are refused from the next use once githost has the stop, whether or not the computer has answered, so nothing about them goes under "ines-mac hasn't answered yet." The line belongs with the rare error where githost couldn't deliver the stop inside itself: "This hasn't reached builder-7 yet, and githost is trying again. Until it does, builder-7 can still use CLOUDFLARE_API_TOKEN. Take it away." It waits for keys-store's list of an agent's keys (keys-lead).
@@ -143,8 +143,22 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 
 Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
 
-- **Every agent read "No repository you can see", which was false.** The list covered only repositories its owner owns, and these work in an organization's. Its home already counts them all, so the row now says "In 3 repositories", or "Writes to 2 repositories, and is in 3 more". Fixed in `proposal/back-page/4`, not seen yet.
+- **Every agent read "No repository you can see", which was false.** The list covered only repositories its owner owns, and these work in an organization's. Its home already counts them all, so the row first became "In 3 repositories". Then design-head had the line taken out of your own agents' rows: it comes back when it can say what an agent writes to. Another owner's agent keeps it, since its role here is known.
 - **Subrequests, measured there:** the Agents page 17, where the work stands 12, the pull request 16, each with the shell's. Answers would have taken the Agents page to 20, which is web's whole budget. Folding four calls into reads it already makes should give 13 or 14, and 17 with answers. That's counted from the code and not measured.
+
+**What design-head and product-head asked for after these frames,** all built in `proposal/back-page/4`: an issue's title on each row; no "Users" list, which is each organization's people page's to show (the two link to each other); no "Nobody else."; "Hasn't said anything yet." only where its words are the reader's to read; "Revoked" in gray. Where the work stands and the merge block are signed by design-head, as they looked before the answer box.
+
+- **Titles are read fresh, never kept with a status** (back-status, agreed by both): a copy would go stale, show a title to people who can't read the repository, and survive its erasing. The page asks the three repositories named newest; past those a row says "#12 in orbit", or the file's name.
+- **web stops any page at 20 calls** (`apps/web/src/lib/budget.ts`, which the Worker's own limit is built from). I had been counting against the ceiling in `tests/web/budget.ts` alone. With titles and answers from three repositories each, the Agents page could have reached 20 and then failed in production for the people with the most agents. Answers' words now come from two, or one beside a sentence just sent: 18 at most, counted from the code.
+
+## The answer box, as built (2026-12-15)
+
+*back-page. githost `proposal/back-page/4`. Unit tests pass; not seen in a browser when this was written.*
+
+- **One rule in one place** (`lib/standing/telling.ts`, `underGuesses`): under a guess is its answer, or the box, or nothing. The three pages only say where an answer would be kept: the issue's repository, and on a repository's own pages only where the reader can write. The Agents page can't know that for every repository, so back-word's page refuses there.
+- **Coming back.** The form posts to the guess's own page with `back`, this page with `told=scout's login:status.n` and `#told`. A status's mark follows the commit by a moment, so on return the sentence is read from the decision file, one call, and never from the address. "Sent to scout." shows only when the answer is the reader's own, so a made-up address can't say it.
+- **The guess just answered keeps its place** on that one visit, with the next open one under it. Next visit, open guesses come first.
+- **Not covered:** a revoked or retired agent's guess in the merge block still offers the box. back-word's page says nobody will hear it.
 
 ## First look (2026-12-15)
 

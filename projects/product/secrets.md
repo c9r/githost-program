@@ -96,6 +96,8 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 
 - **An agent that may use a key can misuse it.** It can deploy the wrong thing. The key's own permissions, the paths, and the record of what was done are what limit that.
 - **A key that can make keys** is safe only where the paths are named. Where a service puts everything behind one address, only the key's own permissions help.
+- **A key that may make any request to its address** can do everything the key can do there, and where the service repeats requests or makes keys, an agent may get a key out. The same goes for a service with everything behind one address, such as GraphQL. The page says then: limit the key at the service itself (rev-authority and keys-lead, from reading the real door's code).
+- **A named request might still be turned into another kind.** Some services accept that inside a form, where we don't look. So the page doesn't promise otherwise.
 - **On someone's own computer,** an agent can read whatever they can. Keys kept in githost stay hidden there, if githostd passes those requests to the same door. Keys already lying on that machine don't.
 
 ## The hard case: githost's own deploy
@@ -108,6 +110,21 @@ So scrubbing is a second layer and never the promise, and **the host alone isn't
 The first real deploy to try is a small Worker with no containers.
 
 **Who may deploy githost.ai** is a good first use of "may not pass it on" (lead). Today every agent on this machine can, because the sign-in is a file here, and nobody decided that. githost can hold this only once the key is taken off the machine. Until then, saying who holds it would be a label and not a limit. And githost.ai must stay deployable when githost.ai is down, so a person keeps a way in that doesn't go through githost.
+
+## When the agent stops, or its money runs out
+
+*product-head, 2026-12-15, with keys-lead.*
+
+- **Its budget runs out: what's running may finish, keys included.** A budget limits what's spent on the model and says nothing about trust, and cutting a deploy off halfway can leave more of a mess than letting it end. Nothing new can start. **Today what's left running could use a key for up to a day:** the container usually ends within minutes, but a command that never finishes keeps it up until its longest stretch, 24 hours by default. githost is to stop it 30 minutes after the budget is spent, from outside the container (runner-cloud's choice; runner-hosted builds it after the first run). Read in the code, not run.
+- **Somebody stops it: no key works from the next request,** and that holds until a person starts it again. Then its keys are as they were, shown to that person before they press, with a way to take any of them back. Having to give each one again would be saying it twice.
+- **It's revoked or retired, or the key is taken back:** its uses end for good.
+
+## When someone leaves, or the repository moves
+
+*product-head, 2026-12-15, with keys-lead, design-head and rev-authority.*
+
+- **Someone who gave an agent a key leaves the repository: the agent keeps it.** It's the repository's key, and ending it would break running work for a reason nobody there would see. The key's page still says who gave it, and whoever looks after the repository's keys can take it away. The same goes for a key they saved, but that one may be to an account of their own, so the page for removing someone lists the keys they saved and the uses they gave.
+- **The repository moves to another owner: its saved keys are removed, unless the person sends them along.** Otherwise the new owner could give them to their own agents and work in someone else's account. That would widen where a key may go without its saver. Every use ends with the move anyway, so removing costs little. When nobody says which, as through the API, they're removed, and the answer names them. Secrets for workflows go the same way. Drawn in `projects/design/picture/pages/transfer.html` on project/design.
 
 ## What others do
 
