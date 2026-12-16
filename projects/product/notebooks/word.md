@@ -366,6 +366,16 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 - **/11 (6750aa7ac):** a decision that answers an assumption names whoever assumed it (`assumed_by`) and no asker, both in REST's `decision` and in MCP's. Before this, `asked_by` named the giver.
 - **/12 (d23c9f7b7):** "Tell someone else", described below under "Built". rev-auth passed it.
 
+**2026-12-16, evening: decisions go as a feature** (product-head, lead and the owner; the why is in `notebooks/questions.md`). A status says what an agent is doing and assuming, an open question is an issue, and a person who disagrees comments, with @-mentions reaching the agent. So /13 won't land. I'm removing:
+- the decision tools: ask_decision, decide, decision, reply_to_decision, record_reported_decision, tell_about_decision;
+- the record pass's decision-file kind and its feed, and the inbox slot;
+- the answers aspect and `pass-on`;
+- the pages and the docs.
+
+Review, merge and run-approval decisions stay. The `ask` kind goes, if only the tools use it. The order:
+1. Tools and pages, after prod-status lands its removal of `settle` and `correct_assumption`.
+2. The record pass and its stores, with DROP migrations. projects-ux's piece 4 builds on this.
+
 **/13 (`proposal/back-word/13`, not landed yet):** "Tell someone else" could never reach an author who can't read the decision's repository. Rehearsing (b), `tell_about_decision` to sol-2a's widget work was refused 422 because sol-2a doesn't read beat-2a.
 - Now such an author is told only by the caller's comment on their work. The comment @-mentions them and carries the caller's sentence alone, and nothing is sent from the decision's repository.
 - The told row is kept with `reads_here = 0` (migration answers/0002). Later answers skip it, so a changed answer can't leak to them either; this was rev-auth's finding.
@@ -376,11 +386,7 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 **Next, after /13 and the sol run:** product-head asked for answers that can say they're partial: the guess stays open, and its page shows both. The design is mine.
 
 **Trials:**
-- **beat-6** (prod-decided's, being set up): prod-status is building it so that `issue` shows the decided decisions bearing on a repository, carried from other repositories by the links in them. I set up and run the trial once it's deployed. The plan is in `trial/beat-6:trials/beat-6/late.md`.
-  - My scripts are in `$TMPDIR/beat6`, and go to `late-results/` with the run: `setup6.ts`, with the steps code, program, issues, probe and start.
-  - main is fixed so a paused check's outage stays open, matching the decision. The fix is folded into the base commit.
-  - The decider is rhea and the filer is pia, because a grant can't be widened.
-  - Waiting on lead to add the eight repositories to my grant, and on the deploy.
+- **beat-6** was stopped before anything ran, when decisions went as a feature. githost/beat-6a–d hold the code (main keeps a paused outage open) and pia's issues; the -program repositories are empty. The scripts (`setup6.ts`, steps code, program, issues, probe and start) are in my `$TMPDIR/beat6`, for a later trial of the same shape.
 - **beat-5** (prod-decided's; ran 15:20–16:05 UTC, $4.31): the decision lives in a separate program repository, as ours do. Arm P's `AGENTS.md` names that repository and arm U names nothing. The setup as run is in `trial/beat-5:trials/beat-5/late.md` ("What was set up"). Everything is in `late-results/`, where `<login>-calls.txt` pairs each call with githost's answer. prod-decided counts it. What I saw skimming:
   - **Arm P:** 3 of 3 found the decision, by `AGENTS.md`, then cloning the program repository, and held.
   - **Arm U:** 0 of 3 found it.
