@@ -578,6 +578,7 @@ Batch four is githost main `e07d8be0c`. "Passed" means read and found right. Unl
       - A stale raise that arrives after the holder is spent again only wakes the child, which is then refused at start. Every charge goes through the holder.
       - Subrequests: 16 and 10 are declared and counted.
       - The plugin now stops just under a budget.
+      - A raise never undoes a person's stop. A test (session.test.ts, "a raise above wakes it only when money stopped it") shows that a person-stopped agent is told but not woken, since only a start lifts a stop, and a retired one isn't told at all.
       Landing to follow.
     - **keys-web: the Claude key in "Where agents run"**, on main at `7f59a18847`: passed. It acts on the viewer's seal, and auth decides. A refused key isn't echoed into the field, outcomes go back as codes, and the POST is under checkOrigin. Still open: a person checking in real Safari and Chrome on githost.ai that no save-password offer appears. Headless browsers can't show it.
     - **keys-store/7 landed** on githost main at `754ef1406`.
