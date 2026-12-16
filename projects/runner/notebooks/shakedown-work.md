@@ -30,3 +30,18 @@ Faults:
    runner-hosted's contract fix.
 3. No Rust (or other toolchains) in the agent image: the shared-image item. Agents cope by installing, which costs time and money each
    session.
+
+## 2026-12-16 04:10, run.githost.ai at f25497466: waking them with more work
+
+Messaged rc-rust, rc-toml and rc-quick at 04:11. All three went to "asleep" again about 80 s later having done nothing, and the
+agent-run tool's `show` didn't say why (it doesn't print `wake_refused`; read the session JSON). Three faults stacked:
+4. rc-rust: `wake_refused: claude --resume exited 1: Workspace not trusted`. Trust in the agents' root covers a folder only while it
+   isn't a git repository; rc-rust had made its folder its clone, and the new container had only the root's trust. Fixed on main at
+   6393a1f17 (each launch trusts the session's own folder; the e2e test makes the folder a repository before the wake).
+5. runner-reliable's: Claude Code 2.1.348 continues a resume given its flags again as a silent copy, which githostd refused.
+   Fixed by runner-reliable/copy, landed at 148771e92.
+6. runner-hosted's: land2's plugin change stopped the plugin's hooks loading in every session, so no budget, deliveries or wakes.
+   Fixed at 9c19253cb, with a test that loads the module as Claude Code does. And the outside budget check had nothing to check
+   without the plugin's reports: the engine's door will count usage itself (runner-hosted).
+Lesson for this notebook's reader: a run that "goes asleep" after a message is a refused wake until shown otherwise; read
+`wake_refused`.
