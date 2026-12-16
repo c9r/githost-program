@@ -6,13 +6,13 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFile
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 const BASE = process.env.BASE ?? "https://githost.ai", API = process.env.API ?? "https://api.githost.ai";
-const admin = /^ACCEPTANCE_TOKEN=(.+)$/m.exec(readFileSync(process.env.SECRETS_ENV ?? join(homedir(), ".config/githost/secrets/githost-system.prod.env"), "utf8"))![1]!.trim();
+const admin = /^ACCEPTANCE_TOKEN=(.+)$/m.exec(readFileSync(process.env.SECRETS_ENV ?? join(homedir(), ".config/githost-prod/githost.ai/githost-system.prod.env"), "utf8"))![1]!.trim();
 const call = async (method: string, url: string, token: string, body?: unknown) => { const r = await fetch(url, { method, headers: { authorization: `Bearer ${token}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) }); const text = await r.text(); let json: any; try { json = JSON.parse(text); } catch { json = undefined; } return { status: r.status, text, json }; };
 const tag = Date.now().toString(36), name = `live-ci-${tag}`, repo = `acceptance/${name}`, v3 = `${API}/api/v3/repos/${repo}`, me = `ci-${tag}`;
 const { token } = (await call("POST", `${API}/acceptance/agents`, admin, { name: me })).json as { token: string };
 for (const n of [name, `${name}-other`]) { const r = await call("POST", `${API}/acceptance/repos`, admin, { name: n, admins: [me], writers: [], readers: [] }); if (r.status >= 300) throw new Error(`${n}: ${r.status} ${r.text}`); }
 // Kept so a run left unfinished can be read later (WATCH below); delete the file when it has been.
-appendFileSync(join(homedir(), ".config/githost/secrets/live-ci-agents.jsonl"), `${JSON.stringify({ repo, token })}\n`, { mode: 0o600 });
+appendFileSync(join(homedir(), ".config/githost-prod/githost.ai/live-ci-agents.jsonl"), `${JSON.stringify({ repo, token })}\n`, { mode: 0o600 });
 const dir = mkdtempSync(join(tmpdir(), "live-ci-")), w = join(dir, "w"), conf = join(dir, "conf");
 writeFileSync(conf, `[http "${BASE}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`acceptance-agents/${me}:${token}`).toString("base64")}\n`, { mode: 0o600 });
 const git = (at: string, ...a: string[]) => execFileSync("git", ["-C", at, "-c", `include.path=${conf}`, "-c", "user.name=live ci", "-c", "user.email=proof@agents.invalid", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } }).trim();

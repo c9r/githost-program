@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 const BASE = process.env.BASE ?? "https://githost.ai", API = process.env.API ?? "https://api.githost.ai";
-const key = /^ACCEPTANCE_TOKEN=(.+)$/m.exec(readFileSync(process.env.SECRETS_ENV ?? join(homedir(), ".config/githost/secrets/githost-system.prod.env"), "utf8"))![1]!.trim();
+const key = /^ACCEPTANCE_TOKEN=(.+)$/m.exec(readFileSync(process.env.SECRETS_ENV ?? join(homedir(), ".config/githost-prod/githost.ai/githost-system.prod.env"), "utf8"))![1]!.trim();
 const call = async (method: string, url: string, token?: string, body?: unknown) => { const r = await fetch(url, { method, redirect: "manual", headers: { ...(token !== undefined ? { authorization: `Bearer ${token}` } : {}), ...(body !== undefined ? { "content-type": "application/json" } : {}) }, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) }); const text = await r.text(); let json: any; try { json = JSON.parse(text); } catch { /* a page */ } return { status: r.status, text, json }; };
 const say = (ok: boolean | null, what: string) => { console.log(`${new Date().toISOString().slice(11, 19)} ${ok === null ? "    " : ok ? "ok  " : "FAIL"} ${what}`); if (ok === false) process.exitCode = 1; };
 const tag = Date.now().toString(36), repo = `acceptance/live-kept-${tag}`, v3 = `${API}/api/v3/repos/${repo}`, dir = mkdtempSync(join(tmpdir(), "live-kept-"));
