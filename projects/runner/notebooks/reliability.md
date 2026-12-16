@@ -10,7 +10,7 @@ githost's, and the `durable_object` scheduling policy.*
 | What happens | What it costs a session | Where that stands |
 |---|---|---|
 | A deploy, same image | Nothing. 6 containers, none missed a beat | Holds if the object sets its timeout again (below) |
-| A deploy with a new image | Nothing. 7 containers, all kept running their old image. On githost.ai (20:47, real agents): the same, and a container started 3 min later got the new one. Git transfers in flight were cut, and MCP was slow or failing for about 8 minutes | The same; the cut is plat-git's ingest() fix and plat-pack's |
+| A deploy with a new image | Sessions: nothing. 7 containers, all kept running their old image. On githost.ai (20:47, real agents): the same, and a container started 3 min later got the new one. Git transfers in flight were cut, and MCP was slow or failing for about 8 minutes | The same; the cut is plat-git's ingest() fix and plat-pack's |
 | The same, and the object **doesn't** set its timeout again | **The container dies** minutes after a deploy, nobody told until the next alarm | container-life.ts sets it, and so do CI's runner and the engine (plat-pack's dab6770f4, on main). sh-cfdeploy proved that one live: a 20-minute CI job ran through a full deploy |
 | The object goes idle past its timeout | SIGTERM to every process, dead 4.4 to 4.6 s later | container-life's alarm prevents it; githostd saves at once on SIGTERM |
 | A kill, or `destroy()` | What came after the last save, up to 60 s of work. Was sometimes **the whole session** (see "a copy" below; Docker) | The object knows in 0.1 s (exit 137). The session is told at its wake. The copy is fixed on `runner-reliable/save` |
@@ -268,7 +268,16 @@ notebooks/switch.md, in the deploy-interrupts row.
   push #28  20:54:01 → 20:54:10  1    the repository's storage was rewritten during this push; push again
   other 46 pushes                0    16–27 s before 20:49, 47–58 s at 20:49–20:51, 7–13 s after 20:51
   ```
-- **Next:** case (c), the next image deploy after /busy, from main 488769ee2, which also carries silent-container.
+- **(c) Engine image changed, the first after /busy** (main ed6b3454e; gh-engine uploaded 21:29:31, live 21:34:49).
+  Pushes and clones ran from 21:29:43 to 21:40:43. **Every push failed for five minutes:** 43 in a row, each answered HTTP 500 in
+  3–5 s, from 21:29:45 to 21:34:55. The first to pass began at 21:34:58 and took 87 s, and the rest 7–23 s. sh-cfdeploy puts
+  it down to push-via-R2's multipart upload across mixed versions. **So every deploy is now a five-minute push outage, for
+  agents and people alike**, where case (a), before push-via-R2, cut no push at all. An agent's `git push` in that window fails
+  at once and has to be run again. Clones: 11 of 12 passed (42–90 s), and one was cut at 21:34:27 at the engine changeover.
+  After it settled, push #51 (21:38:07) was refused with "remote unpack failed: No such file or directory (os error 2)", and the
+  next push, 12 s later, passed. That looks like the receive path racing a collect or rewrite, as (b)'s "storage was
+  rewritten" did. For plat-git; runner-cloud has told platform-lead.
+
 
 Found while building the probe: githost's ls-refs leaves HEAD out when the client asks for `ref-prefix HEAD`, so `git fetch
 origin HEAD` fails with "couldn't find remote ref HEAD" (`ls-remote` shows it). Fixed by plat-git (6718e21d2); live and checked at 21:0x.
