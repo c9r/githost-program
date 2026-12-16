@@ -69,3 +69,25 @@ design for now (product-head: an unchanged workflow expects a secret's value in 
 which the door can swap. So the registry token could move to a key given to workflows, which keeps the value out of
 the job. Worth doing once CI on githost.ai runs that job routinely. keys-web's later offer to keep a secret that looks
 like a known service's key as a key is the general bridge.
+
+## Can an agent save a key? (lead's question, keys-lead's decision, 2026-12-16)
+
+What the person-only rule protects is not "a value never passes through an agent". It's that **nobody comes to use a
+key except by the say of someone who held it**. An agent that saves a value it already holds gives nobody anything it
+didn't have, and the value then stops sitting where its code runs, which is better. The harm is elsewhere: an agent
+giving a key a person saved, or changing a person's key so that their givings now send calls somewhere new.
+
+So:
+1. **Saving:** a token with secrets:write may save a new key, an agent's included. The key says who saved it, on its
+   page and in its record.
+2. **Replacing:** an agent may give a value again (and with it a new place) only for a key it saved itself. For a key a
+   person saved, that's 403.
+3. **Giving:** a person may give any key. An agent may give only a key it saved itself, and only to agents below it in
+   its chain. It may never give one to workflows or the mirror, since any writer's code runs there. A person-saved key
+   stays a person's to give.
+4. Everything is audited as now, with the token's id.
+
+For tonight's case the designed path already works, and it needs one act from the owner: signed in on githost.ai, make
+a token with secrets:write on githost/githost and hand it to agent-programs' script. That token stands for the owner,
+as on GitHub. Points 1 to 3 are keys-store's, after publishing. With them, an agent above sh-cfdeploy could save and
+give its own tokens without the owner.
