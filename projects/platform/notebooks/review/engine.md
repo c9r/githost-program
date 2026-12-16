@@ -146,6 +146,10 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      (128 MB), so about 8 large pushes on one isolate kill it. Use 5 MiB parts with fixed-length streaming, and
      bound buffers per isolate. Also: the orphan sweep must spare a key being checked; `/receive-stored`
      must be idempotent by key; the in-flight Worker request rule is in Cloudflare's docs.
+     **Revised (e7c5a37c2), passed:** 5 MiB parts, 20 at most and about 29 subrequests; a pool of 6
+     buffers per isolate (30 MiB worst case) slows a waiting push; idempotent by key, with a test.
+     Lookahead rejected, for the right reason. For the code: release the buffer in `finally`, and test
+     that an aborted push gives it back.
    - **eng-flight #372 (0d2e773f0), passed:**
      - flight.rs is a two-lane gate (builds 50%, pushes 20%), weighted by objects, with an anon backstop, no
        nesting, and threads at cores/2;
