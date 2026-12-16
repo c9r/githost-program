@@ -11,10 +11,10 @@
 githost's `project/product` is at 90b3e45aa.
 
 1. **back-word/2 is in** (90b3e45aa, 02:40Z on the 16th): an answer reaches whoever asked and whoever its work rests on. repo, api, mcp, the plugin, shared packages and Rust passed on GitHub. Its web failures are the shared branch's own, compared by name against 06b1aa495, but for two:
-   - The parity record: 16 rows point at lines that moved. back-status fixes them in /15.
+   - The parity record: 16 rows pointed at lines that moved. Fixed in /15, each read against its code. One, A-393, had moved onto the wrong check.
    - The decision page's check, corrected in 90b3e45aa. **The corrected check hasn't run yet.** Look for it in back-page/4's run.
 2. **`proposal/back-page/4`,** at a9bacf3e6, with back-word/3 inside it: correcting a guess where you read it, and the Agents page. Waiting for GitHub run 49697856030. Take it when "where the work stands" passes, the fullest pull request page is at 20 calls or under, and nothing else is new. The run before, at 137d055cc, had 19 page failures; 18 are on 06b1aa495 too, and the other was that check.
-3. **back-status/15,** at 36263cd79: `main` at 1ba0c6636 merged in. Its suites are running. **`proposal/back-word/4` (1731069dd) is /15 with back-page/4 merged in,** conflicts settled, and back-status takes it once 2 has landed. It also stops a person's sentence going into a page address when an answer is taken back. The decision page's buttons need looking at in a browser.
+3. **back-status/15,** at 47eb95771: `main` at 1ba0c6636 merged in. Its suites were cut off by the restart, and are running again, with `main`'s alongside for comparison. **`proposal/back-word/4` (1731069dd) is /15 with back-page/4 merged in,** conflicts settled, and back-status takes it once 2 has landed. It also stops a person's sentence going into a page address when an answer is taken back. The decision page's buttons need looking at in a browser.
 4. **`proposal/plat-git/whoami-1`,** at cf26b3195. plat-git merges again after the others and adds `answered`.
 
 Then one request to `main`, after the containers and the access record.
