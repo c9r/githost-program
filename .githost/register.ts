@@ -1,5 +1,6 @@
-// The program's own push rules. githost runs them inside every push to this repository: see
-// docs/using/hooks.md in githost. Only the default branch's copy counts, and an admin changes it.
+// This repository's mod: code githost runs when something happens here, with nothing to register
+// and no server or secret (docs/using/mods.md in githost). Only the default branch's copy counts,
+// and anyone who may push to main may change it.
 
 /** A machine's home folder with a person's name in it: /Users/<name>/ (macOS) or /home/<name>/ (Linux). */
 const HOME_PATH = /\/(?:Users|home)\/[A-Za-z0-9._-]+\//;
@@ -15,6 +16,20 @@ const WEB_HOME = /\bhttps?:\/\/(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?:\/(?!Users\/|h
 const namesAHome = (line) => HOME_PATH.test(line) && HOME_PATH.test(line.replace(WEB_HOME, "/"));
 
 export function register(on) {
+  // An issue labeled try-from-docs: docs-reader tries what it describes on githost.ai from the docs
+  // alone, and says on the issue what worked and what misled it. Only a writer's label starts it.
+  on("issues.labeled", { start: "githost/docs-reader" }, function tryFromDocs($, e) {
+    if (e.label.name !== "try-from-docs") return;
+    $.start({
+      goal: e.issue.number,
+      message:
+        "Try what this issue describes on githost.ai, using only githost's docs (https://githost.ai/docs): " +
+        "not githost's source, and not this program's notebooks. Then comment on the issue: what you did, " +
+        "what githost did, and everything in the docs that misled or stopped you, quoting the line. " +
+        "If something needs more access than you have, say what, and stop there.",
+    });
+  });
+
   // The record is public, and a machine's home path names the person whose machine it is. Agents
   // write one into a note without noticing, so every branch is checked. Only lines a push adds
   // count, so a file that still has an old one can be edited. With partial: true, what the push is
