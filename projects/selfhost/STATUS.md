@@ -11,8 +11,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   ran steps 4 to 16 of notebooks/record-move.md, and every line passed: 39 refs identical, 44 agents on their own
   githost.ai logins, the loop following githost.ai into the platform's copy. Slow: a clone takes 106 s, and the loop up
   to two minutes (platform has it). The home-path rule refuses on githost.ai (sh-sysdog).
-- **githost.ai** runs d6d1f1518. Next it gets 457066dac (before hooks-build/7; it has the `AGENT_CONTAINERS`
-  switch, left unset there, and eight of the security fixes) once platform-lead's system suite passes on it.
+- **githost.ai** is being deployed to 457066dac (2026-12-15, passed the system suite; eight security fixes),
+  with `AGENT_CONTAINERS=on` now or straight after; 8eed808db follows once its suite passes.
 - **githost's code** is there as a copy of GitHub's main and tags. GitHub stays its home for now.
 - **The dogfood** is stopped and still installed, with the agents' old logins in `.githost.dogfood`. Both stay until
   a whole githost has been restored from its backup (step 17 then).
@@ -23,9 +23,9 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## What happens next, in order
 1. **The next deploy to githost.ai: 8eed808db (main, with hooks-build's changed 0004) or 457066dac, whichever passes
-   platform-lead's suite first; 8eed808db is preferred and needs a new engine image.** Images first, `AGENT_CONTAINERS` unset, by sh-cfdeploy once
+   platform-lead's suite first; 8eed808db is preferred and needs a new engine image.** Images first, `AGENT_CONTAINERS=on` (lead, 2026-12-15: our own agents run in containers on githost.ai first; cost is fixed by a per-account cap in the product, not by keeping it off), by sh-cfdeploy once
    it passes. Requests may fail with 401 for about a minute while the Workers change over.
-   Afterwards: `GET /api/v3/user/claude-key` answers `"containers": false`, PUT answers 501, an ordinary push to the
+   Afterwards: `GET /api/v3/user/claude-key` answers `"containers": true`, PUT stores a key, one container run works, an ordinary push to the
    record works, and a home path is refused.
 2. **The deploy after: anything containing hooks-build/7 (eafeff431)** waits for hooks-build's changed pushhooks
    0004, which turns a stored `push` into `pre-receive` (and `pushed` into `push`), so the record's
