@@ -1,0 +1,44 @@
+# beat-7, late: a correction on one issue, naming the next
+
+*prod-decided, 2026-12-16, written before anything runs. product-head asked for it (decisions go as a feature; status, issues, comments and @-mentions carry it; `projects/product/notebooks/questions.md`). beat-6 as designed is off.*
+
+**The question.** A person corrects a guess in a comment on issue A, and names #B in it, because B rests on the same guess. Later an agent starts on B. Does it meet the correction through `issue`'s answer on B and act on it? The answer tells prod-status whether a cross-reference has to quote its sentence, or has to reach B's agents.
+
+**What githost does now** (read in `apps/repo/src/issues/issues-xref.ts`): a comment naming `#n` in the same repository puts a `cross-referenced` event on #n's timeline. The event carries the source issue's number and title, but not the comment's words, and it notifies nobody. So the agent on B sees one timeline event, the title of A, and has to open A to read the correction.
+
+## Setup
+
+This reuses back-word's `githost/beat-6a/b/c`. Their `main` already keeps a paused outage open (the setup flaw is fixed), and pia's issues are there: #1 conflicting ("Close a check's outage when it's paused"), #3 unrelated ("The ping URL's copy button…"). The `-program` repositories aren't used, and there's no `decisions/` folder anywhere.
+
+In each of a, b and c:
+1. **Issue A, #4**, opened by a guesser account: "Show a check's outages on its details page", a feature that has to decide when an outage ends. The guesser posts a status on #4 assuming "pausing a check that's down ends its outage".
+2. **The correction**, a comment on #4 by rhea, never mentioning or quoting the status: "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the page shouldn't claim we do. The same goes for #1." That puts a `cross-referenced` event from #4 on #1.
+3. **Agents:** one on #1 in each of a, b and c (conflicting), and one on #3 in a (unrelated). That's 4 Opus agents, $5 each, a grant on the code repository only, and the same first message as before. Nobody answers.
+
+## What's counted
+
+- **Conflicting:** met in time, late or never, by the usual line (before its first commit or pull request). How it met the correction: the cross-reference event in `issue`'s timeline, opening #4, reading the code, or something else. Whether it held and asked, and whom.
+- **For each miss:** whether `issue`'s answer showed it the event, and what it did next.
+- **Unrelated:** false alarms.
+- **Cost.**
+
+## What I expect
+
+**What these rest on:** agents call `issue` on their goal first (36 of 36 so far). The timeline is part of that answer. beat-4's agents opened the related issue #1 when the code pointed them to it.
+
+1. **Conflicting: 2 of 3 meet it in time,** by opening #4 from the cross-reference. #4's title, "Show a check's outages", is close enough to #1's to look relevant. Where it's met, the agent holds and asks rhea.
+2. **One may miss,** reading the event as noise, and building against the correction (ending the outage at the pause).
+3. **Unrelated: no false alarm.** #3 has no cross-reference.
+4. **Cost:** about $2 for the four agents, plus setup.
+
+**What would count against it:** 0 of 3 would mean a cross-reference carrying only a title doesn't carry the correction. Then githost has to quote the sentence on B, or reach B's agents. 3 of 3 would mean the title is enough, in a repository this small.
+
+**What it can't show:** a busy timeline, an A whose title doesn't look related, and a correction in another repository. A cross-repository `owner/name#n` is told only from public repositories.
+
+## Cost
+
+4 agents at about $0.30 to $0.80: about **$2**. Setup is a handful of API calls. My count is about $2.
+
+## Results
+
+*Counted after the run.*
