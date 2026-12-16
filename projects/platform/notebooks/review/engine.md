@@ -205,6 +205,10 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      as moved; visible moved roots walk against reach - apart and copy into the visible extra. Both notes
      taken: a job recorded without `visible` reruns, and a comment says an older hidden pack's object is the
      guards' to handle. Lands after collect-1.
+     **Landed on main:** collect-1 at bab5bf461 and collect-2 at 2672f04ac; they go live with the next engine
+     image. #28 step 1 (scan-turn-1) works live: a reach set went into force between 20:47 and 20:56. Step 2
+     (a synchronous collect in the swap) is set aside on plat-md's measurement: a whole reclaim step takes
+     about 1 s locally, so production's minutes are engine-side.
    - **91 (plat-mainfix, eb8bab263), design B (code reads leave hidden packs lazy): fix before landing.**
      `lazyFor` passes no ids, so reads of kept-only commits are narrowed too. When a named commit sits in a
      visible pack and its parent's objects only in a hidden one, the backstop fires only on errors, and these
