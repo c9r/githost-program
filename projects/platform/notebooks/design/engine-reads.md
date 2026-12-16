@@ -1,0 +1,182 @@
+# Engine reads apart from the writer
+
+plat-d1, 2026-12-16 evening. Draft for eng-load (engine side), then rev-eng and rev-wire, before anyone builds.
+platform-lead's brief: one EngineDomain and one Container per repository means every clone lands on the single
+writer. Writes need one place; reads don't. Whole clones go to plat-pack's cover-base (cover-base.md). This is the
+other half: **fetches that need a build run on read-only engine instances, pooled by something other than the
+repository, reading stored `.idx` by range from R2** (eng-load's upload-pack work).
+
+Line numbers are githost main as of this evening.
+
+## Where it stands
+
+- RepoService `/git/fetch` (apps/repo/src/git/git-service.ts `postFetch`): D1, RepoDomain's plan, then either
+  EngineService concat (a stream of stored packs) or `engine.domain.uploadPack(plan.engine, rest)`.
+- The client addresses EngineDomain by the grant's repository, `r<id>` (engine-client.ts `domain`, line 96), and
+  EngineDomain refuses a grant for any other name (engine-domain.ts ~825). One DO, one Container
+  (`this.ctx.container`), sized by the repository, 2-minute idle. No `max_instances` anywhere.
+- That Container does everything for its repository: receive-pack, upload-pack, code reads, merges, archives,
+  every job (repack, scan, rewrite, check, cover), search, import, logs zip. No admission: one thread per request
+  in Rust, none counted in the DO.
+- Upload-pack fills a disk cache with whole packs (`ensure_packs` → `fetch_and_index`, a whole GET and a gix
+  re-index each) before its first byte. Receive already reads stored `.idx` by range (ranged.rs).
+
+**The plan already holds everything the build needs.** `planFetch` (git-fetch.ts) gives the engine an
+`UploadPackHead`: the grant, its scope (`read` prefixes, `keys`: every live pack, `forget`), the tags for
+include-tag, deepen-not resolved to ids, the protocol, and `readable` for wants by id. The engine holds no refs
+and no pack list: the list comes from the request, and a want outside the listed packs is `not our ref`.
+Nothing in an upload-pack needs the writer's Container. The writer's local state is only a cache of what R2
+already holds (and staged pushes, which a fetch can only see once listed, and listed means stored).
+
+## The design
+
+### 1. A reader is its own Durable Object class with its own Container: `EngineReader`
+
+- Named `reader-<i>`, `i` in `0..N-1`. Its routes: `POST /upload-pack`, and later `POST /code/:action` for the
+  read-only actions (step 5). Nothing else: no receive, no merge or make, no job, no import. A reader can't write
+  by construction, not by a check someone can forget.
+- It shares EngineDomain's start, forward and grant-verify code (StartOnce, `send`, `readFramed`, the seal's
+  digest check), factored into a module both import, and the same image. The native engine runs in a read-only
+  mode (`--reader`): only `/repos/<repo>/upload-pack` and the read-only code actions, `/data` a cache with an
+  LRU bound, no staging.
+- Why not EngineDomain with other names: EngineDomain is sized per repository, holds upload ids and job records,
+  and its grant check is `claim.repo === ctx.id.name`. A reader is sized once, holds nothing durable, and serves
+  any repository a valid read grant names. Two classes keep each one's invariants simple.
+- Its own Container class, with `max_instances` = N, one fixed instance type (the largest the engine's bound
+  needs; eng-load's number), and a long idle (30 min): a reader serves every repository, so it's rarely idle
+  and a cold one is the exception, not every first fetch of a repository.
+
+### 2. Routing: RepoService picks the reader; RepoDomain's plan is unchanged
+
+- RepoDomain keeps deciding *what* a fetch gets (authorize, stream or build, the grant). It needn't know where it
+  runs. RepoService, which already makes the engine call, picks the reader: **rendezvous hashing** of the
+  storage key over `0..N-1` (highest `hash(repo, i)` first). The same repository goes to the same reader, so its
+  `.idx` ranges and pack bytes cached on that reader's disk are reused, and eng-load's single-flight works
+  (identical builds meet on one reader). Changing N moves 1/N of repositories.
+- `engine-client.ts` gets `reader(access, head, preference)` beside `domain(access, head)`: `uploadPack` takes
+  which one. Config: `ENGINE_READERS` (N). `0` means today's path, EngineDomain `r<id>`, so it lands dark and
+  turns on by config, and back off the same way.
+- **Spill, at most once.** A reader admits at most S builds (step 4). A full reader answers `503` with
+  `x-githost-busy` at once, before it reads the body. RepoService then tries the second choice, once. For that
+  it buffers the client's request (`rest`) up to 1 MiB; a request larger than that isn't spilled and waits in
+  the first reader's queue. A second `503` goes to the client as git's "try again" error with the reason. No
+  third try: the bound below is fixed.
+- Whole-clone builds (`kind: "whole"`, clone-engine-1's fallback while cover-base isn't serving) go to readers
+  too: they're upload-pack.
+
+### 3. What a reader needs from the writer: nothing, given two invariants
+
+The reader gets everything from RepoDomain's plan, which RepoDomain reads from its own SQL (refs, the pack
+list). It never calls EngineDomain. That holds as long as:
+
+- **(I1) Every listed pack has its `.pack` and its `.idx` in R2 before it's listed.** Receive uploads the pack
+  before RepoDomain's `/git/receive/commit` lists it; jobs (repack, rewrite, cover, rest) store before the swap.
+  cover-base already stores a v2 `.idx` beside the base. eng-load confirms every writer path stores the `.idx`;
+  any that doesn't is fixed at the writer, never filled at the reader (that fill is the cold cost we're removing).
+- **(I2) A listed key never changes content.** Keys are named once and never reused (packstore.ts), so a
+  reader's cached range of key K is good for as long as K exists.
+
+The ref set isn't needed at all: RepoDomain resolves wants against it (`readableFor`), deepen-not and tags
+arrive resolved, and the engine's own check is "in the listed packs".
+
+### 4. Consistency with a push in flight
+
+- **A fetch is one snapshot.** RepoDomain plans in one turn of its single-threaded SQL. A push's pack becomes
+  listed in `/git/receive/commit`, in the same transaction as its refs. So a plan sees the old refs and old
+  list, or the new refs and new list, never a mix. The build reads only the listed keys, which are immutable
+  (I2). Nothing a later push does changes what this fetch's keys hold.
+- **A key leaving the list while a build reads it.** A repack or rewrite makes a key garbage; collect deletes it
+  from R2 a grace after (`COLLECT_GRACE_MS`, 15 min). Today the writer has the whole pack on disk, so a late
+  delete doesn't matter. A reader that reads ranges as it builds does depend on the object still existing. So:
+  the reader refuses a grant past its expiry (10 min for a fetch, `REQUEST_GRANT_MS`), and caps a build's life
+  at the grant's TTL. 10 < 15 is the margin; a test pins `REQUEST_GRANT_MS + reader cap < COLLECT_GRACE_MS`
+  so neither moves alone. A build cut by the cap ends in git's error, and the client retries onto a fresh plan.
+- **Removed commits and forget.** A grant's `forget` names keys retired for a reason (remove-this-commit, a
+  rewrite). A reader serves only the grant's `keys`, whatever its cache holds, so a forgotten pack is never
+  served. It also deletes any cached copy of a forgotten key when a grant names it, as the writer does, so it
+  isn't kept on disk past the next fetch of that repository; and the LRU bound and the Container's idle
+  ephemeral disk bound the rest. clone-carries.md's rule holds because it's enforced by the plan and the
+  listed keys, both of which the reader takes as given.
+- **v2's ls-refs then fetch** are two requests, as today: a want force-pushed away between them is refused by
+  `readableFor`, the same as on the writer.
+- **Staged pushes** stay on the writer (an optimization: `adopt_staged`). The reader never sees one, and never
+  needs to: a listed key is stored (I1).
+
+### 5. The pool: keying and size
+
+- **Keyed by rendezvous hash of the storage key** over N readers (above). Not by account (one busy account
+  would own a reader), not random (no cache reuse, no single-flight), not per repository (that's today).
+- **Admission, in the reader DO:** a count of builds in flight, at most S, held in memory. The DO is single
+  threaded, so the count is exact; it's reset when the DO restarts, which is also when its Container's builds
+  die. S = floor(the instance's memory / eng-load's per-build bound). Beyond S: a short queue (Q, say 2·S)
+  that waits for a slot with a deadline of 20 s, then `503`. The spill (step 2) is only for a full queue.
+- **N:** configured, not computed. Start with N = 4 on githost.ai: today one repository (program) has had ~30
+  concurrent clones, so S × N must cover a burst of that size spread over two choices. Measure: builds in
+  flight, waits, spills, and the `.idx` range hit rate per reader, logged per request; raise N when spills
+  aren't rare. Cost: N Containers of one class, warm while used, against today's one per repository fetched.
+- **Locally** (serve and the vitest pool), the Container stand-in is a native process. Readers map to one native
+  engine started `--reader` with its own `/data`, separate from the writer's. That separation is the test that a
+  reader needs nothing the writer holds.
+
+### 6. The charter's subrequest bound
+
+- **RepoService `/git/fetch`:** D1 (1), RepoDomain's plan (1), a reader (1), a spill (1): **at most 4**, the
+  declared bound today, fixed whatever the repository, its history or the number of readers. The spill replaces
+  nothing else.
+- **EngineReader per request:** verify the seal (no subrequest), its Container (1). No `forget` call of its own:
+  the forget list rides in the upload-pack body and the native engine applies it, so it's one call, not two as
+  EngineDomain's `forward` makes today.
+- **The Container's R2 reads** are EngineEgress calls, each its own Worker invocation with one R2 operation.
+  Their number grows with the repository and that's allowed: the Container drives bounded pieces one request at
+  a time, which is the charter's own way out. (Assumption below.)
+
+### 7. Durable Objects coordinate; they don't process
+
+- RepoDomain: authorize, choose stream or build, mint the grant from its own SQL. Unchanged.
+- EngineReader: verify, admit or refuse, mint the egress token, hand the request to its Container and the
+  response back. It parses no git, holds no pack, walks nothing. The pack's bytes pass through it as a pipe,
+  because a Container is reached only through its DO; that's a stream, not processing (stream-cpu.md has the
+  cost per MiB).
+- The Container builds. Nothing else does.
+
+### 8. Egress for a reader
+
+EngineEgress today trusts the Container's props `{repo}` and the token's `w` must match it; reads elsewhere need a
+per-prefix grant. A reader serves many repositories, so:
+
+- The reader's Container is bound with props `{reader: true}` and no repo. EngineEgress, for a reader, allows
+  **reads only**: no `tmp`, no write, no multipart, whatever the token says.
+- Per request, the reader mints a token with `w` = the grant's repository, `p` = false, and per-prefix grants for
+  the scope's other `read` prefixes (forks), exactly as `mintEgress` does now. So a reader reading for `r5`
+  can't read `r6` unless r5's grant names it, the same rule as the writer.
+
+## Steps (each lands green on its own)
+
+1. eng-load: upload-pack on stored `.idx` by range, single-flight and the build bound, on the writer. (In
+   flight; this design depends on it, and it's the cold-engine fix by itself.)
+2. The shared start/forward/verify module out of engine-domain.ts; no behavior change.
+3. `EngineReader` + the engine's `--reader` mode + egress's reader props, with `ENGINE_READERS=0`. Tests: a fetch
+   served by a reader after a push, with the writer stopped; a forced update between plan and build; a
+   forgotten key not served and deleted from the reader's cache; a reader refusing a write grant, an expired
+   grant, and a read of another repository's prefix; the spill at a full reader; the budget audit at 4.
+4. Turn on: `ENGINE_READERS=4` on githost.ai; watch the per-request log.
+5. Code reads' read-only actions to readers (tree, blob, log, blame, diff, archive…). That also ends a crawler
+   waking one Container per repository (anonymous-engine-reads-wake-containers.md), since readers are shared
+   and warm. Merge and make stay on the writer.
+
+Jobs (repack, rewrite, covers) stay on the writer: they write, and one place serializes them per repository.
+
+## What this rests on that I haven't checked
+
+- **Every writer path stores the `.idx` in R2 before listing (I1).** True for receive and cover-base by their
+  notes; not checked for repack, rewrite, import and fork adoption. eng-load to confirm.
+- **A Container's calls to EngineEgress are separate Worker invocations,** each with its own subrequest count,
+  not charged to the DO request that's running the build. That's how a service entrypoint in `ctx.exports`
+  behaves for outbound Container traffic as I understand it; to check in Cloudflare's current Containers docs
+  before step 3. If it's wrong, the Container's reads must go to R2 by its S3 API directly with a scoped,
+  short-lived credential.
+- **A fetch build finishes within 10 minutes on a reader.** Builds that don't (a whole clone of program without
+  cover-base) are cut and retried. cover-base is what makes whole clones not builds.
+- **One reader's cache serves its repositories well with N = 4.** Unmeasured; the log in step 4 says.
+- **The client's upload-pack request is small** (wants, haves, capabilities), so buffering 1 MiB for a spill
+  covers nearly every request. Large negotiations exist (many haves); they skip the spill, not fail.
