@@ -5,7 +5,7 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
-- **20:15 UTC.** The three deploy-cut stopgaps are on main: ingest-memory 97ed1b55a, `/busy` 8c56a7297, stale-idle
+- **19:40 UTC.** The three deploy-cut stopgaps are on main: ingest-memory 97ed1b55a, `/busy` 8c56a7297, stale-idle
   ac9978244 (a stale image keeps serving until idle; 15 min ceiling). The first image deploy carrying `/busy` still cuts;
   runner-cloud proves the ones after. plat-git builds push-via-R2 (passed rev-eng; final key, 5 MiB parts, 6-buffer pool
   per isolate). eng-flight's single-flight and gate passed rev-eng (fill-lock wait under the cap next). Also landed:
