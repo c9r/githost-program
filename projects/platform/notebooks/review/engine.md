@@ -852,4 +852,5 @@ by the Repo; the read is at `from` for a new branch; the bound of 3 with the cod
 
 Read at 6a09b5def; nothing run. Passes. A misnamed argument used to be dropped and the call answered something else; now
 it's refused, naming the closest real one. Nit sent: `k in properties` follows the prototype, so `toString` and the like
-pass as known; Object.hasOwn would not.
+pass as known; Object.hasOwn would not. **Landed on githost main at 3466997ae7bfa8625aef3bc8090b8b2ff7fa0a3b**, with the nit
+fixed (own properties only); mcp passed on GitHub.
