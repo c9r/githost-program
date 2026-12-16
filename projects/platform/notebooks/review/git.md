@@ -17,10 +17,14 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   - Not reproduced alone: 12 fresh pushes of the same tree against serve:system at 74b173607 all
     went through, 16 objects each (1 commit, 6 trees, 9 blobs). plat-pack's 3 runs at once on
     GitHub didn't reproduce it either (run 49687542523).
-  - It needs what test:web builds up before the check. A full test:web run was started at
-    74b173607 with a local copy of tests/web/run.ts (run-keep.ts, never committed) that keeps
-    serve.log. The engine's line `receive <repo>: missing object <id>: not among the pack's N
-    objects, nor in M of K listed packs` decides it.
+  - A full test:web at 74b173607, keeping serve.log (a local copy of tests/web/run.ts, never
+    committed), didn't reproduce it either. The board check passed; the engine took brd's push as
+    r17: "done in 16.7375ms, 16 objects", with no "missing object" anywhere in the log. So no N/M/K
+    line exists yet: four runs clean (12 alone, 1 full suite, 3 on GitHub) against three failures.
+  - The next run that fails has to keep its serve log. tests/web/run.ts deletes its temp dir, and
+    serve.log with it, on every exit. Keeping serve.log on failure is the change that catches it.
+    The engine's line `receive <repo>: missing object <id>: not among the pack's N objects, nor in
+    M of K listed packs` decides it.
   - If N < 16, the pack lost objects on the way in (the git Worker's stream or the Repo's Replay):
     a receive-path fault, plat-d1's. If N = 16 and the id isn't in the index, the engine's
     indexing or lookup is wrong: plat-pack's.
