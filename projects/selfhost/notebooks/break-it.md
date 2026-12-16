@@ -127,8 +127,14 @@ My container ran `git ls-remote` on sd-scratch every 15 s throughout. It answere
 - **A kill, started fresh:** ld-kill2's stop came with everything pushed (`agent` said "nothing"
   kept). Started `fresh`, it had a new clone at main and no memory, and found its stage 1 itself
   through `git fetch` and `log` on its branch. Lost: nothing; it cost about $0.36 to find its feet.
+- **A run past five minutes:** ld-long's one foreground command ran 10 min 0 s (18:01:24 to
+  18:11:24, 60 of 60 beats, exit 0), nothing cut it short, and it pushed and opened PR #8 after.
 - **Budget warnings reach the creator:** a delivery "githost/<agent> has $X left, about 5 minutes
   at its pace" arrived for ld-budget, ld-kill1 and ld-kill2.
+- **Sleep and wake keep memory:** ld-sleep slept at 18:04:37. A `send` at about 18:05:05 woke it
+  by 18:05:10. Asked from memory before it looked, it gave its first task's details correctly (no
+  flags; tests failed for want of `python` and pytest), then did the new work and opened PR #7 by
+  18:05:57.
 - **Sleep after idle is githostd's rule, not a fault:** a finished agent stays `running` until
   `GITHOSTD_IDLE_SECS` (120 s) of quiet, then sleeps.
 
@@ -152,13 +158,27 @@ My container ran `git ls-remote` on sd-scratch every 15 s throughout. It answere
    seconds later. **Expected:** when the plugin refuses, it reports what it counted, so githost shows
    `exhausted: true` (and the creator is told it stopped, not "about 5 minutes left"). `fund`'s
    `resumed` says whether a held session went on.
+   **Cause and fix (prod-budget, githost#22, proposal/prod-budget/13, in review):** githost.ai's
+   cee5a0e25 predates #14 (the plugin stopped without reporting first; fixed on main). Also on main,
+   `flush()` after a missed report sent only that one and held back the open request's use; it now
+   sends both. With githost counting it all, `exhausted`, the `spent` notice (#15) and `fund`'s
+   `resumed` come right. prod-budget checks it live after githost.ai's next deploy.
    Earlier, sd-budget2 ($0.05) ended at $0.0676, 35% over: one request's worth. Over-spend by up to a
    request is expected from metering after the fact; worth saying in the docs.
 2. **No pytest in the agent image, and system pip refuses (PEP 668).** All three Python agents
    (ld-py, ld-kill2, ld-sleep) hit it. Two made a venv each time (about 10 s and some money every
    session). ld-sleep didn't, and its fifth test never ran under pytest. crates/githostd/Dockerfile
-   installs python3, pip and venv, but no pytest, and no uv. The standard image is meant to be "what
+   installs python3, pip and venv, but no pytest, no uv, and no `python` command (only `python3`,
+   which ld-sleep tripped on first). The standard image is meant to be "what
    people expect on a machine they develop on".
-3. **`activity` stays `working` after a turn ends.** `agents` showed ld-ts `working` since 18:01:14
-   well after it had sent its final message and stopped making requests (18:02:30 onward), while
-   others in the same state showed `idle`. Minor: a person reads it as busy.
+3. **`activity` stays `working` after a turn ends, even asleep.** `agents` showed ld-ts `working`
+   since 18:01:14 well after its last request (18:02:30), and still `working` once `asleep` (from
+   18:04:52); ld-sleep the same after its wake. Others in the same state showed `idle`. A person
+   reads it as busy. → prod-budget (who last changed the usage report), with the round's report.
+
+**Cost:** $4.04 for all eight (ld-kill2's fresh start the dearest at $0.86). All eight PRs (#1 to #8)
+are open on githost/sd-scratch, unmerged, as the round's evidence.
+
+**Not covered here:** a deploy while agents run (sh-cfdeploy is offline with the laptop, and the
+runner team's run.githost.ai rounds covered it: projects/runner/notebooks/reliability.md), and a load
+heavy enough to strain githost.ai (it holds the record with no backup; that waits for try's keys).
