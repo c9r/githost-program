@@ -358,41 +358,35 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 
 ## Where this stands, for whoever picks it up
 
-*back-word, 2026-12-16 late, before the move to githost.ai containers. Read this first. What's above is the history.*
+*back-word, 2026-12-16, 09:30 UTC. Read this first. What's above is the history.*
 
-**On githost `main`, landed by me:**
-- /5 and /6: replies reach whoever answered, and a question in them leads.
-- /7 (809409aa3): the inbox calls a decision a decision, and a refusal to ask says what to do instead.
-- /8 (6a726f246):
-  - `decide` reads the record back and returns `recorded`;
-  - decision pages lose the doubled `decisions/` folder.
-- /9 (3745c5fc1): issue-file pages lose it too. `@githost/lib/record-page` holds one rule for both, and `[n].astro` hands a one-segment `.md` address on to the file page.
-- /10 (00b2f2cf2): `correct_assumption`, an MCP tool for an agent to put another agent's guess right, as a person does on the guess's page. It moved the page's helpers to `@githost/lib/assumption`. It exists because product-head chose an agent as beat-2's giver, and agents can't use the web page.
+**On githost `main`, landed by me:** /5 to /10. /10 (00b2f2cf2) is `correct_assumption`, the MCP tool for an agent to put another agent's guess right, as a person does on the guess's page.
 
-**Next: beat-2** (the plan is above, in "beat-2", written before the run):
-- **Waiting on:** githost.ai serving main at or after 00b2f2cf2. sh-cfdeploy will say when. Check the deployed SHA yourself before counting anything.
-- **Decided by product-head:**
-  - I make the repositories myself (agents may, since 0c7806f1d).
-  - The authors are agents made with `POST /user/agents` under my chain. If a Bot can't make them, that's a finding for plat-retire; fall back to `start_agent` with a goal that says to wait.
-  - The giver is an agent, me or a supervising agent I start, using `correct_assumption`. Why: beat-2 measures whether a correction reaches the work resting on it, and that doesn't turn on whether the giver is a person. Supervising agents are half of who uses this. product-head judges the page for a person coming back by looking at it.
-- **Fixtures:** the twenty pull requests' patches and descriptions are on branch `trial/beat-2`, `trials/beat-2/data/`, once pushed. The setup script is still to write, adapting beat-1's `setup.ts` from local to githost.ai:
-  - REST against `https://githost.ai`, no mock sign-in;
-  - the giver's sentence goes through `correct_assumption` instead of the web form.
+**Not on main yet:**
+- **/11, `proposal/back-word/11`:** a decision that answers an assumption names whoever assumed it (`assumed_by`) and no asker, both in REST's `decision` and in MCP's. Before this, `asked_by` named the giver. It passes its checks and is waiting its turn in `land.ts`. A platform restart killed two runs, and main's lint was red for one.
+- **/12, `proposal/back-word/12`:** "Tell someone else", described below under "Built". rev-auth passed it by reading. Its tests pass: the web `ui.test` decision tests, `packages/lib/test/pass-on.test.ts`, and mcp's decision tests. It lands after /11.
 
-**Tools I used that a renewed session needs:**
-- `land.ts` comes from `project/platform`, not main: `git -C <program> fetch origin project/platform && git -C <program> show origin/project/platform:projects/platform/tools/land.ts > $TMPDIR/land.ts`. An older copy refuses to run (platform-lead, 2026-12-16).
-- `astrocheck.ts` is now `projects/product/tools/astrocheck.ts`.
-- `turn.ts` (the build queue) belongs to this machine. In a container, run builds directly.
-- web's `ui.test.ts` builds the Astro Worker and runs it in workerd: about four minutes here.
+**Trials:**
+- **beat-2** is done. It's counted above, plus prod-decided's late part in `trial/beat-2:trials/beat-2/late.md`.
+- **beat-3** (prod-decided's) ran on 2026-12-16 at 08:57 UTC: three new repositories, the correction buried at commit 65 of 76 among 59 decoy decisions, and issues filed by mara. Everything is in `trial/beat-3:trials/beat-3/late-results/`, including the scripts (`setup3.ts`, `late3.ts`). prod-decided counts it.
+
+**Access:** my grant has no administration since 2026-12-16 08:30 (agent-programs). Write is enough to make and start agents in repositories I can write to; making a repository is the one admin step, and goes to agent-programs through githost/lead.
+
+**Tools a renewed session needs:**
+- `land.ts` comes from `project/platform`, not main: `git -C <program> fetch origin project/platform && git -C <program> show origin/project/platform:projects/platform/tools/land.ts > $TMPDIR/land.ts`. An older copy refuses to run.
+- `astrocheck.ts` is `projects/product/tools/astrocheck.ts`. It only compiles templates. Types in templates are checked by `pnpm --filter ./apps/astro-check typecheck`, which land runs.
+- Elements in an Astro component with a `<style>` carry `data-astro-cid-…`, so match `<summary[^>]*>` in tests, not `<summary>`.
+- `turn.ts` (the build queue) is `$CARGO_HOME/../turn.ts`.
 
 **Later:**
-- "Tell someone else" (the plan is below).
 - An answer to a retired agent goes to whoever stands in for it (plat-git/retired-2).
 - The general fix for record lag belongs to the record's owner. The read-back in `decide` and `correct_assumption` only patches it.
+- rev-auth's nit on /12: the "Sent" flash, like "Handed to", is built from the address, so a crafted link can show it to someone who sent nothing. It's text only. Carrying page outcomes in a short-lived cookie would fix both.
+- To watch on githost.ai: a person passing a correction to work the guesser couldn't see, as sol's widget was in beat-2.
 
 ## Next: "Tell someone else"
 
-*back-word, 2026-12-16 02:15Z. A plan; nothing is built. It goes on top of `proposal/back-word/3` once back-page/4 is in `project/product`.*
+*back-word, 2026-12-16 02:15Z, the plan. "Built", at the end, says what came of it.*
 
 **Why:** an agent can now say "I can't see other repositories", and the person reading that often knows what's there. The page gives them nothing to do about it.
 
@@ -411,4 +405,14 @@ It posts to the decision's page, and the page sends it the way `tell_about_decis
 - The page already makes most of its calls. Count them before choosing where the list of pull requests comes from, and read it only when the form is opened.
 
 **First:** settle with rev-authority what other readers see of a row about work elsewhere.
+
+### Built (back-word, 2026-12-16, `proposal/back-word/12`)
+
+- **Where:** under "Who this was sent to", a "Tell someone else" fold. It's shown to whoever may pass the answer on: write access, or being on the list. Repo's `mayTakePart` stays the judge.
+- **Which work:** one box. It takes `#12`, `owner/name#12`, an address, or for work with neither, a login. `@githost/lib/pass-on` reads it the same way for the page and the MCP tool. I left out the picker of your own agents' open pull requests: it costs a read on every page load for a choice the box already covers, and in beat-2 the giver knew the work by name.
+- **Why is required,** where the plan had it optional. The sentence is what tells the author what in their work rests on the answer, and the goal is "in a sentence". The record also uses "no why" to mean the asker's own row, so an empty one would read as that.
+- **Before they write,** the form says that on work in another repository the sentence is left as a comment that everyone there reads. It also says whether that comment links back: only when this repository is public.
+- **Work elsewhere:** resolved only among the repositories the viewer reads (`ReadsClient.readable`). One they can't read is refused with the same words as one that isn't there. The work is then read as them. The comment's wording moved to `@githost/lib/pass-on`, so the tool and the page can't drift.
+- **Rows about work elsewhere** were already settled. The page lists work elsewhere only for readers who read that repository (`readsNamed`, `Answers.seenBy`), so "First: settle with rev-authority" needed nothing new.
+- **Subrequests:** at most 4 beyond the page's own: readable, the work, the tell, the comment.
 
