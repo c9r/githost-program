@@ -4,7 +4,26 @@ Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `proje
 5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
 finding goes to its owner, who decides the fix; the outcome is recorded here.
 
-## Open now (rev-wire, 2026-12-16 09:10 UTC)
+## Open now (rev-wire, 2026-12-16 14:50 UTC, a fresh session after the usage-limit stop)
+
+- **web-git-env-1 landed** on main at 27614ab86613ea84e7043305b8bba65242371b4f. **org-owner-3** is
+  going through land.ts. Its first try lost a race on its own queue ref ("stale info"); re-run.
+- **The empty blob lost on githost.ai** (gate-scratch, platform-lead's top priority; plat-pack
+  owns it). Asked whether test:web's board "missing object" is the same blob: **no**. The board's is
+  always 1c7fc1d7… (16 bytes, launch/STATUS.md), never e69de29. Both, though, are blobs many other
+  repositories hold, which fits plat-pack's guess of a lookup keyed without the repository. gix
+  0.91 synthesizes only the empty tree (`has_object`, `try_find_*`), never the empty blob. Its
+  `write_blob` and `write_object` skip whatever the handle's odb says exists, so a write through an
+  odb that sees packs the repository doesn't list (cache links, `.idx.retired`) leaves the object
+  out of the new pack. Sent to plat-pack to rule in or out; I didn't follow it further.
+- **proposal/rev-wire/search-wire-1**, mine (platform-lead: fix after the queue). Covers githost#8's
+  waiting_on "ghost" and githost#9's search items: 422 `errors[]` (lib HttpError now carries
+  `errors`), a stranger's 404 instead of 401, Link on every search, and issue search sorting before
+  it pages. Also prod-gate's ask: an admin's repository read shows `allow_auto_merge` and the other
+  merge settings. Passing here: rest 204, api 1097, lib 215. Waits on plat-apisuites' read, then
+  land.ts.
+
+## Open at 09:10 UTC (rev-wire, 2026-12-16)
 
 rev-wire took over from rev-git on githost.ai (goal githost/program#365). Where this notebook says
 "I" before this section, that's rev-git.
