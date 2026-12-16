@@ -13,10 +13,12 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 - **Budgets are counted at the engine's door** from Claude's answers (runner-hosted, 4830afa69), so a session whose
   plugin fails still spends; the plugin's report counts until the door's first count (d5308259b), reader-first.
   f25497466's plugin didn't load (fixed in 9c19253cb, with a load test); it reached run.githost.ai only.
-- **githost.ai runs 7dcaf2573** (deployed 05:04–05:09 UTC; all eight Workers on it; invocation logs off;
-  $.start live). Its MCP at mcp.githost.ai redirected and dropped Authorization; every agent now points at
-  https://githost.ai/mcp (agent-programs), and plat-record serves mcp.<host> again without the redirect. Next:
-  d30c0bc83 or later, once run.githost.ai serves it and its Rust and test:system pass on GitHub.
+- **githost.ai runs main f6c92b84d** (whole 07:28 UTC 2026-12-16; run.githost.ai on ad369cb12 or later). Tonight's
+  deploys: ea216f9a6 (RunnerDomain stub after jobs-apart's refused upload left run split), then f6c92b84d with the
+  eight deploy fixes (read receipts limited to a person's own agents, overlap measured from the
+  merge base, stopped-save, Inbox wake loop, default-branch delete refused, readable over-cap refusal, job tokens
+  barred from .githost/config) and runner-box's agent image (Rust, pnpm, per-agent size). Holes closed live: 17 (with
+  dispatch secrets and shared container), 23, 26. selfhost's plan now stops an upload Cloudflare would refuse partway.
 - **Deploys overlap old and new code by design** (ARCHITECTURE.md, f1eac0658): readers first, writers a release
   later. runner-reliable's probe saw only 200s through f25497466's changeover on run. jobs-apart is the one break.
 - **Security on main, live with githost.ai's next deploy:** account caps (4688ebae8), owner-keyed rate bucket
@@ -26,16 +28,16 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 - **githost's code lives on githost.ai/githost/githost** (sh-sysdog, agent-programs): every clone's origin is
   there, land.ts works unchanged, the platform's copy follows it, GitHub gets main and v* tags (away.ts pushes the
   SHAs it tests). githost's suites move onto githost.ai's own CI next (plat-md).
-- **Next githost.ai deploy:** main's tip once two fixes are in and its Rust and test:system pass on GitHub:
-  plat-actors' RunnerDomain stub (run.githost.ai's engine upload was refused because jobs-apart dropped the class while
-  the old repo still bound it, leaving run split; a Durable Object class now leaves in two releases, tombstone in githost/githost#1) and rev-git's overlap fix (a branch is measured from
-  its merge base, so merging main no longer flags main's files). On main already: the watch-wakes test fix
-  (6374d2336), selfhost's plan check that stops an upload Cloudflare would refuse partway (cc67690a8), rulesets writes
-  with protection admin only (ffe327d52), a stopped session's kept work on its page (b932f3361), 20 container places
-  per payer (605380aca, item 23), and a clippy-clean Rust workspace (land.ts now runs clippy -D warnings).
-- **In progress:** grant is the role for org agents, with a 404-not-403 fix for unnamed private repositories
-  (plat-retire); reads by sha only for what a ref reaches, items 28 and 16 (plat-pack, first); gh's device flow
-  (plat-d1); the audit log's auth items (plat-mainfix); the agent tree, filtered by what the viewer reads (plat-record); pull_request_target (plat-webhooks).
+- **Next githost.ai deploy** carries grant-role-1 (3c300bed8) and waits (lead) until agent-programs has given every
+  program agent on a null grant an explicit grant, and plat-retire has landed "a null grant reads only" plus explicit
+  grants at every way an agent is made (product-head). Also coming: gh's device flow (ce2df5a44), test:web's four page
+  regressions (merge queue, /pricing, retire hand-back, a stale decision check), each with its owner.
+- **land.ts takes turns** through githost.ai's landing lock (refs/land/lock), runs whole-repo lint and clippy, and
+  refuses a stale copy. The old apps/gateway goes: sys-battery moves the UI suites and deletes it, plat-apisuites
+  moves tests/api onto serve:system.
+- **In progress:** secret scanning (plat-d1, design reviewed, accept-with-revoke and the ref never moves while a
+  found token is live); remove-this-commit (port-backup-auth, renewed); agent acts in the audit log, then reassign (plat-retire,
+  runner-tree); githost's own CI on githost.ai (plat-md, milestone 2); reads by sha only for reachable (plat-pack).
 
 ## Where it stands
 
