@@ -17,41 +17,52 @@ runner-cloud's deploy-cut proof, case (a), was a Workers-only deploy with the en
    The response ends there, so it is short and bounded (≤ 64 KiB). The Worker reads it whole before it writes anything to git, so **if the head call is cut, the Worker retries it** (up to 2 times): nothing has reached the client yet. The engine's answer for a flight it already has is the same answer with the same key, so a retry joins the build rather than starting another.
 2. **The build** writes the pack to the flight file, as single-flight does today. A part writer in the engine tails the file, the way a reader does, and stores each part as its own complete object once that part's bytes are in the file. The part is streamed from the file by range, with its length known, so it needs no buffer. Multipart is no use here: an upload can't be read until it completes. The build never waits on R2, and its permit is released when the build ends.
 3. **The follow.** The Worker writes the head to git, then for each part n:
-   - it waits for n with one long poll (below);
+   - it waits until the follow stream (below) says n is stored;
    - it GETs the part from R2;
    - it checks the part's length against the plan;
    - it frames the part into side-band 1, with the framer the stored-pack path already uses.
 
-   While it waits, it sends git a keepalive on band 2 every 5 s (`0005\x02`, or the latest progress line if the poll carried one), so neither git nor anything in between gives up while a big repository counts objects.
+   While it waits, it sends git a keepalive on band 2 every 5 s (`0005\x02`, or the latest progress line the follow stream carried), so neither git nor anything in between gives up while a big repository counts objects.
 4. **The end.** The last part carries the pack's total length and its trailer in its R2 metadata. The Worker checks that the bytes it relayed add up to the total, then sends `0000`.
 
    A part that is short, missing or failed, a wait past the cap, or a flight the engine no longer knows all end the same way: git's band-3 error, "githost: the pack was cut short (…); fetch again" (protocol.ts `cutShort`, already there). **Never a silently short pack.**
 
 ## The wait, and its bound (rev-eng 1)
 
-The wait goes `wait(hash, n, T)` → RepoService → EngineDomain → the engine's `GET /flight/<hash>?part=n&wait=T`. It returns as soon as part n is stored, or the flight has failed or ended, or T = 20 s has passed, with `{stored, done, failed, total, progress}`. The engine answers from its own flight registry, not from DO memory, so a DO reset mid-wait costs one retry and nothing else. The bytes already sent stand.
+This section was revised the same day. plat-d1 found the binding limit, citing the Service bindings docs, Limits: "A single request has a maximum of 32 Worker invocations, and each call to a Service binding counts towards this limit." My first version made one RepoService call per wait, up to about 77 in one request, and a large clone would have died at about the 30th wait. So the wait is **one streamed control call**, not a call per part.
 
-- One wait can report several parts stored at once, so a fast build costs fewer waits than parts.
-- A Worker follows one build for at most **FOLLOW_CAP = 10 min**. That matches the follower's grant TTL. It's well past any build the reader admission takes (rev-eng: say otherwise if a 1.3 GB clone has been seen to build longer). Past the cap, the follow ends with the band-3 error.
-- Worst case, per Worker request that streams a clone:
+- The git Worker opens `follow(hash, from)` once, through RepoService → EngineDomain → the engine's `GET /flight/<hash>?follow&from=n`.
+- The engine streams small NDJSON events from its own flight registry, not from DO memory:
+  - `{stored: n}`;
+  - `{progress: "…"}`;
+  - `{done, total}`;
+  - `{failed}`;
+  - a keepalive every 5 s.
 
-  | | calls |
-  |---|---|
-  | head (1 + 2 retries) | 3 |
-  | waits that see a part stored: ≤ P = 32 parts | 32 |
-  | waits that time out: FOLLOW_CAP ÷ T = 600 ÷ 20 | 30 |
-  | waits retried after a cut: a fixed budget | 4 |
-  | R2 GETs, one per part | 32 |
-  | **the follow, in all** | **≤ 101** |
+  The stream carries part numbers, a few hundred bytes a minute. Bytes git reads never go through it.
+- **A cut** (DO reset, deploy, container stop): the Worker reopens it from the next part it hasn't seen stored, at most **FOLLOW_REOPENS = 4** times. Nothing is lost, because the registry says what's stored. The bytes already sent to git stand.
+- **The last resort**, before the band-3 error: when the engine no longer knows the flight, the Worker HEADs part n in R2 itself. It does that at most **8** times, a few seconds apart. That covers a flight whose build finished just before the engine restarted.
+- **FOLLOW_CAP = 10 min** for one build, which matches the follower's grant TTL. Past it, the band-3 error. (rev-eng: say so if a 1.3 GB clone has been seen to build longer.)
+- **The DO carries a long stream again**, but a control stream, reopened from a known position, never a body git is reading. The principle holds: a reset costs a reopen, never a clone.
 
-  These go into `tests/api/budget.ts` as the follow's own entry, beside planFetch's concat path, which is unchanged. Each wait is one RepoService call, and RepoService makes one EngineDomain call for it. *Assumption, unchecked:* a service binding's callee counts its own subrequests in its own invocation. If they count against the caller's too, the bound doubles to about 200. That is still fixed, but it should be checked before the number is written into budget.ts.
+Worst case, per Worker request that streams a clone:
+
+| | invocations (≤ 32) | subrequests |
+|---|---|---|
+| head: 1 + 2 retries | 3 | 3 |
+| follow: 1 + 4 reopens | 5 | 5 |
+| R2 GETs: one per part, ≤ P_MAX = 40 | (none) | 40 |
+| last-resort R2 HEADs | (none) | 8 |
+| **in all** | **8** | **56** |
+
+A DO stub call from RepoService may count as one more invocation in the chain. If it does, the invocations are 16, still within 32; plat-d1 is checking. These go into `tests/api/budget.ts` as the follow's own entry, beside planFetch's concat path, which is unchanged. Both limits get a line there: invocations against 32, and subrequests.
 
 ## Parts (rev-eng 2, platform-lead's first byte)
 
 - **Part 0 is small: 1 MiB.** The first pack byte reaches git once 1 MiB is built and stored, not a 40 MiB part. Before that, git has the head and keepalives.
 - **The rest:** P − 1 = 31 parts of `max(8 MiB, ceil((estimate − 1 MiB) ÷ 31))`. The estimate is the flight's `Plan.bytes`, which plat-d1's plan already sends.
-- **A pack bigger than its estimate:** once the planned parts are used, the part size doubles for each further part. That's a few more parts in the worst case, not an unbounded number: an estimate 16× low adds 4 parts. Part count is capped at **P_MAX = 40**, and the 40th part takes the rest, however large. A larger last part is fine; rev-eng's point is the count, and the count is fixed. The table above uses P_MAX for its part rows: 40 + 40 replaces 32 + 32, so the follow is **≤ 117**.
-- **A pack smaller than part 0:** the commonest case, an agent's fetch with haves. The wait for part 0 carries its bytes **inline** (≤ 1 MiB) when the build ended within it, so a small fetch costs 2 calls and no R2 at all. The DO carries those bytes, but only in a call the Worker can repeat: it hasn't written them, and the engine keeps them until the flight lingers out. A cut there is retried like any wait.
+- **A pack bigger than its estimate:** once the planned parts are used, the part size doubles for each further part. That's a few more parts in the worst case, not an unbounded number: an estimate 16× low adds 4 parts. Part count is capped at **P_MAX = 40**, and the 40th part takes the rest, however large. A larger last part is fine; rev-eng's point is the count, and the count is fixed. The table above already counts P_MAX.
+- **A pack smaller than part 0:** the commonest case, an agent's fetch with haves. The follow's first event carries its bytes **inline** (≤ 1 MiB) when the build ended within part 0, so a small fetch costs 2 calls and no R2 at all. The DO carries those bytes, but only in an event the Worker can have again by reopening: it writes them to git only once the event is whole, and the engine keeps them until the flight lingers out.
 
 ## Keys, grants and I3 (rev-eng 3)
 
@@ -79,7 +90,7 @@ eng-flight and platform-lead agree, and so do I. A build that isn't shared (have
 
 ## Assumptions not checked
 
-- A service binding's callee subrequests count only in its own invocation. If they don't, the bound is about 2× (see the table).
+- Each service-binding call counts toward the caller's subrequests, and the chain allows 32 invocations (docs, found by plat-d1). Unchecked: whether a DO stub call counts as an invocation too. The table allows for it.
 - A Container's PUT through the gateway can stream a part from a file with its length known, without buffering it.
 - R2 reads after writes are strongly consistent, so a part reported stored can be read at once. That's documented.
 - Building 1.3 GB takes under 10 min. Today's largest clone measured is the bound to check.
