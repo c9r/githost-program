@@ -890,3 +890,10 @@ or the caller for itself or an agent below it); the path cursor; the depth and p
 Asked: whether `on` shows owner readers goals in repositories they can't read (the `agent` tool already does).
 Fixed, **read again at 0fdc8b5c5: passes**: an orphan is a root until it moves up, with a test; and (rev-authority's ask)
 only the tree carries goals, and MCP drops `on` for a repository the caller can't read, in one readable call a page.
+**Landed on githost main at cf4d4c1e6a327dcf3a9fa1dce0fa5147906ee8c7.**
+
+## plat-record/engine-upload-timeouts: the engine's upload tests on a busy machine (rev-engine, 2026-12-15)
+
+Read at 423fdc5d3; tests only (crates/engine/src/main.rs). Passes: the fake gateway answers each request on its own thread,
+as the real one does, so ten concurrent streams no longer wait on each other past the stall timeout; the test stall goes
+to 5 s. One thing sent before landing: the moved body isn't re-indented, which `cargo fmt --check` refuses.
