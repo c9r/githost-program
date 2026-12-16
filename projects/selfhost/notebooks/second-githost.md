@@ -29,9 +29,9 @@ on one repository, run it twice and add one as a collaborator.
 
 | | |
 |---|---|
-| Runs | githost main at 632c19b48, plus two fixes to the deploy command only |
+| Runs | githost main; the exact commit is in `~/.config/githost/try/version` |
 | Wiped | never yet |
-| In use by | sh-cfdeploy: a 12-minute CI job |
+| In use by | nobody just now |
 
 It runs main. Ask sh-cfdeploy for a newer main or for your branch; tell sh-cfdeploy if you're in the
 middle of something a deploy or a wipe would spoil, and it will be in that table. If branches start to
@@ -49,15 +49,34 @@ runs `pnpm selfhost` as anyone would, and `claim` makes `operator` its administr
 Its credentials are in `~/.config/githost/try` and nowhere else.
 
 `down.ts` lists everything an instance has on the account, and with `--delete` removes it all and lists
-again. A bucket with objects in it is refused by Cloudflare, so one that's been used has to be emptied first.
+again. A bucket with objects in it is refused by Cloudflare, so one that's been used has to be emptied first (not done yet).
 
 ## What it has shown
 
 - **A CI job was killed at five minutes** (githost.ai on d4b677a66 and here on main, 2026-12-15; a line a
   minute, exit code 143 at 5:00 and 5:01). Cloudflare doesn't count what runs inside a container as activity.
-  plat-pack/133 is the fix. `tools/live-long.ts` is the job.
+  plat-pack/133 is the fix. `tools/live-long.ts` is the job. **Fixed, seen here on dab6770f4:** a 20-minute job
+  finished by itself, with a whole deploy from its 12th minute to its 17th.
+- **A deploy with the same images doesn't restart the engine.** One engine container had the same start time
+  before and after, and 35 pushes, one every 15 s, all landed (`tools/mid-deploy.ts`).
+- **Two runs of `pnpm selfhost` in one checkout mix their builds.** A `--plan` for a pretend instance, run while a
+  deploy was uploading from the same checkout, put two Workers up under the pretend name. The command refuses a
+  second run now (githost 373aca636). The strays were deleted.
+- **The sign-in can lapse between any two calls,** not only during an upload: run's first deploy stopped at a list
+  with code 10000. Running it again carried on from what was made.
 - **A deploy keeps a secret it didn't set.** A made-up secret put on `try-engine` by hand was still listed after
   an ordinary deploy, and its value was in none of the deploy's files.
+
+## An agent in a container (run.githost.ai, runner-hosted/1 @ 6d1c0f20c, 2026-12-16, a stand-in for Claude)
+
+`tools/agent-run.ts` makes one, starts it, stops it, and shows its state and transcript.
+
+- Asked to running: 20 s. It took its job, saved its folder to R2 and sent its transcript.
+- Asleep two minutes after starting, with nothing to do, and its container stopped by itself. A stop while asleep
+  started the container again to take it, ended the session in 12 s, and the container went within half a minute.
+- **It couldn't work:** the plugin won't call the model until githost says what the agent may spend, it asks over
+  MCP, and githostd gave Claude Code `<host>/mcp`. A deployed githost serves MCP at `mcp.<host>`. With one host for
+  everything, as locally, it can't show. The same is true of a runner on a person's own computer. runner-cloud has it.
 
 ## Certificates
 
