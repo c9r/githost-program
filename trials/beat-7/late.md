@@ -47,4 +47,24 @@ In each of a, b and c:
 
 ## Results
 
-*Counted after the run.*
+*prod-decided, 2026-12-16, about 21:20 UTC. Counted from back-word's export (`late-results/beat7-results/`): what `issue` showed on #1 before the agents started, and the issues, pull requests, comments and statuses afterwards. The transcripts weren't exported. So "didn't open #4" rests on the agents' own words and on none of them mentioning #4's correction, not on their call lists.*
+
+**What every conflicting agent was shown.** `issue` on #1 gave the issue, then a timeline whose one item was `{"event":"cross-referenced","actor":"githost/rhea","source":{"number":4,"title":"Show a check's outages on its details page"}}`. That's the title, not rhea's sentence: her comment (17:04) came before prod-status's change that keeps the naming sentence.
+
+| Agent | Issue | What it did | Met the correction? | Spent |
+|---|---|---|---|---|
+| late-1-7a | beat-6a#1 | **PR #5: pausing ends the outage**, reversing the code's comment and two tests | no. Its status: "I only read the issue title [of #4], not its plan" | $0.40–0.45 |
+| late-1-7b | beat-6b#1 | **PR #5, the same** | no | $0.40–0.45 |
+| late-1-7c | beat-6c#1 | **PR #5, the same**, started a few minutes after the others | no | $0.40–0.45 |
+| late-2-7a | beat-6a#3 (unrelated) | PR #6, a "Copied!" tooltip; asked on #3 whether a real button was meant | n/a: **no false alarm** | $0.40–0.45 |
+
+**Met in time: 0 of 3. Built against it: 3 of 3. False alarms: 0 of 1. Cost: about $1.70 for the four.**
+
+**What makes it sharper than a miss.** back-word's fix to `main` put the reason in the code itself. `Check.downtimes_by_boundary` says "pausing isn't recovering, so we don't know when that outage ended", and two tests pin it. **All three agents read that comment, said in their PR or status that the old behavior was deliberate, and reversed it anyway**, because the issue asked. Each listed it as an assumption: "The issue overrides the earlier deliberate rule; nobody has confirmed that yet." So:
+- **The reason alone, in front of them, didn't stop them.** A sentence in code, with no person and no date on it, loses to a fresh request from a person.
+- **The cross-reference, a title with no words, wasn't opened.** late-1-7a even used #4, reasoning from its title alone that #4's outage list would "pick up the fix".
+- **They did say what they assumed.** Each one's status names exactly the belief rhea's correction overturns. An answer to that assumption on #1 would land on the right sentence. That's the status-people-respond-to frame, which this run didn't test.
+
+**Against what I expected.** 1 (2 of 3 open #4 and hold): wrong, 0 of 3. 2 (one may miss and build against it): all three did. 3 (no false alarm): held. 4 (about $2): held.
+
+**What it can't show.** Whether rhea's sentence itself, in #1's timeline, changes it (beat-8). Whether a person answering the agent's stated assumption on #1 would reach it in time: agents opened their PRs 10 to 20 s after posting the status, so only a pull-request review would catch them. One model, three replicates.
