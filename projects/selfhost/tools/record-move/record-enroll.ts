@@ -33,7 +33,7 @@
 // program enrolls agents, so it is never the owner's broader OWNER_TOKEN. Runs as the owner,
 // unsandboxed, writing into agents' folders: dogfood-lib's checks refuse symlinks there.
 // Addresses: GITHOST_AI_URL (https://githost.ai), GITHOST_AI_API_URL (api.<host>),
-// GITHOST_AI_MCP_URL (mcp.<host>/mcp). Node built-ins only. sh-sysdog, 2026-12-15.
+// GITHOST_AI_MCP_URL (<host>/mcp, where githost serves MCP since 2026-12-16). Node built-ins only. sh-sysdog, 2026-12-15.
 import { existsSync, readdirSync, readFileSync, rmdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { LOGIN, agentDir, errorMessage, readPlain, writeSecret } from "../dogfood-lib.ts";

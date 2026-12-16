@@ -156,7 +156,8 @@ function pass(only: string[]): boolean {
   let ok = true;
   for (const { name, source, heads } of REPOS.filter((r) => only.length === 0 || only.includes(r.name))) {
     const m = join(SYNC, `${name}.git`);
-    const dest = `${HOST}/${ORG}/${name}.git`;
+    // GITHOST_AI_REPO: another name there, for a rehearsal on try (acceptance repositories are made with their readers).
+    const dest = `${HOST}/${ORG}/${process.env.GITHOST_AI_REPO ?? name}.git`;
     const t0 = Date.now();
     try {
       if (!existsSync(m)) execFileSync("git", ["init", "-q", "--bare", m], { env });

@@ -14,8 +14,10 @@
 // so a repack merges the secret's pack into another before the removal; `one+waiting` first removes a decoy's
 // kept tip, so a rewrite is pending when the secret's removal is asked for.
 // On try.githost.ai it runs as an acceptance agent from try's get.ts (GITHOST_AGENT_ENV, the .env it wrote),
-// the administrator of its own repository, which it makes public so a signed-out visitor can try; ways
-// `one` and `all` only. Seed the repository first (a full-size run wants the record's history in it).
+// the administrator of its repository; ways `one` and `all` only. Acceptance repositories are always private,
+// so there the visitor is a reader, another acceptance agent (GITHOST_VISITOR_ENV, its .env) granted read when
+// the repository was made (POST /acceptance/repos {readers}): every way a signed-out visitor has, with its token.
+// Seed the repository first (a full-size run wants the record's history in it).
 // On githost.ai it runs as githost/mirror (GITHOST_MIRROR_TOKEN in githost.ai-mirror.env), an admin of both
 // repositories, never with the owner's token, and only the way `one`: `all` and `site` would take every
 // kept tip there. Each round's scratch branch, `removed-…`, holds made-up text and is deleted at the end.
@@ -69,12 +71,17 @@ const git = (config: string, ...a: string[]): { code: number; out: string } => {
   });
   return { code: r.status ?? 1, out: `${r.stdout}${r.stderr}`.trim() };
 };
-/** A signed-out visitor's git: no system or global config, and none of this process's environment but the proxy's. */
+/** On try, the reader who stands for a visitor: its token, and its git credential beside its .env, gone at the end. */
+const visitorFile = process.env.GITHOST_VISITOR_ENV ?? "";
+if (onTry && !visitorFile.startsWith("/")) throw new Error("on try, GITHOST_VISITOR_ENV names a reader's .env from try's get.ts");
+const reader = onTry ? (readFileSync(visitorFile, "utf8").split("\n").find((l) => l.startsWith("GITHOST_TOKEN="))?.slice("GITHOST_TOKEN=".length).trim() ?? "") : "";
+const readerCfg = onTry ? `${visitorFile}.record-removed.gitconfig` : "/dev/null";
+/** A visitor's git: signed out (on try, the reader), no system or global config, and none of this environment but the proxy's. */
 const visitorEnv = {
   PATH: process.env.PATH ?? "",
   HOME: resolve(workArg),
   GIT_CONFIG_NOSYSTEM: "1",
-  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_CONFIG_GLOBAL: readerCfg,
   GIT_TERMINAL_PROMPT: "0",
   ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(https?|no|all)_proxy$/i.test(k))),
 };
@@ -87,7 +94,7 @@ const must = (r: { code: number; out: string }): string => {
   return r.out;
 };
 const get = async (path: string): Promise<{ status: number; text: string }> => {
-  const r = await fetch(`${path.startsWith("/api/") ? api : base}${path}`, { redirect: "manual" });
+  const r = await fetch(`${path.startsWith("/api/") ? api : base}${path}`, { redirect: "manual", headers: reader === "" ? {} : { authorization: `Bearer ${reader}` } });
   return { status: r.status, text: await r.text() };
 };
 
@@ -140,6 +147,7 @@ mkdirSync(work, { recursive: true });
 for (const sig of ["SIGINT", "SIGTERM"] as const)
   process.on(sig, () => {
     rmSync(cfg, { force: true });
+    if (onTry) rmSync(readerCfg, { force: true });
     console.error(`stopped by ${sig}: delete the removed-* branches this run made, and their kept tips`);
     process.exit(130);
   });
@@ -148,10 +156,10 @@ try {
   writeFileSync(cfg, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`${user}:${admin}`).toString("base64")}\n`, { mode: 0o600 });
   const auth = { authorization: `Bearer ${admin}` };
   if (onTry) {
-    const p = await fetch(`${api}/api/v3/repos/${repo}`, { method: "PATCH", headers: { ...auth, "content-type": "application/json" }, body: JSON.stringify({ private: false }) });
-    console.log(`made ${repo} public: ${String(p.status)}`);
+    const login = `acceptance-agents/${/githost-try-(.+)\.env$/.exec(visitorFile)?.[1] ?? ""}`;
+    writeFileSync(readerCfg, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`${login}:${reader}`).toString("base64")}\n`, { mode: 0o600 });
     const seen = await get(`/api/v3/repos/${repo}`);
-    if (seen.status !== 200) throw new Error(`a signed-out visitor can't see ${repo} (${String(seen.status)}), so the check would prove nothing`);
+    if (seen.status !== 200) throw new Error(`the reader can't see ${repo} (${String(seen.status)}), so the check would prove nothing`);
   }
   /** Rewrites a fresh commit on its own branch away and returns the branch, its old SHA and its secret. */
   const rewritten = async (c: string, tag: string): Promise<{ branch: string; sha: string; blob: string; secret: string }> => {
@@ -258,5 +266,6 @@ try {
   }
 } finally {
   rmSync(cfg, { force: true });
+  if (onTry) rmSync(readerCfg, { force: true });
 }
 process.exit(bad === 0 ? 0 : 1);
