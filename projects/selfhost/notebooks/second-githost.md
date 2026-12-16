@@ -187,3 +187,34 @@ free -m; df -h /; rustup --version`.
 A new hostname's `api.`, `mcp.` and `www.` names had no certificate for about six minutes after the first
 deploy, because they're two levels below the zone and Cloudflare's shared certificate covers one. Until
 then TLS fails with a handshake error. It's only the first time.
+
+## The shakedown's deploys (sh-cfdeploy, 2026-12-16, 03:40 to 04:50 UTC)
+
+Where each instance stands, and what the night's deploys taught:
+
+- **run.githost.ai** runs main 7dcaf2573 (the plugin fix, wake copy and trust). The owner's long-lived
+  setup-token is its engine's CLAUDE_TOKEN, account 2. agent-programs set it on run-engine, gh-engine
+  and try-engine, with no watcher. Deploys tonight: 8eed808db (03:41), 83c679f34 (03:57),
+  f25497466 (04:07), fc4d43732 (04:29), 7dcaf2573 (04:40), all with agents running.
+- **try.githost.ai** runs 7dcaf2573 with CLAUDE_API=https://api.anthropic.com and
+  CLAUDE_TOKEN_ACCOUNT=13 (keys-door-tester, for the first-key test). Sign-up is open. The trial
+  sign-in's signing key was replaced at 04:08 after it showed in a transcript; the passphrase stands.
+- **githost.ai** still runs 457066dac, with CLAUDE_TOKEN_ACCOUNT=4 (the githost org) and the token.
+  Its f25497466 deploy was stopped during the build (nothing uploaded) when the plugin fault
+  turned up. Next: 7dcaf2573 once its suites pass and run shows an agent's usage counted.
+- **After a deploy, old code answers for about five minutes** whatever Cloudflare's deployments say
+  (run at 8eed808db: 401s then 500s from 03:42:39 to 03:47:49). The deploy now ends by checking
+  every Worker is wholly on its tagged commit (scripts/selfhost/serving.ts); that catches a split or
+  a missed Worker, not this window. Only versions that read each other's seals cover it
+  (seal-overlap-1).
+- **Invocation logs were off nowhere,** so Workers Logs held every request's headers: people's and
+  agents' tokens, cookies, containers' egress tokens. Every Worker's config now sets
+  `invocationLogs: false` (main fc4d43732), read back on try. Subrequests' headers were never
+  logged. Events already written can't be deleted and age out in 7 days; ending every session and
+  token at launch is on lead's list.
+- **The plugin's hooks failed to load on f25497466** (register.ts), so no usage was reported and no
+  budget held. Fixed in 9c19253cb with a load test. The engine's door counts usage itself from
+  d5308259b, so a missing plugin can't hide spend again.
+- **tools/try/down.ts** empties each bucket before deleting it.
+- **The deploy walk:** docs/selfhost/deploy.md is a procedure from a fresh clone (main cd6291457).
+  The fresh walk to a throwaway prefix, with Docker building every image, is still to do.
