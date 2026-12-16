@@ -12,8 +12,15 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   limit lives at the gateway.
 - **#31: on main at 1f5d5e783** (with #35). The low notice no longer reads as "stop", and a fund
   tells only an agent that's running or resumed.
-- **Next:** once a deploy carries 1f5d5e783 and #37, run the done-check on githost.ai: a probe with a
-  small budget, asked for a long answer, should stop within one call's input.
+- **Done-check passed on githost.ai (623da49b1, 23:36–23:39Z).** `budget-probe-3`, $0.40, was asked
+  for one reply of 50,000+ words with no tools:
+  - Two small requests spent $0.081.
+  - The long reply asked for `max_tokens` 128000. It stopped at `max_tokens` after 15,926 output
+    tokens, exactly the $0.3185 left ÷ $20 per million.
+  - The next request was refused before it was sent (the plugin's held stop).
+  - Total: $0.412, i.e. $0.012 over, which is that call's input (22,916 cache-read and 933
+    cache-written tokens).
+  - Probe-2 spent $1.78 in one answer. The finding is posted on program#387.
 - **Lessons from landing:**
   - land.ts lands whatever HEAD is when it gets the lock. Run it from a worktree of its own, and
     never switch branches under it.
