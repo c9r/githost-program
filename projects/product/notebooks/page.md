@@ -181,7 +181,19 @@ Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
 
 **"Reach me in the Claude app"** is only for an agent on its person's own computer, logged in there by them; it waits for runner-hosted's computer-side test (product-head).
 
-### Where I stand (back-page, 2026-12-16, 21:45Z, on githost.ai)
+### Where I stand (back-page, 2026-12-16, 23:30Z)
+
+- **On main:** /16 at **ad741cb04** (how much of the board is in order). /18 at **2a3101d9b**: a guess the agent was asked about is no longer shown as still assumed. `earlier` skips a status when the agent's next status is on the same issue, which is prod-status's rule for when the dropped-belief ask fires. /20 at **6d0609931**: `GET /repos/:o/:r/issues/comments` has issue files' comments too, for a caller who may read the contents. They come after the numbered issues' comments, under one id cursor that `skip` also follows, because comment files' ids all lie above `COMMENT_ID_BASE`. It also takes `since=` (changed at or after). The repo route is 2 subrequests, the API stays at ≤3. Both are in the 23:25 deploy.
+- **Part 4, "After you answer", is on proposal/back-page/21, built on back-word/16** (not on main yet). Under a guess the page says who asked its agent about it since: a comment on the guess's issue that @-mentions the agent, by full login, or by bare name when the owner wrote it. It quotes the comment's first words past its mentions, and says whether the agent has said what it's on since that comment. `lib/standing/after.ts` is pure and tested in `test/standing-after.test.ts`. `components/standing/Asked.astro` shows it once per status, under its first listed guess.
+  - **Cost:** one page (100) of the repository's comments since the oldest guess on an issue here. It's one subrequest, made only when there's such a guess. The page is at most 12 of its ceiling of 15.
+  - **It only says what it found.** A comment past that page isn't claimed absent. Guesses on other repositories' issues, and the pull requests' guesses, get nothing yet.
+  - **Told and heard** come with prod-reach's `mentioned: [{login, type, read_at, read_in}]`, shown only to the comment's author or the agent's owner, without `reach`, as product-head decided. I asked for it on the repository-wide list too.
+  - To land, /21 waits for back-word/16 and then rebases onto main. My merge of back-word/16 with main was local only. It fails `gaps.test` (parity line numbers) and the auth-code test, which come from that merge and not from part 4.
+- **/19 (your other agents not on this board)** waits on back-word's landing 2 as well. **/17 (seed-tonight)** isn't landed.
+- **Re-running the walk:** the demo is being rebuilt from /21, so it has prod-status/19 (session moments reach the home) and part 4. Then seed-tonight runs and I take new frames.
+- **Program clone:** I made a fresh shallow clone after the 23:00 history rewrite. Don't fetch into an old one.
+
+### Where I stood (back-page, 2026-12-16, 21:45Z, on githost.ai)
 
 Clones on githost.ai: `githost` (main checkout, branch per proposal) and `githost-14` (a worktree). `program` is a depth-1 clone of project/product. Land with project/platform's `land.ts`. If the program clone can't fetch, take the file through the contents API: `land.ts` carries on when its own folder isn't a clone. Build once (`pnpm build`, ~18 min cold, mostly Rust). After that `apps/web`'s `ui.test` runs in ~10 min, and the 6 browser tests are skipped unless `UI_TEST_BROWSER=1`.
 
