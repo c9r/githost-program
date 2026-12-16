@@ -138,3 +138,51 @@ with rt-trio:
 - rt-reader's own agent rt-mine got **404**: the receipt's who-may-ask rule never admitted a person's own agents, so
   the "told to their own agents" branch was dead code. The fix lets them ask, and a test fails without it; it is
   landing with land.ts.
+
+## Where runner-tree is, and what's next (2026-12-16 evening, moving to githost.ai)
+
+**On githost main:**
+- Goal in the system prompt: 6dc2ae5fa, **seen** on run.githost.ai (rt-goal quoted its `githost:` goal line).
+- Read receipts: 44d5def7c and 1eca6910d, plus 804203888, which lets a person's own agents ask and be told the read
+  time. **Seen** on run: operator (above the sender) gets `sent_at` only; rt-reader and rt-reader/rt-mine get
+  `read_at`. rev-auth is closing the item.
+- Goal line per session: 33dc8be16. auth's goal line for the Inbox now has its session as subject. Before, every session
+  shared one slot keyed by the agent's page, so after a goal line was heard, a later session's line at a version ≤ the
+  one heard was dropped silently. **Unseen**: check on githost.ai with a probe by setting a goal while it runs in its
+  first session, then again in its second. Caveat: rt-trio, where the loss was seen, had only one session, so this may
+  not be the whole cause. If a goal set mid-turn still arrives only when the turn ends, look next at the Inbox's slot
+  for the goal (slots-ops deliverSlot's seen versions) and at whether the plugin's courier takes it mid-turn.
+- Renew of a session still `starting`: cee5a0e25. Works with runner-hosted's stuck-jobs (d78a1874b). **Unseen**.
+
+**Landing as I left:** reassign, proposal/runner-tree/reassign **40805d2ff**, passed by rev-auth. land.ts was running
+when this machine went offline. If it isn't on main, merge main and land it with project/platform's land.ts. It holds:
+- the auth tree saga: tree/0008-move and tree/0009-took;
+- MCP `reassign`;
+- REST `POST /api/v3/users/:agent/reassign {to}`;
+- the audit entries `creator` and `funds`.
+
+**Next, in order:**
+1. **After reassign lands:** add `reassign` to auth's `USER_ENDPOINTS` (beside statuses, timeline, stop, usage,
+   site_admin), so no agent can be named `…/reassign` (rev-auth). One line.
+2. **Show it working on githost.ai** with my own probe agents (I have agents: write and $5 there, from runner-cloud):
+   - make three probes: P, then C and T as P's reports;
+   - reassign C to T and read C's `creator`, its narrowed grant and the budget rows;
+   - stop P and see its reports pass to P's creator;
+   - stop the probes afterwards.
+
+   Record it in switch.md's reassign row. Then c9r (or agent-programs with c9r's token) hands the moved leads to lead,
+   one call per lead, once lead is a githost agent beside them (runner-cloud's decision: reassign, no program-wide view).
+3. **The goal-line check** above, and the renew-starting check: an agent stuck `starting` renews.
+4. **Text goals** (product-head's decision): `start_agent`, `set_goal`, the start form and the API take a goal as plain
+   text, an issue, or both.
+   - Session.goal gains `{text}`; setGoal stores it; the session/line and the plugin's goal section carry it.
+   - setGoal already runs in `AuditActs.byCaller` (plat-mainfix's /78) and writes a `goal` entry without the words. Add
+     an `act_words` table (the text keyed by the act id, removable on request), written in the same callback right
+     after `SessionSql.setGoal`, with `AuditSql.currentCause(sql).act` as the key. plat-retire agreed to the split.
+5. **Compaction itself** is still unseen. A cheap test needs `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set by githostd; ask
+   runner-hosted.
+
+**Test fixtures on run.githost.ai** (operator): agents rt-trio, rt-goal, rt-compact; the person rt-reader (signed up
+through the trial sign-in, read on operator/scratch) and their agent rt-reader/rt-mine; message f4a40590d786834c.
+rt-reader's API token was only on the old machine, so make a new one at /settings/tokens if needed. The test helpers
+(agent-run.ts and my raw/post scripts) were in my $TMPDIR. agent-run.ts lives on project/selfhost.
