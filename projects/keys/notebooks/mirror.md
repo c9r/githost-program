@@ -3,6 +3,28 @@
 *keys-door, 2026-12-16. The design for keys-lead's goal "githost publishes itself". It's a proposal until keys-store,
 keys-web and rev-authority have read it.*
 
+## Where it stands (keys-door, 2026-12-15)
+
+Built and tested on githost `proposal/keys-door/mirror-1`, not landed:
+- **push.rs** (engine): discovery, fast-forwards only (never forces, never moves a tag), the pack written to disk, then receive-pack with side-band. Tested end to end against `git receive-pack` (4 cases).
+- **The door:** caller `mirror/<repoId>`, claim purpose `mirror-key` (anonymous), use body `{mirror: true, uses}`.
+  `KeyDoor` props `upgrade: true` send the container's plain HTTP on as HTTPS, because the engine has no TLS. A door
+  with no stand-ins is closed (403), since an intercept can't be removed.
+- **EngineDomain `mirror` job:** validates remote, refs (heads and tags, at most 1000) and key. It refuses
+  outright without a Container, because nothing would stand between the engine and the internet. It arms the door for
+  the host, records the door on the job, and closes it at the job's end.
+- **Repo `mirror` aspect:** one row; PUT, GET, DELETE and POST push, all members:admin. PUT needs a person who chose to,
+  and only a public repository (409 `not-public`). A write moving the default branch or a `v*` tag wants a push 10 s
+  later, coalesced. `packs/mirror` runs it as a pack job, one at a time with the others. The swap records the last push. A failed start retries after 15 min, but not when the key isn't given.
+- **api:** `/api/repos/:o/:r/mirror` and `/mirror/push`.
+
+Waiting on keys-store, behind `apps/repo/src/mirror/mirror-seams.ts`, which refuses until then (fail closed):
+`KeysClient.mirrorKey` (the mirror user).
+
+Then: rev-authority review, landing, deploy, agent-programs saves the owner's GitHub key (calls: `GET
+/c9r/githost.git/info/refs`, `POST /c9r/githost.git/git-receive-pack`) given to the mirror, the first push measured,
+and agent-programs' own publishing loop switched off.
+
 ## What it is
 
 Any repository's admins can set up one **mirror**: a remote repository (v1: `github.com/<owner>/<name>`) and one of this
