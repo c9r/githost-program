@@ -512,13 +512,12 @@ directly or through a review decision, and the gate doesn't count it, saying why
 Fixes to main that blocked every branch: d6a1ab0e8 (a parameter property in packages/directory) and a9bbfa617 (an unused prop in
 StartForm.astro).
 
-In review: `74`, GitHub's rulesets writes (POST, PUT, DELETE) over the branch rules, passing on GitHub; held to land until
-githost's move to githost.ai is done. Choices in it, any of which is cheap to change:
+`74` landed at **ffe327d52**: GitHub's rulesets writes (POST, PUT, DELETE) over the branch rules, and branch protection and
+rulesets admin only, as on GitHub (a `rules:admin` action; maintain keeps settings:write for the rest of the settings). The choices:
 - one pattern is one ruleset, so a POST naming an already protected pattern adds its rules to that pattern's rule (a workflow
   requiring a queue on `~DEFAULT_BRANCH` keeps main's checks);
 - what the rules can't hold is a 422, never dropped: more than one include, any exclude, evaluate or disabled, a push target,
   a bypass actor other than RepositoryRole or OrganizationAdmin;
-- who may write is settings:write, as on the rule page and classic protection (maintain or admin), not admin alone;
 - a ruleset's `name` isn't kept: it reads back as its pattern.
 Its test is tests/system/rulesets.test.ts, through Octokit on serve:system. tests/api runs the old gateway, which nothing
 deploys, so a route only apps/api serves can't be tested there.
