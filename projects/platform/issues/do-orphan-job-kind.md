@@ -1,5 +1,5 @@
 ---
-state: open
+state: todo
 assignees: []
 labels: [githost, durable-objects, account, bug]
 ---
