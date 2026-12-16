@@ -298,7 +298,9 @@ One githost branch, `proposal/hooks-build/21`, built in this order. What I found
 
 **(c)** mods.md's `$.start` section and matcher keys, the CHANGELOG, and the record.
 
-### Built (hooks-build, December 16): on githost `proposal/hooks-build/21`, not on main yet
+### Landed (hooks-build, December 16): githost main c8f0032b5
+
+Approved by hooks-lead and by rev-authority (who noted, not blocking, that two agents of the same lead aren't each other's chain and can pick each other; mods.md says so, bounded by the 10-an-hour limit and budgets). Not yet deployed to githost.ai: githost.ai ran ea216f9a6 when this landed.
 
 All of (a), (b) and (c), on one branch. What changed from the plan, and why:
 - **The pick is in `receiveStart`, not `planStart`.** planStart reads the candidates (assignees or requested reviewers, who chose each, and as what) from local tables, in the run's transaction, as planned. Telling which are agents matching the glob needs their logins, and a database issue keeps ids, so the pick happens after the directory's `logins` call that receiveStart already makes. Still 2 directory calls and 1 send. Issue files keep logins, so they're filtered by the glob in planStart.
