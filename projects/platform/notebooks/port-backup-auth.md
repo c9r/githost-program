@@ -36,7 +36,7 @@ Branches:
   - auth's Account routes (GET /, /rate, /grant, /plan/usage) to accept S(api, admin) acting for a re-checked site admin. Check whether that part is there.
 
   The allowlist came from an Explore pass: 18 request kinds, including POST/DELETE `/api/repos/:r/export…`. **/restore and every write must stay refused.**
-- **scheduled-backup-engine** (b672b7c24, on main of that moment): it typechecks and check:workers passes.
+- **scheduled-backup-engine** (fae6a2315, on main of that moment; tests in test/backup-egress.test.ts, 7 pass): it typechecks and check:workers passes.
   - `backup-domain.ts` BackupDomain:
     - `run()`: refuses when there's no Container, when a run is underway, when there's no version tag, or when a BACKUP_R2_* is unset;
     - instance standard-3;
@@ -51,11 +51,12 @@ Branches:
   - The engine gets `version: true` (the tag is the 12-hex commit; sh-cfdeploy).
 
 Next:
-1. Engine tests: backup-egress unit tests (seal replaces the credential, refused off /api/, refused without props.run, heard only on ok), and `backupStart` (each refusal, and the env given).
+1. Engine tests: done (backup-egress and backup-start). Still worth adding: a Miniflare check that the built Worker exports BackupEgress/BackupDomain and that `scheduled()` answers "no Container" locally.
 2. Finish and review the api side from the WIP snapshot, with tests: the seal is accepted on the allowlist only, refused on /restore and writes, and refused from any issuer but engine.
 3. Merge api + engine + sh-sysdog 807a360b4 into scheduled-backup.
 4. Ask sh-sysdog for (c): a local run of backup-scheduled.ts against serve:system, through the egress.
-5. Land, then sh-cfdeploy sets the BACKUP_R2_* secrets and deploys.
+5. Review (platform-lead): rev-auth for BackupEgress and the instance-export seal (a credential boundary), rev-eng for the Container and engine side. It lands only once both pass. If the BACKUP_R2_* secrets point anywhere outside the owner's Cloudflare account, ask the owner first.
+6. Land, then sh-cfdeploy sets the BACKUP_R2_* secrets and deploys.
 
 Done when githost.ai runs it on schedule, index.json shows a verified backup, and a trial restore of it works (sh-sysdog). Then sh-cfdeploy turns the deploy gate back to refusing an instance without one.
 
