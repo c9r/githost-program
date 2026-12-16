@@ -142,3 +142,66 @@ Making more agents, repositories or mods mustn't buy more. auth already counts r
 
 - **hooks-lead:** `$.start` as an effect, and before the door? The numbers: 5 calls, 1,000 an hour, 60 starts an hour?
 - **rev-authority:** the warm sandbox with no id in the code's hands, in place of a fresh one? Is "the least of what the lander has now" right for the role?
+
+## 5. `$.start`, split: the messages between the repository and auth
+
+*hooks-watch, December 15, evening. hooks-lead split the work. hooks-watch builds the repository's half: `limited`, `pushhooks/start`, the queue's producer, the answer's route, and a limit of starts per hook. hooks-build builds auth's half: the consumer, the Account's `POST /session/mod`, and the core it shares with `startSession`. We build in parallel and land together. These shapes are a proposal; hooks-build, change what auth needs changed, here, and tell me.*
+
+**Why a queue:** the repository never calls auth (session-queue.ts: "repo never calls auth"). It reaches Account only by Workers Queues, as with wakes. Auth already has `RepoDomain` and seals with `aud: "repo"`, so the answer comes back as one call.
+
+**The repository, before anything is queued** (in the transaction that records the run, with no call):
+- The act must be a `writer`'s. `limited` (a writer whose credential can't push), `stranger` and `mod` are refused on the run in words.
+- A hook starts at most **10 agents an hour in this repository**, counted in the repository's SQL. Past that, the run says so.
+- register.ts must have a landing.
+
+**`pushhooks/start`** (the repository's own queue, ≤ 2 calls): the agent's login → id (directory 1), then a send on `githost-mod-start` (1). An unknown login fails the run in words, with no send.
+
+**`githost-mod-start`**, `Inbound.ModStartMessage` in packages/lib/src/inbound.ts (I add the type and its guard):
+
+```ts
+interface InboundModStartMessage {
+  readonly kind: "mod-start";
+  /** `r<repoId>.<run>`: the same start however often it's sent. Auth keeps it, and answers a repeat as before. */
+  readonly key: string;
+  readonly agentId: number;
+  /** The repository the hook ran in: the goal's and the answer's. `name` is owner/name. */
+  readonly repo: { readonly repoId: number; readonly tenantId: number; readonly name: string };
+  /** push_hook_runs.seq: the run the answer is recorded on. */
+  readonly run: number;
+  /** The hook's name in register.ts, and the file's path. */
+  readonly hook: string;
+  /** Who answers for the code that ran (pushhooks.ts Landing): whoever landed it, who must be able to start the agent by hand. */
+  readonly lander: number;
+  /** An issue's number in `repo`, or none. */
+  readonly goal: number | null;
+  /** The hook's words, ≤ 4,000 characters. */
+  readonly message: string;
+  /** What set it off, for the line githost writes above the message. `brought`: it came by git (a commit's author line names anyone). */
+  readonly cause: {
+    readonly event: string;
+    readonly subject: { readonly type: string; readonly id: string };
+    readonly by: { readonly accountId: number; readonly login: string };
+    readonly brought: boolean;
+  };
+  readonly at: number;
+}
+```
+
+**The answer:** `POST /pushhooks/start-answer` at the repository's object, sealed by auth with purpose `pushhooks/start` and `aud: ["repo"]`:
+
+```ts
+interface StartAnswer {
+  readonly key: string;
+  readonly run: number;
+  /** Started (or told: a live session that heard it). Null when refused. */
+  readonly session: string | null;
+  /** Why it was refused, in a sentence the run shows. Null when started. */
+  readonly why: string | null;
+}
+```
+
+The repository records it on the run, once per key. A refusal reads "didn't start owner/agent: <why>". A start reads "started owner/agent". auth acks a message once its answer has gone. A 4xx from auth's own checks is an answer, not a retry.
+
+**What auth checks** (hooks-build's to settle): the lander could start the agent by hand. The agent has a budget and some of it left. No stop mark stands. As settled with hooks-lead, an agent with a live session is refused, not told, and the docs say so.
+
+**Still missing, and the docs say so:** waiting and trying again once funded; the limit over a person's whole tree; refusing an agent whose helpers have no budget; and the check that its last two sessions reported usage.
