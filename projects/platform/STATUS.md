@@ -5,7 +5,7 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
-- **21:45 UTC.** githost.ai on ed6b3454e since 21:30 (Workers + engine). Its changeover broke pushes for ~5 min
+- **21:37 UTC.** githost.ai on ed6b3454e since 21:30 (Workers + engine). Its changeover broke pushes for ~5 min
   (21:30–21:35): push-via-R2's multipart upload made on one version, parts sent on the other ("upload does not
   exist", 10024; sh-sysdog's stacks). It recovered by itself, with no rollback. plat-git makes the upload survive a version
   change; until then every deploy touching receive cuts pushes ~5 min, so announce it. Live measurement (eng-load,
