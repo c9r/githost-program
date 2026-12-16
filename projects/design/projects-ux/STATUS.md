@@ -44,7 +44,13 @@
   across columns still sets the value). Field sums later. Asked for the read's TypeScript types before the SQL.
 - **idb-fields** (piece 1 done: sub-issues, types, sidebar parent and type, 89ea1b8f7): told to do the org issue
   types settings page next, then `no:`/`has:` qualifiers; not the board.
-- **Waiting on:** idb-projects' 4b types to check against the board and table. Told roadmap-ux to take the table's
+- **The web shape for Projects v2 is decided: [VIEWS.md](VIEWS.md)** (routes, the one Grid read, writes, the layout
+  contract, shared Menu/ViewBar/ViewMenu/SlicePanel/AddItem). 4b's types agreed with idb-projects (~22:50: headings
+  carry person and iteration, `filterErrors` not 422, `draft`, hidden columns' counts). roadmap-ux builds
+  RoadmapLayout to it; its four adjustments taken.
+- **Next, mine:** the skeleton on githost `proposal/projects-ux/views-1` once 4b's types are in idb-projects' code,
+  then BoardLayout and TableLayout. Open: what a repository's Projects tab shows (with product-head).
+- **Waiting on:** idb-projects' 4b. Told roadmap-ux to take the table's
   filter bar, View menu, slice panel and add row.
 - **The session goal's first part (board moves) is old:** they landed at 5833fd82c, and the drop-to-first Undo was
   dropped with GitHub's model. The second part (an agent finds what was said on an issue, either kind) passed
