@@ -59,8 +59,15 @@ function timed(op: string, repo: string, cwd: string, gitArgs: string[]): Promis
       cwd,
       env: { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
       stdio: ["ignore", "ignore", "pipe"],
+      // Its own process group, so a timeout kills git's helpers too (git-remote-https, index-pack), which
+      // would otherwise hold stderr open and keep the run from ending.
+      detached: true,
     });
-    const killer = setTimeout(() => child.kill("SIGKILL"), timeoutS * 1000);
+    let timedOut = false;
+    const killer = setTimeout(() => {
+      timedOut = true;
+      if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+    }, timeoutS * 1000);
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (chunk: string) => {
       tail = (tail + chunk).slice(-2000);
@@ -76,7 +83,7 @@ function timed(op: string, repo: string, cwd: string, gitArgs: string[]): Promis
     });
     child.on("close", (code, signal) => {
       clearTimeout(killer);
-      const exit = signal === "SIGKILL" ? `timed out (${String(timeoutS)} s)` : String(signal ?? code);
+      const exit = timedOut ? `timed out (${String(timeoutS)} s)` : String(signal ?? code);
       if (exit !== "0") console.error(`${op} ${repo}: git said:\n${tail.split(/[\r\n]+/).slice(-8).join("\n")}`);
       resolve({ op, repo, firstLine, firstPack, total: at(), exit, received });
     });

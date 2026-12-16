@@ -21,7 +21,8 @@ cee5a0e25 (live since 17:17) is before clone-walk, stored-fill and single-flight
 ## Other observations
 
 - 2026-12-16 19:34: `git clone --single-branch -b project/platform` of githost/program had received no bytes at
-  20:01 (27 minutes), still running.
+  20:23 (49 minutes), when it was stopped.
+- 2026-12-16 ~19:58: the probe's own clone of githost/program received nothing in its 15 minutes.
 - 2026-12-16 ~19:50: `git clone --depth=1 --filter=blob:none --single-branch -b project/platform` of
   githost/program received nothing in 10 minutes (killed by its timeout).
 - githost/githost's clone: 9.4 minutes before the first byte, then 26 s for 415 MiB (about 16 MB/s). The time is
