@@ -174,6 +174,33 @@ succeeds. githostd doesn't use partial clones anyway: on that repository they sa
   repository operator/rr-probe. `projects/selfhost/tools/agent-run.ts` drives them (`FOLDER=~/.config/githost/run`); mine
   also had `wake <name>`: POST `/users/operator%2F<name>/sessions/<id>/wake`.
 
+## What a redeploy interrupts (opened 2026-12-16 17:30 UTC, runner-reliable; owner's question through lead)
+
+**Seen:** githost.ai's cut-over to cee5a0e25 at 17:16:49 failed every agent start then cloning githost/program: "the pack
+was cut short (Container port connection closed unexpectedly.)". The agents' own containers weren't what was cut. Their
+clones are upload-packs the engine serves.
+
+**Settings, checked:** every Container application (engine, CI runner, agent) is defined with `schedulingPolicy:
+"durable-object"` (config/worker-config.ts:182), with no rollout setting. Measured earlier (above): with that policy a deploy,
+with or without a new image, leaves running containers up on their old image.
+
+**Hypothesis, unchecked:** a deploy restarts every Durable Object on the new code. The Engine object holds the open
+connection to its container (`container.fetch` on the port) for the clone's stream, and the restart drops that connection,
+so the stream ends in "Container port connection closed unexpectedly" though the container itself lives on. If so, every
+long request through any Durable Object to a container (clones, pushes, CI logs) breaks at a deploy, whatever the image.
+
+**To check next:** sh-cfdeploy's engine logs for 17:16:49 (did the engine container keep running, or was it replaced? its
+instance id before and after); Cloudflare's docs on Durable Object restarts during a deploy and on in-flight `fetch` to a
+container; a reproduction on run.githost.ai: a slow clone, then a deploy with no image change.
+
+**What would make a redeploy interrupt no running work**, to weigh once the cause is known:
+- the client retries: githostd now tries a start's clone 3 times on a cut pack (5105b5089); git itself doesn't resume a
+  clone, so a retry starts over;
+- streams that don't pass through a restarting object: a clone served from stored packs straight from R2 by the Worker
+  (plat-pack's stream path), with the engine only for what must be built;
+- gradual deployments for the Workers, so old versions finish what they hold (to check what it does to Durable Objects);
+- the engine finishing in-flight streams before it takes the new code, if Cloudflare offers a drain.
+
 ## To remove when done
 
 Worker `githost-probe-standin` (reliable-standin.githost.ai, try's stand-in Claude) after the try run. Worker `githost-probe-reliable` (reliable-probe.githost.ai, with its container application and images; about $1.50 a
