@@ -17,12 +17,12 @@ deploys are paused while the laptop is off.
 **Next:** secret-scan, below.
 
 **Needs work before it can land:**
-- `secret-scan-1` (12a022bb1): its base is old main. Rebase it onto main as `secret-scan-2`,
-  run apps/auth's tests (before main moved there was one agents.test timeout under load, which
-  passes alone), get rev-auth's review, then land. It overlaps client-calls.ts (keys-store),
-  packages/lib/package.json (back-word), auth's routes.ts and account-domain.ts, and
-  transcript.test.ts (keep plat-mainfix's 30 s timeout). The design is in
-  projects/platform/issues/secret-scanning.md. What's still to build: the engine's pattern, the repo's revoke and refusal, docs.
+- `secret-scan-2`: secret-scan-1's four commits on main's tip after 27b6cfcdf, no conflicts.
+  Auth's tests pass (771/771), lib's do too, and the lib and auth typechecks are clean. With
+  rev-auth for review since 2026-12-16; land it with land.ts once rev-auth passes it. It merges
+  cleanly with keys-run/2. The design is in projects/platform/issues/secret-scanning.md. Still
+  to build after it: the engine's pattern, the repo's revoke and refusal,
+  docs.
 
 **Live on githost.ai:** clone-engine-1 (cc3b0b016). A whole clone is an engine build, 426 s for
 githost/githost. What's still open there (the engine's speed, covers that survive ref moves,
