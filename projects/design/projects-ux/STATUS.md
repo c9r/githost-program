@@ -92,7 +92,23 @@ reload; `open` and `closed` read as the first open column and the closed one unl
 questions lists a decision that names nobody in a person's repository (not an organization's); docs: approvals and checks
 follow code, and approvals come from `issue`/`decision`, never a raw file. Not yet on githost.ai (asked sh-cfdeploy).
 
-**Next, in design-head's order:** a title's `inline code` as code; the project's heading takes the name typed; "Read the
+**In progress (2026-12-15), design-head's order. Each on its own branch, checking on GitHub, then landing:**
+- A title's `inline code` reads as code: `proposal/projects-ux/title-code-1`. TitleText renders code spans as GitHub
+  does. A title with no code is its text alone, since a wrapping span broke the suite's `>Title<` matches.
+- A project's heading is the name typed ("Coast path"): `proposal/projects-ux/project-name-1`. The engine reports
+  each status file's first `#` heading, and the record keeps it as `title` only when the folder is named for it
+  (`projectSlug(heading) === name`), so "Design: status" headings stay out. The project page, picker, rows and map
+  show it. A record stored earlier has none until its next push.
+- See-all links ("Read the plan", "Open the board", and all seven others) are clay, as `a.link` is: branch
+  `see-all-links`.
+- The empty board with closed issues: design-head saw it on try.githost.ai, 65173db92, where `state: closed` went into
+  no column. The open/closed aliases on main fix it, so it's dropped.
+- Start project where the default branch takes pull requests only: `proposal/projects-ux/start-proposes-1`. The route
+  catches `branch_protected`, commits on the config's branch (`project/<slug>`) from the default's tip, opens the pull
+  request as the writer (PullsOps.openPull, MergeOps.opened), and the web takes them to it. tests/web/run.ts covers it.
+- Main's own failure meanwhile: pages/pricing isn't in nav.ts TOP_LEVEL (e2c2a8d3d). brand-page has been told.
+
+**Next, in design-head's order (before this round):** a title's `inline code` as code; the project's heading takes the name typed; "Read the
 plan" and "Open the board" look like links; an empty board with closed issues says "No open issues"; starting a project
 on a branch that needs pull requests opens the pull request. Later: a parent's last two words kept together on a card
 ("Part of Reverse geocoding GA"). Then `commit_files` says when a state isn't the board's (product-head).
