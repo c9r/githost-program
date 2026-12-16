@@ -117,7 +117,7 @@ end-to-end test still run on it, so a pass there may say nothing about what's de
 5. **An agent's token that ends when the one it came from does,** with a warning before agents stop (plat-d1).
 6. **What a clone carries** (plat-pack): a refused branch's commits (134), commits no branch has (135), and with it
    CI on a fork's pull request, which works today only by luck (137). Then a deleted or force-pushed branch's.
-7. **`schedule` and `issues` in a workflow** (plat-webhooks), landing now.
+7. **`schedule` and `issues` in a workflow** (plat-webhooks): on main as 732a12376, not deployed yet.
 
 **Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
 selfhost-lead's, once the record has moved.
