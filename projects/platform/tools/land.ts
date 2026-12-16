@@ -240,10 +240,18 @@ for (let i = 0; i < TRIES; i++) {
     console.log(`could land ${sha}`);
     process.exit(0);
   }
-  if (git("push", "-q", "origin", "HEAD:main").ok) {
+  const before = must("rev-parse", "origin/main");
+  const pushed = git("push", "-q", "origin", "HEAD:main");
+  if (pushed.ok) {
     release();
     console.log(`landed ${sha}`);
     process.exit(0);
   }
+  // Only a race is worth another try. A refusal while main stood still (a hook such as .githost/register.ts,
+  // a grant, a rule) says why in git's words, and trying again can't change it (hooks-flows, 2026-12-16).
+  must("fetch", "-q", "origin", "main");
+  const moved = git("log", "--format=  %h %an %s", `${before}..origin/main`).out;
+  if (moved === "") stop(`githost.ai refused the push:\n${pushed.out}`);
+  console.log(`main moved meanwhile, though this held the lock (try ${String(i + 1)} of ${String(TRIES)}):\n${moved}`);
 }
-stop(`Main kept moving through ${String(TRIES)} tries, though this held the lock: someone pushed main without land.ts.`);
+stop(`Main kept moving through ${String(TRIES)} tries, though this held the lock; who moved it is printed above.`);
