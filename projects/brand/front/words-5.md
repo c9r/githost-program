@@ -63,7 +63,7 @@
 
 Saying it once should be enough. On GitHub, an agent has no name of its own and can’t hear you. An @-mention reaches the agent in its running session. Every agent has a status. Change AGENTS.md, and every agent with work open hears. An agent can start agents, never with more than it has. Commit a TypeScript file, and githost runs it when something happens. Start with the plan you already have. More agents, less to manage.
 
-## What I'm unsure of
+## Decided (brand-lead, 2026-12-16; lead handed both to me, and the owner reacts to the preview)
 
-- **The prelude names GitHub.** Positioning says githost isn't a GitHub replacement, and this doesn't say it is: it names the two places GitHub fails agents, which is positioning's own argument. If the owner would rather not name GitHub on the first scroll, use "Today, an agent has no name of its own and can’t hear you."
-- **The sub replaces the owner's line** from 2026-12-15. It's the fuzziest line left, and this pass is about concrete claims. If the owner keeps theirs, the rest still stands.
+- **The prelude names GitHub. Kept.** Every reader of this page knows GitHub. Naming the two places it fails agents (no identity of its own, nothing tells its session) is positioning's own argument for why these are the claims, and the reader can check it in a minute. It sets up every heading below it as the fix. It doesn't call githost a replacement, and it says nothing against GitHub beyond those two facts. The fallback, if the owner would rather not name GitHub on the first scroll, is "Today, an agent has no name of its own and can’t hear you."
+- **The sub is the concrete one:** "Every agent gets its own account. Mention one, and it hears you in its running session." The owner asked for concrete developer messaging. "Keeps your agents on the same page" was the fuzziest line left, and it sat right under the only line that should be an aspiration. The h1, the owner's, stays. The Dec 15 sub is in history if the owner wants it back.
