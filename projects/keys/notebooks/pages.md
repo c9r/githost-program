@@ -156,3 +156,10 @@ Lesson: main's lint (`pnpm exec oxlint`, type-aware) refused my `ok(x?.includes(
 Open, not mine: main's e2e "keys" check fails on main (a token's session gives a key use, 303 where 422 was expected), since keys-store/12's merges. Told keys-store and keys-lead.
 
 Next: the record of use on the key's page (keys-store, main cbfa39211; proposal sent to design-head), then the runner page's counts and the acts' times.
+
+## 2026-12-16 — keys-web: the record of use, the start form fix, asks (landed)
+
+- /5 and /6 (a16374ba1): the key page shows each agent's "Used <time>" or "Not used yet" and has a "Who used it" section (refusals first, with a shield-lock icon in ink). The index says "Used"/"Never used". The page no longer gates giving on a session, because keys-store/12 lets a person's own token give.
+- /7 (b362112a4): an "Asked for" section on the keys index, and an answer page at `settings/keys/asks/[id]`. When the asked hosts aren't the known service's, the known hosts are filled in and an attention note above the form names both. Repo's `looks-elsewhere` is shown with a "Send it there anyway" box (`sure: true`). Decline returns to the list with `did=declined`. Pictures: pages-pictures/chrome-asks-*, chrome-uses-*.
+- Lessons: `node scripts/astro-types.ts` doesn't check .astro files; only the root `pnpm -s typecheck` (astro-check) does, so run it on GitHub through away.ts before landing. The shared `Button` has no `formnovalidate`, so use a plain `<button class="btn">`. Run oxlint before every landing, because land.ts doesn't.
+- Next: "Workflows in this repository" as one of a key's users (keys-store/18). It's always unticked (product-head), listed first with the workflow icon, and the muted line is exactly as broad as keys-store's rule: any branch pushed here, not a fork's pull request. A run in the record links to it.
