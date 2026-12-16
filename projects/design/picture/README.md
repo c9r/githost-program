@@ -182,6 +182,10 @@ What has to be true first: an agent limited to its own branches can ask a questi
 - **No empty board, no tabs of zeros, no setup list.** Things show when they exist.
 - **The same page grows up.** What's ready for her goes first and what planner understood folds to one line, until it's the Overview with Where the work stands.
 
+- **It's the same page whether she said one sentence to Claude or wrote a page on githost** (from lead's question, 2026-12-15). Her first sentence is the heading, and a longer text has "Read all of it" under it, opening the file. What planner understood matters more the longer the text is: it's how she finds out which parts it took in.
+
+`first-minute-phone.png` is the first state at phone width, for the owner.
+
 Not checked: whether a lead agent can write what it understood as lines with a basis in its first turn, and how long that turn takes. Until it has, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
 
 ## Stopping an agent
