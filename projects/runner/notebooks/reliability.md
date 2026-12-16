@@ -321,6 +321,18 @@ itself: it ends asleep, "wake refused", and only its creator is told.** Somethin
 silent-container's cut, and it was "taken" with no container to run it. Or the 22 minutes is a lease or unheard timeout that
 has nothing to do with the fix. With runner-hosted (22:07).
 
+**A stop on a full disk (keys-lead, 2026-12-16 23:07–23:24).** keys-lead's container ran out of disk (64 KB free), and c9r
+stopped it at 23:07 and again at 23:17. It sat in `stopping`, and every fresh start got 409 "last session on that runner is still
+stopping". runner-hosted read the runner (c9r ran the owner's `GET /api/v3/user/runners/<id>`): githostd was alive and asking for
+work, took the stop, couldn't save on the full disk, and never answered. It re-took the stop each time its 2-minute lease lapsed
+(6 tries by 23:22). The session ended `stopped` at 23:24:53, and c9r's next start ran at 23:28. **Its end kept nothing for its two
+program clones:** the push of the ended branch was refused 413, and the clone lacked commits that had been pushed another way. Any
+unpushed work there survives only in its restored folder. From the code, two more gaps: auth's one-hour bound ends only auth's row,
+not the RunnerQueue's, which is what gives the 409. And nobody, not even an admin, has a route to end a queue row by hand. Fixes:
+runner-hosted's `stop-bound` (an asleep session stops at once with no boot; every stop is bounded at 25 min and ends the queue row;
+a stop held by an ended container counts as done). For githostd (runner-box): answer a stop it can't save for, with ok false and
+the reason, and keep a bundle of the unpushed commits when the end's push fails.
+
 The kill took five tries, which is worth knowing for the next one. Under `sudo`, `kill` is procps-ng 4.0.4's
 `/usr/bin/kill`, and it refuses `-KILL -1` ("failed to parse argument") and `-s KILL -- -1` (it prints its usage). The
 shell's own `kill` works: `sudo sh -c 'kill -9 -1'`.
