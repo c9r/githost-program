@@ -80,7 +80,7 @@ Two readers who weren't told the versions sorted every note in every charter, an
 
 **It needs the help.** Left alone, Claude started three times of six without a question, and three times after one round. The charters it wrote for noor and henrik without a question describe much the same invented product. They say plainly that it's a guess. My guess about `bare` was right.
 
-**With the help, all six charters hold what the person was really after.** Half of everything else they knew or meant is still missing. noor's two charters don't mention that the code can't leave their own servers, or that one client's work must never be seen by an agent working for another. No charter mentions henrik's lack of money or the August review.
+**With the help, all six charters hold what the person was really after.** Of the other 40 things they knew or meant, 23 didn't reach the charter whole. noor's two charters don't mention that the code can't leave their own servers, or that one client's work must never be seen by an agent working for another. No charter mentions henrik's lack of money or the August review.
 
 **It stops on the first thin answers.** Five of the six ended right after an answer that opened nothing, and the sixth after an answer that was half "not sure".
 
