@@ -8,23 +8,35 @@ in the way is with its owner, fixed on main or named below.
 
 ## Where it stands
 
-(plat-md, 2026-12-16, after the first main-push run and its GitHub comparison)
+(plat-md, 2026-12-16, late: moving to a githost.ai container; a fresh session starts here)
 
-- **The goal's core holds.** suites.yml runs on a push to main on githost.ai/githost/githost
-  (own-ci-1, cabb96e39; one group per ref and no cancelling, own-ci-2, 4880693d9). Run 86, the first
-  push-to-main run (3532ef044), passed both suites. GitHub's suites at the same SHA (run 49834852707)
-  passed both too: same result. Times are below. Run 69 (own-ci-1 dispatched through onhost.ts) was
-  the first green whole run, and it saved the caches.
-- **Reading a run from a container:** onhost.ts dispatches, waits, and prints each job's result and
-  failed step's log using githost's REST API and the clone's own credential. Nothing needs `gh`.
-- **The three images build and push on githost's own Actions** (images.yml, on
-  `proposal/plat-md/images-on-githost-1`, waiting for main to reopen after lead's history rewrite).
-  When it has pushed from main, GitHub's images.yml skips.
-- **Narrower image inputs** (`proposal/plat-md/image-inputs-1`): each image is tagged from the
-  crates it actually builds, so a change to githostd no longer rebuilds the engine or the runner.
-  Also waiting for main.
-- **Next:** land those two, a warm main run measured, and githost/githost#10's two CI items
-  (a re-run's carried job losing its log; the fork-PR approval stand-in).
+**Done and on main:** suites.yml runs both suites on every push to githost.ai/githost/githost's main
+(own-ci-1, own-ci-2). The first push-to-main run (86) was green, and GitHub's suites gave the same
+result at the same SHA. The times are under Measurements. onhost.ts reads a run's result and its
+failed steps' logs with no `gh`. The goal's core holds.
+
+**Pushed, in land.ts's queue or waiting for it** (githost.ai/githost/githost):
+- `proposal/plat-md/ci-fixes-1`: three changes. The CI-minutes fix: a run's charge counts only jobs a
+  machine was asked for, so plans shows 11, not 12. The two githost/githost#10 items: a carried
+  job's log is kept through `log_of` (ci migration 30), and the approval stand-in leaves
+  ci_check_latest once its approved attempt starts. land.ts was running from the githost clone,
+  10th in the queue, when the laptop went down; if it didn't land, run land.ts on it again. The
+  ci-* tests pass except ci-dispatch's "fork's packs borrowed", which also fails on main and which
+  plat-pack/152 fixes. plat-mainfix's /83 also adds ci migration 30, so whichever lands second
+  renumbers to 31.
+- `proposal/plat-md/images-1`: images.yml runs on githost's own Actions too, and each image is built
+  from, and tagged by, its own crates (folds images-on-githost-1 and image-inputs-1 together).
+  selfhost's checks pass, and run 112 built all four images. Not yet given to land.ts; it comes
+  next. Once githost's images job has pushed from main, set GitHub's copy to skip with
+  `if: github.server_url != 'https://github.com'` and tell sh-cfdeploy.
+
+**Next:** land those two. A warm suites time on githost.ai, from the first push after them (main's
+caches were saved by run 86). Then machine size, measured before anything is built for it.
+
+**With others:** `github.run_id` and `run_number` are empty when a run's concurrency group is
+evaluated (the planner runs before the run row exists). I sent it to platform-lead to place, as a
+planner change. The apt 404s on the runner image were Ubuntu's mirrors lagging their index:
+runner-hosted keeps the Dockerfile as it is, and images.yml retries a failed build once.
 
 Live on githost.ai, checked: an ordinary workflow with marketplace actions runs unchanged
 (githost/plain-actions, run 1); one container per job; a job's token can't write `.githost/config`
