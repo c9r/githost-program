@@ -593,3 +593,39 @@ checks should be located there. I haven't checked that those routes make them. F
 
 **What I'd do first:** 1, then 4 and 5. Each is small next to 2 and 3, and each breaks tools that otherwise
 work here unchanged. That rests on my knowledge of those tools, not on running them against githost.
+
+## Found while writing ARCHITECTURE.md (rev-engine, 2026-12-15)
+
+Read on githost main 613a2867b; nothing was run. The draft of the page is proposal/rev-engine/architecture-1.
+All four went to platform-lead, who decides who takes them.
+
+| | What's wrong | Where | Outcome |
+|---|---|---|---|
+| 1 | **A commit through the API can make 18 subrequests; its route declares 9 and repo's ceiling is 16.** Up to 3 tries when the branch moves, each up to 5 calls with push hooks on (3 + 3 × 5). The ceiling's test reads the declared number, so it passes | apps/repo/src/commits/commits-ops.ts:25-28, commits-routes.ts | Sent. plat-actors fixes it in proposal/plat-actors/commit-calls-1, which I read: right for what it changes. See 5 below |
+| 2 | **Nothing reads the dead-letter queue,** so a webhook, a wake or a pack job's report that fails every retry disappears. auth's comments say the queue logs it | `githost-dead` in config/workers.ts QUEUES | Built by me, approved by platform-lead: proposal/rev-engine/dead-letters-2. Lands when its suites pass |
+| 3 | **Nine of repo's queues look unused:** events, index, ci, collab, pushed, notify, notify-deliver, hooks, search. No consumer, and no sender found in apps/repo | config/workers.ts QUEUES, apps/repo/resources.ts | In the same branch |
+| 4 | **api and mcp bind web to clear cached pages, and nothing calls it** | config/workers.ts | In the same branch |
+| 5 | **Closing an issue through the record can make about 28 subrequests; it declares 6.** After a 409, `closeFiles` does everything again | apps/repo/src/record/record-actor.ts:119, record-writes.ts:925 | Sent to plat-actors, who puts it into commit-calls-1 (platform-lead asked). Suggested: no second round, 14 declared, and a test that counts |
+
+Two things I had wrong in the draft until I checked the code, which others may assume too. A repository
+does hold a caller's role for reads, for up to a minute, and the Tenant tells it to forget when the role
+changes (apps/repo/src/repo/can.ts, REACH_TTL_MS); writes always ask. And system-design.md says a fetch's
+pack is stored before it's sent; the engine now streams it (apps/engine/src/packstore.ts, validPackKey).
+
+sh-sysdog/4: passed by reading, again at e7480efcc, which replaces the waiting `ci/dispatch` message instead of
+adding one beside it. One that threw stays for its backoff, so the bound is one waiting and one failed. Without
+that, the full-size copy took 6.5 minutes to drain 13,453 messages (sh-sysdog). platform-lead gave plat-actors the step that can make 13 calls and declares 9.
+
+The page is on githost main at cb6bc3588.
+
+## plat-pack/132: a runner stopped after five minutes, and an engine on an old image (rev-engine, 2026-12-15)
+
+Read the source at dfa22974f, not its tests; ran nothing. rev-authority read it too and found what matters: a job's
+leftover process can keep its container up for ever, because any call counts as life, refused ones included.
+plat-pack was asked to count only calls githost accepts. I agreed, and added one thing that doesn't block it:
+`resumeContainer` runs inside the object's `blockConcurrencyWhile` with no time limit, so if `inspect()` never
+answered, that repository's engine would serve nothing until Cloudflare reset the object. Suggested: a limit of a
+few seconds, then carry on. Outcome: waiting for plat-pack.
+
+To check live: that `inspect().image` and `images.engine` are written the same way. If they aren't, every restart
+of the object replaces a good engine.

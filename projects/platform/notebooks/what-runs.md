@@ -80,6 +80,48 @@ raise the number. A fork's run asks for no place until it's approved, because it
 - **Who gets the next one.** The Tenant keeps the waiting repositories, oldest first, and tells a fixed number when
   places free up, however many wait.
 
+## Settled while building (plat-actors, 2026-12-15)
+
+**The report credential is minted per call, by the engine Worker.** RunnerEgress knows which container is calling. For
+each call it lets through, it signs a claim of its own, `{repoId, jobId}`, good for a minute, with the engine's service
+key. So nothing is handed to the container's object to keep, nothing is stored, and there's no long-lived token that has
+to outlast a job. It passes only `/api/runner/ci/jobs/<its repo>/<its job>/…`. Repo checks the claim names the job in the
+path, and that the job is its run's current attempt and not over. Where a native runner stands in for a container
+(development, tests), the object mints one for the job's longest life and gives it to the runner itself.
+
+**What a job says is its own word** (rev-authority). A report can say the job passed, as a step that exits 0 can. It
+can't name another job, choose what runs next or ask for a secret: its outputs go to the planner as data.
+
+**Reading a commit is one call.** The engine's `workflows` read also answers the head commit, and the changed files when a
+workflow file says `paths`. So a dispatch costs admission 1, reading 1, planning 1, and 1 more for a fork (may its author
+write here).
+
+**One message moves every job in a repository: `ci/pump`.** One is queued at a time. A step makes at most 10 calls:
+
+1. **Places, 1 call:** Repo tells the Tenant which jobs it holds places for and which wait for one, and the Tenant answers
+   which of those may go. It's the whole truth each time, so it renews, gives back and takes in one call, and a lost
+   answer mends itself.
+2. **Up to 4 starts:** the job's secrets are opened, its `GITHUB_TOKEN` minted, and all of it sent to the job's object. The
+   object answers 202 at once and starts the container after, so a slow start never holds up Repo's queue. With no first
+   report within 2 minutes it's sent again. The object takes it only if its container never took the first.
+3. **Up to 4 stops:** the containers of jobs that are over.
+
+It runs again every few minutes while any job is active. That renews the places, and finds jobs whose runner went quiet:
+they fail, saying so.
+
+**A place's lease lasts 15 minutes.** When places free up, the Tenant tells the two repositories that have waited longest.
+One that isn't told asks again on its own `ci/pump`. The same table serves sessions, with their own count and their own
+holder to tell.
+
+**A run's jobs' outputs are at most 4 MiB together,** beside 256 KiB each: `ci/step` sends them all to the planner.
+
+**How it lands:** in parts, each beside today's path and unused until the last: the planner, the report routes, the
+places, the job's object, then Repo's side, which switches over and takes today's path out in the same change.
+
+**The planner, measured** (Node on this busy machine, a fresh instance each time; not yet in a Worker): 2.1 MB of wasm, 609
+KB compressed. Three ordinary files take about 2 ms, 118 ms the first time. One file of 513 KiB takes 0.3 to 0.65 s; 4 MiB
+of files, the most a commit may have, about 4.5 s and 17 MB. A step over 250 large jobs takes 0.6 to 1 s.
+
 ## The runner's side (for plat-md)
 
 The runner takes one job and knows of no other: no registering, no `needs`, no groups.
@@ -138,5 +180,39 @@ about 50 s to download and unpack a version with two other jobs running. Not mea
 
 **Until then,** the runner touches a job's folder only with that job's user's rights (Linux's fsuid, `act_as` in
 exec.rs), which closes the link attack. Tested as root in the image, by crates/runner/tests/image.sh.
+
+**Built: proposal/plat-md/runner-job-1** (plat-md, 2026-12-15), on runner-actions-2. `/dispatch` is unchanged, so it can land
+before the engine uses it. One test drives the binary over HTTP, against a stand-in for githost; the real routes don't exist yet.
+
+- **The request** is `JobReq` in crates/runner/src/one.rs: repoId, jobId, repo, sha, branch, reportToken,
+  workflow {path, source}, job, key, name, matrix, strategy, needs, github, inputs, vars, secrets, allSecrets, githubToken.
+  202 at once; the same job sent twice runs once. At most 32 MiB.
+- **Calls** go to `/api/runner/ci/jobs/<repoId>/<jobId>/…`: the dispatch's paths, less their `jobs/<id>`. Reports go to
+  that address itself. The code is fetched with `githubToken`.
+- **The order at the end:** the log, then the last report with `outputs`. An output with a secret in it is left out.
+  Outputs past 256 KiB together fail the job.
+- **A job that can't start** (a file that doesn't parse, no such job) fails with the reason in its log.
+- **Cancel** is `POST /cancel {repoId, jobId}`, or `cancel: true` in a report's answer. Then `always()` steps and posts
+  run, five minutes in all. `running: false` can also mean the job was accepted a moment ago, so keep answering `cancel`.
+- **Not built:** root for a container that is one job's own, real `sudo`, `services:`, tools already in the image.
+
+### What a container on Cloudflare allows (plat-md, 2026-12-15, measured there)
+
+A throwaway Worker ran scripts in `cloudflare/debian-trixie` at standard-2, under the durable_object policy our runner
+uses. It's deleted. Each was tried once, so the times are only a rough guide.
+
+- **It's a virtual machine of its own:** Linux 6.18, one CPU, a 12 GB btrfs disk. The main process is root with the usual
+  container capabilities, and nothing blocks setuid.
+- **`sudo` works** for an ordinary user, who otherwise has no capabilities and can't read root's files.
+- **Docker runs as it does anywhere.** `dockerd` started as root with no flags was ready in 1.3 s, on overlay2. Its own
+  networks, names between containers, published ports, the internet from inside, `docker build` with a package install,
+  Compose and buildx all worked or were present. Pulling redis took 3.3 s.
+- **Cloudflare's docs say otherwise** ([Docker-in-Docker](https://developers.cloudflare.com/containers/faq/)): iptables and
+  IP forwarding off, and `--network=host` everywhere. Here neither was needed. They may know of hosts where it is, so
+  `services:` should say plainly when Docker won't start.
+- **It also has `/dev/kvm` and `/dev/fuse`.** Neither was tried.
+
+**So `services:`, `container:` and Docker actions can be built as GitHub does them,** with Docker itself, once a job has its
+own container. Docker would start only when something first connects to it, so that other jobs don't pay for it.
 
 ## Sessions (runner-cloud)

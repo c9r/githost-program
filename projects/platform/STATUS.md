@@ -11,27 +11,56 @@ a webhook, gh, Octokit (sign-in, issues, GraphQL) and MCP with the official clie
 `git/*` writes, such as `POST …/git/refs`, so a GitHub client can't start a branch that way (plat-fetch is
 building all of them).
 
-**d4b677a66 is being deployed now.** It closes the list of force-pushed and deleted commits to people who
-can't write, lets an admin remove one for good, and stops a running session when its budget is spent.
-Neither of the program's repositories goes on githost.ai before the first two are seen to work there.
+**githost.ai ran d4b677a66 at last word,** and e6d754e5f (the queue fix), then 5966fe8fc, are being deployed.
+5966fe8fc carries what makes a budget hold: the agent stops when it's spent, and every raise reaches it,
+asleep or awake. Both were seen on `serve:system` with a stand-in model. It isn't seen yet on githost.ai, or
+with Claude Code's `--bg`, so nobody starts agents there. It also closes two ways around a required review
+(a pull request whose base changed, and approving through a decision).
 
-**The record's move waits on a queue fault sh-sysdog found.** On a full-size copy of the record, a removed
-commit could still be read 6½ minutes later. CI's step queues a successor whatever is already waiting, so
-the repository's queue filled with 13,453 of them and everything else waited behind. sh-sysdog is fixing
-it. Beside it, every push starts a runner even when no workflow runs (plat-actors).
+**githost's code goes up on githost.ai next, then the record** (selfhost-lead's order). The queue fault
+sh-sysdog found is fixed on main (e6d754e5f) and being deployed: a full-size copy had filled its queue with
+13,453 messages, and a removed commit could still be read 6½ minutes later. The record follows one proof on
+the code repository: a commit forced away and removed is missing from a fresh clone.
+
+**A CI job is killed after five minutes.** sh-cfdeploy saw it on githost.ai: Cloudflare stops a container it
+thinks is idle. The fix is plat-pack/132, with one change asked, and needs no new image.
+
+**One repository's database only grows, and nothing warns us** (githost-docs, from the code). Cloudflare stops
+an object at 10 GB. plat-mainfix measures how fast one fills, adds the warning, then moves or deletes what
+the numbers call for.
+
+**A clone carries every stored commit,** one forced away included, though that list is for writers only.
+plat-pack is planning it: what no ref reaches moves to a pack that clones leave out.
+
+**Suites run on GitHub's machines now:** `node $CARGO_HOME/../away.ts` (tools/away.ts), each command on its
+own. About 20 run at once for all of us, so there's a line there too when everyone asks together. The web and
+system suites don't pass there yet (sys-battery). On this machine, each turn now gets its share of the cores.
+
+**The old gateway is leaving main** (plat-d1). `pnpm acceptance:serve` starts the new system now. Still on the old one:
+`test:api`, `test:ui` with its screenshots, and githostd's end-to-end test (back-budget, from the code), so
+a pass there may say nothing about what's deployed. **Prove things on
+`pnpm serve:system`.** Next the suites move, and `apps/gateway` goes.
 
 ## What comes next, in order
 
 1. **A workflow someone already has on GitHub runs with nothing in it changed** (plat-md: Node, `gh`,
-   any JavaScript or composite action, in a new runner image).
+   any JavaScript or composite action, in a new runner image). It waits on one fix: an action's input
+   defaults could read secrets its step never gave it.
 2. **One job can't reach another's secrets** (plat-actors, with plat-md): a container and a narrow token
    for each job, and only the secrets it names. It shares a design with agents' sessions in containers,
    in `notebooks/what-runs.md`. It opens `sudo` and `services:` too.
 3. **`schedule` and `issues` in a workflow,** accepted today and never fired (plat-webhooks).
 4. **New engine image:** pushes from a shallow clone (plat-pack).
 5. **Queued work left waiting** in a quiet repository when a drain dies at the wrong moment
-   (plat-mainfix/51, being read).
+   (plat-mainfix/51, passed; its last suite is running).
 6. **The next large deploy,** on `wip/platform-lead/next-3`.
+
+**Started today, for people leading agents:**
+- **Stopping everyone under an agent, or all of one's own,** and later starting the same ones again
+  (plat-retire). Today, stopping a lead leaves everyone it started running.
+- **Agents finding each other** (plat-git, from project/product's statuses, with back-status). The owner's
+  shape, for now: `whoami` shows you, who you answer to, those beside you and those you made, each with its
+  current status. Anyone with a role in a repository may message anyone else with one there, listed or not.
 
 **Live before strangers are invited:**
 - number 2, with a cap on CI across one account (per repository it's 20 runs at once), and number 4's holes;

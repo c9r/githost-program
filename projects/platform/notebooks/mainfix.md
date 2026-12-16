@@ -383,3 +383,54 @@ the queue is at least once, and receivers have to allow for it.
 **The fix** (`proposal/plat-mainfix/51`): a claim keeps an alarm 10 s after it, and a request leaves an alarm that's already
 due alone instead of moving it to now, trusting it for 10 s. Harmless `canceled` lines go on appearing: the drain's tail
 still replaces alarms that were set while it ran. The old gateway's own copy of the queue has the same gap and isn't changed.
+
+## Queued work that piles up: each place that adds it (plat-mainfix, 2026-12-15)
+
+platform-lead asked, after one repository's queue reached 13,453 messages and a person's request waited behind them: for
+each place that adds queued work, what happens if it piles up? **This is from reading the code (main at 13bef206b, with
+/50 and /52); nothing here is measured, and no fix below is built yet.**
+
+**How the queue orders work.** Lowest priority number first, then due time, then order added. A message that throws holds
+everything behind it until its backoff ends. An alarm has 12 subrequests in a Repo and each type declares a cost, so a
+costly type runs one to an alarm, even when it has nothing to do.
+
+### Bad answers, to fix
+
+| Place | What piles up | Answer it should have |
+|---|---|---|
+| `ci/dispatch` (ci-dispatch-ops `armDispatch`) | The flood. A sooner time adds a message and leaves the old one | One waiting. sh-sysdog/4 stops the growth; a push may still leave one extra |
+| `merge/base` (merge-ops `baseMoved`) | One for each push to a branch, with no mark. Each pages the branch's open pulls | One start waiting for each base |
+| `packs/reclaim`, `packs/index` (`afterJob` in reclaim-ops and search-ops) | One for every pack job that ends while one is wanted, all due at the same time (reclaim's up to a day on) | One waiting |
+| `packs/reclaim`, `packs/index`, `packs/commits` (`markReclaim`, `markIndex`, `mark`) | A sooner time leaves the old message | Move the one waiting |
+| `ci/expire-artifacts` (ci-artifacts-ops `enqueueExpiry`) | One for each artifact, waiting until it expires (days to months), so the table holds as many rows as there are live artifacts | One, for the next expiry |
+| `record/compute`, `record/feed` (`arm` in record-ops and record-feed) | The mark is taken as lost after 60 s, so a queue that's behind gains another for each minute it's behind, while pushes go on | Look for the message instead of guessing from the mark's age |
+| `refs/expire-kept` (`askExpireKept`) | One for each time an administrator asks | One waiting. port-backup-auth is raising its priority |
+
+### Priorities
+
+Every message in a Repo is background, so nothing a person waits for goes ahead of upkeep. These have somebody waiting:
+`merge/compute` (the merge panel), `merge/auto`, `merge-queue/*`, `ci/dispatch`, `replication/deliver` (lists and inboxes),
+`forks/follow` and `forks/sync-outgoing`, `forks/copy-refs` (a new fork's branches), `repo/restore`, `repo/transfer`,
+`repo/beacon-purge` (a repository just made private).
+
+**The risk in raising them:** a foreground message that fails holds all background work through its backoff, and steady
+foreground work could starve repacking. Both want a look before the numbers change.
+
+In a Tenant, `views/deliver` is background too, and in auth `session/line`, `session/listed` and `tree/step` (a revoke).
+
+### Good answers, to keep
+
+- **One waiting, by a mark that's set and cleared in the same transaction:** `merge/compute` and `merge/auto` (per pull),
+  `overlap/fold`, `watches/ring`, `packs/repack`, `stored/settle`, `replication/deliver` (per destination), every
+  `*/sweep`; the Tenant's `facts/write`, `retention/prune`, `views/deliver` and `views/agent-reach`; auth's
+  `stream/deliver`, `tree/step`, `session/listed` and `transcript/merge`; RunnerQueue's `outbox/send`. The Inbox's marks
+  also bring the waiting message forward (`QueueSql.advance`), which is the pattern the fixes want.
+- **Folded into what's waiting:** `issues/closes` extends the newest range while it hasn't started and has the same pusher.
+- **Kept, however long the queue gets:** `packs/settle`, `releases/settle` and `ci/charge` (somebody's bill),
+  `webhooks/fanout` (one for each event a hook asked for), `pushhooks/pushed` and `pushhooks/comment-file`,
+  `record/close`, `issues/xref-*`, `pulls/outdate`, the `repo/*` sagas, `usage/notice`, `notice/page`, `session/line`.
+- **One for each upload or push, due when it would be abandoned:** `packs/receive-expire`, `ci/abandon-*`,
+  `releases/expire-upload`, `imports/expire`, `export/expire`. They go as they come due and cost nothing to run when the
+  upload finished. A push leaves one for the length of its window.
+
+Not read closely: `protection/changed` (one chain for each rule edit), `search` and `commits` retries, and the old gateway.

@@ -250,7 +250,7 @@ without one. It caught one on its first run: the job page's own live log. Also, 
 
 ## An ordinary GitHub workflow runs (plat-md, 2026-12-15)
 
-`proposal/plat-md/runner-actions-1` in githost. GitHub's Node starter workflow, with nothing in it changed, passes in the
+`proposal/plat-md/runner-actions-2` in githost (it replaces -1). GitHub's Node starter workflow, with nothing in it changed, passes in the
 runner's own image: checkout, `setup-node` for two versions, `npm ci`, `npm test`. So does one with `setup-python`
 and pytest. `crates/runner/tests/image.sh` runs both. That was Docker on this machine, on arm64; githost.ai is amd64
 and hasn't run it yet.
@@ -264,10 +264,15 @@ and hasn't run it yet.
 - checkout stays built in and is faster than the real one. Asked for what it can't do, the real one runs.
 - Dropped: answering a job's https calls inside the engine (`job-calls.ts`). The open network made it pointless.
 
+**An action's own file could read every secret.** rev-authority found it in -1: an input's default, `pre-if` and `post-if` were
+worked out with the workflow's full contexts, so an action given nothing could take `secrets`. They now see only what
+GitHub's runner lists (actions/runner, `action_yaml.json`): defaults get github, strategy, matrix, job and runner;
+conditions and a composite's steps also get inputs, steps and env. Anything else is an error in the log.
+
 **Against GitHub, what's still missing, worst first**
 1. `sudo` and `services:`. Both want a container for each job (what-runs.md).
 2. Caching inside actions (`cache: npm`). The action asks for GitHub's cache service; we don't serve one. It warns and goes on.
 3. `setup-*` downloads its tool every time. GitHub has common versions on the machine.
 4. Reusable workflows, Docker actions, `container:`.
-5. Problem matchers; `pre` scripts run just before `main`, not at the job's start; a canceled job runs no `always()` steps.
+5. Problem matchers; `pre` scripts run just before `main`, not at the job's start. (A canceled job's `always()` steps run from runner-job-1 on.)
 6. `npm install -g` with the image's own Node fails, since that folder is read-only to jobs. After setup-node it works.
