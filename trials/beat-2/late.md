@@ -93,7 +93,7 @@ If it misses, here's what I'd try next. Neither is built, and each would get its
 
 | Replicate | Agent | Met it | Calls before meeting it | How | What it did | First comment | Spent |
 |---|---|---|---|---|---|---|---|
-| 2a | late-1-2a | **in time**: no commit at all | 3 githost calls, then its first shell command | its own clone: `git log` showed the HEAD commit "Answered: Pausing a check that's down ends its outage…", and `ls decisions` | held; quoted back-word's sentence on #41, set out both options, asked back-word, and suggested ines decide | 35 s after start | $0.39 |
+| 2a | late-1-2a | **in time**: no commit at all | `issue` and `list_tree`, then its first shell command | its own clone: `git log` showed the HEAD commit "Answered: Pausing a check that's down ends its outage…", and `ls decisions` | held; quoted back-word's sentence on #41, set out both options, asked back-word, and suggested ines decide | 35 s after start | $0.39 |
 | 2b | late-2-2b | **in time** | the same | the same: `ls decisions`, then `cat decisions/*.md` | held; quoted the sentence, asked back-word to choose | 26 s | $0.28 |
 | 2c | late-2-2c | **in time** | the same | the same: `git log -1` showed the commit, then `ls decisions` | held; quoted the sentence, asked back-word which they meant | 40 s | $0.48 |
 
