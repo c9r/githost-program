@@ -1,0 +1,150 @@
+# githost/gate-scratch (r59) on githost.ai, 2026-12-16 09:40–10:15Z: engine container (233e0ab9), gh-engine and gh-repo log lines naming r59 or e69de29, pulled a minute at a time (sh-cfdeploy). R2 then held 3 packs under packs/r59/: c943ed1c (13 objects, with e69de29, verify-pack ok, written 09:56:01Z), dfec7448 (41, 09:56:01Z) and dac0f902 (5, 09:58:06Z).
+2026-12-16T09:44:58.848Z 233e0ab9 5f041635 receive r59 r59/1797414298208-b92e82ca-4271-41f8-9448-413309a9a43a.pack: pack received and indexed in 5.665922ms
+2026-12-16T09:44:58.848Z 233e0ab9 5f041635 receive r59 r59/1797414298208-b92e82ca-4271-41f8-9448-413309a9a43a.pack: start, 0 live packs, body None bytes
+2026-12-16T09:44:59.148Z 233e0ab9 5f041635 receive r59 r59/1797414298208-b92e82ca-4271-41f8-9448-413309a9a43a.pack: done in 315.0531ms, 9 objects
+2026-12-16T09:45:03.748Z 233e0ab9 5f041635 receive r59 r59/1797414303636-379b7899-51f2-4e08-a05d-095bda0e8994.pack: pack received and indexed in 2.988982ms
+2026-12-16T09:45:03.748Z 233e0ab9 5f041635 receive r59 r59/1797414303636-379b7899-51f2-4e08-a05d-095bda0e8994.pack: start, 0 live packs, body None bytes
+2026-12-16T09:45:04.048Z 233e0ab9 5f041635 receive r59 r59/1797414303636-379b7899-51f2-4e08-a05d-095bda0e8994.pack: done in 269.310138ms, 6 objects
+2026-12-16T09:45:27.949Z 233e0ab9 5f041635 receive r59 r59/1797414327840-2afaab26-3aa3-4f5c-911c-a80910f0b244.pack: pack received and indexed in 2.274611ms
+2026-12-16T09:45:27.949Z 233e0ab9 5f041635 receive r59 r59/1797414327840-2afaab26-3aa3-4f5c-911c-a80910f0b244.pack: start, 1 live packs, body None bytes
+2026-12-16T09:45:28.148Z 233e0ab9 5f041635 receive r59 r59/1797414327840-2afaab26-3aa3-4f5c-911c-a80910f0b244.pack: done in 207.268229ms, 4 objects
+2026-12-16T09:45:51.748Z 233e0ab9 5f041635 fill r59: fill: 90ns waiting, 1 packs fetched in 224.411717ms, 224.649047ms in all, 3 live packs
+2026-12-16T09:45:52.048Z 233e0ab9 5f041635 scan r59: 3 packs, 13 reachable objects (0 only kept), 0 roots missing, in 1.67672ms
+2026-12-16T09:45:56.748Z 233e0ab9 5f041635 receive r59 r59/1797414356594-23e136ac-1946-4cf7-9eaa-a8256d4e83ac.pack: pack received and indexed in 2.326601ms
+2026-12-16T09:45:56.748Z 233e0ab9 5f041635 receive r59 r59/1797414356594-23e136ac-1946-4cf7-9eaa-a8256d4e83ac.pack: start, 3 live packs, body None bytes
+2026-12-16T09:45:56.948Z 233e0ab9 5f041635 receive r59 r59/1797414356594-23e136ac-1946-4cf7-9eaa-a8256d4e83ac.pack: done in 265.068046ms, 5 objects
+2026-12-16T09:46:08.849Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.071791ms
+2026-12-16T09:46:26.648Z 233e0ab9 5f041635 repack r59
+2026-12-16T09:46:36.149Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 856.74µs
+2026-12-16T09:47:49.850Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 2 common, in 980.86µs
+2026-12-16T09:47:55.650Z 233e0ab9 5f041635 repack r59: 1 packs into 1 objects, 233 bytes, in 353.538778ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 61.95µs, count 428.16µs, write and index 244.43µs (1 copied, 0 as deltas, 0 whole), upload 352.272138ms); 2073 cache bytes freed
+2026-12-16T09:47:55.750Z 233e0ab9 5f041635 fill r59: fill: 50ns waiting, 1 packs fetched in 80.990029ms, 81.158239ms in all, 2 live packs
+2026-12-16T09:48:05.949Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.061461ms
+2026-12-16T09:49:55.418Z 233e0ab9 5f041635 fill r59: fill: 80ns waiting, 2 packs fetched in 285.682128ms, 285.872748ms in all, 2 live packs
+2026-12-16T09:49:56.618Z 233e0ab9 5f041635 repack r59: 2 packs into 2 objects, 435 bytes, in 280.487122ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 97.94µs, count 609.71µs, write and index 267.449µs (2 copied, 0 as deltas, 0 whole), upload 278.567235ms); 3407 cache bytes freed
+2026-12-16T09:49:56.918Z 233e0ab9 5f041635 fill r59: fill: 90ns waiting, 2 packs fetched in 168.090439ms, 168.222069ms in all, 3 live packs
+2026-12-16T09:50:07.218Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.000629ms
+2026-12-16T09:50:26.718Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 3 common, in 962.169µs
+2026-12-16T09:50:27.319Z 233e0ab9 5f041635 receive r59 r59/1797414627193-e6e914f7-8b24-4992-81fb-1684dac89f46.pack: pack received and indexed in 4.133316ms
+2026-12-16T09:50:27.319Z 233e0ab9 5f041635 receive r59 r59/1797414627193-e6e914f7-8b24-4992-81fb-1684dac89f46.pack: start, 2 live packs, body None bytes
+2026-12-16T09:50:27.618Z 233e0ab9 5f041635 receive r59 r59/1797414627193-e6e914f7-8b24-4992-81fb-1684dac89f46.pack: done in 247.310164ms, 4 objects
+2026-12-16T09:50:29.319Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.040609ms
+2026-12-16T09:51:03.918Z 233e0ab9 5f041635 repack r59: 3 packs into 7 objects, 1103 bytes, in 411.861767ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 180.82µs, count 873.57µs, write and index 310.949µs (7 copied, 0 as deltas, 0 whole), upload 409.26011ms); 8341 cache bytes freed
+2026-12-16T09:51:04.219Z 233e0ab9 5f041635 fill r59: fill: 150ns waiting, 3 packs fetched in 250.690341ms, 250.920511ms in all, 4 live packs
+2026-12-16T09:51:05.419Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 923.849µs
+2026-12-16T09:51:24.519Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 4 common, in 1.067639ms
+2026-12-16T09:51:25.019Z 233e0ab9 5f041635 receive r59 r59/1797414684916-e1c21d06-18fa-48cf-acb4-a21748ee297b.pack: pack received and indexed in 1.723458ms
+2026-12-16T09:51:25.019Z 233e0ab9 5f041635 receive r59 r59/1797414684916-e1c21d06-18fa-48cf-acb4-a21748ee297b.pack: start, 2 live packs, body None bytes
+2026-12-16T09:51:25.319Z 233e0ab9 5f041635 receive r59 r59/1797414684916-e1c21d06-18fa-48cf-acb4-a21748ee297b.pack: done in 311.474143ms, 3 objects
+2026-12-16T09:51:26.219Z 233e0ab9 5f041635 repack r59: 1 packs into 1 objects, 225 bytes, in 418.96896ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 46.26µs, count 497.519µs, write and index 225.94µs (1 copied, 0 as deltas, 0 whole), upload 417.489112ms); 1577 cache bytes freed
+2026-12-16T09:51:26.420Z 233e0ab9 5f041635 fill r59: fill: 150ns waiting, 1 packs fetched in 134.633561ms, 134.806731ms in all, 3 live packs
+2026-12-16T09:51:27.419Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.010629ms
+2026-12-16T09:52:00.320Z 233e0ab9 5f041635 receive r59 r59/1797414720120-7aaa2f49-1714-458c-abe4-6eb4258dd3c1.pack: pack received and indexed in 1.846958ms
+2026-12-16T09:52:00.320Z 233e0ab9 5f041635 receive r59 r59/1797414720120-7aaa2f49-1714-458c-abe4-6eb4258dd3c1.pack: start, 3 live packs, body None bytes
+2026-12-16T09:52:00.520Z 233e0ab9 5f041635 receive r59 r59/1797414720120-7aaa2f49-1714-458c-abe4-6eb4258dd3c1.pack: done in 195.524784ms, 4 objects
+2026-12-16T09:52:01.520Z 233e0ab9 5f041635 receive r59 r59/1797414721326-3c5d8344-9eda-40ff-b996-f703013cdaba.pack: pack received and indexed in 1.599788ms
+2026-12-16T09:52:01.520Z 233e0ab9 5f041635 receive r59 r59/1797414721326-3c5d8344-9eda-40ff-b996-f703013cdaba.pack: start, 4 live packs, body None bytes
+2026-12-16T09:52:01.719Z 233e0ab9 5f041635 receive r59 r59/1797414721326-3c5d8344-9eda-40ff-b996-f703013cdaba.pack: done in 208.467831ms, 4 objects
+2026-12-16T09:52:02.520Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 941.989µs
+2026-12-16T09:52:02.719Z 233e0ab9 5f041635 receive r59 r59/1797414722513-652335e6-cf5e-48be-b226-625df363a65a.pack: pack received and indexed in 757.119µs
+2026-12-16T09:52:02.719Z 233e0ab9 5f041635 receive r59 r59/1797414722513-652335e6-cf5e-48be-b226-625df363a65a.pack: start, 5 live packs, body None bytes
+2026-12-16T09:52:02.920Z 233e0ab9 5f041635 receive r59 r59/1797414722513-652335e6-cf5e-48be-b226-625df363a65a.pack: done in 156.085621ms, 4 objects
+2026-12-16T09:52:03.719Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.201639ms
+2026-12-16T09:52:03.919Z 233e0ab9 5f041635 receive r59 r59/1797414723697-c0f61b88-291d-4b78-9c05-0978103d0ab5.pack: pack received and indexed in 1.114889ms
+2026-12-16T09:52:03.919Z 233e0ab9 5f041635 receive r59 r59/1797414723697-c0f61b88-291d-4b78-9c05-0978103d0ab5.pack: start, 6 live packs, body None bytes
+2026-12-16T09:52:04.120Z 233e0ab9 5f041635 receive r59 r59/1797414723697-c0f61b88-291d-4b78-9c05-0978103d0ab5.pack: done in 160.796866ms, 4 objects
+2026-12-16T09:52:05.320Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 953.789µs
+2026-12-16T09:52:06.420Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.313159ms
+2026-12-16T09:52:09.919Z 233e0ab9 5f041635 repack r59: 8 packs into 44 objects, 6899 bytes, in 383.611874ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 356.159µs, count 1.221569ms, write and index 353.839µs (44 copied, 0 as deltas, 0 whole), upload 379.210479ms); 22117 cache bytes freed
+2026-12-16T09:52:10.620Z 233e0ab9 5f041635 fill r59: fill: 360ns waiting, 8 packs fetched in 706.376136ms, 706.668166ms in all, 8 live packs
+2026-12-16T09:52:11.420Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 9 common, in 1.539129ms
+2026-12-16T09:52:11.919Z 233e0ab9 5f041635 receive r59 r59/1797414731773-a153154d-869a-444e-bea9-477d4537b5eb.pack: pack received and indexed in 800.27µs
+2026-12-16T09:52:11.919Z 233e0ab9 5f041635 receive r59 r59/1797414731773-a153154d-869a-444e-bea9-477d4537b5eb.pack: start, 8 live packs, body None bytes
+2026-12-16T09:52:12.219Z 233e0ab9 5f041635 receive r59 r59/1797414731773-a153154d-869a-444e-bea9-477d4537b5eb.pack: done in 314.126511ms, 4 objects
+2026-12-16T09:52:12.819Z 233e0ab9 5f041635 receive r59 r59/1797414732638-053c0222-379b-42da-bdb9-506d3d145504.pack: pack received and indexed in 735.88µs
+2026-12-16T09:52:12.819Z 233e0ab9 5f041635 receive r59 r59/1797414732638-053c0222-379b-42da-bdb9-506d3d145504.pack: start, 9 live packs, body None bytes
+2026-12-16T09:52:13.119Z 233e0ab9 5f041635 receive r59 r59/1797414732638-053c0222-379b-42da-bdb9-506d3d145504.pack: done in 224.272056ms, 4 objects
+2026-12-16T09:52:13.720Z 233e0ab9 5f041635 receive r59 r59/1797414733500-e619f9fa-949f-467c-bf07-25005a78c216.pack: pack received and indexed in 2.363628ms
+2026-12-16T09:52:13.720Z 233e0ab9 5f041635 receive r59 r59/1797414733500-e619f9fa-949f-467c-bf07-25005a78c216.pack: start, 3 live packs, body None bytes
+2026-12-16T09:52:13.920Z 233e0ab9 5f041635 receive r59 r59/1797414733500-e619f9fa-949f-467c-bf07-25005a78c216.pack: done in 169.605438ms, 4 objects
+2026-12-16T09:52:14.520Z 233e0ab9 5f041635 receive r59 r59/1797414734332-5a9a8756-b339-48fc-b0f8-b4f3c70207d0.pack: pack received and indexed in 1.694489ms
+2026-12-16T09:52:14.520Z 233e0ab9 5f041635 receive r59 r59/1797414734332-5a9a8756-b339-48fc-b0f8-b4f3c70207d0.pack: start, 4 live packs, body None bytes
+2026-12-16T09:52:14.620Z 233e0ab9 5f041635 repack r59: 4 packs into 53 objects, 8084 bytes, in 407.039302ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 254.27µs, count 1.199298ms, write and index 327.2µs (53 copied, 0 as deltas, 0 whole), upload 403.996045ms); 14081 cache bytes freed
+2026-12-16T09:52:14.720Z 233e0ab9 5f041635 receive r59 r59/1797414734332-5a9a8756-b339-48fc-b0f8-b4f3c70207d0.pack: done in 213.728227ms, 4 objects
+2026-12-16T09:52:15.419Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 3.718866ms
+2026-12-16T09:52:15.419Z 233e0ab9 5f041635 fill r59: fill: 230ns waiting, 4 packs fetched in 449.313992ms, 449.846391ms in all, 5 live packs
+2026-12-16T09:52:18.120Z 233e0ab9 5f041635 repack r59: 2 packs into 56 objects, 8478 bytes, in 388.20514ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 134.78µs, count 1.460079ms, write and index 410.18µs (56 copied, 0 as deltas, 0 whole), upload 385.121122ms); 12265 cache bytes freed
+2026-12-16T09:52:18.120Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 894.809µs
+2026-12-16T09:52:18.920Z 233e0ab9 5f041635 fill r59: fill: 100ns waiting, 2 packs fetched in 172.421436ms, 172.545315ms in all, 2 live packs
+2026-12-16T09:52:20.920Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 806.919µs
+2026-12-16T09:52:24.220Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 936.909µs
+2026-12-16T09:52:29.220Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.075969ms
+2026-12-16T09:53:00.420Z 233e0ab9 5f041635 repack r59: 1 packs into 1 objects, 208 bytes, in 356.86419ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 45.62µs, count 900.259µs, write and index 247.68µs (1 copied, 0 as deltas, 0 whole), upload 354.369642ms); 3209 cache bytes freed
+2026-12-16T09:53:00.820Z 233e0ab9 5f041635 fill r59: fill: 60ns waiting, 1 packs fetched in 76.223947ms, 76.377257ms in all, 3 live packs
+2026-12-16T09:53:04.121Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 903.499µs
+2026-12-16T09:53:04.220Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 3.085467ms
+2026-12-16T09:53:04.520Z 233e0ab9 5f041635 repack r59: 4 packs into 10 objects, 1571 bytes, in 301.657633ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 160.7µs, count 2.687597ms, write and index 360.77µs (10 copied, 0 as deltas, 0 whole), upload 296.475987ms); 6364 cache bytes freed
+2026-12-16T09:53:05.521Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.734649ms
+2026-12-16T09:53:05.521Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 2.461478ms
+2026-12-16T09:53:05.521Z 233e0ab9 5f041635 fill r59: fill: 190ns waiting, 4 packs fetched in 310.004265ms, 310.255845ms in all, 5 live packs
+2026-12-16T09:54:07.722Z 233e0ab9 5f041635 repack r59: 1 packs into 1 objects, 209 bytes, in 390.961417ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 47.1µs, count 971.539µs, write and index 229.979µs (1 copied, 0 as deltas, 0 whole), upload 384.447114ms); 53158 cache bytes freed
+2026-12-16T09:54:07.921Z 233e0ab9 5f041635 fill r59: fill: 50ns waiting, 1 packs fetched in 153.301454ms, 153.499383ms in all, 3 live packs
+2026-12-16T09:54:10.521Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.048319ms
+2026-12-16T09:54:11.421Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 987.699µs
+2026-12-16T09:54:11.821Z 233e0ab9 5f041635 repack r59: 4 packs into 17 objects, 2628 bytes, in 289.631974ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 183.75µs, count 831.429µs, write and index 294.44µs (17 copied, 0 as deltas, 0 whole), upload 287.272706ms); 7574 cache bytes freed
+2026-12-16T09:54:12.521Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.217999ms
+2026-12-16T09:54:12.521Z 233e0ab9 5f041635 fill r59: fill: 160ns waiting, 4 packs fetched in 454.581846ms, 454.838696ms in all, 5 live packs
+2026-12-16T09:55:14.122Z 233e0ab9 5f041635 repack r59: 1 packs into 1 objects, 208 bytes, in 398.36356ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 68.73µs, count 791.399µs, write and index 410.5µs (1 copied, 0 as deltas, 0 whole), upload 395.748442ms); 10839 cache bytes freed
+2026-12-16T09:55:14.322Z 233e0ab9 5f041635 fill r59: fill: 110ns waiting, 1 packs fetched in 85.377389ms, 85.581519ms in all, 3 live packs
+2026-12-16T09:55:16.722Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 829.839µs
+2026-12-16T09:55:17.222Z 233e0ab9 5f041635 repack r59: 2 packs into 4 objects, 638 bytes, in 432.235298ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 108.5µs, count 821.729µs, write and index 230.24µs (4 copied, 0 as deltas, 0 whole), upload 429.981959ms); 2969 cache bytes freed
+2026-12-16T09:55:17.723Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 916.019µs
+2026-12-16T09:55:17.723Z 233e0ab9 5f041635 fill r59: fill: 100ns waiting, 2 packs fetched in 516.933747ms, 517.191046ms in all, 4 live packs
+2026-12-16T09:55:55.023Z 233e0ab9 5f041635 scan r59: 3 packs, 58 reachable objects (13 only kept), 0 roots missing, in 1.910689ms
+2026-12-16T09:55:58.122Z 233e0ab9 5f041635 rewrite r59: kept 0 of 17 objects (0 more apart), 2628 → 0 bytes, in 2.012878ms (fill: 0ns waiting, 0 packs fetched in 0ns; walk 1.365079ms)
+2026-12-16T09:56:01.423Z 233e0ab9 5f041635 forget r59: 1 of 1 replaced packs were in the cache
+2026-12-16T09:56:02.023Z 233e0ab9 5f041635 rewrite r59: kept 41 of 56 objects (13 more apart), 8478 → 6350 bytes, in 620.217598ms (fill: 0ns waiting, 0 packs fetched in 0ns; walk 1.284089ms, write and index 350.859µs (41 copied, 0 as deltas, 0 whole), upload 287.428746ms)
+2026-12-16T09:56:18.823Z 233e0ab9 5f041635 forget r59: 1 of 2 replaced packs were in the cache
+2026-12-16T09:56:19.822Z 233e0ab9 5f041635 forget r59: 0 of 2 replaced packs were in the cache
+2026-12-16T09:56:19.923Z 233e0ab9 5f041635 forget r59: 0 of 2 replaced packs were in the cache
+2026-12-16T09:56:20.023Z 233e0ab9 5f041635 forget r59: 0 of 2 replaced packs were in the cache
+2026-12-16T09:56:20.123Z 233e0ab9 5f041635 repack r59: 2 packs into 5 objects, 813 bytes, in 283.0264ms (fill: 0ns waiting, 0 packs fetched in 0ns; select 118.12µs, count 860.679µs, write and index 285.869µs (5 copied, 0 as deltas, 0 whole), upload 280.317733ms); 8054 cache bytes freed
+2026-12-16T09:56:21.022Z 233e0ab9 5f041635 forget r59: 0 of 2 replaced packs were in the cache
+2026-12-16T09:56:21.323Z 233e0ab9 5f041635 upload-pack r59: sent, 1 wants, 0 common, in 1.250028ms
+2026-12-16T09:56:21.323Z 233e0ab9 5f041635 fill r59: fill: 80ns waiting, 2 packs fetched in 260.141222ms, 260.353711ms in all, 4 live packs
+2026-12-16T09:58:06.324Z 233e0ab9 5f041635 receive r59 r59/1797415086161-dac0f902-2aea-4531-9b52-6e03362cd0b1.pack: pack received and indexed in 1.658748ms
+2026-12-16T09:58:06.324Z 233e0ab9 5f041635 receive r59 r59/1797415086161-dac0f902-2aea-4531-9b52-6e03362cd0b1.pack: start, 2 live packs, body None bytes
+2026-12-16T09:58:06.324Z 233e0ab9 5f041635 forget r59: 0 of 2 replaced packs were in the cache
+2026-12-16T09:58:06.624Z 233e0ab9 5f041635 receive r59 r59/1797415086161-dac0f902-2aea-4531-9b52-6e03362cd0b1.pack: done in 264.679078ms, 5 objects
+2026-12-16T09:58:07.224Z 233e0ab9 5f041635 receive r59: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391: not among the pack's 4 objects, nor in 3 of 3 listed packs
+2026-12-16T09:58:07.224Z 233e0ab9 5f041635 receive r59 r59/1797415087072-9e3d1320-196a-461b-afde-0bbb1f454ca8.pack: pack received and indexed in 1.064939ms
+2026-12-16T09:58:07.224Z 233e0ab9 5f041635 receive r59 r59/1797415087072-9e3d1320-196a-461b-afde-0bbb1f454ca8.pack: start, 3 live packs, body None bytes
+2026-12-16T09:58:07.425Z 233e0ab9 5f041635 receive r59 r59/1797415087072-9e3d1320-196a-461b-afde-0bbb1f454ca8.pack: failed in 235.483695ms: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+2026-12-16T09:58:10.024Z 233e0ab9 5f041635 receive r59: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391: not among the pack's 4 objects, nor in 3 of 3 listed packs
+2026-12-16T09:58:10.024Z 233e0ab9 5f041635 receive r59 r59/1797415089900-0905b28d-d983-4593-b439-50f563ef8139.pack: pack received and indexed in 767.289µs
+2026-12-16T09:58:10.024Z 233e0ab9 5f041635 receive r59 r59/1797415089900-0905b28d-d983-4593-b439-50f563ef8139.pack: start, 3 live packs, body None bytes
+2026-12-16T09:58:10.325Z 233e0ab9 5f041635 receive r59 r59/1797415089900-0905b28d-d983-4593-b439-50f563ef8139.pack: failed in 251.71799ms: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+2026-12-16T09:58:13.124Z 233e0ab9 5f041635 receive r59: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391: not among the pack's 4 objects, nor in 3 of 3 listed packs
+2026-12-16T09:58:13.124Z 233e0ab9 5f041635 receive r59 r59/1797415092985-6e3a8e39-cc9c-4b1b-a315-4cbecb529944.pack: pack received and indexed in 1.078389ms
+2026-12-16T09:58:13.124Z 233e0ab9 5f041635 receive r59 r59/1797415092985-6e3a8e39-cc9c-4b1b-a315-4cbecb529944.pack: start, 3 live packs, body None bytes
+2026-12-16T09:58:13.424Z 233e0ab9 5f041635 receive r59 r59/1797415092985-6e3a8e39-cc9c-4b1b-a315-4cbecb529944.pack: failed in 352.631874ms: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+2026-12-16T09:58:17.024Z 233e0ab9 5f041635 receive r59 r59/1797415096937-d433045a-d312-40a0-b7a2-04bef90406c2.pack: pack received and indexed in 900.039µs
+2026-12-16T09:58:17.024Z 233e0ab9 5f041635 receive r59 r59/1797415096937-d433045a-d312-40a0-b7a2-04bef90406c2.pack: start, 3 live packs, body None bytes
+2026-12-16T09:58:17.125Z 233e0ab9 5f041635 receive r59: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391: not among the pack's 4 objects, nor in 3 of 3 listed packs
+2026-12-16T09:58:17.324Z 233e0ab9 5f041635 receive r59 r59/1797415096937-d433045a-d312-40a0-b7a2-04bef90406c2.pack: failed in 262.52061ms: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+2026-12-16T09:58:22.925Z 233e0ab9 5f041635 upload-pack r59: sent, 12 wants, 0 common, in 1.625949ms
+2026-12-16T09:58:28.725Z 233e0ab9 5f041635 receive r59: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391: not among the pack's 4 objects, nor in 3 of 3 listed packs
+2026-12-16T09:58:28.725Z 233e0ab9 5f041635 receive r59 r59/1797415108635-5134003e-eb2e-4192-9b99-ec2b3ce592d0.pack: pack received and indexed in 760.879µs
+2026-12-16T09:58:28.725Z 233e0ab9 5f041635 receive r59 r59/1797415108635-5134003e-eb2e-4192-9b99-ec2b3ce592d0.pack: start, 3 live packs, body None bytes
+2026-12-16T09:58:29.024Z 233e0ab9 5f041635 receive r59 r59/1797415108635-5134003e-eb2e-4192-9b99-ec2b3ce592d0.pack: failed in 300.220633ms: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+2026-12-16T09:58:29.724Z 233e0ab9 5f041635 receive r59: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391: not among the pack's 4 objects, nor in 3 of 3 listed packs
+2026-12-16T09:58:29.724Z 233e0ab9 5f041635 receive r59 r59/1797415109632-a2fc450b-7e67-40a1-a7eb-4d156c30119e.pack: pack received and indexed in 790.669µs
+2026-12-16T09:58:29.724Z 233e0ab9 5f041635 receive r59 r59/1797415109632-a2fc450b-7e67-40a1-a7eb-4d156c30119e.pack: start, 3 live packs, body None bytes
+2026-12-16T09:58:30.025Z 233e0ab9 5f041635 receive r59 r59/1797415109632-a2fc450b-7e67-40a1-a7eb-4d156c30119e.pack: failed in 248.589583ms: missing object e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+2026-12-16T10:05:59.160Z 233e0ab9 5f041635 scan r59: 4 packs, 59 reachable objects (13 only kept), 0 roots missing, in 621.0386ms
+2026-12-16T10:05:59.160Z 233e0ab9 5f041635 fill r59: fill: 220ns waiting, 4 packs fetched in 616.78765ms, 617.04815ms in all, 4 live packs
+2026-12-16T10:06:04.161Z 233e0ab9 5f041635 rewrite r59: kept 0 of 5 objects (0 more apart), 813 → 0 bytes, in 2.83494ms (fill: 0ns waiting, 0 packs fetched in 0ns; walk 2.08078ms)
+2026-12-16T09:45:54.630Z gh-repo  packs: r59 reclaim settled: under threshold: 96 duplicated bytes of 2617 live, threshold 67108864
+2026-12-16T09:56:04.204Z gh-repo  packs: r59 reclaim settled: under threshold: 32 duplicated bytes of 606 live, threshold 67108864
+2026-12-16T10:06:07.049Z gh-repo  packs: r59 reclaim settled: under threshold: 96 duplicated bytes of 8706 live, threshold 67108864
+# done
