@@ -39,7 +39,7 @@ apps/hooks (the sandbox), apps/repo/src/pushhooks (registering, judging, reactin
 
 **Open work, in issues/ on this branch, for when hooks resumes:** effects-on-dollar (further effects: open or move an issue, request a review, start a CI run, and the hooks' own grant), staged-effects (effects atomic with the push; deferred until a hook needs it), selfhost-loader-switch (turning hooks on from githost.config.jsonc).
 
-**Known limits:** locally a looping hook isn't stopped (cpuMs holds only in production); isolate memory and startup CPU are first-deploy checks (docs/selfhost/deploy.md); hooks need the `LOADER` binding, which production leaves off because it's billed per use (the owner's call).
+**Known limits:** locally a looping hook isn't stopped (cpuMs holds only in production); isolate memory and startup CPU are first-deploy checks (docs/selfhost/deploy.md); hooks need the Worker Loader, which is now bound on every instance, githost.ai included, with no switch (config/worker-config.ts, checked December 16).
 
 **Landed on githost main:**
 - round 1, `push` hooks: 520474c0..054b253d;
