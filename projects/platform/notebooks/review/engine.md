@@ -131,7 +131,11 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      stop asks `/busy` (8 asks, about 60 s) before destroying, so a fresh instance after a deploy doesn't cut
      the old instance's streams. Follow-ups sent: a stale image should stop only when `/busy` is 0, with no
      deadline, since streams over 60 s are still cut; jobs aren't counted (outgrown and retired stops never
-     held for them). The first deploy carrying /busy still cuts.
+     held for them). The first deploy carrying /busy still cuts. Checked assumption 1: every non-test thread on
+     a request path is joined before the answer (receive puts, index put, search). Only jobs and the rewrite
+     outlive `handle`, and a cut there costs a retry. On assumption 3: busy repositories rarely reach 0, so an
+     image deploy now stalls new calls 60 s, then cuts. The stale-not-blocking follow-up (stop at the first 0,
+     15 min ceiling) should land right behind it.
    - **eng-load's next step: the parallel stored-`.idx` fill.** Benched on githost: fill 4.4 to 0.6 s, first
      byte 5.9 to 2.0 s. For whole clones it beats ranged reads (latency-bound, about 2,300 gets). Branch to
      come.
