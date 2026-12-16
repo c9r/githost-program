@@ -39,8 +39,18 @@ still hold.
 - **Seeing a spent budget stop a session on githost.ai:** `budget-probe-1`, $0.60, made 08:36Z in a
   container. Its low-money alert reached me at 08:39Z with $0.28 left. It then stopped by itself at
   $0.445, because my brief said "when you're told money is running low, stop", so the stop wasn't
-  githost's. I told it to carry on. Its session showed `starting` the whole time it was spending,
-  which may be a stale state; not checked.
+  githost's. I told it to carry on (08:41:10Z). **At 08:41:21Z the plugin refused its next request**,
+  answering in the model's place: "This agent's budget is spent, or what's left wouldn't cover another
+  step, so nothing more was sent to the model." The ledger shows $0.545 of $0.60 spent, the last
+  request in flight counted at 08:41:23. The session went asleep at 08:43:28. **So a budget has now
+  stopped a session on githost.ai itself,** in githost's container, stopping just under the number.
+  - Funded +$0.30 at about 08:47Z: `resumed: false`. githost counts a budget spent only at the number,
+    and the plugin stops just under it, so a raise alone wakes nothing. This is the fault back-budget
+    found and fixed on /23 (tell the agent of every raise, and the plugin hears githost before
+    refusing). It reaches githost.ai only when #2 lands. I woke it with a message instead.
+  - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
+    $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
+    as githostd's state reporting.
 
 ## Where it stood (back-budget, 2026-12-15, night)
 
