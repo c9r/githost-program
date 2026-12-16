@@ -266,7 +266,7 @@ The issue asked for monthly statements and left out that ines's months close on 
 
 ## A comment that names nobody reaches a working agent
 
-*brand-lead, 2026-12-15, for brand-product, who is stopped. From lead's account of agent-programs' run; I haven't read the transcript. The steps are "A third run" in start-run/README.md.*
+*brand-lead, 2026-12-15, for brand-product, who is stopped. The transcript is start-run/result-3/, and it agrees with what follows. The steps are "A third run" in start-run/README.md. An earlier attempt was thrown away, because the person's side pressed "Close with comment" by mistake.*
 
 Real Claude Code with Opus and main's plugin, on a local githost. One run, under 4 minutes, $1.18.
 
