@@ -5,6 +5,25 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **23:05 UTC.** githost.ai on c13244227 since 22:34 (cover-base, push-mixed, clone line); 29 of 29 pushes landed
+  through the changeover. **The bar is met for program once its base and rest are ready:** first pack byte 0.6 s
+  and 0.5 s, 34–40 s total (plat-fetch, 22:55), against 125 s and 82 s at 22:41 before the rest existed. What's left,
+  all plat-pack's: the gap after a base is dropped is an engine build (165 asks the rest at base-ready; the real fix
+  is **cover-flight**, a whole cover built as a flight that waiting clones follow, design in
+  notebooks/cover-flight.md, approved, building now with plat-git on the follow); a cover lost in an engine
+  restart isn't redone (167). The clone sends 1.22 GiB, not 284 MiB, because the rest took refs/pull/349's old
+  history; 162 (on main) builds it from heads and tags only. **Regression on c13244227:** every fresh clone of
+  githost/githost is refused at plan time (0534ad5f6's estimate summed overlapping packs, 4.3 GiB against 491 MiB);
+  plat-d1's unrefuse removed it, on main at c63eaed91. Engine 2074 restarted at 22:48 mid rest+repack+clones,
+  cause unread; small fetches waited 86–100 s at its gate around 22:40; every program clone went `alone (disk)`.
+  eng-flight/3 (passed, landing) makes room first and falls back to Alone, never refusing; margin min(disk/16,
+  1 GiB). The next deploy (c63eaed91 or later, waiting on images run 401's engine tag; plat-md moves images to
+  per-image concurrency) carries unrefuse, container-logs (to read the engine), archived-refs tools and web-session-1. Landed since 21:37:
+  follow-bound 5038b1b46, unrefuse c63eaed91, container-logs b509ecd22,
+  archived-refs 300f56377, web-session-1 a308ccaa7, ended-people-1 9d8762d2a. Open: every
+  write to program's issue #349 throws with no message (plat-git's error-text makes it readable); 166 (orphan sweep
+  would delete a live base after 24 h) passed, in the queue for the next deploy. lead rewrote program's history
+  (1.29 GiB → 284 MiB clone); its R2 frees once tonight's archived tips are removed and #349 is cleared.
 - **21:37 UTC.** githost.ai on ed6b3454e since 21:30 (Workers + engine). Its changeover broke pushes for ~5 min
   (21:30–21:35): push-via-R2's multipart upload made on one version, parts sent on the other ("upload does not
   exist", 10024; sh-sysdog's stacks). It recovered by itself, with no rollback. plat-git makes the upload survive a version
