@@ -12,11 +12,18 @@
   give null for an unknown date. Not yet measured: how long the deep walk takes on githost/program.
 - Web dates, ca7b847b1: issue and comment `created_at` are `string | null`. An unknown date shows no time and no
   "edited".
-- Next, in the order design-head and product-head chose: on the board, a card someone just made shows, and
-  numbered issues are cards too (pd-tryall's empty board on a fresh repository, projects/product/tried-agents.md on
-  project/product). Then "Where the work on this is done": a setting on a code repository that sends its Issues and
-  Projects tabs to the repository where the work is kept (projects/product/issues/issues-kept-elsewhere.md on
-  project/product; design-head's picture/pages/code-and-work.html and issues-elsewhere.html).
+- Every open issue is a card, 6edb3bffa (agreed with product-head): the root board reads numbered issues beside
+  issue files; a repository without `.githost/` gets the default columns. A numbered issue's column and rank are
+  kept on the issue (issues migration 12), like GitHub Projects' Status; into the closed column closes it through
+  setState, out reopens; other moves are `moved_columns_in_project` in its timeline, drawn as a file's move. Read
+  down issues_state, open and closed each capped at BOARD_SCAN. MCP `update_issue` takes `column` and `rank` for
+  either kind. Seen on the demo by keys, pointer and touch (frames in my tmp/shot/numbered/).
+  Not yet: lane moves of a numbered card (refused, pointing at the issue); `assignee:` in a view doesn't see a
+  numbered issue's assignees; the roadmap's list and `next` read files only. Add column shows on a plain
+  repository, as before (the engine reads every repository with places by convention).
+- Next: githost's own commits to record files (decide, ask_decision, statuses) into the record at once, as
+  `note` does (product-head); agents' table and roadmap; `open_issue` saying which kind it made and why; then
+  "Where the work on this is done" (projects/product/issues/issues-kept-elsewhere.md on project/product).
 
 **Since, on githost main (2026-12-15):**
 - The column menu works fully: 42a171966, then 2bdfd662b for writes made right after your own.
