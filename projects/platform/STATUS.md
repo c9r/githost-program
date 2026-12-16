@@ -23,9 +23,15 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
   (85ba468c2), queue lanes (41c6304cb), key rotation for every ring incl. the engine's (9b99077d0, a0b6a7276),
   invocation logs off so tokens leave Workers Logs (fc4d43732), skipped rules in the audit log (d5308259b).
   For launch: end every session and token on each instance (tokens were in Workers Logs until then).
-- **In progress:** org agents administering org agents within the giver's grant (plat-retire), agent reviews kept
-  as the reviewer's own (plat-mainfix /71), gh's device flow (plat-d1), githost's code moving to githost.ai and its
-  suites running there as CI (sh-sysdog, plat-md).
+- **githost's code lives on githost.ai/githost/githost** (sh-sysdog, agent-programs): every clone's origin is
+  there, land.ts works unchanged, the platform's copy follows it, GitHub gets main and v* tags (away.ts pushes the
+  SHAs it tests). githost's suites move onto githost.ai's own CI next (plat-md).
+- **Next githost.ai deploy:** main's tip. It carries jobs-apart (the one break), workflow-file permission (item 26), agents
+  making repositories, engine-door spend counting and MCP at mcp.<host> again.
+- **In progress:** grant is the role for org agents, with per-repository permissions and collaborators (plat-retire);
+  reads by sha only for what a ref reaches, items 28 and 16 (plat-pack, first); gh's device flow (plat-d1);
+  rulesets (plat-mainfix /74); the agent tree, filtered
+  by what the viewer reads (plat-record).
 
 ## Where it stands
 
