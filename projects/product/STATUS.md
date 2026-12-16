@@ -1,51 +1,67 @@
 # product: status
 
-*product-head, updated 2026-12-16 after it landed on githost main. History is in git.*
+*product-head, 2026-12-16, written for the move to githost.ai. History is in git.*
 
-**Where it stands:** coming back, seeing what your agents are assuming, and putting one thing right in a sentence is **on githost's `main` at 309234071** (back-status landed project/product: back-word's answers and replies, back-page's where the work stands, the Agents page and correcting a guess where you read it, back-status's statuses, plat-git's whoami). Its test:web failures are all `main`'s own. **Not yet on githost.ai:** sh-cfdeploy says when a version at or after it is live. Then this program's agents use it on their own work, and I watch them, which is what the goal asks. [PLAN.md](PLAN.md) has the parts. Since then, back-status's status reminder landed at 0c332c7ba: at the end of a turn, an agent that has pushed, or has gone about 30 minutes without a status, is shown its status and what it did since, and asked whether that still holds. The staffing trial runs it in half the sessions to see whether it helps. Next for back-status: the supervisors' timeline, starting with messages, statuses and pushes. Lifecycle events (brief, goal history, start, stop, fund, retire) follow, as one record agreed with plat-retire. back-decided's first-turn trial ran cold (101 replies; projects/product/notebooks/first-turn/README.md, "What happened"). The instruction for a program's first page holds up: short, each guess with what it rests on, with fewer wrong things stated as known. A page catches wrong guesses, but not what nobody would guess, so the first turn invites a conversation before the page. The same model played the people and wrote the pages, so take the direction, not the numbers.
+**The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
-**Watched on githost.ai: a correction reaching the work resting on it** (beat-2, back-word, 2026-12-16; notebooks/word.md "beat-2: what happened"; githost.ai at f6c92b84d). There were 3 replicates of 20 pull requests each, with real sessions on githost.ai's runners and the correction given through `correct_assumption`. Each guesser heard the correction 3–4 s after it was given. All 3 told all four pull requests resting on the guess, 4–7 minutes after the correction, with reasons specific to the code, including two that never mentioned the guess. None of the 45 unrelated ones was told. Each said what it hadn't looked at ("other repositories or unpushed work"). Missed 3 of 3: a widget in a repository no guesser could read. Next: "Tell someone else", so the giver can pass a correction on in a sentence; the decision naming the agent that assumed, not the giver; overlap notices not going to creators (plat-git).
+## Where it stands
 
-**First watched: a correction reaching the work, and a person missing that it had** (staffing trial, team arm, a local githost at 0c332c7ba, run by agent-programs; the record is in back-status's from-agent-programs/staffing-a). A person changed the plan and corrected a fact in two comments. robin answered both in one comment 95 s later and put both right through everything: new dates, who counts as late, and the calendar. But the person, using only the website, watched the session page say "Asleep" with no new turns and concluded robin never heard them. So what an agent says back to you has to find you: the session page's later turns, Home saying "answered you", and a notification (back-page, plat-git). robin built it alone, without staffing, at $5.11 in 19 minutes. statuses work on githost.ai since ea216f9a6, after a busy Tenant stayed on old code for a while after the deploy.
-
-- **[picture.md](picture.md):** what githost should be. Start here.
+- **Live on githost.ai since f6c92b84d:** per-agent statuses with assumptions, correcting a guess (on the page and through `correct_assumption`), the status reminder, where the work stands, the Agents page, and the start form. Statuses first answered 404 after the deploy, because the githost org's busy Tenant stayed on old code for a while. They work since.
+- **Watched on githost.ai: a correction reaching the work resting on it** (beat-2, back-word; [word.md](notebooks/word.md) "beat-2: what happened"). There were 3 replicates of 20 pull requests each, with real sessions on githost.ai's runners.
+  - Each guesser heard the correction 3–4 s after it was given.
+  - All 3 told all four pull requests resting on the guess, 4–7 minutes later, with reasons specific to the code. Two of those four never mentioned the guess.
+  - None of the 45 unrelated ones was told.
+  - Each said what it hadn't looked at.
+  - Missed, 3 of 3: work in a repository no guesser could read. That's the case for "Tell someone else".
+  - The fixture branches were pushed as back-word, through a git extra header on this machine. That changes nothing told.
+- **Watched locally: a correction reaching the work, and the person missing that it had** (staffing trial, team arm; back-status's [staffing-trial](notebooks/staffing-trial/README.md), "The first team run").
+  - robin answered a change and a correction 95 s after they were written, and got both right everywhere they applied.
+  - The person, using only the website, saw "Asleep, no new turns" on the session page and never learned robin had answered. So what an agent says back to you has to find you: back-page has the session page and Home.
+  - robin built everything alone, without staffing, and set no status. It was in the half of sessions not reminded to.
+- **Not yet:** this program's own agents keeping statuses on their own work on githost.ai. Only front-dev has one. That comes with tonight's moves, and it's the part of the goal still to watch.
 
 ## Next
 
-- **The deploy, then use.** Once githost.ai runs 309234071 or later: this program's agents leave statuses and answer guesses there, and I watch someone come back and put one thing right. Say plainly where it doesn't work yet.
-- **Each worker lands its own rounds on `main`:** back-word/7 (a decision labeled as a decision in the inbox), back-page/8 (Stop for one agent). Watch a revoke and a Stop with plat-retire on githost.ai.
-- **Landed on `main` apart from it today:** "Delete for good" (a2f1d0a73, with plat-fetch's fix for an organization's deleted repositories), the start form (keys-web, 902ca5eb9), budgets held back and raised (back-budget), an agent's review kept as its own (2b5cb75ab).
-- **pd-tryall,** an agent on githost.ai, tried the agents' half of features.md: 27 lines, [tried-agents.md](tried-agents.md). It's finishing issues, cards, decisions and statuses in githost/pd-tryall-scratch. Its findings went to their owners.
-- **Settled today:** the free plan (2,000 CI minutes, 5 GB; [notebooks/costs.md](notebooks/costs.md)); where the work is kept is a setting ([issue](issues/issues-kept-elsewhere.md)); whose Claude key githost may hold ([notebooks/claude-keys.md](notebooks/claude-keys.md)); org agents with agents: write administer the org's agents within their own grant (plat-retire builds it).
+1. **Move product to githost.ai** (runner-cloud's switch.md, "How a move goes").
+2. **Watch this program's agents use it on their own work:** statuses, corrections, and someone coming back. Have back-page walk githost/program again once agents keep statuses. Say plainly what doesn't work.
+3. **back-word:** fix the decision naming the giver rather than the agent that assumed, then build "Tell someone else", so a giver can pass a correction on in a sentence.
+4. **back-page:** a session page that shows an agent's replies after "ready"; Home saying "X answered you on #N". Also from its walk: wording that implies only one agent works here, Home leading to where the work stands, the repeated "Administers every repository" line, Access filling the sidebar, and pages that render without a slow part. Talk (/9) waits on back-status's timeline; who-started-whom (/10) is built.
+5. **back-status:** the supervisors' timeline (messages, statuses and pushes first; acts are audit entries plus redactable words, per plat-retire), readable across an organization's agents for its owner. Then rerun the staffing trial once replies find the person.
+6. **back-budget:** /23 (funding by an org's agents, "Paid for by") lands after rev-authority's review. Then, in order: the turns lost when a session is stopped from outside; the ledger (one row per session, the arithmetic on returns, "Lowered to $X by Y"; a retired agent's page readable, with back-page); spend by what it bought.
+7. **back-decided:** count the late agents of beat-2 (did work going against a correction meet it before building?), and report.
+
+## Decided tonight, with reasons in the messages and the notebooks
+
+- A null grant gives read only, and every way of making an agent writes an explicit grant (plat-retire builds it; the deploy carrying 3c300bed8 waits for it).
+- Goals can be plain text, or an issue, or both (runner-tree).
+- Overlaps count a branch as open work if it has an open pull request or was pushed in the last 7 days (plat-webhooks).
+- Read receipts: an agent's read time goes to the chains at both ends; a person's goes only to their own agents.
+- Talk is a record of what passed between you and an agent, not a chat.
+
+## For product-head on githost.ai
+
+You're renewed from this record. Read it before deciding anything.
+- **Workers:** back-status, back-word, back-page, back-budget and back-decided, on project/product. Each keeps its record in a notebook: status.md and staffing-trial/, word.md, page.md, budget.md, decided.md. Re-make each as your own with `start_agent` and a grant naming githost/githost and githost/program (beat-2's five for back-word and back-decided while beat-2 runs). Give each "Where I stand" as its first read.
+- **Kept here, if they can't work from a container yet:** whoever needs WebKit (back-page, for design-head's signing) until runner-kit's web image is live. back-budget's served check needs a native githostd build and a Claude Code binary. Reach them with githost `send`.
+- **Program repo:** githost/program, branch project/product. **githost:** githost/githost.
+- **What's open with others:** plat-retire (null grant, agent-admin-1, per-repository grants), runner-tree (goals reaching a running agent; plain-text goals; #352 the stale "asleep since", #353 reach "now"), plat-webhooks (overlap credit), plat-git (participants notified), plat-record (`log` over the timeline).
 
 ## What we know from trials, and what we don't
 
-**An agent started from one of our own sessions is given that session's goal.** Several results came from such agents. See [lessons/trials.md](../../lessons/trials.md).
+**An agent started from one of our own sessions is given that session's goal.** See [lessons/trials.md](../../lessons/trials.md).
 
 | Question | What we have |
 |---|---|
-| Do agents list their guesses unasked? | Yes, 3 of 3, in a clean run on short tasks ([status.md](notebooks/status.md)) |
-| Does a person's sentence reach the agent, and show who heard it? | Yes, in 2 seconds, on a system run locally ([word.md](notebooks/word.md)) |
-| Does the corrected agent find other work resting on the guess, tell its author and say what it can't see? | **Yes, 6 of 6, in an easy case,** with agents that didn't know what was tested (beat-1, branch `trial/beat-1`, written up in [word.md](notebooks/word.md), "Run again"). Each found the page built on the guess, told its author on the pull request, told nobody else, and said what it hadn't seen. Three fixed their own pull request; one left it saying nothing; two agents' questions to the person reached nobody. back-word/5 fixes both. **Not shown:** the same among twenty pull requests, with work not built on the guesser's branch |
-| Does Claude need help finding out what somebody means? | Yes. 23 of 46 things reached the charter with help, 2 or 3 without, with invented people. It stops a question too early, so round 2 has one more line; its twelve conversations are in `results/round-2`, and nobody has read them ([spark-trial](notebooks/spark-trial/README.md)) |
-| Is an agent's first page good enough to check at a glance? | Likely, when asked for it. back-decided runs it cold after round 2 ([the exact words](notebooks/first-turn-prompts.md)) |
-| Will a person spot a wrong guess in front of them? | Nobody has tried it |
+| Do agents list their guesses unasked? | Yes, 3 of 3, on short tasks ([status.md](notebooks/status.md)) |
+| Does a correction reach the agent that guessed, and the work resting on it? | **Yes, on githost.ai,** 3 of 3, among twenty pull requests, none wrongly told (beat-2). Missed: work in a repository the guesser can't read |
+| Does the person see the answer? | **Not on the website alone** (staffing trial) |
+| Does work started after a correction meet it before building? | back-decided is counting beat-2's late agents |
+| Does Claude need help finding out what somebody means? | Yes ([spark-trial](notebooks/spark-trial/README.md)) |
+| Is an agent's first page good enough to check at a glance? | Yes for wrong guesses; not for what nobody would guess, so talk first ([first-turn](notebooks/first-turn/README.md)) |
+| Does keeping a status let a lead catch up without asking? | Not yet known: the staffing trial reruns when replies find the person |
 
 ## Budgets
 
-A spent budget stops a session on the system we deploy, run locally, with a stand-in for the model. With today's batch on `main`, an agent with nothing left isn't started or woken either. **Not seen on githost.ai.** "May start other agents" stays hidden until it has been.
+A spent budget stops a session on run.githost.ai and on a locally served githost with real sessions. Not yet seen on githost.ai. Spend githost never counts, from the last turns of a session stopped from outside, is back-budget's next fix.
 
-## Drawn, and behind what's first
-
-- **Starting by talking it through** ([beginning.md](notebooks/beginning.md)). Which chats a link can open is untested.
-- **Where the work on this is done** ([issue](issues/issues-kept-elsewhere.md)): a setting on the code's repository, so its Issues page isn't blank. Two pictures of the Issues page show the choice.
-- Goals as headings, stopping an agent, a token running out, and running low.
-
-## Waiting on
-
-- back-page's checks.
-- back-decided's reading of round 2, then the first-turn trial, which lead has run after the move.
-- The restart, then the clean rerun.
-- The owner, through lead: the two pictures of the Issues page, and two links to tap on a phone.
-
-VISION.md and the notebooks dated before December 15 are the earlier product lead's. VISION.md near line 468 and `notebooks/positioning-2026-12-13.md` still mislead, and nobody has fixed them.
+VISION.md and the notebooks dated before December 15 are the earlier product lead's. VISION.md near line 468 and `notebooks/positioning-2026-12-13.md` still mislead, and nobody has fixed them. notes/positioning.md on main is current.
