@@ -1,7 +1,7 @@
 # What an intercepted container needs, and what the Worker sees
 
 *keys-lead, 2026-12-15. Measured with `../probe`: in Docker with a made-up authority, and under `wrangler dev` with
-Cloudflare's own interceptor, amd64. Not yet on Cloudflare.*
+Cloudflare's own interceptor, amd64. keys-door has since seen all 18 get through on Cloudflare itself.*
 
 ## Trust
 
@@ -35,7 +35,8 @@ way here.
 - **A header sent twice arrives as one, joined by a comma,** so a stand-in beside something else isn't the whole value.
 - **HTTP/1.1 only.** A client that asks for HTTP/2 gets 1.1. gRPC would not work; not tried.
 
-## Not known until Cloudflare
+## On Cloudflare (keys-door, reported 2026-12-15)
 
-The time an intercept adds, whether a host with no intercept is untouched (my sandbox blocked those calls), and whether
-the deployed interceptor behaves as the local one does.
+- All 18 programs get through, and a host with no intercept keeps its own certificate.
+- **`container.exec` doesn't pass on the variables set in the image.** Locally it does, so this shows only once deployed.
+- An intercept adds about 10 ms, and a use of a key about 40 ms more against a stand-in object. Runs and output: [door.md](door.md).
