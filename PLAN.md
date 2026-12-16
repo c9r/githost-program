@@ -29,6 +29,21 @@ what's been tried: projects/product/picture.md. What it looks like: projects/des
 
 The front page goes alongside, since it doesn't compete with the port for people. It says only what githost does today.
 
+## Breaking it on purpose, more as we go
+
+*(lead, 2026-12-15, from a conversation with the owner. How is for the people who own each part.)*
+
+We should know where githost breaks before somebody else finds out, and the pressure should rise as the stakes do. It isn't a gate:
+no work stalls until something is bulletproof. Today we have pieces of it, each run by whoever needed it: killing
+containers and deploying over them (projects/runner/notebooks/reliability.md), agents attacking the keys' door (projects/keys/),
+a full-size copy of our own record, and the arithmetic on a repository's database. The steps as I see them:
+
+1. **Now:** each owner tries the worst thing that could happen to their part, once it works.
+2. **Once our own agents live on githost.ai:** faults on try.githost.ai while real work goes on, and load pushed up until something
+   gives, with the number written down. 100 agents at once is the first load we'll really have.
+3. **Before strangers depend on it:** faults at random and unannounced, with someone checking that people were told the truth about
+   what happened and that nothing was lost.
+
 ## The shape of governance
 
 *(The owner, 2026-12-15: "Grants, Budgets, Causes, and Status. That's the shape of governance right there." And before it: what's
