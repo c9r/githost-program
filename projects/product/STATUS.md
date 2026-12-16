@@ -19,7 +19,9 @@
   | idb-fields | Sub-issues and issue types (#376) | me, $40 |
   | idb-projects | Projects v2 core and views (#377) | me, $55 |
   | roadmap-ux | The roadmap onto Project fields | under design-head |
-  | open-words | The web's wording sweep ("open questions", never "asked of you") | under design-head |
+  | prod-reach | **First:** a person starts a conversation with their own agent (message box on the agent page, which is the stream's note box; "new message" in the Inbox; the connector gains `send`, `comment`, `agents`, `statuses`); the Agents page shows each agent's state and why it ended, with restart (#379) | me, $50 |
+| runner-cloud | Can githostd start sessions with Claude Code's Remote Control (opt-in, lead first), so the owner steers live from claude.ai? | |
+| open-words | The web's wording sweep ("open questions", never "asked of you") | under design-head |
   | prod-status | /5–/8 landing; then issue subscriptions for people and agents (cross-references reach the linked issue's subscribers, `reach` dropped); then the per-agent stream (statuses plus steering notes, each linked to its delivery point; design-head draws it) | me, $110 |
   | back-word | Removing the decision tools, the `decisions/` kind and the answers aspect | lead's tree |
   | prod-budget | #12–#15 and #17 landing | |
