@@ -18,7 +18,11 @@ work, chosen per agent, with the program's toolchain ready, so that it can clone
   1. brand-lead's two broken clones (githost, program: .git without objects/, from a failed wake in a container
      older than cc3b0b016). runner-cloud left it to brand-lead to choose a restart (a new container's githostd
      wakes them, about 15 min of engine builds) or the by-hand fix in each .git:
-     `mkdir -p objects/pack objects/info refs && git index-pack --stdin < githost-unpushed.pack && git fetch origin '+refs/heads/*:refs/remotes/origin/*'`.
+     `mkdir -p objects/pack objects/info refs && git index-pack --stdin < githost-unpushed.pack`, then drop
+     refs/remotes (from packed-refs and refs/remotes/) and `git fetch origin`. A tracking ref at a commit origin
+     no longer has goes out as a have and fails the fetch ("bad object… did not send all necessary objects":
+     brand-lead's githost clone, 129 s, then 158 s and ok without them). githostd's own wake doesn't hit this:
+     it fetches into a fresh bare repo with no refs, so it sends no haves.
      If it restarts, read its githostd records for the retry path's first numbers on githost.ai, and write them here.
   2. Once sh-cfdeploy's wake waves are done, wake githost/rb-ai2 (my measurement agent, standard-2, $2 budget,
      kept out of the waves). Its two githost clones failed with "try again" at the 85623690c wake. Measure the
