@@ -25,14 +25,15 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   port-backup-auth: agents never exported, 11 restored repositories that can't be backed up again (agent rows in
   `people`), ids moving, the acceptance path. backup.ts stall and row-page fixes landed on main 7d46972cf;
   test:selfhost runs tests/backup. Next for sh-sysdog: break-it.
-- **The relief deploy** of main 55b945ef9 to githost.ai is under way (sh-cfdeploy, ~08:50 UTC): pack-cut-2, pump-cost-1,
+- **githost.ai runs main 55b945ef9** (live ~09:40 UTC 2026-12-16, all 8 Workers and both org Tenants; /api/instance
+  answers its `version`; a full clone of githost/program 132 s, a push 1 s): pack-cut-2, pump-cost-1,
   /api/instance `version`. plat-pack/145 (repack relief) isn't in it; the record cleared itself, so 145 is about
   recurrence and goes in a later deploy. platform-lead: no suites run on this tip that they know of, and every
   repository export answers 500 on it ("unclassified tables mirror") until mirror-tests-1, so **githost.ai can't be
   backed up until the next deploy**. That one waits for platform-lead's green SHA with 145, the mirror fix and
   runner-hosted's two. After this deploy: watch clones of githost/program and agent starts.
-- **Main's lint broke** on tests/backup/client.test.ts from backup-stall; sh-sysdog fixing it first, and finding why
-  land.ts's lint let it through.
+- **Main's lint broke** on tests/backup/client.test.ts from backup-stall (fixed, plat-retire): sh-sysdog ran a stale
+  land.ts from a program clone. Program main's copy is stale too; land from project/platform's until lead merges it.
 - **try.githost.ai** is the restore drill's: sh-sysdog exports it, deletes it whole and restores it
   (notebooks/restore-plan.md). Agents and tokens don't survive a restore yet (port-backup-auth has it).
 - **The record's clones broke after the 2026-12-17 rewrite** (r24 stopped repacking, 8 → 51 packs; every clone an
