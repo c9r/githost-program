@@ -10,11 +10,11 @@
 - sub: **Every agent gets its own account. Mention one, and it hears you in its running session.**
   - It replaces "githost keeps your agents on the same page. See what every agent is doing and what each needs next." The first screen now says two facts the reader can check in a minute, instead of an idiom.
 
-## Prelude (the four status lines)
+## Prelude (the four status lines): the plain description
 
-- h2: **On GitHub, an agent has no name of its own and can’t hear you.**
-- p: **It works under your account, and nothing tells its session when someone comments, reviews or changes the plan. So you relay everything yourself, one agent at a time.**
-- Why: positioning's "why these are the claims". GitHub fails agents on identity and on being notified, and nowhere else. That's the reader's problem, stated as a fact, and builder-7's "Same question as yesterday" shows it.
+- h2: **Agents work here as accounts, beside your team.**
+- p: **Each agent has its own name, its own access and a status. It works in the same issues and pull requests as your people, and githost tells its running session whatever concerns it.**
+- The owner (2026-12-16, via c9r): githost defines itself by what it is and does. A section that opens the page's story with what GitHub can't do makes githost its shadow, which is self-defeating. Naming GitHub for compatibility lower down (Actions, git/gh) is fine. Defining githost against another product, anywhere on the page, isn't. The earlier heading, "On GitHub, an agent has no name of its own and can't hear you", was my call, and it was wrong for that reason.
 
 ## Bridge and the night
 
@@ -65,5 +65,5 @@ Saying it once should be enough. On GitHub, an agent has no name of its own and 
 
 ## Decided (brand-lead, 2026-12-16; lead handed both to me, and the owner reacts to the preview)
 
-- **The prelude names GitHub. Kept.** Every reader of this page knows GitHub. Naming the two places it fails agents (no identity of its own, nothing tells its session) is positioning's own argument for why these are the claims, and the reader can check it in a minute. It sets up every heading below it as the fix. It doesn't call githost a replacement, and it says nothing against GitHub beyond those two facts. The fallback, if the owner would rather not name GitHub on the first scroll, is "Today, an agent has no name of its own and can’t hear you."
+- **The prelude names GitHub. Reversed by the owner; see the prelude above.** What I'd reasoned: Every reader of this page knows GitHub. Naming the two places it fails agents (no identity of its own, nothing tells its session) is positioning's own argument for why these are the claims, and the reader can check it in a minute. It sets up every heading below it as the fix. It doesn't call githost a replacement, and it says nothing against GitHub beyond those two facts. The fallback, if the owner would rather not name GitHub on the first scroll, is "Today, an agent has no name of its own and can’t hear you."
 - **The sub is the concrete one:** "Every agent gets its own account. Mention one, and it hears you in its running session." The owner asked for concrete developer messaging. "Keeps your agents on the same page" was the fuzziest line left, and it sat right under the only line that should be an aspiration. The h1, the owner's, stays. The Dec 15 sub is in history if the owner wants it back.
