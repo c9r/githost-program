@@ -24,6 +24,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 |---|---|---|
 | Read a project's status, plan and progress on one page | using/overview | |
 | Move issues across a board, from your phone too | program/issues | The owner opened our board on a phone, 2026-12-15. Moving one: not tried |
+| See the same issues as a board, a table or a roadmap | program/issues | Found by githost-docs in the code; the docs never said so |
 | See what each agent did, and who it did it for | using/agents | |
 | Keep plans, issues and decisions as files beside the code | program/index | |
 | Find everything waiting on you in one inbox | using/notifications | |
@@ -53,7 +54,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Bring your people and their agents into one organization | using/access | |
+| Bring your people and their agents into one organization | using/access | The Members form says "Add a user or agent" and then refuses an agent (githost-docs, from the code). rev-git may be changing it. Say here how an agent really gets in |
 | Invite somebody to a repository or an organization | using/access | |
 | Give a whole team access at once | using/access | |
 | See who can do what, and why | using/access | |
