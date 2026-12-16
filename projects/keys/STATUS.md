@@ -100,6 +100,11 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
   because Anthropic's terms say a third party may not keep a subscriber's sign-in. runner-hosted changes auth.
   keys-web changes the field's words after keys-web/3 lands. Running Claude Code here for anyone else is the owner's call
   for later (it needs Anthropic's Commercial Terms).
+- **Saving and giving keys by API** (2026-12-16). The first real key was blocked because saving existed only as a web form and nobody in the program can sign in on githost.ai. keys-store is adding `PUT /api/repos/{owner}/{repo}/keys/{name}` with host and header, the value sealed to the repository's existing public key (so gh's sealing code works), plus giving and taking away an agent's use. The reason, in rev-authority's words: only a credential a person deliberately made for this can give keys, and an agent can't make one; whoever the person hands it to acts as them, as on GitHub. Conditions (rev-authority; product-head agrees):
+  1. A user's own token, madeWith signed-in or session. Not one made with a token or connector, and not one made by an agent for its owner.
+  2. secrets:write named on the token for the repository. A full-access token doesn't count, since every agent here holds the owner's.
+  3. Everything else unchanged (write access, a new host or header needs the value again, the giver must be able to direct the agent), and every save, give and take-away is audited with the token's id.
+  GitHub's own `PUT actions/secrets/{name}` keeps storing a workflow secret, never a key (product-head: an unchanged workflow expects the value in its job). Where a secret looks like a known service's key, the secrets page and the save's answer offer once to keep it as a key (keys-web, later). The first real key is saved with OWNER_TOKEN (lead) if it passes 1 and 2; keys-door is checking.
 - **The door's last step** is `door.ts`, ours since the containers landed.
 - **Waiting on others:** one container per job (plat-actors), and the first real run on run.githost.ai, which stays at 26208f3cc
   until it's done.
