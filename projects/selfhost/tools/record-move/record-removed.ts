@@ -46,6 +46,8 @@ const work = resolve(workArg);
 const secrets =
   process.env.GITHOST_SECRETS_DIR ??
   (!local && existsSync(join(homedir(), ".config/githost/githost.ai/githost.ai-mirror.env")) ? join(homedir(), ".config/githost/githost.ai") : join(homedir(), ".config/githost/secrets"));
+// A local instance is plain HTTP: never send it githost.ai's keys.
+if (local && resolve(secrets).includes("githost.ai")) throw new Error(`a local run doesn't read ${secrets}: githost.ai's keys would go over plain HTTP`);
 const agentEnv = process.env.GITHOST_AGENT_ENV ?? "";
 if (onTry && !agentEnv.startsWith("/")) throw new Error("on try, GITHOST_AGENT_ENV names the .env try's get.ts wrote");
 const [file, key] = onTry ? [agentEnv, "GITHOST_TOKEN="] : local ? ["githost.ai-owner.env", "OWNER_TOKEN="] : ["githost.ai-mirror.env", "GITHOST_MIRROR_TOKEN="];
@@ -67,6 +69,19 @@ const git = (config: string, ...a: string[]): { code: number; out: string } => {
   });
   return { code: r.status ?? 1, out: `${r.stdout}${r.stderr}`.trim() };
 };
+/** A signed-out visitor's git: no system or global config, and none of this process's environment but the proxy's. */
+const visitorEnv = {
+  PATH: process.env.PATH ?? "",
+  HOME: resolve(workArg),
+  GIT_CONFIG_NOSYSTEM: "1",
+  GIT_CONFIG_GLOBAL: "/dev/null",
+  GIT_TERMINAL_PROMPT: "0",
+  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => /^(https?|no|all)_proxy$/i.test(k))),
+};
+const visitor = (...a: string[]): { code: number; out: string } => {
+  const r = spawnSync("git", a, { encoding: "utf8", timeout: GIT_MS, env: visitorEnv });
+  return { code: r.status ?? 1, out: `${r.stdout}${r.stderr}`.trim() };
+};
 const must = (r: { code: number; out: string }): string => {
   if (r.code !== 0) throw new Error(r.out);
   return r.out;
@@ -82,35 +97,52 @@ let stalled = 0;
 function carries(sha: string): boolean {
   const c = join(work, "whole");
   rmSync(c, { recursive: true, force: true });
-  must(git("/dev/null", "clone", "-q", "--bare", url, c));
-  const held = git("/dev/null", "-C", c, "cat-file", "-e", sha).code === 0;
+  must(visitor("clone", "-q", "--bare", url, c));
+  const held = visitor("-C", c, "cat-file", "-e", sha).code === 0;
   rmSync(c, { recursive: true, force: true });
   return held;
 }
 
-/** The ways a signed-out visitor can still get at `sha`; empty when it's gone. */
-async function ways(sha: string, secret: string): Promise<string[]> {
+/** What an answer says: 200 it's there; 404, 410 or 422 it's gone; anything else proves nothing yet. */
+const seen = (status: number, way: string, found: string[]): void => {
+  if (status === 200) found.push(way);
+  else if (![404, 410, 422].includes(status)) found.push(`${way}: ${String(status)}, so not known`);
+};
+
+/** The ways a signed-out visitor can still get at `sha` (or its secret's blob); empty when it's gone. */
+async function ways(sha: string, blob: string, branch: string, secret: string): Promise<string[]> {
   const found: string[] = [];
   const v = join(work, "visitor");
   rmSync(v, { recursive: true, force: true });
-  must(git("/dev/null", "init", "-q", v));
+  must(visitor("init", "-q", v));
   // Filtered, so githost builds just this commit's pack: a plain fetch with no haves gets every stored
   // pack, whatever it asks for, and takes as long as a clone. `carries` checks those.
-  const f = spawnSync("git", ["-C", v, "fetch", "-q", "--filter=blob:none", url, sha], { timeout: FETCH_MS, stdio: "ignore", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_TERMINAL_PROMPT: "0" } });
+  const f = spawnSync("git", ["-C", v, "fetch", "-q", "--filter=blob:none", url, sha], { timeout: FETCH_MS, stdio: "ignore", env: visitorEnv });
   if (f.status === 0) found.push("git fetch");
-  else if (f.signal !== null) stalled++;
-  if ((await get(`/api/v3/repos/${repo}/commits/${sha}`)).status === 200) found.push("API commit");
-  const file = await get(`/api/v3/repos/${repo}/contents/secret.txt?ref=${sha}`);
-  if (file.status === 200) found.push("API file");
+  else if (f.signal !== null) {
+    stalled++;
+    // A fetch that never ends proves nothing: it isn't "gone".
+    found.push("git fetch: no answer, so not known");
+  }
+  seen((await get(`/api/v3/repos/${repo}/commits/${sha}`)).status, "API commit", found);
+  seen((await get(`/api/v3/repos/${repo}/contents/secret.txt?ref=${sha}`)).status, "API file", found);
+  seen((await get(`/api/v3/repos/${repo}/git/blobs/${blob}`)).status, "API blob", found);
   const page = await get(`/${repo}/commit/${sha}`);
-  if (page.status === 200) found.push(page.text.includes(secret) ? "web page, with the text" : "web page");
-  const list = await get(`/api/v3/repos/${repo}/archived-refs?per_page=100`);
+  seen(page.status, page.text.includes(secret) ? "web page, with the text" : "web page", found);
+  const list = await get(`/api/v3/repos/${repo}/archived-refs?ref=refs/heads/${branch}`);
   if (list.text.includes(sha)) found.push("the list of kept tips");
   return found;
 }
 
 rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
+// The credential file goes on Ctrl-C and SIGTERM too, which skip `finally`.
+for (const sig of ["SIGINT", "SIGTERM"] as const)
+  process.on(sig, () => {
+    rmSync(cfg, { force: true });
+    console.error(`stopped by ${sig}: delete the removed-* branches this run made, and their kept tips`);
+    process.exit(130);
+  });
 let bad = 0;
 try {
   writeFileSync(cfg, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`${user}:${admin}`).toString("base64")}\n`, { mode: 0o600 });
@@ -122,7 +154,7 @@ try {
     if (seen.status !== 200) throw new Error(`a signed-out visitor can't see ${repo} (${String(seen.status)}), so the check would prove nothing`);
   }
   /** Rewrites a fresh commit on its own branch away and returns the branch, its old SHA and its secret. */
-  const rewritten = async (c: string, tag: string): Promise<{ branch: string; sha: string; secret: string }> => {
+  const rewritten = async (c: string, tag: string): Promise<{ branch: string; sha: string; blob: string; secret: string }> => {
     const secret = `made-up-secret-${tag}-${Date.now().toString(36)}`;
     const branch = `removed-${tag}-${Date.now().toString(36)}`;
     must(git(cfg, "init", "-q", "-b", "x", c));
@@ -130,8 +162,9 @@ try {
     must(git(cfg, "-C", c, "add", "-A"));
     must(git(cfg, "-C", c, "commit", "-q", "-m", "holds a secret"));
     const sha = must(git(cfg, "-C", c, "rev-parse", "HEAD"));
+    const blob = must(git(cfg, "-C", c, "rev-parse", "HEAD:secret.txt"));
     must(git(cfg, "-C", c, "push", "-q", url, `HEAD:refs/heads/${branch}`));
-    return { branch, sha, secret };
+    return { branch, sha, blob, secret };
   };
   const forget = async (c: string, branch: string): Promise<void> => {
     writeFileSync(join(c, "secret.txt"), "gone\n");
@@ -147,23 +180,28 @@ try {
   for (const [i, { by, setup }] of rounds.entries()) {
     const round = `${String(i + 1)}-${by}${setup === "" ? "" : `-${setup}`}`;
     const c = join(work, round);
-    const { branch, sha, secret } = await rewritten(c, round);
+    const { branch, sha, blob, secret } = await rewritten(c, round);
     const scratch: string[] = [branch];
+    try {
     if (setup === "merged") {
       const fill = `${branch}-fill`;
       scratch.push(fill);
+      // On a history of their own, so nothing they push reaches the secret.
+      must(git(cfg, "-C", c, "checkout", "-q", "--orphan", "fill"));
+      must(git(cfg, "-C", c, "rm", "-q", "-r", "-f", "--cached", "."));
+      rmSync(join(c, "secret.txt"));
       for (let n = 0; n < Number(process.env.MERGE_PUSHES ?? 9); n++) {
         writeFileSync(join(c, "fill.txt"), `${String(n)} ${Date.now().toString(36)}\n`);
         must(git(cfg, "-C", c, "add", "-A"));
         must(git(cfg, "-C", c, "commit", "-q", "-m", `fill ${String(n)}`));
         must(git(cfg, "-C", c, "push", "-q", "-f", url, `HEAD:refs/heads/${fill}`));
       }
-      must(git(cfg, "-C", c, "reset", "-q", "--hard", sha));
+      must(git(cfg, "-C", c, "checkout", "-q", "-f", "x"));
       console.log(`${round}: ${process.env.MERGE_PUSHES ?? "9"} pushes after it; waiting ${process.env.MERGE_WAIT ?? "120"} s for a repack to merge its pack`);
       await new Promise((w) => setTimeout(w, Number(process.env.MERGE_WAIT ?? 120) * 1000));
     }
     await forget(c, branch);
-    const before = await ways(sha, secret);
+    const before = await ways(sha, blob, branch, secret);
     console.log(`${round}: rewritten away; a visitor still has: ${before.join(", ") || "nothing"}`);
     if (before.length === 0) throw new Error("a visitor couldn't read it even before the removal, so the check would prove nothing");
     if (i === 0) console.log(`${round}: a plain clone, before: ${carries(sha) ? "holds it" : "doesn't hold it"}`);
@@ -185,15 +223,18 @@ try {
     let last = "";
     let left: string[] = [];
     let at = t0;
+    /** Gone means two polls in a row find nothing, so one bad poll can't pass a round. */
+    let clean = 0;
     do {
       at = Date.now();
-      left = await ways(sha, secret);
+      left = await ways(sha, blob, branch, secret);
+      clean = left.length === 0 ? clean + 1 : 0;
       const now = left.join(", ") || "nothing";
       if (now !== last) console.log(`${round}: ${((at - t0) / 1000).toFixed(0)} s after, a visitor has: ${now}`);
       last = now;
-      if (left.length > 0) await new Promise((w) => setTimeout(w, 5_000));
-    } while (left.length > 0 && Date.now() - t0 < Number(minutesArg ?? 5) * 60_000);
-    if (left.length > 0) {
+      if (clean < 2) await new Promise((w) => setTimeout(w, 5_000));
+    } while (clean < 2 && Date.now() - t0 < Number(minutesArg ?? 5) * 60_000);
+    if (clean < 2) {
       bad++;
       console.log(`FAIL ${round}: still readable after ${((Date.now() - t0) / 1000).toFixed(0)} s: ${left.join(", ")}`);
     } else console.log(`ok   ${round}: gone, after ${((at - t0) / 1000).toFixed(0)} s`);
@@ -208,7 +249,9 @@ try {
     rmSync(main, { recursive: true, force: true });
     must(git("/dev/null", "clone", "-q", "--bare", "--filter=blob:none", url, main));
     console.log(`     a clone still works: ${must(git("/dev/null", "-C", main, "rev-list", "--count", "HEAD"))} commits`);
-    for (const b of scratch) if (git(cfg, "-C", c, "push", "-q", url, `:refs/heads/${b}`).code !== 0) console.log(`     ${b} is still there: delete it`);
+    } finally {
+      for (const b of scratch) if (git(cfg, "-C", c, "push", "-q", url, `:refs/heads/${b}`).code !== 0) console.log(`     ${b} is still there: delete it`);
+    }
     if (!local) continue;
     const state = await fetch(`${api}/api/admin/repos/${encodeURIComponent(repo)}/reclaim`, { headers: { authorization: `Bearer ${admin}` } });
     console.log(`     reclaim: ${String(state.status)} ${(await state.text()).slice(0, 500)}`);
