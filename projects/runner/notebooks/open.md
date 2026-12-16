@@ -9,6 +9,10 @@ main.*
 container, it goes only to Claude's API and only for the calls an agent needs, and removing it stops the next
 request. Each agent has its own container, its own saved folder and a token an hour long. No runner credential exists to steal.
 
+**What would hurt most is one person's agent reaching another's work, keys or machine** (product-head and keys-lead
+put it first). It isn't a row only because the design rules it out, as above. If the run on Cloudflare, or
+keys-store's tests, show otherwise, it goes to the top.
+
 | | What could happen today | What would close it | Who |
 |---|---|---|---|
 | 1 | **An agent spends without a limit of money.** The engine doesn't ask about a budget before a call to Claude. The plugin does, but it runs inside the container, where the agent can be root and change it. `AGENT_MAX_MINUTES` bounds one stretch, not the total | The budget checked in `spend()`, outside the container. Before we get near 100 agents; the first run goes without (lead) | back-budget designs, runner-hosted's `spend()` |
