@@ -49,7 +49,13 @@ The same commit pushed to a scratch branch, and a fresh 303 KB merge pushed to a
 both landed in 2 s. It reads as the engine's receive losing its connection, the Container restarted
 or evicted, not a size limit. Next:
 - the engine's receive logs around then;
-- whether a reset mid-receive should answer 503, which git retries, rather than "unpacker error";
+- platform-lead's ask: a connection reset mid-receive or mid-fetch comes back as something git
+  retries, never a broken pack. A receive can still answer 503 before its report. A fetch whose
+  pack has begun streaming has sent its 200, so all it can do is say why on band 3 (it says "the
+  pack was cut short"). What can be retried is a fetch failing before its first pack byte, which should
+  answer 503 with Retry-After. Look at that path, and at whether the engine's answer can be held until
+  its first bytes arrive. eng-load is checking whether the 17:00–17:30 resets were the cee5a0e25
+  deploy or load/OOM (#372). land.ts now retries a failed renewal and prints git's whole reason;
 - land.ts keeping git's whole error.
 rev-wire reviews the fix.
 
