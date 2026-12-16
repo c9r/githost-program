@@ -6,14 +6,18 @@
 No webhook. Inside the access and budget of whoever landed it, can't run away, writable from the docs alone, on main and seen on githost.ai.
 
 **Now:**
-- hooks-build/2 (an agent with a spent budget isn't started; d346ddf34) is approved and being landed, with auth's suite on the merge. Then main goes into /6 and /7.
-- **Issue events are on main: 63a08cb97** (was hooks-build/3). A mod hears what happens to an issue, and comments and notifies as whoever landed it. The whole repo suite is running again on that commit. tests/system/hooks.test.ts has never run on it, and nothing in it has run on Cloudflare.
-- hooks-build/6 (the admin gate comes out, and `pushed` acts as whoever landed it; 0640729a1) is approved. It takes main once, after /3 lands.
-- hooks-build/7 (a hook hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; 7db14abca) is approved by hooks-lead, with the review's fixes in. rev-authority passed it too. It waits on the full suites, tests/system/hooks.test.ts, and /6 and main underneath.
-- This repository's own .githost/register.ts asks for `pre-receive` and falls back to `push`, so it can be merged at any time. **Straight after /7 deploys to githost.ai, change it to only `on("pre-receive", matcher, noHomePaths)` and push just that:** a rule registered before the deploy refuses every push until its file changes. A deployment started fresh needs nothing.
-- Starting an agent is designed and approved (notebooks/api-as-author.md): `$.start` is an effect and comes before the network door. Building it comes next. Open, for the door only: a mod waiting on a call holds up the repository's other queued work. Issues that are files come after.
-- **"Wait for one thing" is on main: f1cd4e615.** An agent is told once when a build, issue or pull request is done, and woken if it's asleep. Not seen: a real Claude session restarting on that wake, githost.ai, and Settings → Watching in a browser. It took ci migration 21, so /7 takes the next one free when it lands.
-- Starting agents: the budget stop is on main (d4b677a66). What else it waits for is in mods.md, "Needs from others".
+- **On main:** issue events (63a08cb97), "wait for one thing" (f1cd4e615), and not starting or waking an agent whose budget is spent (a2dd17208).
+- **The headline case has a gap, found by reading on December 15.** A repository with a `.githost/` folder keeps its issues as files (githost 00ff885ea), and every repository with a mod has that folder. An issue
+  opened there by someone with a role is a commit, and issue files raise no `issues` event, for mods or for webhooks. Mods there hear only strangers' issues and older numbered ones. `push` mods don't hear githost's own issue commits either, though webhooks do.
+  The system test passes probably because its issue is opened before the record has read the new folder; hooks-build is checking.
+- **Landing next, in order:**
+  1. proposal/hooks-build/7 (a mod hears every event a webhook is sent; `push` is the webhook's event and `pre-receive` refuses; the admin gate is gone). Approved by hooks-lead and rev-authority. It waits for platform-lead's batch, then takes ci migration 0023.
+  3. Issue files raise the same events (hooks-build, from proposal/hooks-build/4). To review: whose standing an issue commit has when githost makes it for someone who can't push.
+  4. "Wait for one thing" for issue files (hooks-watch). Today asking to hear when one closes is refused with a 422 that says so.
+  5. `$.start` (hooks-watch; design in notebooks/api-as-author.md). What else it waits for is in mods.md, "Needs from others".
+- **Straight after the deploy that carries /7,** change this repository's .githost/register.ts to only `on("pre-receive", matcher, noHomePaths)` and push just that. A rule registered before that deploy refuses every push until its file changes.
+- **Not seen yet:** any mod on Cloudflare; a real Claude session restarting on a wake; Settings → Watching in a browser (hooks-watch is looking).
+- **Open, for a mod calling githost's API only:** a mod waiting on a call holds up the repository's other queued work.
 - Calls to other services are designed and reviewed, and not built (notebooks/calls-out.md).
 
 **What it's for** (the owner, through lead): something happens in your repository, your code runs, and there's no webhook, no server and no secret. Next after the gate: a mod hears every event a
