@@ -1,7 +1,7 @@
 // Save a real key on a githost repository, and give one agent its use, without the key's value ever being printed,
 // written or passed on a command line (keys-door, 2026-12-16; keys-lead's constraints).
 //
-//   node save-key.ts --api <https://api.host> --repo <owner/name> --name <NAME> --agent <login>
+//   node save-key.ts --api <https://api.host> --repo <owner/name> --name <NAME> (--agent <login> | --workflows)
 //     --hosts <h1,h2> --how <bearer,basic> --owner-env <file>:<VAR> <source>
 //
 // <source> is where the value comes from, read in this process only:
@@ -91,6 +91,7 @@ function saveBody(value: string): unknown {
       calls: null, // any call; the route wants it said
     },
     about: "Test key (keys-door): delete after the test",
+    ...(process.argv.includes("--workflows") ? { workflows: true } : {}),
   };
 }
 const usePath = (repo: string, name: string, agent: string): string =>
@@ -121,7 +122,8 @@ async function call(
 
 const repo = need("--repo");
 const name = need("--name");
-const agent = need("--agent");
+// --workflows gives the key to the repository's workflows in the save itself; --agent is then optional.
+const agent = arg("--agent");
 const ownerAt = need("--owner-env").lastIndexOf(":");
 const owner = fromEnvFile(need("--owner-env").slice(0, ownerAt), need("--owner-env").slice(ownerAt + 1));
 const fromEnv = arg("--from-env");
@@ -138,7 +140,8 @@ const made = fromEnv !== undefined
 if (made.id !== undefined) console.log(`Cloudflare token made: id ${made.id} (delete it after the test)`);
 const hidden = [made.value, owner];
 const saved = await call("PUT", `/api/repos/${repo}/keys/${encodeURIComponent(name)}`, owner, hidden, saveBody(made.value));
-const given = saved && (await call("PUT", usePath(repo, name, agent), owner, hidden, { until: null }));
+const given =
+  saved && (agent === undefined || (await call("PUT", usePath(repo, name, agent), owner, hidden, { until: null })));
 if (!given && made.id !== undefined) {
   // Its value is gone with this process, so the token is no use to anyone: delete it.
   const d = spawnSync(process.env.CF_BIN ?? "cf", ["accounts", "tokens", "delete", made.id, "--force", "--profile", process.env.CLOUDFLARE_AUTH_PROFILE ?? "githost"], { stdio: "ignore" });
