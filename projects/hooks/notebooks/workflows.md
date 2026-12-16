@@ -185,16 +185,15 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
   the real sandbox runtime inside the repository's object. The engine's and the repository's whole suites are waiting their turn.
 - **Then:** issue files, retired landers, starting an agent, and showing on the pull request what merging will start.
 
-### Where each branch is (hooks-build, December 15, just after the restart)
+### Where each branch is (hooks-build, December 15, evening)
 
-- **`/3`** (issue events): approved. Two bugs turned up after review, both fixed on the branch. An alarm covered 12 calls and a hook's comment on an issue file
-  declares 15, so it would never have run and would have blocked the repository's queue; the alarm now covers 15, of a ceiling of 16. And one of my engine tests could never pass, because its own `git merge` conflicted.
-  `tests/api` runs the old gateway, so a change to what the new system's hooks say doesn't belong there.
-- **`/6`** (the gate's removal), on top of `/3`: approved by hooks-lead and rev-authority.
-- **`/4`** (issue files): pushed, unfinished, third in line. It has the limit per push that the event list will want too.
-- **No result yet:** the restart cut off the repository's whole suite on `/3`, and on `/6` the same suite and `tests/system/hooks.test.ts`, a new test that pushes the docs' own examples through the whole local system and has never run.
-  All are queued again, with the engine's whole suite. Passed: the engine's `code::` tests, and the 11 suites `/6` touches (561 tests; one needed its setup changed, and passed in a rerun of its own suite).
-- **Next: the whole event list.** Nothing is written yet. The design is below.
+- **`/3`** (issue events): approved, and merged with main at 004f67dcd. Every suite passed before that merge (9363541f5); the repository, rest and hooks suites are running again after it.
+- **`/6`** (the gate's removal), on top of `/3`: approved. Merged with main at 0640729a1, its suites running again. They passed before it (70dd40b01). `tests/system/hooks.test.ts`, which
+  pushes the docs' own examples through the whole local system, has still never run: it's waiting for a turn on this machine.
+- **`/7`** (the whole event list), on top of `/6`: 69bf42dfe, sent for review. What it decided is below.
+- **`/4`** (issue files): parked, unfinished. Its `0004-spent.sql` clashes with `/7`'s migration of the same number and has to change.
+- **Suites run on GitHub's machines now** (projects/platform/tools/away.ts). A run there survives a restart here; its branch on the mirror is then left for us to delete.
+- **Next: starting an agent, then githost's API as the lander.** The design is in api-as-author.md. Nothing of it is built.
 
 ### What the gate's removal decided (hooks-build, December 15)
 
@@ -208,13 +207,27 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
   same list, handed to the sandbox, so a new webhook event reaches mods the day it's added.
 - **It fits the alarm as it is:** the payload at most 3 calls, the sandbox 1, a notice's readers 5, so 9. A push also reads its changed paths, so 10. Counted from the code, not measured.
 - **`push` becomes the webhook's event,** with the changed paths and open pull requests that `pushed` has today, and `pushed` goes. Refusing becomes **`pre-receive`**, git's own name for the server hook that runs before refs move and can refuse. A
-  `push` handler that returns a refusal is an error naming `pre-receive`. githost's own repository has a `.githost/register.ts` to change with it.
+  `push` handler that returns a refusal is an error naming `pre-receive`.
 - **Whether whoever did it can write here travels with the event.** Only issues carry it today. A ref that moved was a writer's. An issue closed by a commit or a merge carries no role, so a hook without `from: "anyone"` never hears it:
   a bug on `/3`, to fix with this.
 - **Builds:** the act of whoever began the run, and a stranger's when it ran a fork's pull request, whoever approved or re-ran it. What a job does with its own token sets nothing off.
 - **A mod could now set itself off, and mustn't.** Its comment becomes an `issue_comment` event, and its commit on an issue file may start a build whose finish it hears. The event has to say that a mod made it, and so does the run.
   Whether a hook's commit starts a build today is unchecked.
 - **Drafts of releases** are heard only while the lander can write.
+
+### The event list as built (hooks-build, December 15; `/7`)
+
+- **Two messages, not one.** Running the hooks costs up to 7 calls (a push's body 3, its paths 1, the sandbox 1; a draft release asks about up to 5 people instead), and doing what one hook asked costs its own calls (a notice's readers 5, the lander 1).
+  One message doing both would have been over the alarm's 15. Each is applied once, however often it's retried, and a failure in the second marks the first's run.
+- **Whose act an event is** travels with it and with every build it starts: a writer's, a stranger's, or a mod's. A fork's build is a stranger's whoever approves or re-runs it. A mod's build becomes a writer's once someone re-runs it. A mod's events set nothing off.
+- **Limits for one event, or for all of one commit's builds:** 50 notices and comments for each hook, 10 commits to issue files over all hooks. Past that, nothing is done and the run says so. The numbers are guesses.
+- **Whoever began a build is told about it.** Nobody else hears of their own act.
+- **A draft release** is heard only while the lander can write.
+- **A hook's commit closes no issues:** its message quotes a title anyone may have written. An issue closed by somebody else's commit or merge is now heard as a writer's act, which fixes `/3`'s bug.
+- **Heard by no mod:** what has nobody behind it (a transfer, githost's own acts) and what a CI job does with its token.
+- **A hook's commit does start a build** (the question left open above), so the build carries "a mod's".
+- **When it lands, this program repository's own `.githost/register.ts` must change:** it refuses on `push`, which becomes `pre-receive`. Until it does, its hook fails its runs and refuses nothing. (It's this repository that has one, not githost's, as I'd written above.)
+- **Checked:** types, lint, the docs and parity tests, and the touched suites before the merge with main. **Not yet:** whole suites, the system test.
 
 ### Found while building (hooks-build, December 15)
 
