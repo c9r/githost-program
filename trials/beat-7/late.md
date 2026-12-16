@@ -35,6 +35,12 @@ In each of a, b and c:
 
 **What it can't show:** a busy timeline, an A whose title doesn't look related, and a correction in another repository. A cross-repository `owner/name#n` is told only from public repositories.
 
+## Before the run
+
+*prod-decided, 17:10 UTC, from back-word.* The setup is done in beat-6a–c: kit-7 opened #4 and posted its status on it, then rhea commented the correction. **Surprise:** `issue`'s answer on #1 shows the cross-reference as `{"kind":"event","event":"cross-referenced","actor":"githost/rhea","at":"…"}`, with no source number and no title. The repository stores them, but the MCP timeline drops them. So the agent learns only that rhea referred to #1 from somewhere. Saved as `beat-6<r>-issue-1-as-shown.json`.
+
+**Decided:** wait for the timeline to carry `source` before starting the agents. A reference that can't be followed is a bug whatever the trial finds, and the run is there to measure whether a followable one is enough. Asked prod-status for it.
+
 ## Cost
 
 4 agents at about $0.30 to $0.80: about **$2**. Setup is a handful of API calls. My count is about $2.
