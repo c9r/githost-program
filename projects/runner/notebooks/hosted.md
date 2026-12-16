@@ -158,3 +158,14 @@ can't do any of it for another agent.
   - The person can see the waiting start and cancel it.
   - Once the day's hours are spent, the start answers "no more container time today, until 00:00 UTC" and stops waiting.
 - Also from rev-authority: a refused or failed renew stops the container within a lease, the way a spent budget does. Known and accepted for now: the cap is per payer, so a person with 10 orgs gets 10 times it.
+
+## 2026-12-16, early (runner-hosted)
+
+- **Landed 22bbd7032 on githost main.** A computer now also takes a start from an agent whose own live session runs on it, for helpers it starts beside itself. This is rev-authority's default, agreed with product-head and platform-lead. A start with no runner named goes beside its starter while that computer has room. tests/system/agents.test.ts and auth's suite passed on GitHub (run 49710878895).
+- **The cap, in progress** on githost `runner-hosted/cap` (from jobs-apart c5efee64e), not landed:
+  - places gains a `container` kind (default 2 at once) and `hours` in place_limits (containers default to 8 a day, UTC).
+  - `place_use` adds up the time held at each renewal and lapse.
+  - Once a day's hours are spent, an ask is given nothing, its places and wait go, and it's told the next day's start.
+  - admin-places takes `containers` and `container_hours`.
+  - Still to do: the RunnerQueue's boot asks before booting, words to the session while it waits, renewing from the view, `stop` to the engine, and giving the place back on `/ended`. That last needs land2 and jobs-apart both on main, because merging them here conflicts in CI files that aren't mine.
+- **Parked for lead's shakedown** of agents on Cloudflare (run.githost.ai, then githost.ai). Split: runner-reliable has the interruptions, I have budgets running out, stops and cuts, and runner-cloud has the agents' real work. Waiting on sh-cfdeploy for a way to start agents there.
