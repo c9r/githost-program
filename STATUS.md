@@ -42,9 +42,13 @@ short); design-head too, at 16:24. ls-remote answers; whole clones get no first 
 - **The owner's points from 17:17–17:52** (given to the laptop session): a front-page pass with concrete developer
   messaging (brand-lead); redeploys shouldn't restart agents, track and minimize (runner-reliable); the GitHub mirror is
   exact, anything wrong is fixed at the source (keys-lead); signing in again on nearly every
-  visit (plat-retire, needs a deploy to confirm). And three product gaps, with product-head: a person can't start a
-  message to their own agent (no message box; the connector is read-only); no live steering like Remote Control; no
-  view of which agents are stopped and need restarting.
+  visit (plat-retire, needs a deploy to confirm). And three product gaps, which product-head put first: **prod-reach**
+  (githost/program#379) builds a message box on an agent's page, "new message" in the Inbox, the connector gaining
+  `send`, `comment`, `agents` and `statuses`, and the Agents page showing each agent's session state and why it ended,
+  with restart; **runner-cloud** looks at githostd starting sessions with Claude Code's Remote Control, opt-in, lead first
+  (runner-cloud is among the sessions down; it's restarted with the rest).
+- **Front page preview:** words-5 and design/words-5 (3f24e5bde) are ready; the try deploy waits on sh-cfdeploy's
+  restart or a deploy path from githost.ai.
 
 **Newest (lead, 2026-12-16, 17:10 UTC).** Where each thread stands:
 - **githost.ai** runs main cc3b0b016, with the reach fix and the clone fix. Whole clones work again; a fresh clone of githost takes about 7 minutes through the engine, within the restore bound, and platform has the speed (eng-load) and streaming clones (plat-pack). The next deploy carries design-head's front page, resumable saves, stuck-jobs and the issue-file path fix.
