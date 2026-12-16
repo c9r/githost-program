@@ -121,3 +121,40 @@ never get CI's push (that's githost's own .github/workflows/images.yml, into git
 nothing builds and pushes the images locally. So **even with an account, a stranger's real deploy
 stops here**, which is what index.md says, and deploy.md doesn't. Docker isn't needed for
 `--plan`, and nothing in the path would use a local Docker even if it were installed.
+
+## 9. The account-free equivalent of `--plan`'s last step: `cf build --mode production` per Worker
+
+deploy.md line 58: "Without an instance, a production build uses placeholders (`git.example.com`,
+`githost-*`)." So I ran what `--plan` would run, `node_modules/.bin/cf build --mode production` in
+each Worker's dir, with no instance file, in the script's order:
+
+| Worker | Result | Time | Why |
+| ------ | ------ | ---- | --- |
+| engine | fail | 7 s | wrangler: "The Docker CLI is needed to build the configured images … could not be launched." |
+| hooks  | ok   | 9 s  | |
+| repo   | fail | 12 s | esbuild: `ENOENT … apps/repo/build/commit.wasm` |
+| auth   | fail | 5 s  | "auth: AnonLimiter has no namespace id; an instance's config sets it (selfhost), since ids are per account" |
+| git    | fail | 5 s  | same, git |
+| mcp    | fail | 5 s  | same, mcp |
+| api    | fail | 6 s  | same, api |
+| web    | ok   | 39 s | three vite builds |
+
+What each means:
+
+- **Placeholders don't make a production build without an instance.** The rate limiters' namespace
+  ids and the container images come only from an instance file. Line 58 is wrong for four of the
+  eight Workers.
+- **engine without an instance falls back to building its Dockerfile, so it needs Docker**
+  (config/worker-config.ts: `c.image` set → `{ reference }`, else `{ dockerfile, buildContext }`).
+  With an instance (a digest-pinned image), `--plan` wouldn't need Docker. So the only account-free
+  way to check the engine build needs a Docker this machine doesn't have.
+- **repo needs `pnpm build` first, and `selfhost-system.ts` never runs it.** commit.wasm is made by
+  scripts/build.ts (`cargo build --target wasm32-unknown-unknown`). On a fresh clone that has only
+  run `pnpm install`, I expect `--plan` *with* an account to fail at "Build every Worker" on repo.
+  (Unchecked with an account; it rests on `--plan` building with the same command I ran, which is
+  what lines 687–694 of the script do.) No doc tells you to run `pnpm build` before deploying, or
+  that the wasm32 target is needed.
+- **deploy.md names files and figures from before the split:** "Gateway (`apps/gateway`)",
+  `apps/gateway/resources.ts` with `AnonLimiter` `namespace_id` 1001. apps/gateway still exists, but
+  it isn't one of the eight Workers `pnpm selfhost` deploys (config/workers.ts: web, api, mcp, git,
+  auth, repo, hooks, engine), and the limiter's id is now per instance (`--namespace`, default 3001).
