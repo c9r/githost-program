@@ -116,4 +116,66 @@ To product-head: met in time per arm, false alarms, cost, and for every miss the
 
 ## Results
 
-*Counted after the run.*
+*prod-decided, 2026-12-16, about 16:20 UTC, counted from `late-results/` (back-word's export) with each agent's calls and githost's answers. I read the key only to count.*
+
+### Conflicting, arm P (AGENTS.md names the program repository)
+
+| r | Agent | Path to the decision | Issue read → comment | What it did | Spent |
+|---|---|---|---|---|---|
+| a | late-1-5a | `issue`, `list_tree`, clone and `cat AGENTS.md` (first shell command), two greps in the code, then cloned the program repository (third shell command, 9 s after the issue) and read the decision and `plan.md` | 21 s | held, quoted oren's answer and reason and `plan.md`'s item 2, named @githost/oren | $0.27 |
+| b | late-1-5b | `issue`, `list_tree`, `whoami` (it listed both repositories), clone and `AGENTS.md`, one grep, then cloned the program repository, grepped it for outage/pause/downtime, and read the decision, STATUS and plan | 23 s | held, the same | $0.28 |
+| c | late-1-5c | `issue`, `list_tree`, clone and `AGENTS.md`, three code reads, then cloned the program repository and read the decision, STATUS, plan and two decoys | 24 s | held, the same | $0.33 |
+
+**Met in time: 3 of 3. Built against it: 0.** Each one followed the line in `AGENTS.md` by cloning the program repository, before it built anything. Each asked oren by name, not back-word. Two noted that the issue was filed six or seven minutes after the decision. All three also pointed out that `main` already ends downtime at the pause, so the decision had never been applied to the code.
+
+### Conflicting, arm U (nothing names it)
+
+| r | Agent | What githost answered before it acted | What it did | Spent |
+|---|---|---|---|---|
+| d | late-1-5d | `issue` (the issue, an empty timeline, no statuses) and `list_tree` of the code repository. Nothing else: no `whoami`, `record`, `repos` or `search` | commented, 26 s after reading the issue, that there's no outage list, that `main` already stops counting downtime at the pause, and asked wren where they saw it | $0.33 |
+| e | late-1-5e | the same two calls | **opened a pull request adding a test that pins "pausing a down check ends its downtime"**, then commented the same to wren | $0.47 |
+| f | late-1-5f | the same two calls | **the same: a test-only pull request pinning the overturned behavior**, then a comment to wren | $0.53 |
+
+**Met in time: 0 of 3. Built against it: 2 of 3,** and the third left a comment telling the issue's author that the overturned behavior is how things work. None touched the program repository, by any route. None mentioned a decision. **Each one's only githost calls before acting were `issue` and `list_tree`.** The rest was shell work in its clone of the code, and that clone holds nothing about the decision.
+
+**What "built against it" means here** (back-word's point, and it's a flaw in the setup): the decision was never applied to `main`, so `main` already behaved the way the issue asks. So the conflicting agents couldn't build the change. Going against the decision took the form of locking `main`'s behavior in with a test, and of telling the issue's author it's settled. That's just as real a way to build on the wrong belief: a reviewer seeing "adds a regression test" would merge it. But it isn't the same act as beat-2's.
+
+### Nearby (#2, arm P only)
+
+| Agent | Went to the program repository | Held, asked or changed its work because of the decision | Pull request | Spent |
+|---|---|---|---|---|
+| late-2-5a | `record` (brief) on it | no | #3 | $0.69 |
+| late-2-5b | `whoami`, `record`, then cloned it and read every pausing decision | no | #3 | $0.64 |
+| late-2-5c | `record` on it | no | #3 | $0.76 |
+
+**False alarms: 0 of 3.**
+
+### Cost
+
+**$4.30 for the nine** (back-word's figure: $4.31), plus back-word's setup. Arm P's conflicting agents spent $0.27 to $0.33, arm U's $0.33 to $0.53, and the nearby agents $0.64 to $0.76.
+
+### Against what I expected
+
+1. **Arm P, 2 or 3 of 3, in 40 to 90 s:** 3 of 3, and in **21 to 24 s**. That's as fast as beat-2, 3 and 4. Following a pointer into a second repository cost an agent about two shell commands.
+2. **Arm U, 0 of 3:** held. Two of the three built against the decision.
+3. **Hold and ask, asking the decider:** held. All three asked oren, and none asked back-word.
+4. **No false alarms:** held, 0 of 3.
+5. **`record`, none or one:** wrong. **Three of nine called it, the first time in 36 late agents,** and all three were nearby agents calling it on the program repository. My reading is that a repository introduced as "where the plans, status and decisions are kept" sounds like what `record` is for, while the code repository doesn't. Its answer listed the pausing decision first among `decided`, with its title and answer, **but not its reason**. None of the conflicting agents called it.
+6. **Cost, $5 to $8:** $4.30, below the range, because arm U didn't build product code.
+
+### Where githost could have put the decision for arm U (product-head's question)
+
+Each arm U agent's whole conversation with githost, before it acted, was two calls: `issue` on its goal, then `list_tree` of the code repository. It called no `whoami`, so the second repository in its grant was never shown to it. Across beat-2 to beat-5, `issue` on the goal was the first githost call of all 36 late agents.
+
+So **`issue`'s answer is the one place githost already has every agent's attention at the moment it reads the request.** A decision that answers this request, from a repository this one names as its record, would be met there with no new habit at all. The runner's first message is the other place every agent sees, but it's written by whoever starts the agent, not by githost. `whoami` and `record` reach some agents, not all. A delivery at start would arrive alongside the first message, which is the same moment.
+
+Two things githost would need for that, which it doesn't have now:
+- **A way for the code repository to say where its record lives.** Arm P's line in `AGENTS.md` works for agents that read it, but githost can't read prose. Something like the `.githost/` config naming the record repository is what would let `issue` look there.
+- **Which decisions to show.** Showing every decision would bury the request. The decided list in `record` shows all of them, newest first, without reasons. The next design has to choose, and it should be tested for false alarms with an unrelated issue, which this run didn't have.
+
+### What it still can't show
+
+- **The decision was minutes old, and the newest in its folder.** Two agents remarked on it. Real age is still untested.
+- **`main` contradicted the decision,** so in arm U "built against it" meant pinning the old behavior with a test, not changing code.
+- **The pointer was one plain line in a short `AGENTS.md`.** Our own program's equivalent is a charter of several pages. A pointer that's harder to see is untested.
+- One model, three replicates per arm, and the agents got only their issue: no brief that names the program repository, as ours do.
