@@ -20,7 +20,9 @@ tests and `pnpm test:system`. Running the same steps on both hosts is what makes
 fair. Assumption: GitHub shouldn't also run it on every push to main, because those runs would crowd
 the away.ts runs within the free plan's 20 jobs at once. So the push leg checks
 `github.server_url`, which githost sets to its own URL. GitHub's run of the same SHA is then started
-by away.ts.
+by away.ts. The check is needed. After the move (sh-sysdog, 2026-12-16), landers push main to
+githost.ai/githost/githost first, and it reaches GitHub later as a mirror push, which would fire GitHub's
+`push` trigger too.
 
 **What the job needs from the image** (runner-hosted's): rustup is there without a toolchain, so the
 job installs stable with wasm32 itself, or the cache brings it back. Node comes from setup-node at
