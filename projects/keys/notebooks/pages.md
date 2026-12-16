@@ -130,3 +130,13 @@ The path somebody new takes: give a Claude key, start an agent, all on the web. 
 - Where a workflow secret has a saved key's name, the key's page and the list say the workflow's wins, with a link to
   remove it (keys-lead).
 - "A key works from the agent's next start" when giving (keys-lead).
+
+## Landed: the Claude key in Where agents run (keys-web, 2026-12-16)
+
+On githost main at 7f59a18847, passed by rev-authority and by design-head (who asked for two changes, made before landing: "New runner" is an outlined button under "On your computers", so each state has one orange button; the saved key is headed "Claude API key". Auth keeps no last four characters, so there's no "ending …"). The suites' failures were exactly main's (Actions fork approval, retiring), and the new e2e check passes. The web tests' auth stand-in (apps/web/test/mock/auth.ts) now answers `GET /claude-key`; without it the runners page errors under test.
+
+Still open:
+- A save-password offer, checked by hand in Safari and Chrome against the deployed site (rev-authority).
+- Subscription tokens (product-head, projects/product/notebooks/claude-keys.md on project/product): githost.ai mustn't keep other people's. Only an instance's own administrators may paste a `claude setup-token` token; runner-hosted is changing auth to take it. The page gets product-head's words for everyone else, and administrators see that either kind works, once auth tells the page who is one.
+
+Next, in order (product-head's assignment, 2026-12-16): the start form (default to an online computer, "Offline" in the option, the drawn start-agent.html), the runner page's counts as one fact, the session acts' times. Tell githost-docs as each lands; their pictures are in the docs.
