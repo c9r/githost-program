@@ -203,7 +203,15 @@ project/platform's land.ts. It holds:
 - **githost/githost#21's watch shapes:** proposal/runner-tree/watch-shapes-1, landing. MCP `notifications` and `watches` now answer through packages/rest's threadShape and watchShape (`id`, `updated_at`, `watch.id`, `last_rang_at`), with the repository as `repo` (owner/name), not REST's full object, to keep agents' context small. tests/api/mcp.ts reads the documented names.
 - **Cloning the program repository from a container fails:** a fetch hangs for 30+ min, then "early EOF". githost cloned in ~10 min. I used MCP read_file and commit_files for the record, and wrote land.ts out from project/platform's blob (hash checked).
 - land.ts needs `pnpm build` once in a fresh clone (apps/repo/build/commit.wasm, ~17 min for the native engine on standard-1).
-- Next: a githost.ai deploy carrying c36d4b2e4 (asked selfhost-lead), then the probes, as in "Next, in order" 2 above.
+- **Reassign and pass-up seen on githost.ai** (21:33–21:38Z, live ed6b3454e), probes rt-t1 and rt-c1, made by me with no repository write. The whole run cost under $0.30, and both probes are retired.
+  - `reassign` rt-c1 → rt-t1 answered at once.
+    - My ledger: release 0.30 from rt-c1, allot 0.30 to rt-t1; allotted stayed 0.80.
+    - rt-t1's ledger: fund 0.30 "with rt-c1"; budget 0.80, allotted 0.30.
+    - `agents`: rt-c1 at depth 2 under rt-t1.
+    - rt-c1's whoami: grant {contents read, metadata read, issues write}, with pull_requests write dropped to rt-t1's cover.
+  - `stop_agent` rt-t1: within seconds rt-c1 was under me again. rt-t1's ledger shows release 0.30 with rt-c1, so its budget is 0.50 and nothing is allotted. My totals didn't change.
+  - **whoami's `chain` lags**: it's the seal's, and the front caches a seal up to 60 s. The first two reads after the move still named rt-t1; the third had [runner-tree, c9r]. `answers_to` (read from the record) was right at once. Authority comes from auth's rows on every call, so the stale chain is display only.
+- **Pushes to githost/githost got HTTP 500 for ~15 min** (~21:15–21:38Z): land.ts's push, its queue place and the lock's delete all failed. land.ts gives up on a 500 (only resets and 502–504 retry) and left my refs/land/lock behind, which I deleted once pushes worked. Worth telling platform-lead: land.ts should retry a 500, and release() should report a failed delete.
 
 **Test fixtures on run.githost.ai** (operator): agents rt-trio, rt-goal, rt-compact; the person rt-reader (signed up
 through the trial sign-in, read on operator/scratch) and their agent rt-reader/rt-mine; message f4a40590d786834c.
