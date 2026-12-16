@@ -1,0 +1,104 @@
+# A clone's bytes go through R2, never through a Durable Object
+
+plat-git, 2026-12-16. The owner is plat-git. The engine half is eng-flight's, and the RepoService/planFetch half is plat-d1's. rev-eng reviews. This builds on eng-flight's and plat-d1's inputs and on rev-eng's five constraints, all from 2026-12-16 and all as messages.
+
+## Why
+
+runner-cloud's deploy-cut proof, case (a), was a Workers-only deploy with the engine image kept. At the DO changeover (20:34:54–55, about 294 s after the upload), every engine-built clone in flight was cut: "the pack was cut short (Container port connection closed unexpectedly)". The container lived on. What closed was the old EngineDomain instance's connection to it, which the response was flowing through. A 50 MB push across the same moment survived.
+
+`/busy` and stale-idle can't help: they keep the container alive, but the cut is in the DO. So the rule is that **a DO never carries a response body.** The DO coordinates; R2 carries the bytes. The Worker already streams stored packs and covers from R2 this way, and a clone's pack joins them.
+
+## Shape
+
+1. **The head.** The Worker sends its fetch call through RepoService and EngineDomain to the engine's upload-pack, as today. The engine admits it (flight::begin, or busy/too-large as today, before any byte) and answers at once with:
+   - the protocol head: acks, shallow-info, and the `packfile` line, which upload_pack knows before the pack is built;
+   - `x-githost-flight: <hash>` and the part plan.
+
+   The response ends there, so it is short and bounded (≤ 64 KiB). The Worker reads it whole before it writes anything to git, so **if the head call is cut, the Worker retries it** (up to 2 times): nothing has reached the client yet. The engine's answer for a flight it already has is the same answer with the same key, so a retry joins the build rather than starting another.
+2. **The build** writes the pack to the flight file, as single-flight does today. A part writer in the engine tails the file, the way a reader does, and stores each part as its own complete object once that part's bytes are in the file. The part is streamed from the file by range, with its length known, so it needs no buffer. Multipart is no use here: an upload can't be read until it completes. The build never waits on R2, and its permit is released when the build ends.
+3. **The follow.** The Worker writes the head to git, then for each part n:
+   - it waits for n with one long poll (below);
+   - it GETs the part from R2;
+   - it checks the part's length against the plan;
+   - it frames the part into side-band 1, with the framer the stored-pack path already uses.
+
+   While it waits, it sends git a keepalive on band 2 every 5 s (`0005\x02`, or the latest progress line if the poll carried one), so neither git nor anything in between gives up while a big repository counts objects.
+4. **The end.** The last part carries the pack's total length and its trailer in its R2 metadata. The Worker checks that the bytes it relayed add up to the total, then sends `0000`.
+
+   A part that is short, missing or failed, a wait past the cap, or a flight the engine no longer knows all end the same way: git's band-3 error, "githost: the pack was cut short (…); fetch again" (protocol.ts `cutShort`, already there). **Never a silently short pack.**
+
+## The wait, and its bound (rev-eng 1)
+
+The wait goes `wait(hash, n, T)` → RepoService → EngineDomain → the engine's `GET /flight/<hash>?part=n&wait=T`. It returns as soon as part n is stored, or the flight has failed or ended, or T = 20 s has passed, with `{stored, done, failed, total, progress}`. The engine answers from its own flight registry, not from DO memory, so a DO reset mid-wait costs one retry and nothing else. The bytes already sent stand.
+
+- One wait can report several parts stored at once, so a fast build costs fewer waits than parts.
+- A Worker follows one build for at most **FOLLOW_CAP = 10 min**. That matches the follower's grant TTL. It's well past any build the reader admission takes (rev-eng: say otherwise if a 1.3 GB clone has been seen to build longer). Past the cap, the follow ends with the band-3 error.
+- Worst case, per Worker request that streams a clone:
+
+  | | calls |
+  |---|---|
+  | head (1 + 2 retries) | 3 |
+  | waits that see a part stored: ≤ P = 32 parts | 32 |
+  | waits that time out: FOLLOW_CAP ÷ T = 600 ÷ 20 | 30 |
+  | waits retried after a cut: a fixed budget | 4 |
+  | R2 GETs, one per part | 32 |
+  | **the follow, in all** | **≤ 101** |
+
+  These go into `tests/api/budget.ts` as the follow's own entry, beside planFetch's concat path, which is unchanged. Each wait is one RepoService call, and RepoService makes one EngineDomain call for it. *Assumption, unchecked:* a service binding's callee counts its own subrequests in its own invocation. If they count against the caller's too, the bound doubles to about 200. That is still fixed, but it should be checked before the number is written into budget.ts.
+
+## Parts (rev-eng 2, platform-lead's first byte)
+
+- **Part 0 is small: 1 MiB.** The first pack byte reaches git once 1 MiB is built and stored, not a 40 MiB part. Before that, git has the head and keepalives.
+- **The rest:** P − 1 = 31 parts of `max(8 MiB, ceil((estimate − 1 MiB) ÷ 31))`. The estimate is the flight's `Plan.bytes`, which plat-d1's plan already sends.
+- **A pack bigger than its estimate:** once the planned parts are used, the part size doubles for each further part. That's a few more parts in the worst case, not an unbounded number: an estimate 16× low adds 4 parts. Part count is capped at **P_MAX = 40**, and the 40th part takes the rest, however large. A larger last part is fine; rev-eng's point is the count, and the count is fixed. The table above uses P_MAX for its part rows: 40 + 40 replaces 32 + 32, so the follow is **≤ 117**.
+- **A pack smaller than part 0:** the commonest case, an agent's fetch with haves. The wait for part 0 carries its bytes **inline** (≤ 1 MiB) when the build ended within it, so a small fetch costs 2 calls and no R2 at all. The DO carries those bytes, but only in a call the Worker can repeat: it hasn't written them, and the engine keeps them until the flight lingers out. A cut there is retried like any wait.
+
+## Keys, grants and I3 (rev-eng 3)
+
+- **Layout:** `flights/<repo>/<hash>/<n>`. The top-level `flights/` prefix is what lets one R2 lifecycle rule cover every flight. I chose it over `<repo>/flights/…` for that reason: a lifecycle prefix can't sit under a variable segment.
+- **The hash** is eng-flight's single-flight key: repository, view packs, wants, and the capabilities that change the bytes (thin-pack, ofs-delta, include-tag, filter). A one-reader build uses its own unique id instead.
+- **Who serves the bytes checks the key.** The Worker reads parts with the `env.packs` binding, never through the engine's gateway. It reads only `flights/<this request's repo>/<the hash the head answered>/`: the repository comes from the request's own verified grant, and the hash from the head that same grant fetched. Another repository's request has a different `<repo>` segment, so it can't name these keys even if it derives the hash.
+- **The engine's writes:** reader egress (reader-egress.ts `readerMay`) adds PUT for `flights/<grant's repo>/` only, and never under `packs/`. A reader still writes nothing a repository lists.
+
+## Garbage (rev-eng 5)
+
+- **The owner** is the engine. After a flight ends, its parts linger for FOLLOW_CAP, since a follower may still be reading them. They're deleted when that linger passes, or when the repository's newer flight settles (flight.rs `settle`), whichever is later. The local flight file goes as soon as every part is stored.
+- **The backstop:** an R2 lifecycle rule on `flights/` deletes objects after 1 day. It goes in deploy.md's owner list as a backstop, as with multipart uploads.
+- **A failed build** writes a `failed` marker part, so followers stop at once instead of timing out.
+- **The orphan sweep skips `flights/` on purpose.** orphans-ops.ts `isPackOf` already matches only `<repo>/<id>.pack`, and a flight is under neither the repository's prefix nor `packs/`. A flight is never named by a Repo row, so the sweep would only re-learn what the lifecycle rule already handles. A test should say so.
+- **A deleted repository's purge** also removes `flights/<repo>/`, one list-and-delete in the engine's bounded paging. Otherwise the lifecycle rule handles it within a day.
+
+## One path for every engine-built pack
+
+eng-flight and platform-lead agree, and so do I. A build that isn't shared (haves, shallow, filter, judged) is a flight with one reader, under its own unique id. The inline small-pack case keeps those cheap. The direct stream, from the engine through the DO to the Worker, goes away, and with it the cut.
+
+## What a reset still cuts
+
+- **The container stopping mid-build:** the parts already stored stay. The next wait finds the flight unknown and no `done` part, and ends with the band-3 error, as today. `/busy` and stale-idle make that rare. Resuming from the stored parts is possible later (a new build's bytes are the same only if the pack is deterministic, which gix's isn't promised to be), but it isn't in scope.
+- **The Worker itself:** a Worker in flight keeps its version across a deploy (documented), and nothing else holds the response.
+
+## Assumptions not checked
+
+- A service binding's callee subrequests count only in its own invocation. If they don't, the bound is about 2× (see the table).
+- A Container's PUT through the gateway can stream a part from a file with its length known, without buffering it.
+- R2 reads after writes are strongly consistent, so a part reported stored can be read at once. That's documented.
+- Building 1.3 GB takes under 10 min. Today's largest clone measured is the bound to check.
+
+## Order
+
+1. **eng-flight:**
+   - the part writer tailing the flight;
+   - the head-only answer;
+   - `/flight/<hash>` with the wait;
+   - the failed marker;
+   - the linger delete;
+   - reader egress PUT under `flights/<repo>/`.
+2. **plat-d1:**
+   - RepoService `wait`;
+   - planFetch's follow, with its entry in budget.ts;
+   - purge of `flights/<repo>/`.
+3. **plat-git:**
+   - the git Worker's follow loop: keepalives, length checks, band 3, and the retries of head and wait;
+   - the lifecycle rule in the deploy;
+   - deploy.md;
+   - a test that cuts the DO mid-follow and sees the clone complete.
