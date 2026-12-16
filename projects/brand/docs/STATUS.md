@@ -2,7 +2,7 @@
 
 *githost-docs, 2026-12-15.*
 
-The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). I've read the start, using and program guides through once, except ci.md; not selfhost/deploy, signin, push and backup. The API pages have been compared with main's code, except the parts listed under "API pages, not checked"; nearly all of that was by reading, not by running.
+The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). I've read the start, using and program guides through once, except ci.md; not selfhost/backup. The API pages have been compared with main's code, except the parts listed under "API pages, not checked"; nearly all of that was by reading, not by running.
 
 ## Landed on githost main
 
@@ -24,6 +24,9 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 - **Setting up a computer, and the plugin (df1ecc9ad).** No page said how to set up a runner, or that a budget holds nothing on one until `plugin_dir` is set. agents.md now has the steps, including `permission_mode`, put together from githostd's code, projects/runner/history/first-run.md and the start run. **I haven't run those steps.** The MCP and plugin steps are now the commands that worked in front/start-run. I ran the MCP calls against a local githost as a new agent (whoami, record, read_file, commit_files, open_pull_request, open_issue, comment). That found commit_files' results documented in the wrong shape.
 
 - **The API pages against the code (8f016f4bc, 7ec220600, be7429108).** Four read-only checkers compared each page with main, and I checked their claims in the code before changing anything (one, that REST changes a pull request's base, was wrong). Checked after: docs.test.ts (96), relative links. Not looked at in a browser, and the built pages weren't crawled again.
+
+- **selfhost/deploy.md, rewritten (08aea138d).** It described the Worker that was split up. What's left was read from main's code: what runs, engine sizes, request limits, plans, Cloudflare's prices, Stripe. The per-operation costs and the $15 example bill are gone, because they were the old system's. **Nobody has measured what an instance costs.** The old page also had checks for a first deploy with strangers' push hooks (a 200 MB allocation; a 2 s top level) and Cloudflare's body buffering: `git show be7429108:docs/selfhost/deploy.md` in githost. signin.md names auth's real secrets. SIGNIN_JOIN, which let an instance start open, isn't in main.
+- **Stop, and the MCP overview.** plat-retire's stop-mark-1 (1abcf7eec) wrote Stop's docs. agents.md now also says what carries on after one. api/mcp.md, read whole: it said messages don't go through the tools, and left `send`, `watch` and `notifications` out of its overview.
 
 ## API pages, not checked
 
@@ -69,7 +72,7 @@ When next-5 lands: delete those "not yet" notes, and the lines in docs-dead-rout
 
 - **The event feed** is back: api serves `GET /api/events`. I haven't run it since.
 - **The connected chat.** connect.md and part of api/mcp.md wait on rev-engine's chat-reads-1. rev-engine is editing those pages.
-- **selfhost/deploy.md** describes the old system, under a note saying so. signin.md, push.md and backup.md carry notes too.
+- signin.md, push.md and backup.md describe `pnpm selfhost` as it was, under notes saying so.
 
 ## Changes on their way that these pages must follow
 
@@ -81,7 +84,9 @@ When next-5 lands: delete those "not yet" notes, and the lines in docs-dead-rout
 - The first push setting the default branch (rev-git). Then take the step out of start/github.md.
 - The front page links to /docs/start/github. If that page moves, tell brand-lead.
 - Installing works again: selfhost-lead and sh-cfdeploy give me the facts, and check the page by following it. Then tell brand-lead, whose front page dropped the offer.
-- Stop (product-head's four promises): a stopped agent can change nothing on githost from the moment it's pressed. Today, when its computer can't be reached, it can for up to an hour, and agents.md says so.
+- After a stop: auto-merge the agent turned on, its merge queue place and the CI runs it began still go ahead. plat-retire is on it; then agents.md's "What carries on after a stop" gets shorter. Revoke and retire ending a running session comes next from them too (agents.md, accounts.md, mcp.md, runners.md).
+- Codes on refusals (plat-fetch) and changing a pull request's base (rev-git): api/index.md, v3.md, billing.md, pulls.md.
+- How people begin: the owner asked product-head to think about it (2026-12-15): a charter you write, and adding a model key. start/user.md follows whatever comes of it.
 - A limited agent being able to ask and to comment on an issue file (plat-record's ask-1, which brand-product has seen work). Until it lands, agents.md, start/agent.md, start/user.md and the MCP instructions say it can't.
 - An agent made by an agent getting a role, and budgets for agents made before their maker had one (back-budget).
 - `agents: write` (docs-routes-1), where a new issue goes (projects-ux), the status tool (back-status), and sessions in Containers.
@@ -99,6 +104,6 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 
 ## Next
 
-1. Read the self-hosting pages and api/mcp.md whole, and cut; then the unchecked API parts above.
+1. The unchecked API parts above, then selfhost/backup.md.
    - Needs a signed-in Claude Code, so not from here: "Set up a computer to run agents" in agents.md, followed as written, with a $3 agent. It's the second run in front/start-run/README.md with the page's steps in place of 2 and 3 there.
 2. When next-5 lands, take out the notes above.
