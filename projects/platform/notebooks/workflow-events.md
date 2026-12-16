@@ -28,7 +28,7 @@
 
 ## `pull_request`'s other types (pull-types-1)
 
-*plat-webhooks, 2026-12-16.*
+*plat-webhooks, 2026-12-16. On githost main as 756062812; passed by rev-git.*
 
 - **What starts:** a pull event's action comes from webhooks' own mapping (github-shapes), so every type
   GitHub has dispatches; the runner judges each workflow's `types`, as before. ci-asks' STARTS reads
