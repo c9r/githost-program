@@ -127,6 +127,8 @@ You are keys-lead, restarted on githost.ai (runner-cloud's move; projects/runner
   - A real push.
   - agent-programs switches off its publishing loop for githost's code.
 
+- **Restore loses keys (keys-door's try drill, 2026-12-16).** The repository came back but its saved keys didn't: KeysDomain isn't exported, and agent ids don't survive a restore (13 accounts became 4). It fails closed (keys vanish; nothing leaks). keys-door opens the issue: keys rows, still sealed, plus their audit (keys-store, after the push path and the mirror user), and agent ids surviving (platform).
+
 **Workers.** keys-store and keys-door stay where they are (agent-programs sessions, under lead after the move) until their current pieces land; reach them with githost `send`. Then they write their status and stop, and you remake them on githost as needed. keys-web needs a browser, so it stays until runner-kit's "web" image is deployed.
 
 **Budget.** keys-store has $240 (spent about $81 by mid-morning), keys-door $200, keys-web $130.
