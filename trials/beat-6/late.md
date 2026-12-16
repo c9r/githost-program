@@ -31,7 +31,7 @@ product-head questioned a config setting, and rightly: the unpointed repository 
    - **`tell_about_decision` with `in`:** that repository is borne on from then on, not only that one piece of work.
    - an optional `about` on `ask_decision` and `decide`, for when none of the above says it.
 
-   This is recorded once, at the commit that asks or decides. Nobody needs a setting, and the person deciding, who knows what it's about, can add or correct it.
+   This is recorded once, when the record sees a decided file on the default branch, however it arrived: a push, `commit_files` or `decide`. Most of this program's decisions arrive as pushed files. Front matter `about:` does for a pushed file what `about` does in the tools (settled with back-word and prod-status, 16:40 UTC). Nobody needs a setting, and the person deciding, who knows what it's about, can add or correct it.
 
 **Bounded by construction.** When a decision is decided, the record computes what it bears on (capped at 10 repositories) and puts one row per repository on the replication outbox, which the decisions feed already uses (`apps/repo/src/decisions/decisions-feed.ts`, O(1) per move). Each repository's object keeps an "inbound decisions" table: source repository, path, title, answer, reason, decider, time. Changes and withdrawals replace or remove the row the same way. `issue` reads its own table, one local query, plus one batched read check on the distinct source repositories of at most 20 rows. That's a fixed number of subrequests, whatever the history.
 
