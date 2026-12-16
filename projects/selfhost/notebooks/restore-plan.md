@@ -276,9 +276,15 @@ scheduled one does.
   before launch.
 - To measure: the second backup's time, with packs stored once by name.
 
-**The bucket's layout (sh-sysdog's proposal; the check reads only `index.json`):**
-- `packs/<owner>/<name>/<pack name>.{pack,idx}`, written once, since packs are immutable.
-- `backups/<UTC time>-<sha>/`, with each backup's tables, accounts.jsonl, backup.json and the verify
-  result.
-- `index.json`: `{backups: [{at, sha, verified, repositories, failed}]}`, newest first. The deploy's
-  check: the newest entry has `sha` equal to the live SHA, `verified: true` and `failed: 0`.
+**The bucket's layout (agreed with sh-cfdeploy; the check reads only `index.json`):** bucket
+`githost-backups`, with no Worker binding it. Each key starts with the instance (`<host>` is
+`githost.ai` or `try.githost.ai`).
+- `<host>/packs/<owner>/<name>/<pack>.{pack,idx}`, written once, since packs are immutable.
+- `<host>/backups/<UTC yyyymmddThhmmssZ>-<sha12>/`, with tables, accounts.jsonl, backup.json and
+  verify.json.
+- `<host>/index.json`: `{backups: [{at, sha (40 hex), dir, verified, repositories, failed}]}`, newest
+  first. An entry is written last, only after verify passes and every object is up.
+- The deploy's check: one GET of index.json, passing if some entry has the live SHA, `verified` true
+  and `failed` 0. No age rule, since a backup on the live SHA is what a bad upgrade's way back needs.
+  Until backups after each deploy are routine, the deploy has a `--no-backup-check` override that
+  prints loudly.
