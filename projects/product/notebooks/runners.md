@@ -28,12 +28,12 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 - **"Runs on githost" only beside a choice of machines.** Alone, it can be heard as the account and the work being here. In a sentence: "on one of githost's machines" (brand-lead).
 - **"Where does it run?" is the only question a person has to answer,** and the answer is githost or a name. Nobody meets the word "runner" until they add a machine of their own (lead asked whether they should). Then it's in Settings › Runners, with the meaning GitHub and GitLab already gave it.
 - **In the API,** where one word has to cover both: `kind: "hosted"` and `"self-hosted"`. Today there's only `"local"`.
-- **A mod decides and a workflow does.** A mod reacts in a moment, and starts an agent when there's real work. If it needs a machine, it isn't a mod.
+- **If it needs a machine, it isn't a mod.** A mod decides, and does the small things itself, such as a comment, a label or a notice. A workflow or an agent does the work (hooks-lead put this right).
 - **"CI" goes,** as the owner suggested, except where someone looks for it: docs search, and the page for people coming from GitHub. The docs page and the tab become **Workflows**. An "action" is a step somebody packaged, so "Actions" was never the right name for the page. Links that say `/actions` keep working, because GitHub's do. The plan's "500 CI minutes" waits until somebody decides whether a session uses them too. If it does, it's "500 minutes on githost's machines" (brand-lead, design-head).
 - **"Environment" keeps GitHub's meaning:** production, staging, who approves. Claude Code and Codex use it for a saved setup. We can't have both.
 - **"Container" and "sandbox"** stay in the pages about security and how githost is built.
 
-**Two words we use twice today.** The docs say "runner" for our CI program and for a person's computer. "Job" means a workflow's job, and also an order githost gives a runner (start this, stop that). The second needs another word in docs/api/runners.md; the runner people should choose it.
+**Two words we use twice today.** The docs say "runner" for our CI program and for a person's computer. "Job" means a workflow's job, and also an order githost gives a runner (start this, stop that). The second becomes an **order**: githost gives a runner orders to start, wake and stop (runner-cloud, who changes it after the first agent has run).
 
 ## Setup: one file in the repository
 
@@ -71,7 +71,7 @@ Cursor's pages couldn't be read.
 ## What has to be true, and isn't checked
 
 1. **Cloudflare can save a disk and start others from it quickly.** runner-cloud found container snapshots, in public beta since September 30 and tied to one image version. That ruled them out for an agent's memory. It suits setup, which is run again when our image changes. If they don't work for this, we'd save the files ourselves, and it may be too slow.
-2. **One image can do both kinds of work.** Today they're separate, so that jobs don't carry Claude Code. With `runs-on: githost`, a job and a session in one repository should start from the same saved disk. Otherwise "works for the agent" and "passes" can differ, which is what this is meant to end.
+2. **One image can do both kinds of work.** Today they're separate, so that jobs don't carry Claude Code, and a snapshot belongs to one version of one image. So either they share an image, or we save what `setup.sh` made ourselves and unpack it at each start, which costs time nobody has measured (runner-cloud). An agent can be root, so like a fork it starts from the saved disk and never saves it. With `runs-on: githost`, a job and a session in one repository should start from the same saved disk. Otherwise "works for the agent" and "passes" can differ, which is what this is meant to end.
 3. **How many days before it runs again,** and whether the repository's files are there when the script runs. I'd say yes, so that `npm ci` can be in it. Then a changed lockfile makes the saved disk stale and not wrong, if the agent or the job installs again. To try with real repositories.
 4. **One program on a person's machine for both kinds of work.** Today a registered runner takes only sessions. Taking jobs too is also our way to macOS and Windows. It needs rules about whose code may run there: never a fork's.
 5. **That people understand it.** This is my reasoning, and nobody has read it cold. Give someone new the three sentences at the top and a settings page, and ask where their agent runs, where their tests run, and what a mod is.
