@@ -170,12 +170,103 @@ The form asks once and sets both the agent's limits and its role on each reposit
 
 What has to be true first: an agent limited to its own branches can ask a question and comment (being built), or Propose is the wrong one to start from; a budget stops an agent wherever it runs; githost runs agents itself. Until then the last line has to say what starts it. Not drawn: several repositories with different choices, an organization's agent, changing one later.
 
+## Beginning
+
+`pages/begin.html`: what comes before a program's first minute, when you start on githost and not in a chat (the owner, through lead, 2026-12-15).
+
+- **One question, "What do you want made?", and one button.** The charter is what planner writes from the answer (the owner, through lead): you ask for one, as you ask for a plan, and nobody has to know how to write it. So the word isn't on this page. She meets it on the next one, already written.
+- **The key comes after she has said what she wants,** when there's a reason to fetch one. Her sentence stays on the page, and it's saved, because getting a key means leaving, and on a phone people don't always come back the same day.
+- **She chooses the most it may spend, and the button says the number** (lead). It's her money, in her first minute. The first version had $50 in the smallest type on the next page, where she'd never said yes to it. $20 is a placeholder: nobody has measured what a first hour costs.
+- **The next time it's the same box,** with one line for how it's set up: like the last one. The new lead reads what she's put right there, so she doesn't say it twice. Keys don't come along.
+
+**What a charter grows by** (lead and brand-lead, from this program's own week): corrections of what the program is for, in her own words, with what she was answering. "Go back to the earthquake, 1755" goes in. "That heading is weak" doesn't: taken as a rule for every page, corrections like that made our own work worse. So what she says in the first minute's box goes in and she sees it there. Later, the lead proposes the line and she says whether it goes in. That part isn't drawn.
+
+Not checked: what Anthropic asks of somebody new before a key works, such as adding credit first. If it does, that's a step in the list. Also how a pasted key behaves on a phone.
+
+### What's missing between the sentence and the charter
+
+(design-head, 2026-12-15, after the owner said that the first sentence is a spark and not a goal, and that what it means comes out of talking it through. The rest here is mine, and untried.)
+
+These pictures jump from one sentence to a charter. "Is any of it wrong?" catches what she can see is wrong. It doesn't help her find out what she means.
+
+- **Talking it through belongs where people already talk,** in Claude or whatever they use, with githost connected. The charter then arrives with the thinking in it. That should be the first way `begin.html` offers.
+- **The box is the second way,** for someone who has done the thinking and has something written. "A sentence is enough" under it is then wrong: a sentence is enough to start talking and not enough to start agents.
+- **If somebody does put one sentence in the box,** planner's page could ask one thing back, the one whose answer would change most, such as "Who do you picture looking, and what sends them there?". She answers on the page, planner rewrites the charter and may ask one more. That's a slow conversation made from the questions and answers githost already has, with no chat. It sits badly with "stated, never asked" above, which is about an agent in the middle of its work. Here she came to work out what she wants.
+- **Her sentence stays the heading until there's a goal,** because it's hers. I drew the goal as the charter's title from the first minute and threw that away: a model's tidier version of a spark looks settled and isn't.
+- **The goal comes at the end of the talking,** goes at the top of the charter, and every other goal can be followed up to it. It may never be finished, so it's never shown as done or not done, only as changed.
+
+**What the trial showed** (back-decided, spark-trial/README.md in product's notebooks, round 1: twelve conversations with invented people):
+- With help to talk first, 23 of the 46 things the people knew or meant reached the charter. Without it, 2 or 3 did, and half the runs started without asking anything.
+- What opened something up came from the answer before, and the last such answer was the third, fourth or fifth. So fixed questions on a page wouldn't do it, and the first way in is a chat, as in `talk.html`.
+- A question planner asks back on the page, for somebody who pressed Start now with one sentence, is still only an idea. One would help a little and not replace talking.
+
+## Work in one repository, code in another
+
+`pages/code-and-work.html` (design-head, 2026-12-15). The owner opens the code's Issues, finds it blank, and knows why, and it still trips them up. They're firm that repositories have no kinds. The rest is open, and so is this.
+
+- **Two lists of issues, because they're two things.** Strangers report what's wrong with the code, where the code is. The people and agents doing the work keep their own issues where the work is. So "this repository's issues are kept in ..." (lead's start) would be false as soon as somebody reports a bug, and turning that away would lose the report.
+- **One line on the code's page: "14 open issues in ines/lisbon-streets, where the work on this is done."** It leads with what she came for, and one press opens that list. On the Overview it says "The work on this is in ines/lisbon-streets." The lists are never merged: one set of filters, counts and New issue over two repositories with different readers is the confusion the owner expected.
+- **It's a setting on the code's repository, and nothing is committed** (the owner leans this way, 2026-12-15, and it isn't settled). It beats a line in either side's file. A mirror stays exactly what it mirrors. The other repository's name isn't in public code. And only somebody who may change the code's settings can set it, so nobody can put themselves on your page and there's no author to check.
+- **The setting's label is "Where the work on this is done".** There's no name for either repository, and "meta repository" would be one: a name makes a kind, and people would ask which kind theirs is.
+- **The line shows only to somebody who can read the other repository.** Nobody else is told there's more. An admin of the code who can't read it is told that something is set and who set it, without the name, because they can replace it.
+- **It holds the repository and not its name** (product-head), so renaming it or giving it away doesn't break the line. A name in a file goes stale.
+- **You can only set it to a repository you can read.** Any other name gets the same answer as one that doesn't exist.
+- **What a file would have given:** it would travel with a clone, and an agent reading files would find it. So the API and MCP say it where they describe the repository, to whoever can read both. Who changed it and when goes with the other changes to settings.
+- **Code that's only on GitHub has no page here to fix,** so it needs nothing.
+- **One step.** The code's page follows the line once, and nothing follows it from there.
+- **It's one answer for everything.** Issues, projects and where the work stands all stay with the work, and the code's blank pages have the same line. Agents need none of it, since an agent can already work in several repositories.
+- **New issue on the code says who can read it,** and offers the other place. That's the one spot where a mistake can't be taken back.
+
+**One list of both, tried and dropped.** Drawn with this program's own 124 open issues (main, 2026-12-15) and three made-up reports by strangers, newest first and 50 to a page. A report from five hours ago was 10th, one from yesterday 23rd, and one from two days ago 103rd, on the third page. It lost what that page is for. product-head had proposed the list and dropped it for the same reason.
+
+**For the owner to choose** (`pages/issues-elsewhere.html`, and the two phone pictures): the line alone (`issues-link-phone.png`), or the line with the three newest titles under the code's own issues (`issues-both-phone.png`). I'd take the titles. The page is never blank, the strangers' reports still come first, and what's newest is often what she came for. It costs a little more to read and to build.
+
+Not drawn: a codebase with fifty reports of its own, where the titles from the work end up below all of them (product-head). Then the line at the top of the first picture is there as well, and opens the work's list.
+
+Not settled: which issues are about which code, when one repository of work makes several things. Until somebody has that, the count is all open issues.
+
+Rests on: an issue file and an issue opened by hand being able to live side by side, which main's Issues page already shows.
+
+## Goals in, status out
+
+`pages/goals.html` (design-head, 2026-12-15), from the owner's thought that a goal is the status a person gives, and the agent answers with its own. product-head's notes are in status.md under the same name.
+
+- **What was asked is the row's heading, and the agent's newest words are under it.** On your own agents it's always there, and it takes the place of the "On ..." line at the bottom, so a row grows by about a line.
+- **That differs from product-head's proposal,** which shows the goal only when the two have come apart. Then githost has to decide when that is, and whatever it says about it ("You asked for ...") sounds like blame, because it appears only when something's off. A heading that's always there accuses nobody, and the person sees for herself. Both are guesses until somebody reads a real page of ten agents.
+- **One thing is said, because it's a fact:** the agent's words are older than the goal. "20 minutes ago, before you changed this", and the words before are kept until it answers.
+- **A long goal shows its first sentence, and opens the rest** (product-head: this program's own run from 60 to over 100 words). So the first sentence should say it alone, which is good advice for writing one.
+- **A goal is replaced and not finished.** No tick, no percentage, no state.
+- **A lead's goals for its agents look the same,** on the lead's page. She can read them and needn't.
+- **In an organization's list,** where most agents aren't yours, the agent's name leads, as now, and what it was asked is on its page.
+
+It needs a goal to be a sentence. On main today it's an issue with a message beside it (apps/web/src/lib/sessions.ts). An issue's title works as the heading until then.
+
+### Talk it through first
+
+`pages/talk.html` (design-head, 2026-12-15). The owner's idea: you type your idea on githost, and it sends you to a chat that's already briefed. The charter comes back. product-head and lead on what can work today. Nothing is built, and nobody has tried a link.
+
+- **Two ways on from one box.** "Talk it through first" is the orange one, because it's right for most people who type a sentence. "Start now" is for something already worked out.
+- **Copying always works, so it's first.** Opening Claude's app by a link is documented for the desktop app only (lead), so that button belongs on a computer and not on a phone. It copies too, because githost can't see whether anything opened.
+- **"What do you have in mind?"** and not "What do you want made?" (product-head). Somebody may have only a trouble, like three spreadsheets and nobody knowing who has paid, and shouldn't think they have to invent the answer first.
+- **What comes back is cut to the charter, and shown** before anything starts. The extra can be put back.
+- **One "Open in" button with a small menu, once two places work** (the owner's thought, 2026-12-15). Copy stays outside it. The menu lists only what somebody has seen open with the text filled in, on the kind of device in hand. With one place it's a plain button that names it, as drawn. What lead found in the vendors' own pages, none of it tried: Claude's desktop app takes a new chat's text, cut at roughly 14,000 characters. On a phone, only Claude Code is documented. Nothing documented was found for claude.ai, ChatGPT, Grok or Codex, and Gemini wasn't checked. The brief is about 1,600 characters before her own words, so length isn't a problem unless she has written a lot; then only Copy is safe.
+- **Any chat will do.** The brief is plain text with no githost in it, and can be read before it's taken anywhere.
+- **The charter is pasted back, or comes by itself when githost is connected.** The page is saved, because thinking takes longer than a visit.
+- **The brief is back-decided's** (`brief()` in product's spark-trial/help.ts), and their trial decides whether it works.
+- **Beside a hard question, only a link to the question goes,** never its words (product-head): links end up in histories and in other products. A chat that isn't connected couldn't read it, so it isn't offered there.
+- **No templates and no fields.** The owner wondered about templates, and was plainest about not overstructuring it. lead would have a template shape the conversation and not the document. I'd go one further and leave out the choice: "something for my family" is in the sentence already, and the chat can ask accordingly. If the trial shows that different beginnings need different briefs, githost still needn't ask which.
+- **A few first sentences to look at,** under the box, for somebody who doesn't know what one may say (product-head). Nothing to pick, and as unlike each other as we can find. These three are made up, so "How others began" has to wait for real ones that people let us show. Until then it says "For example".
+- **The button says "Talk it through first"** and not "Ask your agent" (the owner's and product-head's words for it). On githost, "your agent" is planner or builder-7, and this goes to a chat somewhere else.
+- **No field for principles.** They come from a day that went wrong, so they join the charter when somebody puts something right and says why.
+
 ## A program a minute old
 
 `pages/first-minute.html`, from product-head's walk ([start-by-talking.md](../../product/issues/start-by-talking.md)). The first page of githost somebody sees when they began by talking to Claude, and useful however they began.
 
 - **Her sentence is the heading,** as she said it. It proves she was heard, and everything below is measured against it. The repository's name is small above it.
 - **What planner understood comes next, and not what it's doing.** In the first minute the costly mistake is a misunderstanding, and this is when it costs one sentence to put right. Guesses have the dotted line and their basis, as everywhere else. What she did say has neither.
+- **It's the top of the charter,** which planner wrote from her sentence, and "Read the whole charter" opens the rest. What she says in the box changes that document, and planner does the rewriting.
+- **The charter keeps apart what she said and what planner filled in** (lead). A guess has its dotted line there too, and a line she put right keeps her words beside it. Agents obey whatever a charter says, so a guess that has lost its mark becomes an order nobody gave. In the file, that mark has to be plain text an agent reads as well as a person does. How it's written there is open.
 - **One box for all of it,** "Is any of it wrong?". A button on each line would make three small questions out of one, and she doesn't have to answer any.
 - **What planner is doing first ends in something she'll be able to look at,** "ten streets on a map". That's better than a plan.
 - **"You can close this"** is the moment to ask about notifications, because there's now something to wait for (product-head).
@@ -186,7 +277,23 @@ What has to be true first: an agent limited to its own branches can ask a questi
 
 `first-minute-phone.png` is the first state at phone width, for the owner.
 
-Not checked: whether a lead agent can write what it understood as lines with a basis in its first turn, and how long that turn takes. Until it has, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
+**Tried** (product-head, [beginning.md](../../product/notebooks/beginning.md)): five messy first messages, each to a fresh agent, gave 4 to 8 short lines with a basis for every guess, no questions and no plan. What that changed here:
+
+- **The basis runs on after its guess,** as on the Agents page, and isn't a line of its own. With six lines stacked, the box to answer in was two screens down on a phone.
+- **planner says how far the money goes,** in its own words under what it's doing first. In the trial nobody told the lead its budget, and nobody said that a QuickBooks for every state was very big. It promises no time, since it has nothing to base one on.
+- **The charter has no set headings,** because headings get filled. It's her words, then lines with their reasons, then what's hers to decide.
+- **After she puts something right, the line has Undo** and isn't asked about again: she has just said it.
+
+**Her own message stays at the top of the charter, word for word.** It's what lets anyone, person or agent, check a line against what she said (product-head, from both cases below).
+
+**The mark and the basis stay too, and neither is proven** (product-head, beginning.md, two cases):
+- In the first, three builders who read a guess marked as one questioned it when the facts changed. Three who read the same words unmarked held off, two because it "isn't mine to change".
+- In the second, nine agents did the same thing with marks and reasons, with marks alone, and with neither: all dropped the guess, and all kept to what the person had really asked for. Why the cases differ isn't known.
+- Two agents who shortened a charter kept every mark and dropped most of the reasons.
+
+So they're here because they cost a few words, did no harm, and let a person see what to put right. That last reason is the page's own, and doesn't rest on the trials.
+
+Not checked: agents that have never seen our own charter, and real people's first messages. Until planner's first turn is done, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
 
 ## Stopping an agent
 
@@ -233,7 +340,7 @@ Build it in this order (product-head): first what to tell it, and Start; then it
 `pages/running-low.html`, from product-head's [issue](../../product/issues/budget-running-low.md).
 
 - **The agent's sentence leads,** because it says what the money is for. Then what's left, as a time on the clock and not a number of hours: the person is deciding whether it lasts the night.
-- **One amount, already filled in with what it asked for,** and the button says it. "Let it run out" is a fair answer, so it's a button too. "The 43 agents go on with what they have" stays only if back-budget says it's true.
+- **The amount starts empty, beside what the last day took** (product-head, back-budget). githost doesn't know how much the agent wants: it's asked to tell you in a message. When it has an amount, that can go in the box. "Let it run out" is a fair answer, so it's a button too. "The 43 agents it started have budgets of their own, and keep going" is there only when each has one (back-budget).
 - **"$12 of its own left",** since a lead's bar counts its whole team's money. "$310 of $900 spent" beside "$12 left" would look like a mistake.
 - **On the Agents page it's a line like those around it.** No color.
 

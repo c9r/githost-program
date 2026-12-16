@@ -74,7 +74,7 @@ can't move). design-head saw the board and the issue page in WebKit at 390 and 1
 finished: `land.ts --help` lands, because the tool ignores arguments it doesn't know. The suites on the commit before the
 last merge passed, apart from six web failures that main has too.
 
-**After step one, on the board** (design-head, from that look):
+**After step one, on the board** (design-head, from that look; built on local branch `board-after-1`, not yet seen):
 - Drop "Saved as a file beside the issue." and the Move menu's "Saved as a commit by you".
 - A board that's all locked hides every + and New issue, and the Table's Add item. Its line: "Nothing here can be changed.
   project/geocoding is locked."
@@ -84,8 +84,9 @@ last merge passed, apart from six web failures that main has too.
 
 **Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
 product-head, 2026-12-15).
-1. **Step one: a comment leaves the code's checks and approvals alone.** githost `proposal/projects-ux/step-one-1`, being
-   tested, and read by plat-actors and rev-authority.
+1. **Step one: a comment leaves the code's checks and approvals alone.** githost `proposal/projects-ux/step-one-1`, passed
+   by plat-actors and rev-authority. It lands when platform-lead's batch is in (refs 16, pulls 15, merge 5), after its
+   suites pass on that main. Then a look at the merge box on the demo.
    - A commit an issue route makes, of nothing but Markdown in an issue or decision folder, stores the code commit it
      stands for (`commit_pushes.stands_for`). Checks are read and counted there. A pull request's head follows it at the
      same revision, so approvals, auto-merge, a merge decision and the queue place stay.
@@ -98,10 +99,18 @@ product-head, 2026-12-15).
 2. **What each credential last saw, and the answer to a push** (with plat-d1), then the join, its record and force
    pushes: `joining/README.md`.
 3. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
-   wrote it. Find out early whether the index can remember versions by content without growing with every merge, and
-   what an agent reading the raw file sees once someone else changed the words.
+   wrote it. The two early questions are answered in `whose-words/README.md`: versions by content grow with edits and not
+   merges, with one gap (a git-pushed comment squash-merged by someone else), and a raw file says nothing of a later editor.
 4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it. First find out whether
    the web can start an agent.
+
+5. Team mentions in issue files tell the team (`tellsOf`, with NotifyTeams.expand), once plat-record's team-mentions-1 is on
+   main.
+   With team-pages-1 after it, `expand` returns `{members, rest}`: `rest` is everyone past the first 100, told by
+   `recordTeamPage` a page at a time. That function only knows issues and pull requests, so extend it to a file's event, or
+   the rest of a big team is never told. (plat-record, 2026-12-15)
+6. The merge queue: a group rebuilt because its base gained only comments stands for the one before it. rev-authority
+   accepts it when the pull requests, their order, each head's code, the method and the base's code are all the same.
 
 Others have: a changed answer, back-word; issue-file events, hooks-build. Still mine: a pusher's own comments count as issue
 events, landing with hooks-build's. Until then their `pushed` hooks still fire.

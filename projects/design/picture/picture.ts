@@ -32,6 +32,7 @@ const css =
   styles("tokens.css") + styles("base.css") + readFileSync(join(import.meta.dirname, "picture.css"), "utf8");
 
 const DAYS = [
+  ["begin", "Beginning"],
   ["first-minute", "A minute old"],
   ["monday", "Monday"],
   ["tuesday", "Tuesday"],
@@ -531,7 +532,7 @@ ${tell}
 <fieldset class="k-w"><legend>Keys it can use again</legend><p class="meta">Untick one to take it away.</p>
 ${again("CLOUDFLARE_API_TOKEN", "To deploy the maps Worker.", "You let it use this.")}
 ${again("TIDEWATER_KEY", "To look up tide times.", "planner let it use this.")}
-<div class="k-r sa-n"><span><b class="sa-k">LEDGER_KEY</b><span>To read last month’s invoices, in rhea/ledger.</span><span>Only rhea can take this one away.</span></span></div>
+<div class="k-r sa-n"><span><b class="sa-k">LEDGER_KEY</b><span>To read last month’s invoices.</span><span>It belongs to <a href="#">rhea/ledger</a>, so you can’t take it away here.</span></span></div>
 </fieldset>
 <p class="acts"><button class="btn primary">Start builder-7</button><button class="btn">Cancel</button></p></form>
 <section><h2>If a key couldn’t be taken away</h2><p class="cap">You unticked both. Nothing starts until they’re gone.</p><div class="sheet lead">
@@ -555,9 +556,9 @@ const lowRow = (line: string) => agentRow({ ...REST[0]!, says: "Moving our own r
 page("running-low", "Running low", `
 <header class="top"><h1>When a budget runs low</h1><p class="lede">You hear while there’s still time, and only when no agent can cover it.</p></header>
 <section><h2>What you hear</h2><p class="cap">Once, on your phone and in your inbox.</p><form class="sheet lead" id="add" onsubmit="return false">
-${says("ines/planner", "<p>About $20 more to finish moving the record. 43 agents are waiting on it.</p>", '<p class="plain na-p">planner has $12 of its own left. At today’s pace that’s gone by about 9 PM.</p>', "big")}
-<div class="k-f lo-a"><label>Add<span class="na-m"><input inputmode="decimal" value="20"></span></label></div>
-<p class="acts"><button class="btn primary">Add $20</button><button class="btn">Let it run out</button></p><p class="meta">If it runs out, planner stops with its work saved, and goes on when you add some. The 43 agents go on with what they have.</p></form></section>
+${says("ines/planner", "<p>Moving the record to the new storage. 31 of 40 repositories are across.</p>", '<p class="plain na-p">planner has $12 of its own left. At today’s pace that’s gone by about 9 PM.</p>', "big")}
+<div class="k-f lo-a"><label>Add<span class="na-m"><input inputmode="decimal"></span></label><p class="meta">planner used $64 itself in the last day.</p></div>
+<p class="acts"><button class="btn primary">Add</button><button class="btn">Let it run out</button></p><p class="meta">If it runs out, planner stops with its work saved, and goes on when you add some. The 43 agents it started have budgets of their own, and keep going.</p></form></section>
 <section><h2>On the Agents page</h2><p class="cap">One line, like the others around it.</p><div class="sheet rows">${lowRow("$12 of its own left, about 40 minutes.")}</div></section>`);
 
 /* ---- A token runs out, and an agent doesn't. product-head's agents-and-their-tokens-end.md. */
@@ -576,27 +577,173 @@ page("token-ends", "A token runs out", `
 ${ended("builder-4", "Paused. Its token ended on March 15.", '<p class="plain na-p">Its work is where it was, on the computer it runs on.</p><p class="acts"><button class="btn primary">Keep it going until June 13</button><button class="btn">Give it a new token</button></p><p class="meta">Choose a new one if somebody else may have the old one.</p>')}</section>`);
 
 /* ---- A program a minute old: her sentence, what the lead took it to mean, and what it's doing first. start-by-talking.md. */
-const meant = (xs: [string, string][]) => `<ul class="fm">${xs.map(([w, why]) => `<li><p class="plain">${w}</p>${why === "" ? "" : `<p class="rest-s">${why}</p>`}</li>`).join("")}</ul>`;
+const meant = (xs: [string, string][]) => `<ul class="fm">${xs.map(([w, why]) => `<li><p class="plain">${w}${why === "" ? "" : ` <span class="fm-w">${why}</span>`}</p></li>`).join("")}</ul>`;
 const SAID = "I want a site where people can look up old street names in Lisbon.";
 page("first-minute", "Old street names in Lisbon", `
 <header class="top"><p class="over"><span>ines/lisbon-streets</span></p><h1>${SAID}</h1><p class="lede">You said this a minute ago, talking to Claude.</p></header>
 <section><h2>What planner understood</h2><div class="sheet lead">
 ${meant([
-  ["You type a name a street used to have, and see where it is on today’s map.", ""],
-  [guess("Names since 1900."), "Older ones are harder to find, and it hasn’t looked yet."],
-  [guess("In Portuguese and English."), "You wrote in English, about Lisbon."],
+  ["People type a name a street used to have, and see where it is on today’s map.", ""],
+  [guess("Names since 1900."), "You said “old”, and later records are the easiest to find."],
+  [guess("In Portuguese and English."), "You wrote in English, about a city where most people speak Portuguese."],
+  [guess("Streets and squares, and not buildings."), "You only mentioned streets."],
+  [guess("Anyone can look, and nobody signs in."), "You said “people”, and not who."],
+  [guess("It says where each name comes from."), "Old maps disagree, and somebody will ask."],
 ])}
+<p class="fm-r"><a href="#charter">Read the whole charter</a></p>
 <form class="fm-f" onsubmit="return false"><div class="k-f"><label>Is any of it wrong?<textarea class="grow" rows="1"></textarea></label></div><p class="acts"><button class="btn primary">Tell planner</button></p></form></div></section>
 <section><h2>What planner is doing first</h2><article class="sheet lead">
-${says("ines/planner", "<p>Finding out who keeps the old names, and whether we may use them. Then I’ll put ten streets on a map for you to look at.</p>", '<p class="meta">Just now</p>', "big")}
+${says("ines/planner", "<p>Finding out who keeps the old names, and whether we may use them. Then I’ll put ten streets on a map for you to look at.</p>", '<p class="plain na-p">Your $20 should cover that. The whole city will need more, and I can say how much once I’ve seen the records.</p><p class="meta">Just now</p>', "big")}
 <div class="st-q"><p class="plain">You can close this. planner keeps going, and asks when it needs you.</p><p class="acts"><button class="btn">Tell me on this phone</button></p></div></article></section>
-<p class="meta fm-e">planner works only in ines/lisbon-streets, and stops when it has used about $50. <a href="new-agent.html">Change</a></p>
-<section class="fm-l"><h2>After you put one right</h2><p class="cap">You: “Go back to the earthquake, 1755.” The line changes where it was.</p><div class="sheet lead">
+<p class="meta fm-e">planner stops at $20 and works only in ines/lisbon-streets. <a href="new-agent.html">Change</a></p>
+<section class="fm-l"><h2>After you put one right</h2><p class="cap">planner rewrites the line, here and in the charter, and keeps your words with it.</p><div class="sheet lead">
 ${meant([
-  ["You type a name a street used to have, and see where it is on today’s map.", ""],
-  ["Names since 1755.", "You said so. planner is looking for maps from before 1900 as well now."],
-  [guess("In Portuguese and English."), "You wrote in English, about Lisbon."],
+  ["People type a name a street used to have, and see where it is on today’s map.", ""],
+  ["Names since 1755.", "You said: “Go back to the earthquake, 1755.” <a href=\"#\">Undo</a>"],
+  [guess("In Portuguese and English."), "You wrote in English, about a city where most people speak Portuguese."],
+  [guess("Streets and squares, and not buildings."), "You only mentioned streets."],
+  [guess("Anyone can look, and nobody signs in."), "You said “people”, and not who."],
+  [guess("It says where each name comes from."), "Old maps disagree, and somebody will ask."],
 ])}</div></section>
 <section><h2>Once there’s something to see</h2><p class="cap">The same page. What’s ready for you comes first, and what planner understood moves down to one line.</p><article class="sheet lead">
 ${says("ines/planner", "<p>Ten streets are on a map. Two had three names each, so I show them all, newest first.</p>", '<p class="acts"><a class="btn primary" href="#">Look at the ten streets</a></p>', "big")}</article>
-<p class="meta fm-e"><a href="#">What planner understood</a>, with 1 thing it’s still assuming.</p></section>`);
+<p class="meta fm-e"><a href="#">The charter</a>, with 4 things planner is still assuming.</p></section>
+<section id="charter"><h2>The charter</h2><p class="cap">planner wrote it, and every agent on this reads it first. It’s a file in the repository.</p><article class="sheet lead ch">
+<blockquote class="bg-q">${SAID}</blockquote>
+<p>People type a name a street used to have, and see where it is on today’s map.</p>
+<p>Names since 1755. <span class="ch-y">You said: “Go back to the earthquake, 1755.”</span></p>
+<p>${guess("It’s for people who are curious about where they live, more than for historians.")} <span class="ch-y">You said “look up”, and not “study”. So when a full answer and a quick one differ, the quick one goes first.</span></p>
+<p>${guess("Streets and squares, and not buildings.")} <span class="ch-y">You only mentioned streets.</span></p>
+<p>${guess("Every name says where it comes from.")} <span class="ch-y">Old maps disagree. A name with no source can’t be checked by anyone, so it stays out.</span></p>
+<p>${guess("It works in Portuguese and in English.")} <span class="ch-y">You wrote in English, about a city where most people speak Portuguese.</span></p>
+<h3>Yours to decide</h3><p>${guess("When it goes on the web for everyone, and anything that costs money beyond what you gave.")} <span class="ch-y">Neither is easily undone.</span></p>
+<p class="meta">A dotted line is planner’s guess. The rest is what you said, or follows from it.</p><p class="acts"><button class="btn">Tell planner what to change</button></p></article></section>`);
+
+/* ---- Beginning: one question, then a key if there isn't one. The page after it is first-minute. */
+page("begin", "Beginning", `
+<header class="top"><h1>What do you have in mind?</h1></header>
+<section class="bg-1"><form class="sheet lead" onsubmit="return false"><textarea class="grow bg-t" rows="3" aria-label="What do you have in mind?">${SAID}</textarea><p class="meta">Paste everything you have, and add to it whenever you like.</p><p class="acts"><button class="btn primary">Start</button></p></form></section>
+<section><h2>The first time: a key</h2><p class="cap">After Start, and only when you have no Claude key saved.</p><form class="sheet lead" onsubmit="return false">
+<blockquote class="bg-q">${SAID}</blockquote>
+<p class="plain">planner is ready to start on this. It runs on Claude, and needs a Claude API key from you.</p>
+<ol class="bg-o"><li><a href="https://platform.claude.com/settings/keys">Make a key at Anthropic</a>. It opens beside this page.</li><li>Paste it here.</li></ol>
+${kfield("Claude API key", '<input type="password" autocomplete="off">', "Anthropic bills you for what planner uses. A Claude subscription doesn’t cover this.")}
+<div class="k-f"><label>The most planner may spend<span class="na-m"><input inputmode="decimal" value="20"></span></label><p class="meta">It stops there and tells you. You can give it more.</p></div>
+<p class="acts"><button class="btn primary">Start planner, up to $20</button></p>
+<p class="meta">What you wrote is saved. If the key has to wait, it’s here when you come back.</p></form></section>
+<section><h2>The next time</h2><p class="cap">The key is there, so Start starts it.</p><form class="sheet lead" onsubmit="return false">
+<textarea class="grow bg-t" rows="3" aria-label="What do you have in mind?">The same for Porto, with the names people still use for places that never had a sign.</textarea>
+<details class="na-mo bg-m"><summary>Set up like ines/lisbon-streets, up to $20 <span>Change</span></summary><p class="meta">The new lead reads what you’ve put right there, and has the same model and limits. It doesn’t get that repository’s keys.</p><div class="k-f"><label>Set up like<select><option>ines/lisbon-streets</option><option>ines/maps</option><option>Nothing yet</option></select></label></div><div class="k-f"><label>The most it may spend<span class="na-m"><input inputmode="decimal" value="20"></span></label></div></details>
+<p class="acts"><button class="btn primary">Start</button></p></form></section>`);
+
+/* ---- Goals in, status out: what somebody wants now, and under it where the agent is now. */
+const pair = (want: string, from: string, l: string, at: string, when: string, rest = "") =>
+  `<article class="gs-p"><h3 class="gs-g">${want}</h3><p class="meta">${from}</p>${says(l, `<p>${at}</p>`, `${rest}<p class="meta">${when}</p>`)}</article>`;
+const bas = (g: string, b: string) => `<p class="gs-b">Assuming: ${guess(g)} ${b}</p>`;
+page("goals", "What you want, and where it is", `
+<header class="top"><h1>What you want, and where it is</h1></header>
+<section><h2>Yours</h2><p class="cap">What you’ve asked for, in your words, and the newest thing each agent has said about it.</p><div class="sheet gs">
+${pair("Ten streets I can look at by Friday", "You, this morning. <a href=\"#\">Change</a>", "ines/planner", "Seven are on the map. The other three have names that moved from one street to another.", "20 minutes ago", bas("A name that moved belongs on both streets.", "The 1856 atlas shows it on both."))}
+${pair("Find out whether we may use the city’s own maps", "You, yesterday. <a href=\"#\">Change</a>", "ines/scout", "We may, if each page says where the map came from. I’m reading the two older ones now.", "2 hours ago")}
+</div></section>
+<section><h2>Just after you change one</h2><p class="cap">The agent’s words are older than yours now, and the page says so until it answers.</p><div class="sheet gs">
+${pair("Twenty streets by Friday, and leave out any we’re not sure of", "You, just now. Before: “Ten streets I can look at by Friday”", "ines/planner", "Seven are on the map. The other three have names that moved from one street to another.", "20 minutes ago, before you changed this")}
+</div></section>
+<section><h2>Once it answers</h2><p class="cap">What it says is about the new words, so the old ones can go.</p><div class="sheet gs">
+${pair("Twenty streets by Friday, and leave out any we’re not sure of", "You, 5 minutes ago. <a href=\"#\">Change</a>", "ines/planner", "Six are on the map and sure. I took one off, and scout and builder-3 are finding the rest.", "Just now", bas("“Sure” means two sources agree.", "You didn’t say, and most streets have two."))}
+</div></section>
+<section><h2>When an agent is on something else</h2><p class="cap">Nothing marks it. Both are there to read, and the agent may be right.</p><div class="sheet gs">
+${pair("Write down how we switch over to the new maps", "You, on Monday. <a href=\"#\">Change</a>", "ines/scout", "Making the busiest pages load before the morning. The switch is slow without it.", "10 minutes ago, on <a href=\"#\">Load the busiest pages early</a>")}
+</div></section>
+<section><h2>When what you asked for is long</h2><p class="cap">The first sentence is the heading. The rest opens under it, as you wrote it.</p><div class="sheet gs">
+${[["", "closed"], [" open", "open"]].map(([o]) => `<article class="gs-p"><h3 class="gs-g">Anyone who lives in Lisbon can find what their street was called before, on a phone, standing in it.</h3><details class="gs-m"${o}><summary>The rest</summary><p>It should be quick enough to use while walking, and it should say where each name comes from, so that nobody has to take our word for it. Start with Baixa and Alfama, where the names changed most, and show me those before going further. I’d rather have fewer streets that are right than all of them. Leave out anything that needs an account.</p></details><p class="meta">You, on Monday. <a href="#">Change</a></p>${says("ines/planner", "<p>Baixa is done and ready to look at. Alfama’s names are harder, and I’m asking the city archive about nine of them.</p>", '<p class="meta">20 minutes ago</p>')}</article>`).join("")}
+</div></section>
+<section><h2>What planner asked of its agents</h2><p class="cap">On planner’s page. planner sets these, and you can read them and needn’t.</p><div class="sheet gs">
+${pair("Eight more streets where two sources agree", "planner, 4 minutes ago", "ines/scout", "Starting with Baixa, because it was rebuilt to a plan and the plan survives.", "3 minutes ago")}
+${pair("Show on each street where its names come from", "planner, yesterday", "ines/builder-3", "It shows the source and the year. Next is what to show when two sources disagree.", "An hour ago")}
+</div></section>`);
+
+/* ---- Talking it through first: the thinking happens in whatever somebody already talks to, and the charter comes back. */
+/** back-decided's brief(), from product's spark-trial/help.ts. */
+const BRIEF = `I want to start a piece of work that agents will do for me, and I need a charter for it: one page that every agent reads before it starts. Please help me find out what I mean, and then write it.
+
+What I have so far: "${SAID}"
+
+Talk with me first. That's only a spark, and I haven't worked all of it out.
+- Ask what you can't guess and what would change the work most. I may forget to say what I already have and what I've already settled.
+- Ask one thing at a time, and let my answer choose the next.
+- Say back what you think I mean, with a concrete case from an ordinary day, so I can tell you where it's wrong.
+- When two things I've said pull against each other, put both to me.
+- Stop when my answers have stopped changing what you'd write. I can put the rest right later.
+- Before you write it, look at what you'd list as not knowing. If I could answer one in a sentence and it would change the work, ask me.
+
+Then write the charter:
+- What the work is for and who it's for, so that an agent facing something nobody foresaw can still decide well.
+- My first words whole at the top, and my own words wherever you can. Mark each guess as a guess, with what it rests on. If I only wondered about something, keep it as a wondering.
+- Each limit with its reason.
+- What I already have, and what I've settled about how it's made. Leave out plans, the order of work, and tools you'd pick yourself.
+- What you don't know that would change the work, in a line.
+- What stays mine to decide. Leave the rest to whoever does the work.
+- Short enough to read on a phone.
+
+Give it to me in one piece, in markdown, under a line that says only CHARTER, so I can copy it back to where the agents work.`;
+page("talk", "Talk it through first", `
+<header class="top"><h1>Talk it through first</h1></header>
+<section><h2>Where you begin</h2><p class="cap">An idea goes one way, and something you’ve already written goes the other.</p><form class="sheet lead tw-f" onsubmit="return false">
+<div class="k-f"><label>What do you have in mind?<textarea class="grow bg-t" rows="3">${SAID}</textarea></label></div>
+<p class="acts"><button class="btn primary">Talk it through first</button><button class="btn">Start now</button></p>
+<p class="meta">Start now if you’ve already worked it out, and paste everything you have. Agents do best when they know what you mean.</p></form>
+<div class="tw-e"><h3>For example</h3><ul><li>The club’s fees are in three spreadsheets, and nobody knows who has paid.</li><li>A recipe thing for my mom. She has bad eyes.</li><li>Our date library is too big. Make one that does half as much.</li></ul></div></section>
+<section><h2>After “Talk it through first”</h2><p class="cap">githost has no chat of its own. You take this to the one you use.</p><form class="sheet lead" onsubmit="return false">
+<blockquote class="bg-q">${SAID}</blockquote>
+<ol class="tw"><li><h3>Take this to your chat</h3><p class="plain">It has your words, and asks for one question at a time. Paste it into Claude, ChatGPT or whatever you use.</p><p class="acts"><button class="btn primary">Copy</button><button class="btn">Open in the Claude app</button></p><details class="na-mo"><summary>Read it first</summary><p class="tw-b">${BRIEF}</p></details></li>
+<li><h3>Bring back what you worked out</h3><div class="k-f"><label>Your charter<textarea class="grow" rows="4"></textarea></label><p class="meta">Change anything you like. Every agent on this will read it first.</p></div><p class="acts"><button class="btn">Continue</button></p></li></ol>
+<p class="meta">This page is saved. Come back today or next week.</p></form></section>
+<section><h2>After you paste it</h2><p class="cap">What’s pasted often has some of the chat around it. The brief asks for a line that says CHARTER, so githost keeps what’s under it and shows you before anything starts. Without that line it keeps everything.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>Your charter<textarea class="grow" rows="7">“I want a site where people can look up old street names in Lisbon.”
+
+It’s for people who live here and wonder what their street was called before. Most will be standing in it, with a phone.
+
+Guess: names since 1755, because you spoke of the earthquake and didn’t give a year.</textarea></label><p class="meta">There was more above this, from your chat. It’s left out. <a href="#">Put it back</a></p></div><p class="acts"><button class="btn primary">Continue</button></p></form></section>
+<section><h2>When nothing opens</h2><p class="cap">After “Open in the Claude app”. githost can’t tell whether the app is on this computer, so it copies the words as well.</p><div class="sheet lead"><p class="plain">Claude should be open with your words in it. If it isn’t, they’re copied, so you can paste them into any chat.</p></div></section>
+<section><h2>With githost connected to your chat</h2><p class="cap">The charter comes back by itself, so there’s nothing to paste.</p><article class="sheet lead">
+<p class="plain">Your charter came from Claude 2 minutes ago.</p><p class="acts"><button class="btn primary">Read it</button></p></article></section>
+<section><h2>Later, beside a hard question</h2><p class="cap">It opens a chat with a link to the question, and never its words, because this repository may be private. So it’s only here when githost is connected to your chat.</p><article class="sheet lead">
+${says("ines/planner", "<p>Some streets have two old names, and both have good sources. Which one do people see first?</p>", '<p class="meta">I’m going with the newer one until you say.</p>', "big")}
+<div class="k-f tw-q"><label>Your answer<textarea class="grow" rows="1"></textarea></label></div><p class="acts"><button class="btn primary">Answer</button><button class="btn quiet">Talk it through first</button></p></article></section>`);
+
+/* ---- Work in one repository, code in another. The work says what it's about; the code's page shows that to whoever can read the work. */
+const tabs = (...xs: string[]) => `<p class="wk-n">${xs.map((x, i) => i === 1 ? `<b>${x}</b>` : `<span>${x}</span>`).join("")}</p>`;
+const iss = (t: string, m: string) => `<li><p class="plain"><a href="#">${t}</a></p><p class="meta">${m}</p></li>`;
+const there = (n: string) => `<div class="wk-t"><p class="plain"><a href="#">${n}</a> in ines/lisbon-streets, where the work on this is done.</p></div>`;
+page("code-and-work", "Code here, work there", `
+<header class="top"><h1>Code here, work there</h1><p class="lede">Agents plan and merge freely in ines/lisbon-streets. What they make goes to ines/streets-site.</p></header>
+<section><h2>The code’s Issues, for you</h2><p class="cap">ines/streets-site. It would have been blank.</p><div class="sheet lead wk">${tabs("Code", "Issues", "Pull requests")}
+${there("14 open issues")}
+<p class="meta wk-e">No issues have been opened here.</p></div></section>
+<section><h2>When somebody has reported something</h2><p class="cap">Reports are opened where the code is. The two lists stay apart.</p><div class="sheet lead wk">${tabs("Code", "Issues", "Pull requests")}
+${there("14 open issues")}
+<ul class="wk-l">${iss("Rua do Ouro opens on the wrong side of the square", "tomas, yesterday. builder-3 is on it, in ines/lisbon-streets")}${iss("The map doesn’t load on my old phone", "rhea, 3 days ago")}</ul></div></section>
+<section><h2>The same page for somebody who can’t read the work</h2><p class="cap">Nothing says there’s more, because even the name may be private.</p><div class="sheet lead wk">${tabs("Code", "Issues", "Pull requests")}
+<ul class="wk-l">${iss("Rua do Ouro opens on the wrong side of the square", "tomas, yesterday")}${iss("The map doesn’t load on my old phone", "rhea, 3 days ago")}</ul><p class="acts"><button class="btn primary">New issue</button></p></div></section>
+<section><h2>When you open an issue there yourself</h2><p class="cap">The one place a mistake would cost something: the code may be public and the work not.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>New issue in ines/streets-site<textarea class="grow" rows="2"></textarea></label><p class="meta">Anyone can read this. <a href="#">Open it in ines/lisbon-streets</a> if it’s for you and your agents.</p></div><p class="acts"><button class="btn primary">Open issue</button></p></form></section>
+<section><h2>Where you say it</h2><p class="cap">In ines/streets-site’s settings. Nothing is committed, so a copy of a repository on GitHub stays exactly that.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>Where the work on this is done<input value="ines/lisbon-streets"></label><p class="meta">Only people who can read ines/lisbon-streets will see this. Leave it empty if the work is done here.</p></div><p class="acts"><button class="btn primary">Save</button></p></form></section>
+<section><h2>For another admin who can’t read it</h2><p class="cap">They look after the code too, so they can change this, and they aren’t told the name.</p><form class="sheet lead" onsubmit="return false">
+<div class="k-f"><label>Where the work on this is done<input></label><p class="meta">ines set this to a repository you can’t read. Saving another one replaces it.</p></div><p class="acts"><button class="btn primary" disabled>Save</button><button class="btn">Remove it</button></p></form></section>`);
+
+/* ---- The code's Issues when the work's are in another repository: two ways, with this program's real open issues. The three reports are made up. */
+type Iss = { t: string; who?: string; ago: string };
+const REAL = JSON.parse(readFileSync(new URL("program-issues.json", import.meta.url), "utf8")) as { open: number; reports: Iss[]; newest: Iss[] };
+const txtOf = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/'/g, "’");
+const rowOf = (i: Iss, where = "") => `<li><p class="plain"><a href="#">${txtOf(i.t)}</a></p><p class="meta">${i.who ? `${i.who}, ` : where}${i.who || where ? i.ago : i.ago[0]!.toUpperCase() + i.ago.slice(1)}</p></li>`;
+const headOf = `<p class="over"><span>githost/githost</span></p>${tabs("Code", "Issues", "Pull requests")}`;
+const ownOf = `<div class="sheet lead"><ul class="wk-l">${REAL.reports.map((i) => rowOf(i)).join("")}</ul></div>`;
+const barOf = (n: string) => `<div class="wk-h"><p class="plain">${n}</p><button class="btn">New issue</button></div>`;
+page("issues-elsewhere", "Issues, when the rest are in another repository", `
+<header class="top"><h1>Issues, when the rest are in another repository</h1><p class="lede">Two ways to show githost/githost’s Issues to somebody who can read githost/program too.</p></header>
+<section class="ie" id="link"><h2>A link</h2><div class="ie-p">${headOf}${barOf("3 open")}
+<p class="plain wk-o"><a href="#">${REAL.open} more are open in githost/program</a>, where the work on this is done.</p>${ownOf}</div></section>
+<section class="ie" id="both"><h2>Its own, then the newest from there</h2><div class="ie-p">${headOf}${barOf("3 open")}${ownOf}
+<h3 class="wk-s">In githost/program</h3><p class="meta">Where the work on this is done.</p><div class="sheet lead"><ul class="wk-l">${REAL.newest.map((i) => rowOf(i)).join("")}</ul><p class="wk-a"><a href="#">All ${REAL.open} open issues</a></p></div></div></section>`);
