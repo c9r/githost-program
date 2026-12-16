@@ -18,11 +18,12 @@ decision pages go in step with back-word's removal and projects-ux's Home piece;
 - **The failing apps/web unit test** ("an agent is a Bot when its id is in the block…") is on main
   already, and rev-wire has it (product-head, 2026-12-16). tests/web (served) wasn't run before landing either. land.ts checks types, lint and
   format, not tests.
-- **`for_you` goes** (product-head, 2026-12-16): githost/program#380 removes STATUS.md's `## For you`,
-  the API's `for_you` and `show_for_you`, and changes the MCP, plugin and docs words. The record page's
-  "For you" heading goes in that landing. I proposed "Open questions and reviews" in a comment on
-  #380, with a line naming the sources and the empty state "Nothing open that names you". I'll judge
-  it served when its branch is up.
+- **`for_you` is gone** (prod-words, githost main df74a8287, githost/program#380). The record page's
+  section is now **"Assigned to you"**, with the line "Open issues that name you as an assignee.". I
+  kept it over my proposed "Open questions and reviews": it reads only `issues.assigned`, so naming its
+  source is truer than matching standing. It's GitHub's own phrase and states a fact, not a gate. I
+  judged it served at main 55645ac (record, repo, Home; light and dark, 1440 and 390), and it reads
+  right. "pushed … for you" in the push bands means on whose behalf, and stays.
 
 ## Words chosen, and why
 
