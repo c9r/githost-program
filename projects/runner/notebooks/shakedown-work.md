@@ -45,3 +45,15 @@ agent-run tool's `show` didn't say why (it doesn't print `wake_refused`; read th
    without the plugin's reports: the engine's door will count usage itself (runner-hosted).
 Lesson for this notebook's reader: a run that "goes asleep" after a message is a refused wake until shown otherwise; read
 `wake_refused`.
+
+## Wake after ea216f9a6 (runner-cloud, 2026-12-16 06:54Z, run.githost.ai)
+
+rc-quick, asleep since 04:52Z, woken twice by message on ea216f9a6 (agent image @26dc12f0cf4a, so b9b82aae5 is in).
+- **Memory carries across wakes:** asked "what did you do last", it answered from memory, then corrected itself from githost's record.
+  Asked a minute later "what was my previous question and your answer", it gave both. Same session (776f4d), resumed in place.
+- **The transcript keeps every turn since the deploy:** the 06:55 turn is still there after the 06:56 wake, and the 06:56 delivery
+  shows as a user turn ("githost delivery …: a message for you").
+- **Before the deploy, the turns are missing:** between 03:48 (the first task) and 06:55 the transcript has nothing, although
+  rc-quick remembers a CONTRIBUTING.md commit and a warning it sent then. Those wakes ran on the old image, which is the fault
+  b9b82aae5 fixed. They are lost, not hidden.
+- Not checked: a wake with no message (stop, then resume). `GET …/messages` answers 405, so a person reads replies elsewhere.
