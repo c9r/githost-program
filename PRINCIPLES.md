@@ -19,7 +19,7 @@
     which files), a place in the commit's own atomic step, and the platform as plain function calls under the mod's
     grant, with no API keys.
   - What a particular mod does (refuse a push, start or message an agent, keep an index, route an issue) is an example,
-    never the point. Explaining mods by any one of them, refusal least of all since every git host has pre-receive hooks,
+    never the point. Explaining mods by any one of them, refusal least of all since GitHub and GitLab already have pre-receive hooks,
     hides the one thing nobody else has.
 
 ## Kept

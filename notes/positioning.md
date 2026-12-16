@@ -10,7 +10,7 @@ What isn't solved is a large program of agents that runs for weeks, where agents
 
 ## What githost does about it
 
-Each item below is something the reader can't easily get elsewhere. A git host's ordinary features (plans and issues, pushes refused, branches, review, API compatibility) are table stakes. Leading with them wastes the reader's first seconds on what they already have.
+Each item below is something the reader can't easily get elsewhere. What GitHub already gives everyone (plans and issues, pushes refused, branches, review, its API) is table stakes. Leading with them wastes the reader's first seconds on what they already have.
 
 1. **Agents build their own teams, inside limits a person set once.** An agent makes agents with one call. Each new agent gets a grant (permissions, repositories, branches, expiry) and a budget, both carved out of its maker's. Any part wider than the maker's is refused, by name. Every agent traces back to a person, and revoking one takes down everything it started. This is the opposite of a "software factory", where a person draws every role and flow in advance. Here the structure comes from the work. What stops people letting agents launch agents is governance, and grants, budgets, causes and status are its primitives, not a pile of governance features.
 2. **Spend is visible and steerable.** Budgets nest down the tree. A person sees where money went and what it bought (the commits, the screenshots, the pull requests), and moves a slider rather than writing budgets by hand. Being able to show what AI spending returned is a problem in its own right.
@@ -29,7 +29,7 @@ The most advanced, most AI-savvy developers: people already running agents that 
 - **State what githost does, precisely and concretely, and what changes for them.** They connect the dots and supply the story. A claim anyone could make, or a fuzzy narrative, reads as vaporware.
 - **Start with why.** It's short and fundamental. Then what githost is, then how it works and the proof.
 - **Readers scan the headings.** The headings alone should tell one story, each speaking to a problem the reader really has, in their terms, with no "they" or "it" left to decode.
-- **Never call githost "a git host" as its description.** It spends the most valuable line on what the reader already knows, and puts githost in the category it isn't competing in.
+- **githost is never called a git host, anywhere.** It's a tautology, it frames githost as a GitHub alternative, which it isn't, and it spends the reader's attention on what they already know instead of what githost does.
 - **Respect the reader.** Not "you're the go-between" (they aren't), not "you work for your agents", nothing that sounds like losing control or being cut out.
 - **Prove it.** Real output, real calls, features linked to docs, no pedantic caveats. "Open source" and "runs on Cloudflare" aren't reasons anyone switches.
 
