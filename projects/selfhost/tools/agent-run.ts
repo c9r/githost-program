@@ -1,10 +1,10 @@
 // A hosted agent on one of the program's githosts, driven as its administrator. No value is printed.
 //   node agent-run.ts make <name> | start <name> <message> | say <name> <message> | stop <name> | show <name> | budget <name> | agents | log <name>
-// REPO (scratch), FOLDER (~/.config/githost-prod/run) and HOST (run.githost.ai).
+// REPO (scratch), FOLDER (~/.config/githost/run) and HOST (run.githost.ai).
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-const folder = process.env.FOLDER ?? join(homedir(), ".config/githost-prod/run"), host = process.env.HOST ?? "run.githost.ai";
+const folder = process.env.FOLDER ?? join(homedir(), ".config/githost/run"), host = process.env.HOST ?? "run.githost.ai";
 const token = /^OPERATOR_TOKEN=(.+)$/m.exec(readFileSync(join(folder, "operator.env"), "utf8"))![1]!;
 const [what = "", name = "", ...words] = process.argv.slice(2), message = words.join(" ").replaceAll("\\n", "\n");
 const call = async (method: string, path: string, body?: unknown) => { const r = await fetch(`https://api.${host}/api/v3${path}`, { method, headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: body === undefined ? null : JSON.stringify(body) }); const text = await r.text(); let json: any; try { json = JSON.parse(text); } catch { json = undefined; } return { status: r.status, text, json }; };
