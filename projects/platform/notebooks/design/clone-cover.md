@@ -1,0 +1,152 @@
+# A clone the stored packs don't cover (rev-engine, 2026-12-16)
+
+The real fix for the record's broken full clone (r24, 2026-12-16), for plat-pack to review and split.
+plat-pack's relief (a pending collect no longer blocks repack) brings r24 back under `planClone`. This is
+what makes a clone independent of that: **a pack the stored packs don't cover is built once, in the
+Container, as a job, into R2, and every clone streams it from stored bytes.** While it's built, the clone
+waits with progress, and the Worker makes a fixed number of calls however long it waits.
+
+## What happens today, and why it broke
+
+- `planFetch` (`apps/repo/src/git/git-fetch.ts`) streams a full clone from stored packs only when
+  `planClone` (`plan.ts`) holds: at most 8 packs, none with duplicates, under `MAX_STREAM_BYTES`. Packs
+  marked stray are also never streamed (design/clone-carries.md). Otherwise the clone is the engine's
+  live upload-pack.
+- The engine's upload-pack (`crates/engine/src/main.rs`, the `upload-pack` route, then `upload_pack` and
+  `write_pack`) does all of this inside one request:
+  - `ensure_packs` fills every listed pack onto the Container's disk;
+  - it counts the whole history (a commit walk, then a tree diff per commit);
+  - only then can it write the pack header, and it sends no progress meanwhile;
+  - it streams the whole pack back through EngineDomain → RepoService → the git Worker as one response.
+- Every concurrent clone does all of that again. So when a repository falls out of `planClone`, each
+  clone is a full build, the engine saturates, and jobs miss their deadlines. This time it was r24: 61
+  packs, because a pending collect blocked repack. Then the rewrite that would fix it misses its deadline
+  too, and nothing recovers.
+- Measured from here, 2026-12-16 07:42 UTC: `git clone https://githost.ai/githost/program.git` waited
+  about 14 minutes with no byte and no progress line. Git's `tmp_pack` appeared at 07:46 and stayed at 0
+  bytes until about 07:56. Then 59,991 objects at about 2 MB/s (about 1.2 GB).
+- Nothing in that is bounded, and it depends on the repack/reclaim lifecycle being healthy. The charter's
+  line is that a pack the stored packs don't cover belongs in a Container and is served in bounded pieces.
+
+## The design
+
+### 1. The cover: one stored pack of everything the advertisement reaches
+
+- A **cover** is a pack the engine builds of every object reachable from the advertised refs at one
+  moment T, stored under the repository's prefix (`<repo>/cover-<id>.pack`).
+- Its row records `key`, `objects`, `bytes`, `heads` (the advertised oids at T) and `through`, the
+  newest live pack's seq when the job's roots were copied.
+- It is exact at T: it holds nothing no ref reached, so the clone-carries rule holds by construction,
+  strays included.
+- At most one cover per repository at a time; a new one replaces the old.
+- A full clone is served as:
+  1. `planClone(packs)` holds → stream the packs (as today);
+  2. otherwise, with a cover: `[cover, ...since]`, where `since` comes from `planStream` over the live
+     packs after `through`, with `wants` = the advertised refs and `haves` = the cover's `heads`. Each
+     pack in `since` must have a cut, no duplicates and no stray mark, as `planStream` already requires,
+     and the total is at most `MAX_CONCAT` (8). `duplicates === 0` means "no object an older live pack
+     holds". The cover holds only objects of packs at or before `through`, so cover + since never repeat
+     an object. This matters: git's index-pack takes a pack with one object twice, but `verify-pack`
+     then calls it bad (checked here with git 2.50).
+  3. otherwise (no cover, or the chain since it is too long): ask for a new cover and **wait** for it (§3).
+- When to ask for a cover:
+  - when a full clone finds steps 1 and 2 failing (on demand);
+  - proactively, at the end of a push, when planClone fails and there's no usable cover. This one is
+    optional: on-demand already shares one build among every clone that arrives meanwhile.
+- **Dropping the cover:** it's dropped (garbage, with collect's grace) on every event that can make
+  something in it unreachable: wherever reclaim is marked due or asked for. That is a deletion, a forced
+  update, a kept tip's expiry or removal, or a commit removal (`ReclaimOps.markReclaim`/`askReclaim`,
+  `noteReclaim`). So it never carries a pushed-away secret past the moment the push is accepted, and the
+  removal's "gone" check stays true, since nothing serves a dropped cover.
+- **Grants:** the cover is not a live pack, so it goes into the fetch grant's `keys` beside the live
+  ones (as `grantFor`'s `borrowed` does) and into `objectsOf` for the concat header.
+- The cover makes no change to repack or reclaim. It reads packs and lists nothing, so it doesn't take the
+  repository's one pack-job slot: it has a **slot of its own** (one cover job at a time). A clone must not
+  wait behind a 30-minute rewrite, as tonight. Assumption: a rewrite and a cover build at once on the same
+  Container fit its disk. The cover streams to R2 (`Upload`, 16 MiB parts) and takes no disk. Its memory is
+  the count, like a clone today, but once per repository instead of once per clone.
+
+### 2. The engine: a `cover` job
+
+- A job kind next to scan/rewrite/repack/check, through `jobs::start` and `collect`, with EngineDomain's
+  poll and the Repo's swap as for the others.
+- Its roots come as reclaim's do: a roots object put first. That's 2 calls, fixed, however many refs.
+- The body is `write_pack` with wants = roots and no haves, written into `Upload` (multipart to R2)
+  instead of a socket. It reports `{key, objects, bytes, heads}`.
+- `heads` is the roots as given. Copying roots and reading the advertisement must happen in one
+  transaction, so `heads` is exactly what the cover holds.
+- With progress for the wait (optional in v1): the running job's answer carries `{counted, written}`, and
+  the poll stores it on the job's row.
+- The live upload-pack stays only for what §4 hasn't moved yet. For a full clone it's never called again.
+
+### 3. The wait, and what the git Worker gets (plat-d1's half)
+
+- RepoDomain's `POST /git/fetch` answers a **stream of framed lines** instead of one JSON plan, the same
+  `line()` framing RepoService already writes:
+  1. `{stream: {acks: [], ready: true, shallowInfo}}` at once: a full clone has no haves, so the
+     negotiation is known before anything is built;
+  2. zero or more `{progress: "…"}`, one every 5 s while it waits. For example: "githost: building a pack
+     for this clone (61 packs, 1.2 GB): 3 min"; with the job's counters once §2 has them. And "waiting for
+     the repository's pack job" when the cover's slot is held;
+  3. one final line: `{concat: {grant, scope, packs, objects}}`, or `{error: "…"}` for a failed build.
+- The Worker sends git the negotiation and the `packfile` section at once (after the NAK in v0). It relays
+  each progress line on band 2, as `renderFetch` does, then makes the one concat call and pipes it as band
+  1. Calls per request: D1, RepoDomain (held open while it waits), EngineService concat = **3, fixed**,
+  however long the wait.
+- A fetch that needs no wait gets the same stream with line 3 straight after line 1. One format.
+- In the Repo DO, the request handler takes a waiter on the cover job: an in-memory resolver the swap
+  resolves after its transaction commits, plus a 5 s interval that writes the progress line.
+- Assumptions, checked in Cloudflare's docs:
+  - a DO's HTTP request has no wall limit while its caller stays connected, and an open response stream
+    keeps the DO alive;
+  - a runtime update gives open requests up to 20 minutes.
+- So a deploy during a long wait cuts that clone ("remote end hung up"). The cover job is persisted, so
+  git's retry finds it built or still building. That's acceptable: a person retries a clone.
+- The DO's CPU while waiting is the 5 s tick: nothing.
+
+### 4. Beyond full clones (phase 2, after the fault is closed)
+
+- Shallow, filtered and odd-haves fetches still go to the live upload-pack today. They move to the same
+  shape: a `serve` job builds the exact pack into R2 under a key from the request:
+  `hash(wants, haves, shallow, deepen, filter, the live pack list)`.
+- The concat streams it, and a second identical request within minutes reuses it. CI's `--depth 1`
+  clones of the same commit are the case that matters.
+- For a shallow fetch, v2's `shallow-info` comes before `packfile`. So the job reports the shallow lines
+  first, and progress starts once they're sent.
+- Then the engine's live upload-pack can go, and nothing the engine builds is served from an open socket.
+
+### 5. What bounds what
+
+| Request | Calls | Grows with |
+| --- | --- | --- |
+| git Worker → RepoService fetch | D1 1, RepoDomain 1, concat 1 | nothing |
+| concat | ≤ 8 R2 gets (MAX_CONCAT) | nothing |
+| cover start | roots put 1, job start 1 | nothing (the roots go in an object) |
+| cover poll/swap | as the other jobs | nothing |
+
+The engine's work grows with the repository, and it's in the Container, once per cover, not once per clone.
+
+### 6. The test the charter asks for
+
+In the system suite (real engine as a native process):
+- Make a repository of more than 8 packs with history big enough that a build takes seconds. Then
+  force-push a rewritten history over it: the same shape as the record's rewrite, with duplicates and a
+  stray pack.
+- Start 3 `git clone`s at once. Each completes; `git fsck` and `verify-pack` pass.
+- The engine's upload-pack is never called, and exactly one cover job ran.
+- Each clone saw at least one `remote: githost:` progress line.
+- Push a fast-forward and clone again: served as cover + since, no new cover.
+- Force-push a branch away and clone again: the cover was dropped, and `git cat-file -e <old commit>`
+  fails in the new clone.
+- Each request's call count stays at its route's declared bound.
+
+## What it rests on that I haven't checked
+
+- **`duplicates` on a newly received pack is exact at receive.** `planClone` relies on that already, but
+  if it's only known after a scan, `since` must also wait for one.
+- **`write_pack` streams into `Upload` at the memory today's live clone measured** (engine-ceiling.md:
+  under 400 MiB at 982k objects).
+- **Covers are under `MAX_STREAM_BYTES` (32 GiB).** Past that, a repository needs a cover in two
+  stored parts. Not designed here.
+- **The record's clone is the case.** About 60k live objects; 1.2 GB on the wire to a client at about 2
+  MB/s is 10 minutes of transfer whatever we build. That's the client's bandwidth, not something to fix.
