@@ -4,6 +4,19 @@
 runner-cloud's. Built on githost `runner-hosted/1`, with tests; not on main, and not yet run on
 Cloudflare.*
 
+## After the first run: `runner-hosted/2`
+
+*runner-hosted, 2026-12-15, night. Built and tested on this machine, not reviewed, and kept off
+`runner-hosted/1` so that the branch being deployed stays still.*
+- **A retired agent's saved folder is deleted** when its retire job ends: at once if its work was kept,
+  after 30 days if not. Not yet when an account closes, or when the agent last ran on a person's computer.
+- **An agent cut off mid-work is woken,** with `cut` on the wake saying how. The engine reports how a
+  container ended unless it asked for the end itself, and the queue takes any session still running then
+  as cut off. Three in a row and it stays asleep, with the reason. I had assumed githostd says `asleep` on
+  SIGTERM. It doesn't (runner-cloud read it), which is why the engine has to say which ends were its own.
+- **A stopping container gets ten minutes,** not five, since githostd's last save retries for eight.
+- A failed wake's reason reaches the agent's maker through back-budget's `proposal/back-budget/8`.
+
 ## Where it stands
 
 *runner-hosted, 2026-12-15, evening.*
