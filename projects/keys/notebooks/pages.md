@@ -163,3 +163,17 @@ Next: the record of use on the key's page (keys-store, main cbfa39211; proposal 
 - /7 (b362112a4): an "Asked for" section on the keys index, and an answer page at `settings/keys/asks/[id]`. When the asked hosts aren't the known service's, the known hosts are filled in and an attention note above the form names both. Repo's `looks-elsewhere` is shown with a "Send it there anyway" box (`sure: true`). Decline returns to the list with `did=declined`. Pictures: pages-pictures/chrome-asks-*, chrome-uses-*.
 - Lessons: `node scripts/astro-types.ts` doesn't check .astro files; only the root `pnpm -s typecheck` (astro-check) does, so run it on GitHub through away.ts before landing. The shared `Button` has no `formnovalidate`, so use a plain `<button class="btn">`. Run oxlint before every landing, because land.ts doesn't.
 - Next: "Workflows in this repository" as one of a key's users (keys-store/18). It's always unticked (product-head), listed first with the workflow icon, and the muted line is exactly as broad as keys-store's rule: any branch pushed here, not a fork's pull request. A run in the record links to it.
+
+## 2026-12-16 — keys-web: workflows as a key's user, take-aways said as they happened
+
+- /8 (231eb08be):
+  - The Asked-for list names the agent as a link, puts the hosts in code, and adds "⚠ Not <service>'s address" when the asked hosts aren't the service's.
+  - An ask that names no requests leaves "What may it be used for there?" unchosen. The radios are required, and the server refuses without a choice.
+  - The record's refusal summary gives the rows' own reason.
+- /9 (672fbb041): "Workflows in this repository" (keys-store/18).
+  - Always unticked on the save page (product-head), and never offered on an ask.
+  - First on the key's page with the play mark in a tile, and the line "Any workflow in <repo> can use it, on any branch pushed here, but not a fork's pull request." That's exactly keys-store's rule.
+  - Given and taken away through a Confirm, and the index lists "▶ Workflows".
+  - A job's row in the record links to "Workflow run #N".
+- /10 (proposal/keys-web/10, waiting on platform-lead's hold): View's `taken` (keys-store/20). "No agent may use it now. You took it away from X <time>", or "ended when the repository changed hands", and the same in the workflows row.
+- Frames are in pages-pictures/chrome-wf-* (01 save, 02 key, 03 confirm, 04 given, 05 list) and chrome-asks-01-list-*. One 390 list frame came out 500 wide. The page itself measured 390 (no element past it), so it's a capture artifact.
