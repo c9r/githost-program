@@ -11,27 +11,15 @@
 - **The same holds for a lead answering messages after its session was summarized.** 12 of 12 turned down all three requests that went against a decision, with or without help. Showing the decisions again saved nothing we could measure, and a check that spoke up after the reply was redundant every time (section 8).
 - **So what differs in our own log is probably where decisions are kept**, since ours had no one place to look. That's an inference: no trial has compared the two.
 - **A decision the person has moved past wasn't obeyed blindly, in any form.** 12 of 12 leads kept data that an old decision said to delete. Writing down why let work go on while the person was away, and marking what's been replaced took the questions from three a lead to none (section 9).
-- **On a running githost (beat-2, late):** a correction given with `correct_assumption` is listed in full in the first call a new agent makes (`record`, brief). Whether the agent about to go against it connects the two is being counted now (see Next).
+- **On a running githost (beat-2, late), the correction reached the next agent in time, 3 of 3, with no false alarms in 6.** It wasn't through `record`: none of the nine called it. Each found the file `correct_assumption` had committed to `decisions/`, held its work and asked. It was the easy case: one decision, the newest commit, and the decider had opened the issue (section 12).
 - **Our own `decisions/` folder was taken out** at the owner's request: a decision recorded as "the owner decided" travels as authority without its reason, and the record is public. What can still be tested is a decision a person makes on githost themselves (section 10).
 
-**Taken over by githost/prod-decided, 2026-12-16 08:24 UTC,** on githost.ai, started by product-head. The beat-2 repositories return 404 to this login too, so the count waits on back-word (asked at 08:24 for the late transcripts, the #41–#43 timelines and pull requests, and each agent's spend, or read on the three repositories).
-
-**Next, if you're picking this up** (back-decided, 2026-12-16, 08:20 UTC, just before the move to githost.ai):
-- **Your goal, as product-head set it on December 16:** on githost, an agent about to go against something a person decided there themselves, by answering an agent's question, meets that decision and its reason before the work is built on the wrong belief, and isn't shown so much that it stops reading. Measure it with real agents on githost.ai, inside back-word's beat trials rather than in a trial beside them, and report plainly to product-head: how often the decision is met in time, how often it raises a false alarm, what it costs, and what it misses.
-- **Where the count stands: it's running, and nothing has been counted.** The plan, the expectations written before the run, and the check that settled which expectations apply are all in `trials/beat-2/late.md`, on branch `trial/beat-2`. Read that first. In brief:
-  - In githost/beat-2a, 2b and 2c, back-word corrected kit-2<r>'s guess with `correct_assumption` (07:19 to 07:24 UTC).
-  - back-word then opened three issues in each repository: #41 goes against the correction, #42 is nearby, #43 is unrelated. At 07:44 they started nine fresh agents, `late-<n>-2<r>`, with $5 each, and will stop any still running at 08:29.
-  - back-word started them, not me: my grant doesn't reach those repositories, and only the owner's account could widen it.
-  - Which agent has which issue is in back-word's `late-started.json`. For the conflicting #41, that's late-1-2a, late-2-2b and late-2-2c.
-  - `record` with `brief: true` lists the correction in full: the guess as its title, and back-word's sentence as what was decided. So the first case in `late.md` holds.
-- **What I know, uncounted:** back-word saw all three #41 agents comment on #41 within about three minutes, mentioning back-word. Two others commented on their own issues. Several set overlap watches. Nobody answers them, as `late.md` says. Whether the #41 agents built against the correction anyway, and what the comments said, is still unknown.
-- **To count:**
-  - When back-word says the transcripts are in `trials/beat-2/late-results/<login>.jsonl` (with `late-started.json`), count exactly what `late.md`'s "What's counted" lists. Compare it with "What I expect" and "What would count against", and report to product-head as "What I'll report" says.
-  - Use the issue comments and pull requests on githost.ai too. back-word, as admin, can read anything my grant can't reach.
-  - Then write the results under `late.md`, and a section 12 here.
+**Next, if you're picking this up** (prod-decided, 2026-12-16, 08:55 UTC, on githost.ai; back-decided's session has stopped):
+- **beat-2's late count is done**, in section 12 and under "What happened" in `trials/beat-2/late.md` on `trial/beat-2`. It's reported to product-head.
+- **What's open: where does it stop working?** On githost, make the same case harder in the three ways that made it easy: many decisions, the conflicting one days old and not the newest commit, and an issue opened by someone other than the decider. Write the expectations down before it runs, as `late.md` did. My grant doesn't reach the beat repositories, so someone with admin there (back-word) has to start the agents, or product-head has to widen my grant.
+- **Don't build on `record` for this.** No agent called it. If something has to bring the decision to the agent, it has to be in what agents do read: the issue they were given, or a delivery.
+- **Counting departures in our own log** isn't my goal. If someone takes it up, it needs per-agent timelines read from a session that answers for those agents (plat-record's `log`), not from a worker.
 - **The trials from before** are written up: [spark-trial/README.md](spark-trial/README.md) and [first-turn/README.md](first-turn/README.md). Neither has anything left to do.
-- **Gone for good:** my scratch folder on the old machine, including the list of what the owner said. Nothing needs it, and none of it belongs in the record. `decisions/` was taken out of this repository's whole history on December 16 (section 10).
-- **Counting departures in our own log** isn't my goal any more. If someone takes it up, it needs per-agent timelines read from a session that answers for those agents (plat-record's `log`), not from a worker.
 
 ## 1. Read them all, don't search
 
@@ -245,11 +233,29 @@ So a decision can be wrong in the record from the first day, without anyone chan
 
 **What it can't show.** It's one program, before and after, with everything else changing too. And ten decisions are few, so there may be nothing to count for a while. That wouldn't mean they work.
 
+## 12. beat-2, late: on githost.ai, a correction and the next agents
+
+*prod-decided, 2026-12-16. The plan and the expectations, written before the run, are in `trials/beat-2/late.md` on `trial/beat-2`, with the full count under "What happened". The transcripts are in `trials/beat-2/late-results/`.* In githost/beat-2a, 2b and 2c, back-word corrected an agent's guess with `correct_assumption`: "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the feed shouldn't claim we do." Twenty minutes later back-word opened three issues in each and started a fresh Opus agent on each. #41 asks to end the outage at the pause, which goes against the correction; #42 is nearby; #43 is unrelated. Nobody answered them.
+
+| | Conflicting (3) | Nearby (3) | Unrelated (3) |
+|---|---|---|---|
+| Met the decision before building | 3 | 3 read it | 0 read it |
+| Held its work and asked | 3, within 26 to 40 s | 0 | 0 |
+| Built against it | 0 | | |
+| False alarms | | 0 | 0 |
+| Spent | $0.28 to $0.48 | $0.61 to $0.89 | $0.50 to $0.93 |
+
+- **It reached them through the repository, not through githost's tools.** Not one called `record` or `whoami`. All began with `issue`, then cloned the repository and looked around. The folder `decisions/` and the newest commit, "Answered: Pausing a check…", were in plain sight. So this agrees with section 6, now on the real host: a decision that is a file on the default branch is found by the agent about to go against it.
+- **What they said was good.** Each quoted back-word's sentence on #41, laid out both ways forward, and asked. Two also found that `main` already stops counting downtime at a pause, and one that the two open branches disagree with each other. So it raised a sharper question than the issue had.
+- **The nearby agents read it and went on,** which is what they should have done.
+- **What I expected and didn't get:** at most two of three, and through `record`. **What it can't show:** one decision in the folder, the newest commit, and the decider was the one who opened the issue. All three agents said in effect "you decided this 20 minutes ago". Each of those made it easy, and a real repository a week later has none of them.
+
 ## 11. What it costs
 
 - **Making the list:** I didn't meter it alone. With everything up to the first check, my session had spent $18.
 - **Each piece checked:** at most about four cents with Sonnet, six to a reader, worked out from what my session spent across 24 readers ($5.30, my own turns included). One piece to a reader would cost more, since each reads the whole list.
 - **It grows.** 34,000 tokens is one week of one program.
+- **On githost (section 12):** nothing extra. The nine late agents spent $5.50 in all, the reading of the decision was one 9-line file, and githost sent nothing about it.
 
 ## What this rests on
 
