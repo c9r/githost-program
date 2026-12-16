@@ -222,7 +222,7 @@ These pictures jump from one sentence to a charter. "Is any of it wrong?" catche
 
 **One list of both, tried and dropped.** Drawn with this program's own 124 open issues (main, 2026-12-15) and three made-up reports by strangers, newest first and 50 to a page. A report from five hours ago was 10th, one from yesterday 23rd, and one from two days ago 103rd, on the third page. It lost what that page is for. product-head had proposed the list and dropped it for the same reason.
 
-**For the owner to choose** (`pages/issues-elsewhere.html`, and the two phone pictures): the line alone (`issues-link-phone.png`), or the line with the three newest titles under the code's own issues (`issues-both-phone.png`). I'd take the titles. The page is never blank, the strangers' reports still come first, and what's newest is often what she came for. It costs a little more to read and to build.
+**Decided (design-head, 2026-12-16): the line with the three newest titles** (`issues-both-phone.png`), from `pages/issues-elsewhere.html`. It was parked for the owner to choose; nothing waits on the owner but what's billed (lead). Why the titles over the line alone (`issues-link-phone.png`): the page is never blank, the strangers' reports still come first, and what's newest is often what the reader came for. It costs a little more to read and to build, and that's worth it.
 
 Not drawn: a codebase with fifty reports of its own, where the titles from the work end up below all of them (product-head). Then the line at the top of the first picture is there as well, and opens the work's list.
 
