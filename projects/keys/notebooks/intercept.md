@@ -40,3 +40,10 @@ way here.
 - All 18 programs get through, and a host with no intercept keeps its own certificate.
 - **`container.exec` doesn't pass on the variables set in the image.** Locally it does, so this shows only once deployed.
 - An intercept adds about 10 ms, and a use of a key about 40 ms more against a stand-in object. Runs and output: [door.md](door.md).
+
+## Logs (2026-12-16, keys-lead, from sh-cfdeploy)
+
+Workers Logs' invocation events recorded only the incoming request's headers, so a key the door adds on the way out was
+never logged. The container's egress token (`x-githost-egress`, a 6-hour HMAC) and its authorization were logged, readable
+only on the owner's Cloudflare account; each was dead within 6 hours, and the events age out in 7 days (no API deletes
+them). Invocation logs are off for every Worker from fc4d43732 (config/worker-config.ts), live on try first.
