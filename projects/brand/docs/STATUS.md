@@ -38,6 +38,11 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
   README's "Decide, and be heard" is now "Answer, and be heard": an agent asks on its issue, mentioning you, and you answer in a
   comment. The agent's MCP instructions say `start_agent` needs `agents: write` (1,963 chars with the commit line).
 - **Landed 7f052a2c6:** using/connect.md lists the chat connection's new tools (prod-reach, 3a60b4d3b): it answers on issues, messages and restarts agents; it still can't commit, touch pull requests, or make an agent or change its grant or budget. (23a428deb's "yet" is gone.)
+- **Landed b7a45e3ea:** mods.md names githost's own mainMoved mod as the `work: true` example.
+- **Landed 0de1d672c, the contrast sweep** (owner's rule, program b3a6ff29): "(ours; GitHub has none)" → "(ours)",
+  with its anchors, and four more contrasts out (api/index, auth, v3, notifications; agents.md "Elsewhere").
+  Compatibility notes kept ("Unlike GitHub" on behavior, start/github.md, the Project naming note). Made with
+  `commit_files`: git pushes to githost.ai answered 500 from about 20:15 UTC (told selfhost-lead).
 - **Checked and already true on main:** budgets (plugin and in-container stop, 30-minute container end),
   `agents: write`, githost's containers as the main place agents run.
 - **Told product-head and brand-lead:** the front page says "answer from a Claude chat" and "your answer is a commit".
