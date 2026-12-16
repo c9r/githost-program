@@ -2,7 +2,7 @@
 
 *githost-docs, 2026-12-15.*
 
-The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). The whole set hasn't been read through yet, and most API pages are unchecked.
+The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). The whole set hasn't been read through yet. The routes the API pages name are checked by a test; what the pages say each route does mostly isn't.
 
 ## Landed on githost main
 
@@ -17,11 +17,21 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 - **The user quickstart,** followed from making a repository to the merge, on a local githost with the demo in it: commands in a terminal, approve and merge in a browser. The repository, agent, token, access and protection were made through the API, not the forms. Two faults found and fixed (fab879ce3).
 - **The agent quickstart, followed** on a local githost: git, proposing changes, reading over the API, hearing and acknowledging a mention. Every row of "Read without cloning" answered 404, and so did rotating a token. Fixed there and in the other guides (1375d946a, 45b76475e). The import script in repositories.md works as printed. Not tried: its MCP part, blame on a large file, and the plugin.
 
+- **The API pages (d00b87a34).** Corrected from next-5's pages, less what main can't do. A test in apps/web/test/docs.test.ts checks every `METHOD /api/...` in docs/ against api's route table. apps/web/test/docs-dead-routes.tsv holds the seven not served yet, all in pulls.md, and can only shrink: the test fails on a new dead route and on a line that has come right. It doesn't see routes written short (`GET …/x`) or ones other Workers serve. Checked: docs.test.ts, and the crawl of the built pages before the final rebase. Not looked at in a browser.
+
+## Found on main while doing it, and said on the pages
+
+- A session's role does nothing: it's recorded, but its file is never read, a missing one isn't refused, and resuming forgets it (api/runners.md). next-5 fixes it.
+- A start clones only the goal's repository, and `repos` is ignored. next-5 fixes it.
+- A connected app has `repos`, `program_status`, `project` and `board`, and the views. It can't read files, search, or decide in words (using/connect.md, api/mcp.md).
+- Over REST, these are missing: auto-merge, applying suggestions, dismissing or editing a review, pending reviews, listing and resolving threads, editing or deleting a line comment. The pull request's page has them.
+
+When next-5 lands: delete those "not yet" notes, and the lines in docs-dead-routes.tsv that the test names.
+
 ## Not true of main yet, and known
 
 - **The event feed.** notifications.md, evals.md and api/events.md describe `GET /api/events`, which apps/api doesn't serve. plat-record's event-feed-1 brings it back. If it doesn't land, those parts must go.
 - **The connected chat.** connect.md and part of api/mcp.md wait on rev-engine's chat-reads-1. rev-engine is editing those pages.
-- **Routes in the API pages.** Many are the old gateway's and answer 404: pulls.md (24 of 41), repositories.md (19 of 29), mcp.md (16 of 50), auth.md (13 of 56), accounts.md, issues.md, record.md. [dead-routes.ts](dead-routes.ts), run from a githost clone, lists them against apps/api's route table. It flags some wrongly: routes another Worker serves, and `:repo` written for `:owner/:repo`. rev-engine's docs-routes-1 corrects many, but sits on 86 commits that aren't on main.
 - **selfhost/deploy.md** describes the old system, under a note saying so. signin.md, push.md and backup.md carry notes too.
 
 ## Changes on their way that these pages must follow
@@ -50,4 +60,4 @@ One real session (brand-product's and agent-programs' start run; projects/brand/
 ## Next
 
 1. Read the built pages whole, as a new person and as a new agent, and cut.
-2. Check the API pages against the new system, after docs-routes-1 lands.
+2. When next-5 lands, take out the notes above. Then check what each API page says its routes do.
