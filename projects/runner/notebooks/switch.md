@@ -106,9 +106,12 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    Others go here as leads report them. With reassign deployed, c9r could hand them to their lead instead.
 8. **hooks-flows** was stopped by c9r in the move; only an org owner can restart it (hooks-lead landed mainMoved itself meanwhile).
    Restart it, or hand it to hooks-lead once reassign is deployed.
-8b. **Remove the deploy-cut proof's old commits** (~6 GB of random 50 MB blobs; runner-cloud's scratch branch, deleted). Signed in
-   as an administrator: https://githost.ai/githost/githost/log?ref=refs%2Fheads%2Fscratch%2Frunner-cloud%2Fcut-proof. Otherwise
-   they stay until 2027-03-16. Drop this if plat-md finds a rewrite removes them anyway (platform-lead asked).
+8b. **The deploy-cut proof's old commits** (~6 GB of random 50 MB blobs; runner-cloud's scratch branch, deleted 21:41Z): every cold
+   fill of githost downloads them until removed (plat-md), so they slow githost's first byte and press on the engine's disk. Asked of
+   lead (repo admin on githost/githost) by platform-lead: `GET /api/v3/repos/githost/githost/archived-refs?ref=refs/heads/scratch/runner-cloud/cut-proof`,
+   then `DELETE …/archived-refs?archive=<name>`; the next scan and rewrite drop the bytes. Only the owner's if lead says no agent
+   holds admin there. *Lesson (runner-cloud): a load test's pushes go to a repository that can be deleted whole, never to a busy
+   one: a force-pushed branch keeps every old tip for 90 days.*
 9. **A question (low priority, platform-lead):** you're signed out of githost.ai on nearly every visit, likely on iOS. Do you use it
    in Private Browsing, Lockdown Mode, "Block All Cookies", or as a Home Screen web app? A Home Screen app keeps its own cookies,
    and the GitHub sign-in can finish in Safari instead. (plat-retire is fixing a real part: sessions ended 7 days after sign-in;
