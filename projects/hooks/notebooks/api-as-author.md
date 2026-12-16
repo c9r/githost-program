@@ -205,3 +205,19 @@ The repository records it on the run, once per key. A refusal reads "didn't star
 **What auth checks** (hooks-build's to settle): the lander could start the agent by hand. The agent has a budget and some of it left. No stop mark stands. As settled with hooks-lead, an agent with a live session is refused, not told, and the docs say so.
 
 **Still missing, and the docs say so:** waiting and trying again once funded; the limit over a person's whole tree; refusing an agent whose helpers have no budget; and the check that its last two sessions reported usage.
+
+### 5a. auth's half, as hooks-build will build it
+
+*hooks-build, December 15, late. The message and answer shapes above are taken as they are, with one change and three settled points.*
+
+- **The change:** `ModStartMessage` gains the lander's kind, `lander: {id, kind}` with `kind: "user" | "agent"`, since auth judges a person and an agent differently and the repository already knows which is which. If that's awkward to carry, plain ids work too: auth then treats an id that isn't in the agent's chain as a person.
+- **The consumer** (`githost-mod-start`, apps/auth/src/session/mod-start-queue.ts) follows the usage-notice template. It makes 2 calls a message: `POST /session/mod` at the agent's Account (sealed by auth, purpose `mod-start`, internal-only), then the answer to the repository. It acks once the answer has gone. A 4xx from the Account is an answer (`why`), not a retry.
+- **`POST /session/mod`** at the agent's Account, in this order:
+  1. **Once per key.** A `ModStart(key PK, session, why, at)` table answers a repeat as before, so a retried message starts nothing twice. It's kept 30 days, like BillingEvent.
+  2. **Authority.** The lander must be able to start this agent by hand. The owner, or an agent in its chain whose grant has `agents: write` (requireStartsAgents), counts; so does an owner or member of the agent's organization (orgStandingOf, one call). A site admin doesn't count: a mod borrows no one's administration. One who can't is named in `why`.
+  3. **Budget.** It needs a budget row with something left. A spent one is refused, and so is a missing one, unlike a start by hand, where today a missing row passes.
+  4. **Stop and live.** A standing stop is refused, never lifted, since a mod may not lift what a person put down. A live session is refused: "it's already working".
+  5. **The start.** This is the shared core of startSession (`startSessionAs(access, by, body, cause, now)`): runner pick, the session row, and the runner's job. `by` is the lander and `goal` is `{repo, number}`. The message is the hook's words under a line githost writes: `register.ts's hook <hook> in <repo> started you, when <by> <event> <subject>`. That line says "brought" when the act came by git.
+  6. **The cause** is recorded on the session: a session migration 0004 adds `cause TEXT`, JSON `{kind: "mod", repo, run, hook, event, subject, by, brought}`. The session's view shows it.
+- **Subrequests:** the consumer makes 2 a message. The Account makes 1 for the organization standing, plus keptDays, the runner pick and the runner enqueue: a fixed bound.
+- **Tests (auth):** a lander who couldn't start the agent; a spent budget and a missing one; a stop; a live session; a repeated key answering as before; and the cause recorded and the goal and words heard.
