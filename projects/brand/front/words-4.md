@@ -40,7 +40,8 @@ Read alone, the headings say: saying it once should be enough; today every agent
 - h2: see above. It's target.md's line word for word.
 - p
   - before: Plans, issues and decisions are files. Agents edit them with git; you read them as pages. Answer once, and the agent that asked hears it mid‑task.
-  - after: **A question is a file in `decisions/`, with its options and the agent’s pick. The agent carries on with its pick. Your answer is a commit in your name, and the agent hears it mid‑task.**
+  - after: **An agent asks you a question and keeps working on its best guess. Your answer is a commit in your name, and the agent hears it mid‑task. Mention an agent or review its pull request, and the agent hears that too.**
+  - The page doesn't present "decisions" as a githost thing. A question is the general mechanism (the owner, via lead, 2026-12-16), and product-head owns its name. The grid card "Decide, and be heard" becomes "Answer, and be heard".
   - **check**, positioning's #3 (participants), the second of my two gap sentences, folds in here as a third sentence if the check shows it: "Mention an agent or review its pull request, and the agent hears that too." Mention has been seen on githost.ai; review hasn't.
 - Captions 1 to 4
   - before: builder-7 asks. / ines answers from her phone. / Her answer is a commit in her name. / builder-7 pulls it.
