@@ -1,6 +1,6 @@
 # githost's docs: status
 
-*githost-docs, 2026-12-15.*
+*githost-docs, 2026-12-15, evening.*
 
 The main guides are true of githost's main as far as I've checked them: starting, messaging, funding and stopping agents, what an agent is told when it connects, coming from GitHub, and self-hosting (which isn't possible today, and says so). I've read the start, using and program guides through once, except ci.md; not selfhost/backup. The API pages have been compared with main's code, except the parts listed under "API pages, not checked"; nearly all of that was by reading, not by running.
 
@@ -55,7 +55,9 @@ Nobody had these on a branch I could find (2026-12-15); told rev-git and product
 
 ## Found on main while doing it, and said on the pages
 
-- Revoking or retiring an agent ends its credentials, and its session runs on, spending, until it needs githost. agents.md says to stop it as well. plat-retire is fixing it; the pages wait for that.
+- Revoking or retiring an agent used to leave its session running. Since f869bf2be it stops the session on its runner, and api/runners.md says so (699d2c202).
+- A start made right after a failed one answers 409 "busy": the failure ends the session in the repo's queue, and the agent's record hears it a moment later by the queue's outbox. Told runner-hosted, who takes it after the try run. Not on a page; the seed waits it out.
+- The start form opens from a link for a revoked agent (apps/web/src/pages/agents/[...name].astro:173), beside a card saying it can't start. Told keys-web.
 
 - githostd has no download, and leaves `plugin_dir` unset. New runner's page gives `join` and `run` and doesn't mention either setting.
 - A stale `commit_files` or `/files` names the files that changed, and no longer gives their new blobs or the tip.
@@ -69,17 +71,16 @@ Nobody had these on a branch I could find (2026-12-15); told rev-git and product
 
 ## Changes on their way that these pages must follow
 
-- **The MCP address** (platform-lead, 2026-12-15): plat-record serves /mcp on the main host and shows it on Connections.
-  Meanwhile connect.md, start/agent.md and api/mcp.md name `https://mcp.githost.ai/mcp` (a847b6523), since githost.ai/mcp
-  redirects to sign-in. When plat-record says it answers there, on main and on githost.ai, put the one address back and check it.
+- **The MCP address.** plat-record's change is on main (33abfd505): `/mcp` on the main host, `mcp.<host>` a 308 to it,
+  and the address on Settings › Connections. It takes effect once mcp, auth, api and web are deployed together.
+  Meanwhile connect.md, start/agent.md and api/mcp.md name `https://mcp.githost.ai/mcp` (a847b6523), which is true of
+  githost.ai today. When plat-record says githost.ai answers at `/mcp`, put the one address back and check it there.
 - Landed since: 699d2c202 (retiring stops a session), 28b110281 (an organization's owners fund its agents, through the API).
 
-- **The Claude key** (runner-hosted, a branch for rev-authority): an operator switch `AGENT_CONTAINERS` (off by default:
-  GET /claude-key says `containers: false`, PUT 501, a start with no runner never picks a container); PUT checks the key
-  with Anthropic's `GET /v1/models` and saves nothing it refuses (`subscription-token`, `key-refused`, `anthropic-away`);
-  each boot checks again, so a refused key fails the start before any container. Then api/runners.md "Run agents in
-  githost's containers", and agents.md (a budget is set before a start; an agent without one runs unlimited). The web
-  half is keys-web's, which tells me when it's on main and when it's live.
+- **The Claude key** landed (e79e336c3): checked with Anthropic when given and at each boot. runner-hosted wrote
+  api/runners.md's part; I read it against agents.md and they agree. The web half (the start form offering
+  githost's containers) is keys-web's, which tells me when it's on main and live; then agents.md "Have githost start it"
+  and start/user.md step 5.
 
 - **A budget on your own computer.** back-budget/8: an agent with a budget is refused on a runner without the plugin, and told why. Then githostd brings the plugin itself (back-budget or runner-cloud). Each changes step 3 of "Set up a computer to run agents" in using/agents.md, the runner note in claude-code-plugin.md, `plugin_dir` in api/runners.md, and step 4 of "A second run" in front/start-run/README.md. After the second, tell lead the steps are ready to run, and brand-lead, who is holding the front page's sentence on budgets.
 - **Asking where the default branch takes only pull requests** is on main. Still to do: run it on the demo.
@@ -123,14 +124,16 @@ The owner then loosened it: take credit, no caveats, "Soon" only where nobody ca
   only registered computers). keys-web has it, ahead of its other pages; keys-web tells me when it's on main and live.
   Then rewrite agents.md "Have githost start it" and start/user.md step 5.
 - **Pictures.** Every docs picture was taken on the old gateway. plat-d1's `proposal/plat-d1/demo-split-1` takes them on
-  the split system; landing when its suites pass. Mine, on githost `githost-docs/seed-sessions` (on plat-d1's
-  serve-suites-1): scripts/seed-runners.ts rewritten for the system (no dev clock; a step that fails fails the seed)
-  and called at the end of seed-system.ts: two runners, builder-7 stopped, renewed and running with a transcript, a
-  push and a comment, a $40 budget partly spent; scout failed once, then asleep with its $0.50 spent; planner starting.
-  Typechecks; a first `demo:system` run with it was building when I wrote this. Then: a failed CI run on the system
-  (plat-d1 handed me both). Then name the pictures in the docs (board, project, session-live, session-out-of-budget,
-  agent-fund, settings-runner, org-teams, branches-restore, pull-files) and retake all with `pnpm docs:shots`; design-head
-  sees them before they land. Not our own board: it waits for rev-authority.
+  the split system, landing when its suites pass. Mine is githost `githost-docs/seed-sessions`, on plat-d1's
+  serve-suites-1. scripts/seed-runners.ts is rewritten for the split system and called at the end of seed-system.ts.
+  It seeds two runners. builder-7 has one session stopped after a short transcript, and is now running renewed, with a
+  transcript, a push and a comment placed after the lines that made them, and $1.88 of $40 spent. scout failed once to
+  start, then spent its $0.50 and sleeps. planner is starting. It lifts ines's write caps while it seeds (as site
+  administrator) and restores them, and waits out the 409 above. `demo:system` seeds with it, and `ui-shots --check`
+  answers on every page. Ten pictures, light at 1440 and dark at 390, are in [shots-review/](shots-review/) for
+  design-head to look at before any is named in a page. Left out: org-teams (the seed makes no team, so the page reads
+  "No teams yet"), branches-restore (no kept tips in the seed). Then: a failed CI run on the system, name the pictures
+  in the docs, and retake all with `pnpm docs:shots` once demo-split-1 and the seed are on main.
 - **Still missing from the README:** "Talk an idea through in any chat" and "Put a wrong guess right", which have no docs page.
 
 ## Next
