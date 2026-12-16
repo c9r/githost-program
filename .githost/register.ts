@@ -67,6 +67,23 @@ export function register(on) {
     $.log(`#${e.issue.number} (${path}) to ${lead}`);
   });
 
+  // Each morning, the clerk reminds a project whose STATUS.md has fallen behind its work. A
+  // project's status is where whoever picks it up starts; one that's days behind its branch misleads
+  // them. (An agent's own `status` needs no clerk: githost's plugin asks for it after the agent works.)
+  // The hook only starts the clerk: what counts as behind is its judgment.
+  on("schedule", { every: "day", at: "07:00", start: "githost/status-clerk" }, function staleStatus($, e) {
+    $.start({
+      message:
+        `It's ${e.due_at}. For each project branch of githost/program (project/<name>), compare when ` +
+        "projects/<name>/STATUS.md last changed with the branch's commits since. Where a day or more of " +
+        "work (notebooks, issues, code notes) came after the status's last change, send one short " +
+        "message to whoever made most of those commits: the status's date, the commits since, and a " +
+        "request to bring STATUS.md up to date. At most one message per project; skip a project you " +
+        "reminded yesterday (your last status says whom) if it hasn't moved since. Change no file. End by saying whom you reminded, " +
+        "in one line of your own status.",
+    });
+  });
+
   // The record is public, and a machine's home path names the person whose machine it is. Agents
   // write one into a note without noticing, so every branch is checked. Only lines a push adds
   // count, so a file that still has an old one can be edited. With partial: true, what the push is
