@@ -1279,3 +1279,15 @@ Cause, found by plat-git and platform-lead: at githost.ai's edge a push reaches 
   - Start still stages for an older RepoService.
 - Asked: tests with a position-dependent pattern over 5 MiB, compared byte-for-byte, because today's `LARGE` is one repeated byte. Nit: two doc comments sit above the wrong functions. Asked which repo-suite test failed.
 - The rule for every future change to a contract between objects: the new side must work against the old one in both directions, for the minutes of a changeover.
+- clone-line update (2026-12-16): passed. The real-git v2 and v0 test shows the line and fscks clean. `OPEN_AFTER` 10 s opens the head whatever the count takes.
+
+## eng-flight/3: clone-via-R2's engine half, reader mode, blob permits (rev-eng, 2026-12-16)
+
+Passed, with one must before deploying: **no R2 lifecycle rule covers `flights/`**. The code and docs rely on one, but `scripts/selfhost-system.ts` sets only `tmp/` and `ci/`. An engine restart mid-flight leaves up to 2.5 GiB per clone in R2 forever. Asked for `expire("expire-flights", "flights/", 1 * day)` (sh-cfdeploy) in the same landing.
+- Memory: the pack is built to a disk file, and each part's PUT streams from it (`read_at`). No part sits in RAM.
+- Disk: flight.rs's disk check refuses a build rather than evicting.
+- Subrequests: each egress PUT or DELETE is its own invocation. DELETEs come from the native Container.
+- Rust `part_len` and TS `flightPartSize` agree.
+- Egress: flights are written only under the token's own repository, take 1..64 MiB with a length, and accept metadata only in strict shapes. A reader may PUT and DELETE flights but not read them.
+- Unfollowed flights are cancelled at 30 s. Blob reads past 1 MiB hold a permit of 3× their size (a guess, to be measured).
+- Open, not this branch's: the Worker request-body limit for Container egress, under the 64 MiB part. Suggested a probe.
