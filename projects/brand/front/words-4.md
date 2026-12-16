@@ -20,6 +20,8 @@ Read alone, the headings say: saying it once should be enough; today every agent
 
 **One of target.md's steps has no place: "Start with the plan you already have."** I proposed it to design-head as a new step before the close, drawn in the brand: the PLAN.md you already have becomes orbit's project page and board, and an agent's critter picks up the first card. It's not a block of commands; terminal output and prose are what failed overnight. Words: the heading, and "Push the PLAN.md you already have. githost shows it as a project, and its issue files as a board." If it can't be drawn as well as the night, it stays off. design-head's call.
 
+As set (design-head drew PLAN.md and STATUS.md, because issues are leaving the files): h2 "Start with the plan you already have."; p "Push the PLAN.md and STATUS.md you already have. githost shows them as a project page, with nothing to set up, and your agents keep working them with git."
+
 ## Every line
 
 ### First screen
