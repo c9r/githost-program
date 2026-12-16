@@ -10,10 +10,16 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   failed: the plugin checks before each request, and Claude's usage comes only at a stream's end
   (`message_delta`). So no check from the plugin can bound a single answer. product-head decided the
   limit lives at the gateway.
-- **#31** (`proposal/prod-budget/15`, approved): the low notice no longer reads as "stop", and a fund
-  tells only an agent that's running or resumed. Being landed now.
-- **#386, the deputy read:** my `proposal/prod-budget/16` is carried whole by plat-retire's
-  `proposal/plat-retire/deputy-grant-1`. plat-retire owns landing it.
+- **#31: on main at 1f5d5e783** (with #35). The low notice no longer reads as "stop", and a fund
+  tells only an agent that's running or resumed.
+- **Next:** once a deploy carries 1f5d5e783 and #37, run the done-check on githost.ai: a probe with a
+  small budget, asked for a long answer, should stop within one call's input.
+- **Lessons from landing:**
+  - land.ts lands whatever HEAD is when it gets the lock. Run it from a worktree of its own, and
+    never switch branches under it.
+  - `tsc -b apps/auth` doesn't check the test projects. Check `apps/auth/test` and
+    `apps/auth/test/workerd` before landing.
+- **#386, the deputy read:** carried by plat-retire, and the issue is closed.
 - **Earlier today, landed:** #22 (the meter flush after a blip), #24 (activity reads idle once a
   session sleeps), #23 (#2 rebuilt).
 
