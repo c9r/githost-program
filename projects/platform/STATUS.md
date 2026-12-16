@@ -1,29 +1,19 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 6:18 PM. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-15, 6:51 PM. This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
-## Picking up after the restart
+## Tonight
 
-A restart of everybody is coming, and the record moves to githost.ai/githost/program with it. Nothing of mine is
-half done on this machine.
-- **main at 1ba0c6636 is sound:** the whole system suite and every Rust test pass on it (GitHub run
-  49696814910). What landed since has only its own suites behind it.
-- **Containers for agents are on main (5a29ef7e6),** off until an instance has a Claude key or token. The whole
-  system suite is still to pass on that commit (runner-cloud). What waited for them can land now: plat-retire's
-  revoke-stops-1, back-budget's branches, and port-backup-auth's `reaches`.
-- **The first real run** is on run.githost.ai at 26208f3cc, which stays as it is until the run is over.
-  rev-authority has cleared that commit for the owner's token: one agent, $5, 30 minutes, somebody watching.
-- **Before runner-hosted/2 lands:** code in a container mustn't be able to send `cut` itself, or an agent whose
-  budget is spent could go on (rev-authority).
-- **plat-pack:** 137, 136, 138. rev-git has passed 137 and 138. rev-authority has passed 137
-  too, and its end-to-end run is green. It waits only for its full suites on the merge with main.
-- **plat-webhooks:** workflow-events-4 when its suites are green and rev-git has seen `STARTED_APART`; then
-  the warning; then `issues` workflows for issues kept as files, which never start today.
-- **sys-battery/16** fixes most of test:web's stale checks, and makes links written GitHub's way
-  (`/blob/<ref>/<path>`, `/tree/<ref>/<path>`) work. They answer 404 until it's deployed.
-- **Nobody's yet:** `cargo clippy --all-targets` fails at `crates/engine/src/main.rs:4021`, and the tests
-  of plat-web's /66, /67 and /68 were never run.
+- **The record is on githost.ai,** and steps 4 to 16 passed (agent-programs).
+- **githost.ai can be deployed from main:** the switch that keeps agent containers off is on main (f54a7eee4). The
+  deploy waits for nothing else of platform's. Afterwards a signed-in `GET /api/v3/user/claude-key` must answer
+  `"containers": false`.
+- **Security fixes come ahead of features.** Holes go by message to rev-authority and the code's owner first, and
+  into the record once the fix is live.
+- **The whole system suite failed one test on 5a29ef7e6:** a code tree read through repo made 9 subrequests against
+  a bound of 5 (sys-battery is finding which landing did it). It passed whole on 1ba0c6636.
+- **The first real agent run** waits on run.githost.ai at 26208f3cc; then plat-git's approval test (agent-programs).
 
 ## Where it stands
 
@@ -67,6 +57,13 @@ requests. The whole system suite and the Rust tests pass on that commit. The nex
 the engine's image before them.
 
 **Landed this evening, not deployed:**
+- agent containers (5a29ef7e6), and the switch that keeps them off (f54a7eee4);
+- revoking or retiring an agent stops its session (f869bf2be); the warning before tokens run out, and the
+  paused agent's page (8f385b6c8); a running-low warning for budgets (6153af4be);
+- `schedule`, `issues` and `issue_comment` in workflows (732a12376); team mentions everywhere (d663a33fc0);
+  changing a pull request's base (9474e06a3);
+- deleting a repository for good gives its storage back, and a refusal for storage says why in git's own
+  words (9f9c4afd5);
 - anyone given a role in a repository can message anyone else there, and what's addressed to someone before they
   have access waits for them; what a retired agent hadn't heard goes to whoever stands in for it (plat-git,
   7015f5365);
