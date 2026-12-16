@@ -681,4 +681,15 @@ I suggested to plat-apisuites that they retire the pull's `delegated_approvals` 
   - The repo code cache answers a repeated read at the same commit and path, so a test reads distinct paths.
   - In a rebase, `--ours` is main. Taking it for parity drops the branch's own anchors, so always rerun `parity-repoint.ts` afterward.
 - **#27:** option 2 (a grant version bumped on rechain and adopt, cached by the home Tenant), after the cold-engine work.
-- **plat-git's push-r2:** I asked them to abort a cancelled push's multipart upload in expireReceive.
+- **plat-git's push-r2:** I asked them to abort a cancelled push's multipart upload in expireReceive. It landed with that owner (main b073bf1ff).
+
+## 2026-12-16 21:55: 91 is on main at 9d5b6b7b1 (plat-mainfix)
+
+- **rev-eng's walk item.** gix's commit graph takes a parent it can't find as *no parent* and answers Ok(None), so "ancestors of a visible commit are visible" was wrong: a rewritten pack can hold a parent apart.
+  - `Caps::try_find` sets a thread-local `MISSED` on any missing object. `or_missed` sets it for `merge_base_capped`, `reached` and the readme link lookup.
+  - `handle` resets the flag, runs, and on Ok with the flag set while narrowed runs again whole. The log says "a walk missed", not BUG.
+  - Blame writes no cache entry from a run that missed.
+  - Test: `a_narrowed_merge_base_walk_answers_as_a_whole_one`, with the parent commit lazy.
+- **Merge with eng-load's `by_range`.** The ranged read runs before `view_for`, over all packs. "Cold" means a visible pack isn't cached; lazy packs don't count.
+- **Landing script.** The rebase/repoint/gate/check/fast-forward steps are scripted in the job's tmp land.sh: parity conflicts take main's side, then repoint at the end. Main moved three times during this landing.
+- **Flaky, not mine:** `flight::a_gate_admits_what_fits…` and `tests/flight.rs a_wave_of_clones…` fail under load and pass alone. eng-flight has been told.
