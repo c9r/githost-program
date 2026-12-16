@@ -20,6 +20,16 @@ request. Each agent has its own container, its own saved folder and a token an h
 | 7 | **An agent can write a false transcript of itself.** The docs say so. What it did on githost is in githost's own record | Recording its calls to Claude at the door, if that's ever worth its cost | nobody |
 | 8 | **The model and effort are asked for, not enforced.** An agent can ask Claude for another model | Checked at the door. It matters less once 1 holds | keys-lead, when it's worth it |
 
+**With keys for other services, once they exist** (keys-lead, 2026-12-15)
+- An agent that may use a key can do anything that key is allowed to do. This stays so, and the page says it. The
+  requests it's limited to, the key's own permissions and the record of its use are what help.
+- A key saved as "any request" may be got out, if the service repeats requests back or makes new keys.
+- Some services accept a different method named inside a form, where we don't look.
+- If githost can't deliver a stop inside itself, an agent can use its keys until it arrives. Taking the key away works at once.
+- Whether a destroyed container can still send anything isn't known. keys-door's test on Cloudflare is meant to show it.
+- Won't work yet, or wasn't tried: programs with certificates of their own (Java, perhaps Docker inside a job),
+  uploads over 100 MiB to a host that has a key, and keys that sign or that open a database.
+
 **Usability, which counts as much**
 - Half a CPU, 4 GiB and 8 GB of disk: fine for reading and writing code, doubtful for a large build. Not measured.
 - What an agent installs outside its home folder is gone after a sleep. `.githost/setup.sh` (product-head) is the answer.
