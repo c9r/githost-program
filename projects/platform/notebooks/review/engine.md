@@ -1229,3 +1229,17 @@ Outcome: the must and the shoulds were fixed at f20440001 on the branch (reopeni
 - Nit: a misplaced doc comment in refs-sql.ts.
 
 None of these block landing. Waiting for the landing SHA.
+
+## clone-follow: the RepoService half of clone-via-R2 (rev-eng, 2026-12-16)
+
+Reviewed `follow.ts`, `git-service.ts` (`answerAfter`, `built`, `build`'s retries of a cut head), `flight-bounds.ts` and the git-table entry on plat-git's branch.
+
+- **Passes, with one fix before landing.** The cost is fixed whatever the pack: /git/fetch makes 2 + FOLLOW_SUBREQUESTS (3 heads + 5 opens + 40 part GETs + 8 looks = 58) subrequests, and at most about 20 invocations even if a DO call counts as two, under the cap of 32. Parts stream with highWaterMark 0. Lengths, total and trailer are checked, and every fault throws (ERR before `packfile`, band 3 after it). FOLLOW_CAP starts at the first pull, just after the head answers. The empty progress line goes to git's Worker only.
+- **Fix, sent:** `fromR2` counts HEAD hits against PART_LOOKS (8) and finds one part per look, 3 s apart. A finished flight the engine has forgotten, with more than 8 parts unread, fails even though all its parts are in R2. Fix: make the part GET the look, so only misses count. That keeps the subrequest total the same. A test was asked for: 20 parts left, all stored, and the follow finishes.
+- Notes sent:
+  - A cut head is retried. For a build with a unique id, the retry starts a second build and the first runs on orphaned (up to 3, held by the gate). Asked eng-flight to cancel a flight that no follow opens within ~30 s.
+  - `cutHead` counts any non-HttpError as a cut.
+  - `counted()` copies `tail + chunk` on every chunk.
+- Reader admission: plat-d1 and eng-flight settled that EngineReader holds its admission until the flight ends (done, failed or inline, else a FOLLOW_CAP timer), because the DO pre-check is the only thing that spills to the second reader. plat-d1 builds it after clone-follow lands.
+- Real-git test: a fake engine behind the git Worker now (ERR before `packfile`, band 3 after, git exits non-zero), then end to end once eng-flight's engine half lands.
+- Measured by sh-cfdeploy for plat-d1 (selfhost container-deploy.md): a Container's egress calls through its outbound WorkerEntrypoint are each their own invocation. 1,000 calls from one DO request with `limits.subrequests: 10` all succeeded. That clears the assumption under cold fills and engine reads.
