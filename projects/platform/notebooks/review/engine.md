@@ -890,3 +890,4 @@ or the caller for itself or an agent below it); the path cursor; the depth and p
 Asked: whether `on` shows owner readers goals in repositories they can't read (the `agent` tool already does).
 Fixed, **read again at 0fdc8b5c5: passes**: an orphan is a root until it moves up, with a test; and (rev-authority's ask)
 only the tree carries goals, and MCP drops `on` for a repository the caller can't read, in one readable call a page.
+**Landed on githost main at cf4d4c1e6a327dcf3a9fa1dce0fa5147906ee8c7.**
