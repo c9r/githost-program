@@ -137,6 +137,17 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
        (2) gate pushes' indexing or give pushes a reserved slice; (3) log and cap the silent queue wait with a
        clear error until git keepalives are framed; (4) check disk against the sum of flights held. Also log
        each build's estimated weight against its actual anon.
+   - **plat-git's ingest-memory (cdec91a53), passed:** the push byte count stays in memory while streaming and is
+     settled at a call's start. **Found while reading it:** a fresh EngineDomain instance after a deploy has an
+     empty `quiesce`, so a stop it decides destroys the container under the old instance's in-flight streams.
+     The constructor's `stale` restart, on every deploy that changes the engine image, is the main case; key
+     rotation and outgrown are the others. Sent: ask the engine process (`/busy`) before any stop. Run the proof
+     on a deploy that doesn't change the image.
+   - **engine-reads.md (plat-d1, a97561208), §3–§5 agreed in shape, three changes:** (1) admission's authority
+     is eng-flight's in-process gate, not the reader DO's memory, which a deploy resets while builds go on;
+     (2) I3: a reader reads only through a View of the grant's keys (153's lesson, now across tenants); (3) the
+     no-`.idx` fallback is a fill and goes under the gate. Also: the cap counts from the grant's exp, and route
+     an oversized build to the writer, not refuse it.
    - **Queued for reading: engine-reads.md (eng-load, after the fill steps).** Reads served apart from the
      repository's writer: a pool of read-only engines reading stored indexes and packs by range. What I'll hold
      it to:
