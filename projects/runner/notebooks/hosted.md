@@ -277,3 +277,13 @@ rev-authority and platform-lead found that 605380aca failed open. When askPlaces
 - A report claims `holds` only while its own lease is live. Otherwise it asks `wants`, which takes only a free place, and keeps running meanwhile ("running without a place").
 - The Tenant's places contract is unchanged, since CI's jobs rely on holds being kept.
 - The minutes admit still lets a start through when the Tenant doesn't answer, and stays that way (rev-authority, platform-lead agreed). placed() asks the same Tenant right after and waits on no answer, so only a flaky Tenant gets a start through, still under the cap, with its minutes charged. Item 23 closes with the deploy that carries 0f7f1b164.
+
+## Live on run and githost.ai (2026-12-16, runner-hosted)
+
+- **The cap, live** (run, ea216f9a6): operator's session places were set to 4 for five minutes. Starts past the cap answered 201, read `waiting 1` and "starting", and booted as places freed. Stops gave every place back. rev-authority closed item 23. **Gap, mine:** the wait's reason is recorded in the RunnerQueue (`last_error`), but no API or page shows it, and the session only says "starting".
+- **The engine's count is the spend** (run): rh-door's transcript had 19 distinct Claude messages, but githost counted 24 requests. Only the engine sees Claude Code's own side calls. `basis` is always "reported" (a constant in api sessions-ops), so it says nothing about the source.
+- **githost.ai** (f6c92b84d): back-word's agents booted in about 11 s, the engine counted their spend, and nothing was refused. Every spend row has `by: null`.
+- **hooks-lead stuck "starting"**: githostd's whole clone of githost/program (300 MB, history rewritten that night) ran 7.5 min and failed, "early EOF". That's upload-pack's (plat-git). A late ack is always taken (RunnerQueue ack finishes any job not done). runner-cloud agreed no RunnerQueue time limit, since githostd bounds each step.
+- **sd-budget's "hasn't asked for its token"**: a githostd fault. `launched_at` was set before the clone, and the tick skips an agent while its job runs, so the first tick after a long clone wrongly said the plugin was missing and stopped a budgeted agent. Fix: set it at launch (branch runner-hosted/launch-clock).
+- **Resume past refused starts** (runner-reliable's w1): resume now looks for the newest session that ran (`selectLastRan`), not just the newest session (branch runner-hosted/resume-past-refused).
+- **Open**: sd-budget2 is held at its budget but still "running" minutes later. Likely Claude Code lists it as idle but "working", which githostd keeps up for 30 min (WAITING_SECS). sh-sysdog checks at 08:30.
