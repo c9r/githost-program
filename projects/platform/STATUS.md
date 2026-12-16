@@ -188,6 +188,10 @@ end-to-end test still run on it, so a pass there may say nothing about what's de
    for a workflow nothing starts as 98d08277b; hook limits (#168) as e9782cda9. Issues kept as files
    start workflows and webhooks (hooks-build's record-events; warning and docs 94f2bfee8). All of `pull_request`'s types as 756062812. Re-running one job as bd704e0e2 and 7eac899f7; `release` as d468eacd4. `pull_request_target` as 2400826d9.
    [notebook](notebooks/workflow-events.md)
+   Overlap notices (plat-webhooks, 2026-12-16): a branch's paths are credited to whoever pushed them, and
+   only open work is told (an open pull request, or a push within 7 days), as 9292daf29. The same landing
+   applies the mirror aspect's migrations in the repo test fixtures and leaves `mirror` out of exports (main's
+   repo suites had been red since the mirror landed).
 
 **Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
 selfhost-lead's, once the record has moved.
