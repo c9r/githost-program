@@ -29,14 +29,15 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 - **githost.ai runs main 85623690c** (sh-cfdeploy, 2026-12-16 afternoon; /api/instance answers its `version`): plat-pack's
   150 and 145, the mirror export fix, the clone cover, the wake fixes (a wake launches within ~3 min even while a clone
   restores), hooks, design-head's front page. Scripted clients reach /api.
-- **Backing up githost.ai** (sh-sysdog's proposal in restore-plan.md, accepted 2026-12-16 with a change): a deploy checks
-  that a verified backup no more than 24 hours old (any SHA) is in R2 `githost-backups` and stops if not, but never
-  takes one (no site-admin token in a deploy). The way back from a bad deploy: redeploy the backup's SHA, restore onto it.
-  agent-programs runs it daily at 15:30 UTC as a scheduled job (no expiring site-admin token can be made) and keeps the
-  off-Cloudflare copy on its disk, until githost.ai's own scheduled backup takes over: port-backup-auth is building it,
-  a Container started by a DO's alarm, with no site-admin token in it at any stage: a per-run `instance-export: read`
-  token minted in code (keys-lead's conditions; #375, keys-run) or no token at all via the outbound intercept. A
-  weekly restore into try proves them. The first whole backup of githost.ai is running (agent-programs, from 16:32Z).
+- **githost.ai has no backup.** The owner's side stopped agent-programs' daily backup (a host backing itself up from one
+  machine with the broadest credential isn't a design); the first was stopped partway and nothing reached R2. Deploys
+  warn rather than refuse until githost.ai's own backup has run once. **Selfhost's first priority** is that backup:
+  a DO alarm starts one Container that exports every account and repository through bounded export requests,
+  verifies, and uploads to R2 `githost-backups` (packs once, index last, live SHA recorded). Authority by the outbound
+  intercept, no token (keys-lead's route; not waiting on #375), else a per-run `instance-export: read` token minted in
+  code; never a site-admin token. port-backup-auth builds the DO, Container and wiring; sh-sysdog the upload module and
+  the first restore into try. Done when it runs on schedule, verifies and try restores it. No off-Cloudflare copy yet.
+  The way back, once a backup exists: redeploy its SHA, restore (restore-plan.md, "The way back, first").
   Self-hosters: `--backup <dir>` stands a deploy on their own `pnpm backup backup` (sh-cfdeploy's bic).
 - **Scripted clients refused at the edge** (agent-programs, 2026-12-16): the zone's Browser Integrity Check gave
   Python's urllib 403/1010. sh-cfdeploy turned `browser_check` off for the whole zone (githost has its own limits);
@@ -105,8 +106,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 - Before publishing anything, agent-programs' check decides. It runs outside the sandbox and knows what to
   look for; ours is only a second look.
 - An Enterprise zone for githost.ai (pushes over 100 MB) is the owner's to decide.
-- Whether backups go to a second Cloudflare account, to survive losing this one, is the owner's to decide; raise it
-  with the key rotation before launch.
+- Where githost.ai's off-Cloudflare backup copy lives (not the owner's machine; a second account or another host) is
+  the owner's to decide; raise it with the key rotation before launch.
 
 ## The owner's Cloudflare account
 **Use it as the work needs, within reason** (the owner, through lead, 2026-12-15): tests, new Workers,
