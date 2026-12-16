@@ -68,7 +68,7 @@ Read whole by lead, product-head and me. It isn't counted with the rest, because
 
 ### Round 1 (`results/round-1`, twelve conversations, $3.71, help as at 7c7df00d)
 
-Two readers who weren't told the versions sorted every note in every charter, and agreed on 98 of 104. I read all twelve, and the six they disagreed on, all in `bare`. None of them changes what follows.
+Two readers who weren't told the versions sorted every note in every charter, and agreed on 98 of 104. I read all twelve, and the six they disagreed on, all in `bare`. None of them changes what follows. The readers were started from my session, so they had my goal, which is about decisions and says nothing of this trial. The charters written with no question asked are easy to spot, so nobody could be blind to those.
 
 | | `bare` | `talk` |
 | --- | --- | --- |
