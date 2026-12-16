@@ -5,7 +5,7 @@
 ## Where it stands
 
 - **Landed on githost main at ed6b3454e** (land.ts): the agent page's stream drawn (components/agents/Stream.astro), and Notifications with Subscribe/Unsubscribe in an issue's and a pull request's sidebar (components/collab/SideSubscribe.astro). design-head signed it after seeing the frames, with three changes, all made before landing.
-- Follow-up landing (proposal/stream-ux/2): the sidebar words prod-status's new `review` reason, and any reason it doesn't know yet as "you're taking part".
+- **Follow-up landed on main at 2b4bb8f43:** the sidebar words prod-status's new `review` reason ("because you're reviewing it"), and any reason it doesn't know yet as "you're taking part". That meets #384 (design-head).
 - design-head judges it live after the next deploy.
 
 ## Split with product
