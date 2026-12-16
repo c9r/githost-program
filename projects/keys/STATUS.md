@@ -32,7 +32,7 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
   token, the known services, the engine's list, up to 32 uses a call, shared questions with a 5-second limit, the record of
   every change, and one agent's keys across repositories. /8 is on main too (b63cbf832): one list of refused names, `GH_TOKEN`, plainer words. /9 too (20bf08e6f): an agent's keys
   across repositories for its container (first 8 repositories, 32 keys). /10 too (c7b904b70): keys for CI jobs, a job's
-  right ending when Repo ends the job. /11 too (7b71d06088): the record of key changes outlives a purge, copied to the owner's Tenant before the keys object empties, and transfers and purges name who did them. Next: the record of use (who used a key, for the person who saved it), then an agent asking for a key it lacks.
+  right ending when Repo ends the job. /11 too (7b71d06088): the record of key changes outlives a purge, copied to the owner's Tenant before the keys object empties, and transfers and purges name who did them. The record of use is on main too (cbfa39211): `GET …/keys/{name}/uses` and `lastUsedAt`, who used it and when, sent or refused, one row per hour per agent or job, host and call, never the path; keys-web shows it on the key's page after /4. Next: an agent asking for a key it lacks.
 - **For agents, everything is on main.** What's left to see it work: a githost.ai deploy from 20bf08e6f or later with
   containers on and the two key values, then one real key (asked of lead; a GitHub token for a throwaway repository costs
   nothing), then keys-door's run with it.
