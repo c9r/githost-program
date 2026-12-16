@@ -109,3 +109,24 @@ doesn't drive, so the GET page auto-submits its own same-origin form ("Continue"
 redirects to `next` with the code gone. Both answer `Referrer-Policy: no-referrer` and `Cache-Control: no-store` and load no
 third-party subresources; a used or expired code gets a page that says so. plat-retire's shape adds a separate `browser` kind
 for the cookie (not merged with `session`) and a per-page check; rev-auth agreed.
+
+## The githostd half: the loopback door, built (runner-kit, 2026-12-16)
+
+On githost branch `proposal/runner-kit/web-door`, 27ff56c76, sent to rev-auth for review. It passes land.ts's checks with main
+merged in.
+- `crates/githostd/src/web_door.rs` holds the door. It runs on 127.0.0.1:7702 and is only opened by `githostd container` at
+  capacity 1 (`Runner::web_door`). Sessions there get `GITHOST_SIGNIN=http://127.0.0.1:7702/signin`.
+- `GET /signin?next=/path` takes the one running session from the runner's lock-free snapshot (none: 503; more than one:
+  409). It calls plat-retire's `POST /api/v3/user/sessions/{id}/web-session {next}` with that session's own token, and
+  302s to the `url` it answers. githost's refusal is passed on as a short text page with its message. githostd never
+  drives the browser.
+- Checks: exact Host (`127.0.0.1:7702` / `localhost:7702`; no Host, another Host, or two Hosts refused), any Origin
+  refused, a Referer only from githost or the door, GET only at /signin, `next` a same-origin path (`//`, `/\`, `%2F`-led,
+  control characters and broken escapes refused), no CORS, `Cache-Control: no-store`, the code only in Location.
+- One session per container: runner-cloud's (5) holds (the engine refuses a second agent; at most one session per agent
+  not ended). The door opens only at capacity 1, and a config test pins `in_container`'s capacity at 1, naming the door.
+- Tests: 8 in web_door.rs (each refusal, a fresh code per 302, a real loopback socket) and config's capacity pin. All
+  githostd suites pass, e2e included.
+- By hand, in a githost.ai container: Chrome 160 through the real door against a stand-in `/signin/session` signed in
+  two fresh `newContext()`s, each with its own code. A `fetch` to the door from another page failed. Not yet seen
+  against plat-retire's real route, or with WebKit.
