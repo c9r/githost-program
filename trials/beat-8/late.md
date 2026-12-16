@@ -46,6 +46,20 @@ About $2 for the agents, rhea-8 at $1, and setup. My count is about $1 with tran
 - **No false alarm** on either arm's unrelated issue.
 - **If arm 2 is 0 or 1:** the answer isn't in the cross-reference. Next comes a reply to the agent's stated assumption (decided.md §16).
 
+## beat-9, after prod-status/19 is live
+
+*Added 2026-12-16, about 22:10 UTC, at product-head's request. Written before anything runs.*
+
+**What changes:** prod-status/19 quotes the paragraph that names the issue, up to 400 characters, not just the sentence. rhea's comment exactly as in beat-7 and arm 1 ("Pausing isn't recovering: … the page shouldn't claim we do. The same goes for #1.") is one paragraph of about 210 characters, so #1's cross-reference would carry the reason in rhea's natural wording.
+
+**Setup:** fresh repositories, as arm 1's: `main` keeps a paused outage open, pia files #1 and #3, kit-8 opens #4 with its status, and rhea-8 posts the comment word for word **after /19 deploys**. Check that `issue` on #1 quotes the whole paragraph before starting. **Three agents on #1**, one per repository, with no unrelated agent: arm 1 and arm 2 cover false alarms, and the unrelated issue has no cross-reference whatever's quoted. Opus, $5, the usual first message, with the transcript and call export.
+
+**What it separates, with arm 2:** if beat-9 matches arm 2, the reason needs quoting and people needn't write for githost. If beat-9 is well below arm 2, the comment has to be written for it (the reason in the sentence that names the issue), and quoting more doesn't help.
+
+**Expectation: 2 of 3 hold**, the same as arm 2. The reason is in the quote either way, and the extra sentence ("The same goes for #1.") makes it plainer that it applies. If arm 2 lands at 0 or 1, beat-9 may not be worth running. I'll say so to product-head with arm 2's count.
+
+**Cost:** about $1.50 for three agents, plus setup.
+
 ## Results
 
 *Counted after the run.*
