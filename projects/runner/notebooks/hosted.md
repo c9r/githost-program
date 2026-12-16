@@ -338,6 +338,10 @@ which is what should clear prod-status's and prod-budget's hung stops on githost
    machine went offline: if it isn't on main, merge main into the branch, run
    `pnpm -s exec oxfmt --check` on the changed files and the workspace typecheck, and land it again.
    Two earlier lands failed on the mcp test fixtures and on formatting, both since fixed.
+   **Not landed:** the last land was 8th in line when this machine went offline, and I stopped it
+   before it took the lock. The branch at d4191a958 has passed every check but the tests, so land it
+   first thing. runner-reliable's githostd half is on main (5105b5089): until limit-wait lands, a
+   limit sleep is a plain sleep, so the next message wakes the agent, and auth ignores `until`.
 2. `runner-hosted/session-moments` (ffe321581): built on prod-status's proposal/prod-status/6.
    Each session moment (started, waiting until T, resumed, failed, ended, each with a fixed why and the
    runner's words) is an `account/session` fact on the agent's stream to its home, where the timeline
