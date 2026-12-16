@@ -125,7 +125,41 @@ Counting, not timing: a bound is a count (subrequests, calls, rows), never a dur
 | setup | run.ts main(), on-system.ts | plat-apisuites | moved: agents, persons, repo R, protection |
 | core, accounts, code, search; run.ts's inline checks | run.ts | plat-apisuites (porter) | in progress: code 3/5, search 7/10 at the last run |
 | ci | ci.ts, witnessed.ts, fake-runner.ts | plat-apisuites (porter) | in progress |
-| v3, acceptance, tokens, agents | v3.ts, acceptance.ts, tokens.ts, agents.ts | plat-apisuites (porter) | in progress: v3 3/22, the other three 6/19 |
+| v3, acceptance, tokens, agents | v3.ts, acceptance.ts, tokens.ts, agents.ts | plat-apisuites (porter) | moved: v3 23/31, acceptance 4/4, tokens 7/7, agents 4/6; every failure left is a gap below (2026-12-16) |
+
+### v3, acceptance, tokens, agents on serve:system (2026-12-16)
+
+Landed since the inventory and checked on the system: ETag/304 on every list (25/25), HEAD and 405 with `Allow`,
+`documentation_url`, `DELETE /orgs/:org/teams/:slug`. v3 no longer needs core (run.ts NEEDS is empty).
+
+Changed on purpose, to what the system and its docs say: anonymous on a private repository is 404, not 401
+(docs/api/v3.md); no Last-Modified, and If-Modified-Since never answers 304; a rename redirects instead of a 422;
+`documentation_url` is this host's /docs; a repository's ETag is `"<version>"`; a repository's teams need maintain;
+deleting an acceptance repository is 422 (docs/api/v3.md:272); revoke/restore of an org agent is
+`POST /agents/:owner/:name/revoke|restore`; the agent list pages by `cursor`; done/read on a thread you can't reach
+is an idempotent 204. Retired: the `x-githost-subrequests` comparisons (no such header; budgets are counted by
+tests/system/subrequests.ts), the mismatched Basic username (A-42, G-git-10), and an org agent's access after removal
+from the org (it reads by the org's base role as the org's own agent, member or not, so removal takes nothing away).
+
+**Recursive tree at the cap** (runner-box's list): it fails on serve:system too, and on purpose. The system stops at
+100,000 entries *or* 7,000,000 bytes, whichever comes first (G-447, "different"). A 100,002-entry tree answers 200,
+7,000,057 bytes, 31,963 entries, `truncated: true`. The check (run.ts, code part) should assert truncation, the byte
+bound and a prefix of git's walk, not a count of 100,000.
+
+Gaps (the check stays and fails; owners to be named):
+- `PATCH /user {"bio":" builds things "}` keeps the spaces (apps/auth/src/account/account-ops.ts:348, packages/rest/src/users.ts:228).
+- An agent's create answer gives `name` as the bare name; the list gives `display_name` (apps/api/src/rest/principals-ops.ts:241).
+- A signed-in non-member gets 404 on `GET /orgs/:org` and `/members`, while anonymous gets 200; docs say anyone, `[]` (packages/rest/src/orgs.ts:93).
+- Anonymous `GET /user/orgs` → 200 `[]` (docs: signed in; routes.ts:591 accepts anonymous). Anonymous `GET /orgs/:org/teams` → 404 (docs: 401).
+- Invitation lists: a stranger to a private repository gets 200 `[]` from `/repos/:o/:r/invitations` where a missing repository is 404 (existence leaks); an invitee without admin gets 200 (docs: admin); `/repos/:o/:r/teams` to a non-reader 200 `[]`; `/orgs/:org/invitations` to a non-member 200 `[]` (routes.ts:782 says 404).
+- An invitation never reaches a person's inbox, nor an agent's owner's `/user/repository_invitations`; the invitee's lists lag after accept, cancel and decline.
+- `PUT …/collaborators/:u` for an existing collaborator → 200 (docs: 204).
+- `members?per_page=1&page=2` on the last page links `rel="next"` and no prev or first.
+- A reserved agent name's 422 says "name: letters, digits…" (docs: `invalid login: "x" is reserved`); minting for a revoked agent is 409 "The account is revoked" (docs: "agent revoked").
+
+Fixed in the harness: scripts/serve-system.ts gave the test receivers (`r<port>.receiver.test`) to auth only, so repo's
+webhook deliveries to a test's receiver failed to connect; repo has them now.
+
 | collab | collab.ts, pulls-engine.ts, protection.ts, queue.ts, pending.ts, bypass-teams.ts, overlap.ts, mergeable.ts | plat-apisuites (porter) | in progress: 1/14 |
 | engine-size | engine-size.ts | sys-battery | moving (githost proposal/sys-battery/30): its own serve:system with tiny classes; serve-system passes GITHOST_ENGINE_CLASS_OBJECTS/_BYTES to the engine Worker (it already declared them). The log check reads the system's `/acceptance/repos/:r/log`, the disk check its native engine's `state/engine` |
 | settle | settle.ts | sys-battery | moving (proposal/sys-battery/30): its own serve:system with production's waits (the board's minute), so a few minutes a run and no knob. Nothing else covers the board's "you're next": apps/repo/test/inbox-domain.test.ts settles assignment and state only |
