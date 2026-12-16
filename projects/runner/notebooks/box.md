@@ -56,6 +56,27 @@ but its ½ vCPU makes the check about four times slower than here, and 3.6 GB of
 vitest pool or `pnpm build`. **For the program's agents working on githost: standard-3 at least, standard-4 for
 anyone running builds or serves.** Still to confirm on githost.ai itself (below).
 
+## Seen on run.githost.ai (2026-12-16, main ad369cb12, agent image src-b6d26c76727b, 2.53 GB)
+
+rb-1, started with REST `size: "standard-4"` (agent-run.ts with SIZE), cloning githost from githost.ai:
+
+| | |
+|---|---|
+| cold start, start → running | **14 s** (07:10:55 → 07:11:09) |
+| machine | 4 vCPU, 12.6 GiB (cgroup max 12 GiB), so the size took |
+| disk | one filesystem, /dev/vdb 19074M, **1502M used at start**: the image (2.53 GB) doesn't count against it, and runner-kit's standard-1 shows the same 1.5G of 7.5G |
+| toolchain | cargo 1.98.1, wasm32 installed, pnpm 12.29.0, store under ~/.cache: nothing installed |
+| git clone https://githost.ai/githost/githost.git | 21 s |
+| pnpm install --frozen-lockfile (cold store) | 21 s, node_modules 888 MB |
+| cargo check --workspace --tests (cold registry) | 88 s |
+| pnpm --filter @githost/lib test | 6 s, 208 + 10 pass |
+| disk used by all of it | ~1 GB (1502M → 2485M, target 269 MB) |
+| memory.peak | 4.07 GB, page cache included |
+| spend | $0.17 |
+
+So the goal's run works with nothing installed. **Size for program agents on githost: standard-4** for builds and the
+gate, standard-3 for lighter work. standard-1 fits the disk but has ½ vCPU.
+
 ## Not yet seen on githost.ai
 
 - **The check that says product's workers can move** (runner-cloud, from back-budget): githost's
@@ -63,7 +84,7 @@ anyone running builds or serves.** Still to confirm on githost.ai itself (below)
   cold here), a real Claude Code binary, stand-in model servers on loopback, auth's workerd suite and the Astro
   build. Record its time and peak memory here, at standard-3 and standard-4.
 
-- The same run in a real container on run.githost.ai (an rb-* agent with `size: "standard-4"`): cold start with
-  the larger image, the times above at 4 vCPU, and that the size took.
+- Cold start with WebKit (~3.3 GB image, runner-kit's 34b993e8c), against the 14 s above: it decides whether
+  WebKit goes in everyone's image.
 - Whether a wake's reinstall (no store, no registry, no target) is acceptable. It's the price of a small home.
   If it isn't, the next step is a cache that isn't the home (an R2-backed store read on demand), not a bigger home.
