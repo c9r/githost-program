@@ -709,3 +709,11 @@ Waiting to land. 3: whoever lands second does it.
    first's base leaves the first never updated again. Suggested: 422, as for a branch.
 2. An edit that changes nothing still moves `updated_at`, now also for someone who may not change the base.
 3. Conflicts with team-mentions-1 in GraphQL's `updatePull`: mentions are to be resolved before the first write.
+
+## plat-record/team-pages-1: everyone on a mentioned team is told (rev-engine, 2026-12-15)
+
+Read at 14ac32053; nothing run. Passes. The write tells the first 100; each later page is a queue message that commits
+its notifications and the next page together, so running twice tells no one twice. Checked: paging over several teams
+skips no one, and a late page can't undo newer state in an inbox (slots compare by event version). Noted, not blocking:
+a late page reads the issue as it is then, not as the event left it, which `notify-state.ts`'s comment should say; and a
+throw in the page's transaction would be dropped after six tries without its log line. Outcome: waiting to land.
