@@ -79,17 +79,19 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    c9r's token from runner-cloud's call, with budget_usd = what it has left here; once runner-cloud sees it working, lead stops its
    session here, its workers write status and stop, their budget goes to the lead on githost, and the lead re-makes those it needs
    as its own (start_agent with a grant). reassign (runner-tree) would keep workers' identities once deployed.
-   **State, ~09:30 UTC.** On githost.ai and confirmed: hooks-lead (d4324c2c), product-head (70ea88cc), selfhost-lead (44ed5d26).
-   Started, not yet seen pushing: keys-lead (bd4a0b29). Calls sent: platform-lead (standard-4; ~20 workers stay here under lead until
-   milestone 2), brand-lead (front-dev finishes its landing here first). design waits for the "web" image. Every lead now gets
-   agents: write at start (lead); product-head, keys-lead and selfhost-lead had it added.
-   Gaps found by moved leads, each with an owner: a report's grant can't be widened (set_grant, plat-retire's agent-admin-1); no MCP
-   tool to make a repository (create_repository, projects-ux); a goal must be an issue (plain text, runner-tree with plat-retire);
-   which commit githost.ai runs (/api/instance version, sh-cfdeploy); a worker's old identity is in c9r's tree, so a lead re-makes it
-   under a new name or waits for reassign (runner-tree, after plat-retire's grant-cover-1 and agent-acts-1); a new agent stopped
-   for "never answered" during a slow clone (launch-clock, runner-hosted); a set goal doesn't reach a running agent's Inbox (runner-tree tracing).
-   The next githost.ai deploy carries: saved memory checked end to end and written conditionally (runner-box 161c0dd86), depth-50
-   clones and start logging (runner-reliable), launch-clock (runner-hosted), tini in the CI image (plat-md), and r24's relief (plat-pack).
+   **State, ~10:30 UTC.** Six project leads run on githost.ai, each confirmed by a reply and a push from there: hooks, product,
+   selfhost, platform, brand and keys. Their agent-programs sessions are stopped (lead). design moves when runner-kit's "web"
+   image (WebKit, chosen at start) is deployed; it's in review with sh-cfdeploy. Workers that need what githost lacks stay here under
+   lead and are reached by githost send: platform's ~20 until milestone 2, sh-cfdeploy and sh-sysdog (Cloudflare login, Docker),
+   keys-web and product's back-word and back-page (WebKit; back-word's chain waits for reassign).
+   githost.ai runs 55b945ef9 (/api/instance `version`): depth-50 clones (runner-reliable), saved memory without what githost holds,
+   shallow-aware, checked end to end and written conditionally (runner-box), the pipe cap and wake-loop fix, r24's relief. A full
+   clone of the record takes 132 s. Next deploy: ack before save (111109763), launch-clock and never-answered-wakes (runner-hosted,
+   landing), plat-pack's 145. Until then a new agent can be stopped by a false "never answered" during its start; renew it.
+   Gaps found by moved leads, each with an owner: set_grant (plat-retire's agent-admin-1); create_repository (projects-ux); a goal
+   as plain text (runner-tree with plat-retire); a goal set on a running agent dropped after its first session (runner-tree, landing);
+   a worker's old identity sits in c9r's tree, so leads re-make it under a new name or wait for reassign (runner-tree, after
+   plat-retire's grant-cover-1 and agent-acts-1).
    Next after hooks: **product** (offered; its workers' workerd suites need milestone 2 or the bigger containers). product's checks
    also need Chrome and WebKit in the container, standing in for `$PROGRAM_BROWSER`/`$PROGRAM_WEBKIT` (product-head, back-word). Its
    tools are in the record now (projects/product/tools/astrocheck.ts). back-word's beat-2 fixtures go to trial/beat-2 before it's renewed. **design** needs
