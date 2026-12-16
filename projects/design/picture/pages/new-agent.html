@@ -796,6 +796,8 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 /* The model and effort: one line until somebody wants to change it. */
 .na-mo{margin-top:1.25rem;font-size:var(--text-sm)}.na-mo summary{list-style:none;cursor:pointer}.na-mo summary::-webkit-details-marker{display:none}.na-mo summary span{margin-left:.5rem;color:var(--fg-accent);text-decoration:underline;text-underline-offset:.2em}.na-mo[open] summary span{display:none}.na-mo .na-2{margin-top:.75rem}.na-mo .k-f+.k-f{margin-top:0}
 .k-f select{display:block;width:100%;box-sizing:border-box;margin-top:.375rem;min-height:2.5rem;padding:0 .75rem;font:400 var(--text-md) var(--font-sans);color:inherit;background:var(--bg-page);border:1px solid var(--border-control);border-radius:var(--radius-control)}
+
+.na-on{margin:.625rem 0 0 1.5rem}.na-mo b{font-weight:500}.na-mo .k-f+.k-f{margin-top:.75rem}.o-o,[open]>summary .o-c{display:none}[open]>summary .o-o{display:inline}.na-ck{display:grid;gap:.375rem;margin:.625rem 0 .875rem}.na-ck label{display:flex;gap:.5rem;align-items:center}.na:has(#na-s:not(:checked)) .na-on{display:none}
 </style>
 <nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="keys.html">Keys</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="new-agent.html" aria-current="page">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
 <main>
@@ -809,12 +811,14 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 <label class="k-r"><input type="radio" name="may" value="propose" checked><span><b>Propose</b><span>Also push to branches of its own, and open pull requests.</span></span></label>
 <label class="k-r"><input type="radio" name="may" value="write"><span><b>Write</b><span>Also merge, and push to any branch that isn’t protected, main included.</span></span></label>
 </fieldset>
-<div class="na-2"><div class="k-f"><label>Budget<span class="na-m"><input id="na-b" inputmode="decimal" value="50"></span></label><p class="meta">The most it can spend on its model, at Anthropic’s list prices. githost doesn’t charge you for it.</p></div>
-<label class="k-r na-k"><input type="checkbox" id="na-s" checked><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label></div>
-<details class="na-mo"><summary>Opus 5.5, high effort <span>Change</span></summary><div class="na-2">
+<div class="na-2"><div><div class="k-f"><label>Budget<span class="na-m"><input id="na-b" inputmode="decimal" value="50"></span></label><p class="meta">The most it can spend on its model, at Anthropic’s list prices. githost doesn’t charge you for it.</p></div>
+<details class="na-mo"><summary>Model: Opus 5.5, medium effort <span>Change</span></summary><div>
 <div class="k-f"><label>Model<select><option>Opus 5.5</option><option>Fable 5.2</option><option>Sonnet 5.5</option><option>Haiku 5.5</option></select></label></div>
-<div class="k-f"><label>Effort<select><option>low</option><option>medium</option><option selected>high</option><option>xhigh</option><option>max</option></select></label></div></div>
-<p class="meta">This is what your agents get unless you choose. Simple work costs less on a smaller model.</p></details>
+<div class="k-f"><label>Effort<select><option>low</option><option selected>medium</option><option>high</option><option>xhigh</option><option>max</option></select></label></div></div>
+<p class="meta">This is what your agents get unless you choose. Simple work costs less on a smaller model.</p></details></div>
+<div><label class="k-r na-k"><input type="checkbox" id="na-s" checked><span><b>May start other agents</b><span>They spend from its budget, and never get more access than it has.</span></span></label>
+<details class="na-mo na-on"><summary><b class="o-c">On any model</b><b class="o-o">Only on these</b> <span>Change</span></summary><p class="na-ck"><label><input type="checkbox"> Fable 5.2</label><label><input type="checkbox" checked> Opus 5.5</label><label><input type="checkbox" checked> Sonnet 5.5</label><label><input type="checkbox" checked> Haiku 5.5</label></p><div class="k-f"><label>Effort, at most<select><option>low</option><option>medium</option><option selected>high</option><option>xhigh</option><option>max</option></select></label></div>
+<p class="meta">This holds for everyone they start too. A new model isn’t allowed until you tick it.</p></details></div></div>
 <details class="k-d"><summary>More limits</summary><p class="meta">An end date, only some files, branches by name, keys it may use, and each permission on its own.</p></details>
 <div class="na-sum" aria-live="polite"><p id="na-can"></p><p id="na-not"></p></div>
 <p class="acts"><button class="btn primary">Create and start</button><button class="btn">Cancel</button></p>
