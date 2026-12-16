@@ -104,7 +104,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - v3/acceptance/tokens/agents: every failure is #6, #7 or #11, with fixes waiting from plat-fetch orgs-rest-1, plat-git invites-1, plat-retire and projects-ux.
   - ci: 27 pass, 15 fail. Most are #10 and #7, with fixes from plat-fetch ci-rest-1, plat-actors ci-rest-1 and ci-notify-1, and plat-md (on main at 26d10c451).
     - The administrator-routes check gets 422 "credential: the raw…", which is the long-credential item on #10.
-    - **New on GitHub's Linux machine:** a real-runner job "ran unisolated", so the isolation check fails. Sent to runner-cloud.
+    - On GitHub's Linux machine the escape check failed because bubblewrap did isolate the job, while the check expected the unisolated log line. plat-md's sandbox-check-1 makes it follow the sandbox the runner reports.
     - Unsettled: two checks crash on an undefined response, concurrency groups (`.map`) and GITHUB_TOKEN (`[0]`). Locally they passed, so look at what the Linux runner answered.
 - Lesson: land from a checkout with its own `pnpm install`. A node_modules symlinked from another clone breaks lint, because astro's types come out as any.
 
