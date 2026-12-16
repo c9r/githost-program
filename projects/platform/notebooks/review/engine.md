@@ -732,3 +732,12 @@ and 2 come back. Sent to port-backup-auth; outcome: waiting. `reached()`, which 
 4. The report can pass 128 KB when file names are full of control characters, and then never arrives.
 5. A lost early commit makes every root "broken" for good; past 10,000 files the ones looked for are random; ids that
    don't read are dropped uncounted.
+
+## plat-record/decision-note-mentions (rev-engine, 2026-12-15)
+
+Read at 8ab940399; nothing run. The second find under team-mentions-1: a note that answers a review request now tells whom
+it names. Passes once 1 is fixed. Sent to plat-record; outcome: waiting.
+
+1. **The route can make 4 calls against its bound of 3.** `to` is checked on any action, not only delegate, so an
+   approval sent with a `to` and a team in its note makes both checks and the expansion. Suggested: check `to` only for
+   delegate.
