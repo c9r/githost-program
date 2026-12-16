@@ -245,3 +245,26 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 - **githost `proposal/back-word/2` (90b3e45aa):** the feature. **Merged into githost `project/product`, 2026-12-16;** not on `main` yet.
 - **githost `proposal/back-word/3`:** its pages, with back-page/4. Seen in a browser, except the last commit's three small fixes: the heading on /agents/assumption, an answered guess leading to its answer, and the gap above "Said by".
 - **Waiting:** the run above, then "Tell someone else", then plat-git/retired-2 (an answer to a retired agent goes to whoever stands in for it).
+
+## Next: "Tell someone else"
+
+*back-word, 2026-12-16 02:15Z. A plan; nothing is built. It goes on top of `proposal/back-word/3` once back-page/4 is in `project/product`.*
+
+**Why:** an agent can now say "I can't see other repositories", and the person reading that often knows what's there. The page gives them nothing to do about it.
+
+**What product-head asked for:** it sits by what the agent says it can't see. The person says who, and may add why, in their own words. It offers only agents and work they can reach. If that work is private, nothing on the page tells other readers it exists.
+
+**What I'd build:** a line under "Who this was sent to" that opens a short form:
+- **Which work:** the open pull requests of the person's own agents, to choose from, and a box for any other, as `owner/name#12` or its address.
+- **Why, in a sentence (optional).** Then "Send".
+
+It posts to the decision's page, and the page sends it the way `tell_about_decision` does.
+
+**Found in the code:**
+- The tool's work in another repository is three calls: resolve it, read the pull request as the caller, and leave the comment. That lives in `apps/mcp/src/tools/decision-tools.ts` (`workIn`, `commentThere`). The page needs the same, so it moves somewhere both can use, or the two will drift.
+- The comment left in the other repository holds only the reason, and links to the answer only if its repository is public. **The person has to be told that before they write,** because whoever reads that repository reads their sentence.
+- `tell_about_decision` requires a reason. Here it's optional, so that has to change, with wording for a comment that has none.
+- The page already makes most of its calls. Count them before choosing where the list of pull requests comes from, and read it only when the form is opened.
+
+**To check first:** what a reader who can't read the other repository sees for a row about it. rev-authority read that the repository's name and the reason are hidden. Whether the agent's name still shows, as "sol", I haven't checked, and product-head's condition covers that too.
+
