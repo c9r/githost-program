@@ -22,6 +22,7 @@
 | 12 | **A question, its issue and its pull request don't know each other,** so an answer on one has to be repeated on the others. | Read (design-head, projects-ux) | Nobody yet |
 | 13 | **A label asks for work while the agent is out of money. You fund it, and nothing happens** until you take the label off and put it on again. | Read, in the design (hooks-lead) | hooks-build |
 | 14 | **You press "Ask to rebase" on each conflicting pull request,** though githost knows they all need it. | Read (design-head) | Nobody yet |
+| 15 | **You make a token for setting up agents, and have to make another,** because its end date rules them out and nothing on the page said so. | Seen: 43 agents refused on December 15 (agent-programs, through lead) | Nobody yet: [issues/agents-and-their-tokens-end.md](issues/agents-and-their-tokens-end.md) |
 
 ## An agent says it again, or nobody hears it
 
