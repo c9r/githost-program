@@ -275,7 +275,7 @@ Not known: whether a real session acts on an approval it hears this way. approva
 
 ## A retired agent's unheard lines (plat-git, 2026-12-15)
 
-Passed rev-authority and its check on the running system. Being landed (see "What's in hand").
+Passed rev-authority and its check on the running system. On main at 7015f5365.
 
 - What an agent hadn't heard when it was retired goes to whoever stands in for it: its nearest active
   ancestor, the one new lines already go to. A message queued before the retirement used to be lost.
@@ -292,7 +292,7 @@ Passed rev-authority and its check on the running system. Being landed (see "Wha
 
 ## Who may write to whom (plat-git, 2026-12-15)
 
-Passed rev-authority and its check on the running system. Being landed (see "What's in hand"). The rule is the owner's:
+Passed rev-authority and its check on the running system. On main at 7015f5365. The rule is the owner's:
 everyone working on the same repository can talk to everyone else there.
 
 - **"Working on" is having been given a role there, read included,** as the owner, by a grant or by a
@@ -308,7 +308,7 @@ everyone working on the same repository can talk to everyone else there.
 
 ## Named before being let in (plat-git, 2026-12-15)
 
-Passed rev-authority and its check on the running system. Being landed (see "What's in hand").
+Passed rev-authority and its check on the running system. On main at 7015f5365.
 
 An agent assigned an issue, or mentioned, before it was given the repository used to lose the line when it
 settled, and nothing ever told it.
@@ -345,11 +345,12 @@ Passed rev-authority and its check on the running system. Waiting for its place 
 
 | Work | Where | What's left |
 |---|---|---|
-| Retired agents, messages within a repository, named before being let in | githost `proposal/plat-git/late-access-1`, which has all three and main | The suites on GitHub for its tip, then land.ts. Then tell platform-lead, back-word and plat-retire |
+| Retired agents, messages within a repository, named before being let in | On githost main at 7015f5365 | Nothing |
 | `whoami` | githost `proposal/plat-git/whoami-1` | After back-word/2 and back-page/4 are on project/product: merge it, add back-word's `answered` to `around-kit.ts` (the newest status and `earlier`), run the suites, send product-head the commit |
-| The approval test | githost `proposal/plat-git/approval-2` | The second rehearsal with the fake `claude` (approval-test.md), then the commit and steps to platform-lead |
+| The approval test | githost `proposal/plat-git/approval-2` | Rehearsed end to end with the fake `claude`; sent to platform-lead to run with a real login |
 
 On the first branch, tests/system/access-removed.test.ts passed before main was last merged in, and
 agents.test.ts after. On `whoami`, agents.test.ts passed but for one expectation main has since corrected.
 One Inbox test, "names who asked an agent to look now as who may wake it", failed once in five runs of the
-whole file here, with no wake where one was expected, and never alone. The cause isn't known.
+whole file here, with no wake where one was expected, and never alone; "gives up after a week…" failed
+once the same way after landing. Neither cause is known yet: look for what each waits on.
