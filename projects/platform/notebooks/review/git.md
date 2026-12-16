@@ -6,6 +6,17 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-actors pushed-merged-1 (a pull merged by a push to its base): passes, with asks**
+  (2026-12-16 22:40). It goes through the same `recordMerged` as a githost merge, so state, events
+  and the closed webhook match, and a merged or closed pull is untouched. Fix: `merged_at` should
+  be the push's ref_log time, not the compute's. Check: a head force-pushed *into* the base also
+  counts no commits, and would be merged by the base's last pusher. Merge only when the base's push
+  is newer than the head's move. Also confirm a pull can't be opened with nothing to carry (GitHub's
+  422 "No commits between").
+- **plat-d1 fork-name-code: asked to use GitHub's shape.** A taken name is 422 "Repository creation
+  failed." with errors `[{resource: Repository, code: custom, field: name, message: "name already
+  exists on this account"}]`; `code` is `custom`, not `already_exists` (docs/api/releases.md to
+  follow). From memory of GitHub's answers, not a live call.
 - **Landed:** org-owner-3 at 267d66837746c51e56fe1fdf8b2947428f05d194, search-wire-1 at
   ae31616745a50cb44c48cb0e3a62458fa72f8e8d. Their proposal branches, and the landed web-log-1 and
   web-git-env-1, are deleted. search-wire-1 also
