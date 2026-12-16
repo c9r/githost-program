@@ -16,8 +16,19 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   - /16 (d1efb50fc):
     - An agent spending from a budget above asks its chain before a start or a wake.
     - A raise wakes the agents below that money stopped, and not one a person stopped or retired.
-  - /18 (landing): a mod's start asks the budget its agent last spent from, and starts only an agent
+  - /18 (76ca2ee24): a mod's start asks the budget its agent last spent from, and starts only an agent
     with a budget, its own or one above it.
+  - /19 (3c027b7f2): cents on the agent's Budget card and ledger. /20 (7d471a415): an org owner reads
+    an agent's sessions, so sees its Budget card and Fund….
+  - /21 (42c511613): a container's call to Claude is refused once the budget is spent (its own or the
+    one above), unless it's stopping or retiring to keep its work. rev-authority: that exception lasts
+    until the engine's next /session/ends check (about a minute); cap it there if keeping work ever
+    takes longer. The door's own count of tokens is runner-hosted's (POST /usage/claude).
+  - /22 (ff6d93a7e): **setting a budget to a number, up or down**, through the API and MCP. The design
+    is below, under "Setting a number". Lowering below what's spent sets it to that and stops it.
+    What people gave comes off first; the rest goes back to the maker as a running total its queue
+    sends, applied once, and it follows the allotment when a maker retires. Removing a budget isn't
+    built yet.
 - **Seen on a locally served githost** (`pnpm serve:system`, commit f8138ea57), with
   `scripts/budget-served.ts`. Real githostd, plugin and Claude Code; a stand-in model at $0.20 a request.
   - Stopped at $2.00 of $2.00. Raised while open: heard in 2.3 s.
@@ -29,9 +40,9 @@ from githost's main), then a budget that can be set to a number, up or down (on 
 - **To watch once the alert is deployed** (product-head): the first agent of ours funded because an
   alert came, before it stopped. That closes issue #304. Write it here with the agent, the times and
   who was told; or write that it didn't happen, and why.
-- **Next, in order:** cents everywhere on the agent's Budget card and ledger (design-head). Then the
-  refusal at the door for containers. Then setting and removing a budget through the API and MCP. Then
-  model and effort.
+- **Next, in order:** an org agent with `agents: write` funding any of the org's agents not above it
+  (platform-lead, with plat-retire). Then removing a budget. Then model and effort. Then watching the
+  first deploy with sessions spending (sh-sysdog's shakedown), and writing here what happened.
 
 ## To run: raising the budget after the stop
 
