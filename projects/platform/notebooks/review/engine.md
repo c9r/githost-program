@@ -41,8 +41,8 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      it, only a hidden pack holds it). Roots go visible-first (packs-sql.ts:1260). Its test covers r59's shape and
      a cached-but-unlisted pack. I ran it: 5 run, 1 ignored. check-all.ts (9cd1e0ba) waits, per repository, for a
      scan after pass 1, no job running, and nothing due within a minute. Two nits sent: the client's clock vs
-     `scanned_at`, and an old `error` taken as settled. Neither matters, since only `missing` means lost. The
-     owner's sweep needs 150, 151 and 153 live.
+     `scanned_at`, and an old `error` taken as settled. Neither matters, since only `missing` means lost. Both
+     taken in a64341936; I read it. The owner's sweep needs 150, 151 and 153 live.
    - Lesson for reading: gix's ObjectExpansion modes have different seen-set meanings. Additions is right for
      *sending* (the client holds the parent), and wrong for *reachability*, where every object must be walked.
 
