@@ -364,3 +364,47 @@ noting the `version` that `/api/version` answered.
   each on a different AccountDomain object, under every version since). That's by design: a final
   404 from an owner that doesn't list the agent, cleared once. It's logged with `console.error`,
   though, so it counts as an error in every query and dashboard. Noise, not a fault.
+
+## The 22:34 deploy (main c13244227) and program's rewrite, from the logs (22:30 to 23:05 UTC)
+
+Read with the observability token for plat-mainfix, plat-fetch, plat-git and lead. The raw lines for
+githost/program (r24, object d354d77391…) are in `logs/program-packs-2026-12-16-c13244227.txt`, and the
+baseline before the deploy is in `logs/program-packs-2026-12-16-pre-c13244227.txt`.
+
+**The cover on program.** Before the deploy, the whole cover took 183–424 s, at about 66k objects
+and 1.39 GB. On c13244227 the base came first, at 22:42:57: 57.5k objects, 1.29 GB, 249.5 s. Its rest
+was lost when the engine restarted at 22:48:24 and was never redone. After lead's rewrite landed at
+22:50:19.8, a new base was ready at 22:50:53 (49.8k objects, 240 MB, 33 s), and its rest at 22:53:44
+(34.6k objects, 1.08 GB, 93 s). plat-fetch's clones then streamed, with the first byte in 0.5–0.6 s
+against 82–125 s on the engine path. What showed up:
+
+6. **The engine restarted 12 minutes after the deploy settled** (22:48:12, `Network connection lost`
+   on gh-engine), losing a rest build and a repack (`the engine doesn't know the job: it restarted`).
+   Workers Logs carries no container exit reason, so whether it ran out of memory is unknown.
+   → plat-pack, platform-lead.
+7. **The rest covered pull refs, so every streamed clone sent 1.22 GiB where 284 MiB was wanted.** The
+   1.08 GB was what `refs/pull/349/head` reached of the old history. Fixed on main by 162
+   (CLONE_PREFIXES: heads and tags only, checked in cover-ops.ts), not yet deployed. → plat-pack,
+   platform-lead (decided).
+8. **Gaps with nothing to stream.** From 22:50:19 to 22:53:44 (rewrite) and from 23:00:26 to 23:04:14
+   (a REBASE_SHARE rebase built an identical second base, and the rest beside the first one was
+   dropped and rebuilt in 228 s), whole clones took the engine path. 18 s after that rest was ready it
+   wasn't served (`the 7 packs since don't stream from its heads`), because pushes resumed when the
+   freeze lifted. 162's smaller rest should shrink the gaps. → plat-fetch, plat-pack.
+9. **Any write to pull #349's issue row throws, with no message.** Five push 500s for
+   try/pd-tryall/change (22:49:05 to 22:49:38) and the whole 20:47–21:47 hand-back loop have the same
+   stack: `updateIssue ← touch ← moveHead ← pushedHead ← applyRefs`, or `← setAssignees ← handBack`.
+   Closing #349 also answers 500 (lead). The events aren't truncated, so the thrown value's message
+   is empty. Nothing can read a production Durable Object's SQLite to check the row, so plat-git is
+   landing error logging with `String(e)`, the class and the cause first. → plat-git.
+10. **lead's hung batch of 5 force-updates (22:48:30 to 22:49:07) was most likely the engine restart,
+    not per-ref work.** No limit or exception was logged anywhere in 22:40 to 22:50, and a
+    `/git/receive/commit` on r24 logged the repack refusal at 22:48:29.5 inside the hang. The retry's
+    500 was #349 (item 9). Workers Logs has no wall time or outcome per invocation, so this is an
+    inference. → plat-git, platform-lead.
+
+**Why program's R2 stays at 1.4 GB after the rewrite.** Reclaim settled at 22:53:17 with 1.40 GB
+live. holders.ts makes kept (archived) tips and closed or merged pulls live roots (`LETS_GO` is in
+STAYING_QUERIES), so tonight's ~65 kept tips from the force-updates and #349's pull ref hold the old
+history. lead removes the kept tips with remove_archived after the next deploy, and #349 by
+remove-commit once item 9 is fixed.
