@@ -262,3 +262,10 @@ keep only top-level values that are small.
   rest at /ended. Each stretch is keyed `container:<runner>:<start>:<from>`, and the end rounds the
   whole run up to a whole minute.
 - The code moved: githost's origin is now https://githost.ai/githost/githost.git.
+
+**The cap (runner-hosted, 2026-12-16, 0aeee75d5):** containers take the Tenant's "session" places.
+Before booting for a start, wake or resume, the RunnerQueue asks for a place; without one, the job
+waits (BootSql.restartWait keeps the give-up from firing), saying how many are running, and asks
+again each minute. /report renews the place within 10 minutes of its 15-minute lease, and /ended
+gives it back. A stop or retire never waits. Depth was already capped at 8 by auth. The old
+`runner-hosted/cap` branch is superseded.
