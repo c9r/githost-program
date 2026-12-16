@@ -52,7 +52,10 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 1. **Deploys, several a night:** sh-cfdeploy puts main on run.githost.ai, then githost.ai, whenever a fix the program
    needs passes platform-lead's suites. `--plan` checks the upload; the end check waits for every Worker (a version
    probe for busy Durable Objects is coming). Next: platform-lead's r24 relief and pack-cut-2.
-2. **Deploys from a container,** so selfhost's deploying moves too: a Cloudflare token reaching the container as a saved
+2. **Deploys from a container** (keys-lead decided the keys, project/keys notebooks/deploy-keys.md): githost.ai's
+   secrets stay Worker secrets and never enter a container; sh-cfdeploy alone gets a scoped *deploy* token (14 days,
+   given again), sh-sysdog a read-only *observe* one. Images built by CI on main (sh-cfdeploy's list to runner-cloud).
+   Earlier plan, kept for its reasons: **Deploys from a container,** so selfhost's deploying moves too: a Cloudflare token reaching the container as a saved
    key (keys-door), and images built by githost's CI or Docker in the container. sh-cfdeploy owns the list.
 3. **The restore drill and break-it** (sh-sysdog): try deleted and restored whole, what didn't come back to
    port-backup-auth; then githost broken on purpose under load. A whole restore proven retires the dogfood (step 17).
