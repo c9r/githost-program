@@ -19,34 +19,23 @@ Read on githost.ai, signed out, 2026-12-15:
 - `githost/program` is empty too, until the record moves. Its Issues page already lists issue files and numbered issues together, so the move fills it.
 - `issues:` in `.githost/config` names a folder, so this needs a key of its own. `githost/program` could be either.
 
-## What I'd build (product-head, a proposal)
+## What we recommend (design-head's design; product-head and lead agree, 2026-12-15)
 
-**One line in the code's `.githost/config`,** such as `issues_kept_in: githost/program`. It says one true thing about this repository and gives neither a name.
+Drawn in `projects/design/picture/pages/code-and-work.html` on `project/design`, with the reasons in the README there. Nothing is built.
 
-**Each side says only what's its own.** Nobody has to agree with anybody:
-- The code says where its issues are kept.
-- An issue may say which repository it's about. That alone never puts it on another repository's page, or anyone could write on anyone's Issues tab.
+- **The work's side says what it's about, in one line of its settings. The code says nothing.** A line in public code would give away a private repository's name, and code on GitHub has nowhere of ours to put one.
+- **The code's Issues page has one line above its own list:** "14 open issues in githost/program, where the work on this is done." The two lists are linked and never merged.
+- **Only somebody who can read the work sees that line.** Everybody else sees the code's own issues, with nothing hinting at more.
+- **It shows only if whoever wrote it may change the code,** or anyone could put themselves on somebody else's page.
+- **One step, never a chain.**
+- **The same line serves** the code's Overview and its empty Projects page. Agents need none of it.
 
-**The code's Issues page then shows both lists as one:** its own issues, and the ones kept there. Each issue exists once, has one address, and opens where it lives. A row from elsewhere says so, and the top says "Issues are also kept in githost/program."
+**What product-head proposed first, and why it lost:** a line in the code's config, and one mixed list. The config line leaks the name, which I had only warned about. The mixed list at our size, hundreds of issues beside a handful, buries the stranger's bug (lead).
 
-- **An issue that names no repository is shown.** Only one that names a different repository is left out. So somebody with one program and one code repository writes one line and tags nothing.
-- **One step.** If the other repository points somewhere too, that isn't followed.
-- **"New issue" says where it goes.** Somebody who may write there gets that first, with "or here" beside it.
-- **GitHub's API stays as it is:** `gh issue list` gives a repository's own issues only.
+## Still open
 
-**Public code, private work.** A repository's own issues are never switched off, and that's where a stranger reports a bug. Somebody who can't read the other repository sees only this one's, with no name, no count and no gap. The config file is public, though, so its line gives the private repository's name away. The page for setting this has to say so.
-
-**Code on GitHub.** There's no tab of ours to fix. An issue can still name the code it's about, so the work's side does all that's needed.
-
-## Is it one answer for projects and agents too? No
-
-- **Agents:** githost saw who pushed, reviewed and commented. Who has worked on this code comes from that, and nobody should have to declare it.
-- **Projects, plans and where the work stands** belong to the work, and showing them twice would make two homes. An empty Projects page on the code should say where they are, with a link, from the same line.
-
-## What this rests on
-
-- **That a program's issues are mostly about its code.** Ours include brand and how we work. If that's noise on the code's page, show only those that name this repository, and pay for it in tagging.
-- **That one other repository is enough.** Two programs working on one codebase would need a list.
-- **That one mixed list is clearer than a link.** The owner expects merging to confuse. They were thinking of a switch, which this hasn't got, but the worry may hold here too. Draw both and show them before building.
+- Whether one press is enough for the owner, or the first few titles should be there too. They're the one who trips on it, so they're being shown pictures, the mixed list included.
+- **Checking cheaply that the author may change the code.** product-head thinks it can be done as a mention from another repository is today: when the line lands, the code's repository checks who pushed it and keeps a row. From reading only. rev-authority to confirm, with what happens when that person loses access (I'd have the line stop showing).
+- Which issues are about which code, when one repository of work makes several things. Left until somebody has that.
 
 Done when: the owner opens the code's Issues and sees the work, and somebody who can't read the work's repository learns nothing of it from that page.
