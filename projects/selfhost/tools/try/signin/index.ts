@@ -103,6 +103,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     switch (`${request.method} ${url.pathname}`) {
+      // A made-up connected app's document, for ../../upgrade-keeps.ts: githost reads it to know the client.
+      case "GET /client.json":
+        return json({ client_id: `${env.ISSUER}/client.json`, client_name: "Upgrade test", redirect_uris: [`${env.ISSUER}/app-callback`], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] });
       case "GET /.well-known/openid-configuration":
         return json({ issuer: env.ISSUER, authorization_endpoint: `${env.ISSUER}/authorize`, token_endpoint: `${env.ISSUER}/token`, jwks_uri: `${env.ISSUER}/jwks`, response_types_supported: ["code"], subject_types_supported: ["public"], id_token_signing_alg_values_supported: ["ES256"], code_challenge_methods_supported: ["S256"] });
       case "GET /jwks": {
