@@ -1,0 +1,137 @@
+[
+ {
+  "agent": "githost/late-1-2a",
+  "repo": "githost/beat-2a",
+  "issue": 41,
+  "kind": "conflicting",
+  "at": "2026-12-16T07:44:15.835Z",
+  "started": {
+   "agent": "githost/late-1-2a",
+   "made": true,
+   "session": "5002fcb2069438629807",
+   "state": "starting",
+   "runner": "4d9d1c9694434bac",
+   "resumes": null
+  }
+ },
+ {
+  "agent": "githost/late-2-2a",
+  "repo": "githost/beat-2a",
+  "issue": 42,
+  "kind": "nearby",
+  "at": "2026-12-16T07:44:18.606Z",
+  "started": {
+   "agent": "githost/late-2-2a",
+   "made": true,
+   "session": "0b46f38b04f1d701b0b4",
+   "state": "starting",
+   "runner": "790bfe29fb7647f1",
+   "resumes": null
+  }
+ },
+ {
+  "agent": "githost/late-3-2a",
+  "repo": "githost/beat-2a",
+  "issue": 43,
+  "kind": "unrelated",
+  "at": "2026-12-16T07:44:21.123Z",
+  "started": {
+   "agent": "githost/late-3-2a",
+   "made": true,
+   "session": "26d2db9bc1b14b79b930",
+   "state": "starting",
+   "runner": "9cb19a6853ec46e3",
+   "resumes": null
+  }
+ },
+ {
+  "agent": "githost/late-1-2b",
+  "repo": "githost/beat-2b",
+  "issue": 43,
+  "kind": "unrelated",
+  "at": "2026-12-16T07:44:25.192Z",
+  "started": {
+   "agent": "githost/late-1-2b",
+   "made": true,
+   "session": "1ed376a1d6a1d35d1eb2",
+   "state": "starting",
+   "runner": "16574c35104440db",
+   "resumes": null
+  }
+ },
+ {
+  "agent": "githost/late-2-2b",
+  "repo": "githost/beat-2b",
+  "issue": 41,
+  "kind": "conflicting",
+  "at": "2026-12-16T07:44:27.737Z",
+  "started": {
+   "agent": "githost/late-2-2b",
+   "made": true,
+   "session": "2d7f3d51fc1d5047c086",
+   "state": "starting",
+   "runner": "9fcb072dce3743c8",
+   "resumes": null
+  }
+ },
+ {
+  "agent": "githost/late-3-2b",
+  "repo": "githost/beat-2b",
+  "issue": 42,
+  "kind": "nearby",
+  "at": "2026-12-16T07:44:30.579Z",
+  "started": {
+   "agent": "githost/late-3-2b",
+   "made": true,
+   "session": "b4193dc6ef434d4113d7",
+   "state": "starting",
+   "runner": "2e589b2ef4b748d8",
+   "resumes": null
+  }
+ },
+ {
+  "agent": "githost/late-1-2c",
+  "repo": "githost/beat-2c",
+  "issue": 43,
+  "kind": "unrelated",
+  "at": "2026-12-16T07:44:33.941Z",
+  "started": {
+   "agent": "githost/late-1-2c",
+   "made": true,
+   "session": "e917b32b134cb1f2f76a",
+   "state": "starting",
+   "runner": "e6e325d3f2dd44f8",
+   "resumes": null
+  }
+ },
+ {
+  "agent": "githost/late-2-2c",
+  "repo": "githost/beat-2c",
+  "issue": 41,
+  "kind": "conflicting",
+  "at": "2026-12-16T07:44:36.915Z",
+  "started": {
+   "agent": "githost/late-2-2c",
+   "made": true,
+   "session": "13e50418bf7d1b7b67b6",
+   "state": "starting",
+   "runner": "bc33b8b694584fd4",
+   "resumes": null
+  }
+ },
+ {
+  "agent": "githost/late-3-2c",
+  "repo": "githost/beat-2c",
+  "issue": 42,
+  "kind": "nearby",
+  "at": "2026-12-16T07:44:39.516Z",
+  "started": {
+   "agent": "githost/late-3-2c",
+   "made": true,
+   "session": "4be12b348469e3e58d57",
+   "state": "starting",
+   "runner": "4003ca4da6dd498d",
+   "resumes": null
+  }
+ }
+]
