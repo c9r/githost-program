@@ -1364,3 +1364,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - packs below the shallow line get bigger, as with git;
 - fold in 158's `--deepen` gap (shallows only in hidden packs).
 - **flight-count landed on githost main at a50dbdc55** (2026-12-16): "Counting objects" on band 2 during a flight's count, and band 3 for a failure after the engine's bytes, on any path. Next is plat-git's keepalive for `-q` clones. Advised: an empty band-1 packet after the packfile section has begun, side-band only, and never counted toward the pack's length.
+- keepalive (plat-git, 2026-12-16): passed. An empty band-1 packet is sent only inside the packfile section with side-band, replacing every progress line for `no-progress` clients and every empty one. It never counts toward the pack's length. The follow says `{alive}` every 5 s before the first byte.
