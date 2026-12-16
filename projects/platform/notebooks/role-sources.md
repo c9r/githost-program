@@ -43,18 +43,15 @@ nothing saying so. Removing them as collaborators shut them out.
 
 ## Where it stands (plat-retire, 2026-12-16)
 
-Three branches on githost, all pushed, in this landing order:
+Three branches on githost, in the order they landed:
 
 1. `proposal/plat-retire/retire-reclaim-2`: **landed on main at 7285cfeea**. A retired
    agent's sessions get a retire job, and the newest session's runner gets `session/retire` with
    backoff. Auth tsc clean; session and tree tests 96/96.
-2. `proposal/plat-retire/agent-admin-2`: pushed, waiting to land (land.ts queued; rev-auth
-   passed this cut too). This is the
-   deputies change: an org agent with agents:write acts within its covers (`coverOf`). It adds
-   PUT /grant for agent callers and MCP `set_grant`, with `requireEndKept` on every agent path.
-   rev-auth passed the earlier cut. Parity row G-267 changed, so tell plat-md and rev-auth once it lands; and
-   tell prod-budget (githost/githost#2 can merge) and product-head (set_grant is in). Tests: deputy,
-   session and tree 102/102; mcp 158/158.
+2. `proposal/plat-retire/agent-admin-2`: **landed on main at 6110e8a32**. This is the deputies
+   change: an org agent with agents:write acts within its covers (`coverOf`). It adds PUT /grant
+   for agent callers and MCP `set_grant`, with `requireEndKept` on every agent path. Parity row
+   G-267 changed with it; plat-md, prod-budget (githost/githost#2) and product-head have been told.
 3. `proposal/plat-retire/maker-only-1`: **landed on main at 9c882752a**, waiting on a deploy
    for rev-auth's live probe and lead's cleanup count. docs/using/agents.md ("The chain above an agent")
    now states the exception rev-auth asked for: in a repository an agent made, the agents above it
@@ -73,7 +70,10 @@ Three branches on githost, all pushed, in this landing order:
    Tests: tenant-domain and repo-create 267/267. Once it's deployed, send rev-auth the main SHA for
    a live probe, and send lead the cleanup count (audit entries with why `chain-roles-removed`).
 
-Each landing's main SHA goes to platform-lead and rev-auth.
+Each landing's main SHA went to platform-lead and rev-auth.
+
+Also queued in land.ts: `proposal/plat-retire/connector-reads-1`, which rev-auth passed. It's githost/githost#21's
+show_for_you item: repo's merged reads take a connector's seal, as its person.
 
 After these three comes the visibility change below, which hasn't started. Lead plans to renew
 plat-retire for it, starting from this notebook.
