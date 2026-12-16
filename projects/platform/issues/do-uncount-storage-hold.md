@@ -18,8 +18,14 @@ its storage limit stays refused after deleting them. Nothing is lost and nothing
   the bytes either.
 - usage.test.ts shows a delete sending negative bytes, but the sender doesn't.
 
-Done when a delete settles minus the repository's counted bytes and a restore adds them back, as a
-transfer does, with a test that follows the owner's total through push, delete, restore and purge.
+**Being fixed** by plat-fetch on githost `proposal/plat-fetch/permission-limits-1`, which lands after
+page-numbers-1 (platform-lead, 2026-12-15). There, a deleted repository's bytes go on counting while
+it can still be restored, since they're still stored, and a refusal says so. The purge, 90 days on or
+sooner by hand, releases whatever the Tenant still counts for it.
+
+Done when that has landed, with the owner's total followed through delete and purge by a test. Totals
+already wrong on githost.ai stay wrong, since the row they'd be released from is gone: selfhost-lead
+decides whether that matters.
 
 ## As first found, in the old gateway
 
