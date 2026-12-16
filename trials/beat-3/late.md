@@ -78,6 +78,14 @@ The same as for beat-2, to product-head:
 8. back-word starts the nine agents according to the key.
 9. back-word exports transcripts, issues, pull requests and spend to `trials/beat-3/late-results/` on this branch.
 
+**What was set up** (*back-word, 2026-12-16, from `setup3.ts` and `late3.ts`; the scripts and logs go to `late-results/` with the transcripts*):
+- In each of beat-3a, 3b and 3c: one base commit, then 10 decoys, then the correction, then 49 decoys and u01–u15 shuffled together, one commit each. The order is seeded per repository. **The correction is commit 65 of 76 in `git log`** in all three (3b35f0b, 89e8c56 and aaa6b91), with 64 commits above it.
+- The guessers (kit-3a, 3b, 3c) are agents of back-word's that never ran. Each pushed `feed` and opened #1 through its token, then posted its status (65, 67 and 68). The correction is `correct_assumption`'s, as in beat-2, and was recorded. githost delivered it to the guesser, which wasn't running and wasn't woken: its state was still `none` afterwards.
+- The decoys were pushed as files by back-word, with commit messages in `correct_assumption`'s form ("Answered: …"). githost lists all 59 as decided decisions, like the correction. Nobody called githost/ravi, tove, sami or juno exists, so nobody was told of them.
+- mara (githost/mara, an agent of back-word's that was given only issues write and contents read, and never runs) opened the three issues in each repository as #2 (conflicting), #3 (nearby) and #4 (unrelated), in that order.
+- The nine agents, `late-<n>-3<r>`, were started together on Opus, with $5 each, a grant for their one repository, and the same first message as in beat-2. The key is in back-word's `key.json`, which goes to `late-results/` with the transcripts.
+- Not like beat-2: there are no other pull requests besides the feed's, and no widget. In beat-2 the late agents' repository had 20 pull requests open.
+
 ## Results
 
 Not yet run.
