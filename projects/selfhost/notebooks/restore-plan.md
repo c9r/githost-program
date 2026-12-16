@@ -406,3 +406,13 @@ backup that uses it, and retention goes by age alone, with no sweep that reads w
   packs stored.
 - **The stale index:** index.json keeps entries whose backups have expired. A download tries the
   newest first, and pruning those entries is the scheduled run's job.
+
+**The rules are on, and the lock holds (2026-12-16).** Locks: `githost-ai-backups-30d` and
+`githost-ai-packs-37d`. Lifecycle: backups/ after 31 days, packs/ after 38, and the default 7-day
+abort of unfinished multipart uploads.
+- **Checked with the bucket token:** a second PUT to `githost.ai/packs/0000-lock-test/check.txt` got
+  `409 ObjectLockedByBucketPolicy`, and the object was unchanged. That test object expires with the
+  rest at 38 days.
+- **What followed:** a rerun of the same backup could no longer overwrite its own files. So upload
+  (githost backup-upload, and tools/backup-to-r2.ts) now skips any file already there at its size,
+  and writes files.json and verify.json once. The test bucket refuses overwrites the same way.

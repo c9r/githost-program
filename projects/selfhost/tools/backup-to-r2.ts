@@ -81,14 +81,16 @@ await pool([...files(dir)], 8, async (file) => {
   } else {
     const key = `${host}/${prefix}/${rel}`;
     listed.push({ path: rel, key, size });
+    // Already sent by an earlier run of this backup: the bucket locks it against overwriting.
+    if ((await b.head(key)) === size) return;
     await b.put(key, file);
     others++;
   }
   sent += size;
 });
 listed.sort((x, y) => x.path.localeCompare(y.path));
-await b.putJson(`${host}/${prefix}/files.json`, { sha, at: backup.at, files: listed });
-await b.putJson(`${host}/${prefix}/verify.json`, { at: new Date().toISOString(), repositories: backup.done.length, problems: {} });
+if ((await b.head(`${host}/${prefix}/files.json`)) === null) await b.putJson(`${host}/${prefix}/files.json`, { sha, at: backup.at, files: listed });
+if ((await b.head(`${host}/${prefix}/verify.json`)) === null) await b.putJson(`${host}/${prefix}/verify.json`, { at: new Date().toISOString(), repositories: backup.done.length, problems: {} });
 
 // --- The index entry, last.
 const index = (await b.getJson<{ backups: { dir?: string }[] }>(`${host}/index.json`)) ?? { backups: [] };
