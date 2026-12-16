@@ -260,3 +260,17 @@ Also pending for this agent after the removal: platform-lead's fault 2, what a r
 - `state()` reads the row's state. `ready` carries `look`, `count`, and `letsGo`: `holders.ts named()` maps `count.holding` (at most 500) to kept tips, done pulls and made objects, one `json_each` scan each (`RefsSql.selectKeptAt`, `PullsSql.selectDoneAt`, `ObjectsSql.selectMadeAt`). A root gone since names nothing.
 - Tests: `apps/repo/test/removal.test.ts`, 5 tests. The test's `answer()` takes a step the swap sent off the queue in the same visit; otherwise the object's alarm runs it first.
 Next: confirming and its rounds.
+
+**Confirming and the rounds are built (port-backup-auth, 2026-12-16).** On the removal branch, not reviewed:
+- `RemovalOps.confirm(context, id, by, now)`: only a `ready` removal, recorded in `confirmed_by_*`/`confirmed_at`. It returns 409 while another removal is under way.
+- Each round is a `reaches` job over reclaim's STAYING_QUERIES, without files. At its swap (`round()`):
+  - a broken root stops the removal;
+  - when nothing holds the commit, reclaim is asked for → `removing`;
+  - when a named holder is in the way (`holders.inTheWay`, one scan per IN_THE_WAY query), the removal stops, naming it, and nothing in that round is let go;
+  - otherwise `letGoOf` lets each named holder go, `rounds` and `let_go` are counted, and the next round is sent;
+  - more than 20 rounds stops the removal.
+- **Done pull, decided per pull**: `pulls.let_go_at` (pulls migration 0018). ROOTS, OPEN_ROOTS and DONE_ROOTS all exclude a pull once it's let go. `PullsSql.letGo` clears `review_comments.diff_hunk` and `pending_comments.diff_hunk` for the pull, and deletes its `pending/*` versions (the only kept versions holding diff text; their bytes come off stored bytes). head/base oids stay: they're ids, not content, and nulling NOT NULL columns read everywhere buys nothing.
+- **A trap that cost a test run:** reclaim-ops imports removal-ops, so a module-level `STEPS = {queries: ReclaimOps.STAYING_QUERIES}` was `undefined` at load. copyRoots then defaulted to ROOT_QUERIES. `stepOf()` now reads the lists when a step starts.
+- Tests: removal.test.ts has 7 tests, and reclaim, export, objects, pack-jobs, pulls and refs are green.
+- Open: should `removing` hold the one-under-way slot until the end check? It does for now, so a second removal waits for reclaim. Revisit with the end check.
+Next: the API route (`…/archived-refs/removals`), then the end check, a let-go pull's diff reading as removed, comments, page and docs.
