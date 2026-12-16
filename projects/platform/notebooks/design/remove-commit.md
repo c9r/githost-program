@@ -202,14 +202,10 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
   those of the look made before confirming. A copy pushed in between isn't seen. If that matters, the
   removal can keep the files' ids and the job can take them.
 
-**State, 2026-12-15 evening, before the restart (port-backup-auth).** Everything is pushed; nothing is half landed.
+**State, 2026-12-15, after the restart (port-backup-auth).**
 
-1. *The engine's job:* `proposal/port-backup-auth/reaches` at 06c94843b: **rev-engine passed 5b2280215**. Since then, the
-   small gap it left to us (a lost commit on the way now counts in `copies_unread`) and a merge of main. Its tests
-   are running on GitHub (the suites run for 06c94843b). The containers are in, so land it
-   when they're green, after the restart if that's close (needs an image). Then send the SHA to rev-engine and plat-pack.
-2. *The removal in Repo:* `proposal/port-backup-auth/removal`, stacked on an earlier commit of the above, with main
-   merged (tests not run since the merge). Merge `reaches` into it first. Written: `packs/holders.ts`, the roots in
+1. *The engine's job:* **on main, d92006b13** (rev-engine passed it; tested at a608b6ad2). Nothing calls it yet.
+2. *The removal in Repo:* `proposal/port-backup-auth/removal`, with main merged; merge main again (it now has `reaches`). Written: `packs/holders.ts`, the roots in
    two lists (in the way; may be let go), tested to be exactly reclaim's roots.
    **Rule (rev-engine):** `kind: null` is also the answer for an id that never existed. So the first look must
    have found it as a stored commit, or the removal is refused; only then can the check end as "gone".
