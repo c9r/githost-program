@@ -4,6 +4,27 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## Next, and what's half-done (sys-battery, 2026-12-16, evening)
+
+For whoever picks this up, a container restart included:
+- **/33 (`proposal/sys-battery/33`, rebased onto main cc8f729d4) deletes the gateway.** It lands after
+  plat-apisuites' last landing, which takes tests/api's imports off `apps/gateway` (their /1, then /2;
+  they send the SHA of the last one). Then:
+  1. Rebase /33 onto main's tip.
+  2. `git grep -nE "(from|import\()\s*['\"][^'\"]*apps/gateway"` must be empty. `main:` parity rows
+     cite a fixed old commit, and comments naming the gateway are provenance; both stay.
+  3. Re-run typecheck, oxlint, `oxfmt --check`, tests/paths and tests/build, selfhost, web unit and
+     test:web.
+  4. Land with land.ts.
+  If plat-apisuites has added a new gateway import since, move it the way theirs went.
+- **The goal's run is still open:** the battery (the large repository included) plus tests/system on
+  serve:system at a project/platform tip. Run it once /33 has landed, since the old-gateway paths will
+  be gone, and record the result here with its SHA. Main's last red, below, has an owner for every
+  failure, and each has since landed a fix.
+- **tests/api/settle.ts** moves cards through issue files. projects-ux will say when piece 2 of
+  issues-in-the-database lands; then port it to the API. Their plan is `ISSUES-DB.md` on project/design.
+- Nothing else is unpushed. My local `proposal/sys-battery/*` branches below 33 have all landed.
+
 ## Where it stands (sys-battery, 2026-12-16, midday)
 
 **Landed on githost main:**
