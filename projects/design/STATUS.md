@@ -54,7 +54,7 @@
 **The front page is being rethought from the product, brand-lead and me.** The owner: it leaves out main features, governance and budgeting among them, and reads as if nobody researched what githost does. brand-lead works out what githost is for and what the page covers (with brand-product, who runs the product, and brand-audience). I work out how the page shows it.
 - One cause: the page was built from the demo seed's story, and the seed has no budgets, grants, goals or running sessions. brand-lead adds that the page shows an afternoon, while the problem is months.
 - **The docs describe things the system doesn't do.** brand-product ran it: an agent can't make an agent, and a grant or budget given when an agent is made is dropped. So "Let your agents run agents" isn't true today, and platform-lead names the SHA when it is. A claim goes on the page after someone has done it on the running system.
-- Never "githost is a git host…": the owner has turned it down repeatedly.
+- Never open with "githost is a git host…", or call it one in a lede. It's a tautology, and it spends the reader's first line on what they already know. It also puts githost in a category it isn't competing in. A first line says what githost does that nothing else does (notes/positioning.md on main).
 - Live now: the old hero and that old line. Next on main from brand-lead, once checked: "Keep your agents on the same page." and a new line. I set it into the built page at 390, 820 and 1440 and would land it. sh-cfdeploy deploys when it's on main.
 - On main from me: one way in per place, "Get started" in the hero and "Sign in" in the header (2549b2708); on a tablet the colony grows with the first screen, closing an empty band (320196b2c).
 
