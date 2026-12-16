@@ -1,0 +1,30 @@
+sign in 303
+GET /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 200  x-githost-web-subrequests: 6
+ask chromium light 390 200 /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 overflow 0 
+ask chromium light 1440 200 /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 overflow 0 
+ask chromium dark 390 200 /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 overflow 0 
+ask chromium dark 1440 200 /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 overflow 0 
+ask webkit light 390 200 /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 overflow 0 
+ask webkit light 1440 200 /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 overflow 0 
+ask webkit dark 390 200 /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 overflow 0 
+ask webkit dark 1440 200 /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 overflow 0 
+POST 303 /geo/orbit/decisions/assumption?agent=ines%2Fbuilder-7&status=3&belief=1&sent=1 7
+GET /geo/orbit/decisions/assumption?agent=ines%2Fbuilder-7&status=3&belief=1&sent=1 200  x-githost-web-subrequests: 7
+sent chromium light 390 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+sent chromium light 1440 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+sent chromium dark 390 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+sent chromium dark 1440 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+sent webkit light 390 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+sent webkit light 1440 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+sent webkit dark 390 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+sent webkit dark 1440 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+GET /geo/orbit/decisions/assumption?agent=ines/builder-7&status=3&belief=1 303 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md x-githost-web-subrequests: 6
+GET /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md 200  x-githost-web-subrequests: 7
+after chromium light 390 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+after chromium light 1440 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+after chromium dark 390 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+after chromium dark 1440 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+after webkit light 390 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+after webkit light 1440 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+after webkit dark 390 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
+after webkit dark 1440 200 /geo/orbit/decisions/projects/geocoding/decisions/the-fonts-we-ship-all-have-the-accented-letters-builder-7-3-1.md overflow 0 
