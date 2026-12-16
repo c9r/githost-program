@@ -577,37 +577,46 @@ page("token-ends", "A token runs out", `
 ${ended("builder-4", "Paused. Its token ended on March 15.", '<p class="plain na-p">Its work is where it was, on the computer it runs on.</p><p class="acts"><button class="btn primary">Keep it going until June 13</button><button class="btn">Give it a new token</button></p><p class="meta">Choose a new one if somebody else may have the old one.</p>')}</section>`);
 
 /* ---- A program a minute old: her sentence, what the lead took it to mean, and what it's doing first. start-by-talking.md. */
-const meant = (xs: [string, string][]) => `<ul class="fm">${xs.map(([w, why]) => `<li><p class="plain">${w}</p>${why === "" ? "" : `<p class="rest-s">${why}</p>`}</li>`).join("")}</ul>`;
+const meant = (xs: [string, string][]) => `<ul class="fm">${xs.map(([w, why]) => `<li><p class="plain">${w}${why === "" ? "" : ` <span class="fm-w">${why}</span>`}</p></li>`).join("")}</ul>`;
 const SAID = "I want a site where people can look up old street names in Lisbon.";
 page("first-minute", "Old street names in Lisbon", `
 <header class="top"><p class="over"><span>ines/lisbon-streets</span></p><h1>${SAID}</h1><p class="lede">You said this a minute ago, talking to Claude.</p></header>
 <section><h2>What planner understood</h2><div class="sheet lead">
 ${meant([
-  ["You type a name a street used to have, and see where it is on today’s map.", ""],
-  [guess("Names since 1900."), "Older ones are harder to find, and it hasn’t looked yet."],
-  [guess("In Portuguese and English."), "You wrote in English, about Lisbon."],
+  ["People type a name a street used to have, and see where it is on today’s map.", ""],
+  [guess("Names since 1900."), "You said “old”, and later records are the easiest to find."],
+  [guess("In Portuguese and English."), "You wrote in English, about a city where most people speak Portuguese."],
+  [guess("Streets and squares, and not buildings."), "You only mentioned streets."],
+  [guess("Anyone can look, and nobody signs in."), "You said “people”, and not who."],
+  [guess("It says where each name comes from."), "Old maps disagree, and somebody will ask."],
 ])}
 <p class="fm-r"><a href="#charter">Read the whole charter</a></p>
 <form class="fm-f" onsubmit="return false"><div class="k-f"><label>Is any of it wrong?<textarea class="grow" rows="1"></textarea></label></div><p class="acts"><button class="btn primary">Tell planner</button></p></form></div></section>
 <section><h2>What planner is doing first</h2><article class="sheet lead">
-${says("ines/planner", "<p>Finding out who keeps the old names, and whether we may use them. Then I’ll put ten streets on a map for you to look at.</p>", '<p class="meta">Just now</p>', "big")}
+${says("ines/planner", "<p>Finding out who keeps the old names, and whether we may use them. Then I’ll put ten streets on a map for you to look at.</p>", '<p class="plain na-p">Your $20 should cover that. The whole city will need more, and I can say how much once I’ve seen the records.</p><p class="meta">Just now</p>', "big")}
 <div class="st-q"><p class="plain">You can close this. planner keeps going, and asks when it needs you.</p><p class="acts"><button class="btn">Tell me on this phone</button></p></div></article></section>
-<p class="meta fm-e">You gave planner up to $20. It works only in ines/lisbon-streets. <a href="new-agent.html">Change</a></p>
+<p class="meta fm-e">planner stops at $20 and works only in ines/lisbon-streets. <a href="new-agent.html">Change</a></p>
 <section class="fm-l"><h2>After you put one right</h2><p class="cap">planner rewrites the line, here and in the charter, and keeps your words with it.</p><div class="sheet lead">
 ${meant([
-  ["You type a name a street used to have, and see where it is on today’s map.", ""],
-  ["Names since 1755.", "You said: “Go back to the earthquake, 1755.”"],
-  [guess("In Portuguese and English."), "You wrote in English, about Lisbon."],
+  ["People type a name a street used to have, and see where it is on today’s map.", ""],
+  ["Names since 1755.", "You said: “Go back to the earthquake, 1755.” <a href=\"#\">Undo</a>"],
+  [guess("In Portuguese and English."), "You wrote in English, about a city where most people speak Portuguese."],
+  [guess("Streets and squares, and not buildings."), "You only mentioned streets."],
+  [guess("Anyone can look, and nobody signs in."), "You said “people”, and not who."],
+  [guess("It says where each name comes from."), "Old maps disagree, and somebody will ask."],
 ])}</div></section>
 <section><h2>Once there’s something to see</h2><p class="cap">The same page. What’s ready for you comes first, and what planner understood moves down to one line.</p><article class="sheet lead">
 ${says("ines/planner", "<p>Ten streets are on a map. Two had three names each, so I show them all, newest first.</p>", '<p class="acts"><a class="btn primary" href="#">Look at the ten streets</a></p>', "big")}</article>
-<p class="meta fm-e"><a href="#">The charter</a>, with 1 thing planner is still assuming.</p></section>
+<p class="meta fm-e"><a href="#">The charter</a>, with 4 things planner is still assuming.</p></section>
 <section id="charter"><h2>The charter</h2><p class="cap">planner wrote it, and every agent on this reads it first. It’s a file in the repository.</p><article class="sheet lead ch">
-<h3>What it’s for</h3><blockquote class="bg-q">${SAID}</blockquote>
-<p>You type a name a street used to have, and see where it is on today’s map.</p>
-<h3>What it covers</h3><p>Names since 1755. <span class="ch-y">You said: “Go back to the earthquake, 1755.”</span></p><p>${guess("In Portuguese and English.")}</p><p>${guess("Streets and squares, and not buildings or neighborhoods.")}</p>
-<h3>What good looks like</h3><p>${guess("Every name says where it came from.")}</p><p>${guess("It works on a phone, standing in the street.")}</p>
-<h3>Yours to decide</h3><p>${guess("Putting it on the web, and anything that costs money.")}</p>
+<blockquote class="bg-q">${SAID}</blockquote>
+<p>People type a name a street used to have, and see where it is on today’s map.</p>
+<p>Names since 1755. <span class="ch-y">You said: “Go back to the earthquake, 1755.”</span></p>
+<p>${guess("It’s for people who are curious about where they live, more than for historians.")} <span class="ch-y">You said “look up”, and not “study”. So when a full answer and a quick one differ, the quick one goes first.</span></p>
+<p>${guess("Streets and squares, and not buildings.")} <span class="ch-y">You only mentioned streets.</span></p>
+<p>${guess("Every name says where it comes from.")} <span class="ch-y">Old maps disagree. A name with no source can’t be checked by anyone, so it stays out.</span></p>
+<p>${guess("It works in Portuguese and in English.")} <span class="ch-y">You wrote in English, about a city where most people speak Portuguese.</span></p>
+<h3>Yours to decide</h3><p>${guess("When it goes on the web for everyone, and anything that costs money beyond what you gave.")} <span class="ch-y">Neither is easily undone.</span></p>
 <p class="meta">A dotted line is planner’s guess. The rest is what you said, or follows from it.</p><p class="acts"><button class="btn">Tell planner what to change</button></p></article></section>`);
 
 /* ---- Beginning: one question, then a key if there isn't one. The page after it is first-minute. */

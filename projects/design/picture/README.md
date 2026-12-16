@@ -201,7 +201,14 @@ Not checked: what Anthropic asks of somebody new before a key works, such as add
 
 `first-minute-phone.png` is the first state at phone width, for the owner.
 
-Not checked: whether a lead agent can write what it understood as lines with a basis in its first turn, and how long that turn takes. Until it has, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
+**Tried** (product-head, [beginning.md](../../product/notebooks/beginning.md)): five messy first messages, each to a fresh agent, gave 4 to 8 short lines with a basis for every guess, no questions and no plan. What that changed here:
+
+- **The basis runs on after its guess,** as on the Agents page, and isn't a line of its own. With six lines stacked, the box to answer in was two screens down on a phone.
+- **planner says how far the money goes,** in its own words under what it's doing first. In the trial nobody told the lead its budget, and nobody said that a QuickBooks for every state was very big. It promises no time, since it has nothing to base one on.
+- **The charter has no set headings,** because headings get filled. It's her words, then lines with their reasons, then what's hers to decide.
+- **After she puts something right, the line has Undo** and isn't asked about again: she has just said it.
+
+Not checked: agents that have never seen our own charter, real people's first messages, and whether a later agent treats a marked guess differently. Until planner's first turn is done, the page has her sentence and "planner is reading this", and nothing made up. The three views in a conversation (`show_decision`, `show_for_you`, `show_project`) haven't been looked at beside these pages.
 
 ## Stopping an agent
 
