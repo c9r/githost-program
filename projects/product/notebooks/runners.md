@@ -56,7 +56,7 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 | | What it is | How long it lasts |
 |---|---|---|
 | **The machine** | Our image, plus what the repository's `.githost/setup.sh` installed | Fresh at every wake. An agent can change anything, and the change is gone after it sleeps |
-| **The home folder** | Its checkouts, half-done work, conversation, memory and its own notes | As long as the agent |
+| **The home folder** | Its checkouts, half-done work, conversation and its own notes (Claude Code's own memory feature is off in our sessions) | As long as the agent |
 
 - **An agent that wants a tool to stay adds it to `setup.sh` and opens a pull request.** Then everyone who works there gets it, people's workflows included if they ask for the setup. That's better than one agent's machine slowly becoming unlike all the others.
 - **A fresh machine also brings our updates,** and clears whatever was planted outside the home folder. Inside it is rev-authority's row in `projects/runner/notebooks/open.md`.

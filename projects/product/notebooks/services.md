@@ -24,7 +24,7 @@ So there's no new list to keep, and no new kind of permission. The agent's page 
 
 **On a person's own computer** it stays as it is, githost alone, unless they change githostd's setting. A repository's file shouldn't start programs on somebody's computer without asking them.
 
-**What it needs:** githostd loading `.mcp.json` in containers, and allowing those tools, since a session there refuses whatever isn't on its list. Then Connect, after keys work. Which `.mcp.json` counts when there are several repositories is the same question as for `setup.sh`, with the same answer: the first one's.
+**What it needs:** in containers, githostd reads the repository's `.mcp.json` itself, adds those servers to the config it already writes, and adds their tools to the session's list of what's allowed. `--strict-mcp-config` stays on, so nothing else gets in: that flag is on by default, in containers too, and it's why a repository's `.mcp.json` is ignored today (lead asked; read in githostd on `runner-cloud/model`). githost's own entry wins over one of the same name, or a repository could stand in for githost. Then Connect, after keys work. Which `.mcp.json` counts when there are several repositories is the same question as for `setup.sh`, with the same answer: the first one's.
 
 ## A browser and screenshots
 
