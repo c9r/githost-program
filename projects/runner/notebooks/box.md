@@ -148,6 +148,12 @@ its pack kept, and a clone of somewhere else is kept whole. What I learned build
   with no haves, 859–1,355 s each, side by side: the leads' and rb-ai2's by-id wakes. 85623690c fetches origin's
   branches and tags by name (current tips, which the cover serves), then by id only what they don't reach, all
   within 180 s.
+- **A commit origin purged (5ba5d181f).** keys-lead's program clone had seen a commit that was then pushed over on
+  project/runner and purged, so the by-id fetch died ("not our ref") and the clone never woke. Now: fetch them
+  together, or each alone when that fails, skipping those origin lacks. origin/<branch> at a skipped commit moves to
+  origin's current branch, or goes with it. A local branch whose history reaches one is taken off, with its name and
+  tip in `.git/githost-lost-refs`; its commits stay, and the agent is told with the wake. Reflog entries at what's
+  gone are pruned (`reflog expire --stale-fix`), or git's checks count them as broken.
 - R2 for clones' origin packs: on hold. Whole homes read from R2 in 50–94 s on githost.ai (sh-cfdeploy's logs).
   A streamed whole fetch should beat that, but it isn't measured yet in a container.
 
