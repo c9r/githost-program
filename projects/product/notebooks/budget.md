@@ -47,7 +47,11 @@ still hold.
   - Funded +$0.30 at about 08:47Z: `resumed: false`. githost counts a budget spent only at the number,
     and the plugin stops just under it, so a raise alone wakes nothing. This is the fault back-budget
     found and fixed on /23 (tell the agent of every raise, and the plugin hears githost before
-    refusing). It reaches githost.ai only when #2 lands. I woke it with a message instead.
+    refusing). I woke it with a message instead. It stopped just under again at $0.885 of $0.90
+    (08:48:37Z). The ledger adds up: $0.545 + 10 spends = $0.885 against $0.90.
+  - **That fix, split out of #2, is on githost main at 47f7ca1f7** (product-head's call: a raise that
+    doesn't wake the agent breaks "set it either way while agents spend"). To check after a deploy
+    that carries it (auth and the container's plugin): fund the probe, and see it wake with no message.
   - Its session showed `starting` from 08:36:55 until 08:41:32, through its whole first turn and
     $0.445 of spend. I sent that to runner-tree, which passed it to runner-reliable and runner-cloud
     as githostd's state reporting.
