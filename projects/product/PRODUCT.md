@@ -52,7 +52,7 @@ Each story says what done means, judged by using it, not by tests. Where githost
 |---|---|---|
 | **G1. Strangers can't reach each other.** | No CI job, token or webhook crosses accounts. Done means C1 (the CI runner's secret) and all six highs in managed's threat review (notebooks/hardening.md) are on main: narrow tokens on org writes, webhook SSRF, CI ceilings, invitations and the rate-limit gaps. | **C1 fixed** (e6cfc3fc, the runner never holds INTERNAL_SECRET; jobs without a sandbox don't run). The six highs are in managed's hardening notebook, where each one's state is kept. Not re-checked by me since 12-11. |
 | **G2. Know what I pay and never be surprised.** | Billing is in CI minutes and storage only; warnings come at 80% and 100%; refusals start at 110% and say how to fix it; reads always work. | **Designed** (managed PLAN "Limits"), building. |
-| **G3. Understand githost before signing up.** | The public front page, the same on every instance, with pricing only when plans are set. | **Accepted by design and the owner;** it lands through managed. |
+| **G3. Understand githost before signing up.** | The public front page, the same on every instance, with pricing only when plans are set. | **Accepted by design;** it lands through managed. |
 
 ## What to build next, in order, and why
 
@@ -64,7 +64,7 @@ Security and the path to a real instance come first, because nothing else matter
 3. **platform's D1 reads.** This is substrate for many tenants and many agents. It's invisible to users, so it needs no product change.
 4. **design's rollout,** page by page, as planned.
 
-**Done, for every user-facing story** (lead's point: the owner's later checkpoints audit accessibility and review design): it's axe-clean, and has been read by a screen reader and driven by keyboard. It works in light and dark at 390 and 1440. design-director has reviewed it in full-page context. That's part of the story, not a separate track.
+**Done, for every user-facing story** (githost is for people as much as agents, and a page that fails a screen reader or a keyboard fails someone): it's axe-clean, and has been read by a screen reader and driven by keyboard. It works in light and dark at 390 and 1440. design-director has reviewed it in full-page context. That's part of the story, not a separate track.
 
 **Next, which I'm deciding here.** collab-lead takes them in the order N3, N2, N1: smallest and most visible first. ci-lead takes N1's `merge_group` side.
 
@@ -110,7 +110,7 @@ Security and the path to a real instance come first, because nothing else matter
    - **Done when:** a person goes from a branch to an open PR in the browser, in both themes and at both widths.
    - **Who:** collab's pages. collab sends design-director the shape when it starts, and design's pr-type composes the compare page and the "recently pushed" prompt with it, instead of restyling it afterward.
 
-8. **Managed: the front page as soon as it's green** (it depends on neither plans nor Stripe, it's accepted, and it shows no pricing until plans exist). **Then plans, then Stripe, after G1.** These matter when the owner deploys githost.ai, and the owner sets that timing.
+8. **Managed: the front page as soon as it's green** (it depends on neither plans nor Stripe, it's accepted, and it shows no pricing until plans exist). **Then plans, then Stripe, after G1.** These matter once githost.ai has people paying.
 
 **Re-sorted 2026-12-12 (VISION.md "Judged against the record"):** a githost repository is a program's record, not a deliverable's code. First comes the owner's live view of this program (a continuous mirror and the record's home), then hooks before the ref moves (`.githost/register.ts`, notebooks/hooks-2026-12-12.md), reading the record well, grants on paths, the dogfood moving from mirror to master, and then runs, the plugin and projects with leads. The conversations-as-files schema was stopped by the owner: the record is plain files shown well, and deletions are deletions. Code-hosting-only work waits: V5's PR strip, code-browser polish, queue refinements and rulesets. Signed-out reading of public repositories is decided (lead, 2026-12-12) and being built. The list below keeps its numbers for reference.
 
@@ -172,11 +172,11 @@ Then githost runs this program.
 - plat-search builds it.
 - docs/AGENTS.md "Find code" changes from "every repository you can read" to "the repository you name".
 
-**Tenants (product-lead, 2026-12-12, from the owner):** each root project (an org, or a person's own) is a tenant whose data lives in stores of its own. Only a thin directory (names, identities, sessions, instance settings) is shared. Caps apply per tenant. A person's cross-tenant view is fed into their own tenant and re-checked against grants on read. How it's built is platform's call. See notebooks/mods-2026-12-12.md.
+**Tenants (product-lead, 2026-12-12):** each root project (an org, or a person's own) is a tenant whose data lives in stores of its own. Only a thin directory (names, identities, sessions, instance settings) is shared. Caps apply per tenant. A person's cross-tenant view is fed into their own tenant and re-checked against grants on read. How it's built is platform's call. See notebooks/mods-2026-12-12.md.
 
 ## How long githost keeps things (product-lead, 2026-12-11)
 
-Every store stays under 10 GB or splits along a scope that keeps it under (the owner's size point, via lead; platform audits each store in reads.md). Where a window keeps a store small, how long something stays visible is a product decision.
+Every store stays under 10 GB or splits along a scope that keeps it under (a store that grows without bound eventually can't be read or moved; platform audits each store in reads.md). Where a window keeps a store small, how long something stays visible is a product decision.
 
 **The rule.** The record of who did what, and the work itself, are kept forever. Past a window they move to R2, keep being served through the same paged API, and go into exports. What's kept only to tell you something happened can expire. Expiring means it's gone, with an answer that says so, never silently missing.
 
@@ -200,7 +200,7 @@ The export carries everything in "Forever", wherever it lives, and CI logs still
 - **An AI built into githost** (an assistant, AI review, summaries). githost hosts agents, everyone's, and doesn't pick one. An agent can review like anyone, under the repository's policy.
 - **Rules that machines can't review machines, or that people can't approve their own agent's work.** That's each repository's policy, not githost's.
 - **A githost CLI.** `gh`, git and Octokit already work. A new client is one more thing to learn and keep current.
-- **Counting repositories or agents for billing,** or charging pushes for time. The owner chose CI minutes and storage: units people can predict.
+- **Counting repositories or agents for billing,** or charging pushes for time. CI minutes and storage instead: units people can predict.
 - **A "managed mode".** It's one product, and the `plans` block is the only switch.
 - **A wiki.** Docs live in the repository, where agents read them.
 
@@ -211,7 +211,7 @@ I re-run the use pass (notebooks/) when a milestone lands and update the "Now" c
 ## Smaller calls
 
 - **Code search leaves forks out by default** (2026-12-11, from platform-lead). This follows GitHub. A fork is searched when the query says `fork:true` (or `fork:only`), or names it with `repo:`. Why: a fork repeats its source, so agents get every hit twice, which costs them context for nothing. GitHub's stars exception is left out, because githost has no stars to weigh. plat-search builds it once D1 (b) lands and lead releases it (platform reads.md b51bbf3).
-- **No D1 per repository** (lead, with the owner's view, 2026-12-11; I agree). A repository's search index lives in the Repo DO's own SQL, and a hot repository is served by the cached state read. **The product assumption behind it:** githost's repositories are worked on by people and their agents. Crowds reading one central repository are not a user we design for now. Clones stream from R2 anyway, so the load that crowds would add falls on pages and the API. **Revisit when** a repository on githost.ai draws public traffic that shows up in the Repo DO's numbers.
+- **No D1 per repository** (lead, 2026-12-11; I agree). A repository's search index lives in the Repo DO's own SQL, and a hot repository is served by the cached state read. **The product assumption behind it:** githost's repositories are worked on by people and their agents. Crowds reading one central repository are not a user we design for now. Clones stream from R2 anyway, so the load that crowds would add falls on pages and the API. **Revisit when** a repository on githost.ai draws public traffic that shows up in the Repo DO's numbers.
 - **What counts toward plan storage** (managed-lead, 2026-12-11; I agree): what an account chose to store and can delete to get back under its limit. That means git packs, release assets, CI artifacts and CI caches (managed/storage f5518d49, with the same 80/100/110% grace). It never counts what githost promises to keep (ref log, issues, PRs, run records), githost's own caches (download archives), CI logs, or unfinished imports. Why: a limit is only fair if the person over it can do something about it.
 - **V2's three bends, accepted** (platform-lead's note, project/platform 5887c62e agents-tree.md; githost-product, 2026-12-11):
   - **The cascade reaches descendants through the queue, in seconds.** Closing that window would add a read to every request for everyone. Revoking an agent itself is instant, and API.md states the window.

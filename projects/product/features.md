@@ -2,13 +2,13 @@
 
 *product-head, 2026-12-15. The list, and what we find when we try it.*
 
-The owner asked for this (through lead): we aren't taking credit for how much is here, visitors won't poke around to find it, and some won't believe it was built this fast. It goes on the website, and in the README for a more technical reader. It comes behind what's first.
+Why: we aren't taking credit for how much is here, visitors won't poke around to find it, and some won't believe it was built this fast. It goes on the website, and in the README for a more technical reader. It comes behind what's first.
 
 ## What goes on the page
 
-**Take credit, and don't caveat** (the owner, through lead, 2026-12-15). What works goes on plainly, rough edges and all. Something incomplete can be listed, and so can something we can see our way to. An earlier rule here, that nothing goes up until somebody has done it, was lead's and not the owner's, and it's gone.
+**Take credit, and don't caveat.** A list hedged line by line reads as a list of excuses, and the rough edges are fixed faster than any caveat is read. What works goes on plainly, rough edges and all. Something incomplete can be listed, and so can something we can see our way to. An earlier rule here, that nothing goes up until somebody has done it, was lead's and not the owner's, and it's gone.
 
-- **"Soon"** goes beside a line when somebody can't do it at all today. That's the one mark there is. lead's reason: a person who signs up for that very thing and can't find it stops believing the rest. The owner may yet decide against the word.
+- **"Soon"** goes beside a line when somebody can't do it at all today. That's the one mark there is. lead's reason: a person who signs up for that very thing and can't find it stops believing the rest.
 - **Strictest where people trust us with something,** such as keys, stopping an agent, or what's private.
 - **A line is one thing somebody does, in a few words,** and the whole line links to its page in the docs (design-head).
 - **Trying the lines goes on,** to find faults and fix them. It isn't a gate. What doesn't work goes to whoever owns it, and if it can't be done at all, the line gets a "Soon".
@@ -121,7 +121,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 ## On the front page
 
-The owner would like (through lead, 2026-12-15) one page with the price and the whole list, and on the front page a dense "what you get" that ends in a link to it. Something this new meets its skeptics on the front page, and the sections already there each make a single point.
+One page with the price and the whole list, and on the front page a dense "what you get" that ends in a link to it. Something this new meets its skeptics on the front page, and the sections already there each make a single point.
 
 **Grouped by what somebody needs, for every reader.** Grouping by who's reading, such as developers or whoever answers for governance, would put the same line in two places, and most people are both. Somebody who answers for governance will find their sections from the headings: "stay in charge", "Work as a team" and "Set rules that hold".
 

@@ -37,8 +37,8 @@ A spent budget stops a session on the system we deploy, run locally, with a stan
 
 ## Drawn, and behind what's first
 
-- **Starting by talking it through** ([beginning.md](notebooks/beginning.md)). The owner loves the two buttons. Which chats a link can open is untested.
-- **Where the work on this is done** ([issue](issues/issues-kept-elsewhere.md)): a setting on the code's repository, so its Issues page isn't blank. The owner leans toward a setting, and is being shown two pictures.
+- **Starting by talking it through** ([beginning.md](notebooks/beginning.md)). Which chats a link can open is untested.
+- **Where the work on this is done** ([issue](issues/issues-kept-elsewhere.md)): a setting on the code's repository, so its Issues page isn't blank. Two pictures of the Issues page show the choice.
 - Goals as headings, stopping an agent, a token running out, and running low.
 
 ## Waiting on

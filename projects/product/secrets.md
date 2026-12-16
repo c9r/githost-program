@@ -34,7 +34,7 @@ For keys we recognize, githost fills in the host, the header and the safe paths,
 
 No new kind of permission: **a grant can include the use of a key.**
 
-**A key stays with whoever you gave it to, unless you say they may pass it on.** (The owner raised this on December 15: "you may do this" and "you may let others do this" are different kinds of trust. What follows is product-head's answer.)
+**A key stays with whoever you gave it to, unless you say they may pass it on.** ("You may do this" and "you may let others do this" are different kinds of trust.)
 
 - **What a person sees:** they choose who may use the key. Only if that agent may start others is there one more line, not ticked: "planner may pass it on to agents it starts." Leaving it alone is the safe answer, so nobody has to think about it to be safe.
 - **Passing on is a choice the agent makes,** for each agent it starts, by naming the key in that agent's grant. Starting an agent never carries keys along.
