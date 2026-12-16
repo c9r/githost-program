@@ -60,6 +60,19 @@ shuts them out again before it gives anyone access, so none gets in through its 
 collaborators route, and got a 404: a restore gives its administrator no role here. It uses
 backup.ts's `regrant` now, the path restore-all takes, so the test covers it too (plat-d1).
 
+## Where the suite stands (plat-d1, 2026-12-15, 6 PM)
+
+**No restore has been verified whole yet.** The suite is on proposal/plat-d1/round-trip-grant-2 (grant-1
+is abandoned); each run goes to GitHub with `node tests/backup/run.ts`.
+- **The comparison was nearly empty.** The snapshot read as the site administrator, who has no role on a
+  repository, so both copies answered 404 and matched. It reads as someone who administers each one now,
+  and stops when a read has no answer.
+- **A fault of main's:** `GET /repos/:o/:r/teams`, and an owner's own export of who has access, answer 401
+  to everyone but a site administrator. The Tenant's routes didn't list `S(api, reach)`. The fix is
+  proposal/plat-d1/teams-401-2. Only reading as an owner could show it.
+- **The export now has to hold the plan** set for uporg while its administrator is a member of it, since
+  the plan route hid `assignment` from such an administrator (plat-fetch's fix).
+
 ## How the seed changed for the system, and why
 
 - **Admins.** Each instance's first administrator is claimed through the mock IdP with a
