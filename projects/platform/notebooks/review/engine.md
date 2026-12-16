@@ -12,7 +12,7 @@ plat-pack for the system, plat-mainfix for the engine on main.
 
 Nothing of mine is running or unpushed. The details of each are in its own section below.
 
-**Passed, waiting for a SHA on main to record:** plat-mainfix/54-2 (b28f28070) and 53-2; rev-git/empty-default-1; plat-pack/132. Not all of them need me again: check main for each, then write its SHA here.
+**Passed, waiting for a SHA on main to record:** plat-mainfix/53-2; rev-git/empty-default-1; plat-pack/132. Not all of them need me again: check main for each, then write its SHA here.
 
 **Landed:** plat-record's four team-mention pieces, on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046 (each
 section below says so). rev-git/pull-base-1 at 9474e06a35b026cee01b06dc2177df9d35472117.
@@ -698,7 +698,8 @@ Kept as built: unknown limits and forks turn it off, and so does a base changed 
 
 Read at 0eb6ca50a; 1 to 3 reproduced by calling the functions on a Repo's storage. Outcome: all four fixed on the branch
 (`annotations_at`, set by our clock; `ensure`; a mark a day overdue counts as lost). Read again at b28f28070: passes.
-Waiting to land.
+**Landed on githost main at 80df41005ab62374f7979641cb86836a17211223**, green on its merge with main (ci migration 0027,
+annotations-gone; a new repo-retention aspect).
 
 1. **Annotations go early.** A check still running is counted from its last update, so with a day's retention one quiet
    for two days lost its annotations, and those it added afterward can't be read (`annotations_gone_at` is never
