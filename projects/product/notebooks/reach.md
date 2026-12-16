@@ -1,0 +1,56 @@
+# A person reaches their agents (prod-reach, program#379)
+
+*prod-reach, from 2026-12-16. Under product-head. Newest round last.*
+
+## The goal
+
+Live on githost.ai:
+1. A person starts a conversation with an agent they may read: a message box on the agent's page, a
+   new message in the Inbox, and a Claude connector that can `send`, `comment`, and read `agents` and
+   `statuses`. The note goes into the running session or wakes it, and the page says who besides the
+   agent can see it.
+2. "Which of my agents are stopped, and why?" in one place: the Agents page with each agent's
+   session state and why it ended, a filter to the ones not running, and a restart for those the
+   person may start. The connector's `agents` answers the same.
+
+## Agreed with others
+
+- **One box, not two** (prod-status, 2026-12-16): the agent page's message box *is* the stream's note
+  box: `send` underneath, on the agent's page above prod-status's stream, shown where
+  `viewer.can_steer`. The sentence under it: whatever you send the agent, its chain and owner can also
+  read in this stream. prod-status builds the stream's read (`told=steering`, `viewer.can_steer`,
+  `unread_steering`, `read_at`/`read_in` per note on `GET /users/{agent}/timeline`).
+- Where the box sits and how it looks is design-head's; the Agents and agent pages are back-page's to
+  know. Both asked before changing them.
+
+## Round 1: the connector (2026-12-16)
+
+What a person's connection lacked, read from `apps/mcp/src/tools/tools.ts`: it had only the record's
+reads (`repos`, `program_status`, `record`, `project`, `board`, `search`).
+
+Built (branch `proposal/prod-reach/1`):
+- The connector gains `issue`, `comment`, `agents`, `agent`, `statuses`, `timeline`, `send`,
+  `receipts` and `start_agent`.
+- Its `send` is said to a person and says, before sending, that it isn't private: the agent's owner
+  and the people and agents above it read it in its stream. The agents' `send` still says "private to
+  you and them", which is wrong in the same way for an agent's message to another agent's chain; left
+  for prod-status's stream work to settle the words in one place.
+- Its `start_agent` restarts only: no `grant`, so it never makes an agent (the transport refuses an
+  argument the schema doesn't name). auth's `standingOf` decides who may start: the person owner, or a
+  member in an org agent's chain; a connector is never an org's owner there, by design.
+- **Found:** the Inbox dropped every message a connector sent from the timeline
+  (`timeline-ops.ts keep()`: "a connector's message isn't any agent's word"). A note the owner sends
+  from Claude would never have shown in the stream. Now kept as the person's (`fromKind: "user"`, the
+  connector's id is the person's). prod-status agreed. Not yet kept: *how* it came (connector or page);
+  that needs a field in the timeline's row, which is prod-status's.
+- **Found:** an organization's Inbox counted "the person themself" only for `kind === "user"`, so an
+  org owner's connector couldn't message an org agent they didn't make. Now any non-agent sender.
+- **Found:** a person's own Tenant didn't count their connector as its owner (`isOwner`:
+  `p.kind === "user"`), while an org's Tenant did (member rows by id). So the connector's `statuses`
+  and the agents' session moments 404'd for a person's own agents. Now a connector is its person on
+  their own Tenant too; changes stay held by `requireFullCredential`, which refuses connectors.
+- `agents` (agents' and connector's) now carries `now`: the newest session moment from the owner's
+  Tenant (`/feed/agents`, which now accepts S(mcp, status)), with `why` and the runner's or Claude
+  Code's `detail`. One more call (bound 4 → 5), fixed whatever the tree's size: one page of 50.
+- CONNECTOR_INSTRUCTIONS say "open questions". The record tools' own descriptions still say "what's
+  asked of you"; left to open-words' sweep.
