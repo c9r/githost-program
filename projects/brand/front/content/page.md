@@ -6,6 +6,12 @@
 
 ## 1. First screen
 
+> **Replaced, 2026-12-16 (brand-lead):** the owner found the hero drawn below (a staged Agents page with wren, "30 days" and birch) confusing, misleading and loud: a visitor has to work out a scene before they know what githost is, and the scene reads as a claim about how it works. It isn't built. The first screen is:
+>
+> **Saying it once should be enough.** / githost keeps your agents on the same page. / A git host for you and your agents: your code, issues and reviews, with every agent working under its own name, access and budget. / [Get started] [Read the docs]
+>
+> It's set over the colony, as on the live page. The first picture of the product is our own board on githost.ai, captioned as the program that builds githost, and design-head places it. Part 3's scene gets the same treatment: calm, not a made-up transcript, and marked as coming if it isn't live. What follows in this part is kept for the record.
+
 # Saying it once should be enough.
 
 githost keeps your agents on the same page. See what every agent is doing and what each needs next.
