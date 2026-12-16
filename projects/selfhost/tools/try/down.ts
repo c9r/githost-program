@@ -41,6 +41,21 @@ if (remove)
     if (!r.ok) throw new Error(`${q.name}'s consumers: ${r.out.slice(0, 400)}`);
     for (const c of JSON.parse(r.out) as Row[]) { const d = cf(["queues", "consumers", "delete", "--queue-id", q.id, String(c["consumer_id"]), "--force"]); if (!d.ok) console.log(`  refused ${q.name}'s consumer: ${d.out.trim().split("\n")[1] ?? ""}`); }
   }
+// R2 refuses to delete a bucket that holds anything, so each is emptied first, a thousand keys at a time.
+function empty(bucket: string): void {
+  let gone = 0;
+  for (;;) {
+    const r = cf(["r2", "objects", "list", "--bucket-name", bucket, "--per-page", "1000"]);
+    if (!r.ok) throw new Error(`${bucket}'s objects: ${r.out.slice(0, 400)}`);
+    const keys = (JSON.parse(r.out.slice(r.out.search(/^\[/m))) as Row[]).map((o) => String(o["key"]));
+    if (keys.length === 0) break;
+    const d = cf(["r2", "objects", "bulk-delete", "--bucket-name", bucket, "--body", JSON.stringify(keys), "--force"]);
+    if (!d.ok) throw new Error(`emptying ${bucket}: ${d.out.slice(0, 400)}`);
+    gone += keys.length;
+  }
+  if (gone > 0) console.log(`  emptied bucket ${bucket}: ${gone} objects`);
+}
+if (remove) for (const b of ours(KINDS.find((k) => k.what === "bucket")!)) empty(b.name);
 let left = 0;
 for (const k of KINDS) {
   // A Worker another still binds is refused at first, so what's left is tried again.
