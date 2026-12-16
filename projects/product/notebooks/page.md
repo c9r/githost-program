@@ -136,7 +136,15 @@ Two people new to githost expected "a row for each agent: its task, its state, a
 - **"It can't change anything on githost" waits for all of it** (product-head): the stopping session's token, the agent's other tokens, auto-merge it turned on, its place in a merge queue, and the CI runs it began. Today a stopping session keeps its token for up to an hour and may push, merge, comment and start agents. plat-retire is closing these one by one; the sentence doesn't go in after the first.
 - **CI runs it began go on,** because one may be halfway through a deploy, and a run can hold secrets and act outside githost. So the page says "2 CI runs wren started are still running", with Cancel beside each. Runs a person began aren't listed. Open: how the page finds an agent's runs in a fixed number of calls, since an agent can work in many repositories.
 - **How to stop it sooner** is left out until someone has tried it. Quitting Claude Code shouldn't do it: sessions run under its background process. `claude stop <id>` is what githostd uses, and it wouldn't save unpushed work to `ended/`.
+- **Its keys:** under "ines-mac hasn't answered yet.", for an agent that has any: "It can still use CLOUDFLARE_API_TOKEN. Take it away", the last three words the link, which works at once (design-head, from keys-lead). It goes if plat-retire's block comes to cover keys.
 - **Stopping a whole tree** is grouped by computer: "9 stopped, 5 not yet", then "ines-mac hasn't answered yet. planner, wren, birch and 2 more may still be running there." Agents working outside githost get a line of their own (product-head). Plain ink, no red (design-head).
+
+## The Agents page, first seen (2026-12-15)
+
+Frames are in [page/](page/): `agents` and `standing`, from back-word's shared server in Chrome, with back-page/3, back-word/1 and back-status/10. The restart ended it before WebKit, the merge block, rhea's page with nothing on it, or an answer being given.
+
+- **Every agent read "No repository you can see", which was false.** The list covered only repositories its owner owns, and these work in an organization's. Its home already counts them all, so the row now says "In 3 repositories", or "Writes to 2 repositories, and is in 3 more". Fixed in `proposal/back-page/4`, not seen yet.
+- **Subrequests, measured there:** the Agents page 17, where the work stands 12, the pull request 16, each with the shell's. Answers would have taken the Agents page to 20, which is web's whole budget. Folding four calls into reads it already makes should give 13 or 14, and 17 with answers. That's counted from the code and not measured.
 
 ## First look (2026-12-15)
 
