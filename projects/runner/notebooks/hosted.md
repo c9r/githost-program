@@ -253,3 +253,12 @@ keep only top-level values that are small.
   Server mode also documents no --plugin-dir or --mcp-config, and no way to pre-accept its y/n
   prompt. It could work only on the person's own computer with their own login. That is untested and
   needs a real login, which only the owner can provide.
+
+**Update (runner-hosted, later 2026-12-16):** the minutes are complete on main (ab122845e, githost.ai).
+- (a) Once the owner's minutes are spent, the RunnerQueue's first boot ask for a waiting start, wake
+  or resume goes to the Tenant's POST /usage/minutes/admit. If it refuses, the waiting jobs fail with
+  the Tenant's words. A stop or retire always boots. If the Tenant doesn't answer, the start isn't refused.
+- (b) The engine charges a running container hourly (POST /api/runner/ran → RunnerQueue /ran) and the
+  rest at /ended. Each stretch is keyed `container:<runner>:<start>:<from>`, and the end rounds the
+  whole run up to a whole minute.
+- The code moved: githost's origin is now https://githost.ai/githost/githost.git.
