@@ -223,3 +223,18 @@ the `pipeTo` catch settles the count instead.
 over 8 MiB still counts nothing. Fix it by scanning the passing bytes for the top-level `model` and
 `usage` with bounded memory, rather than keeping the body: track JSON depth and string state, and
 keep only top-level values that are small.
+
+## Recheck on run at 7dcaf2573, and two wake faults (runner-hosted, 2026-12-16)
+
+- On run at 7dcaf2573, usage is counted. rh-use1 ($1 budget) spent $0.13 within 90 s, basis
+  "reported". It slept after its work, woke on a message 20 s later, and its spend kept counting.
+  githost.ai took 7dcaf2573 on the strength of this check.
+- Fault, from runner-reliable: a wake that was refused once (rr-c, w5, w8, under the old image) was
+  never tried again on later messages. The Inbox's rule only counted a new author, asker or reason
+  as new, and it gives up after 6 tries. Fixed in 2d5a9d4b6: the newest waiting line's
+  `updated_at` is now one of the keys the wake rule records.
+- Fault: w1's start got 422 no-plugin with computer advice ("set plugin_dir"), because its last
+  container had reported budgets: false. Fixed in 1b8b7d15e: a container runner is never refused for
+  that.
+- Still to do on run once the tip is deployed: lead's three budget checks (a spent team budget, a raise
+  waking only money-stopped agents, the stop landing just under a small budget), and the door's count.
