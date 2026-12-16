@@ -124,6 +124,18 @@ its pack kept, and a clone of somewhere else is kept whole. What I learned build
   origin branch it saw has there. A wake now fetches the commits the clone saw at origin by id, to that depth
   when shallow, instead of every branch origin has now. That's only what the clone needs, in one fetch. The test
   checks that a depth-1 clone wakes without origin's older commit, and fails with the depth dropped.
+- **That depth was a mistake (3532ef044).** githost sends any fetch with a depth to the engine's upload-pack,
+  which builds a pack (apps/repo's git-fetch.ts planFetch). A fetch with no depth, no haves and `done` takes the
+  clone path and streams the stored packs, whatever ids it wants. githost/reader's depth-50 program clone took 248 s
+  to wake, as long as its clone. Four leads on githost.ai sat in wake_clones for 5+ minutes with two such clones
+  each, Claude never launched, and every message went unheard. Now a wake never fetches shallow: a shallow clone
+  gets origin's whole history, and its own `shallow` file still marks where its history stops.
+- **A bound on each fetch (180 s, then git is killed).** A clone that runs out of time counts as one that can't be
+  made whole: its pack is kept, the agent is told, and the session launches. Clones are fetched side by side.
+- **A stop in a container where no session woke the clones (a2018079c).** end() wakes them before keeping, so
+  the keep doesn't fail with "No such file or directory" and the unpushed work reaches the ended branches.
+- R2 for clones' origin packs: on hold. Whole homes read from R2 in 50–94 s on githost.ai (sh-cfdeploy's logs).
+  A streamed whole fetch should beat that, but it isn't measured yet in a container.
 
 ### The plan as written before building it
 
