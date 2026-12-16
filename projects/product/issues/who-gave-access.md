@@ -47,6 +47,12 @@ There's no "reason" to fill in. A reason belongs where the change was talked abo
 - A token made, its end date moved, ended. What it may do is access too.
 - Protection rules and webhooks. A webhook sends what's in a repository somewhere else. Never its secret.
 - Site administrators.
+- A connected app approved or taken away: it acts as the person.
+- A way to sign in added or removed, and an administrator's sign-in link.
+- A computer connected or removed: it runs agents and gets their tokens.
+- A workflow secret saved, changed or deleted, never its value.
+- A `register.ts` landed, since its hooks act as whoever landed it.
+- Somebody using their right to skip a protection rule. That's a use and not a change, and it's the one an owner will ask about. (These six are rev-authority's.)
 - Keys, from the day they ship (keys-lead's list): one saved, pasted again or deleted; where it may go, made wider or narrower; an agent given the
   use of it, its end date, and the use taken away or ended by something else. Never its value.
 - Who may start agents on a computer, from the day that ships.

@@ -41,15 +41,17 @@ Giving an agent access and money should take a person's press. A connected chat 
 may propose and the view holds the button, as a decision's does now: it starts exactly what it showed, once, for a short time. One press makes the repository, writes
 the first files, makes the agent with its grant and budget, and starts it. Claude changes the proposal when she says so, and the view is drawn again.
 
-That would let a view's press do what auth refuses a connection today. **rev-authority should say whether it can, and how,** before anyone builds it. If it can't, the press opens a page on
-githost with the same card, which costs one step and needs nothing new from auth.
+**The press is on a page on githost, not in the view** (rev-authority). A press in a view reaches githost as a call from the chat, and githost can't tell whether a person pressed or the
+model called. For a decision that's acceptable, because the answer is seen and can be changed. Here it would hand out access and money. So the view says "Review and start on githost" and
+the page shows the same card, from what githost stored. She has to come to githost once anyway, to add the key that pays for the model.
 
 A client that draws no views gets the link to that page.
 
 ## Who pays for the model
 
 Asking for an API key in the first minute would lose most people, at the moment they're most interested. I don't know a good answer yet. What I'd want found out, by reading the terms and
-not from memory: what a person's own Claude plan may be used for when the agent runs on a machine of ours. What githost charges for is the pricing work to come, and may change this step
+not from memory: what a person's own Claude plan may be used for when the agent runs on a machine of ours. Until then it's an API key they add, as the owner expects for most people, so adding
+one has to be easy ([notebooks/beginning.md](../notebooks/beginning.md)). What githost charges for is the pricing work to come, and may change this step
 more than any design does.
 
 ## Does this come first some day?
@@ -62,8 +64,8 @@ who run agents now. The order turns on steps 5 and 6: until an agent can run wit
 1. Deciding in words and reading, from the chat (rev-engine, already under way).
 2. Answering a guess from the chat, once it works on the page.
 3. The page for a program a minute old. Useful whichever way somebody starts.
-4. Start, as a page on githost first: the New agent form with "What do you want made?" and a new repository.
-5. The same card as a view in the chat, if rev-authority agrees.
+4. Start, as a page on githost: "What do you want made?", the key, the amount, and a new repository.
+5. The card in the chat that leads to it.
 
 ## The demo
 

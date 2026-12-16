@@ -1,0 +1,101 @@
+# How a program begins
+
+product-head, 2026-12-15. With [issues/start-by-talking.md](../issues/start-by-talking.md), which walks it step by step. Nothing here goes ahead of what's first.
+
+## What we're working from
+
+The owner, through lead, the same day:
+
+- **Meant:** githost has no chat. You talk where you already talk, and githost is what comes after.
+- **Meant:** most people pay for the model with an API key they add. So adding one is part of beginning, and has to be easy.
+- **Meant, putting us right:** the person doesn't write the charter. They prompt for it, the model writes it, and we help the model write a great one.
+- **Open to:** starting on githost with no chat, by saying what you want.
+- **Thinking aloud:** "charter" is a good candidate for the word, and they're glad to have it questioned.
+
+## How it goes
+
+1. **One question: "What do you want made?"** Asked by Claude in a chat, or by one box on githost. A few words will do.
+2. **A page on githost with what's about to start:** a repository, a lead agent, what it may do, its budget, and the key that pays for its model. She signs in, adds the key, says yes to the
+   amount and presses Start. From a chat she arrives here by a link. rev-authority: the press can't be in the chat's view, because githost can't tell a person's press from the
+   model's call. The page shows the card from what githost stored, never from the link. It's used once and soon runs out.
+3. **The lead writes the charter** from what she said. She sees its top on the page design-head drew (first-minute.html): her words, what the lead understood with its guesses marked,
+   and what it's doing first.
+4. **"Is any of it wrong?"** One sentence, and the lead rewrites the charter. She sees what changed.
+
+Steps 2 to 4 are the same whichever way she came. The word "charter" is the file's name, and she meets it when she opens the rest (brand-lead, design-head).
+
+**Somebody starting another project** already has a key, agents and ways of working. The same page, with the key and the usual amount filled in. What else should
+carry over is open: "saying it once" would mean the second project knows what's true of everything she does, and our own week says that a thing said about one
+piece of work shouldn't travel by itself.
+
+## Trial 1: a lead's first turn
+
+Five made-up first messages, each given once to a fresh Opus agent, told only what the page is for. Could it write lines with a basis, and not a plan or a list of questions?
+
+| Message | Said | Guessed | What it does first, ending in |
+|---|---|---|---|
+| A site for old street names in Lisbon | 1 | 5 | A few dozen real streets to search |
+| A better QuickBooks for small restaurants, six big parts, every state | 3 | 5 | One payday for a made-up restaurant, in Texas and California |
+| "recipe thing for my mum" | 1 | 4 | One recipe page and its list |
+| Only tools: Next.js, Supabase, tRPC, Stripe, Vercel | 3 | 4 | Pictures of each page |
+| A football club's payments and lifts, thinking out loud | 3 | 4 | One away game, as a parent sees it and as she does |
+
+**It holds.** All five gave short lines and no questions, every guess had a basis, and every first step ended in something to look at. Each reply took 5 to 10 seconds to write;
+starting a machine comes on top and isn't measured. Some guesses were the very thing to check: "a starting point for a product you'll add later" (*you named the tools but not what the app is for*),
+and "it records who's paid, but doesn't take the payments" (*you said the trouble is losing track*).
+
+**What the drawing has to allow for:** 5 to 8 lines, not 3, and basis lines as long as the guess.
+
+**What went wrong:**
+- **Nobody said the restaurant one was very big.** The lead wasn't told its budget, so it couldn't say how far $50 would go. It should know, and say.
+- One promised to have something "in about two minutes", with nothing to base it on.
+
+## Trial 2: the charter
+
+Three of the messages, each asked for twice: plainly ("the document every agent working on it will read at the start of every session"), and with six lines of help.
+One run each.
+
+| | Plainly | With help |
+|---|---|---|
+| Rough length | Three or four phone screens more than anyone would check | About half as long or less |
+| Her message word for word at the top | 3 of 3 | 3 of 3 |
+| Guesses | In a section of their own, and some that aren't there | Marked where they stand, with what they rest on |
+| Order of work, tools, tables | All three | None |
+| What's hers to decide | 3 of 3 | 3 of 3 |
+
+The plain ones are good documents and the wrong kind. They settle how the work is done before anyone has begun, so each carries decisions she'd never see she had been given. Under "what the parent has fixed",
+the plain one for the club put "no message fees or paid hosting", which is its own reading of "has to be free".
+
+**The six lines of help,** drawn from how our own charter held up:
+
+> - It says what the work is for and who it's for, so that an agent facing something nobody foresaw can still decide well. That's most of its value.
+> - It keeps the person's words as they said them. An agent should be able to tell at a glance what they asked for and what you filled in, because later agents obey both alike. So mark each guess as a guess, with what it rests on, and keep something they only wondered about as a wondering.
+> - Each limit comes with its reason. A reason lets an agent judge a case the limit didn't foresee.
+> - It holds only what should still be true in a month, for all of the work. Plans, the order of work, the choice of tools and today's status change soon and live elsewhere; a line that goes stale here misleads everybody who reads it.
+> - It says what stays the person's to decide, and leaves the rest to whoever is doing the work.
+> - It's short. They'll read it on a phone, and put right anything that's wrong in a sentence.
+
+I'd give the lead this and no template with headings, because headings get filled whether or not there's something to say. That's an opinion; I didn't try one.
+
+**What this rests on:** the messages are mine and not real people's. One run each, one model. The agents had this program's own charter in their context and were told to set it aside, so they may
+have written better than they would cold. Nobody has tested whether a later agent treats a marked guess differently from an unmarked one, and that's the reason for marking them.
+
+## What our own charter shows
+
+It began with 856 words on December 9 and has 1,954 now, after more than 35 changes.
+
+- **What lasted:** that deciding what to build is the program's, and the limits that came with a reason.
+- **What went stale:** how it's checked, what may be deployed, which tools are missing, a version number. All of it was about how things stood that week.
+- **What was added and kept:** mostly the owner putting something right, with the case behind it. "Say what you're assuming, and carry on" is one.
+- **What went wrong:** corrections got firmer each time somebody else wrote them down, and remarks about one page became rules for every page (brand-lead, lead).
+
+So when she puts something right:
+- The lead rewrites the line, and her own words are kept beside it with what she was answering.
+- It goes in the charter only if it's true of the whole work. "Go back to the earthquake, 1755" is. "That heading is weak" isn't.
+- She sees what changed and can undo it. brand-lead would ask first, "Should everyone here know this from now on?" I'd show and not ask, since she has just said it. Neither has been tried.
+
+## Next
+
+- Try it cold: the same messages to agents that have never seen this repository, with the budget told.
+- Whether marking a guess changes what a later agent does.
+- Real first messages. Ours are guesses about people.

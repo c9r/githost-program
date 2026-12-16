@@ -52,8 +52,10 @@ Three promises, each said only once it's true:
    whoever changes an entry can work the chain out again. It counts once somebody else holds an earlier link. The simplest
    somebody is the owner: each copy they take carries the latest link, and they can check a later copy against it.
 
-A lock on an R2 bucket may not give the third. Secondary sources say anyone who can configure the bucket can remove the lock; Cloudflare's own page has to be
-read for that. "Nobody can alter it" isn't something to say before the third holds, and even then the true words are "you could tell".
+So githost also sends that link out regularly without being asked, since few people take a copy before they need one (rev-authority). A lock on an R2 bucket doesn't give the third: whoever
+administers our Cloudflare account can remove it (rev-authority, from Cloudflare's page). It's worth having against accidents. "Nobody can alter it" is never ours to say. Once the third holds, the true words are "you could tell".
+
+A name that's removed leaves a mark beside the log, with when and why, so that it can't be mistaken for somebody blanking one.
 
 ## Keeping it, and taking it with you
 
