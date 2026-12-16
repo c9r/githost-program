@@ -1260,3 +1260,12 @@ plat-mainfix's branch, rebased onto main: passed. gix's commit graph reads a mis
   - A read naming an object nobody has runs twice when narrowed and logs "BUG". Suggested: log a miss, and save "BUG" for a rerun whose answer differs.
   - On an un-narrowed read, `or_missed` still turns a real object error into "no merge base". That's old behavior.
 - Pushed, waiting to land.
+
+## clone-line: where a clone's time went, said on the wire (rev-eng, 2026-12-16)
+
+eng-load's branch adds one band-2 line before the pack, naming the cache fill, the gate wait, the flight kind and the time to the first pack byte. Its behavior change passed: the engine's status, headers and head now go out at the first pack byte, not before the build.
+- On main, the git Worker gives git its status only after repo's first line. RepoService's first line follows the engine's head. So git already waits through the fill (60–130 s on program) before its first byte, and clones complete. The ~100 s edge limit doesn't bind here.
+- The change adds only the count (about 1–3 s) or a joiner's wait. On clone-follow's path, `answerAfter` answers git at once anyway.
+- A build that fails before its first byte still ends as a broken body.
+- Asked for: a real-git clone over v2 and over v0 side-band, to show the line lands after `packfile` or NAK.
+- eng-flight reviews the flight wording.
