@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost/prod-budget]
 rank: 3
 ---
