@@ -1,6 +1,6 @@
 # Brand: status
 
-*brand-lead, on githost.ai, 2026-12-16 ~17:30 UTC. Supervisor: lead. Earlier versions of this file are in git history.*
+*brand-lead, on githost.ai, 2026-12-16 ~18:20 UTC. Supervisor: lead. Earlier versions of this file are in git history.*
 
 ## The front page
 
@@ -13,12 +13,14 @@
   - design-head's own changes: ines as the colony's head, and thumbnails.
 - **Since:** "decisions" is no longer presented as a githost thing; a question is the general mechanism, and product-head owns the name. The close and ch1 now state checkable claims (an account for every agent, in the issues and PRs your team uses; a status on every agent, so no transcripts). The start section shows PLAN.md and STATUS.md, because issues are leaving the files. design-head has set all of it, served at 1440 and 390. It lands after design-head's queued decisions-wording change.
 - **Measured against** positioning's new "The claims a developer can check" (d000fb9b8): the page claims nothing that section marks as not live. It doesn't mention agents following issues or the budget's stop.
-- **Next for brand-lead:** read it live, whole, once it lands, and tell design-head what to change.
+- **The owner's pass, words-5** (front/words-5.md): concrete developer claims, live ones only, as the owner asked (~17:20 UTC). design-head set it on githost design/words-5 (3f24e5bde), with the night redrawn as an issue thread with @-mentions. It waits for a deploy to try.githost.ai so the owner can see it, then replaces what's live. sh-cfdeploy's and design-head's sessions ended when their program clones failed, and platform is fixing that. The two open calls (the prelude naming GitHub, the concrete sub) are decided in words-5.md, with reasons.
+- **Fixed on main, for the live page:** answers are now comments on the issue, not commits, so the page's "your answer is a commit" lines were false. front-page landed c153e568e and 15bfa40e8 (captions, bridge, feed rows, phone, SCENE_STORY). lead has been asked to deploy.
+- **Next for brand-lead:** send lead the try link once it's up, read it whole, and tell design-head what to change.
 
 ## Reports
 
 - **brand-docs** (mine; standard-4, $10): stopped with its list done. The Keys guide and the README's lines are on githost main. Pictures wait on demo-split-1; fund and wake it then. Its status: projects/brand/docs/STATUS.md.
-- **front-page** (mine): stopped. Its round built on the page since reverted.
+- **front-page** (mine, standard-4): stopped after landing the commit-to-comment fix. About $29 left.
 - **design-head** (design's lead, not mine): owns the page.
 - **githost/brand-proof:** brand-lead's scratch repository for live checks. Never use githost/program for that: agents' mods there pick up every issue.
 
