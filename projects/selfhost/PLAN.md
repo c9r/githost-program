@@ -36,7 +36,9 @@ purpose" in the program's PLAN.md is ours (lead). It runs on try.githost.ai. In 
    and MCP calls together. Two cases to include: a hundred sleeping agents all woken by one build, and one busy
    repository whose notifications, webhooks and CI share a queue. 25 pushes at once is known to need work.
    Anonymous git is limited per address, and all our agents share one. The containers' side is done with
-   runner-cloud or runner-reliable.
+   runner-reliable, after the first real agent and their own measurements. runner-cloud most wants to know how long
+   the hundredth start takes and whether Cloudflare refuses any, what an agent and its person see if it does, and how
+   R2 and the queues cope with a hundred saved folders coming back at once. Cost first, before starting a hundred.
 2. **Losing everything:** delete a whole githost, bring it back from its export, compare. The dogfood's data
    stays until this has worked.
 3. **Faults under that load:** deploys, engines killed in the middle of a push, a full queue, accounts at their
