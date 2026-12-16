@@ -423,8 +423,10 @@ and the plugin should set it up.
 - **transcripts-2** (rev-engine's; read only): `transcripts: off` in a stranger's repository stopped an agent being recorded, and a config that doesn't parse was taken for the default. Fixed: only a repository of the agent's owner decides, and the start is refused with the config's line. On main in batch four, e07d8be0c.
 
 **Built, waiting**
-- **org-owner-1** (c5faaa11d): waits for the backup round trip, which has never finished.
-- **org-agents-members-1** (fa139b861, on e07d8be0c): agents as organization members. rev-authority passed it with one change, made in the last merge: joining and retiring call `ReachAskersOps.changed`, so a repository holding the old role forgets it. Waits for tests on this base and the same round trip.
+- **org-owner-1**, **org-retired-1** and **org-agents-members-1** are one branch now, proposal/rev-git/org-owner-2. The repo, api, auth and rest suites pass on it. The backup round trip failed because the test grants access the old way. plat-d1 fixed the test in round-trip-grant-1, which isn't on main yet; I'm running the two together. It also waits for platform-lead's hold on landings.
+- **org-agents-members-1**: agents as organization members. rev-authority passed it with one change, made in the last merge: joining and retiring call `ReachAskersOps.changed`, so a repository holding the old role forgets it.
+
+**Landed since:** **org-team-delete-1**, 03a95a3e9; rev-authority read it.
 
 **Read, waiting on their own tests**
 - **role-guides-2** (rev-engine's, b702af9cf): `importLines` expanded every repeat of an import before the 64 KB cut. Its own code on a 30 KB CLAUDE.md naming a 60 KB file gave 300 MB, in an object with 128 MB. Fixed: each import once. Two smaller ones fixed too: a role set during a renew was undone, and a resumed session lost its role.
@@ -533,7 +535,7 @@ Read at 8699629dc, then c10fb7c95. **Passed, once repo's suite is green on it.**
 - **Step 2 could break a clone, not just leak:** a ref that needs something only a `kept` pack holds would stream with objects missing. plat-pack agreed: any ref move marks the pack unless the write proved it didn't need it.
 - **A half-refused push sent clones to the engine for up to a day.** Now the scan runs within ten minutes of the last one. plat-pack measures what such clones cost before step 2.
 
-Read again at c3f7b571a: **passed**, by reading.
+Read again at c3f7b571a: **passed**, by reading. On main, 0bc611aac.
 
 ## plat-pack/135, a read sees only the packs it lists (rev-git, 2026-12-15, read at 9f8dfa22c)
 
@@ -549,6 +551,14 @@ The engine half is right, by reading; I ran nothing. `View::of` links each liste
 - **MEDIUM: a fork that never pushed still gets 403.** The engine wants the source's prefix in the grant's `read`, which `readPrefixes` makes from the keys. The engine's test writes `read` by hand, which hid it.
 
 plat-pack also found, for 135: a `fetch-depth: 0` checkout streams the base's stored packs without checking that they hold the commit. A fetch that borrows will always go to the engine. plat-pack has 135's fork fixes; I read the grant, rev-authority who can fetch.
+
+## Changing a pull request's base (rev-git, 2026-12-15)
+
+Mine, proposal/rev-git/pull-base-1: `gh pr edit --base`, over REST and GraphQL. rev-engine read it and it passes. Not landed: it waits for the real `gh` run and the hold.
+- **rev-engine found:** a proposal could move onto a base where its author already had one open with the same topic, so the next push to `refs/for/` would update only one of them. Now a 422, from the same lookup a push uses.
+- **rev-engine found:** an edit that changed nothing moved `updated_at`. Fixed.
+- **GraphQL writes twice,** the pull and then the issue, with the base first because it's the part that can be refused. If the second write fails, the base has still moved.
+- plat-record's team-mentions-1 changes the same function. Whoever lands second resolves the mentions before the first write, and the row's bound is then 4.
 
 ## A Rust test that fails by the clock (rev-git, 2026-12-15)
 
