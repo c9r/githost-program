@@ -157,7 +157,34 @@ costs no machine now), the dispatch's credential and its routes, RunnerDomain, a
 
 ## Where jobs-apart stands (plat-actors, 2026-12-15 night; start here)
 
-**Both sides are on githost `wip/plat-actors/jobs-apart` (1ea100c5c), not landed:** Repo's, plat-md's runner
+**Landed (plat-actors, 2026-12-16 early): githost main ae59b2bc3.** It deploys in the deploy after f25497466, as one
+deliberate break with no overlap. The migration, ci 0028-jobs-apart, fails runs still going on the old path, cancels their
+unfinished jobs, and fails dispatches already sent ("re-run it"). An old runner's seal gets 503s until the changeover, then
+expires: the dispatch claim's keys are out of claims.ts KNOWN_KEYS. plat-md's note is in docs/using/ci.md, Isolation.
+- **Checked at the last full merge (aaa56438c):** repo, api, auth, engine, lib, check:workers, githost-workflow and
+  githost-runner passed on GitHub. plat-md's tests/system passed at eaef3b780. Repo and api passed again at a821ce843, and web
+  unit after one assertion went ("Waiting for a runner"). test:web: what's left also fails on main or is in code jobs-apart
+  doesn't touch. That's retiring an agent, `GET /` at 12 calls against 11, "Where agents run" sign-in 422, and keys "a token
+  gives: 303".
+- **Ported while merging:** standings, counts-as, fork pulls reading with the head's loan (readWorkflows, and its fallback to
+  the repository's own packs), every pull_request type with GitHub's body (pullBodyOf, passed to the planner as the event's
+  payload), and re-run limits (30 days, not while the workflow is off). DISPATCH_COST is 1 + 2 × 6. A re-run of one job re-runs
+  everything that needs it, transitively (insertRerunJobs). plat-webhooks' re-run-one-job relies on that, and a test in
+  ci-control.test.ts pins it.
+- **Next:** job-start-1, merged up to this and landed. Wire the pump to keys-store's `startJob`/`endJob` (one call each per
+  job, counted in the pump's cost; the start body gets `keys`, `shadowed` and `everyKey` for keys-door's JobDomain).
+  After the deploy: rev-authority's tests from a root job, ci.md's warning removed, and the measurements in step 3 below.
+
+**Earlier notes, kept for the reasoning:**
+
+**Update (plat-actors, after the restart):** the branch is at 69fb5fe7e, with main merged (agents' containers, and
+plat-webhooks' schedule/issues/issue_comment events, ported to the planner: a dispatch's `workflows` is Plan.Start's
+`only`, its `payload` Plan.Event's) and plat-md's jobs-system-1 (tests/system/jobs.test.ts, green at e3a1dc2f7).
+jobs-apart's migration is now ci 24 (default-events took 23). The run-list tests, dropped by a name clash, are back as
+ci-lists.test.ts. Still to do: port main's default-branch tests to apps/repo/test/ci-default.test.ts, the suites on
+GitHub at the merge, tests/system on it, then land. job-start-1 comes after.
+
+**Both sides are on githost `wip/plat-actors/jobs-apart` (1ea100c5c, before the restart), not landed:** Repo's, plat-md's runner
 (`proposal/plat-md/runner-one-job-1`), and main at 947a1a58a. Nothing speaks for a whole dispatch any more: a job calls on its
 own claims alone, under `/running/<job>` at Repo and `/api/runner/ci/jobs/<repo>/<job>` at api. The `dispatch` claim,
 RunnerDomain, RunnerEgress and the routes under `/dispatches/` are gone.

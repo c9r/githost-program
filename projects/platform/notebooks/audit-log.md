@@ -97,21 +97,32 @@ carries the newest entry's number and hash, and the same pair goes out regularly
 owners. R2's bucket locks can be removed by whoever runs our Cloudflare account (rev-authority, from Cloudflare's page), so
 they guard against accidents only.
 
-## Where it stands (plat-mainfix, 2026-12-15)
+## Where it stands (plat-mainfix, 2026-12-16)
 
-Nothing of it is on main yet. Three pieces, each on the one before: the Tenant's access (passed review, its suites running); a repository made
-public, transferred, deleted or purged, with copies to its owner's Tenant, and the act sent on to its keys; protection rules and
-webhooks. The last two are written and haven't been tested or reviewed.
+On githost main: the Tenant's access (`57`, 98769c0c2); a repository made, made public, transferred, deleted or purged, with copies
+to its owner's Tenant and the act sent on to its keys (`63`, 4dd057db8); protection rules and webhooks (`64`, 6f1135f6b).
+A rule skipped is on main too (`69`, d5308259b; `72`, decfd9228): `what: "bypass"`, `who: null`, `before` the ref and its old tip, `after` the
+ref, its new tip, `skipped` (GitHub's rule names: `pull_request` for a push can() let past, `non_fast_forward` for an admin's
+force push where admins aren't held to the rule, a merge's blocker rules) and `pull` (null for a push). It's written in the
+transaction that moved the ref, as the caller. An auto-merge never bypasses, so it writes none. A push (git or REST `PATCH
+/git/refs`, which is a push with no pack) names its skips from `skippedRules`; a server-side commit, a restore and a release's
+tag from can()'s `skipped`.
 
 - A webhook is written by its host, events and settings, with a version that climbs: its path may be its receiver's secret.
 - A rule's bypass teams are there by id, not by slug.
 - **A repository made public when it's created isn't recorded.** Only a change is. Its construction doesn't say who made it.
 
+- **A purge waits for its copies with no end, but for a Tenant that answers 404 for about a day.** A Tenant that answers 500 for good
+  keeps the deleted repository's data until someone mends it. That's chosen: dropping audit copies over an error that may pass is
+  worse than a purge that waits. Whoever runs githost should be told of a purge that has waited a day (not built). (rev-authority)
+- A repository's log begins with its making: who made it, whose it is and who could see it. The roles its makers get in the
+  owner's Tenant are part of the same act. One made before this has only "already there".
+
 ## Still to record
 
 In the order I'd take them:
 
-1. Skipping a rule.
+1. ~~Skipping a rule~~: done, above.
 2. In auth: agents' grants, stops and revokes, tokens, connected apps, ways to sign in and an administrator's sign-in links,
    site administrators, runners.
 3. CI secrets saved, changed and deleted, never their values. A `register.ts` that landed, since its hooks act as whoever landed it.

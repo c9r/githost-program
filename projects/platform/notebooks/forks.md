@@ -179,6 +179,8 @@ rev-git found that reads through a fork didn't check who was reading. The guards
   Why the author and not the viewer: the author offered the head's commits to the base's readers by opening the pull, as on GitHub. A viewer check would refuse a base reader who can't read a private fork.
 
   Limit: can() keeps a Tenant role for 60 s, so a just-removed reader's loan can last a minute. `/forks/readers` isn't cached.
+
+  Limit (rev-git, on proposal/plat-pack/140, 2026-12-16): the code read cache keys an answer by its params, not its grant (code-cache.ts). A commit read once through its pull, with the head's packs lent, is served from the cache to any reader of the base for up to a day, with or without `?pull=`, and after the author has lost the fork too. Failures aren't cached, so a borrowed read never meets a cached 404. Those readers could read the commit through the pull at that moment anyway, so it stands; but a loan is not a hard boundary for what was read under it.
 - **F2** (forks-review-2). A deleted head gives its packs to bases only if it's public. A private head's pulls are only marked, and they lose their heads at its purge.
 
   The real fix is main's adopt-only: copy into the base only what a pull's head reaches beyond it. It landed later the same day (forks-adopt-1):

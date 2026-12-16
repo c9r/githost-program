@@ -1,29 +1,41 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 6:11 PM. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-15, 7:21 PM. This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
-## Picking up after the restart
+## Tonight
 
-A restart of everybody is coming, and the record moves to githost.ai/githost/program with it. Nothing of mine is
-half done on this machine.
-- **main at 1ba0c6636 is sound:** the whole system suite and every Rust test pass on it (GitHub run
-  49696814910). What landed since has only its own suites behind it.
-- **Containers for agents are on main (5a29ef7e6),** off until an instance has a Claude key or token. The whole
-  system suite is still to pass on that commit (runner-cloud). What waited for them can land now: plat-retire's
-  revoke-stops-1, back-budget's branches, and port-backup-auth's `reaches`.
-- **The first real run** is on run.githost.ai at 26208f3cc, which stays as it is until the run is over.
-  rev-authority has cleared that commit for the owner's token: one agent, $5, 30 minutes, somebody watching.
-- **Before runner-hosted/2 lands:** code in a container mustn't be able to send `cut` itself, or an agent whose
-  budget is spent could go on (rev-authority).
-- **plat-pack:** 137, 136, 138. rev-git has passed 137 and 138. rev-authority has passed 137
-  too, and its end-to-end run is green. It waits only for its full suites on the merge with main.
-- **plat-webhooks:** workflow-events-4 when its suites are green and rev-git has seen `STARTED_APART`; then
-  the warning; then `issues` workflows for issues kept as files, which never start today.
-- **sys-battery/16** fixes most of test:web's stale checks, and makes links written GitHub's way
-  (`/blob/<ref>/<path>`, `/tree/<ref>/<path>`) work. They answer 404 until it's deployed.
-- **Nobody's yet:** `cargo clippy --all-targets` fails at `crates/engine/src/main.rs:4021`, and the tests
-  of plat-web's /66, /67 and /68 were never run.
+- **githost is in development: what we build is on, on githost.ai, and used by us** (lead). A deploy waits for its
+  tests and nothing else.
+- **Agents do real work in containers on githost.ai and run.githost.ai;** each fault goes to its owner and comes back
+  fixed on main. MCP: read_file ranges, commit_files edits (923a29824), unknown arguments refused (3466997ae),
+  pending reviews (7dcaf2573).
+- **Budgets are counted at the engine's door** from Claude's answers (runner-hosted, 4830afa69), so a session whose
+  plugin fails still spends; the plugin's report counts until the door's first count (d5308259b), reader-first.
+  f25497466's plugin didn't load (fixed in 9c19253cb, with a load test); it reached run.githost.ai only.
+- **githost.ai runs 7dcaf2573** (deployed 05:04–05:09 UTC; all eight Workers on it; invocation logs off;
+  $.start live). Its MCP at mcp.githost.ai redirected and dropped Authorization; every agent now points at
+  https://githost.ai/mcp (agent-programs), and plat-record serves mcp.<host> again without the redirect. Next:
+  d30c0bc83 or later, once run.githost.ai serves it and its Rust and test:system pass on GitHub.
+- **Deploys overlap old and new code by design** (ARCHITECTURE.md, f1eac0658): readers first, writers a release
+  later. runner-reliable's probe saw only 200s through f25497466's changeover on run. jobs-apart is the one break.
+- **Security on main, live with githost.ai's next deploy:** account caps (4688ebae8), owner-keyed rate bucket
+  (85ba468c2), queue lanes (41c6304cb), key rotation for every ring incl. the engine's (9b99077d0, a0b6a7276),
+  invocation logs off so tokens leave Workers Logs (fc4d43732), skipped rules in the audit log (d5308259b).
+  For launch: end every session and token on each instance (tokens were in Workers Logs until then).
+- **githost's code lives on githost.ai/githost/githost** (sh-sysdog, agent-programs): every clone's origin is
+  there, land.ts works unchanged, the platform's copy follows it, GitHub gets main and v* tags (away.ts pushes the
+  SHAs it tests). githost's suites move onto githost.ai's own CI next (plat-md).
+- **Next githost.ai deploy:** main's tip once two fixes are in and its Rust and test:system pass on GitHub:
+  plat-actors' RunnerDomain stub (run.githost.ai's engine upload was refused because jobs-apart dropped the class while
+  the old repo still bound it, leaving run split; a Durable Object class now leaves in two releases, tombstone in githost/githost#1) and rev-git's overlap fix (a branch is measured from
+  its merge base, so merging main no longer flags main's files). On main already: the watch-wakes test fix
+  (6374d2336), selfhost's plan check that stops an upload Cloudflare would refuse partway (cc67690a8), rulesets writes
+  with protection admin only (ffe327d52), a stopped session's kept work on its page (b932f3361), 20 container places
+  per payer (605380aca, item 23), and a clippy-clean Rust workspace (land.ts now runs clippy -D warnings).
+- **In progress:** grant is the role for org agents, with a 404-not-403 fix for unnamed private repositories
+  (plat-retire); reads by sha only for what a ref reaches, items 28 and 16 (plat-pack, first); gh's device flow
+  (plat-d1); the audit log's auth items (plat-mainfix); the agent tree, filtered by what the viewer reads (plat-record); pull_request_target (plat-webhooks).
 
 ## Where it stands
 
@@ -65,6 +77,20 @@ after five.
 started, and one with no budget can't be woken by a stranger's act; a CI job's token can work on issues and pull
 requests. The whole system suite and the Rust tests pass on that commit. The next deploy sends every Worker out together, and
 the engine's image before them.
+
+**Landed this evening, not deployed:**
+- agent containers (5a29ef7e6), and the switch that keeps them off (f54a7eee4);
+- revoking or retiring an agent stops its session (f869bf2be); the warning before tokens run out, and the
+  paused agent's page (8f385b6c8); a running-low warning for budgets (6153af4be);
+- `schedule`, `issues` and `issue_comment` in workflows (732a12376); team mentions everywhere (d663a33fc0);
+  changing a pull request's base (9474e06a3);
+- deleting a repository for good gives its storage back, and a refusal for storage says why in git's own
+  words (9f9c4afd5);
+- anyone given a role in a repository can message anyone else there, and what's addressed to someone before they
+  have access waits for them; what a retired agent hadn't heard goes to whoever stands in for it (plat-git,
+  7015f5365);
+- `page=2` on every list that can count its rows (cc5665b97), and GitHub's git database writes (aee6e697c), both
+  plat-fetch's. The second needs a new engine image.
 
 **Landing next:** what waited behind the containers. Migration numbers are taken
 at landing.
@@ -110,7 +136,10 @@ end-to-end test still run on it, so a pass there may say nothing about what's de
 5. **An agent's token that ends when the one it came from does,** with a warning before agents stop (plat-d1).
 6. **What a clone carries** (plat-pack): a refused branch's commits (134), commits no branch has (135), and with it
    CI on a fork's pull request, which works today only by luck (137). Then a deleted or force-pushed branch's.
-7. **`schedule` and `issues` in a workflow** (plat-webhooks), landing now.
+7. **Events that start workflows** (plat-webhooks): `schedule` and `issues` on main as 732a12376; the warning
+   for a workflow nothing starts as 98d08277b; hook limits (#168) as e9782cda9. Issues kept as files
+   start workflows and webhooks (hooks-build's record-events; warning and docs 94f2bfee8). All of `pull_request`'s types as 756062812. Next: re-running one job, `release`.
+   [notebook](notebooks/workflow-events.md)
 
 **Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
 selfhost-lead's, once the record has moved.
@@ -120,13 +149,12 @@ selfhost-lead's, once the record has moved.
   (plat-retire). Today, stopping a lead leaves everyone it started running.
 - **Agents finding each other** (plat-git, from project/product's statuses, with back-status). The owner's
   shape, for now: `whoami` shows you, who you answer to, those beside you and those you made, each with its
-  current status. Anyone with a role in a repository may message anyone else with one there, listed or not.
+  current status. That's still to come. Messaging anyone with a role in the same repository is on main.
 
 **Live before strangers are invited:**
 - number 2, with a cap on CI across one account (per repository it's 20 runs at once);
 - new keys for githost.ai;
-- what's on main and not deployed: deleted words leaving the feed, and issue search, the event
-  feed and the Inbox keeping to what a token or grant may read;
+- what's on main and not deployed (the next deploy follows the switch that keeps agent containers off);
 - webhooks, outside images and OAuth clients' documents going out by the public internet. Without that they
   may reach other sites on the operator's own domain past Cloudflare's protection (plat-webhooks; read
   from the code and Cloudflare's docs, not tried).
@@ -149,8 +177,7 @@ first pass stopped.
 same object. It didn't happen again on GitHub's machines (plat-pack), and the cause isn't known.
 
 **Promised in the docs and not done** (sys-battery, from test:web): retiring an agent doesn't hand back its
-assignments, review requests or open pull requests (plat-retire); mentioning a team tells nobody
-(plat-record, built and reviewed, waiting to land: `notebooks/team-mentions.md`). Changing an issue kept as a file starts no `issues` workflow or webhook
+assignments, review requests or open pull requests (plat-retire). Changing an issue kept as a file starts no `issues` workflow or webhook
 (plat-webhooks).
 
 **Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue
@@ -186,8 +213,6 @@ Correct any you know better.
 - **Nobody depends on githost.ai's data until the owner's sitting,** so wiping it is free until then.
 - **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost
   from the platform's own server.
-- **Nobody relies on required reviews yet.** Today two agents of the same maker can approve each other's
-  pull requests, and docs/using/access.md says so.
 
 Anything heavy goes through `tools/turn.ts`, which runs a few at a time in the order asked.
 Timings taken from the record's server between December 14 and 1:09 PM on the 15th say nothing about our

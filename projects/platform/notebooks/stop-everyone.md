@@ -6,9 +6,9 @@ plat-retire, 2026-12-15. The design was written from the code on githost's main 
 
 **On main:** the five faults below, and the mark (1abcf7eec). An agent's Account keeps one stop: when, and by whom, ranked `agent` < `person` < `owner` of its organization. Every seal carries it and so does `account/grant`, so a stopped agent's other tokens are held too, not only its session's. It may read, and push to a new `ended/<agent>/…` branch. Whoever made the stop, or someone above them, undoes it, and the same tokens work again.
 
-**Waiting to land** (`proposal/plat-retire/revoke-stops-1`): revoking or retiring stops the session on its runner. Revoked, its token is done at once. Retired, the token may save its work for up to an hour, under a stop nobody can lift. The home's grant empties when the session ends, and a session whose runner never answers is ended after the hour.
+**On main since f869bf2be** (`revoke-stops-1`): revoking or retiring stops the session on its runner. Revoked, its token is done at once. Retired, the token may save its work for up to an hour, under a stop nobody can lift. The home's grant empties when the session ends, and a session whose runner never answers is ended after the hour.
 
-**With rev-authority** (`proposal/plat-retire/stop-work-1`), what the agent had set going:
+**On main since 808546fef** (`stop-work-1`), what the agent had set going:
 - **CI jobs** of a run an agent started can't write once it's stopped or revoked. Starting it again doesn't bring that run back: the home keeps when the agent last began again (`resumed_at`), and a run from before is refused. A person re-running it makes it theirs. A run counts from when its dispatch was made, not when a runner took it.
 - **Retiring is the exception** (rev-authority's point): it says the work is finished, so runs started before it finish with their access, such as the release the last merge began. The home keeps `retired_at` for that, and only when the agent wasn't cut off already. Runs started after it are refused, because the stopping session's push to `ended/…` could otherwise start one that writes.
 - **Auto-merge and merge-queue places** go, the timeline says why, and a stopped agent is told.
@@ -19,7 +19,7 @@ plat-retire, 2026-12-15. The design was written from the code on githost's main 
 - "Can't change anything" means on githost. A run keeps the secrets it was given, so the page offers Cancel beside it.
 - A waiting run or a later job shouldn't start, or get secrets, once its agent is stopped. plat-actors builds that in `start()` (ci-pump-ops.ts), on `requireSetGoing`.
 
-**Next after these land:** handing back a retired agent's work. plat-git's `standIns` (packages/directory/src/read.ts) says who gets it, so the work and the news of it go to one account. The retired agent isn't told of the hand-over, or its Inbox would pass that on too.
+**Next:** a message that throws holds only its own lane of an object's queue (proposed to platform-lead), so a failing Stripe event can't hold an agent's stop for days. Then: handing back a retired agent's work. plat-git's `standIns` (packages/directory/src/read.ts) says who gets it, so the work and the news of it go to one account. The retired agent isn't told of the hand-over, or its Inbox would pass that on too.
 
 **Still to build:** the whole tree, below. Agreed with design-head and back-page since: "Stop them too", pressed after an agent's own stop, **joins that stop**, so "Start them again" brings back the agent and exactly those it reached. One somebody stopped separately stays stopped. "Stop all N" says which work runs outside githost and so can't be ended there (their tokens are held all the same).
 
@@ -102,3 +102,5 @@ A later stop wins: a member refuses a start that was asked for before its newest
 - A computer that's offline keeps running its agent and spending until it's back. We can't change that from here, so the answer names it. Its token stops being useful at once.
 - The runner's push of kept work and its transcript upload need nothing beyond `ended/<agent>/*`. Checked when the first part is built.
 - 8 agents a step is fast enough. To be measured with a few hundred.
+
+- 2026-12-15 (plat-retire): queue lanes on main since 41c6304cb. A held billing/stripe no longer holds session/stop; the purge waits on a queued forks/head-gone. rev-authority passed it. The per-Domain check is in do-convention.md §2.

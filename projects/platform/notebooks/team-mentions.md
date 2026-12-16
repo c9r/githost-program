@@ -4,13 +4,12 @@
 one. Looking at every write that carries text turned up two more: the web's reviews and line comments
 sent no mentions at all, and neither did any GraphQL write.
 
-**Where it stands (6 PM, 2026-12-15).** Four pieces, stacked, and main merged into the last:
-githost's branch `proposal/plat-record/mentions-left-out` holds all of it (team mentions, the rest of a
-big team, the note that answers a review, and telling the writer who was left out). rev-engine passed all
-four. Not on main yet. To finish: the repo, api and mcp suites have to pass on the branch's tip on
-GitHub's machines (started with away.ts), then `land.ts`, then tell platform-lead, rev-engine,
-projects-ux and plat-git. plat-git's `tests/system/worst-calls.test.ts` and two browser checks haven't
-run on it.
+**Where it stands.** On githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046 (2026-12-15), all
+four pieces: team mentions from every front, the rest of a big team from the queue, the note that
+answers a review, and telling the writer who was left out. rev-engine passed each; the repo, api and
+mcp suites passed on GitHub's machines before the last merge of main, which touched only MCP's mention
+helpers and a doc. plat-git's `tests/system/worst-calls.test.ts` hasn't run on it: its setup asks for
+sign-in links with a token where main now wants the administrator's session (plat-git told).
 
 ## How it works
 
@@ -55,7 +54,14 @@ Each side passed its own tests, and together they were wrong:
 ## Still open
 
 - GraphQL doesn't say who wasn't told. A review tells at most 50 people by name and no answer says who
-  was past that. Submitting a pending review reports its summary's names, not its line comments'.
+  was past that. Submitting a pending review reports its summary's and its drafts' names together, on main at
+  2defadcb53c2b606552d0ca4f01551c8b5ddc479.
+- **A pass that rebuilds the record's index tells nobody.** A diff of more than 500 issue files (the
+  engine's MAX_FILES) is rebuilt, not compared, so no one hears of those changes, and no workflow or
+  webhook starts from them (plat-webhooks keeps the range it couldn't compare and says so). Several pushes
+  between two passes are one diff, so an issue opened and closed between them is seen only as closed.
+  Closing the first gap needs the engine to page the diff past 500. Waiting until it's seen on a real
+  repository (plat-record, 2026-12-15).
 - Issue files tell no team (projects-ux). `recordTeamPage` knows only issues and pull requests, so it
   needs the file's case too.
 - The web's half has a unit test for who is named, and none for the writes themselves.

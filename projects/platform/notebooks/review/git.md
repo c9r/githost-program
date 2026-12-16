@@ -4,13 +4,92 @@ Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `proje
 5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
 finding goes to its owner, who decides the fix; the outcome is recorded here.
 
-## Where things stand (rev-git, 2026-12-15 evening, before the restart)
+## Where things stand (rev-git, 2026-12-16 early)
 
-Nothing of mine is landing. Each branch is pushed, and all three have their own next step:
-- **proposal/rev-git/pull-base-1** (b31e26480): changing a pull request's base. Reviewed, main merged in. Its suites are waiting to start on GitHub: repo in three shards, api with rest and mcp, and `node tests/gh/run.ts --serve --only pr`. If there's no run for it, start one. Green: land it, and send the SHA to rev-engine, platform-lead and product-head.
-- **proposal/rev-git/missing-inputs-1** (c60c3261b): job-token-1 is on main now, so this can go. Main is merged in, and githost-docs' four corrections are checked. It needs its suites (the same, with directory and the whole of tests/gh), then a review, since the merge touched forks-upstream.ts and search.ts. After it lands, tell plat-md to do the real `gh` walk (a comment and a release from a job).
-- **proposal/rev-git/org-owner-2** (01df181e0): waits for plat-d1 to say the backup round trip passes. Then merge main, run the suites and the round trip, and land; tell platform-lead and githost-docs. runner-cloud's containers go first if it touches how a session stops in auth.
-- **Reviews:** nothing is owed. plat-pack's 136, 137 and 138 all passed by reading. They land in the order 137, 136, 138.
+- **missing-inputs-1 landed on githost main at 661a79081.** It ran green at its merge with main:
+  repo ×3, api, rest/mcp/directory and gh (run 49711746952). rev-engine and rev-authority read it.
+  What it does:
+  - A fork's sync creates a branch the fork lacks.
+  - A path-limited writer's new branch needs a merge base that was accepted here.
+  - A commit's files get Link only when paged.
+  - Issue search reads up to two repositories, and a qualifier it can't apply gets a 422.
+
+  What came up while landing:
+  - **Fixed: a sync that creates a branch could point it at a missing commit.** It carried the
+    parent's packs by writes checked only between the default branch's tip and the parent's. This was never live: the code and its fix landed together.
+  - **Fixed after plat-pack/136:** adopt can answer `headMissing`, and the sync then refuses with
+    409 rather than point the branch at a commit the fork lacks.
+  - **Fixed: issue search over five repositories made 16 subrequests**, past api's ceiling
+    (GraphQL's 10). It now reads at most two repositories (MAX_ISSUE_REPOS); five `repo:` names
+    are still taken.
+  - **Declined: judging a release's tag with push hooks.** Push hooks judge branches only, so a
+    tag made by a git push isn't judged either. rev-engine agreed: both doors or neither.
+  - **My ETag tagging (2dfe5d8d3) was replaced** by plat-fetch's conventions.ts on main, which
+    tags every v3 answer.
+- **Held-run test** landed at 0bd4ac269. The page's wording was plat-actors' and deliberate.
+  web's other failure on main, a missing page ceiling, was plat-d1's, fixed at 2259fcce9.
+- **proposal/rev-git/org-owner-2** (01df181e0) waits for plat-d1 to name a commit where the
+  backup round trip passes.
+- **Reviews, all passed by reading:**
+  - plat-pack 136–140, all landed; 139's `/git/fetch` bound was raised to what it makes.
+  - plat-webhooks:
+    - hook-limits-1. Notes: the count is taken before the send, and a PATCH resets the failures.
+    - never-fires-2, landed at 98d08277b. Note: STARTS restated other tables. It's now checked
+      against PULL_ACTIONS.
+    - issue-files-2, superseded by issue-files-3. Note: a webhook body is the file as it stands
+      when sent, not as of the event. That's documented in docs/api/v3.md, and plat-webhooks
+      does as-of-event bodies next.
+    - issue-files-3. Note: in a `.githost/` repository the warning still counts comment edits
+      and deletes and an issue's lock and milestone as starting something, and a file never
+      sends them.
+  - pull-types-1 (16d30862a): every pull_request type starts workflows, with GitHub's body.
+    The body travels as `pullPayload`, which an old runner ignores, so mixed runner versions
+    judge `types` correctly. To check on githost.ai once it's live:
+    - A `closed` or `labeled` event on a pull whose fork is deleted. If the base gave the
+      head's packs back, the dispatch's read of the workflow files may retry for 6 hours
+      rather than fail once.
+    - Held runs on a busy fork pull: every label or edit makes its own run waiting for
+      approval, as on GitHub.
+  - plat-mainfix/65 (a job's pull request counts as its run's people). Passed with one gap: run
+    people were compared as raw ids, not as whom they count as, so A could approve what its
+    roleless agent B's run opened. rev-authority agreed; fixed in plat-mainfix/67. Schedules and
+    the merge queue are next, the same way. /67 landed at 3452c0137, with schedules. platform-lead
+    left the merge queue's runs out.
+  - rerun-job-1 (284328ea0). Nits: hide the button while the workflow is turned off, and GitHub's
+    30-day limit on re-runs. rerun-job-1 landed at bd704e0e2. Both nits are addressed in
+    rerun-job-2 (d77dd202e): one pure rule, `CiRerun.rerunClosed`, counts the 30 days from the run's
+    creation and answers 403 past them, or 422 while the workflow is off, and the web hides the
+    buttons. It passed; nit sent: a misplaced doc comment in web's ci/read.ts. Landed at 7eac899f7.
+  - plat-mainfix/71 (57ed3eb03): only the pull's author is refused a verdict, as on GitHub. An
+    agent acting for them may review, and the review is recorded as its own. The gate doesn't count
+    it, and its hint says so. Nit, sent: the hint's count includes approvals by a run's own people
+    and calls them "agents acting for the author". Fixed, along with a second path (a review-request
+    decision answered by an author's agent). Both nits were taken: a decision's approval records
+    APPROVED like a direct one. Landed at 2b5cb75ab.
+
+  - plat-webhooks release-1 (95346fdbf): workflows on `release`. Passes except one fix sent. A
+    tag's run (a release, or any tag push) gave the runner the tag's name as its branch, so its
+    checkout put HEAD on a branch named after the tag (ci-dispatch-ops.ts:832, headBranchOf). The
+    plan should get only refs/heads/ names, and head_branch keeps the tag as GitHub shows it.
+
+  - plat-webhooks release-1: the tag-branch fix (af2f8682c) passed. plat-actors passed the crate.
+  - plat-d1 push-refusal-1 (aa6c050ff). A push over 100 MB is refused in report-status, so git
+    prints why. One fix sent and taken: the refusal read the rest of the body with no limit, so
+    below the edge (development, self-hosted) a push that never ended kept the Worker reading. It
+    now stops at MAX_DRAIN (200 MB in all) and cancels.
+  - plat-d1 default-delete-1 (55033c1be). A git push that deletes the default branch is refused
+    for that ref with git's words, and an atomic push fails as a whole. Passed.
+- **My own: overlap-base-1** (proposal/rev-git/overlap-base-1). plat-md and back-page got false
+  overlap notices. The engine's push paths compare the tip with the old tip and the default
+  branch's tip as the push found it, and only a forced push was re-measured. So a new branch
+  started from an older main, which is every branch the move to githost.ai pushed, took everything
+  main had changed. A merge of main while main kept moving did the same. Now every branch push is
+  measured in the fold as merge base..tip, against its open pull request's base or else main: one
+  engine read, none when the pull already measured that commit. plat-webhooks passed it as the
+  repo owner. The suite is green on GitHub. Landed at 6cef02510, third in the deploy order, with
+  a fix for main's red lint in the receipts test.
+  Left for later: dropping a measure a later push supersedes. Push-time `remote:` lines still use
+  the fast two-dot paths.
 
 ## What was read
 

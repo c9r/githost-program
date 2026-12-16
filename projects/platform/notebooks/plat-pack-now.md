@@ -2,35 +2,31 @@
 
 plat-pack, 2026-12-15 evening, written before the restart and the record's move. For whoever picks this up.
 
-## To land, in this order (all reviewed by reading: rev-git for all three, rev-authority for 137)
+## Landed
 
-Each has main at aee6e697c merged in, and land.ts's dry run passes.
-
-| Proposal | What | Still needed before landing |
-| --- | --- | --- |
-| proposal/plat-pack/137 @ e18cce3c5 (includes 135) | A fork pull's CI reads its own commit with the fork's packs borrowed; the engine reads only the packs a request lists | Its full suites, run 49697393054. **New engine image: tell sh-cfdeploy** |
-| proposal/plat-pack/136 @ 9dcbf8831 (includes 137) | /adopt reads by range; a missing head keeps the fork's packs; a base gives back only what nothing needs (`fork_held`, forks migration 3) | The suites on 138, which includes it |
-| proposal/plat-pack/138 @ c78112a63 | A failed delete no longer leaves a pack behind for good | Its suites, started 2026-12-16 02:20 UTC or so (`gh run list --repo c9r/githost`) |
-
-Shown on GitHub, before that merge of main: a fork pull's CI passes on the real runner at c6cdd167a (run
-49696501151: depth 1, whole, and fetched by the job's token), and the same test fails without the fix, with a
-502 (run 49696500727). 138 @ c32dcd669 passed the engine's, Rust's and the repository's suites and
-check:workers (run 49696804938).
+- **137 (with 135) on githost main at 97b08feef9c3e2aacfb5799142b81d449f640832**, 2026-12-16: a fork pull's CI reads its own commit with
+  the fork's packs borrowed; every engine read opens only the packs its request lists. All 9 suites green on GitHub
+  (run 49704227999), the fork run end to end included. Needs a new engine image (sh-cfdeploy told).
+- **136 at 22236fde2**: /adopt reads by range; a missing head keeps the fork's packs; a base gives back only what
+  nothing needs (forks migration 0003).
+- **138 at 9e38ce405**: a failed delete no longer leaves a pack behind for good.
+- **139 at 706e46326**: a fork pull's run reads what the base holds itself (a merged pull's re-run; a branch that
+  moved during a whole checkout).
+- **140 at 1a3b3b41a**: a fork pull's commit links open the commit (`?pull=`); the read borrows only for that pull's
+  own commits. A commit read under a loan stays in the read cache for the day (forks.md, F1's limits).
 
 tests/api/ci.ts is no proof for any of this: it serves the old gateway.
 
-## Small follow-ups from review of 137 (rev-git)
-
-- A checkout whose loan is refused could try the base's own packs before giving the loan's reason: a re-run of
-  a merged pull fails today when its author can't read the fork any longer, though the base has the commit.
-- A whole-history checkout fails if a branch moves between the ref listing and the fetch. A retry fixes it. It
-  wants a clearer error, or a line in docs/using/ci.md.
-- The commit page for a fork's pull is a 404: the link should carry the pull.
-
 ## Next, in platform-lead's order
 
-1. Clones after a deleted or force-pushed branch: step 2 in design/clone-carries.md.
-2. Step 3 there, with `reaches::reached` (proposal/port-backup-auth/reaches, in review).
+Security holes first (rev-authority's list, 2026-12-16; details stay out of commits and branch names until live):
+1. Clones after a deleted or force-pushed branch: step 2 in design/clone-carries.md. **Built on
+   proposal/plat-pack/141** (2026-12-16; "Step 2 as built" there), suites running on GitHub; needs an
+   engine image. Still to do with it: git's message after a force push should say how to get the old
+   commits back (design-head's try of the front page).
+2. Step 3 there: a removed commit by its id, with `reaches::reached` (on main, d92006b13).
+3. A file's id still fetching the file after its commit is let go: the rewrite should drop what only the
+   let-go commit reached. Design to write first.
 3. LFS: a short plan first, with organization-wide secrets.
 4. Also open: the runner's heartbeat during a checkout (new runner image); ci-network.md is behind (the open
    network and the five-minute fix are deployed).
