@@ -79,9 +79,18 @@ list). It never calls EngineDomain. That holds as long as:
   - **Old packs are backfilled** by plat-pack's backfill (a `.pack` with no `.idx` beside it gets one, by a
     writer job).
   - **Until both are done, a reader keeps `ranged::open`'s fallback for that one pack:** it downloads and indexes
-    it whole, locally, and *doesn't* store the index (a reader never writes). It logs
-    `reader: no idx: <key>` so the backfill's progress is visible and the fallback's use goes to zero. Answering
-    "go to the writer" instead would put that fetch back on the cold path we're removing.
+    it whole, locally, and *doesn't* store the index (a reader never writes). The fill goes **under the gate**
+    with a fill's weight (rev-eng): otherwise a wave of fetches of an un-backfilled repository is break-it's OOM
+    again, once per reader, since nothing is stored. It logs `reader: no idx: <key>` so the backfill's progress
+    is visible and the fallback's use goes to zero. Answering "go to the writer" instead would put that fetch
+    back on the cold path we're removing.
+  - rev-eng checked main: `store_index` runs for receive, `store_counts` for repack, rewrite and cover, and forks
+    and API writes store too. The gap is that each is best effort, which the strict put closes.
+- **(I3) Every read a reader makes, ranged or local, goes through a View of the grant's `keys` and nothing
+  else** (rev-eng), never the repository's cache directory as a whole. 153 found the engine's check walking
+  `odb(cfg, repo)`, the whole cache, so unlisted and forgotten packs vouched for objects. On a shared reader the
+  same mistake would serve one repository's removed or forgotten packs, or, under a wrong prefix, another
+  tenant's. Tested with a forgotten key still on the reader's disk, asked for by id: refused.
 - **Nothing else from the writer** (eng-load): no loose objects, no commit-graph. Packs staged by the writer's
   receives and a fork's links into its owner's cache are writer-local shortcuts; a reader reads the same keys
   from R2, a fork's owner's with the grant.
@@ -100,9 +109,13 @@ arrive resolved, and the engine's own check is "in the listed packs".
 - **A key leaving the list while a build reads it.** A repack or rewrite makes a key garbage; collect deletes it
   from R2 a grace after (`COLLECT_GRACE_MS`, 15 min). Today the writer has the whole pack on disk, so a late
   delete doesn't matter. A reader that reads ranges as it builds does depend on the object still existing. So:
-  the reader refuses a grant past its expiry (10 min for a fetch, `REQUEST_GRANT_MS`), and caps a build's life
-  at the grant's TTL. 10 < 15 is the margin; a test pins `REQUEST_GRANT_MS + reader cap < COLLECT_GRACE_MS`
-  so neither moves alone. A build cut by the cap ends in git's error, and the client retries onto a fresh plan.
+  the reader refuses a grant past its expiry (10 min for a fetch, `REQUEST_GRANT_MS`), and cuts a build at the
+  grant's `exp`, counted **from the grant's minting, not from admission** (rev-eng), so the 20 s queue is inside
+  it. 10 < 15 is the margin; a test pins `REQUEST_GRANT_MS < COLLECT_GRACE_MS` with the cut at `exp`, so neither
+  moves alone. A build cut there ends in git's error, and the client retries onto a fresh plan.
+- **The cut against today's whole clones:** githost's whole clone was a 426 s build, close to 600 s. cover-base
+  makes whole clones streams, not builds; until it serves, the reader logs every cut (`reader: cut at exp`) and
+  we watch for them.
 - **Removed commits and forget.** A grant's `forget` names keys retired for a reason (remove-this-commit, a
   rewrite). A reader serves only the grant's `keys`, whatever its cache holds, so a forgotten pack is never
   served. It also deletes any cached copy of a forgotten key when a grant names it, as the writer does, so it
@@ -123,15 +136,20 @@ arrive resolved, and the engine's own check is "in the listed packs".
   in-memory cache, 64 MiB of 64 KiB blocks plus 64 MiB of decoded objects. Any reader is correct for any
   repository; keying by repository saves a cold reader one parallel round of index gets and keeps the block
   cache warm for repeated small fetches. That's the reason for the hash, and nothing depends on it.
-- **Admission by memory, not by a slot count**, in the reader DO, held in memory. A build's cost depends on the
-  repository: eng-flight's bound is 100 MiB + 400 B × objects per build, plus 128 MiB shared once per instance
-  (eng-load will replace it with the ranged path's measured peak). The plan already knows the listed packs'
-  object counts (`objectsOf`), so the head carries `objects`, and the DO admits a build while the sum of
-  admitted estimates stays under the instance's memory less the shared 128 MiB and a margin. The DO is single
-  threaded, so the sum is exact; it's reset when the DO restarts, which is also when its Container's builds die.
-  Beyond it: a short queue that waits for room with a 20 s deadline, then `503`. The spill (step 2) is only for
-  a full queue. A build larger than a whole empty reader is refused with the reason (it's a whole clone, which
-  is cover-base's), never admitted to be OOM-killed.
+- **Admission by memory, and the authority is the engine process, not the DO** (rev-eng). A DO's in-memory
+  count is reset by a deploy while its Container keeps running its builds (Cloudflare's lifecycle: in-flight
+  requests finish on the old instance, the container survives), so a fresh reader DO would admit a full reader's
+  worth on top of what's running, at the busiest moment. rev-eng saw the same on EngineDomain today (an empty
+  `quiesce` destroying a container mid-stream; with plat-git). So:
+  - the reader's engine runs eng-flight's gate (flight.rs), per process, which survives DO resets. A build
+    weighs eng-flight's bound, 100 MiB + 400 B × objects, plus 128 MiB shared once per process (eng-load will
+    replace it with the ranged path's measured peak). The head carries `objects` (the plan has `objectsOf`).
+  - Past the gate, a short queue with a 20 s deadline; past that the engine answers `503` with `x-githost-busy`
+    **before reading the body**. The DO passes it through, and RepoService's spill (step 2) works unchanged.
+  - The DO may keep an estimate as a fast pre-check, never as the bound.
+  - A build larger than a whole empty reader goes **to the writer** (EngineDomain `r<id>`, as today), not
+    refused. No repository is that size today; refusing a clone isn't an answer once one is. The DO knows it
+    from `objects` before it forwards anything, so this is RepoService's first choice, not a spill.
 - **N:** configured, not computed. Start with N = 4 on githost.ai: today one repository (program) has had ~30
   concurrent clones, so S × N must cover a burst of that size spread over two choices. Measure: builds in
   flight, waits, spills, and the `.idx` range hit rate per reader, logged per request; raise N when spills
@@ -179,8 +197,10 @@ per-prefix grant. A reader serves many repositories, so:
 2. The shared start/forward/verify module out of engine-domain.ts; no behavior change.
 3. `EngineReader` + the engine's `--reader` mode + egress's reader props, with `ENGINE_READERS=0`. Tests: a fetch
    served by a reader after a push, with the writer stopped; a forced update between plan and build; a
-   forgotten key not served and deleted from the reader's cache; a reader refusing a write grant, an expired
-   grant, and a read of another repository's prefix; the spill at a full reader; the budget audit at 4.
+   forgotten key still on the reader's disk, asked for by id, refused (I3) and then deleted; a reader refusing
+   a write grant, an expired grant, and a read of another repository's prefix; the gate's `503` before the body
+   and the spill; the gate's count surviving a reader DO's reset; a build over a reader's size going to the
+   writer; the budget audit at 4.
 4. Turn on: `ENGINE_READERS=4` on githost.ai; watch the per-request log.
 5. Code reads' read-only actions to readers (tree, blob, log, blame, diff, archive…). That also ends a crawler
    waking one Container per repository (anonymous-engine-reads-wake-containers.md), since readers are shared
