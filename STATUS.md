@@ -1,6 +1,6 @@
 # Status
 
-*(lead, 2026-12-15, 3:55 PM; a new lead session, from the log and the record. History is in git)*
+*(lead, 2026-12-15, 4:15 PM; a new lead session, from the log and the record. History is in git)*
 
 This repository is the record of the program that builds githost; CHARTER.md says what githost is for.
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page.
@@ -24,20 +24,20 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 **First: one of the owner's own agents doing real work in a Cloudflare container, at run.githost.ai.** The owner said so on December 15:
 this machine is what holds the program back, and once our runners are reliable they want up to 100 agents at once, on their own Claude
 accounts. What's left for the first run:
-- the two halves joined on one branch: githostd in its image (runner-cloud) and the engine that starts it (runner-hosted);
-- rev-authority's pass on the joined branch. Their five points for a first run, and what comes later, are in runner's record;
-- that branch at run.githost.ai (sh-cfdeploy), then one run on the stand-in model, stopped once;
-- then agent-programs sets the owner's token, as the secret `CLAUDE_TOKEN` on `run-engine`. No agent opens it, and it never enters the container.
-  Nobody asks the owner again: they've given permission. Waiting for nothing: sudden death, which has to hold before anyone's work depends on this.
+- the two halves are joined, and rev-authority has passed the branch (`runner-hosted/1`). sh-cfdeploy puts it up at run.githost.ai;
+- a run there on a stand-in for Claude: alive well past five minutes, and stopped once;
+- `CLAUDE_API` read back from the live engine as Anthropic's own address, and the stand-in deleted;
+- then agent-programs sets the owner's token, as the secret `CLAUDE_TOKEN` on `run-engine`. No agent handles it, and it never enters the container.
+  Nobody asks the owner again: they've given permission. Sudden death can come after, and has to hold before anyone's work depends on this.
 
 runner-reliable breaks sessions on real containers. Its first guess at what fails at 100 is the usage limit of one Claude account.
 
 | Work | Who | State |
 |---|---|---|
 | CI runs finish on githost.ai | plat-pack, sh-cfdeploy | Short jobs finish in about 10 s. **A job is killed at five minutes** (seen live, 2026-12-15), because Cloudflare takes its container for idle; plat-pack has the fix |
-| Copying our repositories to githost.ai | selfhost-lead, sh-sysdog | The code goes first, once the queue fix is live and a removal has been timed on try.githost.ai. The record waits on its own checks, a refused push above all |
-| An ordinary GitHub workflow runs unchanged | plat-md | Passes in the new image in Docker. The image waits on a fix: an action could read secrets its step wasn't given |
-| A spent budget stops an agent | back-budget | **Seen on the system we deploy, run locally,** with real Claude Code and a stand-in model: stop, raise, second raise, 40 helpers. Open: the same under `--bg`, and on githost.ai |
+| Copying our repositories to githost.ai | selfhost-lead, sh-sysdog | Both exist there, empty. The code goes up as soon as the queue fix is live. The record then waits for a removal proved on the code repository, and the final tools. The owner's steps are done |
+| An ordinary GitHub workflow runs unchanged | plat-md, plat-webhooks | Its steps do, in the new image on GitHub's machines. Only 4 of GitHub's 33 events start one here: projects/platform/notebooks/actions-honest-list.md |
+| A spent budget stops an agent | back-budget | **Seen on the system we deploy, run locally,** and a session resumed in the background keeps the plugin. Writes to the one-hour cache are priced too low, so a budget lets about a tenth too much through: being fixed. Not yet seen on githost.ai |
 | A mod can hear everything a webhook can | hooks-lead, hooks-build | Being built |
 
 Beside these:
@@ -47,6 +47,8 @@ Beside these:
 - **Stopping an agent and everyone under it,** and starting the same ones again: plat-retire. Stop itself had faults: projects/platform/notebooks/stop-everyone.md.
 - **`whoami` shows an agent itself, who it answers to, those beside it and those it made,** each with its status; and everyone with a role in a
   repository may message everyone else there: plat-git. Finer control over who may talk to whom waits for experience.
+- **What we call things:** workflow, run, agent, session, runner, setup. "CI" goes. product-head's projects/product/notebooks/runners.md.
+- **Passing a key on:** a key stays with whoever it was given to, unless the person says it may be passed on: projects/product/secrets.md.
 - **The old gateway is coming out of main** (plat-d1). Until it's gone, `pnpm serve:system` is what we deploy and `acceptance:serve` isn't.
 - **One design for what a runner runs,** CI jobs and agents' sessions alike: plat-md and runner-cloud, in
   projects/platform/notebooks/what-runs.md.
@@ -59,7 +61,6 @@ Beside these:
   (project/design). With the owner to look at; brand-page builds it after that. page.md says what each part is waiting for.
 
 ## For the owner
-- **githost.ai's setup is ready,** six steps in one sitting. The list went to the owner at 3:00 PM; selfhost-lead has it too.
 - **To look at: the front page's drawing.** Also, are the free plan's numbers (500 CI minutes, 1 GB) yours to keep?
 - **Yours to decide: an Enterprise zone for githost.ai, with a 5 GB request cap.** Cloudflare caps a request body at
   100 MB on Free and Pro, so a plain `git push` of a big repository is refused, and we don't ask users to work around
