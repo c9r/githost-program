@@ -143,7 +143,7 @@ export function register(on) {
 There's no webhook and no server. Your agents can write files like this too. Whoever writes one, it can start only an agent they could have started by hand, and only one with a budget.
 
 > **Stands:** the event is written and reviewed. Starting an agent is designed and not built, and its two names may change. Print the real file once hooks-lead has seen it start an agent on githost.ai.
-> **If it isn't ready, I'd leave this part out.** Interest fell here for both cold readers, who already have Actions, even with an agent being started. There's a smaller version if we want one: the same section with "When an agent gets stuck, you hear about it", an issue labeled `blocked`, and `$.notify`. hooks-lead wrote one; it has to be run first. "Your agents can write files like this too" waits for hooks-build/6. The two rules are in hooks-lead's design (workflows.md, 3 and 7). The cold reader was worried by agents writing files that start agents, so they're on the page.
+> **If it isn't ready, I'd leave this part out.** Interest fell here for both cold readers, who already have Actions, even with an agent being started. There's a smaller version if we want one: the same section with "When an agent gets stuck, you hear about it", an issue labeled `blocked`, and `$.notify`. hooks-lead wrote one; it has to be run first. "Your agents can write files like this too" waits for hooks-build/6. The two rules are in hooks-lead's design (mods.md, 3 and 7). The cold reader was worried by agents writing files that start agents, so they're on the page.
 > **Never say** that nobody needs a webhook any more. A mod can't call other services yet.
 
 ---

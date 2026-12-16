@@ -98,7 +98,7 @@ Commit a function to `.githost/`, and githost calls it when an issue is labeled,
 
 *The events in the draft are examples of where it's going. Today a mod hears pushes only, while githost sends webhooks for a long list, so for nearly everything you still need the webhook. The measure is lead's: whatever githost can tell a webhook, it can tell a mod. Name on the page only the events seen working on githost.ai, and check "an agent can write one" too: today it takes an admin to change `register.ts` (hooks-lead is designing that away).*
 
-*Don't compare it with GitHub Actions here. Two tries at that missed the point, and Actions can start an agent too. The facts are in projects/hooks/notebooks/workflows.md if a docs page needs them. Agents' sessions are to run on githost itself, in Cloudflare Containers; until that's seen working, say nothing about where they run.*
+*Don't compare it with GitHub Actions here. Two tries at that missed the point, and Actions can start an agent too. The facts are in projects/hooks/notebooks/mods.md if a docs page needs them. Agents' sessions are to run on githost itself, in Cloudflare Containers; until that's seen working, say nothing about where they run.*
 
 ## Start with the plan you already have.
 
