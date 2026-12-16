@@ -4,10 +4,13 @@
 one. Looking at every write that carries text turned up two more: the web's reviews and line comments
 sent no mentions at all, and neither did any GraphQL write.
 
-**Where it stands.** Three stacked branches in githost, none on main yet (landings are on hold):
-`proposal/plat-record/team-mentions-1`, then `team-pages-1`, then `decision-note-mentions`.
-rev-engine passed the first two and has the third. The repo, api and mcp suites passed on the first.
-plat-git's `tests/system/worst-calls.test.ts` and two browser checks haven't run on it yet.
+**Where it stands (6 PM, 2026-12-15).** Four pieces, stacked, and main merged into the last:
+githost's branch `proposal/plat-record/mentions-left-out` holds all of it (team mentions, the rest of a
+big team, the note that answers a review, and telling the writer who was left out). rev-engine passed all
+four. Not on main yet. To finish: the repo, api and mcp suites have to pass on the branch's tip on
+GitHub's machines (started with away.ts), then `land.ts`, then tell platform-lead, rev-engine,
+projects-ux and plat-git. plat-git's `tests/system/worst-calls.test.ts` and two browser checks haven't
+run on it.
 
 ## How it works
 
@@ -33,11 +36,26 @@ plat-git's `tests/system/worst-calls.test.ts` and two browser checks haven't run
 - **A note that answers a review request is the review's body,** so it tells whom it names. Notes on
   other decisions tell only the decision's own people.
 
+- **A fixed limit is fine if the writer is told** (platform-lead). One text tells the first 20 `@name`,
+  and the first 10 agents and teams written `@owner/name`. The web and MCP name whoever was left out in
+  words, and REST in `x-githost-not-told`.
+- **A CI job's comment tells no team:** a job is no member of the organization.
+
+## What merging main turned up
+
+Each side passed its own tests, and together they were wrong:
+
+- GraphQL's mentions were built twice. Main's stay, except that a review left pending now sends none,
+  since the Repo refuses them.
+- Main's new REST route that submits a pending review sent people and not teams. It sends both now, with
+  a test.
+- REST now takes `event: "PENDING"`, and the answer would have listed people left out of a draft that
+  tells nobody.
+
 ## Still open
 
-- **The limits on one text are silent.** The fronts take the first 20 `@name` and 10 `@owner/name`
-  (agents and teams together), and the Repo the first 10 teams. The rest are dropped and the writer
-  isn't told. platform-lead: a fixed limit is fine if the writer is told. plat-record, next.
+- GraphQL doesn't say who wasn't told. A review tells at most 50 people by name and no answer says who
+  was past that. Submitting a pending review reports its summary's names, not its line comments'.
 - Issue files tell no team (projects-ux). `recordTeamPage` knows only issues and pull requests, so it
   needs the file's case too.
 - The web's half has a unit test for who is named, and none for the writes themselves.
