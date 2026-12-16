@@ -157,7 +157,14 @@ costs no machine now), the dispatch's credential and its routes, RunnerDomain, a
 
 ## Where jobs-apart stands (plat-actors, 2026-12-15 night; start here)
 
-**Both sides are on githost `wip/plat-actors/jobs-apart` (1ea100c5c), not landed:** Repo's, plat-md's runner
+**Update (plat-actors, after the restart):** the branch is at 69fb5fe7e, with main merged (agents' containers, and
+plat-webhooks' schedule/issues/issue_comment events, ported to the planner: a dispatch's `workflows` is Plan.Start's
+`only`, its `payload` Plan.Event's) and plat-md's jobs-system-1 (tests/system/jobs.test.ts, green at e3a1dc2f7).
+jobs-apart's migration is now ci 24 (default-events took 23). The run-list tests, dropped by a name clash, are back as
+ci-lists.test.ts. Still to do: port main's default-branch tests to apps/repo/test/ci-default.test.ts, the suites on
+GitHub at the merge, tests/system on it, then land. job-start-1 comes after.
+
+**Both sides are on githost `wip/plat-actors/jobs-apart` (1ea100c5c, before the restart), not landed:** Repo's, plat-md's runner
 (`proposal/plat-md/runner-one-job-1`), and main at 947a1a58a. Nothing speaks for a whole dispatch any more: a job calls on its
 own claims alone, under `/running/<job>` at Repo and `/api/runner/ci/jobs/<repo>/<job>` at api. The `dispatch` claim,
 RunnerDomain, RunnerEgress and the routes under `/dispatches/` are gone.
