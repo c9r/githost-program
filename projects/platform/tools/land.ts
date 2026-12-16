@@ -7,7 +7,8 @@
 // - Main is merged in first. A conflict in tests/parity's `system:` and `anchor:` lines only is settled
 //   here, since scripts/parity-repoint.ts writes those again; any other conflict is left for you.
 // - Checked: the types of every package the change touches, and of the packages that depend on them
-//   (pnpm's `...[origin/main]`); the root's types; the parity record; the changed files' format.
+//   (pnpm's `...[origin/main]`), web's .astro pages included; the root's types; the parity record; the
+//   changed files' format and lint.
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
@@ -113,12 +114,20 @@ const reach = ["--filter", "...[origin/main]", "--filter", "!githost"];
 const tested = [...reach, "--filter", "!@githost/gateway"];
 const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD").split("\n")
   .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("tests/parity/"));
+// web's .astro pages are typechecked by apps/astro-check, which reads them without depending on web, so
+// `reach` never includes it: run it whenever web is reached.
+const reached = spawnSync("pnpm", ["-s", ...reach, "ls", "--depth", "-1", "--parseable"], { encoding: "utf8" });
+const pages = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/web"));
 const quick = [
   check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
   repoint(),
   changed.length === 0 || check("format", "pnpm", ["-s", "exec", "oxfmt", "--check", ...changed]),
+  // Astro's generated types, which lint and the pages' check read; nothing to do when they're current.
+  check("astro-types", "node", ["scripts/astro-types.ts"]),
+  changed.length === 0 || check("lint", "pnpm", ["-s", "exec", "oxlint", ...changed]),
   rootTypes(),
   check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
+  !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
 ];
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
