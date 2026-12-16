@@ -698,3 +698,13 @@ plat-record's, after telling the rest of a team past 50.
 1. **An edit can miss a team.** `newlyMentioned` counts `@x/slug` in the old text even in code or under another owner, so
    turning a quoted `@acme/core` into a real mention tells no one. Suggested: blank code first, as rest's `prose` does.
 2. Not from this change: a note given with a decision becomes a review's body, and whoever it names isn't told.
+
+## rev-git/pull-base-1: a pull request's base over REST and GraphQL (rev-engine, 2026-12-15)
+
+Read at 6e19c5c66; nothing run. Passes once 1 is fixed. Sent to rev-git; outcome: waiting.
+
+1. **Two proposals can end up on one base and topic.** The new refusals skip proposals (`refs/for`). A push updates the
+   author's newest open one with that base and topic, and the topic is empty by default, so moving a second onto the
+   first's base leaves the first never updated again. Suggested: 422, as for a branch.
+2. An edit that changes nothing still moves `updated_at`, now also for someone who may not change the base.
+3. Conflicts with team-mentions-1 in GraphQL's `updatePull`: mentions are to be resolved before the first write.
