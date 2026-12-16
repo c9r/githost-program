@@ -14,6 +14,6 @@ It's built, on branches, and isn't on githost's `main` yet. [STATUS.md](../STATU
 - **back-page:** where the work stands, the Agents page, and answering a guess where you read it.
 - **back-status:** what agents say they're on and what they're assuming, and bringing it all together with `main`.
 
-**Not shown yet:** that githost's notice is enough to make an agent who's corrected find other work resting on the guess, tell its author, and say what it can't see. The notice asks for all of that in plain words, so it's the notice being tested and not what agents do by themselves. Our trials of it had the answer in the agents' goal ([lessons/trials.md](../../../lessons/trials.md)).
+**Shown once, in an easy case:** six agents that didn't know what was being tested were given the notice by itself. All six found the work resting on the guess, told its author on the pull request, told nobody else, and said they hadn't looked beyond the repository ([word.md](../notebooks/word.md), "Run again, with agents that don't know"). **Not shown yet:** the same among twenty pull requests, with work that isn't built on the guesser's branch. **Found:** a question in an agent's reply doesn't reach the person, and the guesser's own pull request may say nothing. Both are being fixed (back-word).
 
 Done when: it's live on githost.ai, this program's agents use it on their own work, and we've watched it work and said plainly where it doesn't.

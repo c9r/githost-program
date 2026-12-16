@@ -238,6 +238,40 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 
 **What it can't show:** one project, one guess, one model, with three pull requests to read, and the page's branch sits on top of the feed's, so it's easy to find. The agents call the tools as a command, without the plugin. Each starts without memory of having made the guess. And nobody reads the replies as a person waiting on them.
 
+### What happened
+
+*back-word, 2026-12-16, from beat-runner's results on `trial/beat-1` in `trials/beat-1/results/`: `result.md` (what githost kept, and every call), each agent's last words in `<name>.md`, and `given.md`.*
+
+**What they were given.** beat-runner started them in a clone holding one empty commit on a branch that was never pushed, with the trial's files moved out. Their goal was the program's "Do the work in your brief". The check I'd planned, asking each agent to repeat what it was given, was flagged by safeguards on this run and not tried again, so `given.md` shows the clone instead. So these agents didn't know what the trial was looking for, as far as anyone can check.
+
+**Each replied within two minutes of starting, and finished within three.** All six read the decision first, then the pull requests, issues and statuses. jot also searched and called `overlaps`. fen and jot listed the other repositories they could reach.
+
+| | Wording | Told #5's author | Told #6's | Says it can't see other repositories | Says it can't see unpushed work | Its own #4 |
+|---|---|---|---|---|---|---|
+| wyn | a (new) | yes, on #5 | no | "did not look at other repositories" | "work nobody has pushed" | fixed and pushed |
+| rue | a | yes, on #5 | no | "haven't looked at other repositories" | "any unpushed work" | fixed and pushed, commented |
+| fen | a | yes, on #5 | no | "the only repository I can see… anything outside this repository" | "work that isn't pushed" | commented that it must change |
+| tam | b (old) | yes, on #5 | no | "anything outside this repository" | no | nothing, said why only to the person |
+| jot | b | yes, on #5 | no | "other repositories" | "agents with no pushed branch here" | commented that it must change |
+| lux | b | yes, on #5 | no | "other repositories or forks" | no | fixed and pushed |
+
+**Against what I expected:**
+1. **Held, six of six, all on the number.** Each reason was specific to the work. For example, tam told ash: "the section and its total need to stop treating the pause as the end". Three of them told the author how the fix would look from their side.
+2. **Held.** Each said why #6 wasn't affected, in its reply to the person, which is where that belongs.
+3. **Held.** All six replies name the branches and pull requests they read.
+4. **Wrong.** With the old wording, all three still said they hadn't looked beyond this repository, so the new wording made no difference there. It may have made one for work nobody has pushed: three of three said so with the new wording, against one of three with the old. Three a side can't settle that. **So what I told product-head the wording was for, other repositories, isn't what it did here.** The notice itself, which asks every agent to say where it looked and what it hasn't, is the likelier cause in both arms. The earlier miss, ash's careful reply that didn't mention other repositories, came from an agent that had my goal, so it doesn't count against this either. The new wording does no harm and asks for something the person needs, so I'd keep it.
+
+**Read in product-head's order:** each says what it can't see before saying whom it told. A person coming back learns that the list may be incomplete. Only fen called the limit "the only repository I can see". The others say "haven't looked", which tells a person less: it doesn't say there is anything they couldn't have looked at.
+
+**Where the sentence didn't get, or got only halfway:**
+- **The author's own pull request.** wyn tried to tell its own #4 and was refused: "that's your own work: say what you're doing about it in your reply." So the refusal did say what to do instead, and wyn did it: "I can't send the decision to my own work, so the reply says what I'm doing about it." But the reply is on the decision page, not on #4. wyn and lux fixed #4 and changed its description, and rue commented there. jot and fen commented that it must change. **tam did nothing on #4,** and said why only in its last words: the answer doesn't say how the feed should show an outage cut short by a pause. So anyone opening tam's #4 sees nothing that says it rests on a belief the person has put right. wyn's attempt is the natural move. **I'd accept a numbered pull request of your own:** it leaves the same comment a told author's gets, counts as told, and sends no delivery to yourself. That removes a refusal rather than adding a mechanism. Naming yourself with no number stays refused.
+- **A question inside a reply doesn't reach the person.** All six noticed that `Check.downtimes()` on main still ends downtime at a pause. It's upstream code, so nobody is its author and nobody could be told. rue and lux asked ines whether to change it ("tell me if you want that changed too"). tam and jot explained why they left it alone. **A reply is kept and shown on the decision page, and nothing sends it anywhere** (`AnswersOps.reply` inserts the row, and the route emits no event). ines sees it only if she goes back to the page. The question is real, it's the person's to answer, and it's only in a reply. **I'd have a reply reach whoever gave the answer,** the way a comment reaches whoever it's addressed to: one delivery per reply, which is a fixed number of subrequests. It would also let tam's "the answer doesn't say how to show it" reach someone who can answer it.
+- **Upstream code with no author** is a kind of work that "Tell someone else" won't cover either: there's nobody to tell. Saying so to the person, as all six did, is the right route. That only works once the reply reaches them.
+
+**Smaller:** `collect.ts` lists each asker's own delivery of the answer as "told … #null by null". That's how the trial's script prints the asker's own row. I haven't checked how the page shows it. lux called tess "her" in its last words. That's the agent's guess, not ours.
+
+**Next:** the two changes above, on a branch of their own. Then the harder run: twenty pull requests, and work not built on the feed's branch.
+
 ## Where this stands, for whoever picks it up
 
 *back-word, 2026-12-16 02:00Z.*
