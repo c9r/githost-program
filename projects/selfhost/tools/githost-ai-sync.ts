@@ -28,7 +28,8 @@ import { join } from "node:path";
 import { dropSteps, errorMessage, say, stepPush } from "./dogfood-lib.ts";
 
 const HOST = process.env.GITHOST_AI_URL ?? "https://githost.ai";
-const ORG = "githost";
+/** GITHOST_AI_ORG: another owner, for a rehearsal on try.githost.ai (acceptance). */
+const ORG = process.env.GITHOST_AI_ORG ?? "githost";
 // githost.ai's keys have a folder of their own since 2026-12-16; the shared one is where they were before.
 const SECRETS =
   process.env.GITHOST_SECRETS_DIR ??
@@ -38,7 +39,9 @@ const SYNC = process.env.SYNC_DIR ?? join(homedir(), ".config/githost/sync");
 const HEADER_FILE = join(SECRETS, "githost.ai-mirror.gitconfig");
 /** Each mirrored repository: its name on githost.ai, where its primary is, and the branches it brings. */
 const REPOS: { name: string; source: string; private: boolean; heads: string }[] = [
-  { name: "githost", source: process.env.SYNC_GITHOST_SOURCE ?? "https://github.com/c9r/githost.git", private: false, heads: "refs/heads/main" },
+  // The code's move home (2026-12-16) brings every branch from the platform's copy: SYNC_GITHOST_SOURCE
+  // names it and SYNC_GITHOST_HEADS=refs/heads/*. Until then, GitHub's main and tags.
+  { name: "githost", source: process.env.SYNC_GITHOST_SOURCE ?? "https://github.com/c9r/githost.git", private: false, heads: process.env.SYNC_GITHOST_HEADS ?? "refs/heads/main" },
   // The record's master, never anything rewritten from it, so the move keeps every commit.
   { name: "program", source: process.env.SYNC_PROGRAM_SOURCE ?? "http://127.0.0.1:7800/githost/program.git", private: false, heads: "refs/heads/*" },
 ];
@@ -100,6 +103,49 @@ async function setup(): Promise<void> {
   say(`${MIRROR}: its git credential is kept in ${HEADER_FILE}`);
 }
 
+/**
+ * Every branch and tag githost.ai doesn't have yet, in pushes that each bring at most
+ * DOGFOOD_PUSH_MAX_MB (64) of new objects: past stepPush, which splits one branch too big alone, many
+ * branches together can still be over the edge's 100 MB (githost's code: 113 MB beyond main across
+ * 2,275 branches). Each batch is remembered under refs/synced, so a pass cut off goes on from there.
+ */
+function pushInBatches(m: string, dest: string, env: NodeJS.ProcessEnv): void {
+  const git = (...a: string[]): string => execFileSync("git", ["-C", m, ...a], { encoding: "utf8", env, maxBuffer: 1 << 28 }).trim();
+  const maxBytes = Number(process.env.DOGFOOD_PUSH_MAX_MB ?? "64") * 1024 * 1024;
+  const synced = new Map(git("for-each-ref", "--format=%(refname) %(objectname)", "refs/synced").split("\n").filter((l) => l !== "").map((l) => { const [r = "", sha = ""] = l.split(" "); return [r, sha]; }));
+  const todo = git("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags").split("\n").filter((l) => l !== "")
+    .map((l) => { const [ref = "", sha = ""] = l.split(" "); return { ref, sha }; })
+    .filter(({ ref, sha }) => synced.get(`refs/synced/${ref.slice("refs/".length)}`) !== sha);
+  const have = (): string[] => {
+    const h = git("for-each-ref", "--format=%(refname)", "refs/imported", "refs/synced").split("\n").filter((l) => l !== "");
+    return h.length > 0 ? ["--not", ...h] : [];
+  };
+  // Each ref's own new bytes, once: their sum counts what branches share more than once, so a batch
+  // is at most its sum, never more.
+  const not = have();
+  const bytes = (sha: string): number => Number(git("rev-list", "--objects", "--disk-usage", sha, ...not));
+  let batch: { ref: string; sha: string }[] = [];
+  let size = 0;
+  let pushes = 0;
+  const flush = (): void => {
+    if (batch.length === 0) return;
+    execFileSync("git", ["-C", m, "push", "-q", "--force", dest, ...batch.map((b) => `${b.sha}:${b.ref}`)], { stdio: "inherit", env });
+    execFileSync("git", ["-C", m, "update-ref", "--stdin"], { input: batch.map((b) => `update refs/synced/${b.ref.slice("refs/".length)} ${b.sha}\n`).join(""), env });
+    pushes++;
+    batch = [];
+    size = 0;
+  };
+  for (const t of todo) {
+    // At most 500 refs a push, far under githost's 5,000 and its 1 MB command list.
+    const own = bytes(t.sha);
+    if (batch.length >= 500 || (batch.length > 0 && size + own > maxBytes)) flush();
+    batch.push(t);
+    size += own;
+  }
+  flush();
+  if (pushes > 0) say(`${ORG}: ${String(todo.length)} branches and tags in ${String(pushes)} pushes`);
+}
+
 function pass(only: string[]): boolean {
   if (!existsSync(HEADER_FILE)) throw new Error(`no ${HEADER_FILE}: run setup first`);
   // The caller's environment whole, GIT_CONFIG_* included: run from an agent's sandbox, that is how
@@ -125,6 +171,7 @@ function pass(only: string[]): boolean {
         for (const b of execFileSync("git", ["-C", m, "for-each-ref", "--format=%(refname)", "refs/heads"], { encoding: "utf8", env }).split("\n"))
           if (b !== "" && b !== heads) execFileSync("git", ["-C", m, "update-ref", "-d", b], { env });
       stepPush(m, dest, env);
+      pushInBatches(m, dest, env);
       execFileSync("git", ["-C", m, "push", "-q", "--force", "--prune", dest, `${heads}:${heads}`, "refs/tags/*:refs/tags/*"], { stdio: "inherit", env });
       dropSteps(m, dest, env);
       // What githost.ai now has: the next pass's steps start from here.
