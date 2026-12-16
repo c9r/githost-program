@@ -808,8 +808,16 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .cap+.pc-f{margin:.75rem 0 0}.pc-f{font:400 var(--text-sm)/1.65 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:33.99rem){.pcs{gap:.625rem}.pc-add .pc-t,.pc-s .pc-t{width:5.5rem}.pc-s{gap:.875rem}}
 .opt{font-weight:400;color:var(--fg-muted);margin-left:.25rem}
+
+/* Starting again: a key's name is long and has no spaces. */
+.sa-k { overflow-wrap: anywhere; }
+.k-r > span > .kl-w { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.k-r > span > .kl-w > span { display: inline-flex; align-items: center; gap: 6px; }
+.sa > fieldset:first-child { margin-top: 0; }
+/* "Only planner": the keys only the others use go, and the button says who starts. */
+.sa:has([value="one"]:checked) .sa-o, .sa:not(:has([value="one"]:checked)) .sa-1 { display: none; }
 </style>
-<nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="pictures.html">Pictures</a></li><li><a href="keys.html">Keys</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="transfer.html" aria-current="page">Giving away a repository</a></li><li><a href="remove-person.html">Removing someone</a></li><li><a href="new-agent.html">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
+<nav class="days" aria-label="The picture"><span>A picture of githost as it should be</span><ul><li><a href="monday.html">Monday</a></li><li><a href="tuesday.html">Tuesday</a></li><li><a href="wednesday.html">Wednesday</a></li><li><a href="thursday.html">Thursday</a></li><li><a href="later.html">A minute later</a></li><li><a href="weeks.html">Three weeks on</a></li><li><a href="budget.html">What it costs</a></li><li><a href="agents.html">Agents</a></li><li><a href="answer.html">Answering</a></li><li><a href="pictures.html">Pictures</a></li><li><a href="keys.html">Keys</a></li><li><a href="key.html">A key</a></li><li><a href="key-new.html">Giving a key</a></li><li><a href="key-claude.html">The Claude key</a></li><li><a href="transfer.html" aria-current="page">Giving away a repository</a></li><li><a href="remove-person.html">Removing someone</a></li><li><a href="start-again.html">Starting again</a></li><li><a href="new-agent.html">New agent</a></li><li><a href="new-agent-after.html">After</a></li></ul></nav>
 <main>
 <header class="top"><p class="over"><span><a href="#">Settings</a> in ines/maps</span></p><h1>Transfer this repository</h1><p class="lede">Someone else becomes its owner.</p></header>
 <form class="sheet lead na" onsubmit="return false">

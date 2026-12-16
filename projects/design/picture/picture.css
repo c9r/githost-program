@@ -258,3 +258,11 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .cap+.pc-f{margin:.75rem 0 0}.pc-f{font:400 var(--text-sm)/1.65 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 @media (max-width:33.99rem){.pcs{gap:.625rem}.pc-add .pc-t,.pc-s .pc-t{width:5.5rem}.pc-s{gap:.875rem}}
 .opt{font-weight:400;color:var(--fg-muted);margin-left:.25rem}
+
+/* Starting again: a key's name is long and has no spaces. */
+.sa-k { overflow-wrap: anywhere; }
+.k-r > span > .kl-w { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; }
+.k-r > span > .kl-w > span { display: inline-flex; align-items: center; gap: 6px; }
+.sa > fieldset:first-child { margin-top: 0; }
+/* "Only planner": the keys only the others use go, and the button says who starts. */
+.sa:has([value="one"]:checked) .sa-o, .sa:not(:has([value="one"]:checked)) .sa-1 { display: none; }

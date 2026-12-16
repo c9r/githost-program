@@ -165,6 +165,25 @@ The form asks once and sets both the agent's limits and its role on each reposit
 
 What has to be true first: an agent limited to its own branches can ask a question and comment (being built), or Propose is the wrong one to start from; a budget stops an agent wherever it runs; githost runs agents itself. Until then the last line has to say what starts it. Not drawn: several repositories with different choices, an organization's agent, changing one later.
 
+## Starting a stopped agent again
+
+`pages/start-again.html`. product-head's rule ([secrets.md](../../product/secrets.md)): while an agent is stopped no key works, and when a person starts it again its keys are as they were.
+
+- **The keys are on the page, ticked, above the button.** Leave them and nothing has to be given twice. Untick one and it's taken away when you press Start. Each says what it's for and who let the agent use it. With no keys, that part isn't there.
+- **"Anything it should know first?"** People stop an agent for a reason, and this is the moment they can say it. It can be left empty.
+- **When it started others,** you choose whether they start too. Keys are listed once each, with who uses them, and not once for each agent: the question is where a key goes. Choose "Only planner" and the keys only the others use leave the list, and the button says "Start planner".
+
+What it rests on that I haven't checked: that starting an agent can start the ones it started, that a first message can be given with the start, and that only a person can undo a person's stop, which waits for plat-retire (rev-authority).
+
+## When a token runs out
+
+Not drawn. "A token runs out, and an agent doesn't" (product-head; rev-authority agrees). The words:
+
+- **On the form beside the date, and on the check page:** "The agents it makes stay. Tokens it gives them end on March 15, 2027, when it does." Only about the date: revoking a token doesn't end the ones it gave.
+- **A paused agent's page:** "Paused. Its token ended on March 15."
+- **The warning, once for the group:** "The tokens of 43 agents end on March 15. They'll pause then, with their work where it is." The button moves the date on the tokens they already have, so nobody copies 43 new ones: "Keep them going until June 13". It opens the list of agents first, because one could be a thief's (rev-authority), and it's for somebody signed in, not with a token. A revoked token can't be brought back this way.
+- **Say "token" here.** "Key" is what a person saves for agents to use elsewhere, and it has its own page.
+
 ## The front page's "Go away. They'll keep going."
 
 `pages/front-go-away.html` draws brand-lead's section from [page.md](../../brand/front/page.md), for today. The question, options and what followed are from brand-product's trial, where brand-product typed the agent's words. So it's a drawing and not ready for the page: it needs words a real agent wrote (product-head). It has no dotted line, because githost doesn't, and it names only the agent that asked as hearing, because that's what happened. It reads down in time, so Thursday can later take the last step's place and the rest can stay.

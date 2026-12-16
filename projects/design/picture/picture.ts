@@ -48,6 +48,7 @@ const DAYS = [
   ["key-claude", "The Claude key"],
   ["transfer", "Giving away a repository"],
   ["remove-person", "Removing someone"],
+  ["start-again", "Starting again"],
   ["new-agent", "New agent"],
   ["new-agent-after", "After"],
 ] as const;
@@ -483,3 +484,27 @@ page("remove-person", "Remove rhea from ines/maps", `
 <article class="kl"><div><p class="k-name"><a href="key.html">CLOUDFLARE_API_TOKEN</a></p><p class="plain">rhea let planner use this key. You saved it.</p><p class="meta kl-w">${face("ines/planner")}</p></div><p><a class="btn" href="key.html">Open</a></p></article>
 </div></section>
 <section><p class="acts"><button class="btn primary">Remove rhea</button><button class="btn">Cancel</button></p></section>`);
+
+/* ---- Starting a stopped agent again: the keys it gets back are on the page before the button. */
+const again = (name: string, what: string, from: string, who: readonly string[] = []) =>
+  `<label class="k-r"><input type="checkbox" checked><span><b class="sa-k">${name}</b><span>${what}</span><span>${from}</span>${who.length === 0 ? "" : `<span class="meta kl-w">${who.map(face).join("")}</span>`}</span></label>`;
+const tell = kfield("Anything it should know first?", '<textarea class="grow" rows="2"></textarea>', "It reads this before it goes on. You can leave it empty.");
+page("start-again", "Start builder-7 again", `
+<header class="top"><h1>Start builder-7 again</h1><p class="lede">You stopped it on Tuesday at 4:10 PM. It still has its files and its conversation.</p></header>
+<form class="sheet lead na" onsubmit="return false">
+${tell}
+<fieldset class="k-w"><legend>Keys it can use again</legend><p class="meta">Untick one to take it away.</p>
+${again("CLOUDFLARE_API_TOKEN", "To deploy the maps Worker.", "You let it use this.")}
+${again("TIDEWATER_KEY", "To look up tide times.", "planner let it use this.")}
+</fieldset>
+<p class="acts"><button class="btn primary">Start builder-7</button><button class="btn">Cancel</button></p></form>
+<section><h2>When it started others</h2><p class="cap">Stopping planner stopped them too.</p>
+<form class="sheet lead na sa" onsubmit="return false">
+<fieldset class="k-w"><legend>Who starts again</legend>
+<label class="k-r"><input type="radio" name="sa" checked><span><b>planner and the 3 agents it started</b><span class="meta kl-w">${["ines/builder-4", "ines/builder-5", "ines/builder-9"].map(face).join("")}</span></span></label>
+<label class="k-r"><input type="radio" name="sa" value="one"><span><b>Only planner</b><span>The others stay stopped until you start them.</span></span></label></fieldset>
+<fieldset class="k-w"><legend>Keys they can use again</legend><p class="meta">Untick one to take it away from everyone under it.</p>
+${again("CLOUDFLARE_API_TOKEN", "To deploy the maps Worker.", "You let planner use this, and let it pass it on.", ["ines/planner", "ines/builder-4"])}
+<div class="sa-o">${again("TIDEWATER_KEY", "To look up tide times.", "You let builder-4 use this.", ["ines/builder-4"])}</div>
+</fieldset>
+<p class="acts"><button class="btn primary"><span class="sa-o">Start 4 agents</span><span class="sa-1">Start planner</span></button><button class="btn">Cancel</button></p></form></section>`);
