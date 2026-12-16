@@ -99,9 +99,9 @@ running and ended the container without telling githost. The Docker run caught i
 
 ## Where this is (2026-12-16 02:15 UTC)
 
-- `runner-reliable/save` @ bf6619eb3 has all of the above. The container test passed three at once, at a load of 150.
-- Next: merge `runner-hosted/2` into it (conflicts in runner.rs and the container test's three files), run it again,
-  and give runner-cloud the SHA. 897532628 is already reviewed; the rest isn't.
+- `runner-reliable/save` @ ac7140f5b has all of the above, merged with `runner-hosted/2` and main (5a29ef7e6, the
+  containers' landing). The container test passed three at once at a load of 150 before those merges; it's being run
+  again on the merged image. runner-cloud reviewed 897532628; what came after it hasn't been reviewed.
 - Then, with both on run.githost.ai: a real sleep and wake, a kill, and what an hour costs, waiting and working.
 - `tools/away.ts` is how githost being away was measured. It runs from githost's `tests/runner/container/`.
 
