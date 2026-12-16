@@ -11,7 +11,10 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   `applyAspectMigrations`. A migration that backfills (`ADD COLUMN` then `UPDATE`) would fire the
   snapshot's `_x_` trigger inside the migration and throw before the drop is reached, on every wake.
   Fix: drop before migrating when any migration is pending and a snapshot or `_x_` trigger exists;
-  keep the after-check. If r24 can't wait, land this and follow at once.
+  keep the after-check. If r24 can't wait, land this and follow at once. Revised at 68b515a38
+  (`ExportOps.migrate`: drop before when a migration is pending, migrate, drop after if outdated);
+  its test reproduces the wedge without the pre-drop. Passes; `initContext` runs before any write
+  on every path, once a wake.
 - **plat-git cover-follow, the wire half (postFetch's wait branch, `coverFollowed`): passes, one
   question** (2026-12-16 23:15). The stream line comes first, so progress is band 2 inside the
   section; the pack line precedes the bytes; any follow error, `ownPrefix`'s included, reaches git
