@@ -3,29 +3,35 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
-## Where it stands (2026-12-15, after the platform's restart)
+## Where it stands (back-budget, 2026-12-15, evening)
 
-- **The stop is on githost main** (d4b677a66).
-- **Seen on the old gateway only, which isn't what's deployed.** `pnpm acceptance:serve` starts
-  `apps/gateway`; githost.ai runs what `pnpm serve:system` starts. I took one for the other. The script
-  now uses `serve:system`, and that run is queued. On the old gateway, with real githostd, plugin and Claude Code and a stand-in model
-  (`scripts/budget-served.ts`, with `claude-bg-adapter.ts` in place of `--bg`): stopped at $2.00 of
-  $2.00, put to sleep by githostd, raised, woke with its memory, stopped at $3.00 of $3.00.
-- **That run found a bug:** an agent heard only the first raise of its budget, ever, because its Inbox
-  drops what's as it last saw it and a raise always said "funded". Fixed in `proposal/back-budget/5`,
-  which also sets a raise to settle in 2 seconds instead of 30. It waits for the `serve:system` run to
-  show a second raise reaching a sleeping agent; then it goes to main by itself.
-- **githostd refusing a budgeted agent without the plugin** (`proposal/back-budget/4`) is withdrawn
-  until product-head's points are fixed:
-  - A session started without the plugin can still be woken without it once `plugin_dir` is set. The
-    session has to remember whether it was started with it.
-  - A job already queued without `budget` can't be read and blocks the ones behind it.
-  - A renew that will be refused still ends the old session. Best fixed by the runner telling githost
-    whether it can keep a budget, so githost refuses at once, to the person asking.
-  - The plugin's name should be checked, and a relative `plugin_dir` refused.
-  - The person whose agent stays asleep has to hear why.
-- **Not seen by anyone:** whether Claude Code brings `--plugin-dir` back on `claude --resume <id> --bg`.
-  If it doesn't, every wake loses the stop.
+- **On githost main:** the stop (d4b677a66), every raise reaching the agent, and a refused wake keeping
+  its backoff (both in 5966fe8fc).
+- **Seen on the system githost.ai runs, served locally** (`pnpm serve:system`, commit f8138ea57), with
+  `scripts/budget-served.ts`. Real githostd, plugin and Claude Code; a stand-in model at $0.20 a request;
+  `claude-bg-adapter.ts` in place of `--bg`.
+  - Warned in request 9, stopped at $2.00 of $2.00. Raised while open: heard in 2.3 s, stopped at $3.00.
+  - Put to sleep, raised again: woke after 67.9 s with its memory, stopped at $4.00 of $4.00.
+  - githost counted all 20 requests. An agent with 40 helpers stopped at $4.00 of $5.00.
+- **Why that wake took 68 s:** two bugs. An Inbox channel closed by falling asleep started a quiet minute,
+  and githostd put the woken session straight back to sleep. Both are fixed in /8, not rerun served.
+- **In review:**
+  - `proposal/back-budget/10`: a one-hour cache write costs 2x input, not 1.25x, for unknown models too.
+    Opus 4 and 4.1 are listed at their price.
+  - `proposal/back-budget/8`: an agent with a budget runs only where the plugin can keep it. The runner
+    says whether it can, and githost refuses at once, to whoever asked. Whoever made an agent hears why
+    its wake failed. It replaces /4 and /6.
+  - `proposal/back-budget/9`, on /8: a stop is done only once the session is gone.
+  - /8 conflicts with `runner-hosted/1`, and both add runner-queue migration 2. /8 and /9 get rebased
+    after it lands.
+- **A session resumed with no flags keeps its plugin** (agent-programs, on real Claude Code 2.1.348).
+- **Still undercounted:** Haiku 5.5 prompts over 100,000 tokens (5x on every token), fast mode (2x),
+  search fees, compactions. Claude Code's own cost (`$.session.usage()`) should cover them. First find out
+  whether a resumed session restores its running total, which would be counted twice.
+- **Not seen by anyone:** a budget stopping a real agent on githost.ai or any deployed githost; a raise
+  under `--bg`; how long a mid-turn stop takes; ten agents sharing one budget.
+- **Next, in order:** Claude Code's own cost; tokens by day and model; the team budget; setting and
+  removing a budget; choosing a model and effort (after the first container run; see models.md).
 
 ## To run: raising the budget after the stop
 
@@ -134,4 +140,6 @@ Agreed with product-head and rev-authority.
 - **The refund's destination is fixed when the child is lowered,** so a maker retiring can't get it
   paid twice.
 - Lowering to exactly the floor stops the session, as a spend does, in words that say someone chose it.
+- **Removing a budget** is the same kind of change as lowering it. The agent then spends from the nearest
+  budget above it, or has no limit, and the page says which before the person confirms (product-head).
 - **Undo** is setting the old number again. If the maker has since given the money away, say so.
