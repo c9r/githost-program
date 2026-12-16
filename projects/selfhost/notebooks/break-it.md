@@ -40,6 +40,11 @@ d30c0bc83 and then main. Faults injected from outside while it ran:
    4 of 10 got 429 with `retry-after: 60` (EMPTY_WAIT_S) and no X-RateLimit headers; the rest got
    remaining=5000. A second round refused 8 of 10 in about 28 ms. The one older agent with a lease
    (rm-admin) wasn't refused until about 6 minutes in. → plat-fetch, through platform-lead.
+   **Cause (plat-fetch):** it wasn't the owner bucket. When an isolate first sees a credential, it
+   checks it, and that check was charged to the client address's key on the anonymous limiter, 60
+   a minute. 40 agents from one address (this machine) ran through that in the first minute, and
+   rm-admin did too once its cached seal expired. The fix gives the check a limiter of its own,
+   1,000 a minute per address, and its refusal names it (proposal/plat-fetch/verify-limit-1).
 2. **A 429 says nothing about which limit.** It has no X-RateLimit headers and no resource
    (`owner`), so a client can't tell "your owner is out" from "you are out". → plat-fetch, with 1.
 3. **git is refused partway through a conversation.** The limit refuses a fetch's POST after its
@@ -72,4 +77,11 @@ failed during the Worker turnover, 09:42 to 09:45, other than the rate limits), 
 
 - Run it again once 1 to 3 are fixed. With the rate limit out of the way, the load reaches the
   engine and the Durable Objects for real, and that's what this run couldn't measure.
+- Include a deploy that changes the engine's image. From sh-cfdeploy's reading of Cloudflare's
+  docs: githost's Container applications use the `durable_object` scheduling policy, so Cloudflare
+  does no rollout and doesn't drain. What happens to packs in flight is up to EngineDomain when it
+  sees a new image reference (stop the old container at once, or let it finish), plus the
+  Durable Object's own restart on a new Worker version. A platform stop sends SIGTERM and waits up
+  to 15 minutes before SIGKILL; `destroy()` is immediate. Whether the engine finishes packs on
+  SIGTERM is up to its own handler.
 - Container agents on githost.ai under load, with kills mid-turn: the githost.ai side of the goal.

@@ -204,3 +204,9 @@ and :122 say restore-all rebuilds them with their creators and grants.
 **Times.** Export 23.5 min, delete 4.4 min, deploy 13 min, restore of 21 repositories about 15 min,
 and the 4 big ones about 14 min once fixed. A clean run with the fixes would be about an hour for
 2.9 GB.
+
+**Removal still works after the restore.** On the restored try (acceptance/record, with a new
+admin and a new reader, since the old agents didn't come back), record-removed.ts's three rounds
+all passed: a merged commit was gone from every visitor's view 150 s after removal, a waiting one
+after 280 s, and a lone commit after 175 s. A plain clone made after a removal doesn't hold the
+commit. One fetch in the last round never answered and was stopped after 30 s.
