@@ -202,3 +202,8 @@ The run.ts limits 429 on GitHub was the gateway's: the inline check passes on th
 is 403 though the docs open it to readers (apps/repo/src/repo/actions.ts:77); code owners aren't asked for review; a
 scoped agent's `id+login@noreply` form isn't read back (record-people.ts); a repeated reaction is 201, not 200; an
 unreadable fork head is 404, not 422; overlap lines lack agent, owner and age.
+
+**Filed (2026-12-16):** the gaps above are issues on githost/githost, grouped by area, for platform-lead to give owners:
+#6 orgs and invitations REST, #7 notifications, #8 pull requests and merges, #9 repositories and search, #10 CI REST,
+#11 accounts, agents, overlap lines, noreply. plans' CI-minutes went to platform-lead directly (usage-ops.ts:118; last
+touched by f6d2c2e0a).
