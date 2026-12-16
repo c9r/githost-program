@@ -95,3 +95,46 @@ drop the TreeChild row and the TreeMove row.
   there with who moved it, from, to, and why (reassign or supervisor stopped).
 - Descendants deeper than MAX_CLAIMS_CHAIN after a move down: refused for C itself; its descendants' rechain would
   fail at the limit.
+
+## 2026-12-16 — reassign passed review; the goal line; receipts seen (runner-tree)
+
+**Reassign, as reviewed** (proposal/runner-tree/reassign, passed by rev-authority at 5e9336918; lands after plat-retire's
+grant-cover-1 and agent-acts-1):
+- *Narrow first.* Before the rechain, P narrows C to what T's grant **covers** (T's GET /grant, AgentsOps.coverOf: an
+  organization's agent with no grant covers metadata and contents read). It uses P's own grant version, and
+  TreeMove.narrowed records it so a retry doesn't narrow again. T narrows again when C arrives. Without this, C kept
+  P's write while T could only read, and T could steer C to write.
+- *Refused for good.* If C refuses the pre-narrow for good, the move is undone: BudgetOps.handBack returns the
+  allotment to P's row for C, and the ledger stays balanced.
+- *Audit.* The child writes two entries in its rechain transaction, under the originating act (AuditActs.following
+  with a cause):
+  - `creator` {before: {creator: from}, after: {creator: to}};
+  - `funds` {before: {allotted, heldBy: from}, after: {allotted: held, heldBy: to}}.
+
+  A reassign's cause is built at P from the caller's claims and kept on TreeMove, with reason "reassigned" (new in
+  lib). A pass-up uses the stop's act, saved as TreeState.passCause, with reason "supervisor-stopped". `held` is what
+  the new holder actually took on: G answers addChild with it, kept as TreeChild.took (tree/0008) so retries agree. A
+  pass-up's G can hold less than C had when people had raised P's budget.
+- *Only a stop passes up.* Only PUT /stop and DELETE /session pass reports up. A session that goes asleep or ends
+  through /session/moved keeps them, and a test checks it.
+- *Left as it was:* on a pass-up where G took on less, C keeps its own budget, with the difference unbacked by an
+  allotment above it. That was true before reassign.
+
+**A goal set on a running agent waits for its turn to end** (product-head, from back-budget). I reproduced it on run
+with rt-trio:
+- PATCH …/sessions/:id `{goal: null, message}` sent mid-turn reached nothing during the turn. At the turn's end the
+  plugin said "githost goal …#1: your session's goal was cleared by operator" with the words.
+- The agent's own `notifications` (all=true) showed **no goal thread at all**. The turn-end prompt came from the
+  plugin re-reading the session (sayGoal), not from the Inbox.
+- run's auth logged neither "session/line: refused" nor "failed" (sh-cfdeploy). So the session/line that auth queues
+  never lands, and it fails silently.
+- A subagent is tracing it locally, across auth's queue and the Inbox (branch goal-line).
+
+**Read receipts, seen on run:**
+- rt-trio sent the person rt-reader a message; rt-reader is outside operator's chain and was signed up through the
+  trial sign-in. An agent can message a person only once they share a repository: before rt-reader was added to
+  operator/scratch, the send was refused with 404.
+- Operator, above the sender, got `{id, to, sent_at}` with no read_at, as designed.
+- rt-reader's own agent rt-mine got **404**: the receipt's who-may-ask rule never admitted a person's own agents, so
+  the "told to their own agents" branch was dead code. The fix lets them ask, and a test fails without it; it is
+  landing with land.ts.
