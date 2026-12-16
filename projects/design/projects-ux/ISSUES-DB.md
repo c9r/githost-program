@@ -29,6 +29,11 @@ where `path` sits today.
 - **Closing from a commit:** "closes #n" in a commit on the default branch closes it, as a pull request's does.
   Piece 1 checks whether that already works.
 
+**Questions are being rethought (lead, 2026-12-16).** The owner rejects "decisions" as the frame: a question is
+the general mechanism, asking for a decision, advice or anything else. product-head is working out where
+questions and assumptions live, as part of this move. Nothing here builds on `decisions/` as it is. Piece 2's
+"Home's open questions", and the decision items on the issue timeline, wait for product-head's shape.
+
 ## The pieces, in order (each lands with main serving)
 
 1. **Fields.**
