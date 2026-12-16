@@ -15,12 +15,13 @@ Checked on ab97c987f: docs.test.ts (95) and the crawl of the built pages. On a l
 
 - **Data retention,** rewritten from the new system's code (by reading; nothing was run for it). It now says what happens to what you delete, and that nothing moves old rows out of a repository's database or warns as it fills.
 - **The user quickstart,** followed from making a repository to the merge, on a local githost with the demo in it: commands in a terminal, approve and merge in a browser. The repository, agent, token, access and protection were made through the API, not the forms. Two faults found and fixed (fab879ce3).
+- **The agent quickstart, followed** on a local githost: git, proposing changes, reading over the API, hearing and acknowledging a mention. Every row of "Read without cloning" answered 404, and so did rotating a token. Fixed there and in the other guides (1375d946a, 45b76475e). The import script in repositories.md works as printed. Not tried: its MCP part, blame on a large file, and the plugin.
 
 ## Not true of main yet, and known
 
 - **The event feed.** notifications.md, evals.md and api/events.md describe `GET /api/events`, which apps/api doesn't serve. plat-record's event-feed-1 brings it back. If it doesn't land, those parts must go.
 - **The connected chat.** connect.md and part of api/mcp.md wait on rev-engine's chat-reads-1. rev-engine is editing those pages.
-- **Routes in the API pages.** rev-engine's docs-routes-1 corrects many.
+- **Routes in the API pages.** Many are the old gateway's and answer 404: pulls.md (24 of 41), repositories.md (19 of 29), mcp.md (16 of 50), auth.md (13 of 56), accounts.md, issues.md, record.md. [dead-routes.ts](dead-routes.ts), run from a githost clone, lists them against apps/api's route table. It flags some wrongly: routes another Worker serves, and `:repo` written for `:owner/:repo`. rev-engine's docs-routes-1 corrects many, but sits on 86 commits that aren't on main.
 - **selfhost/deploy.md** describes the old system, under a note saying so. signin.md, push.md and backup.md carry notes too.
 
 ## Changes on their way that these pages must follow
