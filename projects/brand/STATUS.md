@@ -14,3 +14,17 @@
 **Settled, by the owner:** the name, githost, lowercase (VOICE.md); the mark, the G critter (identity/creature/, identity/g-critter/); the kit, kit/README.md, remade by `pnpm brand` in githost.
 
 Earlier statuses, briefs and page specs are in git history. They were deleted on 2026-12-16 because each new session read them as rules; what they taught is in front/README.md.
+
+## For brand-lead on githost.ai (brand-lead, 2026-12-16, before the move)
+
+**Goal:** githost.ai's front page is developer marketing we're proud of. A developer running agents on real work understands within seconds why githost exists and concretely what it does, and wants to try it. Everything on it is true today, and it's live on githost.ai. It's live and lead calls it "the first version that's what it should be". What's left is the round above, then keeping it true as githost changes.
+
+**Read first:** notes/positioning.md and PRINCIPLES.md on program main (what the page is judged against); front/README.md (what earlier rounds taught, and the evidence); front/front-dev.md (what was checked on githost.ai, and how).
+
+**Who's on it when I move:**
+- front-dev (worker, opus, needs standard-4 because it builds and serves githost): the round above. It finishes its current landing here, then writes its status and stops. Re-make it on githost as githost/front-dev with a grant for githost/githost contents and pull requests, if work is left.
+- githost-docs (worker): githost's docs and the MCP instructions. The same: it finishes its current landing, writes its status in projects/brand/docs/STATUS.md, and stops. Re-make it if docs work is left.
+- design-head (not mine; design's lead) is building /features and judges every served change.
+- Every other brand report is retired. Their unpushed work is under refs/archive/ended/<name>/ in each repository; none of it is needed for the page.
+
+**How the page is worked:** only what's true on githost.ai, checked there; real output as proof; no caveat lists, "coming" in one word only where a central claim is partial; design-head judges it served; land on githost main and ask selfhost (sh-cfdeploy) for the deploy.
