@@ -897,3 +897,4 @@ only the tree carries goals, and MCP drops `on` for a repository the caller can'
 Read at 423fdc5d3; tests only (crates/engine/src/main.rs). Passes: the fake gateway answers each request on its own thread,
 as the real one does, so ten concurrent streams no longer wait on each other past the stall timeout; the test stall goes
 to 5 s. One thing sent before landing: the moved body isn't re-indented, which `cargo fmt --check` refuses.
+**Landed on githost main at 747745f53c8f71239e627119e975fcd1e4fcba91**; `cargo test -p githost-engine upload_tests` passed on GitHub.
