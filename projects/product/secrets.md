@@ -111,6 +111,13 @@ The first real deploy to try is a small Worker with no containers.
 
 **Who may deploy githost.ai** is a good first use of "may not pass it on" (lead). Today every agent on this machine can, because the sign-in is a file here, and nobody decided that. githost can hold this only once the key is taken off the machine. Until then, saying who holds it would be a label and not a limit. And githost.ai must stay deployable when githost.ai is down, so a person keeps a way in that doesn't go through githost.
 
+## When someone leaves, or the repository moves
+
+*product-head, 2026-12-15, with keys-lead, design-head and rev-authority.*
+
+- **Someone who gave an agent a key leaves the repository: the agent keeps it.** It's the repository's key, and ending it would break running work for a reason nobody there would see. The key's page still says who gave it, and whoever looks after the repository's keys can take it away. The same goes for a key they saved, but that one may be to an account of their own, so the page for removing someone lists the keys they saved and the uses they gave.
+- **The repository moves to another owner: its saved keys are removed, unless the person sends them along.** Otherwise the new owner could give them to their own agents and work in someone else's account. That would widen where a key may go without its saver. Every use ends with the move anyway, so removing costs little. When nobody says which, as through the API, they're removed, and the answer names them. Secrets for workflows go the same way. Drawn in `projects/design/picture/pages/transfer.html` on project/design.
+
 ## What others do
 
 - **Cloudflare** documents this for containers: requests are intercepted outside the container, HTTPS included, and the key is added there. It handles only web traffic, needs a certificate the container trusts, and caps uploads at 100 MiB by default.

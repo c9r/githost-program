@@ -47,6 +47,40 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 - **A disk saved from a branch is used only by that branch.** Otherwise a pull request could leave something behind for `main`. Ones saved from `main` can be used by all. A fork's pull request may start from one and never saves one (plat-actors).
 - **If the script fails,** the session starts anyway and the agent is told, with the end of the log. It can fix the script. A job that asked for it fails.
 
+## What an agent finds when it starts
+
+*product-head, 2026-12-15, from the owner's questions, with facts from runner-cloud and plat-md. For githost's machines; on a person's own computer githost prepares nothing.*
+
+**The machine belongs to the repository, and the home folder belongs to the agent.** A job needs a machine that's right once. An agent that lives there for weeks needs one that's right again after every sleep. So there are two parts, and they last differently:
+
+| | What it is | How long it lasts |
+|---|---|---|
+| **The machine** | Our image, plus what the repository's `.githost/setup.sh` installed | Fresh at every wake. An agent can change anything, and the change is gone after it sleeps |
+| **The home folder** | Its checkouts, half-done work, conversation and its own notes (Claude Code's own memory feature is off in our sessions) | As long as the agent |
+
+- **An agent that wants a tool to stay adds it to `setup.sh` and opens a pull request.** Then everyone who works there gets it, people's workflows included if they ask for the setup. That's better than one agent's machine slowly becoming unlike all the others.
+- **A fresh machine also brings our updates,** and clears whatever was planted outside the home folder. Inside it is rev-authority's row in `projects/runner/notebooks/open.md`.
+- **Agents don't share a disk.** They work together through githost: pushes, issues and messages, where it's recorded and a person can see it.
+
+**The repositories you name are checked out when it starts,** up to 10. githostd does this already, once. They're the repositories named when you make the agent, so there's nothing more to fill in. After that the checkouts are the agent's. When it wakes, githost never changes its files; it tells the agent which of them have moved on and by how much.
+
+**With several repositories, the first one's setup makes the machine.** Two saved disks can't be joined. The agent is told which others have a `setup.sh`, and can run them. This is a guess, to try with agents that really work across repositories.
+
+**One image, for agents and workflows.** Otherwise "it works for the agent and fails in the workflow" becomes the commonest puzzle (runner-cloud). It's Ubuntu 24.04, because existing workflows choose their downloads by it (plat-md).
+
+**The line:** the image has what nearly every repository needs to be cloned, read, edited and built, what lets `setup.sh` install the rest, and what needs root or is slow to add. That's git, git-lfs, gh, Node, Python, a C compiler, make, jq, curl, ripgrep, sudo and Docker, which starts only when used. Languages at a version, databases and browsers are the repository's, because they differ by project. With no `setup.sh` it's simply a general-purpose machine, and an agent can install what it likes until it sleeps.
+
+**The agent is told all this in a few lines when it starts:** what's checked out, what setup ran and whether it worked, what lasts and what doesn't, and how to make something last. It shouldn't have to find out by losing something.
+
+**Not settled, for whoever builds it:**
+- **What changes often stays out of the image** (plat-md). A saved disk is tied to one version of our image, so each update of Claude Code, githostd or our workflow runner would throw away every repository's saved disk. Instead the image holds what rarely changes and is rebuilt on purpose, for security updates. A small starter in it fetches our programs at each start, and Claude Code for an agent, from our own storage, each checked against a known hash. Then one image serves both, and jobs don't carry Claude Code. It rests on two things plat-md will measure: how long the fetch takes, and whether a saved disk starts faster than running `setup.sh` again. If it doesn't, none of this is needed. Nothing changes before there are saved disks.
+- **Where `setup.sh` puts what it downloads.** The home folder is restored over whatever it left there, so package caches need a place outside it.
+- **Space.** The disk is 8 GB for agents and 12 for jobs, the image included, and build output can fill it in days (plat-md). What can be built again shouldn't be saved at each sleep. An agent should hear before its disk is full, not after.
+- **How long a wake takes** with a real setup, and how much the image's size adds. plat-md offered to measure the second.
+- **Whether gh works against githost** for what instructions usually ask of it.
+
+**The owner's impression is that others' cloud sessions are mostly one task each.** Nobody has checked. This doesn't rest on it: it follows from our agents sleeping and waking, whatever others do.
+
 ## What others do
 
 *Read for me by four subagents on December 15. I haven't read the pages myself. ~ marks what came from a summary of a page and not its text.*
@@ -87,6 +121,6 @@ Cursor's pages couldn't be read.
 None of this holds up the first agent in a container, or the next runner image.
 
 1. **The words,** in the docs, the pages and the API, before more pages use the old ones. `kind` first, since more things depend on it each day.
-2. **Setup for agents' sessions,** once an agent has run in a container on githost.ai.
+2. **One image for both, then setup for agents' sessions,** once an agent has run in a container on githost.ai. Telling an agent what lasts and what doesn't comes first, since it needs nothing built and is true today.
 3. **`runs-on: githost-setup` from the same disk,** once each job has a container of its own.
 4. **A person's machine taking jobs,** then macOS.

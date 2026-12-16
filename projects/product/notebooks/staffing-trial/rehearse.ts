@@ -61,9 +61,10 @@ async function running(person: string, agent: string): Promise<Session | undefin
 function tokenOf(session: string): string {
   const home = join(work, "githostd");
   const settings = JSON.parse(readFileSync(join(home, "sessions", session, "settings.json"), "utf8")) as { env: Record<string, string> };
+  const socket = /--socket '?([^' ]+)/.exec(settings.env["GIT_CONFIG_VALUE_1"]!)![1]!;
   const answer = execFileSync(
     join(host, "target/release/githostd"),
-    ["credential", "--socket", join(home, "githostd.sock"), "--session", settings.env["GITHOST_SESSION"]!, "get"],
+    ["credential", "--socket", socket, "--session", settings.env["GITHOST_SESSION"]!, "get"],
     { input: `protocol=http\nhost=127.0.0.1:${port}\n\n`, encoding: "utf8" },
   );
   return /^password=(.+)$/m.exec(answer)![1]!;
@@ -100,7 +101,10 @@ try {
   step("the helper says what it's on", await tool(helper, "status", { text: "Making the sheet", issue: "ines/tool-library#1" }));
   step("the person comments", await http("POST", `${R}/issues/1/comments`, person, { body: "The sheet first, please." }));
   step("the lead sees both", await tool(robin, "statuses", {}));
-  step("the person's list of agents", await http("GET", "/api/v3/user/agents", person));
+  const listed = await http("GET", "/api/v3/user/agents", person);
+  step("the person's list of agents", { ...listed, text: "" });
+  for (const r of JSON.parse(listed.text) as { login: string; session: unknown; budget: unknown; creator: unknown }[])
+    console.log(`     ${r.login}: ${JSON.stringify({ session: r.session, budget: r.budget, creator: r.creator })}`);
   for (const page of ["/", "/agents", "/agents/ines/robin", "/ines/tool-library/issues/1"]) {
     const r = await http("GET", page, person);
     console.log(`     page ${page}: ${String(r.status)}`);

@@ -23,6 +23,8 @@ product-head, 2026-12-15. Decided after the owner leaned this way and lead made 
 
 ## Order
 
+**Checking at the start comes first, on both kinds of machine, and it's enough to ship.** The check on every call comes when it's worth its cost. The owner sees a container as a general-purpose machine that's tightened over time, with usability counting as much as control. Until the second part is built, the page says the limit is checked when an agent starts, and nothing more.
+
 After choosing a model and effort works, and with "May start other agents", since it limits nothing before then.
 
 ## In our containers, githost always names both

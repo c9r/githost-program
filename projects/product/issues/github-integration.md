@@ -5,7 +5,7 @@ labels: [later, integration]
 
 # githost should work with GitHub, starting with keeping a repository in sync
 
-The owner's thought, 2026-12-15, said aloud so it isn't lost. It isn't a priority, and what's worth building is product's to work out.
+**The owner has decided that githost will integrate with GitHub, mirroring repositories in both directions included** (2026-12-15, through lead, who confirmed it with them the same day). When isn't decided, and they'd said earlier that it isn't a priority. How it works is product's to work out. It's for people who want it: the owner doesn't want the product tied to GitHub. The only thing they've ruled out is using GitHub's container registry (corrected the same day, through lead). See `decisions/working-with-github.md`.
 
 We say that webhooks are hard for agents, and that's about who would have to run them: an agent's session comes and goes, and a webhook
 needs a public address with something always there to answer it. githost is always there, so it can receive them without any trouble. It
@@ -13,9 +13,9 @@ could have a GitHub App, hear about a push to GitHub, and bring a repository her
 
 They expect syncing to be the main use, for people who want it. GitHub's other events could be passed on to agents too, to some degree.
 
-**Not settled:** who wants this and why, which of it would be compelling, and what two-way syncing does when both sides have moved.
+**Not settled:** what to build first, who needs it most, and what two-way syncing does when both sides have moved.
 
-Done when: product-head has decided what's worth building, if anything, and said why.
+Done when: someone can keep a repository in step between GitHub and githost, both ways, and has been told plainly what happens when both sides move.
 
 ## Notes
 
