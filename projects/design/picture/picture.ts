@@ -728,3 +728,18 @@ ${there("14 open issues")}
 <section><h2>When you open an issue there yourself</h2><p class="cap">The one place a mistake would cost something: the code may be public and the work not.</p><form class="sheet lead" onsubmit="return false">
 <div class="k-f"><label>New issue in ines/streets-site<textarea class="grow" rows="2"></textarea></label><p class="meta">Anyone can read this. <a href="#">Open it in ines/lisbon-streets</a> if it’s for you and your agents.</p></div><p class="acts"><button class="btn primary">Open issue</button></p></form></section>
 <section><h2>Where the work is</h2><p class="cap">One line in the work’s settings file says it. The code can be anywhere, GitHub too.</p><div class="sheet lead"><p class="plain">Makes <a href="#">ines/streets-site</a></p><p class="meta">On the Overview of ines/lisbon-streets, beside its name.</p></div></section>`);
+
+/* ---- The code's Issues when the work's are in another repository: two ways, with this program's real open issues. The three reports are made up. */
+type Iss = { t: string; who?: string; ago: string };
+const REAL = JSON.parse(readFileSync(new URL("program-issues.json", import.meta.url), "utf8")) as { open: number; reports: Iss[]; newest: Iss[] };
+const txtOf = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/'/g, "’");
+const rowOf = (i: Iss, where = "") => `<li><p class="plain"><a href="#">${txtOf(i.t)}</a></p><p class="meta">${i.who ? `${i.who}, ` : where}${i.who || where ? i.ago : i.ago[0]!.toUpperCase() + i.ago.slice(1)}</p></li>`;
+const headOf = `<p class="over"><span>githost/githost</span></p>${tabs("Code", "Issues", "Pull requests")}`;
+const ownOf = `<div class="sheet lead"><ul class="wk-l">${REAL.reports.map((i) => rowOf(i)).join("")}</ul></div>`;
+const barOf = (n: string) => `<div class="wk-h"><p class="plain">${n}</p><button class="btn">New issue</button></div>`;
+page("issues-elsewhere", "Issues, when the rest are in another repository", `
+<header class="top"><h1>Issues, when the rest are in another repository</h1><p class="lede">Two ways to show githost/githost’s Issues to somebody who can read githost/program too.</p></header>
+<section class="ie" id="link"><h2>A link</h2><div class="ie-p">${headOf}${barOf("3 open")}
+<p class="plain wk-o"><a href="#">${REAL.open} more are open in githost/program</a>, where the work on this is done.</p>${ownOf}</div></section>
+<section class="ie" id="both"><h2>Its own, then the newest from there</h2><div class="ie-p">${headOf}${barOf("3 open")}${ownOf}
+<h3 class="wk-s">In githost/program</h3><p class="meta">Where the work on this is done.</p><div class="sheet lead"><ul class="wk-l">${REAL.newest.map((i) => rowOf(i)).join("")}</ul><p class="wk-a"><a href="#">All ${REAL.open} open issues</a></p></div></div></section>`);

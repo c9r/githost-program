@@ -341,3 +341,12 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .wk-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .wk-l .meta { margin-top: .125rem; }
 .wk-l + .acts { margin-top: 1.25rem; }
+
+.wk-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.wk-h .plain { font-weight: 600; }
+.wk-o { margin-bottom: 1rem; }
+.wk-s { margin: 2rem 0 0; font-size: var(--text-lg); font-weight: 600; }
+.wk-s + .meta { margin: .125rem 0 .875rem; }
+.wk-a { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-default); }
+.wk-g { margin-top: 1rem; }
+.ie-p .over { margin: 0 0 .75rem; }

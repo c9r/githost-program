@@ -205,14 +205,18 @@ What would settle the first three: the same spark with somebody answering (lead 
 - **One line on the code's page: "14 open issues in ines/lisbon-streets, where the work on this is done."** It leads with what she came for, and one press opens that list. On the Overview it says "The work on this is in ines/lisbon-streets." The lists are never merged: one set of filters, counts and New issue over two repositories with different readers is the confusion the owner expected.
 - **The work says what it's about, and the code says nothing.** A line in public code naming a private repository gives the name away. It's also the only side that can say it when the code is on GitHub.
 - **The line shows only to somebody who can read the work.** Nobody else is told there's more.
-- **It shows only if whoever wrote it may also change the code.** Otherwise a stranger's repository could put itself on your page.
+- **It shows only if whoever wrote it may also change the code.** Otherwise a stranger's repository could put itself on your page. product-head thinks githost can check it when the line lands, as it does when one repository mentions another, and would have it stop showing if that person loses access. For rev-authority to confirm.
 - **One step.** The code's page follows the line once, and nothing follows it from there.
 - **It's one answer for everything.** Issues, projects and where the work stands all stay with the work, and the code's blank pages have the same line. Agents need none of it, since an agent can already work in several repositories.
 - **New issue on the code says who can read it,** and offers the other place. That's the one spot where a mistake can't be taken back.
 
-Not settled: which issues are about which code, when one repository of work makes several things. Until somebody has that, the count is all open issues. Also whether one press is enough for the owner, or the first few titles should be there too.
+**One list of both, tried and dropped.** Drawn with this program's own 124 open issues (main, 2026-12-15) and three made-up reports by strangers, newest first and 50 to a page. A report from five hours ago was 10th, one from yesterday 23rd, and one from two days ago 103rd, on the third page. It lost what that page is for. product-head had proposed the list and dropped it for the same reason.
 
-Rests on: an issue file and an issue opened by hand being able to live side by side, which main's Issues page already shows. Not checked: whether githost can tell who wrote that line and what they may change at the time, cheaply.
+**For the owner to choose** (`pages/issues-elsewhere.html`, and the two phone pictures): the line alone (`issues-link-phone.png`), or the line with the three newest titles under the code's own issues (`issues-both-phone.png`). I'd take the titles. The page is never blank, the strangers' reports still come first, and what's newest is often what she came for. It costs a little more to read and to build.
+
+Not settled: which issues are about which code, when one repository of work makes several things. Until somebody has that, the count is all open issues.
+
+Rests on: an issue file and an issue opened by hand being able to live side by side, which main's Issues page already shows.
 
 ## Goals in, status out
 
