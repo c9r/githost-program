@@ -5,7 +5,10 @@
 //
 // - The tree must be clean, and what you want to land committed.
 // - Main is merged in first. A conflict in tests/parity's `system:` and `anchor:` lines only is settled
-//   here, since scripts/parity-repoint.ts writes those again; any other conflict is left for you.
+//   here, since scripts/parity-repoint.ts writes those again, and so is one where the two sides differ
+//   only in a pointer's line number (`apps/x/y.ts:2132` against `…:2067`, line for line): main's side
+//   is taken and the repoint rewrites it, failing on any row it can't read again. Any other conflict is
+//   left for you.
 // - Checked: the types of every package the change touches, and of the packages that depend on them
 //   (pnpm's `...[origin/main]`), web's .astro pages included; the root's types; the parity record; the
 //   changed files' format; when crates/ changed, `cargo clippy --workspace --all-targets -D warnings`; and the whole
@@ -186,7 +189,17 @@ function check(name: string, cmd: string, args: readonly string[]): boolean {
 
 const CONFLICT = /<<<<<<< [^\n]*\n([\s\S]*?)=======\n([\s\S]*?)>>>>>>> [^\n]*\n/g;
 
-/** Merge main in, settling the parity record's moved lines; stops on any other conflict. */
+/** A line with each `file.ext:line` pointer's number blanked, so two lines that differ only there match. */
+const unpointed = (line: string): string => line.replace(/(\.[A-Za-z]+):\d+\b/g, "$1:#");
+
+/** One side of a conflict against the other: the same lines, where any that differ do so only in a pointer's line. */
+const pointersOnly = (ours: string, theirs: string): boolean => {
+  const a = ours.split("\n");
+  const b = theirs.split("\n");
+  return a.length === b.length && a.every((l, i) => l === b[i] || unpointed(l) === unpointed(b[i] ?? ""));
+};
+
+/** Merge main in, settling the parity record's moved lines and pointers; stops on any other conflict. */
 function mergeMain(): void {
   must("fetch", "-q", "origin", "main");
   if (git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) return;
@@ -195,7 +208,11 @@ function mergeMain(): void {
   const moved = files.length > 0 && files.every((f) => {
     if (!f.startsWith("tests/parity/")) return false;
     for (const [, ours = "", theirs = ""] of readFileSync(f, "utf8").matchAll(CONFLICT))
-      if ((ours + theirs).split("\n").some((l) => !/^\s*((system|anchor):|$)/.test(l))) return false;
+      if (
+        (ours + theirs).split("\n").some((l) => !/^\s*((system|anchor):|$)/.test(l)) &&
+        !pointersOnly(ours, theirs)
+      )
+        return false;
     return true;
   });
   if (!moved) {
