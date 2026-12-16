@@ -23,17 +23,11 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   rev-authority the SHA. tests/system/agents.test.ts passes on /9, run locally.
 - **Also on main, none deployed by me:** Claude Code's own cost (fc1b18174, below), and use by day
   (ec0ba029b): `GET /api/v3/users/<agent>/usage?days=`.
-- **Reviewed, not landed:** `proposal/back-budget/13` at b4994bd07, saying that money is running low
-  (below). rev-authority passed it up to 4ee72d965; after that come a parity repoint and a merge of main at
-  1ba0c6636, whose only conflict was in docs/api/runners.md. **To land it** (written before the restart of
-  December 15, evening):
-  1. The auth, API and MCP suites, every typecheck and `check:workers` green on the merge. Auth's spend
-     and session tests are. The full run on GitHub is `away.ts --ref <SHA> --all`.
-  2. Web tests fail on main too, so compare with a run of main. The parity record's test must pass:
-     `node scripts/parity-repoint.ts` after any merge that moves code.
-  3. land.ts, from program main's projects/platform/tools. It needn't wait for the containers.
-  Not seen on a served githost: its tests run in workerd, and the rule was tried on our own record.
-- **/8 and /9 wait for runner-cloud's word** that containers are in (`runner-cloud/land`).
+- **On main:** saying that money is running low (6153af4be, below), not deployed by me. Not seen on a
+  served githost: its tests run in workerd, and the rule was tried on our own record.
+- **/8 merged with main after containers** (477fed27a): the runner's `budgets` column is now its third
+  migration, after runner-cloud's `agent_id`. Needs githostd's tests, its suites and rev-authority's look
+  at the merge before it lands; then /9 on it.
 - **A session resumed with no flags keeps its plugin** (agent-programs, on real Claude Code 2.1.348).
 - **Not seen by anyone:** a budget stopping a real agent on githost.ai or any deployed githost; a raise
   under `--bg`; how long a mid-turn stop takes; ten agents sharing one budget.
