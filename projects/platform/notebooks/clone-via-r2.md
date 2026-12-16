@@ -138,3 +138,36 @@ rev-eng agreed with the revised design and asked for five things before building
    - the lifecycle rule in the deploy;
    - deploy.md;
    - a test that cuts the DO mid-follow and sees the clone complete.
+
+## Built (2026-12-16 night, plat-git): the RepoService half
+
+- **`proposal/plat-git/clone-follow`**, passed by rev-eng and queued in land.ts:
+  - **apps/repo/src/git/follow.ts:** the follow loop. One streamed follow call, opened again from the first part not seen stored after a cut or 20 s of silence. Part GETs are prefetched and streamed, each length is checked against the plan, and the total and trailer are checked at the end. Once the engine forgets a flight, the next part's own GET is the look.
+  - **git-service.ts:**
+    - `answerAfter` sends an empty progress line before the build, so git's Worker answers git at once.
+    - A build that fails after that is an error line, which git sees as ERR.
+    - `build` retries a cut head with the held request. The spill and the retries together are at most HEAD_CALLS.
+  - **The DO side:** `POST /flight/follow` on EngineDomain and EngineReader, and `UploadPackHead.follow` → `x-githost-follow`.
+  - **git-table:** `/git/fetch` is `2 + FOLLOW_SUBREQUESTS` (plat-d1's `@githost/engine/flights`).
+- **`proposal/plat-git/follow-bound`**, after it:
+  - every part GET is counted, and a broken flight ends at PARTS_MAX + PART_LOOKS (rev-eng's nit, platform-lead's call);
+  - a short part that isn't the last ends the follow at once;
+  - the DO fix below.
+- **End to end, merged with eng-flight/3 on serve:system, real git:**
+  - **The first run failed every engine-built clone.** The DO's follow route passed the framed body's remainder to `new Response()`, and workerd refuses a stream that has already been read from. **Unit tests couldn't see it:** only the runtime does. The fix reads the ask by hand.
+  - The failure itself showed the after-`packfile` path working with real git: band 3 "cut short … fetch again", git exit 128.
+  - **After the fix**, every clone is byte-identical and `fsck --strict` clean:
+
+    | clone | path | time |
+    |---|---|---|
+    | 0.1 MB full | stored packs | 130 ms |
+    | 0.1 MB depth 1 | flight, inline | 120 ms |
+    | 20 MB full | stored packs | 424 ms |
+    | 20 MB depth 1 | flight, R2 parts | 715 ms |
+
+- **Still to do:**
+  - real git seeing ERR before `packfile`;
+  - a DO cut mid-follow on githost.ai (runner-cloud's proof);
+  - plat-pack's fallback for a waiting clone, on top of clone-follow;
+  - plat-d1's reader admission held until the flight ends;
+  - eng-flight cancelling an unopened flight after about 30 s.
