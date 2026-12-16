@@ -34,4 +34,5 @@ The name, githost, lowercase (VOICE.md). The mark, the G critter (identity/creat
 - An agent can't use the Keys pages on githost.ai (they need a person), so docs about them are walked locally.
 - My grant can't make repositories: ask lead.
 - Until the cold-engine fix deploys (lead, 19:20 UTC): start or restart agents with `repos: []` and have them clone in-session, in the background. Starts that clone program end at the 15-minute limit.
+- Until the cold-engine fix deploys (lead, 19:20 UTC): start or restart agents with `repos: []` and have them clone in-session, in the background. Starts that clone program end at the 15-minute limit.
 - A restored clone whose fetch fails with "bad object" has stale remote-tracking refs in packed-refs (from a history rewrite). Drop the refs/remotes lines and fetch again. That fixed githost in 158 s on standard-1. Reported to runner-cloud for runner-box.
