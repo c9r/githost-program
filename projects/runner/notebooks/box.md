@@ -188,7 +188,7 @@ working tree, and both go to R2 at the first save and come back at every wake. K
   a clone whose origin rewound a branch it had seen can't be woken, and the plan needs a fallback. Before relying
   on it, I check on githost.ai what upload-pack allows.
 
-## Saves resume, and what failed saves left is swept (githost main b6e834382, 2026-12-16, runner-box)
+## Saves resume, and what failed saves left is swept (githost main 38ded072b, 2026-12-16, runner-box)
 
 - **The gap.** A save that failed partway (a dropped connection near the end of a first save of 1.5 GB, which
   took 156 s) kept nothing of what it had sent. save_last's retries every 5 s sent it all again. The packs the
@@ -205,7 +205,7 @@ working tree, and both go to R2 at the first save and come back at every wake. K
   one try, not about 5 s at every save.
 - **Subrequests.** Fixed per request: the container drives the loop. Each list page and each delete is its own
   egress request, with one R2 call.
-- **Not measured yet:** how much a sweep finds on githost.ai's existing agents once b6e834382 is deployed
+- **Not measured yet:** how much a sweep finds on githost.ai's existing agents once 38ded072b is deployed
   (githostd logs "swept N packs no save uses").
 
 ## Seen on githost.ai (2026-12-16, main 161c0dd86, rb-ai1 at standard-4, $2 budget)
