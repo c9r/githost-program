@@ -106,7 +106,9 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    **Publishing:** the GitHub mirror (keys-store /23, /26) needs the owner's GitHub token saved as MIRROR_TOKEN; lead puts that one yes in the morning report. Until /23 and /26
    land, agent-programs' loop keeps publishing. Also: the deploy mints only
    missing self-made secrets and never touches existing ones (sh-cfdeploy); a no-Docker deploy fails on a missing image (sh-cfdeploy);
-   images built by githost.ai's CI on main, ported from images.yml (plat-md, after own-ci's main trigger).
+   images built by githost.ai's CI on main, ported from images.yml (plat-md, after own-ci's main trigger). First use (2026-12-16):
+   Docker on this machine was down after a platform restart, so githost.ai's CI built the 85623690c deploy's engine, runner, agent
+   and agent-web images itself (run 107, from plat-md's branch; engine ~16 min cold). Branch runs get the repository's secrets.
    Next after hooks: **product** (offered; its workers' workerd suites need milestone 2 or the bigger containers). product's checks
    also need Chrome and WebKit in the container, standing in for `$PROGRAM_BROWSER`/`$PROGRAM_WEBKIT` (product-head, back-word). Its
    tools are in the record now (projects/product/tools/astrocheck.ts). back-word's beat-2 fixtures go to trial/beat-2 before it's renewed. **design** needs
