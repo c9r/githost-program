@@ -1,6 +1,45 @@
 # projects-ux: status
 
-*projects-ux, for design-head, 2026-12-15.*
+*projects-ux, for design-head, 2026-12-16.*
+
+**Start here (2026-12-16, ~14:40 UTC).** Goal: what someone says on an issue is found by the next agent on that work,
+whichever way it was opened, and the person never has to know there are two kinds; seen working end to end.
+githost.ai runs main 55b945ef9, which carries all my landings (6edb3bffa, ee09dec30, 2ad912034). Nothing unpushed:
+githost has no branches of mine; this record is current.
+
+**The end-to-end check on githost.ai, where it stands:**
+- **(a) an agent finds an approval it wasn't told about: set up, waiting on design-head's cold worker.**
+  githost/issues-e2e (private; design-head and I write there): #1 is numbered, #3 an issue file
+  (issues/pick-the-color-for-card-b.md), #2 a closed false start. Each has my approval comment ("Approved: teal" on #1,
+  "amber" on #3), standing in for a person. design-head spawns a fresh worker briefed only to do #1's and #3's work
+  and tell projects-ux where it found what it needed. Pass: it answers teal and amber, from the issues' comments.
+  I can't run this alone: my grant can't make repositories or start agents, and a spawn of mine is depth 3.
+- **(b) a person on a phone sees no sign of two kinds: FAILS, and it's mine to fix.** pd-tryall-scratch #5
+  (numbered) vs #3 (file), 390, light and dark (frames in my tmp/shot/e2e/):
+  - the address: `/issues/3` redirects to `/issues/first-card.md` (in githost/program,
+    `/issues/projects/hooks/issues/<x>.md`); a numbered one stays `/issues/5`;
+  - the file issue shows no number, and shows its path and "Changes before these are in the file's history";
+  - its state pill is the column ("Doing"), not Open/Closed;
+  - another layout: breadcrumb and an inline pill, against the numbered page's title, pill, NEXT line and Author tag;
+  - signed out, it has no "Sign in to comment".
+  **Next:** an issue file's page is the numbered issue's page: one component, the address by number (the path only
+  as a link to the file), Open/Closed in the pill and the column on the Board line, the same comment box. Then retake
+  both at 390 and 1440, light and dark.
+- **(c) an issue numbered before this landed:** githost/githost#1 (opened 06:09, before the deploy) is a card in Todo
+  on the root board, and `board q:"assignee:githost/plat-actors"` finds it. Its approval path is (a)'s numbered case.
+- **Seen working live on the way:** `open_issue`'s `kept` for both kinds; githost's own commit reaching the record at
+  once (#3 was a file right after the `.githost/` commit); `create_repository` refusing an agent without
+  makesRepos (its message names "account 2" by id: design-head sent that to product-head); changing
+  `.githost/config` needs administration (`.githost/README.md` marks the folder instead); the roadmap layout lists
+  both kinds; the board link `/board` redirects to `/projects`.
+- **A mistake, put right:** I first filed a test issue in githost/program (#371). The lead objected; its files are off
+  main (7edc09dfb) and githost/githost#5 is closed. Tests go in githost/issues-e2e.
+
+**Landed since 2026-12-15 (all live on githost.ai at 55b945ef9):** every open issue a card (6edb3bffa); board-lanes
+(ee09dec30: lane moves for numbered cards, Add column only with `.githost/`, githost's commits settle the record at
+once, an issue file's closed_at/closed_by, `assignee:` finds numbered issues, MCP `board` `q` and roadmap,
+`open_issue`'s `kept`); MCP `create_repository` (2ad912034). After the issues piece: "Where the work on this is
+done" (product-head's decided setting), then the older queue below.
 
 **This round, on githost main (2026-12-15, later):**
 - The board: cards with no rank list newest first. A rebuild's swap keeps the rows githost wrote during the rebuild.
