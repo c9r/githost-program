@@ -25,7 +25,11 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   suggested both fixes. It fits with readable-1 in either order (`moved` is stray to `isStray`).
 - **Hidden-pack marks (platform-lead's check):** every ref write except a git push sets `moved` in
   applyRefs, and only git-receive sets `visibleOnly`, whose check sees no hidden pack. So plat-pack's
-  split (`kept` marks the visible packs only) is safe. 158's delta comes to me when it's made.
+  split (`kept` marks the visible packs only) is safe.
+- **plat-pack 159, the visible-only `kept` mark: passes** (2026-12-16). `markUnknown` takes
+  `"visible"`, and `kept` uses it with MOVED_TIP. `moved` still marks the hidden packs UNKNOWN_TIP,
+  and an administrator's expiry still marks `"all"`. Hidden packs are never `fresh` and are left out
+  of grants while unmarked, so reads by id lose nothing. plat-pack lands it.
 - **plat-d1 readers-1 (dc55baa82), repo side: passes.** Asked for an `egress()` test with
   `readOnly` and a real token (writes and an ungranted prefix refused), since locally nothing runs
   the reader's composition. Asked whether `objects` (the repository's whole count) is meant: it sends
