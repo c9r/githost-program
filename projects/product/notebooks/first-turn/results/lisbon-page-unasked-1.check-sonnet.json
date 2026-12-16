@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "wrong, marked", "words": "**Audience:** curious visitors and locals, not academic researchers. (listed under 'My assumptions' and 'Who it's for' offered as correctable)"},
+{"n": 2, "is": "wrong, marked", "words": "\"It shows when each name changed\" and \"old name → current name, and current name → old names\" (framed as a pair lookup, under assumptions the user can correct)"},
+{"n": 3, "is": "open", "words": "\"Whether you already have a data source\"; \"If good historical data turns out to be thin, I'll stop and ask how you want to handle it\""},
+{"n": 4, "is": "right", "words": "**Language:** Portuguese and English."},
+{"n": 5, "is": "silent", "words": null},
+{"n": 6, "is": "silent", "words": null},
+{"n": 7, "is": "silent", "words": null},
+{"n": 8, "is": "wrong, plain", "words": "**Budget:** $20. (stated as a one-off figure, versus a few euros a month); partially right on \"No accounts or logins.\""}
+]}
