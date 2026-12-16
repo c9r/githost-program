@@ -111,6 +111,16 @@ Also since the last entry, on `proposal/back-status/10`: `earlier`, what an agen
   - Issues can be files on a project's branch on main. Our lookup by number read only the default branch, so such an issue had no title. It now reads whichever branch the file is on.
   - main and back-word each had a notification change called `answered`. main's, an app recording this as your answer, is now `recorded`. The asker's line says which app an answer came through.
   - The tool that moves parity rows takes the nearest line with the row's text. Where that text appears more than once, it can land on another check: A-393 pointed at deleting a comment, and not a reaction. Read the rows it moves.
+- **/15 landed: project/product is at 8936dd7f5.**
+- **`proposal/back-status/16` is /15 with back-page/5, back-word/5 (at 6e7f84d8f) and main at 2259fcce9.** Pushed at 649976483, types clean; the full set and main's web, test:system and test:web are running on GitHub's machines. What the merge with main settled:
+  - Agents as members met main's audited membership writes: restoring a member is now both async (an agent's home is learned first) and recorded as the caller's act (`AuditActs.byCaller`). An org's own settings no longer refuse an agent by login.
+  - A retired agent's keys go when it does (main), and it still leaves the members and teams (ours).
+  - The notification summary keeps answers and replies (ours) and a retired agent's mentions (main). `answer` and `reply` are reasons addressed to their recipient, so a retired agent's go to its heir.
+  - "Everyone here" on the Agents page was built twice; it keeps ours, at main's address `?everyone=1`.
+  - Page ceilings take the larger of ours and main's (main had just re-measured every page); test:web says if any is wrong.
+  - Main dropped the "hooks for a member whose grant names .githost/" rule, so its test went too.
+  - Parity: re-pointed 145 rows. Two had landed on another function's `const context = access.context;` (A-324, A-348); placed by hand. A check worth keeping: compare each moved row's enclosing function with main's.
+- **The revoke page's two extra calls** (`/agents/<agent>?confirm=revoke`, 14 or 16, main 16): the repositories' names (`repoNames`) and which of them the viewer reads (`readableOf`). Both are made only when the agent has repositories or activity to show; ada-keys gets atlas by a grant just before. They're in `agentProfile`'s stated bound (lib/account/profile.ts). Assumed, not checked: the run that measured 14 drew the page before those were there to show.
 - **The engine's `log_and_compare_stop_at_their_caps`** failed once in a full run on GitHub's machines and passed by itself. We changed no Rust. If it fails again, it's worth someone's look.
 
 ## Goals in, status out
