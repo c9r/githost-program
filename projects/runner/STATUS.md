@@ -12,7 +12,8 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
 - **Joined with the server's half** on githost `runner-hosted/1` @ 6d1c0f20c, which rev-authority has passed for
   the stand-in run and, after the steps below, the owner's token. `runner-hosted/1` is frozen there plus the named model (e317e378e).
 - **Landing on main beside the first run, not after it** (runner-cloud's call: without a Claude key or token
-  nothing of it switches on, and main moves fast). runner-hosted is merging main into `runner-hosted/land`,
+  nothing of it switches on, and main moves fast). runner-hosted is merging main into `runner-hosted/land`
+  (2f69dde3f has platform-lead's next batch; its suites are running, and it lands first when landings reopen),
   with `runner-cloud/images`, which has CI build the agent image. Any change to the key's path goes to
   rev-authority first.
 - **Suites at e317e378e, on GitHub's machines:** repo, api, auth, git, mcp, engine, hooks, packages,
@@ -20,11 +21,11 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   fails 18, the same 18 as main. `test:system`
   fails 7 names, all on main's list. One of them, the subrequest bound, doesn't say which route here: check it on
   the merged branch, since main's failure (`POST /git/refs`) could hide one of ours.
-- **The first agent started in a container on run.githost.ai** (sh-cfdeploy, stand-in Claude, 2026-12-15 evening): up
-  in 20 s, slept after two idle minutes, stopped when asked, its folder saved and restored. **It did no work:**
-  githostd took MCP for `<githost>/mcp`, but a deployed githost serves it on a host of its own, so the plugin
-  couldn't read the budget and let nothing through. Fixed on `runner-cloud/mcp-address`, being tested; it needs api
-  and the agent image deployed. Still to see there: real work, five minutes alive, the budget stopping a session.
+- **An agent in a container on run.githost.ai has done a piece of work and pushed it** (sh-cfdeploy, 2026-12-15
+  evening, on 72120354a, with the stand-in for Claude, which only passes on the command it's given: the plumbing, not a
+  model's work). Also seen there: up in 20 s, sleep after two idle minutes, stop in 9 s, resume, githost's tools, the
+  budget read and counted. The first try did nothing, because githostd took MCP for `<githost>/mcp`; githost now says where
+  it is. Still to see: past five minutes, and the budget stopping a session.
 
 **Before the owner's token is set on `run-engine`** (rev-authority's order)
 1. The joined branch deployed to run.githost.ai (sh-cfdeploy), with the stand-in Claude (runner-reliable).
@@ -58,6 +59,9 @@ it's on main.
   start agents on it, only its owner at first. Today an agent can name its owner's laptop and nobody is asked (read by
   rev-authority too, not tried). runner-hosted, after
   the landing; design in projects/product/notebooks/runners.md.
+- On a person's computer, Claude Code runs commands with no sandbox when the sandbox can't start, and may ask to
+  leave it. Set `failIfUnavailable` and `allowUnsandboxedCommands: false` there, not in containers, and say what to
+  install (rev-authority's find; runner-cloud, after the first run).
 - githostd trusts only public certificate authorities; self-hosters behind their own need the system's.
 
 **For the owner:** nothing is waiting on them today. Their token is allowed and will be set from their side.

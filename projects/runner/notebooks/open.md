@@ -27,6 +27,11 @@ keys-store's tests, show otherwise, it goes to the top.
 | 10 | **The model and effort are asked for, not enforced.** An agent can ask Claude for another model. A budget doesn't settle this: it says how much, not on what (the owner) | Checked at the door | keys-lead, when it's worth it |
 
 **Around the container, not in it** (rev-authority)
+- **Anyone who may start an agent may start it on any of its owner's computers.** There an agent runs as the person
+  whose computer it is, and can read most of their files. What closes it: each computer says who may start agents on
+  it, only its owner to begin with (product-head's design, agreed). runner-hosted builds it after the first run, and
+  rev-authority reads it. A person's computer also needs the sandbox to be there or the agent not to start, which is
+  runner-cloud's.
 - **Whoever can deploy to our Cloudflare account can replace the engine,** and so read the Claude key or token it
   holds. Every agent on the owner's machine can use that login today. What closes it: a deploy credential only the
   deploying agent holds. selfhost-lead has it. It comes after the first run and after the record moves, and before
