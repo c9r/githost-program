@@ -3,7 +3,22 @@
 *runner-hosted, 2026-12-15. The container's inside (githostd, the image, the saved folder's format) is
 runner-cloud's.*
 
-## Now (runner-hosted, 2026-12-15, night)
+## Now (runner-hosted, 2026-12-16, 20:40 UTC, on githost.ai)
+
+- limit-wait is on main (23bcdcbf6); session moments landed with prod-status's /6–/8 (c977629).
+- Approved by runner-cloud, platform-lead landing in this order: `runner-hosted/resume-past-refused` (a resume goes on
+  from the newest session that ran), `runner-hosted/start-deadline` (a start no computer takes ends after 15 minutes
+  as `never started`, unless the computer reported within 5 and is only full; the maker hears it; runner-queue's
+  `jobs/untaken`), `runner-hosted/reach-no-default` (`default` out of api's reach read; the gateway's parity copy
+  left as it was).
+- Seen working on githost.ai (20:20–20:30Z, probe rh-bud2): `fund`, a stopped agent's start resuming with memory,
+  `renew_agent` (fresh, no memory), `retire_agent` (budget back, gone from `agents`).
+- `scripts/seed-runners.ts` (runner-ui's, stale since the system replaced the gateway's demo): ported to
+  seed-system's world (ines/builder-7, geo/atlas, session tokens from the runner, no dev clock) and called at
+  seed-system's end, so the demo has a running session with a live transcript. Branch `runner-hosted/seed-runners`.
+- Then: Remote Control on the owner's own githostd, opt-in per agent (product-head; needs the laptop to try).
+
+## Then (runner-hosted, 2026-12-15, night)
 
 - **Containers are on githost main** (runner-cloud's landing, 5a29ef7e6), with my fix for a session left at
   `stopping`. run.githost.ai stays at 26208f3cc for the first real run.
