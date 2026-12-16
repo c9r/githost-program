@@ -74,6 +74,14 @@ That's down from 6: what had been separate calls for the limit and the runner go
 - The owner's list hears of a new helper, and of its budget, through a queue. A helper made in the last moments can be missed.
 - That "somebody other than the agent ended it" can be told apart, in the session's row, from a runner that died. To check first.
 
+### Taken over by hooks-watch (December 15): what I've settled, from reading auth; nothing is built yet
+
+- **"Nobody stopped it" is one read.** Auth now keeps a mark when an agent is stopped, by itself or through someone above it, until it's started again or the stop is lifted (`StopOps.markOf` and `factOf`, apps/auth/src/stop). So step 4 refuses while that mark stands, and nobody has to tell a person's stop from a dead runner. A start by hand lifts the mark, and a mod's never does.
+- **A standing is `standingOf`'s answer (apps/repo/src/repo/acting.ts), about the person who acted, when they acted.** Someone who may speak and not push is a `stranger`, also when githost commits their issue for them. `$.start` adds `limited`: a writer whose credential can't push. Every hook hears it as a writer's act, and `$.start` refuses it. Proposed to hooks-build, not yet answered.
+- **The start by hand is `startSession`** (apps/auth/src/session/session-ops.ts), which takes its authority from the caller's own seal. A mod's start has no such seal, so the part after the authority check has to be shared and not copied. `requireRunnable` already refuses an agent that's revoked, retired or out of budget. It doesn't refuse one with no budget, which a mod's start must.
+- **Auth's half is built on platform-lead's batch** (wip/platform-lead/next-5b), which rewrites parts of session-ops.ts and agents-ops.ts. The repository's half comes first.
+- **Order** (hooks-lead): /7, issue files' events, "wait for one thing" for issue files, then this.
+
 ## 2. githost's API, through one door
 
 ```
