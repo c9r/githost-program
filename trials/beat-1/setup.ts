@@ -22,9 +22,16 @@ const OLD = "and what you haven't looked at.";
 const SAID = "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the feed shouldn't claim we do.";
 
 const git = (cwd: string, ...a: string[]) => execFileSync("git", a, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
-async function api(token: string, method: string, path: string, body?: unknown): Promise<any> {
+// A 429 is retried after its Retry-After (or a minute, if it gives none), as any GitHub client would, four tries in all.
+async function api(token: string, method: string, path: string, body?: unknown, tries = 4): Promise<any> {
   const r = await fetch(BASE + path, { method, headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: body === undefined ? null : JSON.stringify(body) });
   const t = await r.text();
+  if (r.status === 429 && tries > 1) {
+    const wait = Number(r.headers.get("retry-after") ?? "") || 60;
+    console.log(`${method} ${path}: 429, retrying in ${wait}s`);
+    await new Promise((done) => setTimeout(done, wait * 1000));
+    return api(token, method, path, body, tries - 1);
+  }
   if (!r.ok) throw new Error(`${method} ${path} ${r.status} ${t}`);
   return t === "" ? null : JSON.parse(t);
 }
