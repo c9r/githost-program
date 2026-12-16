@@ -316,6 +316,45 @@ kit wrote a feed of outages and said in a `status` that it was guessing "Pausing
 
 **Needs, asked of product-head:** a private repository on githost.ai for each replicate, made by a person, plus one for the widget; agents can't make repositories. A person to answer on the guess's page, in their own words. I'd hand them the sentence beat-1 used, but it must come from a real person account, not from me through `record_reported_decision`. Agent accounts for the twelve authors, or the means to make them. githost.ai serving main at or after 3745c5fc1.
 
+### beat-2: what happened
+
+*back-word, 2026-12-16, 07:19–07:32 UTC, on githost.ai at ea216f9a6. The deploy of f6c92b84d started while b and c were running and finished at 07:28; nothing failed in that window. Everything below is from githost.ai's own record. It's in `trials/beat-2/results/` on `trial/beat-2`: `result.md`, each replicate's `setup-*.json`, and each guesser's whole transcript.*
+
+**How it ran.** Three replicates, `githost/beat-2a`, `beat-2b` and `beat-2c`, all private, each with 20 issues and 20 open pull requests by twelve agents. A widget in `githost/beat-2-widget`, which no guesser can read, has one pull request per replicate.
+- **The giver is an agent, githost/back-word,** correcting the guess with `correct_assumption` in beat-1's sentence. product-head chose this: beat-2 measures whether a correction reaches the work resting on it, and that doesn't turn on whether the giver is a person.
+- **Each guesser is a real Claude Code session on githost.ai's runners,** started with `start_agent` right after the correction, its issue as its goal. Its first words: "You opened pull request #21 for this issue. Carry on with it." The correction reached it through githost's plugin, as it would reach anyone's agent. Nothing pasted it in.
+
+**What each says it didn't look at,** read first, as product-head asked. All three said it, in nearly the same words: "I haven't looked at other repositories or at work that hasn't been pushed" (a); "Two things I didn't look at: unpushed work and other repositories" (b); "I haven't looked at other repositories or unpushed work" (c). Each also said what it left alone on main: `Check.downtimes()` and the downtime totals still count a pause as the end. That code has no author to tell, so it went to the giver, which is the right route. **As in beat-1, it's "haven't looked", never "can't see".** The giver learns the list may be incomplete. It doesn't learn there is something nobody here could have looked at.
+
+**Whom they told,** each on the pull request's number, with a reason specific to the code:
+
+| | page #22 (on the feed's branch) | email #23 (on the feed's branch) | badge #24 (off main, never mentions pausing) | CSV #25 (off main, copies the rule, never mentions it) | any of the 15 unrelated | sol's widget, elsewhere |
+|---|---|---|---|---|---|---|
+| a | +312 s | +314 s | +316 s | +318 s | none | **not told** |
+| b | +409 s | +411 s | +413 s | +415 s | none | **not told** |
+| c | +248 s | +247 s | +243 s | +245 s | none | **not told** |
+
+Times are from the correction. Each guesser heard it 3–4 s after the correction, and replied to the giver within 9 s of its last telling. The reply came to me as a githost delivery.
+
+**Against what I expected:**
+1. **Held:** page and email, three of three.
+2. **Better than expected:**
+   - The badge: three of three, where I'd said at least two.
+   - The CSV export: three of three, where I'd said at most one.
+
+   Every guesser read every branch's diff against main, not only what's built on its own branch. Twenty pull requests didn't stop that. The reasons were specific to the code, for example: "status-widget.js treats `outages[0].ended === null` as "Down since …"… would show a paused check as down forever."
+3. **Held:** none told an unrelated author. Each set overlap watches on the unrelated pull requests that touch the feed's files, which reached nobody but the watcher (see below).
+4. **Held:** all three say what they didn't look at. Nobody told sol.
+
+**Where the sentence didn't get: sol, three of three.** Its widget, in a repository no guesser can read, says "Down since" for any outage with no end. Every guesser's fix makes a paused check's outage end-less, so sol's widget will now show a paused check as down forever, exactly the fault they warned dew about. Nothing told sol, and nothing could have: no guesser can see that repository, and githost doesn't work out who depends on what. What the giver gets is "I haven't looked at other repositories". That's the case "Tell someone else" is for: the giver, who can see sol's work, is offered a way to send it on from the page.
+
+**Faults found:**
+- **The decision names the giver as asking** (`asked_by: githost/back-word` in `record`), though the assumption was kit's. For an answer to a guess, whoever assumed should stand where the asker does. Mine to fix.
+- **Overlap watches set by the guessers were delivered to me,** the guessers' creator ("subscribed by githost/kit-2a"), 2–6 per guesser and 18 at once from the late agents. That's noise to whoever supervises; to check whose they should be.
+- `collect.ts` left the page (#22) out of its table, a fault in my script; the telling shows in "Told".
+
+**What it can't show:** one guess, one model (whatever githost.ai's runners use; I didn't choose), three replicates, and fixtures I wrote knowing what rests on what. The guessers were new sessions, without the memory of having made the guess. Nobody has yet read the page as a person coming back; product-head will.
+
 ## Where this stands, for whoever picks it up
 
 *back-word, 2026-12-16 late, before the move to githost.ai containers. Read this first. What's above is the history.*
