@@ -5,6 +5,17 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **15:20 UTC: plat-pack's 150 (data loss, on main at af90bad37) goes live first.** A rewrite's reach set missed
+  objects under a tree put back as it was, so a forced update could set them apart into a hidden pack or drop them
+  (gate-scratch lost e69de29). Deploys, in order: c02b81343; then main with whole-wake 3532ef044, whole clones
+  475191701 and 150; then /79 (the merge queue judging agents by their chain).
+  Queued to land next: unstarted-1 (plat-actors), /79 /80 /81 (plat-mainfix), retire-reclaim-1 and
+  agent-admin-1 (plat-retire), 151 and 147 (plat-pack), verify-limit-1, git-refuse-1, orgs-rest-1 (plat-fetch),
+  agents-export (port-backup-auth). Repair after 150 is live: r59 by a branch delete; then 151's reclaim-due + check
+  over every repository.
+- **New workers on githost:** eng-load (#372, the engine's memory under load), audit-seen (#373, a bypass is seen and
+  the audit log readable).
+
 - **14:30 UTC: next githost.ai deploy candidate is main c02b81343** (sent to sh-cfdeploy, who runs the suites): 145,
   the mirror fix, launch-clock + ack-first, 144 (reads by id), the clone cover, remove-this-commit, hand-back-1, read
   receipts. Needs a new engine image. Known red, not deploy-blocking: auth agents-making-agents (plat-mainfix /78),
