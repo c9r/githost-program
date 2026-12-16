@@ -11,6 +11,11 @@
     issue", "Changed on <branch> and on main too"). Passed locally with a serve, typecheck clean.
   - 739cbd011: the fourth, "New issue in a program repository" (sys-battery), the same cause. All four pass with
     serve:system on 85737985a (the old gateway and scripts/serve.ts are gone from main).
+  - 99ba18f30, a real regression: a second Start project with the same name said "Started" and made nothing.
+    plat-retire's c4e6e3fec made commitFiles answer `already` when every file is as asked (a retry), and a
+    second identical start is exactly that. createProject now refuses `already` with the 409 naming the status
+    file. The repo commits test's fake engine serves folders below the root (`<commit>:<folder>`) for it.
+    test:web not rerun by me (running the suite was refused in this session); sys-battery reruns it.
 - **Reviewed idb-projects' Projects v2 landing 1 (5df42e61c) for shape.** Five asks, all taken (product-head
   agreed): (1) a drop is one write, PATCH item takes `position` beside `values` and answers `before` for Undo;
   (2) optional `expect` (updatedAt) answers 409 with the item now; both web-route extras, GitHub's shapes
