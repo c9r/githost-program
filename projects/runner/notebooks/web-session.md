@@ -100,3 +100,8 @@ away), and also refuses an `Origin`, or a `Referer` not githost's or loopback's.
 the door and at auth. **One session per container:** one agent per container (ContainerDomain's bootOf refuses another) and at
 most one unended session per agent, so the door signs in the session githostd runs, asked of githostd's own state, and refuses
 when none runs; an assertion fails if container mode ever holds more than one, when the door must become per session.
+**`/signin/session` finishes on its own** (rev-auth on plat-retire's shape, 22:40Z): the door's 302 lands in a browser githostd
+doesn't drive, so the GET page auto-submits its own same-origin form ("Continue" without script); the POST is Origin-checked and
+redirects to `next` with the code gone. Both answer `Referrer-Policy: no-referrer` and `Cache-Control: no-store` and load no
+third-party subresources; a used or expired code gets a page that says so. plat-retire's shape adds a separate `browser` kind
+for the cookie (not merged with `session`) and a per-page check; rev-auth agreed.
