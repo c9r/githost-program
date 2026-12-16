@@ -18,16 +18,22 @@ the gateway waits on this page going green at a tip SHA.
   modules only it reached are gone; the Instance file holds `host` and `workers`; tests/gh and
   tests/paths take the live constants.
 
-**Every package's suite at main b50ed0410 (GitHub run 49769206954): 3 failures, each with its owner.**
+**Main's red (sys-battery, 2026-12-16, afternoon).** Each bisected on
+GitHub to the commit, and each with its owner.
 
-| Failure | Whose | Where it stands |
-|---|---|---|
-| auth agents-making-agents.test.ts "widens up to its maker's": the test expects the refusal's old words (front-dev's 8cf708109 added "(yours: none)") | front-dev; plat-mainfix fixing | proposal/plat-mainfix/78 |
-| repo workflows.test.ts:1389 "is accepted for every event": "schedule" (hooks-sched's aed72ffea) needs `{every}`, and the test registers each event with `{name}` only | hooks-sched | sent |
-| web budget "every page has a ceiling": log/removals | port-backup-auth | proposal/port-backup-auth/webbudget landing |
+| Failure | Cause | Whose | Where it stands |
+|---|---|---|---|
+| auth agents-making-agents.test.ts "widens up to its maker's" | front-dev's 8cf708109 changed the refusal's words, not the test | plat-mainfix | proposal/plat-mainfix/78 |
+| repo ci-dispatch "a fork pull's commit with the fork's packs borrowed" | plat-pack's 144 (f959f60ce): an id nobody pushed now goes to the engine, as intended | plat-pack | the test changes in proposal/plat-pack/152 |
+| repo workflows.test.ts "an event's name" | hooks-sched's "schedule" event needs `{every}` | hooks-sched | fixed, dd0a61e08 (landed for them) |
+| test:web subrequests: log/removals and features.astro had no ceiling | port-backup-auth's and design-head's new pages | them | fixed, c02b81343 and 1adee274d |
+| test:web Watch: a file page's toggle missing ("a file in it is a watch of its own: none") | plat-pack's 144: a read by id trusted a reach set missing trees put back as they were, so the file's own blob read as absent | plat-pack | fixed by 150: passes just before f959f60ce (run 49831859779), fails just after (49832188042), passes at af90bad37 (49832956999) |
 
-watches and ci-dispatch pass on it: the "no such table: mirror" plat-pack's run saw was fixed by plat-webhooks'
-2a15ec091. land.ts doesn't run auth's or repo's whole suites, which is how these two got through.
+watches and ci-dispatch's earlier "no such table: mirror" was fixed by plat-webhooks' 2a15ec091. land.ts
+doesn't run auth's or repo's whole suites, nor test:web, which is how each of these got through.
+
+How to bisect main: land.ts's merge has the landed branch as its first parent and main as its second,
+so `--first-parent` walks branches, not main. Walk main by `^2` or test the second parent first.
 
 **test:web on main at 6750aa7ac (GitHub run 49764516536): 1 failure, with its owner.**
 
