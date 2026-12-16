@@ -16,7 +16,10 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   platform-lead: do it without measuring. plat-git's keepalive (6a89e5962) passes: `0005\x01` only
   inside the section with side-band; the follow says `alive` before the pack. Notes: the real
   interval is up to FOLLOW_SILENCE_MS (20 s), not 5 s; gaps mid-pack (after the first byte) aren't
-  kept alive.
+  kept alive. keepalive-2 (f4be6fc88) moves it into git's Worker: `renderFetch` races each read
+  against 5 s and keeps the read pending (`patient`). Passes: one read in flight per mode, taken up
+  in order; no line read is pending when pack mode starts; nothing before the section. Asked to
+  confirm the engine's `r.lines` end with v2's `packfile\n`.
 - **plat-actors ci-notify-3 (a failed run notifies): asked for GitHub's shape** (2026-12-16 22:50).
   `ci_activity` and `CheckSuite` match. GitHub tells only the run's triggering actor, not the
   authors of its pulls; its title reads "<workflow> workflow run failed for <branch> branch"; and a
