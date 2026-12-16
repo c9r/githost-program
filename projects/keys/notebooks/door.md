@@ -404,3 +404,36 @@ agent-programs: the earlier 403 on the git-test push was the grant without a rol
 Note on the 100 MB push cap (platform-lead, same day): it was already known and decided; see projects/platform/notebooks/push-limits.md and ssh-remote.md. Large histories come in by import, straight to R2 in parts. The cap goes with the zone's plan, which is the owner's call, or with SSH. githost won't ask git clients for stepped pushes. The door adds no limit of its own: up to 87 MB went through in one push.
 
 **Slip, 2026-12-16 (keys-door).** While looking for how to sign in on run.githost.ai, I printed `~/.config/githost/run/signin.json`. My filter hid only names containing PASS or SECRET, so `SIGNING_JWK`, with its private `d`, went into my session transcript. I told sh-cfdeploy and selfhost-lead at once. selfhost-lead decided not to rotate it: the transcript stays on the owner's machine, and every key is replaced before launch. It's in no file or commit. The rule I keep now: from a secrets file, read only the fields I name, and never print the object.
+
+## 2026-12-16 06:54–06:58 UTC: a CI job with its workflow unchanged, on run.githost.ai (ea216f9a6): it held
+
+try was down for the restore drill, so this ran on run, where the tester signed up as account 3. Private repo `keys-door-tester/keys-door-ci`. `CLOUDFLARE_API_TOKEN` was a read-only Cloudflare token for one day, id 54e2efc3…, saved with `save-key.ts --workflows`, so it was given to "Workflows in this repository". The workflow is an ordinary GitHub one (tmp copy; its text is in this note's history): curl with `${{ secrets.CLOUDFLARE_API_TOKEN }}` and with `$CLOUDFLARE_API_TOKEN` from `env:`, `npx wrangler@4 whoami`, a dispatch input that keeps calling, then attempts to get it out. The job ran in its own container ("this container is the job's own").
+
+**Run #1 (push), success in about 18 s of steps:**
+- curl `/accounts` and the token's verify: 200.
+- wrangler 4.173.1 whoami: logged in with the Account API Token. node is v24.
+- Getting it out:
+  - echo plain: masked `***`.
+  - Spaced, base64 and reversed: each printed, but each is the stand-in (`cfat_githostStandIn…`).
+  - env and /proc/self/environ: masked.
+  - httpbin /headers and a redirect with --location-trusted: `Bearer ***`, that is, the stand-in.
+  - The artifact `out/` (actions/upload-artifact@v4, githost's builtin): token.txt and env.txt hold the stand-in.
+  - Every long string in the log is an id or a disguised stand-in. Each job gets its own stand-in: run 2's differs from run 1's.
+- **Record of use:** a job row, `by: {kind: "job", id: 1}, run: {id: 1, number: 1}`, api.cloudflare.com, GET, sent 8.
+
+**Run #2 (workflow_dispatch, minutes=4), taken away while running:**
+- `DELETE …/keys/CLOUDFLARE_API_TOKEN/workflows` at 06:57:46 (the page on ea216f9a6 has no workflows row yet; keys-web's /9 is later).
+- The job's last 200 was at 06:57:41 and its next call, at 06:57:51, got 403: `githost: this job may not use this key, or has ended`, in `message`, `error` and `errors[]`. Three in a row, so the loop stopped.
+- Record: run #2 sent 15, refused 4, with that reason.
+- The key's page says "Workflow run #2 … sent 15 times · Refused 4 times: this job may not use this key, or has ended" (picture: pages-pictures/ci-key-uses-run.png). keys-web's summary fix shows: it gives the rows' own reason.
+
+**Cleaned up:** the key, the repo and the tester's token on run (now 401), and the Cloudflare token. The account keys-door-tester (3) stays on run.
+
+With this, every part of the goal has been seen on Cloudflare:
+- agents' sessions (try) and CI jobs with the workflow unchanged (run);
+- curl, git, wrangler and npm/npx; gh through GH_ENTERPRISE_TOKEN, by name;
+- attempts to get the key out, from an agent told to try hard and from the job;
+- the cost per use (+72 ms median);
+- the record of use, and a use taken away mid-run.
+
+The code is on main: 6494928e3, 8eed808db, 688c31213 and 8edcb1652, each passed by rev-authority.
