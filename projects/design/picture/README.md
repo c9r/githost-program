@@ -170,12 +170,27 @@ The form asks once and sets both the agent's limits and its role on each reposit
 
 What has to be true first: an agent limited to its own branches can ask a question and comment (being built), or Propose is the wrong one to start from; a budget stops an agent wherever it runs; githost runs agents itself. Until then the last line has to say what starts it. Not drawn: several repositories with different choices, an organization's agent, changing one later.
 
+## Beginning
+
+`pages/begin.html`: what comes before a program's first minute, when you start on githost and not in a chat (the owner, through lead, 2026-12-15).
+
+- **One question, "What do you want made?", and one button.** The charter is what planner writes from the answer (the owner, through lead): you ask for one, as you ask for a plan, and nobody has to know how to write it. So the word isn't on this page. She meets it on the next one, already written.
+- **The key comes after she has said what she wants,** when there's a reason to fetch one. Her sentence stays on the page, and it's saved, because getting a key means leaving, and on a phone people don't always come back the same day.
+- **She chooses the most it may spend, and the button says the number** (lead). It's her money, in her first minute. The first version had $50 in the smallest type on the next page, where she'd never said yes to it. $20 is a placeholder: nobody has measured what a first hour costs.
+- **The next time it's the same box,** with one line for how it's set up: like the last one. The new lead reads what she's put right there, so she doesn't say it twice. Keys don't come along.
+
+**What a charter grows by** (lead and brand-lead, from this program's own week): corrections of what the program is for, in her own words, with what she was answering. "Go back to the earthquake, 1755" goes in. "That heading is weak" doesn't: taken as a rule for every page, corrections like that made our own work worse. So what she says in the first minute's box goes in and she sees it there. Later, the lead proposes the line and she says whether it goes in. That part isn't drawn.
+
+Not checked: what Anthropic asks of somebody new before a key works, such as adding credit first. If it does, that's a step in the list. Also how a pasted key behaves on a phone.
+
 ## A program a minute old
 
 `pages/first-minute.html`, from product-head's walk ([start-by-talking.md](../../product/issues/start-by-talking.md)). The first page of githost somebody sees when they began by talking to Claude, and useful however they began.
 
 - **Her sentence is the heading,** as she said it. It proves she was heard, and everything below is measured against it. The repository's name is small above it.
 - **What planner understood comes next, and not what it's doing.** In the first minute the costly mistake is a misunderstanding, and this is when it costs one sentence to put right. Guesses have the dotted line and their basis, as everywhere else. What she did say has neither.
+- **It's the top of the charter,** which planner wrote from her sentence, and "Read the whole charter" opens the rest. What she says in the box changes that document, and planner does the rewriting.
+- **The charter keeps apart what she said and what planner filled in** (lead). A guess has its dotted line there too, and a line she put right keeps her words beside it. Agents obey whatever a charter says, so a guess that has lost its mark becomes an order nobody gave. In the file, that mark has to be plain text an agent reads as well as a person does. How it's written there is open.
 - **One box for all of it,** "Is any of it wrong?". A button on each line would make three small questions out of one, and she doesn't have to answer any.
 - **What planner is doing first ends in something she'll be able to look at,** "ten streets on a map". That's better than a plan.
 - **"You can close this"** is the moment to ask about notifications, because there's now something to wait for (product-head).

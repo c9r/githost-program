@@ -292,3 +292,17 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .fm .rest-s { margin-top: .125rem; }
 .fm-f { margin-top: 1.5rem; }
 .fm-e { margin-top: 1rem; }
+/* Beginning: one box, big enough to write in, and what you wrote kept in sight while you fetch a key. */
+.bg-t { font-size: var(--text-lg); line-height: 1.45; }
+.bg-q { margin: 0 0 1.25rem; padding-left: .875rem; border-left: 2px solid var(--border-default); font-size: var(--text-lg); line-height: 1.4; }
+.bg-o { margin: .875rem 0 0; padding-left: 1.25rem; display: grid; gap: .375rem; line-height: 1.5; }
+.bg-m { margin-top: 1rem; }
+.bg-o + .k-f { margin-top: 1.25rem; }
+.fm-r { margin: 1rem 0 0; }
+/* The charter: a document to read, with the person's words and the model's guesses told apart. */
+.ch h3 { margin: 1.75rem 0 .5rem; font-size: var(--text-base); font-weight: 600; }
+.ch h3:first-child { margin-top: 0; }
+.ch p { margin: 0 0 .625rem; line-height: 1.55; }
+.ch .bg-q { margin-bottom: .75rem; }
+.ch-y { color: var(--fg-muted); font-size: var(--text-sm); }
+.ch > .meta { margin-top: 1.5rem; }

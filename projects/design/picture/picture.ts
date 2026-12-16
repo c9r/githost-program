@@ -32,6 +32,7 @@ const css =
   styles("tokens.css") + styles("base.css") + readFileSync(join(import.meta.dirname, "picture.css"), "utf8");
 
 const DAYS = [
+  ["begin", "Beginning"],
   ["first-minute", "A minute old"],
   ["monday", "Monday"],
   ["tuesday", "Tuesday"],
@@ -586,17 +587,42 @@ ${meant([
   [guess("Names since 1900."), "Older ones are harder to find, and it hasn’t looked yet."],
   [guess("In Portuguese and English."), "You wrote in English, about Lisbon."],
 ])}
+<p class="fm-r"><a href="#charter">Read the whole charter</a></p>
 <form class="fm-f" onsubmit="return false"><div class="k-f"><label>Is any of it wrong?<textarea class="grow" rows="1"></textarea></label></div><p class="acts"><button class="btn primary">Tell planner</button></p></form></div></section>
 <section><h2>What planner is doing first</h2><article class="sheet lead">
 ${says("ines/planner", "<p>Finding out who keeps the old names, and whether we may use them. Then I’ll put ten streets on a map for you to look at.</p>", '<p class="meta">Just now</p>', "big")}
 <div class="st-q"><p class="plain">You can close this. planner keeps going, and asks when it needs you.</p><p class="acts"><button class="btn">Tell me on this phone</button></p></div></article></section>
-<p class="meta fm-e">planner works only in ines/lisbon-streets, and stops when it has used about $50. <a href="new-agent.html">Change</a></p>
-<section class="fm-l"><h2>After you put one right</h2><p class="cap">You: “Go back to the earthquake, 1755.” The line changes where it was.</p><div class="sheet lead">
+<p class="meta fm-e">You gave planner up to $20. It works only in ines/lisbon-streets. <a href="new-agent.html">Change</a></p>
+<section class="fm-l"><h2>After you put one right</h2><p class="cap">planner rewrites the line, here and in the charter, and keeps your words with it.</p><div class="sheet lead">
 ${meant([
   ["You type a name a street used to have, and see where it is on today’s map.", ""],
-  ["Names since 1755.", "You said so. planner is looking for maps from before 1900 as well now."],
+  ["Names since 1755.", "You said: “Go back to the earthquake, 1755.”"],
   [guess("In Portuguese and English."), "You wrote in English, about Lisbon."],
 ])}</div></section>
 <section><h2>Once there’s something to see</h2><p class="cap">The same page. What’s ready for you comes first, and what planner understood moves down to one line.</p><article class="sheet lead">
 ${says("ines/planner", "<p>Ten streets are on a map. Two had three names each, so I show them all, newest first.</p>", '<p class="acts"><a class="btn primary" href="#">Look at the ten streets</a></p>', "big")}</article>
-<p class="meta fm-e"><a href="#">What planner understood</a>, with 1 thing it’s still assuming.</p></section>`);
+<p class="meta fm-e"><a href="#">The charter</a>, with 1 thing planner is still assuming.</p></section>
+<section id="charter"><h2>The charter</h2><p class="cap">planner wrote it, and every agent on this reads it first. It’s a file in the repository.</p><article class="sheet lead ch">
+<h3>What it’s for</h3><blockquote class="bg-q">${SAID}</blockquote>
+<p>You type a name a street used to have, and see where it is on today’s map.</p>
+<h3>What it covers</h3><p>Names since 1755. <span class="ch-y">You said: “Go back to the earthquake, 1755.”</span></p><p>${guess("In Portuguese and English.")}</p><p>${guess("Streets and squares, and not buildings or neighborhoods.")}</p>
+<h3>What good looks like</h3><p>${guess("Every name says where it came from.")}</p><p>${guess("It works on a phone, standing in the street.")}</p>
+<h3>Yours to decide</h3><p>${guess("Putting it on the web, and anything that costs money.")}</p>
+<p class="meta">A dotted line is planner’s guess. The rest is what you said, or follows from it.</p><p class="acts"><button class="btn">Tell planner what to change</button></p></article></section>`);
+
+/* ---- Beginning: one question, then a key if there isn't one. The page after it is first-minute. */
+page("begin", "Beginning", `
+<header class="top"><h1>What do you want made?</h1></header>
+<section class="bg-1"><form class="sheet lead" onsubmit="return false"><textarea class="grow bg-t" rows="3" aria-label="What do you want made?">${SAID}</textarea><p class="meta">A sentence is enough. Write more if you have it, and add to it whenever you like.</p><p class="acts"><button class="btn primary">Start</button></p></form></section>
+<section><h2>The first time: a key</h2><p class="cap">After Start, and only when you have no Claude key saved.</p><form class="sheet lead" onsubmit="return false">
+<blockquote class="bg-q">${SAID}</blockquote>
+<p class="plain">planner is ready to start on this. It runs on Claude, and needs a Claude API key from you.</p>
+<ol class="bg-o"><li><a href="https://platform.claude.com/settings/keys">Make a key at Anthropic</a>. It opens beside this page.</li><li>Paste it here.</li></ol>
+${kfield("Claude API key", '<input type="password" autocomplete="off">', "Anthropic bills you for what planner uses. A Claude subscription doesn’t cover this.")}
+<div class="k-f"><label>The most planner may spend<span class="na-m"><input inputmode="decimal" value="20"></span></label><p class="meta">It stops there and tells you. You can give it more.</p></div>
+<p class="acts"><button class="btn primary">Start planner, up to $20</button></p>
+<p class="meta">What you wrote is saved. If the key has to wait, it’s here when you come back.</p></form></section>
+<section><h2>The next time</h2><p class="cap">The key is there, so Start starts it.</p><form class="sheet lead" onsubmit="return false">
+<textarea class="grow bg-t" rows="3" aria-label="What do you want made?">The same for Porto, with the names people still use for places that never had a sign.</textarea>
+<details class="na-mo bg-m"><summary>Set up like ines/lisbon-streets, up to $20 <span>Change</span></summary><p class="meta">The new lead reads what you’ve put right there, and has the same model and limits. It doesn’t get that repository’s keys.</p><div class="k-f"><label>Set up like<select><option>ines/lisbon-streets</option><option>ines/maps</option><option>Nothing yet</option></select></label></div><div class="k-f"><label>The most it may spend<span class="na-m"><input inputmode="decimal" value="20"></span></label></div></details>
+<p class="acts"><button class="btn primary">Start</button></p></form></section>`);
