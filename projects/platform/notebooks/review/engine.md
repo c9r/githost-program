@@ -153,6 +153,7 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      invocation. A client disconnect cancels it, so the abort never runs and the parts wait 7 days for the
      bucket rule; deploy.md's rule that every upload has an owner doesn't hold. Fix: record the upload id
      on the receive, and `expireReceive` aborts it. Measured: +16-18% on 50-95 MB; p99 of 20 at once 31 → 39 s.
+   - **stored-fill landed on main at 24254482f**, with fork adopt's verify added.
    - **stored-fill fixes (eng-load, 23a9b3f5c), passed:** content-range checked at both ends. Packs filled by
      ranges are marked `.unverified` until `verify_filled` reads them through: repack's merge, rewrite `run` and
      `collect`, and cover do this before writing. Heal on fill stores the index it built (own keys only,
@@ -170,6 +171,24 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      only in a hidden pack. Recommended: split `.reach` and walk visible roots against the visible part. The
      alternative is safe only if a scan never clears a hidden pack's stray mark while a visible root reaches
      into it (asked plat-pack).
+     **plat-pack's answer (main fe4bf78a7):** the scan can't clear such a mark; replaceLive clears one only when
+     `live - hidden = 0`. The hole is swapRewrite listing its hidden output with **no** mark.
+     **160 (plat-pack, 56874480d), passed:** (1) replaceLive sets UNKNOWN_TIP on a hidden pack with
+     `live - hidden > 0`, after the clear; (2) the swap lists its hidden output marked and makes a scan due.
+     While a hidden pack is marked, planClone doesn't stream; a whole clone goes to the cover (complete,
+     since its grant includes the marked hidden packs), else the engine. Small gap sent: also call
+     `noteMarked` when the only hidden output is an `extra_kept` extra.
+     **collect-2 (plat-md), passed:** the run writes `.apart` (kept-only reach); a kept root now visible counts
+     as moved; visible moved roots walk against reach - apart and copy into the visible extra. Both notes
+     taken: a job recorded without `visible` reruns, and a comment says an older hidden pack's object is the
+     guards' to handle. Lands after collect-1.
+   - **91 (plat-mainfix, eb8bab263), design B (code reads leave hidden packs lazy): fix before landing.**
+     `lazyFor` passes no ids, so reads of kept-only commits are narrowed too. When a named commit sits in a
+     visible pack and its parent's objects only in a hidden one, the backstop fires only on errors, and these
+     sites turn a miss into a normal answer: `api::blob_data` `unwrap_or_default` (an empty blob in
+     diff/hunks/rawdiff), sizes via `find_header().ok()` (api.rs:249/479, code.rs:913/1148, rawdiff.rs:115),
+     workflows' `merge_base`/`paths_between` `.ok()?`, and `tags::tag`. Asked: make misses errors on code
+     paths (or record misses in a wrapped Find), plus a narrowed-equals-whole test on that shape.
    - **readers-1 (plat-d1, dc55baa82), engine side, can land switched off:** EngineReader, a pre-check
      admission, and a read-only egress. Subrequests are fixed. Before ENGINE_READERS goes on:
      - (1) a reader's disk grows with every repository it serves (never outgrown, no eviction across
