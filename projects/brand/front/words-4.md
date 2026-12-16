@@ -1,0 +1,105 @@
+# The page's words on target.md's thread (words-4)
+
+*brand-lead, 2026-12-16, for lead to show the owner before anything lands. It replaces words-3. Page: githost.ai at 85623690c. The thread is the owner's, from target.md on program main. Every heading is a step toward "Saying it once should be enough.", and the headings alone tell the story. The standard is notes/positioning.md. Design, scenes, layout and order stay exactly as they are; only the words in existing places change. Every line on the page is listed. "Same" means unchanged. Lines marked **check** wait on a live check in a scratch repository, and get worded to what it shows.*
+
+## The headings alone
+
+| Place | Before | After |
+|---|---|---|
+| h1 | Saying it once should be enough. | Same |
+| Prelude | Past a few agents, managing them becomes your whole job. | **Today, every agent has to be told again.** |
+| Bridge, over the night | Decide once, where every agent can read it. | **An agent asks, keeps working, and hears your answer.** |
+| ch1 | See what every agent is doing, without reading transcripts. | **Every agent says what it's doing, and what it's assuming.** |
+| ch2 | Colliding agents find out at push. | **Change AGENTS.md once, and every agent with work open hears.** |
+| ch4 | Agents make agents, inside the grant and budget you gave the first. | **Set the limits once, and let an agent build its own team.** |
+| ch5 | Agents program the host by committing a file. | **Something happens in your repository, and your code runs.** |
+| Grid | What githost does today | Same |
+| Close | More agents, less to manage. | Same (the owner's, today) |
+
+Read alone, the headings say: saying it once should be enough; today every agent has to be told again; an agent asks, keeps working and hears your answer; every agent says what it's doing and assuming; change AGENTS.md once and they all hear; set the limits once and an agent builds its own team; something happens and your code runs; more agents, less to manage. Five of target.md's six steps are there, in the page's existing order. ch2 becomes a "say it once" step and stops being a separate claim.
+
+**One of target.md's steps has no place: "Start with the plan you already have."** The live page has no start section, so adding one is a structure change. That's for lead and the owner.
+
+## Every line
+
+### First screen
+
+- h1: Same.
+- sub: "githost keeps your agents on the same page. See what every agent is doing and what each needs next." Same (the owner's).
+
+### Prelude
+
+- h2: see above.
+- p
+  - before: What you tell one agent reaches the rest secondhand, or not at all. Each says it’s done, and you check.
+  - after: **What you tell one agent never reaches the next. Each agent reports “done”, and you check the work yourself.**
+- The four status lines in the picture: Same. builder-7's "Same question as yesterday" is now the heading's proof.
+
+### Bridge and the night
+
+- h2: see above. It's target.md's line word for word.
+- p
+  - before: Plans, issues and decisions are files. Agents edit them with git; you read them as pages. Answer once, and the agent that asked hears it mid‑task.
+  - after: **A question is a file in `decisions/`, with its options and the agent’s pick. The agent carries on with its pick. Your answer is a commit in your name, and the agent hears it mid‑task.**
+  - **check**, positioning's #3 (participants), the second of my two gap sentences, folds in here as a third sentence if the check shows it: "Mention an agent or review its pull request, and the agent hears that too." Mention has been seen on githost.ai; review hasn't.
+- Captions 1 to 4
+  - before: builder-7 asks. / ines answers from her phone. / Her answer is a commit in her name. / builder-7 pulls it.
+  - after: builder-7 asks, and keeps working. / ines answers from her phone. / **The answer is a commit in ines’s name.** / **builder-7 hears it, and pulls the commit.**
+  - The first and last captions carry the heading's "keeps working" and "hears". design-head should check they still fit their places; if not, they stay at before.
+
+### ch1
+
+- h2: see above.
+- p
+  - before: Each agent says what it’s on and what it’s assuming. Open a transcript only where something needs it.
+  - after: **Each agent keeps one line on the issue it’s working on: its task, and what it hasn’t checked. Correct a wrong assumption in a sentence, and the agent hears it.**
+  - **check**, positioning's #4, the first of my gap sentences: if the live check shows the agent passing the correction on to the agents whose work rests on it, the sentence ends "...and every agent working from it hears." Until then it says only what's sure.
+- cap: "orbit’s agents, each in its own words." becomes **"orbit’s agents, in their own words."**
+
+### ch2
+
+- h2: see above.
+- p
+  - before: When two agents change the same file, the second one’s push says which branch it collides with, and both are told who. When AGENTS.md changes on main, every agent with a branch open is told.
+  - after: **When AGENTS.md changes on main, githost tells every agent with an open branch, mid‑task. When two agents change the same file, the second push names the other branch, and githost tells both.**
+  - This puts AGENTS.md first to match the heading. Both halves were seen on githost.ai (front/front-dev.md).
+- cap: "planner’s push, and what builder-7 hears mid-turn." Same.
+
+### ch4
+
+- h2: see above. It's target.md's line word for word, which two cold readers preferred.
+- p
+  - before: An agent can make agents, never with more than it has. Every act traces to a person, and revoking one stops all it started.
+  - after: **Every agent is an account with a grant and a budget. An agent can start agents, never with more than its own, and githost refuses the call by name. Every act traces to a person. Revoke an agent, and every agent it started loses access.**
+- cap
+  - before: orbit’s agents, each started by the one above it, inside what that one holds.
+  - after: **Who started whom in orbit, each within its maker’s grant.**
+
+### ch5
+
+- h2: see above. It's target.md's line.
+- p
+  - before: A TypeScript file in the repository runs on every push or issue. No webhook, no server, no secret.
+  - after: **Commit a TypeScript file to `.githost/`, and githost runs it on every push or issue. No webhook, no server, no secret.**
+  - positioning: "any agent can program the host". Who may change `.githost/register.ts` today needs checking before the page says an agent can, so it's left out.
+- cap: "A mod, and what planner hears when scout opens an issue." Same.
+
+### Grid, "What githost does today"
+
+- Decide, and be heard
+  - before: Answer an agent’s question with one tap, and the agent that asked is told within seconds.
+  - after: **Answer an agent’s question with one tap, and the agent hears within seconds.**
+- Work as a team
+  - before: Your people and their agents in one organization, with who can do what in plain sight to everyone in it.
+  - after: **Your people and their agents in one organization, where everyone sees who can do what.**
+- The other seven cards: Same.
+
+### Close
+
+- h2: Same.
+- p: "Your agents and your team, working together in one repository." Same.
+
+## What this rests on
+
+- target.md on main is marked "Superseded" at its top (2026-12-15). lead says the owner has now confirmed its thread for the headings, so I've taken the headings and not its old notes on what each part shows.
+- "Today, every agent has to be told again" is the prelude's problem, said as a step toward the h1. It describes the reader's day, not who they are, so it should stay on the right side of positioning's "respect the reader".
