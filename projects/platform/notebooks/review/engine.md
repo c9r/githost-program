@@ -35,7 +35,14 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      So an object that only a hidden pack or an unlisted cached pack holds counts as present. That's r59's
      e69de29, which would be reported `ok`, and the answer depends on the instance's cache. Also, `--rescan` only
      marks a scan due, so the check that follows at once usually runs before the repair. Sent to plat-pack: walk a
-     `View`, report absent and set apart separately, and check only after the scan has swapped. Waiting on the fix.
+     `View`, report absent and set apart separately, and check only after the scan has swapped.
+     **Fixed, passed 2026-12-16:** proposal/plat-pack/153 (a3eba9969, pushed, waiting to land) walks Views of
+     exactly the listed packs and the visible ones, and reports `missing` and `set_apart` (a visible root reaches
+     it, only a hidden pack holds it). Roots go visible-first (packs-sql.ts:1260). Its test covers r59's shape and
+     a cached-but-unlisted pack. I ran it: 5 run, 1 ignored. check-all.ts (9cd1e0ba) waits, per repository, for a
+     scan after pass 1, no job running, and nothing due within a minute. Two nits sent: the client's clock vs
+     `scanned_at`, and an old `error` taken as settled. Neither matters, since only `missing` means lost. The
+     owner's sweep needs 150, 151 and 153 live.
    - Lesson for reading: gix's ObjectExpansion modes have different seen-set meanings. Additions is right for
      *sending* (the client holds the parent), and wrong for *reachability*, where every object must be walked.
 
