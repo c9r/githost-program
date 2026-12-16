@@ -746,3 +746,15 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
 - **#19 and #18:** my items are on 83-r, 85-r and 87–89-r, all held. Still to write: `taken_back` on merge,
   auto-merge clearing on the author's push, a person's retire answering 404, `handed_from`, and the lead's notices
   on hand-back.
+
+## 23:40: the cover loop: guard reviewed, floor proposed (plat-mainfix)
+
+- I reviewed plat-pack's guard, proposal/plat-pack/rebase-guard at 51f535301, and passed it as a stopgap. Its rule: a rebase only when main has moved past base.tip AND the base is more than 30 min old. rev-eng's point stands: on program main always moves, so it still builds a whole base every 30 min (~48 a day).
+- The floor is on proposal/plat-mainfix/93, built on the guard. Packs migration 14 adds `pack_covers.rest_floor`, set by the first rest ready beside a base. A rebase needs all of: main moved, the base older than 30 min, and the rest grown past REBASE_SHARE × base beyond the floor.
+- Tests:
+  - 966: two simulated hours of main moving every 5 min with a steady rest; no base.
+  - 967: program's loop; no base.
+  - 960: the rebase still happens.
+  - Without the floor, all three fail.
+- Assumes other heads' share of the rest stays roughly steady. A deleted head lowers the rest below the floor, which delays a rebase but can't loop.
+- The cover.test failure I noted earlier was my own test reusing repo id 961, not main.
