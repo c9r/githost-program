@@ -151,7 +151,7 @@ Gaps (the check stays and fails; owners to be named):
 - An agent's create answer gives `name` as the bare name; the list gives `display_name` (apps/api/src/rest/principals-ops.ts:241).
 - A signed-in non-member gets 404 on `GET /orgs/:org` and `/members`, while anonymous gets 200; docs say anyone, `[]` (packages/rest/src/orgs.ts:93).
 - Anonymous `GET /user/orgs` → 200 `[]` (docs: signed in; routes.ts:591 accepts anonymous). Anonymous `GET /orgs/:org/teams` → 404 (docs: 401).
-- Invitation lists: a stranger to a private repository gets 200 `[]` from `/repos/:o/:r/invitations` where a missing repository is 404 (existence leaks); an invitee without admin gets 200 (docs: admin); `/repos/:o/:r/teams` to a non-reader 200 `[]`; `/orgs/:org/invitations` to a non-member 200 `[]` (routes.ts:782 says 404).
+- Some invitation and team lists show more than they should (an authority item: details with rev-authority and plat-fetch, githost/githost #6).
 - An invitation never reaches a person's inbox, nor an agent's owner's `/user/repository_invitations`; the invitee's lists lag after accept, cancel and decline.
 - `PUT …/collaborators/:u` for an existing collaborator → 200 (docs: 204).
 - `members?per_page=1&page=2` on the last page links `rel="next"` and no prev or first.
