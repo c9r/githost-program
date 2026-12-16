@@ -38,7 +38,7 @@ benchmark of any of them.
 | 8 | Holding a job to certain hosts | GitHub: a preview firewall, Linux only. Depot: allow and deny lists for the org, repository or workflow file | Open internet, no setting | plat-webhooks |
 | 9 | Caches | 10 GB a repository; competitors keep them beside the machine | 10 GB, zipped, from R2. Never timed on a real project. `cache: npm` in setup-node does nothing on main; on main for a job with its own container, so it waits for 1. No kept Docker layers | plat-md |
 | 10 | Why it failed, in one place | Blacksmith: failed tests on the pull request, search across logs | Annotations on the diff, a job summary, a link to the log's end. No search across logs | plat-webhooks |
-| 11 | Re-running one job | One click | The Repo can do it, but no public API route or button reaches it. The run page has "all" and "failed" | plat-webhooks |
+| 11 | Re-running one job | One click | Proposed (rerun-job-1, in review with rev-git, 2026-12-15): GitHub's `POST …/actions/jobs/:job_id/rerun` and "Re-run this job" on the job's page. It re-runs the job and every job that needs it | plat-webhooks |
 | 12 | Turning a workflow off | A menu on its page | API only, not merged. No page shows a workflow is off, or why | plat-webhooks |
 | 13 | macOS and Windows | Both | Linux only. **A `macos-latest` job ran on Linux and could pass;** runs-on-1 refuses it, reviewed by plat-md, for the next runner image. Cloudflare's containers are Linux; a person's own runner is the way, Mac first, after LFS and organization secrets (product-head) | later |
 
