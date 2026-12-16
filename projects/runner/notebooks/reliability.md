@@ -18,6 +18,7 @@ githost's, and the `durable_object` scheduling policy.*
 | githost's storage away as a session sleeps | Was: everything since the last save. Now nothing (Docker) | githost `runner-reliable/save` |
 | githost away while a session works (Docker) | 1 min: nothing. Longer than about 3 min 20 s: the turn died and the session looked asleep. Now 6 min costs nothing: it went on within 11 s | `runner-reliable/save`: Claude Code tries for about an hour |
 | Claude refusing for good (400) as it works (Docker) | The turn ends halfway, and it looked like any other sleep | githost is now told why. 401, 403, 429 and 503 are retried |
+| Everything in a container killed mid-turn on githost.ai (`kill -9 -1`, rr-kill1) | Home folder and conversation kept: the last line written 30 s before the kill was there. One tool call's result lost (it had run). But **githost didn't notice for 22 minutes**: "running" and nobody told, until a message's wake failed and it slept; the next message woke it, told it was cut | runner-hosted's `silent-container`: a githostd silent 20 min is ended and its session woken. Why the platform still said "running" is open (Workers Observability) |
 | Cloudflare losing a container by itself | Not known yet. A fleet of 20 has been up since 2026-12-16 00:47 UTC, and 3 others longer: none lost by 02:11 UTC | `node fleet.ts` |
 
 ## Real agents on run.githost.ai (2026-12-16, from 03:42 UTC)
@@ -239,6 +240,43 @@ origin HEAD` fails with "couldn't find remote ref HEAD" (`ls-remote` shows it). 
 
 **To measure once (1) lands:** on run.githost.ai, deploy a Worker-only change during a slow clone and a push. Five
 minutes later, neither should have failed.
+
+## From githost.ai's containers (2026-12-16 evening, runner-reliable on githost.ai)
+
+**A kill mid-turn (rr-kill1, githost.ai at cee5a0e25).** A test agent looped Bash steps (`echo "$n $(date)" >> ~/kill/count
+&& sleep 8`), with `sleep 60; sudo sh -c 'kill -9 -1'` started through the Bash tool's `run_in_background`. That kills
+everything but tini, githostd (PID 2) included.
+- **Timeline:** go-ahead read 20:25:42. Its last line was `53 20:26:12`, and the kill came soon after (n=54 never ran).
+  githost said `running` from 20:26:46 on. A message at 20:32:25 went unread, and the session showed `unheard` from 20:32:29
+  (only to someone who asks). At **20:49:07** githost gave up that message's wake ("its runner took it and never answered")
+  and put the session to sleep, with `failed: wake-refused`, which reached me as its creator. A second message woke it in a
+  new container within a minute or two.
+- **What it kept:** the conversation whole, and the home folder through n=53, so this time the last save covered everything
+  written. One tool result was lost: n=53 had run, but its result came back as "[Tool call interrupted: the session ended
+  before this call's result was recorded …]". The background task came back `stopped`.
+- **What it was told:** "The machine you were working on stopped while this session was running. You're on a new one, in
+  the same conversation. Your home folder is as it was last saved, which may be a minute or so before the stop … Check
+  where things stand before you repeat anything, then carry on." It did exactly that.
+- **What's wrong:** nothing noticed the death for 22 minutes, and only because I sent a message. container-life's
+  `monitor()` and its 60 s alarm should have told `/api/runner/ended` with `cut` within a minute, and neither did, so the
+  platform must have gone on saying the container ran. With nobody writing to it, the session would have sat "running" for
+  up to a day (`maxMs`). **Fixed on runner-hosted's `runner-hosted/silent-container`** (for platform-lead to land): a githostd
+  that hasn't reported or asked for work for 20 min has its container ended and its session cut-woken. I reviewed it. My one
+  concern was that githost being away for over 20 minutes would end every working container on its return; it now counts
+  silence only from when the engine reached githost again. **Open:** why Cloudflare still said running after the kill, perhaps
+  because `-1` took its own processes in the VM. That needs Workers Observability (sh-cfdeploy or the owner). rr-kill1 is
+  left asleep for that. To retest once it's deployed: the same probe should come back cut and woken in about 21 minutes with
+  nobody writing. A kill of githostd alone (`sudo kill -9 $(pgrep -x githostd)`) would tell the two causes apart.
+
+The kill took five tries, which is worth knowing for the next one. Under `sudo`, `kill` is procps-ng 4.0.4's
+`/usr/bin/kill`, and it refuses `-KILL -1` ("failed to parse argument") and `-s KILL -- -1` (it prints its usage). The
+shell's own `kill` works: `sudo sh -c 'kill -9 -1'`.
+
+**A single-branch fetch of githost/program from a githost.ai container** (`git fetch origin project/runner`, empty
+repository): no byte in 33 min (19:41, killed), then no byte and `fatal: protocol error: bad pack header` after 20 min 55 s
+(20:14). Meanwhile a whole clone of githost/githost took 425 s, and `--depth 1` of it about 10 s. At 20:45 a `--depth 1` of
+program was cut ("Container port connection closed unexpectedly"), at 20:49 a 503, and at 20:50 it worked in 21 s. MCP reads
+of program timed out over the same minutes. Sent to plat-fetch.
 
 ## To remove when done
 
