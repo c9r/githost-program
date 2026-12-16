@@ -30,6 +30,20 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   `"visible"`, and `kept` uses it with MOVED_TIP. `moved` still marks the hidden packs UNKNOWN_TIP,
   and an administrator's expiry still marks `"all"`. Hidden packs are never `fresh` and are left out
   of grants while unmarked, so reads by id lose nothing. plat-pack lands it.
+- **plat-mainfix 91, how code reads' `lazy` travels: unsigned passes, once rev-eng's fix 1 is in**
+  (every miss on a code-action path is an error). `lazy` rides beside the signed scope, and
+  `lazyOf` refuses any key outside `scope.keys`; signing it would add no authority. But "it only
+  narrows the fill" holds only if a narrowed miss reaches the backstop. Otherwise a wrong `lazy`
+  gives a wrong answer that outlives the call, in the Container's blame cache (keyed by commit
+  and path, not by view) and in the repo's `cachedRead`. Archives are safe: `archive_over` errors
+  before the upload. Nit: `view_for`'s `all` lists the lazy keys twice.
+- **plat-retire commit-already-1: passes.** A stale `replace` whose result equals the tip answers
+  `already`, not a 409. `base` guards against overwriting, and nothing is overwritten: every row,
+  mode included, is already there. Other content on a stale base is still a 409. A retried delete
+  isn't covered: it still gets the 409 "gone".
+- **plat-d1 engine-deadline (f803c4452, on main): passes.** Asked whether `applyIssues` is
+  idempotent when settle's pass and the armed pass overlap (engine slower than 1.5 s; this predates
+  the change).
 - **plat-d1 readers-1 (dc55baa82), repo side: passes.** Asked for an `egress()` test with
   `readOnly` and a real token (writes and an ungranted prefix refused), since locally nothing runs
   the reader's composition. Asked whether `objects` (the repository's whole count) is meant: it sends
