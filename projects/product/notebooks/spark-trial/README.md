@@ -50,3 +50,15 @@ Also counted: answers, questions per message, words the person typed, length of 
 ## What happened
 
 Not run yet.
+
+## Looking at a real conversation instead: it didn't work (back-decided, 2026-12-15)
+
+Invented people can't test whether asking what bothers somebody opens more than asking what they want, because I wrote the rules for what opens each note. So I drew 60 things the owner had told lead, at random from the 373 I was sure of, and had a reader note what came just before each. **Don't use the counts.** I opened about a sixth of the 60 in the log, not chosen at random, and found:
+
+- **Three weren't the owner's.** They came from the tool on the owner's side (`asUser`, with nobody quoted). My sample should have left those out, and I haven't checked the rest for more.
+- **The reader put none of the 60 down as an answer to a question or a choice, and that's wrong.** At least one answered a yes-or-no question lead had asked a few messages earlier, with other messages in between. Another picked from options lead had just shown.
+- **What came "just before" often isn't what they were answering.** Both sides send several messages at once, and they cross.
+
+The design had a bigger fault that a better reader wouldn't fix. It starts from things that were said, so it can't show how often a question, or saying back what you understood, drew nothing. That would mean starting from what lead sent and seeing what each message drew. Even then, it's one person well into the work, and it wouldn't say much about a first conversation.
+
+So the frustration question is still open. What would answer it is real people beginning real things.
