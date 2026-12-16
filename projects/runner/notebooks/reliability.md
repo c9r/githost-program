@@ -10,7 +10,7 @@ githost's, and the `durable_object` scheduling policy.*
 | What happens | What it costs a session | Where that stands |
 |---|---|---|
 | A deploy, same image | Nothing. 6 containers, none missed a beat | Holds if the object sets its timeout again (below) |
-| A deploy with a new image | Nothing. 8 containers, all kept running their old image | The same |
+| A deploy with a new image | Nothing. 7 containers, all kept running their old image | The same |
 | The same, and the object **doesn't** set its timeout again | **The container dies** minutes after a deploy, nobody told until the next alarm | container-life.ts sets it. CI's runner and the engine don't on main; plat-pack's 132 does |
 | The object goes idle past its timeout | SIGTERM to every process, dead 4.4 to 4.6 s later | container-life's alarm prevents it; githostd saves at once on SIGTERM |
 | A kill, or `destroy()` | What came after the last save, up to 60 s of work | The object knows in 0.1 s (exit 137). The session is told at its wake |
@@ -48,7 +48,7 @@ The container's own calls out, once a second, kept none of these up.
 
 1. Calls out of every running container reach the **new** code at once (the egress entrypoint).
 2. Each object moves to the new code when it next goes idle: 4 to 6 minutes later, for ones with an alarm.
-3. Until then, **an object on the old code starts the old image.** One started 33 s after the deploy did.
+3. Until then, **an object on the old code starts the old image.** One started 18 s after the deploy finished did.
 4. A running container keeps its image for as long as it lives.
 
 So for a container's whole life, an old githostd may be talking to a new githost, and during those minutes a
