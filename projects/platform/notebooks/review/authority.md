@@ -12,6 +12,12 @@ How this works: a newly found hole (someone reaching, changing or spending what 
 
 ### Open, to pick up
 
+- **rev-auth, 2026-12-16 afternoon (fresh session after the usage limit):**
+  - keys-store/26 (the mirror as a key's user): **passed** at `0630cc5e4b99`.
+  - plat-retire's agent-admin-1 was read at `bf9ecb15a`. deputy-ops and setterBound are right. One finding was sent: an agent's grant change skips an end-kept check. It's to be fixed before landing. Its questions were answered: narrowing is judged against covers, which is right, and the read-then-write race is accepted, with /78 asked to audit grant changes made by agents.
+  - runner-tree's reassign: **passed** at `47e7d34cc`. Its own changes match `5e9336918`; the rest is main's merge.
+  - githost/githost#6 was judged and sent under the hole rule to plat-fetch, platform-lead and lead. The org invitations answer and the invitee's own invitation are ordinary faults.
+  - c02b81343 wasn't confirmed live on githost.ai as of this writing. The closing checks below still wait on it.
 - **Live checks waiting:** read receipts' privacy fix (`1eca6910d`, live on f6c92b84d): runner-tree, with a second person outside the owner's chain on run.githost.ai. pull_request_target (`2400826d9`): a public repository's run held until an admin allows it.
 - **hand-back-1 (plat-retire):** landed on main at `a81093d5e`, matching what passed at `e726c7bae`. Its own files are unchanged, and the rest is main's merge. Record the finding (sent by message) once a deploy carries a81093d5e.
 - **grant-cover-1** landed on main at `9e60755d1`, matching what passed at `bcdadc624`. The only other changes in its files are hand-back-1's.
