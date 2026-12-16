@@ -36,7 +36,9 @@ purpose" in the program's PLAN.md is ours (lead). It runs on try.githost.ai. In 
    and MCP calls together. Two cases to include: a hundred sleeping agents all woken by one build, and one busy
    repository whose notifications, webhooks and CI share a queue. 25 pushes at once is known to need work.
    Anonymous git is limited per address, and all our agents share one. The containers' side is done with
-   runner-cloud or runner-reliable.
+   runner-reliable, after the first real agent and their own measurements. runner-cloud most wants to know how long
+   the hundredth start takes and whether Cloudflare refuses any, what an agent and its person see if it does, and how
+   R2 and the queues cope with a hundred saved folders coming back at once. Cost first, before starting a hundred.
 2. **Losing everything:** delete a whole githost, bring it back from its export, compare. The dogfood's data
    stays until this has worked.
 3. **Faults under that load:** deploys, engines killed in the middle of a push, a full queue, accounts at their
@@ -46,8 +48,10 @@ purpose" in the program's PLAN.md is ours (lead). It runs on try.githost.ai. In 
 Each figure is written down with the commit it was measured on, and the load goes up in steps with its cost watched.
 
 **The way back until a restore is proven.** The platform's own copy of the record (repos/program.git) is the fullest:
-every branch and tag, and old tips. GitHub's copy isn't a full one today: 23 of 37 branches and tags, and main about
-25 minutes old when looked at (2026-12-15, 5:00 PM).
+every branch and tag, and old tips. GitHub's copy
+held 23 of 37 branches and tags on 2026-12-15 at 5:00 PM. agent-programs has since changed it to take every branch
+and tag, checked every ten minutes; its first full push was still being checked for private details when this was
+written.
 
 **Decided, with the reason still good:** the first administrator comes from the claim link and never
 from being first to sign up; a new instance is invitation only until its administrator opens it;
