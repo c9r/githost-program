@@ -36,9 +36,9 @@ Read it first.
 - 5c7b1667b: the issue-file path-limit fix (githost#19). rev-auth passed it and checks it live after a deploy.
 - 05a81f4df: one issue page for both kinds (design-head signed it).
 
-**Landing, or to land:** `noreply-agents` (githost#11's noreply line; packages/directory `commitPeople` reads
-a scoped agent's dotted address). land.ts was waiting in line (13 ahead) when this machine went down. If it
-isn't on main, land it from githost.ai. It's pushed.
+**Also landed:** 35d0559e6, `noreply-agents` (githost#11's noreply line). packages/directory `commitPeople`
+reads a scoped agent's dotted address back as the agent, so pull commits and compare show it. plat-apisuites
+knows. I have no githost branches left.
 
 **Old branches, cleared:** `projects-one-rank`, `projects-empty-groups`, `projects-head-tight` and
 `proposal/projects-ux/port-1` are deleted from githost.ai (port-1 was on main already; the rest are superseded by
