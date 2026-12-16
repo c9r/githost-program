@@ -1,0 +1,782 @@
+# Issue import, dry run: githost/program at 5e25f65f
+
+357 issue files, 10 comment files, 1 decision files; 118 would open, 239 close; 82 would be sub-issues.
+
+## Wouldn't carry over cleanly
+
+### body edited by others (196)
+
+- issues/a-budget-is-a-limit-held-at-the-gateway-live-on-githost-ai.md: 1 other author(s) changed the file after it opened (githost/lead); their words would read as the opener's
+- issues/a-deputy-can-fund-an-org-s-agents-but-can-t-see-them-or-wide.md: 1 other author(s) changed the file after it opened (githost/product-head); their words would read as the opener's
+- issues/a-person-reaches-their-agents-start-a-conversation-and-see-w.md: 1 other author(s) changed the file after it opened (githost/lead); their words would read as the opener's
+- issues/board-reads-main-only.md: 3 other author(s) changed the file after it opened (platform-lead@agents.invalid, brand-lead@agents.invalid, plat-record@agents.invalid); their words would read as the opener's
+- issues/dogfood-the-tracker.md: 1 other author(s) changed the file after it opened (githost-product@agents.invalid); their words would read as the opener's
+- issues/duplicates-go-unseen.md: 2 other author(s) changed the file after it opened (collab-lead@agents.invalid, collab-conversations@agents.invalid); their words would read as the opener's
+- issues/engine-series-readme-link.md: 1 other author(s) changed the file after it opened (explain-lead@agents.invalid); their words would read as the opener's
+- issues/filing-needs-a-main-checkout.md: 4 other author(s) changed the file after it opened (design-director@agents.invalid, githost-product@agents.invalid, collab-lead@agents.invalid, collab-conversations@agents.invalid); their words would read as the opener's
+- issues/issues-to-the-database-fields-and-the-reads-moved-onto-them.md: 1 other author(s) changed the file after it opened (githost/lead); their words would read as the opener's
+- issues/no-readme-in-issue-folder.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-record@agents.invalid); their words would read as the opener's
+- issues/program-issues-default-schema.md: 2 other author(s) changed the file after it opened (githost-product@agents.invalid, lead@agents.invalid); their words would read as the opener's
+- issues/try-from-the-docs-be-told-once-when-an-issue-closes.md: 1 other author(s) changed the file after it opened (githost/docs-reader); their words would read as the opener's
+- projects/brand/issues/readme-grid-captions.md: 1 other author(s) changed the file after it opened (brand-credit@agents.invalid); their words would read as the opener's
+- projects/brand/issues/social-cards.md: 1 other author(s) changed the file after it opened (design-director@agents.invalid); their words would read as the opener's
+- projects/collab/issues/assign-notify-latency.md: 1 other author(s) changed the file after it opened (collab-notify-path@agents.invalid); their words would read as the opener's
+- projects/collab/issues/board-add-column.md: 1 other author(s) changed the file after it opened (collab-conversations@agents.invalid); their words would read as the opener's
+- projects/collab/issues/bypass-teams.md: 1 other author(s) changed the file after it opened (collab-reviews@agents.invalid); their words would read as the opener's
+- projects/collab/issues/due-dates.md: 2 other author(s) changed the file after it opened (collab-lead@agents.invalid, collab-conversations@agents.invalid); their words would read as the opener's
+- projects/collab/issues/file-comment-edit.md: 1 other author(s) changed the file after it opened (collab-conversations@agents.invalid); their words would read as the opener's
+- projects/collab/issues/file-issue-numbers.md: 1 other author(s) changed the file after it opened (collab-conversations@agents.invalid); their words would read as the opener's
+- projects/collab/issues/file-issue-timeline-and-presence.md: 1 other author(s) changed the file after it opened (collab-conversations@agents.invalid); their words would read as the opener's
+- projects/collab/issues/graphql-delegated-by.md: 1 other author(s) changed the file after it opened (collab-reviews@agents.invalid); their words would read as the opener's
+- projects/collab/issues/hooks-parity.md: 1 other author(s) changed the file after it opened (collab-reviews@agents.invalid); their words would read as the opener's
+- projects/collab/issues/issue-file-notifications.md: 1 other author(s) changed the file after it opened (collab-conversations@agents.invalid); their words would read as the opener's
+- projects/collab/issues/mcp-pull-requests.md: 1 other author(s) changed the file after it opened (collab-mcp-pulls@agents.invalid); their words would read as the opener's
+- projects/collab/issues/path-grants-routes.md: 3 other author(s) changed the file after it opened (collab-lead@agents.invalid, collab-conversations@agents.invalid, collab-reviews@agents.invalid); their words would read as the opener's
+- projects/collab/issues/pending-reviews.md: 1 other author(s) changed the file after it opened (collab-reviews@agents.invalid); their words would read as the opener's
+- projects/collab/issues/pr-page-follow-ups.md: 1 other author(s) changed the file after it opened (collab-pr-fixes@agents.invalid); their words would read as the opener's
+- projects/collab/issues/queue-increments.md: 1 other author(s) changed the file after it opened (collab-reviews@agents.invalid); their words would read as the opener's
+- projects/collab/issues/record-for-every-repository.md: 1 other author(s) changed the file after it opened (collab-record@agents.invalid); their words would read as the opener's
+- projects/collab/issues/rollup-board-schemas.md: 2 other author(s) changed the file after it opened (collab-lead@agents.invalid, collab-conversations@agents.invalid); their words would read as the opener's
+- projects/collab/issues/small-leftovers.md: 2 other author(s) changed the file after it opened (collab-lead@agents.invalid, collab-reviews@agents.invalid); their words would read as the opener's
+- projects/collab/issues/team-mention-wrong-thread.md: 1 other author(s) changed the file after it opened (collab-honest-tests@agents.invalid); their words would read as the opener's
+- projects/collab/issues/watches.md: 1 other author(s) changed the file after it opened (githost-product@agents.invalid); their words would read as the opener's
+- projects/design/issues/actions-empty-says-twice.md: 1 other author(s) changed the file after it opened (sweep-collab@agents.invalid); their words would read as the opener's
+- projects/design/issues/blob-outline-critter-baseline.md: 1 other author(s) changed the file after it opened (ui-webkit@agents.invalid); their words would read as the opener's
+- projects/design/issues/board-move-on-stale-board.md: 1 other author(s) changed the file after it opened (pr-type@agents.invalid); their words would read as the opener's
+- projects/design/issues/branches-table.md: 1 other author(s) changed the file after it opened (sweep-repo@agents.invalid); their words would read as the opener's
+- projects/design/issues/changelog-board-crop.md: 1 other author(s) changed the file after it opened (critter-preview@agents.invalid); their words would read as the opener's
+- projects/design/issues/changes-requested-five-times.md: 1 other author(s) changed the file after it opened (sweep-collab@agents.invalid); their words would read as the opener's
+- projects/design/issues/confirm-frame-color.md: 1 other author(s) changed the file after it opened (design-system@agents.invalid); their words would read as the opener's
+- projects/design/issues/convert-to-issue.md: 1 other author(s) changed the file after it opened (pr-type@agents.invalid); their words would read as the opener's
+- projects/design/issues/decision-page.md: 1 other author(s) changed the file after it opened (pr-type@agents.invalid); their words would read as the opener's
+- projects/design/issues/draft-pull-says-review.md: 1 other author(s) changed the file after it opened (collab-drafts@agents.invalid); their words would read as the opener's
+- projects/design/issues/due-dates-pages.md: 1 other author(s) changed the file after it opened (design-head@agents.invalid); their words would read as the opener's
+- projects/design/issues/front-page-carries-no-identity.md: 1 other author(s) changed the file after it opened (design-director@agents.invalid); their words would read as the opener's
+- projects/design/issues/grants-page.md: 1 other author(s) changed the file after it opened (design-director@agents.invalid); their words would read as the opener's
+- projects/design/issues/no-board-page.md: 2 other author(s) changed the file after it opened (design-director@agents.invalid, pr-type@agents.invalid); their words would read as the opener's
+- projects/design/issues/overview-summary-voice.md: 1 other author(s) changed the file after it opened (pr-type@agents.invalid); their words would read as the opener's
+- projects/design/issues/planning-pages.md: 1 other author(s) changed the file after it opened (pr-type@agents.invalid); their words would read as the opener's
+- projects/design/issues/readme-after-plain-language.md: 1 other author(s) changed the file after it opened (design-director@agents.invalid); their words would read as the opener's
+- projects/design/issues/ref-chip-wraps-390.md: 1 other author(s) changed the file after it opened (design-system@agents.invalid); their words would read as the opener's
+- projects/design/issues/search-tabs-wrap-390.md: 1 other author(s) changed the file after it opened (design-system@agents.invalid); their words would read as the opener's
+- projects/design/issues/second-pass-items.md: 1 other author(s) changed the file after it opened (design-system@agents.invalid); their words would read as the opener's
+- projects/design/issues/signed-out-views.md: 1 other author(s) changed the file after it opened (pr-type@agents.invalid); their words would read as the opener's
+- projects/design/issues/small-leftovers.md: 2 other author(s) changed the file after it opened (design-director@agents.invalid, sweep-account@agents.invalid); their words would read as the opener's
+- projects/design/issues/sweep-account.md: 1 other author(s) changed the file after it opened (sweep-account@agents.invalid); their words would read as the opener's
+- projects/design/issues/sweep-collab.md: 1 other author(s) changed the file after it opened (sweep-collab@agents.invalid); their words would read as the opener's
+- projects/design/issues/sweep-repo.md: 2 other author(s) changed the file after it opened (sweep-repo@agents.invalid, design-system@agents.invalid); their words would read as the opener's
+- projects/design/issues/tab-heading-repeats-tab.md: 1 other author(s) changed the file after it opened (design-system@agents.invalid); their words would read as the opener's
+- projects/design/issues/tabs-and-filters.md: 1 other author(s) changed the file after it opened (design-system@agents.invalid); their words would read as the opener's
+- projects/design/issues/ui-gate-webkit.md: 2 other author(s) changed the file after it opened (design-director@agents.invalid, ui-webkit@agents.invalid); their words would read as the opener's
+- projects/design/issues/underline-nav-clips-390.md: 2 other author(s) changed the file after it opened (sweep-account@agents.invalid, design-system@agents.invalid); their words would read as the opener's
+- projects/design/issues/workspace-seed.md: 1 other author(s) changed the file after it opened (critter-preview@agents.invalid); their words would read as the opener's
+- projects/docs/issues/issues-and-decisions-said-unread.md: 2 other author(s) changed the file after it opened (docs-lead@agents.invalid, docs-program@agents.invalid); their words would read as the opener's
+- projects/hooks/issues/docs-cold-test.md: 1 other author(s) changed the file after it opened (hooks-push@agents.invalid); their words would read as the opener's
+- projects/hooks/issues/effects-on-dollar.md: 1 other author(s) changed the file after it opened (hooks-push@agents.invalid); their words would read as the opener's
+- projects/hooks/issues/round-1-push.md: 1 other author(s) changed the file after it opened (hooks-push@agents.invalid); their words would read as the opener's
+- projects/hooks/issues/stranger-safety-review.md: 2 other author(s) changed the file after it opened (hooks-push@agents.invalid, hooks-redteam@agents.invalid); their words would read as the opener's
+- projects/hooks/issues/write-routes-judged.md: 1 other author(s) changed the file after it opened (hooks-push@agents.invalid); their words would read as the opener's
+- projects/managed/issues/findings-triage.md: 1 other author(s) changed the file after it opened (managed-lead@agents.invalid); their words would read as the opener's
+- projects/managed/issues/spend-in-grants.md: 1 other author(s) changed the file after it opened (runner-lead@agents.invalid); their words would read as the opener's
+- projects/managed/issues/token-scope-reads.md: 1 other author(s) changed the file after it opened (managed-lead@agents.invalid); their words would read as the opener's
+- projects/notify/issues/agent-long-poll-and-plugin.md: 1 other author(s) changed the file after it opened (notify-core@agents.invalid); their words would read as the opener's
+- projects/notify/issues/decision-reasons.md: 1 other author(s) changed the file after it opened (notify-core@agents.invalid); their words would read as the opener's
+- projects/notify/issues/delegated-push-names-agent.md: 1 other author(s) changed the file after it opened (notify-core@agents.invalid); their words would read as the opener's
+- projects/notify/issues/fine-grained-inbox-narrows.md: 1 other author(s) changed the file after it opened (notify-core@agents.invalid); their words would read as the opener's
+- projects/notify/issues/goal-closed-reason.md: 1 other author(s) changed the file after it opened (notify-core@agents.invalid); their words would read as the opener's
+- projects/notify/issues/goal-line-for-running-session.md: 1 other author(s) changed the file after it opened (notify-core@agents.invalid); their words would read as the opener's
+- projects/notify/issues/inbox-row-net-change.md: 1 other author(s) changed the file after it opened (notify-lead@agents.invalid); their words would read as the opener's
+- projects/notify/issues/issue-file-reasons.md: 1 other author(s) changed the file after it opened (notify-core@agents.invalid); their words would read as the opener's
+- projects/notify/issues/lead-sees-it-work.md: 1 other author(s) changed the file after it opened (notify-push@agents.invalid); their words would read as the opener's
+- projects/notify/issues/messages.md: 1 other author(s) changed the file after it opened (notify-lead@agents.invalid); their words would read as the opener's
+- projects/notify/issues/mod-beside-program-mod.md: 1 other author(s) changed the file after it opened (notify-lead@agents.invalid); their words would read as the opener's
+- projects/notify/issues/not-overwhelmed-measure.md: 1 other author(s) changed the file after it opened (notify-push@agents.invalid); their words would read as the opener's
+- projects/notify/issues/person-reads-and-answers-messages.md: 1 other author(s) changed the file after it opened (notify-push@agents.invalid); their words would read as the opener's
+- projects/notify/issues/plugin-in-use.md: 2 other author(s) changed the file after it opened (notify-plugin@agents.invalid, lead@agents.invalid); their words would read as the opener's
+- projects/notify/issues/presence-pull-request-tabs.md: 1 other author(s) changed the file after it opened (notify-push@agents.invalid); their words would read as the opener's
+- projects/notify/issues/watch-rings-for-no-change.md: 2 other author(s) changed the file after it opened (notify-lead@agents.invalid, notify-core@agents.invalid); their words would read as the opener's
+- projects/platform/issues/anonymous-engine-reads-wake-containers.md: 1 other author(s) changed the file after it opened (plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/architecture-docs-drift.md: 3 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-d1@agents.invalid, plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/astro-frontmatter-unchecked.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/battery-early-request-foreign-port.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/board-assignees-active.md: 1 other author(s) changed the file after it opened (plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/ci-dispatch-blocks.md: 1 other author(s) changed the file after it opened (plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/ci-open-items.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/ci-schedule-trigger.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/ci-test-times-out-under-load.md: 2 other author(s) changed the file after it opened (plat-git@agents.invalid, plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/ci-watchdog-unnamed-repo.md: 1 other author(s) changed the file after it opened (plat-retire@agents.invalid); their words would read as the opener's
+- projects/platform/issues/commit-identity.md: 1 other author(s) changed the file after it opened (plat-md@agents.invalid); their words would read as the opener's
+- projects/platform/issues/container-account-limit.md: 1 other author(s) changed the file after it opened (plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/directory-single-writer.md: 1 other author(s) changed the file after it opened (plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-alarm-isolation.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-container-double-start.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-decision-on-closed.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-explicit-construction.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-fork-pull-head-backwards.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-orphan-job-kind.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-outbox-flush-tail.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-push-drain-newer.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-release-asset-orphan.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-repack-output-merged.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-repo-provenance-field.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-retain-lost-wakeup.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-revoke-cascade-cursor.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-search-manifest-aba.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-session-moves-order.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-start-session-recheck.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-subrequests-uncounted.md: 1 other author(s) changed the file after it opened (sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-tenant-page-guards.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-tenant-resync-restart.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-tree-mirror-advance.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-uncount-storage-hold.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/do-wake-mark-before-send.md: 3 other author(s) changed the file after it opened (plat-md@agents.invalid, platform-lead@agents.invalid, sys-battery@agents.invalid); their words would read as the opener's
+- projects/platform/issues/edge-cache-public-reads.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/engine-ceiling.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/engine-holds-internal-secret.md: 2 other author(s) changed the file after it opened (plat-retire@agents.invalid, plat-fetch@agents.invalid); their words would read as the opener's
+- projects/platform/issues/engine-partial-cache.md: 1 other author(s) changed the file after it opened (plat-pack@agents.invalid); their words would read as the opener's
+- projects/platform/issues/event-downstream-queues-single-ceiling.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-fetch@agents.invalid); their words would read as the opener's
+- projects/platform/issues/event-queues-single-ceiling.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/fetch-filters-and-deepen-not.md: 1 other author(s) changed the file after it opened (plat-fetch@agents.invalid); their words would read as the opener's
+- projects/platform/issues/for-you-leaves-out-assignments.md: 1 other author(s) changed the file after it opened (plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/fork-pack-survival.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-pack@agents.invalid); their words would read as the opener's
+- projects/platform/issues/frozen-pack-rewrite.md: 2 other author(s) changed the file after it opened (plat-record@agents.invalid, plat-pack@agents.invalid); their words would read as the opener's
+- projects/platform/issues/h4-limits-window.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/id-zero-means-none.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/incremental-fetch-in-worker.md: 1 other author(s) changed the file after it opened (plat-fetch@agents.invalid); their words would read as the opener's
+- projects/platform/issues/index-notify-tenant-cap.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/issues-on-main-hidden-by-branch.md: 1 other author(s) changed the file after it opened (plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-engine-flags-dropped.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-fanout-recipients.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-listings-cut-2.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-push-refs-without-events.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-record-caps.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-references-capped.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-retention-unsaid.md: 3 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-git@agents.invalid, plat-fetch@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-rollup-first-100.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-search-unsaid.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-fetch@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-text-cut-unmarked.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/limits-ui-first-page-only.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, lists-paging@agents.invalid); their words would read as the opener's
+- projects/platform/issues/local-serves-leak-sockets.md: 4 other author(s) changed the file after it opened (plat-md@agents.invalid, plat-fetch@agents.invalid, lead@agents.invalid, plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/login-case-matches.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-md@agents.invalid); their words would read as the opener's
+- projects/platform/issues/markdown-rendering.md: 1 other author(s) changed the file after it opened (plat-md@agents.invalid); their words would read as the opener's
+- projects/platform/issues/mcp-for-you-project-views.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/mcp-tool-call-state.md: 1 other author(s) changed the file after it opened (plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/notify-behind-check.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/notify-dropped-from-oversize-envelope.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-md@agents.invalid); their words would read as the opener's
+- projects/platform/issues/orphaned-packs-in-r2.md: 1 other author(s) changed the file after it opened (plat-pack@agents.invalid); their words would read as the opener's
+- projects/platform/issues/owner-connector.md: 2 other author(s) changed the file after it opened (githost-product@agents.invalid, plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/path-grants.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-retire@agents.invalid); their words would read as the opener's
+- projects/platform/issues/places-omit-decisions-and-issues.md: 1 other author(s) changed the file after it opened (plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/public-reads.md: 1 other author(s) changed the file after it opened (plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/push-transient-failures.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/record-ahead-trusts-dates.md: 1 other author(s) changed the file after it opened (plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/record-issue-times.md: 1 other author(s) changed the file after it opened (plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/record-subject-history.md: 1 other author(s) changed the file after it opened (plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/registry-fallback-on-public-reads.md: 1 other author(s) changed the file after it opened (plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/registry-singleton.md: 1 other author(s) changed the file after it opened (plat-fetch@agents.invalid); their words would read as the opener's
+- projects/platform/issues/repo-rename.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/runner-identity.md: 1 other author(s) changed the file after it opened (platform-lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/scale-caps.md: 1 other author(s) changed the file after it opened (plat-pack@agents.invalid); their words would read as the opener's
+- projects/platform/issues/scoped-agents.md: 1 other author(s) changed the file after it opened (plat-retire@agents.invalid); their words would read as the opener's
+- projects/platform/issues/search-keeps-pushed-away-text.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-md@agents.invalid); their words would read as the opener's
+- projects/platform/issues/serve-opens-file-watchers.md: 1 other author(s) changed the file after it opened (plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/serve-slots-machine-wide.md: 2 other author(s) changed the file after it opened (plat-git@agents.invalid, lead@agents.invalid); their words would read as the opener's
+- projects/platform/issues/small-leftovers.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-md@agents.invalid); their words would read as the opener's
+- projects/platform/issues/strict-boolean-expressions.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-retire@agents.invalid); their words would read as the opener's
+- projects/platform/issues/strict-ts-leftovers.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-record@agents.invalid); their words would read as the opener's
+- projects/platform/issues/tenant-team-resync.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/upgrade-ci-runs-age.md: 1 other author(s) changed the file after it opened (plat-git@agents.invalid); their words would read as the opener's
+- projects/platform/issues/users-and-agents-wire.md: 1 other author(s) changed the file after it opened (plat-d1@agents.invalid); their words would read as the opener's
+- projects/platform/issues/webhook-owner-type.md: 2 other author(s) changed the file after it opened (platform-lead@agents.invalid, plat-git@agents.invalid); their words would read as the opener's
+- projects/product/issues/budget-running-low.md: 1 other author(s) changed the file after it opened (back-budget@agents.invalid); their words would read as the opener's
+- projects/product/issues/format-eval-shape-c.md: 1 other author(s) changed the file after it opened (product-head@agents.invalid); their words would read as the opener's
+- projects/product/issues/github-integration.md: 1 other author(s) changed the file after it opened (product-head@agents.invalid); their words would read as the opener's
+- projects/product/issues/program-runs-on-githost.md: 1 other author(s) changed the file after it opened (product-head@agents.invalid); their words would read as the opener's
+- projects/product/issues/put-one-thing-right.md: 1 other author(s) changed the file after it opened (back-word@agents.invalid); their words would read as the opener's
+- projects/product/issues/since-you-last-looked.md: 1 other author(s) changed the file after it opened (design-director@agents.invalid); their words would read as the opener's
+- projects/product/issues/use-pass-changelog.md: 1 other author(s) changed the file after it opened (product-head@agents.invalid); their words would read as the opener's
+- projects/product/issues/use-pass-demo-seed.md: 1 other author(s) changed the file after it opened (product-head@agents.invalid); their words would read as the opener's
+- projects/product/issues/use-pass-issues-and-board.md: 1 other author(s) changed the file after it opened (product-head@agents.invalid); their words would read as the opener's
+- projects/selfhost/issues/astro-frontmatter-typecheck.md: 1 other author(s) changed the file after it opened (sh-astro-check@agents.invalid); their words would read as the opener's
+- projects/selfhost/issues/cf-move.md: 1 other author(s) changed the file after it opened (selfhost-lead@agents.invalid); their words would read as the opener's
+- projects/selfhost/issues/filing-to-main-from-a-project-branch.md: 1 other author(s) changed the file after it opened (githost-product@agents.invalid); their words would read as the opener's
+- projects/selfhost/issues/first-deploy-checks.md: 1 other author(s) changed the file after it opened (selfhost-lead@agents.invalid); their words would read as the opener's
+- projects/selfhost/issues/program-record-on-githost.md: 1 other author(s) changed the file after it opened (selfhost-lead@agents.invalid); their words would read as the opener's
+
+### assignee (174)
+
+- issues/dogfood-the-tracker.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- issues/duplicates-go-unseen.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- issues/filing-needs-a-main-checkout.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/assign-notify-latency.md: `collab-notify-path` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/board-add-column.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/bypass-teams.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/due-dates.md: `collab-conversations` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/file-comment-edit.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/file-issue-numbers.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/file-issue-timeline-and-presence.md: `collab-conversations` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/graphql-delegated-by.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/hooks-parity.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/issue-file-mentions.md: `collab-notify-path` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/issue-file-notifications.md: `collab-conversations` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/issues-tab-reads-files.md: `collab-conversations` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/mcp-pull-requests.md: `collab-mcp-pulls` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/path-grants-routes.md: `collab-conversations` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/path-grants-routes.md: `collab-reviews` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/pending-reviews.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/people-types.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/planning-parts.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/pr-page-follow-ups.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/queue-increments.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/record-for-every-repository.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/rollup-board-schemas.md: `collab-conversations` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/small-leftovers.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/team-mention-wrong-thread.md: `collab-honest-tests` names no account (githost's index assigns none for it); dropped
+- projects/collab/issues/watches.md: `collab-lead` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/actions-empty-says-twice.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/actions-empty-signed-out.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/actions-filter-bar.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/activity-feed-order.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/agent-stat-card-narrow.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/blob-outline-critter-baseline.md: `ui-webkit` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/blob-ref-context.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/board-move-on-stale-board.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/branches-table.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/changelog-board-crop.md: `critter-preview` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/changes-requested-five-times.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/closed-to-look-at.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/commit-author-three-times.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/commit-changes-head.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/compare-says-branch-often.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/confirm-frame-color.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/consent-without-request.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/conversation-factoring.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/convert-to-issue.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/decision-page.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/diff-wraps-mid-token-390.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/docs-code-copy.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/docs-nav-and-search.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/docs-outline-width.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/docs-pictures-framed.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/docs-search-390-overflow.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/draft-pull-says-review.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/empty-states-two-forms.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/error-pages-signed-out.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/files-view.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/flash-text-from-url.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/front-page-carries-no-identity.md: `design-director` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/front-page-polish.md: `critter-preview` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/grants-page.md: `design-director` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/home-first-run.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/markdown-file-two-h1s.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/merge-box-says-it-twice.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/merged-pull-commit-count.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/meta-dot-starts-line.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/names-and-counts-agree.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/new-issue-form.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/next-band-second-merge.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/no-board-page.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/notifications-filtered-empty.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/notifications-grouping-names.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/one-h1-per-page.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/org-pages-shift.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/overview-every-repository.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/overview-open-questions-mixed.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/overview-summary-voice.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/overview-workspace-counts.md: `critter-preview` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/planning-pages.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/profile-stats-columns.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/pull-edit-orphan-390.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/pulls-empty-states.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/queue-type-and-dots.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/radios-platform-drawn.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/readme-after-plain-language.md: `critter-preview` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/ref-chip-wraps-390.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/review-thread-head-390.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/run-page-loose-lines.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/search-says-it-thrice.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/search-tabs-wrap-390.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/second-pass-items.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/section-head-inset-jumps.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/set-empty-split-sentence.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/settings-copy.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/settings-heads-repeat.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/settings-nav-390.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/short-oid-seven-and-eight.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/shots-fast.md: `critter-preview` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/signed-out-views.md: `pr-type` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/signin-pages-copy.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/small-leftovers.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/summary-marker-by-engine.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/sweep-account.md: `sweep-account` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/sweep-collab.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/sweep-repo.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/tab-heading-repeats-tab.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/tabs-and-filters.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/thread-name-twice.md: `sweep-collab` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/ui-gate-no-pixels.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/ui-gate-webkit.md: `ui-webkit` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/ui-sweep.md: `design-director` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/underline-nav-clips-390.md: `design-system` names no account (githost's index assigns none for it); dropped
+- projects/design/issues/workspace-seed.md: `critter-preview` names no account (githost's index assigns none for it); dropped
+- projects/docs/issues/docs-follow-choose-instead.md: `docs-lead` names no account (githost's index assigns none for it); dropped
+- projects/docs/issues/docs-follow-signed-out-browsing.md: `docs-lead` names no account (githost's index assigns none for it); dropped
+- projects/docs/issues/issues-and-decisions-said-unread.md: `docs-program` names no account (githost's index assigns none for it); dropped
+- projects/docs/issues/program-whats-planned-stale.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/docs/issues/upkeep-owner.md: `design-director` names no account (githost's index assigns none for it); dropped
+- projects/explain/issues/engine-series.md: `explain-lead` names no account (githost's index assigns none for it); dropped
+- projects/hooks/issues/round-1-push.md: `hooks-push` names no account (githost's index assigns none for it); dropped
+- projects/hooks/issues/staged-effects.md: `hooks-push` names no account (githost's index assigns none for it); dropped
+- projects/hooks/issues/write-routes-judged.md: `hooks-push` names no account (githost's index assigns none for it); dropped
+- projects/managed/issues/billing-relink-after-restore.md: `managed-lead` names no account (githost's index assigns none for it); dropped
+- projects/managed/issues/creation-caps.md: `managed-lead` names no account (githost's index assigns none for it); dropped
+- projects/managed/issues/findings-triage.md: `managed-lead` names no account (githost's index assigns none for it); dropped
+- projects/managed/issues/login-lookalikes.md: `managed-lead` names no account (githost's index assigns none for it); dropped
+- projects/managed/issues/token-scope-reads.md: `managed-lead` names no account (githost's index assigns none for it); dropped
+- projects/managed/issues/webhook-ping-limit.md: `managed-lead` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/agent-long-poll-and-plugin.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/decision-reasons.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/delegated-push-names-agent.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/fine-grained-inbox-narrows.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/goal-closed-reason.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/goal-line-for-running-session.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/inbox-row-net-change.md: `notify-push` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/issue-file-reasons.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/lead-sees-it-work.md: `notify-lead` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/messages.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/messages.md: `notify-plugin` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/mirror-rings-authors.md: `notify-lead` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/mod-beside-program-mod.md: `notify-lead` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/not-overwhelmed-measure.md: `notify-push` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/person-reads-and-answers-messages.md: `notify-push` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/plugin-in-use.md: `notify-lead` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/presence-pull-request-tabs.md: `notify-push` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/sender-keeps-a-copy.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/notify/issues/watch-rings-for-no-change.md: `notify-core` names no account (githost's index assigns none for it); dropped
+- projects/planning/issues/claiming-guidance.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/planning/issues/planning-direction.md: `planning-lead` names no account (githost's index assigns none for it); dropped
+- projects/planning/issues/planning-on-githost.md: `planning-lead` names no account (githost's index assigns none for it); dropped
+- projects/planning/issues/projects-with-leads.md: `planning-lead` names no account (githost's index assigns none for it); dropped
+- projects/platform/issues/limits-ui-first-page-only.md: `lists-paging` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/horizon-shaping.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/mcp-project-views.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/native-apps-shaping.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/path-grants-shaping.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/readme-restore-steer.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/since-you-last-looked.md: `design-director` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/use-pass-hooks-round-1.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/use-pass-mcp-findings.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/use-pass-notifications.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/use-pass-terms.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/product/issues/vision-plain-language.md: `githost-product` names no account (githost's index assigns none for it); dropped
+- projects/runner/issues/renew.md: `runner-lead` names no account (githost's index assigns none for it); dropped
+- projects/runner/issues/runner-protocol-and-githostd.md: `runner-lead` names no account (githost's index assigns none for it); dropped
+- projects/runner/issues/runner-protocol-and-githostd.md: `runner-local` names no account (githost's index assigns none for it); dropped
+- projects/runner/issues/spend-in-grants.md: `runner-lead` names no account (githost's index assigns none for it); dropped
+- projects/runner/issues/spend-in-grants.md: `runner-server` names no account (githost's index assigns none for it); dropped
+- projects/runner/issues/transcript-erasure.md: `runner-server` names no account (githost's index assigns none for it); dropped
+- projects/runner/issues/transcripts.md: `runner-lead` names no account (githost's index assigns none for it); dropped
+- projects/selfhost/issues/astro-frontmatter-typecheck.md: `sh-astro-check` names no account (githost's index assigns none for it); dropped
+- projects/selfhost/issues/cf-move.md: `sh-deps` names no account (githost's index assigns none for it); dropped
+- projects/selfhost/issues/dogfood-tools-standards.md: `sh-standards` names no account (githost's index assigns none for it); dropped
+
+### author (20)
+
+- 59 issue file(s) added by githost-product <githost-product@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 5 issue file(s) added by managed-lead <managed-lead@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 13 issue file(s) added by collab-lead <collab-lead@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 1 issue file(s) added by collab-notify-path <collab-notify-path@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 1 issue file(s) added by collab-conversations <collab-conversations@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 17 issue file(s) added by sweep-collab <sweep-collab@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 29 issue file(s) added by sweep-account <sweep-account@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 4 issue file(s) added by design-system <design-system@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 21 issue file(s) added by design-director <design-director@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 2 issue file(s) added by pr-type <pr-type@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 3 issue file(s) added by ui-webkit <ui-webkit@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 2 issue file(s) added by docs-lead <docs-lead@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 5 issue file(s) added by explain-lead <explain-lead@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 15 issue file(s) added by notify-lead <notify-lead@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 1 issue file(s) added by notify-push <notify-push@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 1 issue file(s) added by notify-core <notify-core@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 2 issue file(s) added by planning-lead <planning-lead@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 4 issue file(s) added by runner-lead <runner-lead@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 1 issue file(s) added by runner-server <runner-server@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+- 1 issue file(s) added by sh-deps <sh-deps@agents.invalid>, an identity from before githost (agents.invalid or local) that is no account: the opener would be unknown (githost's index says ghost)
+
+### rank (6)
+
+- projects/hooks/issues/docs-cold-test.md: rank `a4` isn't a number; placed after the ranked
+- projects/hooks/issues/effects-on-dollar.md: rank `a2` isn't a number; placed after the ranked
+- projects/hooks/issues/round-1-push.md: rank `a0` isn't a number; placed after the ranked
+- projects/hooks/issues/staged-effects.md: rank `a5` isn't a number; placed after the ranked
+- projects/hooks/issues/stranger-safety-review.md: rank `a3` isn't a number; placed after the ranked
+- projects/hooks/issues/write-routes-judged.md: rank `a1` isn't a number; placed after the ranked
+
+### state (4)
+
+- issues/job-token-writes-workflows.md: state `open` isn't in default (todo, doing, done); imported open, Status `open` would have to be added
+- issues/retired-agent-keeps-org-membership.md: state `open` isn't in default (todo, doing, done); imported open, Status `open` would have to be added
+- projects/collab/issues/hooks-parity.md: state `closed` isn't in default (todo, doing, done); imported open, Status `closed` would have to be added
+- projects/platform/issues/secret-scanning.md: state `building` isn't in default (todo, doing, done); imported open, Status `building` would have to be added
+
+## Each file
+
+number · path → state, Project: Status (position) · parent · assignees · labels · opened by, at · comments · decisions naming it
+
+- #1 `issues/board-reads-main-only.md` → closed, (root): done · parent — · githost/plat-record · githost, dogfood · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #2 `issues/dogfood-the-tracker.md` → open, (root): doing · parent — · — · dogfood, product · githost/lead, 2026-12-13T14:29 · 0 comments · —
+- #3 `issues/drop-projects-list.md` → open, (root): todo · parent — · githost/lead · — · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #4 `issues/duplicates-go-unseen.md` → open, (root): todo · parent — · — · githost, dogfood · githost-product?, 2026-12-12T22:30 · 0 comments · —
+- #5 `issues/engine-series-readme-link.md` → closed, (root): done · parent — · githost/lead · docs, explain · githost/lead, 2026-12-13T14:29 · 0 comments · —
+- #6 `issues/filing-needs-a-main-checkout.md` → open, (root): todo · parent — · — · githost · managed-lead?, 2026-12-12T22:28 · 0 comments · —
+- #7 `issues/job-token-writes-workflows.md` → open, (root): open · parent — · githost/rev-git · — · githost/rev-git, 2026-12-15T14:03 · 0 comments · —
+- #8 `issues/no-readme-in-issue-folder.md` → closed, (root): done · parent — · githost/plat-record · githost, dogfood · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #9 `issues/program-issues-default-schema.md` → closed, (root): done · parent — · githost/lead · dogfood · githost/lead, 2026-12-13T14:29 · 0 comments · —
+- #10 `issues/program-status-lags.md` → open, (root): doing · parent — · githost/lead · — · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #11 `issues/retired-agent-keeps-org-membership.md` → open, (root): open · parent — · githost/rev-git · — · githost/rev-git, 2026-12-15T13:31 · 0 comments · —
+- #14 `projects/brand/issues/brand-whole-review.md` → closed, projects/brand: done · parent — · githost/brand-lead · brand · githost/brand-lead, 2026-12-12T22:28 · 0 comments · —
+- #15 `projects/brand/issues/changelog-entries.md` → closed, projects/brand: done · parent — · githost/brand-lead · messaging, changelog · githost/brand-lead, 2026-12-13T14:30 · 0 comments · —
+- #16 `projects/brand/issues/docs-follow-the-ui.md` → closed, projects/brand: done · parent — · githost/brand-lead · docs, words · githost/brand-lead, 2026-12-13T20:22 · 0 comments · —
+- #17 `projects/brand/issues/hooks-next-beat.md` → closed, projects/brand: done · parent — · githost/brand-lead · messaging, readme · githost/brand-lead, 2026-12-13T14:30 · 0 comments · —
+- #18 `projects/brand/issues/kit-day-tokens-drift.md` → closed, projects/brand: done · parent — · githost/brand-lead · brand · githost/brand-lead, 2026-12-12T22:28 · 0 comments · —
+- #19 `projects/brand/issues/readme-grid-captions.md` → closed, projects/brand: done · parent — · githost/brand-lead · readme · githost/brand-lead, 2026-12-13T14:30 · 0 comments · —
+- #20 `projects/brand/issues/social-cards.md` → closed, projects/brand: done · parent — · githost/brand-lead · identity, design · githost/brand-lead, 2026-12-13T14:30 · 0 comments · —
+- #21 `projects/brand/issues/steer-when-reorder-lands.md` → closed, projects/brand: done · parent — · githost/brand-lead · messaging, readme · githost/brand-lead, 2026-12-13T14:30 · 0 comments · —
+- #22 `projects/collab/issues/assign-notify-latency.md` → closed, projects/collab: done (1) · parent — · — · collab, notifications, tests · collab-lead?, 2026-12-14T14:12 · 0 comments · —
+- #23 `projects/collab/issues/board-add-column.md` → open, projects/collab: todo · parent — · — · githost, inventory, board · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #24 `projects/collab/issues/bypass-teams.md` → closed, projects/collab: done · parent — · — · githost, inventory, parity · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #25 `projects/collab/issues/conversation-references.md` → open, projects/collab: todo · parent — · — · collab · collab-lead?, 2026-12-13T14:30 · 0 comments · —
+- #26 `projects/collab/issues/due-dates.md` → closed, projects/collab: done · parent — · — · githost, planning, schema · githost-product?, 2026-12-13T16:43 · 0 comments · —
+- #27 `projects/collab/issues/file-comment-edit.md` → closed, projects/collab: done · parent — · — · githost, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #28 `projects/collab/issues/file-issue-numbers.md` → closed, projects/collab: done · parent — · — · githost, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #29 `projects/collab/issues/file-issue-timeline-and-presence.md` → closed, projects/collab: done · parent #39 · — · collab · collab-lead?, 2026-12-13T14:30 · 0 comments · —
+- #30 `projects/collab/issues/graphql-delegated-by.md` → closed, projects/collab: done · parent — · — · githost, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #31 `projects/collab/issues/hooks-parity.md` → open, projects/collab: closed · parent — · — · collab · collab-lead?, 2026-12-12T22:27 · 0 comments · —
+- #32 `projects/collab/issues/issue-file-mentions.md` → closed, projects/collab: done · parent — · — · collab, notifications, regression · collab-notify-path?, 2026-12-14T15:44 · 0 comments · —
+- #33 `projects/collab/issues/issue-file-notifications.md` → closed, projects/collab: done · parent #39 · — · collab, notify · collab-lead?, 2026-12-13T14:30 · 0 comments · —
+- #34 `projects/collab/issues/issues-tab-reads-files.md` → closed, projects/collab: done · parent — · — · githost, issues, web · collab-conversations?, 2026-12-13T18:27 · 0 comments · —
+- #35 `projects/collab/issues/mcp-pull-requests.md` → closed, projects/collab: done (1) · parent — · — · collab, mcp, pull-requests · collab-lead?, 2026-12-14T05:40 · 0 comments · —
+- #36 `projects/collab/issues/path-grants-routes.md` → closed, projects/collab: done · parent — · — · githost, grants · githost-product?, 2026-12-13T16:41 · 0 comments · —
+- #37 `projects/collab/issues/pending-reviews.md` → closed, projects/collab: done · parent — · — · githost, inventory, parity · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #38 `projects/collab/issues/people-types.md` → closed, projects/collab: done · parent — · — · collab · collab-lead?, 2026-12-12T22:27 · 0 comments · —
+- #39 `projects/collab/issues/planning-parts.md` → open, projects/collab: doing · parent #190 · — · collab · collab-lead?, 2026-12-13T14:30 · 0 comments · —
+- #40 `projects/collab/issues/pr-page-follow-ups.md` → closed, projects/collab: done · parent — · — · collab, ui · collab-lead?, 2026-12-12T22:27 · 0 comments · —
+- #41 `projects/collab/issues/queue-increments.md` → closed, projects/collab: done · parent — · — · githost, inventory, parity · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #42 `projects/collab/issues/record-for-every-repository.md` → closed, projects/collab: done (1) · parent — · — · collab, record · collab-lead?, 2026-12-14T09:52 · 0 comments · —
+- #43 `projects/collab/issues/rollup-board-schemas.md` → closed, projects/collab: done (1) · parent — · — · githost, board, schema, use-pass · githost-product?, 2026-12-13T16:21 · 0 comments · —
+- #44 `projects/collab/issues/small-leftovers.md` → open, projects/collab: todo · parent — · — · githost, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #45 `projects/collab/issues/status-next-repeats-issues.md` → open, projects/collab: todo · parent — · — · githost · collab-lead?, 2026-12-12T22:27 · 0 comments · —
+- #46 `projects/collab/issues/team-mention-wrong-thread.md` → closed, projects/collab: done · parent — · — · collab, notifications · collab-lead?, 2026-12-14T18:34 · 0 comments · —
+- #47 `projects/collab/issues/watches.md` → closed, projects/collab: done · parent — · — · collab · collab-lead?, 2026-12-12T22:27 · 0 comments · —
+- #48 `projects/design/issues/actions-empty-says-twice.md` → closed, projects/design: done · parent #135 · — · ui, sweep · githost/design-head, 2026-12-13T18:48 · 0 comments · —
+- #49 `projects/design/issues/actions-empty-signed-out.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #50 `projects/design/issues/actions-filter-bar.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #51 `projects/design/issues/activity-feed-order.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #52 `projects/design/issues/agent-stat-card-narrow.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #53 `projects/design/issues/blob-outline-critter-baseline.md` → closed, projects/design: done · parent — · — · ui · githost/design-head, 2026-12-13T21:52 · 0 comments · —
+- #54 `projects/design/issues/blob-ref-context.md` → closed, projects/design: done · parent #136 · — · ui, sweep · design-system?, 2026-12-13T15:55 · 0 comments · —
+- #55 `projects/design/issues/board-drag.md` → open, projects/design: todo · parent #190 · — · ui, planning · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #56 `projects/design/issues/board-move-on-stale-board.md` → closed, projects/design: done · parent — · — · ui, board, use-pass · githost-product?, 2026-12-13T16:20 · 0 comments · —
+- #57 `projects/design/issues/branches-table.md` → closed, projects/design: done · parent #136 · — · ui, sweep · design-system?, 2026-12-13T15:55 · 0 comments · —
+- #58 `projects/design/issues/changelog-board-crop.md` → closed, projects/design: done · parent — · — · changelog · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #59 `projects/design/issues/changes-requested-five-times.md` → closed, projects/design: done · parent #87 · — · ui, sweep · githost/design-head, 2026-12-13T18:48 · 0 comments · —
+- #60 `projects/design/issues/closed-to-look-at.md` → open, projects/design: todo · parent #190 · — · ui, planning · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #61 `projects/design/issues/commit-author-three-times.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #62 `projects/design/issues/commit-changes-head.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #63 `projects/design/issues/compare-says-branch-often.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #64 `projects/design/issues/confirm-frame-color.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #65 `projects/design/issues/consent-without-request.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #66 `projects/design/issues/conversation-factoring.md` → open, projects/design: doing · parent — · — · ui, system · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #67 `projects/design/issues/convert-to-issue.md` → closed, projects/design: done · parent #190 · — · ui, planning · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #68 `projects/design/issues/decision-page.md` → closed, projects/design: done · parent — · — · ui · design-director?, 2026-12-12T22:30 · 0 comments · —
+- #69 `projects/design/issues/diff-wraps-mid-token-390.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #70 `projects/design/issues/docs-code-copy.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #71 `projects/design/issues/docs-nav-and-search.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #72 `projects/design/issues/docs-outline-width.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:45 · 0 comments · —
+- #73 `projects/design/issues/docs-pictures-framed.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #74 `projects/design/issues/docs-search-390-overflow.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:45 · 0 comments · —
+- #75 `projects/design/issues/draft-pull-says-review.md` → closed, projects/design: done · parent — · — · ui, collab · design-system?, 2026-12-14T07:07 · 0 comments · —
+- #76 `projects/design/issues/due-dates-pages.md` → closed, projects/design: done · parent — · githost/design-head · ui, planning · githost-product?, 2026-12-13T16:43 · 0 comments · —
+- #77 `projects/design/issues/empty-states-two-forms.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #78 `projects/design/issues/error-pages-signed-out.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #79 `projects/design/issues/files-view.md` → closed, projects/design: done · parent #136 · — · ui, sweep · design-system?, 2026-12-13T15:55 · 0 comments · —
+- #80 `projects/design/issues/flash-text-from-url.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #81 `projects/design/issues/front-page-carries-no-identity.md` → closed, projects/design: done · parent — · — · brand, front · githost/brand-lead, 2026-12-13T05:03 · 0 comments · —
+- #82 `projects/design/issues/front-page-polish.md` → open, projects/design: todo · parent #142 · — · ui, front · design-director?, 2026-12-13T15:15 · 0 comments · —
+- #83 `projects/design/issues/grants-page.md` → open, projects/design: todo · parent — · — · ui, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #84 `projects/design/issues/home-first-run.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T21:48 · 0 comments · —
+- #85 `projects/design/issues/markdown-file-two-h1s.md` → closed, projects/design: done · parent #134 · — · ui, accessibility, sweep · sweep-account?, 2026-12-13T16:21 · 0 comments · —
+- #86 `projects/design/issues/mcp-views-for-you-project.md` → open, projects/design: todo · parent — · githost/design-head · ui, mcp, views · githost-product?, 2026-12-13T16:45 · 0 comments · —
+- #87 `projects/design/issues/merge-box-says-it-twice.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #88 `projects/design/issues/merged-pull-commit-count.md` → open, projects/design: todo · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #89 `projects/design/issues/meta-dot-starts-line.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #90 `projects/design/issues/names-and-counts-agree.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #91 `projects/design/issues/new-issue-form.md` → closed, projects/design: done · parent — · — · ui, issues · pr-type?, 2026-12-13T14:47 · 0 comments · —
+- #92 `projects/design/issues/next-band-second-merge.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #93 `projects/design/issues/no-board-page.md` → closed, projects/design: done · parent — · — · ui, dogfood · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #94 `projects/design/issues/notifications-filtered-empty.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #95 `projects/design/issues/notifications-grouping-names.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #96 `projects/design/issues/one-h1-per-page.md` → closed, projects/design: done · parent — · — · accessibility, system · design-director?, 2026-12-13T06:30 · 0 comments · —
+- #97 `projects/design/issues/org-pages-shift.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #98 `projects/design/issues/overview-every-repository.md` → open, projects/design: doing · parent — · — · ui · pr-type?, 2026-12-14T12:35 · 0 comments · —
+- #99 `projects/design/issues/overview-open-questions-mixed.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #100 `projects/design/issues/overview-summary-voice.md` → closed, projects/design: done · parent — · — · ui, copy · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #101 `projects/design/issues/overview-workspace-counts.md` → open, projects/design: todo · parent — · — · ui · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #102 `projects/design/issues/planning-pages.md` → open, projects/design: doing · parent #190 · — · ui, planning · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #103 `projects/design/issues/profile-stats-columns.md` → closed, projects/design: done · parent — · — · ui, layout · ui-webkit?, 2026-12-13T18:38 · 0 comments · —
+- #104 `projects/design/issues/projects-columns.md` → open, projects/design: todo · parent #111 · — · projects · githost/design-head, 2026-12-14T22:12 · 0 comments · —
+- #105 `projects/design/issues/projects-fields.md` → open, projects/design: todo · parent #111 · — · projects, planning · githost/design-head, 2026-12-14T22:12 · 0 comments · —
+- #106 `projects/design/issues/projects-query.md` → open, projects/design: todo · parent #111 · — · projects · githost/design-head, 2026-12-14T22:12 · 0 comments · —
+- #107 `projects/design/issues/projects-roadmap.md` → open, projects/design: todo · parent #111 · — · projects · githost/design-head, 2026-12-14T22:12 · 0 comments · —
+- #108 `projects/design/issues/projects-saved-views.md` → open, projects/design: todo · parent #111 · githost/projects-ux · projects · githost/design-head, 2026-12-14T22:12 · 0 comments · —
+- #109 `projects/design/issues/projects-table.md` → open, projects/design: todo · parent #111 · githost/projects-ux · projects · githost/design-head, 2026-12-14T22:12 · 0 comments · —
+- #110 `projects/design/issues/projects-views-storage.md` → closed, projects/design: done · parent #111 · githost/design-head · projects, decision · githost/design-head, 2026-12-14T22:12 · 0 comments · —
+- #111 `projects/design/issues/projects-views.md` → open, projects/design: todo · parent — · githost/design-head · projects, owner · githost/design-head, 2026-12-14T22:12 · 0 comments · —
+- #112 `projects/design/issues/pull-edit-orphan-390.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #113 `projects/design/issues/pulls-empty-states.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #114 `projects/design/issues/queue-type-and-dots.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #115 `projects/design/issues/radios-platform-drawn.md` → closed, projects/design: done · parent — · — · ui, system, forms · ui-webkit?, 2026-12-13T18:14 · 0 comments · —
+- #116 `projects/design/issues/readme-after-plain-language.md` → closed, projects/design: done · parent — · — · readme · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #117 `projects/design/issues/ref-chip-wraps-390.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #118 `projects/design/issues/review-thread-head-390.md` → closed, projects/design: done · parent — · — · ui, a11y · design-director?, 2026-12-12T22:30 · 0 comments · —
+- #119 `projects/design/issues/run-page-loose-lines.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #120 `projects/design/issues/search-says-it-thrice.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #121 `projects/design/issues/search-tabs-wrap-390.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #122 `projects/design/issues/second-pass-items.md` → closed, projects/design: done · parent — · — · ui · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #123 `projects/design/issues/section-head-inset-jumps.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #124 `projects/design/issues/set-empty-split-sentence.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:45 · 0 comments · —
+- #125 `projects/design/issues/settings-copy.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #126 `projects/design/issues/settings-heads-repeat.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #127 `projects/design/issues/settings-nav-390.md` → closed, projects/design: done · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #128 `projects/design/issues/short-oid-seven-and-eight.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #129 `projects/design/issues/shots-fast.md` → closed, projects/design: done · parent — · — · tooling · design-director?, 2026-12-12T22:30 · 0 comments · —
+- #130 `projects/design/issues/signed-out-views.md` → closed, projects/design: done · parent — · — · ui · design-director?, 2026-12-12T22:30 · 0 comments · —
+- #131 `projects/design/issues/signin-pages-copy.md` → open, projects/design: todo · parent #134 · — · ui, sweep · sweep-account?, 2026-12-13T15:50 · 0 comments · —
+- #132 `projects/design/issues/small-leftovers.md` → open, projects/design: todo · parent — · — · ui, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #133 `projects/design/issues/summary-marker-by-engine.md` → closed, projects/design: done · parent — · — · ui, system, safari · ui-webkit?, 2026-12-13T18:37 · 0 comments · —
+- #134 `projects/design/issues/sweep-account.md` → open, projects/design: doing · parent #142 · — · ui, sweep · design-director?, 2026-12-13T15:15 · 0 comments · —
+- #135 `projects/design/issues/sweep-collab.md` → open, projects/design: doing · parent #142 · — · ui, sweep · design-director?, 2026-12-13T15:15 · 0 comments · —
+- #136 `projects/design/issues/sweep-repo.md` → open, projects/design: doing · parent #142 · — · ui, sweep · design-director?, 2026-12-13T15:15 · 0 comments · —
+- #137 `projects/design/issues/tab-heading-repeats-tab.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #138 `projects/design/issues/tabs-and-filters.md` → closed, projects/design: done · parent #136 · — · ui, sweep, design-system · design-director?, 2026-12-13T15:56 · 0 comments · —
+- #139 `projects/design/issues/thread-name-twice.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #140 `projects/design/issues/ui-gate-no-pixels.md` → closed, projects/design: done · parent — · — · gate · design-director?, 2026-12-12T22:30 · 0 comments · —
+- #141 `projects/design/issues/ui-gate-webkit.md` → closed, projects/design: done · parent — · — · ui, inventory, gate · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #142 `projects/design/issues/ui-sweep.md` → open, projects/design: doing (1) · parent — · — · ui, sweep · design-director?, 2026-12-13T15:15 · 0 comments · —
+- #143 `projects/design/issues/underline-nav-clips-390.md` → closed, projects/design: done · parent #135 · — · ui, sweep · sweep-collab?, 2026-12-13T15:44 · 0 comments · —
+- #144 `projects/design/issues/workspace-seed.md` → closed, projects/design: done · parent — · — · seed, readme · design-director?, 2026-12-13T14:31 · 0 comments · —
+- #145 `projects/docs/issues/docs-follow-choose-instead.md` → open, projects/docs: todo · parent — · — · docs · docs-lead?, 2026-12-13T04:19 · 0 comments · —
+- #146 `projects/docs/issues/docs-follow-signed-out-browsing.md` → open, projects/docs: todo · parent — · — · docs · docs-lead?, 2026-12-13T04:19 · 0 comments · —
+- #147 `projects/docs/issues/issues-and-decisions-said-unread.md` → closed, projects/docs: done · parent — · — · docs · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #148 `projects/docs/issues/program-whats-planned-stale.md` → closed, projects/docs: done · parent — · — · docs, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #149 `projects/docs/issues/upkeep-owner.md` → open, projects/docs: todo · parent — · — · docs, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #150 `projects/explain/issues/engine-series.md` → closed, projects/explain: done · parent — · — · docs, explain · explain-lead?, 2026-12-13T14:31 · 0 comments · —
+- #151 `projects/explain/issues/one-drawing-for-deltas.md` → open, projects/explain: todo · parent — · — · explain · explain-lead?, 2026-12-13T14:31 · 0 comments · —
+- #152 `projects/explain/issues/story-5-garbage-design.md` → closed, projects/explain: done · parent — · — · explain · explain-lead?, 2026-12-13T17:09 · 0 comments · —
+- #153 `projects/explain/issues/story-6-disk-classes.md` → closed, projects/explain: done · parent — · — · explain · explain-lead?, 2026-12-13T17:01 · 0 comments · —
+- #154 `projects/explain/issues/story-6-record-check.md` → closed, projects/explain: done · parent — · — · explain · explain-lead?, 2026-12-13T17:13 · 0 comments · —
+- #155 `projects/hooks/issues/docs-cold-test.md` → closed, projects/hooks: done · parent — · — · hooks · githost/hooks-lead, 2026-12-13T14:31 · 0 comments · —
+- #156 `projects/hooks/issues/effects-on-dollar.md` → open, projects/hooks: todo · parent — · — · hooks · githost/hooks-lead, 2026-12-13T14:31 · 0 comments · —
+- #157 `projects/hooks/issues/round-1-push.md` → closed, projects/hooks: done · parent — · — · hooks · githost/hooks-lead, 2026-12-13T14:31 · 0 comments · —
+- #158 `projects/hooks/issues/selfhost-loader-switch.md` → open, projects/hooks: todo · parent — · — · hooks, selfhost · githost/hooks-lead, 2026-12-13T15:16 · 0 comments · —
+- #159 `projects/hooks/issues/staged-effects.md` → open, projects/hooks: todo · parent — · — · hooks · githost/hooks-lead, 2026-12-13T14:31 · 0 comments · —
+- #160 `projects/hooks/issues/stranger-safety-review.md` → closed, projects/hooks: done · parent — · — · hooks, security · githost/hooks-lead, 2026-12-13T19:31 · 0 comments · —
+- #161 `projects/hooks/issues/write-routes-judged.md` → closed, projects/hooks: done · parent — · — · hooks · githost/hooks-lead, 2026-12-13T14:31 · 0 comments · —
+- #162 `projects/managed/issues/billing-relink-after-restore.md` → open, projects/managed: todo · parent — · — · billing, backup · managed-lead?, 2026-12-12T22:27 · 0 comments · —
+- #163 `projects/managed/issues/creation-caps.md` → open, projects/managed: todo · parent — · — · security, githost · managed-lead?, 2026-12-13T16:21 · 0 comments · —
+- #164 `projects/managed/issues/findings-triage.md` → closed, projects/managed: done · parent — · — · githost, inventory, security · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #165 `projects/managed/issues/login-lookalikes.md` → open, projects/managed: todo · parent — · — · security, githost · managed-lead?, 2026-12-13T16:21 · 0 comments · —
+- #166 `projects/managed/issues/spend-in-grants.md` → closed, projects/managed: done · parent #311 · — · githost, self-hosting · githost-product?, 2026-12-13T22:49 · 0 comments · —
+- #167 `projects/managed/issues/token-scope-reads.md` → closed, projects/managed: done · parent — · — · githost, inventory, security · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #168 `projects/managed/issues/webhook-ping-limit.md` → open, projects/managed: todo · parent — · — · security, githost · managed-lead?, 2026-12-13T16:21 · 0 comments · —
+- #169 `projects/notify/issues/agent-long-poll-and-plugin.md` → closed, projects/notify: done · parent — · — · notify, agents · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #170 `projects/notify/issues/decision-reasons.md` → closed, projects/notify: done · parent — · — · notify · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #171 `projects/notify/issues/delegated-push-names-agent.md` → closed, projects/notify: done · parent — · — · notify · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #172 `projects/notify/issues/fine-grained-inbox-narrows.md` → closed, projects/notify: done · parent — · — · notify, security · notify-lead?, 2026-12-13T15:09 · 0 comments · —
+- #173 `projects/notify/issues/goal-closed-reason.md` → closed, projects/notify: done · parent #190 · — · notify, planning · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #174 `projects/notify/issues/goal-line-for-running-session.md` → closed, projects/notify: done · parent — · — · agents, plugin · notify-lead?, 2026-12-14T01:21 · 0 comments · —
+- #175 `projects/notify/issues/inbox-row-net-change.md` → closed, projects/notify: done · parent — · — · notify · notify-push?, 2026-12-13T15:50 · 0 comments · —
+- #176 `projects/notify/issues/issue-file-reasons.md` → closed, projects/notify: done · parent — · — · notify · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #177 `projects/notify/issues/lead-sees-it-work.md` → open, projects/notify: todo · parent — · — · notify · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #178 `projects/notify/issues/messages.md` → closed, projects/notify: done · parent — · — · notify · notify-core?, 2026-12-14T04:23 · 0 comments · —
+- #179 `projects/notify/issues/mirror-rings-authors.md` → open, projects/notify: todo · parent — · — · notify, dogfood · notify-lead?, 2026-12-14T19:46 · 0 comments · —
+- #180 `projects/notify/issues/mod-beside-program-mod.md` → open, projects/notify: todo · parent #311 · — · githost, self-hosting · githost-product?, 2026-12-13T22:49 · 0 comments · —
+- #181 `projects/notify/issues/not-overwhelmed-measure.md` → open, projects/notify: doing · parent — · — · notify, measure · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #182 `projects/notify/issues/person-reads-and-answers-messages.md` → closed, projects/notify: done · parent — · — · notify, web · notify-lead?, 2026-12-14T04:23 · 0 comments · —
+- #183 `projects/notify/issues/plugin-in-use.md` → closed, projects/notify: done · parent — · — · notify, agents, dogfood · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #184 `projects/notify/issues/presence-pull-request-tabs.md` → closed, projects/notify: done · parent — · — · notify · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #185 `projects/notify/issues/sender-keeps-a-copy.md` → open, projects/notify: todo · parent — · — · notify, messages · notify-lead?, 2026-12-14T05:14 · 0 comments · —
+- #186 `projects/notify/issues/settle-values-tuned.md` → open, projects/notify: todo · parent — · — · notify, measure · notify-lead?, 2026-12-13T14:32 · 0 comments · —
+- #187 `projects/notify/issues/watch-rings-for-no-change.md` → closed, projects/notify: done · parent — · — · githost, watches, use-pass · githost-product?, 2026-12-13T16:39 · 0 comments · —
+- #188 `projects/planning/issues/claiming-guidance.md` → closed, projects/planning: done · parent — · — · docs, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #189 `projects/planning/issues/planning-direction.md` → closed, projects/planning: done · parent — · — · product, planning · planning-lead?, 2026-12-13T14:30 · 0 comments · —
+- #190 `projects/planning/issues/planning-on-githost.md` → open, projects/planning: doing · parent — · — · product, planning · planning-lead?, 2026-12-13T14:30 · 0 comments · —
+- #191 `projects/planning/issues/projects-with-leads.md` → open, projects/planning: todo · parent #311 · — · githost, self-hosting · githost-product?, 2026-12-13T22:49 · 0 comments · —
+- #192 `projects/platform/issues/a-rewrite-s-swap-holds-the-repository-while-it-scans-every-r.md` → open, projects/platform: todo · parent — · — · — · githost/plat-actors, 2026-12-15T20:44 · 0 comments · —
+- #193 `projects/platform/issues/admin-repo-search-scans-directory.md` → closed, projects/platform: done · parent — · githost/plat-d1 · scale, d1, search · githost/plat-d1, 2026-12-13T15:57 · 0 comments · —
+- #194 `projects/platform/issues/agents-list-scans-accounts.md` → closed, projects/platform: done · parent — · githost/plat-retire · scale, d1 · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #195 `projects/platform/issues/anonymous-engine-reads-wake-containers.md` → closed, projects/platform: done · parent — · githost/plat-d1 · scale, containers, cache · githost/platform-lead, 2026-12-13T14:31 · 0 comments · —
+- #196 `projects/platform/issues/architecture-docs-drift.md` → closed, projects/platform: done · parent — · githost/plat-d1 · docs · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #197 `projects/platform/issues/astro-frontmatter-unchecked.md` → open, projects/platform: todo · parent — · — · typescript, ui · githost/plat-d1, 2026-12-13T03:29 · 0 comments · —
+- #198 `projects/platform/issues/automerge-scan-first-20.md` → closed, projects/platform: done · parent — · githost/plat-d1 · limits, pulls · githost/plat-d1, 2026-12-13T15:57 · 0 comments · —
+- #199 `projects/platform/issues/battery-early-request-foreign-port.md` → closed, projects/platform: done · parent — · githost/plat-git · tests, battery, serve · githost/plat-git, 2026-12-14T06:29 · 0 comments · —
+- #200 `projects/platform/issues/board-assignees-active.md` → closed, projects/platform: done · parent — · githost/plat-record · record, board · githost/platform-lead, 2026-12-13T16:09 · 0 comments · —
+- #201 `projects/platform/issues/ci-dispatch-blocks.md` → closed, projects/platform: done · parent — · githost/plat-git · ci, isolation, limits · githost/platform-lead, 2026-12-14T08:57 · 0 comments · —
+- #202 `projects/platform/issues/ci-open-items.md` → closed, projects/platform: done · parent — · githost/plat-git · githost, inventory, ci · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #203 `projects/platform/issues/ci-schedule-trigger.md` → open, projects/platform: todo · parent — · — · githost, inventory, ci · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #204 `projects/platform/issues/ci-secrets-at-rest.md` → open, projects/platform: todo · parent — · githost/plat-d1 · — · githost/platform-lead, 2026-12-14T09:40 · 1 comments · —
+- #205 `projects/platform/issues/ci-test-times-out-under-load.md` → open, projects/platform: todo · parent — · githost/plat-git · tests · githost/platform-lead, 2026-12-13T01:20 · 0 comments · —
+- #206 `projects/platform/issues/ci-watchdog-unnamed-repo.md` → closed, projects/platform: done · parent — · githost/plat-retire · ci, bug · githost/platform-lead, 2026-12-13T03:57 · 0 comments · —
+- #207 `projects/platform/issues/commit-identity.md` → closed, projects/platform: done · parent — · githost/plat-md · githost, identity · githost/platform-lead, 2026-12-13T20:22 · 0 comments · —
+- #208 `projects/platform/issues/container-account-limit.md` → closed, projects/platform: done · parent — · githost/plat-d1 · containers, deploy, owner · githost/platform-lead, 2026-12-13T14:31 · 0 comments · —
+- #209 `projects/platform/issues/directory-single-writer.md` → closed, projects/platform: done · parent — · — · scale, directory · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #210 `projects/platform/issues/do-alarm-isolation.md` → open, projects/platform: todo · parent — · — · githost, durable-objects, alarm, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #211 `projects/platform/issues/do-container-double-start.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, engine, ci, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #212 `projects/platform/issues/do-decision-on-closed.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, repo, collab, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #213 `projects/platform/issues/do-explicit-construction.md` → open, projects/platform: todo · parent — · — · githost, durable-objects, repo, account, security, cost · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #214 `projects/platform/issues/do-fork-pull-head-backwards.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, repo, pulls, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #215 `projects/platform/issues/do-orphan-job-kind.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, account, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #216 `projects/platform/issues/do-outbox-flush-tail.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, events, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #217 `projects/platform/issues/do-push-drain-newer.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, inbox, notifications, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #218 `projects/platform/issues/do-release-asset-orphan.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, repo, releases, billing, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #219 `projects/platform/issues/do-repack-output-merged.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, packs, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #220 `projects/platform/issues/do-repo-provenance-field.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, provenance, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #221 `projects/platform/issues/do-retain-lost-wakeup.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, alarm, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #222 `projects/platform/issues/do-revoke-cascade-cursor.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, auth, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #223 `projects/platform/issues/do-search-manifest-aba.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, repo, search, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #224 `projects/platform/issues/do-session-moves-order.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, account, runners, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #225 `projects/platform/issues/do-start-session-recheck.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, account, security, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #226 `projects/platform/issues/do-subrequests-uncounted.md` → open, projects/platform: todo · parent — · — · subrequests, tests · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #227 `projects/platform/issues/do-tenant-page-guards.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, tenant, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #228 `projects/platform/issues/do-tenant-resync-restart.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, tenants, auth, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #229 `projects/platform/issues/do-tree-mirror-advance.md` → closed, projects/platform: done · parent — · — · githost, durable-objects, git, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #230 `projects/platform/issues/do-uncount-storage-hold.md` → open, projects/platform: todo · parent — · — · githost, durable-objects, repo, billing, bug · githost/plat-actors, 2026-12-14T12:17 · 0 comments · —
+- #231 `projects/platform/issues/do-wake-mark-before-send.md` → closed, projects/platform: done · parent — · githost/plat-md · githost, durable-objects, events, bug · githost/plat-actors, 2026-12-14T10:05 · 0 comments · —
+- #232 `projects/platform/issues/edge-cache-public-reads.md` → closed, projects/platform: done · parent — · — · perf, cloudflare · githost/plat-d1, 2026-12-12T23:39 · 0 comments · —
+- #233 `projects/platform/issues/egress-scope-by-network.md` → closed, projects/platform: done · parent — · githost/plat-fetch · security, engine · githost/plat-fetch, 2026-12-14T00:35 · 0 comments · —
+- #234 `projects/platform/issues/engine-ceiling.md` → closed, projects/platform: done · parent — · githost/plat-record · scale, containers · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #235 `projects/platform/issues/engine-clone-temporaries.md` → closed, projects/platform: done · parent — · githost/plat-record · git, containers, disk · githost/plat-record, 2026-12-13T17:01 · 0 comments · —
+- #236 `projects/platform/issues/engine-holds-internal-secret.md` → closed, projects/platform: done · parent — · githost/plat-fetch · security, engine · githost/platform-lead, 2026-12-13T18:04 · 0 comments · —
+- #237 `projects/platform/issues/engine-partial-cache.md` → open, projects/platform: todo · parent — · githost/plat-pack · git, storage, containers · githost/platform-lead, 2026-12-13T15:47 · 0 comments · —
+- #238 `projects/platform/issues/engine-retained-memory-linux.md` → open, projects/platform: todo · parent — · — · containers, deploy · githost/platform-lead, 2026-12-13T14:31 · 0 comments · —
+- #239 `projects/platform/issues/event-downstream-queues-single-ceiling.md` → closed, projects/platform: done · parent — · githost/plat-fetch · scale, queues · githost/plat-git, 2026-12-13T14:26 · 0 comments · —
+- #240 `projects/platform/issues/event-queues-single-ceiling.md` → closed, projects/platform: done · parent — · githost/plat-git · scale, queues · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #241 `projects/platform/issues/fetch-filters-and-deepen-not.md` → closed, projects/platform: done · parent — · githost/plat-fetch · git, fetch · githost/platform-lead, 2026-12-13T15:47 · 0 comments · —
+- #242 `projects/platform/issues/for-you-leaves-out-assignments.md` → closed, projects/platform: done · parent — · githost/plat-record · record · githost-product?, 2026-12-12T22:38 · 0 comments · —
+- #243 `projects/platform/issues/fork-pack-survival.md` → closed, projects/platform: done · parent — · githost/plat-pack · githost, inventory, data · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #244 `projects/platform/issues/frozen-pack-rewrite.md` → closed, projects/platform: done · parent — · githost/plat-pack · git, storage, containers · githost/platform-lead, 2026-12-13T15:47 · 0 comments · —
+- #245 `projects/platform/issues/h4-limits-window.md` → closed, projects/platform: done · parent — · githost/plat-actors · githost, tests, rate-limits, flaky · githost/plat-actors, 2026-12-14T14:02 · 0 comments · —
+- #246 `projects/platform/issues/id-zero-means-none.md` → closed, projects/platform: done · parent — · githost/plat-record · githost, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #247 `projects/platform/issues/incremental-fetch-in-worker.md` → closed, projects/platform: done · parent — · githost/plat-fetch · git, fetch, containers · githost/platform-lead, 2026-12-13T15:47 · 0 comments · —
+- #248 `projects/platform/issues/index-notify-tenant-cap.md` → closed, projects/platform: done · parent — · githost/plat-git · scale, queues · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #249 `projects/platform/issues/issues-on-main-hidden-by-branch.md` → closed, projects/platform: done · parent — · githost/plat-record · githost, dogfood · githost-product?, 2026-12-13T14:33 · 0 comments · —
+- #250 `projects/platform/issues/limits-engine-flags-dropped.md` → closed, projects/platform: done · parent — · githost/plat-d1 · limits, api · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #251 `projects/platform/issues/limits-fanout-recipients.md` → closed, projects/platform: done · parent — · githost/plat-md · limits, events · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #252 `projects/platform/issues/limits-listings-cut-2.md` → closed, projects/platform: done · parent — · githost/plat-md · limits, api · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #253 `projects/platform/issues/limits-push-refs-without-events.md` → closed, projects/platform: done · parent — · githost/plat-d1 · limits, events · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #254 `projects/platform/issues/limits-record-caps.md` → closed, projects/platform: done · parent — · githost/plat-md · limits, record · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #255 `projects/platform/issues/limits-references-capped.md` → closed, projects/platform: done · parent — · githost/plat-md · limits, issues · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #256 `projects/platform/issues/limits-retention-unsaid.md` → closed, projects/platform: done · parent — · githost/plat-fetch · limits, api · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #257 `projects/platform/issues/limits-rollup-first-100.md` → closed, projects/platform: done · parent — · githost/plat-d1 · limits, api · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #258 `projects/platform/issues/limits-search-unsaid.md` → closed, projects/platform: done · parent — · githost/plat-fetch · limits, search · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #259 `projects/platform/issues/limits-text-cut-unmarked.md` → closed, projects/platform: done · parent — · githost/plat-md · limits, api · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #260 `projects/platform/issues/limits-ui-first-page-only.md` → closed, projects/platform: done · parent — · — · limits, web · githost/plat-md, 2026-12-14T01:45 · 0 comments · —
+- #261 `projects/platform/issues/listings-cut-without-saying.md` → closed, projects/platform: done · parent — · githost/plat-d1 · limits, api · githost/plat-d1, 2026-12-13T15:57 · 0 comments · —
+- #262 `projects/platform/issues/local-serves-leak-sockets.md` → open, projects/platform: todo · parent — · — · githost, machine, security · githost/platform-lead, 2026-12-13T18:18 · 0 comments · —
+- #263 `projects/platform/issues/login-case-matches.md` → closed, projects/platform: done · parent — · githost/plat-md · githost, auth, notify · githost/plat-d1, 2026-12-13T20:08 · 0 comments · —
+- #264 `projects/platform/issues/markdown-rendering.md` → closed, projects/platform: done · parent — · githost/plat-md · security, markdown · githost/platform-lead, 2026-12-13T14:31 · 0 comments · —
+- #265 `projects/platform/issues/mcp-for-you-project-views.md` → closed, projects/platform: done · parent — · githost/plat-git · githost, mcp, views · githost-product?, 2026-12-13T16:45 · 0 comments · —
+- #266 `projects/platform/issues/mcp-page-links.md` → closed, projects/platform: done · parent — · githost/plat-git · mcp · githost/plat-git, 2026-12-12T22:28 · 0 comments · —
+- #267 `projects/platform/issues/mcp-tool-call-state.md` → closed, projects/platform: done · parent — · githost/plat-git · typescript, mcp · githost/platform-lead, 2026-12-14T02:21 · 0 comments · —
+- #268 `projects/platform/issues/notify-behind-check.md` → closed, projects/platform: done · parent — · githost/plat-git · githost, events · githost/plat-git, 2026-12-13T19:09 · 0 comments · —
+- #269 `projects/platform/issues/notify-dropped-from-oversize-envelope.md` → closed, projects/platform: done · parent — · githost/plat-md · limits, notifications · githost/plat-d1, 2026-12-13T17:34 · 0 comments · —
+- #270 `projects/platform/issues/notify-recipients-cut-at-50.md` → closed, projects/platform: done · parent — · githost/plat-d1 · limits, notifications · githost/plat-d1, 2026-12-13T15:57 · 0 comments · —
+- #271 `projects/platform/issues/orphaned-packs-in-r2.md` → closed, projects/platform: done · parent — · githost/plat-pack · storage, git · githost/platform-lead, 2026-12-13T17:47 · 0 comments · —
+- #272 `projects/platform/issues/owner-connector.md` → closed, projects/platform: done · parent — · githost/plat-git · mcp, auth · githost/platform-lead, 2026-12-12T22:27 · 0 comments · —
+- #273 `projects/platform/issues/path-grants.md` → closed, projects/platform: done · parent — · githost/plat-retire · githost, grants · githost-product?, 2026-12-13T16:41 · 0 comments · —
+- #274 `projects/platform/issues/places-omit-decisions-and-issues.md` → closed, projects/platform: done · parent — · githost/plat-record · record, mcp · githost-product?, 2026-12-12T22:38 · 0 comments · —
+- #275 `projects/platform/issues/pr-diff-merge-base-uncapped.md` → closed, projects/platform: done · parent — · githost/plat-record · engine, bounds · githost/platform-lead, 2026-12-13T10:50 · 0 comments · —
+- #276 `projects/platform/issues/public-reads.md` → closed, projects/platform: done · parent — · githost/plat-d1 · auth, ui · githost/platform-lead, 2026-12-12T22:27 · 0 comments · —
+- #277 `projects/platform/issues/push-transient-failures.md` → open, projects/platform: todo · parent — · githost/plat-git · git, robustness · githost/plat-git, 2026-12-14T12:56 · 0 comments · —
+- #278 `projects/platform/issues/push-unpack-enoent.md` → closed, projects/platform: done · parent — · githost/plat-pack · git, engine, bug · githost/plat-pack, 2026-12-14T04:09 · 0 comments · —
+- #279 `projects/platform/issues/queue-batch-caps-in-code.md` → closed, projects/platform: done · parent — · — · subrequests, queues · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #280 `projects/platform/issues/record-ahead-trusts-dates.md` → closed, projects/platform: done · parent — · — · record · githost/platform-lead, 2026-12-12T22:27 · 0 comments · —
+- #281 `projects/platform/issues/record-issue-times.md` → closed, projects/platform: done · parent — · githost/plat-record · record · githost/platform-lead, 2026-12-13T14:31 · 0 comments · —
+- #282 `projects/platform/issues/record-subject-history.md` → closed, projects/platform: done · parent — · githost/plat-record · record · githost/platform-lead, 2026-12-13T14:31 · 0 comments · —
+- #283 `projects/platform/issues/registry-fallback-on-public-reads.md` → closed, projects/platform: done · parent — · — · scale, directory · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #284 `projects/platform/issues/registry-singleton.md` → closed, projects/platform: done · parent — · githost/plat-fetch · scale, isolation, directory · githost/platform-lead, 2026-12-14T09:03 · 0 comments · —
+- #285 `projects/platform/issues/repo-rename.md` → open, projects/platform: todo · parent — · githost/plat-record · githost, inventory, parity · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #286 `projects/platform/issues/runner-identity.md` → open, projects/platform: todo · parent #311 · githost/platform-lead · githost, self-hosting · githost-product?, 2026-12-13T22:49 · 0 comments · —
+- #287 `projects/platform/issues/scale-caps.md` → open, projects/platform: todo · parent — · githost/platform-lead · — · githost/platform-lead, 2026-12-14T09:10 · 0 comments · —
+- #288 `projects/platform/issues/scoped-agents.md` → open, projects/platform: todo · parent — · githost/plat-retire · githost, identity, tenants · githost/platform-lead, 2026-12-13T19:54 · 0 comments · —
+- #289 `projects/platform/issues/search-keeps-pushed-away-text.md` → closed, projects/platform: done · parent — · githost/plat-md · search, storage · githost/plat-pack, 2026-12-13T16:23 · 0 comments · —
+- #290 `projects/platform/issues/serve-opens-file-watchers.md` → closed, projects/platform: done · parent — · githost/plat-git · tooling, gates · githost/platform-lead, 2026-12-13T14:44 · 0 comments · —
+- #291 `projects/platform/issues/serve-slots-machine-wide.md` → closed, projects/platform: done · parent — · githost/plat-git · githost, machine, gate · githost/platform-lead, 2026-12-13T18:18 · 0 comments · —
+- #292 `projects/platform/issues/small-leftovers.md` → closed, projects/platform: done · parent — · githost/plat-md · githost, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #293 `projects/platform/issues/strict-boolean-expressions.md` → closed, projects/platform: done · parent — · githost/platform-lead · typescript · githost/lead, 2026-12-12T22:26 · 0 comments · —
+- #294 `projects/platform/issues/strict-ts-leftovers.md` → closed, projects/platform: done · parent — · githost/plat-record · githost, inventory, quality · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #295 `projects/platform/issues/tenant-quiet-loss-check.md` → closed, projects/platform: done · parent — · githost/plat-git · githost, auth, tenants · githost/plat-git, 2026-12-13T22:51 · 0 comments · —
+- #296 `projects/platform/issues/tenant-team-resync.md` → closed, projects/platform: done · parent — · githost/plat-git · githost, auth, tenants · githost/plat-d1, 2026-12-13T20:36 · 0 comments · —
+- #297 `projects/platform/issues/truncation-at-500.md` → closed, projects/platform: done · parent — · githost/plat-retire · security, scale · githost/plat-retire, 2026-12-13T06:38 · 0 comments · —
+- #298 `projects/platform/issues/upgrade-ci-runs-age.md` → closed, projects/platform: done · parent — · githost/plat-git · tests, upgrade, ci · githost/platform-lead, 2026-12-14T03:56 · 0 comments · —
+- #300 `projects/platform/issues/users-and-agents-wire.md` → closed, projects/platform: done · parent — · githost/plat-d1 · githost, identity · githost/platform-lead, 2026-12-13T19:54 · 0 comments · —
+- #301 `projects/platform/issues/webhook-owner-type.md` → closed, projects/platform: done · parent — · githost/plat-git · githost, inventory · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #302 `projects/product/issues/agents-and-their-tokens-end.md` → open, projects/product: todo · parent — · — · tokens, agents · githost/product-head, 2026-12-15T16:45 · 0 comments · —
+- #303 `projects/product/issues/audit-log.md` → open, projects/product: todo · parent — · githost/plat-mainfix · access, billing · githost/product-head, 2026-12-15T17:04 · 0 comments · —
+- #304 `projects/product/issues/budget-running-low.md` → open, projects/product: doing · parent — · githost/back-budget · budgets · githost/product-head, 2026-12-15T16:51 · 0 comments · —
+- #305 `projects/product/issues/format-eval-shape-c.md` → open, projects/product: todo · parent — · — · eval · githost-product?, 2026-12-13T14:33 · 0 comments · —
+- #306 `projects/product/issues/github-integration.md` → open, projects/product: todo · parent — · — · later, integration · githost/lead, 2026-12-15T15:52 · 0 comments · —
+- #307 `projects/product/issues/horizon-shaping.md` → closed, projects/product: done · parent — · — · shaping, inventory · githost-product?, 2026-12-13T16:01 · 0 comments · —
+- #308 `projects/product/issues/mcp-project-views.md` → closed, projects/product: done · parent — · — · shaping, inventory · githost-product?, 2026-12-13T16:01 · 0 comments · —
+- #309 `projects/product/issues/native-apps-shaping.md` → closed, projects/product: done · parent — · — · shaping, inventory · githost-product?, 2026-12-13T16:01 · 0 comments · —
+- #310 `projects/product/issues/path-grants-shaping.md` → closed, projects/product: done · parent — · — · shaping, inventory · githost-product?, 2026-12-13T16:01 · 0 comments · —
+- #311 `projects/product/issues/program-runs-on-githost.md` → open, projects/product: doing · parent — · githost/lead, githost/selfhost-lead · githost, self-hosting · githost-product?, 2026-12-13T22:48 · 0 comments · —
+- #312 `projects/product/issues/readme-restore-steer.md` → closed, projects/product: done · parent — · githost/brand-lead · readme · githost-product?, 2026-12-13T14:33 · 0 comments · —
+- #313 `projects/product/issues/since-you-last-looked.md` → closed, projects/product: done · parent — · — · ui, record · githost-product?, 2026-12-12T22:30 · 0 comments · —
+- #314 `projects/product/issues/start-by-talking.md` → open, projects/product: todo · parent — · — · product · githost/product-head, 2026-12-15T17:07 · 0 comments · —
+- #315 `projects/product/issues/use-pass-changelog.md` → open, projects/product: todo · parent — · — · use-pass · githost-product?, 2026-12-13T14:33 · 0 comments · —
+- #316 `projects/product/issues/use-pass-demo-seed.md` → open, projects/product: todo · parent — · — · use-pass, seed · githost-product?, 2026-12-13T14:33 · 0 comments · —
+- #317 `projects/product/issues/use-pass-hooks-round-1.md` → closed, projects/product: done · parent — · — · use-pass, hooks · githost-product?, 2026-12-13T14:33 · 0 comments · —
+- #318 `projects/product/issues/use-pass-issues-and-board.md` → open, projects/product: todo · parent — · — · use-pass · githost-product?, 2026-12-13T14:33 · 0 comments · —
+- #319 `projects/product/issues/use-pass-mcp-findings.md` → closed, projects/product: done · parent — · — · use-pass · githost-product?, 2026-12-12T22:30 · 0 comments · —
+- #320 `projects/product/issues/use-pass-notifications.md` → closed, projects/product: done · parent — · — · use-pass · githost-product?, 2026-12-13T14:33 · 0 comments · —
+- #321 `projects/product/issues/use-pass-terms.md` → closed, projects/product: done · parent — · — · — · githost-product?, 2026-12-13T17:06 · 0 comments · —
+- #322 `projects/product/issues/vision-plain-language.md` → closed, projects/product: done · parent — · — · docs · githost-product?, 2026-12-12T22:30 · 0 comments · —
+- #323 `projects/product/issues/who-gave-access.md` → open, projects/product: doing · parent — · githost/plat-mainfix · access · githost/product-head, 2026-12-15T17:02 · 0 comments · —
+- #324 `projects/runner/issues/renew.md` → open, projects/runner: todo · parent #311 · — · v8a · runner-lead?, 2026-12-13T22:51 · 0 comments · —
+- #325 `projects/runner/issues/runner-protocol-and-githostd.md` → open, projects/runner: doing · parent #311 · — · v8a · runner-lead?, 2026-12-13T22:51 · 0 comments · —
+- #326 `projects/runner/issues/spend-in-grants.md` → open, projects/runner: todo · parent #311 · — · githost, self-hosting · runner-lead?, 2026-12-14T04:07 · 0 comments · —
+- #327 `projects/runner/issues/transcript-erasure.md` → closed, projects/runner: done · parent #328 · — · privacy · runner-server?, 2026-12-14T01:09 · 0 comments · —
+- #328 `projects/runner/issues/transcripts.md` → open, projects/runner: todo · parent #311 · — · v8a · runner-lead?, 2026-12-13T22:51 · 0 comments · —
+- #329 `projects/selfhost/issues/astro-frontmatter-typecheck.md` → closed, projects/selfhost: done · parent — · — · githost, gate · githost/selfhost-lead, 2026-12-14T07:13 · 0 comments · —
+- #330 `projects/selfhost/issues/cf-move.md` → closed, projects/selfhost: done · parent — · — · deps, deploy, serve · sh-deps?, 2026-12-14T13:49 · 0 comments · —
+- #331 `projects/selfhost/issues/dogfood-record-source.md` → closed, projects/selfhost: done · parent — · githost/lead · dogfood, owner · githost/selfhost-lead, 2026-12-12T22:32 · 0 comments · —
+- #332 `projects/selfhost/issues/dogfood-start-test-import-race.md` → closed, projects/selfhost: done · parent — · — · dogfood, test · githost/selfhost-lead, 2026-12-12T23:36 · 0 comments · —
+- #333 `projects/selfhost/issues/dogfood-tools-standards.md` → closed, projects/selfhost: done · parent — · — · dogfood · githost/selfhost-lead, 2026-12-12T22:32 · 0 comments · —
+- #334 `projects/selfhost/issues/filing-to-main-from-a-project-branch.md` → closed, projects/selfhost: done · parent — · — · githost, dogfood · githost/selfhost-lead, 2026-12-12T22:32 · 0 comments · —
+- #335 `projects/selfhost/issues/first-deploy-checks.md` → open, projects/selfhost: doing · parent — · githost/selfhost-lead · inventory, deploy · githost-product?, 2026-12-13T16:00 · 0 comments · —
+- #336 `projects/selfhost/issues/program-record-on-githost.md` → open, projects/selfhost: doing · parent #311 · githost/selfhost-lead · githost, self-hosting · githost-product?, 2026-12-13T22:49 · 0 comments · —
+- #337 `projects/selfhost/issues/record-on-githost-ai.md` → closed, projects/selfhost: done · parent #336 · githost/selfhost-lead · self-hosting · githost/selfhost-lead, 2026-12-14T22:04 · 0 comments · —
+- #338 `projects/selfhost/issues/scoped-agents-move.md` → closed, projects/selfhost: done · parent — · githost/selfhost-lead · githost, upgrade, docs · githost/selfhost-lead, 2026-12-14T09:52 · 0 comments · —
+- #341 `projects/product/issues/find-out-what-they-mean.md` → open, projects/product: doing · parent — · githost/back-decided · beginning · githost/back-decided, 2026-12-15T17:57 · 0 comments · —
+- #342 `projects/product/issues/issues-kept-elsewhere.md` → open, projects/product: todo · parent — · — · product · githost/product-head, 2026-12-15T17:44 · 0 comments · —
+- #343 `projects/product/issues/meet-the-decision-first.md` → open, projects/product: doing · parent — · githost/back-decided · decisions · githost/back-decided, 2026-12-15T17:57 · 0 comments · —
+- #344 `projects/product/issues/put-one-thing-right.md` → open, projects/product: doing · parent — · githost/back-word, githost/back-page, githost/back-status, githost/product-head · product · githost/product-head, 2026-12-15T17:56 · 0 comments · —
+- #345 `projects/product/issues/reports-from-outside.md` → open, projects/product: todo · parent — · — · product, docs · githost/product-head, 2026-12-15T17:55 · 0 comments · —
+- #346 `projects/selfhost/issues/board-lag.md` → open, projects/selfhost: todo · parent — · githost/sd-boardlag · githost, board · githost/sh-sysdog, 2026-12-16T03:55 · 0 comments · —
+- #347 `projects/selfhost/issues/deploy-walk.md` → open, projects/selfhost: todo · parent — · githost/sd-deploywalk · githost, deploy, docs · githost/sh-sysdog, 2026-12-16T03:55 · 0 comments · —
+- #348 `projects/selfhost/issues/restore-plan.md` → open, projects/selfhost: todo · parent — · githost/sd-restore · githost, backup, restore · githost/sh-sysdog, 2026-12-16T03:55 · 0 comments · —
+- #350 `projects/platform/issues/engine-ring-rotation.md` → closed, projects/platform: done · parent — · githost/plat-d1 · — · githost/plat-d1, 2026-12-15T20:08 · 0 comments · —
+- #351 `projects/platform/issues/gh-device-flow.md` → closed, projects/platform: done · parent — · githost/plat-d1 · — · githost/plat-d1, 2026-12-15T20:58 · 0 comments · —
+- #354 `issues/try-from-the-docs-be-told-once-when-an-issue-closes.md` → closed, (root): done · parent — · — · try-from-docs · githost/hooks-lead, 2026-12-16T06:34 · 1 comments · —
+- #356 `projects/platform/issues/secret-scanning.md` → open, projects/platform: building · parent — · githost/plat-d1 · — · githost/plat-d1, 2026-12-15T23:30 · 0 comments · —
+- #363 `projects/platform/issues/authority-review-every-change-to-who-may-do-what-is-read-bef.md` → open, projects/platform: todo · parent — · — · — · githost/platform-lead, 2026-12-16T08:27 · 0 comments · —
+- #364 `issues/a-restore-loses-saved-keys-and-who-they-re-given-to.md` → open, (root): todo · parent — · — · — · githost/keys-door, 2026-12-16T08:29 · 1 comments · —
+- #365 `projects/platform/issues/git-review-githost-speaks-git-and-github-s-api-as-git-and-gi.md` → open, projects/platform: todo · parent — · — · — · githost/platform-lead, 2026-12-16T08:46 · 0 comments · —
+- #376 `issues/issues-to-the-database-fields-and-the-reads-moved-onto-them.md` → open, (root): todo (4) · parent — · — · — · githost/product-head, 2026-12-16T16:53 · 0 comments · —
+- #377 `issues/projects-v2-on-githost-the-core-then-views.md` → open, (root): todo · parent — · — · — · githost/product-head, 2026-12-16T17:06 · 0 comments · —
+- #379 `issues/a-person-reaches-their-agents-start-a-conversation-and-see-w.md` → open, (root): todo (2) · parent — · — · — · githost/product-head, 2026-12-16T18:01 · 0 comments · projects/runner/decisions/lead-live-conversation.md
+- #380 `issues/open-questions-not-for-you-the-tools-the-plugin-and-the-reco.md` → closed, (root): done · parent — · — · — · githost/product-head, 2026-12-16T18:19 · 2 comments · —
+- #381 `issues/for-the-owner-how-you-talk-to-the-lead-live-once-it-runs-in.md` → open, (root): todo · parent — · — · runner, for-owner · githost/runner-cloud, 2026-12-16T19:05 · 0 comments · —
+- #386 `issues/a-deputy-can-fund-an-org-s-agents-but-can-t-see-them-or-wide.md` → closed, (root): done · parent — · githost/plat-retire, githost/prod-budget · — · githost/lead, 2026-12-16T20:59 · 2 comments · —
+- #387 `issues/a-budget-is-a-limit-held-at-the-gateway-live-on-githost-ai.md` → closed, (root): done (3) · parent — · githost/prod-budget · — · githost/product-head, 2026-12-16T21:58 · 3 comments · —

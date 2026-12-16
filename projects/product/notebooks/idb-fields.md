@@ -175,3 +175,56 @@ Built as GitHub has them; landing as "issues: GitHub's issue types".
   to issues. I added the complements to the three projects-ux asked for (`has:parent-issue`,
   `has:type`, `no:sub-issues`), since each is the same boolean flipped.
 - The web's ui.test runs locally again: the mock repo Worker now exports ProjectDomain.
+
+## Piece 5 groundwork: the dry-run import (githost/idb-fields, 2026-12-16, late)
+
+product-head assigned it, and projects-ux gave the checklist: numbers, who said what, approvals,
+parents, state/Status/position, assignees and labels.
+
+**The tool.** `projects/product/tools/issues-import-dry.ts` reads a clone of the repository and
+githost's REST issue list, and writes nothing. It prints one line per issue file, saying what the
+file would become, followed by everything that wouldn't carry over cleanly.
+- The list comes from the anonymous REST API, so a private repository needs `GITHOST_TOKEN`.
+  Anonymous reads are limited to 60 an hour, and `--held <file>` keeps the list between runs.
+- Accounts are recognized from noreply commit emails and from the logins githost's index already
+  names, because the users API asks for a sign-in.
+- A parent is resolved by githost's rule (record-board.ts resolveParent): the link from the file
+  first, then the same path from the repository root.
+
+**Reports:** `notebooks/issues-import/dry-program.md` (the main one) and
+`dry-issues-e2e.md`.
+- issues-e2e has one issue file, #3, with 2 comment files, and it carries over cleanly.
+- program, at 5e25f65f, has 357 issue files, 10 comment files and 1 decision file:
+  - 118 would open and 239 would close, and 82 would become sub-issues.
+  - Every file holds a number: none is new, and no two files share one.
+  - Every parent resolves.
+
+**What wouldn't carry over cleanly, on program:**
+1. **Openers from before githost.** 187 files were added under identities like
+   `sweep-account <sweep-account@agents.invalid>` (20 identities). These are the bootstrap's agents
+   and have no githost account; githost's index shows them as `ghost`. 174 assignee names are the same
+   kind of name (sweep-account, collab-lead, design-system, …).
+   - **Recommendation:** make each one a retired agent `githost/<name>` before the import, so the
+     authorship and assignments carry over as they were. The other choice is an unknown author (ghost)
+     and dropping those assignees. This is lead's call: it makes accounts.
+2. **Bodies edited by others: 196 files.** In 176 of them the others only added text: notes appended
+   under `## Notes`, plus front-matter changes. In 20 they changed someone else's text.
+   - **Recommendation:**
+     - The body is the text as its opener wrote it.
+     - Each later commit by someone else that adds text becomes a comment by that author, at that
+       commit's time, holding the added lines.
+     - The 20 rewrites go into the issue's edit history (issues_versions, GitHub's userContentEdits),
+       one version per commit, by that commit's author.
+   - With this, nothing reads as the opener's that the opener didn't write, and nothing is
+     attributed to the importer. The opener's own later edits fold into the body.
+3. **Ranks:** projects/hooks uses `a0`…`a5`, which are strings. Positions would follow string order.
+4. **States outside the schema:** `open` ×2, `closed`, `building`. Recommendation: map `open` to
+   todo and `closed` to done (closed), and add `building` as a Status option in the platform
+   Project.
+5. **Decisions:** there's one decision file, which names #379. It becomes a comment on #379 by its
+   author. The `## Notes` approvals inside bodies carry over with item 2.
+
+**Before a real import:**
+- the Project writes from idb-projects (folder link on main since 47f08cfb1)
+- a Repo route that writes an issue with a kept number, author and times (it doesn't exist yet)
+- lead's answer on item 1
