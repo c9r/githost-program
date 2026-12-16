@@ -6,7 +6,14 @@ Scope: `apps/auth` (accounts, credentials, sessions, agents and their creator ch
 
 ## Status
 
-As of 2026-12-16, 02:00 UTC. The first review (the tables below) is finished. Since then rev-authority reads each change to who may do what before it lands. The newest section, "Changes read on and after batch four", has every verdict and what's still open.
+As of 2026-12-16, for the session that picks this up (rev-authority, re-made on githost). The first review (the tables below) is finished. Since then rev-authority reads each change to who may do what before it lands, sends each finding to its owner with file:line and a concrete failure, and records the outcome here. The newest section, "Changes read on and after batch four", has every verdict, newest entries just above "keys-store/7 landed".
+
+How this works: a newly found hole (someone reaching, changing or spending what isn't theirs) goes by message to the code's owner and to lead and platform-lead, and is written here only once its fix is live on githost.ai; its details stay out of githost's branch names, commit messages and test names. The list of open holes is kept by message with lead and platform-lead, never committed: ask them for it. Ordinary faults are recorded as they're found. Owners decide fixes; a disagreement goes to platform-lead with the reason.
+
+### Open, to pick up
+
+- **Live checks waiting:** read receipts' privacy fix (`1eca6910d`, live on f6c92b84d): runner-tree, with a second person outside the owner's chain on run.githost.ai. Item 6 (the import size cap, `5f9385d73`): sh-cfdeploy's two PUTs, one byte over and chunked with no length, each expected 403. Item 9's job-start half (`6a85d88ef`): on the next deploy, a run queued by an agent that's then stopped shows its job "Not started … cancelled before it was given any secrets". pull_request_target (`2400826d9`): a public repository's run held until an admin allows it. grant-role-1 (`3c300bed8`) with null-grant-1 (`437c2c915`): back-word reads its permissions on githost/githost and githost/program right after the deploy that carries them.
+- **Reviews waiting on a push:** reassign lands after grant-cover-1 and agent-acts-1 (passed at `5e9336918`; check what lands matches). plat-actors' pump-cost fix (STARTS/STOPS 4 to 3, an ordinary fault from job-start-1's merge): note its main SHA. port-backup-auth's system test that a removed commit can't be read by sha through git, contents, commits or compare. keys-door's mirror seam (mirrorKey). plat-d1's secret scanning code. plat-retire's agent-admin-1 (deputy-ops), per-repository grant permissions, and the explicit default grant at every agent start. plat-mainfix's grants and stops in auth's audit log. plat-pack's steps 3 and 4 (stray and removed objects not readable by sha).
 
 ## What was read
 
