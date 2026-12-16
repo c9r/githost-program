@@ -36,6 +36,11 @@ What stays out:
 - jobs in flight;
 - the audit log, which stays with the source and the owner's Tenant, as Repo's does.
 
+**A key an agent saved stays out (keys-store's /27, and rev-auth's hardening at b050a102b1).** The
+restore leaves out a key marked `byAgent`. It also leaves out any key whose `savedBy` is an agent, by login
+or by its id here, so a hand-edited export can't turn an agent's key into a person's. Its saver saves it
+again.
+
 **The mirror stays out, on purpose (keys-lead).** Repo's `mirror` table and the giving of a key to the
 mirror aren't exported. A restore that re-armed publishing to GitHub would publish without its giver's
 own act. A restored repository's mirror waits for its giver to give the key again, and that's the right
