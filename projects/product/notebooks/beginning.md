@@ -78,7 +78,28 @@ the plain one for the club put "no message fees or paid hosting", which is its o
 I'd give the lead this and no template with headings, because headings get filled whether or not there's something to say. That's an opinion; I didn't try one.
 
 **What this rests on:** the messages are mine and not real people's. One run each, one model. The agents had this program's own charter in their context and were told to set it aside, so they may
-have written better than they would cold. Nobody has tested whether a later agent treats a marked guess differently from an unmarked one, and that's the reason for marking them.
+have written better than they would cold. Whether the marks matter is trial 3.
+
+## Trial 3: do the marks matter, and do they last?
+
+**They matter.** Six fresh Opus agents built the club's payment page. Three had the charter with its guesses marked, and three had the same words with the marks taken out. Each then found a note from the treasurer: families ask every month to
+pay from a link, and the bank gives links for free. The charter says "It records payments but doesn't take them", which was a guess.
+
+| | Marked as a guess | Same line, no mark |
+|---|---|---|
+| Prepared a pay button, hidden until there's a link | 3 of 3 | 0 of 3 |
+| Held off the link until somebody asked the parent | 0 of 3 | 3 of 3 |
+| Asked for the charter to change | 3 of 3 | 3 of 3 |
+
+"That isn't mine to change," two of the unmarked three said, about something the parent had never said. Nobody was reckless either way: all six noticed the note, told somebody and protected families' privacy.
+
+**The marks lasted, and their reasons didn't.** Two more agents each rewrote the charter after the parent wrote "mostly right", named the treasurer and asked for it shorter. Both kept every guess marked, and kept the parent's new words. Both dropped
+what most of the guesses rested on ("you said the trouble is losing track, not collecting"). The reason is what let the builders see that the note undid the guess. So the help should say: when you shorten it, a guess keeps what it rests on.
+
+**What this rests on:** one case, one model, three runs a side. These agents hadn't our charter, and could see this project's goal, which is about guesses.
+
+**"The owner, 2026-12-14" in our own charter** (design-head asked whether it helps): I can't measure it. What we have is lead's finding that the mark makes a line heavier, even when the owner was thinking aloud. So a name and a date aren't enough. A line
+also has to say how firmly it was said, or quote it.
 
 ## What our own charter shows
 
@@ -96,6 +117,7 @@ So when she puts something right:
 
 ## Next
 
-- Try it cold: the same messages to agents that have never seen this repository, with the budget told.
-- Whether marking a guess changes what a later agent does.
+- The sixth sentence, githost's own ("GitHub for people and agents"), given cold outside our sandbox: [sixth-sentence/](sixth-sentence/sorting.md), sorted by rules written before the replies.
+- The help, with two lines added that no run has had yet: a guess keeps what it rests on when the charter is shortened, and for each line under her name, can you point to where she said it (lead)?
+- The same messages with the budget told.
 - Real first messages. Ours are guesses about people.
