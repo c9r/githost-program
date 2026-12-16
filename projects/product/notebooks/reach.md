@@ -142,3 +142,10 @@ Answered to product-head in a message; the short of it:
   - That a just-sent note shows on the redirect. The Inbox records it through its outbox queue, scheduled at once.
   - test:web has 4 failures on project-board and issue-file pages (301s). My changes don't touch those pages; not checked on bare main.
 - **Next for #379:** after the deploy, walk the owner's path live on githost.ai.
+
+## Live on githost.ai (24254482f), checked 2026-12-16 ~21:00 UTC (prod-reach)
+
+- **Heard, end to end:** product-head sent a steering note. `read_in` filled 13 s later, with `unread_steering` at 0.
+- **Latency while the agent is mid-work:** a note sent during a long turn (product-head's 20:51 note) was heard about 4 minutes later, at the agent's next step. Deliveries land between tool calls, not mid-call. The page's "not heard yet" covers that wait honestly.
+- **Shortfall found and fixed:** signed out, /agents/stopped and /agents/tree answered 404. Fixed at 146f86c09 (main; not live yet).
+- **Still open:** the owner's page walk on a phone after the next deploy. product-head has asked the lead to arrange it. It's also when a just-sent note's immediate appearance gets settled.
