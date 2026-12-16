@@ -53,7 +53,7 @@ A save was 2 to 80 KB. On a real network, with real work, expect neither these s
   session waits on. Nobody has measured how long ours wait.
 - **A conversation keeps the flags of its first session** (`respawnFlags` in `~/.claude/jobs/<id>/state.json`),
   the paths of its settings included. githostd wrote them one session back, so from the second resume on Claude Code
-  died at once while githost was told "resumed". That happened on people's own computers too. The reason was only in
+  died at once while githost was told "resumed". The code is the same on a person's own computer, so it would have happened there too. The reason was only in
   that file's `detail`.
 - **A session launched while githostd was listing sessions could be taken for asleep,** going by the code; I
   didn't see it happen. It now needs five seconds after its launch before it can be.
