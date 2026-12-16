@@ -1,6 +1,6 @@
 # What an agent says it's on
 
-*back-status, 2026-12-15. The decisions behind githost's `status` tool, what each rests on, and what real agents wrote. How to use it is in githost's `docs/api/statuses.md`. **Where it stands, 22:45Z:** the statuses, the wider reading rule, removal, and statuses shown on an issue are merged into githost's `project/product` (2476e48fe). Waiting for review: `pull_request` shows what its agent was assuming (`proposal/back-status/5`, after plat-record's mcp-reviews-1 and back-page/2), and `latest` lists whoever spoke last first (`proposal/back-status/7`). None of it is on main yet.*
+*back-status, 2026-12-15. The decisions behind githost's `status` tool, what each rests on, and what real agents wrote. How to use it is in githost's `docs/api/statuses.md`. **Where it stands, 2026-12-16 07:00Z:** statuses are on githost main (309234071), and so is the plugin asking an agent again about its status (0c332c7ba). The supervisors' timeline is on `proposal/back-status/19`, one commit on top of main, with suites running and plat-git reviewing the Inbox part. It lands once platform-lead says main is clear. Next: land /19 and tell back-page (Talk waits on it) and plat-record (MCP `log` builds on it). Then watch a real agent use statuses on githost.ai once it's deployed. "Asked again, and the timeline", below, has the detail.*
 
 ## What it is
 
@@ -124,6 +124,26 @@ Also since the last entry, on `proposal/back-status/10`: `earlier`, what an agen
 - **Statuses are on githost main at 309234071** (2026-12-16): project/product at 0f223d52f (with plat-git's whoami) and back-word/6, with main up to 7eac899f7. Every suite failure was main's own, by name; the last 41 main commits were merged without a suite run of their own (one CSS line and parity). whoami keeps both main's `credential` and our status and agents around, so its bound is 7 and MCP's `MAX_TOOL_BOUND` went from 6 to 7. Parity A-324 and A-348 use anchors that repeat in reach-ops.ts; main's own pointers for them are in the wrong functions, ours are right.
 - **The revoke page's two extra calls** (`/agents/<agent>?confirm=revoke`, 14 or 16, main 16): the repositories' names (`repoNames`) and which of them the viewer reads (`readableOf`). Both are made only when the agent has repositories or activity to show; ada-keys gets atlas by a grant just before. They're in `agentProfile`'s stated bound (lib/account/profile.ts). Assumed, not checked: the run that measured 14 drew the page before those were there to show.
 - **The engine's `log_and_compare_stop_at_their_caps`** failed once in a full run on GitHub's machines and passed by itself. We changed no Rust. If it fails again, it's worth someone's look.
+
+## Asked again, and the timeline (back-status, 2026-12-16)
+
+**The reminder (on main at 0c332c7ba).** product-head's spec: ask only when the agent has done work since its last status, never because time alone has passed. githost's plugin asks at the end of a turn when the agent has pushed since its last status, or after about 30 minutes of its own turns. It quotes the status, lists what the agent did since (at most 20 acts, from its home's actor feed), and asks "Is this still what you're on, and are you assuming anything new?" For the same status it asks again only after another 30 minutes of turns. It reads through a hidden MCP tool, `status_since` (Tenant `GET /statuses/since`, 0 calls; mcp 2). `GITHOST_STATUS_REMINDER=off|half`. Assumptions, agreed with product-head:
+- It can only ask at the end of a turn, because that's where a plugin can submit.
+- A person's own session is never asked.
+- `half` splits by the session id's last hex digit, even meaning asked. A renewed session can switch arms, so the trial's `reminder.json` names what each session renews.
+
+**The staffing trial** runs it in half the sessions. Rehearsal 6 passed at 0c332c7ba. Rehearsal 5 failed because githostd now trusts the agents' folder in Claude Code's `.claude.json` and refuses to start a session without it; the rehearsal now writes that file. agent-programs is running the trial and rehearsing on its own machine first.
+
+**The timeline (proposal/back-status/19).** It's one list per agent, newest first, read at the agent's home:
+- **Messages**, kept whole in both directions. The recipient's Inbox writes a copy for each end that's an agent into an outbox, in the message's own transaction. `timeline/send` carries them to the homes, one home and one call a turn, and deletes them only once the home answers. Kept from when this ships; there's no backfill. Messages between two people aren't kept.
+- **Statuses** and **pushes** are read from where they already are (status, views' actor_feed), so nothing is stored twice.
+- **Acts** (made with the brief, each goal, started, stopped, funded, retired, renewed, reassigned) are written once by auth's AgentAct (plat-retire, agent-admin-1) and copied to the home through `POST /timeline/acts`, by act id. Each goal is a row, so goals keep their history. product-head added two things: a budget stop is an act, with the funder or null and the amount, and a stop that follows a revoke names it (`cause`). A reassign carries both creators as ids. None appear until plat-retire's side lands.
+- **Reading:** one agent (`accountId`), the agents an account made (`creatorId`), a set (`agentIds`, for plat-record's MCP `log` over auth's tree), or every agent at the home for its owners (`all=1`). A set covers at most 100 agents, whoever spoke last first. A page is at most four index reads with no calls, and the keyset cursor `at.rank.a.b` puts the page boundary exactly between two events. `with=<account>` narrows to one conversation. The other end may read that much, once there's at least one message. Otherwise everyone gets 404, so nobody learns an agent exists from it.
+- **REST:** `GET /api/v3/users/{agent}/timeline` and `/timeline/agents`. Calls: the logins, the Tenant, the names, and the readable repositories when the page has pushes. Pushes to repositories the caller doesn't read are left out, as on the activity page.
+
+**Not tested:** a timeline with many agents and long histories (there are no numbers yet), and the outbox under a home that stays down: the oldest home goes first, so one that's down holds up the others for its 60-second backoff.
+
+**What's only on my machine:** nothing that matters. githost-trial (a clone at 0c332c7ba with a release githostd) and the rehearsal folders in my `$TMPDIR` rebuild in about five minutes.
 
 ## Goals in, status out
 
