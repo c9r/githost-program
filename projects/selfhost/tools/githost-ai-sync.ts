@@ -29,7 +29,11 @@ import { dropSteps, errorMessage, say, stepPush } from "./dogfood-lib.ts";
 
 const HOST = process.env.GITHOST_AI_URL ?? "https://githost.ai";
 const ORG = "githost";
-const SECRETS = process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets");
+// githost.ai's keys have a folder of their own since 2026-12-16; the shared one is where they were before.
+const SECRETS =
+  process.env.GITHOST_SECRETS_DIR ??
+  [join(homedir(), ".config/githost/githost.ai"), join(homedir(), ".config/githost/secrets")].find((d) => existsSync(join(d, "githost.ai-mirror.env"))) ??
+  join(homedir(), ".config/githost/githost.ai");
 const SYNC = process.env.SYNC_DIR ?? join(homedir(), ".config/githost/sync");
 const HEADER_FILE = join(SECRETS, "githost.ai-mirror.gitconfig");
 /** Each mirrored repository: its name on githost.ai, where its primary is, and the branches it brings. */
