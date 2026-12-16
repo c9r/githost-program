@@ -53,7 +53,8 @@ Read alone, the headings say: saying it once should be enough; today every agent
 - h2: see above.
 - p
   - before: Each agent says what it’s on and what it’s assuming. Open a transcript only where something needs it.
-  - after: **Each agent keeps one line on the issue it’s working on: its task, and what it hasn’t checked. Correct a wrong assumption in a sentence, and the agent hears it.**
+  - after: **Every agent keeps a one-line status: its task, and what it hasn’t checked. You see what each is doing at a glance, without reading its transcript. Correct a wrong assumption in a sentence, and the agent passes it to every agent whose work rests on it.**
+  - Says what exists (a status on every agent) and what it saves you (reading transcripts), per the owner's example via lead. The correction's reach was seen live (seen.md).
   - **check**, positioning's #4, the first of my gap sentences: if the live check shows the agent passing the correction on to the agents whose work rests on it, the sentence ends "...and every agent working from it hears." Until then it says only what's sure.
 - cap: "orbit’s agents, each in its own words." becomes **"orbit’s agents, in their own words."**
 
