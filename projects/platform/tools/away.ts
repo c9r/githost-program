@@ -12,7 +12,10 @@
 //   main. It refuses a change that names this machine's home folder.
 // - Each machine has Node 26, pnpm, Rust stable with wasm32, bubblewrap and Docker, with `pnpm install`
 //   and `pnpm build` done. It's Linux on x86; here is a Mac.
-// - Split a long suite: 'pnpm --filter @githost/repo exec vitest run --shard 1/3'.
+// - A machine takes about half a minute to start, or about three when crates/ changed, since nobody has
+//   built that yet. So put short suites in one command, and split only what runs for minutes. About 20
+//   run at once for all of us, so stop a run whose answer you no longer need (a newer commit, say):
+//   stopping this command cancels it there.
 //
 // platform-lead, 2026-12-15.
 import { spawnSync } from "node:child_process";
@@ -26,17 +29,13 @@ const LOGS = join(tmpdir(), "away");
 
 /** Every suite of the system we deploy, cut so that none runs much longer than the rest. */
 const ALL: readonly string[] = [
-  ...[1, 2, 3].map((n) => `pnpm --filter @githost/repo exec vitest run --shard ${String(n)}/3`),
-  "pnpm --filter @githost/git test",
-  "pnpm --filter @githost/api test",
-  "pnpm --filter @githost/auth test",
-  "pnpm --filter @githost/mcp test",
+  ...[1, 2].map((n) => `pnpm --filter @githost/repo exec vitest run --shard ${String(n)}/2`),
+  "pnpm --filter @githost/git --filter @githost/api --filter @githost/mcp --filter @githost/auth test",
   "pnpm --filter @githost/web test",
-  "pnpm --filter @githost/engine --filter @githost/hooks --filter './packages/*' test",
+  "pnpm --filter @githost/engine --filter @githost/hooks --filter './packages/*' test && pnpm check:workers",
   "cargo test --workspace --locked",
   "pnpm test:system",
   "pnpm test:web",
-  "pnpm check:workers",
 ];
 
 function run(cmd: string, args: readonly string[]): { ok: boolean; out: string } {
@@ -84,9 +83,11 @@ if (!pushed.ok) stop(`the push to GitHub failed:\n${pushed.out}`);
 const leave = (): void => {
   github("push", "-q", MIRROR, `:refs/heads/${branch}`);
 };
+let going: number | undefined;
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => {
-    leave();
+    // Nobody is waiting for the answer any more, so it gives up its machines.
+    if (going !== undefined) run("gh", ["run", "cancel", String(going), "-R", REPO]);
     process.exit(1);
   });
 process.on("exit", leave);
@@ -121,6 +122,7 @@ async function ours(): Promise<Run> {
 }
 
 const started = await ours();
+going = started.id;
 console.log(`away: ${started.html_url}`);
 const told = new Set<number>();
 let failed = 0;
@@ -137,7 +139,7 @@ for (;;) {
       failed++;
       mkdirSync(LOGS, { recursive: true });
       log = join(LOGS, `${sha.slice(0, 10)}-${String(job.id)}.log`);
-      writeFileSync(log, run("gh", ["api", `repos/${REPO}/actions/jobs/${String(job.id)}/logs`]).out);
+      writeFileSync(log, run("gh", ["api", "--allow-escape-sequences", `repos/${REPO}/actions/jobs/${String(job.id)}/logs`]).out);
     }
     console.log(`${job.conclusion === "success" ? "ok  " : "FAIL"} ${String(took).padStart(4)} s  ${job.name}${log === "" ? "" : `  ${log}`}`);
   }

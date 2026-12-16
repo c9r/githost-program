@@ -10,8 +10,10 @@
 // deploy.
 //
 // A turn is a file in the program's shared cache, named by when it was asked for (0-, or 1- without
-// --first), renamed r- once it runs, and kept fresh while its owner lives. One not touched for STALE is an owner that died, and is cleared away. So
-// nothing has to be released by hand, and nobody has to say when the machine is free.
+// --first), renamed r- once it runs, and kept fresh while its owner lives. One not touched for STALE is
+// an owner that died: it no longer counts, so nothing has to be released by hand, and nobody has to say
+// when the machine is free. Its place is kept for KEPT, for the same agent's next ask, so a restart of
+// the platform, which ends every run and every wait, doesn't send everyone to the back.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { availableParallelism, constants } from "node:os";
@@ -19,6 +21,7 @@ import { join } from "node:path";
 
 const BEAT = 5_000;
 const STALE = 90_000;
+const KEPT = 3_600_000;
 
 const cache = process.env.CARGO_HOME;
 if (cache === undefined) throw new Error("turn: CARGO_HOME isn't set, so the shared cache can't be found");
@@ -45,8 +48,9 @@ function turns(): string[] {
     const path = join(DIR, name);
     const touched = statSync(path, { throwIfNoEntry: false })?.mtimeMs;
     if (touched === undefined) continue;
-    if (Date.now() - touched > STALE) rmSync(path, { force: true });
-    else live.push(name);
+    const silent = Date.now() - touched;
+    if (silent > KEPT) rmSync(path, { force: true });
+    else if (silent <= STALE) live.push(name);
   }
   return live;
 }
@@ -69,7 +73,22 @@ if (command === undefined) {
 }
 
 const first = args.slice(0, at).includes("--first");
-const mine = `${first ? "0" : "1"}-${new Date().toISOString().replace(/[:.]/g, "-")}-${who}-${String(process.pid)}`;
+
+/** When this ask counts from: now, or when my oldest run or wait that was cut off was asked for. */
+function asOf(): string {
+  const live = new Set(turns());
+  const lost = readdirSync(DIR)
+    .filter((name) => !live.has(name) && /^[01r]-[^Z]+Z-(.+)-\d+$/.exec(name)?.[1] === who)
+    // A place that went first is taken up only by an ask that goes first.
+    .filter((name) => first || !name.startsWith("0-"))
+    .sort((a, b) => (a.slice(2) < b.slice(2) ? -1 : 1))[0];
+  if (lost === undefined) return new Date().toISOString().replace(/[:.]/g, "-");
+  rmSync(join(DIR, lost), { force: true });
+  console.error("turn: taking up the place of one of yours that was cut off");
+  return lost.slice(2, lost.indexOf("Z-") + 1);
+}
+
+const mine = `${first ? "0" : "1"}-${asOf()}-${who}-${String(process.pid)}`;
 let path = join(DIR, mine);
 writeFileSync(path, "");
 const beat = setInterval(() => {

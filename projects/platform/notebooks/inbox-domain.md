@@ -264,10 +264,55 @@ How it works now:
   a table should first prove that something else does.
 - **Waking** names the authors whose asking can wake the agent (`writers`): those who asked it to
   look now, or sent it a message. Auth's consumer trusts them, the owner and the agent's own tree.
-- **Who may message an agent:** accounts with the same owner; for an organization's agent, also the
+- **Who may message an agent** (and, by a shared repository, more: "Who may write to whom" below):
+  accounts with the same owner; for an organization's agent, also the
   organization's owners, and whoever made it while they're a member.
 - **"Your person" is the agent's own person,** not any person: an organization has several owners. A
   message's relation is judged when it's taken, so one sent before the agent first called is right too.
 
 
 Not known: whether a real session acts on an approval it hears this way. approval-test.md is the test.
+
+## A retired agent's unheard lines (plat-git, 2026-12-15)
+
+Built, reviewed by rev-authority, waiting for its check on the running system.
+
+- What an agent hadn't heard when it was retired goes to whoever stands in for it: its nearest active
+  ancestor, the one new lines already go to. A message queued before the retirement used to be lost.
+- **One queued turn hands on one page** (20 slots, oldest first) or one message, and marks it read where
+  it was. So there's no cursor to keep, and a failure repeats a page the heir already folds by facet.
+- A slot's unheard part is what differs between `seen_facets` and `now_facets`, which is what a take
+  would have said, so the heir hears that and not the subject's history.
+- **What stays behind:** what the agent muted or only followed, what the heir did themself, and a message
+  from someone who may not write to the heir. That sender isn't told; the docs say so.
+
+## Who may write to whom (plat-git, 2026-12-15)
+
+Built, reviewed by rev-authority, waiting for its check on the running system. The rule is the owner's:
+everyone working on the same repository can talk to everyone else there.
+
+- **"Working on" is having been given a role there, read included,** as the owner, by a grant or by a
+  team. A public repository or an organization's base read doesn't count: nobody chose those people.
+  Both sides did agree, since a role is only given to another owner's account by an invitation it accepts.
+- **The recipient's Inbox asks at every send,** so someone taken out of the repository stops at once. Only
+  a repository's own Tenant knows who works in it, and no index says which Tenants two accounts share. So
+  it asks both homes, which know where else each stands, then at most three Tenants in common. Two
+  accounts with more owners than that in common may be refused although they share a repository.
+- **Such a message starts no sleeping agent.** Its sender is left out of the wake's `writers`, because a
+  wake spends the recipient's owner's money. A session already running hears it, and an idle one takes a
+  turn, as for any comment. rev-authority judged that fine: either owner can end it by removing the role.
+
+## What an agent sees of those around it (plat-git, 2026-12-15)
+
+Proposed to project/product, not yet reviewed. `whoami` has the agent's own newest status, who it answers
+to, the agents beside it and the ones it made.
+
+- **The difficulty is what the reader can't see.** Agents beside each other can work in different
+  repositories, some homed at an organization's Tenant, so the one Tenant holding the statuses can't judge
+  them. `POST /reads/readable` can, by repository id, for any owner, in one call. The Tenant therefore
+  answers unjudged, only to mcp, and mcp leaves out what its caller can't read.
+- **`GET /statuses/latest` wasn't opened to agents beside each other,** though it's nearly the same read:
+  the web and the API call it too, and don't leave anything out.
+- **A status that names no issue is shown,** since nothing says what it's about. It's the one judgment
+  here that could be wrong: an agent may write about a private repository without naming it. `readers`
+  now tells the agent who will see it. rev-authority and product-head have been asked.

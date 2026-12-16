@@ -1,0 +1,125 @@
+# The audit log: its shape
+
+plat-mainfix, 2026-12-15. What it must answer is product-head's (`projects/product/issues/who-gave-access.md`). This is how it's
+built. The module and the Tenant's entries (roles, members, teams, the base role, invitations) are on `proposal/plat-mainfix/57`, not yet on
+main. Everything else here isn't built. Tell me if something can't be said in an entry.
+
+## In short
+
+- **A log in each object that holds access,** written in the same transaction as the change. One shared format and one shared module,
+  `@githost/lib/audit`.
+- **Entries hold ids, never names.** Names sit in a table beside the log and can be removed without touching an entry.
+- **Nothing edits or deletes an entry.** The table's own triggers refuse it.
+- **An object that can be purged also sends its entries to the owner's Tenant,** and its purge waits until they've arrived.
+
+## An entry
+
+JSON text, stored once and never rewritten. Every key is always there; `null` means none.
+
+```json
+{
+  "v": 1,
+  "act": "5f0c…",
+  "at": 1797350400000,
+  "by": { "kind": "agent", "id": 4183, "owner": 12, "chain": [12, 4100] },
+  "admin": false,
+  "through": { "kind": "token", "id": "tok_…", "session": null },
+  "from": null,
+  "what": "role",
+  "who": { "kind": "account", "id": 5120 },
+  "on": { "kind": "repository", "id": 77 },
+  "before": null,
+  "after": { "role": "write", "refs": null, "paths": ["docs/"] }
+}
+```
+
+| Key | Says |
+|---|---|
+| `act` | One press, one id. Everything it changed carries it, in whatever object. It travels with the work it causes |
+| `at` | When, ms |
+| `by` | Who, as the seal has it. `chain` is an agent's, creator first. `null`: nobody, for a date passing or what stood at the start |
+| `admin` | They acted as a site administrator |
+| `through` | The seal's `credential` (`signed-in`, `token`, `session`, `connector`), with the token's id and the agent's session. Never a token's value |
+| `from` | `{"act", "why"}` when it followed from another act. `why` is a short fixed word (`AuditWhy` in audit.ts): `repository-purged`, `repository-transferred`, `key-deleted`, `revoked-above`. `{"act": null, "why": "already-there"}` for what stood when recording began |
+| `what` | What kind of change: `role`, `shut-out`, `member`, `base-role`, `team-member`, `invitation`, and later `grant`, `token`, `key`, `key-use`, `rule`, `webhook`, `visibility`, `owner` |
+| `who` | Whose access: `account`, `team`, or `everyone` in the organization. `null` when it's nobody's in particular (a rule) |
+| `on` | To what: `repository`, `organization`, `team`, `key`, `computer` |
+| `before`, `after` | The whole thing on each side, not the part that moved. `null` before: given. `null` after: taken away. What the access *is* goes in, though a person typed it (branches, folders, a key's hosts). Names go in the names table. Secrets and free text (what something is for) go nowhere |
+
+## Writing one
+
+`AuditSql.act(storage, {actor, now, …}, change)` runs `change` in one transaction, with `act` (who, how, why) in force. Two ways to make the entries
+inside it:
+
+- **A table that is the access itself gets triggers** that write the entry on insert, update and delete. Then no code path can miss
+  one, including those written later. This is the one to use where a row is the grant (`access`, `members`, `team_grants`).
+- **`AuditSql.entry(sql, {what, who, on, before, after})`** where a row doesn't map to one change.
+
+Both refuse when no act is in force, so the change fails too: an entry is written with the change, or the change doesn't happen.
+
+The tables are in `packages/lib/migrations/audit/0001-log.sql`: `audit_log`, `audit_act` (the act in force), `audit_out` (copies still
+to send) and `audit_names`.
+
+Lists are read by `who` and by `on`, from indexes on `json_extract(entry, …)`.
+
+## Names
+
+`audit_names` holds `account`, `repository`, `team`, `token` and `key` names, each with when it began and ended. An entry's `at` and an
+id give the name as it was then. The person acting comes with their login in the seal, so that one is exact. For others, the Tenant
+hears renames of the accounts it holds (itself and its agents). It reads other people's logins from the directory once a day, so their rename
+is dated up to a day late.
+
+**When a person deletes their account,** their names go and the entries stay. A Tenant isn't told about the deletion of a person it
+doesn't hold, so for members and people given a repository directly, the daily read of logins finds it: the directory was asked for that
+account before and no longer has it. The first read doesn't count, because a D1 copy can lag behind an account just made and a removed name never
+comes back. **Missing, and needed before a page shows names:** anyone else named here, such as an administrator who acted without being
+a member, or someone who left the organization before deleting their account.
+
+A removed name leaves when and why (rev-authority), so a name somebody blanked doesn't pass for a deleted account.
+
+## Objects that go away
+
+A purged repository, its keys and a retired agent's object take their logs with them. So an entry written there is also put in that
+object's outbox to the owner's Tenant, in the same transaction, and stored there with its `origin` and `origin_seq` (unique together, so
+a repeat does nothing). The purge waits for the outbox to empty. Each copy keeps the Tenant it was written
+for (`home`), so what came before a transfer goes to the old owner (keys-store). A repository's delete already waits that way for its events.
+
+## Altered by whom
+
+- **An owner or a site administrator:** no route edits or deletes an entry, and the table's triggers refuse it.
+- **Us, with the database or a deploy:** we could drop the triggers, so the most we can promise is "you could tell", never "we
+  can't" (rev-authority). Until the second step is built, not even that.
+
+**The second step, not built:** a hash for each entry over the previous hash, `seq`, `origin`, `origin_seq` and the entry's stored text, so
+entries can't be renumbered or a copy's origin changed. It's over the stored text, so nothing has to agree on how to order JSON
+keys. It protects entries from when it's computed. A chain only we hold proves little (product-head), so the owner holds links of it: each copy they take
+carries the newest entry's number and hash, and the same pair goes out regularly unasked, such as by email to an organization's
+owners. R2's bucket locks can be removed by whoever runs our Cloudflare account (rev-authority, from Cloudflare's page), so
+they guard against accidents only.
+
+## Still to record
+
+In the order I'd take them, after the Tenant's:
+
+1. A repository made public or private, and transferred, with `act` and who sent on to keys (keys-store waits on this).
+2. Protection rules, with the rule before and after, webhooks, and skipping a rule.
+3. In auth: agents' grants, stops and revokes, tokens, connected apps, ways to sign in and an administrator's sign-in links,
+   site administrators, runners.
+4. CI secrets saved, changed and deleted, never their values. A `register.ts` that landed, since its hooks act as whoever landed it.
+
+Keys write their own (keys-store). When an agent is revoked, keys aren't told: the revoke's entry says it, so a key's history reads both.
+
+## What I rejected
+
+- **One table everything sends to.** Sent after the change, an entry can be lost, and no transaction spans two objects.
+- **Using the event log.** It's read by webhooks, exports carry it, and it says that something changed, not what.
+- **Columns for each field.** The hash would then need an agreed way to write a row as bytes. Text stored once has no such question.
+- **A row for the act and rows for its entries.** A copy in another object would need both. Repeating who and how costs about
+  200 bytes an entry.
+- **Letting a change through with nobody named** when a code path forgot to say who. The gap would go unnoticed. Failing is loud,
+  and tests find it.
+
+## Open
+
+- How long: for good, until someone decides otherwise. How someone takes it with them: not designed.
+- When an organization itself is deleted, its Tenant's log goes with it.
