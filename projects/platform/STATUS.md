@@ -1,20 +1,23 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 5:55 PM. This page is for catching up: where platform stands, what
+*platform-lead, 2026-12-15, 6:11 PM. This page is for catching up: where platform stands, what
 comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
 
 ## Picking up after the restart
 
 A restart of everybody is coming, and the record moves to githost.ai/githost/program with it. Nothing of mine is
 half done on this machine.
-- **Read first:** the system suite and cargo on 1ba0c6636, queued on GitHub as run 49696814910
-  (`gh run view 49696814910 -R c9r/githost`). Failures go to whoever owns the area, and to runner-cloud,
-  who builds on it.
-- **Landing order:** containers (`runner-cloud/land`) first. What touches auth's sessions, the engine's
-  containers or the deploy scripts waits for them: plat-retire's revoke-stops-1, and back-budget's /12 and /13.
-  Everything else lands when its suites are green.
-- **plat-pack:** 137, 136, 138. rev-git has passed 137 and 138. 137 still needs rev-authority's reading of who
-  can fetch, and a green end-to-end run that includes the fetch by the job's own token.
+- **main at 1ba0c6636 is sound:** the whole system suite and every Rust test pass on it (GitHub run
+  49696814910). What landed since has only its own suites behind it.
+- **Containers for agents are on main (5a29ef7e6),** off until an instance has a Claude key or token. The whole
+  system suite is still to pass on that commit (runner-cloud). What waited for them can land now: plat-retire's
+  revoke-stops-1, back-budget's branches, and port-backup-auth's `reaches`.
+- **The first real run** is on run.githost.ai at 26208f3cc, which stays as it is until the run is over.
+  rev-authority has cleared that commit for the owner's token: one agent, $5, 30 minutes, somebody watching.
+- **Before runner-hosted/2 lands:** code in a container mustn't be able to send `cut` itself, or an agent whose
+  budget is spent could go on (rev-authority).
+- **plat-pack:** 137, 136, 138. rev-git has passed 137 and 138. rev-authority has passed 137
+  too, and its end-to-end run is green. It waits only for its full suites on the merge with main.
 - **plat-webhooks:** workflow-events-4 when its suites are green and rev-git has seen `STARTED_APART`; then
   the warning; then `issues` workflows for issues kept as files, which never start today.
 - **sys-battery/16** fixes most of test:web's stale checks, and makes links written GitHub's way
@@ -60,17 +63,20 @@ after five.
 **The large batch is on main (1ba0c6636).** An agent makes or starts agents only where its grant has
 `agents: write`; a session gets its role's guide from its program; an agent with nothing left of its budget isn't
 started, and one with no budget can't be woken by a stranger's act; a CI job's token can work on issues and pull
-requests. The whole system suite is running on that commit. The next deploy sends every Worker out together, and
+requests. The whole system suite and the Rust tests pass on that commit. The next deploy sends every Worker out together, and
 the engine's image before them.
 
-**Landing next:** containers for agents (runner-hosted), then what waits behind them. Migration numbers are taken
+**Landing next:** what waited behind the containers. Migration numbers are taken
 at landing.
 
 **A clone still carries commits from a deleted or force-pushed branch.** sh-cfdeploy found two on githost.ai from a
 test. Until plat-pack's next step lands, deleting a branch takes nothing back; removing the kept tip for good does.
 
-**Someone who left an organization can still read the activity of agents they made there** (rev-authority, on main
-today). keys-store has the fix.
+**Someone who left an organization could still read the activity of agents they made there.** Fixed on main
+(keys-store, 1dfc29908); githost.ai has the hole until its next deploy.
+
+**Deleting a repository never gives its storage back to its owner's plan** (sys-battery). plat-fetch's
+permission-limits-1 fixes it: the bytes count until the repository is deleted for good.
 
 **Nothing a backup restored on this system has been verified whole.** The suite compared two "not found" answers
 for everything but git (plat-d1). It now reads as an administrator, and its first real run is under way.

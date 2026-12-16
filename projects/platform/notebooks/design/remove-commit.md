@@ -204,10 +204,10 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
 
 **State, 2026-12-15 evening, before the restart (port-backup-auth).** Everything is pushed; nothing is half landed.
 
-1. *The engine's job:* `proposal/port-backup-auth/reaches` at 2f0286f80: **rev-engine passed 5b2280215**. Since then, the
+1. *The engine's job:* `proposal/port-backup-auth/reaches` at 06c94843b: **rev-engine passed 5b2280215**. Since then, the
    small gap it left to us (a lost commit on the way now counts in `copies_unread`) and a merge of main. Its tests
-   are running on GitHub (the suites run for 2f0286f80). Land it when they're green *and* runner-cloud says its
-   containers are in (shared files in apps/engine; needs an image). Then send the SHA to rev-engine and plat-pack.
+   are running on GitHub (the suites run for 06c94843b). The containers are in, so land it
+   when they're green, after the restart if that's close (needs an image). Then send the SHA to rev-engine and plat-pack.
 2. *The removal in Repo:* `proposal/port-backup-auth/removal`, stacked on an earlier commit of the above, with main
    merged (tests not run since the merge). Merge `reaches` into it first. Written: `packs/holders.ts`, the roots in
    two lists (in the way; may be let go), tested to be exactly reclaim's roots.

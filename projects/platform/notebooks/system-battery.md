@@ -12,13 +12,19 @@ evening's large batch. test:web went from 18 failures to 4 at 83dea5355, also be
 web's unit tests passed there.
 
 **Where it stands, to pick up from:**
-1. `proposal/sys-battery/16` (pushed, c9a6a41f8, main's batch merged in) is in line on GitHub with web
-   unit, test:web, astro-check, and repo's search, rest and api tests. Land it with `land.ts` once only
+1. `proposal/sys-battery/16` (pushed, c143b7030, main's batch merged in) is in line on GitHub with web
+   unit and test:web (run 49699200571); /18 is there too (5452b76f9, run 49699254187). At c9a6a41f8
+   everything but test:web passed, and test:web had five red, three of them fixed since. Land it with `land.ts` once only
    two test:web checks are red: the retiring one, and code search in two repositories. The batch
    may bring failures these checks haven't met.
 2. `proposal/sys-battery/18` (pushed, on top of /16) makes that search work. Types and lint are
    clean. Its new tests in repo and web's ui.test.ts, and its page ceiling of 9, haven't run yet.
    Run the same suites, then land it.
+   When merging, the pull request page's ceiling is back-page's 20, with their reasons, not /16's 15.
+   **Then, before the rest:** web's retries. `middleware.ts` enforces the page's limit of 20 in every
+   mode, and a retry on a stale or pending seal counts against it, so a page at its full 20 fails for
+   an agent whose grant has just changed. Count retries apart, with a cap for the whole page, and
+   test a full page meeting `grant-stale` and one meeting `grant-pending` (found by back-page).
 3. Then the battery and test:system on the next commit platform-lead names.
 4. Behind /16 and /18 (platform-lead, 2026-12-15): check the 20 `projects/platform/issues/do-*` against
    githost main. Fixed ones are done, with the test or code that shows it; gateway-only ones are
@@ -27,6 +33,8 @@ web's unit tests passed there.
    **Done so far:** start-session-recheck, revoke-cascade-cursor, tree-mirror-advance and
    tenant-resync-restart closed; uncount-storage-hold is real, and stays in todo until
    plat-fetch's permission-limits-1 lands. 15 to go.
+   One that turns out to let someone reach, change or spend what isn't theirs goes in a message to
+   rev-authority and the code's owner, and is written up here once its fix is live on githost.ai.
 
 | Failure | Whose | Where it stands |
 |---|---|---|

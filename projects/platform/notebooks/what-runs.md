@@ -155,34 +155,39 @@ silent for 15 minutes fails. One no machine took in 6 hours fails.
 **What went away:** placeholders (a run is real once it's planned), the limit of 20 runs in flight per repository (a waiting run
 costs no machine now), the dispatch's credential and its routes, RunnerDomain, and the runner's dispatch.rs.
 
-## Where jobs-apart stands (plat-actors, 2026-12-15 evening; start here)
+## Where jobs-apart stands (plat-actors, 2026-12-15 night; start here)
 
-**All of Repo's side is written, on githost `wip/plat-actors/jobs-apart`, not landed.** It holds main at the batch
-(1ba0c6636), plat-md's planner-machines-1 and plan-marks-1. Nothing speaks for a whole dispatch any more: a job calls on its own
-claims alone, under `/running/<job>` at Repo and `/api/runner/ci/jobs/<repo>/<job>` at api. The `dispatch` claim, RunnerDomain,
-RunnerEgress and the routes under `/dispatches/` are gone.
+**Both sides are on githost `wip/plat-actors/jobs-apart` (1ea100c5c), not landed:** Repo's, plat-md's runner
+(`proposal/plat-md/runner-one-job-1`), and main at 947a1a58a. Nothing speaks for a whole dispatch any more: a job calls on its
+own claims alone, under `/running/<job>` at Repo and `/api/runner/ci/jobs/<repo>/<job>` at api. The `dispatch` claim,
+RunnerDomain, RunnerEgress and the routes under `/dispatches/` are gone.
 
-- **Passing:** the older CI tests, converted, 198 of 199 on GitHub before the old routes went. The one failure assumed jobs start in
-  order, and is fixed. api's ci, job-token, key-use and routes tests pass here after the removal (501).
-- **Not run yet since the removal:** Repo's whole suite, the engine's beyond runner-start, `check:workers`, the parity check,
-  `test:web` (its Actions checks are rewritten against tests/web/fake-runner.ts, which takes one job at a time).
+- **Read by rev-authority, passed:** Repo's side at 568a39197, the runner's at d70c8ddcf and 6fc5a0ef5, the engine's at cc4f76a5b.
+  Since then, their one suggestion: a job with no list of secrets gets none, and "all" has to be written.
+- **Passing here:** types everywhere but web; api's admin and routes tests; `check:workers`; the parity check; Repo's ci-runs,
+  ci-secrets, ci-reports and ci-dispatch tests.
+- **Waiting in GitHub's queue:** run 49698033849, on 10dee9f86, so before the administrator's route and the secrets change:
+  Repo's whole suite, engine, lib, api, `check:workers`, `test:web`, githost-workflow. plat-md runs tests/system.
+- **Docs are done:** ARCHITECTURE.md, docs/using/ci.md, docs/api/ci.md, troubleshooting.md. ci.md's Isolation section is plat-md's.
+- **An administrator sets the two numbers** with `GET`/`PUT /api/v3/admin/accounts/<login>/places {jobs, sessions}` (docs/api/billing.md).
 - **Found while converting:**
   - `group: ${{ github.head_ref || github.run_id }}` was planned before the run had an id, so every push shared one group. The
     planner now leaves marks, which Repo fills in as it makes the run (`withRun`, ci-dispatch-ops.ts).
   - `github.server_url` and `api_url` were empty. Repo now sends its PUBLIC_ORIGIN to the planner.
-  - "No runner has picked this up yet" could never show again. A queued job now says what it waits for: other jobs,
-    its group, a place (and that an administrator can raise the number), or its machine (`waitsFor`, Ci.Wait).
+  - "No runner has picked this up yet" could never show again. A queued job now says what it waits for (`waitsFor`, Ci.Wait).
 
 **Next, in order:**
-1. Those suites. Then tell plat-md that Repo's side passes, so they can start on tests/system.
-2. Merge `proposal/plat-md/runner-one-job-1`, once plat-md says its image test passed.
-3. Docs: ARCHITECTURE.md's "A CI run" and its table of objects, docs/api/ci.md ("When no runner is up"), the
-   `waiting_for_runner` and `<n> dispatches in progress` entries in troubleshooting.md, and tests/parity/git.ts's CI rows (G-ci-30 to 56, 102, 105).
-4. rev-authority reads Repo's side. The two points to show: Repo sends `/stop` whenever a job completes, and never `/job` for one that's over.
-5. Land after runner-hosted's containers (runner-cloud's word), with the next free ci migration number. plat-webhooks'
-   workflow-events-3 changes the same dispatch code, so whoever lands second ports it.
-6. Deploy, then measure: starts, a minute's cost (for product-head), and a 256-job matrix on one Repo object. Then the
+1. Those suites, and plat-md's tests/system, on the branch's tip.
+2. Land after runner-hosted's containers (runner-cloud's word), with the next free ci migration number: 0023 is named in
+   ci-sql.ts, ci-plans.ts, ci-plans-sql.ts and the file's first line. plat-webhooks' workflow-events-3 changes the same
+   dispatch code, so whoever lands second ports it.
+3. Deploy, then measure: starts, a minute's cost (for product-head), and a 256-job matrix on one Repo object. Then the
    live tests from a root job, and ci.md's warning goes.
+4. A stopped agent's jobs get no secrets. Agreed with rev-authority, product-head and plat-retire that it's mine: in `start()`
+   (ci-pump-ops.ts), ask `requireSetGoing` (can.ts, plat-retire's stop-work-1, with `jobLive`'s `setGoingAt`) before the secrets
+   are opened, and look at the phase again after it. 403 `agent-stopped` or `no-grant`: the job ends cancelled, naming who
+   stopped the agent. No answer: wait and ask again, and never let that end in "No machine could be started" (NEVER_MS).
+   Check that such a run can be re-run. rev-authority reads it.
 
 ## The runner's side (for plat-md)
 

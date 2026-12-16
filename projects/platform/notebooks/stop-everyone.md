@@ -14,6 +14,11 @@ plat-retire, 2026-12-15. The design was written from the code on githost's main 
 - **Auto-merge and merge-queue places** go, the timeline says why, and a stopped agent is told.
 - **`GET /stops/:accountId`** at the home: how many merges that was, and up to 20 runs still running then.
 
+**Stop, Retire and Revoke, as decided with rev-authority and product-head:**
+- Stop on a retired agent is refused, because its runs were left to finish and "stopped" would say otherwise. Revoking it cuts those off.
+- "Can't change anything" means on githost. A run keeps the secrets it was given, so the page offers Cancel beside it.
+- A waiting run or a later job shouldn't start, or get secrets, once its agent is stopped. plat-actors builds that in `start()` (ci-pump-ops.ts), on `requireSetGoing`.
+
 **Next after these land:** handing back a retired agent's work. plat-git's `standIns` (packages/directory/src/read.ts) says who gets it, so the work and the news of it go to one account. The retired agent isn't told of the hand-over, or its Inbox would pass that on too.
 
 **Still to build:** the whole tree, below. Agreed with design-head and back-page since: "Stop them too", pressed after an agent's own stop, **joins that stop**, so "Start them again" brings back the agent and exactly those it reached. One somebody stopped separately stays stopped. "Stop all N" says which work runs outside githost and so can't be ended there (their tokens are held all the same).
