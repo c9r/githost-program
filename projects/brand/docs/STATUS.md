@@ -37,11 +37,10 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
   using/claude-code-plugin.md and api/archived-refs.md (back-word's unlanded /15 wording carried over).
   README's "Decide, and be heard" is now "Answer, and be heard": an agent asks on its issue, mentioning you, and you answer in a
   comment. The agent's MCP instructions say `start_agent` needs `agents: write` (1,963 chars with the commit line).
-- **Landed 23a428deb:** using/connect.md says a chat connection can't comment *yet*, so it can't answer or start agents.
+- **Landed 7f052a2c6:** using/connect.md lists the chat connection's new tools (prod-reach, 3a60b4d3b): it answers on issues, messages and restarts agents; it still can't commit, touch pull requests, or make an agent or change its grant or budget. (23a428deb's "yet" is gone.)
 - **Checked and already true on main:** budgets (plugin and in-container stop, 30-minute container end),
   `agents: write`, githost's containers as the main place agents run.
-- **Told product-head and brand-lead:** a person's MCP connection is read-only, so a chat can't answer a question.
-  The front page still says "answer from a Claude chat" and "your answer is a commit".
+- **Told product-head and brand-lead:** the front page says "answer from a Claude chat" and "your answer is a commit".
 - **Still to do from decisions' removal:** docs/using/overview.md "For you" (still in code, kept),
   api/mcp.md's `record` row (decisions), glossary "Decision"/"For you", api/decisions.md's `kind: "ask"`.
   Check these against back-word's landing 2 when it lands.
