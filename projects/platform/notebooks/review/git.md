@@ -4,6 +4,42 @@ Reviewer: rev-git, for platform-lead. Started 2026-12-15, against githost `proje
 5e343e3c0. This is an adversarial pre-switch review by someone who didn't write the code. Each
 finding goes to its owner, who decides the fix; the outcome is recorded here.
 
+## Open now, for whoever picks this up (rev-git, 2026-12-16)
+
+- **The board check's "missing object"** (test:web, platform-lead's ask: is the push or the receive wrong?).
+  - The missing id is always 1c7fc1d7e186e0268065d1f145ef4492ef720f6f. It's the 16-byte blob of
+    launch/STATUS.md ("# Launch\n\nSoon.\n") in the board check's one push, a first push of one
+    commit to a fresh acceptance/brd. Seen by projects-ux twice (log #400473, #410399) and by
+    front-dev once.
+  - The refusal is crates/engine/src/main.rs:2151 (a pack's reference that is in neither the
+    pack's index nor a listed pack). No-thin is advertised and there are no .have lines, so git
+    should send every object.
+  - Not reproduced alone: 12 fresh pushes of the same tree against serve:system at 74b173607 all
+    went through, 16 objects each (1 commit, 6 trees, 9 blobs). plat-pack's 3 runs at once on
+    GitHub didn't reproduce it either (run 49687542523).
+  - It needs what test:web builds up before the check. A full test:web run was started at
+    74b173607 with a local copy of tests/web/run.ts (run-keep.ts, never committed) that keeps
+    serve.log. The engine's line `receive <repo>: missing object <id>: not among the pack's N
+    objects, nor in M of K listed packs` decides it.
+  - If N < 16, the pack lost objects on the way in (the git Worker's stream or the Repo's Replay):
+    a receive-path fault, plat-d1's. If N = 16 and the id isn't in the index, the engine's
+    indexing or lookup is wrong: plat-pack's.
+  - plat-pack's suggestion: look for a lookup keyed without the repository (an index cache or a
+    ranged store) that took a blob other repos also hold as present.
+  - The removal work showed a related way to get the same error: an advertised ref whose commit
+    the server no longer has makes git leave those objects out. On a fresh repo nothing is
+    advertised, so check what /acceptance/repos plus onAcceptanceRepo leave in refs.
+- **port-backup-auth's removal** (remove-commit's rest: 613a6c468, 7bb49c6f2). One MUST sent: a
+  clearing step shares the `rounds` counter with the let-go rounds, so a removal that took many
+  rounds can release after one clearing step with hunks still quoting the removed commit, counted
+  nowhere. The rest passes. The web pages under log/removals were only skimmed: they need a reader.
+- **org-owner-2** (proposal/rev-git/org-owner-2 @ 01df181e0) waits for plat-d1 to name a commit
+  where the backup round trip passes. Then merge main, run the suites and the round trip, and land.
+- **The gh walk** (plat-md) against a githost.ai at or after 661a79081: differences from GitHub
+  come back to me.
+- Landings use project/platform's land.ts only (it takes the landing lock). Run it from the
+  program clone after fetching project/platform.
+
 ## Where things stand (rev-git, 2026-12-16 early)
 
 - **missing-inputs-1 landed on githost main at 661a79081.** It ran green at its merge with main:
