@@ -255,6 +255,28 @@ interim. keys-store's `key-names.ts` (`refusedName`, proposal/keys-store/8) is t
 once /8 is on main. Since the list is read once at start, a key given to a running agent works from its next start
 (keys-web puts that on the giving page).
 
+### CI jobs (keys-door, 2026-12-15): per job, on plat-actors' jobs-apart
+
+Agreed with keys-store, plat-actors and keys-lead:
+- **Repo's ci pump writes the job's keys** when it starts a job: `PUT /jobs/<jobId>` to the repository's keys object,
+  with the saved keys the workflow names, a workflow secret's name left out (`shadowed`), and the job's limit. There's
+  no row for a fork's run. `DELETE` when the job ends or is stopped. It answers `{key, name, shape, hosts}` for each,
+  and the pump puts them in the job it sends JobDomain, as `keys` and `shadowed` in the body.
+- **JobDomain** (one container per job; RunnerDomain and dispatch tokens are gone on jobs-apart) makes the stand-ins
+  (caller `job/<repo>/<jobId>`), intercepts their hosts before the container starts, and adds the stand-ins to the
+  job's `secrets`. It also sets the trust variables and GITHOST_PASS_ENV on the container.
+- **Each use:** `POST /api/runner/keys/use {job, uses}` on the engine's `{purpose: "job-key", anonymous: true}`. The
+  keys object checks that the job's row exists, is within its end time and names the key, so a stopped job's next use
+  fails (keys-store's /10).
+- **A workflow secret with the same name wins,** and the log says so (keys-lead).
+- **Runner half:** githost `proposal/keys-door/3` @ e7990ceac (on jobs-apart): steps get the variables GITHOST_PASS_ENV
+  names; JobReq `shadowed` → a log line each; the runner image runs trust-intercept.sh first. Runner lib tests 28/0.
+  (Don't run `cargo fmt` on crates/runner: the crate isn't rustfmt-formatted, and it rewrites every file.)
+- **Engine half:** waits for jobs-apart to have main merged in (it needs agent-keys.ts and JobDomain together).
+  agent-keys.ts gets a caller that's an agent or a job, and JobDomain the wiring above.
+- **Not covered:** jobs that run in their own Docker containers (`container:`, service containers) don't get the trust
+  variables or the certificate.
+
 Still to do (mine):
 - **After /8 lands:** agent-keys.ts uses `refusedName` from `@githost/lib/key-names`; delete its own list.
 - **Batching:** adopt keys-store's `POST /api/runner/keys/use {uses:[…]}` (proposal/keys-store/7, a3fcc952c) — one
