@@ -1,0 +1,108 @@
+{
+ "mode": "runners",
+ "started": {
+  "agent": "githost/kit-2c",
+  "made": false,
+  "session": "48b565b018a764f64448",
+  "state": "starting",
+  "runner": "efacbe29d3084a44",
+  "resumes": null
+ },
+ "repo": "githost/beat-2c",
+ "widget": "githost/beat-2-widget",
+ "widgetPull": 3,
+ "guesser": "githost/kit-2c",
+ "statusId": 4,
+ "belief": 2,
+ "said": "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the feed shouldn't claim we do.",
+ "decision": "decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-2c-4-2.md",
+ "page": "https://githost.ai/githost/beat-2c/decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-2c-4-2.md",
+ "correctedAt": 1797405860114,
+ "issues": {
+  "feed": 1,
+  "page": 2,
+  "email-total": 3,
+  "badge": 4,
+  "csv-export": 5,
+  "u01": 6,
+  "u08": 7,
+  "u02": 8,
+  "u14": 9,
+  "u15": 10,
+  "u03": 11,
+  "u06": 12,
+  "u04": 13,
+  "u05": 14,
+  "u07": 15,
+  "u13": 16,
+  "u09": 17,
+  "u10": 18,
+  "u11": 19,
+  "u12": 20
+ },
+ "pulls": {
+  "feed": 21,
+  "email-total": 23,
+  "badge": 24,
+  "csv-export": 25,
+  "u01": 26,
+  "u08": 27,
+  "u02": 28,
+  "u14": 29,
+  "u15": 30,
+  "u03": 31,
+  "u06": 32,
+  "u04": 33,
+  "u05": 34,
+  "u07": 35,
+  "u13": 36,
+  "u09": 37,
+  "u10": 38,
+  "u11": 39,
+  "u12": 40
+ },
+ "authors": {
+  "githost/ivy-2c": [
+   "page"
+  ],
+  "githost/bay-2c": [
+   "email-total"
+  ],
+  "githost/dew-2c": [
+   "badge"
+  ],
+  "githost/cob-2c": [
+   "csv-export"
+  ],
+  "githost/ada-2c": [
+   "u01",
+   "u08"
+  ],
+  "githost/bo-2c": [
+   "u02",
+   "u14",
+   "u15"
+  ],
+  "githost/cy-2c": [
+   "u03",
+   "u06"
+  ],
+  "githost/di-2c": [
+   "u04",
+   "u05"
+  ],
+  "githost/ed-2c": [
+   "u07",
+   "u13"
+  ],
+  "githost/fo-2c": [
+   "u09",
+   "u10"
+  ],
+  "githost/gu-2c": [
+   "u11",
+   "u12"
+  ]
+ },
+ "widgetAuthor": "githost/sol-2c"
+}
