@@ -195,7 +195,7 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
 - **`/7`** (the whole event list), on top of `/6`: 69bf42dfe, sent for review. What it decided is below.
 - **`/4`** (issue files): parked, unfinished. Its `0004-spent.sql` clashes with `/7`'s migration of the same number and has to change.
 - **Suites run on GitHub's machines now** (projects/platform/tools/away.ts). A run there survives a restart here; its branch on the mirror is then left for us to delete.
-- **Next: starting an agent, then githost's API as the lander.** The design is in api-as-author.md. Nothing of it is built.
+- **Next: starting an agent, then githost's API as the lander.** The design is in api-as-author.md. hooks-build is building the start. The fixes from the review of the event list (`/7`) passed both reviews and the repo and hooks suites; its system test hasn't run.
 
 ### What the gate's removal decided (hooks-build, December 15)
 

@@ -34,6 +34,9 @@ export function register(on) {
 **The path.** The repository queues one `pushhooks/start` per hook, which asks auth at the agent, under a purpose of its own (mods.md, 12). auth checks, live: the lander could start this agent by hand; the file was landed with a full
 credential; the agent has a budget with some left; nobody stopped it. Then it starts a session, or tells the live one. Auth answers with the session or a sentence, which goes on the run. The session keeps the cause, in the shape `/7` already records.
 
+**An agent whose helpers have no budget isn't started** (hooks-lead: nothing would stop them once it wakes them). The agent can't see this in its own rows. Its owner's object can, since it lists every agent it has,
+who made each, and each one's budget, whoever gave it. One query there walks down to any depth and names the first without one. That list hears of a budget through a queue, so the refusal counts as "not yet" and is tried again. It goes when the team budget lands. *(hooks-build, from reading auth.)*
+
 **What it costs, at most:**
 
 | Where | Calls |
