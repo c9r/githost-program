@@ -1,11 +1,11 @@
 // Takes down one of the program's own githosts (up.ts) whole: every Worker, container application,
 // queue, database, KV namespace, bucket and R2 token whose name starts with its prefix, then lists
-// them again. Lists only, unless --delete is given. It knows no instance but its own two, so
-// githost.ai's (gh-) can't be named.
+// them again. Lists only, unless --delete is given. TRY names the prefix: try, run, or a throwaway
+// instance's (walk, say). githost.ai's (gh) is refused, as is any prefix that's part of another's.
 //   TRY=run NODE_USE_ENV_PROXY=1 CLOUDFLARE_ACCOUNT_ID=… node down.ts [--delete]     (in the githost checkout)
 import { spawnSync } from "node:child_process";
 const name = process.env.TRY ?? "";
-if (!["try", "run"].includes(name)) throw new Error("TRY is try or run");
+if (!/^[a-z][a-z0-9]{2,}$/.test(name) || ["gh", "githost"].includes(name)) throw new Error("TRY is an instance's prefix: try, run, walk…; never githost.ai's");
 const remove = process.argv.includes("--delete"), prefix = `${name}-`;
 const cf = (args: string[]): { ok: boolean; out: string } => {
   const r = spawnSync("node_modules/.bin/cf", args, { encoding: "utf8", maxBuffer: 1 << 28, env: { CLOUDFLARE_AUTH_PROFILE: "githost", ...process.env } });
