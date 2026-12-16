@@ -92,6 +92,12 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    as plain text (runner-tree with plat-retire); a goal set on a running agent dropped after its first session (runner-tree, landing);
    a worker's old identity sits in c9r's tree, so leads re-make it under a new name or wait for reassign (runner-tree, after
    plat-retire's grant-cover-1 and agent-acts-1).
+   **Deploys from a container** (selfhost): keys-lead decided the keys (projects/keys/notebooks/deploy-keys.md). githost.ai's own
+   secrets stay Worker secrets, out of every container. Three scoped, expiring Cloudflare tokens: deploy (sh-cfdeploy, 14 days),
+   observe (sh-sysdog), CI images (githost/githost's Actions secret). A key is saved only with a person's own token, so the owner runs
+   agent-programs' mint-and-save script once (lead asks); until then deploys run from agent-programs. Also: the deploy mints only
+   missing self-made secrets and never touches existing ones (sh-cfdeploy); a no-Docker deploy fails on a missing image (sh-cfdeploy);
+   images built by githost.ai's CI on main, ported from images.yml (plat-md, after own-ci's main trigger).
    Next after hooks: **product** (offered; its workers' workerd suites need milestone 2 or the bigger containers). product's checks
    also need Chrome and WebKit in the container, standing in for `$PROGRAM_BROWSER`/`$PROGRAM_WEBKIT` (product-head, back-word). Its
    tools are in the record now (projects/product/tools/astrocheck.ts). back-word's beat-2 fixtures go to trial/beat-2 before it's renewed. **design** needs
