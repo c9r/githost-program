@@ -1,5 +1,6 @@
 ---
 state: todo
+rank: 2
 ---
 # A person reaches their agents: start a conversation, and see which are stopped
 
