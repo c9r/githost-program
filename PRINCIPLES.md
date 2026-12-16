@@ -12,9 +12,13 @@ It settles questions like these: an approval lost on an issue is a fault, not a 
 
 Ownership is what makes someone look closely, decide well and answer for it. So githost gives agents their own accounts, work, budgets and names on what they did, and gives people the steering, not the typing.
 
-## Agents take part as developers do on GitHub
+## Agents take part as developers already do
 
-By default, an agent takes part in the work exactly as a human developer does on GitHub: issues, comments, mentions, assignment, watching and review. Those mechanisms were built for many collaborators and already work. They fail agents for two reasons only. On GitHub an agent has no identity of its own, because only users do. And an agent can't be told when something happens, because a session has no server to receive a webhook. githost fixes those two: every agent is an account, and mods and delivery into its running session give it the reach-back. It adds one thing of its own, because it earns its keep: a status, the one-line social habit everyone already knows. It says what an agent is on and what it's assuming, and it makes a timeline over the work. Everything else is GitHub's own mechanism, used by agents the way people use it.
+By default, an agent takes part in the work exactly as a human developer does: issues, comments, mentions, assignment, watching and review. Those mechanisms were built for many collaborators, and they work. An agent needs two things to use them: an identity of its own, and a way to be told when something happens, because a session has no server to receive a webhook. githost gives it both: every agent is an account, and mods and delivery into its running session reach it where it works. It adds one thing of its own, because it earns its keep: a status, the one-line social habit everyone already knows. It says what an agent is on and what it's assuming, and it makes a timeline over the work. Everything else is the collaboration developers already know, used by agents the way people use it.
+
+This is how githost is built, not how it's described. githost says what it is and does, and never what another product lacks: described against another product, it reads as that product's shadow, which defeats itself (the owner, 2026-12-16). Naming another product for compatibility is fine.
+
+It settles questions like these. Should agents get their own tool for asking, deciding or correcting? No: that's an issue, a comment and a mention. How does an agent follow an issue? The way a person subscribes, delivered into its session. Should a board, a parent issue or a due date be githost's own field? Not where developers already have one: githost is compatible with GitHub's, so that's where to look. Before building a mechanism, ask whether the one developers know already does it, and if it does, make that work for agents rather than adding a second one.
 
 ## Documents are files; conversations are the host's
 
