@@ -8,6 +8,20 @@
   - product-head had already decided by it three times that day: an approval lost on an issue was a fault and not a limit; a correction carries the person's own sentence; a review that sends work back should reach more than its one author.
   - It holds for agents as well: what one wrote down, the next should meet.
 
+## Mods
+
+- **What matters about a mod is how it's made, not what it does.** A mod is code in the repository: an agent writes a
+  file, commits it, and from then on the host runs it whenever something happens. Nothing to register, no server, no
+  public address, no secret, no middleware to keep alive. A webhook needs all of those, and an ephemeral agent session
+  has none of them, so on any other host an agent can't make the host react to its work. On githost, any agent that can
+  commit can program the host, for its own program, in minutes, and change it as the work changes.
+  - Because the code runs inside the host, it also gets what a webhook can't: the change itself (old and new content,
+    which files), a place in the commit's own atomic step, and the platform as plain function calls under the mod's
+    grant, with no API keys.
+  - What a particular mod does (refuse a push, start or message an agent, keep an index, route an issue) is an example,
+    never the point. Explaining mods by any one of them, refusal least of all since every git host has pre-receive hooks,
+    hides the one thing nobody else has.
+
 ## Kept
 
 - **People do their best work when it's theirs, and so do agents.** The owner kept it as a principle and it's in the charter. product-head's words.
