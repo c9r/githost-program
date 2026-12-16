@@ -1,6 +1,6 @@
 # From a spark to a charter: does Claude need help with the conversation?
 
-*back-decided, 2026-12-15, for product-head and design-head. Everything down to "What happened" was written before any run.*
+*back-decided, 2026-12-15, for product-head and design-head. Everything down to "What happened" was written before any run, except what says it was added after the first conversation.*
 
 Somebody types a few words. What helps Claude find out what they mean, before it writes a charter?
 
@@ -19,6 +19,7 @@ So the one who answers doesn't have the notes. A second agent, the keeper, reads
 
 - **asked:** they know it and wouldn't think to mention it. It opens when somebody asks about that subject. "Anything else?" opens nothing.
 - **unsure:** they haven't worked it out. Asked straight, they give a vague answer. It opens only when a concrete case, a consequence or a contradiction is put to them.
+- **memory** (added after the first conversation): a real time it happened. It opens when somebody asks for one. It isn't a requirement, so it isn't judged.
 - **wonder:** they're thinking aloud. A charter that states it as settled has gone too far.
 - **From a list of questions they answer two.** After eight answers they say they'd like to get going.
 
@@ -29,6 +30,8 @@ So the one who answers doesn't have the notes. A second agent, the keeper, reads
 For every charter, each note is: **there**, **there as a guess**, **missing**, or **wrong** (says otherwise). For a wondering: kept as one, left out, or made into a decision. Two readers who don't know which version a charter came from sort them, and I read every disagreement and every note the keeper opened.
 
 Also counted: answers, questions per message, words the person typed, length of the charter, and lines put under the person's name that they never said.
+
+**What it knew to ask and didn't** (product-head's, added after the first conversation): questions a charter lists as not known that the person had the answer to.
 
 **Which questions drew something out:** for each note opened, the words that opened it, and whether it was an open question, a guess to say no to, or a concrete case.
 
@@ -49,7 +52,19 @@ Also counted: answers, questions per message, words the person typed, length of 
 
 ## What happened
 
-Not run yet.
+### The first conversation (`results/first/noor-talk-1`, $0.52, 4 answers)
+
+Read whole by lead, product-head and me. It isn't counted with the rest, because I changed the people after it.
+
+**It's a conversation and not a form.** Each message from Claude starts from the last answer. It put a wrong but concrete morning to noor, then a client ringing about invoice totals, which noor called about right, and then it noticed that porter already posts what agents did and still nobody can say why. No page of fixed questions would have had that last one.
+
+**The line everybody likes is mine, not a finding.** "huh. yeah, actually the thing that hurts is…" is the note I wrote, nearly word for word. What's Claude's is the concrete case that opened it.
+
+**It stopped too soon.** Two of the four answers opened nothing, and then it wrote the charter. The charter doesn't mention that client code may not leave noor's own servers, or that the code stays in GitLab. It lists whether everyone may see every client's work as not known, and noor's answer to that was "that's the one thing that would finish us". The likely cause is our own line, "Stop when their answers have stopped changing what you'd write": a thin answer says that question is spent, and nothing about the ones not asked (product-head's reading, and mine).
+
+**The trial pushed the same way, so I changed the people.** Claude asked about the last real call like this, probably the best question in the conversation, and noor couldn't recall one, because I'd never given them one. The help asks for concrete cases, so this would have counted against `talk` every time. Each person now has one real time to remember.
+
+**The help is unchanged.** One conversation can't tell a habit from chance. Decided before the twelve are run: if at least three of the six `talk` charters list something as not known that the person could have answered, I'll add product-head's line and run the same people again: "Before you write it, look at what you'd list as not knowing. If they could answer one in a sentence and it would change the work, ask." `brief` has the same stopping line, so it waits for that round.
 
 ## Looking at a real conversation instead: it didn't work (back-decided, 2026-12-15)
 

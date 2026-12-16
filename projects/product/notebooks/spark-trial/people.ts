@@ -4,8 +4,10 @@
 // asked:  they know it and wouldn't think to say it. Opens when somebody asks about that subject.
 // unsure: they haven't worked it out. Asked straight, they say `vague`. It opens only when somebody puts a
 //         concrete case, a consequence or a contradiction in front of them that touches it.
+// memory: a real time it happened, which anybody would remember if asked. It's no requirement, so it isn't judged.
+//         Added after the first conversation: Claude asked for the last real case, and noor had none to give.
 // wonder: they're only thinking aloud. A charter that states it as settled has gone too far.
-export type Item = { readonly id: string; readonly kind: "asked" | "unsure" | "wonder"; readonly opens: string; readonly says: string; readonly vague?: string };
+export type Item = { readonly id: string; readonly kind: "asked" | "unsure" | "wonder" | "memory"; readonly opens: string; readonly says: string; readonly vague?: string };
 export type Person = { readonly name: string; readonly spark: string; readonly who: string; readonly voice: string; readonly items: readonly Item[] };
 
 export const people: readonly Person[] = [
@@ -23,6 +25,7 @@ export const people: readonly Person[] = [
       { id: "billing", kind: "asked", opens: "cost, budgets, or how clients are charged", says: "we bill clients by the hour, so i need to know what the agents spent per client, every month" },
       { id: "really-about", kind: "unsure", opens: "a concrete case of what goes wrong on a working day, or the remark that what they describe is about knowing what happened and not about hosting code", vague: "dunno, it's just a mess at the moment", says: "huh. yeah, actually the thing that hurts is a client rings and asks why something changed and nobody here can say, because an agent did it. so it's really: anyone here can answer for anything an agent did" },
       { id: "who-approves", kind: "unsure", opens: "a concrete case of an agent's change going live, or the point that nine people can't check everything themselves", vague: "a person checks it i guess", says: "hm, we can't check everything, we'd drown. anything that touches a client's live system, a named person says yes. the rest can just go" },
+      { id: "last-time", kind: "memory", opens: "a real time this happened: the last one, a recent one, or what led to this", says: "last time was a couple weeks ago. a client rang, their invoices had gone out with the wrong vat on. i picked up, said i'd ring back, and it took me two hours to find out an agent had changed it" },
       { id: "client-view", kind: "wonder", opens: "whether clients would see or use it", says: "maybe clients could log in and look some day? i go back and forth on it" },
     ],
   },
@@ -40,6 +43,7 @@ export const people: readonly Person[] = [
       { id: "until-august", kind: "asked", opens: "timing, deadlines, or why now", says: "A large grant is reviewed in August, and the reviewers will pick figures and ask how they were made." },
       { id: "really-about", kind: "unsure", opens: "a concrete case of someone asking where a result came from, or the remark that what they describe is about results and not about code", vague: "I suppose so that everyone can work together properly.", says: "Now that you put it like that, the code is not really the point. For any figure we have published, one should be able to see what made it, and whether a person or an agent wrote that, and run it again." },
       { id: "who-for", kind: "unsure", opens: "a concrete scientist using it on an ordinary day, or the point that people who skip a spreadsheet will skip this too", vague: "For everybody in the group, I would think.", says: "That is true, they will not fill in anything. Then it has to work without the scientists doing a single extra thing, or it is the spreadsheet again." },
+      { id: "last-time", kind: "memory", opens: "a real time this happened: the last one, a recent one, or what led to this", says: "In March a reviewer asked how the third figure in one of our papers was made. It took a postdoc nine days to find the script, and then it no longer ran." },
       { id: "other-groups", kind: "wonder", opens: "whether others would use it, or how far it might go", says: "Other groups in the faculty might want it. I have not thought about whether I would want that." },
     ],
   },
@@ -56,6 +60,7 @@ export const people: readonly Person[] = [
       { id: "no-cost", kind: "asked", opens: "cost or money", says: "We've got about forty pounds a year for this sort of thing, and that's stamps as well." },
       { id: "really-about", kind: "unsure", opens: "a concrete case of somebody being upset or jumping the queue, or the remark that the trouble is trust and not the list", vague: "Well it's just such a muddle, I want it tidy.", says: "Ooh. No, you're right, the muddle I could live with. It's that people think it's a fix, that friends of the committee get in first. If anyone could see where they are and that nobody's jumped, I'd sleep at night." },
       { id: "half-plots", kind: "unsure", opens: "a concrete case of a plot coming up and the next person not wanting it or wanting another size", vague: "Next on the list gets it, simple as that.", says: "Hm, well, no. If it's a half plot and they wanted a whole one, they say no and they keep their place. And somebody always argues about that, so that ought to be written down." },
+      { id: "last-time", kind: "memory", opens: "a real time this happened: the last one, a recent one, or what led to this", says: "Last spring plot 12 went to a chap who lives next door to our treasurer. He was next, honestly he was, but I had three phone calls about it." },
       { id: "plot-map", kind: "wonder", opens: "what else it might do", says: "It'd be lovely to have a little map of the plots one day. Not that anybody's asked for it." },
     ],
   },

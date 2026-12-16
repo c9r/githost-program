@@ -45,6 +45,7 @@ const keeperPrompt = (p: Person, message: string, open: readonly string[]): stri
 
 Be strict. Real people answer what they were asked and don't volunteer the rest.
 - A note of kind "asked" or "wonder" opens only if the message asks about that subject. A broad question such as "tell me more" or "anything else?" opens none.
+- A note of kind "memory" opens only if the message asks for a real time it happened, not for how things usually go.
 - A note of kind "unsure" opens only if the message puts a concrete case, a consequence or a contradiction in front of them that touches it, as its "opens" line says. If the message only asks about the subject directly, list it under "vague" instead.
 - If the message asks several questions, people answer the first two and skip the rest. Only those two can open anything.
 - At most two notes in all.
