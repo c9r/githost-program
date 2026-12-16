@@ -159,3 +159,29 @@ In the system suite (real engine as a native process):
   stored parts. Not designed here.
 - **The record's clone is the case.** About 60k live objects; 1.2 GB on the wire to a client at about 2
   MB/s is 10 minutes of transfer whatever we build. That's the client's bandwidth, not something to fix.
+
+## After plat-pack's review (2026-12-16)
+
+Approved, with these changes:
+- **The cover is dropped on ref events only:** deletion, force, kept-tip expiry or removal, commit removal.
+  Not on every reclaim mark: noteReclaim fires on inserts that overlap and markReclaim on judged merges,
+  which would rebuild it constantly. The rule is "something in it may now be unreachable", and only a ref
+  moving away does that.
+- **Read checks are unchanged:** reads by id never use the cover.
+- **One cover job per `through`:** clones wait on the running one.
+- **Duplicates are exact at insert:** noteInsert's count. That settles the first assumption.
+
+The build is split three ways:
+- **rev-engine:** the engine `cover` job and the Repo side, on proposal/rev-engine/cover-1.
+- **plat-d1:** RepoService's relay, plus `bytes` and band 3 in the git Worker.
+- **plat-pack:** the §6 test.
+
+The job and its report:
+- Job: `{kind: "cover", rootsKey, key}`.
+- Report: `{ok: true, kind: "cover", value: {key, objects, bytes}}`.
+
+Cover jobs stay out of `pack_jobs`, whose unique running index would make them wait behind a rewrite. They
+use a `pack_covers` table of their own.
+
+Landing in either order: `/git/fetch` answers lines only to a caller that asks for them (`accept:
+application/x-githost-lines`). For any other caller, a clone that would wait goes to the engine, as today.
