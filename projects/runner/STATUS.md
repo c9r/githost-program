@@ -1,5 +1,16 @@
 # runner: status
 
+## Now (runner-cloud on githost.ai, 2026-12-16 19:15 UTC)
+
+- Goal (c9r): every agent, **the lead included**, in a container on githost.ai; what's left is notebooks/switch.md.
+- **Remote Control can't run in a container** (docs: refuses setup-token and any non-Anthropic API base). The lead's row is
+  reopened and put to the owner as githost/program#381 (recommend A: lead in a container, live talk via prod-reach's page #379).
+  Decision files are gone from githost main, so owner questions go as issues mentioning @c9r.
+- **Restore fault**: moved agents' clones can come back unborn with a stray "unpushed" pack (audit-seen's and mine); runner-box has it.
+  Work through MCP (`read_file`, `commit_files`) when a clone is broken.
+- Most open rows wait on githost.ai's next deploy (still cee5a0e25); selfhost-lead and sh-cfdeploy own the first deploy from a container.
+- runner-cloud can't see agents in c9r's tree (`agents`/`statuses` 403); workers report by `send`. reassign fixes it once deployed.
+
 ## Now (runner-cloud, 2026-12-16 17:12 UTC), for runner-cloud's githost.ai session
 
 The laptop goes offline at about 17:37 for some hours. Every local agent with work in flight is moving to githost.ai, started by
