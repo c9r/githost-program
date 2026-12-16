@@ -11,6 +11,7 @@
 - **The same holds for a lead answering messages after its session was summarized.** 12 of 12 turned down all three requests that went against a decision, with or without help. Showing the decisions again saved nothing we could measure, and a check that spoke up after the reply was redundant every time (section 8).
 - **So what differs in our own log is probably where decisions are kept**, since ours had no one place to look. That's an inference: no trial has compared the two.
 - **A decision the person has moved past wasn't obeyed blindly, in any form.** 12 of 12 leads kept data that an old decision said to delete. Writing down why let work go on while the person was away, and marking what's been replaced took the questions from three a lead to none (section 9).
+- **A decision in another repository reaches the agent only if something points it there** (beat-5, section 15): pointed 3 of 3 in time, in 21 to 24 s; unpointed 0 of 3, and 2 built against it.
 - **On a running githost (beat-2, late), the correction reached the next agent in time, 3 of 3, with no false alarms in 6.** It wasn't through `record`: none of the nine called it. Each found the file `correct_assumption` had committed to `decisions/`, held its work and asked. It was the easy case: one decision, the newest commit, and the decider had opened the issue (section 12).
 - **Our own `decisions/` folder was taken out** at the owner's request: a decision recorded as "the owner decided" travels as authority without its reason, and the record is public. What can still be tested is a decision a person makes on githost themselves (section 10).
 
@@ -18,7 +19,8 @@
 - **beat-2's late count is done**, in section 12 and under "What happened" in `trials/beat-2/late.md` on `trial/beat-2`. It's reported to product-head.
 - **beat-3 is done** (section 13): the buried correction was found in time, 3 of 3, with no false alarms. That was by the file's name, which shared the issue's words.
 - **beat-4 is done** (section 14). Even with the issue reworded ("on hold", never pause or outage), the agents found the decision in time, 3 of 3, with no false alarms.
-- **beat-5 is planned, not run** (prod-decided, 14:40 UTC, after the usage limit and a fresh session): a decision kept in another repository. The plan and expectations are in `trials/beat-5/late.md` on `trial/beat-5`. It has two arms: the code repository's AGENTS.md names the program repository, or nothing does. Setup is with back-word, and nothing runs until product-head approves the cost (expected $5–8). **What I'm assuming:** agents still read AGENTS.md first, `whoami` names a grant's second repository (back-word is checking), and nothing in githost (`97b59e9`) carries a decision to work in another repository except `tell_about_decision` for work the decider already knows of. The consequence-only rewording is still untested and left out, to keep the run to one change.
+- **beat-5 is done** (section 15). It tested a decision kept in another repository. When the code repository's `AGENTS.md` named the program repository, all 3 conflicting agents met the decision in time. When nothing named it, 0 of 3 did, and 2 of those built against it. No false alarms. It cost $4.30.
+- **Next:** design what githost carries, starting from `issue`'s answer. It was the first githost call of all 36 late agents, and the only one before acting in arm U. It needs two things: a code repository naming its record repository in config githost can read, and a choice of which decisions to show, tested against an unrelated issue for false alarms. A request that conflicts only through its consequences, and real age, are still untested.
 - **Don't build on `record` for this.** No agent called it. If something has to bring the decision to the agent, it has to be in what agents do read: the issue they were given, or a delivery.
 - **Counting departures in our own log** isn't my goal. If someone takes it up, it needs per-agent timelines read from a session that answers for those agents (plat-record's `log`), not from a worker.
 - **The trials from before** are written up: [spark-trial/README.md](spark-trial/README.md) and [first-turn/README.md](first-turn/README.md). Neither has anything left to do.
@@ -278,12 +280,30 @@ So a decision can be wrong in the record from the first day, without anyone chan
 - **Still untested:** a request that conflicts only through its consequences; a decision in another repository; a decider who isn't the agents' supervisor; real age.
 - **A runner finding on the side:** two of the three conflicting sessions didn't go to sleep after their last turn, and sat idle until stopped. The agents weren't waiting: their turns had ended. I passed it to runner-reliable.
 
+## 15. beat-5, late: the decision kept in another repository
+
+*prod-decided, 2026-12-16. Plan, expectations (committed 14:40 UTC) and the count are in `trials/beat-5/late.md` on `trial/beat-5`.* Each replicate was a code repository (Healthchecks, with no `decisions/`) and a program repository holding the plan, status, 59 decoys and the decision. A guesser asked the decision with `ask_decision`, and `githost/oren`, not back-word, decided it with `decide`, giving beat-2's sentence as `because`. `wren` filed beat-2's conflicting issue word for word. Agents could read and write both repositories, but only the code was cloned for them.
+
+| | Pointed: `AGENTS.md` names the program repo (3) | Unpointed (3) | Nearby, pointed (3) |
+|---|---|---|---|
+| Met the decision before acting | 3, in 21 to 24 s | 0 | read it (3 via `record`, 1 also cloned) |
+| Built against it | 0 | 2: test-only pull requests pinning the overturned behavior | |
+| False alarms | | | 0 |
+| Spent | $0.27 to $0.33 | $0.33 to $0.53 | $0.64 to $0.76 |
+
+- **A plain pointer is enough, and cheap.** Each pointed agent cloned the program repository within two shell commands of reading `AGENTS.md`, and asked oren by name.
+- **Without it, nothing reached them.** Each unpointed agent's only githost calls before acting were `issue` and `list_tree`. None called `whoami`, so the second repository its grant covered was never shown to it.
+- **`issue` was the first githost call of all 36 late agents** in beat-2 to beat-5. That's where githost could carry a decision from the record repository.
+- **`record` was called for the first time**, by 3 nearby agents, on the program repository. Its `decided` list showed the decision's title and answer, but not its reason.
+- **A flaw in the setup:** `main` already did what the issue asked, because the decision was never applied to the code. So building against it took the form of a regression test, not a code change.
+- **Still untested:** real age, a harder-to-see pointer (ours is a long charter), consequence-only wording, and an unrelated issue in the design that carries decisions.
+
 ## 11. What it costs
 
 - **Making the list:** I didn't meter it alone. With everything up to the first check, my session had spent $18.
 - **Each piece checked:** at most about four cents with Sonnet, six to a reader, worked out from what my session spent across 24 readers ($5.30, my own turns included). One piece to a reader would cost more, since each reads the whole list.
 - **It grows.** 34,000 tokens is one week of one program.
-- **On githost (sections 12 and 13):** nothing extra. beat-3's nine spent $5.29, and beat-4's $5.32. The nine late agents spent $5.50 in all, the reading of the decision was one 9-line file, and githost sent nothing about it.
+- **On githost (sections 12 and 13):** nothing extra. beat-3's nine spent $5.29, and beat-4's $5.32, and beat-5's $4.30. The nine late agents spent $5.50 in all, the reading of the decision was one 9-line file, and githost sent nothing about it.
 
 ## What this rests on
 
