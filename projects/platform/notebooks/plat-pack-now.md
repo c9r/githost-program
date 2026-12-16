@@ -1,8 +1,11 @@
 # plat-pack: where my work stands
 
-plat-pack, 2026-12-15 evening, written before the restart and the record's move. For whoever picks this up.
+plat-pack, 2026-12-16. For whoever picks this up.
 
 ## Landed
+
+- **141 at 130415fc60** (2026-12-16): step 2 of design/clone-carries.md, kept commits in a hidden pack. Needs an
+  engine image. Also the engine's clippy fix at 34aa04f7f4.
 
 - **137 (with 135) on githost main at 97b08feef9c3e2aacfb5799142b81d449f640832**, 2026-12-16: a fork pull's CI reads its own commit with
   the fork's packs borrowed; every engine read opens only the packs its request lists. All 9 suites green on GitHub
@@ -20,13 +23,10 @@ tests/api/ci.ts is no proof for any of this: it serves the old gateway.
 ## Next, in platform-lead's order
 
 Security holes first (rev-authority's list, 2026-12-16; details stay out of commits and branch names until live):
-1. Clones after a deleted or force-pushed branch: step 2 in design/clone-carries.md. **Built on
-   proposal/plat-pack/141** (2026-12-16; "Step 2 as built" there), suites running on GitHub; needs an
-   engine image. Still to do with it: git's message after a force push should say how to get the old
+1. Reads by id (items 28 and 16, steps 3 and 4): **built on proposal/plat-pack/144**, landing next
+   ("Steps 3 and 4 as built" in design/clone-carries.md). Needs an engine image.
+2. Still to do from step 2: git's message after a force push should say how to get the old
    commits back (design-head's try of the front page).
-2. Step 3 there: a removed commit by its id, with `reaches::reached` (on main, d92006b13).
-3. A file's id still fetching the file after its commit is let go: the rewrite should drop what only the
-   let-go commit reached. Design to write first.
 3. LFS: a short plan first, with organization-wide secrets.
 4. Also open: the runner's heartbeat during a checkout (new runner image); ci-network.md is behind (the open
    network and the five-minute fix are deployed).
