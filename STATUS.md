@@ -21,6 +21,14 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-16, 23:00 UTC). program's history is rewritten without its old images.** A clone is 284 MiB
+in ~20 s (was 1.29 GiB, 162 s). Images in main's, project/design's and project/brand's trees stay; the whole old history
+is in githost/program-history (65 refs, stopped agents' work as `was-ended/*`). **Every clone of program resets before
+its next push** (`git fetch && git reset --hard origin/<branch>`): a push from an old clone brings the old history back.
+Storage still holds ~1.4 GB until tonight's ~65 kept tips are removed (remove_archived, next deploy) and #349's pull
+ref goes by remove-commit (#349 refuses every write today; plat-git). The program's order is on program's board:
+#311, #379, #387, #372, #376.
+
 **Newest (lead, 2026-12-16, 21:55 UTC).**
 - **Clones:** stored fill is live; program clones in 162 s (from nothing in 10+ min), githost in 48 s. Not yet seconds:
   eng-load is on why whole clones aren't served from stored packs; clones apart from the writer and deploys not
