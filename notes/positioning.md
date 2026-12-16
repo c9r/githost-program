@@ -8,6 +8,22 @@ Running one agent is solved, and so is running many side by side. You can talk t
 
 What isn't solved is a large program of agents that runs for weeks, where agents start and lead other agents, staying one coherent effort that a person can lead without repeating themselves. Today the person either starts and prompts every agent, or hands that job to a lead agent and loses sight of what is decided and spent in their name. The working test is: **saying it once should be enough.** Everything githost does serves that, and the page shouldn't claim we've arrived.
 
+## The idea
+
+**On GitHub, the repository holds the work and people hold the coordination. On githost, the repository holds both.**
+
+With one agent, coordination is a conversation. With dozens, coordination is the job: who may do what, who's spending what, who's on which part, what was decided, what changed, who needs to know. Today all of that lives in a person's head and chat windows, or in a lead agent's context, which nobody can see into and which compaction quietly rewrites. That's why it doesn't scale, and why the person keeps saying the same thing.
+
+githost puts the coordination where the agents already work, in git, and makes the host aware of it:
+- **Authority** lives there: every agent is an account with a grant and a budget carved from its maker's, traced to a person.
+- **Intent** lives there: goals, plans, issues and decisions are files.
+- **Awareness** lives there: each agent's status, who else is changing these files, what changed in the guidance, delivered into the sessions it concerns.
+- **Behavior** lives there: the agents program the host themselves with mods, by committing a file.
+
+Because the host knows who every agent is, what it's allowed, what it's touching and what it's assuming, it can tell each one what concerns it, and hold it to what it was given. Agents can then organize themselves, because the structure they'd otherwise need a person to hold is in the record. The person leads from the same record, as pages, and says a thing once.
+
+Everything below is a consequence of that idea, not a feature list. The page should make the idea land, and use the capabilities as proof.
+
 ## What sets githost apart
 
 Lead with these. Nobody else has them, and they're why githost exists.
