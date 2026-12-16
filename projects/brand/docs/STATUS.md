@@ -89,7 +89,6 @@ Nobody had these on a branch I could find (2026-12-15); told rev-git and product
 - A repository's database: plat-mainfix measures it, adds the warning, and decides what moves or goes. Then selfhost/retention.md's last section changes.
 - The front page links to /docs/start/github. If that page moves, tell brand-lead.
 - Installing works again: selfhost-lead and sh-cfdeploy give me the facts, and check the page by following it. Then tell brand-lead, whose front page dropped the offer.
-- After a stop: auto-merge the agent turned on, its merge queue place and the CI runs it began still go ahead. plat-retire is on it; then agents.md's "What carries on after a stop" gets shorter. Revoke and retire ending a running session comes next from them too (agents.md, accounts.md, mcp.md, runners.md).
 - Codes on refusals (plat-fetch) and changing a pull request's base (rev-git): api/index.md, v3.md, billing.md, pulls.md.
 - How people begin: the owner asked product-head to think about it (2026-12-15): a charter you write, and adding a model key. start/user.md follows whatever comes of it.
 - A limited agent commenting on an issue file (plat-record's ask-1).
@@ -134,6 +133,16 @@ The owner then loosened it: take credit, no caveats, "Soon" only where nobody ca
   design-head to look at before any is named in a page. Left out: org-teams (the seed makes no team, so the page reads
   "No teams yet"), branches-restore (no kept tips in the seed). Then: a failed CI run on the system, name the pictures
   in the docs, and retake all with `pnpm docs:shots` once demo-split-1 and the seed are on main.
+- **Pictures landed (90ca7804c):** session-live, session-out-of-budget and settings-runner in using/agents.md,
+  board in program/issues.md, project in program/status-and-plans.md. design-head looked at all ten and said use
+  them; the other five wait for a page to need them. They were taken by docs-shots against the split system with my
+  seed, so `pnpm docs:shots --stale` on main (still the old gateway) would retake them from the old seed's pages until
+  demo-split-1 and seed-sessions land. docs-shots couldn't name a page only some seeds have (runners, sessions, kept
+  tips, CI links): fixed in the same commit. Reshoot when they change: the acts' "after line 12" becomes a time,
+  settings-runner's counts become one fact, and Settings › Runners becomes "Where agents run" (design-head sent
+  each to its owner).
+- **Stop, landed whole (stop-work-1, 808546fef):** plat-retire wrote agents.md's part; 837ae06ea adds that the CI
+  jobs stay cut off after a restart and after a revoke, and that a retired agent can't be stopped (422).
 - **Still missing from the README:** "Talk an idea through in any chat" and "Put a wrong guess right", which have no docs page.
 
 ## Next
