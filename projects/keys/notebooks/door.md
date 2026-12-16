@@ -353,3 +353,18 @@ I checked the findings file for the githost.ai token: no 12-character piece of i
 - On try: the keys, the repo, door-agent (retired) and both tester tokens deleted (the full one now gets 401). keys-door-tester is left as an account.
 - agent-programs is asked to delete githost/keys-door-git-test.
 - The try acceptance token in my TMPDIR was never saved anywhere, since try refused it. It isn't rotated.
+
+## 2026-12-16: the CI half landed (8edcb1652)
+
+keys-door/3 rebased onto main once jobs-apart landed (ae59b2bc3), with no conflicts, and landed with land.ts.
+- Tests: engine key, job and container 61/0; runner crate 28/0; check:workers 35/0.
+- ContainerDomain failed once in a full run under load and passed alone and twice after. I take it to be flaky under load.
+- It does nothing until keys-store's pump side sends `keys`, `shadowed` and `everyKey` in a job's start body. I told keys-store the shape: the same item as the agent list. Keys go only to trusted plans, the same as secrets.
+- Next for jobs: once the pump side is on try, a job with its workflow file unchanged uses a key, plus the take-away run.
+
+The take-away run is set up on try but waiting for the deploy:
+- repo `keys-door-tester/keys-door-uses`, issue #1, and `uses-agent` with $3;
+- `GH_TOKEN` (githost.ai and api.githost.ai, Bearer and Basic), the read token `githost/keys-door-gh-test`, which also writes to `githost/keys-door-push-scratch` for the big push;
+- `CLOUDFLARE_API_TOKEN`, Cloudflare token id 1d513f78…, to delete afterward.
+
+agent-programs: the earlier 403 on the git-test push was the grant without a role on the repo. githost is working as designed there, though the message could name the missing role.
