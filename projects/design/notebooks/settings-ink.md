@@ -55,7 +55,7 @@ label and says whose after it in an sr-only span, instead of an aria-label that 
 every aria-label on a button or link found three more (Access's "Let back in…", a required check's
 "Remove", a key's "Take it back…") and fixed them the same way. An aria-label that starts with the visible
 words ("Restore…" as "Restore geo/x") passes and was left alone. Only `UI_TEST_BROWSER=1`'s in-browser axe pass
-runs this rule (the jsdom pass doesn't): 4 failing before, clean after. Landing with land.ts.
+runs this rule (the jsdom pass doesn't): 4 failing before, clean after. Landed on githost main as 1792c9fa9.
 
 ## Status before (settings-ink, 2026-12-16)
 
