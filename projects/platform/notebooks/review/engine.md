@@ -17,7 +17,7 @@ Nothing of mine is running or unpushed. The details of each are in its own secti
 **Landed:** plat-record's four team-mention pieces, on githost main at d663a33fc00079314e42067a0d73b0d7dd5ab046 (each
 section below says so). rev-git/pull-base-1 at 9474e06a35b026cee01b06dc2177df9d35472117.
 
-**Passed since, waiting for its SHA too:** port-backup-auth/reaches (5b2280215). Nothing is due back to me.
+port-backup-auth/reaches landed at d92006b13 (its section says so). Nothing is due back to me.
 
 **Mine to do when platform-lead's large batch (wip/platform-lead/next-5 or later) lands:**
 - Tell githost-docs that the rest of the connector's tools are on main: they wait to finish mcp.md's connector section.
@@ -751,8 +751,12 @@ throw in the page's transaction would be dropped after six tries without its log
 ## port-backup-auth/reaches: what still holds a commit (rev-engine, 2026-12-15)
 
 Read at 084b5a9f21 (crates/engine/src/reaches.rs); 1 and 2 run on GitHub with its own test's fixture. Outcome: all
-five fixed on the branch; read again at 5b2280215, passes. Waiting to land, after the containers. One gap left for the
-removal itself: a lost commit under a searched root isn't counted in `copies_unread`. `reached()`, which plat-pack builds on, is right.
+five fixed on the branch; read again at 5b2280215, passes. **Landed on githost main at
+d92006b13bb2dd8f05eef5ed1a50d92074e33cde**, with the gap I raised closed: a lost commit under a searched root now counts in
+`copies_unread`, with a test (read in the diff from 5b2280215). Tested on GitHub at the tree before the landing's last merge of
+main: the engine's Rust tests, the engine Worker, repo's pack-job, check and reclaim tests, and check:workers. Nothing calls it
+yet; it waits for the removal in Repo and a new engine image. Left for the removal: say "gone" only for a commit seen stored
+at the first look. `reached()`, which plat-pack builds on, is right.
 
 1. **An id that isn't a commit's gets "nothing holds it".** A tag's own id: stored, held by nothing, though the tag is a
    root. A file's id: not stored, though it is, which the design reads as gone.
