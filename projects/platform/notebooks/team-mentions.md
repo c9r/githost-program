@@ -57,6 +57,12 @@ Each side passed its own tests, and together they were wrong:
   was past that. Submitting a pending review reports its summary's names, not its line comments', so an 11th team
   named only in a draft comment is dropped without a word. REST's submitReview has every draft's text,
   so it could say (rev-engine).
+- **A pass that rebuilds the record's index tells nobody.** A diff of more than 500 issue files (the
+  engine's MAX_FILES) is rebuilt, not compared, so no one hears of those changes, and no workflow or
+  webhook starts from them (plat-webhooks keeps the range it couldn't compare and says so). Several pushes
+  between two passes are one diff, so an issue opened and closed between them is seen only as closed.
+  Closing the first gap needs the engine to page the diff past 500. Waiting until it's seen on a real
+  repository (plat-record, 2026-12-15).
 - Issue files tell no team (projects-ux). `recordTeamPage` knows only issues and pull requests, so it
   needs the file's case too.
 - The web's half has a unit test for who is named, and none for the writes themselves.
