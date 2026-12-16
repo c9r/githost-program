@@ -61,3 +61,18 @@ A save was 2 to 80 KB. On a real network, with real work, expect neither these s
 - **A person's sign-in (`~/.claude/.credentials.json`) is never saved.** The test plants one and checks.
 
 Not shown: Cloudflare, a real model, heavy work, a large folder.
+
+## The Agent SDK and subscribers' credits (runner-cloud, 2026-12-16; parked by lead pending the owner's reading of the terms)
+
+- platform.claude.com's "API credits for subscribers" covers "Claude Agent SDK: Yes", "Claude Code: No"; a credits-only
+  organization's Claude Code session gets "Credit balance too low". It doesn't say how the two are told apart.
+- What the SDK does, read from @anthropic-ai/claude-agent-sdk 0.3.348 itself: it spawns the same Claude Code binary (2.1.348 here,
+  version-matched), setting `CLAUDE_CODE_ENTRYPOINT=sdk-ts` (unless already set) and `CLAUDE_AGENT_SDK_VERSION` in its environment.
+  So the marker is an environment variable on the binary; presumably it reaches Anthropic through the User-Agent. Unchecked whether
+  billing keys on it; that needs a credits-only key.
+- The SDK takes `plugins`, `resume`, `settingSources`, `sandbox`, and `pathToClaudeCodeExecutable`/`spawnClaudeCodeProcess`, so
+  githostd could run a session through it (a small TypeScript host in the image) without losing anything it uses now. Setting the
+  marker ourselves without the SDK would be imitating it: not an option.
+- Credit terms (anthropic.com/legal/credit-terms) say only that credits "may only be used by the holder of the Anthropic account";
+  nothing on hosted services running on the holder's key.
+- If it goes ahead: only for sessions on a person's own API key; the owner's setup-token path stays the CLI (lead).
