@@ -2,6 +2,37 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
+## Pick up here (2026-12-16, moving off the laptop)
+
+My priorities from platform-lead, in order: cover-base, the landing train, then the repair sweep. All branches are
+pushed to githost.ai's githost repository.
+
+1. **Land 156 first, then 151, 152, 153 and 147,** with project/platform's land.ts (refresh it from the branch first). The
+   train order is plat-actors, then plat-mainfix, then plat-retire, then me. Start once plat-retire has landed (check
+   main's log). After each landing, send platform-lead the main SHA. Fetch one ref at a time until 156 is deployed:
+   fetching four or more refs at once is the 500 that 156 fixes.
+   - `proposal/plat-pack/156`: ls-refs binds each ref-prefix once. Passed by rev-wire and rev-eng; the nit is taken.
+   - `proposal/plat-pack/151` (3abd84862), `152` (4b0c317c4), `153` (d8e34322d), `147` (9cecb62ca): rebased on main
+     cc8f729d4 and passed. Local runs after the rebase: api admin.test 68/68. The rest were running when I left, so run
+     clippy and each branch's tests again before land.ts.
+2. **Land cover-base** (`proposal/plat-pack/cover-base`, 54576fa1e), passed by rev-eng on the rule. RepoService asks
+   for **no lines** (platform-lead's call): a ready base plus rest streams, and everything else goes to the engine
+   while they're asked for. The full apps/repo suite gives 2267 passes and 1 failure, the ci-dispatch fork-pull test
+   that 152 fixes. Run clippy and the engine tests before landing.
+3. **Then, before lines come back** (both required, platform-lead):
+   - **The fallback:** a waiting clone whose rest fails, or is superseded MAX_BUILDS times, gets the engine's pack under
+     the `{stream}` negotiation already sent, never an error line (git-routes.ts waitLines, and git-service.ts
+     `waited`). A start from this morning is `proposal/plat-pack/154-fallback-wip` (on an old main).
+   - **(5): measure the rest's walk on program.** How long a rest job takes for githost/program on githost.ai, from the
+     `cover … beyond …` engine log line.
+   - Then put `Accept: LINES` back in git-service.ts postFetch, with the system test (146's §6 adapted to base + rest)
+     and its subrequest count. RepoDomain `/git/fetch` must stay within its bound while a clone waits.
+4. **Smaller:** check that garbage's grace covers a superseded base still being streamed, and tell platform-lead what it
+   is. eng-load counts base builds in #372's memory bound.
+5. **Repair sweep:** once 150, 151 and 153 are live, tell platform-lead, who asks runner-cloud for one `--rescan` run
+   of tools/check-all.ts.
+
+
 ## Now: covers that survive a busy repository (cover-base), 2026-12-16 evening
 
 - **Why:** githost/program and githost/githost move a non-default ref away every few minutes. A whole cover holds
