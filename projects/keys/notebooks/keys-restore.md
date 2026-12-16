@@ -60,5 +60,11 @@ Tests:
 
 ## Still to do
 
-- The backup round trip (tests/backup/run.ts) with a saved key seeded and compared, as the drill would have caught.
+- The backup round trip (tests/backup/run.ts) now seeds a saved key on upa, given to bot-a and to
+  its workflows, and checks that both copies (same instance, another instance) bring it back, saying
+  restored. Result: see below once the run ends.
+- **Not shown: an engine container opening a restored key after a real restore.** keys-lead judged it
+  unnecessary for now. The workerd tests show openBox opening under sealedAs and failing under the new
+  id, and the round trip shows the rows and givings come back. Showing it end to end would take a CI
+  run on the restored copy that uses the key, through the door.
 - #364 (b), ids across a restore, is platform's. With givings by login, (a) no longer needs ids to survive.
