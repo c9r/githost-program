@@ -39,7 +39,7 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   before the upload. Nit: `view_for`'s `all` lists the lazy keys twice. Fix 1 and the nit are now in:
   my condition is met. rev-eng still asks that `merge_base_capped`'s quiet miss be recorded and
   rerun whole; I agree. Lands on rev-eng's pass.
-- **plat-fetch cut-before-pack-1: passes** (2026-12-16). A fetch answer that breaks now tells git
+- **plat-fetch cut-before-pack-1: passes, landed at main 47f5e556b** (2026-12-16). A fetch answer that breaks now tells git
   why. Band 3 goes out only once `sectioned` is set, which is after the negotiation lines (v2's
   `packfile`, v0's NAK) and only when a pack follows. An ERR goes out only before that, and the
   engine path throws as before. repo's format bugs are `MalformedAnswer`: thrown, never "fetch
