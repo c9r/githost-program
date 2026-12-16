@@ -158,3 +158,15 @@ What each means:
   `apps/gateway/resources.ts` with `AnonLimiter` `namespace_id` 1001. apps/gateway still exists, but
   it isn't one of the eight Workers `pnpm selfhost` deploys (config/workers.ts: web, api, mcp, git,
   auth, repo, hooks, engine), and the limiter's id is now per instance (`--namespace`, default 3001).
+
+## 10. `pnpm build`, to make commit.wasm (no doc says to; step 9 showed it's needed)
+
+First run: **exit 1 after 867 s (14½ min).** It compiled the native engine and runner in release
+(engine 756 s, runner 867 s, on 1 vCPU; target/ 533 MB), then reported the wasm build's failure:
+`error[E0463]: can't find crate for core … the wasm32-unknown-unknown target may not be installed`.
+The wasm step had failed at the start (log line 27), but the build only reported it once the native
+build was done, so a stranger without the target waits ~15 minutes to learn it. Also, a deploy
+doesn't use the native engine or runner binaries (they ship as images), but `pnpm build` builds them
+anyway, and that is most of its time on a small machine.
+
+Then `rustup target add wasm32-unknown-unknown` and `pnpm build` again (result below).
