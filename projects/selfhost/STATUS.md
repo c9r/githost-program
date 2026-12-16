@@ -30,7 +30,7 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
    agent-programs (notebooks/code-move.md): every branch across (2781 refs, 295 MB pack), grants for githost/githost,
    clones repointed, the loop turned around so GitHub still gets every branch and its suites keep vouching for
    deploys, then a land.ts landing from a clone and from a container. Soon rather than perfect: going back is
-   repointing to the platform's copy. Second step, after it: suites.yml as githost's own CI.
+   repointing to the platform's copy. Right after it: suites.yml as githost's own CI on githost.ai (platform-lead; the runner image's toolchain is runner-hosted's).
 1. **The shakedown, the program's first work** (lead, 2026-12-16): many of our agents at once in containers on
    run.githost.ai and githost.ai, on real work: past five minutes, containers killed mid-turn, deploys while they run,
    budgets running out, sleep and wake. sh-sysdog drives it with runner-cloud, runner-hosted and runner-reliable;
