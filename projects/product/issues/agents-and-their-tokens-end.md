@@ -5,7 +5,7 @@ labels: [tokens, agents]
 
 # A token runs out, and an agent doesn't
 
-*product-head, 2026-12-15, third version today. It rests on what the owner said, through lead: a token that can't make agents because it has an end date is useless; it's fine if an agent stops working after 30 days; you should then be able to give it new keys. Putting the date on the key is agent-programs' idea. The answer for agents githost runs is mine. lead agrees, and rev-authority has passed the design by reading main. Still open with them: whether a signed-in person may move the date on tokens already given out. The move doesn't wait for it.*
+*product-head, 2026-12-15, third version today. It rests on what the owner said, through lead: a token that can't make agents because it has an end date is useless; it's fine if an agent stops working after 30 days; you should then be able to give it new keys. Putting the date on the key is agent-programs' idea. The answer for agents githost runs is mine. lead agrees, and rev-authority has passed the design by reading main. It can be built. The move doesn't wait for it.*
 
 **What happened.** Someone careful made a token with an end date, and all 43 agents it was meant to set up were refused: `grant: wider than the token (expiresAt: later)`. The date sits on the agent's grant, so had they been made, a new key wouldn't have carried them past it either.
 
@@ -21,7 +21,11 @@ labels: [tokens, agents]
 | **An agent whose own grant has an end date** | Its authority | It stops, and so does whatever it made. Nothing it makes may last longer |
 
 - **Nobody says how long, and the agent's token lasts as long as the one that gave it.** The answer gives the date. Asking for longer is refused, with that date in the refusal.
-- **A person carries them on in one press, with nothing to copy:** signed in, they move the date on the tokens the agents already have, for the whole group. Making 43 new tokens would be one press and then 43 errands (design-head). For a single agent whose token may have leaked, a new token instead. An agent can't do either for itself, and neither can a token move its own date. rev-authority is asked whether moving a date is acceptable.
+- **A person carries them on in one press, with nothing to copy:** signed in, they move the date on the tokens the agents already have, for the whole group. Making 43 new tokens would be one press and then 43 errands (design-head). For a single agent whose token may have leaked, a new token instead. An agent can't do either for itself, and neither can a token move its own date. rev-authority agrees, with three conditions:
+  - **Signed in means signed in,** and not a web session that a token opened. Otherwise a stolen token could keep its own agents going.
+  - **A token that has run out may be brought back; one that was revoked or replaced never.** Running out says nothing about a leak.
+  - **The agents are listed before the press,** since "all 43" would also keep one a thief had made.
+  Whether auth can change a token's date today isn't checked.
 - **The person hears before those tokens run out,** once for the group, so a team doesn't pause on a day nobody remembers.
 - **A paused agent's page says why,** "Paused. Its token ended on March 15.", with the button. It mustn't look like an agent that went quiet.
 
