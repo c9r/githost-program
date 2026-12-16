@@ -52,8 +52,9 @@ short); design-head too, at 16:24. ls-remote answers; whole clones get no first 
 - **program's history sheds its images** (lead, with platform on timing). Its 1.26 GiB is 1,026 MB of PNG and 120 MB of
   WebP review frames (design 607 MB, archive/design-failure 278 MB, brand 121 MB); the tip is small (projects/design is
   11 MB). Plan: keep today's whole history as githost/program-history, rewrite program's refs without images not at a
-  tip, then everyone re-clones. Waits on platform saying the engine takes a whole-repo rewrite safely (this morning's
-  left reclaim stuck and packs piling up).
+  tip, then everyone re-clones. **Held until plat-pack's fix is deployed:** today the fetch, code-read and cover grants
+  list hidden packs too (plat-pack, from main e0fc81da7), so after a rewrite every cold engine would download and index
+  the old images for the whole restore window. The fix lists only non-hidden packs unless a kept tip needs one.
 - **Restarting workers before clones work:** platform tries one worker started with only githost/githost cloned, using
   the record through MCP. If that works, the other leads can restart theirs the same way.
 - **The owner's points from 17:17–17:52** (given to the laptop session): a front-page pass with concrete developer
