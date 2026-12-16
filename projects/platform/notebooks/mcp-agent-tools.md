@@ -15,9 +15,18 @@ What agents working on githost.ai ran into with the MCP tools, and what landed o
 - **Your agents' timeline, `timeline`** (6911b04f9bd7271615e90e5de77d85d19014d78f). This is product-head's per-agent "log". It's named `timeline` because MCP's `log` is git history. It lists what the agents below you said, were told and told others, pushed, and had done to them (acts), newest first. It takes auth's tree (at or below the caller, 100 at a time, with `more_agents` to page) and then makes one `GET /timeline?agentIds=` at the agents' home: at most 5 calls however deep the tree. Reading stays tree-scoped, with no auditor grant (platform-lead, product-head): an organization's owner reads all of its agents. A set read leaves out the agents the home won't let the caller read, instead of refusing them all, because the home's directory is fed by ingest and can lag auth's tree (rev-engine). A kind newer than the tool is left out, not shown half-read. I landed back-status's timeline itself (/19) for it when it stopped mid-land.
 - **An organization's agents, `org`** (0941e39e9d251859a8a4c964425cb94e603490bb). `agents` and `timeline` take an organization's login. The tree is then read at the organization's Account from the top, which is auth's existing member check (`GET /orgs/:org/agents` uses the same one). `timeline` also passes the home's per-agent check, so it covers owners only. A person had seen only their own account's agents, so the githost organization's showed nowhere over MCP (agent-programs, via product-head and prod-status). plat-git reviewed it while the reviewers were stopped.
 
+## Pushed, waiting for review and landing
+
+- **Auto-merge off when its enabler can't merge** (`proposal/plat-record/automerge-disabled`, #18). apps/repo merge-actor.ts `enablerOf`: an enabler who was narrowed or revoked turns auto-merge off as GitHub's `auto_merge_disabled`, with "the enabler may no longer merge: …". `auto_merge_refused` stays ours, for a push hook or path grant refusing the merge.
+- **`record` gives a decided decision its reason** (`proposal/plat-record/record-because`, for prod-decided): `because`, from the decision file's front matter, in packages/rest record.ts and so MCP `record` too.
+- **Provenance reaches webhooks and squashes** (`proposal/plat-record/provenance-hooks`, #19):
+  - `refs.pushed` records the pusher's kind and chain and the pack's trailer sessions. The engine's `sessions_truncated` now reaches the receive outcome. The push webhook shapes `provenance` from these.
+  - `provenance.session_attached` (subject kind `commit`) is now a delivered kind: our `provenance` event, in github-shapes' WEBHOOK_EVENTS, so push hooks can register for it too.
+  - The engine's squash already wrote `Opts.sessions` as trailers, but merge-path never passed them. It passes the pull's stored sessions now, for a direct squash and a queue group's.
+
 ## Next
 
-- Nothing assigned. Open: a review naming more than 50 accounts is cut silently, GraphQL doesn't say who wasn't told, and the web has no `allow_auto_merge` setting.
+- Nothing else assigned. Open: a review naming more than 50 accounts is cut silently, GraphQL doesn't say who wasn't told, and the web has no `allow_auto_merge` setting.
 
 ## Found on the way
 
