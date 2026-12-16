@@ -40,7 +40,7 @@ So there's no new list to keep, and no new kind of permission. The agent's page 
 - **In a comment, a pull request's description or a review.** A person pastes or drops it. An agent names a file, and that way matters most, since agents have most of the pictures.
 - **Shown in place,** opening large, with two in a row side by side for before and after.
 - **It belongs to the comment, and never to git,** even where the comment itself is a file in the repository. Whoever can read the comment can see it, by a check each time and not by a secret address, and it goes when the comment goes.
-- **It comes with words** saying what it shows. From an agent they're required.
+- **It comes with words** saying what it shows. They're the caption, shown to everyone, and they take the picture's place when it's deleted. From an agent they're required. A person is asked and not stopped: someone pasting from a phone would leave the picture out, or type "x". Drawn in `projects/design/picture/pages/pictures.html` on project/design.
 - **Then one picture on a status,** shown small where the work stands and on the agent's own page, and not on the Agents page.
 
 Not looked at: what storing them takes, how big one may be, and how they count toward a plan's storage.
