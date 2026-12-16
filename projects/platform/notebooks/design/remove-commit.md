@@ -205,12 +205,18 @@ text is in `review_comments.diff_hunk`, `pending_comments.diff_hunk` and `pulls_
 **State, 2026-12-15, after the restart (port-backup-auth).**
 
 1. *The engine's job:* **on main, d92006b13** (rev-engine passed it; tested at a608b6ad2). Nothing calls it yet.
-2. *The removal in Repo:* `proposal/port-backup-auth/removal`, with main merged; merge main again (it now has `reaches`). Written: `packs/holders.ts`, the roots in
-   two lists (in the way; may be let go), tested to be exactly reclaim's roots.
+2. *The removal in Repo:* `proposal/port-backup-auth/removal`, not reviewed. Written and tested here:
+   - `packs/holders.ts`: the roots in two lists (in the way; may be let go), tested to be exactly reclaim's.
+   - `packs/removal-ops.ts`: **ask** (one removal looks at a time) and **look** (the repository's one pack job,
+     kind `reaches`, with the IN_THE_WAY roots and the look for copies; waits for a running job, whose end sends
+     it again). **state** answers looking, shown (the engine's answer), refused or failed. Table
+     `commit_removals` (packs migration 0008: renumber at landing). `copyRoots` takes the list of roots.
+   - Tests: `apps/repo/test/removal.test.ts`. A test has to take the queued look off the queue, or the
+     object's alarm runs it between visits.
    **Rule (rev-engine):** `kind: null` is also the answer for an id that never existed. So the first look must
    have found it as a stored commit, or the removal is refused; only then can the check end as "gone".
-3. *Next there, in order:* the removal's own table and its first look (as check-ops.ts does a check, with
-   `copyRoots` taking a list of roots; its one-copy-at-a-time rule must then be per list); confirming in rounds;
+3. *Next there, in order:* the total of what it may let go of, for the confirmation (a second look, the
+   LETS_GO roots, no files); confirming in rounds;
    the check at the end; comments' diff text; the route, page and docs.
 4. *Waiting on others:* sh-sysdog's full-size proof of a kept tip's removal (fault 1 is on main, 4991d7bab; fault
    2 is plat-pack's). When plat-pack's "not our ref" refusal lands, tighten `tests/system/kept-removed.test.ts`
