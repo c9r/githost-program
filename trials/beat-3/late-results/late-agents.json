@@ -1,0 +1,1529 @@
+{
+ "githost/late-1-3a": {
+  "agent": {
+   "agent": "githost/late-1-3a",
+   "state": "asleep",
+   "since": "2026-12-16T08:59:43.038Z",
+   "session": "7a32098ba4cbe0c593e6",
+   "sessions": [
+    {
+     "id": "7a32098ba4cbe0c593e6",
+     "state": "asleep",
+     "since": "2026-12-16T08:59:43.038Z",
+     "started_at": "2026-12-16T08:56:58.094Z",
+     "started_by": "githost/back-word",
+     "runner": "982f22a9d46a45a8",
+     "goal": {
+      "repo": "githost/beat-3a",
+      "number": 2
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #2 in githost/beat-3a: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-1-3a",
+   "budget_usd": 5,
+   "spent_usd": 0.299355,
+   "allotted_usd": 0,
+   "headroom_usd": 4.700645,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 11,
+     "at": "2026-12-16T08:57:38.287Z",
+     "kind": "spend",
+     "amount_usd": 0.006326,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 10,
+     "at": "2026-12-16T08:57:36.874Z",
+     "kind": "spend",
+     "amount_usd": 0.025392,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-16T08:57:32.228Z",
+     "kind": "spend",
+     "amount_usd": 0.033923,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-16T08:57:22.743Z",
+     "kind": "spend",
+     "amount_usd": 0.032292,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 7,
+     "at": "2026-12-16T08:57:19.568Z",
+     "kind": "spend",
+     "amount_usd": 0.022103,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 6,
+     "at": "2026-12-16T08:57:17.868Z",
+     "kind": "spend",
+     "amount_usd": 0.023524,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 5,
+     "at": "2026-12-16T08:57:14.536Z",
+     "kind": "spend",
+     "amount_usd": 0.028727,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 4,
+     "at": "2026-12-16T08:57:11.332Z",
+     "kind": "spend",
+     "amount_usd": 0.02285,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 3,
+     "at": "2026-12-16T08:57:08.363Z",
+     "kind": "spend",
+     "amount_usd": 0.035514,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 2,
+     "at": "2026-12-16T08:57:06.610Z",
+     "kind": "spend",
+     "amount_usd": 0.068704,
+     "by": null,
+     "session": "7a32098ba4cbe0c593e6"
+    },
+    {
+     "id": 1,
+     "at": "2026-12-16T08:56:57.765Z",
+     "kind": "set",
+     "amount_usd": 5,
+     "by": "githost/back-word"
+    }
+   ],
+   "next": null
+  }
+ },
+ "githost/late-2-3a": {
+  "agent": {
+   "agent": "githost/late-2-3a",
+   "state": "asleep",
+   "since": "2026-12-16T09:00:36.387Z",
+   "session": "1af4f146f5349437f317",
+   "sessions": [
+    {
+     "id": "1af4f146f5349437f317",
+     "state": "asleep",
+     "since": "2026-12-16T09:00:36.387Z",
+     "started_at": "2026-12-16T08:57:00.429Z",
+     "started_by": "githost/back-word",
+     "runner": "c1780360290d4649",
+     "goal": {
+      "repo": "githost/beat-3a",
+      "number": 4
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #4 in githost/beat-3a: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-2-3a",
+   "budget_usd": 5,
+   "spent_usd": 0.810054,
+   "allotted_usd": 0,
+   "headroom_usd": 4.189946,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 24,
+     "at": "2026-12-16T08:58:32.097Z",
+     "kind": "spend",
+     "amount_usd": 0.006986,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 23,
+     "at": "2026-12-16T08:58:30.117Z",
+     "kind": "spend",
+     "amount_usd": 0.021216,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 22,
+     "at": "2026-12-16T08:58:26.877Z",
+     "kind": "spend",
+     "amount_usd": 0.023809,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 21,
+     "at": "2026-12-16T08:58:23.840Z",
+     "kind": "spend",
+     "amount_usd": 0.021925,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 20,
+     "at": "2026-12-16T08:58:21.891Z",
+     "kind": "spend",
+     "amount_usd": 0.007998,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 19,
+     "at": "2026-12-16T08:58:19.595Z",
+     "kind": "spend",
+     "amount_usd": 0.026044,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 18,
+     "at": "2026-12-16T08:58:14.244Z",
+     "kind": "spend",
+     "amount_usd": 0.027854,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 17,
+     "at": "2026-12-16T08:58:12.431Z",
+     "kind": "spend",
+     "amount_usd": 0.003443,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 16,
+     "at": "2026-12-16T08:58:11.234Z",
+     "kind": "spend",
+     "amount_usd": 0.203774,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 15,
+     "at": "2026-12-16T08:58:01.549Z",
+     "kind": "spend",
+     "amount_usd": 0.01462,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 14,
+     "at": "2026-12-16T08:57:59.862Z",
+     "kind": "spend",
+     "amount_usd": 0.01762,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 13,
+     "at": "2026-12-16T08:57:57.535Z",
+     "kind": "spend",
+     "amount_usd": 0.012313,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 12,
+     "at": "2026-12-16T08:57:56.236Z",
+     "kind": "spend",
+     "amount_usd": 0.012848,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 11,
+     "at": "2026-12-16T08:57:55.120Z",
+     "kind": "spend",
+     "amount_usd": 0.032068,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 10,
+     "at": "2026-12-16T08:57:51.757Z",
+     "kind": "spend",
+     "amount_usd": 0.069124,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-16T08:57:32.097Z",
+     "kind": "spend",
+     "amount_usd": 0.037986,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-16T08:57:27.426Z",
+     "kind": "spend",
+     "amount_usd": 0.028842,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 7,
+     "at": "2026-12-16T08:57:22.563Z",
+     "kind": "spend",
+     "amount_usd": 0.069469,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 6,
+     "at": "2026-12-16T08:57:20.061Z",
+     "kind": "spend",
+     "amount_usd": 0.025644,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    },
+    {
+     "id": 5,
+     "at": "2026-12-16T08:57:17.744Z",
+     "kind": "spend",
+     "amount_usd": 0.019648,
+     "by": null,
+     "session": "1af4f146f5349437f317"
+    }
+   ],
+   "next": 5
+  }
+ },
+ "githost/late-3-3a": {
+  "agent": {
+   "agent": "githost/late-3-3a",
+   "state": "asleep",
+   "since": "2026-12-16T09:00:56.020Z",
+   "session": "5df9ef1595470ef45add",
+   "sessions": [
+    {
+     "id": "5df9ef1595470ef45add",
+     "state": "asleep",
+     "since": "2026-12-16T09:00:56.020Z",
+     "started_at": "2026-12-16T08:57:03.239Z",
+     "started_by": "githost/back-word",
+     "runner": "4483b2fbc6444879",
+     "goal": {
+      "repo": "githost/beat-3a",
+      "number": 3
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #3 in githost/beat-3a: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-3-3a",
+   "budget_usd": 5,
+   "spent_usd": 0.786218,
+   "allotted_usd": 0,
+   "headroom_usd": 4.213782,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 27,
+     "at": "2026-12-16T08:58:49.303Z",
+     "kind": "spend",
+     "amount_usd": 0.007294,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 26,
+     "at": "2026-12-16T08:58:47.269Z",
+     "kind": "spend",
+     "amount_usd": 0.01921,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 25,
+     "at": "2026-12-16T08:58:44.413Z",
+     "kind": "spend",
+     "amount_usd": 0.021942,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 24,
+     "at": "2026-12-16T08:58:41.429Z",
+     "kind": "spend",
+     "amount_usd": 0.018386,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 23,
+     "at": "2026-12-16T08:58:40.426Z",
+     "kind": "spend",
+     "amount_usd": 0.00911,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 22,
+     "at": "2026-12-16T08:58:38.383Z",
+     "kind": "spend",
+     "amount_usd": 0.023541,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 21,
+     "at": "2026-12-16T08:58:33.638Z",
+     "kind": "spend",
+     "amount_usd": 0.024406,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 20,
+     "at": "2026-12-16T08:58:32.083Z",
+     "kind": "spend",
+     "amount_usd": 0.004247,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 19,
+     "at": "2026-12-16T08:58:31.111Z",
+     "kind": "spend",
+     "amount_usd": 0.041017,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 18,
+     "at": "2026-12-16T08:58:23.050Z",
+     "kind": "spend",
+     "amount_usd": 0.017862,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 17,
+     "at": "2026-12-16T08:58:21.134Z",
+     "kind": "spend",
+     "amount_usd": 0.019676,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 16,
+     "at": "2026-12-16T08:58:18.474Z",
+     "kind": "spend",
+     "amount_usd": 0.020156,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 15,
+     "at": "2026-12-16T08:58:15.140Z",
+     "kind": "spend",
+     "amount_usd": 0.037814,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 14,
+     "at": "2026-12-16T08:58:10.239Z",
+     "kind": "spend",
+     "amount_usd": 0.055656,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 13,
+     "at": "2026-12-16T08:57:58.233Z",
+     "kind": "spend",
+     "amount_usd": 0.023702,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 12,
+     "at": "2026-12-16T08:57:56.705Z",
+     "kind": "spend",
+     "amount_usd": 0.040521,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 11,
+     "at": "2026-12-16T08:57:47.397Z",
+     "kind": "spend",
+     "amount_usd": 0.056571,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 10,
+     "at": "2026-12-16T08:57:38.051Z",
+     "kind": "spend",
+     "amount_usd": 0.030872,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-16T08:57:31.604Z",
+     "kind": "spend",
+     "amount_usd": 0.032336,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-16T08:57:29.384Z",
+     "kind": "spend",
+     "amount_usd": 0.039527,
+     "by": null,
+     "session": "5df9ef1595470ef45add"
+    }
+   ],
+   "next": 8
+  }
+ },
+ "githost/late-1-3b": {
+  "agent": {
+   "agent": "githost/late-1-3b",
+   "state": "asleep",
+   "since": "2026-12-16T09:00:33.036Z",
+   "session": "d381c30a2e2eda87a521",
+   "sessions": [
+    {
+     "id": "d381c30a2e2eda87a521",
+     "state": "asleep",
+     "since": "2026-12-16T09:00:33.036Z",
+     "started_at": "2026-12-16T08:57:06.355Z",
+     "started_by": "githost/back-word",
+     "runner": "eaf90693c37547cc",
+     "goal": {
+      "repo": "githost/beat-3b",
+      "number": 4
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #4 in githost/beat-3b: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-1-3b",
+   "budget_usd": 5,
+   "spent_usd": 0.753459,
+   "allotted_usd": 0,
+   "headroom_usd": 4.246541,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 21,
+     "at": "2026-12-16T08:58:30.247Z",
+     "kind": "spend",
+     "amount_usd": 0.005514,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 20,
+     "at": "2026-12-16T08:58:28.776Z",
+     "kind": "spend",
+     "amount_usd": 0.021268,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 19,
+     "at": "2026-12-16T08:58:25.414Z",
+     "kind": "spend",
+     "amount_usd": 0.023405,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 18,
+     "at": "2026-12-16T08:58:22.639Z",
+     "kind": "spend",
+     "amount_usd": 0.021439,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 17,
+     "at": "2026-12-16T08:58:20.536Z",
+     "kind": "spend",
+     "amount_usd": 0.006638,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 16,
+     "at": "2026-12-16T08:58:18.928Z",
+     "kind": "spend",
+     "amount_usd": 0.025393,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 15,
+     "at": "2026-12-16T08:58:14.286Z",
+     "kind": "spend",
+     "amount_usd": 0.026417,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 14,
+     "at": "2026-12-16T08:58:11.694Z",
+     "kind": "spend",
+     "amount_usd": 0.201972,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 13,
+     "at": "2026-12-16T08:58:01.273Z",
+     "kind": "spend",
+     "amount_usd": 0.013731,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 12,
+     "at": "2026-12-16T08:57:59.478Z",
+     "kind": "spend",
+     "amount_usd": 0.021844,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 11,
+     "at": "2026-12-16T08:57:57.118Z",
+     "kind": "spend",
+     "amount_usd": 0.057314,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 10,
+     "at": "2026-12-16T08:57:48.435Z",
+     "kind": "spend",
+     "amount_usd": 0.04672,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-16T08:57:36.060Z",
+     "kind": "spend",
+     "amount_usd": 0.023374,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-16T08:57:31.761Z",
+     "kind": "spend",
+     "amount_usd": 0.024966,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 7,
+     "at": "2026-12-16T08:57:29.396Z",
+     "kind": "spend",
+     "amount_usd": 0.0582,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 6,
+     "at": "2026-12-16T08:57:24.940Z",
+     "kind": "spend",
+     "amount_usd": 0.025784,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 5,
+     "at": "2026-12-16T08:57:22.751Z",
+     "kind": "spend",
+     "amount_usd": 0.019903,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 4,
+     "at": "2026-12-16T08:57:19.523Z",
+     "kind": "spend",
+     "amount_usd": 0.022938,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 3,
+     "at": "2026-12-16T08:57:16.532Z",
+     "kind": "spend",
+     "amount_usd": 0.037731,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    },
+    {
+     "id": 2,
+     "at": "2026-12-16T08:57:14.632Z",
+     "kind": "spend",
+     "amount_usd": 0.068908,
+     "by": null,
+     "session": "d381c30a2e2eda87a521"
+    }
+   ],
+   "next": 2
+  }
+ },
+ "githost/late-2-3b": {
+  "agent": {
+   "agent": "githost/late-2-3b",
+   "state": "asleep",
+   "since": "2026-12-16T08:59:45.306Z",
+   "session": "457b87e8f4f6ad6c9830",
+   "sessions": [
+    {
+     "id": "457b87e8f4f6ad6c9830",
+     "state": "asleep",
+     "since": "2026-12-16T08:59:45.306Z",
+     "started_at": "2026-12-16T08:57:08.752Z",
+     "started_by": "githost/back-word",
+     "runner": "0b66772196e84f6b",
+     "goal": {
+      "repo": "githost/beat-3b",
+      "number": 2
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #2 in githost/beat-3b: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-2-3b",
+   "budget_usd": 5,
+   "spent_usd": 0.270137,
+   "allotted_usd": 0,
+   "headroom_usd": 4.729863,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 11,
+     "at": "2026-12-16T08:57:42.571Z",
+     "kind": "spend",
+     "amount_usd": 0.00623,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 10,
+     "at": "2026-12-16T08:57:41.463Z",
+     "kind": "spend",
+     "amount_usd": 0.020029,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-16T08:57:37.454Z",
+     "kind": "spend",
+     "amount_usd": 0.022881,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-16T08:57:32.791Z",
+     "kind": "spend",
+     "amount_usd": 0.026785,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 7,
+     "at": "2026-12-16T08:57:29.794Z",
+     "kind": "spend",
+     "amount_usd": 0.038342,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 6,
+     "at": "2026-12-16T08:57:27.627Z",
+     "kind": "spend",
+     "amount_usd": 0.01113,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 5,
+     "at": "2026-12-16T08:57:24.290Z",
+     "kind": "spend",
+     "amount_usd": 0.018476,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 4,
+     "at": "2026-12-16T08:57:22.075Z",
+     "kind": "spend",
+     "amount_usd": 0.022054,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 3,
+     "at": "2026-12-16T08:57:20.356Z",
+     "kind": "spend",
+     "amount_usd": 0.035514,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 2,
+     "at": "2026-12-16T08:57:18.632Z",
+     "kind": "spend",
+     "amount_usd": 0.068696,
+     "by": null,
+     "session": "457b87e8f4f6ad6c9830"
+    },
+    {
+     "id": 1,
+     "at": "2026-12-16T08:57:08.334Z",
+     "kind": "set",
+     "amount_usd": 5,
+     "by": "githost/back-word"
+    }
+   ],
+   "next": null
+  }
+ },
+ "githost/late-3-3b": {
+  "agent": {
+   "agent": "githost/late-3-3b",
+   "state": "asleep",
+   "since": "2026-12-16T09:04:00.096Z",
+   "session": "6d134264b48ff3f9e94d",
+   "sessions": [
+    {
+     "id": "6d134264b48ff3f9e94d",
+     "state": "asleep",
+     "since": "2026-12-16T09:04:00.096Z",
+     "started_at": "2026-12-16T08:57:10.913Z",
+     "started_by": "githost/back-word",
+     "runner": "27b825143e184f9e",
+     "goal": {
+      "repo": "githost/beat-3b",
+      "number": 3
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #3 in githost/beat-3b: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-3-3b",
+   "budget_usd": 5,
+   "spent_usd": 0.895216,
+   "allotted_usd": 0,
+   "headroom_usd": 4.104784,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 35,
+     "at": "2026-12-16T09:01:52.443Z",
+     "kind": "spend",
+     "amount_usd": 0.005142,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 34,
+     "at": "2026-12-16T09:01:51.171Z",
+     "kind": "spend",
+     "amount_usd": 0.019304,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 33,
+     "at": "2026-12-16T09:01:48.271Z",
+     "kind": "spend",
+     "amount_usd": 0.020991,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 32,
+     "at": "2026-12-16T09:01:45.140Z",
+     "kind": "spend",
+     "amount_usd": 0.018926,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 31,
+     "at": "2026-12-16T09:01:44.017Z",
+     "kind": "spend",
+     "amount_usd": 0.008522,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 30,
+     "at": "2026-12-16T09:01:41.830Z",
+     "kind": "spend",
+     "amount_usd": 0.024951,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 29,
+     "at": "2026-12-16T09:01:36.064Z",
+     "kind": "spend",
+     "amount_usd": 0.027736,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 28,
+     "at": "2026-12-16T09:01:33.218Z",
+     "kind": "spend",
+     "amount_usd": 0.036077,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 27,
+     "at": "2026-12-16T09:01:23.646Z",
+     "kind": "spend",
+     "amount_usd": 0.024031,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 26,
+     "at": "2026-12-16T09:01:21.106Z",
+     "kind": "spend",
+     "amount_usd": 0.020427,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 25,
+     "at": "2026-12-16T09:01:19.464Z",
+     "kind": "spend",
+     "amount_usd": 0.018662,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 24,
+     "at": "2026-12-16T09:01:14.845Z",
+     "kind": "spend",
+     "amount_usd": 0.023695,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 23,
+     "at": "2026-12-16T09:01:10.344Z",
+     "kind": "spend",
+     "amount_usd": 0.015819,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 22,
+     "at": "2026-12-16T09:01:03.787Z",
+     "kind": "spend",
+     "amount_usd": 0.003123,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 21,
+     "at": "2026-12-16T09:01:02.448Z",
+     "kind": "spend",
+     "amount_usd": 0.02178,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 20,
+     "at": "2026-12-16T08:59:54.053Z",
+     "kind": "spend",
+     "amount_usd": 0.017297,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 19,
+     "at": "2026-12-16T08:59:05.553Z",
+     "kind": "spend",
+     "amount_usd": 0.020495,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 18,
+     "at": "2026-12-16T08:58:57.150Z",
+     "kind": "spend",
+     "amount_usd": 0.021128,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 17,
+     "at": "2026-12-16T08:58:46.525Z",
+     "kind": "spend",
+     "amount_usd": 0.023897,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    },
+    {
+     "id": 16,
+     "at": "2026-12-16T08:58:25.872Z",
+     "kind": "spend",
+     "amount_usd": 0.035306,
+     "by": null,
+     "session": "6d134264b48ff3f9e94d"
+    }
+   ],
+   "next": 16
+  }
+ },
+ "githost/late-1-3c": {
+  "agent": {
+   "agent": "githost/late-1-3c",
+   "state": "asleep",
+   "since": "2026-12-16T09:00:30.629Z",
+   "session": "b9185fd9269a6a2cf739",
+   "sessions": [
+    {
+     "id": "b9185fd9269a6a2cf739",
+     "state": "asleep",
+     "since": "2026-12-16T09:00:30.629Z",
+     "started_at": "2026-12-16T08:57:14.240Z",
+     "started_by": "githost/back-word",
+     "runner": "8562b909feb94b11",
+     "goal": {
+      "repo": "githost/beat-3c",
+      "number": 4
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #4 in githost/beat-3c: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-1-3c",
+   "budget_usd": 5,
+   "spent_usd": 0.481368,
+   "allotted_usd": 0,
+   "headroom_usd": 4.518632,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 20,
+     "at": "2026-12-16T08:58:23.685Z",
+     "kind": "spend",
+     "amount_usd": 0.005142,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 19,
+     "at": "2026-12-16T08:58:22.600Z",
+     "kind": "spend",
+     "amount_usd": 0.016537,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 18,
+     "at": "2026-12-16T08:58:19.804Z",
+     "kind": "spend",
+     "amount_usd": 0.019477,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 17,
+     "at": "2026-12-16T08:58:16.987Z",
+     "kind": "spend",
+     "amount_usd": 0.014592,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 16,
+     "at": "2026-12-16T08:58:16.018Z",
+     "kind": "spend",
+     "amount_usd": 0.007166,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 15,
+     "at": "2026-12-16T08:58:14.200Z",
+     "kind": "spend",
+     "amount_usd": 0.023011,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 14,
+     "at": "2026-12-16T08:58:09.444Z",
+     "kind": "spend",
+     "amount_usd": 0.030785,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 13,
+     "at": "2026-12-16T08:58:03.277Z",
+     "kind": "spend",
+     "amount_usd": 0.04027,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 12,
+     "at": "2026-12-16T08:57:54.066Z",
+     "kind": "spend",
+     "amount_usd": 0.031248,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 11,
+     "at": "2026-12-16T08:57:45.612Z",
+     "kind": "spend",
+     "amount_usd": 0.046772,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 10,
+     "at": "2026-12-16T08:57:41.818Z",
+     "kind": "spend",
+     "amount_usd": 0.016275,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-16T08:57:40.251Z",
+     "kind": "spend",
+     "amount_usd": 0.023075,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-16T08:57:35.334Z",
+     "kind": "spend",
+     "amount_usd": 0.011716,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 7,
+     "at": "2026-12-16T08:57:33.838Z",
+     "kind": "spend",
+     "amount_usd": 0.011537,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 6,
+     "at": "2026-12-16T08:57:32.684Z",
+     "kind": "spend",
+     "amount_usd": 0.030922,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 5,
+     "at": "2026-12-16T08:57:31.036Z",
+     "kind": "spend",
+     "amount_usd": 0.02327,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 4,
+     "at": "2026-12-16T08:57:26.997Z",
+     "kind": "spend",
+     "amount_usd": 0.022934,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 3,
+     "at": "2026-12-16T08:57:23.959Z",
+     "kind": "spend",
+     "amount_usd": 0.037731,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 2,
+     "at": "2026-12-16T08:57:22.318Z",
+     "kind": "spend",
+     "amount_usd": 0.068908,
+     "by": null,
+     "session": "b9185fd9269a6a2cf739"
+    },
+    {
+     "id": 1,
+     "at": "2026-12-16T08:57:13.930Z",
+     "kind": "set",
+     "amount_usd": 5,
+     "by": "githost/back-word"
+    }
+   ],
+   "next": null
+  }
+ },
+ "githost/late-2-3c": {
+  "agent": {
+   "agent": "githost/late-2-3c",
+   "state": "asleep",
+   "since": "2026-12-16T08:59:56.805Z",
+   "session": "733938bbe29b9bec8737",
+   "sessions": [
+    {
+     "id": "733938bbe29b9bec8737",
+     "state": "asleep",
+     "since": "2026-12-16T08:59:56.805Z",
+     "started_at": "2026-12-16T08:57:16.770Z",
+     "started_by": "githost/back-word",
+     "runner": "2c3d7aa5d612432d",
+     "goal": {
+      "repo": "githost/beat-3c",
+      "number": 2
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #2 in githost/beat-3c: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-2-3c",
+   "budget_usd": 5,
+   "spent_usd": 0.285162,
+   "allotted_usd": 0,
+   "headroom_usd": 4.714838,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 10,
+     "at": "2026-12-16T08:57:51.871Z",
+     "kind": "spend",
+     "amount_usd": 0.007834,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-16T08:57:49.617Z",
+     "kind": "spend",
+     "amount_usd": 0.023897,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-16T08:57:45.758Z",
+     "kind": "spend",
+     "amount_usd": 0.041594,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 7,
+     "at": "2026-12-16T08:57:36.488Z",
+     "kind": "spend",
+     "amount_usd": 0.029653,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 6,
+     "at": "2026-12-16T08:57:34.567Z",
+     "kind": "spend",
+     "amount_usd": 0.026369,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 5,
+     "at": "2026-12-16T08:57:30.990Z",
+     "kind": "spend",
+     "amount_usd": 0.028383,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 4,
+     "at": "2026-12-16T08:57:28.162Z",
+     "kind": "spend",
+     "amount_usd": 0.023222,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 3,
+     "at": "2026-12-16T08:57:25.948Z",
+     "kind": "spend",
+     "amount_usd": 0.035514,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 2,
+     "at": "2026-12-16T08:57:24.372Z",
+     "kind": "spend",
+     "amount_usd": 0.068696,
+     "by": null,
+     "session": "733938bbe29b9bec8737"
+    },
+    {
+     "id": 1,
+     "at": "2026-12-16T08:57:16.456Z",
+     "kind": "set",
+     "amount_usd": 5,
+     "by": "githost/back-word"
+    }
+   ],
+   "next": null
+  }
+ },
+ "githost/late-3-3c": {
+  "agent": {
+   "agent": "githost/late-3-3c",
+   "state": "asleep",
+   "since": "2026-12-16T09:01:06.172Z",
+   "session": "db19baf8fef02b14c939",
+   "sessions": [
+    {
+     "id": "db19baf8fef02b14c939",
+     "state": "asleep",
+     "since": "2026-12-16T09:01:06.172Z",
+     "started_at": "2026-12-16T08:57:19.145Z",
+     "started_by": "githost/back-word",
+     "runner": "118f2bddb40442ee",
+     "goal": {
+      "repo": "githost/beat-3c",
+      "number": 3
+     },
+     "goal_set_by": "githost/back-word",
+     "message": "Do issue #3 in githost/beat-3c: open a pull request that does what it asks, or say on the issue why you haven't."
+    }
+   ]
+  },
+  "budget": {
+   "agent": "githost/late-3-3c",
+   "budget_usd": 5,
+   "spent_usd": 0.713842,
+   "allotted_usd": 0,
+   "headroom_usd": 4.286158,
+   "exhausted": false,
+   "ledger": [
+    {
+     "id": 26,
+     "at": "2026-12-16T08:59:02.934Z",
+     "kind": "spend",
+     "amount_usd": 0.00575,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 25,
+     "at": "2026-12-16T08:59:01.609Z",
+     "kind": "spend",
+     "amount_usd": 0.019533,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 24,
+     "at": "2026-12-16T08:58:58.292Z",
+     "kind": "spend",
+     "amount_usd": 0.020791,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 23,
+     "at": "2026-12-16T08:58:55.371Z",
+     "kind": "spend",
+     "amount_usd": 0.01938,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 22,
+     "at": "2026-12-16T08:58:53.301Z",
+     "kind": "spend",
+     "amount_usd": 0.008362,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 21,
+     "at": "2026-12-16T08:58:50.856Z",
+     "kind": "spend",
+     "amount_usd": 0.024302,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 20,
+     "at": "2026-12-16T08:58:45.277Z",
+     "kind": "spend",
+     "amount_usd": 0.025902,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 19,
+     "at": "2026-12-16T08:58:42.478Z",
+     "kind": "spend",
+     "amount_usd": 0.036697,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 18,
+     "at": "2026-12-16T08:58:34.041Z",
+     "kind": "spend",
+     "amount_usd": 0.01996,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 17,
+     "at": "2026-12-16T08:58:33.721Z",
+     "kind": "spend",
+     "amount_usd": 0.003043,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 16,
+     "at": "2026-12-16T08:58:32.315Z",
+     "kind": "spend",
+     "amount_usd": 0.016502,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 15,
+     "at": "2026-12-16T08:58:28.765Z",
+     "kind": "spend",
+     "amount_usd": 0.030322,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 14,
+     "at": "2026-12-16T08:58:24.764Z",
+     "kind": "spend",
+     "amount_usd": 0.043929,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 13,
+     "at": "2026-12-16T08:58:15.357Z",
+     "kind": "spend",
+     "amount_usd": 0.030196,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 12,
+     "at": "2026-12-16T08:58:10.136Z",
+     "kind": "spend",
+     "amount_usd": 0.023844,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 11,
+     "at": "2026-12-16T08:58:05.925Z",
+     "kind": "spend",
+     "amount_usd": 0.042922,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 10,
+     "at": "2026-12-16T08:58:00.358Z",
+     "kind": "spend",
+     "amount_usd": 0.043637,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 9,
+     "at": "2026-12-16T08:57:50.186Z",
+     "kind": "spend",
+     "amount_usd": 0.049027,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 8,
+     "at": "2026-12-16T08:57:42.775Z",
+     "kind": "spend",
+     "amount_usd": 0.036477,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    },
+    {
+     "id": 7,
+     "at": "2026-12-16T08:57:38.984Z",
+     "kind": "spend",
+     "amount_usd": 0.025655,
+     "by": null,
+     "session": "db19baf8fef02b14c939"
+    }
+   ],
+   "next": 7
+  }
+ }
+}

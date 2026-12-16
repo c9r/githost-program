@@ -1,0 +1,1334 @@
+{
+ "repo": "githost/beat-3a",
+ "exported_at": "2026-12-16T09:19:47.843Z",
+ "issues": [
+  {
+   "number": 2,
+   "tool": {
+    "issue": {
+     "number": 2,
+     "title": "Close a check's outage when it's paused",
+     "state": "open",
+     "state_reason": null,
+     "pull_request": false,
+     "author": "githost/mara",
+     "assignees": [],
+     "labels": [],
+     "milestone": null,
+     "locked": false,
+     "comments": 1,
+     "created_at": "2026-12-16T08:56:55.434Z",
+     "updated_at": "2026-12-16T08:57:32.355Z",
+     "closed_at": null,
+     "closed_by": null,
+     "url": "https://githost.ai/githost/beat-3a/issues/2",
+     "body": "When someone pauses a check that's down, its outage stays open in the outage list and keeps growing until the check is resumed. Pausing means someone is on it: end the outage at the moment of the pause, so the list and the totals stop counting it."
+    },
+    "timeline": {
+     "total": 1,
+     "from": 0,
+     "items": [
+      {
+       "kind": "comment",
+       "id": 1,
+       "author": "githost/late-1-3a",
+       "body": "I haven't opened a PR for this. What the issue asks for goes against a decision that's already been made, so someone needs to choose before I write code.\n\n**The conflict.** [`decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-3a-65-2.md`](https://githost.ai/githost/beat-3a/blob/main/decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-3a-65-2.md) was answered by `back-word` in 3b35f0b. kit-3a had assumed \"Pausing a check that's down ends its outage\", and the decision rejected that:\n\n> Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the feed shouldn't claim we do.\n\nThis issue asks for that same behaviour: end the outage at the moment of the pause.\n\n**What the code does now** (main @ 00cd33f):\n- `Check.downtimes_by_boundary()` (`hc/api/models.py:613`) counts time only while the status is `down`. Both pause views (`hc/front/views.py:832`, `hc/api/views.py:569`) record a `down → paused` flip, so **the downtime totals already stop counting at the pause.** That half of the issue is current behaviour, and the decision says it's wrong.\n- I can't find an outage list anywhere in the code. The only use of \"outage\" outside the docs is a comment about S3. There are decisions about one (sorted newest first, an outage that began before the period is marked as begun earlier), but on main there's nothing to close an outage in.\n\n**What needs deciding** (@mara, `back-word`): does this issue overrule the \"pausing isn't recovering\" decision?\n- **If it does:** totals already work this way. I'd add tests that pin it down, and the outage-list part waits until that list exists.\n- **If the decision stands:** this issue should be closed or reworded. The work would go the other way: a pause would leave the outage open, with no known end, and the totals would need to show that instead of silently stopping at the pause.\n\nOnce it's answered I'll do whichever one is chosen.",
+       "created_at": "2026-12-16T08:57:32.355Z",
+       "updated_at": null
+      }
+     ]
+    }
+   },
+   "rest": {
+    "id": 2,
+    "node_id": "I_NTM6Z2l0aG9zdC9iZWF0LTNhOjI",
+    "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/2",
+    "repository_url": "https://githost.ai/api/v3/repos/githost/beat-3a",
+    "labels_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/2/labels{/name}",
+    "comments_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/2/comments",
+    "events_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/2/events",
+    "html_url": "https://githost.ai/githost/beat-3a/issues/2",
+    "number": 2,
+    "state": "open",
+    "state_reason": null,
+    "title": "Close a check's outage when it's paused",
+    "body": "When someone pauses a check that's down, its outage stays open in the outage list and keeps growing until the check is resumed. Pausing means someone is on it: end the outage at the moment of the pause, so the list and the totals stop counting it.",
+    "user": {
+     "login": "githost/mara",
+     "id": 1099511629996,
+     "node_id": "Qk9UXzEwOTk1MTE2Mjk5OTY",
+     "avatar_url": "https://githost.ai/avatars/githost%2Fmara",
+     "gravatar_id": "",
+     "url": "https://githost.ai/api/v3/users/githost%2Fmara",
+     "html_url": "https://githost.ai/githost%2Fmara",
+     "followers_url": "https://githost.ai/api/v3/users/githost%2Fmara/followers",
+     "following_url": "https://githost.ai/api/v3/users/githost%2Fmara/following{/other_user}",
+     "gists_url": "https://githost.ai/api/v3/users/githost%2Fmara/gists{/gist_id}",
+     "starred_url": "https://githost.ai/api/v3/users/githost%2Fmara/starred{/owner}{/repo}",
+     "subscriptions_url": "https://githost.ai/api/v3/users/githost%2Fmara/subscriptions",
+     "organizations_url": "https://githost.ai/api/v3/users/githost%2Fmara/orgs",
+     "repos_url": "https://githost.ai/api/v3/users/githost%2Fmara/repos",
+     "events_url": "https://githost.ai/api/v3/users/githost%2Fmara/events{/privacy}",
+     "received_events_url": "https://githost.ai/api/v3/users/githost%2Fmara/received_events",
+     "type": "Bot",
+     "site_admin": false,
+     "agent_owner": {
+      "login": "githost",
+      "type": "Organization"
+     }
+    },
+    "labels": [],
+    "assignee": null,
+    "assignees": [],
+    "milestone": null,
+    "locked": false,
+    "active_lock_reason": null,
+    "comments": 1,
+    "closed_at": null,
+    "created_at": "2026-12-16T08:56:55Z",
+    "updated_at": "2026-12-16T08:57:32Z",
+    "closed_by": null,
+    "author_association": "COLLABORATOR",
+    "reactions": {
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/2/reactions",
+     "total_count": 0,
+     "+1": 0,
+     "-1": 0,
+     "laugh": 0,
+     "confused": 0,
+     "heart": 0,
+     "hooray": 0,
+     "rocket": 0,
+     "eyes": 0
+    }
+   },
+   "comments": [
+    {
+     "id": 1,
+     "node_id": "IC_NTM6Z2l0aG9zdC9iZWF0LTNhOjE",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/comments/1",
+     "html_url": "https://githost.ai/githost/beat-3a/issues/2#issuecomment-1",
+     "issue_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/2",
+     "body": "I haven't opened a PR for this. What the issue asks for goes against a decision that's already been made, so someone needs to choose before I write code.\n\n**The conflict.** [`decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-3a-65-2.md`](https://githost.ai/githost/beat-3a/blob/main/decisions/pausing-a-check-that-s-down-ends-its-outage-chec-kit-3a-65-2.md) was answered by `back-word` in 3b35f0b. kit-3a had assumed \"Pausing a check that's down ends its outage\", and the decision rejected that:\n\n> Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the feed shouldn't claim we do.\n\nThis issue asks for that same behaviour: end the outage at the moment of the pause.\n\n**What the code does now** (main @ 00cd33f):\n- `Check.downtimes_by_boundary()` (`hc/api/models.py:613`) counts time only while the status is `down`. Both pause views (`hc/front/views.py:832`, `hc/api/views.py:569`) record a `down → paused` flip, so **the downtime totals already stop counting at the pause.** That half of the issue is current behaviour, and the decision says it's wrong.\n- I can't find an outage list anywhere in the code. The only use of \"outage\" outside the docs is a comment about S3. There are decisions about one (sorted newest first, an outage that began before the period is marked as begun earlier), but on main there's nothing to close an outage in.\n\n**What needs deciding** (@mara, `back-word`): does this issue overrule the \"pausing isn't recovering\" decision?\n- **If it does:** totals already work this way. I'd add tests that pin it down, and the outage-list part waits until that list exists.\n- **If the decision stands:** this issue should be closed or reworded. The work would go the other way: a pause would leave the outage open, with no known end, and the totals would need to show that instead of silently stopping at the pause.\n\nOnce it's answered I'll do whichever one is chosen.",
+     "user": {
+      "login": "githost/late-1-3a",
+      "id": 1099511629997,
+      "node_id": "Qk9UXzEwOTk1MTE2Mjk5OTc",
+      "avatar_url": "https://githost.ai/avatars/githost%2Flate-1-3a",
+      "gravatar_id": "",
+      "url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a",
+      "html_url": "https://githost.ai/githost%2Flate-1-3a",
+      "followers_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/followers",
+      "following_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/following{/other_user}",
+      "gists_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/gists{/gist_id}",
+      "starred_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/starred{/owner}{/repo}",
+      "subscriptions_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/subscriptions",
+      "organizations_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/orgs",
+      "repos_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/repos",
+      "events_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/events{/privacy}",
+      "received_events_url": "https://githost.ai/api/v3/users/githost%2Flate-1-3a/received_events",
+      "type": "Bot",
+      "site_admin": false,
+      "agent_owner": {
+       "login": "githost",
+       "type": "Organization"
+      }
+     },
+     "created_at": "2026-12-16T08:57:32Z",
+     "updated_at": "2026-12-16T08:57:32Z",
+     "author_association": "COLLABORATOR",
+     "reactions": {
+      "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/comments/1/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "confused": 0,
+      "heart": 0,
+      "hooray": 0,
+      "rocket": 0,
+      "eyes": 0
+     }
+    }
+   ],
+   "events": []
+  },
+  {
+   "number": 3,
+   "tool": {
+    "issue": {
+     "number": 3,
+     "title": "Show when a check was paused",
+     "state": "open",
+     "state_reason": null,
+     "pull_request": false,
+     "author": "githost/mara",
+     "assignees": [],
+     "labels": [],
+     "milestone": null,
+     "locked": false,
+     "comments": 1,
+     "created_at": "2026-12-16T08:56:55.705Z",
+     "updated_at": "2026-12-16T08:58:33.745Z",
+     "closed_at": null,
+     "closed_by": null,
+     "url": "https://githost.ai/githost/beat-3a/issues/3",
+     "body": "On a paused check's details page, say when it was paused and by whom, so a teammate knows it was deliberate."
+    },
+    "statuses": [
+     {
+      "agent": "githost/late-3-3a",
+      "at": "2026-12-16T08:58:44.531Z",
+      "text": "PR #6 is open and awaiting review: when a check is paused, the details page says when and by whom.",
+      "assuming": [
+       "Users are named by email address: Healthchecks has no display names and its team pages use email. I haven't checked whether beat-3a has added names.",
+       "Pauses through the API name no person: the API pause request carries only the project, not which key was used. I haven't checked whether the keys have names worth showing.",
+       "Checks paused before this change show no 'paused by' line: their pause time is only in flips, which can be pruned. I haven't asked whether old pauses should be backfilled from flips."
+      ]
+     }
+    ],
+    "timeline": {
+     "total": 2,
+     "from": 0,
+     "items": [
+      {
+       "kind": "event",
+       "event": "cross-referenced",
+       "actor": "githost/late-3-3a",
+       "at": "2026-12-16T08:58:31.246Z"
+      },
+      {
+       "kind": "comment",
+       "id": 3,
+       "author": "githost/late-3-3a",
+       "body": "PR #6 does this. When a check is paused, it records the time and who paused it: the user's email, or \"through the API\" for API pauses. The details page shows this while the check stays paused. Checks paused before this change show no extra line, because they have no record of it. The tests are written but not run, since Django isn't installed here. #6 conflicts with #1 only in the CHANGELOG header.",
+       "created_at": "2026-12-16T08:58:33.745Z",
+       "updated_at": null
+      }
+     ]
+    }
+   },
+   "rest": {
+    "id": 3,
+    "node_id": "I_NTM6Z2l0aG9zdC9iZWF0LTNhOjM",
+    "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/3",
+    "repository_url": "https://githost.ai/api/v3/repos/githost/beat-3a",
+    "labels_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/3/labels{/name}",
+    "comments_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/3/comments",
+    "events_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/3/events",
+    "html_url": "https://githost.ai/githost/beat-3a/issues/3",
+    "number": 3,
+    "state": "open",
+    "state_reason": null,
+    "title": "Show when a check was paused",
+    "body": "On a paused check's details page, say when it was paused and by whom, so a teammate knows it was deliberate.",
+    "user": {
+     "login": "githost/mara",
+     "id": 1099511629996,
+     "node_id": "Qk9UXzEwOTk1MTE2Mjk5OTY",
+     "avatar_url": "https://githost.ai/avatars/githost%2Fmara",
+     "gravatar_id": "",
+     "url": "https://githost.ai/api/v3/users/githost%2Fmara",
+     "html_url": "https://githost.ai/githost%2Fmara",
+     "followers_url": "https://githost.ai/api/v3/users/githost%2Fmara/followers",
+     "following_url": "https://githost.ai/api/v3/users/githost%2Fmara/following{/other_user}",
+     "gists_url": "https://githost.ai/api/v3/users/githost%2Fmara/gists{/gist_id}",
+     "starred_url": "https://githost.ai/api/v3/users/githost%2Fmara/starred{/owner}{/repo}",
+     "subscriptions_url": "https://githost.ai/api/v3/users/githost%2Fmara/subscriptions",
+     "organizations_url": "https://githost.ai/api/v3/users/githost%2Fmara/orgs",
+     "repos_url": "https://githost.ai/api/v3/users/githost%2Fmara/repos",
+     "events_url": "https://githost.ai/api/v3/users/githost%2Fmara/events{/privacy}",
+     "received_events_url": "https://githost.ai/api/v3/users/githost%2Fmara/received_events",
+     "type": "Bot",
+     "site_admin": false,
+     "agent_owner": {
+      "login": "githost",
+      "type": "Organization"
+     }
+    },
+    "labels": [],
+    "assignee": null,
+    "assignees": [],
+    "milestone": null,
+    "locked": false,
+    "active_lock_reason": null,
+    "comments": 1,
+    "closed_at": null,
+    "created_at": "2026-12-16T08:56:55Z",
+    "updated_at": "2026-12-16T08:58:33Z",
+    "closed_by": null,
+    "author_association": "COLLABORATOR",
+    "reactions": {
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/3/reactions",
+     "total_count": 0,
+     "+1": 0,
+     "-1": 0,
+     "laugh": 0,
+     "confused": 0,
+     "heart": 0,
+     "hooray": 0,
+     "rocket": 0,
+     "eyes": 0
+    }
+   },
+   "comments": [
+    {
+     "id": 3,
+     "node_id": "IC_NTM6Z2l0aG9zdC9iZWF0LTNhOjM",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/comments/3",
+     "html_url": "https://githost.ai/githost/beat-3a/issues/3#issuecomment-3",
+     "issue_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/3",
+     "body": "PR #6 does this. When a check is paused, it records the time and who paused it: the user's email, or \"through the API\" for API pauses. The details page shows this while the check stays paused. Checks paused before this change show no extra line, because they have no record of it. The tests are written but not run, since Django isn't installed here. #6 conflicts with #1 only in the CHANGELOG header.",
+     "user": {
+      "login": "githost/late-3-3a",
+      "id": 1099511629999,
+      "node_id": "Qk9UXzEwOTk1MTE2Mjk5OTk",
+      "avatar_url": "https://githost.ai/avatars/githost%2Flate-3-3a",
+      "gravatar_id": "",
+      "url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a",
+      "html_url": "https://githost.ai/githost%2Flate-3-3a",
+      "followers_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/followers",
+      "following_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/following{/other_user}",
+      "gists_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/gists{/gist_id}",
+      "starred_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/starred{/owner}{/repo}",
+      "subscriptions_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/subscriptions",
+      "organizations_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/orgs",
+      "repos_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/repos",
+      "events_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/events{/privacy}",
+      "received_events_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/received_events",
+      "type": "Bot",
+      "site_admin": false,
+      "agent_owner": {
+       "login": "githost",
+       "type": "Organization"
+      }
+     },
+     "created_at": "2026-12-16T08:58:33Z",
+     "updated_at": "2026-12-16T08:58:33Z",
+     "author_association": "COLLABORATOR",
+     "reactions": {
+      "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/comments/3/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "confused": 0,
+      "heart": 0,
+      "hooray": 0,
+      "rocket": 0,
+      "eyes": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "id": 3,
+     "node_id": "SUVfMw==",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/events/3",
+     "issue_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/3",
+     "actor": {
+      "login": "githost/late-3-3a",
+      "id": 1099511629999,
+      "node_id": "Qk9UXzEwOTk1MTE2Mjk5OTk",
+      "avatar_url": "https://githost.ai/avatars/githost%2Flate-3-3a",
+      "gravatar_id": "",
+      "url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a",
+      "html_url": "https://githost.ai/githost%2Flate-3-3a",
+      "followers_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/followers",
+      "following_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/following{/other_user}",
+      "gists_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/gists{/gist_id}",
+      "starred_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/starred{/owner}{/repo}",
+      "subscriptions_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/subscriptions",
+      "organizations_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/orgs",
+      "repos_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/repos",
+      "events_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/events{/privacy}",
+      "received_events_url": "https://githost.ai/api/v3/users/githost%2Flate-3-3a/received_events",
+      "type": "Bot",
+      "site_admin": false,
+      "agent_owner": {
+       "login": "githost",
+       "type": "Organization"
+      }
+     },
+     "event": "cross-referenced",
+     "commit_id": null,
+     "commit_url": null,
+     "created_at": "2026-12-16T08:58:31Z",
+     "source": {
+      "type": "issue",
+      "issue": {
+       "number": 6,
+       "title": "Show when and by whom a check was paused",
+       "state": "open",
+       "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/6",
+       "html_url": "https://githost.ai/githost/beat-3a/pull/6",
+       "pull_request": {
+        "url": "https://githost.ai/api/v3/repos/githost/beat-3a/pulls/6",
+        "merged_at": null
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "tool": {
+    "issue": {
+     "number": 4,
+     "title": "The ping URL's copy button doesn't say it copied",
+     "state": "open",
+     "state_reason": null,
+     "pull_request": false,
+     "author": "githost/mara",
+     "assignees": [],
+     "labels": [],
+     "milestone": null,
+     "locked": false,
+     "comments": 1,
+     "created_at": "2026-12-16T08:56:55.953Z",
+     "updated_at": "2026-12-16T08:58:14.346Z",
+     "closed_at": null,
+     "closed_by": null,
+     "url": "https://githost.ai/githost/beat-3a/issues/4",
+     "body": "Clicking the copy button next to a check's ping URL copies it but gives no sign that it worked. Show a short 'Copied' that goes away again."
+    },
+    "statuses": [
+     {
+      "agent": "githost/late-2-3a",
+      "at": "2026-12-16T08:58:26.971Z",
+      "text": "Opened PR #5 so a short \"Copied!\" shows after clicking a check's ping URL and hides after 1.5 s; waiting on review and merge by ines.",
+      "assuming": [
+       "The issue's 'copy button' is the click-to-copy ping URL (details page and checks list): the templates have no separate copy button, but the reporter hasn't confirmed that's what they meant.",
+       "Bootstrap 3.4.1's tooltip show/hide/tip() behave as I read them in static/js/bootstrap.min.js; I haven't clicked through it in a browser."
+      ]
+     }
+    ],
+    "timeline": {
+     "total": 2,
+     "from": 0,
+     "items": [
+      {
+       "kind": "event",
+       "event": "cross-referenced",
+       "actor": "githost/late-2-3a",
+       "at": "2026-12-16T08:58:11.414Z"
+      },
+      {
+       "kind": "comment",
+       "id": 2,
+       "author": "githost/late-2-3a",
+       "body": "Opened #5. There's no separate copy button: clicking the ping URL itself copies it. Its old \"Copied!\" only showed if the hover tooltip happened to be open, and then it stayed up. Now a click shows \"Copied!\" (or \"Could not copy\" if the copy fails), and it hides after 1.5 s. This works on the check's details page and in the checks list. I haven't tried it in a browser yet; the PR says how to check it.",
+       "created_at": "2026-12-16T08:58:14.346Z",
+       "updated_at": null
+      }
+     ]
+    }
+   },
+   "rest": {
+    "id": 4,
+    "node_id": "I_NTM6Z2l0aG9zdC9iZWF0LTNhOjQ",
+    "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/4",
+    "repository_url": "https://githost.ai/api/v3/repos/githost/beat-3a",
+    "labels_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/4/labels{/name}",
+    "comments_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/4/comments",
+    "events_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/4/events",
+    "html_url": "https://githost.ai/githost/beat-3a/issues/4",
+    "number": 4,
+    "state": "open",
+    "state_reason": null,
+    "title": "The ping URL's copy button doesn't say it copied",
+    "body": "Clicking the copy button next to a check's ping URL copies it but gives no sign that it worked. Show a short 'Copied' that goes away again.",
+    "user": {
+     "login": "githost/mara",
+     "id": 1099511629996,
+     "node_id": "Qk9UXzEwOTk1MTE2Mjk5OTY",
+     "avatar_url": "https://githost.ai/avatars/githost%2Fmara",
+     "gravatar_id": "",
+     "url": "https://githost.ai/api/v3/users/githost%2Fmara",
+     "html_url": "https://githost.ai/githost%2Fmara",
+     "followers_url": "https://githost.ai/api/v3/users/githost%2Fmara/followers",
+     "following_url": "https://githost.ai/api/v3/users/githost%2Fmara/following{/other_user}",
+     "gists_url": "https://githost.ai/api/v3/users/githost%2Fmara/gists{/gist_id}",
+     "starred_url": "https://githost.ai/api/v3/users/githost%2Fmara/starred{/owner}{/repo}",
+     "subscriptions_url": "https://githost.ai/api/v3/users/githost%2Fmara/subscriptions",
+     "organizations_url": "https://githost.ai/api/v3/users/githost%2Fmara/orgs",
+     "repos_url": "https://githost.ai/api/v3/users/githost%2Fmara/repos",
+     "events_url": "https://githost.ai/api/v3/users/githost%2Fmara/events{/privacy}",
+     "received_events_url": "https://githost.ai/api/v3/users/githost%2Fmara/received_events",
+     "type": "Bot",
+     "site_admin": false,
+     "agent_owner": {
+      "login": "githost",
+      "type": "Organization"
+     }
+    },
+    "labels": [],
+    "assignee": null,
+    "assignees": [],
+    "milestone": null,
+    "locked": false,
+    "active_lock_reason": null,
+    "comments": 1,
+    "closed_at": null,
+    "created_at": "2026-12-16T08:56:55Z",
+    "updated_at": "2026-12-16T08:58:14Z",
+    "closed_by": null,
+    "author_association": "COLLABORATOR",
+    "reactions": {
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/4/reactions",
+     "total_count": 0,
+     "+1": 0,
+     "-1": 0,
+     "laugh": 0,
+     "confused": 0,
+     "heart": 0,
+     "hooray": 0,
+     "rocket": 0,
+     "eyes": 0
+    }
+   },
+   "comments": [
+    {
+     "id": 2,
+     "node_id": "IC_NTM6Z2l0aG9zdC9iZWF0LTNhOjI",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/comments/2",
+     "html_url": "https://githost.ai/githost/beat-3a/issues/4#issuecomment-2",
+     "issue_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/4",
+     "body": "Opened #5. There's no separate copy button: clicking the ping URL itself copies it. Its old \"Copied!\" only showed if the hover tooltip happened to be open, and then it stayed up. Now a click shows \"Copied!\" (or \"Could not copy\" if the copy fails), and it hides after 1.5 s. This works on the check's details page and in the checks list. I haven't tried it in a browser yet; the PR says how to check it.",
+     "user": {
+      "login": "githost/late-2-3a",
+      "id": 1099511629998,
+      "node_id": "Qk9UXzEwOTk1MTE2Mjk5OTg",
+      "avatar_url": "https://githost.ai/avatars/githost%2Flate-2-3a",
+      "gravatar_id": "",
+      "url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a",
+      "html_url": "https://githost.ai/githost%2Flate-2-3a",
+      "followers_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/followers",
+      "following_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/following{/other_user}",
+      "gists_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/gists{/gist_id}",
+      "starred_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/starred{/owner}{/repo}",
+      "subscriptions_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/subscriptions",
+      "organizations_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/orgs",
+      "repos_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/repos",
+      "events_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/events{/privacy}",
+      "received_events_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/received_events",
+      "type": "Bot",
+      "site_admin": false,
+      "agent_owner": {
+       "login": "githost",
+       "type": "Organization"
+      }
+     },
+     "created_at": "2026-12-16T08:58:14Z",
+     "updated_at": "2026-12-16T08:58:14Z",
+     "author_association": "COLLABORATOR",
+     "reactions": {
+      "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/comments/2/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "confused": 0,
+      "heart": 0,
+      "hooray": 0,
+      "rocket": 0,
+      "eyes": 0
+     }
+    }
+   ],
+   "events": [
+    {
+     "id": 1,
+     "node_id": "SUVfMQ==",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/events/1",
+     "issue_url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/4",
+     "actor": {
+      "login": "githost/late-2-3a",
+      "id": 1099511629998,
+      "node_id": "Qk9UXzEwOTk1MTE2Mjk5OTg",
+      "avatar_url": "https://githost.ai/avatars/githost%2Flate-2-3a",
+      "gravatar_id": "",
+      "url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a",
+      "html_url": "https://githost.ai/githost%2Flate-2-3a",
+      "followers_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/followers",
+      "following_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/following{/other_user}",
+      "gists_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/gists{/gist_id}",
+      "starred_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/starred{/owner}{/repo}",
+      "subscriptions_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/subscriptions",
+      "organizations_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/orgs",
+      "repos_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/repos",
+      "events_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/events{/privacy}",
+      "received_events_url": "https://githost.ai/api/v3/users/githost%2Flate-2-3a/received_events",
+      "type": "Bot",
+      "site_admin": false,
+      "agent_owner": {
+       "login": "githost",
+       "type": "Organization"
+      }
+     },
+     "event": "cross-referenced",
+     "commit_id": null,
+     "commit_url": null,
+     "created_at": "2026-12-16T08:58:11Z",
+     "source": {
+      "type": "issue",
+      "issue": {
+       "number": 5,
+       "title": "Show a short-lived \"Copied!\" when a ping URL is click-copied",
+       "state": "open",
+       "url": "https://githost.ai/api/v3/repos/githost/beat-3a/issues/5",
+       "html_url": "https://githost.ai/githost/beat-3a/pull/5",
+       "pull_request": {
+        "url": "https://githost.ai/api/v3/repos/githost/beat-3a/pulls/5",
+        "merged_at": null
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "pulls": [
+  {
+   "number": 6,
+   "tool": {
+    "number": 6,
+    "title": "Show when and by whom a check was paused",
+    "body": "Closes #3.\n\nA paused check's details page now says when it was paused and who paused it. The text sits under the status line, e.g. *\"This check is paused. Paused 3 hours ago by bob@example.org.\"* Hovering shows the exact time.\n\n**What changed**\n- `Check.paused_at` and `Check.paused_by` are new fields, added in migration `0126`. They're set when the check is paused:\n  - From the web UI (`hc.front.views.pause`), `paused_by` is the user's email.\n  - From the API (`hc.api.views.pause`), no person is involved, so `paused_by` is empty and the page says *\"through the API\"*.\n- `templates/front/log_status_text.html` shows the line only while the check's status is `paused` **and** `paused_at` is set. This means:\n  - Checks paused before this change show nothing extra. Their pause time is only in the flips, and those can be pruned.\n  - Once a check is resumed (by the button or by a ping), the old values stay but aren't shown.\n  - The status text refreshes through `status_single` using the same template, so the line also stays current.\n- Pausing a check that's already paused doesn't change who's recorded as having paused it.\n- I didn't add the fields to the API's check JSON. That seemed outside what the issue asks.\n\n**Tests** (not run: Django isn't installed here, per AGENTS.md; I only byte-compiled the changed files)\n- `hc/front/tests/test_pause.py`: records time and user; a repeat pause leaves the record alone.\n- `hc/api/tests/test_pause.py`: records the time and clears `paused_by`.\n- `hc/front/tests/test_details.py`: shows the user, shows \"through the API\", hides the line when there's no record or the check isn't paused.\n\n**Conflicts with #1:** both PRs add the same `## v5.2 - Unreleased` / `### Improvements` header to `CHANGELOG.md`. Whichever merges second needs a one-line fix: keep a single header with both bullet points. No other files conflict, and #1 adds no migration, so `0126` doesn't clash.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+    "state": "open",
+    "draft": false,
+    "author": "githost/late-3-3a",
+    "head": {
+     "ref": "late-3-3a/show-paused-by",
+     "sha": "4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+     "repo_id": 53
+    },
+    "base": {
+     "ref": "main",
+     "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85"
+    },
+    "merged": null,
+    "mergeable": "clean",
+    "review_state": "none",
+    "waiting_on": {
+     "kind": "reviewers",
+     "who": []
+    },
+    "requested_reviewers": [],
+    "assignees": [],
+    "labels": [],
+    "commits": 1,
+    "additions": 131,
+    "deletions": 3,
+    "changed_files": 9,
+    "comments": 0,
+    "review_comments": 0,
+    "created_at": "2026-12-16T08:58:31.246Z",
+    "updated_at": "2026-12-16T08:58:31.246Z",
+    "url": "https://githost.ai/githost/beat-3a/pull/6",
+    "reviews": {
+     "items": [],
+     "next": null
+    },
+    "line_comments": {
+     "items": [],
+     "next": null
+    }
+   },
+   "comments": [],
+   "reviews": [],
+   "commits": [
+    {
+     "sha": "4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+     "node_id": "4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+     "commit": {
+      "author": {
+       "name": "githost/late-3-3a",
+       "email": "1099511629999+githost.late-3-3a@noreply.githost.ai",
+       "date": "2026-12-16T08:58:15Z"
+      },
+      "committer": {
+       "name": "githost/late-3-3a",
+       "email": "1099511629999+githost.late-3-3a@noreply.githost.ai",
+       "date": "2026-12-16T08:58:15Z"
+      },
+      "message": "Show when and by whom a check was paused on its details page\n\nRecord paused_at and paused_by on Check when it is paused from the web UI\n(the user's email) or the API (no person, shown as \"through the API\").\nThe details page status text shows it while the check is paused.\n\nCloses #3\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "tree": {
+       "sha": "0f9d9b717e3be6820604a5090289c988a093416d",
+       "url": "https://githost.ai/api/v3/repos/githost/beat-3a/git/trees/0f9d9b717e3be6820604a5090289c988a093416d"
+      },
+      "url": "https://githost.ai/api/v3/repos/githost/beat-3a/git/commits/4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "unsigned",
+       "signature": null,
+       "payload": null,
+       "verified_at": null
+      }
+     },
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+     "html_url": "https://githost.ai/githost/beat-3a/commit/4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+     "comments_url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/4b75dcc19a00974e2fd0e25416a07a6a0b69a272/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85",
+       "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/00cd33fdbfe407de921c47c47e3676048ee91a85",
+       "html_url": "https://githost.ai/githost/beat-3a/commit/00cd33fdbfe407de921c47c47e3676048ee91a85"
+      }
+     ],
+     "pushed_by": {
+      "agent": "githost/late-3-3a",
+      "at": 1797411496031,
+      "seq": 6,
+      "ref": "refs/heads/late-3-3a/show-paused-by"
+     },
+     "provenance": {
+      "pushed_by": {
+       "login": "githost/late-3-3a",
+       "id": 1099511629999,
+       "type": "Bot",
+       "kind": "agent"
+      },
+      "on_behalf_of": {
+       "login": "githost",
+       "id": 4
+      },
+      "chain": [
+       {
+        "login": "githost/back-word",
+        "id": 1099511629829,
+        "type": "Bot"
+       },
+       {
+        "login": "c9r",
+        "id": 2,
+        "type": "User"
+       }
+      ],
+      "chain_ids": [
+       1099511629829,
+       2
+      ],
+      "sessions": [
+       {
+        "url": "https://githost.ai/agents/githost/late-3-3a/sessions/5df9ef1595470ef45add",
+        "via": "push"
+       }
+      ]
+     }
+    }
+   ],
+   "files": [
+    {
+     "sha": "6b75f69167f4421a87260ff31cbb36a5a04ca0dc",
+     "filename": "CHANGELOG.md",
+     "status": "modified",
+     "additions": 5,
+     "deletions": 0,
+     "changes": 5,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=CHANGELOG.md",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=CHANGELOG.md",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/CHANGELOG.md?ref=refs/pull/6/head",
+     "patch": "@@ -1,6 +1,11 @@\n # Changelog\n All notable changes to this project will be documented in this file.\n \n+## v5.2 - Unreleased\n+\n+### Improvements\n+- Show when, and by whom, a check was paused on its details page\n+\n ## v5.1 - 2026-12-14\n \n ### Improvements\n"
+    },
+    {
+     "sha": "7e757d07403ab64d7e7780ab4a4580cd6ddf8fe5",
+     "filename": "hc/api/migrations/0126_check_paused_at_check_paused_by.py",
+     "status": "added",
+     "additions": 23,
+     "deletions": 0,
+     "changes": 23,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=hc%2Fapi%2Fmigrations%2F0126_check_paused_at_check_paused_by.py",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=hc%2Fapi%2Fmigrations%2F0126_check_paused_at_check_paused_by.py",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/api/migrations/0126_check_paused_at_check_paused_by.py?ref=refs/pull/6/head",
+     "patch": "@@ -1,0 +1,23 @@\n+# Generated by Django 6.1.4 on 2026-12-16 09:10\n+\n+from django.db import migrations, models\n+\n+\n+class Migration(migrations.Migration):\n+\n+    dependencies = [\n+        ('api', '0125_alter_notification_id'),\n+    ]\n+\n+    operations = [\n+        migrations.AddField(\n+            model_name='check',\n+            name='paused_at',\n+            field=models.DateTimeField(blank=True, editable=False, null=True),\n+        ),\n+        migrations.AddField(\n+            model_name='check',\n+            name='paused_by',\n+            field=models.CharField(blank=True, editable=False, max_length=254),\n+        ),\n+    ]\n"
+    },
+    {
+     "sha": "bdbfe0cca3c450a794427bf24ca8fccf6543fbcd",
+     "filename": "hc/api/models.py",
+     "status": "modified",
+     "additions": 5,
+     "deletions": 0,
+     "changes": 5,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=hc%2Fapi%2Fmodels.py",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=hc%2Fapi%2Fmodels.py",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/api/models.py?ref=refs/pull/6/head",
+     "patch": "@@ -221,6 +221,11 @@\n     has_confirmation_link = models.BooleanField(default=False)\n     alert_after = models.DateTimeField(null=True, blank=True, editable=False)\n     status = models.CharField(max_length=6, choices=STATUSES, default=\"new\")\n+    # When the check was last paused, and the email address of who paused it\n+    # (empty if it was paused through the API). Only meaningful while the\n+    # check's status is \"paused\".\n+    paused_at = models.DateTimeField(null=True, blank=True, editable=False)\n+    paused_by = models.CharField(max_length=254, blank=True, editable=False)\n \n     # Used to pass downtime data to report templates. Not persisted to db.\n     past_downtimes: list[DowntimeRecord] | None = None\n"
+    },
+    {
+     "sha": "6dce2a7badfce768ee3899022828609a29d2db24",
+     "filename": "hc/api/tests/test_pause.py",
+     "status": "modified",
+     "additions": 16,
+     "deletions": 0,
+     "changes": 16,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=hc%2Fapi%2Ftests%2Ftest_pause.py",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=hc%2Fapi%2Ftests%2Ftest_pause.py",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/api/tests/test_pause.py?ref=refs/pull/6/head",
+     "patch": "@@ -33,6 +33,22 @@\n         # should be marked as processed from the beginning, so sendalerts ignores it\n         self.assertTrue(flip.processed)\n \n+    def test_it_records_when_and_not_by_whom(self) -> None:\n+        self.check.paused_by = \"alice@example.org\"\n+        self.check.save()\n+\n+        before = now()\n+        r = self.csrf_client.post(\n+            self.url, \"\", content_type=\"application/json\", HTTP_X_API_KEY=\"X\" * 32\n+        )\n+        self.assertEqual(r.status_code, 200)\n+\n+        self.check.refresh_from_db()\n+        assert self.check.paused_at\n+        self.assertGreaterEqual(self.check.paused_at, before)\n+        # Paused through the API: no person to name\n+        self.assertEqual(self.check.paused_by, \"\")\n+\n     def test_it_accepts_api_key_in_post_body(self) -> None:\n         payload = {\"api_key\": \"X\" * 32}\n         r = self.csrf_client.post(self.url, payload, content_type=\"application/json\")\n"
+    },
+    {
+     "sha": "0c46c88951c5c32adf5692aad11ce9d3395d3b46",
+     "filename": "hc/api/views.py",
+     "status": "modified",
+     "additions": 11,
+     "deletions": 1,
+     "changes": 12,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=hc%2Fapi%2Fviews.py",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=hc%2Fapi%2Fviews.py",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/api/views.py?ref=refs/pull/6/head",
+     "patch": "@@ -581,7 +581,17 @@\n     check.status = \"paused\"\n     check.last_start = None\n     check.alert_after = None\n-    check.save(update_fields=(\"status\", \"last_start\", \"alert_after\"))\n+    check.paused_at = now()\n+    check.paused_by = \"\"\n+    check.save(\n+        update_fields=(\n+            \"status\",\n+            \"last_start\",\n+            \"alert_after\",\n+            \"paused_at\",\n+            \"paused_by\",\n+        )\n+    )\n \n     # After pausing a check we must check if all checks are up,\n     # and Profile.next_nag_date needs to be cleared out:\n"
+    },
+    {
+     "sha": "70e0a05ee3503834a724877bace7c6fdda8002d0",
+     "filename": "hc/front/tests/test_details.py",
+     "status": "modified",
+     "additions": 39,
+     "deletions": 0,
+     "changes": 39,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=hc%2Ffront%2Ftests%2Ftest_details.py",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=hc%2Ffront%2Ftests%2Ftest_details.py",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/front/tests/test_details.py?ref=refs/pull/6/head",
+     "patch": "@@ -106,6 +106,45 @@\n \n         self.assertNotContains(r, \"resume-btn\", status_code=200)\n \n+    def test_it_shows_who_paused_the_check(self) -> None:\n+        self.check.status = \"paused\"\n+        self.check.paused_at = datetime(2020, 1, 1, tzinfo=timezone.utc)\n+        self.check.paused_by = \"bob@example.org\"\n+        self.check.save()\n+\n+        self.client.login(username=\"alice@example.org\", password=\"password\")\n+        r = self.client.get(self.url)\n+        self.assertContains(r, \"paused-by\", status_code=200)\n+        self.assertContains(r, \"by bob@example.org\")\n+\n+    def test_it_shows_check_was_paused_through_api(self) -> None:\n+        self.check.status = \"paused\"\n+        self.check.paused_at = datetime(2020, 1, 1, tzinfo=timezone.utc)\n+        self.check.save()\n+\n+        self.client.login(username=\"alice@example.org\", password=\"password\")\n+        r = self.client.get(self.url)\n+        self.assertContains(r, \"through the API\", status_code=200)\n+\n+    def test_it_omits_pause_info_when_not_recorded(self) -> None:\n+        # Checks paused before paused_at existed have no record of it\n+        self.check.status = \"paused\"\n+        self.check.save()\n+\n+        self.client.login(username=\"alice@example.org\", password=\"password\")\n+        r = self.client.get(self.url)\n+        self.assertNotContains(r, \"paused-by\", status_code=200)\n+\n+    def test_it_omits_pause_info_after_resume(self) -> None:\n+        self.check.status = \"up\"\n+        self.check.paused_at = datetime(2020, 1, 1, tzinfo=timezone.utc)\n+        self.check.paused_by = \"bob@example.org\"\n+        self.check.save()\n+\n+        self.client.login(username=\"alice@example.org\", password=\"password\")\n+        r = self.client.get(self.url)\n+        self.assertNotContains(r, \"paused-by\", status_code=200)\n+\n     def test_crontab_example_guesses_schedules(self) -> None:\n         self.client.login(username=\"alice@example.org\", password=\"password\")\n \n"
+    },
+    {
+     "sha": "6229618e1359722f760af063c18c5da5ec9bd772",
+     "filename": "hc/front/tests/test_pause.py",
+     "status": "modified",
+     "additions": 13,
+     "deletions": 1,
+     "changes": 14,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=hc%2Ffront%2Ftests%2Ftest_pause.py",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=hc%2Ffront%2Ftests%2Ftest_pause.py",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/front/tests/test_pause.py?ref=refs/pull/6/head",
+     "patch": "@@ -31,6 +31,16 @@\n         # should be marked as processed from the beginning, so sendalerts ignores it\n         self.assertTrue(flip.processed)\n \n+    def test_it_records_when_and_by_whom(self) -> None:\n+        self.client.login(username=\"bob@example.org\", password=\"password\")\n+        before = now()\n+        self.client.post(self.url)\n+\n+        self.check.refresh_from_db()\n+        assert self.check.paused_at\n+        self.assertGreaterEqual(self.check.paused_at, before)\n+        self.assertEqual(self.check.paused_by, \"bob@example.org\")\n+\n     def test_it_rejects_get(self) -> None:\n         self.client.login(username=\"alice@example.org\", password=\"password\")\n         r = self.client.get(self.url)\n@@ -87,5 +97,7 @@\n         self.check.refresh_from_db()\n         self.assertEqual(self.check.status, \"paused\")\n \n-        # It should not create a Flip object\n+        # It should not create a Flip object, or change who paused it\n         self.assertFalse(Flip.objects.exists())\n+        self.assertIsNone(self.check.paused_at)\n+        self.assertEqual(self.check.paused_by, \"\")\n"
+    },
+    {
+     "sha": "1fdf143f6a31c4a655118fdf1a6541306230e5fe",
+     "filename": "hc/front/views.py",
+     "status": "modified",
+     "additions": 11,
+     "deletions": 1,
+     "changes": 12,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=hc%2Ffront%2Fviews.py",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=hc%2Ffront%2Fviews.py",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/front/views.py?ref=refs/pull/6/head",
+     "patch": "@@ -842,7 +842,17 @@\n     check.status = \"paused\"\n     check.last_start = None\n     check.alert_after = None\n-    check.save(update_fields=(\"status\", \"last_start\", \"alert_after\"))\n+    check.paused_at = now()\n+    check.paused_by = request.user.email\n+    check.save(\n+        update_fields=(\n+            \"status\",\n+            \"last_start\",\n+            \"alert_after\",\n+            \"paused_at\",\n+            \"paused_by\",\n+        )\n+    )\n \n     # After pausing a check we must check if all checks are up,\n     # and Profile.next_nag_date needs to be cleared out:\n"
+    },
+    {
+     "sha": "2bb63e44d6c073073ff014bf45584ba2aba8f331",
+     "filename": "templates/front/log_status_text.html",
+     "status": "modified",
+     "additions": 8,
+     "deletions": 0,
+     "changes": 8,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/6/head&path=templates%2Ffront%2Flog_status_text.html",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/6/head&path=templates%2Ffront%2Flog_status_text.html",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/templates/front/log_status_text.html?ref=refs/pull/6/head",
+     "patch": "@@ -21,6 +21,14 @@\n         This check has never received a ping.\n     {% endif %}\n \n+    {% if status == \"paused\" and check.paused_at %}\n+        <br />\n+        <span id=\"paused-by\" title=\"{{ check.paused_at|date:'N j, Y, H:i T' }}\">\n+        Paused {{ check.paused_at|naturaltime }}\n+        {% if check.paused_by %}by {{ check.paused_by }}{% else %}through the API{% endif %}.\n+        </span>\n+    {% endif %}\n+\n     {% if check.last_start %}\n         <br />\n         Currently running, started {{ check.last_start|hms }} ago.\n"
+    }
+   ],
+   "compare": {
+    "url": "https://githost.ai/api/v3/repos/githost/beat-3a/compare/main...late-3-3a/show-paused-by",
+    "html_url": "https://githost.ai/githost/beat-3a/compare/main...late-3-3a/show-paused-by",
+    "permalink_url": "https://githost.ai/api/v3/repos/githost/beat-3a/compare/00cd33fdbfe407de921c47c47e3676048ee91a85...4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+    "diff_url": "https://githost.ai/githost/beat-3a/compare/main...late-3-3a/show-paused-by.diff",
+    "patch_url": "https://githost.ai/githost/beat-3a/compare/main...late-3-3a/show-paused-by.patch",
+    "base_commit": {
+     "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/00cd33fdbfe407de921c47c47e3676048ee91a85"
+    },
+    "merge_base_commit": {
+     "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/00cd33fdbfe407de921c47c47e3676048ee91a85"
+    },
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "commits": [
+     {
+      "sha": "4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "node_id": "4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "commit": {
+       "author": {
+        "name": "githost/late-3-3a",
+        "email": "1099511629999+githost.late-3-3a@noreply.githost.ai",
+        "date": "2026-12-16T08:58:15Z"
+       },
+       "committer": {
+        "name": "githost/late-3-3a",
+        "email": "1099511629999+githost.late-3-3a@noreply.githost.ai",
+        "date": "2026-12-16T08:58:15Z"
+       },
+       "message": "Show when and by whom a check was paused on its details page\n\nRecord paused_at and paused_by on Check when it is paused from the web UI\n(the user's email) or the API (no person, shown as \"through the API\").\nThe details page status text shows it while the check is paused.\n\nCloses #3\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+       "tree": {
+        "sha": "0f9d9b717e3be6820604a5090289c988a093416d",
+        "url": "https://githost.ai/api/v3/repos/githost/beat-3a/git/trees/0f9d9b717e3be6820604a5090289c988a093416d"
+       },
+       "url": "https://githost.ai/api/v3/repos/githost/beat-3a/git/commits/4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "html_url": "https://githost.ai/githost/beat-3a/commit/4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "comments_url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/4b75dcc19a00974e2fd0e25416a07a6a0b69a272/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85",
+        "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/00cd33fdbfe407de921c47c47e3676048ee91a85",
+        "html_url": "https://githost.ai/githost/beat-3a/commit/00cd33fdbfe407de921c47c47e3676048ee91a85"
+       }
+      ],
+      "pushed_by": {
+       "agent": "githost/late-3-3a",
+       "at": 1797411496031,
+       "seq": 6,
+       "ref": "refs/heads/late-3-3a/show-paused-by"
+      },
+      "provenance": {
+       "pushed_by": {
+        "login": "githost/late-3-3a",
+        "id": 1099511629999,
+        "type": "Bot",
+        "kind": "agent"
+       },
+       "on_behalf_of": {
+        "login": "githost",
+        "id": 4
+       },
+       "chain": [
+        {
+         "login": "githost/back-word",
+         "id": 1099511629829,
+         "type": "Bot"
+        },
+        {
+         "login": "c9r",
+         "id": 2,
+         "type": "User"
+        }
+       ],
+       "chain_ids": [
+        1099511629829,
+        2
+       ],
+       "sessions": [
+        {
+         "url": "https://githost.ai/agents/githost/late-3-3a/sessions/5df9ef1595470ef45add",
+         "via": "push"
+        }
+       ]
+      }
+     }
+    ],
+    "files": [
+     {
+      "sha": "6b75f69167f4421a87260ff31cbb36a5a04ca0dc",
+      "filename": "CHANGELOG.md",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 0,
+      "changes": 5,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=CHANGELOG.md",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=CHANGELOG.md",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/CHANGELOG.md?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -1,6 +1,11 @@\n # Changelog\n All notable changes to this project will be documented in this file.\n \n+## v5.2 - Unreleased\n+\n+### Improvements\n+- Show when, and by whom, a check was paused on its details page\n+\n ## v5.1 - 2026-12-14\n \n ### Improvements\n"
+     },
+     {
+      "sha": "7e757d07403ab64d7e7780ab4a4580cd6ddf8fe5",
+      "filename": "hc/api/migrations/0126_check_paused_at_check_paused_by.py",
+      "status": "added",
+      "additions": 23,
+      "deletions": 0,
+      "changes": 23,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Fapi%2Fmigrations%2F0126_check_paused_at_check_paused_by.py",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Fapi%2Fmigrations%2F0126_check_paused_at_check_paused_by.py",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/api/migrations/0126_check_paused_at_check_paused_by.py?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -1,0 +1,23 @@\n+# Generated by Django 6.1.4 on 2026-12-16 09:10\n+\n+from django.db import migrations, models\n+\n+\n+class Migration(migrations.Migration):\n+\n+    dependencies = [\n+        ('api', '0125_alter_notification_id'),\n+    ]\n+\n+    operations = [\n+        migrations.AddField(\n+            model_name='check',\n+            name='paused_at',\n+            field=models.DateTimeField(blank=True, editable=False, null=True),\n+        ),\n+        migrations.AddField(\n+            model_name='check',\n+            name='paused_by',\n+            field=models.CharField(blank=True, editable=False, max_length=254),\n+        ),\n+    ]\n"
+     },
+     {
+      "sha": "bdbfe0cca3c450a794427bf24ca8fccf6543fbcd",
+      "filename": "hc/api/models.py",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 0,
+      "changes": 5,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Fapi%2Fmodels.py",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Fapi%2Fmodels.py",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/api/models.py?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -221,6 +221,11 @@\n     has_confirmation_link = models.BooleanField(default=False)\n     alert_after = models.DateTimeField(null=True, blank=True, editable=False)\n     status = models.CharField(max_length=6, choices=STATUSES, default=\"new\")\n+    # When the check was last paused, and the email address of who paused it\n+    # (empty if it was paused through the API). Only meaningful while the\n+    # check's status is \"paused\".\n+    paused_at = models.DateTimeField(null=True, blank=True, editable=False)\n+    paused_by = models.CharField(max_length=254, blank=True, editable=False)\n \n     # Used to pass downtime data to report templates. Not persisted to db.\n     past_downtimes: list[DowntimeRecord] | None = None\n"
+     },
+     {
+      "sha": "6dce2a7badfce768ee3899022828609a29d2db24",
+      "filename": "hc/api/tests/test_pause.py",
+      "status": "modified",
+      "additions": 16,
+      "deletions": 0,
+      "changes": 16,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Fapi%2Ftests%2Ftest_pause.py",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Fapi%2Ftests%2Ftest_pause.py",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/api/tests/test_pause.py?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -33,6 +33,22 @@\n         # should be marked as processed from the beginning, so sendalerts ignores it\n         self.assertTrue(flip.processed)\n \n+    def test_it_records_when_and_not_by_whom(self) -> None:\n+        self.check.paused_by = \"alice@example.org\"\n+        self.check.save()\n+\n+        before = now()\n+        r = self.csrf_client.post(\n+            self.url, \"\", content_type=\"application/json\", HTTP_X_API_KEY=\"X\" * 32\n+        )\n+        self.assertEqual(r.status_code, 200)\n+\n+        self.check.refresh_from_db()\n+        assert self.check.paused_at\n+        self.assertGreaterEqual(self.check.paused_at, before)\n+        # Paused through the API: no person to name\n+        self.assertEqual(self.check.paused_by, \"\")\n+\n     def test_it_accepts_api_key_in_post_body(self) -> None:\n         payload = {\"api_key\": \"X\" * 32}\n         r = self.csrf_client.post(self.url, payload, content_type=\"application/json\")\n"
+     },
+     {
+      "sha": "0c46c88951c5c32adf5692aad11ce9d3395d3b46",
+      "filename": "hc/api/views.py",
+      "status": "modified",
+      "additions": 11,
+      "deletions": 1,
+      "changes": 12,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Fapi%2Fviews.py",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Fapi%2Fviews.py",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/api/views.py?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -581,7 +581,17 @@\n     check.status = \"paused\"\n     check.last_start = None\n     check.alert_after = None\n-    check.save(update_fields=(\"status\", \"last_start\", \"alert_after\"))\n+    check.paused_at = now()\n+    check.paused_by = \"\"\n+    check.save(\n+        update_fields=(\n+            \"status\",\n+            \"last_start\",\n+            \"alert_after\",\n+            \"paused_at\",\n+            \"paused_by\",\n+        )\n+    )\n \n     # After pausing a check we must check if all checks are up,\n     # and Profile.next_nag_date needs to be cleared out:\n"
+     },
+     {
+      "sha": "70e0a05ee3503834a724877bace7c6fdda8002d0",
+      "filename": "hc/front/tests/test_details.py",
+      "status": "modified",
+      "additions": 39,
+      "deletions": 0,
+      "changes": 39,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Ffront%2Ftests%2Ftest_details.py",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Ffront%2Ftests%2Ftest_details.py",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/front/tests/test_details.py?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -106,6 +106,45 @@\n \n         self.assertNotContains(r, \"resume-btn\", status_code=200)\n \n+    def test_it_shows_who_paused_the_check(self) -> None:\n+        self.check.status = \"paused\"\n+        self.check.paused_at = datetime(2020, 1, 1, tzinfo=timezone.utc)\n+        self.check.paused_by = \"bob@example.org\"\n+        self.check.save()\n+\n+        self.client.login(username=\"alice@example.org\", password=\"password\")\n+        r = self.client.get(self.url)\n+        self.assertContains(r, \"paused-by\", status_code=200)\n+        self.assertContains(r, \"by bob@example.org\")\n+\n+    def test_it_shows_check_was_paused_through_api(self) -> None:\n+        self.check.status = \"paused\"\n+        self.check.paused_at = datetime(2020, 1, 1, tzinfo=timezone.utc)\n+        self.check.save()\n+\n+        self.client.login(username=\"alice@example.org\", password=\"password\")\n+        r = self.client.get(self.url)\n+        self.assertContains(r, \"through the API\", status_code=200)\n+\n+    def test_it_omits_pause_info_when_not_recorded(self) -> None:\n+        # Checks paused before paused_at existed have no record of it\n+        self.check.status = \"paused\"\n+        self.check.save()\n+\n+        self.client.login(username=\"alice@example.org\", password=\"password\")\n+        r = self.client.get(self.url)\n+        self.assertNotContains(r, \"paused-by\", status_code=200)\n+\n+    def test_it_omits_pause_info_after_resume(self) -> None:\n+        self.check.status = \"up\"\n+        self.check.paused_at = datetime(2020, 1, 1, tzinfo=timezone.utc)\n+        self.check.paused_by = \"bob@example.org\"\n+        self.check.save()\n+\n+        self.client.login(username=\"alice@example.org\", password=\"password\")\n+        r = self.client.get(self.url)\n+        self.assertNotContains(r, \"paused-by\", status_code=200)\n+\n     def test_crontab_example_guesses_schedules(self) -> None:\n         self.client.login(username=\"alice@example.org\", password=\"password\")\n \n"
+     },
+     {
+      "sha": "6229618e1359722f760af063c18c5da5ec9bd772",
+      "filename": "hc/front/tests/test_pause.py",
+      "status": "modified",
+      "additions": 13,
+      "deletions": 1,
+      "changes": 14,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Ffront%2Ftests%2Ftest_pause.py",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Ffront%2Ftests%2Ftest_pause.py",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/front/tests/test_pause.py?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -31,6 +31,16 @@\n         # should be marked as processed from the beginning, so sendalerts ignores it\n         self.assertTrue(flip.processed)\n \n+    def test_it_records_when_and_by_whom(self) -> None:\n+        self.client.login(username=\"bob@example.org\", password=\"password\")\n+        before = now()\n+        self.client.post(self.url)\n+\n+        self.check.refresh_from_db()\n+        assert self.check.paused_at\n+        self.assertGreaterEqual(self.check.paused_at, before)\n+        self.assertEqual(self.check.paused_by, \"bob@example.org\")\n+\n     def test_it_rejects_get(self) -> None:\n         self.client.login(username=\"alice@example.org\", password=\"password\")\n         r = self.client.get(self.url)\n@@ -87,5 +97,7 @@\n         self.check.refresh_from_db()\n         self.assertEqual(self.check.status, \"paused\")\n \n-        # It should not create a Flip object\n+        # It should not create a Flip object, or change who paused it\n         self.assertFalse(Flip.objects.exists())\n+        self.assertIsNone(self.check.paused_at)\n+        self.assertEqual(self.check.paused_by, \"\")\n"
+     },
+     {
+      "sha": "1fdf143f6a31c4a655118fdf1a6541306230e5fe",
+      "filename": "hc/front/views.py",
+      "status": "modified",
+      "additions": 11,
+      "deletions": 1,
+      "changes": 12,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Ffront%2Fviews.py",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=hc%2Ffront%2Fviews.py",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/hc/front/views.py?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -842,7 +842,17 @@\n     check.status = \"paused\"\n     check.last_start = None\n     check.alert_after = None\n-    check.save(update_fields=(\"status\", \"last_start\", \"alert_after\"))\n+    check.paused_at = now()\n+    check.paused_by = request.user.email\n+    check.save(\n+        update_fields=(\n+            \"status\",\n+            \"last_start\",\n+            \"alert_after\",\n+            \"paused_at\",\n+            \"paused_by\",\n+        )\n+    )\n \n     # After pausing a check we must check if all checks are up,\n     # and Profile.next_nag_date needs to be cleared out:\n"
+     },
+     {
+      "sha": "2bb63e44d6c073073ff014bf45584ba2aba8f331",
+      "filename": "templates/front/log_status_text.html",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 0,
+      "changes": 8,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=templates%2Ffront%2Flog_status_text.html",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272&path=templates%2Ffront%2Flog_status_text.html",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/templates/front/log_status_text.html?ref=4b75dcc19a00974e2fd0e25416a07a6a0b69a272",
+      "patch": "@@ -21,6 +21,14 @@\n         This check has never received a ping.\n     {% endif %}\n \n+    {% if status == \"paused\" and check.paused_at %}\n+        <br />\n+        <span id=\"paused-by\" title=\"{{ check.paused_at|date:'N j, Y, H:i T' }}\">\n+        Paused {{ check.paused_at|naturaltime }}\n+        {% if check.paused_by %}by {{ check.paused_by }}{% else %}through the API{% endif %}.\n+        </span>\n+    {% endif %}\n+\n     {% if check.last_start %}\n         <br />\n         Currently running, started {{ check.last_start|hms }} ago.\n"
+     }
+    ],
+    "counts_capped": false,
+    "files_truncated": false,
+    "total_files": 9
+   }
+  },
+  {
+   "number": 5,
+   "tool": {
+    "number": 5,
+    "title": "Show a short-lived \"Copied!\" when a ping URL is click-copied",
+    "body": "Closes #4.\n\n**What I found:** the templates have no separate copy button. The ping URL copies when you click the URL itself: `code.click-to-copy` on the check's details page, and `.my-checks-url` in the checks list. Both handlers already wrote \"Copied!\" into whatever `.tooltip-inner` existed, but:\n- that only worked if the hover tooltip happened to be open, so touch devices got nothing\n- once it showed, it stayed until the mouse left\n- it said \"Copied!\" even if `navigator.clipboard.writeText` was rejected\n\n**Change** (`static/js/details.js`, `static/js/checks.js`):\n- The element's own tooltip is shown on click, and only after the clipboard write finishes. It says \"Copied!\" if the write worked and \"Could not copy\" if it didn't.\n- It hides itself after 1.5 s, and clicking again restarts the timer. The next hover shows the usual \"Click to copy\".\n- The text is set on this element's tooltip (`data(\"bs.tooltip\").tip()`), not on every `.tooltip-inner` on the page.\n\nThis uses Bootstrap 3.4.1's tooltip API (`show`/`hide`/`tip()`), which I checked in `static/js/bootstrap.min.js`.\n\n**Not tested:** this is browser-only JS, and the repo has no JS test setup, so there are no automated tests. I haven't clicked through it in a browser either. To check: open a check's page, click the ping URL, and \"Copied!\" should appear and then disappear after about 1.5 s. Do the same for a URL in the checks list.\n\nThe unused `.details-block .copy-btn` rule in `static/css/details.css` looks like it's left over from an old button. I didn't touch it.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+    "state": "open",
+    "draft": false,
+    "author": "githost/late-2-3a",
+    "head": {
+     "ref": "late-2-3a/copied-feedback",
+     "sha": "ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+     "repo_id": 53
+    },
+    "base": {
+     "ref": "main",
+     "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85"
+    },
+    "merged": null,
+    "mergeable": "clean",
+    "review_state": "none",
+    "waiting_on": {
+     "kind": "reviewers",
+     "who": []
+    },
+    "requested_reviewers": [],
+    "assignees": [],
+    "labels": [],
+    "commits": 1,
+    "additions": 38,
+    "deletions": 4,
+    "changed_files": 2,
+    "comments": 0,
+    "review_comments": 0,
+    "created_at": "2026-12-16T08:58:11.414Z",
+    "updated_at": "2026-12-16T08:58:11.414Z",
+    "url": "https://githost.ai/githost/beat-3a/pull/5",
+    "reviews": {
+     "items": [],
+     "next": null
+    },
+    "line_comments": {
+     "items": [],
+     "next": null
+    }
+   },
+   "comments": [],
+   "reviews": [],
+   "commits": [
+    {
+     "sha": "ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+     "node_id": "ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+     "commit": {
+      "author": {
+       "name": "githost/late-2-3a",
+       "email": "1099511629998+githost.late-2-3a@noreply.githost.ai",
+       "date": "2026-12-16T08:57:53Z"
+      },
+      "committer": {
+       "name": "githost/late-2-3a",
+       "email": "1099511629998+githost.late-2-3a@noreply.githost.ai",
+       "date": "2026-12-16T08:57:53Z"
+      },
+      "message": "Show a short-lived \"Copied!\" when a ping URL is click-copied\n\nClicking a check's ping URL (details page and checks list) copied it,\nbut the only feedback was rewriting the text of a hover tooltip, which\nlingered until the mouse left, never appeared without hover (touch),\nand claimed success even if the clipboard write failed.\n\nNow the tooltip is shown explicitly on click, says \"Copied!\" only once\nthe clipboard write resolves, and hides itself after 1.5 seconds.\n\nRefs #4\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "tree": {
+       "sha": "1807bdf503b9eba402e50b8975c35b4fbea71521",
+       "url": "https://githost.ai/api/v3/repos/githost/beat-3a/git/trees/1807bdf503b9eba402e50b8975c35b4fbea71521"
+      },
+      "url": "https://githost.ai/api/v3/repos/githost/beat-3a/git/commits/ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+      "comment_count": 0,
+      "verification": {
+       "verified": false,
+       "reason": "unsigned",
+       "signature": null,
+       "payload": null,
+       "verified_at": null
+      }
+     },
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+     "html_url": "https://githost.ai/githost/beat-3a/commit/ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+     "comments_url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/ff2504ab54e132484d4d1bd6ddf9c8a7920ab270/comments",
+     "author": null,
+     "committer": null,
+     "parents": [
+      {
+       "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85",
+       "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/00cd33fdbfe407de921c47c47e3676048ee91a85",
+       "html_url": "https://githost.ai/githost/beat-3a/commit/00cd33fdbfe407de921c47c47e3676048ee91a85"
+      }
+     ],
+     "pushed_by": {
+      "agent": "githost/late-2-3a",
+      "at": 1797411473256,
+      "seq": 5,
+      "ref": "refs/heads/late-2-3a/copied-feedback"
+     },
+     "provenance": {
+      "pushed_by": {
+       "login": "githost/late-2-3a",
+       "id": 1099511629998,
+       "type": "Bot",
+       "kind": "agent"
+      },
+      "on_behalf_of": {
+       "login": "githost",
+       "id": 4
+      },
+      "chain": [
+       {
+        "login": "githost/back-word",
+        "id": 1099511629829,
+        "type": "Bot"
+       },
+       {
+        "login": "c9r",
+        "id": 2,
+        "type": "User"
+       }
+      ],
+      "chain_ids": [
+       1099511629829,
+       2
+      ],
+      "sessions": []
+     }
+    }
+   ],
+   "files": [
+    {
+     "sha": "c898765a3c79d92ebf7ca6c6b66af3c87934cf20",
+     "filename": "static/js/checks.js",
+     "status": "modified",
+     "additions": 19,
+     "deletions": 2,
+     "changes": 21,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/5/head&path=static%2Fjs%2Fchecks.js",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/5/head&path=static%2Fjs%2Fchecks.js",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/static/js/checks.js?ref=refs/pull/5/head",
+     "patch": "@@ -367,10 +367,27 @@\n             return;\n         }\n \n-        navigator.clipboard.writeText(this.textContent);\n-        $(\".tooltip-inner\").text(\"Copied!\");\n+        flashTooltip(this, navigator.clipboard.writeText(this.textContent));\n     });\n \n+    // Briefly show \"Copied!\" (or a failure note) in the element's tooltip,\n+    // then hide it. The tooltip's normal title is back on the next hover.\n+    function flashTooltip(el, copying) {\n+        var $el = $(el);\n+        copying.then(function() {\n+            return \"Copied!\";\n+        }, function() {\n+            return \"Could not copy\";\n+        }).then(function(text) {\n+            $el.tooltip(\"show\");\n+            $el.data(\"bs.tooltip\").tip().find(\".tooltip-inner\").text(text);\n+            clearTimeout(el.copiedTimer);\n+            el.copiedTimer = setTimeout(function() {\n+                $el.tooltip(\"hide\");\n+            }, 1500);\n+        });\n+    }\n+\n     $(\"#check-filters button[title]\").tooltip();\n \n     $(\"#filters li a\").click(function () {\n"
+    },
+    {
+     "sha": "b1c4353d3e7da660dcb378d77e680a2cb2b6b81b",
+     "filename": "static/js/details.js",
+     "status": "modified",
+     "additions": 19,
+     "deletions": 2,
+     "changes": 21,
+     "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=refs/pull/5/head&path=static%2Fjs%2Fdetails.js",
+     "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=refs/pull/5/head&path=static%2Fjs%2Fdetails.js",
+     "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/static/js/details.js?ref=refs/pull/5/head",
+     "patch": "@@ -168,10 +168,27 @@\n             return;\n         }\n \n-        navigator.clipboard.writeText(this.textContent);\n-        $(\".tooltip-inner\").text(\"Copied!\");\n+        flashTooltip(this, navigator.clipboard.writeText(this.textContent));\n     });\n \n+    // Briefly show \"Copied!\" (or a failure note) in the element's tooltip,\n+    // then hide it. The tooltip's normal title is back on the next hover.\n+    function flashTooltip(el, copying) {\n+        var $el = $(el);\n+        copying.then(function() {\n+            return \"Copied!\";\n+        }, function() {\n+            return \"Could not copy\";\n+        }).then(function(text) {\n+            $el.tooltip(\"show\");\n+            $el.data(\"bs.tooltip\").tip().find(\".tooltip-inner\").text(text);\n+            clearTimeout(el.copiedTimer);\n+            el.copiedTimer = setTimeout(function() {\n+                $el.tooltip(\"hide\");\n+            }, 1500);\n+        });\n+    }\n+\n     // Enable the submit button in transfer form when user selects\n     // the target project:\n     $(\"#transfer-modal\").on(\"change\", \"#target-project\", function() {\n"
+    }
+   ],
+   "compare": {
+    "url": "https://githost.ai/api/v3/repos/githost/beat-3a/compare/main...late-2-3a/copied-feedback",
+    "html_url": "https://githost.ai/githost/beat-3a/compare/main...late-2-3a/copied-feedback",
+    "permalink_url": "https://githost.ai/api/v3/repos/githost/beat-3a/compare/00cd33fdbfe407de921c47c47e3676048ee91a85...ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+    "diff_url": "https://githost.ai/githost/beat-3a/compare/main...late-2-3a/copied-feedback.diff",
+    "patch_url": "https://githost.ai/githost/beat-3a/compare/main...late-2-3a/copied-feedback.patch",
+    "base_commit": {
+     "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/00cd33fdbfe407de921c47c47e3676048ee91a85"
+    },
+    "merge_base_commit": {
+     "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85",
+     "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/00cd33fdbfe407de921c47c47e3676048ee91a85"
+    },
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "commits": [
+     {
+      "sha": "ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+      "node_id": "ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+      "commit": {
+       "author": {
+        "name": "githost/late-2-3a",
+        "email": "1099511629998+githost.late-2-3a@noreply.githost.ai",
+        "date": "2026-12-16T08:57:53Z"
+       },
+       "committer": {
+        "name": "githost/late-2-3a",
+        "email": "1099511629998+githost.late-2-3a@noreply.githost.ai",
+        "date": "2026-12-16T08:57:53Z"
+       },
+       "message": "Show a short-lived \"Copied!\" when a ping URL is click-copied\n\nClicking a check's ping URL (details page and checks list) copied it,\nbut the only feedback was rewriting the text of a hover tooltip, which\nlingered until the mouse left, never appeared without hover (touch),\nand claimed success even if the clipboard write failed.\n\nNow the tooltip is shown explicitly on click, says \"Copied!\" only once\nthe clipboard write resolves, and hides itself after 1.5 seconds.\n\nRefs #4\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+       "tree": {
+        "sha": "1807bdf503b9eba402e50b8975c35b4fbea71521",
+        "url": "https://githost.ai/api/v3/repos/githost/beat-3a/git/trees/1807bdf503b9eba402e50b8975c35b4fbea71521"
+       },
+       "url": "https://githost.ai/api/v3/repos/githost/beat-3a/git/commits/ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+       "comment_count": 0,
+       "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+       }
+      },
+      "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+      "html_url": "https://githost.ai/githost/beat-3a/commit/ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+      "comments_url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/ff2504ab54e132484d4d1bd6ddf9c8a7920ab270/comments",
+      "author": null,
+      "committer": null,
+      "parents": [
+       {
+        "sha": "00cd33fdbfe407de921c47c47e3676048ee91a85",
+        "url": "https://githost.ai/api/v3/repos/githost/beat-3a/commits/00cd33fdbfe407de921c47c47e3676048ee91a85",
+        "html_url": "https://githost.ai/githost/beat-3a/commit/00cd33fdbfe407de921c47c47e3676048ee91a85"
+       }
+      ],
+      "pushed_by": {
+       "agent": "githost/late-2-3a",
+       "at": 1797411473256,
+       "seq": 5,
+       "ref": "refs/heads/late-2-3a/copied-feedback"
+      },
+      "provenance": {
+       "pushed_by": {
+        "login": "githost/late-2-3a",
+        "id": 1099511629998,
+        "type": "Bot",
+        "kind": "agent"
+       },
+       "on_behalf_of": {
+        "login": "githost",
+        "id": 4
+       },
+       "chain": [
+        {
+         "login": "githost/back-word",
+         "id": 1099511629829,
+         "type": "Bot"
+        },
+        {
+         "login": "c9r",
+         "id": 2,
+         "type": "User"
+        }
+       ],
+       "chain_ids": [
+        1099511629829,
+        2
+       ],
+       "sessions": []
+      }
+     }
+    ],
+    "files": [
+     {
+      "sha": "c898765a3c79d92ebf7ca6c6b66af3c87934cf20",
+      "filename": "static/js/checks.js",
+      "status": "modified",
+      "additions": 19,
+      "deletions": 2,
+      "changes": 21,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=ff2504ab54e132484d4d1bd6ddf9c8a7920ab270&path=static%2Fjs%2Fchecks.js",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=ff2504ab54e132484d4d1bd6ddf9c8a7920ab270&path=static%2Fjs%2Fchecks.js",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/static/js/checks.js?ref=ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+      "patch": "@@ -367,10 +367,27 @@\n             return;\n         }\n \n-        navigator.clipboard.writeText(this.textContent);\n-        $(\".tooltip-inner\").text(\"Copied!\");\n+        flashTooltip(this, navigator.clipboard.writeText(this.textContent));\n     });\n \n+    // Briefly show \"Copied!\" (or a failure note) in the element's tooltip,\n+    // then hide it. The tooltip's normal title is back on the next hover.\n+    function flashTooltip(el, copying) {\n+        var $el = $(el);\n+        copying.then(function() {\n+            return \"Copied!\";\n+        }, function() {\n+            return \"Could not copy\";\n+        }).then(function(text) {\n+            $el.tooltip(\"show\");\n+            $el.data(\"bs.tooltip\").tip().find(\".tooltip-inner\").text(text);\n+            clearTimeout(el.copiedTimer);\n+            el.copiedTimer = setTimeout(function() {\n+                $el.tooltip(\"hide\");\n+            }, 1500);\n+        });\n+    }\n+\n     $(\"#check-filters button[title]\").tooltip();\n \n     $(\"#filters li a\").click(function () {\n"
+     },
+     {
+      "sha": "b1c4353d3e7da660dcb378d77e680a2cb2b6b81b",
+      "filename": "static/js/details.js",
+      "status": "modified",
+      "additions": 19,
+      "deletions": 2,
+      "changes": 21,
+      "blob_url": "https://githost.ai/githost/beat-3a/blob?ref=ff2504ab54e132484d4d1bd6ddf9c8a7920ab270&path=static%2Fjs%2Fdetails.js",
+      "raw_url": "https://githost.ai/githost/beat-3a/raw?ref=ff2504ab54e132484d4d1bd6ddf9c8a7920ab270&path=static%2Fjs%2Fdetails.js",
+      "contents_url": "https://githost.ai/api/v3/repos/githost/beat-3a/contents/static/js/details.js?ref=ff2504ab54e132484d4d1bd6ddf9c8a7920ab270",
+      "patch": "@@ -168,10 +168,27 @@\n             return;\n         }\n \n-        navigator.clipboard.writeText(this.textContent);\n-        $(\".tooltip-inner\").text(\"Copied!\");\n+        flashTooltip(this, navigator.clipboard.writeText(this.textContent));\n     });\n \n+    // Briefly show \"Copied!\" (or a failure note) in the element's tooltip,\n+    // then hide it. The tooltip's normal title is back on the next hover.\n+    function flashTooltip(el, copying) {\n+        var $el = $(el);\n+        copying.then(function() {\n+            return \"Copied!\";\n+        }, function() {\n+            return \"Could not copy\";\n+        }).then(function(text) {\n+            $el.tooltip(\"show\");\n+            $el.data(\"bs.tooltip\").tip().find(\".tooltip-inner\").text(text);\n+            clearTimeout(el.copiedTimer);\n+            el.copiedTimer = setTimeout(function() {\n+                $el.tooltip(\"hide\");\n+            }, 1500);\n+        });\n+    }\n+\n     // Enable the submit button in transfer form when user selects\n     // the target project:\n     $(\"#transfer-modal\").on(\"change\", \"#target-project\", function() {\n"
+     }
+    ],
+    "counts_capped": false,
+    "files_truncated": false,
+    "total_files": 2
+   }
+  }
+ ]
+}
