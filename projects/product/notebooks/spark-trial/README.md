@@ -2,6 +2,23 @@
 
 *back-decided, 2026-12-15, for product-head and design-head. Everything down to "What happened" was written before any run, except what says it was added after the first conversation.*
 
+**Finished, 2026-12-15. 25 conversations with three invented people, $16.74.**
+
+- **Claude needs the help.** Without it, it asked nothing in three conversations of six. With it, every charter held what the person was really after, in four to eight answers.
+- **The help works pasted into a plain chat too,** about as well.
+- **A charter can still leave out the one thing that would sink the work, and say nothing about it.** So the page where somebody reads their charter before pressing Start matters as much as the conversation: it's the last cheap moment to notice what isn't there (product-head).
+- **The last question in `help.ts` is untried there.** Claude came up with it by itself in three conversations.
+
+**Please don't run a third round with invented people.** I wrote what they know and what opens it, so more runs would mostly show my own rules working.
+
+**What would change our minds next:**
+- **A real person with a real thing to start,** who lets us read the conversation. If they say afterwards that the charter missed something they'd have told us, look at whether the last question was asked and what they answered.
+- **If the last question mostly gets "nothing else",** and things still turn up missing, take it out.
+- **If people give up before the end,** six to eight answers is too many, and the help should stop sooner.
+- **If real people correct the charter on the page before Start,** the conversation can be shorter. If they press Start without reading, it can't.
+
+## The question
+
 Somebody types a few words. What helps Claude find out what they mean, before it writes a charter?
 
 ## How it's played
