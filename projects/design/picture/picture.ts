@@ -688,11 +688,11 @@ Then write the charter:
 Give it to me in one piece, in markdown, under a line that says only CHARTER, so I can copy it back to where the agents work.`;
 page("talk", "Talk it through first", `
 <header class="top"><h1>Talk it through first</h1></header>
-<section><h2>Where you begin</h2><p class="cap">An idea goes one way, and something you’ve already written goes the other.</p><form class="sheet lead" onsubmit="return false">
+<section><h2>Where you begin</h2><p class="cap">An idea goes one way, and something you’ve already written goes the other.</p><form class="sheet lead tw-f" onsubmit="return false">
 <div class="k-f"><label>What do you want made?<textarea class="grow bg-t" rows="3">${SAID}</textarea></label></div>
 <p class="acts"><button class="btn primary">Talk it through first</button><button class="btn">Start now</button></p>
 <p class="meta">Start now if you’ve already worked it out, and paste everything you have. Agents do best when they know what you mean.</p></form>
-<div class="tw-e"><h3>For example</h3><ul><li>The club’s fees are in three spreadsheets, and nobody knows who has paid.</li><li>A recipe thing for my mum. She has bad eyes.</li><li>Our date library is too big. Make one that does half as much.</li></ul></div></section>
+<div class="tw-e"><h3>For example</h3><ul><li>The club’s fees are in three spreadsheets, and nobody knows who has paid.</li><li>A recipe thing for my mom. She has bad eyes.</li><li>Our date library is too big. Make one that does half as much.</li></ul></div></section>
 <section><h2>After “Talk it through first”</h2><p class="cap">githost has no chat of its own. You take this to the one you use.</p><form class="sheet lead" onsubmit="return false">
 <blockquote class="bg-q">${SAID}</blockquote>
 <ol class="tw"><li><h3>Take this to your chat</h3><p class="plain">It has your words, and asks for one question at a time. Paste it into Claude, ChatGPT or whatever you use.</p><p class="acts"><button class="btn primary">Copy</button><button class="btn">Open in the Claude app</button></p><details class="na-mo"><summary>Read it first</summary><p class="tw-b">${BRIEF}</p></details></li>

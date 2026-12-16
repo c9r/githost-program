@@ -330,3 +330,5 @@ textarea.grow { field-sizing: content; min-block-size: 4.5em; }
 .gs-m summary { width: fit-content; color: var(--fg-accent); font-size: var(--text-sm); cursor: pointer; }
 .gs-m > p { margin: .5rem 0 .25rem; line-height: 1.6; }
 .gs-m + .meta { margin: .25rem 0 1rem; }
+.tw .na-mo summary { color: var(--fg-accent); }
+.tw-f .acts + .meta { margin-top: .875rem; }
