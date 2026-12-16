@@ -54,11 +54,38 @@ byte 11.8 s. One core at 13 MB/s per get: fill 28.9 s.
   (`GITHOST_ENGINE_DISK_FREE`, else a fifth of the disk) before each fill; skips live Usings,
   running jobs, rewrites, the repository being filled.
 
+- main 813cbfdef: ranged-read. A blob, a set of blobs, or a file's contents on a cold cache is
+  read by range with nothing filled, giving the same answers as the fill. Anything else, or anything
+  past 2,000 gets, fills.
+- main fe4cd7bb1: clone-line. Every engine-built pack opens with one band-2 line saying where its
+  time went. Shape: `githost engine <id>: cache warm | filled N of its packs in X s | filled by
+  another request, waited X s; gate X s; flight led|joined|alone (<why>); first pack byte X s after
+  it`. It is sent within 10 s whatever the count takes. A system test covers v2 and v0.
+
+## Live, late on 12-16 (c13244227, then the rewrite)
+
+- program clone, measured by plat-fetch: the first line came at 58 s and the first byte at 125 s
+  (`gate 47.1 s; alone (disk)`). Once the rest was stored, clones streamed with the first byte at
+  0.5-0.6 s. On the rewritten program (283 MiB) the engine path took 10.1 s, then 3.3 s (`flight
+  led`, then `joined`).
+- Locally, program's build (54k objects, 1.27 GB) took walk 0.05 s, count 2.7-3.6 s and write
+  1.1 s on 4 cores. On 1 core the count took 5.2 s. Live it took ~70 s, about 15x slower than one
+  core. The suspects are CPU or I/O starvation and memory pressure (engine 2074 restarted ~22:48
+  while building the rest, repacking and serving clones). This can't be settled until the container
+  logs are readable.
+- rev-eng's pulls waited 86-100 s at the gate. They should be fixed by /3 (a lead drops its permit
+  after the build) and /4 (a fetch lane).
+
 ## In review / in progress
 
-- `eng-load/ranged-read` (rev-eng passed; in land): blob, blobs and contents of a file on a cold
-  cache read by range, nothing filled, same answers as the fill's; anything else, or past 2,000
-  gets, fills.
+- `eng-load/unpack-race` 55442bdc2 (with rev-eng): addresses a push refused at 21:38 with "No such
+  file or directory". Every fs error now names its path. A repack builds in <data>/tmp and is
+  adopted into objects/pack under pack_files() only once R2 holds it. fill_one unmarks through
+  unmark.
+- The shallow-haves bug (a want below the client's shallow line was never sent): plat-pack owns
+  the fix, with its guard (11fffea5b, passed by rev-eng).
+- Known: ranged::tests::a_fill_beside_a_repacks_drop_keeps_its_files takes more than 10 min on
+  main (sent to plat-pack).
 
 ## Seams
 
