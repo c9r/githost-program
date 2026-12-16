@@ -48,8 +48,13 @@ away.
   of access (product-head's `issues/who-gave-access.md`), not a history of our own. Today a use taken away leaves no
   trace. If platform's record isn't there in time, keys-store keeps entries of the same shape in the keys object, to move
   across later.
-- **To measure before switching on:** where one keys object gives out when 100 agents use a key at once, and that an
-  unclear answer never sends the key.
+- **100 agents at once is too much for one keys object today.** keys-store measured about 700 uses a second, and 1,500 with
+  waiting requests sharing the next question (`proposal/keys-store/6` @ 31cd7ae40, not reviewed). That was one process on a
+  GitHub machine, not Cloudflare, whose guidance is 1,000 requests a second for one object. Past it, uses are refused and
+  never let through, but installs would fail. npm sends its token for public packages too, so this is an ordinary case.
+  Next: one call for all of a container's waiting requests. Needed before 100 agents, not before the first.
+- **To show before switching on:** that an unclear answer never sends the key, with the object restarting or silent and a key
+  taken away mid-burst (keys-door).
 - **Stopping suspends an agent's uses** and starting it again brings them back; revoking or retiring it ends them for good
   (product-head, 2026-12-15). rev-authority agrees, and it rests on only a person being
   able to undo a person's stop, which comes with stop-mark-1. The page that starts it lists its keys first
