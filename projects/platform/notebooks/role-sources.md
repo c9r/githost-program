@@ -45,8 +45,7 @@ nothing saying so. Removing them as collaborators shut them out.
 
 Three branches on githost, all pushed, in this landing order:
 
-1. `proposal/plat-retire/retire-reclaim-2`: pushed, waiting to land (land.ts queued; if this
-   session ended before a landing, run land.ts again from that branch). A retired
+1. `proposal/plat-retire/retire-reclaim-2`: **landed on main at 7285cfeea**. A retired
    agent's sessions get a retire job, and the newest session's runner gets `session/retire` with
    backoff. Auth tsc clean; session and tree tests 96/96.
 2. `proposal/plat-retire/agent-admin-2`: pushed, waiting to land (land.ts queued; rev-auth
