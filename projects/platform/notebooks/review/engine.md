@@ -148,6 +148,9 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      must be idempotent by key; the in-flight Worker request rule is in Cloudflare's docs.
      **Revised (e7c5a37c2), passed:** 5 MiB parts, 20 at most and about 29 subrequests; a pool of 6
      buffers per isolate (30 MiB worst case) slows a waiting push; idempotent by key, with a test.
+     Final key settled (plat-pack): the sweep spares keys in `receives` (packs-sql.ts:1426), and a refusal goes
+     through `expireReceive` into `pack_garbage` instead of deleting inline. I checked that collect deletes the
+     `.idx` too (engine service.ts:208-214).
      Lookahead rejected, for the right reason. For the code: release the buffer in `finally`, and test
      that an aborted push gives it back.
    - **eng-flight #372 (0d2e773f0), passed:**
