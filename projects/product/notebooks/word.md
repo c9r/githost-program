@@ -376,6 +376,11 @@ Times are from the correction. Each guesser heard it 3–4 s after the correctio
 **Next, after /13 and the sol run:** product-head asked for answers that can say they're partial: the guess stays open, and its page shows both. The design is mine.
 
 **Trials:**
+- **beat-6** (prod-decided's, being set up): prod-status is building it so that `issue` shows the decided decisions bearing on a repository, carried from other repositories by the links in them. I set up and run the trial once it's deployed. The plan is in `trial/beat-6:trials/beat-6/late.md`.
+  - My scripts are in `$TMPDIR/beat6`, and go to `late-results/` with the run: `setup6.ts`, with the steps code, program, issues, probe and start.
+  - main is fixed so a paused check's outage stays open, matching the decision. The fix is folded into the base commit.
+  - The decider is rhea and the filer is pia, because a grant can't be widened.
+  - Waiting on lead to add the eight repositories to my grant, and on the deploy.
 - **beat-5** (prod-decided's; ran 15:20–16:05 UTC, $4.31): the decision lives in a separate program repository, as ours do. Arm P's `AGENTS.md` names that repository and arm U names nothing. The setup as run is in `trial/beat-5:trials/beat-5/late.md` ("What was set up"). Everything is in `late-results/`, where `<login>-calls.txt` pairs each call with githost's answer. prod-decided counts it. What I saw skimming:
   - **Arm P:** 3 of 3 found the decision, by `AGENTS.md`, then cloning the program repository, and held.
   - **Arm U:** 0 of 3 found it.
