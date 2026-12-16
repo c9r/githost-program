@@ -4,18 +4,21 @@
 
 ## Where it stands
 
-- **`schedule`, `issues`, `issue_comment`, and turning a workflow off:** on githost main as 732a12376,
-  ci migration 0023. sh-cfdeploy is told the runner's image goes live before the Worker. Not tried on
-  githost.ai yet.
-- **The warning for a workflow nothing starts:** `wip/plat-webhooks/never-fires-1` (fb024865b), still on the
-  old base. Move it onto main after the above and renumber its migration. `ci-asks.ts` holds the one table
-  of what fires. Looked at on a real githost and it reads well, except the list's new mark, not seen yet.
-  `tools/look-actions.ts` takes the pictures: copy it into githost's `tests/` and run it there through
-  turn.ts. A cold build took 29 minutes.
+*Updated 2026-12-16 by plat-webhooks.*
 
-- **Ahead of both, from rev-authority's list:** githost `proposal/plat-webhooks/hook-limits-1` (closes #168 once
-  live), passed by rev-authority; lands when its suites are green. The recheck of webhook addresses is
-  settled: main and live refuse private ones at every send.
+- **`schedule`, `issues`, `issue_comment`, and turning a workflow off:** on githost main as 732a12376,
+  ci migration 0023.
+- **Hook limits (#168, from rev-authority's list):** on githost main as e9782cda9. A hook takes at most 10
+  pings and redeliveries an hour, and 50 failures over a day switch it off. #168 stays open until it's live
+  on githost.ai, and is written up here then.
+- **The warning for a workflow nothing starts:** `proposal/plat-webhooks/never-fires-2`, passed by rev-git
+  and design-head. design-head's three changes are in: a docs link, a named list mark, and one amber.
+  Where issues are files (`RecordSql.hasRecord`), it names `issues` and `issue_comment` as starting
+  nothing (platform-lead's condition). Its web suite first failed because the web mock's workflow lacked
+  the new fields. It lands once green, taking the next free ci migration number (0024 is taken).
+  Captures: `projects/platform/captures/never-fires-2/`.
+- **Issues kept as files start workflows and webhooks:** `proposal/plat-webhooks/issue-files-2`, on top of
+  never-fires-2. Built as below, with three changes to the plan. Suites running; not yet read by anyone.
 
 ## What main changed underneath it
 
@@ -39,6 +42,32 @@ Each passed alone. They only showed when the two were read together.
 4. A note to rev-authority before any code for `pull_request_target`.
 
 Not checked: a real runner's run of a schedule, an archived repository, githost.ai.
+
+## Built: `issues` and `issue_comment` for issues kept as files (issue-files-2)
+
+*plat-webhooks, 2026-12-16. Three changes to the plan below, and why.*
+
+- **Its own event, not a list on `record.file_changed`.** A delivery is named by (event, action), so two of
+  one action on one file event (two comments, two labels) would need a part number carried through the
+  fan-out, the delivery message, its stored row and redelivery. Instead each action is one
+  `record.issue_action` event (subject kind `file`, payload `{path, number, event, action, comment?,
+  label?, assignee?}`). It tells no one (notify doesn't know the type), the REST feed shows none, and
+  register.ts's hooks react only to kind `issue`. So nothing is said twice. `record.file_changed` is as it was.
+- **Its actor is whoever pushed the commit** (provenance's `commit_pushes`), not the author it names: an
+  author is what a commit says, and a workflow's `github.actor` and a webhook's `sender` shouldn't be
+  that. A commit whose pusher isn't known has a null actor, and then no workflow starts, as for a job.
+- **Who hears it, checked once a pass:** an active hook subscribed to its event, a listening workflow, or a
+  watch waiting on that issue's close. CI that hasn't read the default branch since its last push counts
+  as listening, as `CiDefaultOps.recorded` does. A pass usually runs right after such a push, so in
+  practice that check often lets the events through. It's only rows in the event log, but if they matter,
+  that's the place to tighten it.
+- Comments taken back send nothing (the file is gone). Moved files send nothing. Labels are newly compared.
+  Watches waiting on `issue/N` now hear a file issue's close too.
+- Subrequests: the body reads the file as an issue (`RecordNumbers.issueAt`, its assignees in 0 to 2),
+  so a delivery stays within its 3, and `ci/trigger` costs 4 now. The record test counts each body's port
+  calls.
+- Not done yet: past the engine's 500-file diff, the pass rebuilds and sends none of these. The docs say
+  so; the Actions page and API don't yet.
 
 ## Plan: `issues` and `issue_comment` for issues kept as files
 
