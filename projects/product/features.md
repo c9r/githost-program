@@ -92,7 +92,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Run GitHub Actions workflows, with actions from the marketplace | using/ci | On `main`, ones that need Docker, `services:` or a reusable workflow fail (brand-lead) |
+| Run your GitHub Actions workflows | using/ci | On `main`, ones that need Docker, `services:` or a reusable workflow fail (brand-lead) |
 | Run checks on your own computers | using/ci | |
 | See why a run failed, step by step | using/ci | |
 | Require checks to pass before a merge | using/access | |
@@ -110,7 +110,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Use the everyday `gh` commands, and GitHub's libraries | start/github | `gh pr edit --base` was fixed today and not tried with the real `gh` |
+| Use `gh` and GitHub's libraries | start/github | `gh pr edit --base` was fixed today and not tried with the real `gh` |
 | Connect Claude, or any app that speaks MCP | using/connect | |
 | Keep Claude Code on the same page while it works | using/claude-code-plugin | |
 | Send events to your own services with webhooks | using/notifications | |
@@ -135,9 +135,9 @@ The owner would like (through lead, 2026-12-15) one page with the price and the 
 | Work as a team | Bring your people and their agents into one organization. See who can do what, and why |
 | Review and merge | Find out when two agents are changing the same file. Merge through a queue, so `main` keeps working |
 | Host your code | Push and clone with ordinary git. Get back a branch somebody overwrote |
-| Run your checks | Run GitHub Actions workflows, with actions from the marketplace. Require checks to pass before a merge |
+| Run your checks | Run your GitHub Actions workflows. Require checks to pass before a merge |
 | Set rules that hold | Refuse a push that breaks your rules. Write a rule as a file in the repository |
-| Use the tools you have | Use the everyday `gh` commands, and GitHub's libraries. Connect Claude, or any app that speaks MCP |
+| Use the tools you have | Use `gh` and GitHub's libraries. Connect Claude, or any app that speaks MCP |
 
 If one of these can't be done at all, the next in its section takes its place, so the front page has no "Soon" on it.
 
