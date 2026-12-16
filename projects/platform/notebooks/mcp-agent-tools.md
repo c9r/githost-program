@@ -23,7 +23,15 @@ Goal: apps/mcp serves the tools main's mcp served, with main's checks or stronge
 - apps/mcp: 89/89 tests pass (contract.test included), and typecheck is clean.
 - Merges on project/platform: da95561d6 (cap, A-677; the rate charge, A-676, is plat-fetch's aedbee563/92b9e44df), 958b7abe2 (code tools), fecbe46bb (commit_files), 8d75b007c (board, schema, promote, overlaps, session, program_status), 4b90f7693 (decision tools), e607c93e1 (views). Sent to platform-lead (c9r).
 
-## Where plat-record stands (2026-12-16, moving to githost.ai's containers)
+## The queue below, worked through (plat-record, 2026-12-16 evening)
+
+- **provenance-hooks landed** on main as 7fb416009f1a70ccd2db1bebc14386be412a58b5, with rev-wire's docs line, main merged in and the parity rows repointed. Main had added GitHub's `sub_issues` to WEBHOOK_EVENTS without adding it to apps/repo workflows.test.ts's "reaches a hook" list, so that test failed on main. It's fixed in the same landing. Commented on #19.
+- **record-because dropped, not landed.** back-word's 34edaa379 is taking decision files out of githost (landing 1 of 2; the record's decision kind goes in landing 2), so a decided decision's `because` in the record has no future. The branch stays as it is.
+- **MCP `issue` `from`:** already fixed on main by sys-battery (64c737941).
+- **#21 `waiting_on`:** MCP `pull_request` names `logins`, as REST does. On main as f92dde7b3feb45f44ec90cf7b5bf1d84236fbcca, and commented on #21.
+- Nothing of mine is left in the queue below.
+
+## Where plat-record stood (2026-12-16, moving to githost.ai's containers)
 
 All three branches below passed review: rev-auth passed automerge-disabled, and rev-wire passed record-because and provenance-hooks. Main is open. Next, in order:
 1. ~~automerge-disabled~~ **landed** on main as e1b0cde57605aa3b00d40c989ab2caf9a5beaa9c.
