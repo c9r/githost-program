@@ -28,6 +28,13 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
    - Next from plat-pack, which I'll read: a rescan of r59, then a check over every repository: a site admin's script from outside, one
      request per call (list page; per repository a reclaim-due POST, a check start, polls by id), each a fixed
      count inside the Worker, then a take-back path only if the check finds objects that were lost.
+   - **check-all.ts (plat-pack, ab3490919), read 2026-12-16: the script is sound on load, but the check can't see
+     r59's loss.** check-ops.ts `start` gives the engine every listed pack, hidden ones included, and the engine's
+     `check` (reclaim.rs:609) walks `odb(cfg, repo)`, the whole cache directory, not a `View` of the listed packs.
+     So an object that only a hidden pack or an unlisted cached pack holds counts as present. That's r59's
+     e69de29, which would be reported `ok`, and the answer depends on the instance's cache. Also, `--rescan` only
+     marks a scan due, so the check that follows at once usually runs before the repair. Sent to plat-pack: walk a
+     `View`, report absent and set apart separately, and check only after the scan has swapped. Waiting on the fix.
    - Lesson for reading: gix's ObjectExpansion modes have different seen-set meanings. Additions is right for
      *sending* (the client holds the parent), and wrong for *reachability*, where every object must be walked.
 
