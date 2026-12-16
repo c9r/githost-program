@@ -13,9 +13,9 @@
 | Names a key may not have (`@githost/lib/key-names`, one list for Repo and the engine); `GH_TOKEN`; `fullName` in an agent's list; names at most 128 | githost main, b63cbf832 | reviewed, landed |
 | An agent's session asks for its keys across repositories (`GET /api/runner/keys`, no repo; 10 calls at most) | githost main, 20bf08e6f | reviewed, landed |
 | CI jobs: `PUT`/`DELETE /jobs/<jobId>` from Repo's pump, the engine's `job-key` question | githost main, c7b904b70 | reviewed, landed |
-| The audit log outlives a purge: copies to the owner's Tenant, `audit-not-sent`, `cause` | `proposal/keys-store/11` | suites running; sent to rev-authority |
+| The audit log outlives a purge: copies to the owner's Tenant, `audit-not-sent`, `cause` | githost main, 7b71d0608 | reviewed, landed |
 
-**To pick up from here** (*2026-12-15, night*): land /11 once green and passed. plat-actors wires the pump to jobs
+**To pick up from here** (*2026-12-15, night*): /11 landed. plat-actors wires the pump to jobs
 (startJob, endJob, `everyKey`). Then: the record of use (who used a key and when), an agent asking for a key it lacks,
 transfers that remove keys unless sent along, one person's keys and uses, and agent_keys ordered by when each was given
 (rev-authority's note; a migration on the home). lead has dropped holds and switches: land when green.
