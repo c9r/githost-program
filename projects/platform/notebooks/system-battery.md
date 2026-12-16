@@ -18,6 +18,11 @@ the gateway waits on this page going green at a tip SHA.
   modules only it reached are gone; the Instance file holds `host` and `workers`; tests/gh and
   tests/paths take the live constants.
 
+**Pushed, waiting to land:** /32, for #19's record lines. MCP's board card says `past_due`,
+`children` (with `late`) and `diverged`, as docs/api/issues.md gives a card, and the docs say `write_to`,
+as REST and MCP answer it. mcp 158/158 on GitHub. Anonymous on a private record stays 404, which is
+GitHub's answer, and `assignees_active` was the gateway's. Both are test changes, plat-apisuites'.
+
 **Main's red (sys-battery, 2026-12-16, afternoon).** Each bisected on
 GitHub to the commit, and each with its owner.
 
