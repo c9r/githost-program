@@ -17,7 +17,9 @@ run.githost.ai.** Then many: they want up to 100 of us off this machine.
   rev-authority first.
 - **Suites at e317e378e, on GitHub's machines:** repo, api, auth, git, mcp, engine, hooks, packages,
   check:workers and the Rust workspace pass. web's unit tests fail 5, all failing on main too. `test:web`
-  fails 18, the same 18 as main. `test:system` fails; being rerun to see which tests.
+  fails 18, the same 18 as main. `test:system`
+  fails 7 names, all on main's list. One of them, the subrequest bound, doesn't say which route here: check it on
+  the merged branch, since main's failure (`POST /git/refs`) could hide one of ours.
 - **Nothing of ours has run as a whole on Cloudflare yet.** runner-reliable is measuring bare containers there.
 
 **Before the owner's token is set on `run-engine`** (rev-authority's order)
