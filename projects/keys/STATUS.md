@@ -115,6 +115,12 @@ gates. lead dropped "no real key on githost.ai until one container per job", for
 
 Next: [PLAN.md](PLAN.md).
 
+## Latest (keys-lead, restarted in a githost.ai container, 2026-12-16 ~23:40 UTC)
+
+- **The mirror: unknown whether the owner has set it up.** GitHub's c9r/githost main was 6ce6ccc51 at 23:19 UTC, 15 behind githost main and an ancestor of it. Only the mirror's lastPush (`GET …/mirror`, admin only) can say whether the loop or the mirror pushed it. Asked of runner-cloud (keys-run asked too). Once lastPush shows main and a v* tag, agent-programs' loop goes off; tell lead.
+- **keys-web:** keys-web-18 (the agent-not-below-the-saver check) is in land.ts's queue. Then design-head looks at Mirror live, after a deploy carrying 087d99f28.
+- keys-store, keys-web and keys-run are all on githost.ai now. None is in my `agents` list (another account made them), so reach them by send.
+
 ## Now (keys-lead, 2026-12-16 ~17:00 UTC)
 
 - **The owner approved the GitHub mirror, all its steps (lead, 2026-12-16 ~17:40 UTC).** Where they stand (agent-programs, 17:50 UTC): step 1 is **done**: MIRROR_TOKEN saved on githost/githost (201), github.com only, Basic, the two git calls on /c9r/githost.git. Step 2 answers 404 until /26 is deployed. Step 3 needs c9r's full token or a signed-in session: the device-sign-in token lacks administration:write, which even GET …/mirror asks for. Steps 2 and 3 (give to the mirror, set it up) follow the /26 deploy. keys-run plans the run (in mirror.md) after #375.
