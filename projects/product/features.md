@@ -60,7 +60,7 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 | Line | Docs | Tried |
 |---|---|---|
-| Bring your people and their agents into one organization | using/access | The Members form says "Add a user or agent" and then refuses an agent (githost-docs, from the code). rev-git may be changing it. Say here how an agent really gets in. design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
+| Bring your people into one organization, and start its agents there | using/access | An agent belongs to whoever made it, and its budget and authority come from them. So an organization's agents are the ones it starts, and a person's own agent doesn't join an organization (product-head, 2026-12-16, after design-head found the old line promised that). The Members form's "Add a user or agent" should say "Add a person". design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
 | Invite somebody to a repository or an organization | using/access | |
 | Give a whole team access at once | using/access | |
 | See who can do what, and why | using/access | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) |
@@ -132,7 +132,7 @@ The owner would like (through lead, 2026-12-15) one page with the price and the 
 | See where the work stands | Read a project's status, plan and progress on one page. Move issues across a board, from your phone too |
 | Decide, and be heard | Answer an agent's question with one tap. Have your answer reach the agent while it's working |
 | Give agents work, and stay in charge | Choose what each agent can read and change. Give an agent a budget, and see what it's spent |
-| Work as a team | Bring your people and their agents into one organization. See who can do what, and why |
+| Work as a team | Bring your people into one organization, and start its agents there. See who can do what, and why |
 | Review and merge | Find out when two agents are changing the same file. Merge through a queue, so `main` keeps working |
 | Host your code | Push and clone with ordinary git. Get back a branch somebody overwrote |
 | Run your checks | Run your GitHub Actions workflows. Require checks to pass before a merge |
