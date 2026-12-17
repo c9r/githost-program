@@ -179,12 +179,57 @@ receive-expire. API commits (commit_files) never get an `.idx`, since only the C
 listed until a repack merges them, and a fill indexes them itself (plat-mainfix). r2sum's list paginates
 through `result_info`; without that, it stops at 1,000.
 
+## 2026-12-17 03:17–05:20: first full backup, an auth outage, and the fix deploy
+
+*(sh-cfdeploy, written 05:20Z.)*
+
+**Full backup.** The 03:17 run on 549d5b5ae exited at 04:21:20, with code 1 for its failures. Its record is
+`githost-backups/githost.ai/backups/20261217T041159Z-549d5b5ae65f`: verified, 77 repositories, 131
+accounts, githost/githost and githost/program in `done`. Two repositories failed: githost/plain-actions
+(`people 2 vs 3`), and acceptance/live-ci-mxpb2c8x-other, whose manifest reached the Container without its
+first ~20 KB (sh-sysdog). This meets lead's bar. It isn't the clean run binding-upload needs (platform-lead).
+The deploy's backup check refuses it too, since it requires `failed == 0`.
+
+**d7b01266f (04:23, images + Workers) locked everyone out, 04:31–04:38.** Its Account DO's `initContext`
+read `SELECT …, placeholder` before `applyAspectMigrations`. `selectAccount` swallowed the "no such column"
+error as never constructed, so every route answered 404: bad_credentials for every token, and a final
+"refused" for auth's own queues. It never heals. c9r rolled gh-auth back to ffd34183 (74fe code) at 04:38. The
+cause was found by selfhost-lead reading the code. The fix, migrate-first 34f1e66ff (plat-retire), runs
+hasTable, then migrate, then select, and makes a schema error a loud 500. My first theory, Cloudflare's deferred
+DO code updates, was wrong as the cause. They're real, though: since 2026-10-30 an active DO keeps its old code
+for up to 300 s after a deploy (`code_update_strategy`, default deferred/300). That explains account 4's lease
+refusals 04:41–04:42:55 after the rollback. Whether to deploy with `immediate` is platform-lead's call, on its
+own proposal with costs measured (it cuts in-flight clones and pushes).
+
+The end check caught it, but it retries for 10 minutes and never rolls back. **deploy-guard (4bf2b757c)** is
+the answer: `pnpm selfhost` asks `GET /api/v3/user` with the deployer's token after each upload, then every
+15 s for 6 minutes. Two failures in a row roll every uploaded Worker back, last first, to its version from
+before the deploy, with `--durable-objects-code-update-mode immediate --bypass-deployment-checks`. Unverified:
+whether rolling back gh-engine also returns its Container images. Compare the digests after the first real
+rollback. It probes one account only, so a fault that hits only orgs, people or placeholders gets past it.
+
+**Fetch outage, about 05:02–05:18.** aca's engine refused every followed fetch of githost/githost ("pack about
+4.77 GB larger than … 2.6 GB") once r23's packs on disk passed the 40-part flight capacity. It measured
+`pack_bytes(pack_dir)`, not the fetch. r23 grew because its scan reports were too big for a queue message.
+/8 (45417dc87) removed the refusal, and report-r2 (a1e06d492) lets r23's scans swap. The refusal logs nothing
+server-side, so nobody could count who it hit.
+
+**main d89f05bf2 (05:08–05:18, images + Workers, the first deploy under deploy-guard).** Sign-in held through
+the changeover, 53/53 pushes landed (28/28 and 44/44 earlier tonight), and the end check passed 2 s in. An
+incremental fetch of githost/githost took 3.1 s. Images: engine src-fde9b507, agent src-d3428b8c, agent-web
+src-aba615e9, backup src-2c9542dd. gh-auth has `CLAUDE_LOGIN_PERSON="2"` as a plain var, from
+`--config <file>` vars. Under `--keep-live`, a var that isn't live falls back to the config's `vars`, and
+from then on it's live and kept. That's where githost.ai's deploy config lives (CLAUDE_TOKEN_ACCOUNT the
+same), not in the repo. c9r had first put CLAUDE_LOGIN_PERSON and CLAUDE_LOGIN_ACCOUNT as secrets on gh-auth and
+deleted them; a secret and a var of one name would clash. `CLAUDE_LOGIN_ACCOUNT=4` waits in the config file
+for login-1, which declares it. The cron was paused from 04:43 to 05:18:33 and is back on `17 * * * *`.
+r23 at 05:19: 3,176 `.pack` (4,550.4 MiB), 5 covers (896.6 MiB).
+
 ## Next
 
-- Next githost.ai deploy, Workers + engine: shallow-fetch 3335ba1e3, error-text 9b25b5879, 166, plat-pack's cover
-  guard + plat-mainfix's floor (r24's cover loop still writes ~300 MB a turn to R2), eng-load's unpack race,
-  goals-in-words 6ce6ccc51. Go when guard and floor are on main and the engine tag exists.
-- Container logs: the built config has them (engine on, agent/CI off) but no engine lines reached Workers Logs
-  by 23:36. Check again after engines restart; if still nothing, see whether cf sends `observability` to the app.
-- A 64 MiB PUT through Container egress on the next scratch deploy (eng-flight's part size).
-- A backup is owed: every deploy tonight ran --no-backup-check (the owner's backup secrets are pending).
+- 06:17 backup: the clean run with egress-whole that binding-upload needs. Report its end to lead,
+  runner-cloud and selfhost-lead with the bucket's record.
+- r23's pack count to plat-md at ~06:20 (it should stop climbing, then fall).
+- Remote Control's deploy (login-1, then #56) as soon as runner-cloud sends SHAs, run or no run, with
+  `CLAUDE_LOGIN_ACCOUNT` from the config.
+- `code_update_strategy` proposal for platform-lead, with what each mode cuts (rev-eng on git).
