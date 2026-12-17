@@ -14,6 +14,10 @@
 - **Capture the principle and its reason in our own words, where the teams read it** (the charter, PRINCIPLES.md, the docs, the product itself). Quoting the owner, or recording "the owner decided", gives an order without its reason. Nobody can apply it to the next case or question it, and it's never revisited.
 - **Lost points don't drift, they reverse.** What the owner asks for usually runs against the generic default: developer marketing that's precise rather than a story, mods that are about how they're made rather than what they do, speed rather than safeguards. A point that isn't carried falls back to the default, which is its opposite.
 - **The record outranks the conversation.** New agents learn from the files, the docs, the examples and our own use of githost. If those say the opposite of what the owner said, the opposite wins. So fixing the artifacts is the fix.
+- **A prompt to consider something becomes a field unless someone carries it.** The owner asked that agents be prompted
+  to include what they're assuming in their status. By 2026-12-17 githost had an `assuming` array, numbered beliefs, a
+  dropped-belief ask and `answers`, and the owner hated it. Generic product instinct turns a nudge into a schema. Carry
+  the owner's point as the lighter mechanism, and check what was built against it.
 - **A reaction is at its own size.** Fix the case it's about. Don't turn it into a rule for ten cases, and don't make it firmer each time it's passed on.
 
 ## Understanding the product
