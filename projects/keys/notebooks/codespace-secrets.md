@@ -7,47 +7,44 @@ codespaces, so the owner's Claude key and login are their codespace secrets. key
 the path into a codespace's environment is agreed in projects/platform/notebooks/codespaces.md (project/platform).
 This page argues the three things keys brings to it, as lead asked: each earns its place or goes.*
 
-## What a person sees: GitHub's API and nothing more
+## What a person sees: GitHub's API, under the standard names
 
 Set, list, update and delete a secret at user, org or repository level, choose its repositories, and every codespace
-it applies to has it as an environment variable. `gh secret set --app codespaces` works unchanged. Nothing below
-adds a field a person must learn. Where githost does something beyond GitHub, it's because an agent isn't the person.
+it applies to has it as an environment variable. `gh secret set --app codespaces` works unchanged. The names are the
+standard ones, never githost's own: `ANTHROPIC_API_KEY` (an API key), `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`),
+`ANTHROPIC_AUTH_TOKEN` (a gateway's bearer token), and whatever else the person's tools read. No vendor is treated
+specially: githost keeps no registry of kinds.
 
-## 1. Stand-ins: the real value only where it's needed
+## 1. Stand-ins: one optional setting, per secret
 
-**Why they exist.** A codespace on GitHub is a person's own machine; they hold their own secret. Here the codespace
-belongs to an agent, and whatever an agent sees can end up in its transcript, in its model provider's logs, or in its
-next commit. A secret in the environment as itself is read by the first `env` the agent runs and sent to Anthropic
-in the tool output.
+*First draft (withdrawn): a secret of a "known kind" would arrive as a stand-in. That's a registry of vendors githost
+treats specially, the mistake the owner called out (lead).*
 
-**What it costs a person: nothing.** For a secret githost knows the shape of (a GitHub token, an Anthropic key, the
-known services list keys-store already keeps), the codespace's environment holds a **stand-in** of the same shape,
-and the engine's door puts the real value in on the way out, only toward that service's hosts. Everything else is
-handed over as the real value, exactly as GitHub does. The person sets the secret the same way either way; the
-secret's page says which it is ("agents use it without seeing it" or "agents see it").
+**Why they still earn a place.** A codespace on GitHub is a person's own machine; here it's an agent's, and whatever an
+agent sees can end up in its transcript, its model provider's logs, or its next commit.
 
-**What it buys:**
-- the real value never enters the agent's context, model provider or commits;
-- taking a secret away works from the next request, not the next codespace start (GitHub applies changes at the
-  next start; with a stand-in, the door asks each time);
-- what was done with it is recorded per use (keys' existing record of use).
+**What it is.** One general, optional setting on any secret: **where it may go** (hosts, and how it's sent: the
+setting saved keys already have). Unset, the secret is plain GitHub: its real value is in the environment. Set, the
+environment holds a stand-in of the same shape, and the engine's door puts the real value in on the way out, only
+toward those hosts. The person chooses it per secret, for any secret, and the secret's page says which it is.
 
-**So:** stand-ins aren't a second store. They're how a codespace secret of a known kind is delivered to an agent's
-codespace. The saved-keys store's own API (keys and named keys on a repository) folds into codespace secrets, and
-its "where it may go" becomes the known service's hosts, settable on the secret's page for anything else.
+**What it buys:** the value never enters the agent's context; taking it away works from the next request, not the
+next start; each use is recorded. **What it costs:** one optional field a GitHub user hasn't seen, and only someone who
+wants it meets it.
 
-## 2. The Claude key: through the door, because of budgets
+## 2. The Claude key: a plain secret
 
-The Claude key is a known kind (`sk-ant-`), so by 1 it arrives as a stand-in, and the door adds it on
-api.anthropic.com. That path also has to stay for a reason of its own: **every Claude call reserves budget** (auth's
-spend check, maxTokens). Budget is the person's main control over an agent; it only holds if calls go through
-something that counts them. The site-admin-only rule for subscription tokens (Anthropic's terms) is a check on who
-sets the secret, not a separate store.
+Budgets don't need a stand-in: the engine intercepts every call to Anthropic's host whoever's key it carries, and
+counts it there. So `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN` are plain secrets, unless their person sets
+"where it may go". The site-admin-only rule for subscription tokens (Anthropic's terms) is a check on who sets
+`CLAUDE_CODE_OAUTH_TOKEN`, not a separate store. A codespace running Remote Control gets neither `ANTHROPIC_API_KEY`
+nor `ANTHROPIC_AUTH_TOKEN` (Remote Control refuses to start with them set).
 
 ## 3. The login: handed over, and its refresh
 
-Remote Control won't go through a proxy, so the login is handed over as itself: a codespace secret like any other,
-with no stand-in. This is the one case where an agent holds a person's credential, and it's the owner's own choice
+Remote Control has no environment variable: Claude Code reads the full claude.ai login from
+`~/.claude/.credentials.json` (or under `CLAUDE_CONFIG_DIR`). So the login is the one secret GitHub's shape doesn't
+cover, named and placed as Claude Code does it, with no stand-in. This is the one case where an agent holds a person's credential, and it's the owner's own choice
 (Remote Control is opt-in, only by the person whose login it is).
 
 **What GitHub's shape lacks.** A claude.ai login is an access token and a refresh token, and (as I understand it,
