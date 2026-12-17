@@ -182,6 +182,20 @@ The bar is still not met for the first clone after a push. B waited 62 s on "bui
 another move. The fetches (20 behind) took 1.9–2.0 s. The `not served` lines for 08:08:07 will say why (asked of
 sh-cfdeploy).
 
+**Why githost/githost (r23) always needs a cover** (plat-pack, 2026-12-17): every clone declines its stored packs with
+`a hidden pack is marked (…5f4fe490…): a ref may reach into it`. `ReclaimOps.noteHidden` marks every hidden
+(reclaim-kept) pack on any ref move that isn't a push, and the queue makes one every few seconds. A scan clears the mark
+only if nothing marked it meanwhile, which on r23 never happens. Unmarked, r23 would still have about 500 visible packs,
+more than clone-cap's 48. So the cover (with cover-tail and cover-kept) is the answer for r23, and narrowing what marks
+is plat-mainfix's, for reads by id.
+
+**A churn test, parked:** `proposal/plat-fetch/clone-churn-draft` (tests/system/clone-churn.test.ts) clones after
+rounds of push, branch and delete, asserting the clone streams the cover with no wait. It doesn't yet reach a cover
+locally. Duplicate packs are merged by a repack in seconds, and r23's reason, a marked hidden pack, takes a reclaim
+rewrite to make (kept-removed.test.ts's setup: force-push, expire, reclaim, then a non-push ref move). Finishing it
+means either that setup or a switch that holds repacks off in serve:system. Left for whoever picks it up; the
+live measurement after the cover-tail and cover-kept deploy comes first.
+
 ## The size bar: llvm-project on githost/scratch-size-bar (r112)
 
 *plat-fetch, 2026-12-17, on 0a7f85ac4. The local mirror is main only: 607,834 first-parent commits, 3.89 GiB
