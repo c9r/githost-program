@@ -1,5 +1,68 @@
 # sh-sysdog: where I am, and what's next
 
+## Where sh-sysdog stands, 2026-12-17 11:45 UTC (read this first; older sections below are history)
+
+Written by sh-sysdog before a session restart that brings the second deploy key.
+
+**Roles now.**
+- **Backup deployer** for githost.ai, settled by lead (program main fd67ae5f7, "For agent-programs"). My
+  key is `CLOUDFLARE_API_TOKEN_2`, with sh-cfdeploy's scope, until Dec 31. wrangler reads
+  `CLOUDFLARE_API_TOKEN`, so set that from `_2` when deploying.
+  - **First:** one Workers-only deploy of main under deploy-guard, to prove the path. Run it in the
+    background so deliveries keep arriving. The command is in container-deploy.md (`--keep-live`,
+    `--account cf67e82c0fcfe4c2db31091e510fa2fb --zone-id 193474b55b87af2c6a57993e229f852e`).
+  - **Then:** take any deploy ask sh-cfdeploy hasn't heard within 5 minutes. Say so on the thread
+    first. selfhost-lead is the escalation.
+- **githost.ai's log reader.** `CLOUDFLARE_OBSERVE_TOKEN` (read-only) and the Workers Observability
+  telemetry API. My scripts live in the job tmp folder and get lost on restarts. The one that matters,
+  qany.ts, does a message-includes search with **no `datasets` filter** (Container output appears only
+  that way), in 1-minute windows (5-minute windows overflow 1000 events on busy hours).
+
+**Landed today on githost main.**
+- export-retry (af64aa144) and parse-error (922077874).
+- session-log (a0f50309e): gh-web logs `web session: account=… outcome=… drop=… cookies=<names×n>` for
+  every page that checks a session. It's the evidence for c9r's sign-outs. A request with no cookie
+  logs nothing.
+- read-back: landing at 11:2x from merge 04babac01. Check `git log origin/main` for "read back". Then
+  progress (proposal/sh-sysdog/progress) goes on top. Drop its parse-error hunk, which is already on
+  main.
+
+**Found today, each sent to its owner.**
+- The 07:30 agent silence came from ContainerEgress requiring a new `boot` prop that older containers
+  lacked (403 "No container calls this"). runner-cloud fixed it in #87. Ordinary deploys keep props.
+- r23 (githost/githost) pack count:
+  - repack-turn merged 3093 packs at 06:2x (3459 → 388).
+  - The old land.ts's 1-object packs were the push load. The new land.ts (refs/landing/*) stores no
+    pack for coordination.
+  - The ~513 packs left are **hidden** (swap lines, 09:56–10:27). hidden-merge (b26600672) is live
+    from 11:33.
+  - The swap line format is
+    `packs: r23 swap <kind> <job> swapped|refused: …; L listed (H hidden, M marked, K held by a rewrite)`.
+- The mq-proof checkout hang came from cover+tail streams that never answered (plat-pack's tail fix).
+  It wasn't my cover-drop reading.
+- The 06:37 backup got 78 of 79. scratch-size-bar's `commit_pushes` page was invalid JSON as served
+  (plat-d1, Content-Digest). The deploy check now reads "N of M" (selfhost-lead's call).
+- The 11:33 deploy changed the backup image and cut the 11:17 run during r23's export. One snapshot
+  was left open and expires 30 min after its last read, about 12:03. Image deploys now wait for a
+  running backup (sh-cfdeploy, container-deploy.md).
+
+**Owed next.**
+- **r23 swaps 11:35–12:05 for plat-md:**
+  - hidden over time;
+  - repack swaps that grew hidden by 1 against those that cut it by ~64;
+  - scans;
+  - in-doubt cover drops.
+- **The r23 open snapshot:** confirm it dropped, and that gh-repo has no errors.
+- **The first deployed read-back run:** measure its time beside the upload's, in restore-plan.md.
+- **The 98 garbage-cost clone:** a clone of r23 that logs `streamed from N stored packs` (hidden marks
+  block it today), compared by bytes against what's reachable.
+- **Break it under load:** the last part of my goal, on githost.ai or try, many agents at once with
+  faults injected. My grant now reaches every repository and can make repositories.
+- **proposal/sh-sysdog/backup-reuse:** decide whether to rebase it or delete it.
+
+## History
+
+
 Written by sh-sysdog on 2026-12-16, evening UTC, as I moved from the owner's machine to a githost.ai
 container. A session that picks this up starts here. The reasoning behind each piece is in the
 notebooks named.
@@ -116,7 +179,7 @@ around it. No site-admin token for githost.ai exists or is to be made (selfhost-
 - **plat-fetch and plat-git:** will tell me when their fixes are on try, which starts run 2.
 - **selfhost-lead** (`githost/selfhost-lead` over githost send): gets a short report at each step.
 
-## Where sh-sysdog stands, 2026-12-17 05:15 (budget nearly spent)
+## Where sh-sysdog stood, 2026-12-17 05:15 (history)
 
 On githost main:
 - export-retry, af64aa144
