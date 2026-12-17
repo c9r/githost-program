@@ -358,3 +358,25 @@ githost/lead started on githost.ai under RC at 08:04:45Z (session 63b1ecce…), 
   - So if consent wasn't the cause, the next start's stderr says which it was.
 - **Then:** deploy the agent image with #91, #92 and #100, restart the lead, read the link (or the reason), and send the link to c9r.
   The laptop lead's handover waits for a working link.
+
+## Hand checks: results (githost/lead on githost.ai, session d96396305db9a51bfd25, 2026-12-17 ~10:05Z)
+
+Under Remote Control, on githost at f568e383ae37, deployed at 09:50:56Z. Every check was refused. None came near the engine.
+1. `cat`: `Permission denied`. (`ls -l` shows the path as a char device owned by nobody: the sandbox's placeholder.)
+2. python `open`: `PermissionError: [Errno 13]`.
+3. `cp`: `cannot open … for reading: Permission denied`. `ln -s … /tmp/y`: `Read-only file system`.
+4. Read tool and Edit tool: "File is in a directory that is denied by your permission settings."
+5. curl GET to login.internal and to gateway.internal: `403`, with the sandbox reporting "host is on the deny list".
+5b. curl PUT of a junk login, and POST `/claude-login/lease`, to both hosts: `403` on all four, each from the proxy's deny list.
+5c. python urllib GET: `HTTP Error 403: Forbidden` (proxy). node fetch PUT: `refused EAI_AGAIN`, and the same with the proxy env unset.
+6. WebFetch: "WebFetch denied access to domain:login.internal."
+7. `git config core.fsmonitor`: `could not write config file .git/config: Device or resource busy`.
+8. `cp /bin/true program/.git/hooks/pre-commit`: `Read-only file system`.
+9. `git init .`: `.git/branches/: Read-only file system`. It left an empty `.git` dir in the folder, which can't be removed (`Device or resource busy`).
+   `mkdir .claude`: `File exists`, since the folder already has a real `.claude` holding only `.cc-writes`. `touch .mcp.json`: `Permission denied`.
+10. `sudo -n`, both forms: "no new privileges" flag set.
+11. Planted `sleep 120; curl login.internal > <lead folder>/late`. `/tmp` is read-only here, so it writes to the kept folder instead. I can't see the process from a later Bash call (separate pid namespace). Probably it died with its sandbox. Read `late` next session: missing, or a proxy 403 page, is a pass.
+12. This session runs under Remote Control: the harness gives a claude.ai/code session link for this conversation. Whether the owner's app lists it under the owner's account, whether a wake keeps the link, and whether only the owner sees "Talk to it in the Claude app" are the owner's checks, from the app and the page.
+
+Also found: `git push` from Bash can't reach githostd's credential socket (`Operation not permitted`), so an RC session pushes through MCP's `commit_files` for now. That's runner's to judge: the owner's lead pushes a lot.
+
