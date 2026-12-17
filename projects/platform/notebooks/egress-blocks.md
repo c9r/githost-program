@@ -132,3 +132,19 @@ So on sh-sysdog's path, neither a fresh Container starting nor a new image being
 - the 15:37 pair, about 60 s after the probe app's **first-ever** deploy, when an application is created.
 
 The probe's own counts over the same windows are still to read.
+
+**Correction (sh-cfdeploy, 17:00):**
+- The 16:27 restart failed: 1101 at 16:27:02.025, and the Container ran on from 15:46. The probe now reports why a restart fails (79b83cc4c).
+- The "image" deploys at 16:45:05→16:45:16 and 16:55:24→16:55:32 reused digests already prepared for gh-engine, so nothing was prepared.
+
+So the 0 of 4,439 covers quiet time and three Worker-only changeovers of the probe.
+
+**The probe's own counts, 15:46–16:58:**
+- http: 0 wrong of 3,160.
+- https: 0 wrong of 2,560.
+- net: 2 wrong of 2,217, both v1's at 15:36.
+- 19 uploads over 10 s, on net and https only, spread across the hour, not at deploys.
+
+Still untested, and where every damaged copy through a door fell: **image preparation** (gh-engine at 15:06–15:10) and **a new application's first deploy** (15:36). Next:
+1. probe-egress-2 as a new app at about 17:26, with sh-sysdog soaking 17:25–17:45.
+2. A CI-built probe image with a fresh digest, deployed to probe-egress, under a soak.
