@@ -147,6 +147,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   at 07:29:57 and the new session started at 07:40:31. Hypothesis, unconfirmed until gh-engine's and gh-api's logs for
   07:29–07:41: githostd's asks through ContainerEgress stop getting through, or stop being counted, after an engine upload.
   runner-cloud owns the fix.
+  **Root cause (sh-sysdog, 07:48Z, from the containers' stdout):** every call through ContainerEgress was refused 403 "No
+  container calls this" from 07:30:03. After the deploy, the intercepts reached the new version without their props
+  (`of`, `boot`). githostd was alive the whole time, just cut off, and about 25 memory saves failed. **Fix: githost#87**
+  (runner-cloud). The start saves its routes, and a restarted object sets the intercepts again from them. The RC handover
+  doesn't wait for it: an RC session cut this way comes back on a fresh container under RC with a new link (lead and
+  platform-lead agreed).
   **Settled 06:45Z, after crossed messages:** one deploy with `CLAUDE_LOGIN_ACCOUNT=4` on engine and auth, and auth's
   `CLAUDE_LOGIN_PERSON=2`; there's no store-off round, because no check can run before an RC session exists (runner-box).
   The gate is the opt-in, and nobody sets it until sh-cfdeploy reports the deploy settled. lead is the only agent of
