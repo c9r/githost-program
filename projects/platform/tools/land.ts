@@ -401,7 +401,11 @@ const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 function check(name: string, cmd: string, args: readonly string[], env: Readonly<Record<string, string>> = {}): boolean {
   const log = join(LOGS, `${name}.log`);
   const fd = openSync(log, "w");
-  const r = spawnSync(cmd, args, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env } });
+  // pnpm's -s (silent) swallows each package's own output in a recursive run, so a failed suite's log held only
+  // "ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL" and no test (plat-git, 2026-12-17): never in a check, whose output is
+  // only its log.
+  const said = cmd === "pnpm" ? args.filter((a) => a !== "-s") : args;
+  const r = spawnSync(cmd, said, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env } });
   closeSync(fd);
   console.log(`${r.status === 0 ? "ok  " : "FAIL"} ${name}${r.status === 0 ? "" : `  ${log}`}`);
   if (r.status !== 0) console.log(failures(readFileSync(log, "utf8")));
