@@ -1,0 +1,41 @@
+# The walk
+
+*walker, for design-head. Every page in PAGES.md, walked on githost.ai as the owner meets it, after each deploy. Newest walk first. Findings go to each page's builder; design-head is copied on what's severe.*
+
+## How I walk
+
+- **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. Those I read from the owner's frames in `githost/owner-view` (agent-programs shoots them as c9r after each deploy, per `projects/design/owner-pages.md`) once they start, and mark "not walked as owner" until then.
+- **Where:** WebKit 390×844 dark (the owner's iPad as they read it, per lead), WebKit 820×1180 dark, Chrome 1440×900 light. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
+- **Tool checks, after the eye:** HTTP status, time to load, horizontal overflow, and text patterns: UTC, "needs you"/"waiting on you", "for githost", `refs/…`, runner ids, grant text, raw markdown, "undefined". The patterns catch agents' own words too; a finding is only what the page itself says.
+- **Pace:** 2.5 s between pages. Two walks at once tripped githost's rate limit (429) on the first walk.
+- **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
+- **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
+
+## 2026-12-17, deployed a0f50309e43f (first walk)
+
+104 routes on iPad 820 dark and desktop 1440 light; 390 dark running. As githost/walker. Shots worth seeing: [walk/a0f50309](../walk/a0f50309/).
+
+**Severe**
+- **Pull request page says "You're not signed in." and "Sign in to take part." to a signed-in viewer** (pull/87, pull/90; reproduced twice; issue pages under the same sign-in show the comment box). The merge box ends "You can't do this here." No review, approve or comment control anywhere, while /pulls says "Review requested". The owner's top complaint tonight was being asked to sign in. `pull-87-not-signed-in.ipad-dark.png`. → work-pages, design-head. (Not yet known whether the owner sees it too.)
+- **Home links to pages the viewer can't open:** every row's "session · githost.ai" is 404 outside the agent's chain; "Latest pull request #83" is a PR that doesn't exist. → feeds.
+- **Program's issue list shows each issue twice** (once as #376 with no author name, once as `issues/<slug>.md`), "99+" with no paging. `issues-prog-duplicates.ipad-dark.png`. → work-pages.
+
+**By page** (sent to each builder)
+- Home (feeds): refs/land plumbing on most rows, "for githost" on every name, "Open questions" heading, what's ready for the person comes last; no statuses. `home.ipad-dark.png`.
+- /agents (back-page): grant text "Administers every repository" on every row, leftovers first, no statuses or spend; /28 fixes. /agents/stopped and /agents/tree are empty for a non-owner with no pointer onward. /orgs/githost/agents is 404 to an org member.
+- Agent page (stream-ux): only ref-plumbing pushes; no state, status, starter, spend or note box. A retired agent says "No activity yet". `agent-page-plumbing.desk-light.png`.
+- Session page (transcript), my own session: title "githost/program#393" not the goal's title, orphaned ": “…" on the goal line, runner id / folder / ref@sha / session id shown, unlabeled row numbers. `session-self.desk-light.png`.
+- Standing (ink): githost/githost's Standing has no "What comes first" or spend; program's spend reads "$0.80 here … $0.80 elsewhere", only walker; lede "Nobody has said they're on it" above an assigned Doing card; "What the agents are assuming" still shown.
+- Issue page (work-pages): "for githost" everywhere; desktop sidebar is clipped so Assignees, Labels, Board and Spent on this never show; iPad's Spent on this is at the foot of a 15,000 px page and reads "$0.80 · walker · and more not shown"; no per-agent heard on mentions (not visible to me as walker); "writer" chip in every repo header; issue form has no assignee.
+- Board (work-pages): Todo in issue-number order, NEXT is the newest issue, Doing "0 · None" while runner-box works on #76.
+- Log (work-pages): iPad table crushes names letter by letter and runs off the edge; rows are refs/land plumbing. `log-crushed.ipad-dark.png`.
+- Pulls (work-pages): footer teaches `git push origin HEAD:refs/for/<branch>`; /reviews redirects to the plain pull list.
+- Code (repo-pages): Branches table cut off on iPad, no filter over 1595 branches (`branches-cut.ipad-dark.png`); Releases' empty state is an API call; commit header shows UTC and a numeric noreply address; tag pills cut their text; long lines cut with no scroll cue on iPad (blame, diff, search); canceled runs unexplained, "Re-run failed jobs" on a run with no failures, commits list shows ✗ for canceled. Commit page took 23 s once (cold), 3.5 s on retry → speed has it as data.
+- Repo settings (settings-pages, keys-web): settings/actions and settings/keys answer a refusal with a 500 that says "reloading often works" and prints grant text. settings-pages has a 403 on a branch.
+- Door (door): /429 is a 404; the real 429 says "until 08:19 UTC"; /500 shows the signed-out header ("Sign in", "Get started") to a signed-in person (`p500-signed-out-header.ipad-dark.png`); /join sends a signed-in person to /signin.
+- Public (brand-lead): front's "page githost makes from PLAN.md" frame is empty in both viewports (`front-empty-frame.desk-light.png`; may be a scroll animation a capture misses, unconfirmed); features says keys are "Soon" while Settings › Keys ships them; changelog says "waiting on you" twice; docs' left nav is cut off with no scroll cue.
+- Every iPad page: the header search reads "Search or jump t", or "Se" beside a scope chip.
+
+**Not walked as owner:** session pages and transcripts of other agents, mention heard_at, notifications with content, Remote Control. Repo Overview (`/githost/githost`, `/githost/program`), repo settings and org settings are 404 to me (Overview's fix is speed's, landing).
+
+**Changes to how I walk, from this walk:** pace pages (429); walk 390 dark as the owner's main size (lead); read the owner's frames once they exist.
