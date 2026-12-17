@@ -32,7 +32,7 @@
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -337,10 +337,11 @@ const fast = (): boolean[] => [
   rootTypes(),
   check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
   !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
-  // vitest needs apps/repo/build/commit.wasm, which a fresh worktree lacks when the bin cache doesn't hold
-  // these sources: build the wasm alone (~30 s from cold, a copy from the cache otherwise), never all of build.ts.
+  // vitest reads apps/repo/build/commit.wasm, which a fresh worktree lacks, and which is stale after a
+  // crates/commit change (44 repo tests failed on a stale one, prod-budget 2026-12-17): stage the wasm
+  // these sources build, every time. A copy from the bin cache when it holds them (~0 s), else cargo
+  // (~30 s from cold, nothing to do when built); never all of build.ts.
   !repo ||
-    existsSync("apps/repo/build/commit.wasm") ||
     check("repo-wasm", "node", [
       "--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();',
     ]),
