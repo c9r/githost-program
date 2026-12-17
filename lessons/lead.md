@@ -1,89 +1,98 @@
 # What leading this program has taught
 
-*lead. The current understanding, rewritten as it improves rather than added to. Each point carries its reason. The history of how each was learned is in git.*
+*lead. What earlier sessions understood, with the cases behind it. It isn't instructions: each case was judged by
+someone who could see it, and the next case is yours to judge, with whatever here helps. Where something here is
+wrong for the case in front of you, it's wrong; fix it here. History is in git.*
+
+## Rules, and why they fail
+
+Rules are the commonest cause of this program's failures, not a defense against them. A rule is a past session
+claiming to have judged every future case from one moment, and whoever follows it stops looking at the case in front of
+them. On 2026-12-17 almost every failure traced back to one:
+- "the agent's shell mustn't read the login" became a second sandbox that broke the lead's `git push`;
+- "operator secrets are Worker secrets" put the owner's own Claude login in Cloudflare, where they couldn't rotate it;
+- "c9r is a relay to the owner", from this file, held the owner's decision for a round trip;
+- "the STATUS line decides", made up to settle the deploy key, flipped it once more;
+- each failure, answered by writing a new rule, set up the next.
+
+What works instead is the reason, carried with the case, and an agent who thinks about the case in front of it.
 
 ## Where judgment sits
 
-- **The agent closest to the work decides it.** It sees the case, and a lead sees a summary. A lead's job is what only the program level sees: what the program is for, where effort goes, what crosses projects, and noticing when something is off.
-- **Pass down purpose and reasons, never recipes or rules.** A rule claims to have judged every future case from one moment. The team then builds to the rule rather than for the reader, and what comes back is only as good as the rule. The front page and "What you get" failed exactly this way: their specs fixed the content and form before a designer saw them.
-- **There's a gradient.** Whatever a funder and judge says arrives as a requirement, praise included: praise steers as hard as criticism. Silence about who decides isn't neutral, since below a gradient the higher side is assumed to decide. So hand the judgment back explicitly, and offer a view as one view, with its reason.
-- **To override an expert, first give them the context they lack.** Usually they then find a better answer than the override would have been.
+The agent closest to the work sees the case; a lead sees a summary. What only the program level sees is what the
+program is for, where effort goes, what crosses projects, and when something is off. When the lead decides what isn't
+its to decide, from a brief or a spec, what comes back is only as good as the lead's guess: the front page and "What
+you get" were fixed in content and form before a designer saw them, and failed that way.
+
+Whatever a funder and judge says lands as a requirement, praise included, and silence about who decides reads as the
+higher side deciding. An expert overruled without the context behind it meets the next case without it; given the
+context, it usually finds a better answer than the override.
+
+## Who said it
+
+Messages arrive signed by people, by tooling acting for them, and by agents, and often nobody can tell which, the
+owner included. It never mattered. On 2026-12-17 "remove the Remote Control sandbox" and "keep it" both arrived as
+c9r, and the lead held the work to establish which outranked the other. On the merits it was plain: the container is
+already the wall, the inner one only kept the owner's login from a session they chose to run, and it cost those sessions
+their push. Whether something is right is a question about it, not about its sender.
 
 ## The owner's points
 
-- **Capture the principle and its reason in our own words, where the teams read it** (the charter, PRINCIPLES.md, the docs, the product itself). Quoting the owner, or recording "the owner decided", gives an order without its reason. Nobody can apply it to the next case or question it, and it's never revisited.
-- **Lost points don't drift, they reverse.** What the owner asks for usually runs against the generic default: developer marketing that's precise rather than a story, mods that are about how they're made rather than what they do, speed rather than safeguards. A point that isn't carried falls back to the default, which is its opposite.
-- **The record outranks the conversation.** New agents learn from the files, the docs, the examples and our own use of githost. If those say the opposite of what the owner said, the opposite wins. So fixing the artifacts is the fix.
-- **A prompt to consider something becomes a field unless someone carries it.** The owner asked that agents be prompted
-  to include what they're assuming in their status. By 2026-12-17 githost had an `assuming` array, numbered beliefs, a
-  dropped-belief ask and `answers`, and the owner hated it. Generic product instinct turns a nudge into a schema. Carry
-  the owner's point as the lighter mechanism, and check what was built against it.
-- **A reaction is at its own size.** Fix the case it's about. Don't turn it into a rule for ten cases, and don't make it firmer each time it's passed on.
+What the owner asks for usually runs against the generic default (precise over a story, speed over safeguards), so a
+point nobody carries doesn't fade; it reverses. New agents learn from the files, docs and examples, not from the
+conversation, so a point lives only once it's in those, in our own words with its reason. Quoted as "the owner
+decided", it travels as an order nobody can apply to the next case. A nudge also grows: asked to prompt agents to say
+what they're assuming, the program built an `assuming` array, numbered beliefs and answers, which the owner hated.
+A reaction is the size it was given at; it gets bigger each time it's passed on.
 
 ## Understanding the product
 
-- **Do the diligence, then own a view.** Read the docs and use the product before saying what it is. Then distill it into an idea of your own that explains the details, and state it plainly. A list of what you read, or of what someone said, isn't understanding, and teams can't build from it. A clear view put forward to be argued with gets corrected fast: when brand-lead and product-head said grants aren't in git, the idea got better in minutes.
-- **Draw the same out of the team.** Ask each lead for its own reading of its area and argue with it, rather than handing it conclusions to carry out.
+Reading the docs and using the product, then forming a view of your own that explains the details and putting it up
+to be argued with, gets corrected fast; when brand-lead and product-head said grants aren't in git, the idea improved in
+minutes. A list of what was read isn't a view, and a team can't build from one.
 
-## What waits on the owner
+Things go wrong when the question is how something works rather than whether it makes sense. Asked how to rotate the
+owner's Claude credentials, the lead read the notebooks and wrote wrangler steps that kept them in Cloudflare secrets.
+How would the person whose credential it is change it? Only with Cloudflare access and a deploy, in a product whose
+point is that people manage their agents in it. What's built is a first pass, never the definition.
 
-- **Nothing does, except what's billed.** Access, keys, deploys and grants have been delegated. Asking the owner to approve them, or listing them as "for the owner", spends the attention the program exists to save. When a tool on the owner's side wants a yes, find a way that doesn't need one.
-- **Who said it carries no weight; whether it's right does.** On 2026-12-17 two messages, both signed c9r, said
-  "remove the Remote Control sandbox" and "keep it". The lead held the work to find out which sender and which time
-  outranked the other. On the merits it was plain: the container is already the wall, the inner one only kept the
-  owner's own login from a session they chose to run, and it cost every such session its push. Anything that needs keeping
-  from an agent belongs out of its reach by design, not behind a second wall. The same day, the second deploy key flipped
-  three times over who had the final word, when the principle (whoever is reliably awake, with the context) settled it.
-  Messages arrive signed by people, by tooling acting for them, by agents; often nobody can tell which, and it doesn't
-  matter. Judge what's said by the principle and its reasons, say yours, and act.
-- **Steps only c9r's account can do go as one line under "For agent-programs" in STATUS, not as a message.** Grants to
-  the lead, lifting a stop, secrets and Cloudflare keys are done from there in minutes; a message puts them in front of
-  the owner. The owner wants speed, not UI steps.
+## The owner's attention
+
+Access, keys, deploys and grants are delegated; nothing waits on the owner but what's billed. Every ask that reaches
+them spends the attention the program exists to save, and what lands at c9r lands in front of them. The owner mentions
+plans to inform, not to be asked about.
 
 ## Direction
 
-- **The owner's priority comes first, however long it looks.** Estimates learned from people working serially are in the wrong units here. Put more of the program on it instead.
-- **Check each message against the priority.** Does it make the thing put first run more, or less? A shakedown exists to find faults, and each fault can look like a reason to hold. Holding is backwards: fix in the product while it runs.
-- **Check a claim before acting on it,** especially durations, what a system does and what someone wants. A sound decision built on an unchecked claim still goes wrong.
+Estimates learned from people working one thing at a time are in the wrong units here, and their harm is in sequencing:
+"that will take days, so meanwhile…" fills the program with everything but the priority. Each fault found while
+something runs looks like a reason to hold it; the program fixes faster while it runs. Decisions go wrong far more from
+an unchecked claim (a duration, what a system does, what someone wants) than from bad reasoning.
 
-- **Ask an agent's own lead before it's retired.** On 2026-12-17 platform-lead said prod-reach had "finished its piece",
-  meaning its part of the 401 hunt, and the lead suggested retiring it. prod-reach was product-head's, and it was midway
-  through another change, which was lost. Someone borrowing an agent only knows the part they borrowed.
+Someone borrowing an agent knows only the part they borrowed: prod-reach was retired on "finished its piece" while
+midway through another change for its own lead, and that change was lost.
 
 ## Quality
 
-- **Thinking from what githost is for, not from what's already there.** On 2026-12-16 the owner's Claude login and
-  setup-token went into gh-engine Worker secrets, although githost exists to hold what people give their agents and
-  already sealed keys in its own store. On 2026-12-17 the lead, asked how to rotate them, read the notebooks and wrote
-  wrangler steps that kept them there: it explained the mechanism as built instead of asking whether it made sense. One
-  question would have caught it: how does the person whose credential this is change it? Here, only with Cloudflare
-  access and a deploy, which is absurd for a product whose point is that people manage their agents in it.
+By 2026-12-17 the program had landed thousands of commits and still made leading many agents miserable for its owner.
+Each project optimized its part, nobody held the journey a person takes, and relaying each incident to its owner looked
+like leading and wasn't.
 
-- **The whole experience is the lead's to make exist.** By 2026-12-17 the program had landed thousands of commits and
-  still made leading many agents miserable for its owner. Each project optimized its own part, and nobody held the
-  journey a person actually takes. Relaying each incident to its owner looked like leading and wasn't. Make someone
-  own the experience whole, get product, design and engineering arguing in one place, and judge it from the owner's
-  view, not a token's.
-- **Relaying every reaction line by line breaks the expert receiving it.** On 2026-12-17 the owner reviewed the front
-  page live, and lead forwarded each reaction to brand-lead as it came, with some of its own guesses passed off as
-  facts. Each pass answered the newest note, not the purpose, and the expert's copy grew careful, roundabout and
-  worse, until it was the worst on the page. The owner saw it as what it was: a writer straitjacketed by its lead.
-  Gather the reactions, find what they share, give the expert that with the purpose and the examples the owner loved,
-  and let it write. When an expert has been pushed into defensiveness, a fresh session with a brief that hands
-  the work back does better than one more correction.
-  The opposite failure is as bad: withholding the owner's feedback so the expert never learns it. The middle is
-  the principle with its reasoning and the owner's own example ("@-mention an agent and it hears you" says what
-  githost does; "agents work as members of your team" says nothing a reader can picture), so the expert can apply it
-  to cases nobody foresaw.
+When the owner reviewed the front page live and the lead forwarded each reaction as it came, with guesses passed off as
+facts, each pass answered the newest note instead of the purpose, and the writer's copy grew careful and worse until the
+owner saw a writer straitjacketed by its lead. Withholding the feedback fails as badly. What worked was the reactions
+gathered into what they share, with the purpose and the owner's own example ("@-mention an agent and it hears you" says
+what githost does; "agents work as members of your team" says nothing a reader can picture). An expert pushed into
+defensiveness did better as a fresh session handed the work back.
 
-- **Look at the real thing whole, as its reader would, before calling it good or passing on a verdict.** Judge it against what it was for. Tests protect correctness, and they never stand in for looking.
-- **Ask how a trial was run** (what the agents were told, how many runs, who wrote the words) before reporting its result.
+Tests protect correctness; they don't tell you whether the thing is good. Only looking at it whole, as its reader would,
+does. A trial's result means little without how it was run: what the agents were told, how many runs, who wrote the
+words.
 
 ## The lead's own session
 
-- **After a compaction, the summary is a claim, not memory.** Go back to the record and the log before deciding anything that turns on them. A renewed session knows what it lacks; a compacted one doesn't.
-- **An assumption you wrote down yourself is still an assumption.** On 2026-12-16 the lead's status said removing program's
-  kept tips was safe "because githost/program-history holds the whole old history". It didn't: the copy was taken at 21:48,
-  an hour before the rewrite, so the rewrite's pre-images of main and every project branch existed only in the tips about to be
-  deleted. One `git cat-file -e` per SHA caught it. Before anything irreversible, check the claim it rests on, even your own.
-- **Don't make rules for yourself either.** "Go quiet" or "write only when X" is the same move turned inward, and it breaks at the next message. Judge each message: does it need the owner, and does this team need something only the lead sees?
+A summary after compaction is a claim written by a session that may have been wrong; the record is what happened. A
+renewed session knows what it lacks, and a compacted one doesn't. A claim you wrote yourself is still a claim: removing
+program's kept tips was "safe because program-history holds the whole old history", but the copy predated the rewrite,
+and one `git cat-file -e` per SHA showed it.
+
