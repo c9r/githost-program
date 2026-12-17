@@ -139,6 +139,10 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   (4a8f44d0d, approved by runner-cloud) went unheard. platform-lead renewed rev-auth with both first, and reviews #56
   itself if it hasn't passed by 07:00Z. The no-role fix deployed (main 0a7f85ac4, engine at 06:19Z). Estimate to lead and
   c9r: the lead live on githost.ai at about 08:00Z.
+- **06:31Z:** rev-auth **passed login-1** (742c94725), and it's landing (nit: 0003's comment says "a day", while the code keeps
+  boots 30 days). **#56 passes on one condition:** if the container start has run any non-RC session, githostd treats
+  the login as spent and the job gets a fresh container. Otherwise a process the agent left behind could ask
+  login.internal first, once the owner turns Remote Control on. runner-box is on it.
 - **Runbook note (04:48Z):** opt the lead in only after the deploy's changeover has settled, about 5 to 6 minutes after the
   last upload, unless the deploy sets DOs' code update to immediate (sh-cfdeploy's proposal). Until then an old auth or
   Account object may answer the store's new routes with a 404. githostd reads that as "not opted in" and fails the start.
