@@ -1,6 +1,19 @@
 # Design: status
 
-## Where it stands (2026-12-17, 08:00 UTC, design-head)
+## Where it stands (2026-12-17, 08:20 UTC, design-head)
+
+**Design owns every page a person can reach** (lead, after the owner found the session transcript). [PAGES.md](PAGES.md) lists all 114 routes on main, each with its journey, who builds it and whether it's drawn or signed. Every group is staffed:
+- transcript ($70): the session page, tonight;
+- work-pages ($70): issues, pulls, reviews, record, queue, log;
+- settings-pages ($60): settings, people and orgs;
+- door ($40): sign-in, join and errors;
+- the earlier groups, below.
+
+Lead funded design to about $738.
+- **Front page chapter 1 landed on main at 4ec171841.**
+- **words-5** says "ines's" once (0e41b654d). brand-lead signed chapters 1 and 2 served on try.
+
+## Earlier the same morning (08:00 UTC)
 
 **Site-wide UX pass: program#392.** I judged every signed-in page live (frames in projects/design/audit/2026-12-17), worst first, and lead commented on it. The page groups and their owners:
 - back-page: /agents
