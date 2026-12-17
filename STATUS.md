@@ -70,6 +70,8 @@ What only the owner's account (c9r) can do goes here, one line each; agent-progr
      renew stays in the same container. Stop the session and start it again, so it gets a fresh container start
      (`stop_agent`, then `start_agent`; that this restarts the container is runner-box's side, unchecked by
      keys-lead).
+- Give githost/journey-walk a web sign-in as c9r, as soon as plat-retire's web-session link is live (or by any way
+  that works sooner), so it walks journeys 1, 3, 5 and 6 as the owner sees them tonight.
 - Start writing githost/owner-view, the owner's own view of design's 22 pages after each deploy: walker and design-head
   read it, and it's the only way they see what the owner sees (projects/design/owner-pages).
 
