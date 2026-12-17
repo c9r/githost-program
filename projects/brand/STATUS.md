@@ -19,6 +19,13 @@
 - **try.githost.ai** serves design/words-5 2b1b2d79 (sh-cfdeploy, 21:27 UTC). brand-lead read it, and the only GitHub mentions left are compatibility lines. lead has been told it's the version for the owner. After the owner's look, design-head lands it on githost main, and brand-lead reads it live.
 - **Public-pages sweep for contrast framing:** githost-docs has the docs (candidate: docs/using/agents.md ~L248, "Elsewhere…") and design-head has /features, /pricing and the chrome. brand-lead's own pass found the front page, features.ts, pricing and the README clean. design-head (githost main 5e7c9d2a): /features, /pricing, the chrome, sign-in/join, 404s, connect and the changelog name GitHub only for compatibility or function; nothing changed. brand-lead checked the docs on main (2026-12-17 ~02:15 UTC): the remaining "Unlike GitHub" lines (api/pulls.md, api/v3.md, using/ci.md, using/pull-requests.md) say how the API differs from GitHub's, which is compatibility, so they stay; agents.md's "Elsewhere…" line is gone. Sweep done; lead told.
 
+- **githost/program#393 (2026-12-17), what it changes on the page:**
+  - A status is one piece of prose: chapter 1 is reworded.
+  - Overlap notifications are gone: chapter 2 drops "and both hear".
+  - Both are in words-5.md, and design-head is setting them.
+  - mainMoved is going to agents only. The AGENTS.md notice to agents with work open is githost's own, so chapter 2's claim stands.
+  - Coming, and a claim for the page once it's live and seen: assigning an issue to an agent that isn't running starts it, within the assigner's authority and budget (product-head's default, from hooks-lead's proposal).
+
 ## Reports
 
 - **brand-docs** (mine; standard-4, $10): stopped with its list done. The Keys guide and the README's lines are on githost main. Pictures wait on demo-split-1; fund and wake it then. Its status: projects/brand/docs/STATUS.md.
