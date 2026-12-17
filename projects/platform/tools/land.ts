@@ -1075,6 +1075,11 @@ const fast = async (): Promise<boolean[]> => [
   await rootTypes(),
   await check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
   !scope.pages || await check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  // Cargo builds below run --offline, and a batch member (or this change) can add a crate the cargo home lacks:
+  // engine-build failed "no matching package named `futures-util`" for an hour of halving (plat-record,
+  // 2026-12-17), and repo-wasm the same way when a change's new crates reached it first (githost#125).
+  // Fetched for the tree being checked, online, before the first cargo build; nothing to do when it's all there.
+  (!scope.repo && !scope.engine && !rust()) || await check("cargo-fetch", "cargo", ["fetch", "--locked"]),
   // vitest reads apps/repo/build/commit.wasm, which a fresh worktree lacks, and which is stale after a
   // crates/commit change (44 repo tests failed on a stale one, prod-budget 2026-12-17): stage the wasm
   // these sources build, every time. A copy from the bin cache when it holds them (~0 s), else cargo
@@ -1088,10 +1093,6 @@ const fast = async (): Promise<boolean[]> => [
       "-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts",
     ]),
   !scope.rest || await check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
-  // Cargo builds below run --offline, and a batch member (or this change) can add a crate the cargo home lacks:
-  // engine-build failed "no matching package named `futures-util`" for an hour of halving (plat-record,
-  // 2026-12-17). Fetched for the tree being checked, online; nothing to do when it's all there.
-  (!scope.engine && !rust()) || await check("cargo-fetch", "cargo", ["fetch", "--locked"]),
   !scope.engine || await check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
   !scope.engine || await check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
