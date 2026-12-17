@@ -141,6 +141,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   gh-engine upload restarts running agent containers** (07:29:57Z: sh-cfdeploy's and runner-cloud's were cut). So the RC
   start waits for keep-cookie-1's deploy, which also uploads a new engine, to settle. Later: a session under RC is cut
   by every engine deploy, and the owner's link with it, until a restart resumes it. That's worth a follow-up.
+  **Finding (runner-cloud, 07:50Z):** it isn't a Cloudflare rollout. The agent containers use the durable_object
+  scheduling policy, which no rollout replaces. runner-cloud's container ended with SILENT ("githostd stopped reporting"),
+  which is our container-life alarm's `SILENT_BUSY_MS` (10 minutes without an ask while work is open). The engine upload was
+  at 07:29:57 and the new session started at 07:40:31. Hypothesis, unconfirmed until gh-engine's and gh-api's logs for
+  07:29–07:41: githostd's asks through ContainerEgress stop getting through, or stop being counted, after an engine upload.
+  runner-cloud owns the fix.
   **Settled 06:45Z, after crossed messages:** one deploy with `CLAUDE_LOGIN_ACCOUNT=4` on engine and auth, and auth's
   `CLAUDE_LOGIN_PERSON=2`; there's no store-off round, because no check can run before an RC session exists (runner-box).
   The gate is the opt-in, and nobody sets it until sh-cfdeploy reports the deploy settled. lead is the only agent of
