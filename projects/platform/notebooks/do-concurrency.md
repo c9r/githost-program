@@ -388,7 +388,7 @@ type, or a parity anchor on a line you rewrote, needs a fix on the branch before
   and report entries; matching the runner's text is the fallback. Ends someone asked for (stopped,
   retired, renewed, revoked) never fold. Other ends fold into one line when 3 or more share a cause
   in one program within 15 minutes; doing the fold is the list owner's job (back-page, feeds).
-- plain-why-2 (landing): Standing and the stopped list read the same table. It also fixes the bug
+- d4fd36334 (plain-why-2): Standing and the stopped list read the same table. It also fixes the bug
   test:web's runners check found: `endedWords` named the next session's starter as whoever stopped
   the session. `Ending.endedOf` names the renewer only for a renewal.
 - Next: read githostd's `cause` (job ack plus report session entries; a new `endedCause` column,
@@ -397,3 +397,10 @@ type, or a parity anchor on a line you rewrote, needs a fix on the branch before
 
 learned (plain-why-1): the web unit tests can't import lib/sessions.ts, whose imports have no
 extension. Put testable logic in a package (here, auth's ending.ts) and test it there.
+- 7b5c93075 (overlap-quiet-1): overlaps no longer notify anyone. The fold records overlap.found on
+  the feed, and the pusher keeps the `remote: overlap` lines. The guidance watch still notifies.
+
+learned (2026-12-17): run land.ts from the program clone at the current branch, never from a copy.
+A copy that's out of date is refused ("isn't project/platform's current one"), and earlier copies
+turned main red. A depth-1 fetch into FETCH_HEAD doesn't move origin/<branch>, which land compares
+against, so fetch `+branch:refs/remotes/origin/branch`.

@@ -167,6 +167,21 @@ streams its first byte in half a second (`x-githost-path: stream`), against 82�
 - engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
   that run alone for want of disk: eng-flight's /3.
 
+**githost/githost two-clone check, 2026-12-17 09:57, f568e383a** (cover-tail and cover-kept live, before plat-md's
+serde fix):
+
+| clone | first line | first pack byte | total | received |
+|---|---|---|---|---|
+| A, 09:57:49 | 0.9 s | 0.9 s | 20.1 s | 542.67 MiB |
+| main moved e6f181c0d → 0689daa09 at 10:00:19 | | | | |
+| B, 10:00:24 | never | never | 900 s (killed) | – |
+| C, 10:15:25 (8c7bf0197, warm) | 1.0 s | 1.0 s | 21.1 s | 544.09 MiB |
+
+B, the clone right after a push, got its answer's headers (`x-githost-path: stream`) and then nothing, no line and
+no byte, for 900 s. Its time matches sh-cfdeploy's "cover-tail served a live clone of r23" at 10:00:25 (a
+320-object tail from the cache in 0.97 s). If it's the same clone, the tail was built but the concat's body never
+reached git. Reported to plat-pack, rev-eng and sh-cfdeploy as urgent.
+
 **githost/githost two-clone check, 2026-12-17 08:05, 2ea46d955** (98, since-stream, cover-renew, /15 live). Clone A,
 then wait for main to move on its own, then clone B:
 
@@ -181,6 +196,23 @@ The bar is still not met for the first clone after a push. B waited 62 s on "bui
 157k objects itself. So A's cover didn't serve B even with 98, and B's own cover build was then thrown away by
 another move. The fetches (20 behind) took 1.9–2.0 s. The `not served` lines for 08:08:07 will say why (asked of
 sh-cfdeploy).
+
+**Why githost/githost (r23) always needs a cover** (plat-pack, 2026-12-17): every clone declines its stored packs with
+`a hidden pack is marked (…5f4fe490…): a ref may reach into it`. *Corrected by plat-pack, later the same
+morning:* the main cause is an engine bug, which plat-md found and fixed. A rewrite asked to keep things apart
+that finds nothing to keep writes `"kept": null`, and its report, read back, drops the field. So the Repo took
+it for an engine from before the split, and marked every pack unknown and dropped every cover, on most of r23's
+about 40 rewrites an hour. The queue marks hidden packs too, but only when it creates a group (rev-eng's reading;
+plat-mainfix's to narrow). Marks set before the fix stand until r23's next scan clears them. Unmarked, r23 would still have about 500 visible packs,
+more than clone-cap's 48. So the cover (with cover-tail and cover-kept) is the answer for r23, and narrowing what marks
+is plat-mainfix's, for reads by id.
+
+**A churn test, parked:** `proposal/plat-fetch/clone-churn-draft` (tests/system/clone-churn.test.ts) clones after
+rounds of push, branch and delete, asserting the clone streams the cover with no wait. It doesn't yet reach a cover
+locally. Duplicate packs are merged by a repack in seconds, and r23's reason, a marked hidden pack, takes a reclaim
+rewrite to make (kept-removed.test.ts's setup: force-push, expire, reclaim, then a non-push ref move). Finishing it
+means either that setup or a switch that holds repacks off in serve:system. Left for whoever picks it up; the
+live measurement after the cover-tail and cover-kept deploy comes first.
 
 ## The size bar: llvm-project on githost/scratch-size-bar (r112)
 
@@ -215,6 +247,17 @@ A 2 GiB clone starts streaming in a second, cold or warm, at about 11 MB/s, with
 most likely the search alarm's fill: gh-repo's commit walk of r112 fails (422, then no answer in 40 s) and each
 try fills the pack, 34–39 s. So a fetch of a large repository waits on whole-pack fills. That's the next item
 for the bar.
+
+**2026-12-17 09:21, 17f0fb9ba (/17 and /18: a fetch with haves on a cold cache reads by range):**
+
+| operation | path | first line | first pack byte | total | received |
+|---|---|---|---|---|---|
+| clone (cold) | stream | 1.0 s | 1.0 s | 190.4 s | 2.08 GiB |
+| fetch (20 behind) | engine | 3.3 s | 3.7 s | 3.8 s | 999 KiB |
+
+`githost engine d0fd: cache cold, read by range (69 gets of 7488 KiB, indexes in 0.0 s); gate 0.0 s`. The fetch
+read 7.3 MiB in 69 ranged gets instead of waiting on a 2 GiB fill, and dropped from 32.3 s to 3.7 s. **The size bar is met
+for clone and fetch** on a 2 GiB repository: first byte within seconds, cold.
 
 **The clone, at 60%: fails.** A cold clone at 06:53:20 and another at 06:55:42 each gave 121 s with no
 `remote:` line, then `githost: the engine answered this clone whole, after its negotiation; try again`, exit
