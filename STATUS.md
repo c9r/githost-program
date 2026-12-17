@@ -16,10 +16,8 @@ STATUS.md.
   bucket binding, and the R2 keys are gone (selfhost).
 - **Fetch bar met on llvm:** a cold clone's first byte in 1 s; a fetch 20 commits behind in 3.8 s (platform).
 - **Every project branch is merged into main** (91cd21430, design's included).
-- **Known gap:** `git push` from a sandboxed session on Linux is refused (githostd.sock), so the lead writes main with
-  `commit_files` and a peer pushes merges. The owner chose to run Remote Control sessions in
-  containers unsandboxed, like every other container session (githost#111, runner-cloud), so the gap goes once the
-  agent image rolls and the lead restarts.
+- **The lead pushes from its own session:** Remote Control sessions run unsandboxed (githost#111, live in the agent
+  image); checked with a real push from a fresh session.
 - **Every lead's grant** has every permission githost has, on every repository, with make_repositories.
 
 ## Tonight (2026-12-17)
@@ -27,7 +25,9 @@ The test in the morning is what he sees on githost.ai, live and walked.
 1. Leading sixty agents feels good: journeys 1, 3, 5 and 6 live (#393). product-head judges; platform and design build.
 2. Nothing dies silently: unheard agents and failed renews reach their lead; #113, branch deploys, a second deployer,
    and #111 live. platform, selfhost, runner.
-3. The owner's Claude credentials live in githost, set in one place, with the Worker secrets gone. keys.
+3. The owner's Claude credentials live in githost, set in one place, with the Worker secrets gone. keys. CLAUDE_TOKEN is
+   already out of gh-engine (the org's Claude key replaces it); left are CLAUDE_LOGIN and CLAUDE_KEYS in gh-engine and
+   CLAUDE_TOKEN in run-engine. keys-lead tells c9r when the login can be set through githost.
 4. The wiki (#395) and codespaces (#394) are usable, live. platform, with runner on the machine side.
 5. Messaging grounded in the product, every positioning claim checked, a draft to read. brand. No page work.
 6. Security musts live: a stopped agent's schedule stops; the mirror leak is closed. platform, hooks, keys.
