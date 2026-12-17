@@ -3,6 +3,32 @@
 port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost.ai's containers.
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
+## Update, 2026-12-17 ~11:15 UTC (port-backup-auth)
+
+**binding-upload, verified by the 09:17 run** (index entry `20261217T101452Z-17f0fb9baddb`: verified, 79 repositories, 1 failed):
+- 602 MiB was sent through the binding. A 328 MiB pack went in about 11 parts of 32 MiB, so the parts path works on githost.ai.
+- No memory reading was taken.
+- selfhost-lead has asked the owner's side to delete the BACKUP_R2_* secrets and the bucket token.
+
+**The one failure:** program-history's export POST arrived at its full length but different from its Content-Digest.
+- That makes three cases of full length with wrong content (the lost start, r112, this one), and the two we know more about were wrong at the start.
+- api's `digested` hashes the very bytes it sends, so the change is in transit.
+- **egress-digest, main ba5ceba07** (rev-eng passed): BackupEgress states `x-egress-digest` on digested answers. backup.ts's mismatch line ends with plat-d1's shape, then "changed after the egress" or "before the egress". The next mismatch names its hop.
+
+**backup-report, main 7a3de9161** (landed in plat-pack's batch; my commit 4b0e050b1):
+- The Container reports its run through the egress, and `GET /api/admin/backup` answers it.
+- On the way I fixed tests/backup/upload.test's restore case, which had been broken on main since 5eedcd373: a backup with failures counts now.
+
+**upload-pool, proposal dd0a7ff4a, with rev-eng:**
+- The upload was already 8 wide, with a HEAD and a PUT for every file: about 230 ms a call. It's now 16 wide.
+- The upload line gives the sending's time, its calls, their mean ms, the width, and the Container's peak RSS.
+- If the mean doubles at 16, the bound is downstream, and the next lever is dropping a fresh run's HEADs.
+
+**Next: `GET /api/admin/instance`** (#393, J10; the shape agreed with feeds):
+- The shape: `{version, deployed_at, backup: {at, repositories, of, failed} | null, backup_running, deploy: {at, version, outcome, why} | null}`, epoch ms throughout.
+- One api call to the engine, admins only.
+- Then BackupDomain notifies admins of a failed run through plat-record's single fan-out notify call (#96).
+
 ## Update, 2026-12-17 ~08:00 UTC (port-backup-auth)
 
 - **#18:** plat-apisuites' run at 1976bcf75 passes all of my items. I've taken myself off the issue.

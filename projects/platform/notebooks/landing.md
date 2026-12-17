@@ -75,7 +75,7 @@ Draft. lead announces it program-wide once the switch is made, and land.ts retir
   check. So `max_entries_to_build` should equal the gate jobs that can run at once, and we switch when
   that's comfortably above one. Asked of runner-box: how many standard-4 slots, and how long a gate takes.
 - **main's rule:** require `gate`, and a merge queue with ALLGREEN, build = slots, merge = 5 (one step's
-  most), a timeout above the gate's worst case, and squash or merge (to be decided: land.ts made merges).
+  most), a timeout above the gate's worst case, and MERGE (platform-lead's call: land.ts made merges).
   It needs whoever holds admin on githost/githost.
 - **A red main:** the switch is made with main green. After that, main moves only when a group's gate
   passes. So only a push that bypasses the queue, or a test whose verdict changes on its own (a clock, a
@@ -86,6 +86,27 @@ Draft. lead announces it program-wide once the switch is made, and land.ts retir
 - **The parity record:** land.ts settled conflicts in `tests/parity` pointers. Under the queue, the anchors
   (parity-anchors, landed) let a row survive its line moving, so those conflicts mostly go away. One that's
   left is a `MERGE_CONFLICT` like any other.
+
+## mq-proof: githost's queue proven live on a throwaway (plat-d1, 2026-12-17 ~10:50)
+
+githost/mq-proof (r116) is private and plat-pack asked to keep it. It has a stand-in `gate.yml`: it runs on pull_request, merge_group and push, and fails only on merge_group when a `FAIL` file exists. Its ruleset is the one main gets: `gate` required (integration_id 15368), ALLGREEN, build 20, merge 20, MERGE, a 15-minute timeout.
+
+**Seen live:**
+- merge_group fires on githost's runner, and GATE_BASE is the group's base.
+- PRs #1–3 built their groups within 0.5 s, gated in parallel, and landed together at 10:09:21–22.
+- #4's gate hung, and the queue removed it at 15 minutes (CI_TIMEOUT). #5 was rebuilt without it (run 16), passed and merged.
+
+**Not yet seen:** CI_FAILURE, where a red group is removed.
+- #4's group never got past checkout: runs 14 and 18 hung, and so did #5's run 15.
+- The cause is plat-pack's concat-tail hang. A full-history want, with no haves, through a cover with a fresh pack beyond it gets a tail, and the tail's request body never ended.
+- tail-off is on main (eae2f3bb1) but wasn't deployed at 10:36. tail-fixed is landing.
+- The runner also didn't enforce `timeout-minutes` on a hung step. runner-box's #106 fixes that (0a06475b6), effective with the next runner image.
+
+**Next:**
+1. Once gh-repo is deployed with the fix, re-queue #4 and watch it removed with CI_FAILURE. That's platform-lead's ask, and plat-pack's live check.
+2. Then apply the rule to githost/githost main without asking again, once the runner image is deployed and main is green. The timeout is 60 minutes until the gate's standard-4 timings say otherwise.
+3. Write land.ts's end date here: 24 h after the queue goes live.
+4. Announce to the project leads.
 
 ## How main went red on 2026-12-17, and what changed (plat-d1, ~09:50)
 

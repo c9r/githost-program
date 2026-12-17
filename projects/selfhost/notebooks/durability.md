@@ -119,3 +119,15 @@
 - Restore's inserts collided with meta rows that migrations seed, so it uses INSERT OR REPLACE (the export wins).
 - In-repository cross-references stored the old full name, so a restored copy pointed at the original. They're rewritten on restore. Other history keeps its recorded names.
 - plat-d1's interim D1 tracker used the same table name `_migrations` with another shape; renamed on their side before either landed.
+
+## Export bytes changed in transit (selfhost-lead, 2026-12-17; open)
+On githost.ai, a backup run now and then gets an export body (a manifest, a table page, or the answer to the export's
+POST) that has its stated length but different bytes: an invalid JSON page at a matching content-length, or a start
+answer missing its first ~20 KB. plat-d1 found every hop JSON.stringify of a parsed value, and a 12,000-row test came
+back clean, so the server isn't the suspect. The export routes now send `Content-Digest` (RFC 9530), and backup.ts
+checks it and refetches once. That is the cure and the diagnosis: `digested()` (apps/api/src/rest/export-ops.ts) hashes
+the same ArrayBuffer it sends, so a mismatch means the bytes changed after api. The egress sends identity encoding, so a
+short body fails on content-length. A changed POST answer is DELETEd only if it parses, then restarted once, because
+an export we can't parse might have no snapshot to drop. Still open: which hop changes them. egress-digest
+(`x-egress-digest`: changed before or after the egress) and digest-shape (parse position, NUL and invalid-UTF-8
+offsets) are there to answer it.

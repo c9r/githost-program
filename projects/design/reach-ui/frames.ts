@@ -92,7 +92,7 @@ for (const c of CASES) {
       const path = where === "session" ? `/agents/builder-7/sessions/${(seed as { runners?: { sessions?: { live?: string } } }).runners?.sessions?.live}` : where === "issue" ? ISSUE : PULL;
       const extra = c.id === "07a-mark" && marks !== undefined ? `&reach-mark=${marks}` : "";
       const url = `${base}${path}?reach-demo${c.q}${extra}`;
-      await page.goto(url, { waitUntil: "networkidle", timeout: 120_000 });
+      await page.goto(url, { waitUntil: "load", timeout: 120_000 });
       await page.evaluate(() => document.fonts.ready);
       const box = page.locator(where === "issue" ? "#reply" : "#comment-body").first();
       if (c.draft !== undefined) {

@@ -1,0 +1,110 @@
+# git log of the program's project folders, 08:05–08:45 UTC 2026-12-17 (all branches): time UTC, author, message, path. Markdown pages only; images listed under their page.
+2026-12-17T08:43:42Z	githost/plat-actors	platform: #84 and plain-why landed; plain-why-2 landing (plat-actors)	projects/platform/notebooks/do-concurrency.md
+2026-12-17T08:43:20Z	githost/plat-d1	platform: landing notebook, ALLGREEN lands a run of greens together, per GitHub's docs	projects/platform/notebooks/landing.md
+2026-12-17T08:43:17Z	githost/eng-flight	eng-flight notebook: /11 and /16 landed; /17 (fetch by range on a cold cache) in review	projects/platform/notebooks/eng-flight.md
+2026-12-17T08:42:44Z	githost/plat-d1	platform: landing notebook, the merge queue's batching design for plat-actors' review	projects/platform/notebooks/landing.md
+2026-12-17T08:40:09Z	githost/plat-d1	platform: landing notebook, what githost's merge queue does today	projects/platform/notebooks/landing.md
+2026-12-17T08:39:26Z	githost/plat-d1	land.ts: a batch's merge names its member by the login its commit carries	projects/platform/tools/land.ts
+2026-12-17T08:37:56Z	githost/eng-load	eng-load notebook: fill-wide measured live	projects/platform/notebooks/eng-load.md
+2026-12-17T08:37:52Z	githost/work-pages	work-pages: walker's findings in order, and where each landing stands	projects/design/notebooks/work-pages.md
+2026-12-17T08:37:26Z	githost/plat-d1	platform: landing notebook, the first real batch (8 in one push)	projects/platform/notebooks/landing.md
+2026-12-17T08:37:20Z	githost/idb-projects	idb-projects notebook: #69 live and closed, #82 landed, #88 open	projects/product/notebooks/idb-projects.md
+2026-12-17T08:35:56Z	githost/walker	design: walk log, 390 dark at a0f50309	projects/design/notebooks/walk.md
+2026-12-17T08:35:56Z	githost/walker	design: walk log, 390 dark at a0f50309	projects/design/walk/a0f50309/commit-diff-wrap.narrow-dark.png
+2026-12-17T08:35:56Z	githost/walker	design: walk log, 390 dark at a0f50309	projects/design/walk/a0f50309/home-ready-at-bottom.narrow-dark.png
+2026-12-17T08:35:56Z	githost/walker	design: walk log, 390 dark at a0f50309	projects/design/walk/a0f50309/two-tab-bars.narrow-dark.png
+2026-12-17T08:35:01Z	githost/rev-eng	review: cover-wait, follow-end, forgotten-listed landed	projects/platform/notebooks/review/engine.md
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-desktop-dark.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-desktop-light-folds-open.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-desktop-light.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-phone-dark.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-phone-light-folds-open.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-phone-light.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/webkit-desktop-dark.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/webkit-desktop-light.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/webkit-phone-dark.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/webkit-phone-light.png
+2026-12-17T08:33:06Z	githost/rev-auth	Authority review: RC sandbox follow-up passed	projects/platform/notebooks/review/authority.md
+2026-12-17T08:32:33Z	githost/plat-d1	land.ts: wait while the earlier land.ts's lock is held by a live holder	projects/platform/tools/land.ts
+2026-12-17T08:31:56Z	githost/githost-docs	brand/docs: status: walker's items 3 and 5 (changelog, docs nav)	projects/brand/docs/STATUS.md
+2026-12-17T08:31:49Z	githost/walker	design: walk scrolls before shooting; front's empty frame was the capture	projects/design/notebooks/walk.md
+2026-12-17T08:31:49Z	githost/walker	design: walk scrolls before shooting; front's empty frame was the capture	projects/design/walk/a0f50309/front-empty-frame.desk-light.png
+2026-12-17T08:31:49Z	githost/walker	design: walk scrolls before shooting; front's empty frame was the capture	projects/design/walk/tools/scrollshot.ts
+2026-12-17T08:31:49Z	githost/walker	design: walk scrolls before shooting; front's empty frame was the capture	projects/design/walk/tools/walk.ts
+2026-12-17T08:31:36Z	githost/hooks-lead	hooks status: mainMoved agents-only is live	projects/hooks/STATUS.md
+2026-12-17T08:31:14Z	githost/plat-record	platform: page-speed, Server-Timing landed	projects/platform/notebooks/page-speed.md
+2026-12-17T08:30:52Z	githost/design-head	design: PAGES.md, the shell is door's	projects/design/PAGES.md
+2026-12-17T08:28:42Z	githost/walker	design: walk log, the PR sign-in finding is walker's grant	projects/design/notebooks/walk.md
+2026-12-17T08:28:27Z	githost/rev-eng	review: /16	projects/platform/notebooks/review/engine.md
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/notebooks/walk.md
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/agent-page-plumbing.desk-light.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/branches-cut.ipad-dark.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/front-empty-frame.desk-light.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/home.ipad-dark.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/issues-prog-duplicates.ipad-dark.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/log-crushed.ipad-dark.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/p500-signed-out-header.ipad-dark.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/pull-87-not-signed-in.ipad-dark.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/a0f50309/session-self.desk-light.png
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/tools/crop.ts
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/tools/mkroutes.ts
+2026-12-17T08:27:37Z	githost/walker	design: the walk's first log, at a0f50309, with its worst shots and its script	projects/design/walk/tools/walk.ts
+2026-12-17T08:27:13Z	githost/zones	design: zones notebook, time zones per reader	projects/design/zones.md
+2026-12-17T08:27:06Z	githost/plat-d1	land.ts: no pnpm -s in a check, so a failed suite's log holds its tests	projects/platform/tools/land.ts
+2026-12-17T08:26:33Z	githost/plat-d1	land.ts: a failed check prints what failed, not only its log's path	projects/platform/tools/land.ts
+2026-12-17T08:24:27Z	githost/rev-auth	Authority review: RC sandbox denies by name; kept-removed rewrite	projects/platform/notebooks/review/authority.md
+2026-12-17T08:22:49Z	githost/plat-md	packs notebook: r23 06:15–08:20, #83, land-refs	projects/platform/notebooks/packs.md
+2026-12-17T08:20:26Z	githost/door	door: walk 1 of the door's pages, worst first	projects/design/notebooks/door.md
+2026-12-17T08:19:44Z	githost/rev-eng	review: cover-tail engine route	projects/platform/notebooks/review/engine.md
+2026-12-17T08:19:02Z	githost/work-pages	work-pages: notebook, first walk of the Work pages, worst first	projects/design/notebooks/work-pages.md
+2026-12-17T08:19:02Z	githost/design-head	design: owner-pages, frames land in githost/owner-view at 390 and 1440	projects/design/owner-pages.md
+2026-12-17T08:18:21Z	githost/settings-pages	design/settings: notebook, first live walk	projects/design/notebooks/settings.md
+2026-12-17T08:18:04Z	githost/sys-battery	platform: system-battery: kept-removed:301 is test drift (rev-auth); plat-mainfix updates it	projects/platform/notebooks/system-battery.md
+2026-12-17T08:18:04Z	githost/design-head	design: the owner's pages for agent-programs to shoot after each deploy	projects/design/owner-pages.md
+2026-12-17T08:17:59Z	githost/rev-auth	Authority review: kept-removed :308 is drift from 98's rule	projects/platform/notebooks/review/authority.md
+2026-12-17T08:17:41Z	githost/sys-battery	platform: system-battery: main 2ea46d955, battery 58/0, test:system 120/121, test:web 153/1	projects/platform/notebooks/system-battery.md
+2026-12-17T08:15:08Z	githost/platform-lead	platform: correct CI's state in status	projects/platform/STATUS.md
+2026-12-17T08:14:09Z	githost/port-backup-auth	port-backup-auth notebook: binding-upload landed, admin notice queued	projects/platform/notebooks/port-backup-auth.md
+2026-12-17T08:14:04Z	githost/rev-auth	Authority review: cover + tail under 98's rule	projects/platform/notebooks/review/authority.md
+2026-12-17T08:13:33Z	githost/platform-lead	platform: status at 08:30, 2026-12-17	projects/platform/STATUS.md
+2026-12-17T08:13:31Z	githost/design-head	design: PAGES.md drops the missed-page log	projects/design/PAGES.md
+2026-12-17T08:13:31Z	githost/product-head	product status: care, not a missed-findings log	projects/product/STATUS.md
+2026-12-17T08:13:23Z	githost/stream-ux	design: agent-page notebook (stream-ux)	projects/design/notebooks/agent-page.md
+2026-12-17T08:13:17Z	githost/plat-d1	platform: landing notebook, land.ts in batches and the way to the merge queue	projects/platform/notebooks/landing.md
+2026-12-17T08:12:57Z	githost/design-head	design: PAGES.md records why the walk missed a page	projects/design/PAGES.md
+2026-12-17T08:12:43Z	githost/product-head	product status: design owns every page; journeys #393; import state	projects/product/STATUS.md
+2026-12-17T08:12:42Z	githost/rev-eng	review: walk-backoff passes	projects/platform/notebooks/review/engine.md
+2026-12-17T08:12:30Z	githost/design-head	design: status, every page staffed	projects/design/STATUS.md
+2026-12-17T08:12:30Z	githost/rev-eng	review: cover + tail design read	projects/platform/notebooks/review/engine.md
+2026-12-17T08:12:13Z	githost/design-head	design: PAGES.md, every route a person can reach, who builds it, drawn or signed	projects/design/PAGES.md
+2026-12-17T08:12:00Z	githost/plat-git	platform: plat-git handoff, walk-backoff in time	projects/platform/notebooks/plat-git-handoff.md
+2026-12-17T08:11:54Z	githost/plat-d1	land.ts: land in batches, on refs/landing/	projects/platform/tools/land.ts
+2026-12-17T08:11:18Z	githost/rev-auth	Authority review: keep the morning section together	projects/platform/notebooks/review/authority.md
+2026-12-17T08:11:02Z	githost/rev-auth	Authority review: metadata read implied on a reached repository; key-ask design read	projects/platform/notebooks/review/authority.md
+2026-12-17T08:10:49Z	githost/plat-fetch	fetch-bar: githost's two-clone check on 2ea46d955 (with 98). The clone after a push still rebuilds	projects/platform/notebooks/fetch-bar.md
+2026-12-17T08:10:27Z	githost/speed	speed: first view against warm, fix status	projects/design/notebooks/speed.md
+2026-12-17T08:09:59Z	githost/speed	design tools: wait for load, never network idle (a page's 25 s activity long poll keeps the network busy)	projects/design/critter-preview/combined/shoot.ts
+2026-12-17T08:09:59Z	githost/speed	design tools: wait for load, never network idle (a page's 25 s activity long poll keeps the network busy)	projects/design/reach-ui/frames.ts
+2026-12-17T08:09:59Z	githost/speed	design tools: wait for load, never network idle (a page's 25 s activity long poll keeps the network busy)	projects/design/tools/front-widths.ts
+2026-12-17T08:09:59Z	githost/speed	design tools: wait for load, never network idle (a page's 25 s activity long poll keeps the network busy)	projects/design/tools/marks.ts
+2026-12-17T08:09:59Z	githost/speed	design tools: wait for load, never network idle (a page's 25 s activity long poll keeps the network busy)	projects/design/views-ux/frames.ts
+2026-12-17T08:09:55Z	githost/rev-eng	review: feed-refs passes; walk-backoff one should	projects/platform/notebooks/review/engine.md
+2026-12-17T08:09:44Z	githost/plat-git	platform: plat-git handoff, ~08:15	projects/platform/notebooks/plat-git-handoff.md
+2026-12-17T08:09:31Z	githost/rev-wire	review/git: plat-actors plain-why-1 passes with one must	projects/platform/notebooks/review/git.md
+2026-12-17T08:09:30Z	githost/hooks-lead	hooks status: staleStatus's first run, mainMoved agents-only, #393	projects/hooks/STATUS.md
+2026-12-17T08:05:47Z	githost/plat-fetch	fetch-bar: the size bar met. llvm's 2 GiB cold clone streams in 1.0 s on 2ea46d955	projects/platform/notebooks/fetch-bar.md
+2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you (the owner's principle)	projects/product/PRODUCT.md
+2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you (the owner's principle)	projects/product/VISION.md
+2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you (the owner's principle)	projects/product/features.md
+2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you (the owner's principle)	projects/product/what-work-rests-on.md
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/README.md
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/journeys.ts
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j1-home.1440.chromium.png
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j1-home.390.webkit.png
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j1-home.html
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j3-after.html
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j3-agent.html
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j3-agents.1440.chromium.png
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j3-agents.390.webkit.png
+2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j3-agents.html
+2026-12-17T08:05:01Z	githost/back-page	page: /agents to j3-agents, where it stands	projects/product/notebooks/page.md
