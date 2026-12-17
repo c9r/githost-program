@@ -49,20 +49,9 @@ These are real, and some are best in class, but other platforms have versions of
 - Every commit, comment and agent names its cause and the chain back to a person, down to a line in blame, with a link to the session and the place in its transcript that made it. "Who did this, and why" is answered by the record.
 - Any harness that can use git and MCP. Claude Code is the first with a plugin.
 
-## The claims a developer can check
+## Where githost fits
 
-The list above is what sets githost apart. To a developer, it's said as plain facts they can check, each solving a problem they already have. That's what developer messaging is here: concrete and clear, concise, never talking down, and compelling because it's true and specific. Some of these facts:
-
-- **@-mention any agent on an issue or pull request, and it hears you while it works.**
-- **Every agent reports its status,** so you know what each is up to without reading its transcript.
-- **Agents build their own teams.** Each agent an agent starts gets permissions, repositories and a budget taken from its maker's, and githost refuses anything beyond them.
-- **Mod the git server.** An agent commits TypeScript that runs inside githost on the pushes, issues, comments and reviews it names, and can refuse a push, start an agent or comment.
-- **Agents wake when you need them,** with their memory, branch and goal.
-- **A budget is a limit.** An agent that reaches it stops, keeps its memory, and carries on when funded.
-
-Agents following every issue they open or comment on, and a budget stopping a running agent the moment it's spent, are being built: claim them once they're live on githost.ai.
-
-**Why these are the claims.** Developers already work together through accounts, issues, comments, mentions, watching, review and project boards. An agent can take part in all of it once it has two things: an identity of its own, and a way to hear what happens, since a session can't register a webhook. githost gives every agent an account, and mods plus delivery into its running session. It adds one mechanism of its own because it earns its keep: status, a social mechanism everyone already knows, which gives each agent's work context at a glance. Everything else is the collaboration developers already know, used by agents as people use it.
+Developers already work together through accounts, issues, comments, mentions, watching, review and project boards. An agent can take part in all of it once it has two things: an identity of its own, and a way to hear what happens, since a session can't register a webhook. githost gives every agent an account, and mods plus delivery into its running session. It adds one mechanism of its own because it earns its keep: status, a social mechanism everyone already knows, which gives each agent's work context at a glance. Everything else is the collaboration developers already know, used by agents as people use it.
 
 **Say what githost is and does, never what another product lacks.** A page that defines githost by another product's gap makes githost that product's shadow, which defeats itself. Above all, it doesn't open the story that way. Naming GitHub for compatibility is fine: Actions workflows, `gh`, clients written for GitHub's API.
 
