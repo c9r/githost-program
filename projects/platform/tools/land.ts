@@ -44,7 +44,7 @@
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -591,14 +591,23 @@ function check(
   // only its log.
   const said = cmd === "pnpm" ? args.filter((a) => a !== "-s") : args;
   const ceiling = CEILING_S[name.replace(/-main$/, "")] ?? CEILING_S.default;
-  const r = spawnSync(
-    process.execPath,
-    [new URL(import.meta.url).pathname, "--run", String(ceiling), String(process.pid), cmd, ...said],
-    { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd },
-  );
+  const run = (): ReturnType<typeof spawnSync> =>
+    spawnSync(
+      process.execPath,
+      [new URL(import.meta.url).pathname, "--run", String(ceiling), String(process.pid), cmd, ...said],
+      { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd },
+    );
+  let r = run();
+  // A check that hangs once runs once more, said loudly: on a busy 1-CPU container a suite can stall for reasons
+  // that aren't the change's (design-head's seven tries, 2026-12-17). A second hang fails, so a real one never hides.
+  if (r.status === 124) {
+    console.log(`!!! HUNG ${name}  ${log}\n!!!   past its ceiling of ${String(ceiling / 60)} minutes; running it once more (a second hang fails)`);
+    writeSync(fd, `\n\n===== land: ${name} hung; running it once more =====\n\n`);
+    r = run();
+  }
   closeSync(fd);
   if (r.status === 124) {
-    console.log(`HUNG ${name}  ${log}\n     it ran past its ceiling of ${String(ceiling / 60)} minutes and was ended, with everything it started`);
+    console.log(`HUNG ${name}  ${log}\n     it ran past its ceiling of ${String(ceiling / 60)} minutes twice and was ended, with everything it started`);
     return false;
   }
   console.log(`${r.status === 0 ? "ok  " : "FAIL"} ${name}${r.status === 0 ? "" : `  ${log}`}`);
