@@ -11,8 +11,8 @@ The charter's purpose, as it's written there (CHARTER.md). Read it and PRINCIPLE
 today falls short of it: special cases grown one incident at a time, instead of a few general mechanisms, GitHub's
 where GitHub has them. The program's order, decided by the lead, with why:
 1. **cs-2 live before about 12:22 PM Pacific.** It moves the owner's login into their codespace secret before the old copy
-   rotates. On githost main at 6cdc83225 (9:52 AM); sh-cfdeploy deploying. At the deploy the lead's session sleeps, and
-   c9r starts it on the secret after keys-lead's "deployed and tested".
+   rotates. On githost main at 6cdc83225 (9:44 AM), but **not deployed**: githost.ai still ran 29f951fd7 at 10:25 AM,
+   because the deploy fell inside the outage below. keys-lead is deploying and testing it again.
 2. **Main lands only through githost's merge queue.** It's githost's own mechanism replacing a script of ours, and every
    other change in the program waits behind the landing jam (43 waiters this morning). This bounds everything else.
 3. **githost moves onto architect's map,** one mechanism at a time, in the order decided at about 9:45 AM Pacific

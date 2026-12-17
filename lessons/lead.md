@@ -139,3 +139,6 @@ wait on, with its shape dictated. Each looked like taking quality seriously. Tog
 approvals and took the judgment from the agents closest to it, which is the charter's failure, not its remedy. The
 owner called it obstruction and micromanagement inside fifteen minutes. What the pages lacked was an owner who looked,
 not a gate. Look after work lands, hand what you see to its owner, and let them decide.
+
+## What nobody checked about the account
+
