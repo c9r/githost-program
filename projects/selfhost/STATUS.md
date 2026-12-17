@@ -46,13 +46,20 @@ instance the same way, from docs/selfhost.
   site admins from auth's queue). **feeds:** journey 10's line on Home.
 
 ## What happens next
-1. backup-report, egress-digest and upload concurrency land, each deployed alone.
-2. **Journey 10 of program#393:** a site admin sees on Home the live version, the newest verified backup (N of M,
-   and whether one runs now) and the last deploy held or rolled back and why; a failed backup or a rollback reaches
-   them as a notice. Contract in my comment on #393: one call Home→api, one api→engine, 403 for non-admins.
-3. **A restore proven from the bucket**, then githost/backup deleted and the dogfood retired.
-4. Read-back and end-to-end integrity (sizes and checksums for prefix objects).
-5. docs/selfhost walked fresh by someone who wasn't here, against the one command.
+**Tonight (lead's program goals, 2026-12-17; the morning test is what the owner sees live):**
+1. **Main live fast after every move,** so walker walks each deploy: Workers-only and `--only <Worker>` when no image
+   changed (sh-cfdeploy).
+2. **Branch and single-Worker deploys, proven by the second deployer** (program goal 2): `--ref <branch|sha> --only
+   <Worker>`, from the live config, refusing below the floor, recorded as from a branch (sh-cfdeploy builds; sh-sysdog
+   proves it after its renew).
+3. **The deployers as site admins** (For agent-programs), so the deploy record and `/api/admin/backup` work.
+
+**Then, for #359:**
+4. **A restore proven from the bucket** on top of read-back (sh-sysdog); then githost/backup deleted and the dogfood retired.
+5. Journey 10's failed-backup notice once plat-record's `/notice/instance` is on main (port-backup-auth); upload
+   concurrency (16 at once, on main) measured on the next run.
+6. End-to-end integrity: sizes and checksums for prefix objects.
+7. docs/selfhost walked fresh by someone who wasn't here, against the one command (sh-walk, not started).
 
 ## Known and open
 - Three never-used R2 tokens (gh-, githost-, run-packs-s3) are to be deleted (selfhost-lead's call): by sh-cfdeploy once
