@@ -51,7 +51,35 @@ function judge(got: Buffer, seed: number): string {
 
 for (let s = 1; s <= 4; s++) writeFileSync(`/tmp/up-${s}`, body(s));
 
-let pending: { path: string; way: "down"; bad?: string; at: string; version: string }[] = [];
+let pending: { path: string; way: "down" | "stall"; bad?: string; at: string; version: string }[] = [];
+
+/** Longest wait between two chunks that isn't a stall. */
+const STALL_MS = 3000;
+
+/**
+ * `body` passed through, each wait longer than STALL_MS between chunks reported as a stall: when
+ * it began, how long it lasted and how far in. #131's silent logs and these reorders may be one
+ * platform event, so their times are what to line up.
+ */
+function watched(body: ReadableStream<Uint8Array>, path: string): ReadableStream<Uint8Array> {
+  let last = Date.now();
+  let bytes = 0;
+  return body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, out) {
+        const now = Date.now();
+        if (now - last > STALL_MS) {
+          const began = new Date(last).toISOString();
+          console.log(`STALL ${path} began ${began}, ${now - last} ms, after ${bytes} bytes`);
+          pending.push({ path, way: "stall", bad: `${now - last} ms after ${bytes} bytes`, at: began, version: "container" });
+        }
+        last = now;
+        bytes += chunk.length;
+        out.enqueue(chunk);
+      },
+    }),
+  );
+}
 
 async function lane(path: string, n: number): Promise<never> {
   const base = PATHS[path] ?? "";
@@ -67,10 +95,12 @@ async function lane(path: string, n: number): Promise<never> {
         continue;
       }
       const file = `/tmp/down-${path}-${n}`;
-      await pipeline(Readable.fromWeb(r.body as WebReadableStream), createWriteStream(file));
+      if (r.body === null) throw new Error("no body");
+      await pipeline(Readable.fromWeb(watched(r.body, path) as WebReadableStream), createWriteStream(file));
       const why = judge(readFileSync(file), seed);
       if (why !== "") console.log(`BAD down ${path} ${new Date().toISOString()}: ${why}`);
       pending.push({ path, way: "down", ...(why === "" ? {} : { bad: why }), at: new Date().toISOString(), version: "container" });
+      const upStarted = Date.now();
       const u = await fetch(`${base}/o?seed=${seed}`, {
         method: "PUT",
         headers: { "content-length": String(SIZE) },
@@ -78,6 +108,12 @@ async function lane(path: string, n: number): Promise<never> {
         duplex: "half",
       } as RequestInit);
       await u.text();
+      // An upload's chunks can't be watched from here: one that takes past 10 s is reported as slow.
+      if (Date.now() - upStarted > 10_000) {
+        const began = new Date(upStarted).toISOString();
+        console.log(`SLOW UP ${path} began ${began}, ${Date.now() - upStarted} ms`);
+        pending.push({ path, way: "stall", bad: `upload took ${Date.now() - upStarted} ms`, at: began, version: "container" });
+      }
     } catch (e) {
       console.log(`${path} ${n}: ${e instanceof Error ? e.message : String(e)}`);
       await new Promise((d) => setTimeout(d, 1000));
