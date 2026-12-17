@@ -148,3 +148,24 @@ the check rather than being built on a guess.
 On the laptop: start one throwaway agent on the owner's githostd with `--bg --remote-control`. Read: does it show in
 claude.ai/code, does a message from the app reach it, how the transcript marks that turn, and does `--resume --bg`
 keep it. Then build the shape above.
+
+## githostd's side, measured in a githost.ai container (runner-box, 2026-12-17 ~03:40 UTC)
+
+githost/githost#56 has the code. What I found, for whoever picks this up:
+
+- **bubblewrap needs ambient caps cleared.** Container processes carry ambient capabilities (CapAmb `abac35fb`), and bwrap then refuses: "Unexpected capabilities but not setuid". githostd clears them for the claude child (`prctl PR_CAP_AMBIENT_CLEAR_ALL`). With them cleared, bwrap runs and `--unshare-net` blocks the network.
+- **Permission-rule paths:** `Read(/abs)` does NOT block the Read tool, because one `/` is relative to the settings file. `Read(//abs)` does. A `Write(…)` rule matches nothing; Edit rules cover every tool that writes files.
+- **The sandbox proxy filters by host, not by path.** So a door route can't be denied while the rest of the host is allowed. The RC sandbox allows neither gateway.internal nor a login host, and githostd (unsandboxed) reaches either one. `GITHOST_LOGIN_DOOR` picks the host; it defaults to the gateway.
+- **Refused by hand under dontAsk:**
+  - Bash `cat` and Python `open` on the file;
+  - `ln -s`;
+  - `cp`;
+  - curl to gateway.internal (proxy 403);
+  - node fetch (EAI_AGAIN);
+  - WebFetch(domain:gateway.internal);
+  - Read and Edit with `//` rules.
+- **Containers reach the internet directly:** api.anthropic.com and console.anthropic.com's OAuth endpoint answer. claude.ai gives a bare curl Cloudflare's challenge, which proves nothing about Claude Code itself.
+- **Open:**
+  - whether Remote Control connects from a container (c9r's test);
+  - whether a renew lands in the same container, where once-per-boot would 404;
+  - the generation's wire form, which is mine until keys-store's store says otherwise.
