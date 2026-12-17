@@ -118,25 +118,33 @@ authorized trade, made for their own agents; it's why the opt-in is per agent an
 
 ## githost's side of the opt-in (runner-kit, 2026-12-17)
 
-On githost branch `proposal/runner-kit/remote-control` (not yet landed).
+On githost branch `proposal/runner-kit/remote-control`, passed by rev-auth, landing (04:10Z) through land.ts.
 - **The opt-in:** `remote_control` on a start, both REST `POST /api/v3/users/<agent>/sessions` and MCP `start_agent`.
   `true` turns it on from this start on, `false` turns it off, and left out it keeps what it has (off for a new agent).
-- **Who may set it:** only the agent's owner, a person, by their own hand. That means a `user` principal that owns the
-  agent or owns its organization. An agent (its lead included), a connector, or a site administrator who isn't the owner
-  gets 403 `remote-control-owner-only`.
+- **Who may set it:** on, only the person whose Claude login it runs on: a `user` principal, not acting at agent rank,
+  whose id is auth's `CLAUDE_LOGIN_PERSON` (`Claude.isLoginPerson`; unset, empty or malformed means nobody). Off, any
+  person who may start the agent. Anyone else gets 403 `remote-control-login-person-only`. My first cut let any owner of
+  the agent or its organization turn it on; rev-auth, platform-lead and runner-cloud narrowed it, since the login is one
+  person's and an owner who isn't that person mustn't spend it.
 - **Where it's kept:** at the agent's own object in auth, in the session aspect, `RemoteControl (accountId PK, setBy,
-  setAt)`; a row means on. It's read with `SessionSql.selectRemoteControl`. It's per agent, not per session, so a renew,
+  setAt)`; a row means on, and `setBy` is whoever last turned it on (upsert, so a re-seed for another person who turns
+  it on again names them). It's read with `SessionSql.selectRemoteControl`. It's per agent, not per session, so a renew,
   resume or mod's start keeps it.
 - **On the wire to githostd:** every runner job carries it as `agent.remote_control: true`, built from that row by
   `jobAgentOf`, wakes included (cut-ops reuses the session's stored agent). The runner queue passes it on only when it's
   exactly `true`. Agreed with runner-box: githostd reads `agent.remote_control`.
-- **For the login store:** `GET /session/ends` answers `remoteControl` as of now (keys-store asked). The store checks it,
+- **For the login store:** `GET /session/ends` answers `remoteControl` and `remoteControlBy` (number or null) as of
+  now. keys-store's `standing` requires `ends.remoteControl && isLoginPerson(env.CLAUDE_LOGIN_PERSON, ends.remoteControlBy)`. The store checks it,
   with stopped, retired and spent, on every door call, so turning it off cuts the login at the next renewal. It isn't on
   the boot: a boot is per runner, and a copy there would lag a turn-off (keys-store agreed).
 - **Spend:** the opt-in's text (REST, MCP and the docs) says such a session's spend is counted from its usage reports,
   after the fact, so a turn can go past its budget before it's stopped (platform-lead's condition).
-- **Still to build:** the session's claude.ai/code link on the agent's page and timeline, and a "steered live" moment.
-  Both wait on githostd's report fields, which runner-box names once the laptop test shows where the URL appears.
+- **Building next:** the link, as recorded above (04:00Z): `remote_control_url` on the ack and the report's session
+  entries; the runner queue keeps the last link per session and tells auth only on a change; auth keeps it on the session,
+  shows the URL only to `CLAUDE_LOGIN_PERSON`, and records an "Under Remote Control" moment without it. The "steered
+  live" moment waits on how githostd can tell a turn from the app (the transcript's marking).
+- **Mistake to avoid:** I once ran a land.ts dry run and a real run at once in the same clone; the dry run's merges and
+  the real run's interleaved. Run one at a time, and drop your `refs/land/queue/` place if you stop a run.
 
 ## Earlier: Remote Control for agents on a person's own computer
 
