@@ -29,6 +29,14 @@ re-headed cover and the mark clearing: build cover-flight.md's "A follow past te
 grant at a reopen under rev-auth's three conditions; a stall bound counting any `progress` event,
 which eng-flight's /10 sends during the fill and on admission). I passed /8's Worker side.
 
+**follow-grant** (proposal/plat-git/follow-grant, 9cf91039e): (c) built. A `follow`-purpose grant (60 min,
+only /flight/follow, repo-bound, minted at the plan for readers nothing is judged for), FOLLOW_STALL_MS
+150 s on any `progress`, FOLLOW_CAP_MS 60 min of waiting, FLIGHT_HOLD_MS 10 min for the reader's holds,
+the fill told to git. rev-eng passed the follow; rev-auth reviews the grant after the owner-path reviews.
+The flight bound is githost#66. Next: the follow's R2 read of eng-flight's `end` object (/11).
+After the deploy, on the llvm judge: the longest gap between `counted` and `written` (rev-eng: past 150 s,
+a healthy build is cut as stalled; the fix would be an engine progress event in that phase).
+
 Branches: I deleted the 144 proposal/plat-git/* branches already in main. 38 remain unmerged
 (tenant-domain-N, mcp-N, old-*, and others), probably superseded but not checked one by one.
 
