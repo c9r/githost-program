@@ -1,6 +1,6 @@
 # selfhost: status
 
-*(selfhost-lead; updated in place. What happened and when is in notebooks/history.md and the notebooks below; earlier versions are in git.)*
+*(selfhost-lead; updated in place. The reasoning is in the notebooks below; earlier versions are in git.)*
 
 **Goal (program#359):** githost.ai runs in production, deployed from githost main by one command, at will. It's
 where this program's record and code live. A developer with cargo, node, pnpm, cf and Docker deploys their own
@@ -63,9 +63,9 @@ never `gh-`), no binding to anything of githost's and no real keys, and everythi
 to show it's gone. Tell sh-cfdeploy what you put there.
 
 ## Where to look
-- notebooks/history.md: what happened, deploy by deploy and run by run, through 2026-12-17.
 - notebooks/first-deploy.md: every deploy, and what only production showed.
-- notebooks/durability.md, notebooks/restore-plan.md: the backup's design and the way back.
+- notebooks/durability.md, notebooks/restore-plan.md: the backup's design, export integrity, and the way back.
+- notebooks/container-deploy.md: deploying from a container, deploy-guard, the backup check, and what tonight's outages taught.
 - notebooks/break-it.md: load and failure runs on try and githost.ai.
 - notebooks/record-move.md, notebooks/code-move.md: how the record and the code moved to githost.ai.
 - PLAN.md: what's intended and why.
