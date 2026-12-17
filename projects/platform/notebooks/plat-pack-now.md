@@ -2,7 +2,19 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Pick up here (2026-12-17, 03:30 UTC)
+## Pick up here (2026-12-17, 04:15 UTC)
+
+- **Landed on githost main:** red-971 at 106e7f804; **cover-flight at a3ef1ac7a**. Its migration is packs 0016, and
+  it's folded into 95: a building cover stops being offered to new clones once a clone ref moves away, and at its
+  swap it's suspended and reach-checked. rev-eng and rev-auth passed it. rev-auth checks the landed form.
+- **Deploy:** cover-flight's Workers and engine image must come from the same main. An old engine with the new
+  Workers means a repository with no base never gets one. plat-git's cover-follow lands next.
+- **Next:** measure a cold clone with no base once it's live (plat-fetch), then build the first lever, beginning the
+  flight before the fill (notebooks/cover-flight.md, "First byte in seconds"). Flights cap at 2.5 GiB, which blocks
+  llvm-project.
+- 146 is deleted, and so are my landed branches. 149 (admission gate) and 164 (early refusal) remain.
+
+## Earlier pick-up (2026-12-17, 03:30 UTC)
 
 - **Landed:** lost-words ecd9f2ac7. **In land.ts:** `proposal/plat-pack/red-971` (test only). Main's cover.test
   "base, then a rest" broke when plat-git's lines-on shipped: with lines, the clone after a ready base waits for the
