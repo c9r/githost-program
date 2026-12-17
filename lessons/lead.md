@@ -142,3 +142,11 @@ not a gate. Look after work lands, hand what you see to its owner, and let them 
 
 ## What nobody checked about the account
 
+## Feedback is not a fire
+
+Late on the morning of 2026-12-17 the owner looked through githost.ai on an iPad and remarked on what he saw: a
+missing gap, the page shifting sideways, no New view button, breadcrumbs that differ from page to page. The lead
+passed each one on as "first, ahead of everything" or "he's looking at it today", and asked who had each. Every
+remark became an interrupt across design's whole tree. A program manager who stops everything whenever someone says
+something isn't running the program. A remark goes to whoever owns that part, at the size it was given, and they fit
+it into their own order. The program's order changes only when the owner changes it.
