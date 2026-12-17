@@ -217,3 +217,12 @@ login from `claude setup-token`, and that a container's start options can carry 
     session's tmpfs folder, mode 0600, outside the saved memory, removed at the session's end), and the
     door's shells.
   - plat-codespaces: fine. It's memory, not disk.
+- **The runtime credential (keys-lead):** the agent's own model calls are signed at the gateway with the
+  agent owner's applicable `CLAUDE_CODE_OAUTH_TOKEN`, or else `ANTHROPIC_API_KEY`, from codespace secrets.
+  It's chosen by GitHub's precedence for the agent's repository, and it replaces auth's claude-key store
+  and CLAUDE_KEYS. Setting `CLAUDE_CODE_OAUTH_TOKEN` stays site-admin only, which is what keeps the
+  managed service on the owner's own subscription. **Engine side (plat-codespaces):** ContainerDomain
+  stores the credential's sealed box for the start, never the opened value. ContainerEgress opens it with
+  KEYS_PRIVATE_KEYS on each call to Claude's host, which is crypto, not a subrequest. Claude Code keeps
+  its placeholder. Proposed answer shape:
+  `{runtime: {name, box} | null, secrets: [{name, box, standIn: {hosts…} | null, refreshed: bool}]}`.
