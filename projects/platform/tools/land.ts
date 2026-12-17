@@ -19,10 +19,10 @@
 //   test/export.test.ts, one vitest run, ~10 s); when packages/rest or apps/api is reached, rest's own
 //   suite, which runs the directory's real migrations (~3 s); when apps/engine or crates/engine is
 //   reached, the engine binary built and apps/engine's node tests run against it (~30 s, a minute more cold).
-// - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
-//   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
-//   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
-//   takes what fails to whoever landed it: the machine can't carry a full run for every landing.
+// - Then the unit tests of every package the change reaches (`pnpm test` under `...[origin/main]`), as
+//   CI's gate runs them (`pnpm -r test`, apps/web's in-browser checks only when pages changed), so what CI
+//   would fail can't land. With --all, the Workers' config too and, when crates/ changed, the Rust
+//   workspace's tests. The serve suites (api, web) aren't run here: platform-lead runs them on main's tip.
 // - Landings take turns. Once the checks pass, this waits for githost.ai's landing lock (the ref
 //   refs/land/lock, created only where it doesn't exist), so main holds still while it lands. Waiters take turns
 //   in the order they came (refs/land/queue/), each renewing its place while it waits. Then main
@@ -258,10 +258,10 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
 /** Run one check with its output in a log; say how it went. */
-function check(name: string, cmd: string, args: readonly string[]): boolean {
+function check(name: string, cmd: string, args: readonly string[], env: Readonly<Record<string, string>> = {}): boolean {
   const log = join(LOGS, `${name}.log`);
   const fd = openSync(log, "w");
-  const r = spawnSync(cmd, args, { stdio: ["ignore", fd, fd] });
+  const r = spawnSync(cmd, args, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env } });
   closeSync(fd);
   console.log(`${r.status === 0 ? "ok  " : "FAIL"} ${name}${r.status === 0 ? "" : `  ${log}`}`);
   return r.status === 0;
@@ -334,8 +334,6 @@ for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
 mergeMain();
 // Not the root, whose own `test` is every package's.
 const reach = ["--filter", "...[origin/main]", "--filter", "!githost"];
-// The old gateway's suite says nothing about the system.
-const tested = [...reach, "--filter", "!@githost/gateway"];
 const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD").split("\n")
   .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("tests/parity/"));
 // web's .astro pages are typechecked by apps/astro-check, which reads them without depending on web, so
@@ -400,9 +398,17 @@ const quick = [
   ...fast(),
 ];
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
+// CI's gate runs `pnpm -r test` with apps/web's in-browser checks only when pages changed (scripts/gate.ts's
+// unit suite, PAGE_PATHS); main went red on apps/web's unit tests that no landing had run (platform-lead,
+// 2026-12-17). The same here for every package the change reaches, so what CI would fail can't land.
+const pagesTouched = must("diff", "--name-only", "origin/main...HEAD").split("\n")
+  .some((f) => ["apps/web/", "tests/web/", "tests/ui/"].some((p) => f.startsWith(p)));
+const unit = check("unit", "pnpm", ["-s", ...reach, "--if-present", "--no-bail", "test"], {
+  UI_TEST_BROWSER: pagesTouched ? "1" : "0",
+});
+if (!unit) stop("A package's tests failed; the log is named above.");
 const slow = !all ? [] : [
   !rust() || check("rust", "cargo", ["test", "--workspace", "--offline"]),
-  check("tests", "pnpm", [...tested, "--if-present", "--no-bail", "test"]),
   check("config", "pnpm", ["-s", "check:workers"]),
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
