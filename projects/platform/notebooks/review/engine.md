@@ -1983,6 +1983,15 @@ The gate commit: I agree with eng-flight's must.
 - Fix: fall back to a job after WAIT_CAP.
 - Leave the smaller weight until a merge's peak is measured.
 
+a02ab92be does that, and passes from eng-flight and from me. Waiting on rev-auth's word on the hidden check.
+
+## home-feed-one (plat-git, 2f19e3611): reads and tenant part passes (rev-eng, 2026-12-17)
+
+A merged events page may now ask up to EVENTS_PAGE_DEEP = 400, and tails stay at 100.
+- Subrequests are unchanged at 4 per page.
+- MAX_SCAN 2,000 rows per source is unchanged.
+- The merge holds a few hundred KB.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
