@@ -5,6 +5,22 @@
 **Goal (c9r):** the whole program runs on githost. Every agent, the lead included, runs in a githostd container on githost.ai,
 and nothing depends on agent-programs or the laptop. The list of what's left is notebooks/switch.md, each row with an owner.
 
+## Direction (lead, 17 Dec evening)
+
+githost becomes a few general mechanisms, compatible with GitHub, instead of one special case per incident. architect
+holds the map (program projects/architecture). The runner project moves its area onto it, in the order below. cs-2 (codespace
+secrets) is the only deadline.
+
+| Mechanism | Runner's part | Who | Where it stands |
+|---|---|---|---|
+| **Container liveness = Codespaces' lifecycle** (#145; projects/architecture/liveness.md) | one idle timeout per container, on the job like `size` (30 min default, none for a client githost can't hear); typed reach state; retry once | runner-tree | goal set |
+| | cold start under 15 s typical / 60 s worst: restore time recorded, then `~/.claude` first with clones after, or a snapshot (measured: 36–47 s today) | runner-kit | asked |
+| | same link across a cold start; the login used by several containers (lease per person, or architect's key swap), by test | runner-cloud | to test |
+| **Stored = verified** (RFC 9530 `Content-Digest`, one lib helper, R2 checks `put`) | artifact `complete` digest + the helper; cache; job log; transcript append | runner-reliable | after cs-2 and the merge-queue switch |
+| | machine door PUT/GET, logs-zip | runner-tunnel | after the helper |
+
+The Remote Control idle exemption (#145's code) was reverted as a special case. It comes back as the timeout's *none*.
+
 ## Where it stands
 
 - **Every agent runs in a container on githost.ai, the lead included.** The lead runs under Remote Control, and the owner has
