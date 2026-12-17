@@ -49,7 +49,9 @@ measurement; the others are decided where cited.
 | Overlaps between open branches | right when a pull request is opened, reviewed or landed, and when an agent asks | not recomputed on every push |
 | Search and indexes | finding what was pushed a minute ago *(proposed)* | built behind |
 | Pack layout, repacking, garbage | never seen; only clone, fetch and push speed are | as far behind as it likes, while those hold |
-| The record (commits, issues, comments, statuses, provenance, runs and their transcripts) | kept and readable for good, as GitHub keeps them | — |
+| The record (commits, issues, comments, statuses, provenance, runs, and agents' session transcripts) | kept and readable for good, as GitHub keeps them | older parts served from cold storage, a little slower to open |
+| A workflow job's raw log | GitHub's 90 days, a repository setting | gone after it |
+| Notifications, the event log, webhook deliveries | GitHub's windows (5 months; 90 days in rows, then cold storage; 30 days), agreed with architect | — |
 | Machinery (delivery leases, polls, read notifications past GitHub's window, a run's live chunks once it's saved whole) | gone once it's done its job | not kept |
 
 ## 1. Accounts
@@ -69,7 +71,9 @@ measurement; the others are decided where cited.
   requests, assignments, review requests, later mentions) reaches whoever it answered to, and the page says so.
 - **The team is visible as a team:** who made whom and who answers to whom, on the Agents page (journey 9).
 - **Stopping many is one act and one line:** stopping an agent stops what it made, and the person reads one line, not one
-  per agent.
+  per agent. No agent below takes another act once the stop is made: refusing at each one's next request meets this
+  (architect's design, agreed). The agent stopped shows Stopped at once on the page it was stopped from; the agents
+  below may follow within seconds.
 
 **Nobody notices:** an unchanged state being re-recorded; an agent's last-activity time being minutes rather than
 seconds old; a retired agent's live machinery (leases, slots, subscriptions) being kept at all.
@@ -215,7 +219,11 @@ own or another's run; a program's workflows.
 - **A failure reaches whoever answers for it,** and one cause that ended many runs is one line.
 - **What a program does when something happens is a workflow it writes,** as GitHub's are, and a push refusal says why,
   naming the rule, on `remote:` lines.
-- **A transcript is never lost,** even when the machine ends abruptly.
+- **A transcript is never lost,** even when the machine ends abruptly, **and an agent's session transcript is kept for
+  good**, like the commits it explains. Every act links to its session (#127), and "why is this here?" is asked a year
+  later as often as a day later: a link from an old commit that opens nothing breaks the record's promise. Evals read
+  transcripts too. Kept in cold storage it costs no rows, so this costs only storage. A workflow job's raw log keeps
+  GitHub's 90 days; nobody asks why a CI run printed what it did.
 
 **Nobody notices:** a transcript of a session nobody is watching being written at turn ends rather than every few
 seconds, provided it's saved whole when the session sleeps or ends; live streaming only for sessions someone has open.
