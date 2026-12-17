@@ -519,7 +519,9 @@ function mainTree(sha: string): string | undefined {
  * on main, for the packages this change reaches (`dirs`, relative), which main's own diff can't name.
  */
 function onMainToo(name: string, cmd: string, args: (dirs: readonly string[]) => string[], env: Readonly<Record<string, string>>): boolean {
-  const ours = failedTests(readFileSync(join(LOGS, `${name}.log`), "utf8"));
+  const log = join(LOGS, `${name}.log`);
+  if (!existsSync(log)) return false;
+  const ours = failedTests(readFileSync(log, "utf8"));
   if (ours.size === 0) return false;
   const sha = must("rev-parse", "origin/main");
   const cache = join(LAND_LOGS, `main-${sha.slice(0, 12)}.results`, `${name}.txt`);
@@ -659,6 +661,12 @@ if (process.env.CARGO_TARGET_DIR === undefined) {
   if (common.ok) process.env.CARGO_TARGET_DIR = join(dirname(common.out), "target");
 }
 
+// Cargo builds offline here, and a machine whose cargo home lacks a crate the lockfile names (a fresh one, after
+// a move) fails every build with "no matching package" (design-head, 2026-12-17). So fetch what's missing once,
+// when an offline read of the lockfile misses: nothing to do, and no network, when it's all there.
+if (spawnSync("cargo", ["metadata", "--offline", "--locked", "--format-version", "1"], { stdio: "ignore" }).status !== 0)
+  check("cargo-fetch", "cargo", ["fetch", "--locked"]);
+
 mergeMain();
 // Not the root, whose own `test` is every package's.
 const reach = ["--filter", "...[origin/main]", "--filter", "!githost"];
@@ -760,9 +768,12 @@ if (!unit) stop("A package's tests failed; the log is named above.");
 const webBin = join(LOGS, "bin");
 const webEnv = { PROGRAM_BROWSER: "", GITHOST_PREBUILT: webBin };
 const webRun = 'node scripts/prebuild.ts "$GITHOST_PREBUILT" > /dev/null && node tests/web/run.ts --serve';
+// A build that fails is this change's to fix: it stops here, and has no suite to compare with main's.
+if (pagesTouched && !check("web-build", "node", ["scripts/prebuild.ts", webBin]))
+  stop("The web suite's build failed; its log is named above.");
 if (
   pagesTouched &&
-  !(check("web-build", "node", ["scripts/prebuild.ts", webBin]) && check("web", "node", ["tests/web/run.ts", "--serve"], webEnv)) &&
+  !check("web", "node", ["tests/web/run.ts", "--serve"], webEnv) &&
   !onMainToo("web", "sh", () => ["-c", webRun], { ...webEnv, GITHOST_PREBUILT: join(LOGS, "bin-main") })
 )
   stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
