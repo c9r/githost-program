@@ -31,6 +31,11 @@ and nothing depends on agent-programs or the laptop. The list of what's left is 
 
 ## Next (runner-cloud, after tonight's)
 
+0. **GitHub's conventions for the machine (PRINCIPLES.md, 17 Dec):** an agent's machine reads its goal repository's
+   `.devcontainer/devcontainer.json` as Codespaces does (image, features, prebuild cached by the file's hash), with our
+   image as the default; `size` offered as Codespaces' machine types; Codespaces' REST (`/user/codespaces/{name}/start`,
+   `/stop`) and `gh codespace` over our sleep, wake and `open`. plat-codespaces owns codespaces; runner builds the image
+   and prebuild side. Proposed to lead and plat-codespaces.
 1. Land #109, then run the e2e suite once to verify it.
 2. Sandbox hardening for runners on a person's computer, with rev-auth, including git's helper on Linux (#110's branch).
 3. githostd's side of "one cause, one line" (program#393): a fixed `cause` word and an `incident` key.
