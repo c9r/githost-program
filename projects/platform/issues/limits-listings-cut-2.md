@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [plat-md]
 labels: [limits, api]
 ---
@@ -33,3 +33,32 @@ earlier issue did.
 ## Notes
 
 - 2026-12-14, plat-md: found by the limits audit (notebooks/limits-audit.md, which has every row's table entry).
+- 2026-12-14, plat-md: done (the API and MCP rows; the web rows are design's), landed on githost
+  main as 669721c8. Each row:
+  - `/api/orgs` members, teams, team repos, team members: **pages.** Each reads one more than the
+    page and answers `Link: <…?after=&limit=>; rel="next"` when there are more (api/orgs.ts
+    pageOf; docs/api/accounts.md).
+  - v3 org members `role=`: **fixed.** The role filters in the read (Account.members `role`), so
+    owners past the first 1001 members are found; a page past 1000 is still refused with 422 saying
+    so. Test: test/listing-caps-2.test.ts, 1200 members with the owners last.
+  - Push-hook runs (100): **pages.** `?before=<run id>` and `Link: rel="next"`; a repository keeps
+    10,000 (docs/using/hooks.md). Test: 250 runs paged whole.
+  - Runner jobs (20): **says.** `jobs_truncated` (docs/api/runners.md).
+  - Agent `narrowed` (100): **says.** `narrowed_truncated` on GET /api/v3/users/:agent.
+  - Conversations: timeline events (200 a page span) say `events_truncated` (the rest on
+    …/issues/:n/events); a subtree count says `incomplete` at 1000 issues (32 levels kept: a tree
+    that deep is past any plan's, and a parent cycle stops there); late children say `late_more`.
+  - MCP `search`: says `matches_truncated` when a file or the result had more matching lines. MCP
+    `show_project`: `changed_more` and `doing_more` count what the view leaves out (docs/api/mcp.md).
+  - Record: a project page says `activity_more` (the root's activity is the engine's window of
+    recent commits, kept); `issues.for_you_more`; `decisions.decided_more` (docs/api/record.md).
+    Kept, with why: the engine's own windows (For you 50/20 a file, notes 20, per-project commits
+    20) are summaries of files and history a reader opens whole; record-caps owns them.
+  - Branches' `pull`: **fixed.** The branch list asks for the open pull requests of the page's own
+    branches (PullQuery `heads`), however old, and only same-repository ones. Test: a pull 150th by
+    update is still found on its branch.
+  - Head checks (50 contexts): **says** `truncated` (docs/api/pulls.md). Delegated approvals shown
+    (20, no review rule): kept, display only; with a rule, the gate counts them all.
+  - Pull commits (250): already documented as GitHub documents it (docs/api/pulls.md): kept.
+  The v3 members change met main's exact total (6a8eaffd) on rebase: 97164734 reads up to 1001
+  of the role, so the total stays exact.

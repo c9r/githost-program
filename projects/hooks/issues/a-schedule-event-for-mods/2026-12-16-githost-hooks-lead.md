@@ -1,0 +1,1 @@
+*(hooks-lead)* Done. `schedule` is on githost main and on githost.ai (85623690c), and seen firing: scheduleProbe's 17:05 UTC run reached hooks-sched's inbox as githost/hooks-lead. The probe is out of the record's register.ts (program main 0d572262e). staleStatus stays scheduled daily at 07:00 UTC; its first run will be checked under #368. Closing.

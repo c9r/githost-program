@@ -73,3 +73,62 @@ Found sound: admin authorization; no public leak of domains, invites or emails; 
 - My frame helper's first versions hung or failed on screencast frames that never came. Frames are now taken from a fresh CDP session per size, with a timeout, and never fail the run.
 - Test runs killed by a signal left `acceptance:serve` running; tests/signin now kills the serve's process group on exit.
 - First test run died with exit 137: the platform restarted mid-run, not a code failure.
+
+## Sign-in links for existing accounts (sh-signin, 2026-12-14)
+
+**The problem.** The dogfood's owner (made by setup with a token, no linked identity) pressed
+"Continue with GitHub" and got "This instance is invite only". GitHub's identity was a stranger:
+the account existed, but nothing connected the two. Later, signed in with the token, they still saw
+the refusal.
+
+**What landed** (githost; see LANDING for the SHA):
+- `POST /api/admin/signin/links {login, hours?}` → `{login, url, expiresAt}`; `DELETE …/links/<login>`.
+  `GET /signin/link?code=` moves the code into an HttpOnly cookie (30 min or the link's rest,
+  whichever is less) and redirects to `/signin/link?for=<login>`; the page offers every provider
+  with intent `account`. The callback runs `Registry.signinUseLink` in one transaction.
+- Decisions, all mine per the brief:
+  - one link per account, only its hash stored; issuing again replaces it (the simplest revocation);
+  - 24 h by default, 1–168 h; the dogfood uses 1 h and issues a fresh one every start;
+  - the join policy doesn't apply: an administrator chose the account;
+  - an identity already linked to someone else is refused (`linked_other`) and the link stays
+    usable, so the person can try another provider; a full identity list likewise;
+  - used on an administrator's account, it claims an unclaimed instance (the dogfood owner case:
+    nobody else should be able to claim it afterwards).
+- **No sign-in while signed in, and no silent linking** (the owner overruled my first fix,
+  2026-12-14: "You definitely shouldn't silently automatically link accounts. You should not be
+  able to login again while logged-in. Account linking needs to be an explicit action from the
+  appropriate place in Settings."). My first version linked a new identity to whoever was signed
+  in when they pressed Continue with GitHub; that's gone. Now:
+  - a start (signin, account or claim intent) from a signed-in browser redirects to `/signin`
+    without touching the provider;
+  - a callback for any intent but `link` that reaches a signed-in browser changes nothing
+    (redirects to `/signin`; a sign-in link stays unused), and `/signin/join` likewise;
+  - `/signin` signed in says "You're already signed in", as whom, with Continue, Sign-in methods
+    (Settings, intent `link`, the only linking path) and Sign out; no form;
+  - `/signin/link` signed in says to sign out first;
+  - the refused page still redirects anyone signed in to `/`, so Back can't show a stale refusal.
+  The cost: one session check (start, callback, join) only when a session cookie is present.
+- **error=state.** Two causes. (1) The dogfood serves PUBLIC_ORIGIN=http://localhost:7800; a tab at
+  127.0.0.1:7800 starts the flow there, the provider returns to localhost, and the state cookie
+  isn't there. Now a start whose browser Origin isn't PUBLIC_ORIGIN is sent to PUBLIC_ORIGIN's
+  `/signin?error=host`, which says so, before the provider. (2) Back into a provider that
+  auto-approves (GitHub, an app already authorized) replays a spent state; the `state` text now
+  names that.
+- The invite-only refusal tells existing account holders: ask for a sign-in link, or sign in as
+  before and connect the provider under Settings → Sign-in methods.
+
+**Dogfood** (dogfood-setup.ts step 1b): while the owner has no linked identity and a provider is on,
+each start issues a 1-hour link with the administrator credential and writes it only into
+ROOT/secrets/signin.html (0600, a meta refresh), then `open`s that file's path. The link never
+reaches argv, stdout or a log (dogfood-start.test.sh checks the code is in no log). An older
+release without the route answers 404 and setup says to use the token.
+
+**Testing notes.** Astro escapes `'` as `&#39;`, so page-text checks avoid apostrophes. Under load
+~160, Chrome over CDP took >30 s to start: connect timeouts are 180 s. The mock IdP gained
+`remember(area, user)` to mimic GitHub auto-approving an authorized app.
+
+**Where it stands (2026-12-14, before the platform restart).** githost WIP on `proposal/sh-signin/links`: tests/signin all 38 pass (Chromium and WebKit owner path included), fmt, lint and tsc clean; gateway unit has two failures to check (account-key test, a subrequest-count map that likely needs the new signin routes; runners 401 vs 429, likely unrelated). Dogfood setup/start/test changes are committed here, not yet run: dogfood-start.test.sh needs a githost SHA with links on main.
+
+**Landed (2026-12-14, sh-signin).** githost main 060234459 (links; no sign-in while signed in), then fixes forward: 5475a084c (a double cast the gate's sources check refuses), 70f49329b and 273cd1340 (sign-in pages make the same calls signed in or out; the gateway clears a stale session cookie on the way to a refusal), 7101e667b (ui test checks /signin signed out and signed in), plus 5fc6bdcf9 (formatting other files main had red). tests/signin 38/38 on 273cd1340.
+dogfood-start.test.sh against githost 7101e667b2b2fff33bf139d74487bece4c115af5: all sign-in link checks pass (link issued into ROOT/secrets/signin.html 0600, code in no log, following it names the owner). One failure is the test setup's: with my clone as DOGFOOD_ORIGIN, the owner checkout took my clone's checked-out branch (uifix) instead of main; from GitHub it is main.
+An existing dogfood needs a githost release containing 060234459, not only new tools: `start ROOT TAG SHA` with that release (TAG can be the SHA; githost main is mirrored to GitHub after each landing).

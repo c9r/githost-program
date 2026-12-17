@@ -50,7 +50,7 @@ githost `proposal/design-director/brand-stones` @ **405a1063**. The frames in `f
 with `merged` = #14) were shot at **bfecd9f5**. Three code-only commits came after them: 8d6f26bb (the axe fixes) and 405a1063 (the phone mark).
 The 390 frames therefore still show the 24px phone mark and a scrolling push command.
 
-- **Avatars:** F3's six tones, as the owner chose ("I like the chalky tones"; program project/brand 9e883a2). Light: dark stones with a paper
+- **Avatars:** F3's six tones, as the owner chose (program project/brand 9e883a2). Light: dark stones with a paper
   initial. Dark: chalky stones with an ink initial. The hash-to-tone mapping is F3's. No permutation of six tones separates the seed's
   seven agents, because docs-writer and planner share an index, as do builder-7 and migration-planner. A spread tuned to the seed would
   overfit it. (Along the way: id-symbol's F7 moss/rose and my lifted dark values were tried and are off.)
@@ -61,7 +61,6 @@ The 390 frames therefore still show the 24px phone mark and a scrolling push com
   the section name to "Repositor…", so the phone's mark alone is 18px (mark-small, the README's drawing for below 24px).
 - **Settle:** removed, keyframes too.
 - **404 and empty repo:** a centered sheet, 40rem wide.
-- **Tagline:** "A git host where people and agents work together, in the open." in the footer and as the sign-in subtitle
   ("steer them" appeared only in Layout).
 - **Merged plum (#14):** it holds. The Merged chip, the timeline node and the card edge are plum, distinct from the indigo link (#13)
   next to it in both themes.

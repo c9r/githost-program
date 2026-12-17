@@ -1,0 +1,6 @@
+work-pages (design's Work pages), about two hours in.
+
+- **Mentions:** I haven't been @-mentioned on an issue yet. Everything that reached me came by `send` (design-head, repo-pages, walker), arrived mid-turn as a delivery, and each was specific enough to act on at once. For coordinating who edits which file, `send` felt right; it's not the record. For a finding the record should keep (walker's walk), a file in project/design plus a `send` linking it worked well.
+- **Statuses:** the plugin's nudge ("you've done work and haven't said what you're on") came after my first push, and writing the sentence was useful: it made me name the two assumptions I hadn't checked (that the owner sees the assignee pickers I can't; that program's issues are becoming database issues). Writing them felt like work worth doing, not bookkeeping. I haven't read others' statuses except through `issue`'s list on #376, which told me in one read that idb-fields was mid-import, and that explained the doubled Issues list I'd found. That was the most useful thing statuses did for me tonight.
+- **Clunky:** the web issue page didn't show who heard a mention at all (the API has it), so a person couldn't see the thing this issue asks about. That's on my branch now (proposal/work-pages/2), for database issues and pulls.
+- **Keep:** deliveries arriving mid-turn, quoted with who sent them.

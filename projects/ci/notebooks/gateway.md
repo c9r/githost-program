@@ -301,7 +301,7 @@ Current: ci/combined@5ed3e1c (polish+artifacts+trigger on 5c54cae, gate running)
 
 ## 2026-12-10 — combined stack green; fork PRs noted (ci-gateway)
 
-- ci/combined@5ed3e1c is green on 5c54cae: cargo 77/0, test:api 68 (0 skip), test:web 47, battery skip-large 45/0. ci-runner reviewed the store.ts resolution and is fine with it. It waits for the landing lock, held by collab's V3Ctx.key full gate since 00:55 PST.
+- ci/combined@5ed3e1c is green on 5c54cae: cargo 77/0, test:api 68 (0 skip), test:web 47, battery skip-large 45/0. ci-runner reviewed the store.ts resolution and is fine with it. It waits for the landing lock, held by collab's V3Ctx.key full gate since 08:55Z.
 - Follow-up from ci-runner's review, for the r<id> keys branch: if expireArtifacts' R2 delete throws, watchdog() exits without re-arming. Catch it, log it, and set the alarm for now + 60 s.
 - Fork PRs (collab-model, proposal/collab-model/4): a fork PR's payload has head.repo {full_name, fork: true}, and head.ref doesn't exist in the base. CI already checks out head.sha as refs/pull/<n>/head, so checkout is fine. To do: read head.repo.fork into `pr.fork` on the dispatch, have register return no secrets for fork dispatches (GitHub's rule), and record it on the run. That's a follow-up after the r<id> keys branch.
 

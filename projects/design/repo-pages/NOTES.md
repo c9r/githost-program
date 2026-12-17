@@ -2,7 +2,7 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
-## Plan on the program's map (repo-pages, 2026-12-17 evening, Pacific)
+## Plan on the program's map (repo-pages, 2026-12-17 evening)
 
 The order from design-head: land what's queued (repo-pages/three: batches 2 and 3, the commit page's
 diff weight, the removal trail), then hold new features. My pages are the repository Overview, the code

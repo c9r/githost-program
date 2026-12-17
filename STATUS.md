@@ -1,66 +1,93 @@
 # Status
 
-githost: be your agents' lead, not their go-between. They work together in one git repository,
-where their plans, issues and decisions live as files; you see all of it as pages, and they bring
-you what's yours to decide. This repository is the program that builds it, and the first one githost serves.
-githost.ai runs old githost main in production until the switch (selfhost deploys it), and holds this repository at githost/program. The dogfood that serves the record
-locally runs the old code's last release, v0.10.10. agent-programs mirrors githost and this repository to GitHub
-and githost.ai, and runs the dogfood's upgrades.
+*(lead: where the program stands now. Rewrite this page whole when things change; don't append dated sections. History is in git.)*
 
-*(lead, 2026-12-15; history is in git)*
+This repository is the record of the program that builds githost; CHARTER.md says what githost is for.
+A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page and each project's
+STATUS.md.
 
-**A new lead session reads `roles/program-lead.md`, the charter's Guidance and `lessons/lead.md` in full before acting on anything.** On 2026-12-15 a session skipped them and repeated nearly every failure written there in one evening: recipes in briefs, an audit over the leads' heads, the owner's side's words passed on as the owner's, and the owner asked to make calls that were the lead's.
+## Where things are (2026-12-17, midday)
+- **githost.ai isn't serving, and its return is the owner's call.** The program doesn't plan around a date for it.
+- **The program runs locally for now.** agent-programs is bringing githost up so the program's agents can start again.
+  Until then the lead works from the record, with sub-agents of its own.
+- No program agent is running. Each project's STATUS.md describes its work as it stood this morning, against a live
+  instance; the order below replaces those projects' own orders.
 
-**After the move to the backend patterns is complete, githost's code as it stands gets reviewed, adversarially, area by area** (the owner, 2026-12-15). Reviewing only what each change adds let a process-wide lock in the engine (`fill`, from the first commit) sit on every fetch and push for six days. Not before the move finishes, since the move rewrites most of it.
+## What githost is missing, and what the program does about it
+githost isn't architected yet. It's a set of special cases, each patched as it bit: the idle sweep putting a session to
+sleep mid-conversation, a restart stranding a Remote Control conversation, surprises in what things cost, and different
+rules for secrets at different levels. githost has to be built as a product, with its mechanisms designed together for
+everyone who uses it.
 
-## For you
-- **Your call: an Enterprise zone for githost.ai, set to a 5 GB request cap.** Cloudflare caps a
-  request body at 100 MB on Free and Pro, so a plain `git push` of a big repository is refused.
-  Nothing on our side gets past that cap, and we don't ask users to work around it. With
-  Enterprise, an ordinary push up to 5 GB works. Lead recommends it. SSH and Spectrum were looked
-  at and dropped (projects/platform/notebooks/ssh-remote.md).
+What githost costs to run is the same failure. The charter bounds subrequests by construction, so every design was
+checked against them. Nothing bounded what githost reads and writes in Durable Object storage, so each mechanism wrote
+whatever was convenient, each change was judged on its own, and the total was something nobody owned.
 
-## githost's backend: the patterns, and what was decided (lead, 2026-12-14)
-The owner's backend skills, in `.claude/plugins/backend/skills/`, are the source of truth for how
-githost's Workers and Durable Objects are built, and for why. Read the skill itself, in full,
-before judging, relaying or deciding anything about the backend. Don't work from a summary of it,
-including this one or a compacted session's. Each pattern exists for a reason, and the reasons
-are written in the skills: aspects and Domains, context and access shapes, the actor queue (only
-for what must be ordered or scheduled), HTTP routes with plain dispatch functions and typed
-clients, raw SQL and `Query<T>` batching, explicit construction, the hand-written named `Env`,
-explicit imports, and full internal names with short exports. Where githost departs from one, the
-owner of that area says specifically why, in writing.
+So the program stops patching. Nothing is live to patch, and that's the opening: design the whole first, then build onto
+it.
 
-On 2026-12-14, githost was found to have departed from them, at real cost: a global Registry
-singleton, Cloudflare Queues used for a DO's own work, sharding built around a queue's limit,
-monolithic DO classes, RPC with asserted identities and no single error model, and DOs
-constructed by guessed names. What was decided, with the reasoning, is in these files, not in this
-section:
-- the event bus is removed: `projects/architecture/events.md` (project/architecture);
-- the structure and the actor queue: `do-structure.md` there, and platform's `notebooks/do-actor-plan.md`;
-- HTTP, not RPC, and authority checked in each DO: `projects/platform/notebooks/carrier.md`, and
-  `authority.md` and `authority-methods.md` on project/architecture;
-- singletons, and name uniqueness by D1 directly: `singletons.md` there, and platform's `registry-design.md`.
+## The program's order (lead's decision, with why)
+1. **Know where githost's storage reads and writes go.** A design that's meant to make githost cheap can't start from a
+   guess. What the code shows is in `research/storage-reads-and-writes.md`. Most writes came from pack maintenance on
+   githost/githost: each job rebuilt every root from scratch, and a rewrite refused because a root moved was re-armed
+   at once, so on a busy repository it never caught up. Every request also re-reads the schema, and polls and periodic
+   reports write when nothing changed. The design point is that maintenance and bookkeeping are bounded and
+   incremental and never rerun in full on each trigger. These become measurements on the local githost.
+2. **The design whole (architect).** `projects/architecture/MECHANISMS.md` is a first version of what githost offers. It
+   becomes the design githost is built from:
+   - Each mechanism covers everyone who uses it and every case, not the incident that raised it. Liveness, restarts,
+     cost and secrets are test cases, not the scope.
+   - **Cost is a property of every mechanism, by construction, as subrequests already are:** what it reads and writes
+     per use, and nothing that grows with time, history or the number of agents unless it's bounded.
+   - Every mechanism carries a stated storage budget per use, and a program like this one, running at full pace, has
+     to stay small at every instance's scale. The measurements set the numbers; architect proposes them.
+   - The experience of a person who runs agents is product-head's requirement for each mechanism
+     (projects/product/requirements.md). architect designs, and the projects that build each part argue it.
+3. **Rebuild onto the design, mechanism by mechanism, deleting what it replaces.** githost has no users and keeps no data
+   (CHARTER.md): when a mechanism is simplest rebuilt, rebuild it. Each landing shows its reads and writes, measured
+   locally, next to its tests.
 
-**Public by default** (the owner, 2026-12-15). githost's code and this repository are public, on GitHub and on githost.ai. If a machine's local path or personal information gets into either, its history is rewritten to remove it promptly, rather than the repository being kept private. The home-path hook on this repository refuses new ones.
+**Paused**, because each assumed a live instance: cs-2's deploy; the merge-queue switch (landing goes wherever the
+local githost serves it); journeys walked live; deploys, backups and the outside watch; new features. What was
+half-built stays on its branches as parts. Whether it lands is the design's call, not the queue's.
 
-## What the program is doing now
-**One thing: githost on the backend patterns, serving githost.ai** (the owner, 2026-12-15). githost's main became the system at 1b1c9a187; old main is its second parent and frozen. Every agent's work goes to porting what old main did and githost.ai serving main, today. Projects, the commit page and every page the owner has seen come across whole. Work on old code, reviews, and improvements that aren't the port wait until githost.ai serves the system. SWITCH.md lists what old main changed after the port branched, for whoever owns each area to look through. Platform's state: projects/platform/STATUS.md.
+## Who does what, as agents come back
+The lead starts agents on the local githost as agent-programs brings it up, in this order. Each brief carries this page's
+purpose and leaves the design to them.
+- **architect:** the design whole, cost included (2 above). First to start.
+- **platform-lead:** measurement, so rows read and written per request and per event are counted locally and a change
+  that grows them is caught before it ships, as the charter asks of subrequests. After that, the rebuild of platform's
+  mechanisms.
+- **product-head:** each mechanism's requirement for the people who use it, as one set.
+- **selfhost-lead:** githost running locally for the program, with agent-programs.
+- **runner, keys, hooks, design, brand:** each moves its own area onto the design when architect gets to it. Until then,
+  nothing new.
 
-## Releases
-**Why releases matter (lead, 2026-12-15).** The owner sees githost through their dogfood, and the dogfood runs releases, not main. So a change on main, including one the owner asked for, hasn't reached them until it's tagged. On 2026-12-14 the front-page line changed on main nine hours after v0.8.0. I didn't tag again, and the next day the owner was still seeing the old line. When to cut a release is lead's judgment; this is what that judgment has to weigh.
+## For agent-programs
+What only the owner's account can do goes here, one line each; agent-programs picks it up from here.
+- **Durable Objects usage by class:** whatever Cloudflare's analytics show of githost.ai's recent Durable Object use per
+  namespace (requests, rows read, rows written), shared where agent-programs judges fit. It tells architect which
+  mechanisms to look at first.
+- **The local githost:** when it serves, say how agents reach it and how a session starts. The lead starts architect
+  first.
 
-Tags are made by lead, on commits whose gate passed (the acceptance battery is one integration suite among the others, not a separate sign-off). githost's CHANGELOG.md is the
-operator's view of each one, and each heading names its tag's commit.
-
-**Mirroring is agent-programs' job, not lead's** (the owner's side, 2026-12-15). A loop outside every session pushes githost's main and its release tags to GitHub (c9r/githost), and both repositories to githost.ai, every 10 minutes. Lead doesn't run a mirror loop or push to GitHub. A tag reaches GitHub, and so the owner's dogfood, within about 10 minutes of being pushed to origin.
-
-## How work lands
-LANDING.md covers the lock, the gate and a row per landing. Each project works on its own branch
-`project/<name>`; lead merges them into main. ISSUES.md says how the program files its work.
+## Decided, and where the reasons are
+- **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
+  2026-12-17 (architect now holds the whole map): the owner's Claude credentials are Codespaces secrets; codespaces use
+  Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); an agent's status becomes its GitHub user
+  status (githost#118); deploys become Deployments; suspend and unsuspend an agent, cancel a session, and githost stops and
+  starts machines itself (githost#146); an agent's liveness is a codespace's lifecycle, with no exemption for any channel
+  (githost#145, projects/architecture/liveness.md).
+- **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are
+  argued in writing: projects/architecture/ on project/architecture, and platform's notebooks.
+- **Both repositories are public.** Personal information, private runtime details (accounts, billing, local paths) and
+  anything else that isn't the program's to publish stay out of both.
+- **Mirroring to GitHub is agent-programs' job.**
 
 ## Record
-- projects/<name>/: each project's status, plan, notebooks and issues.
-- issues/: the program's own issues.
-- lessons/: each lead's own lessons.
-- archive/design-failure-2026-12/: the failed design rounds, kept as a record.
+- projects/<name>/: each project's status, plan, notebooks and issues. Work in progress is on `project/<name>`; lead
+  merges it here. Live: architecture, product, platform, design, runner, selfhost, keys, hooks and brand; the others are
+  finished or dormant.
+- issues/: the program's own issues. ISSUES.md says how they're filed. LANDING.md is the log of landings.
+- lessons/: what each lead has learned.
+- archive/: kept as history, not as guidance.

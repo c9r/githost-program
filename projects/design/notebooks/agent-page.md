@@ -2,7 +2,7 @@
 
 *githost/stream-ux. Goal (program#393, from design-head): the agent page is journey 3 whole, as drawn in `journeys/out/j3-agent`: the On card first at every width; a header with state, who started it, spend against budget and what it may use; Change goal as a button and the rarer acts under More; its work in people's terms; the agents it started. Landed on main and signed live by design-head at 390 and 1440, light and dark, WebKit and Chrome.*
 
-## Where it stands (2026-12-17, about 10 AM Pacific)
+## Where it stands (2026-12-17, about 18:00Z)
 - The On card (/3) is on main.
 - **In land.ts:** `proposal/stream-ux/5`, which is /4 (journey 3 whole) plus githost#126's "Working, not Asleep, after a fund resumes it". /4's last run passed every check; it stopped only because its clone's branch moved. The queue has hung at about 26 ahead.
 - **Next:** `proposal/stream-ux/6`, on top of /5. Pushed, UI tests green, frames on githost `frames/stream-ux-145`. It holds:

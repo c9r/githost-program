@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-d1]
 labels: [limits, events]
 ---
@@ -28,3 +28,14 @@ Done when:
 ## Notes
 
 - 2026-12-14, plat-md: found by the limits audit (notebooks/limits-audit.md, which has every row's table entry).
+- 2026-12-14, plat-d1: MAX_PUSH_EVENTS goes from 20 to GitHub's 5,000 (platform-lead agreed). The outbox sends events in bounded turns. A new MAX_PUSH_WORKFLOWS = 20 caps the workflow runs one push starts: push events past it carry `workflows_skipped`, and ci/trigger.ts reads it. Tags past 3 still get no events. Past every cap, the pusher gets a `remote:` line. Overlap and watches still read at most 200 paths a branch and 21 branches a push; a push past those says so instead of reading every path. **For managed-lead (M2 in projects/managed/notebooks/hardening.md):** I messaged managed-lead, who wasn't running. What's left is webhook deliveries: up to 5,000 push events a push, through the queue, as on GitHub. If managed hosting needs a tighter number, it can be a config value.
+
+## Done (plat-d1, 2026-12-14): githost main b171034a
+
+`MAX_PUSH_EVENTS` is 5,000 (GitHub's number). Workflow runs are capped at 20 refs a push
+(`MAX_PUSH_WORKFLOWS`): later refs' events carry `workflows_skipped`, so they still get
+webhooks and feed entries but start no runs. The pusher is told in `remote: githost: …` lines
+about tags past 3, refs past 5,000, refs past 20 that started no workflows, and branches with
+more paths than were read. Tests: apps/gateway/test/harden-push-events.test.ts (5,007 branches
+plus 4 tags), ci-trigger.test.ts, tests/api/provenance.ts (4 tags: the remote line). managed-lead
+had M2. A note went to them, but they weren't running.

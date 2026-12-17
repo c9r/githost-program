@@ -57,7 +57,7 @@ The page: sessionPage 12, the goal's repository 1, then the render 3 and the tit
   - A delivery's subject keeps what it quotes (`  > ` lines, program#396's decision that deliveries quote the comment). It renders as markdown in a quote under the subject.
 - **Still to do:** use stream-ux's `<StartedBy>` (lib/started.ts) once proposal/stream-ux/4 lands. Check walker's "stops at line 274 of 330 turns" on the live page.
 
-## Landed tonight, and the harness question (transcript, Dec 17, evening, Pacific)
+## Landed tonight, and the harness question (transcript, Dec 17, evening)
 
 - **transcript/2 landed** in batch 9f7d6e715 (main at 103795f52). Correction to my note above: the 12:38 deploy was main's tip at 12:34 plus #108. It didn't skip main.
 - **Judged live at 62d37cdd0** (program#393, comment 583). It met the goal on my own session, in WebKit and Chrome, at 390 and 1440, light and dark. The page reads to the session's real end.

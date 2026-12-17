@@ -9,7 +9,7 @@
 | App header on every page, the docs included | `apps/web/src/components/AppHeader.astro` inlines `src/assets/brand/lockup.svg` and `lockup-on-dark.svg` | sign-in, docs, changelog, 404, Home, repository, issue and pull request pages, light and dark, 1440 and 390 |
 | Phone drawer | the same lockup, 18px ascender | at 390 |
 | Front page nav | `pages/-/front.astro`, the same two lockups | 1440, 1024 and 390, light and dark (`projects/brand/front/message/`) |
-| Favicon | `public/favicon.svg` (day and night inside, by color scheme) and `favicon.ico` (16/32/48, the day drawing, made by `scripts/favicons.ts`) | on tab bars at 1x and 2x (`identity/g-critter/15`, `16`) and on the asset sheet |
+| Favicon | `public/favicon.svg` (day and night inside, by color scheme) and `favicon.ico` (16/32/48, the day drawing, made by githost's `pnpm brand`) | on tab bars at 1x and 2x (`identity/g-critter/15`, `16`) and on the asset sheet |
 | Apple touch icons | `public/icon-{day,night}-180.png` | asset sheet |
 | Installed app (manifest) | `app-icon-day.svg`, `icon-day-192/512.png`, `icon-maskable-512.png`; the night set ships too | asset sheet, the maskable one in a circle crop |
 | Push notifications | `src/sw/sw.ts`: `icon-day-192.png`, with `badge-96.png` as the badge | asset sheet. The badge is the G's body as a silhouette, since Android tints a badge as a mask and a line drawing would vanish at status-bar size. It's the G critter's shape, not the old curl-G. |
@@ -33,4 +33,4 @@
 
 ## Generators
 
-The lockups, favicon.svg, app icons, PNGs, maskable icon and badge come from `identity/g-critter/assets.ts`, and the social card from `identity/g-critter/social.ts`. `favicon.ico` comes from githost's `scripts/favicons.ts`. To change the mark, change it there and regenerate. Never edit an asset by hand.
+*brand-kit, 2026-12-14.* Every file above, and every upload file in githost's `brand/kit/`, comes from one command in githost: `pnpm brand` (`brand/render.ts`), drawing from the masters in `brand/mark/` (the G critter, the outlined wordmark, the lockup, icons and social card). To change the mark, change a master there and rerun; never edit an asset by hand. `brand/test/kit.test.ts` holds the served SVGs to what the masters draw. The program repository's `identity/g-critter/` keeps the drawing as it was reviewed, as a record; it no longer writes into githost.

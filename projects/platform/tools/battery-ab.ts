@@ -6,7 +6,11 @@
 //
 //   node battery-ab.ts <out dir> <rounds> <labelA>=<checkoutA>[@<cargo target>] <labelB>=<checkoutB>[@<cargo target>]
 //
-// Summarize with battery-ab-summary.ts. (plat-record, 2026-12-14)
+// A checkout with a prebin/ (pushbench/batbuild.sh's layout) runs with GITHOST_PREBUILT=<checkout>/prebin.
+// BOUNDED=<bounded.sh> wraps each run in it (BOUNDED_SECS, default 1800). Other BATTERY_* flags
+// (BATTERY_SKIP_LARGE, BATTERY_LOCK) pass through from the environment.
+//
+// Summarize with pushbench/batan.ts. (plat-record; prebin and bounded added 2026-12-14)
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { loadavg } from "node:os";
@@ -28,7 +32,11 @@ function run(dir: string, target: string | undefined, log: string): Promise<{ co
   return new Promise((resolve) => {
     const env: NodeJS.ProcessEnv = { ...process.env, BATTERY_KEEP: "1" };
     if (target !== undefined) env.CARGO_TARGET_DIR = target;
-    const c = spawn("node", ["tests/battery/run.ts", "--serve"], { cwd: dir, env });
+    if (existsSync(join(dir, "prebin"))) env.GITHOST_PREBUILT = join(dir, "prebin");
+    const cmd = ["node", "tests/battery/run.ts", "--serve"];
+    const b = process.env.BOUNDED;
+    const argv = b === undefined ? cmd : [b, process.env.BOUNDED_SECS ?? "1800", ...cmd];
+    const c = spawn(argv[0]!, argv.slice(1), { cwd: dir, env });
     let text = "";
     c.stdout.on("data", (d: Buffer) => (text += d.toString()));
     c.stderr.on("data", (d: Buffer) => (text += d.toString()));

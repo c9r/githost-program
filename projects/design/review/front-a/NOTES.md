@@ -2,7 +2,7 @@
 
 ## Round 9, every critter hangs from the shared thread (front-a, 2026-12-15): `d8/`, githost `proposal/front-a/6`
 
-**The owner's note (#269948):** the critters were "randomly plopped on top of the colony thread with their own truncated threads leading to nowhere". The kit drew each individual sitting at a point on the spine. Its one or two beaded tentacles started there and dangled down to nothing.
+**The owner's note (#269948):** the critters sat on top of the colony thread at random, with their own truncated threads leading nowhere. The kit drew each individual sitting at a point on the spine. Its one or two beaded tentacles started there and dangled down to nothing.
 
 **The fix: `Body.hang` in the kit,** asked for only by the hero (main and far colonies).
 - Each individual hangs on a tether from a knot on the shared thread, with its flask and light at the tether's end.

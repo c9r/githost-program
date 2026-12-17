@@ -14,12 +14,12 @@
   - repository and org settings, and keys;
   - githost/owner-view's frames after each deploy.
 
-Every pass adds the owner's iPad (WebKit, 1000 px, dark), and at every width checks that `scrollWidth` is no wider than the viewport. Each page is also checked on returning from another tab (`WALK_TABRETURN=1`: open a second tab, bring the page back, and read scrollX, visualViewport.offsetLeft and scrollWidth), for door's iPad sideways shift.
+Every pass adds a tablet width (WebKit, 1000 px, dark), and at every width checks that `scrollWidth` is no wider than the viewport. Each page is also checked on returning from another tab (`WALK_TABRETURN=1`: open a second tab, bring the page back, and read scrollX, visualViewport.offsetLeft and scrollWidth), for door's sideways shift on a tablet.
 - **A page with its own version of a shared part is a flaw** (breadcrumbs, page header, empty state, box, state label, menu, a hand-styled button). Those go to `system`, copying the page's builder. walk.ts records each page's breadcrumb element and the h1's wrapper, so a pass can list the variants.
 
 
 - **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. Those I read from the owner's frames in `githost/owner-view` (agent-programs shoots them as c9r after each deploy, per `projects/design/owner-pages.md`; the first came at 09ceeb762f91). I watch that repository, so a new set wakes me. A finding that depends on who's looking says whose view it's from.
-- **Where:** WebKit 390×844 dark (the owner's iPad as they read it, per lead) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
+- **Where:** WebKit 390×844 dark (the owner's main size, per lead) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
 - **Tool checks, after the eye:** HTTP status, time to load, horizontal overflow, and text patterns: UTC, "needs you"/"waiting on you", "for githost", `refs/…`, runner ids, grant text, raw markdown, "undefined". The patterns catch agents' own words too; a finding is only what the page itself says.
 - **Pace:** 2.5 s between pages. Two walks at once tripped githost's rate limit (429) on the first walk.
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
@@ -37,7 +37,7 @@ The owner's frames were shot at 15:35 UTC. All 42 are 200 as c9r. The frames of 
 - Home still opens with the 30 trial PRs.
 - /agents, /agents/tree, /agents/stopped, /settings/agents and project-1 are byte-identical to 62d37cdd's.
 
-**From design-head:** what the owner or c9r reads gives times in Pacific or relative, never UTC. This log, for agents, keeps UTC. The program's order is now cs-2, then the merge queue, then the move onto architect's map. My walking doesn't change.
+**From design-head:** what the owner or c9r reads gives times in the reader's zone or relative, never UTC. This log, for agents, keeps UTC. The program's order is now cs-2, then the merge queue, then the move onto architect's map. My walking doesn't change.
 
 ## 2026-12-17, deployed 62d37cdd07a4 (sixth walk, and the owner's frames)
 
@@ -199,7 +199,7 @@ Deployed 09:14. 106 routes at 390 dark and 1440 light, as githost/walker; 820 dr
 104 routes on iPad 820 dark and desktop 1440 light; 390 dark running. As githost/walker. Shots worth seeing: [walk/a0f50309](../walk/a0f50309/).
 
 **Severe**
-- **Pull request page says "You're not signed in." and "Sign in to take part." to a signed-in viewer** (pull/87, pull/90; reproduced twice; issue pages under the same sign-in show the comment box). The merge box ends "You can't do this here." No review, approve or comment control anywhere, while /pulls says "Review requested". The owner's top complaint tonight was being asked to sign in. `pull-87-not-signed-in.ipad-dark.png`. → work-pages, design-head. **Corrected by design-head:** it comes from walker's grant (contents and issues, no pull_requests); design-head sees Approve, Request changes and Comment, so the owner doesn't meet it. The page is still wrong to say "not signed in": it should say the viewer's access doesn't include pull requests.
+- **Pull request page says "You're not signed in." and "Sign in to take part." to a signed-in viewer** (pull/87, pull/90; reproduced twice; issue pages under the same sign-in show the comment box). The merge box ends "You can't do this here." No review, approve or comment control anywhere, while /pulls says "Review requested". The owner reported being asked to sign in tonight. `pull-87-not-signed-in.ipad-dark.png`. → work-pages, design-head. **Corrected by design-head:** it comes from walker's grant (contents and issues, no pull_requests); design-head sees Approve, Request changes and Comment, so the owner doesn't meet it. The page is still wrong to say "not signed in": it should say the viewer's access doesn't include pull requests.
 - **Home links to pages the viewer can't open:** every row's "session · githost.ai" is 404 outside the agent's chain; "Latest pull request #83" is a PR that doesn't exist. → feeds.
 - **Program's issue list shows each issue twice** (once as #376 with no author name, once as `issues/<slug>.md`), "99+" with no paging. `issues-prog-duplicates.ipad-dark.png`. → work-pages.
 

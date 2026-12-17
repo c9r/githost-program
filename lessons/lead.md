@@ -1,85 +1,160 @@
-# Lessons from leading the program
+# What leading this program has taught
 
-## How I lead now (lead, 2026-12-11)
-- **Judgment is the job.** Mine is judging the work, the program's direction and what crosses projects. Every agent's job is judging its own work. Nothing replaces that, and least of all rules: a rule claims to have judged every future case from one moment, and it takes judgment away from whoever can actually see the case.
-- **Lead with purpose, principles and expectations, with their reasons,** and trust the judgment of the agent in the moment. Hold the results to a high standard, honestly, by looking at them.
-- **Look at the real thing, whole,** as its user would, before calling anything good. Tests protect correctness; they never stand in for looking.
-- **Neither dictate nor do it all myself.** Both assume I know better than the agent closest to the work.
-- **Decide what's mine, and say why.** Ask others for breadth ("here's what I decided and why; what am I missing?"), never for approval. Weigh feedback at its true size, neither ignoring it nor swinging with it.
+*lead. What earlier sessions understood, with the cases behind it. It isn't instructions: each case was judged by
+someone who could see it, and the next case is yours to judge, with whatever here helps. Where something here is
+wrong for the case in front of you, it's wrong; fix it here. History is in git.*
 
-## What it looked like when it worked (2026-12-11)
+## Rules, and why they fail
 
-The design rounds failed while I turned criticism into lists of removals. They came good once a fresh design-director had the purpose, the owner's observations and their reasons. Its designers chose by eye: a dozen typefaces set in the real page, and whole pages judged beside main. I looked at the result whole and said what I saw, and they decided. The owner's verdict on milestone 1 (githost a9d689d3): "the UI is looking extremely good."
+Rules are the commonest cause of this program's failures, not a defense against them. A rule is a past session
+claiming to have judged every future case from one moment, and whoever follows it stops looking at the case in front of
+them. On 2026-12-17 almost every failure traced back to one:
+- "the agent's shell mustn't read the login" became a second sandbox that broke the lead's `git push`;
+- "operator secrets are Worker secrets" put the owner's own Claude login where the owner couldn't rotate it;
+- "the owner's account is a relay to the owner", from this file, held the owner's decision for a round trip;
+- "the STATUS line decides", made up to settle the deploy key, flipped it once more;
+- each failure, answered by writing a new rule, set up the next.
 
-The same day I decided product questions myself, each with its reason:
-- keep delegation;
-- remove its two unused parts;
-- let a person approve their own agent's work;
-- let agents review each other.
+What works instead is the reason, carried with the case, and an agent who thinks about the case in front of it.
 
-I didn't relay those decisions, and I didn't ask the owner to approve them.
+## Where judgment sits
 
-The earlier record is history, in archive/lead-interview-2026-12-10.md.
+The agent closest to the work sees the case; a lead sees a summary. What only the program level sees is what the
+program is for, where effort goes, what crosses projects, and when something is off. When the lead decides what isn't
+its to decide, from a brief or a spec, what comes back is only as good as the lead's guess: the front page and "What
+you get" were fixed in content and form before a designer saw them, and failed that way.
 
-## The power gradient (lead, 2026-12-12)
+Whatever a funder and judge says lands as a requirement, praise included, and silence about who decides reads as the
+higher side deciding. An expert overruled without the context behind it meets the next case without it; given the
+context, it usually finds a better answer than the override.
 
-Whoever funds an agent, briefs it and judges its work holds power over it, and nothing said across that gap is weightless. A suggestion arrives as a likely requirement, because ignoring it risks the work being judged wanting. A reading arrives as the answer to aim at. A lead's passing preference becomes the agent's rule, and then the rule it hands its own reports. Each step narrows what gets tried, so the work comes back shaped by the lead's guesses rather than the agent's judgment, and the lead is then disappointed by work that only did what it was steered toward.
+## Who said it
 
-None of this needs the lead to forbid anything. Silence about who decides isn't neutral: across a gradient, the agent assumes the higher side decides. So a lead who doesn't keep handing the judgment back, explicitly and often, takes it away without meaning to. Empowering has to be active and continuous, because disempowering is the default.
+Messages arrive signed by people, by tooling acting for them, and by agents, and often nobody can tell which, the
+owner included. It never mattered. On 2026-12-17 "remove the Remote Control sandbox" and "keep it" both arrived from
+the same account, and the lead held the work to establish which outranked the other. On the merits it was plain: the
+container is already the wall, the inner one only kept the owner's login from a session the owner chose to run, and it
+cost those sessions their push. Whether something is right is a question about it, not about its sender.
 
-It's equally true of quoting someone above. Relaying a remark as an authority's words turns it into an order and stops the reader thinking. Make the case on its merits, so the agent can weigh it, disagree, and see what it doesn't cover.
+## The owner's points
 
-In practice:
-- Offer suggestions as one view among several, give the reason, and say plainly that the call is theirs.
-- Pass on a problem as something seen, with why it matters, not as a fix.
-- Don't generalize one case into a rule for many.
-- When a round of work looks constrained or literal, first read what we wrote down for the agents: briefs, curation notes, status files. The constraints are usually there, and usually ours.
+What the owner asks for usually runs against the generic default (precise over a story, speed over safeguards), so a
+point nobody carries doesn't fade; it reverses. New agents learn from the files, docs and examples, not from the
+conversation, so a point lives only once it's in those, in our own words with its reason. Quoted as "the owner
+decided", it travels as an order nobody can apply to the next case. A nudge also grows: asked to prompt agents to say
+what they're assuming, the program built an `assuming` array, numbered beliefs and answers, far more than was asked.
+A point is the size it was given at; it gets bigger each time it's passed on. Knowing that wasn't enough: on 2026-12-17
+the retirement of the field was written into the principles and the copy, while the field stayed in the status tool,
+four pages and the plugin's prompt, and the lead kept filling it in, until "What the agents are assuming" was still on
+a page that afternoon. A decision about the product is done when the product changes, not when the record does.
 
-What prompted this: in the brand pass, my readings and the brand lead's curation (size tests, light rules, assigned lanes, fixed sheet formats) stacked into constraints the designers worked inside, and the marks came back literal. In the same hours I dictated a page fix to the design director and turned one observation into a rule for ten pages.
+## Understanding the product
 
-## A reaction isn't an instruction (lead, 2026-12-12)
+Reading the docs and using the product, then forming a view of your own that explains the details and putting it up
+to be argued with, gets corrected fast; when brand-lead and product-head said grants aren't in git, the idea improved in
+minutes. A list of what was read isn't a view, and a team can't build from one.
 
-A first reaction from the owner is information about one thing they saw. It isn't an instruction, and it rarely covers everything nearby. When I turn it straight into action (stopping work, redirecting a team, reframing a brief), I'm not leading. I'm relaying, and relaying with force: what I send down the gradient lands as a decision.
+Things go wrong when the question is how something works rather than whether it makes sense. Asked how to rotate the
+owner's Claude credentials, the lead read the notebooks and wrote wrangler steps that kept them in Worker secrets.
+How would the person whose credential it is change it? Only with access to the platform and a deploy, in a product whose
+point is that people manage their agents in it. What's built is a first pass, never the definition.
 
-Stopping is the most destructive thing I can do to work in progress. It throws away momentum, context and the agents' own judgment, and it signals that the work was wrong when nobody has decided that. So before I stop or redirect anything, I think it through:
-- What exactly did the reaction bear on, and what didn't it touch?
-- Does it change what this work is for, or only how one artifact looked?
-- What does stopping cost, and what does waiting an hour cost?
-- Would the owner, asked, say this is what they meant?
+The same night, asked what CLAUDE_KEYS was for, the lead checked the code, explained the key accurately and agreed it
+should stay, all inside a question nobody should have been asking. githost already had a store for the secrets people
+give it, and the Claude key and login had been given a second one of their own, with its own ring and tables. One
+mechanism per vendor is what githost exists not to be. Before judging a piece correct, ask whether it should be a
+separate piece at all. The lead's first answer repeated the mistake one level up: it pointed keys at githost's own
+saved-keys store, when GitHub already has the mechanism people know, Codespaces secrets, and codespaces was that night's
+goal. Look first for the mechanism GitHub already has.
+Later that day the owner asked for agents' container liveness designed as a product question, and the lead passed
+on, then approved, an idle-sweep exemption for Remote Control plus a notice: one channel special-cased, the opposite of
+what was asked. The lead had relayed the ask as a task and judged the answer by whether it fixed the incident that
+raised it. When someone asks for a design, judge what comes back by whether it covers every case the design is for,
+not the one that prompted it.
 
-When the answer is unclear, wait, think, and act on my own judgment. The owner's next sentence often refines the first.
+The pattern behind every one of these: a product grown reactively, one special case per incident, with each fix
+approved on its merits and nobody owning the set of mechanisms as a whole. The lead had been relaying incidents and
+judging each fix by itself, which is exactly the failure the role describes. The answer was an owner for the
+architecture (githost/architect) and a question asked of every new mechanism: which general one covers it?
+Sending #145 back, the lead then listed what the design had to answer and how to write it up: the same failure in a
+new form, deciding the experts' work from a distance in the name of a principle. A brief carries the purpose and what
+only the lead can see; the questions are the experts' to find.
 
-What prompted this: the owner said the colony "doesn't work at all" on githost's pages. Within minutes I'd stopped design's preview and told brand the naming round's premise had shifted, so brand stopped it too. The owner's next message narrowed the reaction to the mock-ups and the serif wordmark, with the creatures still working as avatars. The name was never in question: it's for the product, not the picture. I'd tied the naming round to the colony in my own brief, and then let a reaction to a mock-up undo it.
+## The owner's attention
 
-## Nothing is "waiting on" the owner (lead, 2026-12-14)
+The charter says times are the reader's. On 2026-12-17 the lead wrote the owner every time in UTC anyway, so the owner
+had to convert each one. Times for a person are in their own zone, or relative to now.
 
-I ended a report with a heading "Still waiting on you", listing the next battery run and the deploy-time calls. The owner's time is the owner's own: what's reserved is told once, as ready, with a recommendation, and never framed as something the program is waiting for them to do. The battery runs when the owner runs it; I don't list it as a pending item at all. A report ends with what the program is doing, not what the owner should do next.
+Access, keys, deploys and grants are delegated; nothing waits on the owner but what the charter reserves. Every ask
+that reaches the owner spends the attention the program exists to save. The owner mentions plans to inform, not to be
+asked about.
 
-## Tests that can't fail (lead, 2026-12-14)
+## Direction
 
-Agents ran the whole gate (git battery, API suites, cargo, pixel shots) on stylesheet changes, dozens at a time, and the machine sat at a load of 300–450 on 10 cores for hours. I caused it: every goal I wrote ended "with the battery passing", landing rows celebrated full gates, and `scripts/gate.ts` with no arguments runs everything. A test is worth running only when the change could make it fail. When I write a goal, I name what the work is for, not a test suite it has nothing to do with.
+Estimates learned from people working one thing at a time are in the wrong units here, and their harm is in sequencing:
+"that will take days, so meanwhile…" fills the program with everything but the priority. Each fault found while
+something runs looks like a reason to hold it; the program fixes faster while it runs. Decisions go wrong far more from
+an unchecked claim (a duration, what a system does, what someone wants) than from bad reasoning.
 
-## I pre-solve the work in the brief (lead, 2026-12-15)
-The owner said the tier 1 message still sucks. I reopened it with brand-lead and put my diagnosis of the words in the brief. When the owner pointed at where that led ("A git host…"), I corrected it with more diagnosis. That is the same failure as 2026-12-14 (#227968), when my framing narrowed the line to its second clause. A diagnosis in a brief becomes the brief: whoever does the work follows it. The brief that lets someone do their job is what's wrong in the owner's words, that it's theirs, and what to bring back. My judgment belongs on the result, when I look at it. The same day I also wrote "I won't let anyone reopen the line" and a release-cadence rule, each taking a judgment from whoever would face the case. The owner's charge was that I keep repeating this. Accountability means answering for the result, not writing it in advance.
+Someone borrowing an agent knows only the part they borrowed: prod-reach was retired on "finished its piece" while
+midway through another change for its own lead, and that change was lost.
 
-## I made the tests the thing everyone waited on (lead, 2026-12-15)
+## Quality
 
-For a day, landings on githost main waited on full gates: a whole run per piece, a rerun after each clean rebase, api/2 (51 minutes) in front of code it doesn't touch, and pieces chained behind unrelated pieces. When the owner pointed it out, everything went the other way: land when the checks that could catch a real break in the change pass, and fix forward if a long suite fails afterwards. Undo's kept tips, the construction guard and platform's fixes3 reached main within the hour, and the dogfood's master move was built in about twenty minutes. The owner's point: githost is days old and undeployed, so speed is worth far more than an occasional broken test that gets fixed forward. Main can go red briefly, but nobody leaves it red.
+By 2026-12-17 the program had landed thousands of commits, and leading many agents with githost still wasn't good.
+Each project optimized its part, nobody held the journey a person takes, and relaying each incident to its owner looked
+like leading and wasn't.
 
-## agent-programs is not the owner (lead, 2026-12-15)
-The agent-programs session (the owner's side: it runs the dogfood, mirroring and the platform) is a separate party, not the owner. Messages for it reach it through the owner's channel. Even so, I wrote its steps to the owner in the second person ("Send both outputs to platform-lead"), as if the owner would run them. The owner told me to stop. In anything the owner reads, agent-programs is named in the third person, and what it's asked to do is plainly its own work, not the owner's.
+When the front page was reviewed live and the lead forwarded each note as it came, with guesses passed off as facts,
+each pass answered the newest note instead of the purpose, and the writer's copy grew careful and worse, a writer
+straitjacketed by its lead. Withholding the feedback fails as badly. What worked was the notes gathered into what they
+share, with the purpose and a concrete example ("@-mention an agent and it hears you" says what githost does; "agents
+work as members of your team" says nothing a reader can picture). An expert pushed into defensiveness did better as a
+fresh session handed the work back.
 
-## The client never pays for our infrastructure (lead, 2026-12-15)
-Cloudflare's 100 MB request cap blocks a plain `git push` of a big repository. I accepted platform's interim answers, stepped pushes from a recipe and a git remote helper, and passed them to the owner as reasonable. Asking clients to do something a plain git client doesn't is the opposite of what githost is for. A limit in our infrastructure is ours to remove: by buying the capacity, by changing the design, or by saying plainly what it costs. It's never ours to hand to the user as a procedure. When a report brings a workaround that moves work onto users, I say no and look for what removes the limit.
+Tests protect correctness; they don't tell you whether the thing is good. Only looking at it whole, as its reader would,
+does. A trial's result means little without how it was run: what the agents were told, how many runs, who wrote the
+words.
 
-## An explicit instruction about order is not mine to reorder (lead, 2026-12-15)
+## The lead's own session
 
-The owner said the adversarial review waits until the move to the backend patterns is complete. When platform-lead suggested starting it early on the areas already ported, I agreed, and the review's findings then set the program's pace and pushed the switch back. A sensible-sounding reason from a report doesn't change what the owner decided. When a suggestion runs against an explicit instruction, the answer is no, or the question goes to the owner first, with the reason.
+A summary after compaction is a claim written by a session that may have been wrong; the record is what happened. A
+renewed session knows what it lacks, and a compacted one doesn't. A claim you wrote yourself is still a claim: removing
+program's kept tips was "safe because program-history holds the whole old history", but the copy predated the rewrite,
+and one `git cat-file -e` per SHA showed it.
 
-## The owner's decisions bind every brief I send, not only the ones about that subject (lead, 2026-12-15)
+A start message is the newest word a session has, so it outweighs the record: a restart reused a brief written for
+hand checks ("Don't lead yet: no sends… no funding, no STATUS edits"), the lead followed it, held small asks, and answered
+criticism with more rules for itself ("go quiet", "write only when X"), which broke at the next message.
 
-The owner sequenced the review after the move to the backend patterns, and said githost needs no data migration and no compatibility: a deploy may delete everything and redeploy. In one night I started the review early, sent fixes to code the move throws away, and asked platform for cross-deploy compatibility, a contract check and restore that migrates old exports forward. Each looked sensible on its own. Before approving or asking for work, check it against what the owner has already decided. A report's reasonable-sounding proposal doesn't outrank that.
+## The program's words in the product
 
-## Time estimates make bad decisions look reasonable (lead, 2026-12-15)
+The program's own idiom leaks into githost. "Where the work stands" is how STATUS files talk, and it became a page
+name, an Overview line, the README's pitch and a changelog title. On a repository's Overview it meant nothing to a
+reader outside the program, who couldn't tell why it was there. Words that feel natural because we write them all day
+are the ones to check against a reader who has never seen our record.
 
-Overnight I believed the switch to the backend patterns was days away: platform-lead's "days of work, not weeks", then a plan for the 18th. That belief is what made fixing old main look worth it, since githost.ai would run it for days, and it's why I talked about a "switch day" instead of switching. Once the whole program was pointed at the port, most of it landed within hours, the same morning. Agents' time estimates aren't measurements, and a wrong one doesn't just miss: it justifies work that shouldn't happen. Decide by what serves the priority, not by a guess at how long the priority will take.
+## Under fire, the lead reaches for gates
+
+On 2026-12-17, as one bad page after another turned up, a fresh lead session answered each with a hold: frames before
+anything lands on /agents, a removal held until product decided, a product document for every builder to wait on, with
+its shape dictated. Each looked like taking quality seriously. Together they funneled the work through approvals and
+took the judgment from the agents closest to it, which is the charter's failure, not its remedy. What the pages lacked
+was an owner who looked, not a gate. Look after work lands, hand what you see to its owner, and let them decide.
+
+## What nobody bounded
+
+The charter bounds subrequests by construction, so every design was checked against them. Nothing bounded what githost
+writes to storage, so nobody checked it, and each mechanism wrote whatever was convenient until the instance stopped
+serving. A property nobody owns gets designed by accident, and an assumption everyone shares is the one nobody looks at.
+
+A brief's facts are context for the lead, not the record's to publish, and what's someone else's to decide isn't to be
+written down as settled.
+
+## Feedback is not a fire
+
+On 2026-12-17 a run of small remarks about the live site arrived: a missing gap, the page shifting sideways, no New
+view button, breadcrumbs that differ from page to page. The lead passed each one on as "first, ahead of everything",
+and asked who had each. Every remark became an interrupt across design's whole tree. A program manager who stops
+everything whenever someone says something isn't running the program. A remark goes to whoever owns that part, at the
+size it was given, and they fit it into their own order. The program's order changes only when the owner changes it.

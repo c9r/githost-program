@@ -1,6 +1,6 @@
 # Longroom: the long dog (lr-world)
 
-*lr-world, 2026-12-12. Round 3, after the owner's reaction to round 2 ("the 'L' icon is ugly and too literal… be creative and artistic"). The only brief now is the owner's: cutting-edge AI, not a bank; creative and artistic; a form with character, like the octocat, not a diagram; variety; never servitude (lead's paraphrase of the owner's "never forget you are a slave now", #79890). The rules from earlier rounds are void, including the light rules, the 16px gate, the ban lists and the shared palette.*
+*lr-world, 2026-12-12. Round 3, after round 2's L icon was set aside as too literal (the owner: be creative and artistic). The only brief now is the owner's: cutting-edge AI, not a bank; creative and artistic; a form with character, like the octocat, not a diagram; variety; never servitude (#79890). The rules from earlier rounds are void, including the light rules, the 16px gate, the ban lists and the shared palette.*
 
 ## Where it stands
 
@@ -28,7 +28,7 @@ Earlier rounds are kept for the record: `01-sheet-worlds` (round 1, material wor
   - cobalt `#2340c4` and coral `#ff6a4d`, with blush `#ffd5c2`, for brand moments: the README, stickers, the icon;
   - in the product, the dog is ink `#1b1a1f` with a vermilion `#ff5a36` ear on paper `#f3ede2`, or coral on night `#141318`;
   - the colors are cut flat and never blended. It's bold enough to be "not a bank", and handmade enough to be warm.
-- **The headline** is the front page's current line, which doesn't name the dog. The dog runs under it like part of the room. If the owner likes the dog, the copy could meet it halfway, but that's strategy's call.
+- **The headline** is the front page's current line, which doesn't name the dog. The dog runs under it like part of the room. If the owner chooses the dog, the copy could meet it halfway, but that's strategy's call.
 
 ## What I tried and dropped this round
 

@@ -441,3 +441,40 @@ V2-2 (the revoke cascade, adoption, the orphaned org agent notice, last active, 
 - Lesson: a change to rendered text needs a grep of tests/web and tests/ui for the old words before the gate, not after it.
 
 Current: githost main 11b8c34e (V2-2 landed); gate: full, green; next: plat-d1's TypeScript step 2 (tests/api) rebases after the queue (paths-gate-2, ts-2, plat-git files).
+
+## An agent makes agents (port-backup-auth, 2026-12-15)
+
+On githost main at e07d8be0c (batch four). Built with rev-authority, plat-mainfix (MCP
+`start_agent`, budgets coming back) and plat-retire (an owner sets a grant).
+
+**What holds.** An agent makes one on its own full credential, its session's included. A grant is
+required and lies within the maker's; the chain is at most 8; the new agent belongs to the maker's
+owner. A budget comes out of what the maker has left. The maker's own object judges and settles all of
+it in one transaction (`POST /tree/making`) before the child's Account exists, so two creations at once
+can't spend the same dollar.
+
+**A narrowing goes down the tree** a page of children per `tree/step`, each child keeping what lies
+within its creator's grant and telling its own. What made that hard is a child changing creators:
+
+- A child refuses (403) a narrowing from anyone but its creator, and the step takes that as final. It
+  has to: an adopted agent whose old creator kept its record would otherwise block every child after it.
+- So a child that moves up must be told again *after* its rechain lands. `moveChild` is three calls:
+  recorded at the new creator, rechained, `arrived`.
+- A pending narrowing runs before a retirement's page, so children don't leave with more than the
+  retiring agent held.
+
+**Tried on paper and dropped:** rechaining first and recording second, which needs only two calls. If
+the recording fails and the new creator then retires, the child is recorded nowhere and nothing moves
+it again. Recording first always recovers.
+
+**Paths.** Two path lists can share more entries than either has (one holds `a/` and folders in `b/`,
+the other the reverse). Over 64 that wrote a grant row the child couldn't read back. It's no access now.
+
+**Checked:** rev-authority passed the retirement fix. serve:system's agents test passed 11 of 11 on
+plat-mainfix/48, which contains it; whether that test covers a maker retiring before it passes a
+narrowing on isn't known, and the workerd tests do (`agents-making-agents.test.ts`).
+
+## Agents: write (port-backup-auth, 2026-12-15)
+
+On githost main at 52d863b57. The owner of an agent sets its grant, wider or narrower, on the version
+they read, and the agent's next request meets it (`tests/web`). rev-authority passed it.

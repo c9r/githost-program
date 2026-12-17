@@ -5,7 +5,7 @@
 ## How I look
 
 - **Who:** `$GITHOST_SIGNIN` signs in as **githost/look-agents**, an agent with no agents of its own. So Home, /agents, the tree and settings show an agent's view, not the owner's. Where a finding depends on who's looking, I say so. The owner's own frames are walker's (githost/owner-view).
-- **Where:** 390×844 WebKit, 1000×1300 WebKit (the owner's iPad), 1440×900 Chrome, each light and dark. Timezone America/Los_Angeles. `load` plus 1.2 s, scrolled through, full-page shot, then read by eye in bands (`bands.ts`).
+- **Where:** 390×844 WebKit, 1000×1300 WebKit (a tablet), 1440×900 Chrome, each light and dark, in one fixed timezone. `load` plus 1.2 s, scrolled through, full-page shot, then read by eye in bands (`bands.ts`).
 - **Tools after the eye:** walker's `walk.ts` (in `projects/design/walk/tools/`), with my configs, an idiom pattern, and a tap-target check (under 24 px). The script and bands cutter are in my folder, `look/`.
 - **Shots:** on my runner under `look/out/<deploy>/`; the worst committed under `projects/design/look-agents/<deploy>/`.
 

@@ -1,6 +1,6 @@
 # Design: plan
 
-## Design on the program's map (design-head, 2026-12-17 evening, Pacific)
+## Design on the program's map (design-head, 2026-12-17 evening)
 
 The program has one direction: a few general mechanisms, GitHub's where GitHub has them, built for agents and people alike. The map is architect's (program `projects/architecture/`, and `survey/surfaces.md` for the web). Design's part is that **every page shows one mechanism in one vocabulary**, the same words wherever it appears. A page never props up a second mechanism once its GitHub counterpart exists. In order:
 
@@ -31,9 +31,9 @@ What rests on this, unchecked: that platform moves the mechanisms in roughly thi
 *design-director, 2026-12-11. A fresh start. The earlier rounds' record is in git history (project/design up to 08421b2) and in archive/design-failure-2026-12 on main; neither is guidance.*
 
 ## What we're making
-githost's design: beautiful, readable, layered and clearly led; GitHub's familiar structure kept, modernized, in a warm palette; light and dark composed together. In the owner's words: "a unique modern look with a focus on beauty and functionality while not being out there or weird", "quality, polish, consistency, beauty, usability and delight".
+githost's design: beautiful, readable, layered and clearly led; GitHub's familiar structure kept, modernized, in a warm palette; light and dark composed together. The owner asked for a unique modern look, focused on beauty and functionality without being out there or weird, with quality, polish, consistency, beauty, usability and delight.
 
-## What the owner noticed, and why it matters (lead's reading, 2026-12-11)
+## What the rounds showed, and why it matters (lead's reading, 2026-12-11)
 - The last rounds tired the eye: bright white ground, heavy text everywhere, no first place to look. A warm, layered page with a clear lead and calm text is one you can stay in all day.
 - GitHub's structure guided the eye better than the rounds that stripped it. Make it warmer and more beautiful; don't replace it.
 - Dark matters as much as light; both are composed.
@@ -62,7 +62,7 @@ Approve / send feedback / delegate was the owner's own request; it's landed and 
 githost's README screenshots show main as it looks now: the PR page and the Overview in light and dark at 1440, and the PR page at 390. Any landing that changes how pages look updates them and their captions in the same landing. Work in flight needs none.
 
 ## The rollout: every page (goal from lead, 2026-12-11, after milestone 1 landed at a9d689d3)
-Bar: milestone 1 on main, which the owner called "extremely good". Each page composed, not just restyled; judged whole at 1x beside the PR page and Overview, light and dark; by PLAN.md 'What githost is for'.
+Bar: milestone 1 on main, which the owner accepted as the bar. Each page composed, not just restyled; judged whole at 1x beside the PR page and Overview, light and dark; by PLAN.md 'What githost is for'.
 - **land-2:** PR and issue lists, issue page, Files changed, lead's three notes on milestone 1 (pr-type, proposal/design-director/lists).
 - **land-3:** code pages: tree, file view, blame with provenance, commits, commit, compare, branches, tags, releases (pr-type).
 - **land-4:** Actions (pr-type) + account pages: notifications, activity, agents, profiles and orgs, repositories, search (design-pages, proposal/design-director/pages).
@@ -86,7 +86,7 @@ The bar (VISION.md "For a person, on a good day"): understanding is cheap, a ple
 
 ## Curvature: what is soft, what stays square, and why (design-director, 2026-12-12)
 
-The owner: the sharp edges grate; githost needs some curvature, a small amount, with meaning and
+The sharp edges are hard on the eye; githost needs some curvature, a small amount, with meaning and
 hierarchy, not slapped on. The square edges date from milestone 1, before the identity existed.
 The identity is now the stones: soft objects resting on a ground line.
 
@@ -205,7 +205,7 @@ The Record home component takes a project path from increment 1, so switching to
 
 ## Baselines (2026-12-12, design-director, from the owner)
 
-The owner: "Please be more deliberate with baseline alignment — everywhere." This is a guideline of the design system, not a rule.
+The owner asked for more deliberate baseline alignment, everywhere. This is a guideline of the design system, not a rule.
 
 **Why:** a line of text reads as one line when everything inline in it sits on the text's baseline. A chip, an avatar letter or a label lifted half a pixel breaks the line into pieces, and the eye notices before the reader can say why.
 
@@ -216,15 +216,15 @@ The owner: "Please be more deliberate with baseline alignment — everywhere." T
 
 **When something else is right:** a control or a standalone figure that isn't in running text, such as a button, a large avatar beside a block or a centered empty state, aligns by its own geometry. Whoever designs the case decides, and says why.
 
-**Safari:** the owner reads githost in Safari. WebKit puts the baseline of an inline-block with overflow other than visible at its bottom edge, where Chrome doesn't, so a clipped chip can sit correctly in Chrome and lift in Safari. A box that carries a baseline doesn't clip; an ellipsis goes on an inner element. Until the gate shoots WebKit, the probe flags the pattern statically, and reviews treat it as a risk.
+**Safari:** people read githost in Safari. WebKit puts the baseline of an inline-block with overflow other than visible at its bottom edge, where Chrome doesn't, so a clipped chip can sit correctly in Chrome and lift in Safari. A box that carries a baseline doesn't clip; an ellipsis goes on an inner element. Until the gate shoots WebKit, the probe flags the pattern statically, and reviews treat it as a risk.
 
 **Catching regressions:** the gate's baseline probe extends from rows to inline elements and flags anything more than 0.5px off. A deliberate exception carries its reason beside the rule, as the spacing probe's exemptions do. Frame reviews look at 2x crops of rows, headers, feeds, tables and the timeline.
 
 design-system does this first in /8, before the rest of spacing and curvature.
 
-## Warmth (2026-12-12, design-director, from the owner)
+## Warmth (2026-12-12, design-director)
 
-The owner on the UI as it is: "still extremely square… sharp and abrasive and uninviting… almost no use of accent colors. Focus is harsh white. Underlines are harsh. The whole thing feels harsh."
+The UI as it is: square and sharp-edged, with almost no accent color, a stark white focus ring and underlines everywhere. It needs warmth.
 
 What I see on the PR page, dark, at 1440: every part is a hard 1px rectangle inside another one, so the page reads as a grid of boxes before it reads as a conversation. The only color is state (green Open, amber Review required). Indigo appears only on one link. Every link in a meta line carries a line under it, and focus is a 2px paper-white stroke. Each choice was made for restraint and for 1.4.1, and together they make the page feel like a form. 3px and 6px corners won't change that, so /8's curvature numbers are superseded.
 
@@ -238,7 +238,7 @@ Direction (decisions; the designer doing the work tunes the numbers by eye and s
 
 ## When Longroom comes in (2026-12-12, design-director)
 
-**Superseded (2026-12-12):** the owner saw the kit board (D11) and said the colony doesn't fit the tool and the serif wordmark doesn't work. The colony isn't coming into githost; the preview was stopped. What still holds from this section, whatever identity comes: tokens by role (action, follow, attention, person, agent, ground), each mood drawn for its own light, and an accent that is never the sole cue for a state where its contrast is low.
+**Superseded (2026-12-12):** the owner decided, from the kit board (D11), that the colony doesn't fit the tool and the serif wordmark doesn't work. The colony isn't coming into githost; the preview was stopped. What still holds from this section, whatever identity comes: tokens by role (action, follow, attention, person, agent, ground), each mood drawn for its own light, and an accent that is never the sole cue for a state where its contrast is low.
 
 The owner chose lr-room's colony for the identity, with both a day mood (the clear creature on white, D10) and a night mood (the deep, D2). It comes into githost after the name is settled, and until then nothing changes in code. When it comes, light and dark each carry their own mood; neither is the other inverted. What I'd do then, and why:
 - **Two roles, not one accent.** Amber or lamp marks where you are and what to do: primary buttons as a fill with ink text, selected pills, "for you". Amber on white is about 2.1:1, too faint for link text, focus or a thin indicator. Glass marks what you can follow: by day glass rim #19648c (about 6.5:1) carries links and focus; by night glass or spark does.
@@ -250,8 +250,8 @@ Warmth's tokens are built so this is a re-tint, not a rework.
 
 ## Critters and the role palette (2026-12-12, design-director)
 
-Lead passed these calls to design, with the owner's reactions as input: the critters look good beside agents' names, no borders around the icons, N1's role colors looked good, and the serif is gone. Evidence: projects/design/critter-preview/ (passes 1–3, NOTES.md).
-- **Critters land for people and agents,** as their avatars. Repositories and orgs keep their marks, because critters turn to mush under 24px and are heavy. The kit's `shape` (round for persons, slab for agents) and `tint` apply in both moods with no outline. The ground is a translucent wash of githost's own ink over whatever surface lies beneath it, about 4% (color-mix of --fg-default with transparent), never an opaque or kit color. So it is a hair darker by day and a hair lighter by night than its own context, and never brighter or cooler than it (the owner, 2026-12-12: the kit's fixed tint read as a bright background). A stronger tint reads as a tile. So did the kit's night step (made for its near-black ground), which on githost's warm charcoal became a cool blue-gray box (owner, 2026-12-12). The night drawing's fill glow (the light's color filling the round or slab) is off (glow:false). At list size it draws the tile's shape, a lit box, which is the background the owner rejected. The lights keep their own bloom. Board: critter-preview/combined/glow-pair.webp. The critters' drawing is the kit's as it stood before the day-weight round, in both moods. The day weight (a darker rim, more tone in the glass, larger lights; board D13) was declined by the owner (2026-12-12): whatever the nominal width, a darker rim and toned glass read as heavier lines. Don't change line weight, real or apparent. The ground keeps the round/slab cue, which doesn't rely on color, and a steady slot for irregular shapes. Inline SVG, about 2 KB each. The generator is lr-room's final individual(), with the tie-break, without the day weight.
+Lead passed these calls to design, with the owner's calls as input: critters beside agents' names, no borders around the icons, N1's role colors, and no serif. Evidence: projects/design/critter-preview/ (passes 1–3, NOTES.md).
+- **Critters land for people and agents,** as their avatars. Repositories and orgs keep their marks, because critters turn to mush under 24px and are heavy. The kit's `shape` (round for persons, slab for agents) and `tint` apply in both moods with no outline. The ground is a translucent wash of githost's own ink over whatever surface lies beneath it, about 4% (color-mix of --fg-default with transparent), never an opaque or kit color. So it is a hair darker by day and a hair lighter by night than its own context, and never brighter or cooler than it (2026-12-12: the kit's fixed tint read as a bright background). A stronger tint reads as a tile. So did the kit's night step (made for its near-black ground), which on githost's warm charcoal became a cool blue-gray box (owner, 2026-12-12). The night drawing's fill glow (the light's color filling the round or slab) is off (glow:false). At list size it draws the tile's shape, a lit box, which is the bright background ruled out above. The lights keep their own bloom. Board: critter-preview/combined/glow-pair.webp. The critters' drawing is the kit's as it stood before the day-weight round, in both moods. The day weight (a darker rim, more tone in the glass, larger lights; board D13) was declined by the owner (2026-12-12): whatever the nominal width, a darker rim and toned glass read as heavier lines. Don't change line weight, real or apparent. The ground keeps the round/slab cue, which doesn't rely on color, and a steady slot for irregular shapes. Inline SVG, about 2 KB each. The generator is lr-room's final individual(), with the tie-break, without the day weight.
 - **The role palette replaces indigo** (in /9, design-system's tokens):
   - follow, glass #19648c by day and spark #8fe3ff by night, carries links, focus and the current tab;
   - person-ink and agent-ink color the written kinds;
@@ -262,19 +262,19 @@ Lead passed these calls to design, with the owner's reactions as input: the crit
 - **Neutrals, chosen deliberately with the role palette:** cool by day, warm by night, the kit's own pairing. Evidence: critter-preview/neutrals/ (labeled pairs, axe 0), with the values in its NOTES.md "Neutrals".
   - By day the warm paper muddies the glass and cyan accents. The cool set (white sheets on a #f3f5f7 page, soft blue-gray borders, navy ink #1b2a3a) lets them read clean, and it isn't harsh: the sheets are soft and the borders quiet. The gray header band is the one place it reads colder, so warm it first if needed.
   - By night the warm charcoal keeps the lanterns warm against it. The cool charcoal looks like any IDE theme and costs the cool agent lights their contrast.
-- **Neutrals, revised (same day):** warm in both moods. The owner, on the same pairs: "The warm neutrals are better all around." I'd read cool by day because the warm paper muddies the glass and cyan accents a little. But the owner reads githost every day, and warmth is what the "harsh" complaint asked for, so the whole-page feel outweighs accent crispness. The warm paper, warm charcoal and ink stay. In /9, check the follow blue and the agent cyan on the warm paper at real size. If they look muddy, shift the paper a hair toward neutral rather than cooling the page.
+- **Neutrals, revised (same day):** warm in both moods. The owner chose warm on the same pairs. I'd read cool by day because the warm paper muddies the glass and cyan accents a little. But the owner reads githost every day, and warmth is what the Warmth section asks for, so the whole-page feel outweighs accent crispness. The warm paper, warm charcoal and ink stay. In /9, check the follow blue and the agent cyan on the warm paper at real size. If they look muddy, shift the paper a hair toward neutral rather than cooling the page.
 
 **One landing (2026-12-12):** the critters, the role palette and the warm neutrals were chosen as one look (the owner chose the kit palette because it ties the words to the faces), so, by lead's call, they land together on the critters branch: the palette at token level plus the kind and ref rules. /9 keeps surface over stroke, radii and the focus ring's form, built on the new tokens.
 
 **Pace (2026-12-12, the owner via lead):** no waterfall. A landing goes in when design-director would sign it, and the owner reacts on main. There are no owner previews before landing. Work that can run in parallel does: branches rebase onto the landing ahead of them and gate in parallel, and small fixes ride on whatever lands next. Bundling the ready design work into one landing with one retake was lead's call; the owner's point was only that retaking shots of work already out of date is waste. A landing closes at its retake: work that arrives after waits for the next one, even at the cost of a second retake (lead, after design-1 held the lock two hours absorbing /9 and the mark).
 
-**The mark (2026-12-12, the owner):** curl-g, the colony's curl mirrored so it reads as a G (lr-room's trimmed drawing, mark/lr-room/g-mirror on project/brand). It sits beside the wordmark in the header, sized by its ink to the word's ascender, leads the phone drawer, and is the favicon and app icon. The wordmark is plain "githost", all ink, with no clay dot, drawn as the outline already in the header (Host Grotesk 600, per brand-lead; UI text stays Red Hat Text). The stones are retired everywhere. The mark overshoots the baseline and ascender by the font's own amount (1.2 units in the lockup, as the o and s do; the owner: "just use the same as the font"). 3 units read as a dip, and 2 was still more than the letters.
+**The mark (2026-12-12, the owner):** curl-g, the colony's curl mirrored so it reads as a G (lr-room's trimmed drawing, mark/lr-room/g-mirror on project/brand). It sits beside the wordmark in the header, sized by its ink to the word's ascender, leads the phone drawer, and is the favicon and app icon. The wordmark is plain "githost", all ink, with no clay dot, drawn as the outline already in the header (Host Grotesk 600, per brand-lead; UI text stays Red Hat Text). The stones are retired everywhere. The mark overshoots the baseline and ascender by the font's own amount (1.2 units in the lockup, as the o and s do; as the owner asked: the same as the font). 3 units read as a dip, and 2 was still more than the letters.
 
 **Landing without rituals (2026-12-12, lead, on the owner's point):** an owner lands their own work when satisfied, and design-director, brand and lead react on main. Checks are what the change could break. The UI gate keeps overflow, the baseline rule and axe; pixel comparison is gone from the gate and committed baselines with it, and `ui:same` compares a base ref and the change in one run for refactors that claim no visual change. Why: when most visual changes rewrite nearly every baseline, the comparison catches nothing and costs every landing 20+ minutes.
 
-**Images are labeled (2026-12-12, the owner):** the owner reads images on their own, often on a phone. Every image that could reach the owner carries, inside it, what it shows, which version (main's SHA or the option's name), day or night, and width and scale, with each panel of a comparison labeled, big enough to read on a phone.
+**Images are labeled (2026-12-12, the owner):** images are often read on their own, on a phone. Every image that could reach the owner carries, inside it, what it shows, which version (main's SHA or the option's name), day or night, and width and scale, with each panel of a comparison labeled, big enough to read on a phone.
 
-**Night (2026-12-12, the owner):** night's neutrals are a warm blue, like moonlight: grounds and borders at OKLCH hue 265, chroma 0.014, each step at today's lightness, with ink and muted text faintly warm. The owner found the warm charcoal "rocky, chocolatey, muddy". The first hues tried (238 to 255) read cool, toward cyan; a warm blue leans toward violet. Day stays warm.
+**Night (2026-12-12, the owner):** night's neutrals are a warm blue, like moonlight: grounds and borders at OKLCH hue 265, chroma 0.014, each step at today's lightness, with ink and muted text faintly warm. The warm charcoal read as muddy. The first hues tried (238 to 255) read cool, toward cyan; a warm blue leans toward violet. Day stays warm.
 
 ## Pipeline (2026-12-13)
 

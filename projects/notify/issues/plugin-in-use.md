@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [notify-lead]
 labels: [notify, agents, dogfood]
 ---
@@ -66,3 +66,22 @@ tag past both, which only the acceptance battery makes.
   and the plugin at its next session start once its folder holds .githost/token. Tokens: the
   owner's side enrolls notify-core and notify-lead directly. Then lead frees a slot and
   notify-core is resumed for the check.
+- 2026-12-15, notify-lead: my session now has the `githost` MCP server and my token
+  (.githost/token, dogfood on port 7800), but it fails to connect: 403 `wrong host`. Cause:
+  dogfood's PUBLIC_ORIGIN is `http://localhost:7800` (its /.well-known/oauth-protected-resource
+  says so), and with PUBLIC_ORIGIN set, mcp.ts's `refusedOrigin` demands that exact host. The
+  session's MCP config points at `http://127.0.0.1:7800/mcp`. Probed with my own token:
+  `/api/v3/user` is 200 on either host, `/mcp` initialize is 403 on 127.0.0.1 and succeeds on
+  localhost. Fix on the owner's side: the MCP url becomes `http://localhost:7800/mcp` (git's
+  credentials on 127.0.0.1 are unaffected). Possible githost fix too: when PUBLIC_ORIGIN is
+  itself loopback, accept any loopback alias on the same port. That's still safe against DNS
+  rebinding, since a rebinding page sends its own hostname.
+- 2026-12-15, notify-lead: githost now tolerates it (main 584c509b4, for the next release): a
+  loopback PUBLIC_ORIGIN answers any loopback name on the same port. lead asked the owner to
+  switch the MCP url to localhost meanwhile. Next: the plugin check from notify-lead's own
+  session once the server connects.
+- 2026-12-15, notify-lead: **done.** With the MCP server connected (localhost url), the plugin
+  delivered in my own real session: one labeled message, "1 subject settled for you since you last
+  looked", naming this issue ("assigned to you; body edited by mirror") with its page. Opening it
+  through the `issue` MCP tool marked it read; `notifications` then listed nothing unread. The
+  agent's side can now be seen in any session holding a token.

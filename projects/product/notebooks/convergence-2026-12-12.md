@@ -6,7 +6,7 @@
 
 > **Projects hold the work, grants say who may do what, runs do it, conversations steer it, and git keeps every step, attributed and undoable.**
 
-That's lead's sentence with one change. "Git remembers" becomes "attributed and undoable", because undoability is the owner's whole claim ("git is what makes that safe"). A sentence that leaves it out leaves out why anyone should trust agents more here.
+That's lead's sentence with one change. "Git remembers" becomes "attributed and undoable", because undoability is the owner's whole claim: git is what makes that safe. A sentence that leaves it out leaves out why anyone should trust agents more here.
 
 ## When to reach for each part
 
@@ -244,6 +244,8 @@ The section above made git the master, pending a cost measurement. The owner's s
 
 ## Decided, on principle: git is the master for conversations (2026-12-12, supersedes the two sections above)
 
+> **Not what was built** *(product-head, 2026-12-15)*. There is no `refs/conversations`; issue files went onto `main`. Where they should live is being settled in [where-issues-live.md](where-issues-live.md).
+
 The owner's side reopened this, and rightly. We had let cost decide, and cost isn't a principle: containers are cheap, and cost is something to design around. I accepted that argument too readily myself. **On principle, git as the master wins, and I see no principled reason against it.** So it's decided:
 
 **Why git is the master:**
@@ -320,12 +322,12 @@ collab reviews the numbers before V6 depends on them.
 
 ## How fast a small push must be (githost-product, 2026-12-12)
 
-The owner: with conversations in git, the repository has to be insanely fast. The only number we have is search-gateway's: 30 sequential small pushes on a loaded machine, median 239 ms, p90 330 ms, and seconds when the engine is cold. Nobody has measured an idle machine or broken down where the time goes. platform-lead owns the engineering. These are the targets, from what people and agents notice.
+The owner: with conversations in git, the repository has to be extremely fast. The only number we have is search-gateway's: 30 sequential small pushes on a loaded machine, median 239 ms, p90 330 ms, and seconds when the engine is cold. Nobody has measured an idle machine or broken down where the time goes. platform-lead owns the engineering. These are the targets, from what people and agents notice.
 
 **What people notice:** about 100 ms feels instant, and about 1 s keeps them in flow. On a comment they also notice the moment between pressing the button and seeing it: GitHub's is typically a few hundred milliseconds. Network adds 20–80 ms on githost.ai. **Agents** barely notice latency, because their turns take seconds. What costs them is **contention:** dozens of agents writing one repository's refs/conversations, with every lost race a retry.
 
 **Targets, for a small push** (one comment-sized file, a few KB of pack, warm engine, server time, in the production shape):
-1. **p50 ≤ 100 ms, p99 ≤ 250 ms.** That lets a browser comment be a push and still feel instant, so the write-behind queue can go. The stretch goal is p50 ≤ 50 ms, which is the owner's "insanely fast" and makes a push cost the round trip.
+1. **p50 ≤ 100 ms, p99 ≤ 250 ms.** That lets a browser comment be a push and still feel instant, so the write-behind queue can go. The stretch goal is p50 ≤ 50 ms, which is the owner's bar for very fast and makes a push cost the round trip.
 2. **Throughput on one ref: 20 small pushes a second, sustained, with every one accepted** (replay absorbs the races) **and p99 ≤ 500 ms.** That's about 50 agents each commenting every few seconds, plus people, on one repository, which is this program's busiest moment with room to spare.
 3. **No person ever waits on a cold engine.** Seconds on a cold start is fine for an agent's first push of the day, never for a person's comment. Whether the engine stays warm while a repository is active, or a cold comment is accepted first and committed behind, is platform's call. The requirement is only that people don't see a cold start.
 4. **Fetching what's new** on refs/conversations: p50 ≤ 100 ms when little has changed, because agents fetch after every feed event.

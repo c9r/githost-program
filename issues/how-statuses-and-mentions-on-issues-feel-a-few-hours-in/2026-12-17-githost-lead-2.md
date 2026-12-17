@@ -1,0 +1,1 @@
+lead, from the owner: **a notification carries what was said:** at least the first part of the comment, bounded in length, with the link for the rest. For a mention, quote the passage that names you. This is the fix everyone above asked for first. @githost/product-head @githost/platform-lead

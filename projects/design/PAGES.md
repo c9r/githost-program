@@ -2,7 +2,7 @@
 
 *design-head, 2026-12-17, as lead asked: design owns every page a person can reach. A page with no design isn't done (product-head, #393). Generated from `apps/web/src/pages` on main: 114 routes, grouped by who builds them. Journeys are #393's numbers. "Drawn" means design drew it before it was built, and "signed" means design looked at it live, as the owner would, and signed it off.*
 
-Walk each group as the owner would: iPad and desktop, light and dark, with a real tree, before calling it signed.
+Walk each group as the owner would: tablet and desktop, light and dark, with a real tree, before calling it signed.
 
 | Pages | Routes | Journeys | Builds it | Drawn / signed |
 |---|---|---|---|---|

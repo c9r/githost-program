@@ -37,7 +37,7 @@ Until the index lands, titles fall back to file names and history rows carry no 
 - Not yet: the edit button and "start Home" for writers (slice 2, with savePage), a page's own history (it links to the wiki's commits for that file until slice 3), search.
 - Assumed: the suite can make `atlas.wiki` as an ordinary repository until plat-wiki's slice lands; plat-wiki is told.
 
-## Plan under the program's one order (design-head, 2026-12-17, afternoon Pacific)
+## Plan under the program's one order (design-head, 2026-12-17, afternoon)
 
 The program's order is the map (MECHANISMS.md, project/architecture): new work goes through REST in GitHub's shapes, pages are a view over those routes, and no page reads a Durable Object directly. design-head's call for the wiki: get the first slice usable live, then hold.
 
