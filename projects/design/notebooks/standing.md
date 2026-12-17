@@ -11,6 +11,19 @@ Goal: githost/program#344's follow-ups, on top of back-page/25, from design-head
   and apps/web typechecks. Next: frames from a 30-agent seed, design-head's look, product-head's
   approval, then land.ts.
 
+## design-head's sign-off (2026-12-17, ~10:00)
+
+Frames signed, with two changes, both now on proposal/ink/3:
+1. **A deliberate stop offers no Restart.** Restart is only for a failed turn or a session that
+   couldn't start: auth's ending table's `next === "restart"` (plat-actors' plain-why-2), which the
+   page now uses in place of my word list. design-head wants "stopped by lead"; the status's session
+   moment carries no actor (run.ts passes `by: null`), so I asked plat-actors for that field.
+2. **A failed session still down after catch-up** shows on its agent's own row wherever it appears:
+   "last word, 37 min ago · its last turn failed · Restart it" (Said's `restart`). Since stays news
+   only. Being down is a state, not news.
+
+Then: rebase onto /19, reshoot, product-head's approval, land.ts, delete githost's `frames/ink-standing`.
+
 ## What changed, and why
 
 - **Each fact once** (design-head's 1). The lede says where the work stands against the order: the
