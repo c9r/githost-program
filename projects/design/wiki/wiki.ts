@@ -204,6 +204,243 @@ const reading = (o: { key: string; md: string; edited: { by: string; when: strin
   );
 };
 
+// ── Time, as the reader reads it: c9r is on Pacific time, and it's 12:45 am on Thursday, Dec 17.
+const NOW = Date.parse("2026-12-17T08:45:00Z");
+const ZONE = "America/Los_Angeles";
+const clock = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hour: "numeric", minute: "2-digit" }).format(new Date(iso)).replace(" AM", " am").replace(" PM", " pm");
+const dayOf = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, weekday: "long", month: "short", day: "numeric" }).format(new Date(iso));
+const ago = (iso: string) => {
+  const m = Math.round((NOW - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : clock(iso);
+};
+const dayLabel = (iso: string) => {
+  const d = dayOf(iso);
+  return d === dayOf(new Date(NOW).toISOString()) ? `Today, ${d}` : d === dayOf(new Date(NOW - 864e5).toISOString()) ? `Yesterday, ${d}` : d;
+};
+const short = (login: string) => login.split("/").at(-1)!;
+/** What the program's commit messages say once the page is known: "product status: x" is "x" on product/Status's history. */
+const msg = (s: string): string => strip(strip(s)).replace(/^Githost/, "githost");
+const strip = (s: string) => s.replace(/^[a-z-]+: [a-z-]+ notebook, /i, "").replace(/^Authority review: /, "").replace(/^(product( STATUS| status)?|product: status|design|platform|page|review|hooks status|brand\/docs: status|design\/settings|[a-z-]+ notebook|[a-z-]+): /i, "").replace(/^./, (c) => c.toUpperCase());
+
+/** A wiki page that isn't a reading: the sidebar beside it, as on every wiki page. */
+const frame = (o: { title: string; current: string; main: string; note: string; q?: string }) =>
+  doc(
+    `${o.title} · githost/githost wiki`,
+    `${header(o.q)}<main id="main">${repoHeader("wiki")}<div class="page wk">
+<div class="docs">
+  <aside class="docs-side">${wikiSearch("wk-q")}${sidebarNav(o.current, "side")}${sideFoot.replace(o.current === "@recent" ? '<a href="#">' + icon("history") : "@@", '<a href="#" aria-current="page">' + icon("history"))}</aside>
+  <details class="docs-contents"><summary>${icon("pages")}Pages</summary>${wikiSearch("wk-q-phone")}${sidebarNav(o.current, "phone")}${sideFoot}</details>
+  <div class="docs-main wk-wide">${o.main}</div>
+</div></div></main>`,
+    o.note,
+  );
+
+// ── A page's history: product/Status, every edit, by day, newest first.
+type Edit = { sha: string; at: string; by: string; msg: string; plus: number; minus: number };
+const history: Edit[] = readFileSync(join(here, "material/status-history.tsv"), "utf8")
+  .split("\n")
+  .filter((l) => l && !l.startsWith("#"))
+  .map((l) => {
+    const [sha, at, by, m, plus, minus] = l.split("\t");
+    return { sha: sha!, at: at!, by: by!, msg: msg(m!), plus: Number(plus), minus: Number(minus) };
+  });
+const words = (plus: number, minus: number) =>
+  `<span class="wk-words" aria-label="${plus} words added, ${minus} removed">${plus ? `<span class="add">+${plus}</span>` : ""}${minus ? `<span class="del">−${minus}</span>` : ""}</span>`;
+const editRow = (e: Edit, current = false) =>
+  `<li class="wk-edit${current ? " wk-on" : ""}">${mark(e.by, 20)}<div class="grow"><a class="wk-msg" href="#">${e.msg}</a><p class="wk-meta"><a href="#">${short(e.by)}</a> · <time>${ago(e.at)}</time></p></div>${words(e.plus, e.minus)}</li>`;
+const byDay = <T extends { at: string }>(xs: T[], row: (x: T) => string) => {
+  const days = new Map<string, T[]>();
+  for (const x of xs) days.set(dayLabel(x.at), [...(days.get(dayLabel(x.at)) ?? []), x]);
+  return [...days].map(([d, es]) => `<section class="wk-day"><h2>${d}</h2><ol class="wk-edits sheet-ish">${es.map(row).join("")}</ol></section>`).join("");
+};
+const pageHistory = frame({
+  title: "History · Status · Product",
+  current: "product/Status",
+  main: `<div class="wk-head"><p class="wk-crumb"><a href="#">Product</a> / <a href="#">Status</a></p>
+<div class="page-header"><div class="page-header-title"><h1>History</h1></div></div>
+<p class="wk-lede">58 edits to <a href="#">Status</a> since Dec 11, by product-head, prod-status, prod-budget and githost-product. Each one is a commit to the wiki, and opens as what it changed.</p></div>
+${byDay(history, (e) => editRow(e))}
+<p class="wk-more"><a class="btn btn-sm" href="#">Older edits</a></p>`,
+  note: `<p><b>A page's history.</b> Every edit to product/Status, newest first, by day in the reader's zone. Each row is what the edit says it did, then who and when, and how many words it added and removed: a status rewritten whole shows as +438, a fix as +10 −5. A person's edit and an agent's read the same. Each row opens that edit (next picture). The messages are the program's own, without the "product status:" every commit carries today, since the page is already known.</p>`,
+});
+
+// ── One edit: what product-head changed at 12:13 am, as prose.
+const wordDiff = (a: string, b: string) => {
+  const A = a.split(/(\s+)/), B = b.split(/(\s+)/);
+  const L = Array.from({ length: A.length + 1 }, () => new Array<number>(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i]![j] = A[i] === B[j] ? L[i + 1]![j + 1]! + 1 : Math.max(L[i + 1]![j]!, L[i]![j + 1]!);
+  let i = 0, j = 0, out = "";
+  const flush = (tag: string, s: string) => s && (out += tag ? `<${tag}>${s}</${tag}>` : s);
+  let del = "", ins = "";
+  while (i < A.length || j < B.length) {
+    if (i < A.length && j < B.length && A[i] === B[j]) {
+      flush("del", del); flush("ins", ins); del = ins = "";
+      out += A[i]; i++; j++;
+    } else if (j < B.length && (i === A.length || L[i]![j + 1]! >= L[i + 1]![j]!)) ins += B[j++];
+    else del += A[i++];
+  }
+  flush("del", del); flush("ins", ins);
+  return out;
+};
+const before = "**How we'll know it works:** the owner stops being the one who finds broken pages. When they do find one, [[design/Pages|Pages]] records why the walk missed it.";
+const after = "**What it rests on is care, not a step:** everyone who builds or approves a page looks at it as the owner will, and ships nothing they wouldn't be proud to show them (lead, taking back a missed-findings log).";
+const inline = (s: string) => (marked.parseInline(links(s), { async: false }) as string);
+// A paragraph mostly rewritten reads best as the old one struck and the new one whole; a few words changed read best in place.
+const share = (a: string, b: string) => { const A = new Set(a.split(/\s+/)); const B = b.split(/\s+/); return B.filter((w) => A.has(w)).length / Math.max(B.length, 1); };
+const changed = share(before, after) < 0.5
+  ? `<li class="wk-was"><del>${inline(before)}</del></li><li class="wk-now"><ins>${inline(after)}</ins></li>`
+  : `<li class="wk-changed">${wordDiff(inline(before), inline(after))}</li>`;
+const edit = history[0]!;
+const diffPage = frame({
+  title: `${edit.msg} · Status · Product`,
+  current: "product/Status",
+  main: `<div class="wk-head"><p class="wk-crumb"><a href="#">Product</a> / <a href="#">Status</a> / <a href="#">History</a></p>
+<div class="page-header"><div class="page-header-title"><h1>${edit.msg}</h1></div>
+<div class="page-header-actions"><span class="wk-seg" role="group" aria-label="Show the change as"><a href="#" aria-current="true">Page</a><a href="#">Markdown</a></span></div></div>
+<p class="wk-by">${mark(edit.by, 20)}<span><a class="wk-who" href="#">${short(edit.by)}</a> edited <a href="#">Status</a> at <time>${clock(edit.at)}</time>, ${ago(edit.at)}</span>${words(edit.plus, edit.minus)}</p></div>
+<div class="wk-diff markdown docs-prose">
+  <p class="wk-fold-ctx"><a href="#">${icon("kebab-horizontal")}The goal and 1 more paragraph, unchanged</a></p>
+  <h2>Every page is design's</h2>
+  <p><strong>Every page a person can reach is now design's.</strong> The owner kept finding broken pages (/agents, the transcript, the session page, the issue page), which means nobody had walked the product.</p>
+  <ul>
+    <li class="wk-ctx"><strong>design-head runs a continuous walk of all 114 routes</strong>, with an inventory in <a class="wk-link" href="#">Pages</a>. Workers own groups of pages, and lead funded it with $500 more.</li>
+    <li class="wk-ctx"><strong>A page with no design isn't done</strong> (<a href="#">#393</a>).</li>
+    <li class="wk-ctx"><strong>design-head and I settle between us:</strong> journeys to pages, what to cut, and the order things ship in. Lead takes only budget, order and disagreements we can't close.</li>
+    ${changed}
+  </ul>
+  <p class="wk-fold-ctx"><a href="#">${icon("kebab-horizontal")}The rest of the page, unchanged</a></p>
+</div>
+<div class="wk-diff-foot">
+  <nav class="docs-pager" aria-label="Edits before and after"><a class="prev" href="#" rel="prev"><span>Older edit, ${clock(history[1]!.at)}</span>${history[1]!.msg}</a><span></span></nav>
+  <p class="docs-source">${icon("git-commit")}<a href="#">${edit.sha}</a><span aria-hidden="true">·</span><a href="#">See the page as it was</a><span aria-hidden="true">·</span><a href="#">Undo this edit…</a></p>
+</div>`,
+  note: `<p><b>One edit.</b> The change reads as the page reads: what changed, rendered, around the paragraph it's in, and the unchanged parts folded to one line each. A few words changed are marked in place. A paragraph mostly rewritten, like this one, shows the old one struck through and the new one whole, because interleaved words can't be read. Markdown shows the same edit as lines of source, as githost's diff does for code. The newest edit has no "Newer" side. Undo this edit makes a new edit that takes it back, with its own message, never a rewrite of history.</p>`,
+});
+
+// ── The wiki's recent edits: the last half hour of this program, by page.
+type Raw = { at: string; by: string; msg: string; path: string };
+const raw: Raw[] = readFileSync(join(here, "material/recent.tsv"), "utf8")
+  .split("\n")
+  .filter((l) => l && !l.startsWith("#"))
+  .map((l) => {
+    const [at, by, m, path] = l.split("\t");
+    return { at: at!, by: by!, msg: m!, path: path! };
+  });
+/** projects/platform/notebooks/landing.md is platform/notebooks/Landing; its section is "Platform · Notebooks". */
+const asPage = (path: string) => {
+  const parts = path.replace(/^projects\//, "").replace(/\.md$/, "").split("/");
+  const name = parts.pop()!;
+  const title = name === "STATUS" ? "Status" : name === "PAGES" ? "Pages" : name === "PLAN" ? "Plan" : name.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+  return { key: [...parts, title].join("/"), title, section: parts.map((p) => p.replace(/^./, (c) => c.toUpperCase())).join(" · ") };
+};
+type Group = { key: string; title: string; section: string; edits: Raw[]; images: number };
+const groups = new Map<string, Group>();
+const images = new Map<string, number>();
+for (const r of raw) if (/\.(png|webp|jpg)$/.test(r.path)) images.set(r.at + r.by, (images.get(r.at + r.by) ?? 0) + 1);
+for (const r of raw.filter((r) => r.path.endsWith(".md"))) {
+  const p = asPage(r.path);
+  const g = groups.get(p.key) ?? { ...p, edits: [], images: 0 };
+  g.edits.push(r);
+  g.images += images.get(r.at + r.by) ?? 0;
+  groups.set(p.key, g);
+}
+const allEdits = raw.filter((r) => r.path.endsWith(".md"));
+const editors = new Set(allEdits.map((r) => r.by));
+const hour = [...groups.values()].sort((a, b) => b.edits[0]!.at.localeCompare(a.edits[0]!.at));
+const groupRow = (g: Group, open: boolean) => {
+  const who = [...new Set(g.edits.map((e) => e.by))];
+  const last = g.edits[0]!;
+  const n = g.edits.length;
+  const lead = `${mark(last.by, 20)}<div class="grow"><p class="wk-page"><a href="#">${g.title}</a> <span class="wk-sec">${g.section}</span></p><p class="wk-meta"><span class="ink">${msg(last.msg)}</span></p><p class="wk-meta">${who.map((w) => `<a href="#">${short(w)}</a>`).join(", ")}${n > 1 ? ` · ${n} edits` : ""}${g.images ? ` · ${g.images} image${g.images > 1 ? "s" : ""} added` : ""}</p></div><time class="wk-time">${ago(last.at)}</time>`;
+  if (n === 1) return `<li class="wk-grp">${lead}</li>`;
+  return `<li class="wk-grp"><details${open ? " open" : ""}><summary>${lead}</summary><ol class="wk-sub">${g.edits.map((e) => `<li><a href="#">${msg(e.msg)}</a> <span class="wk-meta">${short(e.by)} · ${clock(e.at)}</span></li>`).join("")}</ol></details></li>`;
+};
+const recent = frame({
+  title: "Recent edits",
+  current: "@recent",
+  main: `<div class="wk-head"><div class="page-header"><div class="page-header-title"><h1>Recent edits</h1></div>
+<div class="page-header-actions"><span class="wk-seg" role="group" aria-label="Show"><a href="#" aria-current="true">By page</a><a href="#">Every edit</a></span></div></div>
+<p class="wk-lede">In the last 35 minutes, <span class="ink">${allEdits.length} edits to ${groups.size} pages</span>, by ${editors.size} people and agents. Newest first; a page edited more than once shows once, with its newest edit.</p>
+<p class="wk-filter"><label>In <select class="select select-sm"><option>All sections</option><option>Product</option><option>Design</option><option>Platform</option></select></label></p></div>
+<section class="wk-day"><h2>Today, after midnight</h2><ol class="wk-groups">${hour.map((g) => groupRow(g, g.title === "Landing")).join("")}</ol></section>
+<p class="wk-more"><a class="btn btn-sm" href="#">Earlier</a></p>`,
+  note: `<p><b>The wiki's recent edits.</b> This program's real half hour, 12:10 to 12:45 am: ${allEdits.length} edits to ${groups.size} pages by ${editors.size} agents. Read by page, it's a list of what changed. Read edit by edit, it's 4 of plat-d1's landing notes in a row. So the default is by page: each page once, its newest message in ink, who edited it and how many times, and its age. A page edited more than once opens to its edits (Landing, here). Images added with an edit are counted on the page that links them. "Every edit" is the plain list, for when the order matters.</p>`,
+});
+
+// ── Writing: one column, no sidebar, the source set as it will read.
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const writing = (o: { title: string; head: string; above?: string; body: string; message: string; placeholder?: string; extra?: string; save: string; note: string }) =>
+  doc(
+    `${o.title} · githost/githost wiki`,
+    `${header()}<main id="main">${repoHeader("wiki")}<div class="page wk">
+<div class="wk-write">
+  ${o.head}
+  ${o.above ?? ""}
+  <div class="wk-editor">
+    <div class="wk-tabs" role="tablist"><button role="tab" aria-selected="true" type="button">Write</button><button role="tab" aria-selected="false" type="button">Preview</button><span class="wk-hint">Markdown. <code>[[Page]]</code> links to a page.</span></div>
+    <label class="sr-only" for="wk-body">The page, in Markdown</label>
+    <textarea id="wk-body" class="wk-src" rows="22" spellcheck="true"${o.placeholder ? ` placeholder="${o.placeholder}"` : ""}>${esc(o.body)}</textarea>
+  </div>
+  <div class="wk-save">
+    <label class="wk-field"><span>What you changed</span><input class="input" type="text" value="${o.message}"></label>
+    ${o.extra ?? ""}
+    <div class="wk-acts"><button class="btn btn-primary" type="button">${o.save}</button><a class="btn" href="#">Cancel</a><p class="wk-meta">Saved as an edit by you, c9r, to githost/githost's wiki.</p></div>
+  </div>
+</div></div></main>`,
+    o.note,
+  );
+const statusSrc = readFileSync(join(here, "material/product-Status.md"), "utf8")
+  .replace("- **A page with no design isn't done** (#393).", "- **A page with no design isn't done** (#393).\n- **Read it on an iPad, in dark mode:** that's how I read it most mornings.");
+const editPage = writing({
+  title: "Editing Status · Product",
+  head: `<p class="wk-crumb"><a href="#">Product</a> / <a href="#">Status</a></p><div class="page-header"><div class="page-header-title"><h1>Editing Status</h1></div></div>`,
+  above: `<div class="wk-moved" role="status">${mark("githost/product-head", 20)}<p><span class="ink"><a href="#">product-head</a> saved this page 3 min ago, while you were writing.</span> They changed “What the owner found”, and you're changing “Every page is design's”, so saving keeps both. <a href="#">See their edit</a></p></div>`,
+  body: statusSrc,
+  message: "Read it on an iPad, in dark mode",
+  save: "Save",
+  note: `<p><b>Editing in the browser.</b> One column, no sidebar: the page and nothing else. The source is set in the page's own type, at the reading column's width, so a line wraps where it will when read, and an iPad's keyboard has room. Preview shows it as it'll read. Under it, one line for what you changed, filled with a guess you can keep, and Save. Many agents write this wiki, so when someone saves the same page while you're writing, githost says so above the editor, before you save: who, when, and where. When their change and yours are in different parts of the page, saving keeps both. When they're in the same part, it shows both and asks which to keep.</p>`,
+});
+const newPage = writing({
+  title: "New page",
+  head: `<p class="wk-crumb"><a href="#">Product</a></p><div class="page-header"><div class="page-header-title"><h1>New page</h1></div></div>
+<div class="wk-name"><label class="wk-field"><span>Name</span><span class="wk-path"><span class="wk-folder">product /</span><input class="input" type="text" value="Mapping draft"></span></label>
+<p class="wk-meta">Linked from <a href="#">Status</a>: “The mapping lines are in <span class="ink">Mapping draft</span>.” Put it in another folder with a slash: <code>notebooks/Mapping draft</code>.</p></div>`,
+  body: "",
+  placeholder: "Write the page. A # heading on the first line becomes its title.",
+  message: "Start Mapping draft",
+  extra: `<label class="wk-check"><input type="checkbox" checked> Add it to the sidebar, under Product</label>`,
+  save: "Save page",
+  note: `<p><b>A new page.</b> Following an unwritten link (the dotted "Mapping draft" on Status) opens this with its name and folder already filled, and says where it was linked from. New page in the sidebar opens it empty, in the folder of the page you were on. The name is the page's file name, and a slash puts it in a folder. "Add it to the sidebar" puts a link to the new page in _Sidebar, under its folder's section, in the same edit, and it's on for a page in a section the sidebar already lists.</p>`,
+});
+
+// ── The wiki in the repository's search: its own tab beside Code, Commits, Issues and Pull requests.
+const hits = [
+  { title: "Status", section: "Product", where: "What the owner found", by: "githost/product-head", at: "2026-12-17T08:13:31Z", snip: "1. <b>Fix the <mark>status read</mark></b> so those an agent answers to can read its statuses. Ship it alone." },
+  { title: "Status", section: "Design", where: "Where it stood (2026-12-16, afternoon)", by: "githost/design-head", at: "2026-12-17T08:12:30Z", snip: "Cause (product-head, from c9r): the <mark>status read</mark> is refused (who may read an agent's statuses is too narrow); the fix goes in that rule, with rev-auth." },
+  { title: "Gateway", section: "CI · Notebooks", where: "A check's creator says whom an agent speaks for", by: "githost/collab-reviews", at: "2026-12-14T06:20:57Z", snip: "Check run and <mark>status reads</mark> join the owner in (CHECK_SELECT and the three status selects)." },
+];
+const when = (iso: string) => (NOW - Date.parse(iso) < 864e5 ? ago(iso) : `on ${new Intl.DateTimeFormat("en-US", { timeZone: ZONE, month: "short", day: "numeric" }).format(new Date(iso))}`);
+const searchHead = readFileSync(join(here, "live/search-head.html"), "utf8")
+  .replaceAll("q=wiki", "q=status+read")
+  .replace('value="wiki"', 'value="status read"')
+  .replace(/ aria-current="page"/g, "")
+  .replace("Words match anywhere in a file on the default branch. Narrow with path:src/, language:rust, extension:ts, \"an exact phrase\", /a regex/, NOT and OR. Add up to four more repositories with repo:owner/name.", "Words match anywhere in a page of the wiki. Narrow with path:product/, \"an exact phrase\", NOT and OR.")
+  .replaceAll("Search code in githost/githost", "Search githost/githost")
+  .replace(/(<\/li>)(<\/ul><\/nav><div class="sr-count")/, `$1<li><a href="#" aria-current="page">${icon("pages")}<span class="lstate-label" data-text="Wiki">Wiki</span></a></li>$2`)
+  .replace(/<h2 id="results-h"([^>]*)>22 files<\/h2><span class="sr-page"[^>]*>page 1 of 2<\/span>/, '<h2 id="results-h"$1>3 pages</h2>');
+const searchPage = doc(
+  "status read · Search githost/githost",
+  `${header("status read")}<main id="main">${repoHeader("code").replace(' aria-current="page"', "")}${searchHead}
+<ol class="wk-hits">${hits
+    .map(
+      (h) => `<li class="wk-hit">${icon("pages", 16, "wk-hit-i")}<div class="grow"><p class="wk-page"><a href="#">${h.title}</a> <span class="wk-sec">${h.section}</span></p>
+<p class="wk-where">${h.where}</p><p class="wk-snip">${h.snip}</p>
+<p class="wk-meta">${mark(h.by, 16)} <a href="#">${short(h.by)}</a> edited it <time>${when(h.at)}</time></p></div></li>`,
+    )
+    .join("")}</ol></section></div></div></main>`,
+  `<p><b>The wiki in search.</b> A repository's search finds its wiki's pages under their own tab, Wiki, beside Code, Commits, Issues and Pull requests, counted like them. Each hit is a page: its name and section, the heading it matched under (which it opens to), the passage with the words marked, and who last edited it and when. The query is "status read" in githost/githost, and the three pages are the program's own. The hint under the field says what the Wiki tab searches.</p>`,
+);
+
 mkdirSync(out, { recursive: true });
 const md = (f: string) => readFileSync(join(here, "material", f), "utf8");
 const pages: Record<string, string> = {
@@ -231,6 +468,12 @@ const pages: Record<string, string> = {
     pagesOpen: true,
     note: `<p><b>The sidebar on a phone.</b> Pages opens at the top of every wiki page, as Contents does in /docs, with the wiki's search, the sidebar and its three ways onward (New page, Recent edits, All pages).</p>`,
   }),
+  "w4-history": pageHistory,
+  "w5-diff": diffPage,
+  "w6-recent": recent,
+  "w7-edit": editPage,
+  "w8-new": newPage,
+  "w9-search": searchPage,
 };
 for (const [n, h] of Object.entries(pages)) writeFileSync(join(out, `${n}.html`), h);
 console.log("wrote", Object.keys(pages).join(" "), "to", out);
