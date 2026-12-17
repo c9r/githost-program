@@ -3,6 +3,29 @@
 port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost.ai's containers.
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
+## Update, 2026-12-17 ~03:00 UTC (port-backup-auth)
+
+**Landed on main since 9bcbe4c08:**
+- tests/selfhost run.ts "image tags": images with no workspace member skip the cargo checks, and every relative import of a copied .ts script must be among the image's inputs (d040f1e1a).
+- commit-var: `codeVersionOf(VERSION, GITHOST_COMMIT)` in packages/lib, read by api, repo, web and engine (a2c609ec6). sh-cfdeploy's half, the deploy setting GITHOST_COMMIT, is f9594b50f.
+- export-keys-read: EXPORT_READS allows the export's keys/(keys|users|used) (39f81f673). Without it, every repository's scheduled export failed on a 403. The scheduled e2e found it.
+- due-on-deploy: a failed run on another commit is due at once, not 3 h later (6a7616d2d).
+- export-instance-read: EXPORT_READS allows `GET /api/instance`, so backup.json records the version (acf369b70). Found by the e2e: backupAll swallows the refusal, so the run passed without a version.
+
+**In flight:**
+- binding-upload: the Container writes `githost-backups` through the egress at `http://githost.internal/bucket/<host>/…` (HEAD, GET, PUT, and multipart with 32 MiB parts) to an R2 binding. No S3 token is left in the Container. The account's bucket (`account: true` in config/resources.ts) is never removed with an instance. Merged with main and export-instance-read, it's rerunning tests/backup/scheduled.ts. Then come the reviews: rev-auth for the egress, rev-eng for multipart. After it lands, the owner can delete the BACKUP_R2_* secrets and the bucket token.
+- export-reads-check (52d7d078d, at rev-auth): tests/backup/export-reads.test.ts runs backupAll against fakes and holds every request to isExportRead. It's the fast check for this whole class of miss.
+
+**Next, mine:**
+- Container logging carries no repository names (runner-cloud via selfhost-lead: Container output counts as published). Names go in a run report POSTed through the egress to an admin-only route, kept with BackupDomain's last run. This comes after binding-upload; sh-sysdog's read-back verify goes on top of binding-upload.
+- sh-cfdeploy's `POST /api/admin/backup` (run now): not yet started.
+- githost#18: the merge queue's group ref records no agent.
+
+**Lessons:**
+- Never run `pnpm install` in a worktree whose node_modules are symlinks into the main clone. It rewrites the hoisted `.pnpm/node_modules` links to the worktree's path, and deleting the worktree leaves them dangling. That's how astro typed as `any` and lint failed; plat-d1's astro-peer (9b9ae012e) also guards it now. To land from a worktree, give it a real install, which takes 2 s from the store.
+- Run the package's `tsc -p test` too: vitest doesn't typecheck.
+- Don't run test:selfhost and the scheduled e2e in one checkout. Both write apps/*/.cloudflare.
+
 ## Landed on main
 - **scheduled-backup: 9bcbe4c08** (2026-12-16 ~19:40 UTC, githost.ai session; platform-lead counted it a data-loss fix under the cold-engine freeze). Checked after merging main: the unit tests for api instance-export, auth admin-reads, engine backup-egress and upload.test, plus types, lint and land.ts's checks. tests/backup/scheduled.ts (end to end) wasn't rerun. api routes.test fails the same 2 tests main does: POST /api/admin/repos/:repo/reclaim has no case and no bound (151; plat-pack told). keys-run rebases #375 onto it. Not live until a deploy with the secrets and Container below.
 - agents-export (e9639ed60) and attribution are on main too.
