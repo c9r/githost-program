@@ -14,7 +14,9 @@
 //   changed files' format; when crates/ changed, `cargo clippy --workspace --all-targets -D warnings`; and the whole
 //   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s); when apps/repo is
 //   reached, its alarm budgets and its export's table classification (test/alarms.test.ts and
-//   test/export.test.ts, one vitest run, ~10 s).
+//   test/export.test.ts, one vitest run, ~10 s); when packages/rest or apps/api is reached, rest's own
+//   suite, which runs the directory's real migrations (~3 s); when apps/engine or crates/engine is
+//   reached, the engine binary built and apps/engine's node tests run against it (~30 s, a minute more cold).
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
@@ -24,19 +26,31 @@
 //   in the order they came (refs/land/queue/), each renewing its place while it waits. Then main
 //   is merged in again, the parity record, the lint and every type check run again when that brought
 //   anything (two changes that pass alone can fail together, and a broken main stops everyone's
-//   landing), it's pushed without force, and the lock is let go. A lock older than 30 minutes is
-//   taken as abandoned. Tests aren't rerun: the suites on main's tip catch what only they can.
+//   landing), it's pushed without force, and the lock is let go. While it holds the lock a heartbeat
+//   (this file again, as `--hold`) renews it each minute, so a lock unrenewed for 5 minutes is a dead
+//   holder's and is taken as abandoned. Tests aren't rerun: the suites on main's tip catch what only they can.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
-import { spawnSync } from "node:child_process";
-import { mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-const LOGS = join(tmpdir(), "land");
 const TRIES = 5;
-const unknown = process.argv.slice(2).filter((a) => a !== "--dry-run" && a !== "--all");
+/** This run, in every lock commit it makes: its heartbeat and its release touch only a lock that names it. */
+const RUN = randomUUID().slice(0, 8);
+/**
+ * This run's check logs, a directory of its own: runs at once in one TMPDIR overwrote each other's
+ * logs in one shared directory, so a failed check's log showed another run's clean output (plat-fetch,
+ * 2026-12-17). Kept when a run stops, to be read; removed when it lands; a day-old one is swept.
+ */
+const LAND_LOGS = join(tmpdir(), "land");
+const LOGS = join(LAND_LOGS, RUN);
+const LOGS_KEPT_MS = 24 * 3600 * 1000;
+const hold = process.argv[2] === "--hold";
+const unknown = hold ? [] : process.argv.slice(2).filter((a) => a !== "--dry-run" && a !== "--all");
 if (unknown.length > 0) {
   // Landing is no answer to a mistyped flag, or to --help.
   console.error(`land: no such option: ${unknown.join(" ")}\nusage, inside your githost clone: land.ts [--all] [--dry-run]`);
@@ -52,8 +66,53 @@ function git(...args: string[]): { ok: boolean; out: string } {
 
 /** The landing lock: whoever's commit is at this ref is landing, and nobody else pushes main through land.ts. */
 const LOCK = "refs/land/lock";
-const STALE_S = 30 * 60;
-let held: string | undefined;
+/**
+ * A lock its heartbeat hasn't renewed this long is a dead holder's. It was 30 minutes with no heartbeat,
+ * and a holder killed mid-check held the queue for 25 (platform-lead, 2026-12-17); renewed each minute,
+ * five misses are a holder gone, not a slow push.
+ */
+const STALE_S = 5 * 60;
+/** Whether this run holds the lock; its heartbeat, while it does. */
+let held = false;
+let heart: ChildProcess | undefined;
+
+/**
+ * The commit at `ref` on githost.ai, fetched into a ref of this process's own (`seen`), with its subject
+ * and commit time; undefined when there's none. Never FETCH_HEAD: the lander and its heartbeat run git in
+ * the same clone, and the lander fetches main between a heartbeat's fetch and its read, so a renewal
+ * could be built on main's commit (platform-lead's read, 2026-12-17).
+ */
+function remote(ref: string): { sha: string; subject: string; at: number; seen: string } | undefined {
+  const seen = `refs/land-seen/${RUN}/${ref.replace(/^refs\//, "")}`;
+  const line = git("ls-remote", "origin", ref);
+  const sha = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
+  if (sha === "" || !git("fetch", "-q", "origin", `+${ref}:${seen}`).ok) return undefined;
+  const [at = "", ...subject] = git("log", "-1", "--format=%ct %s", seen).out.split(" ");
+  return { sha: git("rev-parse", seen).out, subject: subject.join(" "), at: Number(at), seen };
+}
+
+/**
+ * `--hold <ref> <run> <pid>`: renew `ref` each minute while it names run `<run>` and process `<pid>`
+ * lives; the lander starts this beside itself once it holds the lock, since its own checks block it
+ * for minutes. Renewing is a new commit on the same tree, pushed with a lease, so a lock someone else
+ * took is never pushed over. Gone, taken or unreachable: it stops, and the lock ages to STALE_S.
+ */
+if (hold) {
+  const [, , , ref = "", run = "", pid = ""] = process.argv;
+  for (;;) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 60_000);
+    try {
+      process.kill(Number(pid), 0);
+    } catch {
+      process.exit(0);
+    }
+    const now = remote(ref);
+    if (now === undefined) continue;
+    if (!now.subject.endsWith(` ${run}`)) process.exit(0);
+    const next = git("commit-tree", `${now.seen}^{tree}`, "-p", now.seen, "-m", now.subject);
+    if (next.ok) git("push", "-q", `--force-with-lease=${ref}:${now.sha}`, "origin", `${next.out}:${ref}`);
+  }
+}
 /** Where this lander waits its turn, while it waits (refs/land/queue/<ms since epoch>-<login>). Declared
  * here, above the stale-copy check, because stop() releases it: a stale copy must stop with its advice,
  * not with a ReferenceError from reading it before its declaration (design-head, 2026-12-16). */
@@ -90,22 +149,32 @@ function stop(why: string): never {
   }
 }
 
-/** A waiter whose place hasn't been renewed this long has gone (killed, out of budget): skipped and cleared. */
-const QUEUE_STALE_S = 3 * 60;
+/**
+ * A waiter whose place hasn't been renewed this long has gone (killed, out of budget): skipped and cleared.
+ * Places renew each minute; 3 minutes was tight against githost.ai's push times, and a slow renewal lost a
+ * live waiter its place (plat-d1, 2026-12-17).
+ */
+const QUEUE_STALE_S = 10 * 60;
 
 /** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
 function release(): void {
   if (queued !== undefined) git("push", "-q", "origin", "--delete", queued);
   queued = undefined;
-  if (held === undefined) return;
-  // A delete githost refused in passing (a 500) would leave the lock for 30 minutes, holding up every
-  // landing behind it (plat-record's, 2026-12-17 04:29): try again until the lock isn't this run's.
+  heart?.kill();
+  heart = undefined;
+  if (!held) return;
+  held = false;
+  // The heartbeat moved it on since it was taken: delete what's there while it's still this run's. A delete
+  // githost refused in passing (a 500) would leave the lock for 30 minutes, holding up every landing behind
+  // it (plat-record's, 2026-12-17 04:29): so look again, up to three times, until it isn't this run's.
   for (let i = 0; i < 3; i++) {
-    git("push", "-q", `--force-with-lease=${LOCK}:${held}`, "origin", "--delete", LOCK);
-    const now = git("ls-remote", "origin", LOCK);
-    if (now.ok && !now.out.startsWith(held)) break;
+    const now = remote(LOCK);
+    if (now === undefined || !now.subject.endsWith(` ${RUN}`)) break;
+    git("push", "-q", `--force-with-lease=${LOCK}:${now.sha}`, "origin", "--delete", LOCK);
   }
-  held = undefined;
+  // The refs remote() fetched into, this run's and its heartbeat's: local, and done with.
+  const seen = git("for-each-ref", "--format=delete %(refname)", "refs/land-seen/");
+  if (seen.ok && seen.out !== "") spawnSync("git", ["update-ref", "--stdin"], { input: seen.out + "\n" });
 }
 
 /** The queue's live places, oldest first, clearing those whose waiter has gone. */
@@ -135,34 +204,35 @@ function acquire(): void {
   let renewed = 0;
   for (;;) {
     // Renew this place each minute: its commit's time is how the others know this waiter is still here.
-    // A renewal that fails (githost.ai resetting a connection mid-receive, plat-git 2026-12-16) is tried
-    // again on the next pass rather than ending the run: the place stays live for QUEUE_STALE_S.
+    // A renewal that fails (githost.ai resetting a connection mid-receive, plat-git 2026-12-16; a slow
+    // push, plat-d1 2026-12-17) is tried again on the next pass, never the end of the run: a forced push
+    // makes the place again under its own name, so a waiter that lost it to a slow renewal keeps its turn.
     if (Date.now() - renewed > 60_000) {
       const place = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land queue: ${who}`);
       const pushed = git("push", "-q", "--force", "origin", `${place}:${queued}`);
       if (pushed.ok) renewed = Date.now();
-      else if (renewed === 0 || Date.now() - renewed > (QUEUE_STALE_S - 60) * 1000)
-        stop(`couldn't hold a place in the queue:\n${pushed.out}`);
       else console.log(`land: renewing the queue place failed; trying again shortly:\n${pushed.out}`);
     }
     const ahead = queue().filter((r) => r < (queued ?? ""));
     if (ahead.length === 0) {
-      const mine = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land lock: ${who}`);
+      const mine = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land lock: ${who} ${RUN}`);
       if (git("push", "-q", `--force-with-lease=${LOCK}:`, "origin", `${mine}:${LOCK}`).ok) {
-        held = mine;
+        held = true;
+        heart = spawn(process.execPath, [new URL(import.meta.url).pathname, "--hold", LOCK, RUN, String(process.pid)], {
+          stdio: "ignore",
+        });
         git("push", "-q", "origin", "--delete", queued);
         queued = undefined;
         return;
       }
-      const line = git("ls-remote", "origin", LOCK);
-      const theirs = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
-      if (theirs === "") continue;
-      if (git("fetch", "-q", "origin", LOCK).ok) {
-        const at = Number(git("log", "-1", "--format=%ct", "FETCH_HEAD").out);
-        const by = git("log", "-1", "--format=%s", "FETCH_HEAD").out.replace(/^land lock: /, "");
+      const theirs = remote(LOCK);
+      if (theirs === undefined) continue;
+      {
+        const at = theirs.at;
+        const by = theirs.subject.replace(/^land lock: /, "").replace(/ [0-9a-f]{8}$/, "");
         if (Number.isFinite(at) && Date.now() / 1000 - at > STALE_S) {
-          console.log(`land: ${by}'s lock is over ${String(STALE_S / 60)} minutes old; taking it as abandoned.`);
-          git("push", "-q", `--force-with-lease=${LOCK}:${theirs}`, "origin", "--delete", LOCK);
+          console.log(`land: ${by}'s lock went ${String(STALE_S / 60)} minutes unrenewed; taking it as abandoned.`);
+          git("push", "-q", `--force-with-lease=${LOCK}:${theirs.sha}`, "origin", "--delete", LOCK);
           continue;
         }
         const now = `land: next in line; waiting for ${by} to finish.`;
@@ -252,6 +322,12 @@ process.chdir(must("rev-parse", "--show-toplevel"));
 if (!must("remote", "get-url", "origin").endsWith("/githost.git")) stop("Run it inside your githost clone.");
 if (must("status", "--porcelain") !== "") stop("The tree isn't clean: commit or drop what's there.");
 mkdirSync(LOGS, { recursive: true });
+for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
+  const at = join(LAND_LOGS, e.name);
+  // The old shared layout's logs, and another run's logs a day old.
+  if (e.isFile() || (e.isDirectory() && e.name !== RUN && Date.now() - statSync(at).mtimeMs > LOGS_KEPT_MS))
+    rmSync(at, { recursive: true, force: true });
+}
 
 mergeMain();
 // Not the root, whose own `test` is every package's.
@@ -269,6 +345,19 @@ const pages = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.e
 // export.test.ts beside it: a table that's neither exported nor left out makes every export answer 500,
 // and a fixture's missing table fails a hundred tests (main carried the mirror's, 2026-12-16).
 const repo = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/repo"));
+// packages/rest's own suite seeds a real SQLite with the directory's real migrations, so it catches the
+// schema mismatch the api's fakes hide: forks-mine-1 selected a column the directory's repos never had,
+// and every forks list would have answered 500 (2026-12-17). A few seconds; run whenever rest is
+// reached (the directory's migrations reach it, being its dependency) or apps/api is.
+const rest = reached.status !== 0 ||
+  reached.stdout.split("\n").some((d) => d.endsWith("/packages/rest") || d.endsWith("/apps/api"));
+// apps/engine's node tests drive the native engine binary in target/debug, whatever is there: a stale one
+// proves nothing (sys-battery found "runs a scan and a repack" red against one, 2026-12-17). So when the
+// engine's Worker or its crate is reached, build the binary first (nothing to do when current, ~1 min
+// cold), then run them (~30 s).
+const engine = reached.status !== 0 ||
+  reached.stdout.split("\n").some((d) => d.endsWith("/apps/engine")) ||
+  must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/engine/"));
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
@@ -280,10 +369,21 @@ const fast = (): boolean[] => [
   rootTypes(),
   check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
   !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  // vitest reads apps/repo/build/commit.wasm, which a fresh worktree lacks, and which is stale after a
+  // crates/commit change (44 repo tests failed on a stale one, prod-budget 2026-12-17): stage the wasm
+  // these sources build, every time. A copy from the bin cache when it holds them (~0 s), else cargo
+  // (~30 s from cold, nothing to do when built); never all of build.ts.
+  !repo ||
+    check("repo-wasm", "node", [
+      "--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();',
+    ]),
   !repo ||
     check("repo-budgets-export", "pnpm", [
       "-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts",
     ]),
+  !rest || check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
+  !engine || check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
+  !engine || check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
   // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
   !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
@@ -320,6 +420,7 @@ for (let i = 0; i < TRIES; i++) {
   if (pushed.ok) {
     release();
     console.log(`landed ${sha}`);
+    rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
   // Only a race is worth another try. A refusal while main stood still (a hook such as .githost/register.ts,
