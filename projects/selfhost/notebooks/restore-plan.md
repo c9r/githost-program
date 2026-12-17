@@ -479,3 +479,18 @@ plat-d1's export-hold test: a lapsed snapshot is dropped, and an ALTER plus UPDA
 through. The two halves together are the test. A whole-system run, a real Container killed
 mid-export and then a push to that repository on serve:system, is still to do. It belongs in the
 first restore drill of githost.ai's backup.
+
+## githost.ai's first scheduled backup (sh-sysdog, 2026-12-17)
+
+The first run started at 02:17:15 on aab42c5d8. It finished exporting at 02:48:37, after 1882 s, and uploaded to `githost-backups/githost.ai/backups/20261217T024837Z-aab42c5d8c8c/`. index.json lists it as verified, with 67 repositories, 138 accounts and 12 failed (sh-cfdeploy read the bucket; my token can't). It is a **partial** backup: githost/program is in it, githost/githost isn't. The failures:
+
+- **10 acceptance repositories, keys 403:** gh-api's EXPORT_READS lacked the keys reads until export-keys-read went live at about 02:22, mid-run. Every one of their exports was DELETEd: I checked each POST against a DELETE in the logs.
+- **githost/githost, a deploy mid-run:** the 02:21 Workers deploy's export-upgrade dropped its snapshot ("a snapshot an upgrade outlived was dropped", gh-repo 02:26:50), and the next pack read answered 404 `no such export` two seconds later. Any deploy that changes the repo Worker drops the snapshot of every repository still downloading, and githost/githost, the largest, always is one. The `packs/{key}/…` in that request's path is by design (export-ops.ts `packPath`), not a template left unfilled.
+- **githost/plain-actions:** `table people: 2 rows read, the snapshot has 3`. plat-d1's to explain.
+
+What follows, decided by selfhost-lead:
+- Tonight, no githost.ai deploy from the start of the full run to its end.
+- The lasting fix has two halves:
+  - Mine: backup.ts tries a repository once more on a fresh export after `no such export` (proposal/sh-sysdog/export-retry).
+  - plat-d1's: whether export-upgrade must drop a snapshot that is being read.
+- Read-back: the scheduled run downloads its own copy back through BackupEgress after uploading, verifies each repository, and writes readback.json (proposal/sh-sysdog/read-back, on port-backup-auth's binding-upload). Its log names no repository, only stand-ins.
