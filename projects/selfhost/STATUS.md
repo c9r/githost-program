@@ -7,6 +7,13 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **githost.ai's first backup** (2026-12-17 night): the owner put the four BACKUP_R2_* secrets on gh-engine at 23:42Z,
+  but `wrangler secret bulk` made an untagged version, so the engine refused (fixed for good: the deploy sets
+  `GITHOST_COMMIT` and every version reader falls back to it). Then #364 (a)'s key reads weren't on the backup's
+  allowlist, so every repository would 403 (export-keys-read, dfd92d9cc). The cron was paused so a doomed run couldn't
+  push the real one back 3 h. aab42c5d8 settled 02:19 (44 of 44 pushes through the changeover), then a Workers-only
+  deploy of 7f3646b21 at 02:21; the cron returns to `17 * * * *` and the first real run is due 03:17, then a local
+  restore (sh-sysdog).
 - **githost.ai runs main 623da49b1** (settled 23:35:41 UTC 2026-12-16; #37, /5, unrefuse; end check passed;
   44 of 45 pushes through the changeover, the one failure an engine restart under a receive, with plat-git).
 - **Program's writes 500'd ~23:25–23:45:** `setPushedAt` on r24 threw with no message. The cause was a backup export of
