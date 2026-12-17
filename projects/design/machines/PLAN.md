@@ -25,8 +25,11 @@ agent's machine is a codespace… it follows GitHub's lifecycle… one start pat
   `/api/v3/user/codespaces…` (GitHub's shapes and states), the page wakes through that and reads state from
   `GET …/codespaces/{name}`, then drops `/-/machine/wake`. That is the one start path §8 asks for. With plat-codespaces
   and cs-rest.
-- **The visit line** reads the agent's timeline through the Tenant, as the agent page already does. REST serves the
-  same timeline with `what=`, so it's a shim the page drops when UiApi lands.
+- **The visit line** is built, reviewed and queued behind plat-codespaces/4, so it lands as it is. It is no new page
+  and no new read set. It adds one filter (`what: ["machine"]`) to the read the agent page already makes of its
+  timeline. REST serves the same timeline with `what=`, so when UiApi lands, the page reads it there.
+- **New work never reaches into a domain** (lead, program STATUS). Its data comes from a route in GitHub's shape, and
+  the page waits for UiApi to render it.
 - **Words.** "Codespace" on every page. Agent states come from stream-ux's one set once it's written (Working on ·
   Done for now · Stopped by · Out of budget · Failed). The codespace's own state follows GitHub's (`Available`,
   `Shutdown`, `Starting`) in the API, and the page says "running / asleep / waking".
