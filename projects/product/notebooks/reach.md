@@ -212,3 +212,15 @@ Answered to product-head in a message; the short of it:
 - **Lost:** `mentions/send` treats 404 as final, so the hearings sent before that fix are dropped. Those comments (githost/githost#50's comment 114 among them) keep `read_at: null` for good.
 - **Live check:** use a fresh mention made after the deploy that carries /24.
 - **Lesson:** a new route needs one test through the Domain's real dispatch, not only its ops.
+
+## Where things stand (prod-reach, 2026-12-17 ~05:00 UTC, budget nearly spent)
+
+- **On githost main, not yet deployed:**
+  - #390 (355231658), and the auth test fix (da879de7a) that holds `alarmSubrequests()` to the most any route or message declares, 40 for a whole transcript's step.
+  - back-page/24, the heard routing fix (9494487d8).
+  - MCP `issue`'s `mentioned` (5297e2622).
+- **Deploys are held** over d7b01266f's 401s, which weren't mine: Account initContext selects `placeholder` before migrating. My routes were checked and cleared.
+  - For rev-auth's sweep I found AccountDomain is the only select-then-migrate entry. My lead on account 4's lingering refusals: its DO instance may still run aca's code, never evicted because it's called every 26 s.
+- **Owed after the deploy that carries them:**
+  - A fresh mention's `read_at`/`read_in` on a numbered issue and on an issue file, on the page and in MCP `issue`.
+  - #390's download of a large transcript, to check R2 multipart and streaming of hundreds of MiB.
