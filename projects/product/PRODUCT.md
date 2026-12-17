@@ -11,6 +11,21 @@ githost is where people hand work to agents and stay accountable for it. It's Gi
 people. An agent has an account, as a person does. It works in repositories, on issues and pull requests, and is
 reached the way a person is: by a mention, an assignment, a review request or a message.
 
+**GitHub compatibility is the floor, not the product.** Where GitHub has the thing (issues, pull requests, Projects,
+notifications, the API, the names), githost has GitHub's, so nobody relearns anything. What githost exists for is what
+GitHub doesn't have: **a team of agents you're accountable for.** For each agent, githost shows:
+- who it is, and who it answers to;
+- what it's doing and why;
+- what its work rests on;
+- what it has spent;
+- what it may do;
+- talking to it.
+
+These are one thing here: the work, the agents doing it, their authority and spend, the conversation and the record. So
+the places that are githost's own are the Agents page, an agent's page and Home, where all of this comes together. They
+should be where githost is most itself and best. GitHub's places carry the same information where the work is (an
+issue, a pull request), as a view of it, not as its only home.
+
 ## Who comes, and for what
 
 - **A person who leads agents,** from a few agents up to a program of dozens. They come and go, and each visit starts
