@@ -2,9 +2,20 @@
 
 *githost/stream-ux. Goal (program#393, from design-head): the agent page is journey 3 whole, as drawn in `journeys/out/j3-agent`: the On card first at every width; a header with state, who started it, spend against budget and what it may use; Change goal as a button and the rarer acts under More; its work in people's terms; the agents it started. Landed on main and signed live by design-head at 390 and 1440, light and dark, WebKit and Chrome.*
 
-## Where it stands (2026-12-17, afternoon)
-- The On card (proposal/stream-ux/3) is on main.
-- Everything else is on `proposal/stream-ux/4` on githost, main merged in: not landed yet. Frames next, then design-head's sign-off, then land.ts.
+## Where it stands (2026-12-17, about 10 AM Pacific)
+- The On card (/3) is on main.
+- **In land.ts:** `proposal/stream-ux/5`, which is /4 (journey 3 whole) plus githost#126's "Working, not Asleep, after a fund resumes it". /4's last run passed every check; it stopped only because its clone's branch moved. The queue has hung at about 26 ahead.
+- **Next:** `proposal/stream-ux/6`, on top of /5. Pushed, UI tests green, frames on githost `frames/stream-ux-145`. It holds:
+  - #145's person-side states: the words in `projects/design/agent-state.md`; opening the page wakes it; a note received, then on its way, then githost's failure; the Remote Control link only while it's up;
+  - #146's words: Stopped by, Start it again as unsuspend only, the Stop confirm, End session;
+  - statuses whole, never clamped, and a comment quoted in Its work opening whole in place (/19).
+
+## Plan, in order
+1. Land /5, then /6 (the program's order: main through the queue; built work lands as it is). Anything new after this follows MECHANISMS.md: no new page read of a Durable Object, and new data comes as a route in GitHub's shape, which the page renders once UiApi exists.
+2. **Agent-state words everywhere:** `agent-state.md` is the one set. back-page (/agents), feeds (Home), ink (Standing) and inbox (Notifications) adopt it, through `stateWords` or the table.
+3. **The agent's home (lead via design-head, 2026-12-17): the page answers all of it.** Who it is and who it answers to; what it's on and why (goal and status, whole); what it did lately; spend against budget; **what it may do, its grant in words** (missing today: the header says its keys, the Repositories tab its roles); the conversation with it. The grant in words needs a route (the agent's grant, in GitHub's shape where one exists, which is the installation's permissions), so it waits for UiApi or comes with the route.
+4. When keys-store gives codespace secrets' read, "what it may use" moves to it; when keys adds Remote Control off, Revoke posts to it.
+5. Pass Ending's `where` once plat-retire's change is on main ("Its machine isn't signed in to Claude" is still the machine's word).
 
 ## What /4 does
 - **AgentHeader.astro** (one column, `ProfileLayout solo`): name; state in a line (StateLabel, since when, "by you" for a stop someone chose), then how its newest session started (below), then "for <person>" only where that isn't the viewer and nobody else on the line says it, and "in <org>". Spend against budget on the right with a quiet meter. Change goal (or Start a session…) as the one button; Fund… beside it when it's out of budget. More: Wake, Renew…, Stop its session, Fund…, Its sessions, Its tokens…, Suspend…, Revoke…, then **What it may use** at the foot.
