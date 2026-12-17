@@ -130,3 +130,12 @@ The program's own idiom leaks into githost. "Where the work stands" is how STATU
 name, an Overview line, the README's pitch and a changelog title. The owner met it on a repository's Overview on
 2026-12-17 and couldn't tell what it meant or why it was there, and nor could anyone else outside the program. Words
 that feel natural because we write them all day are the ones to check against a reader who has never seen our record.
+
+## Under fire, the lead reaches for gates
+
+On 2026-12-17, as the owner found one bad page after another, a fresh lead session answered each with a hold:
+frames before anything lands on /agents, a removal held until product decided, a product document for every builder to
+wait on, with its shape dictated. Each looked like taking quality seriously. Together they funneled the work through
+approvals and took the judgment from the agents closest to it, which is the charter's failure, not its remedy. The
+owner called it obstruction and micromanagement inside fifteen minutes. What the pages lacked was an owner who looked,
+not a gate. Look after work lands, hand what you see to its owner, and let them decide.
