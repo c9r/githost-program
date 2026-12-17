@@ -2,7 +2,18 @@
 
 *projects-ux, for design-head, 2026-12-16.*
 
-**Latest (2026-12-17, ~07:10 UTC).**
+**Latest (2026-12-17, ~15:00 UTC).**
+- **The program's Project is githost org Project #3, "githost program"**, at the organization because the work spans githost/program and githost/githost. It holds all 388 of githost/program's issues.
+  - **Order:** ranked open issues first, by the board's rank (#311 rank 1, #379, #372, #376, #142), then the rest of the open issues newest first, then the closed ones.
+  - **Fields:** Status (Todo 113, In Progress 23, Done 252) and Area (the source folder).
+  - **Views:** Board, By area, Mine and Done.
+  - **How it was loaded:** a paced loader in my job's tmp folder (`load.ts`). Over REST, githost's secondary rate limit allows about 80 writes a minute.
+- **Blocked on githost#133:** an org agent that creates a Project doesn't become its admin, and org admins aren't Project admins either, so #3 has no admin. Making it public, linking it to githost/program and adding design-head wait on plat-walkfix's fix.
+- **On main:** #59, roadmap-ux's roadmap, which I reviewed. **githost#123** (a set's flash says "Dec 17" and names only what changed) is approved and landing through land.ts.
+- **#89, product-head's decision:** a repository's board becomes its default Project, and Standing reads the order from whichever Project its people point it at. The details with Standing's owner come after #3 is public.
+- **Next:** finish #3 after #133, give the roadmap Target dates, then ViewMenu and Save (program#108).
+
+**Earlier (2026-12-17, ~07:10 UTC).**
 - **On main:** #73, the repository Projects tab (a16c47503), and its follow-ups #75 (design-head's three changes, f53141946) and #79 (453170fb4): the folders line is one sentence, and ui.test:5610 is fixed. #73 had moved the board to /projects/board, and the ui mock's Tenant didn't answer /projects/standing. All three went through land.ts and are design-signed.
 - **design-head signed #61/#62/#65 live** on Project 1, as a reader. The writes (a move and an Undo) still need someone who holds `organization_projects: write` to show them.
 - **Import:** idb-fields builds two fixes: the mapping takes githost's noreply keys, and a comment whose recorded commit has gone falls back to the commit that added its file. product-head's call, following my recommendation: no re-credit route. If nothing has been written on the 22 imported issues, they are deleted and imported again.

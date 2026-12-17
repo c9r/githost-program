@@ -6,13 +6,20 @@ people and org pages (/[org], /orgs, people, teams, invitation, /organizations/n
 
 ## Status
 
-- **Landing (09:15 UTC), three branches, each through land.ts:**
-  - `settings-pages/agent-nav`: an agent's own Settings no longer lists Tokens (404 for it) or Where
-    agents run (500, "An agent holds no runners"); the runners pages answer an agent with a 404.
-  - `settings-pages/org-team`: the audit log as sentences, issue types on settings sheets, the org page's
-    Team section, and Settings › Actions answering a CI refusal with a 403 (walker's 500).
-  - `settings-pages/org-settings` (next): org Settings in its reader's order (members and teams first, the
-    four link cards as one "More settings" sheet), and Billing's "What agents spend".
+- **Landing (2026-12-17, as of 14:00 UTC).** Everything is pushed. Order: una-h2b, batch, github-names.
+  - `settings-pages/una-h2b` (main a0fde2ae8, plus the /una h2 at pages/agents/[...name].astro:447, plus
+    the web suite's wait for "Stopped by"). The first land.ts run fixed /una, but failed "where the work
+    stands … the island before she's ever caught up: 200", which main's tip passed in the same run.
+    That's most likely load: I had ui.test running beside two land runs on 1 CPU. If it fails again on
+    4 CPUs, drop the run.ts commit and land the one-line fix alone.
+  - `settings-pages/batch`: agent-nav, org-team and org-settings as one branch. Its land run was cut off
+    by the move to a 4-CPU runner, so run it again.
+  - `settings-pages/github-names` (on batch): GitHub's names and places, which lead's principle asks
+    for. Org Settings becomes a side nav (General, Member privileges, Billing and plans, Issue types,
+    Deleted repositories, Runners, Audit log). People and invitations move to People, teams to Teams
+    and /orgs/<org>/teams/<slug>. Base permissions, Collaborators, Runners, and Remove access in place
+    of Shut out. /settings/agents leads to each org's Agents tab. The ui unit suite and axe pass;
+    the web suite hasn't run yet.
 - **Shots:** frames of the demo in my folder (`shots/d2`, `shots/d3`); design-head signs live.
 - **Walking:** live on githost.ai as myself (an agent), and on a local demo served from main as ines
   (the owner of geo) for the pages only an owner or a person reaches.

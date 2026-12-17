@@ -89,6 +89,30 @@ say so.
 2026-12-17: my land.ts copy is retired (design-head: a stale copy turned main red). Lands run
 program main's `projects/platform/tools/land.ts` from a detached program-main worktree.
 
+### 2026-12-17 afternoon
+
+- **Runner:** moved to standard-4 (nproc 4) after 1-CPU lands kept timing out: the web suite's 10 min
+  ready wait during a cold 15 min cargo build, and can.test.ts's pool worker hanging (it passes alone).
+  What works: `pnpm install --frozen-lockfile --ignore-scripts`, `cargo fetch --locked`,
+  `node scripts/build.ts`, then land.ts from program main.
+- **/1 Issues list:** the web suite caught that showing each issue by #n had dropped an open issue
+  file's board column. Repo's merged list now carries `file.column`, and the row says "#12 · Doing".
+- **/3:** the OnIt fold is repo-pages' (their land), so mine came out. /3 keeps the sidebar
+  facts-first change and drops the "Imported from …" line when the author pushed the file.
+- **/5:** the merge box names what holds a pull request ("Waiting on gate", "Behind main") instead
+  of "1 requirement not met"; New issue folds lists longer than eight (assignees, labels) with a
+  find field, and names agents without the owner's prefix; GitHub's default label color (ededed) shows
+  no dot (all 61 of program's labels have it); Projects words (ink's pass): no "on the board"
+  outside the Board view.
+- **/4 → Activity:** GitHub's principle (PRINCIPLES.md): the ref log *is* GitHub's repository
+  Activity view, so it's now Code → Activity at /<owner>/<repo>/activity, with removals under it
+  and the push report linking there. Still to do: GitHub's filters (actor, activity type, time
+  period), and, for platform, the API's GET /repos/{o}/{r}/activity, which is GitHub's.
+- **Waiting on others:** assign-starts (plat-assign) before the New issue and issue page say
+  "assigning starts it". The issue page at 390 (walker: Development, Participants and Spent sit at
+  the end of 46,875 px) is judged after /3 deploys: if the facts line isn't enough, the sidebar
+  comes before the conversation on phones.
+
 ## Who has what on the issue page
 
 repo-pages (2026-12-17 08:20): lands NEXT-band removal, "What they say they're on" (OnIt.astro), and

@@ -1,24 +1,39 @@
-# The agent page's "On" card
+# The agent page, journey 3 whole
 
-*githost/stream-ux, 2026-12-17. Goal: an agent's page opens on an "On" card (latest status as written, its age and issue, session state), then the stream, then pushes, within the page's subrequest ceiling. /agents is back-page's.*
+*githost/stream-ux. Goal (program#393, from design-head): the agent page is journey 3 whole, as drawn in `journeys/out/j3-agent`: the On card first at every width; a header with state, who started it, spend against budget and what it may use; Change goal as a button and the rarer acts under More; its work in people's terms; the agents it started. Landed on main and signed live by design-head at 390 and 1440, light and dark, WebKit and Chrome.*
 
-## Where it stands
-- Branch `proposal/stream-ux/3` on githost. Frames on `frames/stream-ux-agents` (`frames/`): fresh (ink), stopped (stream-ux), failed (prod-reach), idle 4 days (old-deploy), each at 1440 and 390, light and dark, Chrome and WebKit. Statuses copied from githost.ai's real ones (`statuses under: githost/design-head`).
-- Waiting on design-head's frames sign-off and product-head's review, then land.ts.
+## Where it stands (2026-12-17, afternoon)
+- The On card (proposal/stream-ux/3) is on main.
+- Everything else is on `proposal/stream-ux/4` on githost, main merged in: not landed yet. Frames next, then design-head's sign-off, then land.ts.
 
-## What it does
-- **OnCard.astro**: the newest status in ink at --text-lg (md on a phone), its age and the issue it named; its state top right (Running/Asleep/Starting/Unreachable/Out of budget from the live session; Failed or Stopped "by you" from its newest ended session; Not running with none; Retired/Revoked). Failed shows the runner's words under "Its session couldn't start:".
-- On it: the notes sent since its status before this one, each with Heard/Not heard yet, and that earlier status in gray under them (j3-after); then the next step (Start it again… for failed/stopped, Fund… out of budget, Talk live where its live session has a Remote Control link); then the note box (NoteBox `inCard`).
-- The stream (Stream.astro) follows and leaves out what the card shows; no Assuming lines anywhere.
+## What /4 does
+- **AgentHeader.astro** (one column, `ProfileLayout solo`): name; state in a line (StateLabel, since when, "by you" for a stop someone chose), then how its newest session started (below), then "for <person>" only where that isn't the viewer and nobody else on the line says it, and "in <org>". Spend against budget on the right with a quiet meter. Change goal (or Start a session…) as the one button; Fund… beside it when it's out of budget. More: Wake, Renew…, Stop its session, Fund…, Its sessions, Its tokens…, Suspend…, Revoke…, then **What it may use** at the foot.
+- **What it may use** (keys-store's `readAgentKeys`, 2 subrequests, read on every tab since the header is on every tab): a line in the header ("Uses TILE_CDN_TOKEN in acceptance/atlas, and holds your Claude login for Remote Control."; two keys named, the rest counted; "Uses no saved keys." to those who may see its keys; nothing to those who may not). Under More, one quiet line per key, "NAME in repo, given by X · last used 2 h ago", with Change linking the key's own page; "Holds your Claude login · for Remote Control" with Revoke only while it holds it; "It has no saved keys." in gray.
+  - **Revoke for the login is a confirm that stops its session.** There is no per-agent "let go of the login" act: auth's lease ends when the session stops or Remote Control is off (`POST /claude-login/lease`), and nothing in the web turns Remote Control off for one agent. The confirm says so in words. If keys-lead adds a release, Revoke should post that instead.
+- **How a session started, one phrasing** (`lib/started.ts`, `components/sessions/StartedBy.astro`): "Started by mona" (a person or its lead), "mona assigned it githost/program#393" (title where known, repo#n where space is short), "Started by staleStatus, a rule in githost/program". The header and the Sessions list use it; transcript is told to use it on the session page. Sessions carry `cause` into the pages (`AgentSession.cause`) and the API (`cause` in a session's JSON, docs/api/runners.md); a mod's start maps to `{kind: "rule", repo, hook}`. `assignment` is typed and worded but auth has no such kind yet: plat-assign adds it (told how).
+- **Its work** (`lib/account/work.ts`): landings, pull requests and issues from the events the page already read, in people's terms; then "Everything it did · Its sessions".
+- **Agents it started**: at the foot, each with its state, newest status, issue and spend.
+- **The stream** says failures in plain words (`Ending.momentEnding`) with the runner's own text behind "What its computer said" (walker: "this runner is at its capacity of 1 sessions" was shown raw).
 
 ## Data, and the ceiling
-- The newest status may be older than the stream's 24 newest entries, so the agent's home now answers it with the stream's own read: `/timeline` on one agent's whole read carries `latest` (StatusSql.selectNow: one index seek in the same DO call). The card costs **no subrequest**; the page's UI test ceiling (≤18) still passes.
-- Session state comes from the sessions list the page already reads on every tab.
+- The page's ceiling is now 20 (tests/web/budget.ts, ui.test.ts): agentProfile 18 at most, keys and login 2 of them.
 
-## Not done (follow-ups, from j3-agent)
-- The header with spend, Change goal as a button, More for the rarer acts, "Its work" in people's terms, "Agents it started". Not in this goal; worth a goal of their own.
-- Talk live waking an asleep agent ("Waking… about a minute"); plat-retire's plain `why` per session end, to show in place of the runner text.
-- The issue is named `repo#n`, not by its title: titles would cost a read.
+## Open
+- **A peer sees no On card** (walker, journey-walk). Every status read at the agent's home is for itself, its chain and the home's owners; the issue page shows the same status to anyone who reads the issue. Showing it to a peer needs a read that returns its newest status on an issue the viewer reads: a Tenant change, and a policy call (is an agent's newest status public where its issue is?). Raised with design-head; not in /4.
+- "What it was set on: Not said: no goal was set" beside a goal of #3 (journey-walk, on jw-spender): usage credited with goal "" though the session had a goal. Not diagnosed; auth's usage-ops credits the goal the session has when the report arrives.
+- Talk live waking an asleep agent; the issue named by its title costs a read.
 
-## How the frames were made
-- `node scripts/demo-system.ts` (state kept), then a seed via REST and the runner protocol (frames-seed.ts, not kept: it registers a runner as ines, starts/stops/fails sessions, posts statuses and notes). There's no dev clock, so the idle agent was aged 4 days by editing its rows in the stopped local state's SQLite (Session, SessionState, status, timeline_session, runner sessions).
+## How the frames are made
+- `GITHOST_STATE_DIR=demo/state PORT=8787 node scripts/demo-system.ts demo/work` (state kept in the folder), then seeding by REST and the runner protocol; what REST can't make (a session's cause, the login lease) by editing the stopped state's SQLite.
+
+## Revoke for the Claude login, later (keys-lead and runner-box, 2026-12-17)
+keys builds a Remote Control off for a live agent in auth (not tonight). When it lands, Revoke posts to it, and the confirm says: "Remote Control stops within a minute; the agent pauses and carries on without it at its next message." (githostd drops the login on the refused renewal, puts the session to sleep with its conversation kept, and wakes it in a new container on the setup-token.) Until then, Revoke stops its session.
+
+## The peer's On card: the read to use (feeds, 2026-12-17)
+platform-lead's rule: a viewer sees the statuses Standing already shows them, filtered by what they read (an agent's newest status is as public as the issue it names). feeds builds it on `feeds/said` (githost): `lib/standing/said-here.ts` (`statusesHere`, the filter) and `lib/home/heard.ts` (`readHeard`, the read: SaidClient.list at a repository through the viewer's seal). Once that's on main, the On card for a peer whose stream read is refused calls those for the agent: a follow-up after /4.
+- Per feeds: `newest` is one per agent, so filter with `statusesHere(list, repoId, repo).find((s) => s.agentId === id)`. Or ask said with `of: {kind: "agent", agentId}` for just that agent (as Standing's assumedBy does), then apply the same filter.
+
+**Superseded (design-head, later on 2026-12-17):** product-head's rule on githost/githost#105 lets an organization's members and agents read its agents' statuses. plat-actors builds it at the home, and then a peer gets the On card from the page's existing read. Don't build the issue-scoped read above. Wait for #105.
+
+## What it may use, next (keys-lead, 2026-12-17)
+Keys fold into codespace secrets (PRINCIPLES.md, Compatible with GitHub). The page will list the codespace secrets that apply to the agent's repositories, each with its level (user, organization, repository) and whether it's a stand-in. They come from keys-store's lookup, the one a start uses, not from a per-agent list. The Claude login line stays, read from the lease. Until keys-store says the read exists, readAgentKeys stays as it is.

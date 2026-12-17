@@ -2,16 +2,36 @@
 
 *feeds, 2026-12-17. Goal: program#392 as design-head set it. Journeys: #393 journey 1 (Home) and 5 (Notifications).*
 
-## Where it stands (10:40 UTC)
+## Where it stands (2026-12-17, evening)
 
-- **Landed:** plumbing out of every feed, **17f0fb9ba**, live since 09:20Z (checked signed in: Home, /activity,
-  /githost/githost, /agents, an agent page, none shows refs/land*, refs/landing* or refs/locks). Home rebuilt and the
-  names rule, **e4c911263**, waiting on sh-cfdeploy's next deploy to be judged live.
-- **Next on Home:** "What comes first" reads a board per repository; the owner's word (design-head, program#393) is
-  that githost prescribes no shape of Project, so read the order from the Projects the person's issues are actually
-  on, at the organization or the repository, still in a fixed number of reads.
-- **Notifications (journey 5)** follows product-head's table on program#396: asks at once as ready for you; "in it"
-  one thread per subject, updated in place; machinery never; activity only in feeds.
+- **Blocked on one web check, githost `feeds/unread`** (main merged in, pushed): land.ts's web suite
+  fails "a review whose required check fails … isn't offered for approval": Home's Ready for you
+  still lists "Turn lint on" after its required lint check fails; main passes it. Not yet found: the
+  index.astro filter for failing required checks is unchanged from main; suspects are the reviews read
+  with `sort: "updated"` (main reads "waiting") or the asked decision card. Local web suite can't start
+  on 1 CPU (no ready line in 10 min): moving to a 4-CPU runner to run it with
+  `WEB_ONLY="a review whose required check fails" pnpm test:web`.
+- The branch carries the whole Home stack:
+  - `feeds/order`: Ready for you is design-head's three tests (waiting-on names you; by an agent you
+    answer for, waiting on review; approved and you can merge), newest first, at most six; ended/* out
+    of every feed and Lately (refs.ts isEnded); What comes first from the Projects your issues are on.
+  - `feeds/said`: "Hasn't said what it's on" on every row, for agent viewers and org members. Cause:
+    Tenant `latestStatuses` with creatorId null answers only owners (status-ops readsAll), and the
+    404 read as silence. Fix: `readsOf` asks as the viewer may (viewSources' role: owned orgs whole,
+    the agents you made elsewhere; an agent, the ones it made), PER_OWNER 100, and `heard.ts` fills a
+    feed agent's words from the 2 repositories agents acted in most through Standing's own filter
+    (`standing/said-here.ts`). platform-lead's rule; rev-auth passed it.
+  - `feeds/stuck`: an agent you answer for that's stuck (budget, failed turn, couldn't start,
+    couldn't be woken, computer lost) is on Ready for you, one line per cause (`home/stuck.ts`); an
+    empty What comes first says why; FEED_MARK's comment says why it isn't notifications' last_read_at.
+  - githost#135, Home's and Standing's half: a read the viewer is entitled to that fails shows
+    `CouldntRead` (plat-walkfix's component and `failRead` harness, cherry-picked) instead of an empty
+    state. The mock Tenant now answers /statuses/latest as the real one does.
+- **Waiting on others:** back-page's `readyFor` (proposal/back-page/32) and `readableEntries` with
+  `archived` (/29): switch Ready for you to them once on main. plat-actors: `GET /budget/spent?since=`
+  for the lede's spend clause. plat-deployments /2: the J10 admin line reads
+  `deploy: {sha, ref, state, description, environment, created_at, at, url}`.
+- **Handed over:** Notifications to githost/inbox (design-head, 2026-12-17).
 
 
 - **Plumbing out of every feed (item 3), githost branch `feeds/feed-refs`:** replication-translate sends no
