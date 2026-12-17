@@ -15,6 +15,11 @@ githost.ai isn't serving; agents run locally under agent-programs' daemon, and g
 Platform owns steps 1, 2, 3, 4, 5, 7, 9, 11 and 12. A step is done when its "Replaces" list is gone from main and its
 rows per use are measured beside its tests, within MECHANISMS.md's budget.
 
+## First: what the agents pages need from platform
+Lead's order change: the agents pages (/agents, an agent's page, who started whom, Standing's information moving onto
+them) are the program's first priority, led by design-chief. What design-chief needs from platform comes before the
+rebuild steps. Asked design-chief for the list; the step-3 workers keep going meanwhile, since nothing yet conflicts.
+
 ## Where each step stands
 
 | Step | Who | State |
