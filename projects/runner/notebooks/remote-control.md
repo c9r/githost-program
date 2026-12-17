@@ -64,6 +64,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   If the sandbox can block only per domain, the PUT comes from something the tools can't reach, or the engine refreshes
   and containers never PUT (runner-cloud's preference in that case). The PUT swap above is acceptable only if the tools
   can't reach PUT. A re-seed must also free the old holder's lease, or its next PUT undoes the re-seed.
+  rev-auth passed the revised store design at 03:25Z (once per boot by a boot id, standing read on every call). The
+  tools' block is **a gate on the deploy**, with a test where `curl` from the agent's sandbox is refused. The route
+  chosen (runner-cloud, 03:28Z, pending runner-box's check in a container): the sandbox filters by host, and githostd
+  isn't sandboxed, so the store's routes move to a second door host (`login.internal`), which the RC session's sandbox
+  and WebFetch permissions deny. That holds only if the sandbox also keeps the agent from writing its settings, hooks
+  and MCP config. If it doesn't, the agent reaches whatever githostd does.
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
 1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
