@@ -134,6 +134,77 @@ most repositories. Option 1 waits until a repository we care about needs a Docke
 > If runtime references are on the roadmap, or there's a supported way to do this today that we've
 > missed, we'd be glad to hear it.
 
+## How githostd applies it (runner-kit, 17 Dec)
+
+`crates/githostd/src/devcontainer.rs`, wired into runner.rs. The file is never read in the container. Auth
+reads and normalizes it at each start, renew and resume (cs-devcontainer's lib/devcontainer.ts), and the
+job carries it as `devcontainer`.
+
+- **Kept per agent** in githostd's home (`codespaces/<login>.json`). A wake or an `open` carries no
+  config and uses the kept one. A start without the field forgets it. The same `hash` means the same
+  codespace, so only postStart runs again. A new hash is GitHub's rebuild, from onCreate.
+- **Only in a container.** On a person's own machine githostd never runs install.sh as root.
+- **Workspace:** the goal repository's clone, the `repos` entry whose URL ends `/<goal.repo>.git`,
+  else the first. REST create's `open` puts the codespace's repository first.
+- **When:** after the clones, on the thread that makes them (`finish_behind`). The session is launched
+  first, as every start is, and told that the config is being applied and where its log is.
+- **Order:**
+  1. The features are fetched over the OCI distribution API, anonymously with a Bearer challenge's
+     token, checked against the manifest's sha256 and cached by id. They're ordered by
+     `installsAfter`/`dependsOn`, or by `overrideFeatureInstallOrder`.
+  2. Each feature's `install.sh` runs as root (`sudo -n`), with its options upper-cased as env and
+     `_REMOTE_USER` and the other user variables set.
+  3. onCreate, updateContent and postCreate run in the workspace, then postStart. Each command can be a
+     string, an array, or named commands run in parallel.
+  4. A failure stops what comes after it and is said in the log. As in Codespaces, it isn't retried.
+- **A new container** (a new boot id) installs the features again, since they live in the container's
+  filesystem and not in the saved home, and then runs postStart. One restored from the codespace's
+  snapshot has a marker that says its features are already in.
+- **Env:** `containerEnv`, then the features' `containerEnv` (expanded the way a Dockerfile's ENV is,
+  `${PATH}`), then `remoteEnv` (`null` unsets).
+  - Never a name githostd sets or depends on: `secrets::reserved`, pass_env's names, every `CLAUDE*`,
+    `ANTHROPIC_*`. cs-devcontainer drops the same set before the job is written, so there are two
+    layers (plat-codespaces' review).
+  - `PATH` reaches only the lifecycle commands and the login shells.
+  - A session's launch env gets the rest.
+  - Login shells source `~/.githost/devcontainer.sh` (from .profile and .bashrc). It exports the env and
+    runs postAttach once per interactive shell.
+- **Creation log:** `/workspaces/.codespaces/.persistedshare/creation.log`, which `gh codespace logs`
+  cats over SSH (cs-rest), with a copy at `codespaces/<login>.log` in githostd's home. Nothing goes to
+  stdout. Each line is timestamped.
+  - It starts with "Applying <path> at <commit>" and the normalizer's notes. `image`, `build` and
+    `dockerComposeFile` each get one plain line saying they aren't honored.
+  - A recovery config applies nothing and says so.
+- **Phases to githost:** each report's session entry carries
+  `devcontainer: {phase, at, failed, hash, commit, wait_for}`. The phases are `created`, `updated`,
+  `post-created` and `started`. A codespace is Starting until `phase` reaches `wait_for`, then Available
+  (plat-codespaces). `updated` is the prebuild point: githostd reports at once, and asks the engine for a
+  snapshot.
+
+## Snapshots, first pass (runner-kit, 17 Dec; branch proposal/runner-kit/codespace-snapshot)
+
+This is per agent, not yet the per-repository prebuild of point 4. The first job is to measure whether
+a restore beats a cold start at all (runner-cloud's order).
+
+- At `updated`, githostd POSTs `gateway.internal/codespace/snapshot`. ContainerEgress makes one RPC to
+  the agent's own ContainerDomain, which calls `snapshotContainer` and keeps `{id, size, image, at}`.
+  That's a fixed one subrequest from the Worker.
+- The next start on the same image passes `containerSnapshot` instead of `image`, which refreshes the
+  30 days. A start that fails while restoring drops the snapshot, so the next one is cold.
+- **What a snapshot never carries back:**
+  - The env (door key, secrets): that's the start's, passed fresh, and a restore runs the entrypoint
+    again.
+  - The home: at a fresh image's first start githostd tars the image's home to
+    `/var/tmp/githost-codespace/`. A start that finds that tar is a restored one, so githostd empties the
+    home, puts the image's back, and only then restores the agent's memory, as at any start. Sessions'
+    settings, secrets.sh and state files from the snapshot moment are gone before anything runs.
+  - Secrets at rest: githostd takes no snapshot of a codespace that has secrets, since lifecycle commands
+    see them and may write them, or while the owner's Claude sign-in is on disk (Remote Control). The
+    log says why.
+- **Not yet:** the shared key (image digest + config hash + branch) and restoring into another agent's
+  object. For that, a prebuild should be a container that never ran a session, as GitHub's prebuild
+  workflow is. Measure first.
+
 ## What this rests on that I haven't checked
 
 - **Snapshot and restore speed at our size.** A ~6 GB image plus a checkout. If a restore isn't clearly
