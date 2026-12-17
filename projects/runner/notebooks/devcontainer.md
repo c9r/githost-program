@@ -199,9 +199,8 @@ a restore beats a cold start at all (runner-cloud's order).
     home, puts the image's back, and only then restores the agent's memory, as at any start. Sessions'
     settings, secrets.sh and state files from the snapshot moment are gone before anything runs.
   - Secrets: per agent they're allowed (runner-cloud). A restore goes back only to the same agent, as
-    its memory does. Not quite so at rest, though: `secrets.sh` (CLAUDE_ENV_FILE) is in
-    `~/.githostd/tmp/<session>/`, on the root filesystem and not tmpfs, so the snapshot holds it until a
-    restore's emptied home removes it, before anything runs. Moving it to /dev/shm would keep it out.
+    its memory does. The secrets file (CLAUDE_ENV_FILE) is on /dev/shm since #138 (ecc4981b5), so a
+    snapshot never holds it.
     The one skip is the owner's Claude sign-in on disk (Remote Control), which is the owner's and not
     the codespace's. The log says why.
 - **A shared prebuild, across agents, is different.** GitHub's rule applies there: the prebuild runs
