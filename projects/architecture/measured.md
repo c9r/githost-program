@@ -40,10 +40,12 @@ with one row from a partial index. Two that aren't the queue:
 | Asleep, then running | 82 / 4,906 | ≈ 18 (run transition, machine transition, start) | steps 5 and 6 |
 | `jobs/take` poll | 1 / 674 | 0 (pushed down the runner's socket, §8) | step 6 |
 
-**Working and idle aren't states.** The log shows about 31 working/idle flips an hour per agent. They're activity
-within a run, not one of the states a person reads (running, asleep, stopped, failed; product §1), so they're never
-written: githostd uses them to decide idleness (§8), and a page that wants "working now" reads it live from the
-session while someone has it open. Only a run's or a machine's transition writes.
+**Working and idle aren't states; asleep is.** The program's record shows about 31 working/idle flips an hour per agent,
+but those are agent-programs' activity, not githost's asleep (agent-life, from githostd's runner.rs). githostd puts a
+session to sleep only after a quiet spell (120 s in a container, 300 s on a computer), so running → asleep → running is
+a real run and machine transition, at most once per idle spell. Each is written once: ≤ 4 W at the Account plus one
+stream fact, against about 80 W per pair today. Turn boundaries and activity inside a running session write nothing.
+The real asleep rate per agent-hour is agent-life's to measure; the 31 is not it.
 
 Per active agent-hour today: about 9,200 W and 890,000 R; per idle agent-hour about 2,880 W (long-poll 2,160, runner
 report 720) and 356,000 R. Against 1,500 W, 50,000 R and 0 W idle.
