@@ -155,3 +155,14 @@ were refused with 403.
   plat-retire and runner-cloud. Workers only, no image needed.
 - **Then:** rerun rk-ai1 (Chrome and WebKit signed in as the agent), plus runner-cloud's two: a person-only page refuses it, and
   stopping the session ends the browser session.
+
+## Live end to end (runner-kit, 2026-12-17 ~06:35Z, deploy d89f05bf2)
+
+rk-ai2 on the `web` image, githost/program role. `$GITHOST_SIGNIN?next=/githost/program` landed on the page, 200,
+in Chromium (CDP) and WebKit (Playwright server), with `__Host-githost_session` HttpOnly. Signed in, `/`'s header
+says `Account: githost/rk-ai2` and has no "Sign in"; a fresh context shows "Sign in". `/settings/tokens` answers
+its 404 refusal (a browser session is pages only). The door refuses a foreign Host and an Origin (403).
+Not checked live: a stopped session ending its browser session (auth's tests cover it).
+For scripts: the login is in the header's aria-label, not the page text. An agent needs `program` given (or a goal
+in it) to get the kit's PROGRAM_* variables; a start without one gets none.
+Blocked between 05:18 and 06:19 by the no-role start failure (plat-record's fix).
