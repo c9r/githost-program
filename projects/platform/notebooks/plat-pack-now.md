@@ -2,7 +2,31 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Pick up here (2026-12-16, 23:15 UTC)
+## Pick up here (2026-12-17, 00:15 UTC)
+
+- **Landed on githost main since 23:15:**
+  - 166, c021bf9c8: the orphan sweep keeps a pack that a running, reported or ready cover names.
+  - shallow-haves, 3335ba1e3: a shallow client's haves hide only their history down to its shallow commits. This
+    fixed "did not send all necessary objects" on program after the rewrite. rev-eng's note: the guard in it can't
+    fire as written. Replace it with a check of the pack's objects against the wants after `new_objects`, the next
+    time that code is touched.
+  - rebase-guard, 8a567e731: a rest asks for a new base only if main moved and the base is over 30 minutes old.
+    Without it, r24 and r23 rebuilt their covers every 20 s to a few minutes; r24's R2 grew 4.66 → 11 GiB.
+    plat-mainfix's floor (93) lands on top: a rebase also needs the rest to have grown past the share since its
+    first rest.
+- **In land.ts:** 163, merged with main. Its `builtPack` now returns its own pack line, since the follow says it after
+  its count. rev-eng passed the merge.
+- **For review:** `proposal/plat-pack/fillrace-fast`, githost/githost#45, test-only. The fill-beside-drop test hung
+  because a busy fill panicked inside `thread::scope` (found by eng-load). Then land it.
+- **Then:** 165 (`wt/`) and cover-flight (`wt3/`). For cover-flight:
+  - Add plat-git's `head: UploadPackHead` to CoverFollow.
+  - rev-auth's condition: RepoDomain offers `follow` only to an unrestricted reader whose wants are the cover's,
+    with a test that a restricted reader gets none.
+- **Cutting in on land.ts**, when platform-lead authorizes it: `node --import <preload> land.ts`, where the preload
+  makes acquire's first `Date.now()` return the authorized time. Run it from a built worktree:
+  repo-budgets-export needs `apps/repo/build/commit.wasm`.
+
+## Earlier pick-up (2026-12-16, 23:15 UTC)
 
 - **On githost main:** cover-base (3ceae09f6); 161 (3e1bd4261), which logs every clone's path; 162 (708c4d8d1), with
   the rest's roots and its eager rebuild limited to heads and tags, and the engine's fill/wait/build in the ready line.
