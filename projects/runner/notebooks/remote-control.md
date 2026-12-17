@@ -45,7 +45,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   token: `GET /claude-login` takes the lease, answers 409 while another container holds it and 404 when the agent isn't
   opted in; `PUT` keeps a pair only if `expiresAt` is newer; `DELETE /claude-login/lease` on the session's end. A
   lease must also expire on its own, for a container killed without the DELETE.
-- **rev-auth's conditions on the store's design** (03:30Z), which the code is held to:
+- **rev-auth's conditions on the store's design** (03:20Z), which the code is held to:
   - auth reads the agent's standing and the owner's flag as they stand now, on every door call. A stop, a retire, a
     revoke or the flag turned off frees the lease at once and cuts the login at the next renewal, within a minute. The
     flag the job's boot carries is only the engine's early 404 (runner-kit keeps the flag where auth's call reads it).
@@ -58,7 +58,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   into them, would then run under it. With one opted-in agent re-getting its own row, the reach is that agent alone. Before
   a second holder exists, either the engine ties a PUT to the seeded account (it compares the account id the new token
   answers to with the seed's), or githost does the refreshing and containers never PUT.
-- **The door routes are reachable from the agent's own tools** (keys-lead's finding, 03:35Z). They answer with no token, so
+- **The door routes are reachable from the agent's own tools** (keys-lead's finding, 03:21Z). They answer with no token, so
   the agent's Bash could GET the login or PUT a swapped one, which makes denyRead moot. Closed before the deploy: GET
   is answered once per boot, before Claude Code starts, and the RC sandbox keeps the agent's tools off `/claude-login*`.
   If the sandbox can block only per domain, the PUT comes from something the tools can't reach, or the engine refreshes
