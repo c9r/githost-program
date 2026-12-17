@@ -307,3 +307,9 @@ cs-3, one branch per step, through the merge queue:
 1. secret-names.ts, and every caller onto it.
 2. cs-1b: held-back secrets as stand-ins at the start, and `/secrets/use` at the door.
 3. Saved keys, gifts and KeyAsk go: the keys object keeps only the codespaces aspect.
+
+**Agreed (architect, 2026-12-17):**
+- the two rings by purpose;
+- Codespaces values under the engine-only pair;
+- one secret-names.ts;
+- per-agent giving and its end date dropped, unless rev-auth names a reach only they bound.
