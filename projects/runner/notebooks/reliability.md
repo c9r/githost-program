@@ -377,6 +377,13 @@ Three pieces, each in its own worktree and landed through land.ts:
      live. Order matters: auth allows one live session per agent, so the new session's end must come first. The first version
      sent the old session's move first and auth returned 500, a UNIQUE failure on SessionOneLive.
    - The runner's next report settles the old session: asleep if the runner doesn't hold it.
+   - rev-wire's must: moves are retried one by one, so the old session's NOT_RENEWED can come before the new session's end.
+     auth refuses it with a retryable 503 while the renewal's own new session is live there. This is checked before the seq is
+     taken. The lead hears "couldn't start" and then "… is back at work in its session: its renewal got no answer, so that one
+     goes on" (a `resumed` moment).
+   - Left over (rev-wire): if the new session's end is itself dead-lettered, the old move retries until it is dead-lettered too,
+     and auth keeps the old session stopping. The runner's reports don't reach auth's stopping state. This is rare, and
+     githost-dead logs both.
 3. **Restore at a container start** (`runner-reliable/restore`). Before: 131–203 s on brand-lead. `memory::restore` read its
    ~16 MiB packs one after another. Now it reads 8 at a time and writes each at its offset. githostd records `restored` with the
    time spent in each phase (manifest, layout, packs, reading, times) so the after can be measured from records.jsonl.
