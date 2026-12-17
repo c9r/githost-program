@@ -66,6 +66,9 @@ that night's goal. Look first for the mechanism GitHub already has.
 
 ## The owner's attention
 
+The owner is in California. On 2026-12-17 the lead wrote him every time in UTC, though the charter already said times
+are the reader's, and he had to convert each one; it read as punitive. Times to him are Pacific, or relative to now.
+
 Access, keys, deploys and grants are delegated; nothing waits on the owner but what's billed. Every ask that reaches
 them spends the attention the program exists to save, and what lands at c9r lands in front of them. The owner mentions
 plans to inform, not to be asked about.

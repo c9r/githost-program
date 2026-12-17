@@ -23,6 +23,7 @@ STATUS.md.
 - **Every lead's grant** has every permission githost has, on every repository, with make_repositories.
 
 ## Tonight (2026-12-17)
+*The owner is in California: anything they read gives times in Pacific time (PST, UTC−8 in December) or relative to now, never UTC.*
 The test in the morning is what they sees on githost.ai, live and walked.
 **First, by morning:** codespace secrets live and tested on githost.ai, so agent-programs moves the owner's Claude
 setup-token and Remote Control login into them, every agent runs on them, and CLAUDE_LOGIN and the Claude-only store
@@ -30,7 +31,7 @@ are deleted without asking them. keys-lead owns it end to end and tells c9r "dep
 commit. It goes ahead of everything else in the review and deploy queues.
 When cs-2 deploys, the lead's Remote Control session sleeps (its lease renewal gets 409), by design. The next lead
 start takes the login from c9r's `REMOTE_CONTROL_CREDENTIALS_JSON`, which must be set from the current login after the
-deploy and before the old store's refresh at about 20:22 UTC. The store and REST (cs-1) are on main ecc4981b5.
+deploy and before the old store's refresh at about 12:22 PM Pacific. The store and REST (cs-1) are on main ecc4981b5.
 1. Leading sixty agents feels good: journeys 1, 3, 5 and 6 live (#393). product-head judges; platform and design build.
 2. Nothing dies silently: unheard agents and failed renews reach their lead; #113, branch deploys, a second deployer,
    and #111 live. platform, selfhost, runner.
