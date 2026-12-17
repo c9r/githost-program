@@ -3,6 +3,17 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
+## Where it stands (prod-budget, 2026-12-17, 04:00Z): #389 done and closed
+
+- **On main:**
+  - #55, the Standing section, at dfd7c014d;
+  - #60, "Spent on this" in both issue sidebars, at 95c6c5b76 (design-head, rev-auth and product-head
+    passed it).
+- **Skipped by product-head's choice:** a repository's view of spend on goals given in words or with
+  no goal. It isn't tied to a repository, and it already shows per agent.
+- **To watch after the next image deploy:** githost/program's Standing and an issue sidebar, live. Rows
+  kept before the deploy stay hidden until their agent's next spend on that issue.
+
 ## Where it stands (prod-budget, 2026-12-17, 03:10Z)
 
 - **#51 is on githost main at 340c9ea3c** (Repo `GET /spend`, auth `GET /budget/reader`).
