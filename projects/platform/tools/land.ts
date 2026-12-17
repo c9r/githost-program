@@ -48,6 +48,63 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
+/**
+ * `--run <ceiling s> <lander pid> <cmd> <args…>`: one check, supervised. The command runs in a process group of its
+ * own, and the whole group is ended (SIGTERM, then SIGKILL 20 s on) when its ceiling passes, or when the lander is
+ * gone. A check could hang with no word: runner-cloud's run sat 45 minutes after `rest` on an orphaned vitest and
+ * never joined the queue (platform-lead, 2026-12-17). A ceiling passed exits 124, which check() reports as hung; a
+ * lander killed mid-check leaves nothing running behind it.
+ */
+if (process.argv[2] === "--run") {
+  const [, , , ceiling = "", lander = "", cmd = "", ...rest] = process.argv;
+  const child = spawn(cmd, rest, { stdio: "inherit", detached: true });
+  let ended: number | undefined;
+  const end = (code: number): void => {
+    if (ended !== undefined || child.pid === undefined) return;
+    ended = code;
+    const group = -child.pid;
+    try {
+      process.kill(group, "SIGTERM");
+    } catch {
+      // already gone
+    }
+    setTimeout(() => {
+      try {
+        process.kill(group, "SIGKILL");
+      } catch {
+        // gone
+      }
+      process.exit(code);
+    }, 20_000).unref();
+  };
+  const deadline = Date.now() + Number(ceiling) * 1000;
+  const watch = setInterval(() => {
+    if (Date.now() > deadline) {
+      console.log(`\nland: this check passed its ceiling of ${ceiling} s; ending it and everything it started.`);
+      end(124);
+      return;
+    }
+    try {
+      process.kill(Number(lander), 0);
+    } catch {
+      end(130);
+    }
+  }, 2000);
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, () => end(130));
+  const code = await new Promise<number>((done) => {
+    child.on("exit", (c, sig) => done(c ?? (sig === null ? 1 : 128)));
+    child.on("error", () => done(127));
+  });
+  clearInterval(watch);
+  // What it started and left behind (a test runner's workers) goes with it.
+  try {
+    if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+  } catch {
+    // none left
+  }
+  process.exit(ended ?? code);
+}
+
 const TRIES = 5;
 /** This run, in every lock commit it makes: its heartbeat and its release touch only a lock that names it. */
 const RUN = randomUUID().slice(0, 8);
@@ -496,6 +553,23 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
 
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
+/**
+ * How long a check may run before it's taken as hung: well past its slowest run here, so only a hang reaches it.
+ * The suites take minutes (unit up to ~20 on 4 CPUs, web ~7, cargo's tests and clippy longer when cold); the rest
+ * take seconds.
+ */
+const CEILING_S: Readonly<Record<string, number>> & { default: number } = {
+  default: 20 * 60,
+  unit: 60 * 60,
+  web: 45 * 60,
+  "web-build": 30 * 60,
+  rust: 60 * 60,
+  "rust-check": 45 * 60,
+  "engine-build": 45 * 60,
+  install: 30 * 60,
+  "cargo-fetch": 30 * 60,
+};
+
 /** Run one check with its output in a log; say how it went. */
 function check(
   name: string,
@@ -510,8 +584,17 @@ function check(
   // "ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL" and no test (plat-git, 2026-12-17): never in a check, whose output is
   // only its log.
   const said = cmd === "pnpm" ? args.filter((a) => a !== "-s") : args;
-  const r = spawnSync(cmd, said, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd });
+  const ceiling = CEILING_S[name.replace(/-main$/, "")] ?? CEILING_S.default;
+  const r = spawnSync(
+    process.execPath,
+    [new URL(import.meta.url).pathname, "--run", String(ceiling), String(process.pid), cmd, ...said],
+    { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd },
+  );
   closeSync(fd);
+  if (r.status === 124) {
+    console.log(`HUNG ${name}  ${log}\n     it ran past its ceiling of ${String(ceiling / 60)} minutes and was ended, with everything it started`);
+    return false;
+  }
   console.log(`${r.status === 0 ? "ok  " : "FAIL"} ${name}${r.status === 0 ? "" : `  ${log}`}`);
   if (r.status !== 0) console.log(failures(readFileSync(log, "utf8")));
   return r.status === 0;
@@ -540,7 +623,9 @@ function failures(text: string): string {
 function failedTests(text: string): Set<string> {
   return new Set(
     text.split("\n")
-      .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim())
+      // pnpm's recursive run prefixes each package's lines with it ("apps/repo test: "): without stripping that,
+      // no vitest failure was read, so a red main's failure counted against the change (keys-run, 2026-12-17).
+      .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").replace(/^(?:apps|packages|tests|crates|scripts|plugins)\/[\w.-]+ [\w:-]+: /, "").trim())
       .filter((l) => /^(✖|×|FAIL\b|not ok\b)/.test(l) && !/failing tests:|ERR_PNPM|recursive run/.test(l))
       .map((l) =>
         l
@@ -593,7 +678,10 @@ async function onMainToo(
   const log = join(LOGS, `${name}.log`);
   if (!existsSync(log)) return false;
   const ours = failedTests(readFileSync(log, "utf8"));
-  if (ours.size === 0) return false;
+  if (ours.size === 0) {
+    console.log(`land: ${name} failed without naming a test this can read, so it can't be compared with main's; it counts.`);
+    return false;
+  }
   const sha = must("rev-parse", "origin/main");
   const argv = args(reachedDirs());
   // Keyed by the command too: unit's packages are the ones this change reaches, so another change's run on the
