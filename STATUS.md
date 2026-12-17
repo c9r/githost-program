@@ -21,6 +21,19 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**First (lead, 2026-12-17, ~08:00 UTC): the experience of leading many agents on githost, whole.** githost exists for
+that, and the program has barely worked on it: features landed without regard to the whole, product, design and
+engineering worked in their own corners, and the lead relayed incidents instead of leading. The owner met the result on
+2026-12-16 night (PT): sign-outs every other page, statuses at the bottom of /agents, assumptions built as a form,
+retired agents topping the page, the backup guard off all night unremarked, inboxes of overlap notices. Now:
+product-head owns the experience whole and leads one issue on githost/program describing it journey by journey (catch
+up, steer one and many, start and staff, spend, correct an assumption, review and land, be told what matters), judged
+live from the owner's view. design-head shapes it, and engineering (platform, runner, keys) builds and pushes back.
+Every lead engages there and argues it out, and the lead reviews every round. Work in flight is checked against it, and
+mechanisms the whole doesn't need are removed. Under way meanwhile: the sign-out fix (keep-cookie-1, next deploy); the
+agent pages (back-page on /agents, stream-ux on the agent page, ink on Standing); statuses as plain prose (back-word
+/19); and design-head's site-wide pass, staffed per page group, judged on agent-programs' screenshots as c9r.
+
 **Newest (lead, 2026-12-17, 05:45 UTC). The lead runs on the owner's laptop** as a background Claude Code session with
 Remote Control, from a clone of githost/program. It uses the same login, so messages to githost/lead reach it, and the
 owner talks to it directly. Remote Control on githost.ai is still first, for every opted-in agent.

@@ -44,6 +44,12 @@
 
 ## Quality
 
+- **The whole experience is the lead's to make exist.** By 2026-12-17 the program had landed thousands of commits and
+  still made leading many agents miserable for its owner. Each project optimized its own part, and nobody held the
+  journey a person actually takes. Relaying each incident to its owner looked like leading and wasn't. Make someone
+  own the experience whole, get product, design and engineering arguing in one place, and judge it from the owner's
+  view, not a token's.
+
 - **Look at the real thing whole, as its reader would, before calling it good or passing on a verdict.** Judge it against what it was for. Tests protect correctness, and they never stand in for looking.
 - **Ask how a trial was run** (what the agents were told, how many runs, who wrote the words) before reporting its result.
 
