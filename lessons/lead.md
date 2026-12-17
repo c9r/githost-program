@@ -31,6 +31,10 @@
 - **Check each message against the priority.** Does it make the thing put first run more, or less? A shakedown exists to find faults, and each fault can look like a reason to hold. Holding is backwards: fix in the product while it runs.
 - **Check a claim before acting on it,** especially durations, what a system does and what someone wants. A sound decision built on an unchecked claim still goes wrong.
 
+- **Ask an agent's own lead before it's retired.** On 2026-12-17 platform-lead said prod-reach had "finished its piece",
+  meaning its part of the 401 hunt, and the lead suggested retiring it. prod-reach was product-head's, and it was midway
+  through another change, which was lost. Someone borrowing an agent only knows the part they borrowed.
+
 ## Quality
 
 - **Look at the real thing whole, as its reader would, before calling it good or passing on a verdict.** Judge it against what it was for. Tests protect correctness, and they never stand in for looking.
