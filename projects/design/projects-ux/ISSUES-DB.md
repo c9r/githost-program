@@ -59,8 +59,10 @@ that githost re-implements GitHub's mechanisms compatibly, even where we think w
   (issues-closing.ts; test/closing.test.ts). idb-fields checks it once on githost.ai.
   - An issue in a folder-Project closes only when the mover's paths (grant and reach now, and the push's
     token, kept with the range) cover every such folder (platform-lead's call). When they don't, or can't be
-    known (a merge elsewhere, queued work), it stays open and its timeline says which commit and why.
-  - Follow-up: the merge queue records its enqueuer's token paths, so a queue landing can close these.
+    known (a merge elsewhere, auto-merge), it stays open and its timeline says which commit and why.
+  - A merge-queue landing is judged by its enqueuer's token as they enqueued it (githost#58, e26cc44c7).
+    The token isn't re-checked at landing, as a push's isn't; the role's grants are read fresh. Auto-merge
+    records no token, so it holds these open.
 - **A delivery is githost's reach-back, not a GitHub payload,** so a delivery's issue names its folder
   (`githost.project`, from its folder-Project) for hooks like the front page's mod.
 - **Questions:** an open question is an issue labeled `question`. No decision mechanism. back-word removes the
