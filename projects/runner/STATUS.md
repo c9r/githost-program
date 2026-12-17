@@ -29,6 +29,9 @@ and nothing depends on agent-programs or the laptop. The list of what's left is 
 | Common devcontainer bases as named images | runner-box, after secrets | notebooks/devcontainer.md |
 | `gh codespace ssh`/`cp`, githostd's Dev Tunnels end | runner-tunnel (new, $15) | notebooks/tunnel.md, to come |
 | Machine door (#122: files, /shell, `open`; chunked PUT, JSON refusals) | runner-cloud | rev-auth and plat-codespaces passed; landing |
+| #138 secrets file on /dev/shm (out of snapshots) | runner-cloud | rev-auth passed; landing --first |
+| #141 start's `size` takes (old container held back, ends, next boots at size) | runner-cloud | in review (platform-lead) |
+| #113 stale opening job | runner-cloud | relanding after a flaky inbox test (back-word's /20 fixes it) |
 | Ask to Cloudflare for runtime image refs | the lead, for the owner | Draft in devcontainer.md |
 | RC sessions push from Bash (#111) | runner-cloud | **done**: live 12:25Z (githost.ai c3cd3775f263); the lead's session on the new image pushed and deleted a branch on githost/program through the helper |
 | #113: the queue never runs an opening whose session ended (brand-lead's lost renewal) | runner-cloud | approved by platform-lead, landing |
