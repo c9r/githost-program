@@ -17,6 +17,7 @@ This deploy had no web page changes (selfhost, the repo timeline, parity). The v
 - **J1, Home:** "Hasn't said what it's on." on 12 agents. My jw-* reports have dropped out of "What your agents say" altogether.
 - **J5, new:** my own cross-reference (my #393 comment naming journey-scratch#3) came back to me as an unread "mentioned in #393" row. → inbox.
 - **J5, order:** in All, Messages sit above "Your account" with the out-of-budget notice. → inbox, as a question.
+- **J6/J7, spend goes nowhere:** all three scratch reports say "What it was set on: Not said: no goal was set" (Sessions tab), though each started with its issue as its goal. Their issues show no "Spent on this". plat-walkfix traced it to auth moving a goal's spend to "Not said" when the issue's repository refuses it (journey-scratch is private, and the agents have repository-scoped grants). It's with plat-walkfix.
 - **J6, met:** jw-checker reads "Asleep, since 8 min ago", with its status in the On card and Wake in one step.
 
 ## 2026-12-17, deploy 9255ae33e2d1 (first walk, 12:15Z)
