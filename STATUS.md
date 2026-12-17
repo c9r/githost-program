@@ -6,11 +6,19 @@ This repository is the record of the program that builds githost; CHARTER.md say
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page and each project's
 STATUS.md.
 
-## The program's direction
-The charter's purpose, as it's written there (CHARTER.md), not a summary of it. Read it, and the principles, before
-deciding anything. What githost has today falls short of it: special cases grown one incident at a time instead of a
-few general mechanisms people can hold in mind. architect holds the map of those mechanisms. cs-2, which protects the
-owner's login, is the one deadline.
+## The program's direction, and its order
+The charter's purpose, as it's written there (CHARTER.md). Read it and PRINCIPLES.md before deciding anything. githost
+today falls short of it: special cases grown one incident at a time, instead of a few general mechanisms, GitHub's
+where GitHub has them. The program's order, decided by the lead, with why:
+1. **cs-2 live before about 12:22 PM Pacific.** It moves the owner's login into their codespace secret before the old copy
+   rotates. It's nearly done, and it has a hard deadline.
+2. **Main lands only through githost's merge queue.** It's githost's own mechanism replacing a script of ours, and every
+   other change in the program waits behind the landing jam (43 waiters this morning). This bounds everything else.
+3. **githost moves onto architect's map,** one mechanism at a time. architect proposes the order of mechanisms with its
+   reasons, and the lead decides it. Each project moves its own area. Secrets, workflows, codespaces and end-to-end
+   digests are already part of this.
+4. **New features and pages** (journeys, page polish, messaging) come after 3, except where they are the move itself.
+Within each step, how the work is done is its owner's.
 
 ## Where things stand (2026-12-17, about 9:30 AM Pacific)
 - **githost.ai** runs main 29f951fd7 (deployed about 7:35 AM). githost main is green. Pre-production: every lead has every
