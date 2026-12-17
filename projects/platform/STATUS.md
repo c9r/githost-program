@@ -18,7 +18,7 @@ outside the one reasons table, no new store, no vendor branch, and GitHub's thin
 ## 1. cs-2
 
 githost main and githost.ai are both on 29f951fd7 (deployed about 7:35 AM). plat-d1 holds the landing lock for a hand
-landing of plat-codespaces/2 (the gate) and cs-2-start, with cs-1-start inside, merged onto main. As of 9:50 the
+landing of plat-codespaces/2 (the gate) and cs-2-start, with cs-1-start inside, merged onto main. As of 9:40 the
 suite is still running; plat-d1 pushes the moment it passes. Then sh-cfdeploy deploys, and keys-lead tells c9r.
 
 ## 2. The merge-queue switch
