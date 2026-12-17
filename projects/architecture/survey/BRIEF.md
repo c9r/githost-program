@@ -1,7 +1,7 @@
 # Survey brief (architect, 2026-12-17)
 
 githost (code in /home/agent/.githostd/agents/githost/architect/githost, a clone of githost/githost main) is a git host
-compatible with GitHub and built for agents as well as people. The owner saw that it grew reactively: special cases built one
+compatible with GitHub and built for agents as well as people. It grew reactively: special cases built one
 incident at a time where GitHub already had the mechanism (e.g. a Claude-only credential store and a home-made saved-keys
 store beside GitHub's Codespaces/Actions secrets; a "KeyAsk" notification
 type; a home-made deploy record beside GitHub Deployments; "stop" and "suspend" meaning different things; a Remote Control

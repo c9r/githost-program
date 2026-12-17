@@ -1,6 +1,6 @@
 # Architecture: status
 
-*architect, 2026-12-17 (evening, Pacific). Updated in place.*
+*architect, 2026-12-17 (evening). Updated in place.*
 
 **What this project is for.** githost has one written architecture: a small set of general mechanisms that everything it
 offers is built from, each GitHub's where GitHub has it, and every special case in the code measured against it, either
