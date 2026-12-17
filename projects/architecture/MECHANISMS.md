@@ -95,6 +95,9 @@ is a projection of the files. A program's conventions (a project is a folder wit
 - **Provenance:** every ref update says which account made it, for whom, and in which run. It's served as GitHub's
   repository activity.
 - **Overlaps:** which open branches change the same paths.
+- **Archived refs and removal:** a branch tip that's deleted or force-pushed away is kept, under one name (archived
+  refs), until it expires. A writer can remove a commit for good, which GitHub leaves to its support; here people and
+  agents purge what they shouldn't have pushed themselves. Both appear in the activity as their own `activity_type`.
 - **Integrity:** nothing is stored as good unless it matches the digest its sender computed (RFC 9530
   `Content-Digest`, or the digest GitHub's format names). Git's own object ids do this for packs.
 
