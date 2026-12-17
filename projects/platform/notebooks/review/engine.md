@@ -2015,3 +2015,25 @@ At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group
 - a group's creation does (queueWriteRefs passes no visibleOnly).
 
 The group is made from `onto` and `head` alone, as a pull's merge is. So it can be visibleOnly when both are roots, checked inside `built`'s transaction. Sent to plat-mainfix and plat-pack as a follow-up.
+
+## commit-cold (plat-git, af0fdcf58): passes, with a should (rev-eng, 2026-12-17)
+
+The change: a cold engine answers a commit's page by range, with nothing filled.
+- by_range's new `commit` action reads the commit, its first parent, the trees that differ (level by level, prefetched) and the changed blobs into a gix memory store.
+- It runs `code::commit` on an empty bare repo at `data/.by-range` with that store attached.
+- The caps are COMMIT_FILES 100, COMMIT_GETS 400 and COMMIT_BYTES 32 MiB. Anything past them, missing or erroring fills instead.
+
+Checked:
+- Everything runs in the Container. Memory peaks at about 32 MiB plus one blob. No Worker subrequest count changes.
+- An object `code::commit` wants but isn't held misses both the memory store and the empty odb, and errors. by_range.rs:170 turns that into a fill, never a wrong page.
+- Concurrent opens of `.by-range` are safe: create_dir_all, write_once by tmp+rename, and each request has its own Repository and memory.
+
+Should: `DiffHl::prewarm` (code.rs) leaves up to 4 detached threads per cold view to finish highlighting after HL_WAIT (1 s). Each holds its blobs' data, and nothing caps them across responses. A burst of cold commit views stacks CPU and memory on that engine. Asked for one process-wide limit on background highlights.
+
+## deleted-mid-run (port-backup-auth, b572c03f8): passes, with a should (rev-eng, 2026-12-17)
+
+Outside the engine, reviewed at the author's request: the backup Container script. A 404 on an export's start now counts as `gone`, kept out of the failures and the exit status.
+
+Should: the 404 alone decides. A seal or route fault that 404s would quietly turn real failures into `gone`, and a backup that saved nothing would report itself healthy. Asked for the listing to be read again when `gone` is non-empty, moving any name still listed to `failed`.
+
+Nit: the StatusError insert stranded DigestMismatch's doc comment.
