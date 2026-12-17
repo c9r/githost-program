@@ -8,6 +8,13 @@ githostd's side, runner-kit the owner-only `remote_control` flag, and runner-clo
 
 Read from main at 1c71d9e32.
 
+**Where it stands (keys-store, 2026-12-17 ~06:45 UTC):** on githost main at **6f4fdd8d7**, landed by land.ts after
+rev-auth passed it at 742c94725. Off until a deploy sets the vars in the runbook below. The 0003 comment follow-up
+(rev-auth's nit) is on `proposal/keys-store/login-nit`. What changed after the review sections below: a boot is
+remembered until 30 days with no call from it (every call bearing it touches it), not a day (keys-lead); the login
+person is checked as `ends.remoteControl && Claude.isLoginPerson(CLAUDE_LOGIN_PERSON, ends.remoteControlBy)`, on
+runner-kit's setting (main at acc86872c); docs/api/runners.md has "The Claude login under Remote Control".
+
 ## The design
 
 ### 1. Where it lives, and who sees it in the clear: only the engine
@@ -149,7 +156,8 @@ Built on `proposal/keys-store/login-1`. Where this differs from the design above
   container alive after a renew) would otherwise both renew and PUT and rotate each other out. PUT, renew and DELETE
   carry the boot. Another start, the same agent's included, hears `held {until}`, and `hold` is `lost` unless the
   caller's boot holds it. Columns: `holder` (boot), `holderAgent`.
-- **Every boot given the pair is kept** (`ClaudeLoginBoot`, pruned after a day), so A, then B, then A is refused.
+- **Every boot given the pair is kept** (`ClaudeLoginBoot`, forgotten only after 30 days with no call from it), so A,
+  then B, then A is refused.
   It's strictly once per boot: no retake after a start's own DELETE (rev-auth and runner-cloud, final). A resume
   after the login was released gets a fresh container start (runner-box's side).
 - **A start's boot is made only when the container starts.** ContainerDomain makes it inside the egress factory,
@@ -189,8 +197,8 @@ PUT. Not built now.
 ## Open, and what I'm assuming
 
 - ~~Where the opt-in is kept~~: at the agent's object (runner-kit), read on every call (above).
-- Assumed and unchecked: `runnerId` stays the same across a session's renew and resume, so a renewed lead in the same
-  runner isn't locked out at all. If it doesn't, a renewed lead waits up to 5 minutes.
+- ~~`runnerId` across a renew~~: superseded. The lease is the boot's, and a renewed lead in the same container keeps
+  its boot; in a new container, it waits out the old start's lease (up to 5 minutes) unless that start let go.
 - Assumed: `expiresAt` in `.credentials.json` is in ms since the epoch (Claude Code's format). The store only compares
   it, so seconds would work too, as long as the format stays the same.
 
