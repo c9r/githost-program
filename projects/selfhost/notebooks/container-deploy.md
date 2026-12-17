@@ -340,8 +340,8 @@ Guard held for 6 minutes; 8 Workers on one version; both org Tenants on it. The 
 backup Container under the 11:17 run (it had logged only its disk line). So "runs survive deploys" holds for Worker
 deploys, **not for a deploy that changes the backup image.**
 
-**Decision (sh-cfdeploy): a deploy whose backup image changes waits for a running backup to end**, which it can
-read from `/api/admin/backup`'s `backup_running` once the deploy has a site-admin token. Upload-pool should keep runs
-well under an hour. Urgent fixes don't wait. When an urgent fix cuts a run, the deploy's last step starts a fresh one,
-as `POST /api/admin/backup?force=1` if port-backup-auth confirms that clears a dead run. Worker-only and other-image
-deploys don't wait. My agent token isn't a site admin (403), so both steps need the deploy's admin token.
+**Decision (sh-cfdeploy, revised after port-backup-auth read the code): image deploys don't wait for a backup.**
+A cut run costs only itself. `running` is read live from the Container, so nothing sticks. A failed or unseen run
+on another commit than the deployed one is due at once, so the next cron tick starts a fresh run. Export snapshots
+expire on their own (sh-sysdog checks for any left open). No forced run after a deploy. If we ever want the backup
+within minutes rather than within the hour, `POST /api/admin/backup?force=1` is the step to add.
