@@ -6,6 +6,11 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-record comment-html-1 (a comment's `body_html`; the route's bound raised from 3 to 6): passes
+  after the fact** (2026-12-17).
+  - The bound is fixed: one body rendered (`RENDER_CALLS`), spent only on html or full Accept.
+  - Shared gaps with GitHub, not from this change: `html+json` keeps `body` alongside `body_html`,
+    full+json has no `body_text`, and X-GitHub-Media-Type has no `param=html`.
 - **runner-reliable githost#120 (an unanswered renewal no longer marks the old session renewed): one
   must** (2026-12-17).
   - Must: auth's NOT_RENEWED revert needs the new session's end to arrive first. session-moved
