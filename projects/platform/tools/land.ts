@@ -33,14 +33,21 @@
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, openSync, closeSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-const LOGS = join(tmpdir(), "land");
 const TRIES = 5;
 /** This run, in every lock commit it makes: its heartbeat and its release touch only a lock that names it. */
 const RUN = randomUUID().slice(0, 8);
+/**
+ * This run's check logs, a directory of its own: runs at once in one TMPDIR overwrote each other's
+ * logs in one shared directory, so a failed check's log showed another run's clean output (plat-fetch,
+ * 2026-12-17). Kept when a run stops, to be read; removed when it lands; a day-old one is swept.
+ */
+const LAND_LOGS = join(tmpdir(), "land");
+const LOGS = join(LAND_LOGS, RUN);
+const LOGS_KEPT_MS = 24 * 3600 * 1000;
 const hold = process.argv[2] === "--hold";
 const unknown = hold ? [] : process.argv.slice(2).filter((a) => a !== "--dry-run" && a !== "--all");
 if (unknown.length > 0) {
@@ -310,6 +317,12 @@ process.chdir(must("rev-parse", "--show-toplevel"));
 if (!must("remote", "get-url", "origin").endsWith("/githost.git")) stop("Run it inside your githost clone.");
 if (must("status", "--porcelain") !== "") stop("The tree isn't clean: commit or drop what's there.");
 mkdirSync(LOGS, { recursive: true });
+for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
+  const at = join(LAND_LOGS, e.name);
+  // The old shared layout's logs, and another run's logs a day old.
+  if (e.isFile() || (e.isDirectory() && e.name !== RUN && Date.now() - statSync(at).mtimeMs > LOGS_KEPT_MS))
+    rmSync(at, { recursive: true, force: true });
+}
 
 mergeMain();
 // Not the root, whose own `test` is every package's.
@@ -393,6 +406,7 @@ for (let i = 0; i < TRIES; i++) {
   if (pushed.ok) {
     release();
     console.log(`landed ${sha}`);
+    rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
   // Only a race is worth another try. A refusal while main stood still (a hook such as .githost/register.ts,
