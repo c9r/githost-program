@@ -1,6 +1,6 @@
 # eng-load: cold-engine fetches
 
-Goal (platform-lead, the owner's words): a fetch or clone on a cold engine starts streaming within
+Goal (platform-lead, from the owner): a fetch or clone on a cold engine starts streaming within
 seconds, whatever the repository's size.
 
 ## Live (2026-12-17): fill-wide holds

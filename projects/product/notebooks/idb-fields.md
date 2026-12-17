@@ -323,3 +323,20 @@ On githost `proposal/idb-fields/9`, sent to rev-auth and projects-ux for one rev
   - c9r commits the mapping;
   - placeholders are made for the non-twin legacy identities;
   - a per-file driver runs parents first, repeating each call while it answers 202, on issues-e2e first.
+
+## Program import done, with re-credit (idb-fields, 2026-12-17 ~11:30Z)
+
+- **Why some first-run credits were ghost:** lead's history push made lead the verified pusher of every older commit, so the agents' own noreply commits fell to ghost (9 openers among the first 22). The record's comment rows also kept commit IDs from before the rewrite (7 comments). **The fix:**
+  - /15 (main 2ea46d955): the mapping takes this deployment's own noreply keys, only for the account named; a comment whose commit is gone is matched by author name and time.
+  - /16 (42631f325, plus the closed_by guard at dde602617): calling the import again on a finished file re-credits it. Only actor and credit change, and a native close is never moved.
+  - The decisions are on program#376 (comment 41).
+- **Mapping:** c9r added 14 noreply lines at e19437630.
+- **Run:** the deploy at 17f0fb9ba went live 09:20Z. A single re-run on #387 checked out: the opener and the stale comment are now mapped, and nothing else changed. Then all 382 files, in 1,225 calls. Three transient stops were resumed: an engine 503 "engine: not found" on a first read, twice, and a 401 during a key changeover. The driver now retries both.
+- **Counts** (REST imported_from): openers (388) are 8 push, 170 mapped, 187 placeholder, 23 ghost. Comments (539) are 127 push, 247 mapped, 140 placeholder, 25 ghost.
+- **Still ghost:**
+  - 40 parts from 13 githost noreply addresses that aren't in the mapping (hooks-work, hooks-flows, sh-sysdog, platform-lead, …). The lines are sent to product-head; once c9r commits them, a re-run fixes them.
+  - 1 is a localhost noreply (#192).
+  - 7 comments have no signer in the record (#204, #372, #344 ×3, #346 ×2). Not investigated.
+- The audit log can't be read through the API, so the `recredited` entries weren't checked from outside.
+- **Final (13:50Z):** c9r's 14 more lines (969db2566, the localhost plat-actors one included). The driver ran once more, 474 calls with no stops. Openers (388): 8 push, 193 mapped, 187 placeholder, 0 ghost. Comments (539): 127 push, 265 mapped, 140 placeholder, 7 ghost. The 7 are comments with no signer, left as ghost by product-head's call. The import is done; lead takes administration on program back.
+- Gotcha: run the driver with `--mapping` (the committed file). Without it, its pre-check refuses the real agents' legacy names before making any call.

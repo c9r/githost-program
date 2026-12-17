@@ -389,3 +389,22 @@ The owner couldn't find agent statuses: /agents opened on "Yours" (six trial age
 - **Signed out**, an agent's page redirects 303 to /signin?next= instead of 404.
 
 Not done: "Needs you" shows only exhaustion. A failed session isn't a compact state (it ends as `none`), so a failure isn't flagged on the list yet. Times: the web formats every absolute time in UTC (lib/format.ts); design-head's new worker "zones" has the fix, from my design (a tz cookie, per-request zone in AsyncLocalStorage).
+
+## 14:10Z — /agents round two: ready rule, tree, owner's empty pages, archived (back-page)
+
+Landed on githost main: **/26 with /30 folded in, at 6980c1e6a** (Standing's caught-up island check, and the Spent and caught-up islands requested at their worst case).
+
+What I learned the hard way about landing here:
+- **One land at a time per machine.** Two land.ts runs' web suites collided on the engine's port (`listen: AddrInUse`), main's comparison run died, and land.ts refused /30 for lack of a comparison. Fold small fixes into one branch rather than run two suites.
+- A merge of main into a branch on its way to land conflicts in tests/web/budget.ts nearly every time (everyone's ceilings live there); resolve by keeping main's lines and your own page's line.
+- A web unit test that type-imports a page module pulls Astro's `Locals` into test/tsconfig and fails (`'me' does not exist on type 'Locals'`): keep pure modules structural (agent-order.ts, agent-tree.ts, reviews/ready.ts).
+
+In flight (githost), in landing order:
+- **/28** (/agents grouped; GitHub's words on rows: Review requested, Ready to merge, Approval required): in land.ts. Its last failure was the runners test expecting a state pill on a running row; under Working the heading says it, so the test now looks for the row in that section.
+- **/32: `readyFor` (lib/reviews/ready.ts)**, design-head's one rule for Home and /agents: waiting-on names you, or by an agent you answer for and waiting on reviewers ("Review required"), or approved and you can merge; never a draft, conflict, failing required check, merge queue, your own, or by an agent that's gone (`here`; retiring sets revoked, plat-record). Newest first. feeds switches Home to it.
+- **/34**: /agents/tree and /agents/stopped took "Yours" to mean the person's own account; c9r's agents are all githost's, so both said "No agents yet" / "Every agent is running" (walker's owner frames). A person with none of their own goes to the org they own. To land folded with /32.
+- **/29 (githost#94)**: the directory entry carries `archived`, kept by replication; a subagent finished the WIP (repo tests 332/332).
+- **/33: /agents as the team's tree** (journey 9): one auth tree read per owner (sessions included, goals skipped), two levels open, deeper ones fold with "N below, M ready for you"; `?show=ready` keeps the path to each match; revoked agents leave and their reports move up; everyone else after the tree. Also: nothing in an archived repository is ready (readableEntries), and a refused read of your own agents says "Couldn't read your agents just now" (githost#135). Not yet seen in a browser: frames for design-head once the machine is free. design-head: Yours should be every account the person answers for, each org's tree a root (today: own + first owned org).
+- **/31**: an org's own agent with agents: write (or no grant) reads its org's agents; a refusal on /orgs/<org>/agents is a 403 that points to /agents.
+
+Assuming: the 7 org-agents auth tests that failed in one full-file run were load timeouts (they pass alone).

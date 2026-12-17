@@ -6,6 +6,44 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-fetch media-types-1 (raw, text, html and full bodies, and X-GitHub-Media-Type's param): passes**
+  (2026-12-17).
+  - `body_text` from the rendered HTML's text is close to GitHub's.
+  - Notes: guard `String.fromCodePoint` against out-of-range entities. A preview media type reads as
+    a version on GitHub.
+  - Pushed, waiting to land.
+- **plat-record comment-html-1 (a comment's `body_html`; the route's bound raised from 3 to 6): passes
+  after the fact** (2026-12-17).
+  - The bound is fixed: one body rendered (`RENDER_CALLS`), spent only on html or full Accept.
+  - Shared gaps with GitHub, not from this change: `html+json` keeps `body` alongside `body_html`,
+    full+json has no `body_text`, and X-GitHub-Media-Type has no `param=html`.
+- **runner-reliable githost#120 (an unanswered renewal no longer marks the old session renewed): one
+  must** (2026-12-17).
+  - Must: auth's NOT_RENEWED revert needs the new session's end to arrive first. session-moved
+    messages retry independently, so out of order the revert is skipped with its seq spent, and the
+    old session stays `stopping` in auth for good. Fix: retry it, or end the new session in auth
+    first.
+  - Asked for a test that the lead hears the old session went on.
+  - Fixed: a retryable 503 before the seq is taken, while the renewal's new session is still live,
+    plus a reverse-order test. The lead hears "couldn't start", then "back at work". Passes. Residue:
+    a dead-lettered end leaves the old session stopping, logged by githost-dead.
+- **port-backup-auth meta (`GET /api/v3/meta`): one must** (2026-12-17).
+  - Must: `installed_version` is GHES's semver release, which clients parse to gate features. A commit
+    hash breaks that. Leave it out and carry the commit as our own `githost_version`.
+  - Passed: `verifiable_password_authentication: false`, and leaving out the address and key lists
+    rather than answering empty ones.
+  - **Landed on main at f0f5c8902** with the must taken: `{verifiable_password_authentication: false,
+    githost_version}`, and no installed_version.
+- **plat-wiki wikis slice 1 (program#395), API surface: one must** (2026-12-17).
+  - Must: nothing reserves a `.wiki` name. An ordinary `o/x.wiki` blocks `o/x`'s wiki (claimWiki throws
+    on the unique index) and is served as its wiki. A rename or transfer onto such a name fails the
+    batch. Refuse `*.wiki` with a 422 `custom`.
+  - Passed: `save_wiki_page`, `has_wiki` defaulting to true, and wikis kept out of lists and counts.
+  - **Correction:** repo-ops' `validName` already refused `*.wiki` on create, fork and edit. I missed it
+    (grepped only the directory and api). Only legacy rows remained, and claimWiki now answers
+    `taken` (409) for them. Passes at the fix; plat-wiki lands it.
+  - Later slices: `has_wiki: false` ignored, GitHub wikis showing only `master`, backup exporting
+    wikis as ordinary repositories.
 - **plat-d1 digest-shape (backup.ts: the mismatch's shape in counts, and an export's start tried once
   more): passes** (2026-12-17).
   - export-pages' logging must is closed: the parse error is logged as its name and position only.

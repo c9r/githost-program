@@ -1924,6 +1924,82 @@ plat-pack fixed the must (`5 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS`) and kept 
 
 tail-once (d8708c356) passes: `tail.splice(0)` leaves the Blob as the only holder while the call waits. A FixedLengthStream over `blob.stream()` hung in workerd, so the plain Blob stays.
 
+Both landed: tail-fixed at ba5ceba07 and tail-once at 7a3de9161.
+
+## rebase-renames (plat-git, b5b758d44, program#401): must (rev-eng, 2026-12-17)
+
+The change:
+- `renames_matter` turns off rename detection for a rebase step unless one side deleted a path the other changed;
+- mergeability's rebase gets a 15 s deadline.
+
+Must: gix-merge 0.24 detects directory renames by default (`DirectoryRenames::Conflict`, tree/mod.rs:490), and `with_rewrites(None)` turns that off too. Two cases are missed:
+- main renames `D/` to `E/` while the commit adds `D/new`;
+- the commit renames `D/` while main adds `D/x`.
+
+Proposed fix:
+- (a) for each path the commit adds or modifies, true if an ancestor directory is in base but not in ours;
+- (b) for each path the commit deletes, true if ours's tree at its directory differs from base's.
+
+Both need tests. The deadline and Slow pass as they are.
+
+1503eafeb passes.
+- Both rules now check every ancestor directory, which matches gix's "removed ancestors" rule.
+- A `sound()` harness asserts renames-off equals renames-on wherever the check says false, and that the two directory cases really differ.
+- Design's branch checks in 0.9 s.
+
+## busy-per-server (plat-git, 4b831ee60): passes (rev-eng, 2026-12-17)
+
+The serving count moves from a process static into the server's `Fills`. `/busy` answers the same, since the process has one server, and parallel tests stop sharing a counter.
+
+## prefix-cold (plat-git, 37ad80f39): one must (rev-eng, 2026-12-17)
+
+The change: `prefix` reads by range on a cold engine, taking each pack's first 64 index candidates, so cold and filled pick the same candidates.
+
+Must: `kind` swallows header-read errors (`.ok().flatten()`), so a failed get or the `most_gets` cap drops a candidate. Two commits sharing a prefix can then answer as one, and Repo serves the wrong commit instead of "ambiguous".
+
+Fix: propagate the error, so the read falls back to fill. Same on the filled path's `find_header().ok()`.
+
+892819e46 passes.
+- Errors propagate on both paths.
+- `read` checks `store.failure()` before `out?`, so any failed get fills instead.
+- busy-per-server landed at b0c4bcaad.
+
+## Tail fix live (sh-cfdeploy via plat-pack, 11:34)
+
+mq-proof PR #4 (r116) had the shape that hung three times. This time:
+- the clone streamed cover + tail;
+- the tail was 2 objects, 484 B, read cold by range in 1 get, 327 ms;
+- the concat ended after 5168 bytes and 34 objects, in 290 ms;
+- checkout finished in 1 s.
+
+That's the first live cold tail, and it shows production's binding ends the Blob body. Still open: r23's post-push clone, and a cold tail with many commits behind.
+
+## small-repack (plat-pack, 60f86f025; the gate commit dfc939505) (rev-eng, 2026-12-17)
+
+The cover commit passes. A ready re-headed cover is served from its own flight parts, not from `cover.packs`. A merge drops nothing and leaves out only what another live pack holds, so keeping the cover through a merge is safe. A rewrite still drops it.
+
+The gate commit: I agree with eng-flight's must.
+- A small merge admitted as a request at JOB_WAIT_CAP, weighing at least 400 MiB, blocks the FIFO request line behind a big job.
+- Fix: fall back to a job after WAIT_CAP.
+- Leave the smaller weight until a merge's peak is measured.
+
+a02ab92be does that, and passes from eng-flight and from me. Waiting on rev-auth's word on the hidden check.
+
+## home-feed-one (plat-git, 2f19e3611): reads and tenant part passes (rev-eng, 2026-12-17)
+
+A merged events page may now ask up to EVENTS_PAGE_DEEP = 400, and tails stay at 100.
+- Subrequests are unchanged at 4 per page.
+- MAX_SCAN 2,000 rows per source is unchanged.
+- The merge holds a few hundred KB.
+
+## agent-page-one (plat-git, 62e84a206): auth part passes (rev-eng, 2026-12-17)
+
+The change: GET /page at the agent's Account replaces five calls, accepting `principal` only. Each part's own check runs inside its op, and only a 403 or 404 becomes null. Subrequests are 10, fixed and parallel.
+
+## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
+
+UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
+
 ## short-sha (plat-git, 58e654021): passes (rev-eng, 2026-12-17)
 
 The change: a new engine action, `prefix`, runs `lookup_prefix` over every index, keeps commits only and filters them through the Judge. Each read makes one batched call, and the bound goes from 9 to 11.
@@ -1939,3 +2015,141 @@ At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group
 - a group's creation does (queueWriteRefs passes no visibleOnly).
 
 The group is made from `onto` and `head` alone, as a pull's merge is. So it can be visibleOnly when both are roots, checked inside `built`'s transaction. Sent to plat-mainfix and plat-pack as a follow-up.
+
+## commit-cold (plat-git, af0fdcf58): passes, with a should (rev-eng, 2026-12-17)
+
+The change: a cold engine answers a commit's page by range, with nothing filled.
+- by_range's new `commit` action reads the commit, its first parent, the trees that differ (level by level, prefetched) and the changed blobs into a gix memory store.
+- It runs `code::commit` on an empty bare repo at `data/.by-range` with that store attached.
+- The caps are COMMIT_FILES 100, COMMIT_GETS 400 and COMMIT_BYTES 32 MiB. Anything past them, missing or erroring fills instead.
+
+Checked:
+- Everything runs in the Container. Memory peaks at about 32 MiB plus one blob. No Worker subrequest count changes.
+- An object `code::commit` wants but isn't held misses both the memory store and the empty odb, and errors. by_range.rs:170 turns that into a fill, never a wrong page.
+- Concurrent opens of `.by-range` are safe: create_dir_all, write_once by tmp+rename, and each request has its own Repository and memory.
+
+Should: `DiffHl::prewarm` (code.rs) leaves up to 4 detached threads per cold view to finish highlighting after HL_WAIT (1 s). Each holds its blobs' data, and nothing caps them across responses. A burst of cold commit views stacks CPU and memory on that engine. Asked for one process-wide limit on background highlights.
+
+## deleted-mid-run (port-backup-auth, b572c03f8): passes, with a should (rev-eng, 2026-12-17)
+
+Outside the engine, reviewed at the author's request: the backup Container script. A 404 on an export's start now counts as `gone`, kept out of the failures and the exit status.
+
+Should: the 404 alone decides. A seal or route fault that 404s would quietly turn real failures into `gone`, and a backup that saved nothing would report itself healthy. Asked for the listing to be read again when `gone` is non-empty, moving any name still listed to `failed`.
+
+Nit: the StatusError insert stranded DigestMismatch's doc comment.
+
+## merge3 (plat-merge3, 0fa91aea9): passes, with a condition on the caller (rev-eng, 2026-12-17)
+
+The change: a new code action, the wiki's three-way merge on save by lines. Its region grouping is ported from gix-merge's text driver, and it answers with passages as data.
+
+The port is sound:
+- grouping joins only hunks from different sides;
+- the offsets can't underflow;
+- the tokens share one interner (gix-imara-diff 0.3.4's update_after keeps it).
+
+The limits:
+- 1 MiB per side, checked by header before inflating, and by base64 length before decoding;
+- non-minimal Myers keeps the HEUR_MIN_COST bound;
+- all of it in the Container.
+
+The condition: a `base` (or `theirs`) id that comes from the client must be named in `readable.ids`, or the wiki must resolve it itself. Otherwise a save could read any blob in the packs, hidden ones included, through `passages[].base`. Check this when the wiki's caller comes in.
+
+Nits:
+- find_header's errors all map to 404;
+- an unparsable oid is a 500, not a 400.
+
+Both nits fixed in f7ef08937: a 404 only for a missing object, a 400 for a bad id. plat-wiki was told the readable condition.
+
+### commit-cold follow-up (fd8885c77)
+
+The should is closed: HL_RUNNING caps background highlight threads at 8 across the engine. Past the cap, a response gives its budget back and highlights inline.
+
+Nit: the slot is released only when a thread ends normally, so a panic in hl_store leaks it. Asked for a Drop guard.
+
+## issue-parallel (plat-git, a3c01a82e): passes (rev-eng, 2026-12-17)
+
+The issue page asks for the assignable list beside the conversation, for anyone signed in, and uses it only for someone who may assign.
+- The rejection is caught as a value, so an early return leaves nothing unhandled.
+- The worst-case subrequest count is unchanged.
+- The list is readable by any reader of the repository, so nothing leaks.
+
+## stuck stopping (plat-watch/2, 668350b41): passes (rev-eng, 2026-12-17)
+
+Outside the engine, at the author's request. Each move to stopping queues `session/stuck` 30 minutes on. If the session is still stopping with the same `since`, its creator gets one line.
+- The match is exact: moveSession sets `since` only on a state change.
+- It's bounded: one message per move plus at most 4 retries, each 1 subrequest from the Account DO.
+
+Nit: the existing stall line's facet key moves from `stall` to `stalled`, so a stall thread open at deploy won't net.
+
+## merge3 draft (plat-merge3/2, e122af44a): passes (rev-eng, 2026-12-17)
+
+A refusal now also answers the draft: theirs where they don't overlap, ours elsewhere, with each passage's draftLine and draftLines.
+- The one-pass writer is the merge as it was before.
+- The line count is exact, because only a side's last line can lack its newline.
+
+Noted for the wiki's Worker: a worst-case refusal is about 6–8 MiB of JSON, the largest answer outside packs. That's fine within 128 MB.
+
+## tail-stream (plat-pack, 00186d1b8): passes, with two shoulds (rev-eng, 2026-12-17)
+
+The change replaces the 8 MiB held-whole tail with a streamed one.
+- The engine writes the tail to an unlinked temp file and answers it with x-githost-bytes.
+- EngineService fetches the tail itself (one EngineDomain call, MAX_CONCAT_GETS + 1) and streams its entries ahead of the cover's. It holds back 20 bytes and checks the length and the trailer at the end.
+- Repo's /git/fetch drops its own tail call.
+
+Worker memory no longer grows with the tail: a chunk and 20 bytes. The grant is checked in both EngineService and EngineDomain. Cancellation is checked on every way out.
+
+Should 1: nothing bounds the tail in the engine.
+- `room` is 32 GiB less the plan, and it's checked only after the tail is written.
+- When a cover is stale, a large repository's clone writes a near-whole-history tail to disk. Past the 30 s header deadline, Repo falls back to builtPack while the tail build runs on unseen: two builds and a large temp file per clone.
+- Asked for a bound and a deadline sent to the engine, refused as a 413.
+
+Should 2: no idle deadline on `tail.next()` once streaming. A mid-tail stall holds the clone until the platform's limit. Asked for a per-read idle timer.
+
+Both were closed in 36854c125, and it passes.
+- The engine's `Bounded` writer stops past `most` = min(room/2, 256 MiB) or 25 s of writing, answering 413 so the clone is built.
+- `more()` races each read against a 30 s idle timer.
+
+Nits left:
+- the deadline isn't checked during counting;
+- a room of 0 still counts a walk before refusing.
+
+## upload-integrity (port-backup-auth, ef97e6892): passes, with a should (rev-eng, 2026-12-17)
+
+Every backup write carries its sha256:
+- whole writes go to `r2.put` with `{sha256}`;
+- parts are hashed in the egress as they stream, and a mismatch is a 502 and a resend;
+- HEAD answers the sha256, and "already there" is decided by sha256, never size.
+
+The egress makes at most 3 subrequests a request and holds nothing whole.
+
+Should: a multipart object (a pack over 32 MiB) has no R2 checksum, so every run's HEAD streams and hashes the whole pack through the egress Worker. That cost grows with repository size on every run. Asked for the sha256 in customMetadata at createMultipartUpload, trusted after the one post-complete read-back.
+
+Nit: an unawaited digest rejection when uploadPart throws.
+
+Both were closed. The nit was fixed. The should went to pack-marker (cee0b9013), which passes.
+- customMetadata was rejected: it would vouch for an object before proof, irrevocably under the lock (port-backup-auth's catch).
+- Instead, a `<key>.sha256` marker is written only after the read-back proves the object, as a verified whole write.
+- HEAD reads the marker before the object, and answers a mismatched marker as it is.
+- Worst path: 3 subrequests.
+- A pack in parts is now read once a week, not once a run.
+
+## rc-awake (runner-cloud, 72b0a1454): passes (rev-eng, 2026-12-17)
+
+githostd's idle sweep no longer sleeps a Remote Control session, since the Claude app can't wake a stopped one. It's held, not landed: the sleeping Remote Control session is being decided as a product question on #145 (product-head), and rc-awake may become part of that answer. Decided on #145: product-head lands it as is and rules out the 24 h cap, since Remote Control is the person's own choice. The toggle point was answered: `s.agent` is refreshed per job.
+
+Follow-ups:
+- there's no upper bound, so a forgotten Remote Control session keeps its container up indefinitely; suggested a 12–24 h cap;
+- check that turning Remote Control off refreshes `s.agent`.
+
+## size-restart (runner-cloud, c41ba1702): passes (rev-eng, 2026-12-17)
+
+Routed to me by platform-lead: the runner queue and the engine env. A session-running job is held back for up to 3 minutes from an idle container of another size (GITHOST_SIZE), so that container ends and the next boots at the asked size. A container's end now boots the next when jobs are queued.
+- No loop: the end is handled once per container, boot refuses a revoked runner, and the new container's size matches.
+- After the wait it's as before.
+
+Cost: a held start also holds that agent's later jobs for up to 3 minutes.
+
+## Test-only fixes, passed (rev-eng, 2026-12-17)
+
+- **inbox-tests (plat-git, 1cd5afa3b):** the test's ports are re-armed on every request and drain, so an evicted Inbox can't fall back to real ports. The clock is fixed a day ahead, so alarms never race the test's drains.
+- **serve-flat (plat-d1, 8325617ab):** /proc stands in for lsof (missing on the gate's machines), giving the same states and parent chain.

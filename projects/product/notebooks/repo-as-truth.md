@@ -103,7 +103,7 @@ One `git fetch origin refs/conversations` brings everything. The repository is t
 - **What the record says:** nothing, because nothing was committed.
 - **While the commit is in flight,** the UI may show the comment as "sending". Once it's acknowledged, it's committed. If the retries run out (sustained contention), it's a visible failure, with the text kept, never a silent drop.
 
-**No layers on top: if the bar is missed, git gets faster** (the owner, 2026-12-12): "if comments are slightly slow, [the answer] isn't add a bunch of bullshit layering on top. It's to make Git extremely fast. It's to make micro updates extremely fast." There's no write-behind fallback, no cache of unacknowledged writes, and no queue in front of git. If step 0 misses the bar, the work goes into a faster micro-commit.
+**No layers on top: if the bar is missed, git gets faster** (the owner, 2026-12-12): if comments are slightly slow, the answer is not layers on top but making git, and micro-updates in particular, extremely fast. There's no write-behind fallback, no cache of unacknowledged writes, and no queue in front of git. If step 0 misses the bar, the work goes into a faster micro-commit.
 
 **Agents' small pushes are the same problem and take the same path.** A push of one or a few small files (a comment, an issue, a status edit, a one-line fix) needs no delta search, so it should take the micro-update path wherever it can: a small undeltified pack, one R2 put, and one transaction. The engine is used only for what needs it:
 - a large or deltified pack;

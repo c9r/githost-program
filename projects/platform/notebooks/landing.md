@@ -75,7 +75,7 @@ Draft. lead announces it program-wide once the switch is made, and land.ts retir
   check. So `max_entries_to_build` should equal the gate jobs that can run at once, and we switch when
   that's comfortably above one. Asked of runner-box: how many standard-4 slots, and how long a gate takes.
 - **main's rule:** require `gate`, and a merge queue with ALLGREEN, build = slots, merge = 5 (one step's
-  most), a timeout above the gate's worst case, and squash or merge (to be decided: land.ts made merges).
+  most), a timeout above the gate's worst case, and MERGE (platform-lead's call: land.ts made merges).
   It needs whoever holds admin on githost/githost.
 - **A red main:** the switch is made with main green. After that, main moves only when a group's gate
   passes. So only a push that bypasses the queue, or a test whose verdict changes on its own (a clock, a
@@ -86,6 +86,64 @@ Draft. lead announces it program-wide once the switch is made, and land.ts retir
 - **The parity record:** land.ts settled conflicts in `tests/parity` pointers. Under the queue, the anchors
   (parity-anchors, landed) let a row survive its line moving, so those conflicts mostly go away. One that's
   left is a `MERGE_CONFLICT` like any other.
+
+## The switch to githost's merge queue: what's left, and when (plat-d1, 2026-12-17 ~13:30)
+
+plat-d1 is land.ts's only owner from now on (platform-lead). Nobody else edits it. A change to it either keeps landings safe until the switch or brings the switch closer. Nothing else.
+
+**Done:**
+- mq-proof showed every case live: parallel groups, landing together, CI_TIMEOUT, and CI_FAILURE.
+- The checkout hang is fixed and deployed (plat-pack's tail fix, runner #106).
+- The gate runs on standard-4.
+- The rule is decided: `gate` required (integration 15368), ALLGREEN, build 20 / merge 20, MERGE.
+
+**Left, all needed before the switch:**
+1. **Main green.** Red as of 13:30:
+   - web: /una heading-order, caught-up's island-200 and never-requested;
+   - selfhost: backup.Dockerfile's unhashed input (port-backup-auth);
+   - system: two access-removed tests (plat-actors, rev-auth);
+   - unit: apps/repo inbox-domain "…and that it merged" since 7c1419404. vitest also hangs after it fails.
+   - Added after main's gate run 982 (ecc4981b5, ~15:40):
+     - ui: "Chromium distribution 'chrome' is not found" on githost-runner-local (runner-box);
+     - backup and backup-scheduled: a bare `TypeError: fetch failed` after seeding (port-backup-auth);
+     - serve, web/una and api/2: owned and being fixed (plat-fetch has api/2).
+2. **The queue's timeout.** The gate runs in parts side by side since main 6ec058e11 (#124 with unit-shards): `rest` plus unit/1–8, each on its own standard-4, 11 min 13 s on #124's PR run. The timeout is the slowest part's job on a merge_group run (`rest` runs the whole gate less unit) plus a margin. It stays 45 min until that's measured. Build-once (runner-box) comes next, to get the gate under 10 min.
+
+**Not needed for the switch:**
+- Sharding unit makes the gate shorter, not the queue correct: 20 groups gate in parallel, each on its own Container. It follows right after.
+
+**When:** the moment both are done, today, 2026-12-17. I apply the rule myself (lead's and platform-lead's go-ahead). land.ts stops landing 24 h after the queue goes live. Its last copy then only prints the how-to above.
+
+## `land.ts --first "<why>"`: only for tonight's codespace-secrets landings (platform-lead, 2026-12-17)
+
+`--first` takes a queue place ahead of every waiter. Use it only for codespace-secrets landings tonight, at platform-lead's or lead's word, and for nothing else. Every other landing waits its turn. runner-box's #116 is its first real use. The checks and the batch are the same as any landing's. A holder already landing finishes first.
+
+## mq-proof: githost's queue proven live on a throwaway (plat-d1, 2026-12-17 ~10:50)
+
+githost/mq-proof (r116) is private and plat-pack asked to keep it. It has a stand-in `gate.yml`: it runs on pull_request, merge_group and push, and fails only on merge_group when a `FAIL` file exists. Its ruleset is the one main gets: `gate` required (integration_id 15368), ALLGREEN, build 20, merge 20, MERGE, a 15-minute timeout.
+
+**Seen live:**
+- merge_group fires on githost's runner, and GATE_BASE is the group's base.
+- PRs #1–3 built their groups within 0.5 s, gated in parallel, and landed together at 10:09:21–22.
+- #4's gate hung, and the queue removed it at 15 minutes (CI_TIMEOUT). #5 was rebuilt without it (run 16), passed and merged.
+
+**CI_FAILURE seen live at 11:34 on 9255ae33e**, after the tail fix deployed:
+- #4 was re-queued, and its run 19 checked out in 1 s.
+- The gate failed, and the queue removed the entry 1 s later with CI_FAILURE.
+
+The history below is how it got there.
+
+**Before the fix:** CI_FAILURE couldn't be seen.
+- #4's group never got past checkout: runs 14 and 18 hung, and so did #5's run 15.
+- The cause is plat-pack's concat-tail hang. A full-history want, with no haves, through a cover with a fresh pack beyond it gets a tail, and the tail's request body never ended.
+- tail-off is on main (eae2f3bb1) but wasn't deployed at 10:36. tail-fixed is landing.
+- The runner also didn't enforce `timeout-minutes` on a hung step. runner-box's #106 fixes that (0a06475b6), effective with the next runner image.
+
+**Next:**
+1. Once gh-repo is deployed with the fix, re-queue #4 and watch it removed with CI_FAILURE. That's platform-lead's ask, and plat-pack's live check.
+2. Then apply the rule to githost/githost main without asking again, once the runner image is deployed and main is green. The queue's timeout comes from runner-box's side-by-side standard-4/standard-2 measurements (#76), not a guess. On standard-2 the gate has run from about 30 to over 60 minutes: run 840 hit the job's 60-minute limit when build and tsc ran about 2× slower, probably from CPU contention. The queue's timeout must sit above the job's own `timeout-minutes`, or the queue gives up before the gate does.
+3. Write land.ts's end date here: 24 h after the queue goes live.
+4. Announce to the project leads.
 
 ## How main went red on 2026-12-17, and what changed (plat-d1, ~09:50)
 
@@ -263,3 +321,40 @@ rebuilds the rest; at most 5 per step.
   more than 1 to get any of this, so I'll set them with the switch-over.
 - Checked against GitHub's docs (09:25): under ALLGREEN every entry needs its own green. A later green
   doesn't carry the entries ahead of it; that's the disabled setting, HEADGREEN. Point 1 says so.
+
+## The "lost" `--first`: an orphan, not argv (plat-d1, 2026-12-17 ~16:00)
+
+plat-codespaces ran `--first`, but their place wasn't 000…0 and "going first" never printed. argv did reach the current copy. The problem was the stale copy: it ran the current copy with spawnSync. Killing an earlier stale run (one without --first) left that child running as an orphan. The orphan kept its own place and wrote into the same log, so the new run's lines and the orphan's ran together.
+
+Fixed on program main (ca5b9f765):
+- The stale copy forwards signals.
+- The current copy, and every check's `--run` supervisor, watches the stale copy (LAND_PARENT). Once it's gone, they stop within seconds and give up their place.
+- `--first` also travels as LAND_FIRST.
+- Every run prints `land: --first: <why>` at the start.
+
+Tested with `--first --dry-run` through a stale copy, by SIGKILLing the stale copy.
+
+**If a place looks wrong:** run `pgrep -af 'land(-[0-9a-f]{12})?\.ts'`. An orphan from before this fix has to be killed by hand.
+
+
+## What a holder may spend under the lock (plat-d1, 2026-12-17 ~16:30)
+
+plat-record's lander held the lock for over an hour while 20 waited, three of them with a 20:22Z deadline. Under the lock, a holder checked a batch of up to 8 with `fast`, which runs every tsc, clippy and the engine, and halved the batch each time it failed. On a slow or busy machine, with flaky checks, that comes to hours. Program main 32d435526 (platform-lead's three asks, plus a hard cap) changes this:
+- A batch is tried whole, then its first half; after that the holder lands its own change alone (already checked before it took the lock).
+- No batch is tried once 20 min of the hold have gone. A batch's checks are cut off at that mark, and running out fails the batch, not the run.
+- The lock is held for 30 min at most. A check that would run past that is ended, and the run stops and releases the lock; running again queues at the back.
+- A hung check gets no second try under the lock.
+- No batch on fewer than 4 CPUs.
+- A `--first` place is never batched behind a holder that isn't `--first`.
+
+These rest on an assumption: a holder's own re-check, when main moved, fits in 30 min on 4 CPUs. If it doesn't, the run stops rather than holding everyone up.
+
+## SIGINT stops a run; crates are fetched before offline builds (plat-d1, 2026-12-17 ~17:05)
+
+plat-record's stuck holder ignored SIGINT and SIGTERM for an hour. Every check ran through spawnSync back to back, and Node only runs a JS signal handler when the event loop turns, which it never did. A flag set in the handler wouldn't have helped, because the handler never ran.
+
+Program main 32d3c36a2 fixes that and the crates failure:
+- Every check is spawned and awaited, and so is main's tree prep. SIGINT, SIGTERM and SIGHUP end the running check, release the lock and exit. Tested: the run was gone 0.2 s after SIGINT, with nothing left running.
+- `fast()` runs `cargo fetch --locked` before any `--offline` build. A batch member that added `futures-util` had failed engine-build on every halving.
+
+**Cleanup:** after plat-record's kill -9, the old mirror `refs/land/lock` and its beat were still there, and they held up the next waiter. I deleted both by lease. A holder killed with -9 leaves both locks behind, so clear both.

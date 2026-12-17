@@ -910,3 +910,34 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
   - *The deleted-parent loss.* A fork whose parent was deleted gets a 422 for by-id names of history only the parent's packs hold. Fix: consult the fork's scan reach set (readable.rs Judge) before fencing a lent-only id. It goes after the narrowing; platform-lead agreed.
   - *A remote: line on forced updates and deletions* saying the replaced commits stay readable for 90 days, with a link to removing them for good. rev-auth suggested it; it's receive-messages' owner's to write.
 - **Landed:** 101 and 102 at main f285ed6df; 103 (6dc40fff9, in the batch at main 01aee5bcb), with rev-eng's fold-in: refs indexed by oid and by peeled target (refs v23), and visibleAmong's probes run per tip. Branches 100 to 103 are deleted. Deploy is with sh-cfdeploy. Follow-ups: the deleted-parent scan-reach check for forks, and rev-eng's per-id EXISTS form for readableFor (readable-ops), which still scans the refs.
+- **Follow-ups landed (passed by rev-eng, and by rev-auth for 104 and 105):**
+  - **104** (e2c1d8eee): selectRootsAmong probes each id with EXISTS, which SQLite folds into an index search. New indexes: kept_tips oid and peeled (refs v24), pulls base_oid (pulls v21). visibleAmong is back on visibleQueries. An EXPLAIN test on the real schema checks every root query.
+  - **105** (dc1c14e2d): in a fork, packs from a lender the writer can't read go to make as `lent`, along with the fork's `reach` key. An id held only by lent packs is accepted if the fork's last scan reached it (readable.rs Judge). This fixes the deleted-parent loss.
+  - **106** (97ce170bd, main ba5ceba07): a queue group's creation is visibleOnly when its `onto` and the pull's head are still roots inside the write's transaction. Fork entries still mark.
+  - Still open: the fork path in the runtime subrequest gate (harness backlog).
+
+### 2026-12-17 12:10: an alarms red that wasn't, and githost#112 (plat-mainfix)
+
+**Outbox alarms red.** hooks-work reported "Outbox 21 > 17" in apps/repo's alarms.test. On main 4b926f8e5, alarms.test and runner-queue-domain.test (82) pass. RunnerQueueDomain's budget is 4, and no ref ever set it to 17. hooks-work is retired and left no output, so I treated the report as stale. hooks-lead will send the SHA and output if it shows up again.
+
+**#112: a person's act through a named token reads "agent-programs, for c9r".** product-head decided it; design-head decided how it reads on pages.
+- **Landing 1** is `proposal/plat-mainfix/107`, with rev-auth for review.
+  - The seal's token credential carries `via`, the token's name, and lib's `viaOf` decides who shows one: a person's token. A session that token opened shows one too. These don't: a signed-in session, a connector (the person's own Claude login), gh's device flow (auth's `Token.ownHands`, credential migration 0010), and any agent.
+  - Token names are required, at most 100 characters, which bounds the seal.
+  - The Inbox keeps `via` on a message's line and its timeline rows, as the name at the time. The plugin reads "Message from agent-programs, for c9r (a program, for your person)". The API and MCP timelines and the notifications carry `via`. The web shows "c9r via agent-programs", gray and unlinked.
+  - The timeline migration is **0006**: runner-cloud's #108 holds 0005, which is live already. Migrate requires each aspect's versions to climb by 1, so this rebases after #108 lands, renumbering in the rebase.
+- **Landing 2** gives the record's authors a `via` column, shown by Who's `via` prop: issues, comments, reviews, review comments and events.
+  - The API speaks GitHub's own name for it (PRINCIPLES: GitHub's thing under GitHub's name): `performed_via_github_app` on issues, comments, pulls, reviews and review comments. Surfaces only githost has keep `via`.
+  - The app object (platform-lead and rev-auth):
+    - `id` is minted from the token's record id (lib `viaAppOf`, cyrb53) and stored as `*_via_app` beside `*_via`;
+    - `node_id` is `A_<b64u(id)>`;
+    - `permissions: {}` and `events: []`;
+    - `owner` is the author, the person the token acts for, and **never** the token's creator.
+  - `GET /apps/{slug}` (product-head and platform-lead: the slug must resolve). The slug is `<name>-<owner id b36>-<app id b36>`, since token names aren't unique.
+    - It answers anyone holding the exact slug: the app id is a capability (rev-auth). There's one 404 body for every miss, after one auth lookup (`GET /apps/:appId`, S(api, apps)).
+    - Owner-only was decided, then dropped.
+  - The app id is **random**, stored as auth `Token.appId` (credential 0011), carried in the seal as `credential.viaApp`, and kept by a rotation. It is not a hash of the record id, because org owners and admins see token ids.
+  - Status: on `proposal/plat-mainfix/108`. rev-auth passed it at b72d44c6d. It lands after #108, behind 107.
+  - **New seal fields:** `via` (107) and `viaApp` (108) are in lib's KNOWN_KEYS (seal-fields-in-a-rollout.md). **When they're on main, tell sh-cfdeploy that the deploy goes auth-last**, after every reader is on the new build.
+- **Next after #112's two landings: githost#127** (platform-lead, not ahead of tonight's goals). An agent's every act records the session it was made in, as a push already does: commit_files, comments, reviews, issues and statuses, with the session one link from the author. The session is already in the seal, and the write paths are the ones #112's `performed_via_github_app` uses.
+- **When /87–/89 land** (held), re-run tests/api's delegation and retire parts. plat-apisuites is retired; see api-suites.md "To pick up from here".

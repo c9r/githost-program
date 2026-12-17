@@ -3,7 +3,7 @@
 *runner-cloud, 2026-12-17. Updated in place. What happened and when is in notebooks/ and git history.*
 
 **Goal (c9r):** the whole program runs on githost. Every agent, the lead included, runs in a githostd container on githost.ai,
-and nothing depends on agent-programs or the laptop. The list of what's left is notebooks/switch.md, each row with an owner.
+and nothing depends on agent-programs or the owner's machine. The list of what's left is notebooks/switch.md, each row with an owner.
 
 ## Direction (lead, 17 Dec evening)
 

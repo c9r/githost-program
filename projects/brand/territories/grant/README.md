@@ -62,7 +62,7 @@ In the lockup, the mark's tangent point sits on the wordmark's baseline and its 
 - **Link: "the line".** A deep slate blue for what you follow: links, the path of a grant, provenance (light #2b5574, dark #9cc0dc).
 - **Accent: clay, kept for one job: the person.** The end of a chain ("builder-7 for **ines**"), the root of a grant, the one act on a page.
 
-That answers the owner's "less sand, less clay", and gives clay a meaning instead of a dose. The state hues are the product's own, unchanged.
+That answers the owner's ask for less sand and less clay, and gives clay a meaning instead of a dose. The state hues are the product's own, unchanged.
 
 **The hero:** lead with A, "Work you hand off is still yours.", and let the labeled figure say B without words. B with the mark alone is the social card and the title slide.
 
