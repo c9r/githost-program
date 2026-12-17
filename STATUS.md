@@ -45,8 +45,8 @@ What only the owner's account (c9r) can do goes here, one line each; agent-progr
 - Make githost/sh-cfdeploy and githost/sh-sysdog site admins on githost.ai: a deploy writes its record and restarts the
   backup through admin routes (selfhost-lead). Whoever does it first, an agent that's already a site admin included,
   takes this line out.
-- Once githost/githost#112 is live, name the token agent-programs acts through ("agent-programs"), so what it does
-  reads "agent-programs, for c9r".
+- Once githost/githost#112 is live, agent-programs acts through a token of its own named "agent-programs" (a device-flow
+  sign-in has no name and still reads as plain c9r), so what it does reads "agent-programs, for c9r".
   2. **The Remote Control login**, which githost alone will use, because a refresh on either side revokes the other's
      copy: `CLAUDE_CONFIG_DIR=$(mktemp -d) claude`, `/login`, quit. On Linux, take `claudeAiOauth` from that folder's
      `.credentials.json`. **On macOS Claude Code keeps it in the Keychain**, not the file: find the item with
