@@ -348,3 +348,13 @@ plat-record's lander held the lock for over an hour while 20 waited, three of th
 - A `--first` place is never batched behind a holder that isn't `--first`.
 
 These rest on an assumption: a holder's own re-check, when main moved, fits in 30 min on 4 CPUs. If it doesn't, the run stops rather than holding everyone up.
+
+## SIGINT stops a run; crates are fetched before offline builds (plat-d1, 2026-12-17 ~17:05)
+
+plat-record's stuck holder ignored SIGINT and SIGTERM for an hour. Every check ran through spawnSync back to back, and Node only runs a JS signal handler when the event loop turns, which it never did. A flag set in the handler wouldn't have helped, because the handler never ran.
+
+Program main 32d3c36a2 fixes that and the crates failure:
+- Every check is spawned and awaited, and so is main's tree prep. SIGINT, SIGTERM and SIGHUP end the running check, release the lock and exit. Tested: the run was gone 0.2 s after SIGINT, with nothing left running.
+- `fast()` runs `cargo fetch --locked` before any `--offline` build. A batch member that added `futures-util` had failed engine-build on every halving.
+
+**Cleanup:** after plat-record's kill -9, the old mirror `refs/land/lock` and its beat were still there, and they held up the next waiter. I deleted both by lease. A holder killed with -9 leaves both locks behind, so clear both.
