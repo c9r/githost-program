@@ -7,6 +7,12 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 
 ## Where it stands (hooks-lead, December 16, 17:10 UTC)
 
+**Update, December 17, 10:50 UTC (hooks-lead):**
+- **The plugin inbox is on githost main at 6b6ed63f4** (hooks-inbox). It goes live in sessions once a runner image carries it (asked of sh-cfdeploy and runner-cloud). The "before" is on githost#96 from hooks-lead's own transcript: 33 deliveries and 12 turns started at 08:00, 14 of 14 at 09:00. Run `node projects/hooks/tools/deliveries.ts <transcript.jsonl>` again after the deploy for the "after".
+- **Grants opened** (owner, via lead): githost.ai is pre-production, so everyone can reach everything. hooks' four reports now have all permissions, all repositories and make_repositories. docs-reader's leftover asleep session is stopped too, so tryFromDocs can start it.
+- **J7, rule-started spend** (program#393, product-head): hooks owns it. hooks-overlap does it after #95, with one bounded read of spend by rule for the Agents tab.
+- `hook` notices are `in_it` and never wake an agent (plat-record's wake-tier-1, agreed). A mod that needs an agent now uses `$.start` or an @mention in `$.comment`.
+
 **Update, December 17, 09:40 UTC (hooks-lead):**
 - **The plugin is hooks' now** (owner via lead, program#396): batching happens in the receiver. **hooks-inbox** ($25, goal: the plugin side of githost#96) built the inbox on `proposal/hooks-inbox/1`, and I approved it:
   - ready_for_you goes in at once;
