@@ -23,9 +23,20 @@ Each owner re-runs its own shard after a landing (api-suites.md, "To pick up fro
 - **Listed repositories say default_branch, description, fork, updated_at and pushed_at (#9):** 262cee25e. A team's listing has no facts, so its list still leaves them out.
 - **The seal-refusal log line** (platform-lead's ask, rev-auth passed): a477836c5 and b71ed9353. sh-sysdog has the line's shape.
 
+- **A repeated reaction answers 200, a new one 201 (#8, #18):** 54eb6faf0.
+- **An outdated suggestion answers 409 (#18):** 194d8a804.
+- **#6 closed,** with a live check on c3cd3775f263 (deployed about 12:25Z).
+
 ## In flight
 
-- `proposal/plat-fetch/reaction-200-1` (54eb6faf0): a repeated reaction answers 200 (#8, #18). It's landing.
+- `proposal/plat-fetch/fork-head-422-1` (6dc952593): opening from a fork the caller can't read answers 422, not 404 (#8, #18). It's landing.
+
+## A mistake: a stale land.ts (2026-12-17)
+
+Until 12:30 I landed with a land.ts copy from 2026-12-16, kept in an old job directory.
+- **What was wrong with it:** it took `refs/land/lock`, the earlier land.ts's lock, not `refs/landing/lock` and the queue. It printed "couldn't compare this land.ts with project/platform's; carrying on", and I ignored that.
+- **What it cost:** my landings, a0fde2ae8 through 194d8a804, raced the landers who held the current lock. design-head lost all 5 tries.
+- **Now:** land only with `node <program clone>/projects/platform/tools/land.ts`. My program clone is `../program`, a shallow clone of project/platform.
 
 ## Not confirmed yet
 
