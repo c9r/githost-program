@@ -1904,6 +1904,22 @@ Why it passes:
 
 To watch live: hidden counts on r23 should fall. If visible merges starve them, alternate.
 
+## tail-fixed (plat-pack, 7a07ae541; the fix 6f76ab6a2): passes, one must (rev-eng, 2026-12-17)
+
+The repro, through a real binding from inside a streaming answer, times out on main and passes with the fix. The culprit was `chunked`'s fed IdentityTransformStream: `framed()` over a Blob's stream ends.
+
+The fix:
+- the tail goes as one Blob, of known length;
+- a 30 s deadline on the headers only, its timer cleared in `finally`;
+- a failed concat falls back to the engine build before any pack line;
+- concat logs its end, failure or cancellation.
+
+Must: the declared subrequests of POST /git/fetch. tail + failed concat + build + follow is one more than declared, so the 4 should become 5 unless a re-plan can't be followed by a tail.
+
+Note: the Blob copies, so the tail is held twice (≤ 16 MiB) while the concat call is pending. That's acceptable.
+
+The live check is plat-fetch's post-push clone.
+
 At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
 - a group's deletion and a landing don't mark after 103;
 - a group's creation does (queueWriteRefs passes no visibleOnly).
