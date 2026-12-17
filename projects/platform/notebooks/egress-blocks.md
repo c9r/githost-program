@@ -122,3 +122,13 @@ I read byMinute split by "since restart" and "since redeploy".
 **The 2800 offset.** 4 of the 5 damaged copies start their wrong window 2799–2800 bytes into a 4 KiB block. 2800 is 2 × 1400, a common TCP payload size for a 1440–1500 MTU less tunnel headers. If so, whatever reorders is moving TCP segments or the reads built from them, not HTTP chunks. That points below our code and below Node, at the proxy or stack carrying a Container's outbound connection. This is an inference from one number.
 
 The probe's http and https paths cross its Durable Object's outbound interception, as the key door does. So a Worker-only redeploy changes over the code carrying those streams.
+
+## Restart and image-deploy soak (plat-pack, 2026-12-17, from sh-sysdog)
+
+16:20–16:58, through the key door, 2 a second, 27 objects: **0 wrong of 4,439** (Node 0 of 3,329, curl 0 of 1,110). One fetch was refused with a 500 at about 16:31:30, which isn't a damaged body. The soak covered the planned 16:27 probe restart and the 16:45 deploy that changes the probe's image. Their exact seconds are still to come from sh-cfdeploy.
+
+So on sh-sysdog's path, neither a fresh Container starting nor a new image being placed for an existing app damages bodies. Of the triggers we have seen, what's left:
+- gh-engine's own deploy at 15:09–15:10: its images, its DO changeover, or both;
+- the 15:37 pair, about 60 s after the probe app's **first-ever** deploy, when an application is created.
+
+The probe's own counts over the same windows are still to read.
