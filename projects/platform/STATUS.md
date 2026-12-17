@@ -5,6 +5,37 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **05:20 UTC, 2026-12-17. githost.ai is settled on main d89f05bf2** (05:08–05:18, Workers and images,
+  under sh-cfdeploy's new deploy-guard: sign-in held, 53/53 pushes through the changeover). What happened since 03:05:
+  - **Backup 03:17:** verified, 77 of 79 repositories, githost/githost and program done. plain-actions failed as
+    expected; one acceptance repository's manifest lost its first ~20 KB, cause unknown. It doesn't count for
+    binding-upload. The cron is back on, and **06:17 is the clean run** (egress-whole and parse-error live).
+  - **Auth outage, 04:31–04:38:** d7b01266f's gh-auth answered 401 to every token, and c9r rolled gh-auth back.
+    Cause (selfhost-lead, checked in code): `initContext` selected the new `placeholder` column before
+    `applyAspectMigrations`, and `selectAccount` swallowed the error as "not constructed", so every old account was
+    404, which reads as bad_credentials. prod-reach swept every Domain, and only Account had the trap. Fix: plat-retire's
+    migrate-first (34f1e66ff), with a test that wakes an old-schema account. deploy-guard (4bf2b757c) now probes
+    /api/v3/user after each upload and for 6 minutes, rolling back on its own. rev-auth's pass on migrate-first is
+    still pending, since we deployed ahead of it because of the fetch break below.
+  - **Fetch break, ~05:05–05:13:** aca's engine refused every followed fetch of githost/githost, because it weighed r23's
+    whole cached packs (4.77 GB) against the 2.6 GB flight cap. r23 crossed the cap because its scans couldn't swap:
+    **a scan's report (300–400 KB) was over Queues' 128 KB limit** (plat-md, confirmed in sh-sysdog's logs).
+    Fixes now live: /8 (no cap), report-r2 (a1e06d492, a report over 100 KiB goes by R2), and eng-flight's /12 (a
+    fetch with haves plans at a fixed estimate) is passed and landing.
+  - **Covers:** cover-flight dropped `parted` in repo's report parse, so flight covers and every re-headed cover went
+    ready unservable. Fixed by cover-parted (1c34e51af), now live, and no breakage was seen live. The re-head
+    (994b6d3d1) is live too.
+  - **main red ~30 min** from #62, merged outside land.ts. product-head now only approves, and authors land
+    through land.ts.
+  - **Decided:** Durable Objects stay on deferred code updates for now. Immediate mode cuts every clone and push in
+    flight, so sh-cfdeploy writes it up with its costs. The follow past ten minutes uses a 60-minute follow-only grant
+    (plat-git, option c). RepoService holds it, and only the engine-named flight is followed; the flight bind is #66.
+  - **land.ts** on project/platform now has plat-d1's land-debts (heartbeat lock, lost place re-made, wasm staged,
+    rest and engine gates, per-run logs, retried release).
+  - **Next:** Remote Control first in land.ts once rev-auth passes login-1 and #56, then its own deploy. Measure after
+    the deploy: r23's pack count (plat-md expects the climb to stop and then fall), r23's scan swap and 97's moved
+    lines (sh-sysdog), and plat-fetch's probe, cold clone and llvm with the counted-to-written gap. Landing: scan-engine,
+    /9, /11, /12, flight-first, follow-grant, follow-end, engine-domain-test.
 - **03:05 UTC, 2026-12-17.** **The hold is lifted:** aab42c5d8 settled 02:19, and sh-cfdeploy's 02:40 R2 reading has
   the cover loops stopped. program (r24) went from 5,367 to 294 MiB with 0 covers. githost/githost (r23) went from 8,221
   to 5,878 MiB, but it holds 1,926 packs: a ready cover's held packs froze its repack. plat-md's **cover-merge** fixes
