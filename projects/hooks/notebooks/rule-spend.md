@@ -32,7 +32,10 @@ cause lands, with no change here.
 
 ## Where it stands
 
-- proposal/hooks-watch/1 on githost: auth + repo + web, with tests (auth spend.test.ts, repo
-  repo-domain.test.ts, web rules-spent.test.ts). In review.
+- proposal/hooks-watch/1 on githost (8c206138e): auth + repo + web, with tests (auth
+  spend.test.ts, repo repo-domain.test.ts, web rules-spent.test.ts). In review with hooks-lead and
+  rev-auth. One repo test fails that this branch doesn't touch: inbox-domain's "that it merged".
+  It fails the same way without the rule-identity changes, so it's probably already failing on main
+  (not run on main to confirm).
 - Not built yet: a page to mount it on. back-page's Agents tab comes after /28 and #94.
 - Spend from before this lands isn't counted: totals begin at the first report after the deploy.
