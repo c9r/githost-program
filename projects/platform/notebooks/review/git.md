@@ -13,6 +13,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   the pack's parts succeeds and fscks; a band-3 cut mid-pack fails with the Worker's words. This
   confirms that git takes `0005\x01` as a keepalive. Suggested isolating the child git's config and
   proxy env.
+- **plat-git lines-on (926a564cb): passes.** RepoService's fetch sends `Accept: LINES`; the system
+  test pushes until a clone waits for its cover (v2 and v0), checks each clone whole, before the
+  subrequest-bound check. Optional: a `-q` clone in the system test too.
 - **plat-d1 export-upgrade (9af3925e7), urgent for r24: fixes r24; asked for a drop before the
   migrations too** (2026-12-16 23:40). It drops a snapshot whose manifest's migrations differ, after
   `applyAspectMigrations`. A migration that backfills (`ADD COLUMN` then `UPDATE`) would fire the
