@@ -144,3 +144,20 @@ login from `claude setup-token`, and that a container's start options can carry 
     shape. keys-store decides how the write-back is made.
 - **Machines:** a machine holding a person's user-level secrets opens only for that person (plat-codespaces,
   for rev-auth).
+
+### The agreed path, and who builds which piece
+
+- **keys-store (keys):** keeps the secrets sealed, at user, org and repository level with selected
+  repositories, behind GitHub's Codespaces secrets API. It answers the engine's one read, which is bound
+  to the agent being started with the same seal check as `/api/runner/keys` today, never an open read of
+  anyone's (rev-auth reviews). Whether a secret with a "where" comes as its stand-in, with the door swapping
+  in the value, is keys' call. The owner's full Claude login is the seed of the leased login store (option
+  b, keys-lead's call), not a plain variable, and the secrets page says plainly what that one name does.
+- **The engine (plat-codespaces):** reads the applicable secrets once, at the container's start, in
+  ContainerDomain's `options()`. That's one capped subrequest, into `container.start({env})`, with only
+  their names in logs.
+- **githostd (runner-cloud):** gives them to every session's Claude Code and every door shell as
+  environment variables, never on disk, in settings or in the saved memory. A test shows `printenv` sees
+  them and githostd's files don't.
+- **A change** applies at the next container start: a sleeping agent's next wake, or a "restart now"
+  (a stop and start) later.
