@@ -61,5 +61,8 @@ main independently of this.
 1. agent-page places SaidToNote (proposal/standing-move/2); agents-routes' mention route replaces
    readSaidTo's body.
 2. team-pages' /agents carries Also under way, No word yet, your other agents.
-3. Then the last landing: /standing 301 to /projects/board, the Overview's line goes, caught-up.ts
+3. The last landing is ready on githost proposal/standing-move/3 (rebased on main after landing 1),
+   held until 1 and 2 are on main. It also shows Spent on the Project page when there's no folder
+   board, so a repository with only numbered issues still shows what was spent there (the web test
+   "what the agents spent" reads it there now). Was: /standing 301 to /projects/board, the Overview's line goes, caught-up.ts
    goes, and the code only Standing read goes (tests/web/run.ts's Standing walks with it).
