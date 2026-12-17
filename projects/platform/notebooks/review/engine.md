@@ -1596,3 +1596,16 @@ The rest passes. With lower weights, the PRESSURE check (anon) is now the main p
 ## /15 fixed (eng-flight, 0c682b2bd): passes (rev-eng, 2026-12-17)
 
 `beside_jobs` now checks `anon.max(s.held) + w`, with a test of a second request refused on memory. After the deploy, read the `beside` and `released … peak` lines.
+
+## clone-cap (plat-pack, aa6a25a3d): passes (rev-eng, 2026-12-17)
+
+What it does: a cold clone streams up to 48 stored packs (MAX_CONCAT_GETS), not 8.
+
+The route bound:
+- The Repo makes one service-binding concat (engine-client.ts:679).
+- `/packs/concat` caps both keys and gets at 48, its declared subrequests. That's one ranged get per plain pack (no head) and one per part, run one after another.
+- The constants now live in the contract, so the plan and the route can't drift.
+
+## merged-cut (plat-pack, d9042bbea): passes on my side; plat-md owns it (rev-eng, 2026-12-17)
+
+What it does: a repack output keeps its cut when the only kept packs with duplicates are settled and older than every merged pack. The duplicate-placement reasoning checks out. It rests on replaceLive putting a settled pair's count on the newer pack, which plat-md is to confirm.
