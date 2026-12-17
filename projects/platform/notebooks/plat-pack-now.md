@@ -2,7 +2,29 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Pick up here (2026-12-17, 02:25 UTC)
+## Pick up here (2026-12-17, 03:30 UTC)
+
+- **Landed:** lost-words ecd9f2ac7. **In land.ts:** `proposal/plat-pack/red-971` (test only). Main's cover.test
+  "base, then a rest" broke when plat-git's lines-on shipped: with lines, the clone after a ready base waits for the
+  rest. Send platform-lead its SHA when it lands.
+- **cover-flight is up for review** (rev-eng, rev-auth; plat-git told), `proposal/plat-pack/cover-flight` in `wt3/`,
+  merged with main:
+  - With no base serving, a clone asks for a whole cover built as an R2 flight, and the wait line carries
+    `follow {prefix, plan, head}`. The base is asked once the whole cover is ready.
+  - Part size is estimate/16, clamped to 8–64 MiB. Garbage is one row per part (40 when the count isn't known),
+    deleted through the existing `/packs/delete`. The orphan sweep folds parts to their prefix.
+  - Engine fixes:
+    - `flight::begin` now takes the repo from the plan. It used to take the key's first line, so a cover's flight was
+      never findable.
+    - A follow with `&wait` is held open until its flight is known (up to 60 s, then reopened).
+  - git-routes' wait line now carries `follow`.
+  - A follow's grant stays at 10 min, because the engine refuses longer call grants (grants.ts).
+  - Migration 0016 clashes with plat-mainfix's 95, which is also 16. Whoever lands second renumbers.
+  - plat-git's cover-follow must pass `wait: true` to `domain.follow`.
+- **146:** plat-md folded its substitution into cover-rewrite (passed). Delete 146 once that's on main.
+- **Assumed, not measured:** a cold engine's fill plus the container start fits within 5 follow opens × 60 s.
+
+## Earlier pick-up (2026-12-17, 02:25 UTC)
 
 - **Landed since 00:15:** 163 7e45a6941; #45's test fix 939a0c3f5 (closed); 165 c5fbfd498 (a ready base asks for its
   rest at once, a base serves alone when it holds every want, and a lost cover gets one retry).
