@@ -1,0 +1,97 @@
+# Step 5, an agent's life: notebook
+
+*agent-life (platform), started 2026-12-17. The design is MECHANISMS.md §1 and §7 on project/architecture; the
+requirement is requirements.md §1 and §7 on project/product. The earlier plan, plans/agent-life.md here, is still
+worth reading for its causes table and the githostd boundary. This notebook holds what the code showed, what was
+measured, and what was decided. Newest first within each part.*
+
+## Where it stands
+
+- **Landing 1, a report that changes nothing writes nothing:** branch `platform/agent-life-1` on githost, for
+  platform-head to review. Numbers are below.
+- Next: run transitions in Account (asleep→running costs 80 W today, ≈18 is the target), transcripts at turn ends, then
+  the causes table and the removals (timeline_session, the ending vocabularies, the Claude-named causes).
+- State shape agreed with agents-routes (below). The listing row now lives in the owner's TenantDomain
+  (architect's move), so the agent's on-change push goes auth→Tenant. agents-routes sends the route.
+
+## For whoever leads the runner side next
+
+githostd's edge in this step is mine while runner's lead is away. Nothing in githostd changed in landing 1. The fix was
+all on githost's side: githostd keeps sending its whole report every 60 s, and githost now compares it with what it
+holds. Still to do in githostd for this step:
+- transcripts: upload at turn ends and at sleep/end, not every 30 s inside a long turn (`upload_transcript_due` in
+  runner.rs);
+- the typed run fields (status, conclusion, cause, message), in place of free-text `why`
+  (plans/agent-life.md, "The boundary").
+
+**githostd's three tests that fail on macOS pass on Linux.** Run 2026-12-17 in the `githost-agent:box` image (aarch64,
+cargo 1.98.1) at main 065e6edd98, with `cargo test -p githostd --locked -- <names>`: 3 passed. The tests are
+`machine_door::tests::a_shell_answers_and_hangs_up_with_its_socket` and the two login-lease tests in `runner::tests`.
+So the failure is macOS-only.
+
+## Landing 1: the runner's report
+
+**What the code did.** githostd POSTs `/api/runner/report` every 60 s to RunnerQueueDomain (apps/repo). `reconcile`
+in sessions-ops.ts:
+- passed each session's `native_id` to `moveSession`, whose "no change" test was `state same && nativeId ===
+  undefined`. A report always carries the native id, so every session "moved": an `UPDATE sessions`, an outbox row, an
+  alarm, then a queue message to the agent's Account, whose `/session/moved` advanced its seq and rewrote the session
+  (12 W per session);
+- rewrote the runner row (`seen_at`, `disk_free`, `budgets`) every time;
+- deleted and re-inserted every folder row every time.
+
+**What it does now.**
+- A session moves only on a new state or a new native id. A Remote Control link was already compared.
+- What a report says of the runner (when it was heard, disk free, folders) is held in `context.heard`, in memory. The
+  minute's report keeps the object alive, so memory is current while the runner is. The view and `context.entity`
+  read memory over the stored row.
+- The stored copy is written only when it would mislead once the object is gone: on the first report since the object
+  started (1 per wake), a change of `budgets`, disk free moved by 1 GiB, a folder by 256 MiB or a tenth, or a change
+  in the folder set.
+- The untaken-start check (`jobs/untaken`) used stored `seen_at` to say "in touch". An object started within
+  IN_TOUCH_MS that hasn't heard a report yet now waits rather than failing the start, because what it heard before went
+  with its memory (a deploy, say).
+
+**Measured** (rows-actions.ts, "runner report, two sessions unchanged", mean of 3):
+
+| | R | W | reached |
+|---|--:|--:|---|
+| main 065e6edd98 | 1,877 | 34 | Account `/session/moved` ×2, `/runner/verify`, RunnerQueue `/report` and alarm |
+| landing 1 (on main 884a0e5a04) | 669 | 0 | `/runner/verify`, RunnerQueue `/report`: no Account call, no alarm |
+
+The vitest case "writes nothing for a report that changes nothing, and shows what it heard"
+(apps/repo/test/runner-queue-domain.test.ts) counts the rows its reconcile writes: >0 for the first report since the
+object started, then 0 for the same report, and 0 for a disk and folder that moved a little.
+
+**Not yet at the ceiling.** The ceiling is ≤3 R. Nearly all of the 669 is the floor every invocation pays: `/runner/verify` in
+Account and the RunnerQueue entity read. That is step 3's work (floor-queue). The reconcile reads a row per
+session and a jobs lookup per session. Holding the live sessions in memory, as the folders are now, would take those
+to 0.
+
+**Assumed, unchecked:**
+- A RunnerQueue that receives a request every 60 s stays in memory. If Cloudflare evicts it sooner, each wake costs 1–3
+  W (the first report writes), which is still far under 12 W a minute.
+- Nothing outside the runner pages reads `disk_free` or folder sizes from storage.
+
+**Other writers seen while here, not changed:**
+- `jobs/take` writes `asked_at` on every poll (1 W). The engine's silence check reads it. That's step 6 (jobs pushed
+  down the socket).
+- A container's place lease (`renewPlace`) writes near the end of each lease. That's step 6 too.
+
+## The state shape, agreed with agents-routes (2026-12-17)
+
+The listing row's API fields:
+- `suspended`: null | {at, cause, by, reason}. `reason` is the person's own words, beside the cause.
+- `run`: null | {id, status, conclusion, cause, until, message, since}. status is GitHub's
+  queued|in_progress|waiting|completed, and asleep is `waiting`. conclusion is set only when completed.
+- `unreachable`: null | {cause, since}, which is not a run state.
+- `machine`: null until step 6.
+- Working/idle is never on the row.
+
+Until the run row exists, agents-routes maps today's compact state:
+- starting→queued; running→in_progress; asleep→waiting; stopping→in_progress; ended→completed;
+- the conclusion and cause come from the moment's why: stopped→cancelled/suspended, retired→cancelled/retired,
+  renewed→cancelled/renewed, revoked→cancelled/revoked-above, a failed start→failure/start-failed,
+  runner-lost→failure/machine-lost, and anything else→success.
+
+I owe them a pure function for that mapping, with the fields the push carries.

@@ -1,0 +1,159 @@
+# Pack maintenance, bounded and incremental (pack-upkeep, 2026-12-17)
+
+*The first worked case of "upkeep is incremental" (MECHANISMS.md rule 7, on project/architecture). It covers what
+changed in githost's pack reclaim, why, what was measured before and after, and what's still open. The code read it
+starts from is `research/storage-reads-and-writes.md` on program main, first section. The design it changes is
+`design/repo-packs.md` and `design/repo-packs-reclaim.md` in this folder.*
+
+## The problem, as found
+
+The research had it right. On githost/githost, reclaim ran a scan or a rewrite about every 20 s, and three things
+compounded:
+
+1. **Every job cleared `pack_job_roots` and copied every root back in** (`copyPages`: `DELETE FROM pack_job_roots`,
+   then `INSERT … SELECT` of every ref, kept tip, pull head/base/merge and more, in pages). A job wrote each root
+   twice, plus its index entry. Roots grow with history: kept tips are kept 90 days, and every pull ever keeps its head,
+   base and merge.
+2. **A rewrite refused because a root moved was started again at once** (`swapRewrite`: `markReclaim(sql, now)`).
+   Each restart paid (1) in full. The engine's side was already incremental (reclaim.rs `collect` walks only what the
+   moved roots reach beyond the rewrite's set); the Repo DO's side wasn't.
+3. **A scan was made due at once after any swap** that left a mark unscanned (`next`: `marksUnscanned → now`). On a
+   repository force-pushed every few minutes, that put a full scan between rewrites, bypassing the 10-minute cadence
+   the marking itself set (`noteMarked → noteStray`).
+
+## What changed (githost main, see "Landed" below)
+
+- **`pack_job_roots` is kept between jobs and brought up to date, not rebuilt.** `copyRoots` now prunes first: a page
+  of the table at a time, it deletes rows no root query has, and clears the visible flag of rows no visible query has
+  (`PacksSql.pruneRootsPage`, a `NOT EXISTS` probe per row and query, on the root columns' indexes). Then it inserts,
+  with `INSERT OR IGNORE` and an upsert that sets `visible` only where it was 0. A root that stayed is read and never
+  written. Paging, the one-copy-at-a-time rule, and the moved-root check at the swap are unchanged.
+- **A rewrite a moved root refused is collected again a minute on** (`RECLAIM_COLLECT_MS`, 60 s), not at once. The
+  minute coalesces the pushes that land in it into one step, and bounds collects to 60 an hour whatever the push rate.
+  It's under the engine's idle timeout, so the collect still finds its rewrite's state on the engine's disk. A scan on
+  its own cadence may still go first.
+- **An unscanned mark after a swap waits for the stray cadence** (`noteStray`: 10 minutes after the last scan at most),
+  as the marking itself asked, instead of a scan at once.
+- **The roots object streams by index.** `selectRootsPage` sorted the whole table for every page. It now reads each part
+  (visible, then the rest) by a new index, `pack_job_roots_visible (visible, oid)` (packs migration 19). The two counts
+  are one statement.
+
+What didn't change: what a job is given (every root, visible first), the swap's check, the engine, and the subset copy (a removal's look). That last is rare. Each one makes the next whole
+copy write the difference.
+
+## Measured
+
+`apps/repo/test/reclaim-cost.test.ts` runs a simulated hour in the Workers pool. The repository is shaped like
+githost/githost: 800 branches, 2,000 kept tips, 900 pulls with 100 distinct bases and three quarters merged, which is
+5,275 root rows, about 4,500 distinct. Pushes arrive as a seeded Poisson stream, one every 25 s on average (148 in the
+hour, about githost.ai's 2.4 a minute). Every third push is forced, leaving a kept tip and a pack a scan then finds
+holding unreachable bytes. A fake engine swaps each job 20 s after its start. Every statement a job's start (`reclaim`)
+and its swap (`JobsOps.swap`) runs goes through a proxy that sums `cursor.rowsRead` and `rowsWritten`. The job's report
+POST (one row) isn't counted. The repository's first job is shown apart: it fills an empty table, once per repository.
+A deployed repository's table already holds its last job's roots, so it skips that.
+
+| githost/githost's shape, one hour | Before (main 6cdc83225) | After |
+|---|---|---|
+| Jobs | 63: 5 scans, 21 rewrites swapped, 36 refused (a root moved) | 50: 5 scans, 22 swapped, 22 refused |
+| Rows written per rewrite (swapped / refused) | 11,055 / 11,141 | 42 / 35 |
+| Rows written per scan | 11,484 | 408 (its swap's row per pack) |
+| Most rows written by one job | 11,771 | 615 |
+| **Rows written per hour** | **690,638** | **3,746** |
+| Rows read per hour | 2,704,743 | 2,364,518 |
+| Rows read per rewrite (swapped / refused) | 49,433 / 40,825 | 53,441 / 44,306 |
+| First job (empty table) | 7,460 W | 11,136 W (index entries now) |
+
+The same hour with a quarter of the roots (1,318 root rows) wrote 179,000 rows before and 3,746 after. After the
+change, writes are the same at both sizes, so they don't grow with history. Before, they grew with it linearly. Reads
+still do (637,784 vs 2,364,518): see "Still open".
+
+The test asserts the shape:
+- a rewrite writes under 100 rows, and within 20 of what the quarter-size repository writes;
+- no job past the first writes 1,000;
+- an hour writes under 20,000;
+- after a refused rewrite, no job but a scan starts within the minute.
+
+Both of its tests fail on the old code. `reclaim.test.ts` gained a test that a second copy over 2,000 kept tips writes
+under 20 rows (6,009 before), drops an expired tip, and moves the visible flag both ways (branch deleted → kept tip;
+main moved on → its old tip only a pull's base).
+
+Per push, amortized: 3,746 W / 148 pushes ≈ 25 W. The scans' `pack_live` rows are most of it. Their count grows with
+the pack count, which repack bounds; the simulation runs no repack, so its pack count grows all hour.
+
+## Assumptions behind it, unchecked
+
+- **githost/githost's shape** (4,500 roots, 2.4 pushes a minute, a third forced) comes from agent-programs' read of
+  githost.ai's logs and the research's 18,000 W per job. It wasn't counted from the live database. A different mix
+  changes the absolute numbers, not the shape: before scales with roots, after doesn't.
+- **A 20 s job.** Real rewrites take longer on big packs. A longer job means more refusals, and after the change each
+  refusal costs ~35 W rather than ~11,000.
+- **`rowsWritten` as Cloudflare bills it.** The cursor counts index entries (the first fill now shows them). Billing
+  could differ in detail. The ratio wouldn't.
+- **Collects converge.** A collect's window is its start, its walk of what moved, and its report. With 2.4 pushes a
+  minute and a 20 s window, about half of rewrite attempts swap (22 refused for 22 swapped in the hour above). That holds
+  only while pushes arrive slower than a collect's window. See below.
+
+## Still open (for architect and platform)
+
+- **Reads per job still grow with the roots: about 10 per root.** Every job streams every root into its roots object;
+  the engine walks from all of them. The prune and insert each read every root once, and the swap's moved-root check
+  reads them again. That's 44–53k rows read per job at githost/githost's size, against MECHANISMS.md's ≤ 1,000 R per
+  step. Getting there needs the roots to stop being re-read per job:
+  - each root-owning table logs its changes (SQLite triggers on refs, kept_tips, pulls, merge_queue_entries, decisions,
+    releases and made_objects into one `pack_roots_changed` table, so no write site can forget);
+  - the swap's check becomes "is anything logged since the copy" (one row);
+  - the engine keeps the last job's roots and is sent only the change.
+
+  That last part is an engine change. I didn't do it here: writes were the cost by three orders of magnitude, and the
+  triggers touch every aspect that owns roots.
+- **Starvation isn't impossible, only unlikely.** A swap needs a collect's window with no root moving. On a repository
+  pushed to faster than a collect can start and report, every collect is refused, though each now costs a few dozen
+  rows, and at most one a minute. MECHANISMS.md's answer is to shrink the scope rather than retry whole. Here the
+  scope is already one pack, so shrinking it further means the swap has to tolerate moves. Two ways:
+  - the receive path tells the swap whether a push's connectivity used an object only the rewritten pack held (engine
+    change);
+  - or the swap holds root-moving writes for the moment a short engine call takes.
+
+  Neither is done.
+- **architect's "no copying roots into a job table".** The table stays, but now it's a mirror that only changes when
+  roots do, not a per-job copy. The swap's check has to compare "roots now" against "roots the job was given" inside
+  one transaction, with no await. Reading the roots where they live gives the engine its list, but not that check. The
+  change log above would give it with no mirror at all, and is the way to retire the table.
+- **Scans write a row per listed pack** (`replaceLive`). That's bounded by repack, not by pushes. Fine at ten-odd
+  packs, and worth a look if pack counts grow.
+
+## Landed
+
+githost main **47ae896316** (platform-head, 2026-12-17, a fast-forward from 6cdc83225e). Checked on it: the repo suite
+(132 files, 2,636 tests), repo typecheck, lint, and format.
+
+## The fetch stall under load (2026-12-17)
+
+product-head's load (projects/product/notebooks/judged.md on project/product: 4 writers, about 85 pushes a minute, 8
+minutes) had 3 of 7 fetches take 108–120 s. The cause is in the engine's gate. Maintenance and step 2a didn't cause it.
+
+- A fetch with haves on a cold view reads by range: it builds its pack under a fetch permit (main.rs `prebuilt`). Still
+  holding that permit, it's admitted again at weight 0 for its flight (`flight::begin`), in the same fetches lane.
+- The gate serves requests strictly in arrival order. A fetch that queued in between waits for the room the first
+  holds, and the first waits for its turn behind it. Both wait out WAIT_CAP (120 s). That broke the module's own rule
+  that a permit is never taken while another in the same lane is held.
+- Locally the fetches lane is one fetch wide (FETCH_WEIGHT, 64 MiB: no container limit to take a share of), so the
+  writers' `git pull --rebase` fetches beside the probe's trigger it often. A wider lane needs to be full first.
+- The slow lines in product-head's excerpt are "read by range … 0 MiB of fetches, gate 119.99 s", the waiting half.
+- It predates 2a: the ranged path landed earlier the same day. Maintenance only makes cold views more frequent.
+- I didn't run the load with maintenance off or before 2a. The unit test shows the deadlock needs only two
+  concurrent fetches, one of them by range.
+
+Fix (proposal/pack-upkeep/3): a permit of no weight goes in at once and never queues (flight.rs `Gate::enter`). It
+takes no one's room. The test `a_permit_of_no_weight_never_waits_behind_the_queue` waited the whole cap before the
+fix and goes straight in after.
+
+Measured with the same script, on main plus the fix (local, so only comparable with product-head's run):
+
+| fetch under load | n | median | worst | gate waits over 1 s |
+|---|---|---|---|---|
+| main 065e6edd9 (product-head) | 7 | 3,091 ms | 119,881 ms | 8, each 102–120 s |
+| with the fix | 18 | about 1,200 ms | 2,217 ms | 0 of 250 (worst 0.18 s) |
+
+Push stayed under 1.6 s and clone under 5.1 s. The script stopped in the seventh minute: its storage walk met a pack
+that maintenance had just retired (a race in the script's `dirSize`, not in githost), so there's no "after" row.

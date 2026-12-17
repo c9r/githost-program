@@ -10,6 +10,15 @@ plat-pack for the system, plat-mainfix for the engine on main.
 
 ## Where this stands (rev-eng, 2026-12-16)
 
+**From 2026-12-17 (platform-lead, lead's rule):** besides memory, subrequests and the Worker/Container split, every review asks which mechanism in program `projects/architecture/MECHANISMS.md` (project/architecture) the change is a case of. A change that adds a special case goes back with that question:
+- a page reading a DO directly;
+- a reason outside the reasons table;
+- a new store;
+- a vendor branch;
+- a name or shape other than GitHub's where GitHub has the thing.
+
+architect settles what's unclear. Changes already passed keep their pass. Most engine work is §5's record, and its integrity addition: digests are RFC 9530 Content-Digest, as upload-integrity now does.
+
 rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this order:
 
 1. **Data loss on githost.ai: gate-scratch (r59) lost the empty blob e69de29. Cause found by plat-pack, fix passed.**
@@ -2136,6 +2145,13 @@ Both were closed. The nit was fixed. The should went to pack-marker (cee0b9013),
 ## rc-awake (runner-cloud, 72b0a1454): passes (rev-eng, 2026-12-17)
 
 githostd's idle sweep no longer sleeps a Remote Control session, since the Claude app can't wake a stopped one. It's held, not landed: the sleeping Remote Control session is being decided as a product question on #145 (product-head), and rc-awake may become part of that answer. Decided on #145: product-head lands it as is and rules out the 24 h cap, since Remote Control is the person's own choice. The toggle point was answered: `s.agent` is refreshed per job.
+
+## wiki save via merge3 (plat-wiki/3, 4ce6829c4): passes (rev-eng, 2026-12-17)
+
+The condition from merge3's review is met.
+- The client's `base` goes through `readableFor` (the engine's read-by-id check), and a 404 becomes 409 with nothing read back.
+- `theirs` is read server-side from the tip.
+- There are two rounds at most, and ≤71 subrequests, as declared.
 
 Follow-ups:
 - there's no upper bound, so a forgotten Remote Control session keeps its container up indefinitely; suggested a 12–24 h cap;
