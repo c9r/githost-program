@@ -397,3 +397,15 @@ minutes. The deploy record answered "not recorded" (no site-admin token yet), as
 ## Caution, 2026-12-17 (until plat-pack's probe says otherwise): a gh-engine deploy may corrupt in-flight Container egress
 
 Both damaged-body cases fall inside a gh-engine deploy: the backup Container's R2 upload at 07:27:20 (e1b4df38f, whose run began before its 07:29:57 upload) and sh-sysdog's three downloads at 15:09–15:11 (cs-1, 15:06–15:16). The damage is one ~4 KiB chunk arriving ahead of the ten before it. Until it's known: **prefer deploys when the backup isn't running** (check the newest backup's time and the schedule first), and announce to sh-sysdog five minutes before a deploy so its soak can span it. plat-pack is testing a `probe-…` Worker with a Container, redeployed every minute, as the repro for Cloudflare.
+
+## Correction to the caution above (evening, 2026-12-17)
+
+The egress hunt is over. In sh-sysdog's paired run, 0 of 15,536 plain downloads were damaged, against 11 of 2,638 through the key door. The probes, about 15k fetches across redeploys, found none. So the damage follows the key door, not gh-engine deploys. The caution above no longer applies.
+
+## cs-2 deploy, 2026-12-17 evening: the account's plan, then a container outage
+
+- **17:54, cs-2 fails:** main 6cdc83225 with run 1012's images died at `containers registries credentials generate` with a 401. The account was on the Workers free plan: githost.ai answered 503 "Durable Objects free tier" from 17:56 to 18:22, until the owner moved it to Paid. The failure came before any upload (0 `cf deploy` steps in the log), so nothing was half-set.
+- **18:37, cs-2 again:** held at 18:47, with 8 Workers wholly on 6cdc83225e06. gh-engine's upload took about a minute, because every image tag at 6cdc83225 equals 29f951fd7's: cs-2 changed no image's inputs. Always check that with `node scripts/selfhost/images.ts tag <Dockerfile>` against the live tags. If they all match, `--new-images` is moot and a Workers-only rollback is clean.
+- **18:48–18:50+, every push rejected:** `EngineDomain: the container couldn't start (The container has not been started)`. At about 18:52 the Containers API answered "Account is not authorized" to our token. I believe this was the plan change settling, not cs-2. A push worked at 19:20:57 on the same version. The owner-view loop's person push and shoot failed in that window too.
+- **Lesson:** after an account or plan change, check that a push works before deploying, so the deploy isn't blamed for the platform's state.
+- **Watching with setsid:** `setsid cmd &` forks, so `$!` isn't the deploy's pid. Find it with `ps`, or watch the log for "Done".
