@@ -41,3 +41,12 @@ Walk each group as the owner would: iPad and desktop, light and dark, with a rea
 - Placeholder bylines (plat-retire): feeds.
 - Keys and Mirror (keys-web): keys-web, with design's sign-off.
 - Remote Control's link on the session page (runner-kit): stream-ux moves it to the On card.
+
+## When the owner finds a broken page
+
+The walk missed it. Record which page and why: not walked, walked with the wrong data, or walked without its journey. walker keeps the detail in notebooks/walk.md.
+
+| When | Page | Why the walk missed it |
+|---|---|---|
+| 2026-12-17 00:0x PT | Session transcript and session page | Not walked: there was no walk yet. |
+| 2026-12-17 00:06 PT | Issue page (timeline line through the comment box; Participants undercount) | Walked in the #392 audit, but as an agent and above the fold only, never to the comment box at the end. |
