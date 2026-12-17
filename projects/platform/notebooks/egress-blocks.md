@@ -205,3 +205,33 @@ A reorder keeps a body's length, so a length check passes it. Only a content has
 Codespaces in this tree are only the secrets API, so there's no file sync to cover. All CI traffic also passes through JobEgress (`runner-egress.ts`), which streams bodies both ways: one more path in the same family as the key door.
 
 For runner-cloud and runner-box, in order of harm: artifact digest at complete; a cache digest at save, checked at restore; a whole-log digest; a transcript-append digest.
+
+## Paired run: it's the key-door path (plat-pack, 17:50Z)
+
+sh-sysdog ran both from one githost Container over the same minutes, 17:31–17:45:
+- **Unkeyed** (sandbox-soak.ts to probe-egress-2): 0 wrong of 15,536 4 MiB bodies.
+- **Keyed through the engine's key door** to api.cloudflare.com R2 GETs: 11 wrong of 2,638, by Node (7) and curl (4). They're spread evenly from 17:25 to 17:45, and one was a githost/githost pack.
+
+Other runs at the same time:
+- my unkeyed soak from my own agent Container: 0 of 13,386;
+- probe-egress-2: 0 of 1,459 on all paths.
+
+So it isn't the Containers' networking, Node, deploys or image work. The image-prepare test was dropped (selfhost-lead). The work is now under keys-lead: keys-run owns the door, and I drive the cut.
+
+**The stages, and what each run says:**
+
+| path | intercept | body | FixedLengthStream | JS transform | result |
+|---|---|---|---|---|---|
+| probe http/https | yes | made in the Worker | yes | no | 0 of ~13,300 |
+| key door | yes (https) | **fetched** from api.cloudflare.com | yes, when sized | starring | 11 of 2,638 |
+| BackupEgress (07:20, 10:09) | yes (http) | **fetched** | yes | no | 2 cases |
+| keys-run's local soak (workerd, real keyEgress) | no | fetched | yes | starring | 0 of 3,000 |
+
+What the damaged paths share and the clean ones lack is **a body fetched from the internet, passed back to the Container through an intercept**. The 07:27 direct PUT had no intercept and stays open.
+
+**Probe v3** (tools/egress-probe, d795d8533) adds three intercepted https hosts. In each, the Worker fetches a 4 MiB body from its own public URL and passes it back:
+- `relay-bare`: untouched;
+- `relay-sized`: through a FixedLengthStream;
+- `relay-star`: through a copying TransformStream and a FixedLengthStream, the door's chain.
+
+It needs no key and no githost code. sh-cfdeploy deploys it as probe-egress-3 after cs-2. Damage on any relay is a Cloudflare repro, and which relays are damaged names the stage.
