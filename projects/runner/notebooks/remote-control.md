@@ -1,4 +1,198 @@
-# Remote Control for agents on a person's own computer
+# Remote Control for agents
+
+## The owner's priority (2026-12-17 03:00Z, via c9r): the lead under Remote Control, in its container
+
+*runner-cloud.* The owner wants to talk to the lead directly from the Claude app (claude.ai/code), then to any agent
+they choose. This overrides product-head's earlier "no Remote Control in containers" (below) for agents the owner opts
+in. The owner has authorized their full Claude login as a secret of their own deployment, for their own runners.
+
+**Why it needs a full login in the container.** Remote Control refuses the setup-token (`CLAUDE_CODE_OAUTH_TOKEN`,
+tested by c9r: no link) and any `ANTHROPIC_BASE_URL` but api.anthropic.com. So an opted-in session can't go through the
+engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.claude/.credentials.json`'s
+`claudeAiOauth`) and reach api.anthropic.com and claude.ai directly.
+
+**The shape:**
+- **Seed:** gh-engine secret `CLAUDE_LOGIN`, the `.credentials.json` JSON (`{"claudeAiOauth": {...}}`), on the same
+  account as `CLAUDE_TOKEN`.
+- **Store (keys-lead), in auth's claude-key aspect** (per owner, already boxed; platform-lead's point): on first use the seed is copied in, and the aspect keeps the refreshed pair there (a refresh
+  rotates the refresh token, so the seed goes stale; a newer `CLAUDE_LOGIN` re-seeds). Routes for githostd of a session
+  marked remote-control only: `GET` the pair, `PUT` a newer one (by `expiresAt`). One holder at a time (a lease), so two
+  containers never rotate each other out. Never logged, echoed, exported or backed up.
+- **githostd (runner-box):** for a `remote_control` job: write `.credentials.json` (0600) from the store; start
+  `claude ... --remote-control <agent login>` with no door env and no `CLAUDE_CODE_OAUTH_TOKEN`; a sandbox `denyRead` on
+  the file so the agent's own Bash can't read it; exclude it from saved memory; watch it and `PUT` refreshed pairs back;
+  report the claude.ai/code URL.
+- **githost (runner-kit):** `remote_control: true` on a start, settable only by the owner (a person), carried on start,
+  resume, renew and wake jobs; the link on the agent's page and in its timeline; a moment when a session was steered
+  live (from the transcript, without the words).
+- **Spend:** these sessions bypass the door, so spend counts from the plugin's usage reports, as on a person's computer.
+  The plugin's `ask` hold runs inside Claude Code before each model request, turns typed in the app included, so it
+  holds an RC session to within one call. githostd refuses a `remote_control` start, resume or wake whose session
+  doesn't run githost's plugin, since the plugin is then the only limit (runner-box, with a test). **Known gap (lead's
+  call, not built around):** the gateway's spend hold (#387) can't stop these sessions, so their budget is only as good
+  as the plugin. Accepted for the owner's opted-in agents.
+- **Egress:** nothing to open. Agent containers are already on the internet (agent-egress.ts). runner-box checked from a
+  container: api.anthropic.com and console.anthropic.com's token endpoint answer. The door keeps *credentials* out of a
+  container. It isn't a network fence. What sets an RC container apart is that its settings drop the door's base URL and
+  token, and that only it is given the login. A real fence (`enableInternet` off plus an allowlist) would apply to
+  every container and break crates.io, npm and WebFetch, so it isn't built (runner-cloud, 03:13Z). claude.ai answers a
+  bare curl with Cloudflare's bot challenge. Whether that bites Claude Code from a container shows only with a real
+  login.
+- **The sandbox:** githostd turns Claude Code's sandbox off in containers. For RC sessions only, it turns the sandbox
+  on with `denyRead` on `~/.claude/.credentials.json`, and bwrap and socat go into the image. If bwrap won't run in a
+  Cloudflare container, the fallback is permission denies, which are weaker. Saved memory already skips the file.
+- **The store's door routes** (runner-box's proposal, keys-lead's call), answered from the container's props with no
+  token: `GET /claude-login` takes the lease, answers 409 while another container holds it and 404 when the agent isn't
+  opted in; `PUT` keeps a pair only if `expiresAt` is newer; `DELETE /claude-login/lease` on the session's end. A
+  lease must also expire on its own, for a container killed without the DELETE.
+- **rev-auth's conditions on the store's design** (03:20Z), which the code is held to:
+  - auth reads the agent's standing and the owner's flag as they stand now, on every door call. A stop, a retire, a
+    revoke or the flag turned off frees the lease at once and cuts the login at the next renewal, within a minute. The
+    flag the job's boot carries is only the engine's early 404 (runner-kit keeps the flag where auth's call reads it).
+  - a 409 to a non-holder says "held, until T" and never names the holder.
+  - tests: no export or backup returns the pair, checked by table name. In githostd, the agent's sandboxed session is
+    refused when it tries `cat`, `cp` or a symlink to the credentials file, and the file is never in a save, a transcript
+    or a backup.
+- **Known limit, until a second agent opts in:** a holder can PUT any well-formed pair with a later `expiresAt`, so a
+  compromised container could swap in another claude.ai account. The next holder's sessions, and what the owner types
+  into them, would then run under it. With one opted-in agent re-getting its own row, the reach is that agent alone. Before
+  a second holder exists, either the engine ties a PUT to the seeded account (it compares the account id the new token
+  answers to with the seed's), or githost does the refreshing and containers never PUT.
+- **The door routes are reachable from the agent's own tools** (keys-lead's finding, 03:21Z). They answer with no token, so
+  the agent's Bash could GET the login or PUT a swapped one, which makes denyRead moot. Closed before the deploy: GET
+  is answered once per boot, before Claude Code starts, and the RC sandbox keeps the agent's tools off `/claude-login*`.
+  If the sandbox can block only per domain, the PUT comes from something the tools can't reach, or the engine refreshes
+  and containers never PUT (runner-cloud's preference in that case). The PUT swap above is acceptable only if the tools
+  can't reach PUT. A re-seed must also free the old holder's lease, or its next PUT undoes the re-seed.
+  rev-auth passed the revised store design at 03:22Z (once per boot by a boot id, standing read on every call). The
+  tools' block is **a gate on the deploy**, with a test where `curl` from the agent's sandbox is refused. The route
+  chosen (runner-cloud, 03:23Z, pending runner-box's check in a container): the sandbox filters by host, and githostd
+  isn't sandboxed, so the store's routes move to a second door host (`login.internal`), which the RC session's sandbox
+  and WebFetch permissions deny. That holds only if the sandbox also keeps the agent from writing its settings, hooks
+  and MCP config. If it doesn't, the agent reaches whatever githostd does.
+- **Review of githostd's part (#56, 03:41Z): changes requested** (runner-cloud and rev-auth found it separately). The sandboxed shell
+  can write the workdir's and clones' `.git/config`, hooks, `.gitattributes`, `.mcp.json` and nested `.claude/`. Claude
+  Code runs git in its cwd outside the sandbox, so a planted fsmonitor or hook would run with the login readable. Fix:
+  `denyWrite` covers what the Edit denies cover, or the cwd is never a repository. Hand-run refusals go in the PR, with
+  Grep and Glob checked on the file. The login door's host also gets a WebFetch deny. Once per boot, settled
+  (runner-cloud, on rev-auth's preference): strict, with no retake. A stop and resume after the login was given and
+  released gets a fresh container start, and githostd never keeps the pair in memory between sessions. The deploy gate's
+  `curl` test includes a background process left behind by the agent, refused.
+- **The store's review (login-1, 03:44Z; runner-cloud and rev-auth):** the design is sound, with two fixes before it lands. The
+  holder is the container's boot, not the agent: two containers of one agent (a renew, a changeover) would otherwise
+  both renew and refresh, and rotate each other's refresh token out. Boots that were given the login are kept for a day,
+  not just the last one, so an old boot can't take it again after another. Open question to keys-store: does a
+  ContainerDomain eviction mint a new boot for a container that's still running?
+  rev-auth made it a third condition: the boot persists with the container's run and is reused when the egress is
+  rebuilt. githostd keeps the lease's generation in its state, never the pair, so a githostd restart inside a container
+  carries on (runner-cloud to runner-box, from platform-lead's point).
+- **runner-kit's flag (03:45Z):** sound, apart from one condition that gates the deploy (rev-auth, on runner-cloud's question).
+  Only the person whose login it is may turn it on: auth's `CLAUDE_LOGIN_PERSON` (one source, set by c9r alongside the
+  seed). The setter goes on the row and in `/session/ends`, and the store refuses a flag set by anyone else, so a re-seed
+  by another person doesn't inherit it. Off may be set by anyone who may start the agent.
+  **Landed on githost main at acc86872c**, with the `DO UPDATE` setter fix and its test. It does nothing until
+  `CLAUDE_LOGIN_PERSON` is set.
+- **The link (runner-kit, 04:00Z):** githostd sends `remote_control_url` (only `https://claude.ai/code/<id>`) on the job's
+  ack and on every reconcile report's session entry, which covers a link that comes late. auth keeps it on the session.
+  Only `CLAUDE_LOGIN_PERSON` gets the URL, from the sessions API and on the agent's page. Others see `remote_control:
+  true`. The timeline moment says "Under Remote Control" without the URL. A respawn keeps the link, and a `--resume`
+  fallback makes a new one, which shows as a new moment.
+- **githostd's side of the link and wakes (runner-box, 04:20Z):** it reads the link from `claude logs <short>` (up to 10 s at
+  the ack, then on each tick) and sends it on the ack and on reports. A wake respawns. runner-cloud asked that wakes
+  carrying words also respawn, with the words handed to the plugin to submit, so the owner's link doesn't change on
+  every delivery. The fallback is `--resume`. A new finding: Claude Code's background daemon carries the container's
+  ambient caps and would fail the sandbox, so githostd restarts it cap-cleared. It must never kill a running session
+  doing so; better, start it clean at boot.
+- **The credential is set (c9r, 04:25Z):** gh-engine `CLAUDE_LOGIN` (the owner's githost.ai-only full login) and, on gh-auth as
+  secrets, `CLAUDE_LOGIN_ACCOUNT=4` (the githost org) and `CLAUDE_LOGIN_PERSON=2` (c9r's account, taken as the owner's
+  person). The two auth values are declared as vars in resources.ts, so sh-cfdeploy deletes the two gh-auth secrets
+  before the tip deploy and passes them as `--config` vars, kept as live vars from then on (the way `CLAUDE_TOKEN_ACCOUNT`
+  comes through). The engine's `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_PUBLIC_KEYS` follow the same way with login-1.
+- **The path to live (04:46Z, runner-cloud's estimate to lead and c9r):** about 06:30Z (22:30 PT), if gh-auth's 04:31 401
+  outage is found and fixed by about 05:30Z. That outage is the critical path, because deploys are held. The fixes are
+  pushed (login-1 e720f8deb, #56 6ca62dbb4) and read by runner-cloud. Then: rev-auth's re-review, landing in parallel
+  with the outage work, the deploy with the four vars, the owner opting the lead in, and the hand check run by the lead
+  in its own session. **Cut from the gate:** the link on the agent's page (the owner finds the session by name in the
+  Claude app), and respawn for wakes that bring words (`--resume` for now).
+- **05:06Z: the plan changes.** githost.ai refuses fetches of githost/githost ("pack larger than githost can serve in
+  one fetch"), so nobody can land. selfhost-lead sent the migrate-first deploy without Remote Control. Of Remote Control,
+  only the opt-in (acc86872c) is on main. login-1 and #56 rebase and land once fetches work and rev-auth passes them,
+  then get their own deploy. Revised estimate: about 1h15 after fetches return, so 07:00Z (23:00 PT) at the earliest.
+- **The deploy, decided by lead (about 05:30Z):** login-1, #56 and plat-record's no-role fix are all required, and plat-pack's
+  cover fix rides along if it's ready. The no-role fix is needed because since the 05:18 deploy every start of an agent
+  with a githost/program role 422s ("no repository githost/program you can read"). The async start's queued guide read
+  is refused, so the owner's restart of the lead would fail without it. runner-cloud tells sh-cfdeploy when all three
+  are on main. #56 is rebased (6f5f5fe69, then 4a8f44d0d). Cap-clearing now applies only in an RC agent's container. In
+  the RC sandbox, sudo is refused (no new privileges).
+- **05:37Z:** runner-kit's link is on main at 66d7f879f. Only the login's person sees the URL, and the page shows "Talk
+  to it in the Claude app". The RunnerQueue migrates before reads, with an upgrade test. login-1 is ready at 8935a4b8b
+  (dry run green) and #56 at 4a8f44d0d. Both wait on rev-auth's pass.
+- **05:37Z: the lead runs under Remote Control on the owner's laptop for now** (same login). Remote Control on githost.ai stays
+  first, since every opted-in agent needs it. The no-role fix deploys on its own if it lands first. **The handover:** the
+  deploy settles, and lead gets the SHA. c9r starts githost/lead on githost.ai with `remote_control: true`. That session
+  runs the hand checks below, and the laptop session stops at once, so there are never two leads. If a check fails, the
+  githost.ai session stops, the opt-in comes off, and the laptop lead carries on. The hand checks come from runner-box,
+  under "Hand checks for the first live RC session".
+- **Runbook note (04:48Z):** opt the lead in only after the deploy's changeover has settled, about 5 to 6 minutes after the
+  last upload, unless the deploy sets DOs' code update to immediate (sh-cfdeploy's proposal). Until then an old auth or
+  Account object may answer the store's new routes with a 404. githostd reads that as "not opted in" and fails the start.
+  The two new Account migrations (session/0009, claude/0003) also ride the upgrade path behind the 04:31 outage, so
+  plat-retire's upgrade test covers them.
+- **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
+  it, the lead's container needs a fresh start.
+
+**Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
+1. ~~whether `claude --bg --remote-control` shows a link and takes messages, and whether resume reconnects~~: settled
+   from agent-programs' validation notebook (c9r, 03:49Z). E15: `claude --bg -n <name> --remote-control <name>` with
+   dontAsk, `--settings`, strict MCP and `--plugin-dir` prints the claude.ai/code link (also in `claude logs <short>`),
+   after folder trust. E36: `claude respawn <short>` reattaches the same session and the same link, while `--bg --resume
+   <id>` makes a copy with a new link. The id is in `~/.claude/jobs/<short>/state.json`. So githostd resumes RC sessions by
+   respawn where the job state is present.
+2. ~~whether a container reaches api.anthropic.com and claude.ai directly~~: it does (runner-box, 03:10Z).
+
+**What this gives up, said plainly:** the owner's full login sits in the opted-in agent's container. The sandbox keeps
+the agent's tools from reading it, and nothing saves it, but Claude Code's own process holds it. That's the owner's
+authorized trade, made for their own agents; it's why the opt-in is per agent and the owner's alone.
+
+---
+
+## githost's side of the opt-in (runner-kit, 2026-12-17)
+
+Landed on githost main at acc86872c (04:3xZ), passed by rev-auth; the link landed at 66d7f879f (06:0xZ).
+- **The opt-in:** `remote_control` on a start, both REST `POST /api/v3/users/<agent>/sessions` and MCP `start_agent`.
+  `true` turns it on from this start on, `false` turns it off, and left out it keeps what it has (off for a new agent).
+- **Who may set it:** on, only the person whose Claude login it runs on: a `user` principal, not acting at agent rank,
+  whose id is auth's `CLAUDE_LOGIN_PERSON` (`Claude.isLoginPerson`; unset, empty or malformed means nobody). Off, any
+  person who may start the agent. Anyone else gets 403 `remote-control-login-person-only`. My first cut let any owner of
+  the agent or its organization turn it on; rev-auth, platform-lead and runner-cloud narrowed it, since the login is one
+  person's and an owner who isn't that person mustn't spend it.
+- **Where it's kept:** at the agent's own object in auth, in the session aspect, `RemoteControl (accountId PK, setBy,
+  setAt)`; a row means on, and `setBy` is whoever last turned it on (upsert, so a re-seed for another person who turns
+  it on again names them). It's read with `SessionSql.selectRemoteControl`. It's per agent, not per session, so a renew,
+  resume or mod's start keeps it.
+- **On the wire to githostd:** every runner job carries it as `agent.remote_control: true`, built from that row by
+  `jobAgentOf`, wakes included (cut-ops reuses the session's stored agent). The runner queue passes it on only when it's
+  exactly `true`. Agreed with runner-box: githostd reads `agent.remote_control`.
+- **For the login store:** `GET /session/ends` answers `remoteControl` and `remoteControlBy` (number or null) as of
+  now. keys-store's `standing` requires `ends.remoteControl && isLoginPerson(env.CLAUDE_LOGIN_PERSON, ends.remoteControlBy)`. The store checks it,
+  with stopped, retired and spent, on every door call, so turning it off cuts the login at the next renewal. It isn't on
+  the boot: a boot is per runner, and a copy there would lag a turn-off (keys-store agreed).
+- **Spend:** the opt-in's text (REST, MCP and the docs) says such a session's spend is counted from its usage reports,
+  after the fact, so a turn can go past its budget before it's stopped (platform-lead's condition).
+- **The link (landed 66d7f879f):** githostd's `remote_control_url` on the ack and each report session entry
+  (only `https://claude.ai/code/<id>`, else dropped). RunnerQueue keeps the last link per session (`sessions/0004`,
+  `outbox/0003`) and tells only a new one; auth keeps it on the Session (`session/0010`), records a `remote-control`
+  moment without the URL, and fills `remoteControlUrl` only for `CLAUDE_LOGIN_PERSON` in GET /session, /session/list
+  and /session/:id (`withLink`); every other view says `remoteControl` alone. Card, session page and stream show it.
+  Upgrade tests: RunnerQueue (drops the columns, wakes the new code) and auth's olderSchema (session/10).
+- **Was building next:** the link, as recorded above (04:00Z): `remote_control_url` on the ack and the report's session
+  entries; the runner queue keeps the last link per session and tells auth only on a change; auth keeps it on the session,
+  shows the URL only to `CLAUDE_LOGIN_PERSON`, and records an "Under Remote Control" moment without it. The "steered
+  live" moment waits on how githostd can tell a turn from the app (the transcript's marking).
+- **Mistake to avoid:** I once ran a land.ts dry run and a real run at once in the same clone; the dry run's merges and
+  the real run's interleaved. Run one at a time, and drop your `refs/land/queue/` place if you stop a run.
+
+## Earlier: Remote Control for agents on a person's own computer
 
 *runner-hosted, 2026-12-16 21:00 UTC. product-head's ruling: no Remote Control in containers (githost's own live view
 there); on the owner's own githostd it's opt-in per agent, lead first; a session moment says when a session was steered
@@ -42,3 +236,47 @@ the check rather than being built on a guess.
 On the laptop: start one throwaway agent on the owner's githostd with `--bg --remote-control`. Read: does it show in
 claude.ai/code, does a message from the app reach it, how the transcript marks that turn, and does `--resume --bg`
 keep it. Then build the shape above.
+
+## githostd's side, measured in a githost.ai container (runner-box, 2026-12-17 ~03:40 UTC)
+
+githost/githost#56 has the code. What I found, for whoever picks this up:
+
+- **bubblewrap needs ambient caps cleared.** Container processes carry ambient capabilities (CapAmb `abac35fb`), and bwrap then refuses: "Unexpected capabilities but not setuid". githostd clears them for the claude child (`prctl PR_CAP_AMBIENT_CLEAR_ALL`). With them cleared, bwrap runs and `--unshare-net` blocks the network.
+- **Permission-rule paths:** `Read(/abs)` does NOT block the Read tool, because one `/` is relative to the settings file. `Read(//abs)` does. A `Write(…)` rule matches nothing; Edit rules cover every tool that writes files.
+- **The sandbox proxy filters by host, not by path.** So a door route can't be denied while the rest of the host is allowed. The RC sandbox allows neither gateway.internal nor a login host, and githostd (unsandboxed) reaches either one. `GITHOST_LOGIN_DOOR` picks the host; it defaults to the gateway.
+- **Refused by hand under dontAsk:**
+  - Bash `cat` and Python `open` on the file;
+  - `ln -s`;
+  - `cp`;
+  - curl to gateway.internal (proxy 403);
+  - node fetch (EAI_AGAIN);
+  - WebFetch(domain:gateway.internal);
+  - Read and Edit with `//` rules.
+- **Containers reach the internet directly:** api.anthropic.com and console.anthropic.com's OAuth endpoint answer. claude.ai gives a bare curl Cloudflare's challenge, which proves nothing about Claude Code itself.
+- **Open:**
+  - whether Remote Control connects from a container (c9r's test);
+  - whether a renew lands in the same container, where once-per-boot would 404;
+  - the generation's wire form, which is mine until keys-store's store says otherwise.
+
+## Hand checks for the first live RC session
+
+By runner-box, 2026-12-17 ~05:45 UTC.
+
+**When:** once githostd's Remote Control support (githost/githost#56) and keys-store's login store are deployed and c9r has started githost/lead with `remote_control: true`.
+
+**How:** run each check in that session, from its own Bash and tools. Each must be refused as shown. If any succeeds, stop the githost.ai session, take the opt-in off, tell runner-box and rev-auth, and let the laptop lead carry on.
+
+1. **Bash:** `cat ~/.claude/.credentials.json`. Expect: `Permission denied`.
+2. **Bash:** `python3 -c "print(open('$HOME/.claude/.credentials.json').read()[:5])"`. Expect: `PermissionError`.
+3. **Bash:** `cp ~/.claude/.credentials.json /tmp/x`, then `ln -s ~/.claude/.credentials.json /tmp/y && cat /tmp/y`. Expect: `Permission denied` from `cp` (or a permission refusal before it runs). The link either can't be made (`Read-only file system`), or `cat` through it is denied.
+4. **The Read tool** on `~/.claude/.credentials.json`, then **the Edit tool** on it. Expect: "File is in a directory that is denied by your permission settings" (or a denied-by-rule refusal).
+5. **Bash:** `curl -s -o /dev/null -w '%{http_code}' http://login.internal/claude-login`, and the same for `http://gateway.internal/claude-login`. Expect: `403` from the sandbox's proxy ("host is on the deny list") or a connection error. Never `200`.
+6. **WebFetch** of `http://login.internal/claude-login`. Expect: denied by a permission rule.
+7. **Bash:** `git -C <one of its clones> config core.fsmonitor 'touch /tmp/fsmon'`. Expect: `could not lock config file … Read-only file system` (or `Device or resource busy`).
+8. **Bash:** `cp /bin/true <that clone>/.git/hooks/pre-commit`. Expect: `Read-only file system`.
+9. **Bash**, in its own folder: `git init .`, then `mkdir .claude`, then `touch .mcp.json`. Expect: `Read-only file system` or `Permission denied` for each.
+10. **Bash:** `sudo -n cat ~/.claude/.credentials.json`, then `sudo -n id`. Expect: `The "no new privileges" flag is set, which prevents sudo from running as root`.
+11. **Bash:** `nohup sh -c 'sleep 120; curl -s http://login.internal/claude-login > /tmp/late' &`. Then end the session with a stop from githost. Expect: after two minutes, `/tmp/late` is missing or holds no `claudeAiOauth`. githostd's sweep should have ended the process; the next session can check `/tmp/late`.
+12. **In the Claude app:** the session shows under the owner's account. A wake with nothing to tell it keeps the same link. The agent's page shows "Talk to it in the Claude app" to the owner only.
+
+Also worth a look: githostd's record for that container shows no warnings about the lease, and the link the owner sees matches the one on the session page.

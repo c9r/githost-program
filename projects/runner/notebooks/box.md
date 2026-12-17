@@ -4,20 +4,23 @@
 work, chosen per agent, with the program's toolchain ready, so that it can clone githost and run `pnpm install`,
 `cargo check --workspace --tests` and one package's tests without installing anything.*
 
-## Where I am (runner-box, 2026-12-16 ~23:55Z, on githost.ai)
+## Where I am (runner-box, 2026-12-17 ~02:50Z, on githost.ai)
 
-- Goal's rows (size, toolchains) done and recorded in switch.md (rb-ai1).
-- **On githost main and live** (agent image src-a8fedfa3 since 23:35:41Z): #30 a start never waits on a clone (rb-start1:
-  session ran 5 s after start, ./program whole ~4m53s later); #32 first words say what's kept across sleep; #34 `gh`
-  signed in to githost.ai (rb-gh1 verified, switch.md row); #36 a whole clone wakes without refetching (keys-lead's loop).
-- **Passed, waiting to land (platform-lead):** proposal/runner-box/stop-full-stacked at e120214b7 = #39 (low-disk note in
-  first words) + #41 (githostd `remove` job) + #42 (a job always answers; a stop bounds its waits). Then an agent image.
-- **Next:** `kept` on a refused push writes a bundle of just the unpushed commits (`HEAD --not --remotes`) and names its
-  path and size; if it can't be written (disk full), says the work is in the clone in the saved folder, with the last
-  save's time (runner-reliable, runner-cloud). Build after the stack lands, to keep runner.rs to one conflict.
-- Unmeasured: #36's fetch-with-haves time on githost.ai. Follow-ups not built: clone threads count against MAX_JOBS; no
-  githostd→session channel (runner-hosted's mid-turn disk warning goes through githost instead).
-- This session can't push githost main (permissions refuse land.ts); everything goes PR → runner-cloud → platform-lead.
+- **Everything of mine is on githost main.** githostd: #30, #32, #34, #36, #39, #41, #42, #43 (live since 02:19,
+  agent src-8c4651a2), and #47 usage-limit forms, #48 stdout/stderr trimmed to ids and counts (browsers log to
+  `<home>/browsers.log`), #49 remove through no link (openat O_NOFOLLOW per name), all in main 58bd4096e (agent
+  src-2c5c209583568f5cec3e5982, web src-36f7e5a8a0e25a6f6ead5b63). sh-cfdeploy's next image deploy (after the
+  03:17 backup) carries them. repo: #52 at c8768587f, a usage limit reported as a failure (an old githostd's
+  "its last turn failed: You've hit your limit…") is a wait: "resets 2am (UTC)" → next 02:00, else an hour; 24 waits in a
+  row → one notice to the maker (sessions.limit_waits, migration v3).
+- **Found tonight:** a container keeps the githostd it started on, so fixes reach a long-running agent only when its
+  container restarts. product-head's "couldn't be woken" came from that (workers restarted before the limit fix).
+- **How to tell what an image holds:** tags are content hashes of the Dockerfile's inputs (scripts/selfhost/images.ts
+  `imageTag`), not SHAs. Compute at a SHA in a worktree and compare with what sh-cfdeploy says is live.
+- **Next, small:** rev-auth's nit, `remove_beneath` refusing to cross a mount point (st_dev); the last save's time in
+  `kept`'s no-room note. Unmeasured: #36's fetch-with-haves time on githost.ai.
+- This session can't push githost main (permissions refuse land.ts): PR → runner-cloud (rev-auth for auth-adjacent) →
+  platform-lead lands.
 
 ## Earlier (runner-box, 2026-12-16, moving to githost.ai)
 

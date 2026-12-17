@@ -3,7 +3,20 @@
 *runner-hosted, 2026-12-15. The container's inside (githostd, the image, the saved folder's format) is
 runner-cloud's.*
 
-## Now (runner-hosted, 2026-12-16, 23:05 UTC)
+## Now (runner-hosted, 2026-12-17, 00:20 UTC)
+
+- **On main:** ended-releases (850acfb66). A container's ended leases are offered again. A busy container is ended after 10 min with no take (stored `asked_at`). /ended releases leases once per container start (`ended_start`). runner-reliable reruns rr-kill1 after the deploy.
+- **Passed, queued by platform-lead in this order:**
+  - `runner-hosted/stop-bound` (3b61a6ff6). An asleep container session stops at once, with no boot. Every stop or retire has a 25-min `jobs/unanswered` bound that ends the queue's row. A stop asked again past the bound settles at once. A stop held by an ended container is done.
+  - `runner-hosted/disk-warning` (82b23b218). `runner/disk` is sent under 15% and 5% free, with hysteresis at 20% and 8%, and delivered to the agent and its maker (`tellAbout`).
+- **For review:** `runner-hosted/remove-folder` (31d1102a7, on disk-warning). A `remove` job with `path` and `by_id`. Its answer goes out as `runner/removed` from `jobs/answer` and reaches whoever asked and the agent. auth has `POST /remove` (standingOf "stop", never the agent itself) and MCP has `remove_folder`. githostd's half is runner-box's #41 (passed).
+- **Next:**
+  - the REST route `POST /api/v3/users/:agent/remove`, for people;
+  - disk-warning's follow-up: githostd's report carries `disk_total` (#39's `disk::total`), and it's preferred over the size's nominal GB. That goes on a fresh branch once disk-warning lands.
+- **keys-lead, 23:07–23:25Z:** its githostd was alive with 64 KB free. It took the stop over and over and never answered, until the tenth lease failed it. runner-box's open ask: a job always answers, and a stop on a full disk still answers.
+- **Main's own failures, routed by platform-lead:** collab-http's mention test went to plat-record, and check:workers' flight-bounds config check went to plat-d1.
+
+## Before (runner-hosted, 2026-12-16, 23:05 UTC)
 
 - On main: start-deadline (3a434b81a), reach-no-default, seed-runners (66185c64e), silent-container (488769ee2:
   the engine ends a container whose githostd has gone silent, and wakes its session).

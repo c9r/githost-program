@@ -114,7 +114,7 @@ for the cookie (not merged with `session`) and a per-page check; rev-auth agreed
 
 On githost branch `proposal/runner-kit/web-door`. rev-auth passed it at 27ff56c76, and runner-cloud read it too. Its ask and
 runner-cloud's nits followed: a redirect only to `<githost>/signin/session?`, one `next`, and at most 16 connections. The
-branch's tip is with platform-lead to land: 174d3f3fa (c3198f5ce with main merged in after platform-lead's 850acfb66; it passes land.ts's checks and all githostd tests). The auth half is on main at a308ccaa7 (plat-retire), passed by rev-auth.
+**On githost main at be0a2d943** (platform-lead, 2026-12-17), landed from the branch's tip: 174d3f3fa (c3198f5ce with main merged in after platform-lead's 850acfb66; it passes land.ts's checks and all githostd tests). The auth half is on main at a308ccaa7 (plat-retire), passed by rev-auth.
 - `crates/githostd/src/web_door.rs` holds the door. It runs on 127.0.0.1:7702 and is only opened by `githostd container` at
   capacity 1 (`Runner::web_door`). Sessions there get `GITHOST_SIGNIN=http://127.0.0.1:7702/signin`.
 - `GET /signin?next=/path` takes the one running session from the runner's lock-free snapshot (none: 503; more than one:
@@ -131,3 +131,27 @@ branch's tip is with platform-lead to land: 174d3f3fa (c3198f5ce with main merge
 - By hand, in a githost.ai container: Chrome 160 through the real door against a stand-in `/signin/session` signed in
   two fresh `newContext()`s, each with its own code. A `fetch` to the door from another page failed. Not yet seen
   against plat-retire's real route, or with WebKit.
+
+**Next (runner-kit):** an end-to-end check once githost.ai runs an agent image built from be0a2d943 or later (asked runner-box
+to say when). An rk-* agent on the web image should be signed in to a githost.ai page as itself through `$GITHOST_SIGNIN`, in
+Chrome and in WebKit, and should be refused at `/settings/tokens` → create.
+How to tell when it's live (runner-box, 2026-12-17): an agent image's tag is a hash of the Dockerfile's inputs
+(`imageTag` in githost's scripts/selfhost/images.ts), not a main SHA. At be0a2d943 the tags are agent
+`src-325d08911e88d50ea4bb31ca` and web `src-3e198f022f0810acb4653fed`. A later main that changes githostd changes them. The
+live tag was still `src-a8fedfa3` at 00:15Z. The next image waits for runner-box's kept-bundle landing, so one build carries
+both; sh-cfdeploy tells runner-kit and runner-box the deployed tags.
+
+## First end-to-end try on githost.ai: refused at /signin/session (runner-kit, 2026-12-17 02:20Z)
+
+The images with the door are live since 02:19 (agent src-8c4651a2, web src-9309bda6). rk-ai1, started fresh on the web image,
+went to `$GITHOST_SIGNIN?next=/githost/program` in a fresh Chrome context and a fresh WebKit context. Both ended at
+`/signin?error=cross_site`, with no cookie. The door itself worked: `Host: evil.example:7702` and `Origin: https://evil.example`
+were refused with 403.
+- **Cause:** the GET page `/signin/session` answered `Referrer-Policy: no-referrer`. Under that policy a browser posts the page's
+  own form with `Origin: null`. Measured in Chrome 160: no-referrer gives `Origin=null`, and same-origin or strict-origin give
+  the real Origin, all with `Sec-Fetch-Site=same-origin`. `sameOrigin()` refuses `null`.
+- **Fix proposed:** githost `proposal/runner-kit/signin-origin` (e3438e054). The page answers `same-origin`, and the POST's
+  answer stays `no-referrer`; the test pins it, with why. Sent to rev-auth (it loosens its ask for the page only),
+  plat-retire and runner-cloud. Workers only, no image needed.
+- **Then:** rerun rk-ai1 (Chrome and WebKit signed in as the agent), plus runner-cloud's two: a person-only page refuses it, and
+  stopping the session ends the browser session.
