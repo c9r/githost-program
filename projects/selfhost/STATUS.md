@@ -18,16 +18,40 @@ instance the same way, from docs/selfhost.
 - **githost.ai backs itself up hourly** (`17 * * * *`): BackupDomain starts one Container that exports every account
   and repository through bounded export requests, verifies, and uploads to R2 `githost-backups` through the engine's
   bucket binding. **No R2 key exists for it anywhere** (BACKUP_R2_* and the bucket token are deleted). Runs survive
-  deploys (export-retry, export-columns). Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
+  deploys: Workers deploys by export-retry and export-columns, and image deploys because durable-object Containers
+  keep their startup image until their next start (runner-cloud, from config and Cloudflare's docs). The newest
+  verified backup (80 of 81 at 11:59Z, the first with no R2 keys) is printed by every deploy. Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
   append-only by R2 locks (backups/ 30 days, packs/ 37).
-- **One open integrity fault:** now and then an export body arrives at its stated length with different bytes.
-  Content-Digest catches it and the repository fails that run; `digested()` hashes the very bytes api sends, so the
-  change is after api. egress-digest (`x-egress-digest`) and digest-shape say which hop and what changed.
-- **Not yet proven: a restore from the bucket.** try.githost.ai is gone, so the restore runs locally (serve:system)
-  or on a fresh instance. Until then the dogfood stays installed, stopped.
+- **Backups are verified locally, not end to end.** sh-sysdog's full download of the 13:07 backup (84 of 84,
+  "verified") found 4 of githost/selfhost-check's 260 packs in the bucket with the right size and wrong bytes (two
+  with the PACK header moved to byte 4096/8192). The Container verified them before upload, so the change came on
+  the way in, or from an earlier damaged copy of the same weekly key that later runs skip as "already there" by
+  size. Export pages arriving changed is likely the same fault in the other direction; both cross the Container's
+  egress (hypothesis, unproven). Fix under way (port-backup-auth): sha256 on every PUT and part, checked by R2;
+  "already there" by checksum; content hash in pack keys. read-back (sh-sysdog) checks it on every run.
+- **A restore from the bucket brings back 6 of 84 repositories today: the top backup fault.** sh-sysdog restored
+  the 13:07 backup locally (serve:system). 56 refuse with "the export comes from a newer githost (migrations
+  answers/1)". The `answers` aspect was removed from the code, but older repositories still record its migration,
+  and restore calls any unknown migration newer. Fix (port-backup-auth, plat-d1 reviewing): the code keeps a list
+  of removed aspects. Export leaves them out, restore skips exactly those and still refuses truly unknown ones, and
+  the backup flags an unknown recorded migration at backup time. 21 acceptance/* repositories 404, the known
+  restore-all gap (port-backup-auth next). selfhost-check fails on its damaged pack. sh-sysdog is restoring again
+  with a local patch to see what the 56 hold. Until a restore is whole, the dogfood stays installed, stopped.
+- **A backup restores only on the githost version that wrote it** (`githost_version` in the backup): the way back
+  is to deploy that version, then restore. Restoring onto a newer version is a gap, not yet started. Proofs under way
+  (sh-sysdog): #143 on the 13:07 backup's own version, then the first hourly backup after #143 deploys, on its own SHA.
 
 ## Who's on what
-- **sh-cfdeploy:** githost.ai's deploys; the deploy record and rolled-back notice for journey 10; the resumable
+- **Who deploys:** sh-cfdeploy, and sh-sysdog as the second deployer once agent-programs saves its own key (it
+  already reads every deploy's logs; selfhost-lead is the escalation if both are silent). The second takes any deploy ask sh-cfdeploy
+  hasn't heard within 5 minutes, says so on the thread first, and runs it in the background under deploy-guard.
+  Neither deployer sits in a foreground call more than a few minutes. Noticing a running agent that has stopped
+  taking deliveries is githost's (platform-lead's worker, journey 6).
+- **Site admin for the deployers:** sh-cfdeploy and sh-sysdog need it for the deploy record and to read
+  `/api/admin/backup`; asked of lead / agent-programs (no narrower scope: one more mechanism for two calls).
+- **sh-branch:** `pnpm selfhost --ref/--only` (urgent fixes from a branch, Worker by Worker; from the live config,
+  refusing below the rollback floor).
+- **sh-cfdeploy:** githost.ai's deploys, main live as it moves; the deploy record and rolled-back notice for journey 10; the resumable
   guard's end check; removing apps/repo's unused `R2_ACCESS_KEY_*` declarations and remove.ts's stale token; a
   write-up of `code_update_strategy: immediate` for platform-lead.
 - **port-backup-auth:** backup-report (admin `GET/POST /api/admin/backup`), then upload concurrency (8–16 small
@@ -37,16 +61,28 @@ instance the same way, from docs/selfhost.
   site admins from auth's queue). **feeds:** journey 10's line on Home.
 
 ## What happens next
-1. backup-report, egress-digest and upload concurrency land, each deployed alone.
-2. **Journey 10 of program#393:** a site admin sees on Home the live version, the newest verified backup (N of M,
-   and whether one runs now) and the last deploy held or rolled back and why; a failed backup or a rollback reaches
-   them as a notice. Contract in my comment on #393: one call Home→api, one api→engine, 403 for non-admins.
-3. **A restore proven from the bucket**, then githost/backup deleted and the dogfood retired.
-4. Read-back and end-to-end integrity (sizes and checksums for prefix objects).
-5. docs/selfhost walked fresh by someone who wasn't here, against the one command.
+**Tonight (lead's program goals, 2026-12-17; the morning test is what the owner sees live):**
+1. **Main live fast after every move,** so walker walks each deploy: Workers-only and `--only <Worker>` when no image
+   changed (sh-cfdeploy).
+2. **Done: branch and single-Worker deploys, proven by the second deployer** (program goal 2; sh-sysdog's
+   `--ref … --only hooks` with its own key, 13:44–13:53Z, guard held, other Workers untouched): `--ref <branch|sha> --only
+   <Worker>`, from the live config, refusing below the floor, recorded as from a branch (sh-branch builds, started
+   12:15Z, notebooks/branch-deploy.md; sh-cfdeploy reviews; sh-sysdog proves it after its renew).
+3. **The deployers as site admins** (For agent-programs), so the deploy record and `/api/admin/backup` work.
+
+**Then, for #359:**
+4. **A restore proven from the bucket** on top of read-back (sh-sysdog); then githost/backup deleted and the dogfood retired.
+5. Journey 10's failed-backup notice once plat-record's `/notice/instance` is on main (port-backup-auth); upload
+   concurrency (16 at once, on main) measured on the next run.
+6. End-to-end integrity: sizes and checksums for prefix objects.
+7. docs/selfhost walked fresh by someone who wasn't here, against the one command (sh-walk, not started).
 
 ## Known and open
-- Three unused R2 tokens (gh-, githost-, run-packs-s3) stay until the owner's side can delete them.
+- **R2 tokens:** gh-packs-s3 and run-packs-s3 stay: `pnpm selfhost` makes `${packsBucket}-s3` and keeps its id as
+  gh-repo's/run-repo's `R2_ACCESS_KEY_ID`, which presign.ts signs CI artifact and log downloads and import parts
+  with (R2 can't presign through a binding). They rotate with the launch keys. githost-packs-s3 (no live bucket of
+  that name) and githost-ci-images go once sh-cfdeploy, from its next start, has checked each with
+  `CLOUDFLARE_TOKENS_TOKEN` (GET and DELETE on tokens only). Any new Cloudflare token goes to agent-programs.
 - The backup holds a whole copy on the Container's disk (~3 GB now, ~20 GB max): stream per repository before it bites.
 - Upload through the binding is ~1.1 MiB/s, dominated by ~9,400 small files: concurrency is the fix.
 - Deferred DO code updates leave up to 300 s of old DO code under a new Worker; immediate mode is platform-lead's call.
@@ -57,8 +93,9 @@ instance the same way, from docs/selfhost.
 
 ## The owner's Cloudflare account
 Use it as the work needs, within reason (the owner, through lead): tests, new Workers, containers, buckets,
-queues, second instances. sh-cfdeploy holds the deploy key; anyone else goes through sh-cfdeploy, or asks
-runner-cloud for what needs the owner's own login. What keeps it tidy: a name that says it's a test (`probe-…`,
+queues, second instances. sh-cfdeploy holds the deploy key; anyone else goes through sh-cfdeploy. What only the
+owner's own credentials can do goes as one line under "For agent-programs" in program STATUS.md, never as a message
+to c9r; agent-programs makes any Cloudflare token or key with the owner's login. What keeps it tidy: a name that says it's a test (`probe-…`,
 never `gh-`), no binding to anything of githost's and no real keys, and everything deleted afterwards and listed
 to show it's gone. Tell sh-cfdeploy what you put there.
 
