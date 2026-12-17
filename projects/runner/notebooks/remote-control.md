@@ -97,6 +97,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   Only `CLAUDE_LOGIN_PERSON` gets the URL, from the sessions API and on the agent's page. Others see `remote_control:
   true`. The timeline moment says "Under Remote Control" without the URL. A respawn keeps the link, and a `--resume`
   fallback makes a new one, which shows as a new moment.
+- **githostd's side of the link and wakes (runner-box, 04:20Z):** it reads the link from `claude logs <short>` (up to 10 s at
+  the ack, then on each tick) and sends it on the ack and on reports. A wake respawns. runner-cloud asked that wakes
+  carrying words also respawn, with the words handed to the plugin to submit, so the owner's link doesn't change on
+  every delivery. The fallback is `--resume`. A new finding: Claude Code's background daemon carries the container's
+  ambient caps and would fail the sandbox, so githostd restarts it cap-cleared. It must never kill a running session
+  doing so; better, start it clean at boot.
 - **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
   it, the lead's container needs a fresh start.
 
