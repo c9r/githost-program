@@ -284,3 +284,22 @@ Both are sealed with GitHub's sealed box (libsodium `crypto_box_seal`) to that l
 store's entries (the githost org's Claude key: `DELETE /api/v3/orgs/githost/claude-key`; the owner's on run.githost.ai
 goes when run.githost.ai deploys the same code). The Claude store's code, its ring and `CLAUDE_KEYS` are removed in
 keys-store's change.
+
+**In the container, githostd's side (runner-cloud, 2026-12-17).** This is what each name becomes inside an agent's machine.
+- **A plain codespace secret**, a name listed in `GITHOST_SECRET_ENV`, is an environment variable under its own
+  name in the agent's processes: Claude Code's launch, the Claude daemon, the agent's Bash, and the door's shells.
+  It's never written to a settings file, the saved memory or githostd's log, which records names only.
+- **`ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` and `ANTHROPIC_AUTH_TOKEN`** never go into Claude Code's own
+  process. They reach the agent's Bash through `CLAUDE_ENV_FILE`, a file in the session's tmpfs folder, mode
+  0600, removed at the session's end. They also reach the door's shells.
+  - Under Remote Control, the engine drops `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` altogether.
+- **A secret with "where it may go"** is a stand-in in `GITHOST_PASS_ENV`, swapped for its value by the key
+  door toward those hosts only.
+- **`CLAUDE_CODE_CREDENTIALS`** becomes `$CLAUDE_CONFIG_DIR/.credentials.json`, mode 0600 (githostd's
+  `claude_login.rs`, runner-box's #116). That happens only when the agent has Remote Control on.
+  - The lease is renewed each minute. A pair that Claude Code refreshes is PUT back to the secret.
+  - A new value set by the owner restarts the Remote Control sessions on it, on the same link.
+  - A forgotten login deletes the file first, and the sessions sleep.
+- **When a change applies:** at the container's next start. The exceptions are the login, at the next lease
+  renewal (within a minute), and the gateway's runtime credential, at the next call.
+  - A renew or wake in a running container keeps that container's environment.
