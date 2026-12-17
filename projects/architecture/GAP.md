@@ -7,6 +7,8 @@ owner may argue it differently in writing. Rows go when they land. Nothing here 
 
 ## 1. Accounts
 
+Step 2, an agent's life as GitHub's account and run (this section's last four rows and §7's harness row): platform's plan is `projects/platform/plans/agent-life.md` on project/platform; the runner's is `projects/runner/plans/agent-life.md` on project/runner.
+
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
 | "stop" means both ending a session and suspending the agent; `StopMark`, `POST /users/:agent/stop`, `lift_suspension` | Suspension (GitHub), run cancel | **Settled, #146.** `PUT/DELETE /users/:agent/suspended`, `cancel_session`; pages say Stopped. Landing (plat-retire). | platform |
