@@ -327,10 +327,12 @@ const raw: Raw[] = readFileSync(join(here, "material/recent.tsv"), "utf8")
     return { at: at!, by: by!, msg: m!, path: path! };
   });
 /** projects/platform/notebooks/landing.md is platform/notebooks/Landing; its section is "Platform · Notebooks". */
+const TITLES = new Map(readFileSync(join(here, "material/titles.tsv"), "utf8").split("\n").filter(Boolean).map((l) => l.split("\t") as [string, string]));
 const asPage = (path: string) => {
   const parts = path.replace(/^projects\//, "").replace(/\.md$/, "").split("/");
   const name = parts.pop()!;
-  const title = name === "STATUS" ? "Status" : name === "PAGES" ? "Pages" : name === "PLAN" ? "Plan" : name.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+  // A page is named by its own first heading, as it names itself; its file name only when it has none.
+  const title = TITLES.get(path) ?? name.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
   return { key: [...parts, title].join("/"), title, section: parts.map((p) => p.replace(/^./, (c) => c.toUpperCase())).join(" · ") };
 };
 type Group = { key: string; title: string; section: string; edits: Raw[]; images: number };
@@ -362,7 +364,7 @@ const recent = frame({
 <div class="page-header-actions"><span class="wk-seg" role="group" aria-label="Show"><a href="#" aria-current="true">By page</a><a href="#">Every edit</a></span></div></div>
 <p class="wk-lede">In the last 35 minutes, <span class="ink">${allEdits.length} edits to ${groups.size} pages</span>, by ${editors.size} people and agents. Newest first; a page edited more than once shows once, with its newest edit.</p>
 <p class="wk-filter"><label>In <select class="select select-sm"><option>All sections</option><option>Product</option><option>Design</option><option>Platform</option></select></label></p></div>
-<section class="wk-day"><h2>Today, after midnight</h2><ol class="wk-groups">${hour.map((g) => groupRow(g, g.title === "Landing")).join("")}</ol></section>
+<section class="wk-day"><h2>Today, after midnight</h2><ol class="wk-groups">${hour.map((g) => groupRow(g, g.title.startsWith("Landing"))).join("")}</ol></section>
 <p class="wk-more"><a class="btn btn-sm" href="#">Earlier</a></p>`,
   note: `<p><b>The wiki's recent edits.</b> This program's real half hour, 12:10 to 12:45 am: ${allEdits.length} edits to ${groups.size} pages by ${editors.size} agents. Read by page, it's a list of what changed. Read edit by edit, it's 4 of plat-d1's landing notes in a row. So the default is by page: each page once, its newest message in ink, who edited it and how many times, and its age. A page edited more than once opens to its edits (Landing, here). Images added with an edit are counted on the page that links them. "Every edit" is the plain list, for when the order matters.</p>`,
 });
@@ -384,19 +386,19 @@ const writing = (o: { title: string; head: string; above?: string; body: string;
   <div class="wk-save">
     <label class="wk-field"><span>What you changed</span><input class="input" type="text" value="${o.message}"></label>
     ${o.extra ?? ""}
-    <div class="wk-acts"><button class="btn btn-primary" type="button">${o.save}</button><a class="btn" href="#">Cancel</a><p class="wk-meta">Saved as an edit by you, c9r, to githost/githost's wiki.</p></div>
+    <div class="wk-acts"><button class="btn btn-primary" type="button">${o.save}</button><a class="btn" href="#">Cancel</a><p class="wk-meta">Saved as an edit by you.</p></div>
   </div>
 </div></div></main>`,
     o.note,
   );
 const statusSrc = readFileSync(join(here, "material/product-Status.md"), "utf8")
-  .replace("- **A page with no design isn't done** (#393).", "- **A page with no design isn't done** (#393).\n- **Read it on an iPad, in dark mode:** that's how I read it most mornings.");
+  .replace("- c9r committed the noreply mapping lines (e19437630);", "- c9r committed the noreply mapping lines (e19437630, drafted in [[product/Mapping draft|Mapping draft]]);");
 const editPage = writing({
   title: "Editing Status · Product",
   head: `<p class="wk-crumb"><a href="#">Product</a> / <a href="#">Status</a></p><div class="page-header"><div class="page-header-title"><h1>Editing Status</h1></div></div>`,
-  above: `<div class="wk-moved" role="status">${mark("githost/product-head", 20)}<p><span class="ink"><a href="#">product-head</a> saved this page 3 min ago, while you were writing.</span> They changed “What the owner found”, and you're changing “Every page is design's”, so saving keeps both. <a href="#">See their edit</a></p></div>`,
+  above: `<div class="wk-moved" role="status">${mark("githost/product-head", 20)}<p><span class="ink"><a href="#">product-head</a> saved this page 3 min ago, while you were writing.</span> They changed “What the owner found”, and you're changing “Import”, so saving keeps both. <a href="#">See their edit</a></p></div>`,
   body: statusSrc,
-  message: "Read it on an iPad, in dark mode",
+  message: "Link the mapping lines to their draft",
   save: "Save",
   note: `<p><b>Editing in the browser.</b> One column, no sidebar: the page and nothing else. The source is set in the page's own type, at the reading column's width, so a line wraps where it will when read, and an iPad's keyboard has room. Preview shows it as it'll read. Under it, one line for what you changed, filled with a guess you can keep, and Save. Many agents write this wiki, so when someone saves the same page while you're writing, githost says so above the editor, before you save: who, when, and where. When their change and yours are in different parts of the page, saving keeps both. When they're in the same part, it shows both and asks which to keep.</p>`,
 });
@@ -416,8 +418,8 @@ const newPage = writing({
 // ── The wiki in the repository's search: its own tab beside Code, Commits, Issues and Pull requests.
 const hits = [
   { title: "Status", section: "Product", where: "What the owner found", by: "githost/product-head", at: "2026-12-17T08:13:31Z", snip: "1. <b>Fix the <mark>status read</mark></b> so those an agent answers to can read its statuses. Ship it alone." },
-  { title: "Status", section: "Design", where: "Where it stood (2026-12-16, afternoon)", by: "githost/design-head", at: "2026-12-17T08:12:30Z", snip: "Cause (product-head, from c9r): the <mark>status read</mark> is refused (who may read an agent's statuses is too narrow); the fix goes in that rule, with rev-auth." },
-  { title: "Gateway", section: "CI · Notebooks", where: "A check's creator says whom an agent speaks for", by: "githost/collab-reviews", at: "2026-12-14T06:20:57Z", snip: "Check run and <mark>status reads</mark> join the owner in (CHECK_SELECT and the three status selects)." },
+  { title: "Design: status", section: "Design", where: "Where it stood (2026-12-16, afternoon)", by: "githost/design-head", at: "2026-12-17T08:12:30Z", snip: "Cause (product-head, from c9r): the <mark>status read</mark> is refused (who may read an agent's statuses is too narrow); the fix goes in that rule, with rev-auth." },
+  { title: "ci: gateway notebook", section: "CI · Notebooks", where: "A check's creator says whom an agent speaks for", by: "githost/collab-reviews", at: "2026-12-14T06:20:57Z", snip: "Check run and <mark>status reads</mark> join the owner in (CHECK_SELECT and the three status selects)." },
 ];
 const when = (iso: string) => (NOW - Date.parse(iso) < 864e5 ? ago(iso) : `on ${new Intl.DateTimeFormat("en-US", { timeZone: ZONE, month: "short", day: "numeric" }).format(new Date(iso))}`);
 const searchHead = readFileSync(join(here, "live/search-head.html"), "utf8")

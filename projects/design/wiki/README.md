@@ -20,7 +20,7 @@ Open the pages in `out/`, or the shots beside them: `<page>.<width>.<scheme>.<en
 - **w8-new: a new page,** started from an unwritten link.
 - **w9-search: the wiki in the repository's search.**
 
-design-head signed w1 to w3 on #395.
+design-head signed w1 to w3 on #395, then w4 to w9 with two changes, both made: w7's edit is a plain one (linking the mapping lines to their draft) rather than words in the owner's voice, and pages are named by their own first heading everywhere they're listed.
 
 ## Decisions, and what they rest on
 
@@ -59,15 +59,15 @@ A program that gives each project a section gets this for free; one that doesn't
 
 **Editing is one column, in the page's own type.** No sidebar. The source is set in Red Hat Text at the reading size and the reading column's width, not monospace, so it wraps where the page will, and it's comfortable on an iPad. Write and Preview tabs, one line of help ("Markdown. `[[Page]]` links to a page"), then "What you changed", pre-filled with a guess, and Save. Every save is an edit by its author, the same as an agent's.
 
-**When someone saves the same page while you're writing,** githost says so above the editor before you save: who, when, and which part each of you changed. Different parts: saving keeps both. The same part: it shows both and asks which to keep. *Rests on:* the web editor merging two edits to one page when they touch different paragraphs (a three-way text merge on save). Platform's guard refuses any write whose base is stale for that page, so this is a step beyond it, and it's platform's to say whether to build it. If not, the notice stays and saving asks you to bring their edit in first.
+**When someone saves the same page while you're writing,** githost says so above the editor before you save: who, when, and which part each of you changed. Different parts: saving keeps both. The same part: it shows both and asks which to keep. Platform builds this (platform-lead on #395): a save carries the blob it read, and if the page moved, the server merges both line by line, as git does. Edits to different parts land as one commit, credited to the saver. Overlapping lines refuse the save with the current page and the conflicting passages, and the editor shows their edit beside yours. MCP page writes behave the same.
 
 **A new page from an unwritten link** opens with its name and folder filled ("product / Mapping draft") and says where it was linked from. A slash in the name puts it in a folder. "Add it to the sidebar, under Product" adds the link to _Sidebar in the same edit. It's on by default when the folder already has a sidebar section.
 
 **The wiki in search is its own tab,** Wiki, after Pull requests, counted as "3 pages". Each hit is a page: its name (accent) and section, the heading it matched under (the hit opens there), the passage with the words marked, and who last edited it and when. The hint under the field says what the tab searches.
 
-## What these rest on that I haven't checked
+**A page is named by its own first heading** wherever it's listed: recent edits, history, search. Its file name is used only when it has no heading. The program's headings are what their authors wrote ("Landing: land.ts in batches, and the way to githost's own merge queue"), so long ones wrap.
 
-- **Merging two edits to one page in the browser,** above.
+## What these rest on that I haven't checked
 - **Recent edits by page** needs the page list for a time window cheaply. A wiki's log, read newest first and grouped by path, should be bounded per screen (say 100 edits), but platform should confirm it fits a page's subrequest budget.
 - **`_Sidebar` as navigation:** that real sidebars are mostly headings and (nested) lists of links. A sidebar with prose in it would render as prose; I haven't drawn that case.
 - **The h1-as-title rule:** GitHub always titles a page by its file name. A page pushed to GitHub would show "Home" where githost shows "Charter: githost".
