@@ -71,7 +71,9 @@ commit, journey 10's "last deploy" reads it, and `POST /api/admin/instance/deplo
 - Not yet: rollbacks by hand (sh-cfdeploy's `--record-rollback` idea), a branch deploy recorded by
   branch name with `--only` in the payload (no `--only` exists yet).
 
-## Where it stands (paused 2026-12-17 by platform-lead: new features wait behind cs-2, the merge queue and architect's map)
+## Where it stands
+
+Resumed the same day: platform-lead counts Deployments as a move onto the map, since it replaces the temporary deploy-record route. It's in review as githost#148 (/2, which includes /1), and lands through the merge queue once the queue is live. The pause notes below are kept for the steps.
 
 Built, tested and pushed on githost branches. Nothing is landed.
 - `proposal/plat-deployments/1`, merged with main: the API (repo aspect, REST, the `deployments`
