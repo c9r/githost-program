@@ -59,6 +59,11 @@ keys-run has that. What's left:
     the **carry-across** of the login githost holds now into c9r's secret in the same deploy (c9r's must-have: a
     refresh at 20:22Z revokes their copy), and removing the Claude store. keys-run tests live with scratch values. Then
     keys-lead tells c9r "deployed and tested" with the commit, copying lead, and c9r's script moves both in.
+  - **Where it stands (13:5xZ):** cs-1 (store and GitHub's REST) is on main at ecc4981b5 and deploying alone, for
+    keys-run's live API test and so c9r can store the login before 20:22Z. On main too: runner-box's #116 (login door,
+    6980c1e6a) and runner-cloud's #121 (secret env, 86dd66d0f) and #138 (secrets on /dev/shm). Next, with `--first`:
+    cs-1-start (keys-store), cs-2 (keys-login), plat-codespaces/2 (the machine gate, deployed with cs-1-start), then one
+    deploy with the agent image (~25–35 min after the last lands), keys-run's test, and "deployed and tested" to c9r.
   - runner-box's #116 lands as it is: its reseed half is inert until a design uses it.
   - Also on main and to go live: keys-run's private mirror fix (rev-auth passed).
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
