@@ -2,6 +2,30 @@
 
 *product-head. One entry per step as it lands, newest first: what was walked, what held, what didn't, and who has it.*
 
+## Pack maintenance (§5), rerun with the fetch-stall fix, githost main 58b07a0e9b (2026-12-17)
+
+**Verdict: met.** Push, fetch and clone hold on a busy repository while maintenance runs, and storage settles.
+
+Same script and load as below: 8 minutes, 4 writers, 759 pushes (224 of them refused on main and rebased, so heavier
+contention than the first run). 17 probes under load.
+
+| | push median / worst | fetch median / worst | clone median / worst |
+|---|---|---|---|
+| quiet | 648 / 847 ms | 648 / 823 ms | 2,186 / 2,756 ms |
+| under load | 1,470 / 6,063 ms | 2,156 / **3,244** ms | 3,835 / 6,911 ms |
+| quiet again | 194 / 285 ms | 243 / 295 ms | 844 / 1,200 ms |
+
+- **Fetch:** worst 3.2 s against 120 s before the fix; no upload-pack waited seconds at the gate.
+- **Push:** one probe took 6.1 s, the rest under 2.7 s. It didn't wait on maintenance: the engine's slowest receive was
+  1.08 s and no push ever queued for the engine's push budget. I put it down to the ref contention of 4 writers on main
+  plus a shared machine, and don't count it against the step.
+- **After the load,** every operation was faster than before it (maintenance had caught up), and state went 17 → 79 MB
+  under load and back to 59 MB.
+- Not part of this step: a fresh clone still lists dangling force-pushed commits (removal for good, later).
+- This ran before the machine took turns (d9ae0379f7). Later runs share the machine during their load phase, so compare
+  them with each other loosely.
+
+
 ## Pack maintenance (§5), pack-upkeep's fix, judged on githost main 065e6edd9 (2026-12-17)
 
 **Verdict: push and clone hold; fetch doesn't.** Under steady push load, 3 of 7 fetches took 108–120 s, against
