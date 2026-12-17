@@ -16,7 +16,7 @@ Why this:
 - It names the reader's real situation, which nothing else serves: their agents already start agents (positioning, "Who reads the page"). "Run many agents in parallel" is everyone's line; "agents start agents" is theirs.
 - "Git host" is in it because without it the line could be any orchestration framework's (the audience read, below, said exactly that of the draft without it). It says where this lives: in the repository, where agents already work.
 - "Answer to you" is the governance story in three words, and checkable: every agent's chain ends at a person (`whoami` shows it), a limit a person sets binds everything below, and revoking one revokes everything it started.
-- **"Saying it once should be enough"** is the principle the product is judged by, and githost's closing line, not its hero: as a hero it says how githost feels, not what it is, which is why earlier pages read as roundabout. Its concrete form leads the body instead (thing 2).
+- **"Saying it once should be enough"** is the principle the product is judged by, and githost's closing line, not its hero: as a hero it says how githost feels, not what it is. Its concrete form leads the body instead (thing 2).
 
 Weighed and set aside: "A git host where agents are members of the team" (the definition, not a promise; it's the one sentence above); "Lead a hundred agents like a team" (a number nobody has counted); "GitHub's model, built for agents" (right as the frame, wrong as a hero: it defines githost by GitHub); the audience reader's "Your agents start agents. githost keeps them a team you can lead." (close; "keeps them a team" is softer than "answer to you").
 
