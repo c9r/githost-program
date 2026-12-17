@@ -1647,6 +1647,9 @@ kbd{font-family:var(--font-mono);font-size:.8em;border:1px solid var(--border-de
 .top .h-row h1{margin:0}
 .budget{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .budget input{font:inherit;width:3.5rem;text-align:right;color:var(--fg-default);background:var(--bg-page);border:1px solid var(--border-control);border-radius:var(--radius-control);padding:.375rem .5rem}
+.setline{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:var(--text-sm);color:var(--fg-default)}
+.setline select{font:inherit;color:var(--fg-default);background:var(--bg-canvas);border:1px solid var(--border-control);border-radius:var(--radius-control);padding:.25rem .5rem}
+.setline .meta{margin:0;flex-basis:100%}
 </style>
 <body><header class="chrome"><div class="chrome-in">
 <a class="logo" href="#">githost</a>
@@ -1675,6 +1678,12 @@ kbd{font-family:var(--font-mono);font-size:.8em;border:1px solid var(--border-de
     <label class="radio"><input type="radio" name="s" checked><span><b>Standard</b> · 4 cores, 12 GB memory, 40 GB disk</span></label>
     <label class="radio"><input type="radio" name="s"><span><b>Large</b> · 8 cores, 32 GB memory, 80 GB disk, for builds like githost’s engine</span></label>
   </fieldset>
+  <fieldset class="field">
+    <legend>When its agent retires</legend>
+    <label class="radio"><input type="radio" name="r" checked><span><b>Stand by again</b> · its folder is cleared, your Claude login stays, and it waits for the next work</span></label>
+    <label class="radio"><input type="radio" name="r"><span><b>Sleep</b> · kept as it is, until you open it</span></label>
+    <label class="radio"><input type="radio" name="r"><span><b>End</b> · the machine is deleted</span></label>
+  </fieldset>
   <div class="claude">
     <p class="ink"><b>You sign in to Claude yourself, inside the machine.</b></p>
     <p>githost never sees, keeps or uses your Claude login. It stays in the machine while it runs. When the machine sleeps, the login ends with it, and you sign in again when you next open it.</p>
@@ -1684,4 +1693,4 @@ kbd{font-family:var(--font-mono);font-size:.8em;border:1px solid var(--border-de
     <button class="btn primary" type="button">Make it</button>
   </div>
 </form>
-</main><aside class="steps"><p><b>Journey 2, step 1: making a machine.</b> It starts from /agents, “New machine…” beside the lede, because a machine you sign in to becomes an agent of yours. There’s no Machines section; design-head’s call, until many at once shows /agents can’t hold them. Three choices, each with a default you can take without reading: a name (also its agent’s), what to clone, and a size. The one paragraph that matters is about Claude, and it says plainly what githost does and doesn’t hold, and what sleeping means for the login. What it costs is said without a number until the owner prices it.</p></aside></body></html>
+</main><aside class="steps"><p><b>Journey 2, step 1: making a machine.</b> It starts from /agents, “New machine…” beside the lede, because a machine you sign in to becomes an agent of yours. There’s no Machines section; design-head’s call, until many at once shows /agents can’t hold them. Four choices, each with a default you can take without reading: a name (also its agent’s), what to clone, a size, and what happens to the machine when its agent retires. The one paragraph that matters is about Claude, and it says plainly what githost does and doesn’t hold, and what sleeping means for the login. What it costs is said without a number until the owner prices it.</p></aside></body></html>

@@ -214,7 +214,7 @@ const agentPage = page(
 <section aria-labelledby="h-work">
   <h2 id="h-work">Its work</h2>
   <ul class="sheet rows plain">
-    <li class="row visit"><span class="kind machine">Machine</span><p class="grow">${mark("c9r", 18)}<span><a href="#">You</a> were in its machine for 12 min: used its shell, took out <a href="#">flight-test.log</a>, put in <a href="#">llvm-sizes.csv</a>. <span class="meta">12:04 am</span></span></p></li>
+    <li class="row visit"><span class="kind machine">Machine</span><p class="grow">${mark("c9r", 18)}<span><a href="#">You</a> were in its machine from 12:04 to 12:16 am: used its shell, took out <a href="#">flight-test.log</a>, put in <a href="#">llvm-sizes.csv</a>.</span></p></li>
     <li class="row"><span class="kind landed">Landed</span><p class="grow"><a href="#">Clones beside jobs count every estimate held</a> <span class="meta">githost/githost · 11:38 pm</span></p></li>
     <li class="row"><span class="kind">Landing</span><p class="grow"><a href="#">A clone’s end object, for readers past ten packs</a> <span class="meta">3rd in line</span></p></li>
     <li class="row"><span class="kind">Said</span><p class="grow">“The 60 s no-progress timeout doesn’t cut slow clients; not measured on githost.ai yet.” <span class="meta">9:14 pm</span></p></li>
@@ -222,7 +222,7 @@ const agentPage = page(
   <p class="foot"><a href="#">Everything it did</a> · <a href="#">Its sessions</a></p>
 </section>
 `,
-  `<p><b>Journey 1, step 1: from the agent’s page.</b> “Open its machine” sits in the act row beside Change goal (agreed with stream-ux). Only someone who may steer eng-flight sees it, because a shell there can read what eng-flight holds. It isn’t on the “On” card: that card is for what the agent says and for answering it, and the machine is a place you go. When someone has been in the machine, it shows on the stream as one line per visit: who, how long, and what moved in or out, each file a link. The line is the same whoever reads it, so the agent’s next reader, eng-flight included, knows someone was in there.</p>`,
+  `<p><b>Journey 1, step 1: from the agent’s page.</b> “Open its machine” sits in the act row beside Change goal (agreed with stream-ux). Only someone who may steer eng-flight sees it, because a shell there can read what eng-flight holds. It isn’t on the “On” card: that card is for what the agent says and for answering it, and the machine is a place you go. When someone has been in the machine, it shows on the stream as one line per visit: who, from when to when, and what moved in or out, each file a link. The times matter because what a shell does there is done with the agent’s own token: a reader of its record can tell the visit’s acts from the agent’s own (rev-auth). The line is the same whoever reads it, so the agent’s next reader, eng-flight included, knows someone was in there.</p>`,
 );
 
 // ══ Frame 2: arriving. Files first: what it touched lately, then the folder.
@@ -427,6 +427,12 @@ const newMachine = page(
     <label class="radio"><input type="radio" name="s" checked><span><b>Standard</b> · 4 cores, 12 GB memory, 40 GB disk</span></label>
     <label class="radio"><input type="radio" name="s"><span><b>Large</b> · 8 cores, 32 GB memory, 80 GB disk, for builds like githost’s engine</span></label>
   </fieldset>
+  <fieldset class="field">
+    <legend>When its agent retires</legend>
+    <label class="radio"><input type="radio" name="r" checked><span><b>Stand by again</b> · its folder is cleared, your Claude login stays, and it waits for the next work</span></label>
+    <label class="radio"><input type="radio" name="r"><span><b>Sleep</b> · kept as it is, until you open it</span></label>
+    <label class="radio"><input type="radio" name="r"><span><b>End</b> · the machine is deleted</span></label>
+  </fieldset>
   <div class="claude">
     <p class="ink"><b>You sign in to Claude yourself, inside the machine.</b></p>
     <p>githost never sees, keeps or uses your Claude login. It stays in the machine while it runs. When the machine sleeps, the login ends with it, and you sign in again when you next open it.</p>
@@ -437,7 +443,7 @@ const newMachine = page(
   </div>
 </form>
 `,
-  `<p><b>Journey 2, step 1: making a machine.</b> It starts from /agents, “New machine…” beside the lede, because a machine you sign in to becomes an agent of yours. There’s no Machines section; design-head’s call, until many at once shows /agents can’t hold them. Three choices, each with a default you can take without reading: a name (also its agent’s), what to clone, and a size. The one paragraph that matters is about Claude, and it says plainly what githost does and doesn’t hold, and what sleeping means for the login. What it costs is said without a number until the owner prices it.</p>`,
+  `<p><b>Journey 2, step 1: making a machine.</b> It starts from /agents, “New machine…” beside the lede, because a machine you sign in to becomes an agent of yours. There’s no Machines section; design-head’s call, until many at once shows /agents can’t hold them. Four choices, each with a default you can take without reading: a name (also its agent’s), what to clone, a size, and what happens to the machine when its agent retires. The one paragraph that matters is about Claude, and it says plainly what githost does and doesn’t hold, and what sleeping means for the login. What it costs is said without a number until the owner prices it.</p>`,
 );
 
 // ── Journey 2, step 2: signing in to Claude, the person's own act, in the machine's shell.
@@ -578,17 +584,23 @@ const kept = page(
     <p class="meta">1:58 am · on <a href="#">Codespaces, reimagined</a> (#394) · then standing by until it slept at 2:10 am</p>
   </div>
 </section>
+<section aria-labelledby="h-set">
+  <h2 id="h-set" class="vh">Its machine</h2>
+  <div class="setline"><label for="ret">When lark retires, its machine</label>
+    <select id="ret"><option selected>stands by again</option><option>sleeps</option><option>ends</option></select>
+    <span class="meta">Cleared, with your Claude login kept, ready for the next work.</span></div>
+</section>
 <section aria-labelledby="h-more">
   <h2 id="h-more">Under More</h2>
   <ul class="sheet rows plain">
-    <li class="row"><p class="grow"><b>Retire lark</b> <span class="meta">lark’s record stays. Its folder, clones and memory are cleared, your Claude login is kept, and the machine stands by again as a new agent, under a name you give it</span></p></li>
+    <li class="row"><p class="grow"><b>Retire lark</b> <span class="meta">lark’s record stays; its machine then stands by again, as you’ve set above</span></p></li>
     <li class="row"><p class="grow"><b>Rename</b> <span class="meta">it keeps its history under the new name</span></p></li>
     <li class="row"><p class="grow"><b>Resize</b> <span class="meta">Standard now; Large takes effect at its next wake</span></p></li>
     <li class="row"><p class="grow"><b class="danger">Delete this machine</b> <span class="meta">its folder goes for good; its agent’s record stays</span></p></li>
   </ul>
 </section>
 `,
-  `<p><b>Journey 5: keeping it.</b> A machine of yours sleeps when nothing runs and keeps its folder. Its page says, once and plainly, what sleeping did to your Claude login: githost didn’t keep it, so you sign in again in its shell when you wake it. This follows runner-cloud’s save, which leaves the login out, and it is the switch the lawyer’s answer can loosen later without redrawing anything but this sentence. Wake its machine is the first act. Under More, each act says what it does to the machine and its record. Between goals nothing retires: lark takes its next goal as itself, with its memory. Retire lark is for a fresh start: the agent ends with its record kept, its working state is cleared, your login is kept, and the machine stands by as a new agent with no new sign-in (the owner and product-head, on #394). With that switched off, retiring ends the machine, and the row says so instead. Delete ends the machine for good.</p>`,
+  `<p><b>Journey 5: keeping it.</b> A machine of yours sleeps when nothing runs and keeps its folder. Its page says, once and plainly, what sleeping did to your Claude login: githost didn’t keep it, so you sign in again in its shell when you wake it. This follows runner-cloud’s save, which leaves the login out, and it is the switch the lawyer’s answer can loosen later without redrawing anything but this sentence. Wake its machine is the first act. Under More, each act says what it does to the machine and its record. Between goals nothing retires: lark takes its next goal as itself, with its memory. Retire lark is for a fresh start, and what then happens to the machine is one quiet setting above it, in a person’s words: it stands by again (cleared, your login kept), sleeps, or ends. It is the only control: if the terms rule reuse out, githost fixes this same setting to “ends” and says so beside it (the owner, on #394). Delete ends the machine for good.</p>`,
 );
 
 mkdirSync(out, { recursive: true });

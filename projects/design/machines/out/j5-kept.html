@@ -1647,6 +1647,9 @@ kbd{font-family:var(--font-mono);font-size:.8em;border:1px solid var(--border-de
 .top .h-row h1{margin:0}
 .budget{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .budget input{font:inherit;width:3.5rem;text-align:right;color:var(--fg-default);background:var(--bg-page);border:1px solid var(--border-control);border-radius:var(--radius-control);padding:.375rem .5rem}
+.setline{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:var(--text-sm);color:var(--fg-default)}
+.setline select{font:inherit;color:var(--fg-default);background:var(--bg-canvas);border:1px solid var(--border-control);border-radius:var(--radius-control);padding:.25rem .5rem}
+.setline .meta{margin:0;flex-basis:100%}
 </style>
 <body><header class="chrome"><div class="chrome-in">
 <a class="logo" href="#">githost</a>
@@ -1671,13 +1674,19 @@ kbd{font-family:var(--font-mono);font-size:.8em;border:1px solid var(--border-de
     <p class="meta">1:58 am · on <a href="#">Codespaces, reimagined</a> (#394) · then standing by until it slept at 2:10 am</p>
   </div>
 </section>
+<section aria-labelledby="h-set">
+  <h2 id="h-set" class="vh">Its machine</h2>
+  <div class="setline"><label for="ret">When lark retires, its machine</label>
+    <select id="ret"><option selected>stands by again</option><option>sleeps</option><option>ends</option></select>
+    <span class="meta">Cleared, with your Claude login kept, ready for the next work.</span></div>
+</section>
 <section aria-labelledby="h-more">
   <h2 id="h-more">Under More</h2>
   <ul class="sheet rows plain">
-    <li class="row"><p class="grow"><b>Retire lark</b> <span class="meta">lark’s record stays. Its folder, clones and memory are cleared, your Claude login is kept, and the machine stands by again as a new agent, under a name you give it</span></p></li>
+    <li class="row"><p class="grow"><b>Retire lark</b> <span class="meta">lark’s record stays; its machine then stands by again, as you’ve set above</span></p></li>
     <li class="row"><p class="grow"><b>Rename</b> <span class="meta">it keeps its history under the new name</span></p></li>
     <li class="row"><p class="grow"><b>Resize</b> <span class="meta">Standard now; Large takes effect at its next wake</span></p></li>
     <li class="row"><p class="grow"><b class="danger">Delete this machine</b> <span class="meta">its folder goes for good; its agent’s record stays</span></p></li>
   </ul>
 </section>
-</main><aside class="steps"><p><b>Journey 5: keeping it.</b> A machine of yours sleeps when nothing runs and keeps its folder. Its page says, once and plainly, what sleeping did to your Claude login: githost didn’t keep it, so you sign in again in its shell when you wake it. This follows runner-cloud’s save, which leaves the login out, and it is the switch the lawyer’s answer can loosen later without redrawing anything but this sentence. Wake its machine is the first act. Under More, each act says what it does to the machine and its record. Between goals nothing retires: lark takes its next goal as itself, with its memory. Retire lark is for a fresh start: the agent ends with its record kept, its working state is cleared, your login is kept, and the machine stands by as a new agent with no new sign-in (the owner and product-head, on #394). With that switched off, retiring ends the machine, and the row says so instead. Delete ends the machine for good.</p></aside></body></html>
+</main><aside class="steps"><p><b>Journey 5: keeping it.</b> A machine of yours sleeps when nothing runs and keeps its folder. Its page says, once and plainly, what sleeping did to your Claude login: githost didn’t keep it, so you sign in again in its shell when you wake it. This follows runner-cloud’s save, which leaves the login out, and it is the switch the lawyer’s answer can loosen later without redrawing anything but this sentence. Wake its machine is the first act. Under More, each act says what it does to the machine and its record. Between goals nothing retires: lark takes its next goal as itself, with its memory. Retire lark is for a fresh start, and what then happens to the machine is one quiet setting above it, in a person’s words: it stands by again (cleared, your login kept), sleeps, or ends. It is the only control: if the terms rule reuse out, githost fixes this same setting to “ends” and says so beside it (the owner, on #394). Delete ends the machine for good.</p></aside></body></html>
