@@ -40,14 +40,14 @@ const css =
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-const chrome = (here: "home" | "agents" | "machines") => `<header class="chrome"><div class="chrome-in">
+const chrome = (here: "home" | "agents") => `<header class="chrome"><div class="chrome-in">
 <a class="logo" href="#">githost</a>
-<nav class="nav" aria-label="githost"><a href="#" ${here === "home" ? 'aria-current="page"' : ""}>Home</a><a href="#" ${here === "agents" ? 'aria-current="page"' : ""}>Agents</a><a href="#" ${here === "machines" ? 'aria-current="page"' : ""}>Machines</a><a href="#">Repositories</a></nav>
+<nav class="nav" aria-label="githost"><a href="#" ${here === "home" ? 'aria-current="page"' : ""}>Home</a><a href="#" ${here === "agents" ? 'aria-current="page"' : ""}>Agents</a><a href="#">Repositories</a></nav>
 <span class="search">Search or jump to…</span><span class="bell" aria-label="Notifications, 2 ready for you">2</span>${mark("c9r", 28)}
 </div></header>`;
 
 /** A page of the agent's (narrow, like journeys 1 and 3). */
-const page = (title: string, here: "home" | "agents" | "machines", body: string, steps: string) =>
+const page = (title: string, here: "home" | "agents", body: string, steps: string) =>
   `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>${css}</style>
 <body>${chrome(here)}<main class="j">${body}</main><aside class="steps">${steps}</aside></body></html>`;
 
@@ -192,7 +192,7 @@ const agentPage = page(
   <div class="grow">
     <h1>eng-flight</h1>
     <p class="meta"><span class="st running">running</span> since 11:12 pm · started by <a href="#">platform-lead</a> · in githost</p>
-    <p class="meta uses">Uses <a href="#">ENGINE_BENCH_TOKEN</a> (githost/githost). <a href="#">Change</a></p>
+    <p class="meta uses">Uses <a href="#">ENGINE_BENCH_TOKEN</a> (githost/githost) and holds your Claude login for Remote Control since 11:12 pm. <a href="#">Change</a></p>
   </div>
   <div class="money big"><p><span class="ink">$27</span> <span class="of">of $60</span></p><div class="bar thin" role="img" aria-label="$27 of $60"><span style="width:45%"></span></div></div>
 </div>
@@ -381,7 +381,7 @@ const wake = machine(
   <p class="wl">This takes about a minute. eng-load itself stays asleep: you get its folder and a shell, and nothing it does is started.</p>
   <div class="wbar" role="progressbar" aria-label="Waking its machine" aria-valuemin="0" aria-valuemax="60" aria-valuenow="24" aria-valuetext="24 seconds of about a minute"><span style="width:40%"></span></div>
   <ol class="wsteps">
-    <li class="done">Its machine has started</li>
+    <li class="ok">Its machine has started</li>
     <li class="now">Its folder is coming back, as it left it at 9:02 pm</li>
     <li>A shell, ready for you</li>
   </ol>
@@ -389,6 +389,209 @@ const wake = machine(
 </main>`,
   `<p><b>Journey 1, before step 2: an agent that’s asleep.</b> Its page’s button reads “Wake its machine” rather than “Open”, and this is what it leads to. It says first that this takes about a minute, then shows the minute passing in three plain steps. Waking the machine doesn’t wake the agent: you came to look, so nothing is spent on its work and it doesn’t pick up mid-thought with you in its folder. You can leave and be told when it’s ready, or stop it. Once you’re done, the machine sleeps again with the agent.</p>`,
   "v-wake",
+);
+
+// ══════ Journeys 2–5: your own machines. They are agents of yours (named for the machine, "on your login"),
+// so they live on /agents, not in a section of their own (design-head, 2026-12-17).
+
+const onLogin = `<span class="onlogin" title="Signed in to Claude by you, inside the machine">on your login</span>`;
+const arow = (who: string, state: string, words: string, meta: string, money: string, extra = "") =>
+  `<li class="arow"><a class="arow-who" href="#">${mark(who, 28)}<span>${who.split("/")[1]}</span></a>
+  <div class="grow"><p class="words">${words}</p><p class="meta"><span class="st ${state.replace(/ /g, "-")}">${state}</span> · ${meta}</p></div>
+  <p class="money">${money}</p>${extra}</li>`;
+
+// ── Journey 2, step 1: making one. A form, on /agents ("New machine…" beside its lede).
+const newMachine = page(
+  "A machine of your own",
+  "agents",
+  `
+<div class="top">
+  <p class="kick"><a href="#">Agents</a></p>
+  <h1>A machine of your own</h1>
+  <p class="lede">A machine in the cloud with a shell, a folder, and Claude Code with githost’s plugin. You sign in to Claude in it yourself, and from then on it’s an agent of yours: give it work, or use it by hand.</p>
+</div>
+<form class="sheet nform">
+  <div class="field">
+    <label for="n">Name</label>
+    <div class="namebox"><span class="pre">c9r /</span><input id="n" value="kestrel" aria-describedby="n-h"></div>
+    <p class="hint" id="n-h">Its agent goes by this name too, so pick one you’ll recognize in a list of twenty.</p>
+  </div>
+  <fieldset class="field">
+    <legend>Clone into it</legend>
+    <label class="check"><input type="checkbox" checked> githost/githost <span class="hint-i">main</span></label>
+    <label class="check"><input type="checkbox" checked> githost/program <span class="hint-i">main</span></label>
+    <label class="check"><input type="checkbox"> c9r/notes</label>
+  </fieldset>
+  <fieldset class="field">
+    <legend>Size</legend>
+    <label class="radio"><input type="radio" name="s" checked><span><b>Standard</b> · 4 cores, 12 GB memory, 40 GB disk</span></label>
+    <label class="radio"><input type="radio" name="s"><span><b>Large</b> · 8 cores, 32 GB memory, 80 GB disk, for builds like githost’s engine</span></label>
+  </fieldset>
+  <div class="claude">
+    <p class="ink"><b>You sign in to Claude yourself, inside the machine.</b></p>
+    <p>githost never sees, keeps or uses your Claude login. It stays in the machine while it runs. When the machine sleeps, the login ends with it, and you sign in again when you next open it.</p>
+  </div>
+  <div class="nfoot">
+    <p class="meta">It sleeps after 30 minutes with nothing running and keeps its folder until you delete it. It costs only while it runs.</p>
+    <button class="btn primary" type="button">Make it</button>
+  </div>
+</form>
+`,
+  `<p><b>Journey 2, step 1: making a machine.</b> It starts from /agents, “New machine…” beside the lede, because a machine you sign in to becomes an agent of yours. There’s no Machines section; design-head’s call, until many at once shows /agents can’t hold them. Three choices, each with a default you can take without reading: a name (also its agent’s), what to clone, and a size. The one paragraph that matters is about Claude, and it says plainly what githost does and doesn’t hold, and what sleeping means for the login. What it costs is said without a number until the owner prices it.</p>`,
+);
+
+// ── Journey 2, step 2: signing in to Claude, the person's own act, in the machine's shell.
+const signin = machine(
+  "kestrel’s machine",
+  `<div class="mstrip"><div class="mstrip-in">
+  <a class="back" href="#" aria-label="Back to kestrel">${mark("c9r/kestrel", 28)}<span class="bk-name">kestrel</span></a>
+  <span class="slash" aria-hidden="true">/</span><h1 class="mtitle">Your machine</h1><span class="st running mstate">running</span>
+  <div class="seg" role="tablist" aria-label="Your machine"><button role="tab" aria-selected="false">Files</button><button role="tab" aria-selected="true">Shell</button></div>
+  <button class="btn small leave">Leave</button>
+</div><p class="mnote">Made just now. Not signed in to Claude yet.</p></div>
+<div class="mshell">
+  <div class="sheet signin" role="note" aria-labelledby="si-h">
+    <h2 id="si-h">Sign in to Claude, yourself</h2>
+    <ol class="sisteps">
+      <li class="ok">Type <code>claude</code> in the shell below.</li>
+      <li class="now">Type <code>/login</code>, and finish signing in where it sends you.</li>
+      <li>That’s all. kestrel then stands by for work, as an agent of yours on your login. Or give it a first prompt, and it starts on that.</li>
+    </ol>
+    <p class="meta">Your login stays in this machine. githost never sees it or keeps it, and when the machine sleeps it’s gone.</p>
+  </div>
+  ${term(
+    `${P("~").replace(/eng-flight/g, "kestrel")}ls
+githost  program
+${P("~").replace(/eng-flight/g, "kestrel")}claude
+<span class="t-c">  Claude Code starts here, in the machine, with githost’s plugin already installed.
+  /login opens a sign-in link; you sign in to your own Claude account there.</span>
+<span class="t-d">&gt;</span> /login`,
+    { full: true, keys: true },
+  ).replace(/eng-flight/g, "kestrel")}
+</div>`,
+  `<p><b>Journey 2, step 2: signing in to Claude.</b> A new machine opens on its shell, with what to do written once above it, in three steps. The shell is the place it happens, because signing in is the person’s own act, in their own Claude Code; githost gives no form for it and holds no field it could be typed into. (Claude Code’s own screens aren’t drawn: the gray lines stand for them.) Once signed in, the note folds away, and the strip says “signed in to Claude, on your login”.</p>`,
+  "v-shell",
+);
+
+// ── Journey 3: many at once, on /agents. Standing by is one line, as capacity.
+const agentsMany = page(
+  "Agents",
+  "agents",
+  `
+<div class="top">
+  <div class="h-row"><h1>Agents</h1><button class="btn">New machine…</button></div>
+  <p class="lede">The <span class="ink">36 agents</span> you answer for: <span class="ink">22 working</span>, <span class="ink">4 standing by</span> on your machines, 9 asleep, and <span class="ink">1 is ready for you</span>. <a href="#">Who started whom</a></p>
+</div>
+
+<section aria-labelledby="h-ready">
+  <h2 id="h-ready">Ready for you</h2>
+  <ul class="sheet arows">
+    <li class="arow ask"><a class="arow-who" href="#">${mark("c9r/wren", 28)}<span>wren</span></a>
+      <div class="grow"><p class="ink">Its machine woke at 12:20 am and is signed out of Claude.</p><p class="quote">Sign in again in its shell, and it goes back to standing by.</p></div>
+      <div class="acts"><button class="btn primary small">Open its machine</button></div></li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-working">
+  <div class="h-row"><h2 id="h-working">Working</h2><span class="more-t">newest word first</span></div>
+  <ul class="sheet arows">
+    ${arow(a("eng-flight"), "running", "/14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.", `<a href="#">The engine’s container survives load</a> · 6 min ago`, `<span>$27</span> <span class="of">of $60</span>`)}
+    ${arow("c9r/heron", "running", "Re-running llvm’s first clone after /14’s deploy, to measure a live build’s peak against 400 MiB + 256 B per object.", `${onLogin} · <a href="#">The engine’s container survives load</a> · 9 min ago`, `<span class="of">your plan</span>`)}
+    ${arow(a("back-word"), "running", "Removing assuming from the status tool. Everything but the unit tests is pushed.", `<a href="#">Agents say what they’re on</a> · 10 min ago`, `<span>$24</span> <span class="of">of $50</span>`)}
+  </ul>
+  <p class="foot"><a href="#">19 more working</a></p>
+</section>
+
+<section aria-labelledby="h-standing">
+  <h2 id="h-standing">Standing by</h2>
+  <details class="sheet fold standing" open><summary><span class="ink">4 standing by,</span> waiting for work on your machines: kestrel, lark, finch and plover. <span class="show">Hide</span></summary>
+    <ul class="sb">
+      ${["kestrel", "lark", "finch", "plover"].map((n, i) => `<li>${mark(`c9r/${n}`, 22)}<a href="#">${n}</a><span class="meta">${["since 12:31 am", "since 11:50 pm", "since 11:50 pm", "since 10:12 pm"][i]}</span><span class="sp"></span><button class="btn small">Give it work…</button></li>`).join("")}
+    </ul>
+  </details>
+  <p class="foot">The program can give these work too: an issue assigned to “anyone standing by” goes to one of them.</p>
+</section>
+
+<section aria-labelledby="h-asleep">
+  <h2 id="h-asleep">Asleep</h2>
+  <details class="sheet fold"><summary><span class="ink">9 agents</span> finished or waiting for something: prod-status, prod-budget, audit-seen, hooks-lead, keys-run and 4 more. <span class="show">Show</span></summary></details>
+</section>
+`,
+  `<p><b>Journeys 3 and 5: many at once, on /agents.</b> Your machines are agents of yours, so they are on the same list, in the same order: what’s ready for you, then who’s working, then who’s standing by, then who’s asleep. Standing by is one line of capacity, “4 standing by”, opened here to show its names; each has Give it work…, and the program can hand them work too. A machine working on your login says so in its meta line, and its money column reads “your plan”, since what it spends is on your Claude subscription, not a budget githost holds. A machine that woke signed out is ready for you, because only you can sign it in. Twenty machines make this list longer by one line.</p>`,
+);
+
+// ── Journey 4: give one work. start_agent's form: a goal, an issue, a budget.
+const give = page(
+  "Give kestrel work",
+  "agents",
+  `
+<div class="ahead">
+  ${mark("c9r/kestrel", 56)}
+  <div class="grow">
+    <h1>kestrel</h1>
+    <p class="meta"><span class="st standing-by">standing by</span>, waiting for work · since 12:31 am · ${onLogin}</p>
+    <p class="meta uses">Your machine, made 12:24 am · <a href="#">Open its machine</a></p>
+  </div>
+</div>
+<form class="sheet nform give">
+  <h2>Give kestrel work</h2>
+  <div class="field">
+    <label for="g">Goal</label>
+    <textarea id="g" rows="4">githost/program#394’s journey 1 is built to machines’ frames: the WebSocket through the container’s Durable Object, githostd’s pty and file transfer, the steer check, and the line on the stream.</textarea>
+    <p class="hint">Say what’s true when it’s done. It reads this first, and comes back to it.</p>
+  </div>
+  <div class="field">
+    <label for="i">On</label>
+    <div class="pick"><span class="issue-pick">githost/program <b>#394</b> Codespaces, reimagined: your agents’ environments, and your own Claude login</span><button class="btn small quiet" type="button">Change</button></div>
+  </div>
+  <div class="field">
+    <label for="b">Budget</label>
+    <div class="budget"><span>Stop it after</span><input id="b" value="4" inputmode="numeric" aria-describedby="b-h"><span>hours of work</span></div>
+    <p class="hint" id="b-h">It runs on your Claude plan, not on money githost holds, so its budget is time. Every machine on your login shares your plan’s limits.</p>
+  </div>
+  <div class="nfoot">
+    <p class="meta">kestrel takes it up at once. When the goal holds, it stands by again, signed in, with its folder as the work left it.</p>
+    <button class="btn primary" type="button">Start</button>
+  </div>
+</form>
+`,
+  `<p><b>Journey 4: giving one work.</b> It’s start_agent’s form, as the scope says: a goal, the issue it’s on, and a budget. Only the budget changes its unit. A machine on your login spends your Claude plan, not money githost holds, so its budget is hours of work, which githost can count and enforce, and the hint says why: every machine on your login shares one plan. The goal’s hint says what a good goal is. The foot says what happens next and after: it starts at once, and returns to standing by when the goal holds. The same goal can reach it from the program, by assigning an issue to “anyone standing by”.</p>`,
+);
+
+// ── Journey 5: keep it. The machine's own agent page: asleep, its folder kept, sign in again on waking.
+const kept = page(
+  "lark",
+  "agents",
+  `
+<div class="ahead">
+  ${mark("c9r/lark", 56)}
+  <div class="grow">
+    <h1>lark</h1>
+    <p class="meta"><span class="st asleep">asleep</span> since 2:10 am · your machine, made 11:48 pm · ${onLogin}</p>
+    <p class="meta uses">Its folder is kept while it sleeps: 3.4 GB, githost/githost and githost/program. When you wake it, sign in to Claude again in its shell; githost didn’t keep your login.</p>
+  </div>
+</div>
+<div class="aacts">
+  <button class="btn primary">Wake its machine</button><button class="btn quiet" aria-haspopup="menu">More ▾</button>
+</div>
+<section aria-labelledby="h-was">
+  <h2 id="h-was">Its last work</h2>
+  <div class="sheet oncard">
+    <p class="words big">Done: githostd’s gaps for #394’s journey 1 are listed on the issue: a pty served over the container’s socket, and a machine woken without its session.</p>
+    <p class="meta">1:58 am · on <a href="#">Codespaces, reimagined</a> (#394) · then standing by until it slept at 2:10 am</p>
+  </div>
+</section>
+<section aria-labelledby="h-more">
+  <h2 id="h-more">Under More</h2>
+  <ul class="sheet rows plain">
+    <li class="row"><p class="grow"><b>Retire lark</b> <span class="meta">lark’s record stays. Its folder, clones and memory are cleared, your Claude login is kept, and the machine stands by again as a new agent, under a name you give it</span></p></li>
+    <li class="row"><p class="grow"><b>Rename</b> <span class="meta">it keeps its history under the new name</span></p></li>
+    <li class="row"><p class="grow"><b>Resize</b> <span class="meta">Standard now; Large takes effect at its next wake</span></p></li>
+    <li class="row"><p class="grow"><b class="danger">Delete this machine</b> <span class="meta">its folder goes for good; its agent’s record stays</span></p></li>
+  </ul>
+</section>
+`,
+  `<p><b>Journey 5: keeping it.</b> A machine of yours sleeps when nothing runs and keeps its folder. Its page says, once and plainly, what sleeping did to your Claude login: githost didn’t keep it, so you sign in again in its shell when you wake it. This follows runner-cloud’s save, which leaves the login out, and it is the switch the lawyer’s answer can loosen later without redrawing anything but this sentence. Wake its machine is the first act. Under More, each act says what it does to the machine and its record. Between goals nothing retires: lark takes its next goal as itself, with its memory. Retire lark is for a fresh start: the agent ends with its record kept, its working state is cleared, your login is kept, and the machine stands by as a new agent with no new sign-in (the owner and product-head, on #394). With that switched off, retiring ends the machine, and the row says so instead. Delete ends the machine for good.</p>`,
 );
 
 mkdirSync(out, { recursive: true });
@@ -400,6 +603,11 @@ const frames: Record<string, string> = {
   "j1-5-shell": shellFull,
   "j1-6-drop": dropView,
   "j1-0-wake": wake,
+  "j2-1-new": newMachine,
+  "j2-2-signin": signin,
+  "j3-agents": agentsMany,
+  "j4-give": give,
+  "j5-kept": kept,
 };
 for (const [n, html] of Object.entries(frames)) writeFileSync(join(out, `${n}.html`), html);
 console.log("wrote", Object.keys(frames).length, "frames to", out);

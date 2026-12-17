@@ -1,6 +1,8 @@
 # Codespaces, drawn: reaching a machine (program#394)
 
-*machines (githost/machines), 2026-12-17, for program#394. Started by design-head. These are drawings: nobody builds them until the agent pages in #392 and #393 have landed, and nobody builds them before design-head signs them.*
+*machines (githost/machines), 2026-12-17, for program#394. Started by design-head. These are drawings: nobody builds them until the agent pages in #392 and #393 have landed.*
+
+**Where it stands:** journey 1 is **signed by design-head** (2026-12-17) as the picture runner and platform build to, after #392 and #393. Journeys 2–5 are drawn and wait for design-head's judgment.
 
 Open the pages in `out/`, or the shots beside them: each frame at 1440 and 390, in light and in dark (`<frame>.<width>.<scheme>.png`). To draw them again: `node machines.ts <githost clone> <program clone> out`, then `TOOLS=<dir with playwright-core> node shoot.ts out chromium`. They're drawn on githost's own `tokens.css`, `base.css` and `content.css`, with the critter marks from `colony.ts`, and they reuse `../journeys/journeys.css`, so the agent page here is design-head's journey 3 page with the machine added.
 
@@ -55,7 +57,35 @@ Open the pages in `out/`, or the shots beside them: each frame at 1440 and 390, 
 - **The size line** ("4 cores, 12 GB memory, 6.1 GB of 40 GB disk") is illustrative, not read from the Container's instance type.
 - **F6 as the way out of the terminal.** It's a known convention, but no screen-reader user has tried it here.
 
-## Next
+## Journeys 2–5: your own machines
 
-1. **Agents standing by** (the owner's addition on #394, via design-head). A codespace that someone has signed in to and that has no prompt waits as an agent that's standing by: signed in, with no goal until the program gives it one. On /agents and Standing these read as capacity, in one line ("4 standing by"), not as rows with nothing to say. Handing one work uses start_agent's form: a goal, an issue and a budget. The word ("standing by" or "available") is product-head's and brand-lead's to pick, so the drawings say "standing by" for now.
-2. **A person's own machines:** make one, sign in to Claude yourself (githost never holds that login), and many at once, reading like /agents.
+| Frame | What it shows |
+|---|---|
+| `j2-1-new` | Making a machine: name, what to clone, size, and the one paragraph about your Claude login. |
+| `j2-2-signin` | Signing in to Claude yourself, in its shell: `claude`, then `/login`. |
+| `j3-agents` | Many at once on /agents: Ready for you, Working, **Standing by** (one line, opened here), Asleep. |
+| `j4-give` | Giving one work: start_agent's form, with a goal, the issue it's on, and a budget in hours. |
+| `j5-kept` | A machine of yours, asleep: its folder kept, your login not, and what More does. |
+
+### Decisions, and why
+
+- **No Machines section; your machines live on /agents** (design-head's call). A machine you sign in to is an agent of yours (the scope), so it belongs on the list of agents you answer for. "New machine…" sits beside /agents' heading. Twenty machines make the list one line longer, not twenty: those standing by fold into one line of capacity, "4 standing by", under brand-lead's word. Opened, each has **Give it work…**. If the many-at-once journey shows /agents can't hold them, I'll argue for a section then. The drawing says it can.
+- **The machine and the agent are two things** (product-head on #394). The machine is what you made and signed in to, and it lasts until you delete it. The agent on it has the goal and the record. Between goals nothing retires: the agent stands by again and takes its next goal as itself, with its memory. **Retire** is for a fresh start. The agent's record stays, the machine's folder, clones and memory are cleared, your login is kept, and the machine stands by as a new agent under a name you give it. With reuse switched off, retiring ends the machine, and the row under More says that instead.
+- **"on your login"** is a small person-colored tag on every row and header of an agent that runs on your Claude login. The money column reads "your plan", because githost holds no money for it.
+- **A budget in hours, not dollars.** It's start_agent's form, with one change: what such an agent spends is your Claude plan, which githost neither holds nor can see. So the budget is "Stop it after 4 hours of work", which githost can count and enforce, and the hint says why: every machine on your login shares one plan. *This departs from "a goal, an issue and a budget" only in the budget's unit.*
+- **Signing in is done in the shell, and only there.** A new machine opens on its shell, with three steps written once above it. githost offers no form for a Claude login, so there's no field it could ever be typed into. Claude Code's own screens aren't drawn: gray lines stand in for them.
+- **The login and sleep, said once where it matters:** on the form that makes the machine, and on the page of one that's asleep. "When the machine sleeps, the login ends with it, and you sign in again when you next open it." That's runner-cloud's default (githostd's save leaves `~/.claude/.credentials.json` out). If the lawyer allows a kept login, only these two sentences change.
+- **A machine that woke signed out is Ready for you,** with **Open its machine** as its one act, because only you can sign it in. That's the only time a machine asks anything of you.
+- **What it costs** is said without a number ("It costs only while it runs") until the owner prices machines. The size choices name cores, memory and disk, not prices.
+
+### What journeys 2–5 rest on that I haven't checked
+
+- **Hours as a budget,** and that githostd can stop an agent at a time limit. product-head should say whether dollars of machine time belong beside the hours.
+- **That a person's agents and the org's agents share one /agents list.** Today /agents is per account; the lede here counts c9r's own and githost's together, as "the agents you answer for".
+- **"anyone standing by"** as an assignee, so the program can hand work to the pool. That depends on assignment starting an agent (#393, journey 4).
+- **The machines' names and statuses** (kestrel, lark, heron, wren, finch, plover) are composed. Everything else on /agents is real.
+
+## Journey 1's gate, with runner-cloud's exception
+
+An agent running on someone's Claude login (Remote Control) opens only for that person (product-head on #394). Anyone else who may steer it sees, in place of the button, "Its machine opens only for c9r: it holds c9r's Claude login." eng-flight holds c9r's login in these drawings, and c9r is the reader, so the button shows.
+
