@@ -17,8 +17,9 @@ STATUS.md.
 - **Fetch bar met on llvm:** a cold clone's first byte in 1 s; a fetch 20 commits behind in 3.8 s (platform).
 - **Every project branch is merged into main** (91cd21430, design's included).
 - **Known gap:** `git push` from a sandboxed session on Linux is refused (githostd.sock), so the lead writes main with
-  `commit_files` and a peer pushes merges. runner-cloud's fix (the credential helper on loopback through the sandbox's
-  proxy) is built and needs an image and a restart.
+  `commit_files` and a peer pushes merges. The owner chose to run Remote Control sessions in
+  containers unsandboxed, like every other container session (githost#111, runner-cloud), so the gap goes once the
+  agent image rolls and the lead restarts.
 - **Every lead's grant** has every permission githost has, on every repository, with make_repositories.
 
 ## The owner's threads
