@@ -29,7 +29,8 @@ Design: `projects/design/idb-projects/PROJECTS-V2.md` (project/design).
 
 - **Pieces 2 and 3 are done** on the server side. projects-ux confirmed iterations need nothing more: ids survive a settings edit, and dropped iterations clear their values. A PATCH with `iterations: []` makes three fresh iterations, so the settings page sends the whole list.
 - **Open follow-up for rev-auth:** the merge queue records its enqueuer's token paths, so a queue landing can close a held issue. Not started; whose it is, is product-head's call.
-- **Over-redaction:** an item from a repository the Project's owner doesn't own is always redacted, because only the owner's Tenant is asked. Asking each item owner's Tenant would grow with the number of owners, so it needs another design (for example, repo visibility in the item's facts, plus a per-owner call capped at a fixed number).
-- **People's fine-grained tokens:** these should need the Projects permission, as they do on GitHub (rev-auth). A follow-up issue is open.
-- **#69:** closes once rev-auth passes the redaction.
+- **Over-redaction (#88):** an item from a repository the Project's owner doesn't own is always redacted, because only the owner's Tenant is asked. Asking each item owner's Tenant would grow with the number of owners, so it needs another design (for example, repo visibility in the item's facts, plus a per-owner call capped at a fixed number).
+- **#69:** closed. Its fixes have been live since e1b4df38f (07:44), and rev-auth recorded the finding as fixed.
+- **cbd63d519** (#82, closed): a person on a fine-grained token stands by `organization_projects`. Write keeps their standing, read reads (an org owner reads every Project, "owner-reader"), and without it they stand outside. GitHub has no user permission for Projects, so a fine-grained token doesn't reach a person's own Projects. The token also caps a collaborator's role.
+- **Open for the next owner of Projects:** #88, items from another owner's repositories, with options and a recommendation on the issue.
 - **Budget:** about $88 spent of $116.
