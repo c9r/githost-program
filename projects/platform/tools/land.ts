@@ -67,12 +67,19 @@ const STALE_S = 5 * 60;
 let held = false;
 let heart: ChildProcess | undefined;
 
-/** The commit at `ref` on githost.ai, fetched, and its subject; undefined when there's none. */
-function remote(ref: string): { sha: string; subject: string } | undefined {
+/**
+ * The commit at `ref` on githost.ai, fetched into a ref of this process's own (`seen`), with its subject
+ * and commit time; undefined when there's none. Never FETCH_HEAD: the lander and its heartbeat run git in
+ * the same clone, and the lander fetches main between a heartbeat's fetch and its read, so a renewal
+ * could be built on main's commit (platform-lead's read, 2026-12-17).
+ */
+function remote(ref: string): { sha: string; subject: string; at: number; seen: string } | undefined {
+  const seen = `refs/land-seen/${RUN}/${ref.replace(/^refs\//, "")}`;
   const line = git("ls-remote", "origin", ref);
   const sha = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
-  if (sha === "" || !git("fetch", "-q", "origin", ref).ok) return undefined;
-  return { sha, subject: git("log", "-1", "--format=%s", "FETCH_HEAD").out };
+  if (sha === "" || !git("fetch", "-q", "origin", `+${ref}:${seen}`).ok) return undefined;
+  const [at = "", ...subject] = git("log", "-1", "--format=%ct %s", seen).out.split(" ");
+  return { sha: git("rev-parse", seen).out, subject: subject.join(" "), at: Number(at), seen };
 }
 
 /**
@@ -93,7 +100,7 @@ if (hold) {
     const now = remote(ref);
     if (now === undefined) continue;
     if (!now.subject.endsWith(` ${run}`)) process.exit(0);
-    const next = git("commit-tree", "FETCH_HEAD^{tree}", "-p", "FETCH_HEAD", "-m", now.subject);
+    const next = git("commit-tree", `${now.seen}^{tree}`, "-p", now.seen, "-m", now.subject);
     if (next.ok) git("push", "-q", `--force-with-lease=${ref}:${now.sha}`, "origin", `${next.out}:${ref}`);
   }
 }
@@ -152,6 +159,9 @@ function release(): void {
   const now = remote(LOCK);
   if (now !== undefined && now.subject.endsWith(` ${RUN}`))
     git("push", "-q", `--force-with-lease=${LOCK}:${now.sha}`, "origin", "--delete", LOCK);
+  // The refs remote() fetched into, this run's and its heartbeat's: local, and done with.
+  const seen = git("for-each-ref", "--format=delete %(refname)", "refs/land-seen/");
+  if (seen.ok && seen.out !== "") spawnSync("git", ["update-ref", "--stdin"], { input: seen.out + "\n" });
 }
 
 /** The queue's live places, oldest first, clearing those whose waiter has gone. */
@@ -205,7 +215,7 @@ function acquire(): void {
       const theirs = remote(LOCK);
       if (theirs === undefined) continue;
       {
-        const at = Number(git("log", "-1", "--format=%ct", "FETCH_HEAD").out);
+        const at = theirs.at;
         const by = theirs.subject.replace(/^land lock: /, "").replace(/ [0-9a-f]{8}$/, "");
         if (Number.isFinite(at) && Date.now() / 1000 - at > STALE_S) {
           console.log(`land: ${by}'s lock went ${String(STALE_S / 60)} minutes unrenewed; taking it as abandoned.`);
