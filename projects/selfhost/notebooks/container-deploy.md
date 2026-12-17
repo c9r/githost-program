@@ -94,12 +94,203 @@ Container stdout: a Container application keeps its own observability setting, n
 lines never reached Workers Logs (`cf o11y telemetry query` finds Workers' lines only). proposal/sh-cfdeploy/
 container-logs sets logs on for the engine and readers (agent and CI stay off: they print what their session runs).
 
+## The first backup (2026-12-16, 23:40–00:00 UTC)
+
+- **Starting one without waiting an hour:** main has no on-demand route, and the engine's cron is `17 * * * *`. So set
+  gh-engine's schedule to `* * * * *` (`PUT /accounts/<A>/workers/scripts/gh-engine/schedules`, body
+  `[{"cron":"* * * * *"}]`), watch Workers Logs for `backup:`, and set it back to `17 * * * *` once it starts.
+  The schedules API makes no new version.
+- **It refused:** `backup: not started: this upload of the engine has no commit as its version tag`. Setting the
+  four BACKUP_R2_* secrets with wrangler at 23:39:50 made a new gh-engine version (`triggered_by: secret`) with
+  no `workers/tag`. It kept every plain var (checked: CLAUDE_API, RUNNER_GATEWAY). The cron went back to
+  `17 * * * *` at 23:49, so the first backup runs at the first :17 after the next deploy, which carries
+  export-upgrade.
+- **The fix:** the deploy sets `GITHOST_COMMIT` as a plain var on every Worker (proposal/sh-cfdeploy/commit-var,
+  for review), and every reader takes the tag, then the var (port-backup-auth,
+  `codeVersionOf(VERSION, GITHOST_COMMIT)`). Until both land, set secrets, then redeploy.
+
+## 2026-12-17, 02:00–02:30: two deploys and the first run
+
+- The weekly usage limit stopped this session from 00:32 to 02:00, and nothing woke it until lead's message. githost.ai
+  stayed on 623da49b1 meanwhile.
+- **02:08 aab42c5d8**, Workers plus engine, agent, agent-web and backup images (all built by CI; run 444 was started
+  by hand because a main push fired no workflows). Settled 02:19, end check ok, **44/44 pushes through the
+  changeover**. Carries export-upgrade, hold and grace, the cover guard and floor, GITHOST_COMMIT (both halves), the
+  unpack race, the door and kept-bundle.
+- **02:21 7f3646b21**, Workers-only: export-keys-read. On aab42c5d8 the backup's allowlist refused every
+  repository's `export/<id>/keys/*` (keys-run's #364 (a) made backup.ts read them).
+- **The first backup started at 02:17:15 on aab42c5d8 anyway.** I paused the cron (`PUT …/schedules []`) at
+  02:14:32, after gh-engine's upload at about 02:13, and it fired regardless. Then the 02:21 deploy's gh-engine
+  upload put `17 * * * *` back, because **a deploy sets the cron from config**. The run's first 10 repositories got
+  the keys 403. Their exports were all dropped (sh-sysdog). From 02:22, once the new gh-api was live, each
+  repository exported. A Worker deploy mid-run didn't cut the backup Container. The run ends "failed", which holds
+  the next for 3 h unless due-on-deploy (6a7616d2d) is deployed; that's the next Workers-only deploy, right after
+  the run ends.
+
+**Runbook: to pause or speed up the backup cron, change it only after a deploy's last upload, and allow a few
+minutes for the change to take effect.** Every deploy that uploads gh-engine resets the cron to `17 * * * *`.
+Running it every minute is safe: BackupDomain.run refuses while the Container runs, and records `startedAt` once one
+starts.
+
+**Container logs:** they're in the `containers` dataset (`"datasets":["containers"]`), filtered on
+`$metadata.message` with `includes`; `needle` finds nothing there. The engine has logged since at least 23:03. gh-agent
+and gh-job still log with `logs.enabled: false`, including containers started after it was set, so githostd's
+stdout counts as published (runner-cloud's rule).
+
+## 03:02: 549d5b5ae and the full backup
+
+- **549d5b5ae**, Workers-only (due-on-deploy, 165, plat-retire's c5bfa5278), settled 03:02, end check ok, 28/28 pushes. The
+  02:17 run had ended at 02:54 (exit 1), uploading the partial backup `githost.ai/backups/20261217T024837Z-aab42c5d8c8c`:
+  67 repositories, 138 accounts, 12 failed (10 keys 403, githost/githost by the upgrade drop at 02:26:50,
+  githost/plain-actions on `people 2 vs 3`), 2,837 MiB, `verified: true` in index.json, no `version` in backup.json.
+- The full run started at 03:17 (`disk: 18.4 GiB free`). **No deploy while a run exports**, until plat-d1's
+  export-columns is live: an upgrade with a pending migration drops every open snapshot (`*` triggers). export-columns'
+  own deploy still drops older snapshots. After it, the rule relaxes to migrations that rebuild a table.
+- try.githost.ai's engine refuses its backup ("no commit as its version tag"): it was deployed before GITHOST_COMMIT and
+  then had a secret changed. The next try deploy fixes it.
+
+## The folded image deploy after the full backup
+
+- From main's tip, with Workers and every image built **from that same commit** (`--new-images
+  engine,agent,agent-web,backup` plus runner if changed). **cover-flight's Workers and engine must come from the same
+  main**: an old engine with the new Workers means a repository without a base never gets one (plat-pack). If the images
+  can't be built from that commit, deploy from the commit before cover-flight's landing.
+- Must contain plat-fetch's forks fix (dbfbfe062 made `/forks` 500 whenever there's a fork, live since 549d5b5ae) and
+  prod-reach's auth fix da879de7a.
+- **Rollback: Workers and images together to 549d5b5ae**, with run 523's images (engine src-4b703c26 @d35efba11ce7,
+  runner src-3547b176 @213349ef7564, agent src-7e63f999 @4627dc0db07e, agent-web src-db75586a @ade3dcfaae15, backup
+  src-435ec081 @761a258c570a): `--new-images engine,runner,agent,agent-web,backup` at 549d5b5ae. Never roll the Workers
+  back alone past cover-flight.
+- After it: plat-fetch's probe (warm, cold, waiting clone, fetch; roll back if worse than 0.7 s, 1.0 s or ~10 s first
+  byte), and r23's `.pack` count and bytes for plat-md soon and ~1 h later (before: 1,926 / 4,424.9 MiB).
+- Then Remote Control in two deploys as runner-cloud sends SHAs: store and flag (Workers-only, inert), then githostd's
+  image. binding-upload goes alone after a successful full backup.
+
+## R2 readings, gh-packs `packs/r<id>/` (r23 githost, r24 program)
+
+| time  | repo | objects | MiB     | covers (MiB)  | idx-less |
+|-------|------|---------|---------|---------------|----------|
+| 23:48 | r23  | 2,739   | 8,220.6 | 16 (3,733.9)  | 0        |
+| 23:48 | r24  | 373     | 5,366.8 | 30 (3,965.4)  | 22       |
+| 00:00 | r24  | 191     | 2,694.5 | 12 (1,325.8)  | 1        |
+
+Idx-less packs on r24 come from two sources. Failed receives (23:00–23:38) are collected through
+receive-expire. API commits (commit_files) never get an `.idx`, since only the Container writes one; they stay
+listed until a repack merges them, and a fill indexes them itself (plat-mainfix). r2sum's list paginates
+through `result_info`; without that, it stops at 1,000.
+
+## 2026-12-17 03:17–05:20: first full backup, an auth outage, and the fix deploy
+
+*(sh-cfdeploy, written 05:20Z.)*
+
+**Full backup.** The 03:17 run on 549d5b5ae exited at 04:21:20, with code 1 for its failures. Its record is
+`githost-backups/githost.ai/backups/20261217T041159Z-549d5b5ae65f`: verified, 77 repositories, 131
+accounts, githost/githost and githost/program in `done`. Two repositories failed: githost/plain-actions
+(`people 2 vs 3`), and acceptance/live-ci-mxpb2c8x-other, whose manifest reached the Container without its
+first ~20 KB (sh-sysdog). This meets lead's bar. It isn't the clean run binding-upload needs (platform-lead).
+The deploy's backup check refuses it too, since it requires `failed == 0`.
+
+**d7b01266f (04:23, images + Workers) locked everyone out, 04:31–04:38.** Its Account DO's `initContext`
+read `SELECT …, placeholder` before `applyAspectMigrations`. `selectAccount` swallowed the "no such column"
+error as never constructed, so every route answered 404: bad_credentials for every token, and a final
+"refused" for auth's own queues. It never heals. c9r rolled gh-auth back to ffd34183 (74fe code) at 04:38. The
+cause was found by selfhost-lead reading the code. The fix, migrate-first 34f1e66ff (plat-retire), runs
+hasTable, then migrate, then select, and makes a schema error a loud 500. My first theory, Cloudflare's deferred
+DO code updates, was wrong as the cause. They're real, though: since 2026-10-30 an active DO keeps its old code
+for up to 300 s after a deploy (`code_update_strategy`, default deferred/300). That explains account 4's lease
+refusals 04:41–04:42:55 after the rollback. Whether to deploy with `immediate` is platform-lead's call, on its
+own proposal with costs measured (it cuts in-flight clones and pushes).
+
+The end check caught it, but it retries for 10 minutes and never rolls back. **deploy-guard (4bf2b757c)** is
+the answer: `pnpm selfhost` asks `GET /api/v3/user` with the deployer's token after each upload, then every
+15 s for 6 minutes. Two failures in a row roll every uploaded Worker back, last first, to its version from
+before the deploy, with `--durable-objects-code-update-mode immediate --bypass-deployment-checks`. Unverified:
+whether rolling back gh-engine also returns its Container images. Compare the digests after the first real
+rollback. It probes one account only, so a fault that hits only orgs, people or placeholders gets past it.
+
+**Fetch outage, about 05:02–05:18.** aca's engine refused every followed fetch of githost/githost ("pack about
+4.77 GB larger than … 2.6 GB") once r23's packs on disk passed the 40-part flight capacity. It measured
+`pack_bytes(pack_dir)`, not the fetch. r23 grew because its scan reports were too big for a queue message.
+/8 (45417dc87) removed the refusal, and report-r2 (a1e06d492) lets r23's scans swap. The refusal logs nothing
+server-side, so nobody could count who it hit.
+
+**main d89f05bf2 (05:08–05:18, images + Workers, the first deploy under deploy-guard).** Sign-in held through
+the changeover, 53/53 pushes landed (28/28 and 44/44 earlier tonight), and the end check passed 2 s in. An
+incremental fetch of githost/githost took 3.1 s. Images: engine src-fde9b507, agent src-d3428b8c, agent-web
+src-aba615e9, backup src-2c9542dd. gh-auth has `CLAUDE_LOGIN_PERSON="2"` as a plain var, from
+`--config <file>` vars. Under `--keep-live`, a var that isn't live falls back to the config's `vars`, and
+from then on it's live and kept. That's where githost.ai's deploy config lives (CLAUDE_TOKEN_ACCOUNT the
+same), not in the repo. c9r had first put CLAUDE_LOGIN_PERSON and CLAUDE_LOGIN_ACCOUNT as secrets on gh-auth and
+deleted them; a secret and a var of one name would clash. `CLAUDE_LOGIN_ACCOUNT=4` waits in the config file
+for login-1, which declares it. The cron was paused from 04:43 to 05:18:33 and is back on `17 * * * *`.
+r23 at 05:19: 3,176 `.pack` (4,550.4 MiB), 5 covers (896.6 MiB).
+
+## 06:00–07:55 (sh-cfdeploy, 2026-12-17)
+
+**main 0a7f85ac4 (06:15–06:26).** Guard held, 53/53 pushes. Carried the no-role fix, /9, /12, scan-engine,
+math-dollars, #69. The plan refused scan-engine's new queue until it existed. The fix was to create
+gh-credential-leaked by hand, then land a probe (`tokenListsQueues`) so a token that can't list queues
+says so instead of reading as "missing".
+
+**The 06:37 backup (on 0a7f85ac4).** `backups/20261217T072017Z-0a7f85ac4e58`: 78 repositories done and 1
+failed, 2879 MiB, 3022 s. It ended at 07:27:46, before the next engine upload, so it shows nothing about a
+run surviving a deploy. The one failure was githost/scratch-size-bar (llvm, r112, made only to measure
+clones): its export answered a 1.3 MB `commit_pushes?after=385000` page that isn't valid JSON (plat-d1's).
+The index entry *was* written (`verified: true, failed: 1`). I first misread it, printing the index's
+oldest entries. The exit 1 is by design (backup-scheduled.ts:116). Decisions: platform-lead and
+selfhost-lead count it clean for binding-upload except scratch-size-bar. selfhost-lead: the backup check
+becomes "N of M" with no exclude list (take the newest verified entry within 24 h whatever `failed`, say
+the count, refuse only when there's none), and `download` the same. That's mine to build. Then githost.ai
+deploys without `--no-backup-check`, which every deploy tonight used.
+
+**r112's failed cold clone (06:53).** It wasn't the clone's build. A **repack** of r112 (12 packs into
+4,087,514 objects, 554 s, count 462 s) was admitted alone at an estimated 8089 MiB against a 2457 MiB build
+budget. The clone's build waited its 120 s and answered "busy", which git-service reported as "answered
+whole after its negotiation". There was no OOM. Peak `current` was 5178 MiB of 6144, including page cache;
+anon peaked at 893 MiB. So the 2 KiB/object estimate is far too high at this scale. Covers never started:
+"A cover's flight is {… size: 1 to PART}" (fixed by /14). /15 weighs builds at 400 MiB + 256 B/object and
+lets clones in beside a job.
+
+**deploy-vars (08dff7af2).** Two changes to the vars loop under `--keep-live`. *shared-public*: a key's
+public half that this Worker doesn't have live is taken from another Worker that has it live (login-1 made
+gh-engine declare CLAUDE_PUBLIC_KEYS, which only gh-auth had). *config-wins*: a var in `--config` wins over
+the live value, so the config is how you change or blank a var. The first land.ts said "landed" falsely,
+because I switched branches in the clone a background land was using. Lesson: land only from a worktree of
+its own.
+
+**main e1b4df38f (07:25–07:31): idb-projects' privacy fix, Remote Control (#56 and login-1), scan-writes,
+suspend-1, cover-renew, /14, #77.** All 8 Workers uploaded 07:26:53–07:30:55. My machine was cut during the
+guard window, around 07:31–07:40: the engine upload orphaned running agent containers, which then went
+silent. runner-cloud traced it to login-1's new required `boot` prop, which containers started earlier
+lacked (sh-sysdog: 403 "No container calls this" from ContainerEgress, 07:30:03 until the silence alarm
+ended them at 07:40). It was a one-off for that change: nothing was cut at 07:46. I ran the checks by hand
+at 07:42–07:44: healthz, sign-in, a clone and push to selfhost-check, and the live vars (gh-engine and
+gh-auth CLAUDE_LOGIN_ACCOUNT "4", gh-auth CLAUDE_LOGIN_PERSON "2", gh-engine CLAUDE_PUBLIC_KEYS equal to
+gh-auth's, CLAUDE_LOGIN secret present). The first plan (951f865de) needed an engine image that run 719 never
+built (cancelled, superseded), and tags.ts hashed the wrong clone (fixed: tagsp.ts reads the deploying
+worktree).
+
+**The owner's alternating sign-outs (c9r).** Every gh-* Worker was on one version at 100%, and every public
+key var had the same hash everywhere, so the cause wasn't two versions or two keys. plat-retire's
+keep-cookie-1 (web drops the cookie only on auth's bad-credentials refusal) is the fix. sh-sysdog's
+session-log (one line per page check) goes in the next deploy.
+
+**main 2ea46d955 (07:44:29–07:53:25): keep-cookie-1, index-once, forget-r2, /15, clone-cap.** The guard
+held for 6 minutes. The end check passed. 36 of 37 pushes landed. The one failure, at 07:49:39, was a
+receive into r105 opening `/data/r105/keys/<pack>`, a cache marker that a rewrite and forget had just
+removed: a live-list-vs-forget race, sent to plat-pack and plat-git. The cron is back on `17 * * * *` and
+stays on through deploys from now on (selfhost-lead).
+
+**What the guard can't survive yet.** The deploy runs in an agent container, so anything that cuts the
+container (as at 07:30) kills the guard in the window it exists for. Agreed (platform-lead and
+selfhost-lead): a resumable guard, `--resume`, which reads each Worker's live and previous version back
+from Cloudflare against the target SHA. No local record, because a container's home is saved only every
+minute or so. gh-engine can't go last: the others bind its DO classes.
+
 ## Next
 
-- Next githost.ai deploy, Workers + engine: shallow-fetch 3335ba1e3, error-text 9b25b5879, 166, plat-pack's cover
-  guard + plat-mainfix's floor (r24's cover loop still writes ~300 MB a turn to R2), eng-load's unpack race,
-  goals-in-words 6ce6ccc51. Go when guard and floor are on main and the engine tag exists.
-- Container logs: the built config has them (engine on, agent/CI off) but no engine lines reached Workers Logs
-  by 23:36. Check again after engines restart; if still nothing, see whether cf sends `observability` to the app.
-- A 64 MiB PUT through Container egress on the next scratch deploy (eng-flight's part size).
-- A backup is owed: every deploy tonight ran --no-backup-check (the owner's backup secrets are pending).
+- Build `--resume` for deploy-guard, from Cloudflare's own deployment lists.
+- The backup check's "N of M", and `download` the same. Then drop `--no-backup-check` for githost.ai.
+- The next deploy: session-log and merged-cut, plus whatever is on main.
+- plat-fetch's llvm re-run on r112: pull the repo and engine lines, the gate lines, and anon and peak memory.
+- A code_update_strategy proposal for platform-lead.
