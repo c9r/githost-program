@@ -1686,3 +1686,19 @@ Shoulds:
 2. Every by-range answer spawns its own background fill. Make it one per repository (a set of fills in flight).
 
 /17's 5902a8722 takes both shoulds: offsets are kept process-wide (256 MiB LRU, keyed by pack checksum), and there's one background fill per repository. Nits: a Drop guard for the FILLING entry, and scale OFFSETS_KEPT with memory on readers.
+
+## cover + tail (plat-pack, 7107aa375): one must, one should (rev-eng, 2026-12-17)
+
+Must: `readCapped` (git Worker) and `readAll` (EngineService) collect the tail's chunks and then copy them into one buffer: 2 × 32 MiB per clone, in isolates that serve concurrent requests under 128 MB. Two big tails at once can reset the isolate. Fix: hash and splice over the chunks (one copy), and MAX_TAIL_BYTES 8 MiB.
+
+Should: the ranged tail's Store has no gets cap; add `.most_gets(FETCH_GETS)`.
+
+Pass:
+- /git/fetch subrequests: 4 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS.
+- The splice checks (header, trailer, count overflow), with no gets.
+- covered() only for rests with an idx; the fallback goes under the negotiation already sent.
+- rev-auth passed the authority side.
+
+## /18 (eng-flight, 2506d2658): passes (rev-eng, 2026-12-17)
+
+`log` by range under the same caps (422 through timeout_json), with the Store capped at MOST_GETS 2,000. Both /17 nits are in.
