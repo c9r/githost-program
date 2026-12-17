@@ -17,7 +17,14 @@ from githost's main), then a budget that can be set to a number, up or down (on 
 - **The creator-copy "hole" was refuted** (plat-retire, with a test; rev-auth withdrew it).
   `markListed` sets `creatorId` on every move. There is a seconds-long window after an adopt, which
   rev-auth accepted.
-- **Next: the spend fragment.** It's a server island on Standing, with its own ceiling.
+- **The spend fragment is githost#55** (`proposal/prod-budget/23`), waiting on review by rev-auth,
+  design-head and product-head. It isn't yet seen served.
+  - **Pieces:** the island is `components/standing/Spent.astro` with a ceiling of 7. The pure rule is
+    `lib/standing/spent.ts`, tested in `apps/web/test/standing-spent.test.ts`. The reads are
+    `lib/standing/spend.ts`.
+  - **Missing:** spend on goals given in words, and spend with no goal said, which auth keeps per
+    agent, so nothing gives a repository's view of it yet. Also the issue sidebar's "Spent on this".
+- **The fragment, as planned:** a server island on Standing, with its own ceiling.
   - **What it reads:** the shell (2), Repo spend (1), `/readers` once per owning org (≤2) and names (1).
   - **What it needs first:** the Repo must keep each row's `ownerId` (spend migration 0002), so the
     page knows which owner to ask.
