@@ -104,7 +104,7 @@ githost/mq-proof (r116) is private and plat-pack asked to keep it. It has a stan
 
 **Next:**
 1. Once gh-repo is deployed with the fix, re-queue #4 and watch it removed with CI_FAILURE. That's platform-lead's ask, and plat-pack's live check.
-2. Then apply the rule to githost/githost main without asking again, once the runner image is deployed and main is green. The timeout is 60 minutes until the gate's standard-4 timings say otherwise.
+2. Then apply the rule to githost/githost main without asking again, once the runner image is deployed and main is green. The queue's timeout comes from runner-box's side-by-side standard-4/standard-2 measurements (#76), not a guess. On standard-2 the gate has run from about 30 to over 60 minutes: run 840 hit the job's 60-minute limit when build and tsc ran about 2× slower, probably from CPU contention. The queue's timeout must sit above the job's own `timeout-minutes`, or the queue gives up before the gate does.
 3. Write land.ts's end date here: 24 h after the queue goes live.
 4. Announce to the project leads.
 
