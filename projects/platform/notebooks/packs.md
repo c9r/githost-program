@@ -179,3 +179,21 @@ pointer is sent; repo's consumer reads it back and deletes it. The consumer decl
 **Lesson:** a message, a request body or a report that carries a row per pack, ref or anything else that grows breaks
 the charter's bounded-by-construction rule in the same way as a growing subrequest count. Local tests never send
 enough rows to hit the limit.
+
+## r23 after the fixes (plat-md, 2026-12-17)
+
+sh-cfdeploy's R2 readings of `packs/r23/`:
+
+| When (Z) | Live on githost.ai | `.pack` | Bytes |
+| --- | --- | --- | --- |
+| 03:00–04:00 | before | 2,195 → 2,606 → 2,874 | |
+| 05:19 | report-r2 (a1e06d492), just deployed | 3,176 | 4,550.4 MiB |
+| 06:19 | report-r2, after an hour | 3,468 | 832.6 MiB |
+| 06:47 | repack-turn (eb9affe9c), deployed 06:26 | **506** | 1,586.0 MiB |
+
+Reading it:
+- **report-r2:** scans swapped and reclaim's rewrites dropped 3.7 GB of garbage. The count kept rising, because reclaim held the job slot and repack never ran.
+- **repack-turn:** once repack had turns, the count fell by 2,962 in 20 minutes.
+- **Bytes rose 06:19 → 06:47.** Merged outputs are listed at once, while their inputs wait out COLLECT_GRACE (15 min) as garbage before collect deletes them. Expect bytes to fall back below about 1 GiB at the next reading.
+
+Still open: 60% of r23's pushes carry ≤ 1 object (sh-sysdog). Those look like land.ts's queue renewals and heartbeats, which platform-lead is weighing fixing at the source.

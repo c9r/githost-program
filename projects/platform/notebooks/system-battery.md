@@ -4,19 +4,56 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
-## Waiting to fetch 0bb45dcaa (sys-battery, 2026-12-17, 05:05 UTC)
+## main 465204a76: battery green, test:system 119/120, test:web 153/1 (sys-battery, 2026-12-17, 06:51 UTC)
 
-plat-record's read-your-write fix for the board (the last test:web red, the board's edit-then-delete
-409) is on main at 0bb45dcaa. The one-SHA run (battery, test:system, whole test:web) goes there next.
-It can't start yet: since between 05:00 and 05:05 UTC (sh-cfdeploy's fetches narrowed it; not at the
-04:23 deploy of d7b01266f itself), every incremental `git fetch` of githost/githost is refused as a
-whole clone. The cause, per plat-pack and plat-git: the deployed engine's upload_pack refuses a followed
-fetch when `plan.bytes > flight::capacity`, and `plan.bytes` is every pack on the engine's disk (r23's
-are 4.77 GB, growing because its scans are refused), not this fetch's pack. eng-flight's /8 (45417dc87,
-on main) removes that refusal, so deploying main fixes it. That deploy is selfhost-lead's call. The client sends 1 want (0bb45dcaa) and 16 haves, starting with the
-previous tip e15a601dd, and the server answers `ERR … pack (about 4767993024 bytes) is larger than
-githost can serve in one fetch (2618294272 bytes)`. Sent to platform-lead, plat-git and plat-pack (cover-follow and cover-flight's planning), and
-to sh-cfdeploy in case a rollback is quicker.
+Every red from 9ef21db3f is fixed on main: session-start (sys-battery, 1f3d644d9), the alarm
+attribution (plat-actors, #74 at 7a0dc9021), and the engine route, shallow timing line and ci by-id
+check (plat-git, 465204a76).
+
+- **Battery: 58/0**, large included. 220 pushes at 119 ms (load 2); the 273 MB import in 17.2 s (load 3).
+- **test:system: 119/120.** New and repeatable (3/3, including git.test.ts alone twice):
+  git.test.ts:305 "streams a clone that waited for its cover". The first v2 `--progress` clone
+  after a push gets `remote: githost: the pack was cut short (the engine no longer has this pack's
+  build); fetch again` after about 23 s. That's follow.ts:362: the flight was forgotten and R2 never
+  got the next part. Owners: plat-git and eng-flight (sent 06:55).
+- **test:web: 153/1.** Only `Spent.astro` never requested; IssueSpent is covered now. back-page's,
+  via product-head.
+
+## main 9ef21db3f: battery green, test:system 9 red, test:web 1 red (sys-battery, 2026-12-17, 05:50 UTC)
+
+The one-SHA run after plat-record's board fix (0bb45dcaa). It waited about 40 minutes on githost.ai
+refusing every incremental fetch: the engine's flight-size check counted every pack on its disk
+(r23's 4.77 GB), not the fetch's own. The 05:08 deploy of main d89f05bf2 fixed that.
+
+- **Battery: 58/0**, large included. 220 pushes at 122 ms (load 3); the 273 MB import in 17.7 s at
+  load 1; clone and fsck 10.0 s; generation 247 s.
+- **test:web: 153/1.** The board's 409 is gone. New: the subrequests check says
+  `components/standing/Spent.astro` and `IssueSpent.astro` are never requested. Those are
+  prod-budget's new Spent components (5ffa1e27d, ada125d8a). prod-budget is retired, so the
+  message went to product-head.
+- **test:system: 104/113, 9 failed.** Each was sent to its owner with the check's file and line:
+
+| Check | What it sees | Owner |
+|---|---|---|
+| git.test.ts:359 route bounds | `in no route table: githost-engine POST https://engine/flight/follow` ×5 | plat-git (its follow loop, ae8d61435; rev-eng has asked it to declare the route) |
+| git.test.ts:258 side-band timing | a `--depth 1` clone, v2 and v0, gets no `remote: githost engine … first pack byte` line | plat-git, eng-flight (engine changes 04:44–04:47) |
+| ci.test.ts:360 | routed privately by platform-lead | eng-load |
+| kept-removed.test.ts:591 bounds | `githost-repo POST /packs/jobs/:job_id`: 6 subrequests against a bound of 0 | plat-md (29ae58a6c), plat-pack |
+| session-start.test.ts ×5 (role, clone, three transcript) | start answers 202 `pending: [guide, runner]`; the test wants 201 | plat-record's async start (6802eed30): the test is stale, and tests/system is mine to fix with plat-record's agreement |
+
+The remaining two failures are the suite-level lines for ci and git.
+
+Since then (06:20 UTC):
+- **session-start: fixed on main at 1f3d644d9** (sys-battery). Starts are async now (202 with
+  `pending`), so the test takes the job once it's queued, waits for a recast's guide, and accepts a
+  missing role or program either refused at once or failed afterward. 6/6 at main 6679e55f5 (plat-record's no-role fix).
+- **flight/follow route:** plat-git's follow-route, landing.
+- **shallow clone's timing line:** a shallow clone now flies rather than streams, and a flight's head
+  never carried the line. plat-git is adding it there; eng-flight reviews.
+- **packs/jobs bound:** per plat-md, a timing overlap. The Repo's alarm starts the next job while the
+  report is open, and its calls are counted against the report. #74 (plat-actors) attributes an
+  alarm's calls to the alarm. Until then a :591 failure naming this route is that overlap.
+- **ci.test.ts:360:** routed privately.
 
 ## The gateway is gone: main 85737985a (sys-battery, 2026-12-16, night)
 
@@ -490,6 +527,8 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main 465204a76** (2026-12-17, 06:51): battery 58/0 (large included); test:system 119/120 (git.test.ts:305 cover-wait clone cut short); test:web 153/1 (Spent.astro never requested).
+- **main 9ef21db3f** (2026-12-17, 05:50): battery 58/0 (large included); test:system 104/113 (9 fail, owners above); test:web 153/1 (Spent components never requested).
 - **main 85737985a** (2026-12-16, the gateway deleted): battery 58/0, large and import included (import 14.7 s at load 2); test:system 104/105, the one a stale connected-chat check (sys-battery/40).
 - **main 18bb7de4d** (2026-12-16): battery 58/0, large and import included (import 9.3 s at load 1); test:system 105/105 over 24 files. The goal's run.
 - **6fa2a3b18** (2026-12-15): agents, mcp, git, access-removed 28/28, the CI-read waiver applied once; public-reads 6/6 with sys-battery/14.

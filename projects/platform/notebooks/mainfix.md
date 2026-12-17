@@ -883,3 +883,9 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
   - Checked: the full apps/repo suite, 2,521 passed.
 - **99 (stacked on 98):** takes 97's moved-reach check out and goes back to the generic `moved` mark. `isMoveMark` still reads `moved:<tip>` for the packs that carry it on githost.ai until a scan. 311 tests passed across the affected suites.
 - **Unmeasured:** how many bytes the unreachable objects add to a streamed clone.
+- **06:50: both landed.**
+  - 98 at 850a1d8e8, with access.md's "What a reader can be sent" (expiry ends retention; removal is deliberate).
+  - 99 at d46df28a0.
+
+  rev-auth passed both and didn't require the expiry mark. I left the queue for the Remote Control deploy at platform-lead's request. land.ts ignores SIGTERM while it waits, so stepping out took SIGKILL and deleting my queue ref by hand.
+- **Next:** the post-deploy readings. Do r23's clones and since-packs stream now, and how many bytes do the unreachable objects add?

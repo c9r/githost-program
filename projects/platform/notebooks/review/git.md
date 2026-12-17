@@ -6,6 +6,18 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-actors overlap-quiet-1 (overlaps are no longer notifications): passes** (2026-12-17).
+  - The push lines and the `overlap.found` payload are unchanged.
+  - Doc nit: overlaps.md says both that the list counts only open work and that stale branches
+    still show in it.
+  - Lands after #84.
+- **plat-d1 export-pages (Content-Digest, RFC 9530, plus `no-transform`): passes with one must**
+  (2026-12-17).
+  - The digest is over exactly the bytes api sends. Objects stream untouched. Only GETs are retried,
+    once.
+  - Must: backup.ts's parse error appends JSON.parse's message, which in V8 quotes the body; log the
+    error's name instead.
+  - Pushed, waiting to land.
 - **plat-pack rehead (rehead.rs, cover.rs `reheaded`), wire half: passes** (2026-12-17).
   - Checked: the OFS encoding, the rewritten distances, the entry bounds, the CRC on the original
     bytes, and no trailer after a failure.

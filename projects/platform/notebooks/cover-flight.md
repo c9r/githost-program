@@ -468,6 +468,21 @@ often a large repository's clones fall back to the counted path.
 - No other path fills a whole repository before a build: fetch-with-haves and code reads fill through the same
   `ensure_packs`, so step 1 covers them too.
 
+## Landed: a cover built for a tip that has since moved (plat-pack, 2026-12-17 05:57, main 4528c1fef)
+
+The problem: r23 threw away finished covers. Every refusal was "the N packs since don't stream from its heads", even with N = 1. There were two causes:
+1. A since-pack bottoms on the tip its push built on, such as a branch cut from an older main, and that tip is rarely the exact tip the cover was asked at. planStream took only the cover's heads as haves.
+2. Move marks made since-packs stray. That's plat-mainfix's 98.
+
+The fix for (1): `RefsSql.selectHeldTips` counts a bottom B as held when some ref other than a merge queue ref was set to B at or before the cover's `logSeq`, had no `replaced = 1` update in between, and at `logSeq` stood at one of `selectCoverHeads`. Forward-only moves make B an ancestor of a head the cover holds (rev-eng: exact).
+- It's one DO SQL statement per `covered()`, using refs migration 0020 `ref_log_new`, with no engine call.
+- `streamSince` in cover-ops.ts feeds both restCovered and baseAlone. planStream and its bounds are unchanged.
+- The not-served log names the failing want or bottom, and why (`whyNot`). Once 98 lands, `whyNot`'s filter must become `holdsUnreadable` to match planStream.
+
+Tests:
+- In cover.test.ts, "a cover built for a tip that has since moved": branches from an older main stream, and each refusal case is refused for its own reason.
+- In tests/system/git.test.ts, a branch from HEAD~2 is pushed after the cover, and the clone doesn't wait and passes `fsck --strict`.
+
 ## Who does what
 
 - **plat-pack:**

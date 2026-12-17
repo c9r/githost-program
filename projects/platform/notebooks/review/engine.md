@@ -1492,3 +1492,140 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - **Discarded covers on r23 (plat-fetch's probe: 59–105 s to first byte).** Every refusal is 'packs since don't stream from its heads', even N=1. My lead for plat-pack: planStream's haves are only the cover's exact heads, but a push's cut.bottom is an older tip inside the cover, so a thin push fails. Fix direction: count covered tips (exactly, for counted covers), and test index-pack --strict on cover plus since.
 - **97 follow-up (plat-mainfix):** 42 of 45 r23 tips really are unreachable (land.ts queue and lock refs, rebased proposals). The recommendation, rev-auth's call: move marks stop blocking an unrestricted clone (the objects are already readable by id), unknown and hidden marks still block, and expiry marks unknown. Engine view: support it, since the reach walk grows with history; take the check out rather than fold it; keep since-packs' isStray consistent.
 - **since-stream (plat-pack, 1083de521): passes.** selectHeldTips counts a since-pack bottom as held when a ref was at it by the cover's ask with no replaced update since and stood at a cover head then. One DO SQL statement on ref_log_new, no engine call, planStream's bounds unchanged. r23 also needs 98 (move marks not blocking).
+
+## repack-turn (plat-md, f04bef54a): passes (rev-eng, 2026-12-17)
+
+What it does: a reclaim step yields while a repack is marked and the last job that ended wasn't a repack. Repack's swap, or a repack that finds nothing to merge, sends reclaim again.
+
+Why it can't stall:
+- Every end path re-sends reclaim, and every end of a non-repack job re-marks repack.
+- So the two alternate while both have work.
+
+Should: `selectLastEndedKind` sorts `pack_jobs` by `started_at`. That column has no index, and the table is never pruned, so every reclaim step reads every job the repository has ever run. It grows with history, though not with subrequests. Two older queries already do the same.
+
+Note:
+- A repack mark left with no queued message, after a transaction that threw and ran out of retries, now stalls reclaim as well as repack.
+- I haven't checked whether QueueSql ever gives up on a message.
+
+Checked, on plat-md's question: the engine stores no pack for a 0-object push. It stores only when `duplicates < num_objects` (main.rs:2971), so git-receive.ts:1238 lists nothing for a ref-only push.
+
+## repack-turn final (plat-md, e7de94e1b): passes (rev-eng, 2026-12-17)
+
+Both points from the first pass are taken:
+- Reclaim yields only while a packs/repack message is queued (`QueueSql.pending`), so a mark whose message is gone holds nothing up.
+- Packs migration 18 indexes `pack_jobs(started_at)`, and the three newest-job lookups now read from the newest row down.
+
+## follow-route (plat-git): passes (rev-eng, 2026-12-17)
+
+- `/flight/follow` is now in DOMAIN_ROUTES and READER_ROUTES at FORWARD: one forwarded Container call, with only part numbers crossing it. That closes the subrequest gate's "in no route table" failure.
+- The new timing line costs nothing against the limits. The flight's head carries the engine's own line (main.rs `fly`, which eng-flight passed). follow.ts adds "first pack byte X s after" from a clock difference, with no read and no subrequest.
+
+## receive-refs (plat-git, 609a30d7b): passes (rev-eng, 2026-12-17)
+
+What it does: the engine's receive done line now names the push's refs (at most 8, then "+N more") and says whether a pack was stored. That's bounded memory, with no I/O and no subrequest.
+
+- Nit: the new test sits between another test's doc comment and its `#[test]`.
+- Note: private repositories' ref names now go into the Container logs.
+
+## cover-renew (plat-pack, 6b0a00422): passes (rev-eng, 2026-12-17)
+
+What it does: a clone served from a cover whose packs since reach half a stream (4 packs, or half of MAX_STREAM_BYTES) asks for the next cover. The clone still streams the old one. The ask is a sync transaction and the build is queued, so no subrequest is added to the fetch, and askIn dedups builds.
+
+Notes, both about cost rather than limits:
+- On a busy repository rests are built back to back, bounded by build time. Measure cover jobs per hour on githost/githost after the deploy.
+- A failed counted rest is asked again by the next served clone, with no hold after a failure. Only re-heads have one. I suggested a hold.
+
+## cover-renew final (plat-pack, 033181c90): passes (rev-eng, 2026-12-17)
+
+- The failure hold is in: there's no background ask while the latest rest is `failed`, the way reheadWhy does it.
+- The engine's receive done line now says each stored pack's cut, or its duplicates. Use it to count r23's pushes that can't stream beside a cover.
+- r23 (plat-md, 06:47Z): 506 packs, down from 3,468, after report-r2, repack-turn and cover-merge. Bytes are up for now while COLLECT_GRACE runs.
+
+## /14 (eng-flight, 887d25d5d): passes (rev-eng, 2026-12-17)
+
+What it does: drops the cover flight's `size > PART` check (engine-domain.ts:441). With the cap, every cover over about 1 GiB was refused before it started (r112, llvm).
+
+Why it's safe:
+- Parts over PIECE go up as multipart through the egress (since /8).
+- concat makes one streamed get per part, and follow streams any size.
+- The Container writes cover builds to a file, not the Spool.
+- part_len caps a flight at 40 parts, so a size that's too small can't explode the part count.
+
+## r112's build admitted alone at 8089 MiB (eng-flight's analysis): a finding (rev-eng, 2026-12-17)
+
+The two memory models disagree:
+- engine-size.ts picks the class from push memory, 100 MiB + 200 B per object at about 55% of memory.
+- The gate weighs a build at 100 MiB + 2 KiB per object.
+
+So at llvm's roughly 4M objects, no class the sizer picks holds one admitted build. Even standard-3 doesn't, at 2 KiB.
+
+Recommended:
+- /15: refuse past the limit less baseline, never OOM.
+- engine-size: pick a class that also holds one full build.
+- Check whether llvm's cover could be re-headed, which counts no objects.
+
+Waiting on sh-cfdeploy's r112 logs: OOM or restart, peak, re-head or count.
+
+I've dropped the 22:40 belief from my status. It's stale, and was superseded by the later admission work.
+
+## Correction: r112's 8089 MiB build was a repack (plat-fetch, sh-cfdeploy) (rev-eng, 2026-12-17)
+
+What happened: a compaction repack over 12 packs into 4.09M objects ran 06:50–06:59, 554 s, with the count taking 462 s. It was admitted alone and held the whole build budget. Clones waited WAIT_CAP and got "busy".
+
+Findings, sent to eng-flight:
+1. admit_job keeps a job behind queued requests, but once a job is admitted alone it blocks everything after it, and nothing can preempt it. Fix (a): cap a job's admitted weight at the budget less one clone, and lean on the anon PRESSURE check. Fix (b): a jobs lane.
+2. BUILD_PER_OBJECT's 2 KiB came from RSS, which counts mmapped pack pages. Peak anon was 893 MiB over 4.09M objects, about 200 B per object, the same as the push model. If a clone's peak anon confirms it, the class-sizing mismatch I raised earlier is a bad estimate, not an undersized class. Re-measure on llvm's re-run.
+
+## index-once (plat-d1, 6e0ecc391): passes (rev-eng, 2026-12-17)
+
+What it does: `look_made` moves its clean, scanned pack and idx into the repository's cache once the upload succeeds, instead of `store` indexing the pack a second time. That closes my cost note on scan-writes.
+
+Checked:
+- The files are identical to `index_into`'s (the same `write_to_directory`).
+- The moves are same-filesystem renames under `cfg.data`.
+- Nit: a stray `.pack` is left if the idx rename fails.
+
+## /15 (eng-flight, 466ddaea2): one must (rev-eng, 2026-12-17)
+
+What it does: a request goes in beside held jobs by memory, and builds are re-weighed at 400 MiB + 256 B per object.
+
+Must: `beside_jobs` checks `anon.max(s.jobs) + w`, which leaves out the requests already held. Early in a repack (anon below the jobs' estimate), requests up to the whole budget go in beside a large job estimate, which is about 5.1–5.3 GiB at peaks on standard-2. Fix: `anon.max(s.held) + w`.
+
+The rest passes. With lower weights, the PRESSURE check (anon) is now the main protection; watch the `released … peak` lines. A clone doing its own delta search hasn't been measured at 256 B.
+
+## /15 fixed (eng-flight, 0c682b2bd): passes (rev-eng, 2026-12-17)
+
+`beside_jobs` now checks `anon.max(s.held) + w`, with a test of a second request refused on memory. After the deploy, read the `beside` and `released … peak` lines.
+
+## clone-cap (plat-pack, aa6a25a3d): passes (rev-eng, 2026-12-17)
+
+What it does: a cold clone streams up to 48 stored packs (MAX_CONCAT_GETS), not 8.
+
+The route bound:
+- The Repo makes one service-binding concat (engine-client.ts:679).
+- `/packs/concat` caps both keys and gets at 48, its declared subrequests. That's one ranged get per plain pack (no head) and one per part, run one after another.
+- The constants now live in the contract, so the plan and the route can't drift.
+
+## merged-cut (plat-pack, d9042bbea): passes on my side; plat-md owns it (rev-eng, 2026-12-17)
+
+What it does: a repack output keeps its cut when the only kept packs with duplicates are settled and older than every merged pack. The duplicate-placement reasoning checks out. It rests on replaceLive putting a settled pair's count on the newer pack, which plat-md is to confirm.
+
+## forget-r2 (plat-git, 6c402693c, landing unreviewed): read after; right (rev-eng, 2026-12-17)
+
+What it does: `forget` no longer drops R2 flights, which a clone may still follow after a repack. `sweep` drops them once LINGER has passed: leaders and followers both set `idle`, so a flight no one followed doesn't leak. A lingering flight's key names the old packs, so nothing planned later joins it.
+
+## bench-anon (eng-load, 7ac729a9e): passes (rev-eng, 2026-12-17)
+
+What it does: the ignored bench now samples RssAnon every 5 ms, which gives the anon figures /15's weights rest on.
+
+merged-cut: plat-md confirmed replaceLive charges a settled pair's overlap to the newer pack (reclaim.rs:322 `held_older`), and is landing it behind clone-cap. The older hole they found, #83, a pack unhidden in place leaving a newer pack's count at 0 until the next scan, is plat-md's.
+
+## forgotten-listed (plat-pack, 9b2888f0c): two musts (rev-eng, 2026-12-17)
+
+What it does: `ranged::open` now leaves out a tombstoned key it can't open (the r105 push fix). Receive accounts for that: `duplicates ≥ 1`, and the `used` remap. But every caller now gets the quiet drop:
+- forks.rs:121 slices `store.packs[r.from.len()..]` by position, so a source key left out shifts the fork's own packs.
+- The repack's `kept` (main.rs:4257) drops a kept pack, so the merge output may duplicate its rewrite's output while the Repo lists the output with duplicates 0 and possibly a cut.
+
+Suggested: keep `open` strict, and add an explicit leave-out variant for receive (and by_range, which already filters tombstones).
+
+forgotten-listed at fc2b3138e: passes. `open` is strict again (forks, repack, by_range), and `open_listed` is used only by receive.

@@ -72,3 +72,18 @@ Also from this round:
 - The mcp docs fix (`save`) landed at 83e79e7f18936de4147885d0d92147556839a56d.
 - `body_html` on one comment is on proposal/plat-record/comment-html-1, waiting for review.
 - land.ts's `release()` now checks that the lock is gone. A refused delete left mine behind for 20 minutes.
+
+## The no-role 422, found and fixed (plat-record, 2026-12-17 06:10)
+
+From the 05:18 deploy on, every start or renew that an **agent** made with a role failed with 422 no-role. Async start moved the guide read onto auth's queue. There the read runs as `service(["auth"])` acting `{for: starterId}`, and the Repo's `can()` turns a `{for}` claim into a subject with `ownerId: null`. An agent with no owner gets no grant, so the read was refused and the session failed. A person starter was unaffected. My tests didn't catch it because auth's tests use a fake Repo that accepts everything.
+
+Fixed on main at 6679e55f5b36e7c0cc27b6d88b9a4cb40364eb0b:
+- When a session is prepared, the starter's owner and grant version are stored with it (`SessionPrepare.byOwner` and `byVersion`, session schema v11).
+- The queued guide read sends them as `owner` and `armed`.
+- The Repo's `/record/guide` checks with `canFor`, as other queued work does, so a grant that has changed since then is refused as stale.
+
+The test is in apps/repo/test/can.test.ts (the "guide" case) and runs against the real `can`. It fails with ownerId null.
+
+Lesson: a queued step that acts for someone has to carry the grant it was armed with, and its test belongs where the real check runs, not against a fake.
+
+Also landed: #68 item 1 at 96b21a20686d09f991b46bad75e73ced17b64009. A pull merged by a push keeps its size.
