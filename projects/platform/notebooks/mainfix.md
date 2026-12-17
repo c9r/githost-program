@@ -821,3 +821,12 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
   - r23 should drop rests only on force-pushes;
   - sh-sysdog watches the reach timings: if a check runs past a few seconds, fold the 8 calls into one multi-oid `reach`;
   - r24 should get no new packs without an `.idx` (that's 94).
+
+### 2026-12-17 03:41: 96, the reach timing line (plat-mainfix)
+
+- **Why:** sh-sysdog asked for it. Workers events carry no duration, and a rest that served again left no trace.
+- **Landed:** on main at 768a0d692.
+- **What it logs:** `reach()` now writes `packs: cover <job> reach: <n> checked in <s> s, <outcome>`.
+  - The seconds run from before the grant to after the last engine call.
+  - The outcome is one of `served again`, `dropped: <why>`, `checked again for what moved meanwhile`, `dropped: more moved away meanwhile` or `ended meanwhile`.
+- **Next:** if the checks take more than a few seconds on r23, fold the 8 calls into one multi-oid `reach`.
