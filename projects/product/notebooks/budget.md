@@ -17,9 +17,14 @@ from githost's main), then a budget that can be set to a number, up or down (on 
 - **The creator-copy "hole" was refuted** (plat-retire, with a test; rev-auth withdrew it).
   `markListed` sets `creatorId` on every move. There is a seconds-long window after an adopt, which
   rev-auth accepted.
-- **The spend fragment is githost#55** (`proposal/prod-budget/23`). rev-auth passed it and
-  product-head approved it. It's held until design-head passes the frames: `frames/prod-budget-spent`
-  in githost, `frames-55/`, Chromium only, because the PROGRAM_WEBKIT endpoint was down.
+- **The spend fragment, githost#55, is on main at dfd7c014d** (design-head passed it; rev-auth passed
+  it, then re-checked it; product-head approved it). The frames are on `frames/prod-budget-spent`
+  (`frames-55/`).
+  - **After the frames, design-head asked for two changes:** issue titles in Spent elsewhere
+    (`GET /spend` now answers `title`), and no amount repeated for a lone agent.
+  - **rev-auth's nit:** the claim now acts on `withSeal`'s own seal (`Services.claimOn`).
+  - **Next, unless product-head redirects:** the issue sidebar's "Spent on this", then a repository's
+    view of spend on goals given in words or on no goal.
   - **Serving it found three bugs:**
     - the island sent the viewer's seal to `GET /spend`, which takes only S(web, collab);
     - issue files' spend is kept as "#n", so `GET /spend` now answers files by path;
