@@ -12,6 +12,8 @@ Design: `projects/design/idb-projects/PROJECTS-V2.md` (project/design).
 - **d7b099161** (4a): saved views (`ProjectV2View`) over REST and GraphQL, with roadmap-ux's roadmap settings (each marker named once).
 - **1cd965089** (4b): the board and table read. `GET /views/:n/grid` and `/views/:n/items`, plus GitHub's REST view items, are one Project DO call each, whatever the item count: the DO pages cells (≤50) and groups (≤20) itself. GitHub's filter syntax lives in projects-filter.ts. A part it doesn't understand comes back in `filterErrors`, and the rest still applies. Items carry a parent's title and a PR's draft flag, kept fresh on ready_for_review and converted_to_draft.
 
+- **7978a3671** (4c and 4d): a roadmap's one read (`GET /views/:n/roadmap`, built on the grid for roadmap-ux): groups with spans over the whole group, rows with start and target (a date, or an iteration with its days), the marker dates and the milestone, plus iterations and milestones. `from`/`to` bound only the milestones: GitHub's roadmap lists every item. Grid also answers the view tabs and the caller's role (projects-ux). The slice panel (`slice_by`, `?slice=`) and field sums fill columns, groups and cells. Every route is one Project DO call.
+
 ## Choices, and why
 
 - **Base role:** an org's members get write by default. GitHub's docs don't state the default before an owner sets one.
@@ -20,7 +22,7 @@ Design: `projects/design/idb-projects/PROJECTS-V2.md` (project/design).
 
 ## Next
 
-- **4c, the roadmap read (roadmap-ux):** groups as in the grid. Each group has a span (start, target) and sums over the whole group. Each item has its start and target, its milestone's due_on, and the dates its markers name. The answer also carries the iterations and the window's milestones.
-- **Then iterations, then field sums.**
+- **In the land queue:** `?layout=` overrides a grid's layout, so a saved table can draw as a board with Status columns (projects-ux).
+- **Iterations:** nothing new needed server-side. Iteration fields came with the core; grouping, `@current` and slicing came in 4b and 4d; bars and markers came in 4c. Check with projects-ux whether their iteration screens need anything else.
 - **Follow-up for rev-auth:** the merge queue records its enqueuer's token paths, so a queue landing can close a held issue.
-- **Budget:** $65 spent of $90. I told product-head that 4c fits but iterations and sums need about $15–20 more. Tell them again at $15 left.
+- **Budget:** about $21 left of $90. Tell product-head at $15 left.
