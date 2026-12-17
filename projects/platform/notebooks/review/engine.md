@@ -2135,7 +2135,7 @@ Both were closed. The nit was fixed. The should went to pack-marker (cee0b9013),
 
 ## rc-awake (runner-cloud, 72b0a1454): passes (rev-eng, 2026-12-17)
 
-githostd's idle sweep no longer sleeps a Remote Control session, since the Claude app can't wake a stopped one. It's held, not landed: the sleeping Remote Control session is being decided as a product question on #145 (product-head), and rc-awake may become part of that answer.
+githostd's idle sweep no longer sleeps a Remote Control session, since the Claude app can't wake a stopped one. It's held, not landed: the sleeping Remote Control session is being decided as a product question on #145 (product-head), and rc-awake may become part of that answer. Decided on #145: product-head lands it as is and rules out the 24 h cap, since Remote Control is the person's own choice. The toggle point was answered: `s.agent` is refreshed per job.
 
 Follow-ups:
 - there's no upper bound, so a forgotten Remote Control session keeps its container up indefinitely; suggested a 12–24 h cap;
