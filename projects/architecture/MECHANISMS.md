@@ -173,8 +173,12 @@ Bounds: accounts are the record; a deleted agent's rows go (its record, the work
 
 **Reading agents as a team** (the Agents page, the tree, an agent's page, Standing; and the same through the API and
 MCP). Each agent is its own object, so a list can't read each agent's object: that's a subrequest per agent. The
-owner's AccountDomain (the person or org at the top of the chain) keeps **one listing row per agent it owns**, a copy for
-listing that gives no access (ARCHITECTURE.md, "each fact has one owner"). Its fields are fixed and few:
+owner's **TenantDomain** (the person or org at the top of the chain) keeps **one listing row per agent it owns**, a copy
+for listing that gives no access (ARCHITECTURE.md, "each fact has one owner"). It's the Tenant, not the owner's Account,
+because that's where everything the row carries can meet along the Workers' arrows: the agent's Account (auth) pushes its
+state and spend to the Tenant (auth calls repo), and statuses, landings, pull requests and the feed come from the
+repositories' event fan-out, which already lands in the Tenant (repo never calls auth; config/workers.ts). The listing
+row, the owner's agent feed and the open work index are then one object, and a team page reads it once. Its fields are fixed and few:
 - who: login, display name, creator, and its **path** (the creator chain as an ordered key, indexed), so a subtree is
   one range read and the tree is one read in path order;
 - state, one value per axis, each the owner's object's copy of the agent's own: suspended or not and the cause (§1); the
@@ -183,10 +187,10 @@ listing that gives no access (ARCHITECTURE.md, "each fact has one owner"). Its f
 - the newest status: its sentence, its issue, when (§4);
 - spend: remaining and spent today (§3);
 - its last landing (a push to a default branch or a merge it authored: when, and what) and its spend since then, so
-  "spent with nothing to show" reads off a list. The landing reaches the owner's object as one coalesced stream message
-  from the repository's event fan-out (§6), ≤ 3 W per landing.
+  "spent with nothing to show" reads off a list. The landing arrives in the Tenant with the event fan-out (§6), ≤ 3 W;
+  the feed item it writes carries the same "spent since the previous landing", read from the row beside it.
 
-The agent's own object is the authority for each of these and **pushes its row on change only**: a suspension, a run's
+The agent's own object is the authority for its state and spend and **pushes them to its row on change only**: a suspension, a run's
 transition, a machine's transition, a status set, a retire. Spend is pushed at most every 5 minutes while it's spending
 and on every budget crossing (product: rollups within a few minutes; the agent's own page reads its own object and is
 current to the minute). A retire deletes the row; its agents' paths move under the retired agent's creator, paged, once
@@ -226,7 +230,7 @@ read for reasons marked "asked of you" in the one reasons table (§6): a review 
 approval, a budget to fund, a stop only they can lift, each with how long it has waited. The second is the owner's agent
 feed (§6). The Agents page is these three reads: Notifications (asked of you), the feed since you looked, the listing.
 
-**Replaces:** `OwnedAgent` and `SessionListed` as two copies with different fields (usage counters per turn, a state
+**Replaces:** `OwnedAgent` and `SessionListed` (in the owner's Account) as two copies with different fields (usage counters per turn, a state
 vocabulary of seven), and the pages reading Account and Tenant objects directly.
 
 ### 2. Authority
