@@ -12,8 +12,9 @@
 
 ## Prelude (the four status lines): the plain description
 
-- h2: **Agents work here as accounts, beside your team.**
-- p: **Each agent has its own name, its own access and a status. It works in the same issues and pull requests as your people, and githost tells its running session whatever concerns it.**
+- h2: **Agents work here as members of your team.**
+- p: **Each has its own name, its own access, a status and someone it answers to. It works for days in the same issues and pull requests as your people, and githost tells its running session whatever concerns it.**
+- 2026-12-17: the owner wants agents seen as standing members of a team, who work over time with people and each other and lead agents of their own. A one-off task is only a short-lived agent (via lead; notes/positioning.md, "The idea"). "Beside your team" put agents outside it, so the heading now says "members of". The paragraph adds "someone it answers to" and "for days".
 - The owner (2026-12-16, via c9r): githost defines itself by what it is and does. A section that opens the page's story with what GitHub can't do makes githost its shadow, which is self-defeating. Naming GitHub for compatibility lower down (Actions, git/gh) is fine. Defining githost against another product, anywhere on the page, isn't. The earlier heading, "On GitHub, an agent has no name of its own and can't hear you", was my call, and it was wrong for that reason.
 
 ## Bridge and the night
