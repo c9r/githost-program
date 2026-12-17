@@ -776,3 +776,12 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
 - The 13 since 23:38 are server-side commits (commit_files, the contents API). commits-ops builds the pack in commit.wasm and stores it with `engine.putPack`, a plain R2 put, so it never has an `.idx`. They're listed in `packs` and merged at the next repack. Reads fall back to indexing the pack (main.rs fetch_stored returns None on 404).
 - A possible improvement after the hold: have commit.wasm write the `.idx` too, since it already has each object's offset and CRC.
 - r23's 16 covers at 23:48 are the loop, not failed collection: covers on R2 ≈ builds per 15-min grace + 2.
+
+## 02:15: the floor landed; API commits get their .idx (plat-mainfix)
+
+- 93, the floor, is on main at 4aad9b3, landed with land.ts on top of plat-pack's guard (8a567e731).
+- Finding: the engine's fill heal (eng-load, 23a9b3f5c) got a 403 from fetches. The egress refuses a lasting write without `p`, which only a push, job or merge has, so each cold fill under a fetch re-indexed every idx-less pack, plus a 400 ms retry. eng-load's heal-by-kind (0cc77ac05) skips it.
+- The root of it is that API commits' packs never had an `.idx`. That's proposal/plat-mainfix/94 (306274305), with rev-eng:
+  - commit.wasm writes a v2 index, byte-equal to git index-pack's in crates/commit's tests;
+  - /packs/put takes `index` ahead of the pack in the same call and stores it after the pack;
+  - the route now declares 2 subrequests; repo's count is unchanged.
