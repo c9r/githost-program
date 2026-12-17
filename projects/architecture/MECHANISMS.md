@@ -317,20 +317,35 @@ encoded set, capped; past the cap it's marked "wide"). A push rewrites only its 
 asked (opening, reviewing or landing a pull request, an agent asking), by reading the open branches' rows in a page. That
 matches product's "right when it matters", and a push no longer writes a row per path.
 
-**Upkeep, as the design asks of it:**
-- A push leaves one pending mark (coalesced); upkeep runs one bounded step per alarm from a durable cursor.
-- Roots are read in pages where they live (refs, archived tips, pulls); nothing copies them into a job table.
-- A step that conflicts with a moved ref redoes that step only. A rewrite that can't finish because refs keep moving
-  shrinks its scope (one pack, not all) rather than retrying whole.
-- Its writes over a day are proportional to pushes and moved refs.
+**Upkeep, as the design asks of it** (worked case: pack-upkeep, projects/platform/notebooks/pack-upkeep.md on
+project/platform, measured on githost/githost's shape):
+- A push leaves one pending mark (coalesced); upkeep runs one bounded step per alarm, and a refused step waits a minute,
+  so pushes landing in that minute cost one step.
+- **Roots change by log, not by copy.** Every table that holds a root (refs, kept tips, pulls, merge queue, releases,
+  API-made objects) logs its changes, by trigger, into one roots-changed table, so no write site can forget. The job's
+  root set is a mirror that changes only when roots do; the swap's moved-root check is "anything logged since the job
+  was given its roots" (one row, in the swap's transaction); the engine keeps the last job's roots and is sent only the
+  change. *Today (pack-upkeep/1):* the mirror is in and writes only what changed, but each job still re-reads every root
+  (about 10 R per root, 45–53k R per job on githost/githost). The log takes reads per step from growing with history to
+  ≤ 1,000; until it lands, reads are the one part of upkeep that grows with history.
+- **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
+  needs an object the rewrite drops. The engine knows both: the rewrite's dropped set is on its disk, and a push's
+  connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
+  on a flag. Ordinary pushes, which never touch unreachable objects, no longer refuse anything, and a busy repository
+  can't starve its upkeep. *Today:* any moved root refuses, at ~35 W and at most once a minute.
+- Its writes over a day are proportional to pushes and moved refs (measured: ~25 W per push amortized, the same at a
+  quarter or all of githost/githost's roots; 690,638 → 3,746 W an hour).
+- The mirror is a departure from "read roots where they live", argued: the swap's check must compare roots now with
+  roots given inside one transaction with no await, and a mirror kept current by the log is the cheapest way to have
+  both sets at hand.
 
 | Use | R | W |
 |---|---|---|
 | Push: open, commit (per ref moved) | ≤ 30 | ≤ 12 + 4 per ref + its event |
 | Push: overlap row for its branch | ≤ 3 | ≤ 2 |
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
-| Upkeep, per step | ≤ 1,000 | ≤ 200 |
-| Upkeep, amortized per push | | ≤ 20 |
+| Upkeep, per step (with the roots log) | ≤ 1,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
+| Upkeep, amortized per push | | ≤ 25 |
 | Overlaps asked for, per page of open branches | ≤ 100 | 0 |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
 
@@ -587,7 +602,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
 | 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `routes.ts` per route and message kind. | rule 1 | **platform** (row-meter doing it now) | Every step after this shows its numbers against it. |
-| 2 | **Pack upkeep**, incremental (§5's upkeep). | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
+| 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (pack-upkeep/1, proposed); 2b the roots log and engine-side root delta; 2c conflict-only refusal. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema, the coalescing queue, the alarm, rate buckets in memory, no schema for unmade objects. | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; subscriptions under GitHub's names. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
 | 5 | **An agent's life**: suspension with causes; the one causes table and run conclusions; runs for sessions; transcripts and logs in R2 at turn ends; reports on change only. | §1, §7 | **platform** (accounts, runs); **runner** (githostd's edge: harness mapping, transcript segments, reports) | Every project reads agent state; six vocabularies and two periodic writers go. |
