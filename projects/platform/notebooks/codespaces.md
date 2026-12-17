@@ -606,3 +606,7 @@ The `open` job is the real thing: a **codespace start** (§8), which boots and r
 `act` on service claims (my change) covers service claims only. plat-mainfix's `credential.via` and `credential.viaApp` on principal seals stay where they are until seals move to `act`. I suggested one shape for both: `act: {sub, name?, app?}`.
 
 runner-cloud agreed. The engine and queue half of the job shape is mine and gets written first. githostd's parser is runner-tunnel's, as part of step 2 (projects/runner/plans/agent-life.md). The idle timeout (#145) and `size` belong to the codespace start, not the run.
+
+## Landed (2026-12-17)
+
+githost main 6cdc83225: journey 1 (`/2` with `/1` in it, the secrets gate), keys-store's cs-1-start and keys-login's cs-2-start. plat-d1 landed them by hand in one batch. Next: sh-cfdeploy deploys, then I walk it on githost.ai. Queued behind it: cs-rest/1 and /2, plat-codespaces/3 and /4, and machines/1 and /2.
