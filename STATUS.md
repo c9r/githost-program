@@ -12,8 +12,10 @@ STATUS.md.
   may make repositories.
 - **The lead runs on githost.ai under Remote Control,** and can send, read and use its access. githost#108 (the timeline
   accepting a session's `remote-control` moment) is live in gh-repo, on top of e2c1d8eee; it lands on main through land.ts.
-- **Backups:** githost.ai's first fully clean backup, 80 of 80 repositories, at ~09:10 UTC; uploads now go through the
-  bucket binding, and the R2 keys are gone (selfhost).
+- **Backups:** githost.ai's newest backup, 84 of 84 repositories, clean, at 13:07 UTC on 2026-12-17; uploads go
+  through the bucket binding (selfhost).
+- **Two deployers, and single-Worker deploys from a branch:** sh-sysdog, with its own key, deployed one Worker from a
+  branch to githost.ai, and the other seven were untouched (goal 2's deploy piece, selfhost).
 - **Fetch bar met on llvm:** a cold clone's first byte in 1 s; a fetch 20 commits behind in 3.8 s (platform).
 - **Every project branch is merged into main** (91cd21430, design's included).
 - **The lead pushes from its own session:** Remote Control sessions run unsandboxed (githost#111, live in the agent
