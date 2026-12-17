@@ -49,6 +49,27 @@ cookie jar. Then curl any page with the jar: status, time, and the page's text.
 | Threads say "You commented" to a viewer who didn't | the line leads with the subscription reason | inbox | taken (a `changed` field) |
 | Messages ranked above an out-of-budget notice | Ready for you's order | inbox | taken |
 
+## Assigned by platform-lead
+
+| What | Who | State |
+|---|---|---|
+| Archived repositories are read-only (can.ts: every write action refused with GitHub's message; `pushes` false) | plat-walkfix, proposal/plat-walkfix/4, rev-auth passed; the wiki half is plat-wiki's | landing, in /2's batch |
+| githost#133: whoever creates a Project is its admin; the org's admins are admins of every Project in it | plat-walkfix, proposal/plat-walkfix/5, rev-auth passed | landing, in /2's batch |
+| githost#134: retiring or revoking an agent drops its Project roles (stops saga) | plat-walkfix | next, once #133 is live |
+
+What #133 decided, and why:
+- **The creator's admin is a collaborator row**, not a bypass. It's changed and capped like any other row.
+- **An agent's `organization_projects: write` leaves a named admin whole.** Grants have no admin level here, so `write` used to cap every agent at write, and no agent could be a Project admin at all. `read` still caps at read, and none gives nothing. rev-auth agreed: admin comes only from creating the Project or from a row an admin gave, so this gives no one admin who wasn't named.
+- **An org's agent is an admin of every Project in the org** when it has all three:
+  - `administration: write` across the org, the same `refusalWithin` test reach-ops' invitations uses;
+  - `organization_projects: write`;
+  - every person above it (its person and its chain) is an org owner.
+  I didn't use requireOwner, because its isOwner reads only the agent's own membership, never the chain.
+- **A Project keeps its own audit log now**, written by triggers on `collaborators`, as the keys do. Copies go to the owner's Tenant from the alarm. A delete sends the last copies first and answers 409 until they've arrived.
+- **The migration for Projects already made gives each creator an admin row**, as one act with why `project-creator`. It can't tell whether a creator was retired or revoked, so such a creator gets a row too. The row is inert, because the Tenant answers that agent's cap as none, and #134 will sweep it.
+- **Linking a repository takes write on it.** The check reads the Repo's GET / permission; read-only gets 403.
+- **A redacted item loses its field values too.** This happens before filtering, so a public Project shows nothing of a private repository's item.
+
 ## Side finds
 
 - main's apps/repo inbox-domain test "…and that it merged" fails alone on a clean checkout (plat-record). Likely plat-fetch's merge-closed-1 reordering merged/closed; sent to both.
