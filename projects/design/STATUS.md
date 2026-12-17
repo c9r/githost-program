@@ -6,14 +6,24 @@
 
 ## Now: the agents pages (program's first priority, lead 2026-12-17)
 
-The owner asked for /agents to be redesigned and finds /agents/tree unacceptably bad (issues/agents-tree-page.md); both sat. They are where githost is most itself: the team a person answers for, what each is doing and why, what's new since they looked, whether it heard them, spend. Landed in increments on githost main at :7711, each judged whole with a real tree of agents at 390 and 1440, light and dark.
+The owner asked for /agents to be redesigned, and found /agents/tree unacceptably bad (issues/agents-tree-page.md). The bar comes from the owner and is in notebooks/agents-pages.md: the page carries what a person who answers for agents needs, in order. That's what's ready for them, what's going wrong, and what landed with its evidence and decisions, then the team. Work is "ready for you", never "needs you" (PRINCIPLES.md). The target frame is mock/agents-target.html. The tree's design is mock/agent-tree.html.
 
-- **team-pages:** /agents and /agents/tree. back-page's proposal/back-page/32-36 are its to use or set aside. Builds the seeded tree of agents (from this program's own) everyone judges with.
-- **agent-page:** an agent's own page, which every row opens.
-- **standing-move:** the repository Standing page's framing goes ("Where the work stands", "assuming", the stray link); each piece of its information moves to where it belongs (agents' pages, Home), none deleted. Lands with or after the agents pages.
-- **Data:** workers ask platform-head and architect directly (MECHANISMS.md §1, §3, §4); platform puts these needs ahead of its rebuild steps. Workers decide their pages; platform decides the mechanism.
+On githost main:
+- **/agents and /agents/tree**, the team view with the redrawn tree: a0dd6ac8f4 (team-pages, with tree-view's AgentTreeList).
+- **The agent's page**, increment 1 at 91f26f91ce and increment 2 at 74b6de4a16 (agent-page): ready for you and going wrong first, then the login under the name, and a money line that counts what the agent handed out.
+- **Standing's information moved** to the Project and Home: 28c3ad26bf and 0211df8ddf (standing-move).
+- **"Ready for you" wording** across the changelog, docs and comments: 139654e4ea (ready-words, done).
+- **A realistic seeded team**, `pnpm demo:team` (team-seed): 28 agents, depth 4, times spread over a day, statuses written as a good agent writes them.
 
-githost.ai isn't serving; everything is judged locally until it returns.
+Next:
+- team-pages: shots of what landed, then quoting what was asked in Ready for you, Landed's evidence (checks, SHA, measurement, cost, decision), and "hasn't heard you" as the one shared state word, settled with agent-page and tree-view.
+- standing-move: /standing redirects to the Project, and the dead code goes.
+- status-prose: back-word's /19, one status text with no "assuming" field, landing.
+- ui-green: 64 layout defects (mostly WebKit) that make the ui suite red on main.
+
+Data comes from agents-routes (platform), on architect's MECHANISMS §1 and §6: one listing row per agent, the owner's agent feed, and Ready for you from notifications.
+
+githost.ai isn't serving; pages are judged locally. The machine is overloaded, so workers run only the tests they touched and share team-seed's instance.
 
 ## Tonight
 
