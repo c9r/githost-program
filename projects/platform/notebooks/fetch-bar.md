@@ -177,7 +177,12 @@ kept-null and 106. Every clone ran with a 300 s timeout:
 | B, 11:37:44, right after the push | 0.6 s | 0.6 s | 20.0 s | 553.62 MiB |
 | C, 11:38:27 (warm) | 0.6 s | 0.6 s | 19.8 s | 553.62 MiB |
 
-No clone waited ("building one pack" never appeared), and none hung. About 28 MB/s. Together with llvm
+No clone waited ("building one pack" never appeared), and none hung. About 28 MB/s. *How B was served* (sh-cfdeploy):
+`clone of r23 streamed from 6 stored packs (7 packs listed)`, with the concat ending after 580 MB of 197,959 objects
+in 14.5 s and no tail. With kept-null, hidden-merge and 106 live, r23 is down from about 500 packs and a standing mark to
+7, so clone-cap streams them as they are. The bar holds because r23 is no longer pathological, and the cover isn't
+needed at all. cover + tail is proven live on r116 (mq-proof), not yet on r23. Whether r23 stays under 48 packs is
+sh-sysdog's swap watch. Together with llvm
 (1.0 s clone, 3.7 s fetch, cold) and program (0.5 s), the bar "a fetch or clone on a cold engine streams within
 seconds, whatever the size" holds on every repository measured.
 
