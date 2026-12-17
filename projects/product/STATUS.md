@@ -40,7 +40,7 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **Accountability:** an act through a person's named token shows "<name>, for <person>" (githost#112). Every act links to the session that made it (githost#127).
 - **Later, not tonight:** harnesses other than Claude Code get budgets and delivery from githost's gateway and API, not only the plugin. That's GitHub's own model (Copilot, Claude and Codex). Roadmap with platform.
 - **Codespaces, wikis, and notifications as prose** are on #394, #395 and #396.
-- **Remote Control is a promise of reach (githost#145, decided).** An agent with Remote Control on doesn't sleep for idleness. When it can't be reached, its page says so and its person hears, with Start to bring back the same session. githost's own page is the way in that never depends on the app's link. runner-cloud owns githostd's side, design-head the page.
+- **Agents are there when you reach for them (githost#145, design in comment 369).** Container liveness is designed as a promise, not machine states. The one rule: an agent's machine goes cold only when every way its person reaches it can bring it back within the target (first act in 15 s typical, 60 s worst). Codespaces' lifecycle runs underneath (architect). design-head's comment 368 is the person's side. runner-cloud measures wakes and builds the machine. Nothing lands on #145 until runner-cloud's numbers are in.
 - **Times for the owner are Pacific or relative,** never UTC (the charter; lead's reminder).
 - **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
