@@ -1,7 +1,8 @@
 # floor-rate: rate buckets, last use and role askers on the object floor
 
 Step 3 of the rebuild (MECHANISMS.md §0, rule 3; bounds.md's step-3 rows). Three writers that exist only
-as machinery. Branch `platform/floor-rate` on githost, for platform-head to review and land.
+as machinery. **Landed on githost main at f20c9d6248** (2026-12-17, merged with pack-upkeep's work by
+platform-head).
 
 ## What changed (2026-12-17)
 
