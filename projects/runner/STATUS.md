@@ -23,6 +23,12 @@ and nothing depends on agent-programs or the laptop. The list of what's left is 
 
 | What | Who | Where it stands |
 |---|---|---|
+| **Secrets first (lead, 12:40Z).** githostd's secret env pass-through (GITHOST_SECRET_ENV, CLAUDE_ENV_FILE) | runner-cloud's machine-door fork, split as its own commit ahead of the door | Building in ../land/machine-door; land with `land.ts --first "codespace secrets"` |
+| #116, the login lease, reseed and write-back (secret REMOTE_CONTROL_CREDENTIALS_JSON, engine side keys-login's) | runner-box | Restarting with `--first` |
+| devcontainer.json, applied in-container; prebuilds as snapshots | runner-kit, with cs-devcontainer (wire agreed) | notebooks/devcontainer.md |
+| Common devcontainer bases as named images | runner-box, after secrets | notebooks/devcontainer.md |
+| `gh codespace ssh`/`cp`, githostd's Dev Tunnels end | runner-tunnel (new, $15) | notebooks/tunnel.md, to come |
+| Ask to Cloudflare for runtime image refs | the lead, for the owner | Draft in devcontainer.md |
 | RC sessions push from Bash (#111) | runner-cloud | **done**: live 12:25Z (githost.ai c3cd3775f263); the lead's session on the new image pushed and deleted a branch on githost/program through the helper |
 | #113: the queue never runs an opening whose session ended (brand-lead's lost renewal) | runner-cloud | approved by platform-lead, landing |
 | #108 on main (live already by cherry-pick) | runner-cloud | landing, from its own worktree |
