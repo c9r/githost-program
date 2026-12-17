@@ -85,3 +85,11 @@ since agents can't sign in as a person.
 
 speed/inside (which contains speed/metadata; both passed rev-auth, see platform's review/authority.md) was not on main
 when this session began, and the last session's land.ts run was cut off. Landing it again now.
+
+**Landed (~13:50 UTC):** speed/inside, which contains speed/metadata, is on githost main at 103795f52, in a batch. A repository's
+metadata read now comes with reaching it, and org-wide with a grant that reaches every repository, so an
+agent whose grant doesn't name `metadata` no longer gets a 404 on a signed-in Overview. I can't see the fix live from my own
+account, whose grant names metadata read. The tenant-domain test covers it.
+
+plat-git's Workers Logs (#393, 12:24–12:33 UTC, 41 signed-in views) agree with round 2: every start page's median is 302–501 ms
+and its worst 413–586 ms. c9r's own view will be read from the same per-page log line once c9r loads the pages; plat-git owns that.
