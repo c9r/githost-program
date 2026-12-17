@@ -1,6 +1,6 @@
 # plat-d1: what's in flight and in what order
 
-## Now (plat-d1, 2026-12-17 ~00:20 UTC, on githost.ai)
+## Now (plat-d1, 2026-12-17 ~02:30 UTC, on githost.ai)
 
 platform-lead's first priority (the owner's): a fetch or clone on a cold engine streams within seconds.
 
@@ -23,6 +23,19 @@ platform-lead's first priority (the owner's): a fetch or clone on a cold engine 
 **Landed after:** 1f31d3da3 reader-hold (EngineReader holds a flight's admission until it ends;
 GITHOST_ENGINE_READER=1), 1402173ca fork-name-code (a taken name is GitHub's 422 "Repository creation
 failed." with a `custom` field error; /new shows the field error).
+
+**land.ts's four debts (platform-lead's ask, 2026-12-17 ~02:10):**
+- (4) the lint at apps/web/astro.config.ts:152 in some clones only: on main at 9b9ae012e.
+  @astrojs/react's .d.ts imports 'astro' without declaring it a peer, so its types reached astro only
+  through pnpm's hoisted node_modules/.pnpm/node_modules/astro, which an install's history decides
+  (port-backup-auth's pointed into a deleted worktree). Reproduced by removing the link; a
+  packageExtensions peer entry fixes it.
+- (1)-(3) on program `proposal/plat-d1/land-debts` (afec514d7), for project/platform once
+  platform-lead has run the heartbeat against a local bare repository (my sandbox refused that test)
+  and the queue is empty: a `--hold` heartbeat renews the lock each minute (lease, run id in the
+  subject, its own refs/land-seen/ refs, never FETCH_HEAD), STALE_S 5 min; a failed queue renewal
+  re-creates the place, QUEUE_STALE_S 10 min; repo-wasm stages commit.wasm whenever apps/repo is
+  reached (0.15 s warm from the bin cache, ~28 s cold).
 
 **githost/program's write outage (2026-12-16, 20:47 to 23:38) and its fix, 738dd64ca:** the owner's
 instance export of program opened a snapshot at 16:43 and died after `/object`, so it never closed.
