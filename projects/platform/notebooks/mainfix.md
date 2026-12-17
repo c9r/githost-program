@@ -889,3 +889,23 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
 
   rev-auth passed both and didn't require the expiry mark. I left the queue for the Remote Control deploy at platform-lead's request. land.ts ignores SIGTERM while it waits, so stepping out took SIGKILL and deleting my queue ref by hand.
 - **Next:** the post-deploy readings. Do r23's clones and since-packs stream now, and how many bytes do the unreachable objects add?
+
+### 2026-12-17 afternoon: 100, then 101 to 103, the narrower hidden mark (plat-mainfix)
+
+- **100 landed** (2fdb1d49a, in the batch at main cbd63d519). kept-removed case 2 now checks that a clone advertises nothing from a kept tip before reclaim, not that the clone lacks its objects. 98 allows streaming those objects.
+- **101 (`proposal/plat-mainfix/101`, passed by rev-auth):** git-database writes name by id only what a reader may be given.
+  - make takes `unreadable` keys: packs where holdsUnreadable is true, less packs marked only by made objects. The engine looks each by-id name up in a view of the other packs (make.rs `Here`/fence).
+  - point() marks the hidden packs.
+  - Details stay generic until it's deployed (rev-auth's request).
+  - **Lesson:** I assumed receive's check kept a ref at made objects out of hidden packs, and the system test showed it doesn't. Receive trusts every listed pack's objects to be closed, and made and refused-push packs aren't.
+- **102 (passed):** in a fork, make asks each owner of borrowed packs (`rN/` prefix) through forks/lend with `track: null` whether the writer reads it. Unreadable owners' keys get fenced. At most 4 owners, else a 422 before anything is asked.
+  - POST /objects is now declared at 11 subrequests, from rev-eng's recount: the leaked-token refusal adds 2.
+- **Landing 101 + 102:** two attempts failed on load-flaky tests, inbox-domain the first time and apps/auth session/transcript timeouts the second. Both times my own suites were running at the same moment. Keep the machine quiet while land.ts runs. land.ts now lives on program main.
+- **103 (with rev-auth for review):**
+  - a ref write marks hidden packs only when a new tip isn't already a visible root;
+  - commit_files on a visible parent, and same-repo pull merges, are `visibleOnly`;
+  - receive is `visibleOnly` only when every pack in the engine's `used` is closed (not holdsUnreadable, or merged into such a pack). This also covers thin pushes over made objects.
+- **Backlog:**
+  - *The fork path in the runtime subrequest gate.* The system harness can't make forks, so 102's lend calls are counted only by the unit test.
+  - *The deleted-parent loss.* A fork whose parent was deleted gets a 422 for by-id names of history only the parent's packs hold. Fix: consult the fork's scan reach set (readable.rs Judge) before fencing a lent-only id. It goes after the narrowing; platform-lead agreed.
+  - *A remote: line on forced updates and deletions* saying the replaced commits stay readable for 90 days, with a link to removing them for good. rev-auth suggested it; it's receive-messages' owner's to write.
