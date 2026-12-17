@@ -43,13 +43,30 @@ destination that answers pays nothing on the Repo: no row per recipient. Only a 
 behind, its new items join the held ones so order holds. So the Repo's per-destination cursors exist only while a
 destination is behind, and the receiving side keeps the one cursor per sender it always had.
 
-**Seq.** A stream item's seq is its log row's seq × 64 + its index in that row's items: increasing per destination
-with gaps, never reused (a transfer no longer restarts it). Receivers (Tenant ingest, Inbox stream) take any batch in
-increasing order past their ack, drop what's at or before it, and no longer answer `resendFrom`.
+**Seq.** A stream item's seq is its log row's seq × 1024 (`SLOTS`) + its place among that row's items: increasing
+per destination with gaps, never reused. Receivers (Tenant ingest, Inbox stream) take any batch in increasing order
+past their ack, drop what's at or before it, and no longer answer `resendFrom`. The fan-out's cursor is an item seq,
+so a row reaching more destinations than a step calls (20, `FANOUT_DESTS`) is gone through over several steps:
+each alarm's subrequests stay fixed whatever a row's recipients.
 
-**The Tenant at the time.** Each log row keeps the payer's tenant and generation as of its write, so a page that
-straddles a transfer sends each side's items to the right Tenant without looking ahead.
+**The Tenant at the time.** Each log row keeps the payer's tenant and generation as of its write (two columns on
+the row, no extra write). A transfer's `repo/removed` for the old Tenant, and a purge's, are put as the event is
+recorded, with the audit cause of that moment (at fan-out there's no cause to read).
 
-Assumed, not checked: recipients computed at fan-out (usually milliseconds after the write) rather than in the write's
-transaction see the item's state a moment later (an assignee removed in between isn't told of the comment before).
-GitHub's own notifications are asynchronous in the same way; I judge it doesn't matter.
+**Kept AUTOINCREMENT on `repo_events`** (rule 6 says none, for queue rows): the log row plus `sqlite_sequence` is 2 W,
+inside §6's ≤ 2 W, and it's what keeps seqs from ever being reused once the window has moved every row to R2.
+
+## Piece 3: the window (design, on platform/events-2 with piece 2)
+
+The Repo's retention step moves one page (1,000 rows) of the log older than 90 days, and only rows the fan-out has
+gone through, to `r<id>/events/<first>-<last>.jsonl` in the packs bucket, indexed in `event_segments`; the stream's
+own put rows are dropped, not kept. The newest row always stays. The step is then due at once (full page) or when
+the oldest remaining row leaves the window, never more than daily otherwise. Not done: reading segments back (the
+events API serves 90 days, as GitHub's does) and carrying segments in an export.
+
+**What computing at fan-out changes** (seen in tests): recipients and the Tenant's entries are read when the
+fan-out runs, normally the alarm just after the write, so a write that records several events is read whole. An
+issue opened with an assignee tells the assignee of both `opened` and `assigned` (one thread, settled into one
+line, where before only `assigned`); a label renamed then deleted before the alarm sends its final state twice.
+The Tenant's copies converge either way. Assumed, not checked: that nobody needs a feed row's title as of the
+event rather than as of the fan-out (GitHub's own notifications are asynchronous the same way).
