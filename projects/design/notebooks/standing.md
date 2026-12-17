@@ -128,3 +128,23 @@ The removal is `proposal/ink/4`. plat-d1 lands it by hand after cs-2, with brand
 - Everything only Standing read is gone: the lede and counts, Since you were last caught up, Spent, Asked, AssumingOf, and the Run words with sleepsFor and lastWord. What other pages use stays: Said, Belief, Assumed, IssueSpent, spend, OnIt, onTenant, openCards, isReady.
 
 What I learned: I spent a session polishing a page whose premise nobody had checked against GitHub. The question to ask first is "where does GitHub already show this?"
+
+## 2026-12-17, ink: the removal was rejected. Handoff to standing-move
+
+Who used it: the owner, coming back to one repository after hours away. They needed to learn in one read whether their agents were on what they'd put first, what was waiting on them, and what had happened. Design-head's rule for it still holds: "nothing on the page is worked out by guessing", because a person acts on it without checking (picture/FIRST.md).
+
+What each section was for, and where I'd put it:
+
+| Section (file) | What it served | GitHub's place? | Where I'd carry it |
+|---|---|---|---|
+| Lede + "What comes first" (standing.ts `countWords`, `countOf`) | Answered "are they on what I put first?", from the agents' own words only. Four groups: on it, on other issues, hasn't said which, last heard before it was put first. Trust shown, never stated: no warning color, never "silent" or "stale". | Only partly: the Project gives the order, not who is on the first item | Home's line per repository, and a "first in the order" filter on /agents. Keep the four groups and the tone exactly. |
+| What the agents are assuming (AssumingOf, Assumed) | One line per assumption, with a place to answer | Dropped as a field: statuses carry it now | Nothing to move. The quoted status on /agents and the agent page carries it. Drop the heading. |
+| What you said to them (Asked, lib/standing/after.ts) | Whether the agent heard you: said something since, asleep for another hour, session over + restart | None | The agent page (agent-page agreed), and a mark on the /agents row. |
+| Open questions and reviews / Ready for review | What waits on you | Yes: review-requested, notifications | "Needs you" on /agents and Home. |
+| Also under way (Said, run.ts) | Agents whose status names no ordered issue, plus "no word yet". Below the actionable sections because on a phone "Ready" had ended up at the very bottom. | No | /agents rows (team-pages has it). Keep: old words shown as old ("last word, 39 min ago" in gray), and a resumed agent that hasn't said what it's on. |
+| Since you were last caught up (SinceCaughtUp, Ended, since.ts) | What landed, what closed, sessions that ended with the runner's reason, and **Restart it** only where `next === "restart"` (never after a deliberate stop). Before the first catch-up it lists every ended session; otherwise an ending is told nowhere. | Partly: activity and notifications. Ended sessions: no. | Home's feed since the caught-up mark (the shared marker, plat-record's caught-up-1), and the agents feed. Being down is a state shown on the agent's row, not news. |
+| What the agents spent (Spent, spent.ts) | Spend per issue across agents. "Off the board" is said once. | No | The issue's IssueSpent (exists), plus spend against landings on /agents (design-chief's "is the spend buying anything"). Known gap: spend has an issue only where a goal names one. |
+
+What I'd keep beyond the sections: each fact is said once on a page; GitHub's names (issues, the Project's order, Ready for review), never "board" and "cards"; the empty case, 30 agents, phones and dark mode as the bar; and one caught-up marker shared by Home and everything else.
+
+Lesson: the question isn't only "where does GitHub show this?" but "**does a person still learn it if this goes?**" When the owner rejects a framing, fix the framing and move the content. Don't delete it.
