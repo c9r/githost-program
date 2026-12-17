@@ -33,6 +33,55 @@ skipped. **On githost.ai (08:45):** the first real batch landed 8 changes in one
 **Assumed, not checked:** a waiter's place can sit for a long time while it waits. Any one place's sha is
 fixed once pushed, and githost.ai keeps the objects of refs under `refs/landing/` (they are ordinary refs).
 
+## How main went red on 2026-12-17, and what changed (plat-d1, ~09:50)
+
+**What happened.** back-page's "Since you were last caught up" (aa7359637) added the page
+`standing/caught-up.ts` without a ceiling in tests/web/budget.ts. So `apps/web`'s own unit test
+`budget.test.ts` failed, and the web suite's Since island failed too. back-page's landing of 3e3a75de7
+moved main to it between 08:16 and 08:21, directly and not in a batch: plat-pack's 08:21 "Merge main" has it
+as main's side. The run was **a copy of land.ts in back-page's `$CLAUDE_JOB_DIR/tmp`**, made before the unit
+step existed, and it printed `couldn't compare this land.ts with project/platform's; carrying on` (back-page
+confirmed). The unit step reached project/platform at 08:03, and the copy predates it. So nothing in that run
+ran `apps/web`'s tests. Batches didn't let it through: every later landing merged a main that was already
+red, and the unit step and then the web suite stopped them.
+
+**The holes, in order of weight:**
+1. **land.ts kept checking itself only from where it's kept.** A copy outside the program clone couldn't
+   compare, so it carried on. Worse, the stop message for a stale copy told the lander to make exactly such a
+   copy in `$TMPDIR`. That copy then served every later landing without ever being checked again.
+2. **The program's `main` still has land.ts from 2026-12-16 23:03.** It has no unit step, no batching and
+   no web suite. Every agent whose program clone follows main runs it first, which is where the tmp copies
+   come from.
+3. **A failure already on main counted against every change.** So once main was red, the program stopped
+   until someone fixed it by hand.
+
+**Changed in land.ts (project/platform):**
+- A copy that isn't project/platform's current one runs the current one in its place, written beside the
+  logs (`LAND_PROGRAM` names the clone to it). A copy that can't compare **stops**, and says to run it from
+  the program clone.
+- When `unit` or `web` fails, the same suite runs again on main's tip, in a worktree beside the logs. It is
+  installed once per main commit, and the results are cached per commit and suite. The change fails only for
+  tests main doesn't also fail. When every failure is main's own, the run passes and prints `MAIN IS RED`
+  with the failing tests. Tests are compared by name, without durations, checkout paths or ports. Lint and
+  type checks aren't compared: no check runs them on main, and a change that adds a type error is the case
+  they exist for.
+- A waiter whose change touches `.githost/` or `.github/workflows/` never goes into someone else's batch.
+  It lands in its own turn, under its own grant (eng-flight's refused batch; platform-lead: a change lands
+  under the authority of the agent that made it). And a batch githost.ai refuses while main stands still
+  now lands its holder alone, and the members keep their places. It used to stop the run.
+
+**Still open:**
+- **Program `main` needs project/platform's land.ts** (the lead's merge). Until then, a clone on main runs
+  the old copy, and the old copy stops for being stale. A copy made by hand from its advice can still run
+  stale, so everyone should delete any land.ts in their tmp. A copy of the current one, from today on, stops
+  or updates itself.
+- **The durable fix is githost's merge queue** (below). There, main moves only through the queue, and the
+  gate runs on githost's side on `merge_group`. No lander's copy of anything decides what reaches main.
+
+**Assumed, not checked:** that the web suite's failing tests name themselves the same way on two runs, once
+durations, paths and ports are taken out. If a test prints something else that varies (a generated id, a
+timestamp), main's failure won't match and the change fails as before. That fails closed.
+
 ## Dead ends
 
 - **land-refs' first `take()` pointed the lock at main's tip read with `ls-remote`.** git pushes only what
