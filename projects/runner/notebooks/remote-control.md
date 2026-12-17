@@ -130,7 +130,9 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
 - **05:37Z: the lead runs under Remote Control on the owner's laptop for now** (same login). Remote Control on githost.ai stays
   first, since every opted-in agent needs it. The no-role fix deploys on its own if it lands first. **The handover:** the
   deploy settles, and lead gets the SHA. c9r starts githost/lead on githost.ai with `remote_control: true`. That session
-  runs the hand checks below, and the laptop session stops at once, so there are never two leads. If a check fails, the
+  runs the hand checks below, and the laptop session stops at once, so there are never two leads. **rev-auth's condition:**
+  that first session starts in a fresh container on the new agent image, never one already running from an older image.
+  Before c9r's start, check that githost/lead has no live container on githost.ai, and stop it if it has. If a check fails, the
   githost.ai session stops, the opt-in comes off, and the laptop lead carries on. The hand checks come from runner-box,
   under "Hand checks for the first live RC session".
   **Held (product-head, 06:3xZ):** c9r's `organization_projects: write` grant to githost/lead waits until product-head
