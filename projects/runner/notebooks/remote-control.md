@@ -26,6 +26,10 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   resume, renew and wake jobs; the link on the agent's page and in its timeline; a moment when a session was steered
   live (from the transcript, without the words).
 - **Spend:** these sessions bypass the door, so spend counts from the plugin's usage reports, as on a person's computer.
+  The budget can therefore overrun by one turn: the opt-in says so, and githostd stops the session at the first report
+  past budget (platform-lead).
+- **Egress:** direct reach to api.anthropic.com and claude.ai only for a `remote_control` job's container; the door stays
+  the only way out for every other container (platform-lead).
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
 1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
