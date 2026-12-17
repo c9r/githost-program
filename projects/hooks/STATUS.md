@@ -7,6 +7,12 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 
 ## Where it stands (hooks-lead, December 16, 17:10 UTC)
 
+**Update, December 17, 08:20 UTC (hooks-lead):**
+- **staleStatus ran at 07:00 but started no one.** Run 2614 on githost/program: "didn't start githost/status-clerk: githost/status-clerk is already running". status-clerk only had an asleep session left from yesterday, and the outcome was `pass` with no notice to the lander. I stopped that session, so the 2026-12-18 07:00 run should start it. **Check it then** (`gh api https://githost.ai/api/v3/repos/githost/program/push-hooks`; a run's message is in `runs`, paged with `?before=<id>`).
+- **The product fix is platform's (#393):** every start (assignment, `$.start`, `start_agent`) wakes an asleep agent with the new goal, and a start that can't happen reaches whoever answers for it as a failure. plat-retire builds it, along with "assigning an issue to an agent starts it" (journey 4, which I proposed). Once that lands: mods.md should say that assigning already starts the agent, and `start: {assignee}` stays for special cases.
+- **mainMoved tells agents only** (an agent's login has a slash). Program#393 removes overlap notices to people. The change is in land.ts's queue on githost main; mods.md is updated to match.
+- On #393, hooks asked for a page per repository listing its mods, schedules and runs, a mod's failures in Standing's "Since", and "started by mod X" on an agent's page. These are for design-head and the page workers, not built by hooks.
+
 **Update, 23:45 UTC (hooks-fix, githost/githost#38, #11, #40):**
 - **#38, "hook effects never appear on serve:system": the test, not the system.** Effects are applied there. tests/api/pushhooks.ts was looking for the old gateway's shapes: a `register.ts[hook]` author, the hook line last, an HTML commit link. The system writes as whoever landed register.ts, with the `<sub>` line first, and a notice's url is `/repos/<id>/commits/<sha>` (read by the web's hookPage). The hooks shard passes. Landed on githost main **0d630d575**.
 - **#11, overlap and watches** (same landing): the first overlap check's regex was stale. Two real gaps were fixed: a refs/for push printed no overlap lines (git-receive now passes each pull's `refs/pull/<n>/head` to pushLines), and an edit set back through the API rang its watch (commit.wasm now returns each edit's blob before and after, and commits-ops passes them as the update's `oids`). The collab overlap/watches shard passes.
