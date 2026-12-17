@@ -674,7 +674,9 @@ function build(own: string, members: readonly Member[]): Member[] {
   mine = own;
   const taken: Member[] = [];
   for (const m of members) {
-    if (!git("merge", "-q", "--no-edit", "-m", `Merge ${loginOf(m.waiter)}'s landing\n\n${TRAILER}`, m.sha).ok && !settled()) {
+    // By the login its own commit carries (the place's name has it with `/` made `-`).
+    const by = git("log", "-1", "--format=%cn", m.sha).out || loginOf(m.waiter);
+    if (!git("merge", "-q", "--no-edit", "-m", `Merge ${by}'s landing\n\n${TRAILER}`, m.sha).ok && !settled()) {
       must("merge", "--abort");
       console.log(`land: ${loginOf(m.waiter)}'s change conflicts with the batch before it; it lands in its own turn.`);
       continue;
