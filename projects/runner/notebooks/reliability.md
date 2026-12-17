@@ -383,7 +383,9 @@ Three pieces, each in its own worktree and landed through land.ts:
      goes on" (a `resumed` moment).
    - Left over (rev-wire): if the new session's end is itself dead-lettered, the old move retries until it is dead-lettered too,
      and auth keeps the old session stopping. The runner's reports don't reach auth's stopping state. This is rare, and
-     githost-dead logs both.
+     githost-dead logs both. plat-watch's stall line (projects/platform/notebooks/stall-watch.md) wouldn't catch it either: it
+     tells someone only while auth has the session `running`, and this one is `stopping` there. What would catch it is a check
+     that auth's stopping disagrees with the runner queue's running for more than the stop bound. That doesn't exist yet.
 3. **Restore at a container start** (`runner-reliable/restore`). Before: 131–203 s on brand-lead. `memory::restore` read its
    ~16 MiB packs one after another. Now it reads 8 at a time and writes each at its offset. githostd records `restored` with the
    time spent in each phase (manifest, layout, packs, reading, times) so the after can be measured from records.jsonl.
