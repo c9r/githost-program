@@ -1,0 +1,48 @@
+From 70763a5a6762fe07ea55879f2a3abe21d69b2a9c Mon Sep 17 00:00:00 2001
+From: githost/runner-box <1099511629892+githost.runner-box@noreply.githost.ai>
+Date: Thu, 17 Dec 2026 05:39:49 +0000
+Subject: [PATCH] ci: the gate gets pnpm from corepack where the runner has
+ none
+
+Every gate on githost.ai since it moved to job Containers failed at Install with
+`pnpm: command not found` (run 501 at 02:31 as much as 652 at 05:23). The workflow assumed a
+machine with its own pnpm and a filled store. githost's runner image (crates/runner) carries
+Node and corepack but no pnpm, as GitHub's runners do. Where pnpm isn't on PATH, the job enables
+corepack's shim, which fetches the version package.json pins. The install prefers the store
+(--prefer-offline) instead of requiring it (--offline), which fails on a new Container's empty
+store.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .github/workflows/gate.yml | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/.github/workflows/gate.yml b/.github/workflows/gate.yml
+index 084e18f4b..6997c69d2 100644
+--- a/.github/workflows/gate.yml
++++ b/.github/workflows/gate.yml
+@@ -56,8 +56,20 @@ jobs:
+         run: |
+           node -e 'const [a, b] = process.versions.node.split(".").map(Number);
+             if (!(a >= 26 || (a === 24 && b >= 15))) { console.error(`githost needs Node ^24.15.0 || >=26.0.0 (package.json engines); this runner has ${process.version}`); process.exit(1); }'
++      # pnpm as package.json pins it (packageManager), from Node's corepack, where the machine has
++      # none of its own: githost's job Containers (crates/runner/Dockerfile) carry Node and corepack
++      # but no pnpm, like GitHub's runners. Every gate there failed here, `pnpm: command not found`.
++      - name: pnpm
++        run: |
++          if ! command -v pnpm > /dev/null; then
++            mkdir -p "$HOME/.githost-bin"
++            corepack enable --install-directory "$HOME/.githost-bin" pnpm
++            echo "$HOME/.githost-bin" >> "$GITHUB_PATH"
++          fi
++      # From the store when it has what the lockfile names (a machine keeping one, PNPM_STORE), and
++      # from the registry otherwise: a new Container's store is empty, and --offline fails on it.
+       - name: Install
+-        run: pnpm install --frozen-lockfile --offline
++        run: pnpm install --frozen-lockfile --prefer-offline
+       - name: Gate
+         run: |
+           if [ "$GITHUB_EVENT_NAME" = merge_group ]; then
+-- 
+2.47.3
+
