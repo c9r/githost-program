@@ -26,6 +26,14 @@ keys-run has that. What's left:
 
 ## The owner's other asks, in order
 
+- **First (lead, 2026-12-17): the owner's Claude credentials are their to set in githost, not Worker secrets.** Today
+  the setup-token can already be given as the githost org's Claude key (a site admin's subscription token; a saved key
+  wins over the `CLAUDE_TOKEN` secret, used only when none is saved), and every running agent uses it from its next
+  request. The login's live pair is sealed in auth, but its seed is the `CLAUDE_LOGIN` engine secret, and a re-seed
+  reaches a Remote Control session only through a fresh container start. To build (keys-store, with rev-auth early,
+  because it changes the once-per-boot decision): the login set by the person through githost, one place for both,
+  a live session taking a re-set login without a restart if that can be made safe, and both secrets' code paths
+  removed. Today's rotation steps are in program STATUS, "Rotating the owner's Claude account".
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
   sealed so only the engine opens it, handed through the door's `login.internal` once per container start to one lease
   holder, only for an agent opted in by `CLAUDE_LOGIN_PERSON`. Never logged, exported or backed up. Deploy and checks
@@ -45,12 +53,14 @@ keys-run has that. What's left:
 
 ## Who's on what
 
-- **keys-store** (keeping keys, the login store): the agent-keys read, then keys at start.
-- **keys-run** (using keys on githost.ai): the mirror's first push, once the steps above are done.
+- **keys-store** (keeping keys, the login store): landing the agent-keys read, then the Claude
+  credentials as the person's setting, then keys at start.
+- **keys-run** (using keys on githost.ai): the mirror's and CI's key doors surviving an engine restart (on runner-cloud's
+  githost#87), and the mirror's first push, once the steps above are done.
 - **keys-web** (the keys pages): its goal holds. It's finishing a fix that makes the Keys page answer 403, not 500, for a grant without secrets.
-- keys-door is stopped. Its line of work is keys-run's.
+- keys-door is retired. Its line of work is keys-run's.
 - All three have every permission keys-lead holds, on all repositories (the owner's word: githost.ai is pre-production).
-  None was made by keys-lead, so reach them by `send`.
+  c9r made them and lead moved them to keys-lead, who funds, steers, renews or retires them.
 
 ## Decisions that stand
 
