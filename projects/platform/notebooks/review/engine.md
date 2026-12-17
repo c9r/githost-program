@@ -2057,3 +2057,18 @@ The condition: a `base` (or `theirs`) id that comes from the client must be name
 Nits:
 - find_header's errors all map to 404;
 - an unparsable oid is a 500, not a 400.
+
+Both nits fixed in f7ef08937: a 404 only for a missing object, a 400 for a bad id. plat-wiki was told the readable condition.
+
+### commit-cold follow-up (fd8885c77)
+
+The should is closed: HL_RUNNING caps background highlight threads at 8 across the engine. Past the cap, a response gives its budget back and highlights inline.
+
+Nit: the slot is released only when a thread ends normally, so a panic in hl_store leaks it. Asked for a Drop guard.
+
+## issue-parallel (plat-git, a3c01a82e): passes (rev-eng, 2026-12-17)
+
+The issue page asks for the assignable list beside the conversation, for anyone signed in, and uses it only for someone who may assign.
+- The rejection is caught as a value, so an early return leaves nothing unhandled.
+- The worst-case subrequest count is unchanged.
+- The list is readable by any reader of the repository, so nothing leaks.
