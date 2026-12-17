@@ -162,3 +162,16 @@ There were 22 slow uploads, mostly on net. So a probe DO's code changeover doesn
 - `POST /start` 17:27:50.4.
 
 sh-sysdog soaks across it; the results are due about 17:46.
+
+## 17:25:03 with no deploy, and the counts that move suspicion (plat-pack, 17:32Z)
+
+sh-sysdog got a damaged body at 17:25:03.429 with nothing deploying: no gh-* Worker had moved since 15:28:44, and the probe's last redeploy went live at 17:21:22. It's the same shape, bigger: ~72 KiB at the start out of place, 18 of 321 blocks wrong, with `PACK` at byte 16385. Two fetches broke at 17:24:30–40 just before it, one "terminated" and one "fetch failed". The one thing ending then was gate run 1003's runner Container, at 17:24:49.
+
+**Counts by path:**
+- Probe Containers, intercepted through a DO's outbound handler: 0 of ~13,300 4 MiB bodies (~52 GB).
+- Probe Containers, direct: 0 of ~5,200, counting only v2 and later.
+- sh-sysdog's agent sandbox through its key door: 3 of ~6,500 ~1 MiB bodies.
+
+At the same rate per byte, the probe should have seen dozens. **So the fault is on the agent-sandbox path:** its egress proxy, its runner Container's network, or the key door's body stream. I read the door's stream code (`starring`, `peek`, `without`): each copies each chunk into a fresh buffer and enqueues in order, and I can't see a way for them to reorder. That's a reading, not a test.
+
+**Discriminator, running 17:30–17:45:** `tools/egress-probe/sandbox-soak.ts`, run from my own agent sandbox. It fetches probe-egress-2's self-checking bodies through my egress, by Node and curl, 4 lanes. A trial did 206 bodies in 18 s, all clean.
