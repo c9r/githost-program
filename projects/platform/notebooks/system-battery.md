@@ -28,6 +28,18 @@ refusing every incremental fetch: the engine's flight-size check counted every p
 
 The remaining two failures are the suite-level lines for ci and git.
 
+Since then (06:20 UTC):
+- **session-start: fixed on main at 1f3d644d9** (sys-battery). Starts are async now (202 with
+  `pending`), so the test takes the job once it's queued, waits for a recast's guide, and accepts a
+  missing role or program either refused at once or failed afterward. 6/6 at main 6679e55f5 (plat-record's no-role fix).
+- **flight/follow route:** plat-git's follow-route, landing.
+- **shallow clone's timing line:** a shallow clone now flies rather than streams, and a flight's head
+  never carried the line. plat-git is adding it there; eng-flight reviews.
+- **packs/jobs bound:** per plat-md, a timing overlap. The Repo's alarm starts the next job while the
+  report is open, and its calls are counted against the report. #74 (plat-actors) attributes an
+  alarm's calls to the alarm. Until then a :591 failure naming this route is that overlap.
+- **ci.test.ts:360:** routed privately.
+
 ## The gateway is gone: main 85737985a (sys-battery, 2026-12-16, night)
 
 /33 landed at 85737985a, deleting apps/gateway, scripts/serve.ts and old-gateway.ts, and with them
