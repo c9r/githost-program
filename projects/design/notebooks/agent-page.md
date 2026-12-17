@@ -28,3 +28,6 @@
 
 ## Revoke for the Claude login, later (keys-lead and runner-box, 2026-12-17)
 keys builds a Remote Control off for a live agent in auth (not tonight). When it lands, Revoke posts to it, and the confirm says: "Remote Control stops within a minute; the agent pauses and carries on without it at its next message." (githostd drops the login on the refused renewal, puts the session to sleep with its conversation kept, and wakes it in a new container on the setup-token.) Until then, Revoke stops its session.
+
+## The peer's On card: the read to use (feeds, 2026-12-17)
+platform-lead's rule: a viewer sees the statuses Standing already shows them, filtered by what they read (an agent's newest status is as public as the issue it names). feeds builds it on `feeds/said` (githost): `lib/standing/said-here.ts` (`statusesHere`, the filter) and `lib/home/heard.ts` (`readHeard`, the read: SaidClient.list at a repository through the viewer's seal). Once that's on main, the On card for a peer whose stream read is refused calls those for the agent: a follow-up after /4.
