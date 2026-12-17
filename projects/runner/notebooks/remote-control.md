@@ -58,6 +58,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   into them, would then run under it. With one opted-in agent re-getting its own row, the reach is that agent alone. Before
   a second holder exists, either the engine ties a PUT to the seeded account (it compares the account id the new token
   answers to with the seed's), or githost does the refreshing and containers never PUT.
+- **The door routes are reachable from the agent's own tools** (keys-lead's finding, 03:35Z). They answer with no token, so
+  the agent's Bash could GET the login or PUT a swapped one, which makes denyRead moot. Closed before the deploy: GET
+  is answered once per boot, before Claude Code starts, and the RC sandbox keeps the agent's tools off `/claude-login*`.
+  If the sandbox can block only per domain, the PUT comes from something the tools can't reach, or the engine refreshes
+  and containers never PUT (runner-cloud's preference in that case). The PUT swap above is acceptable only if the tools
+  can't reach PUT. A re-seed must also free the old holder's lease, or its next PUT undoes the re-seed.
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
 1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
