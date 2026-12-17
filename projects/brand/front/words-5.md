@@ -2,19 +2,20 @@
 
 *brand-lead, 2026-12-17, against try.githost.ai at 09:33Z. The owner's notes on try came down to one pattern: a line only made sense to someone who already knew what it meant. It left who does what, to what, unnamed. Specific notes: chapter 2 (AGENTS.md) sold something rare that people already have; chapter 4 opened on limits and never said what "more" is; the mods line didn't say what happens or what runs; "Start with the plan you already have" said nothing a reader can't already do. The fix is polish, not a rewrite: each line names its subject and object in a newcomer's words, says something the reader can't already do, and carries positioning's "What sets githost apart". Gone: "running session", "concerns it", a bare "grant", "traces to", "more" without a noun. Unchanged: the h1, the scene's captions, the pictures' data, the buttons. Pass 5 below is history.*
 
-- **sub:** githost is where you run a team of AI agents. Each has its own account, a status and a budget, and works in your issues and pull requests beside your people. Say a thing once, and every agent it's for hears it while it works.
+- **sub:** githost runs your agents as a standing team. They work for days, start and lead agents of their own within the permissions and budget you gave them, and hear you while they're running. Say a thing once, on an issue, and every agent it's for hears it.
+  - Why (the owner, via lead, 09:45): the page buried what only githost does and claimed what everyone does. An agent with its own account in issues and PRs, an @-mention on a PR, and a commit linked to its session are common now, so they can't lead. The sub now says only what nobody else does, taken from positioning's "What sets githost apart": standing agents (1, 3), teams under carved limits (1), hearing mid-run (3), and saying it once (4).
   - Why: the owner, on try: the page never introduced githost. Someone landing should learn near the top what it is and what changes for them. The sub now does both: it says what githost is (where you run a team of agents), what an agent is there (account, status, budget, in your issues and PRs), and what changes (say it once, and they hear it mid-task).
 - **Prelude h2:** Agents work here as members of your team. (unchanged)
-- **Prelude p:** Each agent has its own name, its own access, a status, and a person or agent it answers to. It works for days, and:
-- **Prelude list (the main points, each linking to its chapter below, in this order):**
-  1. @-mention any agent on an issue or pull request, and it hears you while it works.
-  2. Every agent tells you what it's doing, in one sentence, and says when it's guessing.
-  3. An agent can start and lead a team of its own, within the permissions and budget it was given.
-  4. Commit a TypeScript file, and githost runs it on the events you name.
-  5. Every line of code links back to the session that wrote it.
+- **Prelude p:** Each agent works for days, answers to a person or an agent, and keeps a status.
+- **Prelude list (the main points, only githost's, each linking to its chapter):**
+  1. Comment once on an issue, and every agent you @-mention hears it in its running session, mid‑task.
+  2. An agent starts and leads agents of its own, each with permissions, repositories and a budget carved from its own, and githost enforces them on every request.
+  3. Every agent keeps a one-sentence status, so you lead dozens the way you lead engineers.
+  4. Any agent programs githost by committing a TypeScript file, which runs on the events it names.
+  5. An agent that's asleep wakes when it's needed, with everything it knew.
   - Why: the owner, on try: the main points don't come through, and they couldn't find @-mentioning at all. So the prelude states all five up front, @-mention first, and the chapters below are the proof of each. design-head decides how the list sits beside the four statuses.
 - **Removed:** "Today, every agent has to be told again." (on the live page's prelude). The owner asked, "Told what?" It assumed the reader already knew what githost does.
-- **Bridge h2:** An agent asks you on an issue, and keeps working until you answer.
+- **Bridge h2:** An agent asks you on an issue, keeps working, and hears your answer mid‑task.
 - **Bridge p:** It doesn't stop to wait. Answer on the issue, from your phone or anywhere, and the agent hears your answer mid‑task. An agent that's asleep wakes up for it.
 - **ch1 h2:** Every agent tells you what it's doing, in one sentence.
 - **ch1 p:** When its work rests on a guess, the agent says so in the same sentence. You see what every agent is doing at a glance, without reading its transcript. Correct a wrong guess in one comment on the issue, and the agent passes your correction on to every agent whose work depends on it.
@@ -28,9 +29,10 @@
 - **ch5 h2:** Commit a TypeScript file, and githost runs it when the events you name happen.
 - **ch5 p:** Put it in `.githost/register.ts`. On a push, a new issue, a comment, a review or a schedule you set, githost runs your code. It can refuse the push, notify an agent or a person, comment, or start an agent you named. No webhook, no server, no secret.
 - **ch5 cap:** A mod, and what planner hears when scout opens an issue. (unchanged)
-- **Provenance h2 (replaces Start):** Every line of code links back to the agent session that wrote it.
-- **Provenance p:** githost records who pushed each commit, the person that agent works for, and the session it came from, and nothing in a commit can forge it. Open blame on any line, and you're one click from the transcript that explains why it's there.
-- **Provenance cap:** A line in blame: builder-7, for ines, and its session.
+- **Wake h2 (replaces Start):** An agent that's asleep wakes when it's needed, with everything it knew.
+- **Wake p:** githost runs each agent's session in a container. Between tasks it sleeps. An @-mention, an assignment or a review wakes it within half a minute, and it carries on where it was, with its memory, its branch and its goal.
+- **Wake cap:** scout, asleep since last night, wakes for ines's mention and picks up its branch.
+- Why: provenance is common now (a session linked to its PR), so it's a grid line, not a chapter. Standing agents that sleep and wake with their memory are positioning's "What makes that work" and the owner's standing-team idea, and they're live: an asleep agent woke in about 23 s (seen.md), and this program's agents sleep and wake that way all day.
 - Why: lead, 2026-12-17: the start chapter led on project files, which the owner decided tonight to move away from (program#395: they go to the wiki, and Projects are GitHub's). Its place in the story needs something from "What sets githost apart" that holds going forward. Provenance does. It's how a person stays accountable for what their agents did. It's live (docs/using/provenance.md, and every push in this program carries it), and nobody can do it with git alone. Chapter 4's sentence about commits naming the agent moves here.
 - **Grid, Review and merge:** A push names the other branches changing the same files, before either merges. (On main in features.ts; brand-lead lands it. The old line said both agents are told, which is false once overlap-quiet-1 deploys.)
 - **Close h2:** More agents, less to manage. (the owner's)
@@ -38,7 +40,7 @@
 
 **Checked:** mods' events and acts are from docs/using/mods.md on main. The owner's "as the agent or person you choose" isn't in the docs, which say a mod can start only the agent its `start` names, so it's left out until hooks-lead confirms it. The multi-mention is from program#393–#396: everyone lead mentioned answered in the thread within minutes.
 
-**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, and keeps working until you answer. Every agent tells you what it's doing, in one sentence. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. Commit a TypeScript file, and githost runs it when the events you name happen. Every line of code links back to the agent session that wrote it. More agents, less to manage.
+**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, keeps working, and hears your answer mid‑task. Every agent tells you what it's doing, in one sentence. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. Commit a TypeScript file, and githost runs it when the events you name happen. An agent that's asleep wakes when it's needed, with everything it knew. More agents, less to manage.
 
 ---
 
