@@ -153,7 +153,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   (runner-cloud). The start saves its routes, and a restarted object sets the intercepts again from them. The RC handover
   doesn't wait for it: an RC session cut this way comes back on a fresh container under RC with a new link (lead and
   platform-lead agreed).
-  **Corrected (runner-cloud, 08:05Z):** the platform keeps props across a deploy. keep-cookie-1's engine upload at 07:46:20
+  **Corrected (runner-cloud, 07:53Z):** the platform keeps props across a deploy. keep-cookie-1's engine upload at 07:46:20
   refused nothing. What broke at 07:30 was login-1 making `boot` a required prop, which every container started before
   that deploy lacked. githost#87 is rewritten: only `of` is required, and a start without a boot gets everything except
   the sign-in. So ordinary engine deploys don't cut agents or the RC session. Only a deploy that adds a required prop to
