@@ -17,8 +17,24 @@ from githost's main), then a budget that can be set to a number, up or down (on 
 - **The creator-copy "hole" was refuted** (plat-retire, with a test; rev-auth withdrew it).
   `markListed` sets `creatorId` on every move. There is a seconds-long window after an adopt, which
   rev-auth accepted.
-- **The spend fragment is githost#55** (`proposal/prod-budget/23`), waiting on review by rev-auth,
-  design-head and product-head. It isn't yet seen served.
+- **The spend fragment is githost#55** (`proposal/prod-budget/23`). rev-auth passed it and
+  product-head approved it. It's held until design-head passes the frames: `frames/prod-budget-spent`
+  in githost, `frames-55/`, Chromium only, because the PROGRAM_WEBKIT endpoint was down.
+  - **Serving it found three bugs:**
+    - the island sent the viewer's seal to `GET /spend`, which takes only S(web, collab);
+    - issue files' spend is kept as "#n", so `GET /spend` now answers files by path;
+    - an inset was off.
+  - **How to shoot it:**
+    - **Serve:** `PORT=8799 GITHOST_STATE_DIR=<dir> pnpm demo:system <work>`. On the same state it
+      serves the story again.
+    - **Seed spend:** write rows into orbit's Repo SQLite under
+      `<state>/workers/do/githost-repo-RepoDomain/`, keyed "#n" as intake keys them.
+    - **Restart after each code change:** it serves a build.
+    - **Shoot:** `node scripts/ui-shots.ts --shoot --only standing --base ... --seed <work>/seed.json
+      --out ...` (add `--webkit` for WebKit).
+    - **Don't** `pkill -f workerd`: other agents may run servers on the machine.
+    - **A frames branch must start from main:** an orphan branch is refused as a change to
+      `.githost/config`.
   - **Pieces:** the island is `components/standing/Spent.astro` with a ceiling of 7. The pure rule is
     `lib/standing/spent.ts`, tested in `apps/web/test/standing-spent.test.ts`. The reads are
     `lib/standing/spend.ts`.
