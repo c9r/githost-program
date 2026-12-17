@@ -55,15 +55,16 @@ unchecked) a refresh rotates the refresh token and revokes the old one. Then a p
 - two codespaces with the same login: the first to refresh cuts the other off;
 - one codespace, restarted after it refreshed: it starts with the revoked pair.
 
-**Options, in the order I'd try them:**
-1. **Check first whether Remote Control runs on a `claude setup-token`** (a long-lived token with no refresh). If it
-   does, the login is an ordinary codespace secret and this problem disappears. Cheap to check; runner-box or
-   whoever has Remote Control at hand.
-2. Otherwise, **the runner writes the refreshed pair back to the secret**: githostd, as the one holder, PUTs the
-   codespace secret through the same API when Claude Code refreshes. It needs one narrow right (this agent may update
-   this one secret while it holds it) and one holder at a time (a lease), which is what login-seed-1 built inside the
-   Claude store. As an extension of codespace secrets it's general: any secret a tool rotates in place.
-3. Last: the login stays out of codespace secrets in a store of its own. Only if 1 and 2 both fail, and then said so.
+**Checked: Remote Control doesn't run on a `claude setup-token`** (runner-box, 2026-12-17: Claude Code's Remote
+Control docs say long-lived tokens "can't establish Remote Control sessions"; c9r's own test got no link;
+projects/runner/notebooks/remote-control.md). So the login is the full pair, and its refresh must be written back.
+
+**Decided (keys-lead, agreed by runner-cloud, plat-codespaces and platform-lead):** the owner sets the login as a
+codespace secret like any other. The general store marks it as a secret **its holder refreshes**: given to one
+container start at a time under a lease, and the holder (githostd) writes the refreshed pair back. That's a property
+any rotating secret can have, not a Claude table or ring. The secret's page says plainly what it does differently.
+login-seed-1's lease and reseed logic, and runner-box's #116 on githostd's side, are reused for it. A setup-token is a
+plain secret, for agents not on Remote Control.
 
 ## What goes
 
