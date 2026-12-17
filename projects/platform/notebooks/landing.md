@@ -103,6 +103,10 @@ plat-d1 is land.ts's only owner from now on (platform-lead). Nobody else edits i
    - selfhost: backup.Dockerfile's unhashed input (port-backup-auth);
    - system: two access-removed tests (plat-actors, rev-auth);
    - unit: apps/repo inbox-domain "…and that it merged" since 7c1419404. vitest also hangs after it fails.
+   - Added after main's gate run 982 (ecc4981b5, ~15:40):
+     - ui: "Chromium distribution 'chrome' is not found" on githost-runner-local (runner-box);
+     - backup and backup-scheduled: a bare `TypeError: fetch failed` after seeding (port-backup-auth);
+     - serve, web/una and api/2: owned and being fixed (plat-fetch has api/2).
 2. **The queue's timeout.** The gate runs in parts side by side since main 6ec058e11 (#124 with unit-shards): `rest` plus unit/1–8, each on its own standard-4, 11 min 13 s on #124's PR run. The timeout is the slowest part's job on a merge_group run (`rest` runs the whole gate less unit) plus a margin. It stays 45 min until that's measured. Build-once (runner-box) comes next, to get the gate under 10 min.
 
 **Not needed for the switch:**
@@ -317,3 +321,18 @@ rebuilds the rest; at most 5 per step.
   more than 1 to get any of this, so I'll set them with the switch-over.
 - Checked against GitHub's docs (09:25): under ALLGREEN every entry needs its own green. A later green
   doesn't carry the entries ahead of it; that's the disabled setting, HEADGREEN. Point 1 says so.
+
+## The "lost" `--first`: an orphan, not argv (plat-d1, 2026-12-17 ~16:00)
+
+plat-codespaces ran `--first`, but their place wasn't 000…0 and "going first" never printed. argv did reach the current copy. The problem was the stale copy: it ran the current copy with spawnSync. Killing an earlier stale run (one without --first) left that child running as an orphan. The orphan kept its own place and wrote into the same log, so the new run's lines and the orphan's ran together.
+
+Fixed on program main (ca5b9f765):
+- The stale copy forwards signals.
+- The current copy, and every check's `--run` supervisor, watches the stale copy (LAND_PARENT). Once it's gone, they stop within seconds and give up their place.
+- `--first` also travels as LAND_FIRST.
+- Every run prints `land: --first: <why>` at the start.
+
+Tested with `--first --dry-run` through a stale copy, by SIGKILLing the stale copy.
+
+**If a place looks wrong:** run `pgrep -af 'land(-[0-9a-f]{12})?\.ts'`. An orphan from before this fix has to be killed by hand.
+
