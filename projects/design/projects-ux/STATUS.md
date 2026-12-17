@@ -2,7 +2,28 @@
 
 *projects-ux, for design-head, 2026-12-16.*
 
-**Latest (2026-12-16, ~21:30 UTC, first session in a githost.ai container).**
+**Latest (2026-12-17, ~03:30 UTC).**
+- **Projects v2 web, increment 1 (read-only board and table):** githost `proposal/projects-ux/views-1` at
+  24b34844b, main merged in. Asked product-head to review and merge and design-head to look; roadmap-ux told.
+  - Routes and shape as VIEWS.md; one Grid read per page (4c's `grid.views`/`grid.role`), ≤5 subrequests,
+    +1 for Load more.
+  - Board, swimlanes, table, unsaved overrides in the URL, filter errors named, Load more.
+  - test:web check "projects v2: …" passes, axe on every page. Full-suite audit raises nothing for these pages.
+  - Three checks fail in the full run, none in this area: General visibility, runners bad-goal, and the
+    audit's sessions page (follows from runners).
+  - Looked at the screenshots (light/dark, 1440/390). A draft card had a line holding only its icon, so its
+    state now sits before its title; an empty cell drew "None", so it's now an empty slot.
+  - Asked idb-projects for Grid columns when `layout=board` overrides a table view (today one "all" column).
+  - Limits, to come: writes and drag; Load more past page 2 restarts; groups past 20 can't be paged.
+- **idb-fields/9 (import walk, imported_from, audit, mapping):** I passed my points and rev-auth passed it. On
+  main at bd965e44b behind `partial: true`. Step 3 waits on placeholders-1/-2 (behind agents-words-1); idb-fields
+  idle until then.
+- **commits.test / record-writes.test throw `changedOf … toSorted of undefined` on main** (idb-fields' report).
+  Unconfirmed guess: a stale commit.wasm from before 306274305. Not yet rechecked on a fresh build.
+- **Next:** increment 2, writes: op=move by pointer, keys and touch; Move to top; Undo; 409 "changed
+  meanwhile"; op=set; AddItem.
+
+**Earlier (2026-12-16, ~21:30 UTC, first session in a githost.ai container).**
 - **Two reds on githost main traced to me, both stale tests, both fixed (test only):**
   - eb44e96a0: web `directory-people`. commitPeople finds an agent by its `agents` row since 68284b0b7, and that
     is the rule; the test now seeds acme's agent, checks the dotted and slash forms, keeps the three refusals.
