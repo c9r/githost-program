@@ -226,3 +226,6 @@ login from `claude setup-token`, and that a container's start options can carry 
   KEYS_PRIVATE_KEYS on each call to Claude's host, which is crypto, not a subrequest. Claude Code keeps
   its placeholder. Proposed answer shape:
   `{runtime: {name, box} | null, secrets: [{name, box, standIn: {hosts…} | null, refreshed: bool}]}`.
+- **runner-cloud agrees:** only the sealed box is in DO storage, and the opened value only ever in
+  memory. A new or rotated runtime token takes effect at the agent's next container start. After a leak,
+  "restart now" (a stop and start) applies it at once, and the secret's page says so.
