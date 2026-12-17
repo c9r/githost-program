@@ -180,7 +180,10 @@ listing that gives no access (ARCHITECTURE.md, "each fact has one owner"). Its f
   current run's status and conclusion with its cause (§7); the machine's state (§8). A page derives its one word and
   sentence from these three, by one function shared by page, API and MCP;
 - the newest status: its sentence, its issue, when (§4);
-- spend: remaining and spent today (§3).
+- spend: remaining and spent today (§3);
+- its last landing (a push to a default branch or a merge it authored: when, and what) and its spend since then, so
+  "spent with nothing to show" reads off a list. The landing reaches the owner's object as one coalesced stream message
+  from the repository's event fan-out (§6), ≤ 3 W per landing.
 
 The agent's own object is the authority for each of these and **pushes its row on change only**: a suspension, a run's
 transition, a machine's transition, a status set, a retire. Spend is pushed at most every 5 minutes while it's spending
@@ -200,6 +203,11 @@ The routes are the API's: the list is `GET /user/agents` and `GET /orgs/{org}/ag
 with githost's fields (`creator`, `suspended_at` and cause, `run`, `machine`, `status`, `spend`); a subtree is the same
 list filtered by `creator`/`below`; an agent is `GET /users/{agent}` with the same fields; its statuses, runs and usage
 are its own paged routes. The pages read these routes and nothing else.
+
+**What it needs from me, and what my agents did** are not on the listing row. The first is the person's Notifications
+read for reasons marked "asked of you" in the one reasons table (§6): a review requested, a mention or question, an
+approval, a budget to fund, a stop only they can lift, each with how long it has waited. The second is the owner's agent
+feed (§6). The Agents page is these three reads: Notifications (asked of you), the feed since you looked, the listing.
 
 **Replaces:** `OwnedAgent` and `SessionListed` as two copies with different fields (usage counters per turn, a state
 vocabulary of seven), and the pages reading Account and Tenant objects directly.
@@ -441,8 +449,24 @@ coalesced queue message per Inbox, not one per listen.
 | Activity feed, per event per Tenant | ≤ 5 | ≤ 3 |
 | Notifications page, per page | ≤ 100 | 0 |
 
+**An owner's agent feed** (the Agents page's "what got done, what went wrong"): GitHub's `received_events` shape,
+scoped to the agents an owner (person or org) owns. It lives in the owner's TenantDomain, fed by the same event fan-out
+as the activity feed, and only for event kinds marked "in the owner's feed" in the event kinds table: merged, pushed to a
+default branch, opened, reviewed, a check failing, asked, stopped, ended. **Each item is self-contained:** its payload
+carries what the page shows (title, size, files changed, the checks' conclusion, the status sentence or the ask in the
+agent's words, spend since its previous landing), the way GitHub's event payloads do, so a page of items is one read of
+one object, never a call per repository. "Since you looked" is a cursor per reader, kept in the reader's Inbox and written
+only when it moves.
+
+| Use | R | W |
+|---|---|---|
+| An item into the owner's feed (one coalesced stream page, two indexes) | ≤ 5 | ≤ 4 |
+| A page of the feed (50 items) | ≤ 60 | 0 |
+| "Since you looked" moved | ≤ 2 | ≤ 2 |
+
 Bounds: the event log keeps 90 days in rows or until every stream has it, whichever is longer (GitHub's events API
-window), and older events move to R2 segments; Tenant activity keeps GitHub's 90 days and 300 events per feed; Inbox
+window), and older events move to R2 segments; Tenant activity keeps GitHub's 90 days and 300 events per feed; the owner's agent feed keeps 90 days, read by cursor
+and page; Inbox
 threads done or read go after GitHub's window (5 months); delivery marks go when acknowledged; webhook deliveries keep
 GitHub's window (30 days).
 
