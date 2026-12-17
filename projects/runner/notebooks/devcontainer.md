@@ -55,6 +55,61 @@ devcontainer.json configures it. Our image is the default, and machine types are
    `instance`. `prebuild_availability` is `"ready"` when a snapshot exists for the key, else null.
    The numbers come from Cloudflare's instance-type table, read at build time, not remembered.
 
+## `image`, for the common bases (platform-lead's idea, adopted 17 Dec)
+
+Most real devcontainer.json files name one of Microsoft's devcontainer bases, so we build those
+ourselves, with githost's layer on each, as named images. When `image` names one of them, it's honored.
+When it doesn't, the creation log says so in one line and the codespace starts on our own image.
+
+- **Which ones:** `mcr.microsoft.com/devcontainers/{base,typescript-node,python,rust,go}`, each at its
+  current default tag.
+  - The match is on the repository name. A different tag is honored as the one we have, and the log
+    names both.
+  - **`universal` is left out.** It's around 10 GB before our layer, against a 20 GB disk at most and a
+    pull at every cold start. Our own image already carries what it's for (node, python, rust, gh), so
+    a `universal` request starts on ours, and the log says so.
+- **One Dockerfile, `ARG BASE`.** It adds githost's layer to the base: githostd, Claude Code, gh's
+  wrapper, tini and the trust script.
+  - These bases already have a `vscode` user at uid 1000 with sudo. On them, githostd runs as that user
+    (the spec's `remoteUser`), instead of adding `agent`.
+  - The browsers stay in our image only. They're too large for every variant.
+- **Built apart from deploys.** The images are built by their own CI job, only when a base's digest or
+  our layer changes, and pushed to Cloudflare's registry. The images map pins them by digest.
+  - Building them as `dockerfile` entries would put five more builds in every deploy, and image builds
+    are already where deploys die (#115, #117).
+- **Budget.** Five of Wrangler's 100 names, against our two images today, so tags can grow into it
+  later if the logs show demand.
+- **Snapshots are per image,** so the prebuild key's image digest already separates them.
+
+## What would make any `image` and `build.dockerfile` work (a limit to raise)
+
+The limit is Cloudflare's runtime image references, not something to design around. There are three
+ways past it:
+
+1. **Build in our CI, push, and name it at a deploy.** A repository's Dockerfile, or a foreign `image`
+   with our layer added, is built by CI on push. That's what a GitHub prebuild configuration triggers.
+   It's pushed to registry.cloudflare.com and added to the images map by an automatic deploy of the
+   engine Worker.
+   - **Cost:** one deploy per changed image, minutes each, while the codespace waits or starts on ours
+     meanwhile.
+   - **Ceiling:** the map holds 100 names, so it works for a handful of repositories, never for
+     everyone's. Deploys driven by user pushes are also a new way for a user to break a deploy.
+   - **Good for:** our own program's repositories now, as a bridge.
+2. **Ask Cloudflare for runtime references.** `start({image})` would accept any digest-pinned
+   `registry.cloudflare.com/<our account>/...` reference that we pushed, with no deploy.
+   - **Cost:** nothing to us but the ask, and the rest of option 1's pipeline (build, push) stays.
+   - **Gain:** it removes the ceiling and the deploy.
+   - **This is the real fix.** The ask goes through the owner, since it's to Cloudflare on the owner's
+     account.
+3. **Build the image's filesystem ourselves and start from it.** Unpack the image's layers into a
+   container on our image, `chroot` or `bwrap` into it, and snapshot the result.
+   - **Cost:** fragile. It isn't the image's own entrypoint, init or user, and a snapshot stays tied to
+     our base image, not theirs.
+   - **Not worth it** while option 2 is a question away.
+
+**Next step:** option 2, asked through the lead to the owner. Meanwhile, the common bases above cover
+most repositories. Option 1 waits until a repository we care about needs a Dockerfile.
+
 ## What this rests on that I haven't checked
 
 - **Snapshot and restore speed at our size.** A ~6 GB image plus a checkout. If a restore isn't clearly
