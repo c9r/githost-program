@@ -56,10 +56,17 @@ first sign-in. No person holds it, so it stays.
 
 So the only person's credentials set as Worker secrets on githost.ai are the Claude pair, as the code reading said.
 
+## The rest of the account (sh-cfdeploy, 2026-12-17)
+
+- run.githost.ai runs the same Workers with the same secrets, except: run-engine has **CLAUDE_TOKEN** (the owner's, for
+  person 2's agents) and no CLAUDE_LOGIN; run-auth has OIDC in place of GitHub and Google. When main drops
+  CLAUDE_TOKEN, the owner gives that token as their own Claude key on run.githost.ai, and the secret is deleted there too.
+- run-signin (run.githost.ai's sign-in gate): CLIENT_SECRET, PASSPHRASE and SIGNING_JWK. These are the gate's own, not a
+  person's, so they stay.
+- githost-probe-reliable: PROBE_KEY, the probe's own. githost-probe-standin: none.
+- probe-keys-door, a keys-door leftover (OPENS, RUN_KEY, SEALS, SEED), was deleted on 2026-12-17.
+
 ## Still to check
 
-- run.githost.ai's Workers (run-engine most likely holds a CLAUDE_TOKEN for the owner's account), and the probe Workers
-  (githost-probe-reliable, githost-probe-standin, probe-keys-door, the last a keys-door leftover). Names asked of
-  sh-cfdeploy.
 - Saved keys (`MIRROR_TOKEN` on githost/githost and the rest) are already the person's, in the keys store. The mirror
   never took a Worker secret.
