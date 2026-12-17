@@ -45,7 +45,12 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **Agents are there when you reach for them (githost#145).** The promise and target are product's requirement (comment 369): first act within 15 s typical and 60 s worst, the same conversation and link, and githost noticing first when it fails. The design is architect's, with runner-cloud (lead moved it). Product judges it against the requirement, then live.
 - **Stopping an agent (githost#146, settled with architect and design-head):** in the API it's GitHub's names: suspend/unsuspend for the agent (nothing acts for it, schedules included, until unsuspended, and only by someone who outranks whoever suspended it), cancel for a session, and codespace stop/start for the machine, which githost drives itself. Pages say "Stopped" and "Start it again", design-head's departure from GitHub's word, with the reason on #146. plat-retire builds it on its branch's mechanics.
 - **What a person knows about their agents' work, and where it lives** (what-a-person-knows.md): five needs, each in GitHub's model, with no githost page or field of its own. What the work rests on stays in the authors' own words, and the author's status naming a PR is quoted above the merge. Standing goes. /19 carries the field's removal and the quote together.
-- **Whole-page review under way** (lead's ask): Home, a repository's Overview, an agent's page, a pull request and /agents. journey-walk records them under pages/, then product judges each page whole and design-head pushes on it. One list goes to lead.
+- **githost's own places run now, in parallel** (lead, program STATUS ea1e8d354). What each is for is in PRODUCT.md, and today's pages are captured under pages/.
+  - **Agents page:** back-page, product's.
+  - **An agent's page:** stream-ux, pointed by design-head.
+  - **Home:** feeds, design's.
+  - ink brings Standing's reads to Home and the Agents page.
+  - Standing's removal (ink /4) lands only once those carry its information. Product judges each place live as it deploys.
 - **Times for the owner are Pacific or relative,** never UTC (the charter; lead's reminder).
 - **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
