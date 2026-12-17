@@ -126,3 +126,29 @@ repository already had was enough to break every later clone.
   share of clones the engine builds at the record's real commit rate.
 
 `tests/system/api-commits.test.ts` in githost clones with git after each kind of commit.
+
+## Repack starved by a rest cover, and the substitution (plat-md, 2026-12-17)
+
+**Found.** After reclaim on githost/githost (r23), `.pack` bytes stayed flat (4,389.5 → 4,424.9 MiB) and the
+count rose (1,254 → 1,926), while program (r24) fell from 5.4 GiB to 294 MiB. sh-cfdeploy's R2 reading showed
+exactly one repack between 23:48 and 02:42 on 2026-12-16/17, with no merge output among 696 new packs.
+Cause: `held()` in jobs-ops froze every pack of the ready rest, the building rest and the building base,
+and a cover's `packs` is every live key when it was asked. r23 has a rest asked for every ~1.5 min, so
+repack always had nothing unfrozen to plan, and `noteRepack` doesn't re-arm when nothing is planned.
+
+**Fix**, on main as 08aca21ed (cover-merge), then 7569d9f5b (cover-rewrite). This replaces plat-pack's
+option (a), and folds in plat-pack's 146.
+- `held()` holds only the reclaim collect's packs.
+- `planned()` plans within the class of packs every bound cover agrees on (in it or out of it), largest
+  class first. So a merge takes all of a cover's packs or none of them. It falls back to all packs only when
+  no class has a merge due.
+- `CoverOps.replaced(inputs, outputs)` runs in the swap's transaction, both for a repack and for a reclaim
+  rewrite. A cover built from every input lists the outputs in their place. A rest built from only some of
+  them is dropped (only a fallback merge can do that). A base is never dropped; if it spans the boundary, it
+  loses base-alone serving for the affected wants until the next base, which fails closed (rev-eng's check).
+- Tests (apps/repo/test/cover.test.ts, repos 981–984), including a steadily pushed repo with a rest asked
+  for every round: at most 12 packs with the change, 47 without.
+- Reviewed by rev-eng.
+
+**To confirm:** asked sh-cfdeploy for r23's `.pack` count and bytes after the next deploy at or past 7569d9f5b,
+once soon and once about an hour later. Expect the count to fall far below 1,926 and stay bounded.
