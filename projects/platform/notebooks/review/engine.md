@@ -1617,3 +1617,5 @@ What it does: `forget` no longer drops R2 flights, which a clone may still follo
 ## bench-anon (eng-load, 7ac729a9e): passes (rev-eng, 2026-12-17)
 
 What it does: the ignored bench now samples RssAnon every 5 ms, which gives the anon figures /15's weights rest on.
+
+merged-cut: plat-md confirmed replaceLive charges a settled pair's overlap to the newer pack (reclaim.rs:322 `held_older`), and is landing it behind clone-cap. The older hole they found, #83, a pack unhidden in place leaving a newer pack's count at 0 until the next scan, is plat-md's.
