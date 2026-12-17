@@ -1395,3 +1395,9 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - **94 landed on main** (index checked at put). With heal-by-kind in, a `has no stored index` line after the deploy means a real gap. Watch: sh-cfdeploy's count of r24 packs without an index should stay 0 between repacks.
 - **eng-flight/3 landed on main at 94984cbbf.** It contains the tip I passed (0890e285f). Everything since that tip is merges of main and commits I'd already reviewed (flight-count, keepalive, the gaps between parts). For the deploy it needs the `expire-flights` lifecycle rule (selfhost-system.ts:577, flights/ after 1 day) and the egress routes under /internal/flights/. Joiner nit carried to /4.
 - **fill-wide (eng-load, 491fbdf70) passed.** fetch_stored gets the index and the first range at once, and FILLS goes from 4 to 16, still under FILL_STREAMS 16. That cuts r24's cold view of 31 packs from 8 waves of 2 round trips each. Nit: on a 404 for the index, the first range (up to 16 MiB) is still waited for and thrown away.
+- **eng-flight/4 (9d0a23c73) passed**, to land once the WIP commit is reworded.
+  - Fetches with haves get their own lane (10% of memory; builds go from 50% to 40%). They never share a flight, so the lane only admits Alone builds.
+  - `admit_job` lets a request pass queued covers and repacks.
+  - The top-up takes `build_weight(n) − held` in builds once `2048 × n > held`. There's no cycle: nothing in builds waits on a fetch permit.
+  - A request joining a flight that's already held skips `make_room_to`. begin's disk check covers the race if the flight ends first.
+  - Nit to watch: a fetch waiting on its top-up holds its fetch permit idle for up to 120 s, so about 6 deep pulls at once could block ordinary pulls. If that shows in the logs, give the fetch permit back while the top-up waits.
