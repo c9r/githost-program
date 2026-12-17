@@ -95,3 +95,36 @@ Until the run row exists, agents-routes maps today's compact state:
   runner-lost→failure/machine-lost, and anything else→success.
 
 I owe them a pure function for that mapping, with the fields the push carries.
+
+## Transcripts: who may read (the owner's rule, agreed with transcript-guard 2026-12-17)
+
+- An agent's session transcript is never publicly readable, on any surface, whatever the repository's visibility.
+- Readers: the agent itself, its owner and the chain above it. requireReader also lets in an org owner and a deputy;
+  transcript-guard counts those as the owner's side and has raised them with platform-head.
+- A refusal reads exactly like a session that doesn't exist: same status, same body.
+- A session title drawn from the transcript counts as transcript.
+- In R2: keys aren't guessable and never appear in an answer. Every read goes through the run's object, which checks
+  the chain. A download link is short-lived and signed, minted only after that check.
+- transcript-guard's system test holds this. Run it on every transcript landing.
+
+## Also taken on (platform-head, 2026-12-17), after the run transitions
+
+Parity rows #9 (suspension in GitHub's form: PUT/DELETE /users/:agent/suspended), #18 (small lifecycle fixes from
+plat-retire's fund-form-1, ending-where-1 and budget-error-1) and #19 (plat-watch's stalled agent, judged against "a
+silent death noticed within 5 minutes, no heartbeat"). Outcomes go to parity-audit, one line each; platform's workers
+don't edit audit/parity.
+
+Causes table: inbox-page lands theirs in apps/auth/src/session/ending.ts ({asked, words, act} per cause). Step 5
+moves it to packages/lib/src/causes.ts and extends it (where it applies, the conclusion it implies, audited, what
+lifts it). There is never a second list.
+
+## Retire's api/2 failures (fixed on githost branch platform/agent-life-retire)
+
+- A person's login on `POST /users/:x/retire` got 405 because the route matched only `owner/name`. It's 404 now.
+- Retiring again got 404 because api's lookup was live-only, though auth's retire already answers a repeat as the
+  first. The lookup now goes through the directory with retired agents included (also one subrequest fewer).
+- `handed_from` was missing from REST's issue events. packages/rest eventShape now gives it on every event whose data
+  carries handedFrom.
+- The creator wasn't notified of items handed to it when it did the retiring itself, because the hand-back acts as the
+  creator and notifications skip their actor. notify-recipients now tells the named account when the event is a
+  hand-back (`handedBack`).
