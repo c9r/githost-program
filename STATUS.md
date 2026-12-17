@@ -27,7 +27,8 @@ The test in the morning is what he sees on githost.ai, live and walked.
    and #111 live. platform, selfhost, runner.
 3. The owner's Claude credentials live in githost, set in one place, with the Worker secrets gone. keys. CLAUDE_TOKEN is
    already out of gh-engine (the org's Claude key replaces it); left are CLAUDE_LOGIN in gh-engine and CLAUDE_TOKEN in
-   run-engine. (CLAUDE_KEYS stays: it's the engine's key to the store, not a person's credential.) keys-lead tells c9r when the login can be set through githost.
+   run-engine. (CLAUDE_KEYS stays: it's the engine's key to the store, not a person's credential.) login-seed-1 deploys with no carry-across: the lead's Remote
+   Control session drops at gh-auth's deploy and starts again once c9r pastes the login through githost.
 4. The wiki (#395) and codespaces (#394) are usable, live. platform, with runner on the machine side.
 5. Messaging grounded in the product, every positioning claim checked, a draft to read. brand. No page work.
 6. Security musts live: a stopped agent's schedule stops; the mirror leak is closed. platform, hooks, keys.
