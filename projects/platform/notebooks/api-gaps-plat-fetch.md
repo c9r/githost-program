@@ -64,7 +64,15 @@ The ci migration is renumbered to 32. platform-lead lifted the old hold; protect
 
 **Main was red at 194d8a804** on selfhost's "image tags: every Dockerfile input is hashed" (land.ts said so). Not ours.
 
-## A mistake: a stale land.ts (2026-12-17)
+## 12:50
+
+- **Landed:** fork head 422, cdf9dcdc8 (batch on 03ee86605).
+- **#9 closed** after the live checks; platform-lead's core run at 262cee25e has no failures.
+- **Live since 12:44Z (e95c8c4dc9f8):** the reaction 200 and the merge's one closed event. Posted on #8.
+- **Another slip:** I switched gb's branch to build held-fixes-2 while ci-rest-2-land's land.ts was still running there. Its unit run tested a mixed tree and failed: artifacts 500s, 85-r's tests, ci gate states.
+  - Re-checked in a clean worktree: held-fixes-2 alone fails only inbox-domain's "…and that it merged", which is main's own failure, fixed by plat-record's 8ae303785.
+  - ci-rest-2-land is landing again from lw.
+  - Rule: one worktree per running land, and never touch it until the land ends. (2026-12-17)
 
 Until 12:30 I landed with a land.ts copy from 2026-12-16, kept in an old job directory.
 - **What was wrong with it:** it took `refs/land/lock`, the earlier land.ts's lock, not `refs/landing/lock` and the queue. It printed "couldn't compare this land.ts with project/platform's; carrying on", and I ignored that.
