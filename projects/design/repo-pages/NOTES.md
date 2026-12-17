@@ -39,17 +39,31 @@ is work-pages'.
 
 ## Next, from walker's walk at a0f50309 (projects/design/notebooks/walk.md), worst first
 
-1. 390: the repo tab bar shows ~3 tabs and scrolls differently per page; code pages stack a second
-   clipped bar. ~150 px of arrows before content.
-2. Commit diff at 390: a 110 px gutter and wrapped code that loses its indent. Scroll sideways, or
-   wrap keeping the indent with a narrower gutter.
-3. Branches at 820: table cut off; 1595 branches, no filter; two unlabeled "Older" buttons.
-4. Actions/run/commits disagree on canceled runs: unlabeled gray "!", "didn't start" with no why,
-   "Re-run failed jobs" offered; a queued run with "Took 2 m 34 s".
-5. Releases' empty state is an API call.
-6. Commit header: UTC times, raw noreply email, the agent named twice, "run by githost" per check.
-7. Long lines cut with no scroll cue (blame, diff, search); tag pills spill their text.
-8. Merges fill Commits and Actions; blame lists one agent as two.
+1. 390: repo tabs and a second clipped Code bar. **Done (batch 2, landing):** on a phone the Code
+   views are one menu, and the repo tabs close up.
+2. Commit diff at 390: gutter and lost indent. **Done (batch 2):** wrapped lines keep their
+   indentation (`indentStyle` in lib/diff.ts), one line-number column. FileDiff (PR diff) is
+   work-pages': they can add the same `style={indentStyle(l.text)}`.
+3. Branches at 820. **Done (branch repo-pages/branches, next land):** a name filter read in the Repo
+   DO (`RefsSql.selectContaining`, case-insensitive substring past refs/heads/, before the engine's
+   page), numbered pages, a name column that takes what's left and ends in an ellipsis, author as
+   avatar between 40 and 64 rem, and no "—"/"no PR" lines on phone cards.
+4. Canceled runs. **Done (same branch), web side:** a run where no job started says so and how long
+   it waited; Re-run failed jobs only where a job failed (or was canceled after it ran); the list
+   says "Canceled after …" and "Queued …". **Open:** githost records no reason for a cancel (a
+   newer run of its concurrency group replaced it, or a person); the page can't say which. That's
+   the CI aspect's to record (ci-cancel-ops.ts); asked design-head who owns it.
+5. Releases' empty state. **Done:** says what a release is; a writer gets `gh release create`, a
+   reader the tags. Assumes `gh release create -R` works against githost (docs say so; unchecked).
+6. Commit header. **Done:** author = pusher → one line ("planner for ines wrote this 9 h ago and
+   pushed it to main 1 min ago · verified push · session"); relative times with the moment in the
+   title; addresses only in titles. Checks run by githost say so once in the summary.
+7. Long lines cut with no scroll cue (blame, diff, search); tag pills spill their text. Next.
+8. Merges fill Commits and Actions; blame lists one agent as two. After 7.
+
+Also found: `/commit/<short sha>` 404s unless the short SHA is a ref's tip (resolveRef's
+ABBREVIATED looks only at ref targets). Resolving any abbreviation needs the engine's object index:
+platform's or the engine's, not done here.
 
 ## Found on the way
 
