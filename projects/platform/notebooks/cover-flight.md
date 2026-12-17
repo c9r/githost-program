@@ -483,7 +483,7 @@ Tests:
 - In cover.test.ts, "a cover built for a tip that has since moved": branches from an older main stream, and each refusal case is refused for its own reason.
 - In tests/system/git.test.ts, a branch from HEAD~2 is pushed after the cover, and the clone doesn't wait and passes `fsck --strict`.
 
-## Cover + tail: a clone on a repository pushed every few seconds (plat-pack, 2026-12-17 09:00)
+## Cover + tail: a clone on a repository pushed every few seconds (plat-pack, 2026-12-17 09:00; landed: cover-tail main 84c256dc5, cover-kept main b173152d5)
 
 **Problem (githost/githost, r23).** A clone after a push waited 36–80 s. sh-cfdeploy's lines (08:05–08:09) showed three separate causes, none of them the move mark:
 1. **The packs since didn't stream from a ready cover.** "want e32ce657… heads no pack since": the push had no cut (duplicates), or a repack had merged it into a null-cut output.
@@ -505,13 +505,14 @@ The wait loop's "moved on" is the same refusal as cause 1, seen again after each
 
 **Also in it.** A repack that spans a rest's packs keeps the rest: its packs become kept + outputs, as a base's already did. The outputs are never since-packs beside it, so what they hold comes in the tail.
 
-**Step 3, proposal/plat-pack/cover-kept, under review.**
+**Step 3, cover-kept: landed at main b173152d5** (rev-eng and rev-auth passed; kept-removed 7/7 on top of /100).
 - A deletion or forced update (its tip kept, readable by id under 98) no longer suspends or drops a counted rest. A merge queue ref's move still does, and so does any move against a re-headed cover.
 - In exchange, a kept tip taken out for good (ReclaimOps.noteExpired), or a rewrite in doubt of what it kept, drops every cover. rev-auth's test: delete, keep the cover, take out the tip for good, and the next clone isn't streamed from it.
 
 **Open.**
 - The cold tail's log line (`tail rN: … by range, G gets of B bytes`) on r23, and plat-fetch's two-clone check after the deploy.
-- tests/system/kept-removed.test.ts expects no clone to get a force-pushed-away commit. That expectation predates 98 and needs its owner.
+- tests/system/kept-removed.test.ts expects no clone to get a force-pushed-away commit. That expectation predates 98 and needs its owner. (It passed 7/7 with cover-kept, so the test as it stands doesn't catch the case.)
+- **Why r23 always needs a cover (for plat-fetch, 09:40).** Every clone on r23 declines to stream stored packs with "a hidden pack is marked". ReclaimOps.noteHidden marks every hidden pack on any ref move that isn't a push, and the merge queue makes one every few seconds. A scan clears a mark only if nothing re-marked it after the scan copied its roots, so on r23 the mark effectively never clears. Unmarked, r23 would still have about 500 visible packs, over MAX_CLONE_PACKS (48). The cover avoids both. Narrowing which moves mark is plat-mainfix's work, and is worth doing for reads by id.
 
 ## Who does what
 
