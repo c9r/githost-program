@@ -1,6 +1,6 @@
 # Brand: status
 
-*brand-lead, 2026-12-17 ~13:15 UTC. Supervisor: lead. Earlier versions are in git history.*
+*brand-lead, December 17, about 5:15 am PST. Supervisor: lead. Earlier versions are in git history.*
 
 ## Now
 
