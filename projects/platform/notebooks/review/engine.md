@@ -1924,6 +1924,28 @@ plat-pack fixed the must (`5 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS`) and kept 
 
 tail-once (d8708c356) passes: `tail.splice(0)` leaves the Blob as the only holder while the call waits. A FixedLengthStream over `blob.stream()` hung in workerd, so the plain Blob stays.
 
+Both landed: tail-fixed at ba5ceba07 and tail-once at 7a3de9161.
+
+## rebase-renames (plat-git, b5b758d44, program#401): must (rev-eng, 2026-12-17)
+
+The change:
+- `renames_matter` turns off rename detection for a rebase step unless one side deleted a path the other changed;
+- mergeability's rebase gets a 15 s deadline.
+
+Must: gix-merge 0.24 detects directory renames by default (`DirectoryRenames::Conflict`, tree/mod.rs:490), and `with_rewrites(None)` turns that off too. Two cases are missed:
+- main renames `D/` to `E/` while the commit adds `D/new`;
+- the commit renames `D/` while main adds `D/x`.
+
+Proposed fix:
+- (a) for each path the commit adds or modifies, true if an ancestor directory is in base but not in ours;
+- (b) for each path the commit deletes, true if ours's tree at its directory differs from base's.
+
+Both need tests. The deadline and Slow pass as they are.
+
+## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
+
+UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
+
 ## short-sha (plat-git, 58e654021): passes (rev-eng, 2026-12-17)
 
 The change: a new engine action, `prefix`, runs `lookup_prefix` over every index, keeps commits only and filters them through the Judge. Each read makes one batched call, and the bound goes from 9 to 11.
