@@ -17,8 +17,9 @@ STATUS.md.
   session sleeps, by design. After it, CLAUDE_LOGIN and the Claude-only store (ring, tables, CLAUDE_KEYS) are deleted.
 - **Architecture** (githost/architect, new today): githost has grown special cases one incident at a time. architect
   owns the set of mechanisms as a whole, and is the peer to ask.
-- **Container liveness** (githost#145): owned by architect with runner-cloud. product-head's promise is the
-  requirement: an agent is there when its person reaches for it. Until it ships, the lead's Remote Control session can
+- **Container liveness** (githost#145): how githost's containers (codespaces) stop when idle and come back,
+  whatever runs in them, owned by architect with runner-cloud. product-head's promise is the requirement: what a person
+  reaches for is there. Until it ships, the lead's Remote Control session can
   sleep between messages and can't be woken from the Claude app; c9r wakes it from githost.
 - **Landing** (land.ts) stalled main twice today; plat-d1 owns it alone now and has fixed the causes. GitHub's merge
   queue replaces it (landing.md has the road).
