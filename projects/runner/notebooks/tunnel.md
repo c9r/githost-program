@@ -84,3 +84,17 @@ project/platform.
 - `serviceUri` on the instance's origin, with `clusterId` its hostname's first label (`githost`
   on githost.ai), or a `cp.` host. Either avoids go/tunnels' cluster prefix. `clientRelayUri` is free.
 - The JSON shapes gh accepted are in crates/githostd/gh-tunnel.ts on githost#125.
+
+## Content digests on the machine door (2026-12-17)
+
+architect's rule: every store takes RFC 9530 `Content-Digest: sha-256=:<base64>:` and refuses a
+mismatch retryably, and every read answers one.
+- The door's part is on proposal/runner-tunnel/2.
+  - `GET /file` answers the digest of the bytes sent (a range's own).
+  - `PUT /file` with a digest refuses a mismatch with 422 `damaged` and keeps nothing.
+  - `/tar` has no digest (it streams; gzip's CRC is its only check).
+  - The PR waits until runner-cloud's order lets it go.
+- Engine logs-zip waits on runner-reliable's packages/lib helper and their log upload:
+  - the egress object GET answers the digest from R2's checksums;
+  - `logzip.rs` hashes each log as it streams and fails the build on a mismatch (the entry is
+    already written forward).
