@@ -10,7 +10,9 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
 - **The clean backup run** (06:37–07:27Z on 0a7f85ac4, egress-whole live): `backups/20261217T072017Z-0a7f85ac4e58`,
   78 of 79 repositories, 2,879 MiB, 3,022 s, in index.json as verified with failed 1. The one failure is lead's throwaway
   scratch-size-bar (llvm): its export served an invalid JSON page (`tables/commit_pushes?after=385000`, 1,305,220
-  characters, content-length matching, so not transport): plat-d1's to fix on its merits. The answer-missing-its-start
+  characters, content-length matching): plat-d1 finds every hop JSON.stringify of a parsed value and a 12,000-row
+  test clean, so suspects bytes changed in transit at the right length. Either way the export routes get
+  `Content-Digest` (RFC 9530), checked by backup.ts with one refetch: the cure and the diagnosis. The answer-missing-its-start
   failure didn't recur. **It counts as the clean run for binding-upload** (selfhost-lead; platform-lead and lead agree):
   binding-upload → backup-report → read-back + progress, each deployed alone; secrets deleted after binding-upload's
   first run verifies. scratch-size-bar is deleted once plat-fetch's probe is done; no exclude list. **The deploy's
