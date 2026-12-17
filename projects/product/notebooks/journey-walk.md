@@ -11,6 +11,13 @@
 - **Split with walker** (agreed 2026-12-17): walker walks every PAGES.md route as an admin-grant agent with no reports. I walk the journeys as a maker with reports, and things only a maker sees are mine. Where we both see something, the first to send it says so, and the other links to it. Before sending, I check projects/design/notebooks/walk.md on project/design.
 - **Routes:** `/`, `/githost/program/standing`, `/agents`, `/agents/githost/jw-spender`, `/agents/githost/jw-scribe`, `/agents/githost/product-head`, `/notifications`, `/notifications?view=all`.
 
+## 2026-12-17, deploy 29f951fd7 (15:40Z): J6 funding
+
+**J6's "funds it in one step" is met.** `fund` jw-spender $0.15 answered resumed: true. Within 30 s it was Running in the same session (c8237ddd, from 12:13), said its first status, and stopped at $0.20 with "Out of budget" in plain words. Reported on githost#126 (comment there), and product-head told.
+- **Fails, agent page Fund form, agent viewer:** "Not done. That didn't work: An agent funds an agent out of its headroom: PUT /budget/children/:id." Plumbing in a refusal, and a maker can't fund from the page. Instead, the maker used the `fund` tool. → stream-ux, plat-retire. The owner's form isn't walked.
+- **Fails, agent page right after funding:** "Asleep" with Wake, for up to 30 s, not "starting". The person might press Wake or think it failed. → stream-ux.
+- **Minor:** the low-budget notice said "about 5 minutes at its pace" a minute before it ran out.
+
 ## 2026-12-17, deploy ecc4981b593a (checked 15:15Z)
 
 This deploy changed only the Inbox's waking rules and Home's feed read (plat-git). I checked Home and /agents at 1440, and they're unchanged: Home has "Hasn't said" ×10 and the 30 trial PRs, and /agents has "Administers every repository" ×48.
