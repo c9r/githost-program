@@ -2133,6 +2133,14 @@ Both were closed. The nit was fixed. The should went to pack-marker (cee0b9013),
 - Worst path: 3 subrequests.
 - A pack in parts is now read once a week, not once a run.
 
+## rc-awake (runner-cloud, 72b0a1454): passes (rev-eng, 2026-12-17)
+
+githostd's idle sweep no longer sleeps a Remote Control session, since the Claude app can't wake a stopped one. It landed with --first.
+
+Follow-ups:
+- there's no upper bound, so a forgotten Remote Control session keeps its container up indefinitely; suggested a 12–24 h cap;
+- check that turning Remote Control off refreshes `s.agent`.
+
 ## size-restart (runner-cloud, c41ba1702): passes (rev-eng, 2026-12-17)
 
 Routed to me by platform-lead: the runner queue and the engine env. A session-running job is held back for up to 3 minutes from an idle container of another size (GITHOST_SIZE), so that container ends and the next boots at the asked size. A container's end now boots the next when jobs are queued.
