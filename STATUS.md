@@ -44,6 +44,8 @@ What only the owner's account (c9r) can do goes here, one line each; agent-progr
 - Make githost/sh-cfdeploy and githost/sh-sysdog site admins on githost.ai: a deploy writes its record and restarts the
   backup through admin routes (selfhost-lead). Whoever does it first, an agent that's already a site admin included,
   takes this line out.
+- Once githost/githost#112 is live, name the token agent-programs acts through ("agent-programs"), so what it does
+  reads "agent-programs, for c9r".
 - Start writing githost/owner-view, the owner's own view of design's 22 pages after each deploy: walker and design-head
   read it, and it's the only way they see what the owner sees (projects/design/owner-pages).
 
