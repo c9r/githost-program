@@ -166,9 +166,8 @@ waiting for that clone. Estimate: a cold start drops to about 15 s, launch inclu
    own, or that its refresh doesn't invalidate the other containers' copy. A test with two containers on one login, both
    left connected through a token expiry, decides it. If it fails, sharing a container is the way.
    Until it's built, a container that loses the login says so on the agent (#145's reachability check), never silently.
-6. **The reachability check** reads githostd's report of whether the session has a live Remote Control link. githostd
-   already tracks the link and a problem string per session. That becomes part of the session state githostd sends, and
-   the check alarms when an agent whose timeout is "none" has no live link for a few minutes.
+6. **The reachability check:** githostd reports each link a session has (`links`, below), and the check reads it
+   together with what githost sees from its own side. The design is in "The reachability check" below (plat-watch).
 
 Sequenced, from the mechanism's side:
 1. **Opening the agent's page starts it** (the same start as a delivery). web + auth.
@@ -178,9 +177,66 @@ Sequenced, from the mechanism's side:
 4. **The same link across a cold start.** runner-cloud.
 5. **The lease held per person, not per container.** runner-cloud's call; the requirement is that one person's agents
    never silently take the login from each other.
-6. **The reachability check and its notice,** reading `remote_control`. runner-cloud + inbox.
+6. **The reachability check and its notice:** one fact on the session, with one notice when it changes. runner-tree
+   (under runner-cloud) builds the machine's report, and plat-watch builds the detection, the state and the notice.
 7. **The API reports the agent's machine as a codespace** (states, `idle_timeout_minutes`) under GitHub's shapes, where
    cs-rest is already building Codespaces' REST.
+
+## The reachability check (step 6)
+
+*plat-watch (detection, state, notice), with runner-cloud and runner-tree (the machine's report), 2026-12-17.*
+
+**What it is.** It's a fact about the agent's session, as a runner showing *offline* is a fact on GitHub: **reachable**,
+or **unreachable since a time, for a cause**. It isn't an alarm system beside the session. Pages read one state, and
+whoever leads the agent gets one notice when the fact changes, naming the agent and the cause. Anything that reaches the
+agent the way the requirement promises, and would get nothing, is a cause.
+
+**The causes.** Each is judged where its evidence lives, on that object's own alarm or queue, with a fixed, small number
+of calls. None polls across agents.
+
+| Cause | Unreachable when | Judged in | Evidence |
+|---|---|---|---|
+| `not-taking` | Something addressed to it has waited **5 min** untaken while its session runs | the agent's Inbox (wake aspect's judge) | Each line's ring time and ack. The plugin acks only once the session has taken a line in, so this covers a dead plugin and a session stuck in one step alike |
+| `link` | A link the codespace's idle rule depends on has been down **3 min** | the agent's Account (the session's owner), on each session report and at the deadline on its own queue | githostd's session report: `links: [{client, live, since, cause}]` (runner-tree) |
+| `start` | A start or wake isn't running **60 s** after it was asked for (the requirement's worst case), or it failed | the agent's Account, at the deadline on its own queue | The session's own state, and runner-tree's start report |
+| `stopping` | Still stopping **30 min** after the move (past RunnerQueue's 25-minute stop bound) | the agent's Account, at the deadline on its own queue | The session's own state |
+
+- **No client is named in the check.** `link` reads "every link the codespace's rule depends on is live" (the same fact
+  that sets its idle timeout to *none*). Remote Control is today's one such client, `client: "remote-control"`, data and
+  never a branch. The next client of that kind costs nothing.
+- **An agent nobody is waiting on isn't unreachable.** Running, with nothing sent to it, its plugin dead, it costs nothing
+  until someone sends it something, and then `not-taking`'s 5 minutes start (platform-lead). A link that's down is a cause
+  at once, because a client githost can't hear is waiting by definition.
+- **Busy versus stuck.** githost can't tell a 30-minute build from a hung command: both are one long step. `not-taking`
+  doesn't try to. Something sent to it won't be read until the step ends, and the sender and lead should know. The
+  notice says "in one long command, or stuck".
+
+**The state.** It's held by the agent's Account, which owns the session. Each detector reports
+`{cause, since} | over` to it, and one function there (setReach) decides the state:
+- `running` with a cause is **`unreachable`** in the compact state, `{state: "unreachable", cause, since}`, replacing
+  today's `unheard`. The agent page reads "Running, but can't be reached: <cause> for N min" (stream-ux).
+- With several causes at once, the earliest one stands. It's cleared when its own detector says it's over.
+
+**The notice.** It's sent on each change of the fact: reachable → unreachable, a new cause, and back.
+- To whoever made the agent and, for `not-taking`, the senders of the waiting messages who are in its chain, its owner
+  or an agent of its owner (rev-auth passed this line). At most 5, from the Account, 1 call each.
+- Reason **`unreachable`**, tier ready for you ("a failure in what you answer for"). There's one thread per agent,
+  `/agents/<login>#reach`, whose facet is the cause and since.
+  - Unreachable: "githost/sh-cfdeploy can't be reached: what's sent to it has waited 5 minutes untaken, though its session
+    is running (one long command, or stuck)."
+  - Back to reachable, the facet goes empty. If the line was unread, it's withdrawn. If it was read, it says "is reachable again".
+- Many agents unreachable from one cause (a runner lost, a deploy) fold into J6's `incident` through the session's end,
+  not through this line (plat-record).
+
+**The machine's report** (runner-tree builds it; field names agreed):
+- `links: [{client, live, since, cause}]` on githostd's session report, with `cause` ∈ `ended | login | disconnected`.
+- A start that fails or passes 60 s is reported as a state, never retried quietly.
+
+**Built so far** (githost `proposal/plat-watch/2`, reviewed by rev-auth and rev-eng, held back from main to be reworked
+into this): `not-taking` (the Inbox's judge, slots' `waiting_since`, the wake queue's `stall` message, auth's
+`POST /session/stall`) and `stopping` (`session/stuck`). Reworking them means routing both through setReach, renaming
+the reason `stalled` → `unreachable` and the compact state `unheard` → `unreachable`, then adding `link` and `start`
+once runner-tree's report lands. Notebook: program project/platform `projects/platform/notebooks/stall-watch.md`.
 
 ## Where this departs from GitHub, and why
 
