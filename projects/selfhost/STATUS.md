@@ -18,8 +18,9 @@ instance the same way, from docs/selfhost.
 - **githost.ai backs itself up hourly** (`17 * * * *`): BackupDomain starts one Container that exports every account
   and repository through bounded export requests, verifies, and uploads to R2 `githost-backups` through the engine's
   bucket binding. **No R2 key exists for it anywhere** (BACKUP_R2_* and the bucket token are deleted). Runs survive
-  Workers deploys (export-retry, export-columns); a deploy that changes the backup image cuts the run going, and
-  doesn't wait for it: the next tick on the new commit starts a fresh one, and the deploy's backup check is the backstop. Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
+  deploys: Workers deploys by export-retry and export-columns, and image deploys because durable-object Containers
+  keep their startup image until their next start (runner-cloud, from config and Cloudflare's docs). The newest
+  verified backup (80 of 81 at 11:59Z, the first with no R2 keys) is printed by every deploy. Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
   append-only by R2 locks (backups/ 30 days, packs/ 37).
 - **One open integrity fault:** now and then an export body arrives at its stated length with different bytes.
   Content-Digest catches it and the repository fails that run; `digested()` hashes the very bytes api sends, so the
