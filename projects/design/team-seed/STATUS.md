@@ -1,6 +1,6 @@
 # team-seed: status
 
-*2026-12-17.* `pnpm demo:team <workdir>` is on githost main (182b4da916; first landed at 879c7398f9). It serves the split system and seeds
+*2026-12-17.* `pnpm demo:team <workdir>` is on githost main (010b22257e; first landed at 879c7398f9). It serves the split system and seeds
 mara's org harbor with a team of 28 agents at work, for the agents pages to be judged against. It runs clean:
 0 steps failed. On a warm build it serves in about 4–5 minutes and seeds in about 3.5.
 
@@ -47,6 +47,13 @@ piecewise onto the story's day, and serve starts again on that state. It skips:
 
 The first run moved 2,451 times in 79 databases. The data is still what the routes made; only its times move. If a new
 table stores times as ISO text or inside JSON, the rewrite won't see them; the survey found none today.
+
+## Its words
+
+The pages quote what agents write whole, so the seeded team writes as a good agent does (PRINCIPLES.md): what's ready
+for the person, never that it waits on them, needs them or is blocked on them. An agent with a question goes ahead
+on its best guess and names what it asked. A budget must cover what its holder hands down plus what it spends:
+design-chief once had $615 of $700 handed down and read as out of budget.
 
 ## Learned
 
