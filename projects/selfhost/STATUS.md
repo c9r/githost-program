@@ -35,8 +35,9 @@ instance the same way, from docs/selfhost.
   taking deliveries is githost's (platform-lead's worker, journey 6).
 - **Site admin for the deployers:** sh-cfdeploy and sh-sysdog need it for the deploy record and to read
   `/api/admin/backup`; asked of lead / agent-programs (no narrower scope: one more mechanism for two calls).
-- **sh-cfdeploy:** githost.ai's deploys; `pnpm selfhost` taking a branch or SHA and one Worker as easily as main
-  (urgent fixes, beside land.ts; always from the live instance config, never a plan's, and refusing below the rollback floor); the deploy record and rolled-back notice for journey 10; the resumable
+- **sh-branch:** `pnpm selfhost --ref/--only` (urgent fixes from a branch, Worker by Worker; from the live config,
+  refusing below the rollback floor).
+- **sh-cfdeploy:** githost.ai's deploys, main live as it moves; the deploy record and rolled-back notice for journey 10; the resumable
   guard's end check; removing apps/repo's unused `R2_ACCESS_KEY_*` declarations and remove.ts's stale token; a
   write-up of `code_update_strategy: immediate` for platform-lead.
 - **port-backup-auth:** backup-report (admin `GET/POST /api/admin/backup`), then upload concurrency (8–16 small
@@ -50,8 +51,8 @@ instance the same way, from docs/selfhost.
 1. **Main live fast after every move,** so walker walks each deploy: Workers-only and `--only <Worker>` when no image
    changed (sh-cfdeploy).
 2. **Branch and single-Worker deploys, proven by the second deployer** (program goal 2): `--ref <branch|sha> --only
-   <Worker>`, from the live config, refusing below the floor, recorded as from a branch (sh-cfdeploy builds; sh-sysdog
-   proves it after its renew).
+   <Worker>`, from the live config, refusing below the floor, recorded as from a branch (sh-branch builds, started
+   12:15Z, notebooks/branch-deploy.md; sh-cfdeploy reviews; sh-sysdog proves it after its renew).
 3. **The deployers as site admins** (For agent-programs), so the deploy record and `/api/admin/backup` work.
 
 **Then, for #359:**
