@@ -348,6 +348,70 @@ So after follow-long, a follower's real ceiling is **the build's duration**: abo
 - The build rate is 50–100 MB/s on llvm.
 - `claims-expired` is the code openClaims gives an expired seal, which is what the renewal would test for. I haven't read lib's claims.ts for the exact code.
 
+## Design: the disk ceiling, a pack larger than the Container's disk (eng-load, 2026-12-17 05:00, for rev-eng and eng-flight)
+
+platform-lead's ask: what Alone(Disk) does for a 20+ GB repository, and what would let it stream without the whole
+flight file on disk. The largest engine (standard-4) has a 20 GB disk.
+
+**What happens today, read from main.** The flight file is the smaller problem; the fill comes first and is the real
+ceiling.
+1. **The fill.** upload_pack is handed a View that `ensure_packs` has already filled: every listed pack whole on the
+   engine's disk, after evict.rs makes room down to a fifth of the disk. Nothing compares the repository's bytes with
+   the disk. A 20+ GB repository evicts every other repository, downloads until the disk is full, and fails with
+   ENOSPC minutes in. So no build of any kind starts: no clone, no counted cover, no repack.
+2. **The flight file.** If the packs fit but a second copy doesn't (packs over about half the disk), `begin` returns
+   `Alone(Disk)` after evicting again. A clone is then built and streamed in its own answer, with its permit held at
+   the client's pace and nothing shared, so N clones mean N builds.
+   - **A cover can't be built alone** (cover.rs: "the cover's flight couldn't start (disk)"). So such a repository
+     never gets a counted cover, and every whole clone takes path 2.
+3. **The re-headed cover (above) needs neither.** It reads indexes and entries by range and writes parts, with nothing
+   filled. So a repository whose packs are clean has no disk ceiling at all once re-head lands. **What's left of the
+   ceiling is the unclean case**: a stray or moved pack until it's cleared, a restricted reader, a fetch with haves
+   against a huge history, and the repack that would make a clean base.
+
+**Design, in three steps, smallest first.**
+1. **Refuse at once, not after a doomed fill (now; small).** Before `ensure_packs` fills, compare the bytes still to
+   fetch with the disk's total less the margin and what live Usings hold. If they can't fit, answer busy at once, in
+   git's words: "too large for this engine's disk; retry once its cover is ready". Evict nothing for it. RepoDomain's
+   plan already knows the live packs' bytes and the engine class's disk (engine-size.ts), so it can send such a whole
+   clone to wait for the cover rather than the engine path. Test: a fill larger than the disk evicts nothing and is
+   refused in under a second.
+2. **An R2 flight with no file (with /8).** For an R2 flight the file exists only so the part writer can read what
+   the build wrote; followers read the parts from R2, not the file. Instead the build writes into an in-memory part.
+   When it fills, the part is handed to the uploader (a multipart upload per part, as /8 plans), and the build blocks
+   once K parts are waiting.
+   - Disk need: zero. Memory: K × the part size, weighed into the permit. At K = 2 and 64 MiB parts that's 128 MiB.
+   - It removes Alone(Disk) for both clones and covers. Local (non-R2) flights, which local readers tail, keep their
+     file.
+   - Cost: a part's upload failing late can't be retried from the file. The flight fails and its followers fall back,
+     as a failed part does today.
+3. **A count that needs only the skeleton (for the unclean case; larger).** A whole clone's count reads every commit
+   and tree but no blob's contents. It needs only blob ids, which come from the trees. The write copies blobs as
+   they are. So the fill a counted build needs is the commits and trees; the blobs can be read by range in pack
+   order during the write, as re-head reads them.
+   - **Measured on githost's own 446 MB clone pack:** commits 4.5 MB, trees 11.7 MB, blobs 429 MB. The skeleton is
+     3.6% of the bytes.
+   - The commits are a prefix of the pack (bytes 0–9.8 MB), but the trees are scattered through it, interleaved
+     with blobs to the end. So the skeleton can't be fetched as a prefix range, and 111k trees fetched one range
+     each is far too many gets. So: **the repack stores a skeleton pack beside each large pack it writes**
+     (`<id>.skel`, commits and trees only, self-contained), as it stores the `.idx` now. That's about 4% more R2.
+   - A counted build then fills the skeletons and reads blobs by range: disk in proportion to the history's shape,
+     not its bytes. That's about 1 GB for a 25 GB repository by githost's ratio; llvm's ratio is unmeasured.
+   - The repack itself needs the same treatment to merge packs larger than the disk. It can stream its output
+     through `Upload`, which holds one part in memory and writes no file, and read its inputs by range. That's for
+     after 1 and 2.
+
+**Order:** 1 now (it turns a minutes-long failure into an honest answer). Then 2 with /8, since both change the part
+writer. Then 3 if the unclean case still matters once re-head and the moved-mark clearing are live, measured by how
+often a large repository's clones fall back to the counted path.
+
+**Assumed, unmeasured:**
+- llvm-project's skeleton share is near githost's 3.6%. Trees are a larger share in a wide tree, so check it with
+  `git verify-pack -v` before building 3.
+- R2 range reads in pack order keep a write fed at bandwidth (the same assumption as re-head).
+- No other path fills a whole repository before a build: fetch-with-haves and code reads fill through the same
+  `ensure_packs`, so step 1 covers them too.
+
 ## Who does what
 
 - **plat-pack:**
