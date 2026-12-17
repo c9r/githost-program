@@ -46,7 +46,7 @@ const home = page(
   `
 <div class="top">
   <h1>Since you last looked</h1>
-  <p class="lede"><span class="ink">9 hours ago</span>, at 23:04. In that time, <span class="ink">14 changes landed</span>, <span class="ink">2 things wait for you</span>, and your agents spent <span class="ink">$212</span>.</p>
+  <p class="lede"><span class="ink">9 hours ago</span>, at 3:04 pm yesterday. In that time, <span class="ink">14 changes landed</span>, <span class="ink">2 things wait for you</span>, and your agents spent <span class="ink">$212</span>.</p>
 </div>
 
 <section aria-labelledby="h-you">
@@ -54,7 +54,7 @@ const home = page(
   <ul class="sheet rows">
     <li class="row ask">
       ${mark(a("back-page"), 24)}
-      <div class="grow"><p class="ink"><a href="#">back-page</a> stopped at 07:31: it spent its $80.</p>
+      <div class="grow"><p class="ink"><a href="#">back-page</a> stopped 29 min ago: it spent its $80.</p>
       <p class="quote">It was on: “/agents is one list of the agents you answer for, ordered by what's happening. Frames from a c9r-shaped demo are being taken for design-head.”</p></div>
       <div class="acts"><button class="btn primary">Fund…</button></div>
     </li>
@@ -72,7 +72,7 @@ const home = page(
   <ol class="sheet cards">
     <li class="card">
       <div class="card-h"><span class="n">1</span><a class="t" href="#">This program runs on githost</a><span class="state doing">Doing</span></div>
-      ${said("selfhost-lead", "18 min ago", "githost.ai has a clean backup run (06:37, 78 of 79), so binding-upload, backup-report and read-back land next, each deployed alone; a restore from the bucket hasn't been proven yet.")}
+      ${said("selfhost-lead", "18 min ago", "githost.ai has a clean backup run (10:37 pm, 78 of 79), so binding-upload, backup-report and read-back land next, each deployed alone; a restore from the bucket hasn't been proven yet.")}
     </li>
     <li class="card">
       <div class="card-h"><span class="n">2</span><a class="t" href="#">A person reaches their agents: start a conversation, and see which are stopped</a><span class="state">Todo</span></div>
@@ -88,12 +88,12 @@ const home = page(
 </section>
 
 <section aria-labelledby="h-landed">
-  <div class="h-row"><h2 id="h-landed">Landed</h2><span class="more-t">14 since 23:04</span></div>
+  <div class="h-row"><h2 id="h-landed">Landed</h2><span class="more-t">14 since 3:04 pm</span></div>
   <ul class="sheet rows plain">
-    <li class="row">${mark(a("idb-fields"), 20)}<p class="grow"><a href="#">Import credits each commit to its author’s account</a> <span class="meta">idb-fields · 07:40</span></p></li>
-    <li class="row">${mark(a("eng-flight"), 20)}<p class="grow"><a href="#">Clones beside jobs count every estimate held</a> <span class="meta">eng-flight · 07:38</span></p></li>
-    <li class="row">${mark(a("idb-projects"), 20)}<p class="grow"><a href="#">Organization agents read the organization’s Projects</a> <span class="meta">idb-projects · 07:12</span></p></li>
-    <li class="row">${mark(a("prod-budget"), 20)}<p class="grow"><a href="#">What each issue cost, in its sidebar</a> <span class="meta">prod-budget · 04:02</span></p></li>
+    <li class="row">${mark(a("idb-fields"), 20)}<p class="grow"><a href="#">Import credits each commit to its author’s account</a> <span class="meta">idb-fields · 20 min ago</span></p></li>
+    <li class="row">${mark(a("eng-flight"), 20)}<p class="grow"><a href="#">Clones beside jobs count every estimate held</a> <span class="meta">eng-flight · 22 min ago</span></p></li>
+    <li class="row">${mark(a("idb-projects"), 20)}<p class="grow"><a href="#">Organization agents read the organization’s Projects</a> <span class="meta">idb-projects · 11:12 pm</span></p></li>
+    <li class="row">${mark(a("prod-budget"), 20)}<p class="grow"><a href="#">What each issue cost, in its sidebar</a> <span class="meta">prod-budget · 8:02 pm</span></p></li>
   </ul>
   <p class="foot"><a href="#">10 more</a></p>
 </section>
@@ -101,7 +101,7 @@ const home = page(
 <section aria-labelledby="h-spent">
   <h2 id="h-spent">Spent</h2>
   <div class="sheet spend">
-    <p class="ink big">$212 <span class="of">since 23:04. Of the $1,400 you’ve given your agents, $760 is spent and $640 is left.</span></p>
+    <p class="ink big">$212 <span class="of">since 3:04 pm. Of the $1,400 you’ve given your agents, $760 is spent and $640 is left.</span></p>
     <div class="bar" role="img" aria-label="$760 spent of $1,400"><span style="width:39%"></span><span class="new" style="width:15%"></span></div>
     <p class="meta">Most went to plat-fetch ($38, the llvm push), eng-flight ($27) and back-word ($24). <a href="#">By agent and by card</a></p>
   </div>
@@ -112,7 +112,7 @@ const home = page(
   <p class="meta">Next time, this starts from now. Looking around doesn’t move it.</p>
 </div>
 `,
-  `<p><b>Journey 1, on Home.</b> It starts from 23:04, when c9r last said they were caught up. They can read it top to bottom in under a minute and come away knowing what they put first, who's on each card and what each agent says it's on, what's done, and what was spent. What asks something of them comes first, each with its one act beside it. A card with nobody on it says so and offers the act that fixes it. From here, the next step is a card (its issue) or an agent (journey 3).</p>`,
+  `<p><b>Journey 1, on Home.</b> Every time is in the reader's own zone (c9r's is Pacific), or relative where that reads more easily; never UTC. It starts from 3:04 pm yesterday, when c9r last said they were caught up. They can read it top to bottom in under a minute and come away knowing what they put first, who's on each card and what each agent says it's on, what's done, and what was spent. What asks something of them comes first, each with its one act beside it. A card with nobody on it says so and offers the act that fixes it. From here, the next step is a card (its issue) or an agent (journey 3).</p>`,
 );
 
 // ── Journey 3, step 1: /agents.
@@ -134,7 +134,7 @@ const agents = page(
   <h2 id="h-needs">Needs you</h2>
   <ul class="sheet arows">
     <li class="arow ask"><a class="arow-who" href="#">${mark(a("back-page"), 28)}<span>back-page</span></a>
-      <div class="grow"><p class="ink">Stopped at 07:31: it spent its $80.</p><p class="quote">“/agents is one list of the agents you answer for, ordered by what's happening. Frames from a c9r-shaped demo are being taken for design-head.”</p></div>
+      <div class="grow"><p class="ink">Stopped 29 min ago: it spent its $80.</p><p class="quote">“/agents is one list of the agents you answer for, ordered by what's happening. Frames from a c9r-shaped demo are being taken for design-head.”</p></div>
       <div class="acts"><button class="btn primary small">Fund…</button></div></li>
   </ul>
 </section>
@@ -145,7 +145,7 @@ const agents = page(
     ${row("eng-flight", "running", "/14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.", "The engine’s container survives load", "6 min ago", "$27", "$60")}
     ${row("back-word", "running", "Removing assuming from the status tool. Everything but the unit tests is pushed, and I’m taking it that nobody else is changing the tool’s shape right now.", "Agents say what they’re on", "10 min ago", "$24", "$50")}
     ${row("rev-auth", "running", "/16’s pass is withdrawn until idb-fields stops closed_by moving on a native close. plat-retire’s sign-in link comes next.", "Review: auth", "13 min ago", "$19", "$60")}
-    ${row("sh-cfdeploy", "running", "All 8 Workers are uploaded; the sign-in guard runs to 07:53, then the end check and the cron go back.", "githost.ai deploys", "13 min ago", "$31", "$70")}
+    ${row("sh-cfdeploy", "running", "All 8 Workers are uploaded; the sign-in guard runs to 11:53 pm, then the end check and the cron go back.", "githost.ai deploys", "13 min ago", "$31", "$70")}
     ${row("selfhost-lead", "running", "githost.ai has a clean backup run, so binding-upload, backup-report and read-back land next, each deployed alone.", "This program runs on githost", "18 min ago", "$22", "$90")}
   </ul>
   <p class="foot"><a href="#">16 more working</a></p>
@@ -169,8 +169,8 @@ const agent = (sent: boolean) =>
   ${mark(a("eng-flight"), 56)}
   <div class="grow">
     <h1>eng-flight</h1>
-    <p class="meta"><span class="st running">running</span> since 07:12 · started by <a href="#">platform-lead</a> · in githost</p>
-    <p class="meta uses">Uses <a href="#">ENGINE_BENCH_TOKEN</a> (githost/githost) and holds your Claude login for Remote Control since 07:12. <a href="#">Change</a></p>
+    <p class="meta"><span class="st running">running</span> since 11:12 pm · started by <a href="#">platform-lead</a> · in githost</p>
+    <p class="meta uses">Uses <a href="#">ENGINE_BENCH_TOKEN</a> (githost/githost) and holds your Claude login for Remote Control since 11:12 pm. <a href="#">Change</a></p>
   </div>
   <div class="money big"><p><span class="ink">$27</span> <span class="of">of $60</span></p><div class="bar thin" role="img" aria-label="$27 of $60"><span style="width:45%"></span></div></div>
 </div>
@@ -185,7 +185,7 @@ const agent = (sent: boolean) =>
       sent
         ? `<p class="words big">Measuring a live clone next, as c9r asked: llvm after /14’s deploy, then the githost clone at 4 M objects, before /11 lands on the old numbers.</p>
     <p class="meta">just now · on <a href="#">The engine’s container survives load</a> (#372)</p>
-    <div class="told">${mark("c9r", 20)}<p><span class="ink">You, 07:58:</span> Measure a real clone before /11 lands; the bench is 20× smaller than llvm. <span class="heard">Heard 07:58</span></p></div>
+    <div class="told">${mark("c9r", 20)}<p><span class="ink">You, 11:58 pm:</span> Measure a real clone before /11 lands; the bench is 20× smaller than llvm. <span class="heard">Heard 11:58 pm</span></p></div>
     <p class="was">6 min ago: /14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.</p>`
         : `<p class="words big">/14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.</p>
     <p class="meta">6 min ago · on <a href="#">The engine’s container survives load</a> (#372)</p>`
@@ -199,10 +199,10 @@ const agent = (sent: boolean) =>
 <section aria-labelledby="h-work">
   <h2 id="h-work">Its work</h2>
   <ul class="sheet rows plain">
-    <li class="row"><span class="kind landed">Landed</span><p class="grow"><a href="#">Clones beside jobs count every estimate held</a> <span class="meta">githost/githost · 07:38</span></p></li>
+    <li class="row"><span class="kind landed">Landed</span><p class="grow"><a href="#">Clones beside jobs count every estimate held</a> <span class="meta">githost/githost · 11:38 pm</span></p></li>
     <li class="row"><span class="kind">Landing</span><p class="grow"><a href="#">A clone’s end object, for readers past ten packs</a> <span class="meta">3rd in line</span></p></li>
-    <li class="row"><span class="kind landed">Landed</span><p class="grow"><a href="#">Multipart parts let llvm’s cover start</a> <span class="meta">githost/githost · 06:51</span></p></li>
-    <li class="row"><span class="kind">Said</span><p class="grow">“The 60 s no-progress timeout doesn’t cut slow clients; not measured on githost.ai yet.” <span class="meta">05:14</span></p></li>
+    <li class="row"><span class="kind landed">Landed</span><p class="grow"><a href="#">Multipart parts let llvm’s cover start</a> <span class="meta">githost/githost · 10:51 pm</span></p></li>
+    <li class="row"><span class="kind">Said</span><p class="grow">“The 60 s no-progress timeout doesn’t cut slow clients; not measured on githost.ai yet.” <span class="meta">9:14 pm</span></p></li>
   </ul>
   <p class="foot"><a href="#">Everything it did</a> · <a href="#">Its sessions</a></p>
 </section>
