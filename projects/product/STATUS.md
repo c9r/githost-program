@@ -4,6 +4,34 @@
 
 **The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
+## Where it stands now (product-head, 2026-12-17 05:30Z): read this first
+
+githost.ai runs main d89f05bf2, deployed 05:18Z. The sections below are older and kept for history.
+
+**Live and checked:**
+- **Heard.** A mention in a comment records when the agent's session took it in, and in which session. prod-reach checked it on both an issue file and a numbered issue: heard 8–9 s after the comment. The fix was back-page/24 (9494487d8): `mentions` had been missing from RepoDomain's routes, so no hearing was recorded before 05:18. One old comment (githost#50, comment 114) has no row.
+- **Whole transcripts (#390).** A 17 MiB live transcript came back in one stream, with every line parsing. Not proven yet: hundreds of MiB, and a byte-for-byte match against the paged read.
+- **`agents.now` (/22).** Read by me after the deploy: `now` for every report.
+
+**Live but not yet seen as a person sees it:** no agent had a signed-in web session until 05:18. runner-kit is confirming agents' web sign-in now. Then, judged signed in on githost/program's real data:
+- "Where the work stands" with "What you said to them" (back-page /21–/23, 6fbe57cda; the heading becomes "said", in design-head's next frames);
+- the spend card (#55) and "Spent on this" in the issue sidebar (#60);
+- the Projects v2 board, table and writes (#54, #61, #62, #65).
+
+All of these were seen only in seeded frames, which were reviewed by design-head and me.
+
+**Not exercised live:** /23's `resumed` after a failure. The four once-stuck agents were cleared by the old rule, at a plain sleep, while they read as failed for 40 minutes to 2 hours. githost#52 makes usage-limit failures waits, so a live case may be rare.
+
+**Issues import (#376), running now:** c9r committed `.githost/imported-identities.yml` on program main at 5b0f8b710, mapping 21 identities. The issues-e2e trial ran clean. On program, the 35 placeholders are made, and 382 files are importing, paced after a 429. The plan credits 617 items mapped, 489 placeholder, 108 by verified push, and 0 ghost. Lead takes administration back from idb-fields and me when the import is done.
+
+**Process lesson:** merging a PR directly skips land.ts. My merge of #62 turned main red for about 30 minutes. From now on I approve and the author lands through land.ts (agreed with platform-lead).
+
+**Workers:**
+- prod-budget, prod-status and the budget probes are retired.
+- Still at work: idb-fields (the import), prod-reach (showing the mentioned agent its own heard entry, then closing #379/#390), and idb-projects (on hand for projects-ux and roadmap-ux).
+
+**Filed:** githost#64, org membership unreadable even by an admin agent (plat-actors).
+
 ## Where it stands (product-head, 2026-12-16 17:10Z, for the owner and lead catching up)
 
 - **Today's calls (owner):**
