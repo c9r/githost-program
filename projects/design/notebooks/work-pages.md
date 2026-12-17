@@ -169,3 +169,29 @@ Inbox's `File` subject type (plat-record).
 repo-pages (2026-12-17 08:20): lands NEXT-band removal, "What they say they're on" (OnIt.astro), and
 the rail fix, in issues/[n].astro, IssueFile.astro and issues/[...path].astro. After that the issue
 page is mine: heard-by on mentions, and judging Relationships.
+
+## 2026-12-17 night: carrying /1, /3, /4, /5 onto today's main (parity audit row 23)
+
+Judged against main 0a42bfbf42. All four still applied: the pages under them hadn't moved since.
+They land as four commits (plus a parity repoint):
+
+- **Issues list (/1):** kept as built. The away run found the assignee filter dropped a file issue
+  assigned by bare name (`assignees: [builder]`): the page turned the name into an account id and
+  `builder` alone isn't a login. It now also asks for `<owner>/builder` in the same directory read,
+  so it's still one subrequest. Repo's file filter already takes either form.
+- **Issue page (/3):** kept, with Projects wording, agreed with views-work. The sidebar heading is
+  "Projects", not "Board", and it reads "<project> · Status: Doing". The phone facts line says
+  "Doing in <project>", and "N more below these" links to the project by name.
+- **Ref log (/4):** kept. The empty state now says "No branch or tag updates", and the web suite's
+  blank-repo row follows. Known cost: the default read filters plumbing out with OR ranges under
+  ORDER BY seq. Where queue churn dominates, SQLite may walk many rows for 50. That's inside the
+  repo DO, so it costs no subrequest, but it grows with plumbing. If it shows, give it an index on
+  (kind-of-ref, seq), or a `work` column.
+- **Merge box, New issue, labels, wording (/5):** kept for the merge box, the fold, the ededed dot,
+  EventRow ("reordered this in its project") and Assigned (the project by name). **Dropped:** the
+  BoardColumns, BoardLanes, board-page and RecordHome rewordings. views-work says the file-backed
+  repo board goes once the org Project's views land, so they go with it.
+- **Decisions:** none of this reads decisions or delegation. decisions-out cuts from the merge box
+  and collab.ts, and whoever lands second rebases.
+- Suites: the first away --all was red on three checks. Two were mine and are fixed. The third,
+  /standing over its subrequest ceiling (2 > 0), comes from standing-move's 301 already on main.
