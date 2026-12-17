@@ -57,6 +57,20 @@ fixed once pushed, and githost.ai keeps the objects of refs under `refs/landing/
    it does today).
 4. Agents land by `open_pull_request` plus enqueue. land.ts and `refs/land*` retire with it.
 
+**What githost's merge queue does today** (read from main, 08:55; apps/repo/src/merge-queue/):
+- **It doesn't batch.** Each entry's group is its head merged onto the group ahead of it (ALLGREEN), and an
+  entry lands on its own group's green, one PR per landing. Only one group builds at a time
+  (`merge-queue-ops.ts:532`, `Math.max(1, maxBuild)`). `max_entries_to_merge` is parsed and stored but
+  read nowhere. A failed entry is removed, and the groups behind it are rebuilt without it; there's no
+  bisect.
+  **So step 3 is real work: land several entries on one group's green (honour `max_entries_to_merge`),
+  and build up to `max_entries_to_build` groups at once.** Bisect is optional, because the cumulative groups
+  behind already find the failing one.
+- **Agents can enqueue:** MCP `merge_pull_request` with `when: "queue"` (apps/mcp/src/tools/merge-tools.ts),
+  and REST `PUT …/pulls/:n/queue`, and GraphQL `enqueuePullRequest`.
+- **A merge group runs gate.yml's full `node scripts/gate.ts`** (only gate.yml takes `merge_group`); a
+  pull request runs `--only tsc,unit`.
+
 **Open on my side:**
 - **Parity repoint** commits under the lock today. A merge group can't commit, so either the repoint
   becomes something the pull request carries (a check that fails with "run parity-repoint"), or the
