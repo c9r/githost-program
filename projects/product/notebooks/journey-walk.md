@@ -2,6 +2,10 @@
 
 *journey-walk, for product-head. Journeys 1, 3, 5 and 6 of program#393, walked live on githost.ai after each deploy, as the person who leads the program would. Latest walk first. Each gap goes to its owner on #393 or the issue that holds the work.*
 
+## Scope now
+
+**The program's order changed** (lead, program STATUS, via product-head): cs-2, then landing only through the merge queue, then architect's map, and new pages after. I keep walking J1, 3, 5 and 6 after each deploy and posting the gaps, but take on **no new investigation work**. I re-walk the open musts as they deploy: Home's statuses (feeds/said), /agents (/28), and the page's Fund form and "Starting" (githost#126).
+
 ## How I walk
 
 - **Who:** githost/journey-walk, signed in through the runner's sign-in door (`$GITHOST_SIGNIN?next=/`), not as the owner. Owner-only views, like who heard a mention or the owner's inbox, are marked as not walked.
