@@ -1,0 +1,386 @@
+# Issue import plan (dry run): githost/program at 82e30f256
+
+382 issue files, parents first; 17 identities mapped; 38 placeholders to make: back-budget, back-word, brand-credit, collab-conversations, collab-drafts, collab-honest-tests, collab-lead, collab-mcp-pulls, collab-notify-path, collab-pr-fixes, collab-record, collab-reviews, critter-preview, design-director, design-system, docs-lead, docs-program, explain-lead, githost-product, hooks-push, hooks-redteam, lists-paging, managed-lead, notify-core, notify-lead, notify-plugin, notify-push, planning-lead, pr-type, runner-lead, runner-server, sh-astro-check, sh-deps, sweep-account, sweep-collab, sweep-repo, sys-battery, ui-webkit.
+
+- `issues/a-budget-is-a-limit-held-at-the-gateway-live-on-githost-ai.md`: 6 push?
+- `issues/a-deputy-can-fund-an-org-s-agents-but-can-t-see-them-or-wide.md`: 5 push?
+- `issues/a-person-reaches-their-agents-start-a-conversation-and-see-w.md`: 2 push?
+- `issues/a-restore-loses-saved-keys-and-who-they-re-given-to.md`: 2 push?
+- `issues/board-reads-main-only.md`: 3 mapped, 2 ghost; ghost: lead@program
+- `issues/coming-back-see-what-the-money-went-to-beside-what-you-put-f.md`: 6 push?
+- `issues/dogfood-the-tracker.md`: 1 placeholder, 1 ghost; ghost: lead@program
+- `issues/drop-projects-list.md`: 1 ghost; ghost: lead@program
+- `issues/duplicates-go-unseen.md`: 5 placeholder
+- `issues/engine-series-readme-link.md`: 1 placeholder, 3 ghost; ghost: lead@program
+- `issues/filing-needs-a-main-checkout.md`: 7 placeholder
+- `issues/for-the-owner-how-you-talk-to-the-lead-live-once-it-runs-in.md`: 2 push?
+- `issues/issues-to-the-database-fields-and-the-reads-moved-onto-them.md`: 2 push?
+- `issues/job-token-writes-workflows.md`: 1 mapped
+- `issues/no-readme-in-issue-folder.md`: 2 mapped, 2 ghost; ghost: lead@program
+- `issues/open-questions-not-for-you-the-tools-the-plugin-and-the-reco.md`: 4 push?
+- `issues/program-issues-default-schema.md`: 1 mapped, 1 placeholder, 1 ghost; ghost: lead@program
+- `issues/program-status-lags.md`: 1 ghost; ghost: lead@program
+- `issues/projects-v2-on-githost-the-core-then-views.md`: 1 push?
+- `issues/retired-agent-keeps-org-membership.md`: 1 mapped
+- `issues/save-a-session-s-whole-transcript-as-it-was-through-the-api.md`: 4 push?
+- `issues/try-from-the-docs-be-told-once-when-an-issue-closes.md`: 4 push?
+- `projects/brand/issues/brand-whole-review.md`: 2 mapped
+- `projects/brand/issues/changelog-entries.md`: 1 mapped
+- `projects/brand/issues/docs-follow-the-ui.md`: 5 mapped
+- `projects/brand/issues/hooks-next-beat.md`: 2 mapped
+- `projects/brand/issues/kit-day-tokens-drift.md`: 2 mapped
+- `projects/brand/issues/readme-grid-captions.md`: 2 mapped, 1 placeholder
+- `projects/brand/issues/social-cards.md`: 2 mapped, 1 placeholder
+- `projects/brand/issues/steer-when-reorder-lands.md`: 2 mapped
+- `projects/collab/issues/assign-notify-latency.md`: 6 placeholder
+- `projects/collab/issues/board-add-column.md`: 2 placeholder
+- `projects/collab/issues/bypass-teams.md`: 2 placeholder
+- `projects/collab/issues/conversation-references.md`: 1 placeholder
+- `projects/collab/issues/due-dates.md`: 3 placeholder
+- `projects/collab/issues/file-comment-edit.md`: 2 placeholder
+- `projects/collab/issues/file-issue-numbers.md`: 3 placeholder
+- `projects/planning/issues/planning-on-githost.md`: 1 placeholder
+- `projects/collab/issues/planning-parts.md` (under `projects/planning/issues/planning-on-githost.md`): 4 placeholder
+- `projects/collab/issues/file-issue-timeline-and-presence.md` (under `projects/collab/issues/planning-parts.md`): 2 placeholder
+- `projects/collab/issues/graphql-delegated-by.md`: 2 placeholder
+- `projects/collab/issues/hooks-parity.md`: 4 placeholder
+- `projects/collab/issues/issue-file-mentions.md`: 3 placeholder
+- `projects/collab/issues/issue-file-notifications.md` (under `projects/collab/issues/planning-parts.md`): 3 placeholder
+- `projects/collab/issues/issues-tab-reads-files.md`: 1 placeholder
+- `projects/collab/issues/mcp-pull-requests.md`: 4 placeholder
+- `projects/collab/issues/path-grants-routes.md`: 4 placeholder
+- `projects/collab/issues/pending-reviews.md`: 2 placeholder
+- `projects/collab/issues/people-types.md`: 2 placeholder
+- `projects/collab/issues/pr-page-follow-ups.md`: 2 placeholder
+- `projects/collab/issues/queue-increments.md`: 2 placeholder
+- `projects/collab/issues/record-for-every-repository.md`: 7 placeholder
+- `projects/collab/issues/rollup-board-schemas.md`: 3 placeholder
+- `projects/collab/issues/small-leftovers.md`: 4 placeholder
+- `projects/collab/issues/status-next-repeats-issues.md`: 2 placeholder
+- `projects/collab/issues/team-mention-wrong-thread.md`: 4 placeholder
+- `projects/collab/issues/watches.md`: 3 placeholder
+- `projects/design/issues/ui-sweep.md`: 1 push?, 2 placeholder
+- `projects/design/issues/sweep-collab.md` (under `projects/design/issues/ui-sweep.md`): 4 placeholder
+- `projects/design/issues/actions-empty-says-twice.md` (under `projects/design/issues/sweep-collab.md`): 1 mapped, 2 placeholder
+- `projects/design/issues/actions-empty-signed-out.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/actions-filter-bar.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/sweep-account.md` (under `projects/design/issues/ui-sweep.md`): 5 placeholder
+- `projects/design/issues/activity-feed-order.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/agent-stat-card-narrow.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/blob-outline-critter-baseline.md`: 1 mapped, 1 placeholder
+- `projects/design/issues/sweep-repo.md` (under `projects/design/issues/ui-sweep.md`): 5 placeholder
+- `projects/design/issues/blob-ref-context.md` (under `projects/design/issues/sweep-repo.md`): 3 placeholder
+- `projects/design/issues/board-drag.md` (under `projects/planning/issues/planning-on-githost.md`): 2 placeholder
+- `projects/design/issues/board-move-on-stale-board.md`: 2 placeholder
+- `projects/design/issues/branches-table.md` (under `projects/design/issues/sweep-repo.md`): 2 placeholder
+- `projects/design/issues/changelog-board-crop.md`: 2 placeholder
+- `projects/design/issues/merge-box-says-it-twice.md` (under `projects/design/issues/sweep-collab.md`): 4 placeholder
+- `projects/design/issues/changes-requested-five-times.md` (under `projects/design/issues/merge-box-says-it-twice.md`): 1 mapped, 2 placeholder
+- `projects/design/issues/closed-to-look-at.md` (under `projects/planning/issues/planning-on-githost.md`): 2 placeholder
+- `projects/design/issues/commit-author-three-times.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/commit-changes-head.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/compare-says-branch-often.md` (under `projects/design/issues/sweep-collab.md`): 4 placeholder
+- `projects/design/issues/confirm-frame-color.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/consent-without-request.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/conversation-factoring.md`: 2 placeholder
+- `projects/design/issues/convert-to-issue.md` (under `projects/planning/issues/planning-on-githost.md`): 3 placeholder
+- `projects/design/issues/decision-page.md`: 3 placeholder
+- `projects/design/issues/diff-wraps-mid-token-390.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/docs-code-copy.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/docs-nav-and-search.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/docs-outline-width.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/docs-pictures-framed.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/docs-search-390-overflow.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/draft-pull-says-review.md`: 4 placeholder
+- `projects/design/issues/due-dates-pages.md`: 1 mapped, 1 placeholder
+- `projects/design/issues/empty-states-two-forms.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/error-pages-signed-out.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/files-view.md` (under `projects/design/issues/sweep-repo.md`): 2 placeholder
+- `projects/design/issues/flash-text-from-url.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/front-page-carries-no-identity.md`: 1 mapped, 2 placeholder
+- `projects/design/issues/front-page-polish.md` (under `projects/design/issues/ui-sweep.md`): 1 placeholder
+- `projects/design/issues/grants-page.md`: 3 placeholder
+- `projects/design/issues/home-first-run.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/markdown-file-two-h1s.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/mcp-views-for-you-project.md`: 1 placeholder
+- `projects/design/issues/merged-pull-commit-count.md` (under `projects/design/issues/sweep-collab.md`): 2 placeholder
+- `projects/design/issues/meta-dot-starts-line.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/names-and-counts-agree.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/new-issue-form.md`: 2 placeholder
+- `projects/design/issues/next-band-second-merge.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/no-board-page.md`: 2 placeholder, 1 ghost; ghost: lead@program
+- `projects/design/issues/notifications-filtered-empty.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/notifications-grouping-names.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/one-h1-per-page.md`: 2 placeholder
+- `projects/design/issues/org-pages-shift.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/overview-every-repository.md`: 3 placeholder
+- `projects/design/issues/overview-open-questions-mixed.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/overview-summary-voice.md`: 1 placeholder, 1 ghost; ghost: lead@program
+- `projects/design/issues/overview-workspace-counts.md`: 1 placeholder
+- `projects/design/issues/planning-pages.md` (under `projects/planning/issues/planning-on-githost.md`): 3 placeholder
+- `projects/design/issues/profile-stats-columns.md`: 2 placeholder
+- `projects/design/issues/projects-views.md`: 1 mapped
+- `projects/design/issues/projects-columns.md` (under `projects/design/issues/projects-views.md`): 1 mapped
+- `projects/design/issues/projects-fields.md` (under `projects/design/issues/projects-views.md`): 2 mapped
+- `projects/design/issues/projects-query.md` (under `projects/design/issues/projects-views.md`): 1 mapped
+- `projects/design/issues/projects-roadmap.md` (under `projects/design/issues/projects-views.md`): 1 mapped
+- `projects/design/issues/projects-saved-views.md` (under `projects/design/issues/projects-views.md`): 1 mapped
+- `projects/design/issues/projects-table.md` (under `projects/design/issues/projects-views.md`): 1 mapped
+- `projects/design/issues/projects-views-storage.md` (under `projects/design/issues/projects-views.md`): 2 mapped
+- `projects/design/issues/pull-edit-orphan-390.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/pulls-empty-states.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/queue-type-and-dots.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/radios-platform-drawn.md`: 2 placeholder
+- `projects/design/issues/readme-after-plain-language.md`: 1 placeholder, 1 ghost; ghost: lead@program
+- `projects/design/issues/ref-chip-wraps-390.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/review-thread-head-390.md`: 2 placeholder
+- `projects/design/issues/run-page-loose-lines.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/search-says-it-thrice.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/search-tabs-wrap-390.md` (under `projects/design/issues/sweep-account.md`): 3 placeholder
+- `projects/design/issues/second-pass-items.md`: 2 placeholder
+- `projects/design/issues/section-head-inset-jumps.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/set-empty-split-sentence.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/settings-copy.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/settings-heads-repeat.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/settings-ink-merge-box-frames-revoked-agent-row-agent-names.md`: 3 push?
+- `projects/design/issues/settings-nav-390.md` (under `projects/design/issues/sweep-account.md`): 2 placeholder
+- `projects/design/issues/short-oid-seven-and-eight.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/shots-fast.md`: 2 placeholder
+- `projects/design/issues/signed-out-views.md`: 2 placeholder
+- `projects/design/issues/signin-pages-copy.md` (under `projects/design/issues/sweep-account.md`): 1 placeholder
+- `projects/design/issues/small-leftovers.md`: 4 placeholder
+- `projects/design/issues/summary-marker-by-engine.md`: 2 placeholder
+- `projects/design/issues/tab-heading-repeats-tab.md` (under `projects/design/issues/sweep-collab.md`): 2 placeholder
+- `projects/design/issues/tabs-and-filters.md` (under `projects/design/issues/sweep-repo.md`): 4 placeholder
+- `projects/design/issues/the-agent-s-stream-on-its-page-and-subscribe-on-an-issue.md`: 2 push?
+- `projects/design/issues/thread-name-twice.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/ui-gate-no-pixels.md`: 2 placeholder
+- `projects/design/issues/ui-gate-webkit.md`: 7 placeholder
+- `projects/design/issues/underline-nav-clips-390.md` (under `projects/design/issues/sweep-collab.md`): 3 placeholder
+- `projects/design/issues/workspace-seed.md`: 3 placeholder
+- `projects/docs/issues/docs-follow-choose-instead.md`: 1 placeholder
+- `projects/docs/issues/docs-follow-signed-out-browsing.md`: 1 placeholder
+- `projects/docs/issues/issues-and-decisions-said-unread.md`: 2 placeholder, 1 ghost; ghost: lead@program
+- `projects/docs/issues/program-whats-planned-stale.md`: 2 placeholder
+- `projects/docs/issues/upkeep-owner.md`: 2 placeholder
+- `projects/explain/issues/engine-series.md`: 1 placeholder
+- `projects/explain/issues/one-drawing-for-deltas.md`: 1 placeholder
+- `projects/explain/issues/story-5-garbage-design.md`: 3 placeholder
+- `projects/explain/issues/story-6-disk-classes.md`: 2 placeholder
+- `projects/explain/issues/story-6-record-check.md`: 2 placeholder
+- `projects/hooks/issues/a-mod-s-start-is-made-as-whoever-landed-register-ts.md`: 7 push?
+- `projects/hooks/issues/a-schedule-event-for-mods.md`: 7 push?
+- `projects/hooks/issues/the-program-runs-its-own-workflows-as-mods.md`: 6 push?
+- `projects/hooks/issues/daily-status-clerk.md` (under `projects/hooks/issues/the-program-runs-its-own-workflows-as-mods.md`): 1 push?
+- `projects/hooks/issues/docs-cold-test.md`: 4 mapped, 1 placeholder
+- `projects/hooks/issues/e-work-a-push-hook-hears-the-other-work-on-the-paths-it-chan.md`: 5 push?
+- `projects/hooks/issues/effects-on-dollar.md`: 2 mapped, 2 placeholder
+- `projects/hooks/issues/hooks-lead-s-goal-hooks-carried-on.md`: 1 push?
+- `projects/hooks/issues/a-start-hook-is-refused-when-someone-outside-its-agent-s-chai.md` (under `projects/hooks/issues/the-program-runs-its-own-workflows-as-mods.md`): 3 push?
+- `projects/hooks/issues/mods-after-work-and-schedule.md` (under `projects/hooks/issues/the-program-runs-its-own-workflows-as-mods.md`): 1 push?
+- `projects/hooks/issues/round-1-push.md`: 1 mapped, 2 placeholder
+- `projects/hooks/issues/selfhost-loader-switch.md`: 1 mapped
+- `projects/hooks/issues/staged-effects.md`: 2 mapped
+- `projects/hooks/issues/stranger-safety-review.md`: 1 mapped, 3 placeholder
+- `projects/hooks/issues/write-routes-judged.md`: 1 mapped, 4 placeholder
+- `projects/keys/issues/a-key-for-a-sibling-githost-under-the-same-domain-is-refused.md`: 1 push?
+- `projects/keys/issues/an-operator-can-t-give-a-backup-job-a-narrow-expiring-creden.md`: 3 push?
+- `projects/managed/issues/billing-relink-after-restore.md`: 1 placeholder
+- `projects/managed/issues/creation-caps.md`: 1 placeholder
+- `projects/managed/issues/findings-triage.md`: 2 placeholder
+- `projects/managed/issues/login-lookalikes.md`: 2 placeholder
+- `projects/product/issues/program-runs-on-githost.md`: 1 push?, 1 mapped, 2 placeholder
+- `projects/managed/issues/spend-in-grants.md` (under `projects/product/issues/program-runs-on-githost.md`): 2 placeholder
+- `projects/managed/issues/token-scope-reads.md`: 2 placeholder
+- `projects/managed/issues/webhook-ping-limit.md`: 1 placeholder
+- `projects/notify/issues/agent-long-poll-and-plugin.md`: 2 placeholder
+- `projects/notify/issues/decision-reasons.md`: 2 placeholder
+- `projects/notify/issues/delegated-push-names-agent.md`: 2 placeholder
+- `projects/notify/issues/fine-grained-inbox-narrows.md`: 2 placeholder
+- `projects/notify/issues/goal-closed-reason.md` (under `projects/planning/issues/planning-on-githost.md`): 3 placeholder
+- `projects/notify/issues/goal-line-for-running-session.md`: 2 placeholder
+- `projects/notify/issues/inbox-row-net-change.md`: 2 placeholder
+- `projects/notify/issues/issue-file-reasons.md`: 3 placeholder
+- `projects/notify/issues/lead-sees-it-work.md`: 5 placeholder
+- `projects/notify/issues/messages.md`: 3 placeholder
+- `projects/notify/issues/mirror-rings-authors.md`: 1 placeholder
+- `projects/notify/issues/mod-beside-program-mod.md` (under `projects/product/issues/program-runs-on-githost.md`): 2 placeholder
+- `projects/notify/issues/not-overwhelmed-measure.md`: 2 placeholder
+- `projects/notify/issues/person-reads-and-answers-messages.md`: 2 placeholder
+- `projects/notify/issues/plugin-in-use.md`: 3 mapped, 9 placeholder
+- `projects/notify/issues/presence-pull-request-tabs.md`: 2 placeholder
+- `projects/notify/issues/sender-keeps-a-copy.md`: 1 placeholder
+- `projects/notify/issues/settle-values-tuned.md`: 1 placeholder
+- `projects/notify/issues/watch-rings-for-no-change.md`: 5 placeholder
+- `projects/planning/issues/claiming-guidance.md`: 2 placeholder
+- `projects/planning/issues/planning-direction.md`: 1 placeholder
+- `projects/planning/issues/projects-with-leads.md` (under `projects/product/issues/program-runs-on-githost.md`): 1 placeholder
+- `projects/platform/issues/a-bypassed-merge-says-so-in-the-merge-box-s-merged-state-and.md`: 1 push?
+- `projects/platform/issues/a-gate-skipped-is-seen-an-admin-s-bypass-says-so-where-the-m.md`: 3 push?
+- `projects/platform/issues/a-pull-whose-head-is-behind-its-base-is-refused-at-open.md`: 1 push?
+- `projects/platform/issues/a-rewrite-s-swap-holds-the-repository-while-it-scans-every-r.md`: 1 push?
+- `projects/platform/issues/admin-repo-search-scans-directory.md`: 4 mapped
+- `projects/platform/issues/agents-list-scans-accounts.md`: 2 mapped
+- `projects/platform/issues/anonymous-engine-reads-wake-containers.md`: 2 mapped
+- `projects/platform/issues/architecture-docs-drift.md`: 11 mapped
+- `projects/platform/issues/astro-frontmatter-unchecked.md`: 3 mapped
+- `projects/platform/issues/authority-review-every-change-to-who-may-do-what-is-read-bef.md`: 1 push?
+- `projects/platform/issues/automerge-scan-first-20.md`: 4 mapped
+- `projects/platform/issues/battery-early-request-foreign-port.md`: 3 mapped
+- `projects/platform/issues/board-assignees-active.md`: 3 mapped
+- `projects/platform/issues/ci-dispatch-blocks.md`: 2 mapped
+- `projects/platform/issues/ci-open-items.md`: 4 mapped, 1 placeholder
+- `projects/platform/issues/ci-schedule-trigger.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/ci-secrets-at-rest.md`: 1 push?, 4 mapped
+- `projects/platform/issues/ci-test-times-out-under-load.md`: 17 mapped
+- `projects/platform/issues/ci-watchdog-unnamed-repo.md`: 2 mapped
+- `projects/platform/issues/commit-identity.md`: 4 mapped
+- `projects/platform/issues/container-account-limit.md`: 3 mapped
+- `projects/platform/issues/directory-single-writer.md`: 3 mapped
+- `projects/platform/issues/do-alarm-isolation.md`: 1 push?, 2 mapped, 1 placeholder
+- `projects/platform/issues/do-container-double-start.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-decision-on-closed.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-explicit-construction.md`: 2 mapped
+- `projects/platform/issues/do-fork-pull-head-backwards.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-orphan-job-kind.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-outbox-flush-tail.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-push-drain-newer.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-record-compute-gives-up.md`: 1 push?
+- `projects/platform/issues/do-release-asset-orphan.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-repack-output-merged.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-repo-provenance-field.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-retain-lost-wakeup.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-revoke-cascade-cursor.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-search-manifest-aba.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-session-moves-order.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-start-session-recheck.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-subrequests-uncounted.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-tenant-page-guards.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-tenant-resync-restart.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-tree-mirror-advance.md`: 2 mapped, 1 placeholder
+- `projects/platform/issues/do-uncount-storage-hold.md`: 2 mapped, 3 placeholder
+- `projects/platform/issues/do-wake-mark-before-send.md`: 3 mapped, 1 placeholder
+- `projects/platform/issues/edge-cache-public-reads.md`: 5 mapped
+- `projects/platform/issues/egress-scope-by-network.md`: 4 mapped
+- `projects/platform/issues/engine-ceiling.md`: 2 mapped
+- `projects/platform/issues/engine-clone-temporaries.md`: 3 mapped
+- `projects/platform/issues/engine-holds-internal-secret.md`: 7 mapped
+- `projects/platform/issues/engine-partial-cache.md`: 5 mapped
+- `projects/platform/issues/engine-retained-memory-linux.md`: 1 mapped
+- `projects/platform/issues/engine-review-where-git-work-runs-worker-or-container-holds.md`: 1 push?
+- `projects/platform/issues/engine-ring-rotation.md`: 2 mapped
+- `projects/platform/issues/event-downstream-queues-single-ceiling.md`: 7 mapped
+- `projects/platform/issues/event-queues-single-ceiling.md`: 3 mapped
+- `projects/platform/issues/fetch-filters-and-deepen-not.md`: 4 mapped
+- `projects/platform/issues/for-you-leaves-out-assignments.md`: 1 mapped, 1 placeholder
+- `projects/platform/issues/fork-pack-survival.md`: 3 mapped, 1 placeholder
+- `projects/platform/issues/frozen-pack-rewrite.md`: 11 mapped
+- `projects/platform/issues/gh-device-flow.md`: 3 mapped
+- `projects/platform/issues/git-review-githost-speaks-git-and-github-s-api-as-git-and-gi.md`: 1 push?
+- `projects/platform/issues/h4-limits-window.md`: 2 mapped
+- `projects/platform/issues/id-zero-means-none.md`: 3 mapped, 1 placeholder
+- `projects/platform/issues/incremental-fetch-in-worker.md`: 5 mapped
+- `projects/platform/issues/index-notify-tenant-cap.md`: 3 mapped
+- `projects/platform/issues/issues-on-main-hidden-by-branch.md`: 1 mapped, 1 placeholder
+- `projects/platform/issues/limits-engine-flags-dropped.md`: 4 mapped
+- `projects/platform/issues/limits-fanout-recipients.md`: 3 mapped
+- `projects/platform/issues/limits-listings-cut-2.md`: 3 mapped
+- `projects/platform/issues/limits-push-refs-without-events.md`: 5 mapped
+- `projects/platform/issues/limits-record-caps.md`: 5 mapped
+- `projects/platform/issues/limits-references-capped.md`: 3 mapped
+- `projects/platform/issues/limits-retention-unsaid.md`: 5 mapped
+- `projects/platform/issues/limits-rollup-first-100.md`: 4 mapped
+- `projects/platform/issues/limits-search-unsaid.md`: 4 mapped
+- `projects/platform/issues/limits-text-cut-unmarked.md`: 3 mapped
+- `projects/platform/issues/limits-ui-first-page-only.md`: 2 mapped, 3 placeholder
+- `projects/platform/issues/listings-cut-without-saying.md`: 4 mapped
+- `projects/platform/issues/local-serves-leak-sockets.md`: 13 mapped
+- `projects/platform/issues/login-case-matches.md`: 7 mapped
+- `projects/platform/issues/markdown-rendering.md`: 9 mapped
+- `projects/platform/issues/mcp-for-you-project-views.md`: 3 mapped, 1 placeholder
+- `projects/platform/issues/mcp-page-links.md`: 2 mapped
+- `projects/platform/issues/mcp-tool-call-state.md`: 2 mapped
+- `projects/platform/issues/notify-behind-check.md`: 7 mapped
+- `projects/platform/issues/notify-dropped-from-oversize-envelope.md`: 4 mapped
+- `projects/platform/issues/notify-recipients-cut-at-50.md`: 4 mapped
+- `projects/platform/issues/orphaned-packs-in-r2.md`: 3 mapped
+- `projects/platform/issues/owner-connector.md`: 4 mapped, 1 placeholder
+- `projects/platform/issues/path-grants.md`: 4 mapped, 1 placeholder
+- `projects/platform/issues/places-omit-decisions-and-issues.md`: 1 mapped, 1 placeholder
+- `projects/platform/issues/pr-diff-merge-base-uncapped.md`: 2 mapped
+- `projects/platform/issues/public-reads.md`: 2 mapped
+- `projects/platform/issues/push-transient-failures.md`: 2 mapped
+- `projects/platform/issues/push-unpack-enoent.md`: 4 mapped
+- `projects/platform/issues/queue-batch-caps-in-code.md`: 3 mapped
+- `projects/platform/issues/record-ahead-trusts-dates.md`: 2 mapped
+- `projects/platform/issues/record-issue-times.md`: 2 mapped
+- `projects/platform/issues/record-subject-history.md`: 2 mapped
+- `projects/platform/issues/registry-fallback-on-public-reads.md`: 3 mapped
+- `projects/platform/issues/registry-singleton.md`: 5 mapped
+- `projects/platform/issues/repo-rename.md`: 6 mapped, 1 placeholder
+- `projects/platform/issues/runner-identity.md` (under `projects/product/issues/program-runs-on-githost.md`): 5 mapped, 1 placeholder
+- `projects/platform/issues/scale-caps.md`: 9 mapped
+- `projects/platform/issues/scoped-agents.md`: 40 mapped
+- `projects/platform/issues/search-keeps-pushed-away-text.md`: 3 mapped
+- `projects/platform/issues/secret-scanning.md`: 3 mapped
+- `projects/platform/issues/serve-opens-file-watchers.md`: 4 mapped
+- `projects/platform/issues/serve-slots-machine-wide.md`: 10 mapped
+- `projects/platform/issues/small-leftovers.md`: 3 mapped, 1 placeholder
+- `projects/platform/issues/strict-boolean-expressions.md`: 5 mapped, 1 ghost; ghost: lead@program
+- `projects/platform/issues/strict-ts-leftovers.md`: 4 mapped, 1 placeholder
+- `projects/platform/issues/tenant-quiet-loss-check.md`: 3 mapped
+- `projects/platform/issues/tenant-team-resync.md`: 9 mapped
+- `projects/platform/issues/the-engine-s-container-survives-load-concurrent-fills-and-in.md`: 4 push?
+- `projects/platform/issues/truncation-at-500.md`: 2 mapped
+- `projects/platform/issues/upgrade-ci-runs-age.md`: 3 mapped
+- `projects/platform/issues/users-and-agents-wire.md`: 2 mapped
+- `projects/platform/issues/webhook-owner-type.md`: 3 mapped, 1 placeholder
+- `projects/product/issues/agents-and-their-tokens-end.md`: 7 mapped
+- `projects/product/issues/audit-log.md`: 3 mapped
+- `projects/product/issues/budget-running-low.md`: 3 mapped, 1 placeholder
+- `projects/product/issues/find-out-what-they-mean.md`: 3 mapped
+- `projects/product/issues/format-eval-shape-c.md`: 1 mapped, 1 placeholder
+- `projects/product/issues/github-integration.md`: 3 mapped
+- `projects/product/issues/horizon-shaping.md`: 2 placeholder
+- `projects/product/issues/issues-kept-elsewhere.md`: 5 mapped
+- `projects/product/issues/mcp-project-views.md`: 2 placeholder
+- `projects/product/issues/meet-the-decision-first.md`: 4 mapped
+- `projects/product/issues/native-apps-shaping.md`: 2 placeholder
+- `projects/product/issues/path-grants-shaping.md`: 2 placeholder
+- `projects/product/issues/put-one-thing-right.md`: 3 mapped, 4 placeholder
+- `projects/product/issues/readme-restore-steer.md`: 2 placeholder
+- `projects/product/issues/reports-from-outside.md`: 2 mapped
+- `projects/product/issues/since-you-last-looked.md`: 2 placeholder
+- `projects/product/issues/start-by-talking.md`: 3 mapped
+- `projects/product/issues/use-pass-changelog.md`: 1 mapped, 2 placeholder
+- `projects/product/issues/use-pass-demo-seed.md`: 1 mapped, 1 placeholder
+- `projects/product/issues/use-pass-hooks-round-1.md`: 2 placeholder
+- `projects/product/issues/use-pass-issues-and-board.md`: 1 mapped, 3 placeholder
+- `projects/product/issues/use-pass-mcp-findings.md`: 2 placeholder
+- `projects/product/issues/use-pass-notifications.md`: 2 placeholder
+- `projects/product/issues/use-pass-terms.md`: 2 placeholder
+- `projects/product/issues/vision-plain-language.md`: 2 placeholder
+- `projects/product/issues/who-gave-access.md`: 4 mapped
+- `projects/runner/issues/renew.md` (under `projects/product/issues/program-runs-on-githost.md`): 1 placeholder
+- `projects/runner/issues/runner-protocol-and-githostd.md` (under `projects/product/issues/program-runs-on-githost.md`): 1 placeholder
+- `projects/runner/issues/spend-in-grants.md` (under `projects/product/issues/program-runs-on-githost.md`): 1 placeholder
+- `projects/runner/issues/transcripts.md` (under `projects/product/issues/program-runs-on-githost.md`): 1 placeholder
+- `projects/runner/issues/transcript-erasure.md` (under `projects/runner/issues/transcripts.md`): 3 placeholder
+- `projects/selfhost/issues/a-push-can-delete-a-repository-s-default-branch-leaving-head.md`: 1 push?
+- `projects/selfhost/issues/a-reach-now-mention-doesn-t-interrupt-a-running-agent-s-long.md`: 1 push?
+- `projects/selfhost/issues/a-whole-restore-loses-every-agent-and-leaves-repositories-an.md`: 1 push?
+- `projects/selfhost/issues/an-agent-woken-by-a-delivery-still-shows-asleep-while-it-wor.md`: 1 push?
+- `projects/selfhost/issues/astro-frontmatter-typecheck.md`: 2 mapped, 1 placeholder
+- `projects/selfhost/issues/board-lag.md`: 5 push?
+- `projects/selfhost/issues/cf-move.md`: 1 mapped, 2 placeholder
+- `projects/selfhost/issues/deploy-walk.md`: 1 push?
+- `projects/selfhost/issues/dogfood-record-source.md`: 2 mapped
+- `projects/selfhost/issues/dogfood-start-test-import-race.md`: 2 mapped
+- `projects/selfhost/issues/dogfood-tools-standards.md`: 2 mapped
+- `projects/selfhost/issues/filing-to-main-from-a-project-branch.md`: 1 mapped, 1 placeholder
+- `projects/selfhost/issues/first-deploy-checks.md`: 2 mapped, 1 placeholder
+- `projects/selfhost/issues/program-record-on-githost.md` (under `projects/product/issues/program-runs-on-githost.md`): 7 mapped, 1 placeholder
+- `projects/selfhost/issues/record-on-githost-ai.md` (under `projects/selfhost/issues/program-record-on-githost.md`): 3 mapped
+- `projects/selfhost/issues/restore-plan.md`: 1 push?
+- `projects/selfhost/issues/scoped-agents-move.md`: 8 mapped
+- `projects/selfhost/issues/selfhost-githost-ai-in-production-deployed-by-one-command-an.md`: 1 push?
