@@ -135,3 +135,8 @@ runner-cloud's nits followed: a redirect only to `<githost>/signin/session?`, on
 **Next (runner-kit):** an end-to-end check once githost.ai runs an agent image built from be0a2d943 or later (asked runner-box
 to say when). An rk-* agent on the web image should be signed in to a githost.ai page as itself through `$GITHOST_SIGNIN`, in
 Chrome and in WebKit, and should be refused at `/settings/tokens` → create.
+How to tell when it's live (runner-box, 2026-12-17): an agent image's tag is a hash of the Dockerfile's inputs
+(`imageTag` in githost's scripts/selfhost/images.ts), not a main SHA. At be0a2d943 the tags are agent
+`src-325d08911e88d50ea4bb31ca` and web `src-3e198f022f0810acb4653fed`. A later main that changes githostd changes them. The
+live tag was still `src-a8fedfa3` at 00:15Z. The next image waits for runner-box's kept-bundle landing, so one build carries
+both; sh-cfdeploy tells runner-kit and runner-box the deployed tags.
