@@ -2105,6 +2105,14 @@ Should 1: nothing bounds the tail in the engine.
 
 Should 2: no idle deadline on `tail.next()` once streaming. A mid-tail stall holds the clone until the platform's limit. Asked for a per-read idle timer.
 
+Both were closed in 36854c125, and it passes.
+- The engine's `Bounded` writer stops past `most` = min(room/2, 256 MiB) or 25 s of writing, answering 413 so the clone is built.
+- `more()` races each read against a 30 s idle timer.
+
+Nits left:
+- the deadline isn't checked during counting;
+- a room of 0 still counts a walk before refusing.
+
 ## size-restart (runner-cloud, c41ba1702): passes (rev-eng, 2026-12-17)
 
 Routed to me by platform-lead: the runner queue and the engine env. A session-running job is held back for up to 3 minutes from an idle container of another size (GITHOST_SIZE), so that container ends and the next boots at the asked size. A container's end now boots the next when jobs are queued.
