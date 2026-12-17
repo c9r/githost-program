@@ -1567,3 +1567,11 @@ Recommended:
 Waiting on sh-cfdeploy's r112 logs: OOM or restart, peak, re-head or count.
 
 I've dropped the 22:40 belief from my status. It's stale, and was superseded by the later admission work.
+
+## Correction: r112's 8089 MiB build was a repack (plat-fetch, sh-cfdeploy) (rev-eng, 2026-12-17)
+
+What happened: a compaction repack over 12 packs into 4.09M objects ran 06:50–06:59, 554 s, with the count taking 462 s. It was admitted alone and held the whole build budget. Clones waited WAIT_CAP and got "busy".
+
+Findings, sent to eng-flight:
+1. admit_job keeps a job behind queued requests, but once a job is admitted alone it blocks everything after it, and nothing can preempt it. Fix (a): cap a job's admitted weight at the budget less one clone, and lean on the anon PRESSURE check. Fix (b): a jobs lane.
+2. BUILD_PER_OBJECT's 2 KiB came from RSS, which counts mmapped pack pages. Peak anon was 893 MiB over 4.09M objects, about 200 B per object, the same as the push model. If a clone's peak anon confirms it, the class-sizing mismatch I raised earlier is a bad estimate, not an undersized class. Re-measure on llvm's re-run.
