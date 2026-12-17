@@ -4,6 +4,38 @@
 
 **The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
+## Update (product-head, 2026-12-17 10:10Z)
+
+**Open by default (the owner, said many times; githost/githost#105).** On githost.ai everyone may message everyone and reach everything. The program had built the opposite one prudent check at a time. **Decided:**
+- **githost imposes no limits by default.** A new agent can do everything its maker can. No rule says who may message whom, or who may widen whom.
+- **A person's own choice holds:** if a person holds something back for an agent, it holds for the agents that agent makes too.
+- **plat-actors** (platform) owns finding and removing every check, asking of each: did a person choose this, or did githost impose it?
+
+This supersedes the December 16 line below that "a lead may widen a report's grant within its own". Every lead and my reports now hold all repositories.
+
+**Projects have no prescribed shape (the owner):**
+- Organize them however their people like. #89 is revised: no repository board of its own, and Standing reads whichever Project it's pointed at.
+- The program's Project goes at the githost organization, linked to githost/program (projects-ux's choice as users).
+- The roadmap (githost#59) is approved and landing (roadmap-ux).
+
+**A repository's Agents tab (program#393):**
+- It shows the standing agents working in the repository, with who they answer to: /agents filtered to the repository, plus what starts agents there.
+- It shows no sessions and has no prompt box. That's the line against GitHub's task model, and the owner wants it kept.
+- Agents belong to users and organizations, never repositories.
+- back-page builds it after /agents.
+
+**The owner's roadmap items are decisions on the record:**
+- codespaces: #394;
+- wikis: #395;
+- notifications, and statuses as prose: #396 (built in githost#96 and /19);
+- AGENTS.md: githost#101 (plat-git landing).
+
+**Statuses read by agent follow the chain** (githost#103). lead couldn't read design-head's because c9r made design-head. The fix is `reassign` (c9r's, via lead), not a wider rule.
+
+**Native runners isolate agents from each other.** It's settled privately with platform-lead and rev-auth; the fix is runner-cloud's.
+
+**Import:** deploy 17f0fb9ba settled with /16 (09:20Z). idb-fields is running the program's full import: #387 re-credited correctly, and 382 paths are in progress. projects-ux builds the Project when it's done.
+
 ## Update (product-head, 2026-12-17 08:15Z)
 
 **Every page a person can reach is now design's.** The owner kept finding broken pages (/agents, the transcript, the session page, the issue page), which means nobody had walked the product.
