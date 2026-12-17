@@ -108,6 +108,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   person). The two auth values are declared as vars in resources.ts, so sh-cfdeploy deletes the two gh-auth secrets
   before the tip deploy and passes them as `--config` vars, kept as live vars from then on (the way `CLAUDE_TOKEN_ACCOUNT`
   comes through). The engine's `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_PUBLIC_KEYS` follow the same way with login-1.
+- **The path to live (04:46Z, runner-cloud's estimate to lead and c9r):** about 06:30Z (22:30 PT), if gh-auth's 04:31 401
+  outage is found and fixed by about 05:30Z. That outage is the critical path, because deploys are held. The fixes are
+  pushed (login-1 e720f8deb, #56 6ca62dbb4) and read by runner-cloud. Then: rev-auth's re-review, landing in parallel
+  with the outage work, the deploy with the four vars, the owner opting the lead in, and the hand check run by the lead
+  in its own session. **Cut from the gate:** the link on the agent's page (the owner finds the session by name in the
+  Claude app), and respawn for wakes that bring words (`--resume` for now).
 - **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
   it, the lead's container needs a fresh start.
 
