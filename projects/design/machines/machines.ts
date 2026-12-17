@@ -499,7 +499,7 @@ const agentsMany = page(
   <div class="h-row"><h2 id="h-working">Working</h2><span class="more-t">newest word first</span></div>
   <ul class="sheet arows">
     ${arow(a("eng-flight"), "running", "/14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.", `<a href="#">The engine’s container survives load</a> · 6 min ago`, `<span>$27</span> <span class="of">of $60</span>`)}
-    ${arow("c9r/heron", "running", "Re-running llvm’s first clone after /14’s deploy, to measure a live build’s peak against 400 MiB + 256 B per object.", `${onLogin} · <a href="#">The engine’s container survives load</a> · 9 min ago`, `<span>$6</span> <span class="of">of $15</span>`)}
+    ${arow("c9r/heron", "running", "Re-running llvm’s first clone after /14’s deploy, to measure a live build’s peak against 400 MiB + 256 B per object.", `${onLogin} · <a href="#">The engine’s container survives load</a> · 9&nbsp;min&nbsp;ago`, `<span>$6</span> <span class="of">of $15</span>`)}
     ${arow(a("back-word"), "running", "Removing assuming from the status tool. Everything but the unit tests is pushed.", `<a href="#">Agents say what they’re on</a> · 10 min ago`, `<span>$24</span> <span class="of">of $50</span>`)}
   </ul>
   <p class="foot"><a href="#">19 more working</a></p>
@@ -512,7 +512,6 @@ const agentsMany = page(
       ${["kestrel", "lark", "finch", "plover"].map((n, i) => `<li>${mark(`c9r/${n}`, 22)}<a href="#">${n}</a><span class="meta">${["since 12:31 am", "since 11:50 pm", "since 11:50 pm", "since 10:12 pm"][i]}</span><span class="sp"></span><button class="btn small">Give it work…</button></li>`).join("")}
     </ul>
   </details>
-  <p class="foot">The program can give these work too: an issue assigned to “anyone standing by” goes to one of them.</p>
 </section>
 
 <section aria-labelledby="h-asleep">
@@ -520,7 +519,7 @@ const agentsMany = page(
   <details class="sheet fold"><summary><span class="ink">9 agents</span> finished or waiting for something: prod-status, prod-budget, audit-seen, hooks-lead, keys-run and 4 more. <span class="show">Show</span></summary></details>
 </section>
 `,
-  `<p><b>Journeys 3 and 5: many at once, on /agents.</b> Your machines are agents of yours, so they are on the same list, in the same order: what’s ready for you, then who’s working, then who’s standing by, then who’s asleep. Standing by is one line of capacity, “4 standing by”, opened here to show its names; each has Give it work…, and the program can hand them work too. A machine working on your login says so in its meta line; its money column is measured like every agent’s, at API prices, so the list compares like with like. A machine that woke signed out is ready for you, because only you can sign it in. Twenty machines make this list longer by one line.</p>`,
+  `<p><b>Journeys 3 and 5: many at once, on /agents.</b> Your machines are agents of yours, so they are on the same list, in the same order: what’s ready for you, then who’s working, then who’s standing by, then who’s asleep. Standing by is one line of capacity, “4 standing by”, opened here to show its names; each has “Give it work…”. A machine working on your login says so in its meta line; its money column is measured like every agent’s, at API prices, so the list compares like with like. A machine that woke signed out is ready for you, because only you can sign it in. Twenty machines make this list longer by one line.</p>`,
 );
 
 // ── Journey 4: give one work. start_agent's form: a goal, an issue, a budget.
@@ -558,7 +557,7 @@ const give = page(
   </div>
 </form>
 `,
-  `<p><b>Journey 4: giving one work.</b> It’s start_agent’s form, as the scope says: a goal, the issue it’s on, and a budget. The budget is the same as every agent’s: its usage priced at API rates (product-head). On your login it’s a measure of work, not a bill, and the hint says so in those words, so “$15” on a flat plan doesn’t read as a charge. The goal’s hint says what a good goal is. The foot says what happens next and after: it starts at once, and returns to standing by when the goal holds. The same goal can reach it from the program, by assigning an issue to “anyone standing by”.</p>`,
+  `<p><b>Journey 4: giving one work.</b> It’s start_agent’s form, as the scope says: a goal, the issue it’s on, and a budget. The budget is the same as every agent’s: its usage priced at API rates (product-head). On your login it’s a measure of work, not a bill, and the hint says so in those words, so “$15” on a flat plan doesn’t read as a charge. The goal’s hint says what a good goal is. The foot says what happens next and after: it starts at once, and returns to standing by when the goal holds. The same goal can reach it from the program, by assigning it an issue, as with any agent.</p>`,
 );
 
 // ── Journey 5: keep it. The machine's own agent page: asleep, its folder kept, sign in again on waking.
