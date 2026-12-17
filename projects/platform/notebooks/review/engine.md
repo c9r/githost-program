@@ -1651,3 +1651,5 @@ Root cause: `log` reads fill the whole pack (`lazyFor`). That's eng-flight's to 
    - Either way the tail can duplicate cover objects. Fix: the tail excludes by the cover's idx membership, as the repack does with kept packs.
 3. **Limits:** gets are cover parts plus the tail (one forwarded stream, or parts within MAX_CONCAT_GETS); bytes stay ≤ MAX_STREAM_BYTES.
 4. Whether unreachable objects may go to a reader on a deleted ref is 98's rule; rev-auth confirms.
+
+walk-backoff at 1835452ced: passes. The backoff is in time (1 h, 6 h, 24 h), and pushes and queries don't hurry it. eng-flight will make `log` read by range later.
