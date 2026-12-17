@@ -109,6 +109,34 @@ container-logs sets logs on for the engine and readers (agent and CI stay off: t
   for review), and every reader takes the tag, then the var (port-backup-auth,
   `codeVersionOf(VERSION, GITHOST_COMMIT)`). Until both land, set secrets, then redeploy.
 
+## 2026-12-17, 02:00–02:30: two deploys and the first run
+
+- The weekly usage limit stopped this session from 00:32 to 02:00, and nothing woke it until lead's message. githost.ai
+  stayed on 623da49b1 meanwhile.
+- **02:08 aab42c5d8**, Workers plus engine, agent, agent-web and backup images (all built by CI; run 444 was started
+  by hand because a main push fired no workflows). Settled 02:19, end check ok, **44/44 pushes through the
+  changeover**. Carries export-upgrade, hold and grace, the cover guard and floor, GITHOST_COMMIT (both halves), the
+  unpack race, the door and kept-bundle.
+- **02:21 7f3646b21**, Workers-only: export-keys-read. On aab42c5d8 the backup's allowlist refused every
+  repository's `export/<id>/keys/*` (keys-run's #364 (a) made backup.ts read them).
+- **The first backup started at 02:17:15 on aab42c5d8 anyway.** I paused the cron (`PUT …/schedules []`) at
+  02:14:32, after gh-engine's upload at about 02:13, and it fired regardless. Then the 02:21 deploy's gh-engine
+  upload put `17 * * * *` back, because **a deploy sets the cron from config**. The run's first 10 repositories got
+  the keys 403. Their exports were all dropped (sh-sysdog). From 02:22, once the new gh-api was live, each
+  repository exported. A Worker deploy mid-run didn't cut the backup Container. The run ends "failed", which holds
+  the next for 3 h unless due-on-deploy (6a7616d2d) is deployed; that's the next Workers-only deploy, right after
+  the run ends.
+
+**Runbook: to pause or speed up the backup cron, change it only after a deploy's last upload, and allow a few
+minutes for the change to take effect.** Every deploy that uploads gh-engine resets the cron to `17 * * * *`.
+Running it every minute is safe: BackupDomain.run refuses while the Container runs, and records `startedAt` once one
+starts.
+
+**Container logs:** they're in the `containers` dataset (`"datasets":["containers"]`), filtered on
+`$metadata.message` with `includes`; `needle` finds nothing there. The engine has logged since at least 23:03. gh-agent
+and gh-job still log with `logs.enabled: false`, including containers started after it was set, so githostd's
+stdout counts as published (runner-cloud's rule).
+
 ## R2 readings, gh-packs `packs/r<id>/` (r23 githost, r24 program)
 
 | time  | repo | objects | MiB     | covers (MiB)  | idx-less |
