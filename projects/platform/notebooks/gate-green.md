@@ -1,0 +1,68 @@
+# gate-green: making gate:quick green on a shared machine
+
+gate-green, platform. Started 2026-12-17 (UTC times below).
+
+## The machine
+
+About 30 agents on one 10-core Mac, each with its own githost clone. Load average 240–390 for the
+whole session. Every red suite I could pin down either waited on a clock or depended on the
+sandbox. Not one was a wrong assertion about githost. Load is the common cause, so the lasting fix
+is less load (turns, and full gates on GitHub's machines), not looser clocks.
+
+## What was red on main (139654e4ea), and why
+
+`node scripts/gate.ts --all`, run beside everyone else's gates:
+
+| suite | cause | fix |
+|---|---|---|
+| unit (packages/lib backup-run) | two scrub regexes were quadratic. `[a-z][a-z0-9+.-]*://` rescans `a.a.a…` from every position, and a required `?` after the URL body sends each query-less `://` back over the rest. 400–650 ms against a 200 ms bound | scheme bounded to 32 chars, query optional and kept as matched when absent. ~1 ms; the `a://a://…` cases are in the test (landed in gate-green-1) |
+| unit (packages/directory tokens) | not a failure: pnpm's bail killed it after lib failed | — |
+| cargo (githostd, login-lease ×2) | `boot_id()` reads /proc/sys/kernel/random/boot_id. macOS has none, so a lease was never adopted | `#[cfg(test)]` boot id, the same for every call (gate-green-1) |
+| cargo (githostd machine_door) | intermittent ECONNRESET: the door closed with a refused PUT's body unread, so the kernel reset the socket and the client lost the answer. 2 in 15 runs | lingering close: shut down writing, drain ≤1 MiB / 2 s. 20 of 20 runs pass (gate-green-1) |
+| cargo (githostd shell) | the agents' sandbox refuses every pty (openpty EPERM; sysctl too) | the test checks openpty first and skips, saying so, only on EPERM. platform-head: no owner request for /dev/ptmx |
+| cargo (engine upload_tests concurrency) | not reproduced: the whole workspace passed with `--no-fail-fast` (20 binaries). Its 5 s test-build EGRESS_STALL is a clock that load can cross | left as is; turns lower the load |
+| serve | "no ready line in 10 min": the deadline timed a cold release build of the engine at load ~380 | fails only on 30 min of silence from serve, and prints serve's last lines (it printed nothing before) |
+| ui | 64 real layout defects, mostly WebKit (roadmap specimen, agent header, session facts) | ui-green (design) |
+| rows, fmt (gate-reach.ts), engine concat | row-meter's | row-meter/3, on main |
+
+A plain `cargo test --workspace` stops at the first failing crate, so a red githostd hid everything
+after it. Use `--no-fail-fast` to see the whole picture.
+
+## Ports in use
+
+design-chief's "Address already in use (127.0.0.1:8791)" (their transcript, 21:27) came from a
+serve on a fixed port. serve-system checked `$PORT` free at start, closed it, and Miniflare bound
+it 203 s later, after the build. Its engine, runner and egress ports had the same gap: checked,
+closed, and bound later. Random picks from 20000–32767 by ~30 agents' serves can land in such a
+gap. My `--all` run didn't reproduce it; battery, gh and api passed.
+
+Fix (gate-green-2): serve-system holds each port listening from its first line until just before
+Miniflare, the engine or the runner binds it. The gap goes from minutes to the moment between
+close and bind. That matters more now that a serve may wait for a turn before building.
+A gap remains between a test's `servePort()` and its serve's first line: the serve process's
+start-up, seconds. Closing it would mean handing the listening socket to the child.
+
+## Turns (gate-green-2)
+
+The program already had a fair queue, `projects/platform/tools/turn.ts`, but it was opt-in and
+unused (its folder held only stale files from 12-16). githost's earlier serve slots
+(scripts/serve-slots.ts) were removed on 12-14, when Miniflare serves got lighter. scripts/turns.ts
+builds the same queue into githost, in turn.ts's own format and folder, so the two share one
+line:
+- the gate: the build and prebuild take one turn, and each suite takes one, except paths, plugin,
+  brand and fmt;
+- serve-system outside a gate: a turn for its whole life, or only until ready when started as
+  serve:system, acceptance:serve or demo:*;
+- inside a turn, GITHOST_TURN_HELD is set and nothing takes another. turn.ts now sets it too;
+- serves of one parent process share one turn;
+- each turn gets cores/at-once as VITEST_MAX_WORKERS, CARGO_BUILD_JOBS and RUST_TEST_THREADS;
+- `turns-at-once` beside the folder sets the count. It was 4 when I started.
+
+Known costs: a full gate asks for ~15 turns at once, and a later ask waits behind all of them.
+FIFO is by ask, not by agent, which is fine while full gates move to GitHub. Not yet in turns: a
+bare `cargo test` or `pnpm build` run by hand (use turn.ts).
+
+## Next
+
+Full gates and the workspace's cargo tests on GitHub's machines (away.ts is the start), with an agent
+running locally only what its change reaches.
