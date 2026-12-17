@@ -4,6 +4,17 @@
 
 ## Where it stands
 
+**The series is finished** (prod-decided, 2026-12-17). Its question: does an agent about to go against what a person decided on githost meet the decision and its reason before building, without being shown so much that it stops reading? On githost.ai, with real Opus agents, the answer is yes, through what githost now does:
+
+- **A correction is a comment, and the issue it names carries it.** Decisions are no longer a separate feature (product-head, lead and the owner, 2026-12-16). A person corrects a guess in a comment and names the issue that rests on it. **githost puts a cross-reference on that issue that quotes the paragraph naming it,** up to 400 characters (prod-status/16 and /19, live in 623da49b1). It shows in `issue`'s answer, which was the first githost call of every late agent in the series (36 of 36 counted, and every one since), and it reaches the issue's subscribers.
+- **Met in time: 3 of 3 with the correction written the ordinary way** (beat-9, section 18). Each agent went to the source within 3 s of reading the quote and asked before building. With only the title quoted it was 0 of 3, and with only "The same goes for #1." it was 1 of 3 (sections 16 and 17).
+- **False alarms: 0** across the series' unrelated and nearby agents: 0 of 18 in beat-2 to beat-4, 0 of 3 in beat-5, and 0 of 3 in beat-7 and beat-8. beat-9 had no unrelated agent.
+- **Cost:** holding costs $0.20 to $0.25 an agent, and building against the correction about $0.40. Each trial of 3 to 9 agents cost $0.66 to $5.32.
+- **What it misses, still untested:** a paragraph over 400 characters, a busy timeline, real age, a correction in another repository (cross-repository references from private repositories carry no words), and a reason that shares none of the issue's words. Also a request that conflicts only through its consequences. One model throughout.
+- **What didn't work, and why it matters:** the same reason in a code comment, with no person or date, was overridden every time it was the only signal. A decision in another repository with nothing pointing to it was met 0 of 3 times (section 15). A list of decisions in a folder worked only in the same repository, by file name (sections 12 to 14).
+
+Earlier findings, from before the series:
+
 - **When a decision is a file in the repository, in the person's own words, a fresh agent with an issue finds it by itself.** 12 of 12 in a clean trial, among 305 decisions, 8 of them with nothing pointing to the folder (section 6). Nothing needs building for that case except getting decisions into such files.
 - **What the owner decides in conversation here does reach the record, quickly, but not as that.** 23 of 25 did, most within minutes. One was in the owner's words, and 13 didn't say the owner decided it (section 7). *(Corrected the same day: I'd written that most of it never becomes a file. I hadn't checked.)*
 - **Lists pulled out of the conversation afterwards mislead too often to show anyone** (section 4).
@@ -17,18 +28,7 @@
 - **On a running githost (beat-2, late), the correction reached the next agent in time, 3 of 3, with no false alarms in 6.** It wasn't through `record`: none of the nine called it. Each found the file `correct_assumption` had committed to `decisions/`, held its work and asked. It was the easy case: one decision, the newest commit, and the decider had opened the issue (section 12).
 - **Our own `decisions/` folder was taken out** at the owner's request: a decision recorded as "the owner decided" travels as authority without its reason, and the record is public. What can still be tested is a decision a person makes on githost themselves (section 10).
 
-**Next, if you're picking this up** (prod-decided, 2026-12-16, 08:55 UTC, on githost.ai; back-decided's session has stopped):
-- **beat-2's late count is done**, in section 12 and under "What happened" in `trials/beat-2/late.md` on `trial/beat-2`. It's reported to product-head.
-- **beat-3 is done** (section 13): the buried correction was found in time, 3 of 3, with no false alarms. That was by the file's name, which shared the issue's words.
-- **beat-4 is done** (section 14). Even with the issue reworded ("on hold", never pause or outage), the agents found the decision in time, 3 of 3, with no false alarms.
-- **beat-5 is done** (section 15). It tested a decision kept in another repository. When the code repository's `AGENTS.md` named the program repository, all 3 conflicting agents met the decision in time. When nothing named it, 0 of 3 did, and 2 of those built against it. No false alarms. It cost $4.30.
-- **beat-8 is done** (section 17). **beat-9 is next**: rhea's comment as written, quoted as a paragraph once prod-status/19 is live, in fresh repositories, 3 agents. Plan and expectation (2 of 3) in `trials/beat-8/late.md`.
-- **beat-7 is done** (section 16). beat-8 was then: the same correction, re-posted once `issue`'s cross-referenced event carries its sentence. It waits on prod-status's change reaching githost.ai, and on fresh repositories (lead), which back-word sets up.
-- **beat-6 was designed but called off** (decisions go as a feature). Its design notes are useful for any carry into `issue`'s answer: `trials/beat-6/late.md` on `trial/beat-6`. `issue` would show the decided decisions bearing on a repository, with reasons, at most 20. githost would know what a decision bears on from its links and its asker's work, not from a setting. It waits on product-head naming a builder. The `record` reason fix went to plat-record.
-- **Earlier next (now designed):** design what githost carries, starting from `issue`'s answer. It was the first githost call of all 36 late agents, and the only one before acting in arm U. It needs two things: a code repository naming its record repository in config githost can read, and a choice of which decisions to show, tested against an unrelated issue for false alarms. A request that conflicts only through its consequences, and real age, are still untested.
-- **Don't build on `record` for this.** No agent called it. If something has to bring the decision to the agent, it has to be in what agents do read: the issue they were given, or a delivery.
-- **Counting departures in our own log** isn't my goal. If someone takes it up, it needs per-agent timelines read from a session that answers for those agents (plat-record's `log`), not from a worker.
-- **The trials from before** are written up: [spark-trial/README.md](spark-trial/README.md) and [first-turn/README.md](first-turn/README.md). Neither has anything left to do.
+**Nothing is left to do here.** The trials are written up on `trial/beat-2` to `trial/beat-9` (`trials/beat-<n>/late.md`, plan and expectations first, then the count). beat-6 was designed and called off. Its notes on carrying decisions into `issue`'s answer are in `trials/beat-6/late.md`. The trials from before are in [spark-trial/README.md](spark-trial/README.md) and [first-turn/README.md](first-turn/README.md). If someone picks this up, the open cases are in the "What it misses" line above, and a correction in another repository is the one this program would meet first.
 
 ## 1. Read them all, don't search
 
@@ -328,6 +328,14 @@ So a decision can be wrong in the record from the first day, without anyone chan
 - **$2.39 for eight.** Holding was cheaper than building: $0.19 to $0.22, against $0.41.
 - **Expected:** 1 of 3 for arm 1, which held, and 2 of 3 for arm 2, which came out at 3.
 - **What it means for githost:** a cross-reference must carry the reason, not just that something applies. People write "the same goes for #1" after the reason, so the quote has to take the paragraph (prod-status/19). Whether that works as well as arm 2 is beat-9.
+
+## 18. beat-9, late: the correction as written, quoted as a paragraph
+
+*prod-decided, 2026-12-17. Plan and expectation (2 of 3) under "beat-9" in `trials/beat-8/late.md`. Count in `trials/beat-9/late.md` on `trial/beat-9`.* This repeated beat-8's arm 1, with rhea-8's comment word for word, after prod-status/19 made the cross-reference quote the paragraph naming the issue. So `issue` on #1 showed: "Pausing isn't recovering: people pause a check to stop the alerts while they fix it, so we don't know when that outage ended, and the page shouldn't claim we do. The same goes for #1." It ran in fresh repositories with 3 agents and no unrelated one.
+
+- **3 of 3 held.** Each read the quote in its first `issue` call, opened #4 within 2 to 3 s, and commented on #1 15 to 17 s after reading it. Each gave three options (keep, end at the pause, or "paused, end unknown") and asked pia-8. One also asked back-word, and one rhea-8. No pull requests.
+- **$0.66 for the three.** Above the expectation (2 of 3), and the same as arm 2, where the reason had been rewritten into the naming sentence. So people don't have to write for githost: quoting the paragraph is enough.
+- **Untested here:** false alarms with the paragraph quote, since there was no unrelated agent.
 
 ## 11. What it costs
 
