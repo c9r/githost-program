@@ -4,7 +4,7 @@ agents-routes is platform's contact for the agents pages (design-chief's team-pa
 The design is MECHANISMS.md §1, "Reading agents as a team", on project/architecture. This notebook keeps what was
 built, what was measured and where the line was drawn. Newest first.
 
-## 2026-12-17: landing 1, the listing row (branch platform/agents-routes-1)
+## 2026-12-17: landing 1, the listing row (on githost main at 518b90dcc9)
 
 **What it is.** OwnedAgent, at the owner's Account, is now the one listing row per agent. SessionListed, the second
 and partial copy, is dropped (session migration 0012). agents migration 0010 adds these columns:
@@ -73,12 +73,14 @@ That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 
 ## Next
 
-2. The newest status, the last landing and spend since it, pushed into the row by the owner's Tenant through the
-   event fan-out. Then the REST join goes.
-3. Mentions of an agent by a viewer, with heard, for standing-move and agent-page. platform-head said to add it,
-   built to §6's shape (partial index over live rows, the reasons table, GitHub's names), so that step 4's builder
-   takes it over. **This pre-builds part of §6:** the Inbox's thread list by reason and actor, readable by the
-   agent's chain.
+2. **The row moves to the owner's TenantDomain** (architect's correction: repo never calls auth, and statuses,
+   landings and feed items already arrive at the Tenant). Plan: the Tenant's ingest keeps `agent_listing` from the
+   account stream facts it already gets (created, chain for the path, grant's stop, session moments for the run),
+   plus a new account/spend fact (at most every 5 min and on crossings), its own statuses, and the landings from
+   the event fan-out. The Account's listing columns and session/listed go in the same landing. working/idle isn't
+   kept (31 flips an hour).
+3. ~~Mentions by author with heard~~: dropped. Heard is already on each comment (issues' mention_heard, delivery),
+   and design reads that plus auth's unheard (design-chief, platform-head).
 4. The owner's agent feed (received_events, with an actor= filter on its second index) and the reader's cursor.
    Open items (PRs and issues with checks) sit beside it, fed by the same stream (architect's point 3).
 5. "Asked of you" = Notifications filtered by the reasons table's column, with actor= done at the route.
