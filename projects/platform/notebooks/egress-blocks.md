@@ -28,7 +28,7 @@ So it isn't 4 KiB pages swapped. Something on the way queued about ten chunks of
 | case | when | shape | inside a deploy? |
 |---|---|---|---|
 | sh-sysdog's 3 downloads | 15:09:59–15:10:11Z | one chunk ahead of ~10 | **yes**: cs-1, uploads ~15:08–15:10, changeover to 15:16 |
-| the bucket pack 61a7891e | 07:27:20Z | header at 8192 (map not known: there's no good copy here) | **disputed**: container-deploy.md says e1b4df38f's 8 Workers uploaded 07:26:53–07:30:55, but sh-cfdeploy reads gh-engine's first upload in Cloudflare's version list at 07:29:57 |
+| the bucket pack 61a7891e | 07:27:20Z | header at 8192 (map not known: there's no good copy here) | **during a deploy, but before gh-engine moved**: e1b4df38f uploaded gh-hooks at 07:26:53, then nothing for 3 minutes (likely the image push to the registry), then gh-engine at 07:29:57 and the other six by 07:30:55 (sh-cfdeploy, from Cloudflare's version list) |
 | the lost start (acceptance/…-other) | the 03:17 run, early | the body lost its first ~20 KB: short, not reordered | no deploy recorded between 03:02 and 04:23 |
 | program-history's POST | the 09:17 run, which spanned three deploys | full length, different from its digest | not yet placed |
 | r112's bad export page | the 06:37 run, which ended 07:27:46 | not valid JSON | not yet placed |
