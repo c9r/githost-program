@@ -24,7 +24,7 @@ rebuild steps. Asked design-chief for the list; the step-3 workers keep going me
 
 | Step | Who | State |
 |---|---|---|
-| 1 Counter and ceilings | row-meter (reports to lead; platform's work) | building the per-invocation counter |
+| 1 Counter and ceilings | row-meter (reports to lead; platform's work) | counter and `rows` gate suite on main 3ab86dc12d (tests/system/rows.json; known growth in its `grows`). Next: runner-backed round (send, session reports, usage), then ceilings in routes.ts |
 | 2 Pack upkeep, incremental | pack-upkeep (reports to lead; platform's work) | first piece on main 47ae896316: 690,638 → 3,746 W/hour on githost/githost's shape. Still to do from §5: roots read where they live (no job table), a rewrite that shrinks rather than retries, job rows gone at end, no engine-poll writes |
 | 3 Object floor | floor-schema, floor-queue, floor-rate | started; three parallel parts below |
 | 4 Events and delivery | — | after 3 lands; hooks owns the plugin's receiving side |
@@ -35,7 +35,7 @@ rebuild steps. Asked design-chief for the list; the step-3 workers keep going me
   objects, `ensureUploads` as a migration.
 - **floor-queue:** queue coalesced by (kind, key), claim in memory, no AUTOINCREMENT, attempts on failure only,
   ≤4 W per message; next alarm from one partial-index row, `setAlarm` only when it moves.
-- **floor-rate:** rate buckets in memory, credential last-use at most hourly, `role_askers` cache in memory.
+- **floor-rate:** landed at f20c9d6248 (rate charge 8 R 2 W → 0; verify 11 R 3 W → 0; token touch hourly; role_askers 0). Retired.
 
 Requirements: §0 has no section of its own in requirements.md; it's judged by "Every mechanism" (nothing stops working
 silently; a glance stays fast).
@@ -44,5 +44,17 @@ silently; a glance stays fast).
 Workers push `platform/<name>` branches on githost; platform-head reviews, runs the gate and affected suites, and lands
 on main, then tells lead the SHA with rows before and after.
 
+## Also on main
+- c8c7d66ef8: Rust builds on macOS (engine evict.rs from row-meter; githostd prctl/openpty/st_dev from platform-head).
+
+## The agents pages (first priority, design-chief's)
+agents-routes is platform's contact. First landing: one listing row per agent at the owner's Account (OwnedAgent and
+SessionListed folded together) and GET /user/agents, /orgs/{org}/agents (MECHANISMS §1, "Reading agents as a team").
+Also building, ahead of step 4 and to §6's shape: the agent's mention threads by author, readable by its chain.
+
 ## Open
+- An issue row's read counts comments and sub-issues with COUNT(*) on every read (issues-sql.ts ISSUE_COLUMNS),
+  growing with history (+168 R over 24 comments). Fix: counts kept as columns on the issue row. Step 9, or sooner.
+- Measured against budgets: projects/architecture/measured.md (project/architecture). Writes over ceiling today:
+  push commit 56 vs ~20, comment 33 vs ~12, issue 29 vs ~17, Tenant stream delivery 21 vs ~7.
 - Workers measure with row-meter's harness until the counter is on main (PLAN.md's fallback: a one-off measurement).
