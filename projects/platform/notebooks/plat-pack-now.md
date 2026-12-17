@@ -2,7 +2,22 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Pick up here (2026-12-17, 00:15 UTC)
+## Pick up here (2026-12-17, 02:25 UTC)
+
+- **Landed since 00:15:** 163 7e45a6941; #45's test fix 939a0c3f5 (closed); 165 c5fbfd498 (a ready base asks for its
+  rest at once, a base serves alone when it holds every want, and a lost cover gets one retry).
+- **For review:** `proposal/plat-pack/lost-words` (rev-eng's nit on 165): the lost-job words are one constant,
+  `JOB_LOST` in the engine's contract.
+- **cover-flight** (`wt3/`, `proposal/plat-pack/cover-flight`), not reviewed:
+  - concat of parted packs `{prefix, parts, total}`, with a 17-part workerd test;
+  - MAX_CONCAT_GETS = 2 × 20 + 8 = 48. Agreed with eng-flight: RepoDomain sizes a cover's parts to at most 20
+    (`max(estimate/16, ceil(estimate/20))`, capped at PART_MAX), and falls back to the engine past that, about 1.3 GB.
+  - The engine side waits on eng-flight's /3 (`fly`, `Parts`), which is in land.ts. Base on its main SHA.
+  - Also to do: rev-auth's condition, plat-git's `head` in CoverFollow, the garbage row, delete-parts and the
+    sweep's folding.
+- **lines-on** is plat-git's (proposal/plat-git/lines-on). It goes out in the deploy after the backup's.
+
+## Earlier pick-up (2026-12-17, 00:15 UTC)
 
 - **Landed on githost main since 23:15:**
   - 166, c021bf9c8: the orphan sweep keeps a pack that a running, reported or ready cover names.
