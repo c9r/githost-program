@@ -19,16 +19,11 @@ and nothing depends on agent-programs or the laptop. The list of what's left is 
   than CLAUDE_CONFIG_DIR. The fix is githost#109, waiting for review. Until it lands, don't run `cargo test -p githostd --test e2e`
   inside an agent's container: it ends your own session.
 
-- **`git push` from Bash in a Remote Control session** failed because that session alone was sandboxed, and Linux's sandbox
-  blocks Unix sockets. As the owner decided, RC sessions in containers now run unsandboxed (githost#111). sh-cfdeploy rolls the
-  agent image ahead of the land, and the lead's next session checks a plain push. Sandboxed sessions on a person's Linux
-  computer keep the gap. Its fix is the proxy helper on proposal/runner-cloud/sandbox-helper (#110, closed).
-
 ## Tonight (17 Dec, lead's goals 2 and 4), runner's part
 
 | What | Who | Where it stands |
 |---|---|---|
-| RC sessions push from Bash (#111) | runner-cloud | on main c4cf25c54; sh-cfdeploy's next deploy rolls the image; then a push from lead's next session |
+| RC sessions push from Bash (#111) | runner-cloud | **done**: live 12:25Z (githost.ai c3cd3775f263); the lead's session on the new image pushed and deleted a branch on githost/program through the helper |
 | #113: the queue never runs an opening whose session ended (brand-lead's lost renewal) | runner-cloud | approved by platform-lead, landing |
 | #108 on main (live already by cherry-pick) | runner-cloud | landing, from its own worktree |
 | githostd's failed-job line says why; a dead renewal doesn't claim "renewed"; memory restore well under 131–203 s | runner-reliable ($30 added) | goal set 12:1xZ |

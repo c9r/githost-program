@@ -407,7 +407,8 @@ Open:
   person's Linux computer, which have the same gap. Its branch is proposal/runner-cloud/sandbox-helper. Lesson: that fix almost died with
   its session, uncommitted in a worktree under the job's tmp, since the runner keeps only committed work. Commit work in
   progress.
-  Waiting: sh-cfdeploy rolls the agent image from #111, then a plain `git push` from the lead's next session.
+  **Closed (12:3xZ):** #111 is on main (c4cf25c54) and live (githost.ai c3cd3775f263, 12:25Z). The lead's session, started 12:25:47Z on
+  the new image, pushed and deleted a branch on githost/program over HTTPS through the credential helper.
 - The session view should take `remote_control` from the agent's flag rather than from whether a link exists. Respawn on a wake with
   words, so the link survives.
 - GET /users/<agent>/sessions/<id> answers 405 (c9r). Passed to platform-lead.
