@@ -431,3 +431,95 @@ rev-auth, below) and the Dev Tunnels management API on a `cp.` host.
 - That a container start without a size keeps the RunnerQueue's own size. auth assumes the size it recorded
   last. A size changed only at RunnerQueue would make the codespace's machine wrong until the next sized
   start.
+
+## devcontainer.json (cs-devcontainer, 2026-12-17)
+
+A codespace's devcontainer.json configures an agent's machine, as GitHub Codespaces reads it. Built on githost
+`proposal/cs-devcontainer/1`, not yet landed. runner's side is runner-kit's (githostd), and the image and
+prebuild side is runner-cloud's (projects/runner/notebooks/devcontainer.md on project/runner).
+
+### What's read, and when
+
+- **Where:** the goal repository at its default branch's tip. `.devcontainer/devcontainer.json`, else
+  `.devcontainer.json`, else the first `.devcontainer/<name>/devcontainer.json` by name, or a path the caller
+  names (as `gh codespace create --devcontainer-path`). Codespaces asks a person to choose among several named
+  ones. An agent has nobody to ask, so it takes the first by name.
+- **Who reads it:** repo's `GET /record/devcontainer?path=` on the goal repository's RepoDomain, acting for the
+  starter (`guideReaderOf`, the same judgment as a role's guide). auth calls it from `session/prepare`, just
+  before it queues the job: the directory 1, then the Repo 1. Inside the Repo, the engine's blobs for the two
+  fixed paths (1); only when neither is there, the `.devcontainer` tree (1) and the named one's blob (1). **At
+  most 3 engine calls, whatever the repository holds.**
+- **When:** only for githost's own container, at a `start`, `fresh` (renew) or `resume`, never at a wake.
+  Codespaces reads it at creation and applies a change at the next rebuild. Here a session's start is the
+  nearest thing to a rebuild, and githostd tells which it is by `hash`: the same one keeps the codespace and
+  runs only postStart, while a new one reruns onCreate → updateContent → postCreate.
+- **JSONC** is parsed in TypeScript (lib's devcontainer.ts `jsoncToJson`: comments and trailing commas become
+  spaces, so JSON.parse's positions match the file's). githostd never parses the file.
+
+### What a start does with it
+
+lib's `devcontainerStart(path, commit, text)` gives `{devcontainer, size?, image?}`:
+- `devcontainer` (the job's `spec.devcontainer`, ≤ 32 KB) holds `path`, `commit`, `hash` (SHA-256 of the
+  file), `recovery`, `base?`, `containerEnv`, `remoteEnv` (null unsets), `features` (by id, options; a string
+  value is the `version` shorthand), `overrideFeatureInstallOrder`, the five lifecycle commands (string, array,
+  or named object), `waitFor` (default `updateContentCommand`), and `notes`.
+- `size` comes from `hostRequirements`: the smallest standard-1…4 that meets cpus, memory and storage. It goes
+  to RunnerQueue as `container.sizeAtLeast`, which **raises the kept size and never lowers it**. A start that
+  names `size` gets the larger of the two. An agent sized standard-4 by hand isn't shrunk by a repository
+  asking for less. Units follow what the machines list says: memory in GiB, storage in decimal GB, so "16gb"
+  of storage is met by "16 GB storage". When nothing meets it, the largest is used, with a note.
+- `image` is filled only when the file names a devcontainers base githost has built (see below), and a start's
+  own `image` wins over it.
+- Strings are passed as written. githostd substitutes `${containerEnv:X}`, `${containerWorkspaceFolder}`,
+  `${localWorkspaceFolder}` and the like inside the container (runner-kit).
+- `containerEnv` and `remoteEnv` names starting `GITHOST_` or `GITHOSTD_` are dropped, with a note: those are
+  githost's own wiring. Other names (PATH, NODE_OPTIONS…) are allowed. This is the repository's own config, and
+  its lifecycle commands can do more than any variable could.
+
+### What's ignored, and why (each says so in the creation log)
+
+githostd writes `notes` to the codespace's creation log, which `gh codespace logs` reads.
+- `build` (Dockerfile) and `dockerComposeFile`/`service`/`runServices`: githost can't start an image it hasn't
+  named at deploy (runner-cloud's constraint). The rest of the file still applies on githost's image.
+- `image`: honored only for `mcr.microsoft.com/devcontainers/{base,typescript-node,python,rust,go}` at any tag,
+  once runner-box has built them (lib's `BASE_IMAGES`, all unbuilt today, so each gets a note). `universal` gets
+  githost's image with its own note, as GitHub's default image is the universal one. Anything else gets a note.
+- `forwardPorts`, `portsAttributes`, `otherPortsAttributes`, `appPort`: no port forwarding yet. It's the first
+  thing product-head would add.
+- `initializeCommand`: it runs on the creating host, and there is none here.
+- `mounts`, `workspaceMount`, `runArgs`, `capAdd`, `securityOpt`, `privileged`, `init`, `overrideCommand`: the
+  container is githost's to start.
+- `workspaceFolder`, `containerUser`, `updateRemoteUserUID`, `userEnvProbe`, `shutdownAction`, and
+  `remoteUser` except `vscode` on a built base: githostd runs as the image's user.
+- `hostRequirements.gpu`: no GPUs.
+- `customizations` and `name` aren't mentioned: tools ignore each other's customizations by the spec.
+
+**A broken file** (not JSONC, the wrong shape, or over 32 KB) is GitHub's *recovery container*: the start
+goes on with `recovery: true`, nothing applied, and a note saying why (runner-cloud's call, made for
+compatibility). A goal repository the starter can't read starts without a config, and its clone fails and
+says so. A Repo that doesn't answer (5xx) is retried like a guide, up to the prepare's 10 minutes.
+
+### Machines
+
+lib's `codespace-machines.ts`, for cs-rest's `GET …/codespaces/machines` and a codespace's `machine`:
+standard-1…4 as GitHub machine objects. `name` is the AgentSize, and `cpus` is an integer, since GitHub's schema
+and gh's Go struct take one: standard-1's ½ vCPU says 1, and its `display_name` says "½-core, 4 GB RAM, 8 GB
+storage". Memory and vCPU tables now sit in agent-size.ts beside disk. `prebuild_availability` is null until
+runner-kit's snapshots exist.
+
+### The seam, agreed with runner-cloud and runner-kit
+
+- auth reads and normalizes, the job carries `devcontainer` exactly when the file exists, and githostd applies
+  it from the job, never from the clone. githostd keeps it per agent, so a wake or `open` without the field
+  uses what it kept, and a job carrying the field replaces it.
+- The workspace is the goal repository's clone: the `repos` entry ending `/<goal.repo>.git`, else the first.
+- A REST create's first `open` (cs-rest) gets its `devcontainer` from the same repo route.
+- The prebuild (the snapshot after updateContentCommand, keyed by image digest, `hash` and branch) is
+  runner-kit's: its engine call and handle store.
+
+### Assumed, not checked
+
+- That reading at start, renew and resume is close enough to GitHub's "at creation, and at a rebuild" that a
+  person isn't surprised. If they are, read only at `start` and add a "rebuild" act.
+- That features install on our image (trixie) as on Debian/Ubuntu bases, and reach ghcr.io (runner-cloud's).
+- That nobody relies on Codespaces' prompt among several named configs. An agent takes the first by name.
