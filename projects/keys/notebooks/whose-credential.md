@@ -44,9 +44,22 @@ gateway, hooks and build read none.
 One borderline case, decided: `ADMIN_CLAIM` is set by the operator before any person exists, and it's spent by the
 first sign-in. No person holds it, so it stays.
 
+## What's set on githost.ai (sh-cfdeploy, 2026-12-17 11:50Z, names only)
+
+- gh-engine: CLAUDE_KEYS, **CLAUDE_LOGIN**, **CLAUDE_TOKEN**, KEYS_PRIVATE_KEYS, RUNNER_SECRET, SERVICE_KEYS
+- gh-auth: ADMIN_CLAIM, AUTH_SEAL_KEYS, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+  PRINCIPAL_KEYS, SERVICE_KEYS
+- gh-repo: DATA_KEYS, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, SERVICE_KEYS, VAPID_KEYS. The R2 pair is no longer read
+  by main, and sh-cfdeploy is removing it.
+- gh-api: ACCEPTANCE_TOKEN, IMAGE_PROXY_KEYS, SERVICE_KEYS. gh-web and gh-mcp: IMAGE_PROXY_KEYS, SERVICE_KEYS. gh-git:
+  SERVICE_KEYS. gh-hooks: none.
+
+So the only person's credentials set as Worker secrets on githost.ai are the Claude pair, as the code reading said.
+
 ## Still to check
 
-- What's actually set on each githost.ai Worker (`wrangler secret list`, names only). A leftover person's credential
-  that no code reads would still be sitting there. sh-cfdeploy reads it. Asked 2026-12-17.
+- run.githost.ai's Workers (run-engine most likely holds a CLAUDE_TOKEN for the owner's account), and the probe Workers
+  (githost-probe-reliable, githost-probe-standin, probe-keys-door, the last a keys-door leftover). Names asked of
+  sh-cfdeploy.
 - Saved keys (`MIRROR_TOKEN` on githost/githost and the rest) are already the person's, in the keys store. The mirror
   never took a Worker secret.
