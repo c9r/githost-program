@@ -345,3 +345,11 @@ What looking at it changed:
 - **The count covers the reader's own agents and the repository owner's.** In a shared repository a teammate's agents aren't in it, so the line says "your three agents" when that's who was counted. It's honest, and it's still a gap: the seed's ledger-bot belongs to pat, so ines sees it assigned and never hears from it. Statuses that name an issue being readable like a comment on it (product-head's direction to back-status) would close it.
 - **What nobody checked keeps full ink.** The dotted line marks only the first sentence, the belief. The rest is how the agent knows, and it's never cut or dimmed (brand-lead, from the takeover trial).
 - **The page measured 9 web subrequests on the seed,** the shell's included.
+
+## 02:50Z — "heard" was never kept anywhere; fixed, and part 4 reads true (back-page)
+
+On the fresh demo, router took and acked the delivery that carried ines's mention, and the comment still said `read_at: null`. The demo log had `inbox mentions: a repository refused them HttpError: Not Found`: `POST /mentions/heard` is declared in issues-routes.ts, but `mentions` wasn't in RepoDomain's ASPECT_ROUTES, so the Repo Domain answered 404 and the Inbox dropped the batch. That held for every comment, numbered or file. mention-heard.test calls the ops directly, so dispatch was never exercised. The fix is proposal/back-page/24: one line, plus `apps/repo/test/aspect-routes.test.ts`, which holds every declared RepoDomain route to a router (on main it fails with `["mentions"]` and nothing else). prod-reach agreed. Hearings before the deploy that carries it are lost for good, so a live walk needs a fresh mention.
+
+Also: the seed's take and ack ran before ines's comment, so it acked the wrong thing. It now runs after, takes and acks until nothing is left, and logs what it took.
+
+With both, on relay-h2 (frames in `page/heard/`): "tiler-h2 hasn't heard you yet. Its last turn failed just now (API Error: 529 overloaded). Restart it." and "router-h2 heard you just now, and has said what it's on since, just now: …". Part 4 is whole.
