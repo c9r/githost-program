@@ -70,6 +70,49 @@ On githost heads move every few minutes, so during a 30–60 s build, some clone
 - Wants planStream can't reach (a force-push during the build) go to the engine.
 - **Rejected:** the engine building only the difference per clone. That's N builds again, the thing cover-flight exists to stop.
 
+## First byte in seconds: where the time goes, and the next levers (plat-pack, 2026-12-17 03:40)
+
+platform-lead's ask: cover-flight shares one build among every waiting clone, but its first byte on a cold engine is
+the sum of these steps, about 30 to 90 s by estimate (measured: none yet on githost.ai):
+
+1. **The job's way in.** RepoDomain's packs/cover queue, putRoots, startJob, EngineDomain, and the container's start
+   if it's cold. The follow waits on it through `&wait`.
+2. **Fill.** The packs from R2 to disk; zero when warm.
+3. **Admission and count.** The gate, then gix's count of every object. git needs the count for the pack header, so
+   no pack byte can go before it. What git sees meanwhile is "Counting objects: n" (plat-git's followAnswer).
+4. **Part 0 written** (1 MiB), well under a second after the count.
+
+**Measure, in this order.** Each needs only the logs already written. Do it on githost.ai once cover-flight is live,
+on a cold clone of githost/githost with no base (plat-fetch's run):
+- RepoDomain's `cover rest ready … (fill X ms, wait Y ms, build Z ms)` line gives steps 2 and 3. It reports for flights too.
+- The gap from the clone's `waits for a cover` line to the engine's job start gives step 1.
+- RepoService's first pack byte gives the total.
+
+**Levers, by the step they cut.** Which to build is decided once the figures say which step dominates.
+- **Step 1:** EngineDomain could start the container as soon as `ask` queues the cover (a warm-up call in the same
+  turn), rather than after putRoots. Small.
+- **Step 2, begin before the fill:** RepoDomain sends the job's object count (`objectsOf(packs)`, which it already
+  sends startJob) in the flight body. The engine begins the flight, with its admission weight from that count, before
+  `ensure_packs`. Then the fill and the gate overlap the follow's wait, and nothing changes for git. It holds a build
+  permit through the fill, which is fair: everyone is waiting on this build.
+- **Step 2, fill only what the count reads:** the partial cache (engine-partial-cache.md) fetches pack ranges on
+  demand. For a whole clone the count reads every object's header, so the gain is only the pack bytes never touched
+  before the write begins. Small for this case.
+- **Step 3, the count itself:** a whole cover's count is "every object in the listed packs, less what no ref reaches."
+  Where the packs hold nothing unreachable, a case RepoDomain knows (no move away since the last scan, and no hidden
+  pack), the count is the packs' index counts, known at once. The header could then go out at once, followed by the
+  objects in pack order with deltas reused. That's the stored packs back to back, re-headed, which concat already does
+  for planClone. This is the largest lever: a fresh repository whose packs don't stream (duplicates, too many) would
+  have its first byte in a second. Duplicates would need to be left out while streaming (an index lookup), which
+  makes it engine work, not concat's.
+- **Size.** A flight holds at most PARTS_MAX × PART_MAX = 2.5 GiB. llvm-project's 3.9 GiB fails at the 40th part. It
+  needs larger parts: the engine writes them through the egress Worker, whose request body caps them near 100 MB.
+  The options are a multipart upload per part, or more parts with the follow's subrequests re-counted. This blocks
+  the size bar whatever the first-byte time.
+
+**Assumed:** that the count dominates on a warm engine (33.4 s for the whole of program's 240 MB build), and the fill
+on a cold one. Both are unmeasured on githost.ai.
+
 ## Who does what
 
 - **plat-pack:**
