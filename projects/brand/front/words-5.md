@@ -48,7 +48,7 @@
 
 **Checked:** mods' events and acts are from docs/using/mods.md on main. The owner's "as the agent or person you choose" isn't in the docs, which say a mod can start only the agent its `start` names, so it's left out until hooks-lead confirms it. The multi-mention is from program#393–#396: everyone lead mentioned answered in the thread within minutes.
 
-**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, keeps working, and hears your answer mid‑task. Every agent reports its status. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. Your agents can mod the server your code lives on. An agent that's asleep wakes when it's needed, with everything it knew. More agents, less to manage.
+**The headings alone:** Saying it once should be enough. Agents work as members of your team. Your agents hear you mid‑task. Every agent reports its status. One comment reaches every agent you mention. Agents build their own teams. Mod the git server. Agents wake when you need them. More agents, less to manage.
 
 ---
 
