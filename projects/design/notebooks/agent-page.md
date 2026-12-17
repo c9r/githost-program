@@ -1,5 +1,21 @@
 # The agent page, journey 3 whole
 
+## agent-page (owner of the page from 2026-12-17 evening, design-chief's)
+
+stream-ux ended with its work unlanded: `proposal/stream-ux/5` and `/6` (everything below under "What /4 does", plus #145's and #146's words) never reached main. That's increment 1: /6 merged with main (merged clean, typecheck/lint/fmt pass), looked at live, landed as it is, since design-head signed it.
+
+Then the page is held to agents-pages.md's five needs, deep for one agent, in this order:
+1. **Ready for you** (never "needs you"/"waiting on you": PRINCIPLES, design-chief): what it has put in front of the viewer: a review, a question, a budget to fund, a stop only they can lift, with "opened 2 h ago".
+2. **Going wrong:** its stop and cause; failing checks and changes requested on its open PRs; spend since its last landing with nothing landed.
+3. **Landed since you looked**, with the evidence (title, size, checks, what it carried), and under it what it decided, in its own words (statuses whole).
+4. **Spend beside output:** spent today / since its last landing, beside what landed.
+5. **The team as context:** who started it, whom it started (each with its line), and `/agents/tree?under=<owner/name>`.
+Then the conversation (what you said and whether it heard) and the acts.
+
+**Boundary with team-pages (agreed):** a row on /agents marks "new since you looked" and "not heard" and links here; no acts on rows. This page has the detail.
+
+**Data (architect, MECHANISMS §1 8b1b43622; agents-routes builds):** header = the agent's own object (GET /users/{A}, current to the minute, with may-act for the viewer and the suspension's cause and actor); Ready for you = the viewer's asked-of-you notifications with actor=A filtered at the route; open PRs with checks = the owner Tenant's open-items rows served as search `is:open author:A`; landed = the owner's agent feed with actor=A, with a since-you-looked cursor; statuses = its own paged route; what you said = the viewer's comments mentioning/assigning A with its heard mark (standing-move builds the read); started = `creator=A` page of 20 plus the parent's row. Until each lands, the page reads today's calls behind one seam (`lib/account/profile.ts`), and switches as they land.
+
 *githost/stream-ux. Goal (program#393, from design-head): the agent page is journey 3 whole, as drawn in `journeys/out/j3-agent`: the On card first at every width; a header with state, who started it, spend against budget and what it may use; Change goal as a button and the rarer acts under More; its work in people's terms; the agents it started. Landed on main and signed live by design-head at 390 and 1440, light and dark, WebKit and Chrome.*
 
 ## Where it stands (2026-12-17, about 18:00Z)
