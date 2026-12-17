@@ -2113,6 +2113,19 @@ Nits left:
 - the deadline isn't checked during counting;
 - a room of 0 still counts a walk before refusing.
 
+## upload-integrity (port-backup-auth, ef97e6892): passes, with a should (rev-eng, 2026-12-17)
+
+Every backup write carries its sha256:
+- whole writes go to `r2.put` with `{sha256}`;
+- parts are hashed in the egress as they stream, and a mismatch is a 502 and a resend;
+- HEAD answers the sha256, and "already there" is decided by sha256, never size.
+
+The egress makes at most 3 subrequests a request and holds nothing whole.
+
+Should: a multipart object (a pack over 32 MiB) has no R2 checksum, so every run's HEAD streams and hashes the whole pack through the egress Worker. That cost grows with repository size on every run. Asked for the sha256 in customMetadata at createMultipartUpload, trusted after the one post-complete read-back.
+
+Nit: an unawaited digest rejection when uploadPart throws.
+
 ## size-restart (runner-cloud, c41ba1702): passes (rev-eng, 2026-12-17)
 
 Routed to me by platform-lead: the runner queue and the engine env. A session-running job is held back for up to 3 minutes from an idle container of another size (GITHOST_SIZE), so that container ends and the next boots at the asked size. A container's end now boots the next when jobs are queued.
