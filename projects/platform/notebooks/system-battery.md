@@ -42,6 +42,13 @@ At 85737985a, on serve:system, on a githost.ai container at load 2:
   with it ran 154/0. The board's deleted-comment 409 reproduced once in mine too. It's real: the page
   after your own edit can show the pre-edit blob. plat-record owns read-your-write, and projects-ux
   owns the 409's subrequest bound (githost#57).
+- packages/rest's suite (`pnpm test` there; land.ts doesn't run it) at a0e57c25e: 209/209, after plat-fetch's two
+  stale tests (forks, /user/orgs signing in).
+- apps/engine engine-domain.test.ts "runs a scan and a repack" (platform-lead, urgent): it has failed with "EOF
+  while parsing a list at line 1 column 88" since e6d66f613 (12-15, roots streamed through R2); its parent failed
+  otherwise. It's local only: production reads roots whole (sh-sysdog). With plat-pack. **Bisecting it:**
+  the test runs target/debug/githost-engine without building it, so rebuild it at every step
+  (`cargo build -p githost-engine --bin githost-engine`, about 15 s incremental), or every commit runs one binary.
 
 Main's other reds tonight, none of them /33's (each was the same on main without it):
 - test:web, 4 stale checks after the issue-file to numbered-issue move: fixed by projects-ux at
