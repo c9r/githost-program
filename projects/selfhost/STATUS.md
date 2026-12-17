@@ -61,21 +61,19 @@ instance the same way, from docs/selfhost.
   site admins from auth's queue). **feeds:** journey 10's line on Home.
 
 ## What happens next
-**Tonight (lead's program goals, 2026-12-17; the morning test is what the owner sees live):**
-1. **Main live fast after every move,** so walker walks each deploy: Workers-only and `--only <Worker>` when no image
-   changed (sh-cfdeploy).
-2. **Done: branch and single-Worker deploys, proven by the second deployer** (program goal 2; sh-sysdog's
-   `--ref … --only hooks` with its own key, 13:44–13:53Z, guard held, other Workers untouched): `--ref <branch|sha> --only
-   <Worker>`, from the live config, refusing below the floor, recorded as from a branch (sh-branch builds, started
-   12:15Z, notebooks/branch-deploy.md; sh-cfdeploy reviews; sh-sysdog proves it after its renew).
-3. **The deployers as site admins** (For agent-programs), so the deploy record and `/api/admin/backup` work.
-
-**Then, for #359:**
-4. **A restore proven from the bucket** on top of read-back (sh-sysdog); then githost/backup deleted and the dogfood retired.
-5. Journey 10's failed-backup notice once plat-record's `/notice/instance` is on main (port-backup-auth); upload
-   concurrency (16 at once, on main) measured on the next run.
-6. End-to-end integrity: sizes and checksums for prefix objects.
-7. docs/selfhost walked fresh by someone who wasn't here, against the one command (sh-walk, not started).
+The program's direction (program STATUS): a few general mechanisms, GitHub's where GitHub has them; architect holds
+the map. Selfhost's order, by what #359 needs:
+1. **Main live after every move** (sh-cfdeploy; sh-sysdog second). Standing, not a step.
+2. **Backups that come back whole.** #143 (removed aspects; port-backup-auth, plat-d1 reviewing), then upload
+   integrity (sha256 on every write, header to RFC 9530 `Content-Digest`), then the restore proven from the bucket on
+   the backup's own version (sh-sysdog), then the acceptance repositories' restore gap. Then githost/backup deleted
+   and the dogfood retired.
+3. **The deploy record becomes GitHub Deployments** of githost/githost (plat-deployments), and the temporary
+   `POST /api/admin/instance/deploy` goes. The deployers need `deployments: write` then, not site admin.
+4. **The digest-checked put moves to packages/lib** as the one helper every flow into storage uses (port-backup-auth,
+   after upload integrity; runner-reliable uses it for CI's flows). architect's "verified end to end".
+5. Journey 10's failed-backup notice, on plat-record's `/notice/instance`.
+6. docs/selfhost walked fresh by someone who wasn't here, against the one command (sh-walk, not started).
 
 ## Known and open
 - **R2 tokens:** gh-packs-s3 and run-packs-s3 stay: `pnpm selfhost` makes `${packsBucket}-s3` and keeps its id as
