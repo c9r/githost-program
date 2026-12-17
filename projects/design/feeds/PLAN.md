@@ -39,3 +39,18 @@ Standing's rank (ink): moves to the Project's order when work moves, the same re
   GitHub separates read from done, githost's Inbox does too (mark-read never sets done, and asks key
   on not-done), so FEED_MARK goes. Open with plat-record: reading the account-wide last_read_at back,
   which GitHub keeps per thread only. Home switches after feeds/unread lands.
+
+## For product-head's whole-page review of Home (held until it's done)
+
+- **A new status as a feed entry** (product-head's "its feed carries their agents' new statuses"):
+  today Home's feed is repository events only (events/read.ts SHOWN_KINDS) and a status is no event,
+  so Home shows only each agent's newest status, and Activity none. Proposal: a status that names an
+  issue becomes a feed event where repo's said aspect writes it, so Home, Activity and the repository
+  feed all carry it with no new read. Shape asked of architect: our one kind (`statuses.said`, actor
+  the agent, subject the issue) or GitHub's nearest (an issue timeline event). Answer: pending.
+- **Home's link to the person's Projects** (replacing "Where the work stands", which goes with
+  Standing): candidate is What comes first's heading see-all ("Your Projects"), and its empty line
+  linking there; no separate hint line.
+- **Standing link in home/order.ts:** a repository's board order links to `/<repo>/standing`; the
+  one-line change to `boardPath(repo)` is saved as `order-board-link.patch` in feeds' folder, to push
+  after feeds/unread lands (or ink takes it in the removal).
