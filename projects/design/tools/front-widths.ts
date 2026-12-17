@@ -10,7 +10,7 @@ for (const engine of ["webkit", "chromium"]) {
   for (const motion of ["no-preference", "reduce"]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: motion });
     const p = await ctx.newPage();
-    await p.goto(url!, { waitUntil: "networkidle" });
+    await p.goto(url!, { waitUntil: "load" });
     if (css) await p.addStyleTag({ content: css });
     for (const w of [320, 360, 375, 390, 412, 430, 600, 767, 768, 820, 900, 1000, 1023, 1024, 1100, 1194, 1280, 1366, 1440, 1728, 1920]) {
       await p.setViewportSize({ width: w, height: 844 });

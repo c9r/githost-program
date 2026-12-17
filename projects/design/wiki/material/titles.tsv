@@ -1,0 +1,34 @@
+projects/brand/docs/STATUS.md	githost's docs: status
+projects/design/PAGES.md	Every page a person can reach
+projects/design/STATUS.md	Design: status
+projects/design/journeys/README.md	Journeys 1 and 3, drawn whole
+projects/design/notebooks/agent-page.md	The agent page's "On" card
+projects/design/notebooks/door.md	The door: sign in, join, device, connect, new, and the error pages
+projects/design/notebooks/settings.md	Settings, people and orgs (settings-pages, from 2026-12-17)
+projects/design/notebooks/speed.md	Page speed (speed, program#392 item 2)
+projects/design/notebooks/walk.md	The walk
+projects/design/notebooks/work-pages.md	Work pages: what each one is for, and how it fails (program#393)
+projects/design/owner-pages.md	The owner's pages, for agent-programs to shoot after each deploy
+projects/design/zones.md	Time zones: every moment in the reader's own zone
+projects/hooks/STATUS.md	Hooks: status
+projects/platform/STATUS.md	Platform status
+projects/platform/notebooks/do-concurrency.md	Durable Object concurrency: interleaving, the one alarm, and structure
+projects/platform/notebooks/eng-flight.md	eng-flight: the engine's container survives load (#372)
+projects/platform/notebooks/eng-load.md	eng-load: cold-engine fetches
+projects/platform/notebooks/fetch-bar.md	The bar, measured live: a clone or fetch on githost.ai streams within seconds
+projects/platform/notebooks/landing.md	Landing: land.ts in batches, and the way to githost's own merge queue
+projects/platform/notebooks/packs.md	Packs: the frozen-pack rewrite and the partial cache
+projects/platform/notebooks/page-speed.md	Page speed: Home, Standing, /agents, an agent page
+projects/platform/notebooks/plat-git-handoff.md	plat-git: where my work stands
+projects/platform/notebooks/port-backup-auth.md	port-backup-auth: where my work stands
+projects/platform/notebooks/review/authority.md	Review: authority and isolation
+projects/platform/notebooks/review/engine.md	Review: engine, pack storage and reclaim (rev-engine, 2026-12-15)
+projects/platform/notebooks/review/git.md	Review: git over HTTP, imports, forks
+projects/platform/notebooks/system-battery.md	The battery on serve:system
+projects/product/PRODUCT.md	githost: the product
+projects/product/STATUS.md	product: status
+projects/product/VISION.md	What githost should become, and why
+projects/product/features.md	What you can do on githost
+projects/product/notebooks/idb-projects.md	idb-projects notebook (program#377: Projects v2, pieces 2 and 3)
+projects/product/notebooks/page.md	The page someone comes back to
+projects/product/what-work-rests-on.md	What the work rests on

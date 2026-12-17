@@ -1,0 +1,88 @@
+# repo-pages: the repository overview, issue, commit, person, org and run pages (#392)
+
+*repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
+
+## What each page is for, and what changed
+
+- **Repository overview.** Its reader wants what the repository is and where it stands. It opened
+  with "No status yet" and "No projects yet" blankslates (and "No recent notes" further down)
+  before any content. Now the root leaves out what isn't written, and with no STATUS.md the README
+  leads. A project page keeps its Status section (a project is a folder that holds one).
+- **Issue page.** "NEXT · Assigned to X" repeated the sidebar under a label that didn't explain
+  itself. Now under the title: what each agent said it's on about this issue, in its own words
+  (newest per agent, up to 4, with its assumptions), from the Said aspect: journey 2's one step
+  from a status to its issue and back. "Assigned to you" and a linked pull request stay as bands.
+- **Commit page.** Every file now folds under its own head. Over 250 lines, past 600 open lines,
+  deleted, or a lockfile: folded to start. Shared with compare (Diff.astro); the PR's Files
+  changed uses collab's FileDiff and doesn't fold yet.
+- **Person page.** ProfileLayout lit "Agents" for people. Now only an agent's profile does. The
+  one-number "Recent work" tally is gone for people; the feed leads.
+- **Run page.** The title is the run's display title (commit subject / PR title), with the
+  workflow and run number under it. "waits for its concurrency group" → "waits for another run
+  to finish" (full reason on hover). The API card is a quiet line after the jobs.
+- **A default branch that isn't there** (githost/selfhost-check: default main, never pushed): the
+  Overview and Code say so, list the branches there are, point an admin to Settings; About says
+  "not pushed". Read from the branches the side column already reads (no new subrequest); said
+  nothing when that list is capped. The root fix may be platform's: how selfhost-check got a
+  default that names no branch (the API refuses to set one, and git refuses to delete it).
+- **Person and org pages moved to settings-pages** (design-head, 2026-12-17); my person-page
+  pieces land in this batch, the org page is theirs.
+- **Org page.** Not changed: githost has no archive, so "scratch" isn't a fact the page can
+  read. The honest fixes are data (an org description; deleting scratch repositories) or GitHub's
+  archive; asked design-head.
+
+## Scope (design-head, PAGES.md)
+
+Mine: the repository overview, code (tree, blob, blame, commits, commit, compare, branches, tags,
+releases, search) and Actions. The issue page's three owner items land here, then the issue page
+is work-pages'.
+
+## Next, from walker's walk at a0f50309 (projects/design/notebooks/walk.md), worst first
+
+1. 390: repo tabs and a second clipped Code bar. **Done (batch 2, landing):** on a phone the Code
+   views are one menu, and the repo tabs close up.
+2. Commit diff at 390: gutter and lost indent. **Done (batch 2):** wrapped lines keep their
+   indentation (`indentStyle` in lib/diff.ts), one line-number column. FileDiff (PR diff) is
+   work-pages': they can add the same `style={indentStyle(l.text)}`.
+3. Branches at 820. **Done (branch repo-pages/branches, next land):** a name filter read in the Repo
+   DO (`RefsSql.selectContaining`, case-insensitive substring past refs/heads/, before the engine's
+   page), numbered pages, a name column that takes what's left and ends in an ellipsis, author as
+   avatar between 40 and 64 rem, and no "—"/"no PR" lines on phone cards.
+4. Canceled runs. **Done (same branch), web side:** a run where no job started says so and how long
+   it waited; Re-run failed jobs only where a job failed (or was canceled after it ran); the list
+   says "Canceled after …" and "Queued …". **Open:** githost records no reason for a cancel (a
+   newer run of its concurrency group replaced it, or a person); the page can't say which. That's
+   the CI aspect's to record (ci-cancel-ops.ts); asked design-head who owns it.
+5. Releases' empty state. **Done:** says what a release is; a writer gets `gh release create`, a
+   reader the tags. Assumes `gh release create -R` works against githost (docs say so; unchecked).
+6. Commit header. **Done:** author = pusher → one line ("planner for ines wrote this 9 h ago and
+   pushed it to main 1 min ago · verified push · session"); relative times with the moment in the
+   title; addresses only in titles. Checks run by githost say so once in the summary.
+7. Long lines cut with no scroll cue (blame, diff, search); tag pills spill their text. Next.
+8. Merges fill Commits and Actions; blame lists one agent as two. After 7.
+
+9. (walker, #393 at 17f0fb9b) "What they say they're on" was ~1,400 px at 390. **Done (landing):**
+   one line per agent opening to the whole status, backticks as code, no assuming. work-pages' /3
+   folds the same thing: whichever lands first stands (told work-pages).
+
+Batch 1 (c02a20b9) judged live 2026-12-17 ~10:00: selfhost-check's Overview names the missing
+default and lists its 4 branches at 390 dark WebKit and 1440 light Chrome; #392 signed out at 390
+ends its conversation with "Sign in to comment" and no stray rail; the OnIt length is item 9.
+
+Also found: `/commit/<short sha>` 404s unless the short SHA is a ref's tip (resolveRef's
+ABBREVIATED looks only at ref targets). Resolving any abbreviation needs the engine's object index:
+platform's or the engine's, not done here.
+
+## Found on the way
+
+- **Agents with a grant lacking `metadata` got 404 on Overview, Code and People** (signed in on
+  the web). The Tenant's refusalWithin didn't imply metadata read, which claims'
+  permissionsOfToken says is always held. speed landed the fix (repoId-scoped; rev-auth passed it);
+  I dropped my own.
+- **standing/caught-up.ts had no budget ceiling**, so land.ts's unit check failed for every lander;
+  I added one (3) and told back-page.
+
+## How I judge
+
+`shots/shoot.ts` in my folder: Playwright at $GITHOST_PLAYWRIGHT (connect to the bare ws URL;
+`/chromium` answers 400), signed in through $GITHOST_SIGNIN.

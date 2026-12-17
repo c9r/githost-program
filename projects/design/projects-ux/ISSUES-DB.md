@@ -59,8 +59,10 @@ that githost re-implements GitHub's mechanisms compatibly, even where we think w
   (issues-closing.ts; test/closing.test.ts). idb-fields checks it once on githost.ai.
   - An issue in a folder-Project closes only when the mover's paths (grant and reach now, and the push's
     token, kept with the range) cover every such folder (platform-lead's call). When they don't, or can't be
-    known (a merge elsewhere, queued work), it stays open and its timeline says which commit and why.
-  - Follow-up: the merge queue records its enqueuer's token paths, so a queue landing can close these.
+    known (a merge elsewhere, auto-merge), it stays open and its timeline says which commit and why.
+  - A merge-queue landing is judged by its enqueuer's token as they enqueued it (githost#58, e26cc44c7).
+    The token isn't re-checked at landing, as a push's isn't; the role's grants are read fresh. Auto-merge
+    records no token, so it holds these open.
 - **A delivery is githost's reach-back, not a GitHub payload,** so a delivery's issue names its folder
   (`githost.project`, from its folder-Project) for hooks like the front page's mod.
 - **Questions:** an open question is an issue labeled `question`. No decision mechanism. back-word removes the
@@ -129,8 +131,51 @@ Each piece lands on main separately, with main serving. Sizes are in GitHub surf
        its folder's Project.
      - String ranks order positions.
      - The decision file naming #379 becomes a comment there.
-   - **Lead's call (asked via product-head):** 20 pre-githost identities (187 openers, 174 assignees) become retired
-     agents `githost/<name>` (recommended) or ghost.
+   - **Authors (settled ~23:55 with rev-auth, product-head, idb-fields; lead's yes to placeholders):**
+     - The importer names commit shas, never people, and the Repo checks that each sha touched the issue's path.
+       A real account is credited only from what githost verified: push provenance (`pushed_by` and its chain),
+       or a commit githost made itself. An author email is a claim, never enough on its own. Where the email and
+       the verified pusher disagree, the pusher is credited (rev-auth).
+     - A sha that resolves to a name only (`<name>@agents.invalid`, which githost doesn't attribute today) maps
+       through an owner-committed mapping file, only to the org's own agents. rev-auth's bounds:
+       1. The file is committed by a person who owns the org, verified through the record.
+       2. It maps only to the org's own agents, never a person or another org's agent.
+       3. The import cites the mapping's commit.
+       4. Each mapped item shows "Imported from x, mapped by <owner> in <commit>", in the API as `imported_from`,
+          with an audit entry per run.
+       5. Authorship only: no notices, "on it", approvals or decisions.
+     - Else a same-org placeholder (plat-retire's route: retired from the start, no credentials, a twin's name
+       is a 409), else ghost.
+     - Twins counted (idb-fields, ~00:00): 37 `@agents.invalid` openers. 17 are twins of real agents (lead,
+       platform-lead, product-head, design-head, …) and opened ~150 files, so c9r's mapping is needed. Across
+       program's history: 33 twin identities with 3,429 commits, and 186 others with 4,170.
+     - Every pre-githost commit shows `pushed_by: githost/lead` (one history push). So step 1 credits only when the
+       verified pusher and the commit's own email resolve to the same account, and a disagreement falls through
+       (proposed by idb-fields, backed by projects-ux, ruled by rev-auth). Commits githost made for an account
+       count as agreeing when githost's own record of making them names it (commit_files', merges' and
+       suggestions' provenance), never by the noreply email. c9r reviews and commits the mapping file, which
+       idb-fields drafts; product-head asks when the route and placeholders are ready.
+     - An unchecked option: whether `<name>@agents.invalid` should resolve on commit pages too (an org's legacy
+       commit domain). It's separate from the import.
+   - **Import route, first landing** (idb-fields, `proposal/idb-fields/8`, in review): the importer sends `{path}`
+     only, nothing is announced, and the body is taken at its adding commit for now.
+   - **Guard (rev-auth and projects-ux):** no import into a real repository until all of these are in, and the
+     route refuses until then, because idempotence makes the first run final:
+     - the body walk: the opener's edits move the body forward as versions; others' appended text becomes their
+       comments; others' rewrites become their versions. Each is credited per commit through `creditor`, and
+       nobody's words are folded into the opener's;
+     - `imported_from`;
+     - the audit entry;
+     - steps 2–3: the owner's mapping, and placeholders.
+   - **Import route on main at 96a699005** (step 1, refuses without `partial: true`). Next on
+     `proposal/idb-fields/9`: body walk, `imported_from`, the audit, the owner's mapping
+     (`.githost/imported-identities.yml`). Conditions before it lands (rev-auth and projects-ux, 2026-12-17):
+     - the mapping applies only to commits githost recorded as pushed at or before the mapping's own push;
+     - "same as the opener" compares accounts, falling back to identity strings only when both are ghost;
+     - versions with an import credit are exempt from the issues_versions sweep;
+     - comments are listed by (created_at, id);
+     - a mapped agent's `owner_id` is checked by id.
+     Step 3 (placeholders) follows plat-retire's placeholders-2.
    - **Building:** the Repo's admin-only, idempotent import route (one issue per call, kept number, author, times,
      comments, versions, events; sequence past the highest number), idb-fields, rev-auth before landing.
 6. **Delete the file kind.** Built on back-word's landing 2.
