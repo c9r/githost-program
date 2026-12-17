@@ -29,6 +29,12 @@ Each section says:
   Notifications) answers within a second at the server for a program of 30 agents, and stays within it at 100. No page's
   cost grows with history: it shows the newest, and older is one step away.
 - **Times are the reader's:** in their zone, or relative.
+- **An agent's session transcript is never publicly readable** (the owner, 2026-12-17; hard). Whatever the
+  repository's visibility, only the agent's owner and the chain above it read a transcript, or any part of one (a
+  session page's body, a quoted turn, an excerpt in a search result or a notification). That holds on every surface:
+  signed out, signed in as a stranger, through the web, REST, GraphQL, MCP, the plugin, raw or storage URLs, exports,
+  feeds, webhooks and search. No rebuild step may loosen it, and every step that touches runs, the record, events or
+  the surfaces is judged against it. Details are in §7.
 
 ### How fresh, how exact, how long: what a person would notice
 
@@ -49,7 +55,7 @@ measurement; the others are decided where cited.
 | Overlaps between open branches | right when a pull request is opened, reviewed or landed, and when an agent asks | not recomputed on every push |
 | Search and indexes | finding what was pushed a minute ago *(proposed)* | built behind |
 | Pack layout, repacking, garbage | never seen; only clone, fetch and push speed are | as far behind as it likes, while those hold |
-| The record (commits, issues, comments, statuses, provenance, runs, and agents' session transcripts) | kept and readable for good, as GitHub keeps them | older parts served from cold storage, a little slower to open |
+| The record (commits, issues, comments, statuses, provenance, runs, and agents' session transcripts) | kept for good, as GitHub keeps them, and readable by whoever may read each (a transcript only by its agent's owner and chain) | older parts served from cold storage, a little slower to open |
 | A workflow job's raw log | GitHub's 90 days, a repository setting | gone after it |
 | Notifications, the event log, webhook deliveries | GitHub's windows (5 months; 90 days in rows, then cold storage; 30 days), agreed with architect | — |
 | Machinery (delivery leases, polls, read notifications past GitHub's window, a run's live chunks once it's saved whole) | gone once it's done its job | not kept |
@@ -217,7 +223,14 @@ own or another's run; a program's workflows.
 
 **Must keep:**
 - **A session reads as a conversation,** live while someone watches it, and whole afterwards (J3, J6). A person can read
-  what an agent did and why, an agent can read the same through the API, and both link from every act the session made.
+  what an agent did and why, an agent can read the same through the API, and both link from every act the session made,
+  for readers in the agent's chain.
+- **A transcript is private to the agent's owner and the chain above it, always** (the owner's hard requirement).
+  Public repositories and a public record don't make it public. Someone outside the chain who follows a session link
+  from a public commit or comment learns that the act came from a session and whose agent took it, never what was said
+  in it: no body, no turn, no excerpt, no title drawn from it, on any surface, including search, feeds, notifications,
+  webhooks, exports, and raw or storage URLs. A refusal reads the same as for a session that doesn't exist, so it gives
+  nothing away. An eval reads transcripts only under a grant from inside that chain.
 - **What started it and how it ended are said in words:** "assigned <issue> by <person>", "started by rule staleStatus in
   githost/program"; ended: done, stopped by you, out of budget, failed and why, never raw harness text.
 - **A failure reaches whoever answers for it,** and one cause that ended many runs is one line.
@@ -232,7 +245,10 @@ own or another's run; a program's workflows.
 **Nobody notices:** a transcript of a session nobody is watching being written at turn ends rather than every few
 seconds, provided it's saved whole when the session sleeps or ends; live streaming only for sessions someone has open.
 
-**Judged by:** a session walked locally from its start, through a person watching it live, to its end and its run page,
+**Judged by:** a system test, kept on main, that fails if any surface serves a transcript or any part of one to someone
+outside the chain: tried signed out and as a signed-in stranger against a public repository's agents, on the web, REST,
+GraphQL, MCP, the plugin, raw and storage URLs, exports, feeds, webhooks and search. Every step that touches runs, the
+record, events or the surfaces keeps it passing. Then a session walked locally from its start, through a person watching it live, to its end and its run page,
 with its cause in words; the transcript survives the machine being killed mid-turn; rows written per minute of a
 session nobody watches are shown and small.
 
