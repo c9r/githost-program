@@ -94,8 +94,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   it, the lead's container needs a fresh start.
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
-1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
-   reconnects (else githostd holds a foreground process for these sessions);
+1. ~~whether `claude --bg --remote-control` shows a link and takes messages, and whether resume reconnects~~: settled
+   from agent-programs' validation notebook (c9r, 03:52Z). E15: `claude --bg -n <name> --remote-control <name>` with
+   dontAsk, `--settings`, strict MCP and `--plugin-dir` prints the claude.ai/code link (also in `claude logs <short>`),
+   after folder trust. E36: `claude respawn <short>` reattaches the same session and the same link, while `--bg --resume
+   <id>` makes a copy with a new link. The id is in `~/.claude/jobs/<short>/state.json`. So githostd resumes RC sessions by
+   respawn where the job state is present.
 2. ~~whether a container reaches api.anthropic.com and claude.ai directly~~: it does (runner-box, 03:10Z).
 
 **What this gives up, said plainly:** the owner's full login sits in the opted-in agent's container. The sandbox keeps
