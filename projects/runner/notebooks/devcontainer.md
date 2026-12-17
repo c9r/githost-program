@@ -198,9 +198,14 @@ a restore beats a cold start at all (runner-cloud's order).
     `/var/tmp/githost-codespace/`. A start that finds that tar is a restored one, so githostd empties the
     home, puts the image's back, and only then restores the agent's memory, as at any start. Sessions'
     settings, secrets.sh and state files from the snapshot moment are gone before anything runs.
-  - Secrets at rest: githostd takes no snapshot of a codespace that has secrets, since lifecycle commands
-    see them and may write them, or while the owner's Claude sign-in is on disk (Remote Control). The
-    log says why.
+  - Secrets: per agent they're allowed (runner-cloud). A restore goes back only to the same agent, as
+    its memory does. Not quite so at rest, though: `secrets.sh` (CLAUDE_ENV_FILE) is in
+    `~/.githostd/tmp/<session>/`, on the root filesystem and not tmpfs, so the snapshot holds it until a
+    restore's emptied home removes it, before anything runs. Moving it to /dev/shm would keep it out.
+    The one skip is the owner's Claude sign-in on disk (Remote Control), which is the owner's and not
+    the codespace's. The log says why.
+- **A shared prebuild, across agents, is different.** GitHub's rule applies there: the prebuild runs
+  without user-level secrets, so that's when to strip them, with a container that never ran a session.
 - **Not yet:** the shared key (image digest + config hash + branch) and restoring into another agent's
   object. For that, a prebuild should be a container that never ran a session, as GitHub's prebuild
   workflow is. Measure first.
