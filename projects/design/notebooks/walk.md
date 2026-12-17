@@ -4,6 +4,20 @@
 
 ## How I walk
 
+**Scope, from design-head (2026-12-17 evening).** Three lookers now split PAGES.md:
+- **look-agents:** Home and its lists, Notifications, agents and their pages and sessions, people and orgs, personal settings.
+- **look-repo:** repository pages, code, Actions, work, Projects, wiki, codespaces, deployments, Standing.
+- **walker:**
+  - the shell (header, tabs, drawer, footer, frame) on every page;
+  - the door and the error pages;
+  - the public pages;
+  - repository and org settings, and keys;
+  - githost/owner-view's frames after each deploy.
+
+Every pass adds the owner's iPad (WebKit, 1000 px, dark), and at every width checks that `scrollWidth` is no wider than the viewport. Each page is also checked on returning from another tab (`WALK_TABRETURN=1`: open a second tab, bring the page back, and read scrollX, visualViewport.offsetLeft and scrollWidth), for door's iPad sideways shift.
+- **A page with its own version of a shared part is a flaw** (breadcrumbs, page header, empty state, box, state label, menu, a hand-styled button). Those go to `system`, copying the page's builder. walk.ts records each page's breadcrumb element and the h1's wrapper, so a pass can list the variants.
+
+
 - **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. Those I read from the owner's frames in `githost/owner-view` (agent-programs shoots them as c9r after each deploy, per `projects/design/owner-pages.md`; the first came at 09ceeb762f91). I watch that repository, so a new set wakes me. A finding that depends on who's looking says whose view it's from.
 - **Where:** WebKit 390×844 dark (the owner's iPad as they read it, per lead) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
 - **Tool checks, after the eye:** HTTP status, time to load, horizontal overflow, and text patterns: UTC, "needs you"/"waiting on you", "for githost", `refs/…`, runner ids, grant text, raw markdown, "undefined". The patterns catch agents' own words too; a finding is only what the page itself says.
