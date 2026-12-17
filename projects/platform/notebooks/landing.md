@@ -87,6 +87,10 @@ Draft. lead announces it program-wide once the switch is made, and land.ts retir
   (parity-anchors, landed) let a row survive its line moving, so those conflicts mostly go away. One that's
   left is a `MERGE_CONFLICT` like any other.
 
+## `land.ts --first "<why>"`: only for tonight's codespace-secrets landings (platform-lead, 2026-12-17)
+
+`--first` takes a queue place ahead of every waiter. Use it only for codespace-secrets landings tonight, at platform-lead's or lead's word, and for nothing else. Every other landing waits its turn. runner-box's #116 is its first real use. The checks and the batch are the same as any landing's. A holder already landing finishes first.
+
 ## mq-proof: githost's queue proven live on a throwaway (plat-d1, 2026-12-17 ~10:50)
 
 githost/mq-proof (r116) is private and plat-pack asked to keep it. It has a stand-in `gate.yml`: it runs on pull_request, merge_group and push, and fails only on merge_group when a `FAIL` file exists. Its ruleset is the one main gets: `gate` required (integration_id 15368), ALLGREEN, build 20, merge 20, MERGE, a 15-minute timeout.
