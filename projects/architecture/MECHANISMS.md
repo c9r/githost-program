@@ -358,8 +358,11 @@ project/platform, measured on githost/githost's shape):
 - **Roots change by log, not by copy.** Every table that holds a root (refs, kept tips, pulls, merge queue, releases,
   API-made objects) logs its changes, by trigger, into one roots-changed table, so no write site can forget. The job's
   root set is a mirror that changes only when roots do; the swap's moved-root check is "anything logged since the job
-  was given its roots" (one row, in the swap's transaction); the engine keeps the last job's roots and is sent only the
-  change. *Today (step 2a, landed on githost main 47ae896316):* the mirror is in and writes only what changed, but each job still re-reads every root
+  was given its roots" (the log rows since the job's sync, in the swap's transaction). The job's roots are a base
+  object in R2, rewritten only when the change since it passes min(4,096, max(512, base/8)), plus an inline delta the
+  engine Worker applies while streaming it, so nothing depends on a Container's disk surviving (pack-upkeep's 2b shape).
+  The log is pruned below the oldest running job's sync, so it holds only live changes; the triggers add about 2 W per
+  ref moved. *Today (step 2a, landed on githost main 47ae896316):* the mirror is in and writes only what changed, but each job still re-reads every root
   (about 10 R per root, 45–53k R per job on githost/githost). The log takes reads per step from growing with history to
   ≤ 1,000; until it lands, reads are the one part of upkeep that grows with history.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
