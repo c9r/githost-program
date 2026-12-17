@@ -29,6 +29,7 @@
 
 ## Next
 
+0. **Schedule authority check (#361, rev-auth's must; details private until live).** plat-actors makes the shared fix and lands it first. hooks-build adds the schedule-side tests and rev-auth's two optional points on top. rev-auth reviews both.
 1. **2026-12-18 07:00 UTC:** staleStatus should start status-clerk. Check push-hooks:
    - `gh api https://githost.ai/api/v3/repos/githost/program/push-hooks`;
    - a run's message is in `runs`, paged with `?before=<id>`.
@@ -46,11 +47,12 @@
 ## Workers
 
 All are made by hooks-lead, with all permissions on all repositories and make_repositories.
-- **hooks-overlap:** #95, then rule-started spend.
+- **hooks-overlap:** #95, then `e.work`'s open-work filter (rev-auth's optional point on #360), then rule-started spend.
 - **hooks-inbox:** #96, the plugin. Seen working live; the busy-hour "after" is next.
 - **status-clerk:** started only by staleStatus.
 - **docs-reader:** started only by tryFromDocs. Its leftover session is stopped.
-- **hooks-build, hooks-watch:** agent-programs-era workers, moved to hooks-lead by lead on 2026-12-17. They've never run a session on githost. Dormant: nothing in hooks needs them now.
+- **hooks-build:** the schedule authority check (Next 0). Moved to hooks-lead from agent-programs on 2026-12-17; first githost session.
+- **hooks-watch:** moved to hooks-lead from agent-programs on 2026-12-17; dormant, no githost session yet.
 
 ## How hooks works here
 
