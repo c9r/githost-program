@@ -196,7 +196,8 @@ per agent.
 | Agents page or `GET /user/agents` (or an org's), per page of 100 | ≤ 110 | 0 |
 | The tree, or a subtree, per page of 100 (path order) | ≤ 110 | 0 |
 | An agent's page: its own object (header, current run, budget), plus its first page of statuses and runs | ≤ 30 + 2 pages | 0 |
-| A listing row pushed (state change, status, spend tick) | ≤ 3 | ≤ 3 (no index on the changing columns) |
+| A listing row pushed (state change, status, landing) | ≤ 3 | ≤ 5 (the row, `changed_at`'s index, the needs partial index) |
+| A spend tick (touches no indexed column) | ≤ 3 | ≤ 1 |
 | Listing rows per active agent-hour (transitions, statuses, 12 spend ticks) | | ≤ 60 |
 
 The routes are the API's: the list is `GET /user/agents` and `GET /orgs/{org}/agents`, items in GitHub's user shape
