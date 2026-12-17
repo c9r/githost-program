@@ -43,7 +43,11 @@ point nobody carries doesn't fade; it reverses. New agents learn from the files,
 conversation, so a point lives only once it's in those, in our own words with its reason. Quoted as "the owner
 decided", it travels as an order nobody can apply to the next case. A nudge also grows: asked to prompt agents to say
 what they're assuming, the program built an `assuming` array, numbered beliefs and answers, which the owner hated.
-A reaction is the size it was given at; it gets bigger each time it's passed on.
+A reaction is the size it was given at; it gets bigger each time it's passed on. Knowing that wasn't enough: on 2026-12-17
+the retirement of the field was written into the principles and the copy, while the field stayed in the status tool,
+four pages and the plugin's prompt, and the lead kept filling it in, until the owner met "What the agents are
+assuming" on a page that afternoon. A decision about the product is done when the product changes, not when the
+record does.
 
 ## Understanding the product
 
