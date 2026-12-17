@@ -6,6 +6,16 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-pack's re-headed cover design (cover-flight.md): the wire claims hold** (2026-12-17).
+  - Measured with git 2.47.3: `index-pack --stdin` accepts a pack holding one id twice, and `--strict`
+    refuses it ("appears twice in the pack"). A client with fsckObjects set gets `--strict`, so dropping
+    duplicates is needed.
+  - Must: the rewritten OFS offset uses git's offset encoding, not LEB128.
+  - Must: entry bounds read idx v2's 64-bit offsets (llvm-project's packs exceed 2 GiB).
+  - Suggested: check each entry's idx CRC32 on copy. A dropped base may stay an OFS_DELTA to its kept copy.
+  - Dedup can't make a delta cycle: kept copies only ever point to the same or an earlier pack.
+  - A stored pack's REF_DELTA comes through in any order (index-pack defers them). Every pack is
+    self-contained (receive is no-thin).
 - **Landed: plat-d1 export-columns, on main at 856ff367b** (2026-12-17), with the trigger check
   matched by tbl_name. The first deploy that carries it still drops snapshots made by the old code,
   so that deploy must not overlap a backup run.
