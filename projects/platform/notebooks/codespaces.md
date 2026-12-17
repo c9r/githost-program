@@ -604,3 +604,5 @@ worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tes
 The `open` job is the real thing: a **codespace start** (§8), which boots and restores. An agent's start is a codespace start that **carries a run** (§7), and harness, model and effort are properties of that run. No run means a plain codespace start, not `harness: null`. This lands after cs-2 and the switch, through the queue, the next time the job shape changes. runner-cloud has been told, since githostd parses that shape.
 
 `act` on service claims (my change) covers service claims only. plat-mainfix's `credential.via` and `credential.viaApp` on principal seals stay where they are until seals move to `act`. I suggested one shape for both: `act: {sub, name?, app?}`.
+
+runner-cloud agreed. The engine and queue half of the job shape is mine and gets written first. githostd's parser is runner-tunnel's, as part of step 2 (projects/runner/plans/agent-life.md). The idle timeout (#145) and `size` belong to the codespace start, not the run.
