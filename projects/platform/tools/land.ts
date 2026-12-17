@@ -607,8 +607,14 @@ async function acquire(): Promise<void> {
     await pause(15_000);
   }
 }
-for (const signal of ["SIGINT", "SIGTERM"] as const)
+/** The check running now, if any: a signal ends it with this run (its supervisor ends everything it started). */
+let running: ChildProcess | undefined;
+// Checks are awaited, never spawnSync'd, so these run within moments of the signal: under back-to-back spawnSync
+// they waited for an event loop that never turned, and SIGINT and SIGTERM were ignored for an hour, the lock held
+// all the while (plat-record, 2026-12-17).
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => {
+    running?.kill("SIGTERM");
     release();
     process.exit(130);
   });
@@ -648,13 +654,13 @@ const CEILING_S: Readonly<Record<string, number>> & { default: number } = {
 };
 
 /** Run one check with its output in a log; say how it went. */
-function check(
+async function check(
   name: string,
   cmd: string,
   args: readonly string[],
   env: Readonly<Record<string, string>> = {},
   cwd: string = process.cwd(),
-): boolean {
+): Promise<boolean> {
   const log = join(LOGS, `${name}.log`);
   const fd = openSync(log, "w");
   // pnpm's -s (silent) swallows each package's own output in a recursive run, so a failed suite's log held only
@@ -670,14 +676,25 @@ function check(
   }
   if (left < 60) stop(`this run held the lock for ${String(HOLD_S / 60)} minutes, the most one holder may; it's released. Run it again to queue at the back.`);
   const ceiling = Math.min(CEILING_S[name.replace(/-main$/, "")] ?? CEILING_S.default, left);
-  const run = (): ReturnType<typeof spawnSync> =>
-    spawnSync(
-      process.execPath,
-      [new URL(import.meta.url).pathname, "--run", String(ceiling), String(process.pid), cmd, ...said],
-      { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd },
-    );
+  const run = (): Promise<{ status: number }> =>
+    new Promise((done) => {
+      const child = spawn(
+        process.execPath,
+        [new URL(import.meta.url).pathname, "--run", String(ceiling), String(process.pid), cmd, ...said],
+        { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd },
+      );
+      running = child;
+      child.on("exit", (c, sig) => {
+        running = undefined;
+        done({ status: c ?? (sig === null ? 1 : 128) });
+      });
+      child.on("error", () => {
+        running = undefined;
+        done({ status: 127 });
+      });
+    });
   orphaned();
-  let r = run();
+  let r = await run();
   orphaned();
   // A check that hangs once runs once more, said loudly: on a busy 1-CPU container a suite can stall for reasons
   // that aren't the change's (design-head's seven tries, 2026-12-17). A second hang fails, so a real one never hides.
@@ -685,7 +702,7 @@ function check(
   if (r.status === 124 && !held) {
     console.log(`!!! HUNG ${name}  ${log}\n!!!   past its ceiling of ${String(ceiling / 60)} minutes; running it once more (a second hang fails)`);
     writeSync(fd, `\n\n===== land: ${name} hung; running it once more =====\n\n`);
-    r = run();
+    r = await run();
   }
   closeSync(fd);
   if (r.status === 124) {
@@ -739,7 +756,7 @@ function failedTests(text: string): Set<string> {
  * main's tip, checked out beside the logs and installed, once per commit: where a failing suite runs again to
  * see whether main fails it too. Only the latest is kept.
  */
-function mainTree(sha: string): string | undefined {
+async function mainTree(sha: string): Promise<string | undefined> {
   const dir = join(LAND_LOGS, `main-${sha.slice(0, 12)}`);
   const ready = join(dir, ".land-ready");
   if (existsSync(ready)) return dir;
@@ -754,7 +771,15 @@ function mainTree(sha: string): string | undefined {
     ["node", ["--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();']],
   ];
   for (const [cmd, args] of prep)
-    if (spawnSync(cmd, args, { cwd: dir, stdio: "ignore" }).status !== 0) return undefined;
+    if (
+      !(await new Promise<boolean>((done) => {
+        const child = spawn(cmd, args, { cwd: dir, stdio: "ignore" });
+        running = child;
+        child.on("exit", (c) => done(c === 0));
+        child.on("error", () => done(false));
+      }))
+    )
+      return undefined;
   writeFileSync(ready, sha + "\n");
   return dir;
 }
@@ -794,7 +819,7 @@ async function onMainToo(
       theirs = new Set(readFileSync(cache, "utf8").split("\n").filter((l) => l !== ""));
     } else {
       console.log(`land: ${name} failed; running it on main's tip ${sha.slice(0, 9)} to see whether main fails it too.`);
-      const tree = mainTree(sha);
+      const tree = await mainTree(sha);
       if (tree === undefined) {
         console.log(`land: couldn't run main's ${name} suite: main's tip didn't check out or install. This change's failures count.`);
         return false;
@@ -874,10 +899,10 @@ async function lockMachine(name: string, what: string): Promise<() => void> {
  * alone fits (runner-box's #129 and #117, 2026-12-17). Taken inside the main lock, never around it, so the two
  * can't deadlock. Its wait isn't counted against the suite's ceiling.
  */
-async function oneSuiteAtATime(run: () => boolean): Promise<boolean> {
+async function oneSuiteAtATime(run: () => Promise<boolean>): Promise<boolean> {
   const unlock = await lockMachine("suite", "running a test suite");
   try {
-    return run();
+    return await run();
   } finally {
     unlock();
   }
@@ -937,20 +962,20 @@ function settled(): boolean {
 }
 
 /** Point the parity record at where the code is now, and commit it when that changed anything. */
-function repoint(): boolean {
+async function repoint(): Promise<boolean> {
   unmoved();
-  if (!check("parity-repoint", "node", ["scripts/parity-repoint.ts"])) return false;
+  if (!(await check("parity-repoint", "node", ["scripts/parity-repoint.ts"]))) return false;
   const rows = must("ls-files", "tests/parity/*.ts").split("\n");
-  if (!check("parity-format", "pnpm", ["-s", "exec", "oxfmt", ...rows])) return false;
+  if (!(await check("parity-format", "pnpm", ["-s", "exec", "oxfmt", ...rows]))) return false;
   if (!git("diff", "--quiet", "--", "tests/parity").ok) {
     must("add", "tests/parity");
     must("commit", "-q", "-m", `parity: repoint\n\n${TRAILER}`);
     mine = must("rev-parse", "HEAD");
   }
-  return check("parity-record", "node", ["--test", "apps/web/test/gaps.test.ts"]);
+  return await check("parity-record", "node", ["--test", "apps/web/test/gaps.test.ts"]);
 }
 
-const rootTypes = (): boolean => check("types-root", "pnpm", ["-s", "exec", "tsc", "--noEmit", "-p", "."]);
+const rootTypes = (): Promise<boolean> => check("types-root", "pnpm", ["-s", "exec", "tsc", "--noEmit", "-p", "."]);
 
 process.chdir(must("rev-parse", "--show-toplevel"));
 if (!must("remote", "get-url", "origin").endsWith("/githost.git")) stop("Run it inside your githost clone.");
@@ -995,7 +1020,7 @@ if (process.env.CARGO_TARGET_DIR === undefined) {
 // a move) fails every build with "no matching package" (design-head, 2026-12-17). So fetch what's missing once,
 // when an offline read of the lockfile misses: nothing to do, and no network, when it's all there.
 if (spawnSync("cargo", ["metadata", "--offline", "--locked", "--format-version", "1"], { stdio: "ignore" }).status !== 0)
-  check("cargo-fetch", "cargo", ["fetch", "--locked"]);
+  await check("cargo-fetch", "cargo", ["fetch", "--locked"]);
 
 mergeMain();
 // Not the root, whose own `test` is every package's.
@@ -1043,40 +1068,44 @@ let scope = scopeOf();
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
 /** What main has to pass for everyone to keep landing: lint, every type check the change reaches, and Rust's compile. */
-const fast = (): boolean[] => [
+const fast = async (): Promise<boolean[]> => [
   // Astro's generated types, which lint and the pages' check read; nothing to do when they're current.
-  check("astro-types", "node", ["scripts/astro-types.ts"]),
-  check("lint", "pnpm", ["-s", "exec", "oxlint"]),
-  rootTypes(),
-  check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
-  !scope.pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  await check("astro-types", "node", ["scripts/astro-types.ts"]),
+  await check("lint", "pnpm", ["-s", "exec", "oxlint"]),
+  await rootTypes(),
+  await check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
+  !scope.pages || await check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
   // vitest reads apps/repo/build/commit.wasm, which a fresh worktree lacks, and which is stale after a
   // crates/commit change (44 repo tests failed on a stale one, prod-budget 2026-12-17): stage the wasm
   // these sources build, every time. A copy from the bin cache when it holds them (~0 s), else cargo
   // (~30 s from cold, nothing to do when built); never all of build.ts.
   !scope.repo ||
-    check("repo-wasm", "node", [
+    await check("repo-wasm", "node", [
       "--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();',
     ]),
   !scope.repo ||
-    check("repo-budgets-export", "pnpm", [
+    await check("repo-budgets-export", "pnpm", [
       "-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts",
     ]),
-  !scope.rest || check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
-  !scope.engine || check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
-  !scope.engine || check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
+  !scope.rest || await check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
+  // Cargo builds below run --offline, and a batch member (or this change) can add a crate the cargo home lacks:
+  // engine-build failed "no matching package named `futures-util`" for an hour of halving (plat-record,
+  // 2026-12-17). Fetched for the tree being checked, online; nothing to do when it's all there.
+  (!scope.engine && !rust()) || await check("cargo-fetch", "cargo", ["fetch", "--locked"]),
+  !scope.engine || await check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
+  !scope.engine || await check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
   // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
-  !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
+  !rust() || await check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
 ];
 const quick = [
-  check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
+  await check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
   // gate:quick's preflight scans (node_modules, machine paths, TypeScript only), run by the gate's own
   // script so CI and landing can't drift apart: main went red on them unseen (2026-12-17). Seconds.
-  check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
-  repoint(),
-  changed.length === 0 || check("format", "pnpm", ["-s", "exec", "oxfmt", "--check", ...changed]),
-  ...fast(),
+  await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
+  await repoint(),
+  changed.length === 0 || await check("format", "pnpm", ["-s", "exec", "oxfmt", "--check", ...changed]),
+  ...(await fast()),
 ];
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
 // CI's gate runs `pnpm -r test` with apps/web's in-browser checks only when pages changed (scripts/gate.ts's
@@ -1094,7 +1123,7 @@ if (!unit) stop("A package's tests failed; the log is named above.");
 // stale image be reused). It builds nothing, 12 s on 2026-12-17. Main went red on it unseen because land.ts didn't
 // run it (platform-lead, 2026-12-17). A failure main's tip has too isn't this change's.
 if (
-  !check("selfhost", "node", ["tests/selfhost/run.ts", "--no-build"]) &&
+  !await check("selfhost", "node", ["tests/selfhost/run.ts", "--no-build"]) &&
   !(await onMainToo("selfhost", "node", () => ["tests/selfhost/run.ts", "--no-build"], {}))
 )
   stop("The selfhost suite failed; its log is named above.");
@@ -1120,12 +1149,12 @@ if (
 // every landing: ~96 s. Only --all ran them, and no gate suite did, so main failed "config reaches only data" from
 // aa6a25a3d for hours unseen (platform-lead, 2026-12-17). A failure main has too doesn't count, as for unit.
 if (
-  !check("config", "node", ["--test", "config/check.ts"]) &&
+  !await check("config", "node", ["--test", "config/check.ts"]) &&
   !(await onMainToo("config", "node", () => ["--test", "config/check.ts"], {}))
 )
   stop("The Workers' config checks failed; the log is named above.");
 const slow = !all ? [] : [
-  !rust() || check("rust", "cargo", ["test", "--workspace", "--offline"]),
+  !rust() || await check("rust", "cargo", ["test", "--workspace", "--offline"]),
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
 // The checks ran on the working tree: a checkout switched under them checked something else.
@@ -1244,7 +1273,7 @@ for (let i = 0; i < TRIES; i++) {
   if (!git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) {
     mergeMain();
     scope = scopeOf();
-    if (!repoint() || fast().includes(false)) stop("Main moved while this was checked, and the two fail together.");
+    if (!(await repoint()) || (await fast()).includes(false)) stop("Main moved while this was checked, and the two fail together.");
     own = mine;
     continue;
   }
@@ -1270,7 +1299,7 @@ for (let i = 0; i < TRIES; i++) {
     scope = scopeOf();
     console.log(`land: checking a batch of ${String(taken.length + 1)}: this, ${taken.map((m) => loginOf(m.waiter)).join(", ")}.`);
     batching = true;
-    const passed = repoint() && !fast().includes(false);
+    const passed = (await repoint()) && !(await fast()).includes(false);
     batching = false;
     if (passed) break;
     n = Math.floor(n / 2);
