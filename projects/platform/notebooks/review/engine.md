@@ -1821,3 +1821,21 @@ The reach set is read through readable.rs: fetched to disk once under the fill l
 The Worker side reads reach with one SQL query and no subrequest.
 
 Authority (whether every root's reach may be named) is rev-auth's.
+
+## Live on f568e383a: cover + tail on r23 (rev-eng, 2026-12-17)
+
+From sh-cfdeploy's lines and plat-pack, 10:00:25: a clone after a push streamed base + rest + tail.
+- The tail was 320 objects, 1.5 MB, in 0.97 s, from the cache. That's well under 8 MiB.
+- Breakdown: walk 487 ms over 34 commits, count 112 ms, write 2 ms.
+- A cold read by range is still unmeasured.
+
+At 10:02:49, covers were dropped with "a rewrite in doubt of what it kept". I checked: `unsplit` (reclaim-ops :797) fires only when the Repo asked for `kept` and the answer has none.
+- A current engine always answers `kept` (null or a pack) when given `kept` and `visible` (reclaim.rs :497).
+- A stale record without `visible` is re-run (reclaim.rs `finished`).
+- So only an old engine causes it: the changeover. It shouldn't recur.
+
+At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
+- a group's deletion and a landing don't mark after 103;
+- a group's creation does (queueWriteRefs passes no visibleOnly).
+
+The group is made from `onto` and `head` alone, as a pull's merge is. So it can be visibleOnly when both are roots, checked inside `built`'s transaction. Sent to plat-mainfix and plat-pack as a follow-up.
