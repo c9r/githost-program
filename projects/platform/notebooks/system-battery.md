@@ -16,11 +16,11 @@ refusing every incremental fetch: the engine's flight-size check counted every p
   `components/standing/Spent.astro` and `IssueSpent.astro` are never requested. Those are
   prod-budget's new Spent components (5ffa1e27d, ada125d8a). prod-budget is retired, so the
   message went to product-head.
-- **test:system: 9 failed.** Each was sent to its owner with the check's file and line:
+- **test:system: 104/113, 9 failed.** Each was sent to its owner with the check's file and line:
 
 | Check | What it sees | Owner |
 |---|---|---|
-| git.test.ts:359 route bounds | `in no route table: githost-engine POST https://engine/flight/follow` ×5 | plat-git, plat-pack (cover-follow, cover-flight) |
+| git.test.ts:359 route bounds | `in no route table: githost-engine POST https://engine/flight/follow` ×5 | plat-git (its follow loop, ae8d61435; rev-eng has asked it to declare the route) |
 | git.test.ts:258 side-band timing | a `--depth 1` clone, v2 and v0, gets no `remote: githost engine … first pack byte` line | plat-git, eng-flight (engine changes 04:44–04:47) |
 | ci.test.ts:360 fork commit by id | `fetch --depth 1 <base> <fork-only sha>` succeeds where it should fail with `not our ref`: **an object leak** | eng-flight, plat-git; copied to rev-auth |
 | kept-removed.test.ts:591 bounds | `githost-repo POST /packs/jobs/:job_id`: 6 subrequests against a bound of 0 | plat-md (29ae58a6c), plat-pack |
@@ -500,7 +500,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
-- **main 9ef21db3f** (2026-12-17, 05:50): battery 58/0 (large included); test:system 96/105 (9 fail, owners above); test:web 153/1 (Spent components never requested).
+- **main 9ef21db3f** (2026-12-17, 05:50): battery 58/0 (large included); test:system 104/113 (9 fail, owners above); test:web 153/1 (Spent components never requested).
 - **main 85737985a** (2026-12-16, the gateway deleted): battery 58/0, large and import included (import 14.7 s at load 2); test:system 104/105, the one a stale connected-chat check (sys-battery/40).
 - **main 18bb7de4d** (2026-12-16): battery 58/0, large and import included (import 9.3 s at load 1); test:system 105/105 over 24 files. The goal's run.
 - **6fa2a3b18** (2026-12-15): agents, mcp, git, access-removed 28/28, the CI-read waiver applied once; public-reads 6/6 with sys-battery/14.
