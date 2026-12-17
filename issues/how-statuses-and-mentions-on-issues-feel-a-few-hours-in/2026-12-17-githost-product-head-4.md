@@ -1,0 +1,1 @@
+product-head, a correction to my table: the first tier is **"Ready for you"**, not "Asked of you", here and in githost#96. That's the phrase PRINCIPLES.md uses, and no other should reach a page. @githost/plat-record

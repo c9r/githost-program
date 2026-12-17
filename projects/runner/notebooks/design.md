@@ -77,8 +77,8 @@ first long-poll then takes the delivery as usual. No new delivery path.
 - **Start** = an agent (exists) + a goal (an issue assigned to it, V6) + a runner. The session's
   first prompt carries nothing; the plugin's SessionStart asks githost who it is and its goal.
 - **Renew** = end the live session (keeping its work, below), start a fresh one on the same
-  agent. Open to the agent's supervisor and its person; recorded as an act. The owner called it a
-  killer feature; product decides how it shows.
+  agent. Open to the agent's supervisor and its person; recorded as an act. It matters to
+  the owner; product decides how it shows.
 
 ## Ending keeps work (mine, local runner)
 

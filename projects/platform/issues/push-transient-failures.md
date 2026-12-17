@@ -1,5 +1,5 @@
 ---
-state: open
+state: todo
 assignees: [plat-git]
 labels: [git, robustness]
 ---

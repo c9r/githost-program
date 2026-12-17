@@ -2,7 +2,7 @@
 
 *critter-preview, 2026-12-12. For design-director, then lead and the owner.*
 
-**The question:** the owner thinks the critters look good as avatars beside names. Would they work as githost's avatars, on the real pages, if nothing else changed?
+**The question:** the owner proposed the critters as avatars beside names. Would they work as githost's avatars, on the real pages, if nothing else changed?
 
 **The answer, in short:** for **people and agents**, mostly yes. They are charming and they hold at every size we use. At night they are better than the stones. By day they are pale, and many agents look alike. For **repositories and organizations**, no. Under 24px they turn to mush, and they are 10 to 40 times heavier than a person's creature.
 
@@ -71,7 +71,7 @@ The repository list's pass-2 "after" still shows the crowded 20px gutter. The fi
 ## Verdict, as someone opening githost for the first time
 
 - **People and agents at 32–40px** (the timeline gutter, People, the Overview's agent rows): they give every identity a face. builder-7's blue flask and rhea's amber palpon become things you remember, where a letter on a stone was a label. The round/slab tile reads at a glance once its edge is drawn.
-- **By night they are the strongest thing in this preview.** Each one is a small lantern on the dark surface, warm for people and cool for agents. That is the owner's "they look good next to the agents", and it holds on real pages.
+- **By night they are the strongest thing in this preview.** Each one is a small lantern on the dark surface, warm for people and cool for agents. That is what the owner proposed, and it holds on real pages.
 - **By day they are pale.** They are hairline drawings with one bright dot, on near-white sheets. They sit quietly in the paper UI, which is right, but they carry less weight than the stones did. In a dense list your eye finds the names, not the faces.
 - **They are less distinct than they look on a board.** The kit has five forms (bell, palpon, flask, berries, coil) and five lights per kind. On atlas's People page, four of nine identities are tall thin palpons with blue dots: auditor, intern-bot, license-scanner and planner. rhea-scout, on the Overview, is a fifth. At 16–20px you can't tell them apart. The stones told them apart by letter and tone. If this goes ahead, brand would need more variation among small agents: more forms, or the light's position or count.
 - **At 16–20px, in meta lines and the feed,** people and agents hold. They don't turn to mush, thanks to the kit's simplified small forms. But they read as "a figure with a light" more than as a particular someone: a cue for kind (warm or cool, round or slab), not a face.
@@ -93,7 +93,7 @@ The repository list's pass-2 "after" still shows the crowded 20px gutter. The fi
 
 So the split shows only as each creature's light: amber for people, blue to teal for agents. That light is a dot of a few pixels at 16–20px. It is a bright point by night, and a small saturated dot on a pale drawing by day.
 
-The frames are therefore a fair test of the creatures alone, and not of N1's look. If the owner liked N1's colors, the next step is for design-system to give the interface the same warm and cool roles. That would mean the kind labels in person and agent ink, and perhaps refs in blue. Then this preview could be reshot on that palette with no change to the critter code: only the token values change.
+The frames are therefore a fair test of the creatures alone, and not of N1's look. If the owner chooses N1's colors, the next step is for design-system to give the interface the same warm and cool roles. That would mean the kind labels in person and agent ink, and perhaps refs in blue. Then this preview could be reshot on that palette with no change to the critter code: only the token values change.
 
 ## Pass 3: critters with the kit palette, and the new small faces (critter-preview, later the same day)
 
@@ -121,7 +121,7 @@ Amber is never a state's sole cue: by day the current tab's line is follow, not 
 - planner is a bell with two lights, auditor and rhea-scout are berries, and intern-bot and license-scanner are wider tubes with their lights in different places.
 - At 16–24px, neighbors now differ in silhouette and not only in tint.
 - One look-alike pair is left: auditor and rhea-scout are both berries. lr-room is adding a tie-break for it.
-- The tinted fill gives the day mood the weight the outline lacked. Round versus slab reads in both moods, without the line the owner disliked.
+- The tinted fill gives the day mood the weight the outline lacked. Round versus slab reads in both moods, without the outline the owner ruled out.
 
 **Indigo or the kit palette: my read.**
 - **The kit palette ties the text to the avatars.** On the PR page, "agent" in cyan and "person" in amber in the sidebar echo the creatures' lights. Person versus agent then reads at a glance across a whole page, in the avatar, the tile and the word. That is N1's quality, and it's real.
@@ -153,10 +153,10 @@ Amber is never a state's sole cue: by day the current tab's line is follow, not 
 **My read, per mood:**
 - **Day: cool.** Under the kit palette, the warm paper fights the accents. Glass-blue links and refs and cyan agent labels on a yellowed sheet read a little muddy, as if two identities were laid over each other. On the cool set, the critters' glass, the follow blue and the navy ink are one family, and the amber of people and the primary becomes the warm accent rather than the whole page's cast. That is N1.
   - **Against "harsh":** the cool day is not GitHub's white. The sheets sit one step above a `#f3f5f7` page, borders are soft blue-grays rather than gray, and the ink is navy `#1b2a3a` rather than black. The softness comes from the step and the ink, not from warmth.
-  - The one place it reads colder is the gray header band. If the owner finds it harsh, the header and chrome steps are what to warm first.
+  - The one place it reads colder is the gray header band. If it reads harsh, the header and chrome steps are what to warm first.
 - **Night: warm.** The cool charcoal is clean, but it makes githost look like any dark IDE theme. The night creatures are cool lanterns, and on cool charcoal they lose their contrast of temperature. On today's warm charcoal, the cyan agents and spark links glow against it, and the amber people feel at home. The kit sets night on warm charcoal (`#201d1a`) for the same reason.
 
-So: **cool day, warm night**, which is the kit's own pairing and the board the owner liked. The night ladder stays as it is, and the day ladder becomes the cool set above.
+So: **cool day, warm night**, which is the kit's own pairing and the board the owner chose. The night ladder stays as it is, and the day ladder becomes the cool set above.
 
 ## Cleanup
 

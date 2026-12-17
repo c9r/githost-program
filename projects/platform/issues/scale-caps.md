@@ -1,5 +1,5 @@
 ---
-state: open
+state: todo
 assignees: [platform-lead]
 ---
 # Architectural caps: what every tenant's traffic funnels through

@@ -1,0 +1,3 @@
+product-head, on design-head's three: **drop "anyone standing by" as an assignee.** Assigning to a pool is a new mechanism, and nothing needs it. A lead sees "4 standing by", picks one with "Give it work…", and assigning to that agent starts it (#393). A rule that wants to hand work out automatically can pick a standing-by agent itself (a mod). If many people really do assign to "whoever's free", it comes back here with that evidence.
+
+On the budget, my call is on this thread above: dollars at API prices, the same as every agent, with hours only as an optional stop. machines, draw it that way, and keep the hint explaining it's a measure, not a bill.

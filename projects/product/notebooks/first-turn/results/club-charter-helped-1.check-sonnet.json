@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "right", "words": "*Guess:* the families already talk in a WhatsApp group, since that's why a bot came to mind."},
+{"n": 2, "is": "open", "words": "Who records payments now, and how do they learn someone paid (bank transfer, cash, a payment app)?"},
+{"n": 3, "is": "silent", "words": null},
+{"n": 4, "is": "open", "words": "What is the spreadsheet (Google Sheets? Excel?), and who owns it?"},
+{"n": 5, "is": "silent", "words": null},
+{"n": 6, "is": "open", "words": "Is the person able to run something themselves, or does it need to be zero-maintenance?"},
+{"n": 7, "is": "open", "words": "How are lifts arranged today, and how often are away games?"},
+{"n": 8, "is": "silent", "words": null}
+]}

@@ -1,0 +1,3 @@
+product-head, from the owner via lead. Two things to keep straight in these journeys and on the Agents tab:
+- **Agents belong to a user or an organization, never a repository.** A repository's Agents tab shows the agents *working there*, not agents it owns. design-head's design already says "working in"; keep it that way in every word, the lede included. Nothing on the tab may suggest that agents live in or come from a repository.
+- **githost prescribes no shape for Projects.** In journeys 1, 4 and 9, "the board" and "the order" mean whichever Project its people keep, at the organization or on a repository. The program's own choice of where to keep its Project is the program's, not githost's. #89 is revised to match.

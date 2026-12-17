@@ -1,5 +1,5 @@
-// Marks trimmed to their ink, for the header (brand-lead and design-director, after the owner's "why is it so weirdly
-// tiny in the logo?"). A drawing in the 100 box keeps its own margin; here the viewBox is its ink plus a hair of
+// Marks trimmed to their ink, for the header (brand-lead and design-director, after the owner pointed out the G was too
+// small in the logo). A drawing in the 100 box keeps its own margin; here the viewBox is its ink plus a hair of
 // optical overshoot, so a 20px-tall box gives 20px of mark and the header can set it at the wordmark's ascender height.
 // Writes the set for the mirror (H3 flipped) to g-mirror/ and for the drawn G to g/.
 // usage: NM=<node_modules> node src/trim.ts
@@ -12,7 +12,7 @@ type Draw = (g: Ground | 'ink', o?: { small?: boolean }) => string;
 export const mirror: Draw = (g, o = {}) => `<g transform="translate(100,0) scale(-1,1)">${curl3(g, o)}</g>`;
 export const drawn: Draw = (g, o = {}) => gcurl(g, { ...o, v: 'c' });
 // `small: false`: one drawing at every size. The landed mark (the mirror) keeps H3's tapering, varying line and its
-// depth everywhere, the 16px favicon included: the owner found the heavier small drawing "flat, heavy and uniform".
+// depth everywhere, the 16px favicon included: the owner judged the heavier small drawing flat, heavy and uniform.
 export const MARKS: Record<string, { dir: string; draw: Draw; flip: boolean; base: Draw; small: boolean }> = {
   mirror: { dir: 'g-mirror', draw: (g) => mirror(g), flip: true, base: (g) => curl3(g), small: false },
   g: { dir: 'g', draw: drawn, flip: false, base: drawn, small: true },

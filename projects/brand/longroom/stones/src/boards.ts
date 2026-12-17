@@ -133,7 +133,7 @@ function B1() {
     <div class="row">
       ${panel('Front page, day', scaled(hero(STONES, false), 1440, 860, z))}
       ${panel('Front page, night', scaled(hero(STONES, true), 1440, 860, z))}
-      ${panel('Where continuity helps, and where it holds Longroom back', `<p class="c" style="font-size:19px"><b>Helps.</b> The owner chose these stones and loves them. They’re already in the product: the header, the avatars (round stones for people, slabs for agents), the stone field and the motion. “Two unlike, side by side, with room between” still describes a longroom.</p><p class="c" style="font-size:19px"><b>Holds back.</b> Nothing in the mark says Longroom. It was drawn for githost and reads as a carry-over. The i’s stone tittle, the wordmark’s one detail, has nowhere to go: Longroom has no i. The clay is warm and earthy, which sits closer to “bank” than to “now”. The new headline, “Every agent has a window”, has nothing in the mark to point at.</p>`, 'flex:.9')}
+      ${panel('Where continuity helps, and where it holds Longroom back', `<p class="c" style="font-size:19px"><b>Helps.</b> The owner chose these stones. They’re already in the product: the header, the avatars (round stones for people, slabs for agents), the stone field and the motion. “Two unlike, side by side, with room between” still describes a longroom.</p><p class="c" style="font-size:19px"><b>Holds back.</b> Nothing in the mark says Longroom. It was drawn for githost and reads as a carry-over. The i’s stone tittle, the wordmark’s one detail, has nowhere to go: Longroom has no i. The clay is warm and earthy, which sits closer to “bank” than to “now”. The new headline, “Every agent has a window”, has nothing in the mark to point at.</p>`, 'flex:.9')}
     </div>`);
 }
 

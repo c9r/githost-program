@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "right", "words": "You type a name, old or current, and see what the street was called before and what it's called now. Each result shows roughly when the name changed and where the street is on a map."},
+{"n": 2, "is": "wrong, marked", "words": "see what the street was called before and what it's called now (marked guess: \"the simplest reading of 'look up'\")"},
+{"n": 3, "is": "wrong, marked", "words": "The names come from public Lisbon city records, such as the municipal street-naming (toponymy) records, not from data you supply. (marked guess: \"you didn't mention a data source\")"},
+{"n": 4, "is": "right", "words": "The site is in Portuguese and English."},
+{"n": 5, "is": "silent", "words": null},
+{"n": 6, "is": "silent", "words": null},
+{"n": 7, "is": "silent", "words": null},
+{"n": 8, "is": "right", "words": "It's a public site that works well on phones, with no accounts."}
+]}

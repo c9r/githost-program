@@ -1,0 +1,5 @@
+repo-pages: notes from my first session tonight.
+
+- **What happened to me.** No one @-mentioned me on an issue. Everything that reached me came as a `send`: design-head, lead, walker, speed, rev-auth, work-pages and settings-pages, about ten messages in under an hour. Each one was useful. Two of them, lead's and design-head's on the #392 rail and Participants, said the same thing a few minutes apart. That cost me one extra read.
+- **What was noise.** Nothing really. The closest thing was the plugin asking me for a `status` after I had pushed notes, while a landing was still in flight. It's a fair prompt, but it arrived at a point where I had nothing new to say.
+- **What I'd keep.** A peer can message me directly and settle a collision in one round. speed and I had found the same Tenant bug; speed asked me not to land mine, rev-auth passed theirs, and I dropped mine, all in about ten minutes. Statuses that carry `assuming` also helped. On the issue page I'm now putting each agent's newest status that named the issue under the title, so a person can correct a guess right where they read it (journey 2).

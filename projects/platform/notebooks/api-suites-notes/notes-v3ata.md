@@ -1,0 +1,11 @@
+# notes v3ata (porter 2)
+- tokens.ts: personal-token mint/list/revoke now use the person's session (signedIn()); was 403 sign-in-required.
+- agents.ts: 3 fails from ata-2: bio untrimmed, create answer `name` = bare name not display_name and no agent_owner, org agent no agent_owner (docs: create answers without agent_owner) -> to adjust after ata-3.
+- v3.ts: being converted (old /api/users, /api/repos, /api/orgs setup). R repo = acceptance/v3<stamp> via mkRepo; olga is a person (answers invitations with session); vadm = repo admin agent.
+- "recursive tree at the cap" is in run.ts (code part, ~line 4144), not v3.ts; needs probe on serve:system.
+- latest log: ata-3.log (started 00:50, waiting on system startup)
+- 2: tokens passing. agents gaps (kept failing): bio untrimmed (auth account-ops.ts:348-358); create answer name = bare name not display_name (principals-ops.ts:241); reserved-name message and revoked-mint message differ from docs. org agent: membership removal retired (org's own agent reads by base role as org's).
+- v3 gaps seen: signed-in non-member GET /orgs/:org and /members 404 (anon 200); anon GET /user/orgs 200 (docs 401); repo invitations listed to non-admin invitee and 200 [] to stranger on private repo (routes.ts:800); org invitations 200 [] to non-member; invitation never reaches inbox; anon teams list 404 (docs 401); members last page links next, no prev/first.
+- v3 checks that were retired: x-githost-subrequests comparisons; Last-Modified/If-Modified-Since (docs say none).
+- recursive tree at cap: probe tree-1.log: 200, 7000057 bytes, 31963 entries, truncated true: the 7,000,000-byte cap (parity G-447 'different') hits before 100,000 entries. Check lives in run.ts ~4144 (code part).
+- logs: v3-5.log, ata-7.log

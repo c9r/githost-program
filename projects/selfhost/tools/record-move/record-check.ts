@@ -81,12 +81,14 @@ if (flags.includes("--push")) {
     git("-C", a, "push", "-q", "origin", `HEAD:refs/heads/${branch}`);
     return sha.slice(0, 9);
   });
-  await step("fetch it back, fresh", () => {
+  // Into an empty repository: with nothing to compare, git takes the whole history behind the commit, so
+  // this times a full clone (172.8 s for the record on githost.ai, 2026-12-15), not one commit's fetch.
+  await step("fetch it into an empty repository (the whole history)", () => {
     git("init", "-q", b);
     git("-C", b, "fetch", "-q", ...depth, url, `refs/heads/${branch}:refs/heads/${branch}`);
     const got = git("-C", b, "rev-parse", `refs/heads/${branch}`);
     if (got !== sha) throw new Error(`fetched ${got}, pushed ${sha}`);
-    return "same commit";
+    return `same commit, ${git("-C", b, "count-objects", "-vH").split("\n").find((l) => l.startsWith("size-pack"))?.replace("size-pack: ", "") ?? "?"} fetched`;
   });
   await step(`delete ${branch}`, () => {
     git("-C", a, "push", "-q", "origin", `:refs/heads/${branch}`);

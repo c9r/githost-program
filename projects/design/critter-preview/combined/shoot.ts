@@ -148,7 +148,7 @@ try {
     await ctx.addCookies([cookie]);
     for (const [id, path, auth] of pages) {
       const page = await (auth ? ctx : anon).newPage();
-      await page.goto(BASE + path, { waitUntil: "networkidle" });
+      await page.goto(BASE + path, { waitUntil: "load" });
       await settle(page);
       const png = await fullShot(page);
       if (["overview", "people", "pr", "404", "front"].includes(id)) writeFileSync(join(OUT, `${id}-1440-${mood}.png`), png);
@@ -160,7 +160,7 @@ try {
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: mood, reducedMotion: "reduce" });
     await phone.addCookies([cookie]);
     const pp = await phone.newPage();
-    await pp.goto(BASE + "/", { waitUntil: "networkidle" });
+    await pp.goto(BASE + "/", { waitUntil: "load" });
     await pp.evaluate(() => document.querySelector("details.drawer")?.setAttribute("open", ""));
     await settle(pp);
     const dpng = await capture(pp);
@@ -171,7 +171,7 @@ try {
     const big = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: mood, reducedMotion: "reduce" });
     await big.addCookies([cookie]);
     const bp = await big.newPage();
-    await bp.goto(BASE + "/", { waitUntil: "networkidle" });
+    await bp.goto(BASE + "/", { waitUntil: "load" });
     const clip = await bp.evaluate(() => {
       const rows = [...document.querySelectorAll('section[aria-labelledby="since-h"] li.event')].slice(0, 4);
       rows[0]?.scrollIntoView({ block: "center" });

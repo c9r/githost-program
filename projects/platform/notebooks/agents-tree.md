@@ -473,3 +473,8 @@ the other the reverse). Over 64 that wrote a grant row the child couldn't read b
 **Checked:** rev-authority passed the retirement fix. serve:system's agents test passed 11 of 11 on
 plat-mainfix/48, which contains it; whether that test covers a maker retiring before it passes a
 narrowing on isn't known, and the workerd tests do (`agents-making-agents.test.ts`).
+
+## Agents: write (port-backup-auth, 2026-12-15)
+
+On githost main at 52d863b57. The owner of an agent sets its grant, wider or narrower, on the version
+they read, and the agent's next request meets it (`tests/web`). rev-authority passed it.

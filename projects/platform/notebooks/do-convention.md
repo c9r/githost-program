@@ -113,10 +113,25 @@ union).
 - *Must not be lost:* its receiver never lets a throw out. It records failures in its own rows and
   arranges its own continuation.
 
-**A throw is consent to be dropped.** The message holds the head for 6 attempts from 2 s, doubling,
-counted as it's claimed (a stale claim counts too). Then it is dropped and logged loudly with its
-kind: `DROPPED must-not-be-lost …` is a bug, `DROPPED may-be-dropped …` is routine. There is no
-dead-letter table and no requeue.
+**A throw is consent to be dropped.** The message is held for its type's attempts (by default 6,
+from 2 s, doubling), counted as it's claimed (a stale claim counts too). Then it is dropped and
+logged loudly with its kind: `DROPPED must-not-be-lost …` is a bug, `DROPPED may-be-dropped …` is
+routine. There is no dead-letter table and no requeue.
+
+**A held message holds only its lane** (plat-retire, 2026-12-15, platform-lead approved). A lane is
+the type's aspect, the part before the slash, kept as a generated column. While a message is held,
+the rest of its lane waits behind it in order, and every other lane runs; the alarm comes for the
+other lanes whatever the hold. Before, a hold held the object's whole queue: in sys-battery's audit,
+auth's billing/stripe, tried for days while Stripe is down, would have kept an agent's session/stop
+from its runner for as long. Order is promised within an aspect, never across aspects, so a
+receiver that needs another aspect's work done re-reads it (the delete saga waits on
+`ForksOps.telling`, `ReplicationOps.drained` and `AuditSql.drained`), or is enqueued by it. A shared
+lane named for two aspects is the way out if a real order across them ever needs it; none does
+today.
+Each Domain's union was checked for an order across aspects that only held because of the old
+hold (the lanes landing on githost main, 41c6304cb, lists them). AccountDomain, TenantDomain, InboxDomain and
+RunnerQueueDomain: none, since their receivers that throw share a lane with what depends on them,
+or never throw. RepoDomain: one, forks/head-gone before the purge's packs, fixed in the same change.
 
 **At least once.** A receiver's writes commit at its awaits, and the message is deleted after. An
 invocation that dies in between runs the message again. Every receiver reaches the same end when
