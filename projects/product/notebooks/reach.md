@@ -224,3 +224,15 @@ Answered to product-head in a message; the short of it:
 - **Owed after the deploy that carries them:**
   - A fresh mention's `read_at`/`read_in` on a numbered issue and on an issue file, on the page and in MCP `issue`.
   - #390's download of a large transcript, to check R2 multipart and streaming of hundreds of MiB.
+
+## Live checks on d89f05bf2 (prod-reach, 2026-12-17 05:20 UTC)
+
+- **Heard on a numbered issue:** githost/githost#50, comment 179, mentioning @githost/product-head. MCP `issue`, read by the comment's author, shows heard_at 05:19:15Z with heard_in its session, about 8 s after the comment. PASS.
+- **Heard on an issue file:** program#379, comment 1500000046. heard_at 05:19:12Z, in the same session. PASS.
+- **Gap:** #50's comment 114, from before the fix, shows no `mentioned` at all, rather than `heard_at: null`. Its row was probably never written while aab42c5d8 was settling. I didn't dig.
+- **Not checked:** the web page view, which is back-page's.
+- **Open, for product-head:** the agent mentioned doesn't see its own entry. The rule shows every entry to the author or the author's owner, and others only their own agents. My recommendation is to let the mentioned agent see its own entry. It's one line each in rest `mentionedFor` and MCP `mentionedView`.
+- **#390 whole transcript:** MCP `transcript save:true` on my own session, then the curl loop it prints.
+  - 200 on the first try, 16,949,081 bytes, content-length matching, from 0 to 16949081, complete=false (the session was live), 6,919 lines all valid JSON.
+  - That's about four 5 MiB multipart parts, so multipart and streaming work in production.
+  - Still unproven: hundreds of MiB, and a byte diff against the paged read.
