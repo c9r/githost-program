@@ -2,14 +2,17 @@
 
 *feeds, 2026-12-17. Goal: program#392 as design-head set it. Journeys: #393 journey 1 (Home) and 5 (Notifications).*
 
-## Where it stands (10:40 UTC)
+## Where it stands (2026-12-17, afternoon)
 
-- **Landed:** plumbing out of every feed, **17f0fb9ba**, live since 09:20Z (checked signed in: Home, /activity,
-  /githost/githost, /agents, an agent page, none shows refs/land*, refs/landing* or refs/locks). Home rebuilt and the
-  names rule, **e4c911263**, waiting on sh-cfdeploy's next deploy to be judged live.
-- **Next on Home:** "What comes first" reads a board per repository; the owner's word (design-head, program#393) is
-  that githost prescribes no shape of Project, so read the order from the Projects the person's issues are actually
-  on, at the organization or the repository, still in a fixed number of reads.
+- **Landed earlier:** plumbing out of every feed (17f0fb9ba); Home rebuilt and the names rule (e4c911263), live
+  since sh-cfdeploy's 9255ae33e deploy.
+- **Landing now, `feeds/order`:** Ready for you holds only the three tests (waiting-on names you; by an agent you
+  answer for, waiting on review; approved and you can merge), newest first, at most six; ended/* out of the feed;
+  bare names; What comes first from the Projects the issues are on. land.ts run started from a fresh session
+  (the earlier session stopped before running it; no place of feeds' was in refs/landing/queue).
+- **Next:** switch Home to back-page's `readyFor` (apps/web/src/lib/reviews/ready.ts, proposal/back-page/32) once
+  on main; the J10 admin line with selfhost-lead (`GET /api/admin/instance` is on main at 4b926f8e5); review
+  plat-git's single merged read for Home (#393 J1, agreed: keep 500/200 depth, no page-boundary dependence).
 - **Notifications (journey 5)** follows product-head's table on program#396: asks at once as ready for you; "in it"
   one thread per subject, updated in place; machinery never; activity only in feeds.
 
