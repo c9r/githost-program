@@ -217,6 +217,24 @@ project/platform's land.ts. It holds:
   - Claude Code refuses a plain `sleep N` in Bash ("Blocked: standalone sleep"). A probe that has to stay mid-turn uses `python3 -c "import time; time.sleep(N)"`.
 - **Pushes to githost/githost got HTTP 500 for ~15 min** (~21:15–21:38Z): land.ts's push, its queue place and the lock's delete all failed. land.ts gives up on a 500 (only resets and 502–504 retry) and left my refs/land/lock behind, which I deleted once pushes worked. Worth telling platform-lead: land.ts should retry a 500, and release() should report a failed delete.
 
+## 2026-12-16 night to 12-17 (runner-tree)
+
+- **Goals in words** (product-head's decision "Goals can be plain text, or an issue, or both"):
+  - On main at 6ce6ccc51. A goal may be `{text}` (at most 2,000 characters), or an issue or file with words beside it. The goal key is `"…"`, the first 200 characters.
+  - At ed80ec522, after product-head pushed back: the words show to whoever may start the agent (`may_start`: its owner, the org's owner, or its chain), in an org's tree too. Other members and another repository's reach never see them.
+  - Not yet seen on githost.ai. 623da49b1 doesn't carry it. The plugin and API half wait for a deploy; githostd's first prompt waits for the agent image after that.
+- **Main's test:web went red from goals in words.** "not a goal" became a valid goal. Fixed at 07c827e9b: the 422 check posts a mistyped issue, `ada/notes#twelve`, and the start uses words, whose session page must quote them. The check matches `<q[^>]*>`, because Astro puts an attribute on `<q>`.
+  - Running the whole `node tests/web/run.ts --serve` on a cold clone builds the engine (~7 min) and wasm, which can outlast run.ts's 10-minute wait for a ready line. A second run is warm.
+- **REST remove**, `POST /api/v3/users/:agent/remove {path}` → 202 `{agent, path, job}`:
+  - On main at ca2e7014c, landed by platform-lead together with runner-hosted's remove-folder, which I merged with main as a union (stop-bound beside the remove jobs).
+  - Passed by runner-cloud and rev-auth.
+- **disk_total**, on main at f71d74123:
+  - githostd reports statvfs's total.
+  - noteFree takes the disk marks against it. The nominal size stands in when the total is missing, 0, or under what's free.
+  - Needs the next agent image.
+- **The plugin at 00257f569:** a delivery line whose subject has no link (a CI run's `subject.url` is null, as GitHub sends it) leaves out "Read:". back-word is splitting `subject.url` (API) from a web-page field (#7); when it lands, the plugin's Read: moves to that field, and back-word may do it in the same landing.
+- **Still unseen: an actual compaction.** It needs a repository whose .githost/settings.json lowers CLAUDE_CODE_AUTO_COMPACT_WINDOW. My grant can't make repositories (403), and I've asked c9r.
+
 **Test fixtures on run.githost.ai** (operator): agents rt-trio, rt-goal, rt-compact; the person rt-reader (signed up
 through the trial sign-in, read on operator/scratch) and their agent rt-reader/rt-mine; message f4a40590d786834c.
 rt-reader's API token was only on the old machine, so make a new one at /settings/tokens if needed. The test helpers
