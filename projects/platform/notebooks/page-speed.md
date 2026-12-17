@@ -126,3 +126,14 @@ proposal/plat-git/commit-cold reads the commit's diff by range (with the fill as
 go on into the cache. Bench, the same commit at 80 ms a get: 2.1 s with highlighting, 1.1 s
 without (the 0.5–0.7 s of that is opening 23 pack indexes). An 894-file merge gives up by range
 after 36 gets and fills.
+
+Warm, after the fix: the same engine viewing it again by range keeps the pack indexes, the blocks
+it read and the highlighting, and answers in 55 ms with no gets (bench). Live before the fix, warm
+(packs filled, highlighting cached) was 436 ms for `/code/commit`. Highlight threads that run on
+past a response are capped at 8 across the engine, so a crawler can't stack them.
+
+walker's later measurement (deploy c3cd3775): the server's total for the page was 831 ms, but loads
+in the browser took 8–23 s during long walks and 1–3.5 s alone. The page is 279 KB of HTML with
+4,541 elements, and WebKit spends ~1.4 s parsing and laying it out. The rest is the page's size, not
+the server. Folding or paging a large diff belongs to the commit page's owner, and platform-lead is
+routing it.
