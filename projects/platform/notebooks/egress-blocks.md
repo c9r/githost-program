@@ -31,11 +31,11 @@ So it isn't 4 KiB pages swapped. Something on the way queued about ten chunks of
 | the bucket pack 61a7891e | 07:27:20Z | header at 8192 (map not known: there's no good copy here) | **yes, inside gh-engine's upload**: its version's time is when the upload *finished*; it spends ~245 s preparing its 5 images for the Containers runtime first (sh-cfdeploy). Detail: e1b4df38f uploaded gh-hooks at 07:26:53, then nothing for 3 minutes (likely the image push to the registry), then gh-engine at 07:29:57 and the other six by 07:30:55 (sh-cfdeploy, from Cloudflare's version list) |
 | the lost start (acceptance/…-other) | the 03:17 run, early | the body lost its first ~20 KB: short, not reordered | no deploy recorded between 03:02 and 04:23 |
 | program-history's export POST answer, 25,690 B via BackupEgress | 10:09:01.318Z | full length, different from its digest | **yes, inside gh-engine's upload**: 8c7bf0197 uploaded gh-hooks at 10:07:15 and gh-engine's version appeared at 10:09:41, after its image-prepare step |
-| r112's `commit_pushes?after=385000` page, 1.3 MB via BackupEgress | 07:20:17.979Z | full length; a row's bytes appear mid-JSON (fits a chunk out of place) | **no Worker moved, and no registry push**: CI run 722's engine job was compiling (pushes 07:15:50–59 and 07:23:28–34, runner-box). But that job's live log went silent from **07:20:16** to 07:23:27, 1.2 s before r112's bad page: two containers' outbound paths misbehaving in the same second (runner-box puts the stall down to #131, fixed on main) |
+| r112's `commit_pushes?after=385000` page, 1.3 MB via BackupEgress | 07:20:17.979Z | full length; a row's bytes appear mid-JSON (fits a chunk out of place) | **no Worker moved, and no registry push**: CI run 722's engine job was compiling (pushes 07:15:50–59 and 07:23:28–34, runner-box). Its log was silent 07:20:16.8–07:23:27.7, but that is the engine's final release compile, which prints nothing; every engine build shows it (runner-box, 15:50). Not a witness. |
 
 So "only during deploys" isn't shown: four of five cases fall in or near a deploy, but r112's page came 6.5 minutes before any Worker moved (unless e1b4df38f's deploy was already doing something before its first upload). Both of those came through BackupEgress (an HTTP intercept), the 07:27 upload went out to the internet, and the 15:10 downloads came through the key door (an HTTPS intercept). What all of them share is the Container's outbound path, in both directions. sh-sysdog's quiet baseline soak tests the no-deploy case directly.
 
-**So far:** each of the reorder cases placed (07:27, 10:09, 15:10) falls in gh-engine's image-prepare step, while wrangler prepares the engine's images for the Containers runtime. The fourth (07:20) doesn't: there was no deploy and no registry push. But a CI runner container's log stream stalled at 07:20:16, the same second, which points to the platform's container egress hiccuping for more than one container at once. The lost start (03:17) is a different shape and isn't placed.
+**So far:** each of the reorder cases placed (07:27, 10:09, 15:10) falls in gh-engine's image-prepare step, while wrangler prepares the engine's images for the Containers runtime. The fourth (07:20) doesn't: there was no deploy and no registry push. The CI log silence at 07:20:16 that looked like a second witness is the engine's final release compile, so it's a coincidence (runner-box). The lost start (03:17) is a different shape and isn't placed.
 
 ## The probe
 
@@ -78,3 +78,17 @@ The rate seen was 3 in 9,400, so a clean run of 2,000 rules out little. Each of 
 - every CURL_EVERY-th by curl.
 
 A wrong copy is kept, and the script logs its block map against a right copy: each wrong 4 KiB block, and where in the right copy its bytes come from. The headers decide the case: a stand-in in them is (c), a keyed host without one is (b), a host with no key is (a).
+
+## CI silent-log stalls against the damage times (plat-pack, 2026-12-17 15:55Z)
+
+runner-box's list of real stalls, where the log stopped for good and the job died or was cancelled. Runner names aren't recorded.
+
+| Job | Run | Last line (UTC) | During |
+|---|---|---|---|
+| 1974 | images 880 | 11:29:40.6 | npm and cargo fetches beside a build |
+| 1997 | images 890 | 11:52:36.3 | the same |
+| 2054 | gate 921 | 12:47:32 | pnpm or corepack downloads |
+| 2081 | gate 929 | 12:51:57 | pnpm or corepack downloads |
+| 2134 | images 939 | 12:56:33.5 | npm and cargo fetches beside a build |
+
+The damage times are 03:17, 07:20:17, 07:27:20, 10:09:01 and 15:09:59–15:10:11. **None of the stalls is within an hour of any of them.** So the stalls and the reorders show no shared moment. A stall is a connection that stops; a reorder is bytes out of place on a connection that finishes. They may be different faults. Still unchecked: whether a deploy or image push ran at 11:29–12:57. runner-box is scanning today's logs for any other gap over 90 s.
