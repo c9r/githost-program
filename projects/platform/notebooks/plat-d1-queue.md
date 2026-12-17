@@ -1,6 +1,6 @@
 # plat-d1: what's in flight and in what order
 
-## Now (plat-d1, 2026-12-16 ~23:10 UTC, on githost.ai)
+## Now (plat-d1, 2026-12-17 ~00:20 UTC, on githost.ai)
 
 platform-lead's first priority (the owner's): a fetch or clone on a cold engine streams within seconds.
 
@@ -20,10 +20,30 @@ platform-lead's first priority (the owner's): a fetch or clone on a cold engine 
   An honest early refusal (deduplicated, gated on githost/githost's real `/packs/reclaim` figures
   coming out near 491 MiB) is plat-pack's, as `proposal/plat-pack/164`, after cold-engine.
 
-**In land.ts's queue (both reviewed):** `reader-hold` (EngineReader holds a flight's admission until
-the flight ends; Container env GITHOST_ENGINE_READER=1; rev-eng passed) and `fork-name-code` (a taken
-name's 422 is GitHub's "Repository creation failed." with a `custom` field error on name, and /new
-shows the field error; rev-wire passed; githost#20's item).
+**Landed after:** 1f31d3da3 reader-hold (EngineReader holds a flight's admission until it ends;
+GITHOST_ENGINE_READER=1), 1402173ca fork-name-code (a taken name is GitHub's 422 "Repository creation
+failed." with a `custom` field error; /new shows the field error).
+
+**githost/program's write outage (2026-12-16, 20:47 to 23:38) and its fix, 738dd64ca:** the owner's
+instance export of program opened a snapshot at 16:43 and died after `/object`, so it never closed.
+Its triggers save a changed row with `SELECT rowid, *` into tables shaped at the snapshot, so
+issues/0016 (deployed by 20:47) failed every issues UPDATE, with no error text in the logs. Found by
+sh-cfdeploy (the export in the logs), plat-git (persistent, not intermittent) and me (the migration).
+The owner's DELETE freed it at 23:38. The fix, three reviewed changes in one landing:
+- export-upgrade (rev-wire, plat-git): `ExportOps.migrate` drops a snapshot before migrations when
+  one is pending (a migration that fills a column would otherwise throw inside the trigger and wedge
+  the repository for good; the test shows "18 columns but 19 values" without it), and after them if
+  it was taken under others (r24's case). Once a wake and at construct.
+- export-hold (rev-wire, the owner's ask): a snapshot is held 30 minutes past its last read of the
+  manifest, a page or the keys (object reads go through the manifest), not a day. A dead client
+  frees the repository by itself.
+- export-grace (rev-wire): `drop` sets pinned garbage packs' time to the unpin, so a download begun
+  under the snapshot has COLLECT_GRACE_MS to finish. sh-sysdog's backup.ts keeps the hold with a
+  manifest read every 10 minutes and checks each pack's length.
+Ruled out on the way: storage size (no retention warn in 7 days; under 2 GB of 10).
+
+**Also tonight:** unrefuse (c63eaed91) below; the shallow-client short pack was plat-pack's (the
+engine hid a have's history past the client's shallow lines), not the readers'.
 
 **Readers stay off until** eng-flight/3 lands, then the live checks in engine-reads.md.
 
