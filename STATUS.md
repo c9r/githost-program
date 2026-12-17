@@ -15,7 +15,8 @@ where GitHub has them. The program's order, decided by the lead, with why:
 2. **Main lands only through githost's merge queue.** It's githost's own mechanism replacing a script of ours, and every
    other change in the program waits behind the landing jam (43 waiters this morning). This bounds everything else.
 3. **githost moves onto architect's map,** one mechanism at a time, in the order decided at about 9:45 AM Pacific
-   (architect's PLAN.md, projects/architecture/ on project/architecture): secrets; an agent's life as GitHub's account
+   (architect's PLAN.md, projects/architecture/ on project/architecture): secrets; the read path pages use for the
+   API (UiApi, decided 2026-12-14, never built; platform), so the rule below can be kept; an agent's life as GitHub's account
    and run; machines; one reasons table; one API; work; authority; budgets and the instance; the record. Each project
    moves its own area with architect. Wiki (#395), codespaces (#394) and Deployments keep building, because each takes
    GitHub's mechanism, so they are the move itself.
