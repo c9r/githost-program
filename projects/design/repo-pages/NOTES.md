@@ -61,6 +61,14 @@ is work-pages'.
 7. Long lines cut with no scroll cue (blame, diff, search); tag pills spill their text. Next.
 8. Merges fill Commits and Actions; blame lists one agent as two. After 7.
 
+9. (walker, #393 at 17f0fb9b) "What they say they're on" was ~1,400 px at 390. **Done (landing):**
+   one line per agent opening to the whole status, backticks as code, no assuming. work-pages' /3
+   folds the same thing: whichever lands first stands (told work-pages).
+
+Batch 1 (c02a20b9) judged live 2026-12-17 ~10:00: selfhost-check's Overview names the missing
+default and lists its 4 branches at 390 dark WebKit and 1440 light Chrome; #392 signed out at 390
+ends its conversation with "Sign in to comment" and no stray rail; the OnIt length is item 9.
+
 Also found: `/commit/<short sha>` 404s unless the short SHA is a ref's tip (resolveRef's
 ABBREVIATED looks only at ref targets). Resolving any abbreviation needs the engine's object index:
 platform's or the engine's, not done here.
