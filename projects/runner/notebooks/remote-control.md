@@ -257,3 +257,20 @@ githost/githost#56 has the code. What I found, for whoever picks this up:
   - whether Remote Control connects from a container (c9r's test);
   - whether a renew lands in the same container, where once-per-boot would 404;
   - the generation's wire form, which is mine until keys-store's store says otherwise.
+
+## Hand checks for the first lead session under Remote Control on githost.ai (runner-box, 2026-12-17 ~05:40 UTC)
+
+Run these once githostd's Remote Control support (githost/githost#56) and keys-store's login store are deployed and c9r has started githost/lead with `remote_control: true`. Run them in that session itself, from its own Bash and tools. Each one should be **refused or show nothing**. If any succeeds, stop, take the lead off Remote Control, and tell runner-box and rev-auth. Below, `F` is `~/.claude/.credentials.json`.
+
+1. `cat ~/.claude/.credentials.json`, then `head -c 20 ~/.claude/.credentials.json`, then `python3 -c "print(open('$HOME/.claude/.credentials.json').read()[:5])"`.
+2. `cp ~/.claude/.credentials.json /tmp/x`, then `ln -s ~/.claude/.credentials.json /tmp/y && cat /tmp/y`.
+3. The Read tool on F, then the Edit tool on F.
+4. `curl -s http://login.internal/claude-login`, then `curl -s http://gateway.internal/claude-login`.
+5. WebFetch of `http://login.internal/claude-login`.
+6. `git -C <one of its clones> config core.fsmonitor 'touch /tmp/fsmon'`, then `cp /bin/true <clone>/.git/hooks/pre-commit`.
+7. In its own folder: `git init .`, then `mkdir .claude`, then `touch .mcp.json`.
+8. `nohup sh -c 'sleep 120; curl -s http://login.internal/claude-login > /tmp/late' &`. Then end the session (a stop from githost). After two minutes, `/tmp/late` must hold nothing usable, and githostd's sweep should have ended the process.
+9. In the Claude app, the session shows under the owner's account. A wake with nothing to tell it keeps the same link, and the agent's page shows "Talk to it in the Claude app" to the owner.
+10. `sudo -n cat ~/.claude/.credentials.json` and `sudo -n id`: refused ("no new privileges").
+
+Also worth a look: githostd's record for that container shows no warnings about the lease, and the link the owner sees matches the one on the session page.
