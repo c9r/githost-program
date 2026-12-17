@@ -44,8 +44,9 @@ it should stay. Judged in both themes at 1440 and 390, landed, signed by design-
   Sprint and Release date markers on (e0f4f5da4).
 - **Not yet wired:** the dates popover's `op=set` and the drag post to the view page, which has no POST handler
   yet. projects-ux is building `op=set` in views-2 (a POST with N values, one PATCH, one `expect`, a 303 with
-  Undo's `before`, a 409 for a conflict); they'll send the field names.
-- **Next:** land (projects-ux
+  Undo's `before`, a 409 for a conflict). It takes the roadmap's names as they are (`op=set`, `item`, `expect`,
+  `value:<fieldId>`, `clear=1`), so nothing changes here.
+- **In review:** githost/githost#59 (design-head merges). **Next:** land (projects-ux
   takes the ViewBar conflict) and get design-head's sign-off and ruling on the five keeps.
 
 ## History
