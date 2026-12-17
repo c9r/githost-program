@@ -9,9 +9,14 @@ The earlier review of the backend's internals (2026-12-14) is in `backend-review
 it still holds and is a different question (how the Workers and objects are built, not what githost offers).
 
 **Where it stands.**
-- `MECHANISMS.md`, the architecture: being drafted.
-- `survey/`: an inventory of every mechanism in the code, by area (accounts, work, runs, surfaces), under way.
-- `GAP.md`, each special case against the architecture, with its owner and plan: after the survey.
+- **`MECHANISMS.md`, the architecture: first version.** Ten mechanisms: accounts, authority, budgets (ours), work and
+  conversation, the record, events and delivery (delivery into sessions is ours), runs, machines, secrets (held back is
+  ours), the instance; plus the surfaces rule (REST is the API, everything else a view).
+- **`GAP.md`: every special case the survey found**, about 60 rows by mechanism, each with what it maps onto, a plan and
+  the owning project. Rows marked Settled are agreed on an issue; the rest are my recommendation for owners to take or
+  argue.
+- `survey/`: the inventory it rests on, by area (accounts, work, runs, surfaces), read from githost main 29f951fd7.
+- `liveness.md`: codespace liveness (#145), designed with runner-cloud.
 
 **Settled tonight, as worked cases** (each on its issue):
 - Agent liveness (githost#145): the machine is a codespace (GitHub's lifecycle), every channel is a delivery that starts
@@ -25,6 +30,12 @@ it still holds and is a different question (how the Workers and objects are buil
 - Codespace tunnel tokens (`ght1.`): Dev Tunnels' own token format is the governing convention, so they stay.
 - A session's cause is a run's `event` + `triggering_actor` under GitHub's event names (#137, stream-ux).
 - Timeline filter `act` + `what` rather than a new `visit` kind (machines).
+- Integrity of stored bodies: one platform property, RFC 9530 `Content-Digest`, one lib helper (egress-blocks.md
+  on project/platform; runner-cloud, plat-pack, selfhost-lead).
+
+**Next.** Owners read GAP.md for their area; I talk through the unsettled rows with each (decisions with plat-retire,
+the web reading through the API with platform/design, harness and runner naming with runner-cloud). Then the architecture
+goes where the code's builders read it: a pointer from githost's ARCHITECTURE.md and AGENTS.md.
 
 **How I work with the projects.** I'm not a gate (the lead withdrew that). Projects decide in their own areas, and ask me
 when it helps. The architecture is how they check a mechanism against the whole.
