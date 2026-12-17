@@ -63,6 +63,11 @@ saw it at once: one mechanism per vendor is what githost exists not to be. Befor
 it should be a separate piece at all. The lead's first answer repeated the mistake one level up: it pointed keys at
 githost's own saved-keys store, when GitHub already has the mechanism people know, Codespaces secrets, and codespaces was
 that night's goal. Look first for the mechanism GitHub already has.
+Later that day the owner asked for agents' container liveness designed as a product question, and the lead passed
+on, then approved, an idle-sweep exemption for Remote Control plus a notice: one channel special-cased, the opposite of
+what he asked. The lead had relayed his words as a task and judged the answer by whether it fixed his incident. When
+the owner asks for a design, judge what comes back by whether it covers every case the design is for, not the one that
+prompted it.
 
 ## The owner's attention
 
