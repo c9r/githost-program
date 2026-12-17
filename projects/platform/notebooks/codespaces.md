@@ -198,3 +198,14 @@ login from `claude setup-token`, and that a container's start options can carry 
     - A machine holding them opens only for that person.
     - No site-admin branch.
     - An agent's start gets them only if that person chose to give them to it.
+- **keys-lead withdrew "known kinds"** (lead: that's a vendor registry). The decision now:
+  - **A secret is plain GitHub.** It goes into the environment as its real value under the name the person
+    gave it (ANTHROPIC_API_KEY, CLAUDE_CODE_OAUTH_TOKEN, …), with no vendor treated specially. The engine
+    names it in `GITHOST_SECRET_ENV`.
+  - **A stand-in comes only from one optional setting per secret, "where it may go"** (hosts, and how it's
+    sent): the same setting saved keys have. With it set, the environment holds a stand-in (in
+    `GITHOST_PASS_ENV`), and the door adds the value only toward those hosts. Left unset, you get GitHub's
+    behavior.
+  - **The login** is the one exception: the full login in `~/.claude/.credentials.json`, refreshed by its
+    holder with a write-back (keys-store names it).
+  - **A Remote Control codespace gets no ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN** (runner-cloud).
