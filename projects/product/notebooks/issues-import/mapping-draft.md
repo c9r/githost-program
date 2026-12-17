@@ -47,4 +47,12 @@ identities:
   lead@agents.invalid: githost/lead
   plat-record@agents.invalid: githost/plat-record
   plat-fetch@agents.invalid: githost/plat-fetch
+  sys-battery@agents.invalid: githost/sys-battery
+  lead@program: githost/lead
 ```
+
+*Added 2026-12-17 (product-head and projects-ux):*
+- `lead@program` is lead's own address from before githost, and it covers all 16 commits that would otherwise import as ghost.
+- `sys-battery` is a live agent; the run's placeholder step would refuse it with a 409.
+
+Any other live agents among the 38 legacy names go here too, before c9r commits, once lead says which they are.
