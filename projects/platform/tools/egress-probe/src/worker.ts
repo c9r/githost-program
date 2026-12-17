@@ -65,7 +65,9 @@ function judge(got: Uint8Array, seed: number): string {
         break;
       }
     if (ok) continue;
-    wrong.push(`${b}←${view.getUint32(at, true)}${view.getUint32(at + 4, true) === seed ? "" : "?"}`);
+    wrong.push(
+      `${b}←${view.getUint32(at, true)}${view.getUint32(at + 4, true) === seed ? "" : "?"}`,
+    );
   }
   return `first wrong byte ${first}; ${wrong.length} blocks wrong: ${wrong.slice(0, 40).join(" ")}`;
 }
@@ -147,7 +149,10 @@ export class Probe extends DurableObject<Env> {
     c.start({
       image: c.images.base,
       enableInternet: true,
-      env: { PUBLIC: origin, NODE_EXTRA_CA_CERTS: "/etc/cloudflare/certs/cloudflare-containers-ca.crt" },
+      env: {
+        PUBLIC: origin,
+        NODE_EXTRA_CA_CERTS: "/etc/cloudflare/certs/cloudflare-containers-ca.crt",
+      },
     });
     return "started";
   }
@@ -156,8 +161,18 @@ export class Probe extends DurableObject<Env> {
   async restart(origin: string): Promise<string> {
     const c = this.ctx.container;
     if (c === undefined) return "no container";
-    if (c.running) await c.destroy();
-    return await this.start(origin);
+    try {
+      if (c.running) await c.destroy();
+    } catch (e) {
+      return `destroy failed: ${String(e)}`;
+    }
+    // A destroyed Container takes a moment to stop; starting it at once can throw.
+    for (let i = 0; i < 20 && c.running; i++) await new Promise((r) => setTimeout(r, 500));
+    try {
+      return await this.start(origin);
+    } catch (e) {
+      return `start failed: ${String(e)}`;
+    }
   }
 
   /** Kept running across deploys: a restarted object finds its Container running and leaves it. */
@@ -180,7 +195,9 @@ export class Probe extends DurableObject<Env> {
     sql.exec(
       "CREATE TABLE IF NOT EXISTS counts (path TEXT, way TEXT, version TEXT, minute TEXT, n INTEGER, bad INTEGER, PRIMARY KEY (path, way, version, minute))",
     );
-    sql.exec("CREATE TABLE IF NOT EXISTS bad (at TEXT, path TEXT, way TEXT, version TEXT, why TEXT)");
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS bad (at TEXT, path TEXT, way TEXT, version TEXT, why TEXT)",
+    );
     for (const c of cs) {
       const isBad = c.bad === undefined ? 0 : 1;
       sql.exec(
@@ -201,10 +218,18 @@ export class Probe extends DurableObject<Env> {
     sql.exec(
       "CREATE TABLE IF NOT EXISTS counts (path TEXT, way TEXT, version TEXT, minute TEXT, n INTEGER, bad INTEGER, PRIMARY KEY (path, way, version, minute))",
     );
-    sql.exec("CREATE TABLE IF NOT EXISTS bad (at TEXT, path TEXT, way TEXT, version TEXT, why TEXT)");
+    sql.exec(
+      "CREATE TABLE IF NOT EXISTS bad (at TEXT, path TEXT, way TEXT, version TEXT, why TEXT)",
+    );
     return {
-      totals: sql.exec("SELECT path, way, SUM(n) AS n, SUM(bad) AS bad FROM counts GROUP BY path, way").toArray(),
-      byMinute: sql.exec("SELECT minute, version, SUM(n) AS n, SUM(bad) AS bad FROM counts GROUP BY minute, version ORDER BY minute").toArray(),
+      totals: sql
+        .exec("SELECT path, way, SUM(n) AS n, SUM(bad) AS bad FROM counts GROUP BY path, way")
+        .toArray(),
+      byMinute: sql
+        .exec(
+          "SELECT minute, version, SUM(n) AS n, SUM(bad) AS bad FROM counts GROUP BY minute, version ORDER BY minute",
+        )
+        .toArray(),
       bad: sql.exec("SELECT * FROM bad ORDER BY at").toArray(),
       running: this.ctx.container?.running ?? false,
     };
@@ -216,7 +241,8 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === "/start" && req.method === "POST")
       return new Response(await env.PROBE.getByName("one").start(url.origin));
-    if (url.pathname === "/results") return Response.json(await env.PROBE.getByName("one").results());
+    if (url.pathname === "/results")
+      return Response.json(await env.PROBE.getByName("one").results());
     if (url.pathname === "/restart" && req.method === "POST")
       return new Response(await env.PROBE.getByName("one").restart(url.origin));
     return await bodies(req, env, "net");
