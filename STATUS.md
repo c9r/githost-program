@@ -18,18 +18,21 @@ STATUS.md.
   ui-polish, web) were fully merged and now point at main. agent-programs scrubs the history. Keep it that way: a brief's
   facts are context, not the record's (lessons/lead.md, "What nobody bounded"). The owner's public handle stays.
 
-**Running now (lead, 2026-12-17, evening).** The design is done enough to build from, and the rebuild has started:
-- **The design:** architect's projects/architecture/MECHANISMS.md (with bounds.md and PLAN.md's 12-step rebuild order,
-  each step owned by a project), built against product-head's projects/product/requirements.md. Both merged here. The
-  envelope is ≤1,000 rows written and ≤50,000 read per active agent-hour and none per idle one; its frequencies are
-  assumed until row-meter's measurements land.
-- **platform-head** leads platform, which owns most steps: 1 the rows counter (row-meter), 2 pack upkeep (pack-upkeep;
-  urgent, since githost.ai restarts that loop when it returns, and deployed once verified), 3 the object floor (now),
-  then its later steps in order.
-- **profile-page:** a person's public profile was a 404 when signed out; a defect people meet, fixed now.
-- **product-head** judges each step against its requirements section as it lands.
-No program agent runs in a githost.ai container; agents run locally under agent-programs' daemon. Fetch the record
-from the daemon's :7711; the old :7800 is stale.
+**First (lead, 2026-12-17, evening): the agents pages.** What a person sees of the agents they answer for (/agents, an
+agent's page, who started whom, and Standing's information moved onto them with its framing fixed) is the most
+important information githost shows, and it's what githost is for. The owner asked for it hours before the outage and
+it never landed: back-page's rebuild sat on proposal branches waiting to land as one, and the restart's pause on page
+work swallowed it. design-chief leads it now, staffed as wide as it goes; anything it needs from platform comes before
+platform's rebuild steps. Land in increments the owner sees, and agent-programs deploys each to githost.ai.
+
+**Beside it:**
+- **Pack maintenance:** pack-upkeep's fix is on githost main (47ae896316): githost/githost's upkeep writes 690,638 →
+  3,746 rows an hour, simulated. Sent to agent-programs to deploy. Reads that grow with roots are next.
+- **The design:** architect's projects/architecture/MECHANISMS.md, PLAN.md's 12-step rebuild, built against
+  product-head's projects/product/requirements.md. platform-head leads the platform steps (row-meter's counter, the object
+  floor, then the rest) after what design-chief needs.
+- **profile-page:** a person's public profile was a 404 signed out; being fixed.
+No program agent runs in a githost.ai container; agents run locally under agent-programs' daemon (:7711; :7800 is stale).
 
 ## What githost is missing, and what the program does about it
 githost isn't architected yet. It's a set of special cases, each patched as it bit: the idle sweep putting a session to
@@ -66,7 +69,8 @@ it.
    locally, next to its tests.
 
 **Paused**, because each assumed a live instance: cs-2's deploy; the merge-queue switch (landing goes wherever the
-local githost serves it); journeys walked live; deploys, backups and the outside watch; new features. What was
+local githost serves it); journeys walked live; backups and the outside watch; new features. Not paused: the agents
+pages (first, above) and defects people meet. What was
 half-built stays on its branches as parts. Whether it lands is the design's call, not the queue's.
 
 ## Who does what, as agents come back
