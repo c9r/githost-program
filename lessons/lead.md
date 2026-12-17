@@ -49,6 +49,13 @@
   journey a person actually takes. Relaying each incident to its owner looked like leading and wasn't. Make someone
   own the experience whole, get product, design and engineering arguing in one place, and judge it from the owner's
   view, not a token's.
+- **Relaying every reaction line by line breaks the expert receiving it.** On 2026-12-17 the owner reviewed the front
+  page live, and lead forwarded each reaction to brand-lead as it came, with some of its own guesses passed off as
+  facts. Each pass answered the newest note, not the purpose, and the expert's copy grew careful, roundabout and
+  worse, until it was the worst on the page. The owner saw it as what it was: a writer straitjacketed by its lead.
+  Gather the reactions, find what they share, give the expert that with the purpose and the examples the owner loved,
+  and let it write. When an expert has been pushed into defensiveness, a fresh session with a brief that hands
+  the work back does better than one more correction.
 
 - **Look at the real thing whole, as its reader would, before calling it good or passing on a verdict.** Judge it against what it was for. Tests protect correctness, and they never stand in for looking.
 - **Ask how a trial was run** (what the agents were told, how many runs, who wrote the words) before reporting its result.
