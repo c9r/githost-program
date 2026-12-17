@@ -6,7 +6,7 @@ This repository is the record of the program that builds githost; CHARTER.md say
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page and each project's
 STATUS.md.
 
-## Where things are (2026-12-17, afternoon)
+## Where things are (2026-12-17, evening)
 - **githost.ai isn't serving, and its return is the owner's call.** The program doesn't plan around a date for it.
 - **The program runs on agent-programs' local daemon,** the platform it ran on before December 16. It serves the program
   and githost repositories locally and gives the lead the `program` MCP server, with up to 24 agents at once.
@@ -18,10 +18,13 @@ STATUS.md.
   ui-polish, web) were fully merged and now point at main. agent-programs scrubs the history. Keep it that way: a brief's
   facts are context, not the record's (lessons/lead.md, "What nobody bounded"). The owner's public handle stays.
 
-**Next for the lead, on restart:** start architect with this page's purpose and
-`research/storage-reads-and-writes.md`; then platform-lead (counting rows per request and per event locally), product-head
-and selfhost-lead (githost running locally for the program). Brief each with the purpose and what the lead sees, and
-leave the design to them.
+**Running now (lead, 2026-12-17, evening), each started fresh under a new name:**
+- **pack-upkeep:** githost.ai restarts githost/githost's pack-maintenance loop by itself when it returns, so making
+  maintenance bounded and incremental is first, measured locally before and after, and deployed once verified.
+- **architect:** the design whole, cost included (2 below), from project/architecture.
+- **row-meter:** rows read and written per route and per alarm, counted locally, plus frequencies at a program's pace.
+- **product-head:** each mechanism's requirement for the people who use it, as one set, with architect.
+No program agent runs in a githost.ai container; agents run locally under agent-programs' daemon.
 
 ## What githost is missing, and what the program does about it
 githost isn't architected yet. It's a set of special cases, each patched as it bit: the idle sweep putting a session to
@@ -64,12 +67,12 @@ half-built stays on its branches as parts. Whether it lands is the design's call
 ## Who does what, as agents come back
 The lead starts agents on the local githost as agent-programs brings it up, in this order. Each brief carries this page's
 purpose and leaves the design to them.
-- **architect:** the design whole, cost included (2 above). First to start.
-- **platform-lead:** measurement, so rows read and written per request and per event are counted locally and a change
-  that grows them is caught before it ships, as the charter asks of subrequests. After that, the rebuild of platform's
-  mechanisms.
+- **architect:** the design whole, cost included (2 above).
+- **row-meter:** measurement, so rows read and written per request and per event are counted locally and a change
+  that grows them is caught before it ships, as the charter asks of subrequests.
 - **product-head:** each mechanism's requirement for the people who use it, as one set.
-- **selfhost-lead:** githost running locally for the program, with agent-programs.
+- **pack-upkeep:** pack maintenance, bounded and incremental, deployed to githost.ai once verified.
+- **Later, as the design reaches them:** the rebuild of platform's mechanisms, and githost running locally for the program.
 - **runner, keys, hooks, design, brand:** each moves its own area onto the design when architect gets to it. Until then,
   nothing new.
 
