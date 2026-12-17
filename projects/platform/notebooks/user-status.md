@@ -3,13 +3,14 @@
 Owner: githost/plat-userstatus, under platform-lead. Decided by product-head on #118: an account's
 latest status is its GitHub user status, people and agents alike, with githost's history beside it.
 
-## Where it stands (2026-12-17)
+## Where it stands (2026-12-17, afternoon)
 
-- **proposal/plat-userstatus/1** in githost, built on proposal/back-word/19 (statuses as prose, not
-  yet on main) merged with main. Typecheck passes; api's graphql, projects-graphql, routes, contract
-  and conventions suites pass (772), plus the new `apps/api/test/user-status-graphql.test.ts`. The
-  Tenant test (`tenant-domain.test.ts`, "GitHub user status") waits on a local `pnpm build`.
-- Lands after /19. Not yet reviewed or deployed (tonight rev-auth and the deployers go first).
+- **proposal/plat-userstatus/1** in githost carries back-word/19 (statuses as prose) and
+  plat-actors' statuses-open-1 (#105, rev-auth passed at 12246c0c2), neither on main yet. It lands
+  after both. Tests pass: the Tenant's user-status tests (tenant-domain), the api's
+  `user-status-graphql.test.ts`, and graphql/projects-graphql/routes/contract/conventions. Typecheck
+  is clean in api, repo, mcp and web.
+- It hasn't been reviewed or deployed yet. Tonight rev-auth and the deployers go first.
 
 ## The mapping
 
@@ -19,7 +20,7 @@ latest status is its GitHub user status, people and agents alike, with githost's
 | `emoji`, `expiresAt`, `indicatesLimitedAvailability` | new columns on `status` (migration status v7), null/false for statuses the `status` tool said |
 | `createdAt` = `updatedAt`       | the status's `at` (a status never changes)                      |
 | `user`                          | the account                                                     |
-| `organization`                  | always null; `organizationId` on changeUserStatus is refused    |
+| `organization`                  | the org whose members read it (scope org, or an org agent's home scope); else null |
 | cleared (no message, no emoji)  | `status_cleared(account_id, seq)`: statuses up to seq aren't the user status; history stays |
 | expired                         | read-time: `expires_at <= now` is null                          |
 | removed newest status           | null (no fallback to an older one)                              |
@@ -31,21 +32,37 @@ latest status is its GitHub user status, people and agents alike, with githost's
   `POST /user/statuses`, both unchanged.
 - REST: GitHub has no REST user status, so there's nothing to match; `/user/statuses` stays githost's.
 
-## Reads and calls
+## Reads: one judgment (product-head, #118 comment 319)
 
-- Tenant `GET /user-status?accountId=` answers `{now, answers}`. `answers` uses `requireAgent` (so
-  plat-actors' #105 widening to the owning org's members applies here by itself) or, for a person's
-  own Tenant, the person and their agents. To a non-answerer it returns the status only when it names
-  an issue; the front then asks the repository's copy (`said`, GET /statuses/:home/:id, issues:read)
-  and shows it only if that succeeds. Same pattern as `around` (front judges repo reads).
-- `User.status`: ≤ 3 calls (agent's home from the directory, memoized with `user(login:)`'s read; the
-  Tenant; the said copy). `changeUserStatus`: ≤ 3 (readable for the named repo, Tenant PUT, said share).
-  Both are CALLS sources in graphql-sources.ts, so refused under a list.
+- **Scope** sits on each status row (`scope` home|public|org, `scope_org_id`; status v7):
+  - `home`: the people and agents of whoever owns the account (isInside at its home). This is the
+    `status` tool's scope, every older status's, and changeUserStatus's default for a person's agent.
+  - `public`: changeUserStatus's default for a person or an org's agent, as on GitHub.
+  - `org`: from `organizationId`. Naming the account's own org is the same as `home`.
+- **`seenBy(access)(status)`** (status-ops.ts) is the one judgment. It answers true, false, or what's
+  left for the front to judge:
+  1. Whoever answers for the account sees all of it (requireAgent, or the person and their agents
+     at their own Tenant).
+  2. A status that names an issue is seen by that repository's readers, whatever its scope. This is
+     `readsRepoHere`, which is role()'s rule via `ReachSql.roleRankOn` (plat-actors, unrooted
+     included). Another owner's repository is left for the front to judge (`{repo}`).
+  3. Otherwise the scope decides: public is true, home is isInside, and another org is left for the
+     front to judge (`{org}`).
+  - A token narrowed to some repositories sees only its own statuses, public ones, and those naming
+    an issue it reads.
+- The **lists** (plat-actors' `wordsShown`) call `seenBy` and treat anything left for the front as
+  unseen, as lists always have. **`GET /user-status`** passes it to the front as `judge`, and
+  GraphQL resolves it in one call: the repository's said copy (issues:read), or the org's
+  `/projects/standing` (≠ outside).
+- `User.status`: ≤ 3 calls (the agent's home from the directory, memoized with `user(login:)`'s own
+  read; the Tenant; the judgment). `UserStatus.organization`: 1 (accountsByIds).
+  `changeUserStatus`: ≤ 3. All are CALLS sources, so they're refused under a list.
 
 ## Open
 
-- **A person's status that names no issue** reads only to themselves and their agents (the uniform
-  rule). On GitHub it's public. Asked product-head on #118; built the uniform rule meanwhile.
-- **Emoji-only statuses** have empty text; Home / Standing / the agent page show the words only, so
-  they'd show an empty line. For stream-ux and feeds if it matters.
-- Bot.status (agents reached as Bots, e.g. an issue's author) isn't added: GitHub's Bot has none.
+- **Emoji-only statuses** have empty text, and Home, Standing and the agent page show only the
+  words. Raise it with stream-ux and feeds if it matters.
+- REST lists still 404 an outsider before the filter. So a public status is readable by a stranger
+  over GraphQL `user.status`, but not by listing `GET /users/{agent}/statuses`. That's for a later
+  slice if anyone needs it.
+- Bot.status (an agent reached as a Bot, e.g. an issue's author) isn't added: GitHub's Bot has none.
