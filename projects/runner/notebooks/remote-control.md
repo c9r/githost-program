@@ -380,3 +380,22 @@ Under Remote Control, on githost at f568e383ae37, deployed at 09:50:56Z. Every c
 
 Also found: `git push` from Bash can't reach githostd's credential socket (`Operation not permitted`), so an RC session pushes through MCP's `commit_files` for now. That's runner's to judge: the owner's lead pushes a lot.
 
+
+## Live (runner-cloud, 2026-12-17 10:05Z)
+
+**The owner has the githost.ai lead in the Claude app.** githost#100 and #102 deployed at 09:57:28Z (main f568e383a). c9r restarted
+githost/lead under RC at 09:59:01Z (session d96396305db9a51bfd25), and the session reports remote_control true, with its link shown only
+to c9r. So the cause was the one-time consent: a `--bg` session can't answer "Enable Remote Control?", and githostd now sets
+`remoteDialogSeen` before an RC launch, in containers only (#102). The laptop lead is stopped. Hand checks 1–10 pass, 5b and 5c included
+(lead's results above, 88b652204). program#381 is closed.
+
+Open:
+- **11:** the late process after a stop. lead planted it.
+- **git from Bash in a sandboxed session on Linux can't reach githostd's credential helper.** `socket(AF_UNIX)` gets
+  "Operation not permitted", because the sandbox blocks Unix sockets with seccomp on Linux and ignores the `allowUnixSockets` path list
+  there (sandbox-runtime's README; reproduced through Claude Code 2.1.348 with and without read denies). It's the same in every
+  sandboxed session on Linux, not RC only. Meanwhile, MCP commit_files works. The fix is the helper reached through the sandbox's own
+  proxy: the proxy runs outside, so it can reach githostd's helper on loopback (runner-cloud).
+- The session view should take `remote_control` from the agent's flag rather than from whether a link exists. Respawn on a wake with
+  words, so the link survives.
+- GET /users/<agent>/sessions/<id> answers 405 (c9r). Passed to platform-lead.
