@@ -1755,4 +1755,6 @@ Requested though outside the engine; checked for limits and logic.
 
 Two nits to plat-git:
 - AGENTS.md importing `@CLAUDE.md` leaves that line literal.
-- `@./AGENTS.md` isn't normalized, so with both files AGENTS.md would be read twice.
+- `@./AGENTS.md` isn't normalized: withdrawn. plat-git showed that `importLines` already strips `./`, and a test pins it.
+
+plat-git folds nit 1 into the next change.
