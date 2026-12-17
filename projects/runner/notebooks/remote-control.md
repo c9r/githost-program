@@ -114,6 +114,10 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   with the outage work, the deploy with the four vars, the owner opting the lead in, and the hand check run by the lead
   in its own session. **Cut from the gate:** the link on the agent's page (the owner finds the session by name in the
   Claude app), and respawn for wakes that bring words (`--resume` for now).
+- **05:25Z: the plan changes.** githost.ai refuses fetches of githost/githost ("pack larger than githost can serve in
+  one fetch"), so nobody can land. selfhost-lead sent the migrate-first deploy without Remote Control. Of Remote Control,
+  only the opt-in (acc86872c) is on main. login-1 and #56 rebase and land once fetches work and rev-auth passes them,
+  then get their own deploy. Revised estimate: about 1h15 after fetches return, so 07:00Z (23:00 PT) at the earliest.
 - **Runbook note (04:48Z):** opt the lead in only after the deploy's changeover has settled, about 5 to 6 minutes after the
   last upload, unless the deploy sets DOs' code update to immediate (sh-cfdeploy's proposal). Until then an old auth or
   Account object may answer the store's new routes with a 404. githostd reads that as "not opted in" and fails the start.
