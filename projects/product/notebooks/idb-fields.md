@@ -310,3 +310,16 @@ On githost `proposal/idb-fields/9`, sent to rev-auth and projects-ux for one rev
 - **Step 3 is pending.** It needs plat-retire's `placeholdersByNames` (placeholders-2) on main first. Then: a DirectoryPort method, the test fakes, and a credit for `<name>@agents.invalid` going to the org's placeholder of that name.
 - **Known gap.** The comment list orders by id, so a peeled comment sorts after the file comments.
 - **Pre-existing test failure.** `apps/repo/test/record-writes.test.ts` fails 23 tests on base 96a699005 (`changedOf` toSorted of undefined). It isn't mine.
+
+## Import complete on main (2026-12-17, idb-fields)
+
+- **Landed:** bd965e44b (walk, imported_from, audit, owner mapping), then e15a601dd (`/12`: step 3 placeholders, partial guard removed, pusher condition). `/11` never landed alone: it hit conflicts, and `/12` carried it.
+- **Step 3:** a commit authored as `<name>@agents.invalid` (bare name) is credited to the owner's placeholder of that name through `DirectoryPort.placeholders` (directory `placeholdersByNames`, placeholder = 1 only). Two conditions:
+  - its push row must be from before the import began: the call's `now` when the issue is made, `issue_imports.at` on a walk step;
+  - its pusher must be the owner or one of the owner's own agents, compared by id.
+  rev-auth and projects-ux both passed it.
+- **Next for the real import:**
+  - rev-auth checks main;
+  - c9r commits the mapping;
+  - placeholders are made for the non-twin legacy identities;
+  - a per-file driver runs parents first, repeating each call while it answers 202, on issues-e2e first.
