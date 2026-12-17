@@ -325,8 +325,12 @@ So after follow-long, a follower's real ceiling is **the build's duration**: abo
 2. **Counted, not open-ended.** A renewal happens only at an open, so there are at most FOLLOW_OPENS of them, one Durable Object call each. /git/fetch goes from 74 to 79 (`3 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS + FOLLOW_OPENS`), still under the repo ceiling of 100. COVER_UNFOLLOWED's opens are already counted, so a cover's pre-byte follow adds none.
 3. **The wait judged by progress, not a clock.** FOLLOW_CAP_MS becomes two bounds:
    - FOLLOW_STALL_MS (2 minutes): the build has said nothing new in that time (no part stored, no count risen). That ends a stuck build early, which a 10-minute cap doesn't.
+   - **Progress has to include what comes before the first part (rev-eng).** A follower hears only `{}` through flight-first's `prepare` (a cold fill, minutes on a large repository) and the gate's admission (up to WAIT_CAP, 120 s). A 2-minute stall on `{}` alone would cut exactly the cold first wave that flight-first and /7 exist to keep following.
+     - So the engine says what it's doing: `{"progress":{"filling":{"packs":k,"of":n,"bytes":b}}}` from the fill's own counters, and `{"progress":{"admitted":true}}` on admission (eng-flight, engine side).
+     - The follow counts any of these as progress, says the fill to git as a progress line, and only then can a stall mean nothing moved.
+     - Raising FOLLOW_STALL_MS above WAIT_CAP plus a fill bound instead won't do, since a fill has no bound.
    - FOLLOW_CAP_MS raised to 60 minutes of waiting, as the backstop that bounds one request.
-   - The reader's FlightHolds use FOLLOW_CAP_MS for the same thing on the engine side (a reader's room held until the build ends). Raising it there lets a hung build hold a reader for an hour. So the engine needs a stall bound of its own on the build, or FlightHolds keeps 10 minutes and the build releases its room at that point while it carries on. That's eng-flight's call.
+   - The reader's FlightHolds stop sharing FOLLOW_CAP_MS (rev-eng): a hung build mustn't hold a reader's permit for an hour. They keep their own bound, either 10 minutes or a stall measured by the same events. Which one is eng-flight's call.
 4. **What doesn't change.** NotFollowed and the fallback for covers; band 3 for any failure after the first byte; R2 as the last resort once the engine forgets the flight.
 
 **For rev-auth:** the only new authority is a grant RepoDomain mints after the same read check as the plan, for a flight already bound by its hash, at most FOLLOW_OPENS times per request. Nothing is ever extended without that check.
