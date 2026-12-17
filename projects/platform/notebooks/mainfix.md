@@ -490,7 +490,7 @@ Asked by lead and platform-lead before anything trims `repo_events`. From readin
 - **Only there:** who changed a protection rule, a webhook, a label or the repository's settings. Protection keeps the last
   `updated_by` only. The events don't say what a rule or a webhook was changed to.
 
-So trimming waits (platform-lead), and the owner is at ease with the size. `proposal/plat-mainfix/55` has a version, untested,
+So trimming waits (platform-lead), and the owner accepted the size. `proposal/plat-mainfix/55` has a version, untested,
 that deletes only the kinds recorded in other tables and reads past the rest once.
 
 **Nothing records who gave or removed access.** `members`, `access` and `team_grants` hold how things are now. Found by
