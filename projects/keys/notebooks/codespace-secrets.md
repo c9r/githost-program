@@ -212,3 +212,36 @@ the lease, then renew, `reseeded`, a PUT write-back, `lost` and `gone`.
 `.credentials.json`). First called `CLAUDE_CODE_CREDENTIALS`, which read as one of Claude Code's variables and borrowed
 Anthropic's prefix for something that isn't theirs (lead). The name says what it holds: the JSON of the credentials
 file Remote Control runs on.
+
+## cs-2: Claude's two paths, as built (keys-login, 2026-12-17)
+
+githost `proposal/keys-login/cs-2`, one commit on cs-1, with rev-auth. Two landings, agreed with keys-lead:
+**cs-2** (the paths, the carry, a fallback) and **cs-2b** (the removal, once the carry is seen done live).
+
+- **Runtime credential.** api's `/api/runner/claude` asks auth's spend and the owner's keys object (`a<owner>`,
+  `POST /codespaces/claude/runtime`) in parallel: 2 calls, 3 with the limiter. The secret is used only when auth,
+  which verified the claim, names the same owner; auth's refusal is read first. The engine opens it with
+  KEYS_PRIVATE_KEYS bound to `codespace-secret a<owner> NAME`; CLAUDE_CODE_OAUTH_TOKEN goes as a bearer.
+  **Fallback until cs-2b:** with neither secret, the old org claude-key (or CLAUDE_TOKEN) still signs, so no agent
+  stops between the deploy and c9r's PUT; with none at all, auth's `noKey` message names the codespace secrets.
+- **Login.** Repo's `codespaces-claude` aspect in the person's keys object keeps the lease beside the secret's row
+  (tables `codespaces_login`, `codespaces_login_boots`): generation = the secret's `version`; write-back with
+  keys-store's version-checked `writeBack`; delete clears the lease (so the holder hears 410). Only api's
+  `codespaces-claude` claim, account scope only. auth's new `POST /claude-login/standing` says the agent's standing
+  and person (getEnds now carries `personId`, the chain's top else the owner); may iff `remoteControlBy` is that
+  person. api: standing (1) then keys (1). The engine's PUT renews first to learn whose secret to seal to (and to
+  hear `reseeded` before it could write an old chain back): 2 calls.
+- **Carry.** A login call that finds no secret while auth's old row exists answers `carry`; the engine asks for
+  the old box (`POST /api/runner/claude-login/carry`), opens it with CLAUDE_KEYS, re-seals `{claudeAiOauth}` to
+  `codespace-secret a<person> REMOTE_CONTROL_CREDENTIALS_JSON`, and sends it back (`PUT …/carry`): keys inserts it
+  only if absent, at the old generation, with the lease only when the old holder is the caller's own start; then
+  auth's old row is deleted, so a later deletion of the secret is never undone. Person: CLAUDE_LOGIN_PERSON, only
+  while a site admin. Then the original call is asked again (an engine call makes at most 5 subrequests, once).
+- **Gone from the engine now:** CLAUDE_LOGIN, CLAUDE_LOGIN_ACCOUNT, CLAUDE_PUBLIC_KEYS (and auth's
+  CLAUDE_LOGIN_ACCOUNT). **New:** KEYS_PUBLIC_KEYS on the engine (the deploy copies repo's value).
+- **Left for cs-2b:** auth's claude aspect (tables dropped by migration, claude-key routes, spend's key lookup
+  and noKey, standing moved to the runner aspect, carry code), CLAUDE_KEYS, CLAUDE_TOKEN(+_ACCOUNT),
+  CLAUDE_LOGIN_PERSON (the RC on-toggle checks personOf instead), web's ClaudeKey pages, and the agent page's
+  "holds the login" line read from the keys object.
+- **Known:** the "same start asks again for a version it was given" case is logged (`claude-login-again`), not
+  audited: the codespaces path has no audit wired yet.
