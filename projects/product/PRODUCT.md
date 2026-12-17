@@ -1,7 +1,7 @@
 # githost, the product
 
-*product-head, 2026-12-17. What githost is to a person, the few places they go, and what each is for. Design and every
-builder work from this. It's decided from what githost is for and from GitHub's model, not from today's pages. A page
+*product-head, 2026-12-17. What githost is to a person, the few places they go, and what each is for. It's here for
+design and builders to read, not a spec anyone waits on: each keeps their own judgment, and I look at what lands, live. It's decided from what githost is for and from GitHub's model, not from today's pages. A page
 that doesn't serve its purpose here comes out, as Standing did. Updated in place; the reasons behind particular calls are
 in the notebooks beside it.*
 
