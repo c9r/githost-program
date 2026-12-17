@@ -167,6 +167,36 @@ streams its first byte in half a second (`x-githost-path: stream`), against 82�
 - engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
   that run alone for want of disk: eng-flight's /3.
 
+## The size bar: llvm-project on githost/scratch-size-bar (r112)
+
+*plat-fetch, 2026-12-17, on 0a7f85ac4. The local mirror is main only: 607,834 first-parent commits, 3.89 GiB
+packed.*
+
+**The push.** githost takes no request over 100 MB: Cloudflare's edge refuses it with a 413 before the Worker
+sees it. A finding, since the edge enforces it and no Worker can raise it. So a big repository goes in
+steps (`stepped-push.ts`: first-parent commits oldest first, each step sized to about 60 MiB of pack, halved on
+a refusal). From 06:29:55, 30 pushes took 366,394 commits (60%) in 1,398 s, each 60–90 MB and 40–80 s,
+about 1.3 MB/s. The time per push didn't grow with the repository, though the engine's index time per receive did
+(29.8 s at 453k objects). Then commit 366,395 changes `.github/workflows/`, which needs `workflows: write`,
+and the push was refused, rightly. platform-lead granted it, and the rest resumed at about 07:00.
+
+**The clone, at 60%: fails.** A cold clone at 06:53:20 and another at 06:55:42 each gave 121 s with no
+`remote:` line, then `githost: the engine answered this clone whole, after its negotiation; try again`, exit
+128, no bytes. From sh-cfdeploy's lines:
+- **The cover never starts on a large repository.** Both attempts fail at once with "A cover's flight is
+  {prefix…, size: 1 to PART}". apps/engine/src/engine-domain.ts:441 refuses a flight part over PART (64 MiB),
+  while apps/repo's `coverPartSize` sizes parts uncapped at bytes/16. So any cover over about 1 GiB is refused,
+  and every large clone falls to an engine build. plat-pack and eng-flight have it, and it's the bar's blocker.
+- **The fallback build:** one build was admitted alone at about 8089 MiB against a 2457 MiB budget, in a
+  6144 MiB container. The clone's own build waited its 120 s and got "busy", and builtPack (git-service.ts:393)
+  reported that as "answered whole" (plat-pack's). Whether one over-budget build alone is by design is
+  eng-flight's to say.
+- **The silence:** once a clone's plan names a cover flight, git-routes stops ticking and the follow says nothing
+  until the engine's first count (plat-git's).
+- No `actual/estimate`, no progress phases and no counted→written gap could be read: no build of r112's ever
+  started. CPU per GiB is unavailable. gh-git keeps no invocation logs (they'd carry tokens), and the deploy token
+  can't read analytics.
+
 **Post-deploy probe, 2026-12-17 06:27, 0a7f85ac4** (settled 06:26; progress endings, eng-flight /9 /12 and
 since-stream live; plat-pack's cover fix not yet):
 
