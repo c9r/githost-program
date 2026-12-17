@@ -194,6 +194,14 @@ const oldLockCommit = (base: string, who: string): string =>
 const STALE_S = 5 * 60;
 /** Whether this run holds the lock; its heartbeat, while it does. */
 let held = false;
+/**
+ * What one holder may spend under the lock: its own change's re-check if main moved, and one batch, then one
+ * half of it. Past this it pushes its own change alone, already checked; a check that would run past it is ended,
+ * and the run stops and gives up the lock (to run again is to go to the back). A holder once spent over an hour
+ * halving a batch while 20 waited behind it, with a deadline at stake (plat-record, 2026-12-17).
+ */
+const HOLD_S = 30 * 60;
+let heldSince = 0;
 let heart: ChildProcess | undefined;
 
 /** Refs under `prefix` on githost.ai, with what they point at; undefined when it can't be asked. */
@@ -539,6 +547,7 @@ async function acquire(): Promise<void> {
     } else if (ahead.length === 0) {
       if (take(who)) {
         held = true;
+        heldSince = Date.now();
         heart = spawn(process.execPath, [new URL(import.meta.url).pathname, "--hold", RUN, String(process.pid)], {
           stdio: "ignore",
         });
@@ -648,7 +657,9 @@ function check(
   // "ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL" and no test (plat-git, 2026-12-17): never in a check, whose output is
   // only its log.
   const said = cmd === "pnpm" ? args.filter((a) => a !== "-s") : args;
-  const ceiling = CEILING_S[name.replace(/-main$/, "")] ?? CEILING_S.default;
+  const left = held ? Math.floor((heldSince + HOLD_S * 1000 - Date.now()) / 1000) : Number.POSITIVE_INFINITY;
+  if (left < 60) stop(`this run held the lock for ${String(HOLD_S / 60)} minutes, the most one holder may; it's released. Run it again to queue at the back.`);
+  const ceiling = Math.min(CEILING_S[name.replace(/-main$/, "")] ?? CEILING_S.default, left);
   const run = (): ReturnType<typeof spawnSync> =>
     spawnSync(
       process.execPath,
@@ -660,7 +671,8 @@ function check(
   orphaned();
   // A check that hangs once runs once more, said loudly: on a busy 1-CPU container a suite can stall for reasons
   // that aren't the change's (design-head's seven tries, 2026-12-17). A second hang fails, so a real one never hides.
-  if (r.status === 124) {
+  // Not under the lock: there, a hang ends the turn (above), and those waiting don't pay for a second try.
+  if (r.status === 124 && !held) {
     console.log(`!!! HUNG ${name}  ${log}\n!!!   past its ceiling of ${String(ceiling / 60)} minutes; running it once more (a second hang fails)`);
     writeSync(fd, `\n\n===== land: ${name} hung; running it once more =====\n\n`);
     r = run();
@@ -1229,7 +1241,14 @@ for (let i = 0; i < TRIES; i++) {
   const members = alone ? [] : waiting();
   let n = members.length;
   let taken = build(own, members);
+  let tries = 0;
   while (taken.length > 0) {
+    // The whole batch, then its first half; then this change alone, already checked (HOLD_S).
+    if (tries++ === 2 || Date.now() - heldSince > (HOLD_S * 1000) / 2) {
+      console.log("land: no batch passed in time; landing this change alone, and the others keep their places.");
+      taken = build(own, []);
+      break;
+    }
     scope = scopeOf();
     console.log(`land: checking a batch of ${String(taken.length + 1)}: this, ${taken.map((m) => loginOf(m.waiter)).join(", ")}.`);
     if (repoint() && !fast().includes(false)) break;
