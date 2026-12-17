@@ -575,3 +575,13 @@ worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tes
   - journey 1 walked as the owner would;
   - `GH_HOST=githost.ai gh codespace ssh` and `cp -e`;
   - a person dropped from the chain mid-session, to see the socket close (rev-auth's ask).
+
+## Two special cases architect flagged (2026-12-17)
+
+- **`x-githost-by` beside the seals.** It should become the claims' actor (`act`, RFC 8693 §4.1) on the service seal, in plat-fetch's reshaping of claims.ts (with `crit`). When that lands, the three call sites (auth's RunnerQueueClient.machine, repo's ports, the engine's `machine()`) read `act` instead, and the header goes. I've asked plat-fetch.
+- **`ght1.` tunnel tokens: why not an ordinary fine-grained token narrowed to the tunnel?** Open, with cs-rest. As I see it, these are the reasons, unless cs-rest knows better:
+  - (a) A fine-grained token is a stored principal. rev-auth's condition is that the tunnel credential is never a principal anything else is done as. It's accepted on one route, for one agent, for one person's gate.
+  - (b) gh re-reads the codespace on every connect, so a token is minted per connect. Stored tokens would mean a row per `ssh`, and revocation to manage. A 2-minute stateless token needs neither.
+  - (c) gh sends it as `Authorization: Tunnel <token>` to the Dev Tunnels API, not as a GitHub token, so GitHub's outside shape doesn't constrain what it is inside.
+
+  If those hold, the general mechanism is "a short-lived, stateless capability signed by auth for one route and one subject". That's what a narrowed service claim already is, except that claims are githost-internal, 60-second and not bearer-safe outside. Merging the two belongs with `act`.
