@@ -11,7 +11,8 @@ The charter's purpose, as it's written there (CHARTER.md). Read it and PRINCIPLE
 today falls short of it: special cases grown one incident at a time, instead of a few general mechanisms, GitHub's
 where GitHub has them. The program's order, decided by the lead, with why:
 1. **cs-2 live before about 12:22 PM Pacific.** It moves the owner's login into their codespace secret before the old copy
-   rotates. It's nearly done, and it has a hard deadline.
+   rotates. On githost main at 6cdc83225 (9:52 AM); sh-cfdeploy deploying. At the deploy the lead's session sleeps, and
+   c9r starts it on the secret after keys-lead's "deployed and tested".
 2. **Main lands only through githost's merge queue.** It's githost's own mechanism replacing a script of ours, and every
    other change in the program waits behind the landing jam (43 waiters this morning). This bounds everything else.
 3. **githost moves onto architect's map,** one mechanism at a time, in the order decided at about 9:45 AM Pacific
@@ -69,6 +70,13 @@ notification reason outside the table, no new store, no vendor branch. Otherwise
   is written).
 
 ## The owner's threads
+- **The pages he opens, on 2026-12-17 (morning):** he found the Standing page ("Where the work stands", the program's own
+  idiom), the `assuming` box, and /agents, which sits in the top nav and says nothing (it lists his personal account's
+  trial agents by review request). What he asked of the lead, in substance: the information about agents' work is
+  githost's differentiation, presented terribly and in the wrong place; compatible with GitHub is the floor, not the
+  product; and the answer is owners who look, never gates and holds. product-head owns what githost is to a person
+  (projects/product/PRODUCT.md on project/product); design-head and back-page rebuild /agents as the team; Standing's
+  removal (ink) and brand's wording (#150) land together next, then /19. No step waits on frames or sign-offs.
 - **What a person learns about agents' work, and where** (product-head's, as one question, not page by page): the
   Standing page goes (ink), and /19 (back-word, program#344) removes the `assuming` field. What an agent's work rests on
   stays, in its own words, in its status, its pull request's description or its comment. Both land right after cs-2.
