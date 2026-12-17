@@ -67,6 +67,11 @@ runner-cloud's measurements set the final number.
 
 ### The machine today (runner-cloud, from main and measured on githost.ai, 2026-12-17)
 
+The container is the codespace. Today the only things that run in githost's containers are an agent's sessions, CI jobs
+(which end with their job) and a person's visits through the machine door or `gh codespace ssh`. A visit already keeps the
+container up: githostd counts an open shell, or the door used within 10 minutes, as activity. So the facts below say
+"session" where today's code does, and the decisions are stated for the container.
+
 - **One agent, one container.** auth's `pickContainer` (apps/auth/src/runner/runner-ops.ts) gives each agent one runner row with
   `capacity: 1`. The engine's ContainerDomain is named by that runner's id, so an agent has one container at most, under a
   stable name across wakes. Its saved home sits under the same prefix in R2.
@@ -91,11 +96,32 @@ runner-cloud's measurements set the final number.
 | Reach | Message to first tool call |
 |---|---|
 | Session live | 3.7 s (most of it the model's turn) |
-| First start (new agent) | 7.8 s |
-| Start after Shutdown (cold, new host) | about 47 s |
+| First start (new agent, empty home) | 7.8 s |
+| Start after Shutdown, wake 1 (new host) | 46.7 s |
+| Start after Shutdown, wake 2 (same host as wake 1, so the image was already there) | 35.9 s |
 
-*The cold-start breakdown is still to measure:* boot, image, restore, launch and turn, from githostd's own record in the
-probe's container. It goes here next, and it decides where the cold-start work goes.
+**Where a cold start's time goes,** from githostd's own record in the probe's container (`records.jsonl`) against the
+times the messages were sent:
+
+| Step | First start | Wake 1 | Wake 2 |
+|---|---|---|---|
+| Reach → githostd up and reporting (delivery → wake → boot ask → container start → **restore of the home**) | ~3 s | ~38 s | ~26 s |
+| githostd up → session launched (take the job, `--resume`) | ~1 s | ~3 s | ~3 s |
+| Launched → first tool call (Claude Code start, the model's turn) | ~4 s | ~6 s | ~7 s |
+
+What that says:
+- **Almost all of a cold start is before githostd is up, and it isn't the container boot itself.** A first start's
+  container was up 3 s after the call. The difference on a wake is the restore: the probe's home holds a clone of the
+  program repository (23 s to clone in the first place). githostd restores all of it before it takes the job. That's an
+  inference, not yet a measurement. githostd prints the restore's time only to stderr; recording it in `records.jsonl` is
+  the next small change, and it settles this.
+- **The image on a new host costs about 10 s at most** (wake 1 against wake 2), not tens.
+- **Launch and turn are under 10 s,** and only the model can shorten the turn.
+
+So bringing cold starts under the target is mostly **restoring what a turn needs first**: `~/.claude` (the conversation,
+`~/.claude/jobs`, settings). Then githostd takes the job and launches, and the clones follow, each clone's first git command
+waiting for that clone. Estimate: a cold start drops to about 15 s, launch included, for any size of home. A snapshot
+(runner-kit) competes on the same step, and the measurement decides between them.
 
 ### Decisions (runner-cloud)
 
@@ -107,11 +133,13 @@ probe's container. It goes here next, and it decides where the cold-start work g
    - What a running idle session costs beyond the container: a few seconds of CPU an hour (githostd's tick, Claude Code's
      presence heartbeat under Remote Control). It also holds the person's Claude login lease, under Remote Control only.
      That is the lease question below, not a cost.
-2. **The idle timeout reaches githostd the way `size` does.** It's the agent's `idle_timeout_minutes`, set by auth from the
-   rule and carried on the start or wake job. githostd's sweep reads it per session instead of the global. "While Remote
-   Control is on" is the value *none*. rc-awake (#145's code) is rewritten as exactly that: the sweep reads the session's
-   value, and nothing anywhere names Remote Control.
-3. **Cold start under the target.** Where the 47 s goes decides the work. The candidates, in the order I expect them to
+2. **The idle timeout is the container's, and it reaches githostd the way `size` does.** It's the codespace's
+   `idle_timeout_minutes`, set from the rule and carried on each start or wake job. githostd keeps the container up while
+   anything in it is active (a turn, a door or ssh shell, a process its owner started) and for that long after. It then
+   stops what's running there, saves the home, and exits. "Reached by a client githost can't hear" is the value *none*.
+   rc-awake (#145's code) is rewritten as exactly that: githostd reads the container's value, and nothing anywhere names
+   Remote Control.
+3. **Cold start under the target.** The breakdown above says where the time goes: the restore. The candidates, in the order I first expected them to
    matter:
    - **The image on a new host.** Cloudflare places the container wherever it likes. The probe's second start landed on
      another host.
