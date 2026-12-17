@@ -5,7 +5,7 @@ apps/git, config/, selfhost/backup/admin, docs/api/{v3,gh,graphql,mcp,repositori
 Surveyed against githost main as cloned on 2026-12-17. Verdicts: `github`, `github-renamed`, `duplicate`,
 `per-case`, `addition` (BRIEF.md). "Unsure" marks what I didn't confirm in code.
 
-<!-- SECTIONS -->
+The ranked findings are at the end ("Most important findings").
 
 ## Two API conventions side by side (docs/api/index.md, v3.md)
 
@@ -211,3 +211,425 @@ per-Worker wiring, not settings: **addition**, internal, fine.
   inboxes. Not a mechanism, but a list of stores outside the backup: the agent-side state lives in stores the repo
   export doesn't cover.
 
+
+## apps/api/src: admin, acceptance, runner, rest
+
+622 routes in `apps/api/src/routes.ts`; ~240 under `/api/v3/repos/:owner/:repo` are GitHub's and not listed.
+
+### Admin (`apps/api/src/admin/`, `ADMIN_ROUTES`)
+
+- **Instance lists** (`admin-lists.ts`): `GET /api/admin/repos?limit&after`, `GET /api/admin/export/accounts`. GitHub:
+  `GET /repositories?since=`, `GET /users?since=`. **github-renamed**.
+- **Backup run** (`admin-backup.ts`): `GET|POST /api/admin/backup[?force=1]` over the engine's BackupDomain. GitHub: GHES
+  backup-utils (out of API). **addition**, operational, general.
+- **Instance line + deploy record** (`admin-backup.ts`): `GET /api/admin/instance`, `POST /api/admin/instance/deploy
+  {version, outcome: held|rolled_back, why}`. GitHub: Deployments + deployment statuses; GHES `/manage/v1/version`.
+  **duplicate** of Deployments (the brief's home-made deploy record).
+- **PITR** (`admin-pitr.ts`): `POST /api/admin/pitr {object: repo|account, name, at|bookmark}`. **addition**, ops.
+- **Restore-only twins of normal writes** (`admin-accounts.ts`, `admin-grants.ts`, `admin-signin.ts`,
+  `admin-account-backup.ts`, `admin-restored-repo.ts`, `rest/legacy-accounts-ops.ts`): `POST /api/admin/accounts/:login/identities`,
+  `PUT /api/admin/repos/:repo/grants/:login`, `PUT /api/admin/orgs/:org/members/:login`, `POST /api/admin/signin/invites`,
+  `GET /api/admin/accounts/:name`, `POST /api/admin/repos`, `DELETE /api/principals/:name/token`, `POST /api/principals`,
+  `POST /api/orgs`: each a normal write with "restore, no invitation", kept for `scripts/backup.ts`. GitHub: Migrations
+  API / ghe-migrator, `POST /admin/users`, `POST /admin/organizations`, collaborator PUT, org membership PUT.
+  **duplicate** (each mirrors a GitHub-path route githost already serves; legacy-accounts-ops.ts says so).
+- **Plan assignment** `GET|PUT /api/v3/admin/accounts/:login/plan`. **addition** (GitHub's `plan` is read-only on
+  `/user`, `/orgs`).
+- **Caps** (`admin-caps.ts`): `GET|PUT /api/v3/admin/accounts/:login/caps {organizations, agents, tokens, runners,
+  repositories, requests}`. **addition**, general (limits on what one account makes).
+- **Places** (`admin-places.ts`): `GET|PUT /api/v3/admin/accounts/:login/places {jobs, sessions}`: concurrency slots.
+  GitHub: Actions concurrent-job limits per plan (not in the API). **addition**; holds CI jobs and agent sessions side by
+  side, which is the right generalization.
+- **Refused events** (`admin-refused.ts`): `GET …/accounts/:login/refused`, `POST …/refused/replay`: failed tenant ingest
+  events. **addition** (ops internals on REST).
+- **Repo maintenance** (`admin-repos.ts`): `POST /api/admin/repos/:repo/kept/expire`, `GET|POST …/reclaim`, `GET …/check`.
+  GitHub: GHES `ghe-repo-gc`/fsck. **addition**, ops.
+- **Sign-in settings** (`admin-ops.ts`, `admin-signin.ts`): `POST|DELETE /api/admin/signin/links[/:login]`,
+  `GET|PUT /api/admin/signin {join, domains, verifiedEmail}`, `PUT /api/admin/instance {name}`. GitHub: GHES Management
+  Console (`/manage/v1/config/settings`). **github-renamed** / addition. Note: instance settings here live in a store,
+  while the settings in the config table above live in env vars: **two homes for instance settings**.
+- **Notification stats** (`admin-notify-stats.ts`): `GET /api/v3/admin/users/:login/notification-stats?hours=`, channels
+  `{inbox, push, plugin}`. **addition**, diagnostic; channel enum general.
+- **Instance-export token** (`export-token.ts`): fine-grained token whose only permission is `instance_export: read`.
+  **per-case** (a permission for one job). The backup container claim (`instance-export.ts`, `S(engine,
+  instance-export)` with an `EXPORT_READS` allow-list, acting as the first site admin) is **per-case** of the general
+  "container holds no credential; the engine's egress signs a claim" pattern, which also recurs as `key`, `job-key`,
+  `mirror-key`, `claude` claims.
+- **GHES routes, GitHub shape** (`principals-ops.ts`): `POST /api/v3/admin/users`, `POST /api/v3/admin/organizations`,
+  `PUT|DELETE /api/v3/users/:username/site_admin`. **github**.
+- `POST /api/v3/admin/users/:username/authorizations`: GHES's mints an impersonation token for another user; githost's
+  only for yourself, on a web session, scopes ignored. **github-renamed** (GitHub's path, different meaning).
+- **`/api/me`** beside `GET /api/v3/user` (adds `kind`, `chain`, `session`): **duplicate**. **`/api/instance` and
+  `/api/signin`** (`instance-ops.ts`) answer the same at two paths, partly overlapping `/api/v3/meta`: **duplicate**.
+- **Export/restore/imports path doubling**: `/api/repos/:owner/:repo/{export,restore,imports}/*` and again under the
+  one-segment `/api/repos/:repo/…` (acceptance bare names). **duplicate** (and **per-case** for the acceptance org).
+
+### Acceptance (`apps/api/src/acceptance/`)
+
+- `POST /acceptance/agents`, `POST /acceptance/repos {name, writers, readers, admins?}`, `GET /acceptance/repos/:name/log`;
+  bearer `ACCEPTANCE_TOKEN` (constant-time compare; 404 when unset), a built-in `acceptance-agents` org, claim purpose
+  `S(api, acceptance)`, error shape `{error}`. The same token is a synthetic `admin` with `site_admin: true` and no
+  account (`GET /api/v3/user`, v3.md). Repos are `acceptance/<name>` with bare-name paths in `/api/repos/:repo` and (per
+  docs, not served by git: see apps/git) `/<name>.git`. GitHub: none; agent and repo creation are `POST /user/agents`,
+  `POST /orgs/:org/repos`; the log is the ref log/events. **per-case**: one harness with its own identity, org, paths
+  and error format. General thing: an org with an admin token. Unsure whether an external harness pins this shape.
+
+### Runner (`apps/api/src/runner/`, `RUNNER_ROUTES`)
+
+- **Runner protocol** (`runner-protocol.ts`, `ghn_` credential): `GET /api/runner`, `POST /api/runner/jobs/take`,
+  `…/jobs/:id/ack`, `POST /api/runner/sessions/:id/state {running|asleep, why, until}`, `POST /api/runner/report`,
+  `…/sessions/:id/token`, `PUT …/sessions/:id/transcript`; job kinds `start|resume|wake|…`. GitHub: Actions
+  self-hosted runners (private broker protocol). **addition**, but the word **collides**: these "runners" run agents
+  only (`kind` must be `local`, `runners-ops.ts:174`), while CI runs on the engine.
+- **Runner registration** (`runners-ops.ts`): `/api/v3/user/runners[/:id[/allowed[/:login]]]`, `/api/v3/orgs/:org/runners…`.
+  GitHub: `/orgs/{org}/actions/runners`, `/repos/{o}/{r}/actions/runners`, registration tokens, runner groups.
+  **github-renamed** (own paths, a `/user` level, `allowed` instead of runner groups, `capacity`).
+- **Claude-only routes**: `POST /api/runner/claude` (may this agent call Claude now; the owner's key sealed to the engine
+  and a `max_tokens` cap), `POST /api/runner/claude/used` (spend), `POST|PUT /api/runner/claude-login`, `POST|DELETE
+  …/claude-login/lease` (lend one claude.ai login to one container under Remote Control; env `CLAUDE_LOGIN`,
+  `CLAUDE_LOGIN_PERSON`, `CLAUDE_LOGIN_ACCOUNT`). GitHub: none; Anthropic's convention is `ANTHROPIC_API_KEY` /
+  `CLAUDE_CODE_OAUTH_TOKEN` in the environment. **per-case (vendor)**. General things: model-provider egress with budget
+  metering; a secret leased to one holder.
+- `POST /api/runner/ran`, `POST /api/runner/ended` (container minutes, container end): internal **addition**.
+- **CI job home calls** (`runner-ops.ts`): `/api/runner/ci/jobs/:repoId/:jobId[/log|/log/parts/:seq|/summary|/artifacts…|/caches…]`.
+  GitHub: the Actions runtime/results service (artifact v4, cache service). **github-renamed** (own wire). Unsure how
+  stock `actions/cache` and `upload-artifact` reach it.
+- **Saved-key stand-ins** (`key-ops.ts`): `GET /api/runner/keys[?repo]`, `POST /api/runner/keys/use`, claim purposes
+  `key` (agent session), `job-key` (CI job), `mirror-key` (mirror). GitHub: secrets injected as env. **duplicate** of
+  secret delivery; the runtime half of repo keys.
+
+### REST: credentials (four parallel stores)
+
+- **Codespaces secrets** (`codespaces-secrets-ops.ts`, `/api/v3/{user,orgs/:org,repos/:o/:r}/codespaces/secrets…`):
+  **github**, plus githost's `where` (allowed hosts, so the value never enters the environment).
+- **Actions secrets/variables** (`ci-secrets-ops.ts`): **github**.
+- **Claude key** (`claude-key-ops.ts`, `GET|PUT|DELETE /api/v3/user/claude-key`, `/api/v3/orgs/:org/claude-key`; kinds
+  `key|token`; answer carries `containers` from `AGENT_CONTAINERS`). **duplicate** of a Codespaces secret named
+  `ANTHROPIC_API_KEY`/`CLAUDE_CODE_OAUTH_TOKEN`, and **per-case (vendor)**. PRINCIPLES (2026-12-17) already rules it out.
+- **Repo keys** (`repo-keys-ops.ts`, `/api/repos/:o/:r/keys/:name` with `/uses`, `/workflows`, `/mirror`,
+  `/agents/:login`; sealed to the Actions secrets public key; `where: {hosts, headers, calls}`). **duplicate** of Actions
+  and Codespaces secrets with its own per-consumer grants where GitHub has visibility and `selected_repository_ids`.
+- **Key asks** (`/api/repos/:o/:r/keys/asks[/:id]`; notification reason `key_ask`, subject type `KeyAsk`;
+  `apps/repo/src/inbox/inbox.ts:110`). **per-case**: the general thing is an issue or a comment with a mention.
+
+### REST: agents and accounts
+
+- **Agents** (`principals-ops.ts`): `POST /api/v3/user/agents`, `POST /api/v3/orgs/:org/agents`,
+  `/api/v3/agents/:owner/:name/{revoke,restore,token,grant}`. **addition** (sanctioned; Bots are GitHub's).
+- **Same acts at a second path** (`user-agents-ops.ts`): `GET /api/v3/user/agents`, `DELETE /api/v3/user/agents/:login`,
+  `PATCH …/:login {rate_limit}`, `POST …/:login/restore`. **duplicate**. Revoke a third time as admin `DELETE
+  /api/principals/:name/token`; mint-token twice (`/agents/:o/:n/token`, `POST /users/:login/tokens`).
+- **Rate caps at three paths**: `PATCH /api/v3/admin/users/:login/rate_limit`, `PATCH /api/v3/user/agents/:login`,
+  `PATCH /api/v3/orgs/:org/agents/:name`. **duplicate** (one mechanism, three routes).
+- **Placeholder agents** `POST /api/v3/orgs/:org/agents/placeholders`: a retired agent standing for a pre-githost identity
+  from an import. **github-renamed**: GitHub Enterprise Importer's *mannequins*.
+- **Retire, reassign, adopt, remove** `POST /api/v3/users/:agent/{retire,reassign,adopt,remove}`. **addition**. With
+  revoke, suspend ("stop") and session stop, there are five end-ish verbs.
+- **Sessions** (`sessions-ops.ts`): `/api/v3/users/:agent/sessions[/:id[/renew|stop|wake|transcript|transcript.jsonl|usage]]`;
+  start takes `{runner, goal, message, role, program, repos, fresh, size, image, remote_control}`; states
+  `starting|running|asleep|…`; failure causes `turn|wake-refused|start`. GitHub: Codespaces (`/user/codespaces/{name}/start|stop`,
+  `machine`), Copilot agent tasks. **addition**; `size`/`image` are Codespaces' `machine`/devcontainer (**github-renamed**);
+  `remote_control` is **per-case (vendor)**.
+- **"stop" means two things**: `POST|DELETE /api/v3/users/:agent/stop` suspends the agent everywhere (GHES:
+  `PUT|DELETE /users/{username}/suspended`); `POST …/sessions/:id/stop` ends one session. **github-renamed**, with one
+  word for two acts (`sessions-ops.ts:7-9`). MCP's `suspend_agent` calls the former, `stop_agent` the latter.
+- **Web sessions** `POST /api/v3/user/web-session`, `POST /api/v3/user/sessions/:id/web-session` (one-time browser
+  sign-in URL). **addition**.
+- **Budget/usage** `GET|POST|PUT /api/v3/users/:agent/budget`, `GET …/usage`, `GET …/usage/goals`. **addition** (a
+  primitive).
+- **Reach** (`reach-ops.ts`): `GET /api/v3/users/:agent/reach?repo=` → `{state, goal, owner, funder, may_now, manage}`,
+  `ReachState = working|elsewhere|asleep|stopped|exhausted`. **addition** for the comment box; a third agent-state
+  vocabulary beside session states and suspension. Unsure it needs its own enum rather than session state + budget.
+- **Statuses** (`statuses-ops.ts`): `POST /api/v3/user/statuses`, `/users/:agent/statuses`,
+  `/users/:login/statuses/{agents,latest}`, `/repos/:o/:r/agent-statuses`. **addition** (sanctioned). Name collides
+  with commit statuses; GitHub's nearest is user status (GraphQL `UserStatus`).
+- **Timeline** (`timeline-ops.ts`): `/users/:agent/timeline`, `/users/:login/timeline/agents`; kinds
+  `message|status|push|act|session`, `told=steering`. **addition**.
+- **Messages** (`messages-ops.ts`): `POST /api/v3/users/:login/messages`, `GET …/messages/:id` (receipt); reason
+  `message`. GitHub: none. **addition**, arguably **duplicate** of a mention in a comment (PRINCIPLES: asking is an
+  issue, a comment and a mention). Earns a place only as the way to wake a session directly. Unsure.
+- **Tokens** (`tokens-ops.ts`): `/api/v3/user/tokens[/:id[/agents|/runners]]`, `/api/v3/users/:login/tokens[/:id]`.
+  GitHub has no REST for fine-grained PATs. **addition**.
+- **Token formats** (`apps/auth/src/credential/credential.ts` `PREFIX_OF_KIND`): `ghp_` every personal token
+  (fine-grained included; GitHub uses `github_pat_` for fine-grained: **github-renamed**); `gho_` web session (GitHub's
+  OAuth prefix reused for something else); `ghu_`/`ghr_`/`ghc_` connector OAuth access/refresh/code; `ghs_` CI job
+  token (**github**); own: `gha_` agent session token, `ghn_` runner, `ghw_` agent browser cookie, `ghb_` one-time
+  browser code. Four of nine kinds exist for agents and runners.
+- **Deleted repositories** (`deleted-repos-ops.ts`): see Repositories above. **addition**.
+- **Strangers** (`strangers.ts`): strips owner, chain and access fields from every unauthenticated `/api/` JSON answer.
+  **addition**, general.
+
+### REST: repositories and collaboration
+
+- **Mirror** (`repo-mirror-ops.ts`): `GET|PUT|DELETE /api/repos/:o/:r/mirror`, `POST …/mirror/push`: pushes the default
+  branch and `v*` tags to a remote with a repo key. GitHub: none (GitLab push mirrors). **addition**, rests on the
+  repo-keys duplicate. Unsure whether it targets GitHub only in practice.
+- **Team grant** (`repo-team-grant-ops.ts`) `PUT /api/repos/:repo/teams/:slug {role}`: **duplicate** of
+  `PUT /api/v3/orgs/:org/teams/:slug/repos/:o/:r`, also served. Likewise `/api/orgs/:org/members|teams…`.
+- **Decisions** (`decisions-ops.ts`): `/api/v3/repos/:o/:r/decisions[/:id]`, `/api/user/decisions`; kinds
+  `merge|review|run_approval`, delegation (≤3 hops), take-back, events `decisions.*`; GraphQL `delegatedBy`. GitHub:
+  `requested_reviewers`, re-request review, Actions `pending_deployments`/run `approve`. **duplicate**.
+- **Push hooks** (`pushhooks-ops.ts`): `GET /api/v3/repos/:o/:r/push-hooks`: `.githost/register.ts` registrations and runs
+  ("mods"). GitHub: Actions `on: push`, webhooks. **duplicate** (the brief's "rule format of our own").
+- **Webhooks** (`webhooks-ops.ts`): **github**.
+- **Provenance** (`provenance-ops.ts`): `POST /repos/:o/:r/provenance/sessions`, `GET …/provenance/:ref`, `pushed_by`/
+  `provenance` on commits. GitHub: none. **addition**, general (who pushed for whom).
+- **Record, projects, issue files** (`record-ops.ts`): `GET /api/repos/:o/:r/record`, `GET|POST /api/repos/:o/:r/projects`,
+  `POST …/conversations` (opens an issue file), `…/board/columns`, `…/issues/schema|counts`, `POST /repos/:o/:r/issues/import
+  {path}`. The record is a projection of files: **addition**. Issue files and board columns are **duplicates** of Issues
+  and of Projects v2's Status field; PRINCIPLES ("an issue is a conversation, not a file… two kinds cost more than they
+  gave") suggests these are leftovers, yet MCP's `open_issue`/`comment` still write files where a repository keeps
+  issues as files. Unsure which is intended.
+- **Watches, subscription, mutes, marks, push** (`watches-ops.ts`, `user-inbox-ops.ts`): path watches
+  `…/watches[/:id]`, `GET /user/watches` (**addition**); GitHub's `GET|PUT|DELETE /repos/:o/:r/subscription`
+  reinterpreted as a **mute** (**github-renamed**, different meaning at GitHub's path); mutes `/user/mutes` kinds
+  `repo|thread|subject`; read marks `PUT /user/marks/*thing` (**duplicate**-ish of thread `last_read_at`/mark-read; the
+  web's "since you last looked"); Web Push devices `/user/push[/devices…]` with quiet hours (**addition**).
+- **Notification extras**: `GET /api/v3/user/notices` (threads with no repository), `GET /notifications/count`,
+  `POST /notifications/deliveries/:id/ack`, `POST /notifications/read`. Own reasons
+  `watch, next, goal_closed, goal, watch_done, key_ask, message`; subject types include `KeyAsk`, `session`. `key_ask` is
+  **per-case**; `goal`/`goal_closed`/`next` are agent-lifecycle reasons (unsure all are needed beside `assign`).
+- **Event feed** `/api/events`: long-poll, githost types (`decisions.*`, `overlap.found`, `record.file_changed`,
+  `provenance.session_attached`, `runs.*`, `merge_queue.*`). GitHub: `/repos/{}/events`, `/users/{}/received_events`,
+  `WorkflowRunEvent`. **github-renamed**/addition: `runs.*` renames `workflow_run`; a second event vocabulary beside
+  the webhook events githost already sends with GitHub's names.
+- **REST for GraphQL- or UI-only GitHub features**: merge queue (`PUT /pulls/:n/queue`, `GET /merge-queue`), auto-merge,
+  `GET …/commits/:ref/rollup`, `GET …/actions/commit-states`, `GET …/blame/*path`, `…/pulls/:n/threads…`,
+  `POST …/reviews/:id/comments`, `POST …/pulls/:n/suggestions`. **github-renamed** (REST shapes of GitHub concepts).
+  `archived-refs` and `overlaps` are **additions**.
+- **Rate limits** (`rate-http.ts`): **github** headers and refusals; buckets `core`, `graphql`, plus `writes_per_minute`,
+  `writes_per_hour`; anonymous 60/60 s in code.
+- **Credential headers** (`credential-http.ts`): `X-OAuth-Scopes`, `GitHub-Authentication-Token-Expiration` **github**;
+  `X-Githost-Token-Permissions` small general **addition**.
+
+### Caller and claims
+
+- `caller/caller.ts`, `caller-ops.ts`: `Bearer`, `token`, Basic; verified at auth, cached 60 s. **github**.
+- `caller/job-caller.ts`: CI job `GITHUB_TOKEN`. **github**.
+- `claims/service-claims.ts`: `S(api, purpose)` with about 20 purposes (`admin, create, reach, instance-export, reads,
+  rate, verify, transcript-link, sign-in, places, key, kept-expire, imports, export, collab, code, acceptance`; engine
+  issues `key`, `job-key`, `mirror-key`, `instance-export`). Internal **addition**; several purposes serve one route
+  each (`instance-export`, `acceptance`, `kept-expire`, `transcript-link`): scoping that grows one purpose per case.
+
+## apps/web/src
+
+Paths relative to apps/web/src.
+
+### How web reaches the system
+
+- **Web calls domain objects directly, not the API.** 112 of 141 page files use `locals.services`
+  (`lib/services/request.ts`), which calls auth's Account, the Tenant, Repo, Inbox, the directory and RunnerQueue directly:
+  `s.budget.spend("directory|auth|tenant|repo|inbox|runner …")` appears about 216 times in pages and lib. `lib/api.ts`
+  (1,909 lines, headed "The UI reads and writes only through this") is now mostly types plus `ApiError`/`overCap`; no
+  page calls its `api()` client. GitHub's equivalent: none needed (github.com's UI isn't a REST client either), but
+  githost's docs promise "githost's web UI is built on this API" (docs/api/index.md). Verdict: **duplicate**: a second
+  path to every read and write, beside REST, GraphQL and MCP. This is why so much below is "web-only": anything a page
+  composes from domains has no API counterpart unless someone adds one. Example: `lib/sessions.ts` has unused REST
+  helpers (`startSession`, `stopSession`, `setGoal`, `listRunners`), while pages act through auth's `SessionClient`
+  (`lib/account/profile.ts` `AgentAct`).
+- **Read-your-writes bookmark** (`lib/bookmark.ts`, cookie `githost_bookmark` / header `x-githost-bookmark`). **addition**,
+  infrastructure.
+- **Cookies**: `githost_flash`, `tz`, `githost_start_on` (last place an agent was started),
+  `githost_session`/`__Host-githost_session`. `githost_record_seen` (`lib/record.ts:464`) is defined and unused: dead,
+  beside the server-side marks. No localStorage found.
+- **Web-only JSON under `/-/read/`** (`events.ts`, `activity/[...name].ts`, `session.ts`, `transcript.ts`): long-poll
+  tails for islands, duplicating `/api/events`, agent activity and `/api/v3/users/:agent/sessions/:id/transcript` in
+  island-shaped bodies. **duplicate**.
+- **Other `.ts` routes**: `[owner]/[repo]/similar.ts` (proxies repo's `/record/similar`, issue files only),
+  `[owner]/[repo]/watch.ts`, `[owner]/[repo]/standing/caught-up.ts` and `seen.ts` (move marks),
+  `settings/notifications/renew.ts` (push resubscribe), `[owner]/[repo]/runs/[id].ts` (check run `html_url`, **github**),
+  `r/[...path].ts` (legacy `/r/<name>` → the `acceptance/` org: **per-case** alias), `reviews.astro` and
+  `[owner]/[repo]/reviews/*` (redirects from an old "reviews" vocabulary to pulls).
+
+### Home, "since you last looked", marks, ready for you
+
+- **Home** (`pages/index.astro`, `lib/home/{read,feed,agents,order,row}.ts`): "since" your mark, "Ready for you", what
+  each agent says it's on, "What comes first" (top board ranks). GitHub: the Dashboard. **addition**, assembled in web.
+- **Ready for you** (`pages/index.astro:40-50`): from `canDecide`, `toMerge`, `toReview`, `waitingOn`, minus drafts,
+  conflicts and failing required checks, plus Inbox's decisions asked. GitHub: `is:pr review-requested:@me` and the
+  dashboard. **addition, web-only**: no REST/GraphQL/MCP returns this set (`/api/user/decisions` covers only decisions;
+  MCP's connector `show_open` is a different projection). An agent can't see what's "ready for" its person.
+- **Marks** (`lib/inbox/read.ts` `markSeen`/`markFeedSeen`; `lib/page.ts` `FEED_MARK = "caught-up"`;
+  `lib/standing/since.ts` `standing:<repoId>`; `lib/repo/project-overview.ts` `record:<repoId>/<project>`; REST
+  `PUT /api/v3/user/marks/*thing`; MCP `view_mark_seen`). A per-person free-string read-marker store. GitHub:
+  `last_read_at` on notifications. **addition** (general store), but keyed by page names, so the web's vocabulary
+  lives in server storage. Inconsistent rules: `lib/page.ts` says Home and Standing share one mark, the code keeps
+  `standing:<repoId>` apart; the project overview moves its mark on view, Standing only on "I'm caught up".
+- **"Since you were last caught up"** (`lib/standing/since.ts`, `since-read.ts`): ref updates, cards closed and sessions
+  ended since the mark. **addition, web-only**.
+- **Feed rows** (`lib/feed.ts`, `lib/feedrows.ts`, `islands/ActivityFeed.tsx`, `pages/activity.astro`): fold events into
+  "acts" (a PR's own ref and its merge push fold into the PR; `refs/land/*` hidden). Event type `ref.updated` vs GitHub's
+  `PushEvent`/`CreateEvent`/`DeleteEvent`: **github-renamed**; folding is presentation.
+- **Said** (`lib/said.ts`): quotes a comment's opening beside an act. Presentation.
+
+### Standing, statuses, assumptions
+
+- **Standing page** (`[owner]/[repo]/standing.astro`, `lib/standing/standing.ts`, `components/standing/*`): ranked board
+  cards with the agents whose newest status names each; `also`/`quiet`/`revoked`/`away` agents; a `Count` of
+  `onFirst|other|unnamed|silent|notNow`; assumptions by agent; a status is "old" after `OLD_MS` = 6 h or if the card
+  changed since. GitHub: none (a Projects board at best). **addition, web-only**: its vocabulary exists only here.
+- **Run** (`lib/standing/run.ts`): `Run = unknown|at-work|waiting|back|over`, from `Moment =
+  started|resumed|waiting|failed|remote-control|ended`. **addition, web-only**; `remote-control` is **per-case**
+  (vendor channel).
+- **Statuses / On it / assumptions** (`lib/repo/on-it.ts`, `lib/standing/assumed.ts`, `belief.ts`,
+  `components/collab/OnIt.astro`): **addition** (sanctioned), with a web-only inference in `assumed.ts` of what a pull
+  request "rests on" from its author's statuses.
+- **After you answer** (`lib/standing/after.ts`, `Asked.astro`): per mentioned agent, whether it heard and has spoken
+  since. **addition, web-only** join.
+- **Spent per issue** (`lib/standing/spent.ts`, `spend.ts`, `IssueSpent.astro`): agents' spend attributed to issues,
+  read from domains (`repo spend`, `auth budget readers`). **addition**; no REST route found (unsure).
+
+### Agents, sessions, runners, goal, budget
+
+- **Agents pages** (`agents/index.astro`, `[...name].astro`, `tree.astro`, `stopped.astro`, `orgs/[org]/agents.astro`,
+  `lib/account/{agents,at-work,tree,stopped,people-index,profile}.ts`): agents are **addition** (core). `/agents` "at
+  work", `tree` (who started whom) and `stopped` are **web-only aggregations** (MCP's `agents` tool walks a tree; no
+  REST list of stopped agents found).
+- **Agent-state vocabularies** (at least six): `SessionState = starting|running|asleep|stopping|ended`
+  (`lib/sessions.ts`); `CompactState` adds `unheard`, `none`; `ShownCompact` adds `exhausted`, computed in web from the
+  budget (`lib/account/people-index.ts:34`, `sessions.ts:715`); `ReachState = working|asleep|stopped|exhausted|elsewhere`
+  (`lib/reach.ts`, REST reach); `Moment` and `Run` (above); and the UI relabels `unheard` as "Unreachable"
+  (`components/states.ts`). **duplicate** (no GitHub counterpart; several derived only in web). One session state plus
+  budget and suspension would carry all of them.
+- **Agent acts** (`lib/account/profile.ts` `AgentAct = fund|start|goal|renew|end|suspend|lift|carry|wake|revoke`): web
+  "suspend" = REST `POST /users/:agent/stop`; web "end" = REST `…/sessions/:id/stop`; "revoke" vs "retire" elsewhere.
+  **duplicate** naming; "stop" means two things across surfaces.
+- **Goal** (`lib/goal.ts`): `{repo, number} | {repo, path} | {text}`. GitHub: assigning an issue. **addition**; the
+  `{path}` arm exists only for issue files; `{text}` is a goal with no issue (the issue would be GitHub's way).
+- **Budget ledger** (`lib/ledger.ts`, `sessions.ts` `KINDS`: `set|spend|allot|release|fund|return|returned`). GitHub:
+  billing budgets/spending limits, not per account. **addition** (a primitive).
+- **Sessions and transcript** (`agents/[...name]/sessions/[id].astro`, `lib/transcript.ts`, `lib/acts.ts`,
+  `islands/Transcript.tsx`): renders Claude Code's `.jsonl` transcript with the agent's events placed in it; kept work
+  per repository `result = nothing|skipped|failed`. **addition**; the parser is keyed to Claude Code's format
+  (**per-case** unless that format is taken as the governing convention).
+- **Remote Control** (`lib/sessions.ts` `remoteControl`, `remoteControlUrlOf` regex `^https://claude\.ai/code/…`,
+  `components/Session.astro`, `Stream.astro:47`). **per-case** (vendor/channel) of "a live link to a session".
+- **Stream** (`lib/account/profile.ts` `StreamEntry = note|said|session|status`; `components/agents/Stream.astro:45`
+  "Waiting for its Claude usage limit to reset"). **addition**; the Claude-usage-limit state is **per-case**.
+- **Notes/messages** (`notifications/new.astro`, `notifications/[id].astro`, `components/agents/NoteBox.astro`; REST
+  messages). **addition**; PRINCIPLES prefers comments and mentions.
+- **Reach** (`lib/reach.ts`, `components/collab/Reach.astro`; REST `GET /api/v3/users/:agent/reach`): what a comment box
+  says about each mentioned agent. A REST endpoint shaped for one widget. "Reach" also names the Tenant's `/reach/*`
+  access-grant routes and a `reach?` field on review submit: **one word, three things**.
+- **Start form** (`components/sessions/StartForm.astro`, `lib/account/start.ts:20` `ON_GITHOST = "githost"`): a magic
+  runner id meaning "githost's containers on the owner's Claude key", plus Anthropic billing copy. **per-case**: GitHub's
+  analogue is hosted runners chosen by label.
+- **Runners** (`settings/runners/*`, `orgs/[org]/settings/runners/*`, `lib/account/runners.ts`): **github-renamed**.
+  "Online" computed in web as `ONLINE_MS` = 10 min, where GitHub's API answers `status: online|offline`.
+- **Claude key** (`components/runners/ClaudeKey.astro`, `lib/account/claude-key.ts`): **per-case**/**duplicate**;
+  PRINCIPLES makes it a Codespaces secret. The API has `/api/v3/user/codespaces/secrets`; **web has no Codespaces
+  secrets page**.
+- **Claude login lease** (`lib/account/agent-keys.ts` `AgentLoginLease`): **per-case** (vendor).
+- **Tokens ending / "carry on"** (`settings/tokens/ending.astro`, `lib/account/ending.ts`): bulk-extend agents' tokens 90
+  days. **addition**; auth-direct, no REST route found.
+- **Tokens** (`settings/tokens.astro`): **github** (plus your agents'). **Connections** (`settings/connections.astro`,
+  MCP OAuth clients): GitHub's Authorized OAuth Apps, **github-renamed**. **`login/device.astro`**: **github**.
+
+### Keys and secrets
+
+- **Saved keys** (`[owner]/[repo]/settings/keys/*`, `lib/repo/keys.ts`, `lib/keys-form.ts`, `components/keys/*`): hosts
+  per key, given to agents, workflows, mirror; uses recorded per agent or job. **duplicate** of Actions secrets
+  (`settings/actions.astro`) and Codespaces secrets; `giveWorkflows` bridges the two stores.
+- **Key asks** (`settings/keys/asks/[id].astro`): **per-case** request mechanism where an issue or comment would do.
+- **`keys-form.ts` error kinds** include `claude-key` (refused because the stores are kept apart): **per-case**.
+- **Agent keys on the profile** (`lib/account/agent-keys.ts`): a second view of the same store.
+- **Mirror** (`[owner]/[repo]/settings/mirror.astro`): **addition**, coupled to saved keys.
+
+### Notifications, watching, decisions
+
+- **Inbox** (`notifications/index.astro`, `lib/inbox/*`): **github**, except subject type `"File"` (issue file) in
+  `lib/inbox/read.ts` `pageOf`.
+- **Notices**: **addition**. **Mutes** (`thread|repo`): GitHub's `ignored` subscription, **github-renamed**.
+- **Push devices and quiet hours** (`settings/notifications.astro`, `islands/ThisDevice.tsx`, `sw/sw.ts`): **addition**.
+- **Watches** (`components/WatchButton.astro`, `lib/watch.ts`, `settings/watching.astro`): path-glob watches per
+  branch, beside GitHub's Subscribe (`SideSubscribe.astro`, **github**). **addition**; name collision with GitHub's
+  repository watching (above).
+- **Decisions** (`lib/inbox/read.ts` `DecisionCard` kinds `review|merge|run`; `lib/api.ts` `Decision` kinds
+  `review|merge|run_approval`; `components/standing/Asked.astro`). **duplicate** of review requests and run/deployment
+  approval; and two spellings of one kind (`run` vs `run_approval`).
+
+### Record, issue files, boards, projects, queue
+
+- **Record / `.githost/`** (`lib/record.ts`, `components/record/*`, `lib/repo/record-summary.ts`): **addition**
+  (projection of files). The old Record and board tabs redirect to the overview and Projects.
+- **Issue files** (`issues/[...path].astro`, `components/record/IssueFile.astro`, `issues/new.astro?kind=file`,
+  `lib/repo/issue-file.ts`; the issues list merges both kinds via `GET …/conversations`). **duplicate** of Issues;
+  against PRINCIPLES ("an issue is a conversation, not a file"), yet threaded through Goal's `{path}`, Inbox's `File`,
+  `similar.ts`, and the ranks Home and Standing read.
+- **Folder boards** (`lib/repo/board.ts`, `lib/board-order.ts`, `lib/board-page.ts`, `components/record/Board*`,
+  `projects/[...path].astro`): **duplicate** of Projects v2, which also exists (`components/projects/*`,
+  `orgs/[org]/projects/*`: **github**). Standing and Home's "What comes first" read only the folder boards' ranks.
+- **Merge queue** (`[owner]/[repo]/queue/[...branch].astro`): **github**; queue states `queued|building|landing|failed`
+  (`lib/home/row.ts`) **github-renamed**.
+- **Pull state**: `ReviewState = open|approved|rejected|merged|closed`, `Mergeable =
+  clean|fast-forward|conflict|unknown|error` (`lib/api.ts:510`) vs GitHub's `state` + `reviewDecision` and
+  `mergeable_state`: **github-renamed**.
+- **`waitingOn`** (`author|reviewers|merger|nobody`; `NextBand.astro`, `PullHeader.astro`): "whose move". **addition**
+  (server-computed). Check against PRINCIPLES' "ready for you, never waiting on you": the name is the framing it rules out.
+- **Propose** (`lib/propose.ts`, "Compare & pull request" for branches pushed in 24 h): **github**.
+- **Similar issues** (`similar.ts`, `islands/SimilarIssues.tsx`): issue files only; **addition, web-only route**.
+
+### Repository settings, access, logs
+
+- **Access** (`settings/access.astro`): **github** plus refs/paths limits (**addition**). **People**
+  (`[owner]/[repo]/people.astro`): **github-renamed**. **Ref log** (`log.astro`): GitHub's activity API,
+  **github-renamed**. **Kept tips** (`lib/repo/kept.ts`) and **removals** (`log/removals/*`): **addition**.
+- **Branch protection, Actions secrets/variables, invitations, deleted repositories, org settings (issue types, audit
+  log, teams, people)**: **github**.
+- **Account `Kind = agent|user|admin`** (`lib/api.ts:25`): GitHub's `type: User|Organization|Bot` plus `site_admin`
+  flag; here admin is a kind. **github-renamed**. **`Role = reader|writer|admin`**: the old three-role vocabulary beside
+  GitHub's five (see API conventions). **duplicate**.
+
+### Instance, join, profile, public
+
+- **Instance sign-in settings** (`settings/instance/sign-in.astro`; `JoinMode = open|domains|invite`; invites and
+  one-time links): GHES Management Console authentication. **addition** (self-host); the API side is `/api/admin/signin`.
+- **Join** (`join.astro`, `join/claim.astro` with `ADMIN_CLAIM`, `join/link.astro`, `join/refused.astro`): **addition**.
+- **Profiles** (`[org].astro`, `-/profile/[...name].astro` cached for signed-out visitors, `agents/[...name].astro` for
+  people and agents with a sessions tab): **github** plus sessions.
+- **Critters** (`lib/critters/*`, `IdentityMark.astro`): generated avatars, round for people, slab for agents. GitHub
+  identicons. **github-renamed** (brand).
+- **Public pages** (`-/front.astro`, `features.astro`, `pricing.astro`, `changelog.astro`, `docs/*`, `-/ui.astro`,
+  `-/refused.astro`, `429.astro`): presentation. **Billing/plan** (`settings/billing.astro`): **github-renamed**.
+
+## Most important findings
+
+1. **Four credential stores and their trace everywhere.** Codespaces secrets and Actions secrets (GitHub's) beside the
+   Claude key (`/api/v3/user|orgs/:org/claude-key`, kinds `key|token`) and repo "saved keys"
+   (`/api/repos/:o/:r/keys`, own grants to agents/workflows/mirror, stand-ins via `/api/runner/keys/use`), plus a
+   claude.ai login lease (`/api/runner/claude-login[/lease]`, env `CLAUDE_LOGIN_PERSON`/`CLAUDE_LOGIN_ACCOUNT`) and
+   `CLAUDE_TOKEN_ACCOUNT`. Separate key rings (`CLAUDE_KEYS`, `KEYS_*`, `CI_SECRETS_KEYS`) in config/keys.ts,
+   a `claude-key` refusal kind in the keys form, `key_ask`/`KeyAsk` notifications, and web has no page for the
+   Codespaces secrets that PRINCIPLES names as the home.
+2. **Web bypasses the API.** 112 of 141 page files act on domain objects directly; `lib/api.ts`'s client is unused by
+   pages. So Home's "Ready for you", Standing, "since you were last caught up", per-issue spend, the agent tree,
+   stopped agents, token carry-on and suspend/lift have no API or MCP counterpart (or one shaped
+   differently), and agents can't see what people see.
+3. **Two API conventions** (`/api/*` camelCase/ms/`{error}` vs `/api/v3`) with many doubled routes: `/api/me` vs
+   `/api/v3/user`, `/api/instance` = `/api/signin`, team grants, org members, restore-only admin twins, export/imports
+   at one- and two-segment paths, revoke/restore/token at two or three paths, rate caps at three.
+4. **Agent state in six vocabularies** (SessionState, CompactState+unheard, web-computed exhausted, ReachState, Moment,
+   Run), and "stop" meaning suspend-the-agent (`POST /users/:agent/stop`, GHES's `suspended`) and end-a-session
+   (`…/sessions/:id/stop`); web's acts call them suspend and end. "Session" names three things (runner session, browser
+   session, MCP session); "reach" three; "watch" collides with GitHub's repository watching, and GitHub's
+   `/subscription` path means a mute.
+5. **Second mechanisms beside GitHub's**: decisions (`review|merge|run_approval`, delegation) beside requested reviewers
+   and run approval; push hooks (`.githost/register.ts`) beside Actions `on: push`; the deploy record
+   (`POST /api/admin/instance/deploy {held|rolled_back}`) beside Deployments; issue files and folder boards beside
+   Issues and Projects v2 (still feeding Home and Standing ranks); the `/api/events` vocabulary (`runs.*`,
+   `ref.updated`) beside GitHub's event names.
+6. **Vendor and channel per-cases on the surfaces**: MCP `DRAWS_VIEWS = {"claude-ai"}`; Claude-only runner routes; Remote
+   Control (`remote_control` flag, `remote-control` moment, `claude.ai/code` regex, login lease, `GITHOST_LOGIN_DOOR`);
+   `ON_GITHOST` pseudo-runner; "Claude usage limit" state; model and effort hard-coded in githostd's container config;
+   MCP's `connector` as a third principal kind with its own tool list and instructions; an MCP session Durable Object
+   kept for one bit for 2025-handshake connectors (docs say none is minted).
+7. **Settings in env vars, not where GitHub keeps them**: per-account Claude settings (`CLAUDE_TOKEN_ACCOUNT`,
+   `CLAUDE_LOGIN_*`), `AGENT_CONTAINERS`, `AGENT_MAX_MINUTES`, `PLANS`; meanwhile sign-in and instance name are in a
+   store behind `/api/admin/signin`/`instance`: two homes for instance settings, neither GitHub's site-admin shape.
+8. **Acceptance org as a special case across fronts**: `ACCEPTANCE_TOKEN` as an accountless `site_admin`,
+   `/acceptance/*` routes with their own error shape, bare-name `/api/repos/:repo` paths, `/r/<name>` web alias, and a
+   documented `/<name>.git` git path the git Worker's regex doesn't serve (stale doc/comment, or served elsewhere; I
+   found nowhere).
+9. **Dead remnants**: `apps/gateway` is three tracked HTML views (`decision`, `for-you`, `project`) with no code;
+   `githost_record_seen` cookie; unused REST helpers in `lib/sessions.ts`; `DEPLOYMENTS_REPO` named in the brief
+   doesn't exist on this commit.
