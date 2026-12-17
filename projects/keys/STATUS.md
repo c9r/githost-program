@@ -7,6 +7,17 @@ Keys is how an agent or a CI job uses a saved key without ever holding it (the e
 how a person sees and takes back that use, githost's mirror to
 GitHub, and the store for the owner's Claude login under Remote Control.
 
+## Where keys falls in the program's order (lead, top of program STATUS, 2026-12-17)
+
+1. **cs-2 live** before ~20:22Z: plat-d1 is landing the gate and cs-2 by hand. Below, under Codespaces secrets.
+2. **Main lands only through githost's merge queue.** After cs-2, keys' workers land through it, not land.ts `--first`.
+3. **Onto architect's map:** decided moves go ahead now. cs-2b (keys-login, on c9r's confirmation); saved keys and
+   KeyAsk fold into Codespaces and Actions secrets (keys-store); the mirror's token into the mirror's settings
+   (keys-run). Push protection onto GitHub's secret scanning is a proposal: keys-run takes it to architect first.
+4. **Features after.** keys-web's Codespaces secrets pages count as the move. Keys' part of journeys #393 is
+   stopped: it builds on what's going. RC off on a live agent waits here. So does the publishing goal below, unless
+   lead places it higher.
+
 ## The goal: githost publishes itself
 
 githost's main and v* tags reach the public GitHub mirror (c9r/githost) from githost.ai, through a saved key the door holds. Seen with a real push, and agent-programs' own publishing loop switched off.
@@ -28,7 +39,7 @@ keys-run has that. What's left:
 
 - **First (the owner, through lead, 2026-12-17 12:30Z): Codespaces secrets.** What a person gives githost for their
   agents is a GitHub Codespaces secret (user, org and repository level, GitHub's API exactly), present in the agents'
-  codespaces. The owner's Claude key and login become their codespace secrets.
+  codespaces. The owner's Claude key and login become the owner's codespace secrets.
   - keys-store designs the store and API; the path into a codespace's environment is agreed with plat-codespaces and
     runner-cloud in projects/platform/notebooks/codespaces.md (project/platform).
   - keys-lead's argument for stand-ins (known kinds arrive as stand-ins, the door adds the value), the Claude key
