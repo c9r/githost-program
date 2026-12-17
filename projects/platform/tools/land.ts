@@ -243,27 +243,35 @@ function rename(from: string, sha: string, to: string): boolean {
  * one would leave a stray beat when the lock wasn't taken. One that can't be made lets the lock go again,
  * since a beatless lock ages toward being taken as abandoned.
  */
+/** Why this run's last take() failed, for a waiter that's first and still can't take the lock to say. */
+let takeWhy = "";
 function take(who: string): boolean {
   const sha = anchor();
   const pushed = git("push", "--porcelain", `--force-with-lease=${LOCK}:`, "origin", `${sha}:${LOCK}`);
-  if (!pushed.ok || !pushed.out.split("\n").some((l) => l.startsWith("*\t") && l.includes(`:${LOCK}\t`))) return false;
+  if (!pushed.ok || !pushed.out.split("\n").some((l) => l.startsWith("*\t") && l.includes(`:${LOCK}\t`))) {
+    takeWhy = `couldn't create ${LOCK}: ${pushed.out.split("\n").slice(-3).join(" ").trim()}`;
+    return false;
+  }
   for (let i = 0; i < 3; i++) {
     const beat = `${BEATS}${RUN}.${who}.${String(nowS())}`;
     if (!git("push", "-q", `--force-with-lease=${beat}:`, "origin", `${sha}:${beat}`).ok) continue;
-    // The earlier land.ts's lock as well, made only where it doesn't exist: an old copy that took it meanwhile
-    // is landing, so this lets both of its own go and waits again.
+    // The earlier land.ts's lock as well. Where it's there, the caller has already judged it a dead holder's
+    // (oldHeld), so it's replaced with a lease on what's there: a stale copy's lock, never renewed, once refused
+    // every take and held the queue 75 minutes, silently (platform-lead, 2026-12-17). An old copy that took or
+    // renewed it meanwhile moves it, the lease fails, and this lets both of its own go and waits again.
+    const there = listed(OLD_LOCK)?.find((l) => l.ref === OLD_LOCK)?.sha ?? "";
     const old = oldLockCommit(sha, who);
     const oldBeat = `${OLD_BEATS}${RUN}.${who}.${String(nowS())}`;
-    if (
-      git(
-        "push", "-q", "--atomic", `--force-with-lease=${OLD_LOCK}:`, `--force-with-lease=${oldBeat}:`,
-        "origin", `${old}:${OLD_LOCK}`, `${sha}:${oldBeat}`,
-      ).ok
-    )
-      return true;
+    const mirrored = git(
+      "push", "-q", "--atomic", `--force-with-lease=${OLD_LOCK}:${there}`, `--force-with-lease=${oldBeat}:`,
+      "origin", `${old}:${OLD_LOCK}`, `${sha}:${oldBeat}`,
+    );
+    if (mirrored.ok) return true;
+    takeWhy = `couldn't hold the earlier land.ts's ${OLD_LOCK} too: ${mirrored.out.split("\n").slice(-3).join(" ").trim()}`;
     git("push", "-q", "--atomic", `--force-with-lease=${LOCK}:${sha}`, `--force-with-lease=${beat}:${sha}`, "origin", `:${LOCK}`, `:${beat}`);
     return false;
   }
+  takeWhy = `couldn't make this run's beat under ${BEATS}`;
   git("push", "-q", `--force-with-lease=${LOCK}:${sha}`, "origin", `:${LOCK}`);
   return false;
 }
@@ -456,6 +464,9 @@ function queue(): { ref: string; sha: string }[] {
  * (2026-12-16), whoever polled at the right moment won, and a waiter could starve for an hour while
  * main was busy (design-head). Each try makes a commit of its own, so two landers never push the same value.
  */
+/** Since when this waiter, first in line with no holder, has failed to take the lock; when it last said so. */
+let stuckSince: number | undefined;
+let stuckSaid = 0;
 async function acquire(): Promise<void> {
   const who = must("config", "user.name").replace(/[^A-Za-z0-9_-]/g, "-");
   // A first place's stamp is all zeros: ahead of every waiter's arrival time, and of none that came first too.
@@ -519,9 +530,19 @@ async function acquire(): Promise<void> {
       // Not taken and not there (a holder letting go just then, or githost.ai unreadable): the next pass tries
       // again, after the pause like any other, never in a tight loop.
       if (lock === undefined || beats === undefined) {
+        // First in line, nobody holding the lock, and still not taken: say why, loudly, once a few minutes have
+        // passed and each minute after. A take that failed silently held the queue 75 minutes (2026-12-17).
+        stuckSince ??= Date.now();
+        if (Date.now() - stuckSince > 3 * 60_000 && Date.now() - stuckSaid > 60_000) {
+          stuckSaid = Date.now();
+          console.log(
+            `\n!!! land: first in line for ${String(Math.round((Date.now() - stuckSince) / 60_000))} min, nobody holds the lock, and it can't be taken:\n!!!   ${takeWhy}\n!!! Tell plat-d1 and platform-lead.\n`,
+          );
+        }
         await pause(15_000);
         continue;
       }
+      stuckSince = undefined;
       // The freshest beat is the holder's. None: a holder that died between taking the lock and making its
       // beat, or a lock from before beats; taken as abandoned once STALE_S has passed since this waiter first
       // saw it bare.
