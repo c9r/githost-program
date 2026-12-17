@@ -521,6 +521,7 @@ The wait loop's "moved on" is the same refusal as cause 1, seen again after each
   - **Dead end:** `framed(req, blob.stream())` through a FixedLengthStream failed in workerd, which reported the Worker hung.
   - **Lesson:** the tail shipped with every piece unit-tested on its own, and nothing ran the client, the binding and the route together. Test a new body shape crossing a binding through a real binding.
 - **Proven live (11:34, 9255ae33e).** mq-proof's PR #4 checkout, the shape that hung three times, finished in 1 s through a tail. The tail was 2 objects and 484 B, read **by range in 1 get, in 327 ms**: the first cold tail measured live. The concat ended at 5168 bytes and 34 objects in 290 ms. Still open: r23's post-push clone (plat-fetch).
+- **r23 meets the bar (plat-fetch, 11:34–11:38).** A clone right after a push had its first byte in 0.6 s and finished in 20 s. A cold one: 1.1 s, then 20.4 s. It was served from r23's **stored packs**, 6 streamed of 7 listed (down from ~520 this morning), not from a cover. With kept-null, 106 and hidden-merge live, r23's packs now stream as they are, so the cover + tail is the fallback for the moments they don't. The tail path itself is proven on r116.
 
 ## Who does what
 
