@@ -24,7 +24,7 @@ cookie jar. Then curl any page with the jar: status, time, and the page's text.
 | Any page: a 403 nobody caught is a 500 "Something went wrong … report this message: Forbidden" | Astro renders a thrown HttpError/ApiError as 500 | plat-walkfix | landing (proposal/plat-walkfix/1): middleware rewrites an uncaught 403 to /-/refused, a 403 in plain words; ui test on /repos?after=c1.refused. Per-page fixes below still say it better |
 | /orgs/githost/agents 500 "Forbidden" | auth refuses an org's agent the list; page didn't catch it | back-page | fixing: proposal/back-page/31 |
 | settings/mirror 500 with grant text | Repo's 403 on the mirror read, uncaught | keys-web | fixing: proposal/keys-web/20, landing |
-| Delivery links "Read: …/repos/24/record/file…" 404 | an issue file's notification linked a by-id path | plat-record | landed (c4cf25c54), waits on deploy (9255ae33e doesn't hold it) |
+| Delivery links "Read: …/repos/24/record/file…" 404 | an issue file's notification linked a by-id path | plat-record | live in c3cd3775f (12:25); walker to confirm |
 | Settings › Access "1+ with direct access" over an empty list | Tenant's direct scope | settings-pages | fixing, with org-settings |
 | /standing 404 | Standing lives at /<owner>/<repo>/standing; checking for links to bare /standing | plat-git | asked by platform-lead |
 | Commit page a0f50309 slow in every walk (23 s, 12 s, 24.6 s, a 45 s timeout), 0.4–3.5 s by hand | cold `RepoService /code/commit` on githost/githost: 9.5 s first view, 0.44 s after (measured 12:15, 9255ae33); the engine's cold pack read | plat-git | taken; walker sends the next walk's Server-Timing |
@@ -40,6 +40,16 @@ cookie jar. Then curl any page with the jar: status, time, and the page's text.
 | Notifications: cross-reference reason in raw markdown, "#114" without naming githost/githost | push-copy's line dropped the source repository and used the body's first line | plat-record | taken, after journey 6's fold |
 | Notifications: an issue file's row says "Issue" | no number or path in the row | plat-record | taken |
 
+## From journey-walk's walks (#393 comments 395 and 402)
+
+| Finding | Cause | Owner | State |
+|---|---|---|---|
+| jw-* agents' spend all "Not said: no goal was set", and journey-scratch issues show no "Spent on this" | auth's usage/goal sent no chain; Repo's canFor judged agents whose reach comes through their maker without it, refused, and auth moved the goal's spend to "" for good | plat-actors | fixing: proposal/plat-actors/goal-chain-1. Money already moved isn't restored; asked rev-auth whether a refusal should move it for good |
+| A person's own cross-reference reaches them as an unread "mentioned in" row | xref-send carried no writer, so the target recorded the event with no actor and notify couldn't leave the writer out | plat-walkfix | built: the writer goes with a public source's words; tests pass; rev-auth asked; lands as proposal/plat-walkfix/2 |
+| Threads say "You commented" to a viewer who didn't | the line leads with the subscription reason | inbox | taken (a `changed` field) |
+| Messages ranked above an out-of-budget notice | Ready for you's order | inbox | taken |
+
 ## Side finds
 
 - main's apps/repo inbox-domain test "…and that it merged" fails alone on a clean checkout (plat-record). Likely plat-fetch's merge-closed-1 reordering merged/closed; sent to both.
+- Fixed by plat-record (proposal/plat-record/merged-facet-1): the failing test came from merge-closed-1's new order; notify read pulls.merged as closed→merged.
