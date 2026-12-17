@@ -61,6 +61,12 @@ for (const cfgName of cfgs) {
     } catch (e) { err = String(e).slice(0, 200); }
     const ms = Date.now() - t0;
     await page.waitForTimeout(1200);
+    // Scroll through so reveal-on-scroll sections draw before the full-page shot (a blank frame in a capture isn't a blank page).
+    try {
+      const sh = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < Math.min(sh, 40000); y += 600) { await page.evaluate((y) => window.scrollTo(0, y), y); await page.waitForTimeout(120); }
+      await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(500);
+    } catch {}
     const shot = `${outDir}/${r.name}.${cfgName}.png`;
     let info: any = {};
     try {
