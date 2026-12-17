@@ -74,26 +74,36 @@ rule of its own.
 
 ## Pushes, and everything else that stores objects (the engine; repo after)
 
-- **Where:** every write that stores objects: git push (receive), and make, merge, suggest and import
-  (api::store) (plat-pack). It's one pass, with the token pattern always on.
-- **The engine's answer:** per hit, the account id and the token's hash (SHA-256 hex of its text, as
-  auth stores it; for a seal, the seal's hash and the credential it names), and nothing else from the
-  object. At most MAX_HITS (32) per write, then `more: true`. The engine holds no keys and revokes
-  nothing.
-- **Before any ref moves, repo revokes:** one call to auth's `/service/credential/leaked` per distinct
-  account, at most MAX_REVOKE_NOW (4), each with that account's hashes. That's at most 4
-  subrequests, added to the receive's bound.
-  - **When `more`, or past 4 accounts:** the write is refused whole, as "this push holds more githost
-    credentials than one push can revoke (N found); remove them and push again". A pack of 10,000
-    fake tokens is then one refusal, not 10,000 calls.
-  - **When the calls themselves fail:** the write is refused (503 with Retry-After). The ref never
-    moves past a token it couldn't revoke.
-- **Then the write stands.** The token is dead before anyone can read the history. The report's
-  messages say a githost credential was found and revoked, in which commit and path, and how to take
-  it out of history (rewrite it, force push, then remove the old commits in the log).
-- **What stays:** a revoked token's text stays in the repository's packs, readable by whoever can read
-  the repository. No repack drops it while it's reachable. That's harmless once it's revoked, and
-  removing it is the person's (the log's removal) (plat-pack).
+plat-d1, 2026-12-17: **changed from the first design.** That design had the Repo call auth before any ref
+moved, but the Worker DAG is auth → repo, and repo has no binding to auth (config/workers.ts). A repo → auth
+binding would be a cycle. So a push holding a token is **refused whole, and nothing of it is stored**. Its hashes go to auth by queue. rev-auth agreed, with conditions 1–4 below.
+
+- **The engine** (crates/engine/src/leaked.rs) matches the token's form, the same shape as lib's LEAK, in
+  every object receive's `references()` already decodes (no second read): blobs, trees' names, commit and
+  tag messages. Any match refuses the push (leaked::TokensFound), and the refusal path deletes what was
+  staged. It answers `tokens: [{account, hash, object, commit?, path?}]` (≤ 32) and `tokens_more`. It
+  never answers a token's text.
+- **repo** (git-receive.ts toldOf → sendLeaked) puts one `credential-leaked` message per holder
+  (`{accountId, hashes, where}`) on `githost-credential-leaked` in one sendBatch, and reads the owner's login
+  (1 D1 query). That stays within /git/receive/commit's 19. The pusher's report names each commit and file,
+  never whose token it is or whether it's live.
+- **auth** (credential/leaked-queue.ts) calls the holder's `POST /credential/leaked` (LeakedOps.revokeLeaked)
+  with its own service claim. Failures are retried; past the limit a message goes to githost-dead, whose log
+  line lists the account and hashes ("githost credentials NOT ENDED") for an operator to end by hand.
+- **`where`:** the repository's name when it's public, or when the holder is the pusher. Otherwise "in a
+  push to a repository on githost".
+- **rev-auth's conditions:**
+  1. Refuse by form, never by liveness, so a push is no oracle. Kept.
+  2. Exact hash match of a stored credential only, idempotent. Kept, and tested in
+     leaked-queue.test.ts: an unknown hash changes nothing, and the same message twice ends the token once.
+  3. Never lose a message silently. Kept: retries, then githost-dead's operator line.
+  4. Every write path scans the same way. **Missing so far:**
+     - the engine's api store (make: `commit_files` and the contents API);
+     - merge and squash writes;
+     - suggest;
+     - import (its Repo side already goes through toldOf, but the engine's import doesn't scan);
+- `/service/credential/leaked` (S(repo, leaked)) has no caller now that repo can't reach auth. Remove it,
+  or keep it for a front Worker that finds one.
 
 ## auth's `/service/credential/leaked`
 
@@ -114,12 +124,18 @@ rule of its own.
 
 ## Where it stands
 
-- lib's pattern is on proposal/plat-d1/secret-scan-1: findLeaks, redact, LEAK_TAIL and MAX_TOKEN,
-  with 7 tests.
+plat-d1, 2026-12-17:
+- **Steps 1 and 2 are on githost main as ab4e7945e** (secret-scan-3, rev-auth passed it on authority).
+  Transcripts are scanned on every append and redacted; a stranger's tokens are ended at once. `where`
+  names the session only to the agent's chain, and the grant is delivered at most once per append.
+- **Steps 3 and 4 for git receive are on `proposal/plat-d1/scan-engine`:** the engine refuses by form, repo
+  queues the hashes, auth's consumer ends them. The docs are in docs/using/access.md, "When githost finds one
+  of its own tokens", which lists what isn't scanned yet. Waiting on review: rev-auth for the auth consumer
+  and the refusal, platform-lead for the rest.
+- **Next:** the other write paths (condition 4's list).
 - The web-session id in seals is two releases, not one: lib's parseCredential refuses any key besides
   `kind` on `signed-in` (hasOnly), so old Workers would refuse a seal that carries it. Release 1 is
   the reader with an old-shape test, release 2 the writer.
-- Next: auth (transcript scan, tail, the leaked route), then the engine and repo.
 
 ## Plan
 

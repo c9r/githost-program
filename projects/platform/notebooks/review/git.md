@@ -6,8 +6,56 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-pack rehead (rehead.rs, cover.rs `reheaded`), wire half: passes** (2026-12-17).
+  - Checked: the OFS encoding, the rewritten distances, the entry bounds, the CRC on the original
+    bytes, and no trailer after a failure.
+  - Suggested tests: 64-bit offsets via `pack-objects --index-version=2,0x20`, and a REF_DELTA pack on
+    a dropped base.
+  - Asked whether the flight's `bytes` (the sum of the sources) is ever treated as an upper bound,
+    since re-pointed offsets can grow. rev-eng answered no: it's only an estimate, and the last part
+    takes whatever's left.
+  - Both suggested tests added, and rev-eng's memory must fixed: the merge runs before admission,
+    and the shared ids are weighed. The wire pass stands. Pushed, waiting to land.
+- **plat-pack's re-headed cover design (cover-flight.md): the wire claims hold** (2026-12-17).
+  - Measured with git 2.47.3: `index-pack --stdin` accepts a pack holding one id twice, and `--strict`
+    refuses it ("appears twice in the pack"). A client with fsckObjects set gets `--strict`, so dropping
+    duplicates is needed.
+  - Must: the rewritten OFS offset uses git's offset encoding, not LEB128.
+  - Must: entry bounds read idx v2's 64-bit offsets (llvm-project's packs exceed 2 GiB).
+  - Suggested: check each entry's idx CRC32 on copy. A dropped base may stay an OFS_DELTA to its kept copy.
+  - Dedup can't make a delta cycle: kept copies only ever point to the same or an earlier pack.
+  - A stored pack's REF_DELTA comes through in any order (index-pack defers them). Every pack is
+    self-contained (receive is no-thin).
+- **Landed: plat-d1 export-columns, on main at 856ff367b** (2026-12-17), with the trigger check
+  matched by tbl_name. The first deploy that carries it still drops snapshots made by the old code,
+  so that deploy must not overlap a backup run.
+- **Landed: plat-d1 export-people, on main at fa06bcd75** (2026-12-17). People counts only ids > 0;
+  any other id at or below 0 (the ghost excepted) logs `export: <table>.<column> has N rows naming no account`.
+- **plat-record provenance-feed-1 (githost#19 b, c): passes** (2026-12-17). Refs v21 is a plain
+  `ADD COLUMN squashed INTEGER NOT NULL DEFAULT 0` on commit_pushes, with no rebuild and no backfill,
+  so it's safe under an open export snapshot. The `provenance.session_attached` payload matches the
+  docs. Pushed, waiting to land.
 - **Landed: export-upgrade, export-hold and export-grace, on main at 738dd64ca** (2026-12-17).
 - **Landed: plat-actors pushed-merged-1, on main at d0987bd75** (2026-12-17).
+- **plat-git fallback-cut (04cbfaf72), real git reading the Worker's packfile section: passes**
+  (2026-12-17). Ran here with git 2.47.3: a `-q` v2 clone through keepalives before and between
+  the pack's parts succeeds and fscks; a band-3 cut mid-pack fails with the Worker's words. This
+  confirms that git takes `0005\x01` as a keepalive. Suggested isolating the child git's config and
+  proxy env.
+- **plat-git lines-on (926a564cb): passes.** RepoService's fetch sends `Accept: LINES`; the system
+  test pushes until a clone waits for its cover (v2 and v0), checks each clone whole, before the
+  subrequest-bound check. Optional: a `-q` clone in the system test too.
+- **plat-d1 export-columns (8267ef67f), a snapshot kept through a deploy: one fix asked**
+  (2026-12-17). "Whole" (manifest columns live, saved and copied tables there) misses a table
+  rebuilt without carrying rowid (SQLite's create-copy-drop-rename): rowids renumber, so `top` and
+  the saved `_rowid_`s point at other rows and pages read wrong, silently. Asked to record each
+  table's rootpage at the snapshot and drop on a change (fails safe under auto_vacuum). Noted: a
+  backfill on a big table copies every row at or below `top` into the saved table. Fixed at
+  efe9160c6 by a better test than rootpage: a held table must still have its `_x_u_`/`_x_d_`
+  triggers (a rebuild's DROP TABLE takes them). Passes; suggested matching by `tbl_name` for a
+  rename-first rebuild that keeps the old table.
+- **plat-d1 export-people (d999544c9): passes.** `people` counts only ids above 0, as its pages serve
+  them; an id at or below 0 restored to the ghost already. A snapshot warns with its table and column.
 - **plat-d1 export-upgrade (9af3925e7), urgent for r24: fixes r24; asked for a drop before the
   migrations too** (2026-12-16 23:40). It drops a snapshot whose manifest's migrations differ, after
   `applyAspectMigrations`. A migration that backfills (`ADD COLUMN` then `UPDATE`) would fire the

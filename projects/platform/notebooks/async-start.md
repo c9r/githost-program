@@ -56,3 +56,9 @@ happens on the agent's own queue, where it can be retried.
 - prod-status's per-moment delivery (prod-status/19) together with this change broke a moments test
   that counted by index: starting runs the queue, which delivers and so prunes earlier moments. The
   test now reads the moments after a mark.
+
+## Landed (plat-record, 2026-12-17)
+
+Landed on main as 35a2a02750b81b66583caf3e272f89962f6882ed. The auth suite passed 840/840 on the merged branch, and api passed 1228/1228 on main afterward. mcp's one red was prod-reach's transcript `save` missing from docs/api/mcp.md's table, not this work. I'm fixing it.
+
+sys-battery bisected test:web's board "delete-comment 409" to record-403 (3e1d02f1b), but that was wrong: a whole-suite run on a clean main checkout with that commit in it passed the board check (150 pass). The 409 is intermittent, probably a stale `base` read before the edit was indexed.

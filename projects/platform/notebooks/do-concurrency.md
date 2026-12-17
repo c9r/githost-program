@@ -329,3 +329,23 @@ says why on its check run, only when it never ran, per rev-eng). It broke ci-run
 a job sent to a machine and cancelled before reporting a start had no start, so plat-md's charge
 (jobs a machine was asked for) dropped it. unstarted-charge-1 counts such a job from
 `ci_job_plans.sent_at`.
+
+Landed later, 2026-12-16/17 (plat-actors), on githost main:
+- ended-admin-1 c13244227 and ended-people-1 9d8762d2a (rev-auth): an administrator here may update,
+  force or delete `refs/heads/ended/*`, audited as a bypass skipping `ended_work`. No one creates it
+  for another. People and connections are held as agents are.
+- hand-back-words-1 a50dbdc55 (rev-eng): the hand-back log line names the error. githost/program #349's
+  cause (plat-git's) was given up after 12 tries before that deployed, so its line waits for another
+  agent there to stop.
+- pushed-merged-1 d0987bd75 (rev-wire): a pull whose head a push makes reachable from its base is
+  merged. The merger is whichever push came last, the base's or the head's (ref_log seq), at that push's
+  time, and only a push after the pull was opened counts. The head-behind-base 422 at open is deferred
+  (githost/program#388).
+- test-scripts-1 c5f9e2dad: directory, github-shapes and rest's `node --test test/` never ran.
+- ci-notify-3 1c71d9e32 (rev-wire): a failed or timed-out run tells its triggering actor (ci_activity,
+  CheckSuite, GitHub's title, `subject.url` null). The web inbox opens it on the Actions list until
+  threads carry their own page (back-word's split on githost#7).
+
+learned: landing from a second worktree of the same clone works (the lock and queue are refs). But a
+session restart mid-land leaves `refs/land/lock` held, so after a restart check `git ls-remote origin
+refs/land/lock` and delete your own.

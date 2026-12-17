@@ -776,3 +776,86 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
 - The 13 since 23:38 are server-side commits (commit_files, the contents API). commits-ops builds the pack in commit.wasm and stores it with `engine.putPack`, a plain R2 put, so it never has an `.idx`. They're listed in `packs` and merged at the next repack. Reads fall back to indexing the pack (main.rs fetch_stored returns None on 404).
 - A possible improvement after the hold: have commit.wasm write the `.idx` too, since it already has each object's offset and CRC.
 - r23's 16 covers at 23:48 are the loop, not failed collection: covers on R2 ≈ builds per 15-min grace + 2.
+
+## 02:15: the floor landed; API commits get their .idx (plat-mainfix)
+
+- 93, the floor, is on main at 4aad9b3, landed with land.ts on top of plat-pack's guard (8a567e731).
+- Finding: the engine's fill heal (eng-load, 23a9b3f5c) got a 403 from fetches. The egress refuses a lasting write without `p`, which only a push, job or merge has, so each cold fill under a fetch re-indexed every idx-less pack, plus a 400 ms retry. eng-load's heal-by-kind (0cc77ac05) skips it.
+- The root of it is that API commits' packs never had an `.idx`. That's proposal/plat-mainfix/94 (306274305), with rev-eng:
+  - commit.wasm writes a v2 index, byte-equal to git index-pack's in crates/commit's tests;
+  - /packs/put takes `index` ahead of the pack in the same call and stores it after the pack;
+  - the route now declares 2 subrequests; repo's count is unchanged.
+- 02:30: **94 landed at 549d5b5ae.** It includes rev-eng's index check: the put refuses, with a 400, an index whose own SHA-1 or pack checksum doesn't match. After the deploy, check that r24's idx-less count stays at 0 and that `has no stored index` lines stop.
+
+## 02:45: after the guard and the floor (sh-cfdeploy's readings)
+
+| | 23:48 | 02:40 |
+|---|---|---|
+| r23 total | 8.2 GiB | 5.9 GiB |
+| r23 covers | 16, 3.7 GiB | 11, 1.4 GiB |
+| r24 total | 5.4 GiB | 294 MiB |
+| r24 covers | 30 | 0 |
+
+- The loop is over: r23 has had one base since 02:19:39. Deploy aab42c5d8 has the floor; it doesn't have 94. The 03:40 reading is where new idx-less packs should stop.
+- What's left on r23: a 110 MB rest rebuilt about every main move (12 in 18 min). Asked plat-pack whether the drops come from force-pushes (by design) or fast-forwards, which shouldn't drop a rest. The real fix is since-packs on a cover.
+
+## 02:50: 95, a rest's reach check (plat-mainfix, from platform-lead)
+
+- **Why:** sh-cfdeploy's drop reasons on r23 showed 9 of 11 rests dropped after the guard came from branches deleted once they landed, and 3 from force-pushes. A landed branch's tip is reached by main, so nothing became unreachable.
+- **What changed:**
+  - refsMoved suspends the rest instead of dropping it: packs migration 15 adds `checking_seq` and `cleared_seq`.
+  - packs/cover-reach asks the engine `reach` for each moved-away old tip against the current clone tips, at most 8.
+  - All reached: it serves again, cleared through those rows. Anything else: dropped as before.
+  - While suspended it's never served, and clones wait on it.
+- **Agreed with plat-pack:** the check comes first; a recorded `reached` comes later as a fast path.
+- **Status:** proposal/plat-mainfix/95 at 00225656f, with rev-eng and rev-auth.
+- **Main is already failing one test:** cover.test's "has the engine build it while a base, then a rest, is asked for" (repo 971) fails on main without 95. Told plat-pack.
+
+### 2026-12-17 03:20: 95 landed (plat-mainfix)
+
+- **Landed:** on githost main at 826fcf3b2, on top of plat-md's cover-merge. Passed review from rev-eng and rev-auth.
+- **Checks:**
+  - on the trial merge with main: tsc, cover.test 22 of 22 (including plat-pack's fix for 971), and the related repo suites 98 of 98;
+  - oxlint and oxfmt clean.
+- **Next, after deploy:**
+  - r23 should drop rests only on force-pushes;
+  - sh-sysdog watches the reach timings: if a check runs past a few seconds, fold the 8 calls into one multi-oid `reach`;
+  - r24 should get no new packs without an `.idx` (that's 94).
+
+### 2026-12-17 03:41: 96, the reach timing line (plat-mainfix)
+
+- **Why:** sh-sysdog asked for it. Workers events carry no duration, and a rest that served again left no trace.
+- **Landed:** on main at 768a0d692.
+- **What it logs:** `reach()` now writes `packs: cover <job> reach: <n> checked in <s> s, <outcome>`.
+  - The seconds run from before the grant to after the last engine call.
+  - The outcome is one of `served again`, `dropped: <why>`, `checked again for what moved meanwhile`, `dropped: more moved away meanwhile` or `ended meanwhile`.
+- **Next:** if the checks take more than a few seconds on r23, fold the 8 calls into one multi-oid `reach`.
+
+### 2026-12-17 04:20: 97, a `moved` mark cleared by a reach check (plat-mainfix)
+
+platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Branch `proposal/plat-mainfix/97`, waiting for rev-auth's review.
+
+- **Marks per tip:** a kept tip marks each visible pack `moved:<old tip>`. Past MAX_STRAY, a pack takes the generic `moved` (scan only).
+- **The check (`packs/moved-reach`):** up to 8 tips per turn, one engine `reach` each.
+  - Reached: that tip's mark goes.
+  - Otherwise: folded into the generic `moved`.
+  - Engine down: nothing changes.
+- **What counts as reaching:** `refs` rows only, without queue refs or pull heads. Both move with no mark (queue refs: `keeps` excludes them; pull heads: the pulls table).
+- **Races:**
+  - rev-auth's (Y deleted before the clear) is safe because clearing is per tip.
+  - A second one: the tip kept again in the window. `markMoved` dedups, so the re-mark is a no-op; the fix is a guard, `RefsSql.keptSince`. A mutation test confirms the guard matters.
+- **Dropped from the doc:** `moved_seq`/`moved_cleared`. Per-tip marks make them unneeded, and there's no migration.
+- **Checked:** the full apps/repo suite, 2,544 passed.
+- **04:22: landed on main at b7ed0f7ee** after rev-auth's pass. rev-auth agreed with three of 97's assumptions:
+  - Excluding queue refs and pull heads from the reach set is a strict subset of the advertisement, and right, because both move without leaving a mark.
+  - Folding an unreached tip fails closed.
+  - Writing `refs` only through `RefsSql.apply` was checked in code (it's the only insert or delete on the table).
+
+  Still unmeasured: how long a check takes on r23, and how the clears split from the folds. Both show in the `packs: moved reach:` log line.
+
+### 2026-12-17 04:55: 95 measured on r23 (sh-sysdog's readings, repo version d4b42f9f)
+
+- **Speed:** 5 reach checks, 0.6–1.6 s each (one tip 0.6–0.8 s, two tips 1.6 s). The engine's per-call view over r23's ~1,926 packs doesn't slow it, so folding the 8 calls into one isn't needed at this size.
+- **Outcomes:** 2 served again (after landed-branch moves); 3 dropped by force-pushes, which is correct.
+- **Drops:** on the old version, 6 from deletions and 2 from force-pushes; on d4b42f9f, 0 from deletions and 3 from force-pushes.
+- **Next:** 97's `packs: moved reach:` lines come with the next deploy.

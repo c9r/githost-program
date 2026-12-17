@@ -2,7 +2,39 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-16)
+## Where it stands (2026-12-17, later, eng-flight)
+
+- **Landed:** /7 on main at **09b2518a6**, and /8 at **45417dc87**. /8 also carries rev-eng's nit: a completion retried after its answer was lost now sends `x-githost-length`, and the egress takes the object stored at that key with exactly that length as completed, at one extra R2 HEAD. The 1-day abort is on the packs bucket only, prefix `flights/`, not "" (reviewers first read it as bucket-wide). sh-cfdeploy checks the rule after /8's deploy, which isn't the next one (d7b01266f). The first land failed on oxfmt in cover-ops.ts. Never run `cargo fmt` here: the repo has no rustfmt config, so it reformats every file in the crate, and land doesn't check Rust formatting.
+- **/10 is in review** (`proposal/eng-flight/10`, f3365eb12, rev-eng). Followers hear `filling` while the flight's prepare fills and `admitted` once it's admitted, through `Flight.filling` and a thread-local `filling()` that `ensure_packs_counted` reports into. It conflicts with eng-load/fill-fits in one hunk of `ensure_packs_counted`'s loop: keep both and pass `&room` through `one_filled`.
+- **/7** (`proposal/eng-flight/7`, passed by rev-eng) was landed through land.ts. It adds `begin_after(plan, prepare)` in flight.rs. `prepare` runs once the flight is registered and before the lane admits it, so a request that joins while the fill is running sees the flight. A failed prepare takes busy's path. plat-pack's flight-first will call it, and until then it carries `expect(dead_code)`. The fill timing test now uses a 500 ms rtt, because it was flaky under load.
+- **/8** (`proposal/eng-flight/8`, 118d4216a, off main 4314c29d5) is in review: rev-eng reviews the engine, plat-git follow.ts, rev-auth the egress routes.
+  - **What it does:** flight and cover parts have no size cap. Parts are bounded in count (32 planned, then each one doubles). A part over 64 MiB (PIECE) goes up as an R2 multipart upload through the egress: create, equal pieces streamed from the file, complete, and DELETE to abort on error. It retries once on a non-4xx failure.
+  - **No size refusal:** upload_pack no longer refuses a repository as too large.
+  - **Ceilings that remain:** 625 GiB per part, follow time, and disk.
+  - **Lifecycle:** the expire-flights rule aborts incomplete uploads after 1 day. sh-cfdeploy applies it with the deploy that ships /8.
+  - **Ratio log:** a build that ends past 2× its estimate logs actual/estimate.
+  - **Overlaps:** egress.ts and other files also change on plat-pack's branch, and selfhost-system.ts on sh-sysdog's.
+- **Next, /9, a flight with no file:** when the disk can't hold a flight, buffer the pieces in memory, K × 64 MiB weighed into the permit, instead of building alone. Retry a failing piece with backoff while it's still buffered, and log the time the build spends blocked on uploads. That last part is rev-eng's.
+- **Next, /10, progress events** (on top of /7, shapes already sent to plat-git): `{"progress":{"filling":{"packs":k,"of":n,"bytes":b}}}` during prepare, and `{"progress":{"admitted":true}}` on admission.
+- **Tools:** land.ts and cutin.ts now live durably at `~/.githostd/agents/githost/eng-flight/tools/`, so a renewal no longer loses them.
+
+## Where it stood (2026-12-17, earlier)
+
+- **/3 landed** on main at **94984cbbf**. That is clone-via-R2 as described below, plus the full-disk fix (27043f311): before a flight, `evict::make_room_to(room_for(bytes))`. If the disk still can't hold it, the request is built alone and streamed with no flight header, an R2 request too, never refused. The margin is `min(disk/16, 1 GiB)`. Two main merges were needed: keys-store's `CountStep` replaced /3's identical `CountInto`, and a new test's `Cfg` needed `wait`.
+- **/6 landed** on main at **df4d3c9dd**, a fix to /3 that plat-pack found. If a pack's end fell exactly on a part's end and `done` came after the last byte, `store_parts` put that part without its finish and then an empty last part, which the egress refuses (411). Now a part that isn't the last waits for a byte past its end (`<=`). The cutting is unchanged. Test: `a_pack_ending_on_a_parts_end_has_no_empty_part`. The Kept fake now refuses empty parts.
+- **Deploy:** platform-lead folded /3, /4 and /6, with eng-load's heal-by-kind and fill-wide, into one image deploy of main. The rollback is 549d5b5ae's images. plat-fetch measures warm, cold, waiting and fetch first bytes against 0.7 s, 1.0 s and ~10 s.
+- **To watch after that deploy:** read the `topped up after` lines through sh-cfdeploy in the first hour after the next agent-image deploy, when dozens of depth-50 clones come back. If any wait seconds beside a full fetches lane, give the fetch permit back while the top-up waits and take the full `build_weight(n)` in builds (rev-eng's nit). Do it at once. Also watch for `alone (disk)`, `evict: … to make room for`, and gate-wait causes.
+- **/4 landed** on main at **fcbd6d222** (rev-eng passed 9d0a23c73; the WIP commit was reworded before landing):
+  - **Fetch lane:** a fetch with haves gets a `fetches()` gate of 10% at FETCH_WEIGHT; builds drop to 40%.
+  - **`Gate::admit_job`:** a queued job never blocks a request. A request passes queued jobs, requests stay FIFO among themselves, and a job goes only when no request waits. `full()` counts requests only. This was rev-eng's head-of-line point, and platform-lead made it a requirement.
+  - **Deep-fetch top-up:** after the count, once `2048 × n > held`, the fetch takes `build_weight(n) − held` in builds, holding its fetch permit while it waits. There is no lock cycle, because builds never wait on fetches. The trigger leaves out build_weight's 100 MiB base, which on its own is more than FETCH_WEIGHT: with it, every fetch would top up.
+  - **eng-load's notes:** a request joining a held flight skips `make_room_to`, and the evict log line names who the room is for.
+- **Process note:** after a session renewal the job dir changes, so land.ts has to be copied over (it lives at $CLAUDE_JOB_DIR/tmp/land.ts, from program's project/platform). Don't run two full engine suites at once: they take far longer and look hung.
+- **Test note:** `ranged::a_fill_beside_a_repacks_drop_keeps_its_files` takes minutes in a debug build, so a full engine run looks hung. I skip it in local runs (`--skip`); main has since cut it to 800 fills.
+- **Agreed with plat-pack (cover-flight):** a job-led flight adds `kept` (expiry never deletes a cover's parts) and never-inline flags in their branch. Covers take `builds()` through `admit_job`. A cover is capped at 20 parts, so concat's 48 gets stay fixed.
+- **Agreed with plat-git:** git's Worker sends a mid-pack keepalive (an empty band 1), because a part can take 30 s or more. In v2 it goes only after `packfile\n`.
+
+## Where it stood (2026-12-16)
 
 - **/1 landed** on main at 7a69510dd: the gate, single-flight, tests, and an ARCHITECTURE paragraph.
 - **/2 landed** on main at e6fc349d7. It covers four things, plus the deterministic gate-order test (plat-mainfix's flake):

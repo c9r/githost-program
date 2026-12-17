@@ -25,6 +25,30 @@ At 85737985a, on serve:system, on a githost.ai container at load 2:
 - test:web at 2101ae962: the Keys reds were fixed by keys-web's /17, and the project-start red, a real
   regression from c4e6e3fec's `already`, by projects-ux at 99ba18f30. 1 red left:
   orgs/[org]/settings/issue-types.astro has no worst-case request (idb-fields' 0fa3d9d37), sent to them.
+- test:web at afcd8ec15 (2026-12-17): idb-fields' fix holds (9b25b5879). 3 reds, from two deliberate changes
+  whose checks weren't updated: runner-tree's 51ca4b811 (a goal in words, so "not a goal" now starts a
+  session, and the sessions page is never requested).
+  Sent. Note: `WEB_ONLY` doesn't reproduce these honestly,
+  since the check fails when filtered even where the whole suite passes. Bisect with whole runs.
+- "a project's board: … a deleted comment is gone: 409"
+  turned up once, in plat-fetch's whole run at about 02:40. I wrongly pinned it on plat-record's 3e1d02f1b
+  from a single run with that commit reverted. plat-record's clean-checkout run with it in passed. So it's
+  intermittent, likely a stale `base` read before the edit was indexed. If it comes back, the step should
+  print the 409's body (it names the stale file). Lesson: one passing run with a revert doesn't name a
+  cause for an intermittent red; run the failing side yourself first.
+- test:web at 07c827e9b (runner-tree's goals fix): 151/3, then 153/1. The notifications check repeated:
+  it marked done the first thread on the page and expected none left, but keeper's invitation now
+  reaches ada at its own pace (plat-actors' diagnosis). Fixed at fd5c9c427, and the whole suite
+  with it ran 154/0. The board's deleted-comment 409 reproduced once in mine too. It's real: the page
+  after your own edit can show the pre-edit blob. plat-record owns read-your-write, and projects-ux
+  owns the 409's subrequest bound (githost#57).
+- packages/rest's suite (`pnpm test` there; land.ts doesn't run it) at a0e57c25e: 209/209, after plat-fetch's two
+  stale tests (forks, /user/orgs signing in).
+- apps/engine engine-domain.test.ts "runs a scan and a repack" (platform-lead, urgent): it has failed with "EOF
+  while parsing a list at line 1 column 88" since e6d66f613 (12-15, roots streamed through R2); its parent failed
+  otherwise. It's local only: production reads roots whole (sh-sysdog). With plat-pack. **Bisecting it:**
+  the test runs target/debug/githost-engine without building it, so rebuild it at every step
+  (`cargo build -p githost-engine --bin githost-engine`, about 15 s incremental), or every commit runs one binary.
 
 Main's other reds tonight, none of them /33's (each was the same on main without it):
 - test:web, 4 stale checks after the issue-file to numbered-issue move: fixed by projects-ux at

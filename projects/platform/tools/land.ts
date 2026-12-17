@@ -164,10 +164,14 @@ function release(): void {
   heart = undefined;
   if (!held) return;
   held = false;
-  // The heartbeat moved it on since it was taken: delete what's there, if it's still this run's.
-  const now = remote(LOCK);
-  if (now !== undefined && now.subject.endsWith(` ${RUN}`))
+  // The heartbeat moved it on since it was taken: delete what's there while it's still this run's. A delete
+  // githost refused in passing (a 500) would leave the lock for 30 minutes, holding up every landing behind
+  // it (plat-record's, 2026-12-17 04:29): so look again, up to three times, until it isn't this run's.
+  for (let i = 0; i < 3; i++) {
+    const now = remote(LOCK);
+    if (now === undefined || !now.subject.endsWith(` ${RUN}`)) break;
     git("push", "-q", `--force-with-lease=${LOCK}:${now.sha}`, "origin", "--delete", LOCK);
+  }
   // The refs remote() fetched into, this run's and its heartbeat's: local, and done with.
   const seen = git("for-each-ref", "--format=delete %(refname)", "refs/land-seen/");
   if (seen.ok && seen.out !== "") spawnSync("git", ["update-ref", "--stdin"], { input: seen.out + "\n" });
