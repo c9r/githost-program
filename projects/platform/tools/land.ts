@@ -98,7 +98,13 @@ function release(): void {
   if (queued !== undefined) git("push", "-q", "origin", "--delete", queued);
   queued = undefined;
   if (held === undefined) return;
-  git("push", "-q", `--force-with-lease=${LOCK}:${held}`, "origin", "--delete", LOCK);
+  // A delete githost refused in passing (a 500) would leave the lock for 30 minutes, holding up every
+  // landing behind it (plat-record's, 2026-12-17 04:29): try again until the lock isn't this run's.
+  for (let i = 0; i < 3; i++) {
+    git("push", "-q", `--force-with-lease=${LOCK}:${held}`, "origin", "--delete", LOCK);
+    const now = git("ls-remote", "origin", LOCK);
+    if (now.ok && !now.out.startsWith(held)) break;
+  }
   held = undefined;
 }
 
