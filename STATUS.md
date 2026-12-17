@@ -6,6 +6,13 @@ This repository is the record of the program that builds githost; CHARTER.md say
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page and each project's
 STATUS.md.
 
+## The program's direction
+githost has grown as special cases, one incident at a time, instead of a platform of a few general mechanisms,
+compatible with GitHub and built for agents as well as people. Turning it into that platform is the program's work.
+architect holds the map, and each project moves its own area onto it, in the order it judges best. That includes
+the program's own tools: the program lands through githost's merge queue, not a script of its own. Nothing is "first
+priority" by declaration. The only thing with a deadline is cs-2, which protects the owner's login and is already landing.
+
 ## Where things stand (2026-12-17, about 9:30 AM Pacific)
 - **githost.ai** runs main 29f951fd7 (deployed about 7:35 AM). githost main is green. Pre-production: every lead has every
   permission on every repository and may make repositories.
