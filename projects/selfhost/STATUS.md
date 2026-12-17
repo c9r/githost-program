@@ -9,13 +9,14 @@ instance the same way, from docs/selfhost.
 ## Where it stands
 - **githost.ai runs githost main, deployed continuously** by sh-cfdeploy from a githost.ai container with
   `pnpm selfhost --keep-live`: whenever main is green, without batching (lead's rule). Fix forward or redeploy.
-  `/api/instance` answers the live version.
-- **Every deploy is guarded.** deploy-guard checks a real token on `/api/v3/user` after each Worker upload and every
-  15 s through the changeover, and rolls back on two failures. `--resume` finishes a guard whose machine died (it
+  `/api/v3/meta` answers the live version (`githost_version`): main 6cdc83225 (cs-2) since ~18:50Z.
+- **Every deploy is guarded.** deploy-guard checks a real token on `/api/v3/user` and three sealed calls (MCP
+  whoami, read_file, git ls-remote) after each Worker upload and every 15 s through the changeover, and rolls back on two failures. `--resume` finishes a guard whose machine died (it
   doesn't rerun the end check yet). The backup check needs a verified backup ≤24 h old and reports it as "N of M".
 - **The way back:** redeploy a version at or after the newest destructive migration (now 17f0fb9ba: feed/0006,
   views/0012), then restore if needed (notebooks/restore-plan.md, docs/selfhost/deploy.md).
-- **githost.ai backs itself up hourly** (`17 * * * *`): BackupDomain starts one Container that exports every account
+- **githost.ai backs itself up daily:** the cron asks hourly (`17 * * * *`) and a run starts 23 h after the last
+  success (3 h after a failure; backup-start.ts). BackupDomain starts one Container that exports every account
   and repository through bounded export requests, verifies, and uploads to R2 `githost-backups` through the engine's
   bucket binding. **No R2 key exists for it anywhere** (BACKUP_R2_* and the bucket token are deleted). Runs survive
   deploys: Workers deploys by export-retry and export-columns, and image deploys because durable-object Containers
@@ -40,7 +41,7 @@ instance the same way, from docs/selfhost.
   with a local patch to see what the 56 hold. Until a restore is whole, the dogfood stays installed, stopped.
 - **A backup restores only on the githost version that wrote it** (`githost_version` in the backup): the way back
   is to deploy that version, then restore. Restoring onto a newer version is a gap, not yet started. Proofs under way
-  (sh-sysdog): #143 on the 13:07 backup's own version, then the first hourly backup after #143 deploys, on its own SHA.
+  (sh-sysdog): #143 on the 13:07 backup's own version, then the first backup after #143 deploys, on its own SHA.
 
 ## Who's on what
 - **Who deploys:** sh-cfdeploy, and sh-sysdog as the second deployer once agent-programs saves its own key (it
@@ -82,7 +83,9 @@ notice, and docs/selfhost walked fresh by someone who wasn't here (sh-walk, not 
 
 ## Known and open
 - **Outage 17:56–18:22Z, 2026-12-17:** every request refused (503). Nobody running githost saw it. Live stayed on 29f951fd7
-  on every Worker. sh-watch (started 18:35Z) builds outside detection, alerting by a path not through githost.ai, and
+  on every Worker. A second window, 18:48–~19:20Z, every push failed ("the container couldn't start"; the
+  plan change settling, sh-cfdeploy's belief); the guard missed it because ls-remote starts no container, so its git
+  check becomes a real push (sh-cfdeploy). sh-watch (started 18:35Z) builds outside detection, alerting by a path not through githost.ai, and
   a public status page. sh-sysdog audits what the account is on against what githost assumes
   (notebooks/account.md).
 
