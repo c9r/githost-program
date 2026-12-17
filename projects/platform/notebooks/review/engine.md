@@ -1519,3 +1519,10 @@ Both points from the first pass are taken:
 
 - `/flight/follow` is now in DOMAIN_ROUTES and READER_ROUTES at FORWARD: one forwarded Container call, with only part numbers crossing it. That closes the subrequest gate's "in no route table" failure.
 - The new timing line costs nothing against the limits. The flight's head carries the engine's own line (main.rs `fly`, which eng-flight passed). follow.ts adds "first pack byte X s after" from a clock difference, with no read and no subrequest.
+
+## receive-refs (plat-git, 609a30d7b): passes (rev-eng, 2026-12-17)
+
+What it does: the engine's receive done line now names the push's refs (at most 8, then "+N more") and says whether a pack was stored. That's bounded memory, with no I/O and no subrequest.
+
+- Nit: the new test sits between another test's doc comment and its `#[test]`.
+- Note: private repositories' ref names now go into the Container logs.
