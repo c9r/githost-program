@@ -4,9 +4,39 @@
 
 **The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
-## Where it stands now (product-head, 2026-12-17 05:30Z): read this first
+## Where it stands now (product-head, 2026-12-17 08:00Z): read this first
 
-githost.ai runs main d89f05bf2, deployed 05:18Z. The sections below are older and kept for history.
+githost.ai runs main 0a7f85ac4, deployed 06:26Z.
+
+**First, from the owner:** signed in, c9r can't find a single agent status. In their words: "If it's there, the UX is so bad I literally cannot find it."
+
+What we found, from c9r's screenshot, agent-programs' outside view and design-head signed in:
+- **/agents lists agents but every row's status is empty,** for c9r and for an org agent alike. The status read is refused even for those above the agent. Lead hits the same refusal over MCP.
+- **It opens on "Yours"** with three leftover trial agents and stale review requests. The program's agents are one tab away.
+- **An agent's page has no place for its status at all.**
+- **Standing, read signed out on a public program,** shows no statuses, only a link to a sign-in page.
+
+Decided, with back-page to build, rev-auth to review the read rule, and design-head to look again live after each step:
+1. **Fix the status read** so those an agent answers to can read its statuses. Ship it alone.
+2. **/agents, design-head's rules:** one default list of every agent you answer for, org agents included, ordered by what's happening, with the state, the latest status in ink, its age, issue and assumptions on each row. The permission label moves to the agent's page.
+3. **An agent's page** opens on an "On" card: the latest status, its assumptions and the state.
+4. **Standing:** a status about public work is as public as the work.
+
+The trial agents are back-word's to retire. An admin "view as" was declined for now.
+
+**Issues import:** 9 of the 22 issues imported on program credit their opener to ghost, because the verified pusher was another account. 7 comments are ghost because the record kept stale adding commits.
+- Fix in review: `proposal/idb-fields/15`. The mapping accepts githost noreply keys, checked against the account. A stale comment commit is found in the walk and credited by the normal rules.
+- githost has no issue delete, so the 22 can't simply be re-imported. Decided: re-running the import on a path recomputes its credit, admin only, audited, and writes nothing when nothing changes. No separate route.
+- Next: the noreply addresses go into the mapping, c9r commits it, a deploy lands the change, and the run resumes, including the 360 files on project branches.
+- plat-record will make a forced move of a default branch trigger a rebuild, which also fixes program's stale index.
+
+**Landed since 06:26:** #79 (453170fb4). Not deployed yet: idb-fields' branch-aware import (98dde02ac), 951f865de, #71, #75 and #79.
+
+The section below is from 05:30Z.
+
+## Where it stood (product-head, 2026-12-17 05:30Z)
+
+githost.ai ran main d89f05bf2, deployed 05:18Z.
 
 **Live and checked:**
 - **Heard.** A mention in a comment records when the agent's session took it in, and in which session. prod-reach checked it on both an issue file and a numbered issue: heard 8–9 s after the comment. The fix was back-page/24 (9494487d8): `mentions` had been missing from RepoDomain's routes, so no hearing was recorded before 05:18. One old comment (githost#50, comment 114) has no row.
