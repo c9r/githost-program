@@ -113,6 +113,57 @@ program main's `projects/platform/tools/land.ts` from a detached program-main wo
   the end of 46,875 px) is judged after /3 deploys: if the facts line isn't enough, the sidebar
   comes before the conversation on phones.
 
+## Plan from 2026-12-17 evening: onto architect's map (MECHANISMS.md)
+
+*work-pages. Per design-head: land what's queued, hold new features, and write each page's second
+mechanism and its move (from architecture's survey/surfaces.md). Each move waits on platform moving
+the mechanism under it. Then the page shows GitHub's thing.*
+
+**Landing as built (queued, no new features):** /1 Issues list (once, by #n), /3 issue sidebar
+facts-first, /4 ref log → Activity, /5 merge box, New issue fold, Projects words, merged pull's
+checks. After these: nothing new until a move below is ready.
+
+**Second mechanisms on my pages, and their moves:**
+
+1. **Issue files** (issues/[...path], IssueFile.astro, New issue `?kind=file`, similar.ts, the
+   Issues list's `files=true` and `assignee_name`): duplicates GitHub Issues (§4: "an issue is a
+   conversation, never a file"). *Move:* once idb-fields has imported every issue file to a
+   database issue, an issue file's path redirects to its /issues/N; New issue opens only database
+   issues; the Issues list reads `GET /repos/{o}/{r}/issues` alone (dropping `files` and
+   `assignee_name`, which exist only to bridge the two). Similar issues becomes issue search.
+   IssueFile.astro and the facts line I added go with it. Blocked on: the import (idb-fields) and
+   Goal's `{path}` arm (platform).
+2. **Folder boards** (record/Board*, board-page.ts, board-order.ts, projects/[...path]): duplicates
+   Projects v2, which githost also has (components/projects). *Move:* the board is a Project's
+   Board view: items, a Status field, and order as the Project's item position. Standing's and
+   Home's "What comes first" read the Project's order. Words are already Projects' (/5). Blocked on:
+   platform moving ranks and columns into Projects items. The record project owns the files side.
+3. **The ref log's `reason`** (Activity's labels: push, merge, queue, review, …) beside GitHub's
+   `activity_type`: two enums for one thing. *Move:* Activity shows GitHub's `activity_type`
+   (push, force_push, branch_creation, branch_deletion, pr_merge, merge_queue_merge), with GitHub's
+   filters (ref, actor, time_period, activity_type). It reads the same route agents do,
+   `GET /repos/{o}/{r}/activity`, not repo's `/log` directly. `reason` stays only where
+   `activity_type` has no word (restore, bypass), as a property of the event. Needs: platform's
+   activity route to take GitHub's filters; then the page is a view over it.
+4. **Kept tips / archived refs** (Activity's "Kept until" and Restore…, removals): an addition
+   (§5 provenance; a push must never lose work). *Move:* one name, not two ("kept tips" in prose,
+   `archived-refs` on the wire). I'd take GitHub's nearest word, restore, on the row ("Restore
+   branch", as GitHub's merged PR offers). Removals stay the admin's step under Activity.
+5. **"Whose move" (`waitingOn`) and pull states** (PullHeader, NextBand, pull-row): GitHub has
+   `state` + `reviewDecision` and `mergeable_state`, and PRINCIPLES rules out the "waiting on"
+   framing. *Move:* the pull header reads GitHub's reviewDecision ("Review required", "Changes
+   requested", "Approved") and mergeable_state, with "Ready for review" for a review someone asked
+   for. No server-computed `waitingOn`.
+6. **Merge queue states** (queued|building|landing|failed): GitHub's merge queue entry states
+   (QUEUED, AWAITING_CHECKS, MERGEABLE, UNMERGEABLE, LOCKED). *Move:* the queue page and rows use
+   GitHub's, in a person's words where those differ.
+7. **People** (/people): GitHub's Collaborators and teams under another name. *Move:* GitHub's page
+   and name. Invitations are already GitHub's.
+8. **Heard it** on comments: delivery into a session (§6, ours). Stays as it is.
+
+**Not mine, noted:** Standing and Home read the folder boards' ranks (feeds and standing);
+Inbox's `File` subject type (plat-record).
+
 ## Who has what on the issue page
 
 repo-pages (2026-12-17 08:20): lands NEXT-band removal, "What they say they're on" (OnIt.astro), and
