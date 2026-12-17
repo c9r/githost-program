@@ -41,7 +41,7 @@ keys-run has that. What's left:
     a stand-in only where the person set "where it may go"; the start call `POST /api/runner/secrets` (engine's key
     claim, ≤5 calls; values sealed, stand-ins as ids); the agent's own model calls signed per call, through spend, with
     the agent **owner's own** `CLAUDE_CODE_OAUTH_TOKEN`, else `ANTHROPIC_API_KEY` (no extra call; a repository's writer
-    can't make others' agents spend on a planted key); the login a user secret `CLAUDE_CODE_CREDENTIALS`, through the
+    can't make others' agents spend on a planted key); the login a user secret `REMOTE_CONTROL_CREDENTIALS_JSON`, through the
     lease route only, never in a start answer; a machine opens only for the person the agent answers to. Per-agent
     giving and key asks (KeyAsk) go; the mirror's token moves into the mirror's settings. keys-store is building it.
   - runner-box's #116 lands as it is: its reseed half is inert until a design uses it.

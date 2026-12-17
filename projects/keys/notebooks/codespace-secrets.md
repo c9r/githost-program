@@ -121,7 +121,7 @@ get, PUT (201 created, 204 updated), DELETE. At user and org level, `…/{name}/
 `visibility` (`all`, `private`, `selected`; on a user secret it's `selected` when repositories are chosen, else `all`).
 Names, caps and sizes are GitHub's: 100 per level, 48 KB, no `GITHUB_` prefix, not case-sensitive (kept upper case).
 - **Who may:** a repository's admins; an organization's owners; at `/user`, the person themself, never an agent.
-  Setting `CLAUDE_CODE_OAUTH_TOKEN` or `CLAUDE_CODE_CREDENTIALS` at any level also needs a site administrator who may
+  Setting `CLAUDE_CODE_OAUTH_TOKEN` or `REMOTE_CONTROL_CREDENTIALS_JSON` at any level also needs a site administrator who may
   set that level (the subscription rule).
 - **githost's one addition, "where it may go"** (`where: {hosts, headers}`, KeyPlace's), set and cleared by whoever may
   set the secret. Changing it counts as changing the secret: audited, and the same right.
@@ -165,7 +165,7 @@ agent, a user secret for a person's, whatever its selected repositories.
   parallel with auth. That's 2 fixed calls in place of 1, so a rotated token reaches every running agent at its next
   call.
 
-### The login: `CLAUDE_CODE_CREDENTIALS`, held and refreshed
+### The login: `REMOTE_CONTROL_CREDENTIALS_JSON`, held and refreshed
 
 A user secret holding `.credentials.json`'s text. It's never in a start's answer and never in env. githostd takes it
 through the container door's lease routes, unchanged from login-seed-1 and runner-box's #116: `GET /claude-login` takes
@@ -205,3 +205,10 @@ the lease, then renew, `reseeded`, a PUT write-back, `lost` and `gone`.
 2. **cs-2:** the login on the store (the lease moves), and the runtime credential in spend. The claude aspect, its
    ring and its routes are deleted.
 3. **cs-3:** saved keys' gifts, asks, workflows and mirror folded out. The pages follow keys-web.
+
+## The login's name (keys-lead, 2026-12-17)
+
+`REMOTE_CONTROL_CREDENTIALS_JSON`: githost's own name, since Claude Code has no variable for the login (it reads
+`.credentials.json`). First called `CLAUDE_CODE_CREDENTIALS`, which read as one of Claude Code's variables and borrowed
+Anthropic's prefix for something that isn't theirs (lead). The name says what it holds: the JSON of the credentials
+file Remote Control runs on.
