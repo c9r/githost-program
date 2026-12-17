@@ -12,6 +12,14 @@ the secrets its parts share.
 The test: if the person it belongs to would rotate it, revoke it, or leave and take it with them, it's theirs, and
 it belongs in the store. If it would change only when the instance is set up or moved, it's the operator's.
 
+## Where it stands (2026-12-17, 12:31Z)
+
+- CLAUDE_TOKEN: deleted from gh-engine (12:25Z) and run-engine (12:31Z). The owner's setup-token is the githost org's
+  Claude key on githost.ai and his own on run.githost.ai, set by c9r and read back before each delete.
+- CLAUDE_LOGIN on gh-engine: the last person's credential in any Worker secret (c9r's inventory of all 16 Workers
+  agrees). It moves the moment login-seed-1 is live.
+- Next: the Claude store folds into the general keys store, and CLAUDE_KEYS goes with it (STATUS).
+
 ## The list
 
 This is read from each Worker's `Env` on githost main (`apps/*/src/cloudflare.ts` / `env.ts`) as of 2026-12-17. It's
