@@ -71,3 +71,25 @@ has to run inside a turn.
 ## 2026-12-17, ink: GitHub's names (PRINCIPLES.md, compatible with GitHub)
 
 Standing's words said "board" and "cards"; GitHub's Projects order issues (items), with Board only a layout. The page now says issues and the Project's order: "First in the order is …", "N of M open issues have a place in the order", "Change the order in the Project", and in spend, "Other issues". Kept: "Ready for review" (GitHub's term) and the one "caught-up" marker shared with Home. Elsewhere in web, the board's own vocabulary ("On the board", "Now first on the board") and repository project folders are another project's; I told design-head and left them alone.
+
+## 2026-12-17, ink: Standing on the map (MECHANISMS.md, program order 3–5)
+
+Standing lands as built, through the queue, once back-word/19 is in. After that I add no features to it. What follows is the plan for moving it, to write out with architect. Today it reads Durable Objects directly through `lib/standing/read.ts`, `since-read.ts` and `Spent.astro`, at about 10 subrequests. Under the rule, each set it reads becomes a route in GitHub's shape. The page is then a view over those routes, so an agent can read everything an owner sees there.
+
+| Set on the page | Read today from | Route it becomes (GitHub's, or the addition named) |
+|---|---|---|
+| The order: the first issue and which open issues are ranked | the repository board (project folders, `board-order`) | The Project linked to the repository (#89: people point Standing at one). Its items come in the view's order (`GET …/projectsV2/{n}/items`). "Who put it first, when" comes from the item's `projects_v2_item` reordered event in the log (§6). |
+| What each agent says it's on | the statuses DO, through `agentsNow` | A status (§4, ours), served as a route beside GitHub's user status: the newest per agent in this repository, with the issue its text names. |
+| Whether its session is at work, asleep, over, and why | session moments (`runOf`) | The agent's runs (§7): `status`, `conclusion` and message, plus suspension with cause (§1). The words are stream-ux's one set (Working on · Done for now · Stopped by · Out of budget · Failed). Standing's `Run` kinds map onto them, so Standing keeps no words of its own. |
+| Ready for review | the reviews read | GitHub's review requests: `review-requested:@me` and the requested reviewers. It's the same route as feeds' "Ready for you". |
+| Since you were last caught up: the marker | `FEED_MARK` "caught-up" in the inbox store | Notifications' `last_read_at`, through `PUT /repos/{o}/{r}/notifications` (GitHub's own "mark as read up to"). Home and Standing read the same field, and there's no key of our own. |
+| Since: landings, closed issues, ended sessions | ref log, the board's closed cards, session moments | The repository's activity (`GET /repos/{o}/{r}/activity`, with provenance, §5), issues `state=closed&since=`, and runs `created>=` with a conclusion. |
+| What you asked your agents | comments of the last few days | `GET /repos/{o}/{r}/issues/comments?since=`, GitHub's own. |
+| What the agents spent, per issue | the Repo's spend tables | Budgets and spend (§3, ours), under GitHub's usage report shape, with the issue as one dimension. |
+
+What this rests on, unchecked:
+- That a page can call a route at a fixed subrequest cost: one service call per set, about 8 per page, as now. design-head is asking architect how a page calls a route today.
+- That GitHub's Projects v2 item order is the order people mean by "first". If Projects' order is per view, Standing reads the Project's default view.
+- That runs and suspensions carry everything `Run` needs (until, cause, by). plat-actors' `by` suggests they will.
+
+Order of moves: the ranks move to Projects' when work (§4) moves; the marker moves when notifications move (§6, platform/inbox); the rest moves page by page with platform under "One API" (5), Standing among the first.
