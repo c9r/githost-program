@@ -38,4 +38,11 @@ cause lands, with no change here.
   It fails the same way without the rule-identity changes, so it's probably already failing on main
   (not run on main to confirm).
 - Not built yet: a page to mount it on. back-page's Agents tab comes after /28 and #94.
+- **Known limit (hooks-lead):** the Repo answers the 200 largest rows before the viewer filter.
+  In a busy repository, strangers' larger rows could push out rows a viewer may see. When that
+  happens `more` is true, and the page then marks every line "of what you can see". The numbers
+  can read low, but they're never presented as complete. The fix, if it's ever needed, is to read
+  by owner or by rule.
+- The inbox-domain "that it merged" failure is on plain main too (checked 12:44 UTC). I've told
+  githost/inbox.
 - Spend from before this lands isn't counted: totals begin at the first report after the deploy.
