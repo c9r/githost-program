@@ -367,3 +367,15 @@ With both, on relay-h2 (frames in `page/heard/`): "tiler-h2 hasn't heard you yet
   - /19, the viewer's other agents not on this board, is landing;
   - then /17, the seed, with the take/ack moved after the comment;
   - then part 6, "Since you were last caught up".
+
+## 07:05Z — /25: design-head's fixes and part 6 as an island (back-page)
+
+proposal/back-page/25 (githost) holds, not yet landed:
+- design-head's points 1–7 from #344: the assigned lede ("It's assigned to X, who hasn't said they're on it."), old last words muted after 6h, assumptions grouped by agent (AssumingOf.astro), folds that count agents, `#N` links titled from the issue.
+- "What you said to them".
+- Part 6, "Since you were last caught up", as the server island SinceCaughtUp (budget 6 in tests/web/budget.ts). It reads the `standing:<repoId>` read marker at 0 and the default branch's ref log; the page passes closed cards and ended sessions. "I'm caught up" POSTs `/<owner>/<repo>/standing/caught-up`, which moves the marker. Moving it inline put the page at 16 subrequests (over 15; the baseline was already 14), hence the island.
+- Bug found on the way: `detail.defaultBranch` is already a full ref, so the island read `refs/heads/refs/heads/main` and saw no landings. `branchRef()` in lib/standing/since.ts handles both forms.
+
+proposal/back-page/26: test:web checks that seed spend from two owners' agents and request Spent and IssueSpent at their worst case (product-head's ask). Lands alone once test:web passes.
+
+Next: frames of part 6 for design-head, land /26 then /25, then someone who didn't build it walks a seeded program.
