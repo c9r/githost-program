@@ -404,7 +404,24 @@ function check(name: string, cmd: string, args: readonly string[], env: Readonly
   const r = spawnSync(cmd, args, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env } });
   closeSync(fd);
   console.log(`${r.status === 0 ? "ok  " : "FAIL"} ${name}${r.status === 0 ? "" : `  ${log}`}`);
+  if (r.status !== 0) console.log(failures(readFileSync(log, "utf8")));
   return r.status === 0;
+}
+
+/**
+ * What a failed check's log says failed, to print under its FAIL line: the lines that name a failing suite, test
+ * or error (vitest's FAIL and ×, node:test's ✖ and `not ok`, tsc's and oxlint's errors, cargo's), at most
+ * 40, else its last 30 lines. A FAIL naming only its log made every lander rerun the suite to learn which test
+ * (plat-git's walk-backoff, 2026-12-17).
+ */
+function failures(text: string): string {
+  const lines = text.split("\n").map((l) => l.replace(/\x1b\[[0-9;]*m/g, ""));
+  const named = lines.filter((l) =>
+    /^\s*(FAIL\b|×|✖|✗|not ok\b|error(\[|:| TS)|Error:|AssertionError|thread '.*' panicked|test .* \.\.\. FAILED)|\(\d+,\d+\): error|\berror TS\d+/.test(l),
+  );
+  const shown = named.length > 0 ? named.slice(0, 40) : lines.filter((l) => l.trim() !== "").slice(-30);
+  const more = named.length > 40 ? `\n     … and ${String(named.length - 40)} more in the log` : "";
+  return shown.map((l) => `     ${l.trim()}`).join("\n") + more;
 }
 
 const CONFLICT = /<<<<<<< [^\n]*\n([\s\S]*?)=======\n([\s\S]*?)>>>>>>> [^\n]*\n/g;
