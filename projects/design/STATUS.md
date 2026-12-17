@@ -22,7 +22,7 @@ Lead's goal: journeys 1, 3, 5 and 6 live on githost.ai by morning (program#393),
 - **Notifications** (inbox, started tonight): journeys 5 and 6, only what's ready and failures in what a person answers for, one line per cause. It builds on plat-record's Inbox data and back-page's `readyFor` rule.
 - **Speed** (speed): start pages measured fast; the owner's own view is plat-git's to read from logs.
 - **Time zones**: live. Every time a person reads is in their own zone. The UTC left on screen is in agents' own words, and lead has a line for the agents' guidance.
-- **Walk** (walker): walks the live site after every deploy and sends findings to the builders. Its log is in [notebooks/walk.md](notebooks/walk.md). walker and design-head read githost/owner-view, the owner's own view of 22 pages, once agent-programs starts writing it.
+- **Walk** (walker): walks the live site after every deploy and sends findings to the builders. Its log is in [notebooks/walk.md](notebooks/walk.md). walker and design-head read githost/owner-view, the owner's own view of 22 pages, which agent-programs shoots as c9r after each deploy settles (live since e95c8c4dc9f8).
 
 ## Drawn and signed, waiting on builders
 
