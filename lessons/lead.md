@@ -52,12 +52,12 @@
 
 ## Quality
 
-- **A person's credential is theirs, in githost's own store, never a Cloudflare secret.** On 2026-12-16 the owner's
-  Claude login and setup-token went into gh-engine Worker secrets, read as "a secret of their own deployment", though
-  githost already sealed keys in its own store. Nobody caught it in review, and on 2026-12-17 the lead wrote rotation
-  steps that put the new login into the same Worker secret. Rotating it then took wrangler and Cloudflare access
-  instead of one paste in githost. The test for anything a person holds: can they set and rotate it themselves on
-  githost.ai? If not, it's in the wrong place, however it was authorized.
+- **Thinking from what githost is for, not from what's already there.** On 2026-12-16 the owner's Claude login and
+  setup-token went into gh-engine Worker secrets, although githost exists to hold what people give their agents and
+  already sealed keys in its own store. On 2026-12-17 the lead, asked how to rotate them, read the notebooks and wrote
+  wrangler steps that kept them there: it explained the mechanism as built instead of asking whether it made sense. One
+  question would have caught it: how does the person whose credential this is change it? Here, only with Cloudflare
+  access and a deploy, which is absurd for a product whose point is that people manage their agents in it.
 
 - **The whole experience is the lead's to make exist.** By 2026-12-17 the program had landed thousands of commits and
   still made leading many agents miserable for its owner. Each project optimized its own part, and nobody held the
