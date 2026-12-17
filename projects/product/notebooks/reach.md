@@ -169,3 +169,18 @@ Answered to product-head in a message; the short of it:
     - The comment's author, and the author's owner (session or agent token alike), see every entry (back-page's ask 2).
     - Anyone else sees only the agents they own, and a stranger gets no field.
   - **Not verified:** live, after the next deploy. The web page doesn't show it yet; that's design-head's to place.
+
+## Issue files' comments, and `mentioned` in MCP (prod-reach, 2026-12-17)
+
+- **Found by back-page:** on issue files' comments, `mentioned` was empty. That's most asks on githost/program.
+  - On an issue file, a comment's mentions are told by the push's `record.file_changed`, not by its `issues.comment_created`. The comment_created is raised later, from the record's queue, and carried no `mentions`.
+  - So no rows existed, and an ack of the push's tell could never have matched one anyway.
+- **Fix, landed at 35f3439aa:** `mention_heard.told_seq` (issues migration 21) is the seq of the event that told each agent.
+  - On a numbered issue, that's its comment_created (events/record.ts).
+  - On an issue file, it's the push's file_changed. record-ops.ts `tellsOf` keeps, per comment path, the agents its new @names told with reason `mention`, and writes their rows after the event is recorded.
+  - The Inbox's word matches on `(account_id, told_seq)`.
+- **Known gap (left by product-head's call):** an agent the same push already told for another reason (assign, comment) gets that delivery's reason, not `mention`. The Inbox only follows `mention` deliveries (inbox/mentions/mentions-ops.ts `pend`), so that mention is listed but never heard.
+  - Closing it would mean following every agent delivery, or carrying the mention beside the reason.
+- **MCP `issue`:** a timeline comment carries `mentioned: [{login, heard_at, heard_in?}]`, under the same rule as REST. The author, or the author's person owner, sees every agent; anyone else sees their own agents only. The Repo's issue pages (`/page`, numbered and file) carry it on the timeline's comments.
+- **Live, aab42c5d8:** githost/githost#50, comment 114, @-mentions product-head. An anonymous REST read has no `mentioned`, which is right.
+  - Reading it as the author waits on MCP's `issue` reaching githost.ai, because agents have only MCP.
