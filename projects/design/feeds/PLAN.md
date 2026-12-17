@@ -54,8 +54,9 @@ Standing's rank (ink): moves to the Project's order when work moves, the same re
   feeds and shows on the agent's row only. The write is platform's; Home's side is one kind in
   SHOWN_KINDS and its row's words.
 - **Home's link to the person's Projects** (replacing "Where the work stands", which goes with
-  Standing): candidate is What comes first's heading see-all ("Your Projects"), and its empty line
-  linking there; no separate hint line.
-- **Standing link in home/order.ts:** a repository's board order links to `/<repo>/standing`; the
-  one-line change to `boardPath(repo)` is saved as `order-board-link.patch` in feeds' folder, to push
-  after feeds/unread lands (or ink takes it in the removal).
+  Standing): What comes first's heading see-all ("Your Projects"), and its empty line linking there;
+  no separate hint line. ink agrees; it's feeds' next change, after the review.
+- **Standing link in home/order.ts:** ink's removal points it at `boardPath(repo)`; mine is dropped.
+- **The Projects list** the see-all needs doesn't exist yet (githost serves single Projects at
+  `/users/<u>/projects/<n>` and `/orgs/<o>/projects/<n>`; GitHub's lists are `/<user>?tab=projects`
+  and `/orgs/<org>/projects`). Building it is part of that change, with platform for its route.
