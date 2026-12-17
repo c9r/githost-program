@@ -70,20 +70,12 @@ keys-run has that. What's left:
     the **carry-across** of the login githost holds now into c9r's secret in the same deploy (c9r's must-have: a
     refresh at 20:22Z revokes their copy), and removing the Claude store. keys-run tests live with scratch values. Then
     keys-lead tells c9r "deployed and tested" with the commit, copying lead, and c9r's script moves both in.
-  - **Where it stands (15:40Z):** cs-1 (store and GitHub's REST) is live on githost.ai at ecc4981b5. c9r set the
-    githost org's CLAUDE_CODE_OAUTH_TOKEN and their REMOTE_CONTROL_CREDENTIALS_JSON at 15:15 and read both back.
-    keys-run's live read at repository level is clean, and agents are refused writes, as designed. Next, with `--first`:
-    - **cs-2 (keys-login)** goes first, deployed alone the moment it lands (gh-auth, gh-api, gh-repo, gh-engine). It must
-      be live before ~20:22Z, when lead's Claude Code would refresh the old store's pair: that is the same chain as
-      c9r's secret, and the refresh kills c9r's copy.
-    - **The fallback, agreed with c9r:** if "deployed and tested" hasn't reached c9r by 19:55Z, c9r stops lead's agent
-      outright, so nothing rotates the chain, and starts it once cs-2 is live. Only Claude Code holding the pair
-      refreshes it; githost never does.
-    - **In reserve:** rev-auth accepts a one-shot expiresAt carry only on c9r's own word on the record. Not needed
-      unless the fallback fails.
-    - Then cs-1-start (keys-store) and plat-codespaces/2 (the machine gate) together, never the first without the
-      second, plus the agent image. Then keys-run's start-path test (c9r sets made-up test secrets), and "deployed and
-      tested" to c9r.
+  - **Where it stands (17:55Z):** cs-1-start, the machine gate (plat-codespaces/2) and cs-2 are on githost main at
+    6cdc83225 (plat-d1 landed them by hand at 17:52Z, every suite green), and sh-cfdeploy is deploying them as one
+    deploy with the agent image. Next: keys-run checks the gateway signs from the org's CLAUDE_CODE_OAUTH_TOKEN, then the
+    start path with c9r's made-up test secrets, then "deployed and tested" to c9r, who restarts lead on the secret and
+    removes the old copies. cs-2b follows c9r's confirmation. Fallback still stands: c9r stops lead at 19:55Z if not
+    live.
   - runner-box's #116 lands as it is: its reseed half is inert until a design uses it.
   - Also on main and to go live: keys-run's private mirror fix (rev-auth passed).
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
