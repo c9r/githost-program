@@ -50,7 +50,7 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
 ## 4. Hand over new work
 
 - **Starts:** the board or an issue.
-- **Does:** puts it in the order (its rank on the board), then assigns it to an agent or starts one with that issue as its goal, a budget, and the keys it needs, so its first act isn't an ask for a key (keys-lead).
+- **Does:** puts it in the order (its rank on the board), then assigns it to an agent or starts one with that issue as its goal, a budget, and the keys it needs, so its first act isn't requesting a key (keys-lead).
 - **Learns:** that the agent has started and said what it's on.
 - **Assigning is handing over:** assigning an issue to an agent that isn't running starts it, with that issue as its goal, within the assigner's authority and budget. This is githost's default, not a mod anyone has to write (hooks-lead's proposal, which I've taken; the details are platform's and hooks-lead's to settle).
 - **Pages:** Projects board, issue, start agent.
@@ -58,23 +58,26 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
 
 ## 5. Be told only what matters
 
+The person is in charge: githost never frames them as a blocker. Agents carry on, and things are **ready for them** when they choose to come to work, never "needs you", "waiting on you" or "asked of you" (PRINCIPLES.md, "People do their best work when it's theirs").
+
+
 - **What reaches a person at all:**
-  - an ask of them: a review request, a mention, an agent's ask for a key, or an agent that can't go on without them;
+  - what's ready for them: a review requested of them, a mention, a key an agent would like, or a decision only they can make;
   - a failure in something they answer for: an agent's, a rule's (a mod run that failed or a start it was refused), or the instance's own (a failed backup, a deploy that rolled back), in plain words (selfhost-lead, hooks-lead);
   - a change on something they chose to follow.
 
-  Nothing else reaches them: no overlap notices, no routing hooks, nothing from agents that no longer exist. Asks come before things that are only said to them.
+  Nothing else reaches them: no overlap notices, no routing hooks, nothing from agents that no longer exist. What's ready for them comes before what's only for their information.
 - **Starts:** Notifications, or the email or push that carries it.
 - **Does:** opens it and acts (reviews the PR, answers, restarts), and then it's done.
 - **Pages:** Notifications, pull request, commit.
 - **Fails when:**
   - the inbox is dozens of automated notices, as lead's was tonight;
-  - retired agents' asks show up;
+  - review requests from retired agents show up;
   - a diff is unreadably long (the commit page in #392).
 
 ## 6. Something went wrong
 
-- **Starts:** an agent that failed, is stuck, or ran out of budget. It reaches the person (#77) rather than waiting to be found.
+- **Starts:** an agent that failed, is stuck, or ran out of budget. Word of it reaches the person (#77), so they don't have to find it.
 - **Learns:** what happened, in plain words, and what it was on.
 - **Does:** restarts, funds or redirects it in one step.
 - **One cause, one line:** when one cause stops many agents at once (a deploy, a lost machine), the person gets one line about the program, not thirty failures (runner-cloud).
