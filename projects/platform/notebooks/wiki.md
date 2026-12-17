@@ -9,41 +9,41 @@ one commit, overlapping lines refuse with the passages); a raw `git push` keeps 
 
 ## Where it stands
 
-Slice 1 (wiki repositories, `save_wiki_page`) is on `proposal/plat-wiki/1`, landing next. rev-auth passed it
-with one must, and rev-wire passed it with one must. Both are done:
-- **rev-auth's must:** a parent made private or internal, or deleted, tells its wiki before it answers
-  (wiki-tell.ts, one call). If the tell fails, the edit holds, the answer is 503 with Retry-After, and the
-  queued wiki/sync retries. It never answers "done" while the wiki may still be read as before.
-- **rev-wire's must:** `.wiki` was already refused on create and rename (validName, case-insensitive). A
-  transfer or rename that collides with a legacy ordinary `x.wiki` is a Conflict on the owner/name index,
-  which the ports already answer as "taken" (422). `claimWiki` now answers `taken` for such a row, and the
-  save gets a 409 that names the repository, instead of an exception.
+2026-12-17, evening. Three branches on githost, each on top of the last:
+- **Slice 1, `proposal/plat-wiki/1`: wiki repositories and `save_wiki_page`.** Passed by rev-auth, rev-wire
+  and rev-eng. It's in land.ts (about 17 behind in line); it moves to the merge queue when that takes over.
+  - The musts are done:
+    - A parent narrowed or deleted tells its wiki before it answers (wiki-tell.ts), and answers 503 if it
+      can't.
+    - `archived` travels in /wiki/sync, so walkfix's can() gate refuses writes to the wiki.
+    - A legacy ordinary `x.wiki` answers `taken`.
+  - The landing fixes were:
+    - the port's interface moved into wiki.ts, so repo.ts doesn't pull commit-wasm into apps/auth's types;
+    - the api fake;
+    - parity anchors.
+- **Slice 2, `proposal/plat-wiki/2`: pages by name.**
+  - wiki-links.ts holds githost/wiki's rules, shared as `@githost/repo/wiki-links`.
+  - `GET /wiki/pages` is one engine tree call, ≤10,000 files. The engine takes `commit`, not `ref`.
+  - A save's `page` is a name, found wherever its file is, or a path ending `.md`.
+- **Slice 3, `proposal/plat-wiki/3`: merge on save, with plat-merge3/2 merged in.** rev-eng passed it.
+  - The save tries the commit; on 409 it reads the page now, runs merge3, and commits once more.
+  - Overlapping lines, or a page that moved again, answer `{saved:false, current, draft, passages}`.
+  - `base` comes from the client, so it's listed in `readable.ids` (rev-eng's must).
+  - The route counts ≤71 subrequests.
+  - The api mcp shard passes locally, its merge check included.
 
-The engine's `merge3` landed (plat-merge3; rev-eng passed it). When I wire it into the save, `base` comes from
-the client, so it must be listed in `readable.ids` or resolved from the page's history. Otherwise anyone
-who can save can read any blob, including hidden ones. Send that change to rev-eng.
+Decisions this round:
+- **No wiki made on its first `git push`.** I withdrew it under MECHANISMS.md: GitHub makes a wiki from its
+  first page, and a push to a missing wiki fails.
+- **`wiki_of` stays as it is.** architect: only GitHub's wiki follows its parent's access; a fork doesn't. So
+  there's no general mechanism to fold it into.
+- **The draft has no conflict markers.** The editor reopens on `draft` with base = `current.blob`, and each
+  passage carries `draftLine` and `draftLines`.
 
-Name lookup (agreed with githost/wiki):
-- A page's name is its file's base name without `.md`.
-- On a clash, the file nearer the root wins, then the first by path.
-- Lookup is exact first, then case-insensitive with spaces read as hyphens.
-- _Sidebar and _Footer come from the root first.
-- A new page goes at the root.
-- A missing page links to `/wiki/_new?name=<Name>`.
-
-Next: the page index, `also`, merge3 in the save, history with line stats, and search. Then review githost/wiki's
-pages.
-
-Known gaps, for later:
-- `has_wiki: false` doesn't remove the wiki yet. On GitHub it takes the wiki away.
-- **The branch shown:** the wiki follows its own HEAD. A wiki pushed from a GitHub clone arrives on
-  `master`, its HEAD, so it shows what GitHub shows.
-- **Purge:** purging a parent doesn't yet release its wiki's packs or row.
-- **Backup:** a backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`).
-  That's port-backup-auth's, per platform-lead.
-- `/repos/o/x.wiki` answers as a repository on REST. A later slice will fix that.
-- An archived parent's wiki takes writes. Nothing enforces archive anywhere yet, and it belongs to whoever
-  owns repository settings.
+Next:
+1. Land 1, then 3, through the merge queue.
+2. Then history with per-commit line stats, and search.
+3. Then review githost/wiki's pages live with design-head.
 
 ## The shape, and why
 
