@@ -100,8 +100,25 @@ The run was 15:35:48–15:52:36: 2,000 fetches by Node and curl, **2 wrong**.
 - 15:37:30.024Z, Node: first wrong byte 2800 (+2800 into block 0), 8 blocks wrong.
 - Then about 1,800 fetches, 0 wrong.
 
-That rules out Node (curl got one) and the script (each fetch writes a fresh file). Both came about 2 minutes after sh-cfdeploy's "live and held, 15:35" for 29f951fd7. That's inside the window where Durable Objects still move to the new code, up to about 300 s after the Workers, and the key door is a Durable Object in gh-engine. Counting the three at 15:10 and the 10:09 page, that makes **6 of 6 damaged copies through githost's door inside a deploy's changeover**. Two cases fall outside a known changeover: r112 at 07:20 (BackupEgress, no deploy) and the 07:27 direct PUT, which was 27 s after gh-hooks went live. Whose changeover 07:27 sat in is unchecked.
+That rules out Node (curl got one) and the script (each fetch writes a fresh file).
+
+**Correction (sh-cfdeploy, 16:00):** gh-engine's version for 29f951fd7 came at 15:27:36, so its DO changeover ended about 15:32:40. The 15:37 pair falls about 5 minutes outside it. It falls about 60–90 s after the probe-egress Container first started (15:36:00, the first deploy of a new Container app), which bursts 4 MiB bodies on 3 paths. The probe's own net path got its two "short" bodies at 15:36:24 and 15:36:28. v1 didn't log their status, so I can't rule out that they were damage.
+
+**Two readings, both still open:**
+1. A deploy's changeover or image prepare (fits 10:09 and 15:10).
+2. A Container starting or bursting heavy egress on the account (fits 15:37 with the probe's first start, and 07:20 with CI's engine build).
+
+**Against 2:** v2.1's `POST /restart` at 15:46:04 started a fresh probe Container with the same burst, while sh-sysdog's soak was running, and nothing went wrong. But a restart isn't a first deploy: 15:36 also prepared and placed a new image.
+
+**Tests, as planned:**
+- 16:27:00 restart, with no deploys until 16:45 and sh-sysdog's soak running across it.
+- 16:45–17:25 redeploys about 6 min apart, alternating Worker-only and image-changing ones.
+- I've asked for a deploy that changes the probe's image, without a githost deploy, with the soak across it.
+
+I read byMinute split by "since restart" and "since redeploy".
+
+**The backup at :17:** the 03:17 lost start is a backup run, and 07:20:17 and 07:27:20 are both the backup Container's own traffic within its 07:17 run. So the backup is the damaged party in three cases. Whether it started a fresh Container at 07:17 is unchecked.
 
 **The 2800 offset.** 4 of the 5 damaged copies start their wrong window 2799–2800 bytes into a 4 KiB block. 2800 is 2 × 1400, a common TCP payload size for a 1440–1500 MTU less tunnel headers. If so, whatever reorders is moving TCP segments or the reads built from them, not HTTP chunks. That points below our code and below Node, at the proxy or stack carrying a Container's outbound connection. This is an inference from one number.
 
-**What this changes:** "inside image-prepare" and "inside a DO changeover" overlap for every case so far. The probe's redeploy phase (16:26–17:06) separates them: Worker-only redeploys change over the probe's Durable Object with no image prepare, and image-map redeploys do both.
+The probe's http and https paths cross its Durable Object's outbound interception, as the key door does. So a Worker-only redeploy changes over the code carrying those streams.
