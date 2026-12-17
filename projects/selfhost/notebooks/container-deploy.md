@@ -318,3 +318,18 @@ minute or so. gh-engine can't go last: the others bind its DO classes.
 - **11:20 full deploy:** main 7a3de9161 + #108's commits + the patch (proposal/sh-cfdeploy/full-7a3de9161), new
   engine, runner, agent, agent-web, backup images. It restarts the backup Container, so the 11:17 run is cut. If this
   session is cut mid-deploy, run the same command with `--resume`.
+
+### Urgent fixes from a branch (until `--ref/--only` lands)
+
+1. **Workers:** worktree at what's live (`/api/instance` names it), cherry-pick the fix onto it, push it as
+   `proposal/sh-cfdeploy/<name>-on-live`, and `pnpm selfhost --keep-live --keep-images` from that worktree, in the
+   background. Every Worker gets rebuilt, but only the fix's Worker changes. The deploy record names the branch.
+   Refuse if the branch's base is behind the newest destructive migration.
+2. **Images (Container code: engine, runner, githostd/agent, backup):** same branch, then
+   `gh api --hostname githost.ai -X POST repos/githost/githost/actions/workflows/images.yml/dispatches -f ref=<branch>`.
+   That needs `actions:write`, which sh-cfdeploy has (grant v5). Tags are content hashes (`src-<hash>`), so main
+   builds nothing new when the fix lands. Then deploy that branch with `--keep-images --new-images <key>`.
+3. land.ts carries the same commits to main alongside, and main's next deploy supersedes the branch.
+
+Never move HEAD in a worktree a deploy is running from. (11:25: I cherry-picked into full1 mid-deploy and reset
+within seconds. The Workers were already built, so nothing went out wrong. Use a fresh worktree.)
