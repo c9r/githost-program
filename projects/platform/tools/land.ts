@@ -9,7 +9,8 @@
 //   only in a pointer's line number (`apps/x/y.ts:2132` against `…:2067`, line for line): main's side
 //   is taken and the repoint rewrites it, failing on any row it can't read again. Any other conflict is
 //   left for you.
-// - Checked: the types of every package the change touches, and of the packages that depend on them
+// - Checked: no machine paths in the tree or the commits being landed (scripts/paths.ts, as CI's gate);
+//   the types of every package the change touches, and of the packages that depend on them
 //   (pnpm's `...[origin/main]`), web's .astro pages included; the root's types; the parity record; the
 //   changed files' format; when crates/ changed, `cargo clippy --workspace --all-targets -D warnings`; and the whole
 //   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s); when apps/repo is
@@ -390,6 +391,8 @@ const fast = (): boolean[] => [
 ];
 const quick = [
   check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
+  // gate:quick's first check, which CI's gate runs on every branch: main went red on it unseen (2026-12-17).
+  check("paths", "node", ["scripts/paths.ts", "origin/main"]),
   repoint(),
   changed.length === 0 || check("format", "pnpm", ["-s", "exec", "oxfmt", "--check", ...changed]),
   ...fast(),
