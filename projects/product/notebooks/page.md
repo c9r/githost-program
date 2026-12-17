@@ -353,3 +353,17 @@ On the fresh demo, router took and acked the delivery that carried ines's mentio
 Also: the seed's take and ack ran before ines's comment, so it acked the wrong thing. It now runs after, takes and acks until nothing is left, and logs what it took.
 
 With both, on relay-h2 (frames in `page/heard/`): "tiler-h2 hasn't heard you yet. Its last turn failed just now (API Error: 529 overloaded). Restart it." and "router-h2 heard you just now, and has said what it's on since, just now: …". Part 4 is whole.
+
+## 04:10Z — Part 4 on main (back-page)
+
+- back-word/16 landed at 960fa4c8c. back-word landed it itself; I'd merged it too and pulled mine from the queue so it didn't land twice.
+- The heard fix (/24) is on main at **9494487d8**.
+- "What you asked them" (/21–/23) is on main at **6fbe57cda**. It sits before main's Spent island. read.ts makes at most 10 subrequests and the page at most 12, against a ceiling of 15.
+- Things that tripped the landing:
+  - main's lint wants `void test(...)` and no number in a condition, which fixed my tests and the asked sort;
+  - main now tracks `apps/*/tsconfig.tsbuildinfo`, from a9d7b6b0c. Deleting them makes land.ts refuse a dirty tree, so restore them instead. I told product-head.
+- web's signin.test (`agent_code`) fails on main itself.
+- Next:
+  - /19, the viewer's other agents not on this board, is landing;
+  - then /17, the seed, with the take/ack moved after the comment;
+  - then part 6, "Since you were last caught up".
