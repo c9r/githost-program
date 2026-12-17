@@ -22,6 +22,16 @@ STATUS.md.
   agent image rolls and the lead restarts.
 - **Every lead's grant** has every permission githost has, on every repository, with make_repositories.
 
+## Tonight (2026-12-17)
+The test in the morning is what he sees on githost.ai, live and walked.
+1. Leading sixty agents feels good: journeys 1, 3, 5 and 6 live (#393). product-head judges; platform and design build.
+2. Nothing dies silently: unheard agents and failed renews reach their lead; #113, branch deploys, a second deployer,
+   and #111 live. platform, selfhost, runner.
+3. The owner's Claude credentials live in githost, set in one place, with the Worker secrets gone. keys.
+4. The wiki (#395) and codespaces (#394) are usable, live. platform, with runner on the machine side.
+5. Messaging grounded in the product, every positioning claim checked, a draft to read. brand. No page work.
+6. Security musts live: a stopped agent's schedule stops; the mirror leak is closed. platform, hooks, keys.
+
 ## The owner's threads
 - **Leading many agents, whole:** product-head owns the experience, journey by journey, in program#393.
 - **The program repository goes to zero** (program#395): it moves into githost/githost's wiki and issues, and AGENTS.md
