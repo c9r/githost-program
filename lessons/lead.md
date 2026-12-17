@@ -73,6 +73,9 @@ By that evening the owner saw the pattern behind every one of these: a product g
 incident, with each fix approved on its merits and nobody owning the set of mechanisms as a whole. The lead had been
 relaying incidents and judging each fix by itself, which is exactly the failure the role describes. The answer was an
 owner for the architecture (githost/architect) and a question asked of every new mechanism: which general one covers it?
+Sending #145 back, the lead then listed what the design had to answer and how to write it up: the same failure in a
+new form, deciding the experts' work from a distance in the name of a principle. A brief carries the purpose and what
+only the lead can see; the questions are the experts' to find.
 
 ## The owner's attention
 
