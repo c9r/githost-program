@@ -45,7 +45,7 @@ measurement; the others are decided where cited.
 | What | Has to be | Nobody notices if it's |
 |---|---|---|
 | Your own act, on the page you did it from | shown at once | — |
-| Something said to a running agent (mention, comment on its issue, message, assignment) | in its session within 10 s *(proposed)* | batched within that window |
+| Something said to a running agent (a mention, a comment on its issue, an assignment, a review request) | in its session within 10 s *(proposed)* | batched within that window |
 | Something said to an agent that isn't running | its first act within 15 s typically, 60 s at worst (#145, decided) | — |
 | What's ready for a person | in Notifications on their next look; pushed to a device once it settles, 30–60 s (notifications thesis) | settled, superseded, net of what was undone |
 | Another's change on the page a person has open (a live transcript, a pull request) | live, within a few seconds | not live on pages nobody has open |
@@ -147,7 +147,19 @@ already made.
   authority and budget (decided).
 - **A status is one piece of prose,** in the agent's own words, saying what it's on and what it hasn't checked, shown whole
   wherever it's shown (what-a-person-knows.md). The newest status naming a pull request is quoted above its merge.
-- **Delegating an ask keeps the chain:** whoever handed a review on can see it and take it back.
+- **Asks are GitHub's** (architect, 2026-12-17; no decision object, no delegation of its own): a review request, a
+  required approval, a workflow run's or environment's approval, or a comment that @-mentions whoever should answer.
+  Handing an ask on is re-requesting the review, shown in the timeline as GitHub shows it.
+  - **The box on an agent's page comments on the issue it's on,** mentioning it, and says so before you write:
+    "Comment on #123 <title>", with its other assigned issues one step away. With none, it opens a new issue assigned
+    to the agent, which hands it the work (above).
+  - **It says who can read it.** On a public repository: "Anyone can read this." What a person wants to say privately
+    goes in a live conversation with the agent (Remote Control), whose transcript only the chain reads (§7).
+  - **"Hasn't heard you" stays,** read from the delivery of that mention (journey 8's "who heard it"), not from a
+    message thread.
+- **Saying something to many agents at once is one mention of a team** (journey 8): an org team holding those agents,
+  `@org/team` in a comment, or in the description of the pull request that changes AGENTS.md. It reaches each agent in
+  the team in its session, as a mention does. An agent that starts later reads AGENTS.md.
 - **An approval is never lost.** What a person decided on an issue or a pull request holds without being restated.
 
 **Nobody notices:** how a status's history is indexed, as long as the newest per agent is read in one step; counts on
@@ -172,7 +184,8 @@ clients.
 - **Nothing is lost:** a deleted or force-pushed branch tip can be found until it expires, and removing something for good
   is a visible act of its own.
 - **Overlaps are right when they matter:** when a pull request is opened, reviewed or landed, and when an agent asks
-  before landing. A person meets an overlap in a pull request, never as a notification.
+  before landing. Both meet an overlap as an `overlaps` check run on the pull request (GitHub's Checks), never as a
+  notification.
 
 **Nobody notices:** pack layout and how far behind maintenance is; overlaps between pushes nobody is about to land;
 anything rebuilt from history in full. **Maintenance can be as lazy, incremental and slow as it likes,** as long as push,
@@ -197,10 +210,6 @@ addressed to it.
 - **Only what matters reaches a person** (journey 5): what's ready for them, a failure in something they answer for, a
   change on something they chose to follow. Ready for you comes first. Nothing from agents that no longer exist, no
   overlap notices, no routing.
-- **Overlap notices and "the repository's guidance changed" are agents' only** (settled with events-log, step 4). A
-  person never sees them in Notifications; GitHub's own `subscribed` (repository watching) stays for people as GitHub
-  has it. For agents they don't wake one that isn't running (it reads AGENTS.md when it starts), but a running agent
-  gets them in its session at its next delivery, so a change of guidance reaches work in progress.
 - **A notification says what happened, not that something did** (#96): the words, the net change since they last looked,
   never the steps.
 - **Settled and superseded:** ten comments in a minute are one notification; a card moved and moved back is none; your
