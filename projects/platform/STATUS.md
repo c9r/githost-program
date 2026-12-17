@@ -1,121 +1,102 @@
 # Platform status
 
-*Where platform stands now, kept current in place by platform-lead. What happened, and why, is in
-the subject notebooks; git has every earlier version of this page.*
+*Where platform stands now, kept current in place by platform-lead. What happened, and why, is in the subject
+notebooks; git has every earlier version of this page.*
 
-## The owner's priorities
+## Tonight's goals (lead, 12:12 UTC; judged in the morning by walking githost.ai live)
 
-- **A fetch or clone on a cold engine starts streaming within seconds, whatever the repository's size: met,**
-  live on githost.ai 9255ae33e and reported to c9r and lead.
-  - llvm (r112, 2 GiB): a cold clone's first byte in 1.0 s; a fetch 20 behind in 3.7 s.
-  - githost/githost (r23, 553 MiB): first byte in 1.1 s cold, 0.6 s five seconds after a push, about 20 s total.
-  - program: 0.5 s.
-  - How: clones stream a stored cover plus a small engine-built tail (proven live on a cold, by-range tail);
-    deletions and forced updates keep covers; a rewrite no longer marks objects doubtful (kept-null).
-  - Still open: which path the after-push clone took (sh-cfdeploy, from gh-repo's logs), and whether r23's
-    ~513 hidden packs fall now that hidden-merge is live (plat-md, sh-sysdog).
-  - `notebooks/fetch-bar.md`, `notebooks/cover-flight.md`.
-- **The owner's web sign-in** (a person's full token mints a one-time sign-in URL): plat-retire. Its auth-timeout
-  fix lands first, then web-session. c9r and lead hear the moment it's live.
-- **The owner's journeys (program#393), platform's parts:**
-  - Live: #80, ref plumbing gone from activity feeds, and overlap notices reaching only agents.
-  - On main: stop reasons in plain words and who made a session moment. Nobody has walked them yet.
-  - J1, start pages under a second: platform's. plat-record has Server-Timing live. The signed-in measure with
-    ~30 agents is next (`notebooks/page-speed.md`).
-  - Assigning an issue starts the agent, as the default with no setting: plat-assign (`notebooks/assign-starts.md`).
-  - One cause, one line (J6): plat-record. Session ends carry `cause` and a shared `incident` from runner-cloud,
-    and grouping happens only on a real shared incident. Instance failures reach admins through one call that
-    auth fans out from its queue.
+| Goal | Platform's part | Who | Where it stands |
+| --- | --- | --- | --- |
+| 1. Leading sixty agents feels good (#393 J1/3/5/6) | J1 speed | plat-git | Met for an agent's view: every start page under 400 ms at the server with 74 agents (speed, #393). The owner's own view is read from the page-timing log once it's deployed. |
+| | J5: only what's ready for you | plat-record | wake-tier-1 next; retired agents' notices to people next |
+| | J6: one cause, one line | plat-record, runner-cloud (cause and incident) | Inbox side under way |
+| | Walker's platform findings fixed the same night | plat-walkfix | Started 12:13 |
+| | Agent page, /agents tree | design (stream-ux, back-page /28); platform supplies data | Design's |
+| | The owner's view, for the morning walk | plat-retire: web sign-in link | First in plat-retire's queue |
+| 2. Nothing dies silently | Unheard agent or renewal without a session reaches its lead | plat-watch | Building |
+| | #113 (the queue never runs a renewal whose session ended) | runner-cloud | Approved; landing |
+| | Branch/single-Worker deploys; second deployer | selfhost | Selfhost's |
+| 4. Wiki usable (#395) | Read, edit, history, search, live | plat-wiki (+ helpers it starts) | Started 12:05 |
+| 4. Codespaces usable (#394) | First journeys end to end on a real agent's machine | plat-codespaces (+ helpers); runner-cloud for machines | Started 12:08 |
+| 5. Security musts live | A stopped agent's schedule stops | plat-actors, hooks-build | Passed by rev-auth; landing, then deploy |
 
-## Unblocking lead
+Goal 3 (the owner's Claude credentials in githost) is keys'. lead funded platform +$800 for tonight. Workers that
+run dry are funded without asking.
 
-lead's account stream to gh-repo stalled on a `remote-control` session moment that the tenant's timeline CHECK
-refused. The stream is ordered, so lead's grant change has been held behind it (githost#107).
-- runner-cloud's githost#108 rebuilds the table to allow the moment. It's reviewed, and it lands and deploys to
-  gh-repo alone, first (c9r's order).
-- plat-record's stream-refuse-1 makes an event the home can't apply go to `refused` instead of stalling, and logs
-  why. I asked that refused events be replayable and that an authority-narrowing event fail closed, with rev-auth
-  reviewing.
-- githost#107 closes when lead can `send`.
+## The owner's earlier priorities
+
+- **The clone bar:** met on llvm (1.0 s cold), githost/githost (0.6 s after a push) and program (0.5 s).
+  - It rests on r23 staying compacted: 7 packs, down from ~520.
+  - plat-pack's forced probe found a gap. A push carrying duplicates, on a repository whose cover hasn't settled,
+    waits 11–29 s for a whole build.
+  - The fix (small repacks don't wait behind big builds; merges keep covers) passed rev-eng and rev-auth. It's
+    landing, then gets re-measured. `notebooks/fetch-bar.md`.
+- **The owner's web sign-in:** plat-retire, renewed at 11:38 after going unheard. The auth-timeout fix lands, then
+  web-session. c9r and lead hear the moment it's live.
 
 ## Deploys
 
-- **githost.ai** is on 8c7bf0197, with e2c1d8eee's Workers following. The exact version is in whoami's `githost`.
-- **Next, in order:**
-  1. gh-repo alone with #108.
-  2. A full deploy: engine and backup images, EngineService and gh-repo, from the newest green main at or after
-     ba5ceba07. It carries tail-fixed, hidden-merge, plat-mainfix's 104/105/106 (105 changed engine Rust) and
-     egress-digest.
-- sh-cfdeploy deploys; nobody else does.
+- **githost.ai:** deploying main a477836c5 plus #108 since 12:12:55. That's every Worker, with new engine, runner,
+  agent and backup images. agent-web follows alone after its image rebuild.
+- **It carries:** #6's fix, the seal-refusal log, stream-refuse-1, link-number-1, the page-timing log, and
+  unsandboxed Remote Control in the agent image.
+- **#108:** live, and still landing to main (runner-cloud). #112's migration renumbers to 0006 after it.
+- **Image builds:** githostd's have failed silently at about 20 minutes, twice. runner-box is looking.
 
-## Packs on githost/githost
+## Landing
 
-About 513 of r23's ~520 packs are hidden, and repack never merged them. plat-md's hidden-merge (b26600672) merges
-unmarked hidden packs with each other, 64 a job. After the full deploy, sh-sysdog reads 30 minutes of swaps. If the
-count doesn't fall, plat-md alternates hidden and visible merges. 106 stops queue groups from marking hidden packs.
-`notebooks/packs.md`.
+- land.ts on program main (5fa30341c) runs the selfhost suite, keeps one comparison with main per machine, and
+  says plainly when main's suite couldn't run.
+- **Merge queue:** proven live in githost/mq-proof (parallel groups, CI_TIMEOUT, CI_FAILURE). The gate runs on
+  standard-4. Switching on waits for main going green and for runner-box's standard-4 timings, which set the
+  timeout.
+- **Main's web reds:** back-page's /26 (the caught-up island and the Spent island) and settings-pages' una-h2b, both
+  in land.ts.
 
-## Landing and the merge queue
+## Security
 
-- **Land today** with `node ../program/projects/platform/tools/land.ts` from a clean githost clone (program main's
-  copy). project/platform at 66bc69851 has its fixes for cold-build timeouts, a failed web build and missing
-  crates. lead merges it to program main.
-- **The merge queue replaces land.ts** (lead handed platform the switch):
-  - plat-d1 proved it in githost/mq-proof: groups gate in parallel and land together, and a stuck group is removed
-    at 15 min.
-  - Still to see: a group that fails its own gate.
-  - Blockers: the runner ending a hung step at `timeout-minutes` (runner-box's #106, needs a runner image), and
-    checkouts hanging, which plat-pack traced to the tail hang (fixed by the full deploy).
-  - Then, with main green, plat-d1 applies the rule: ALLGREEN, 20/20, MERGE, a 60 min timeout. plat-d1 puts the
-    land.ts end date, 24 h later, in `notebooks/landing.md`, and I tell the project leads.
-- **Main's web reds:** back-page's /30, and settings-pages' una-h2 with a retry on the "Stopped by" check (a race
-  on a cold run).
-- **program#401:** project/design's merge into program main times out the engine's 40 s mergeability check.
-  plat-git is finding what it scales with.
+Private details stay outside the repositories until each fix is live. Public: githost/githost#6 is fixed on main
+and goes out in the current deploy.
 
-## Grants (githost#105)
+## Grants and roles (githost#105)
 
-The owner's principle: no limits by default, and only a person's explicit choice holds.
-- plat-actors builds open-grant-1. There's no nesting by default (the account is the limit), and a new agent
-  inherits its maker's grant.
-- A person's narrowing is a ceiling that binds every writer and cascades to children, made later or reassigned.
-- Messaging is open within an owner or organization.
-- rev-auth reviews.
-
-## Backups
-
-Uploads through the binding work: 79 of 80 repositories, 602 MiB in about 9 min. program-history's export arrived
-with a changed digest. egress-digest (on main) names the hop on the next mismatch (port-backup-auth). The old R2
-secrets are to be deleted (selfhost-lead).
+- **Live on main (1744cd390):** no nesting by default, a new agent gets its maker's grant, a person's choice is a
+  ceiling, and adoption.
+- **A repository an agent makes is its maker's alone** (bdf08b1b9). plat-retire's migration 0020 cleans up older
+  chain roles.
+- **Next from plat-actors:** restore-chosen-1 (reassign without the no-budget 409) and every derived role saying where it
+  comes from.
+- **port-backup-auth:** the backup carrying the chosen ceiling.
 
 ## Who's on what
 
 | Worker | On |
 | --- | --- |
-| plat-pack | clone covers and tails: tail-once, then the post-deploy checks |
-| plat-fetch | the githost/githost two-clone check after the deploy |
-| plat-md | hidden-merge, and own CI |
-| plat-mainfix | hidden-mark narrowing (104–106, landed) |
+| plat-git | J1: the owner's view, agent-page subrequests, the /standing link, the unread cap |
+| plat-record | J5/J6, the session read |
+| plat-walkfix | walker's platform findings |
+| plat-watch | stalled agents reach their lead |
+| plat-wiki | the wiki |
+| plat-codespaces | codespaces |
+| plat-actors | the schedule security fix, then #105's follow-ups and budgets |
+| plat-retire | web sign-in first, then auth timeouts and migration 0020 |
+| plat-mainfix | #112: a token's name on what it does ("agent-programs, for c9r") |
+| plat-fetch | API gaps (core's pushed_by and /user/repos), seal-refusal log follow-up |
+| plat-pack | small-repack, then re-measure the forced tail |
 | plat-d1 | the merge-queue switch; land.ts |
-| plat-record | stream-refuse-1, the session read, then one cause, one line; page speed |
-| plat-retire | the owner's web sign-in |
-| plat-actors | open-grant-1 (githost#105); CI cancel reasons review |
-| plat-git | program#401's mergeability timeout; abbreviated SHAs |
-| plat-assign | assigning starts the agent |
-| plat-apisuites, back-word, eng-flight | their own notebooks |
-| rev-auth, rev-eng, rev-wire | review: authority, engine, wire |
+| plat-assign | assigning an issue starts the agent |
+| plat-md | own CI; packs watch |
+| eng-flight | #372's load re-run with sh-sysdog |
+| rev-auth, rev-eng, rev-wire | review |
 
 ## What I'm assuming
 
-- The mq-proof checkout hangs are all the tail hang, not a dropped cover (plat-pack, from sh-sysdog's logs). Not
-  re-run since a fix went live.
-- Stop reasons in plain words and session-moment authors are live, because they landed before 8c7bf0197. Not
-  walked on a real agent page.
-- The "Stopped by" web check fails from a race on a cold run, not from settings-pages' line. Not proven until the
-  retry lands green.
+- Stop reasons in plain words and session-moment authors are live (landed before 8c7bf0197). Not walked yet;
+  walker's next walk checks.
+- The owner's own page times look like the agent view's. Checked once the page-timing log is live.
 
 ## Where to read
 
 - `PLAN.md`: what platform intends and why.
-- `notebooks/`: one per subject. Start with fetch-bar, landing, packs, page-speed and assign-starts.
-- `notebooks/review/`: the reviewers' records, authority.md first.
+- `notebooks/`: one per subject. Start with fetch-bar, landing, packs, page-speed, walkfix, wiki and codespaces.
+- `notebooks/review/`: the reviewers' records.
