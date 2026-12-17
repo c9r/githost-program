@@ -140,3 +140,18 @@ How to tell when it's live (runner-box, 2026-12-17): an agent image's tag is a h
 `src-325d08911e88d50ea4bb31ca` and web `src-3e198f022f0810acb4653fed`. A later main that changes githostd changes them. The
 live tag was still `src-a8fedfa3` at 00:15Z. The next image waits for runner-box's kept-bundle landing, so one build carries
 both; sh-cfdeploy tells runner-kit and runner-box the deployed tags.
+
+## First end-to-end try on githost.ai: refused at /signin/session (runner-kit, 2026-12-17 02:20Z)
+
+The images with the door are live since 02:19 (agent src-8c4651a2, web src-9309bda6). rk-ai1, started fresh on the web image,
+went to `$GITHOST_SIGNIN?next=/githost/program` in a fresh Chrome context and a fresh WebKit context. Both ended at
+`/signin?error=cross_site`, with no cookie. The door itself worked: `Host: evil.example:7702` and `Origin: https://evil.example`
+were refused with 403.
+- **Cause:** the GET page `/signin/session` answered `Referrer-Policy: no-referrer`. Under that policy a browser posts the page's
+  own form with `Origin: null`. Measured in Chrome 160: no-referrer gives `Origin=null`, and same-origin or strict-origin give
+  the real Origin, all with `Sec-Fetch-Site=same-origin`. `sameOrigin()` refuses `null`.
+- **Fix proposed:** githost `proposal/runner-kit/signin-origin` (e3438e054). The page answers `same-origin`, and the POST's
+  answer stays `no-referrer`; the test pins it, with why. Sent to rev-auth (it loosens its ask for the page only),
+  plat-retire and runner-cloud. Workers only, no image needed.
+- **Then:** rerun rk-ai1 (Chrome and WebKit signed in as the agent), plus runner-cloud's two: a person-only page refuses it, and
+  stopping the session ends the browser session.
