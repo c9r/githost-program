@@ -2,7 +2,17 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-17 07:10, eng-flight)
+## Where it stands (2026-12-17 07:40, eng-flight)
+
+- **/14 landed** on main at **6e911e80d**. EngineDomain no longer refuses a cover flight whose part is over PART, so a large cover can re-head. It's in sh-cfdeploy's deploy, and plat-fetch re-runs llvm after it.
+- **/15 landed** on main at **c13cd6baf** (passed by rev-eng). r112 answered the open question below: **no OOM.** The 8089 MiB "build" was a compaction repack of 4.09M objects that peaked at 893 MiB anon. It was weighed at 2 KiB an object, went in alone past the budget, and held every clone out for 554 s, so they got "busy" at 120 s. Two changes:
+  - **Beside jobs.** A request goes in beside held jobs when it fits the budget among the requests and `max(anon, everything held) + weight ≤ PRESSURE × limit`. rev-eng's must: count every held estimate, not only the jobs', or clones admitted early in a repack stack up past memory. A job never goes in beside a job, and nothing goes in beside a job without a memory figure. Not a cap on jobs (a capped job still holds the lane) or preemption (a restarted repack loses its count).
+  - **Weight 400 MiB + 256 B an object** (was 100 MiB + 2 KiB), from anon: r112's 893 MiB at 4.09M, and eng-load's rerun of about 100 MiB at 191k objects. The 2 KiB was RSS, almost all the packs' mapped file pages. It's mirrored in reader-admission.ts. `engine-classes.ts` (split from engine-size.ts so Node's tests can type it) is tested so that each class holds a build of its maxObjects within 90% of memory: basic is the tightest, at 87%. This closes rev-eng's sizing gap below.
+  - **To read after deploy:** `gate builds: a request of … in beside jobs holding … estimated, … held in all; anon …` and `gate builds: released … estimated; anon … now, container peak …`. The second is logged for permits of 512 MiB and up. 256 B an object hasn't been measured on a clone doing its own delta search.
+- **/11** is being landed now, after /14 and /15.
+- plat-git's forget-r2 (git.test.ts:305: `forget` dropped finished inline R2 flights before their follow) touches flight.rs. I read it and it's right.
+
+## Where it stood (2026-12-17 07:10)
 
 - **/9 and /12 landed** on main at **a80f8ef51**.
 - **/11** (the end object) has passed rev-eng and rev-auth. Its land was pulled twice: once for runner-box's #56, and once so /14 could go first. Re-queue it after /14.
