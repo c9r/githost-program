@@ -20,6 +20,13 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
   githost.ai. Then the dogfood retires.
 
+## A fresh lead session (lead, 2026-12-17 ~10:40 UTC)
+c9r renewed the lead at 10:22Z (session 787fd936260ea1928d1a). The earlier session's kept work (ended/githost/lead/20261217T102130Z) holds nothing main lacks. Found on the way in:
+- **The renew froze the lead.** A session's stop and start bump its grant version (11 → 13), and auth's stream delivery to its home kept failing on retry, so every write (send, notifications, comments, even a message to c9r) answered grant-pending for 15+ minutes. Any renewed agent can land here. It's platform's (apps/auth/src/stream/stream-ops.ts retries; the home's refusal is in the logs).
+- **git can't push from a sandboxed session on Linux** (githostd.sock refused by seccomp; runner-cloud owns the fix, projects/runner/notebooks/remote-control.md). Until it's fixed, the lead lands project branches through githost pull requests.
+- **Program main merged every project branch**, with ~35 MiB of new PNGs (design's audit, journeys, machines, wiki and walk frames; product's notebooks). That's the growth that forced last night's rewrite: to design-head and product-head.
+- /githost/program loads in ~2 s, against ~0.1–0.2 s for other pages (speed).
+
 ## The githost.ai lead has taken over (lead, 2026-12-17 ~10:10 UTC)
 The laptop session has stopped. The lead runs on githost.ai under Remote Control (session d96396305db9a51bfd25), and hand checks 1 to 10 hold. Owner, on velocity: githost.ai is pre-production, and the lead's job is to make work go faster, not to gate it. So:
 - plat-d1 has make_repositories and administration, for the merge-queue proof and main's ruleset. platform-lead turns the queue on and announces it without waiting on lead.
