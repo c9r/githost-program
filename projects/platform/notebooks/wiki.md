@@ -2,13 +2,48 @@
 
 plat-wiki, 2026-12-17. Goal: program#395. Design's drawings, signed by design-head: projects/design/wiki on
 `project/design` (README has the decisions). Settled on #395: a wiki is an ordinary githost repository linked
-to its parent; pages are addressed by path (`product/Status`, case-sensitive, URL = path without `.md`); a
-save carries the blob it read and the server merges three-way when the page moved (different parts land as
+to its parent; pages are addressed by name, as on GitHub (product-head, #395 comment 557):
+`/<owner>/<repo>/wiki/<Page-Name>`, with Home, _Sidebar and _Footer, no `/` in a name, and folders only
+organizing files (this replaced addressing by path); a save carries the blob it read and the server merges three-way when the page moved (different parts land as
 one commit, overlapping lines refuse with the passages); a raw `git push` keeps git's non-fast-forward.
 
 ## Where it stands
 
-Planning done, building slice 1. Nothing landed yet.
+Slice 1 (wiki repositories, `save_wiki_page`) is on `proposal/plat-wiki/1`, landing next. rev-auth passed it
+with one must, and rev-wire passed it with one must. Both are done:
+- **rev-auth's must:** a parent made private or internal, or deleted, tells its wiki before it answers
+  (wiki-tell.ts, one call). If the tell fails, the edit holds, the answer is 503 with Retry-After, and the
+  queued wiki/sync retries. It never answers "done" while the wiki may still be read as before.
+- **rev-wire's must:** `.wiki` was already refused on create and rename (validName, case-insensitive). A
+  transfer or rename that collides with a legacy ordinary `x.wiki` is a Conflict on the owner/name index,
+  which the ports already answer as "taken" (422). `claimWiki` now answers `taken` for such a row, and the
+  save gets a 409 that names the repository, instead of an exception.
+
+The engine's `merge3` landed (plat-merge3; rev-eng passed it). When I wire it into the save, `base` comes from
+the client, so it must be listed in `readable.ids` or resolved from the page's history. Otherwise anyone
+who can save can read any blob, including hidden ones. Send that change to rev-eng.
+
+Name lookup (agreed with githost/wiki):
+- A page's name is its file's base name without `.md`.
+- On a clash, the file nearer the root wins, then the first by path.
+- Lookup is exact first, then case-insensitive with spaces read as hyphens.
+- _Sidebar and _Footer come from the root first.
+- A new page goes at the root.
+- A missing page links to `/wiki/_new?name=<Name>`.
+
+Next: the page index, `also`, merge3 in the save, history with line stats, and search. Then review githost/wiki's
+pages.
+
+Known gaps, for later:
+- `has_wiki: false` doesn't remove the wiki yet. On GitHub it takes the wiki away.
+- **The branch shown:** the wiki follows its own HEAD. A wiki pushed from a GitHub clone arrives on
+  `master`, its HEAD, so it shows what GitHub shows.
+- **Purge:** purging a parent doesn't yet release its wiki's packs or row.
+- **Backup:** a backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`).
+  That's port-backup-auth's, per platform-lead.
+- `/repos/o/x.wiki` answers as a repository on REST. A later slice will fix that.
+- An archived parent's wiki takes writes. Nothing enforces archive anywhere yet, and it belongs to whoever
+  owns repository settings.
 
 ## The shape, and why
 
@@ -54,5 +89,4 @@ path (one bounded commit, `base` per file). The three-way merge on save comes in
 
 - That the Tenant's ingest and usage tolerate a repository id with no `repos` row (a wiki's pushes and
   reservations). Checking as I build.
-- That visibility lag between a parent going private and its wiki hearing (one queued message, seconds)
-  is acceptable to rev-auth. If not, the parent's edit tells its wiki before it answers (one call).
+- (Resolved: rev-auth didn't accept the lag, so narrowing now tells the wiki before it answers.)
