@@ -87,6 +87,29 @@ Draft. lead announces it program-wide once the switch is made, and land.ts retir
   (parity-anchors, landed) let a row survive its line moving, so those conflicts mostly go away. One that's
   left is a `MERGE_CONFLICT` like any other.
 
+## The switch to githost's merge queue: what's left, and when (plat-d1, 2026-12-17 ~13:30)
+
+plat-d1 is land.ts's only owner from now on (platform-lead). Nobody else edits it. A change to it either keeps landings safe until the switch or brings the switch closer. Nothing else.
+
+**Done:**
+- mq-proof showed every case live: parallel groups, landing together, CI_TIMEOUT, and CI_FAILURE.
+- The checkout hang is fixed and deployed (plat-pack's tail fix, runner #106).
+- The gate runs on standard-4.
+- The rule is decided: `gate` required (integration 15368), ALLGREEN, build 20 / merge 20, MERGE.
+
+**Left, all needed before the switch:**
+1. **Main green.** Red as of 13:30:
+   - web: /una heading-order, caught-up's island-200 and never-requested;
+   - selfhost: backup.Dockerfile's unhashed input (port-backup-auth);
+   - system: two access-removed tests (plat-actors, rev-auth);
+   - unit: apps/repo inbox-domain "…and that it merged" since 7c1419404. vitest also hangs after it fails.
+2. **The queue's timeout,** from runner-box's full `gate.ts --all` on standard-4 (running now). 45 min until that's in.
+
+**Not needed for the switch:**
+- Sharding unit makes the gate shorter, not the queue correct: 20 groups gate in parallel, each on its own Container. It follows right after.
+
+**When:** the moment both are done, today, 2026-12-17. I apply the rule myself (lead's and platform-lead's go-ahead). land.ts stops landing 24 h after the queue goes live. Its last copy then only prints the how-to above.
+
 ## `land.ts --first "<why>"`: only for tonight's codespace-secrets landings (platform-lead, 2026-12-17)
 
 `--first` takes a queue place ahead of every waiter. Use it only for codespace-secrets landings tonight, at platform-lead's or lead's word, and for nothing else. Every other landing waits its turn. runner-box's #116 is its first real use. The checks and the batch are the same as any landing's. A holder already landing finishes first.
