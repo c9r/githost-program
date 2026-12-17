@@ -92,3 +92,16 @@ runner-box's list of real stalls, where the log stopped for good and the job die
 | 2134 | images 939 | 12:56:33.5 | npm and cargo fetches beside a build |
 
 The damage times are 03:17, 07:20:17, 07:27:20, 10:09:01 and 15:09:59–15:10:11. **None of the stalls is within an hour of any of them.** So the stalls and the reorders show no shared moment. A stall is a connection that stops; a reorder is bytes out of place on a connection that finishes. They may be different faults. Still unchecked: whether a deploy or image push ran at 11:29–12:57. runner-box is scanning today's logs for any other gap over 90 s.
+
+## sh-sysdog's quiet baseline soak through the key door (plat-pack, 2026-12-17 15:58Z)
+
+The run was 15:35:48–15:52:36: 2,000 fetches by Node and curl, **2 wrong**.
+- 15:37:16.530Z, curl: first wrong byte 10991 (+2799 into block 2), 7 blocks wrong.
+- 15:37:30.024Z, Node: first wrong byte 2800 (+2800 into block 0), 8 blocks wrong.
+- Then about 1,800 fetches, 0 wrong.
+
+That rules out Node (curl got one) and the script (each fetch writes a fresh file). Both came about 2 minutes after sh-cfdeploy's "live and held, 15:35" for 29f951fd7. That's inside the window where Durable Objects still move to the new code, up to about 300 s after the Workers, and the key door is a Durable Object in gh-engine. Counting the three at 15:10 and the 10:09 page, that makes **6 of 6 damaged copies through githost's door inside a deploy's changeover**. Two cases fall outside a known changeover: r112 at 07:20 (BackupEgress, no deploy) and the 07:27 direct PUT, which was 27 s after gh-hooks went live. Whose changeover 07:27 sat in is unchecked.
+
+**The 2800 offset.** 4 of the 5 damaged copies start their wrong window 2799–2800 bytes into a 4 KiB block. 2800 is 2 × 1400, a common TCP payload size for a 1440–1500 MTU less tunnel headers. If so, whatever reorders is moving TCP segments or the reads built from them, not HTTP chunks. That points below our code and below Node, at the proxy or stack carrying a Container's outbound connection. This is an inference from one number.
+
+**What this changes:** "inside image-prepare" and "inside a DO changeover" overlap for every case so far. The probe's redeploy phase (16:26–17:06) separates them: Worker-only redeploys change over the probe's Durable Object with no image prepare, and image-map redeploys do both.
