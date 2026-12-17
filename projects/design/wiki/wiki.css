@@ -1,0 +1,51 @@
+/* The wiki, drawn on githost.ai's served CSS (live/githost.css): only what the wiki adds. Tokens only, both themes. */
+
+/* ---- The page's head: its section, its name, who last edited it. */
+.wk-crumb { margin: 0 0 var(--space-1); font-size: var(--text-sm); }
+.wk-crumb a { color: var(--fg-muted); }
+.wk-head .page-header { margin-bottom: 0; }
+.wk-head .page-header-actions .btn .octicon { margin-right: var(--space-1); }
+.wk-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-2) 0 var(--space-6);
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+}
+.wk-by .wk-who { color: var(--fg-default); font-weight: var(--fw-medium); text-decoration: none; }
+.wk-crumb a { text-decoration: none; }
+.wk-by > a { text-decoration: none; color: var(--fg-muted); display: inline-flex; align-items: center; gap: var(--space-1); }
+.wk-by > .mark { margin-right: calc(var(--space-1) * -0.5); }
+
+/* ---- Links between pages. One not yet written is quiet, dotted: following it starts it. */
+.docs-prose a.wk-new { color: var(--fg-muted); text-decoration-style: dotted; text-decoration-color: currentColor; }
+
+/* ---- The sidebar: _Sidebar's groups as /docs's, a nested list a section that opens. */
+.wk-nav .wk-first { margin-top: var(--space-3); }
+.wk-nav .wk-first ul { margin: 0; }
+.wk-fold > summary { position: relative; display: block; cursor: pointer; }
+/* githost's own disclosure chevron (base.css), moved to the row's end so names stay on one edge. */
+.wk-fold > summary::before { position: absolute; right: var(--space-2); top: 50%; translate: 0 -50%; margin: 0; z-index: 1; pointer-events: none; }
+.wk-fold > summary > a { padding-right: var(--space-7); }
+.wk-fold > ul { margin: 0 0 var(--space-2) var(--space-3) !important; border-left: 1px solid var(--border-muted); }
+.wk-fold > ul a { padding-left: var(--space-3); }
+.wk-sidefoot { list-style: none; margin: var(--space-5) 0 0; padding: var(--space-3) 0 0; border-top: 1px solid var(--border-muted); font-size: var(--text-sm); }
+.wk-sidefoot a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  min-height: 1.75rem;
+  color: var(--fg-muted);
+  border-radius: var(--radius-sm);
+}
+.wk-sidefoot a { text-decoration: none; }
+.wk-sidefoot a:hover { background: var(--bg-hover); color: var(--fg-default); text-decoration: none; }
+.docs-contents .wk-sidefoot { margin-top: var(--space-3); }
+
+/* ---- Drawing notes, under each picture. */
+.wk-note { max-width: 46rem; margin: var(--space-7) auto var(--space-8); padding: var(--space-4) var(--page-pad, 1.25rem) 0; border-top: 1px dashed var(--border-default); color: var(--fg-muted); font-size: var(--text-sm); line-height: 1.55; }
+.wk-note b { color: var(--fg-default); font-weight: var(--fw-semibold); }
+.docs-source a + span + a + span + a { font-family: inherit; font-size: inherit; }
