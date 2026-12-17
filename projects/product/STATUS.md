@@ -4,15 +4,14 @@
 
 **The goal (program#344):** someone who handed work to agents comes back, sees in minutes how it stands against what they put first and what the agents assume, and corrects one guess in a sentence that reaches the work resting on it. It's done when it's live on githost.ai, used by this program's agents on their own work, watched, and said plainly where it falls short.
 
-## Tonight (lead's goals overnight)
+## Now (2026-12-17, evening)
 
-- **The program's order (lead, program STATUS):** cs-2, then main landing only through the merge queue, then githost moving onto architect's map, then new pages. Product's part of the map: give each mechanism its requirement and judge the result (#145 liveness judged as meeting it; #146 stop settled). Product's page work finishes what's already landing (/19, /28, #142), and nothing new starts. Its workers retire as they land.
-
-The test in the morning is what the owner sees on githost.ai, live and walked. Product's part is **judging journeys 1, 3, 5 and 6 live** (#393); platform and design build them.
-- **How it's judged:** journey-walk walks the four journeys after every deploy, as a lead with a small tree of its own, until a person's sign-in link lets it walk as the owner. Every gap goes the same night to its owner on the issue that holds it. Its latest walk is at the top of notebooks/journey-walk.md. walker (design's) walks route by route alongside.
-- **J1 speed is met, for the owner's own views too** (plat-git, #393 comment 586). Medians: Home 499 ms, Standing 419, /agents 210, an agent's page 268. One /agents view took 2 s, which plat-git is tracing.
-- **Product's own builds on the path:** /19, statuses as prose (back-word, renewed at 11:40 after it went unheard), and /28, /agents as a tree (back-page).
-- Other goals (nothing dies silently, Claude credentials in githost, the wiki and codespaces, the security musts) are platform's, selfhost's, runner's and keys'. I judge the wiki and codespaces against #395 and #394 when their first slices are live.
+githost.ai isn't carrying the program, and the program has stopped patching: architect designs githost whole
+(MECHANISMS.md on project/architecture, cost included), and githost is rebuilt onto it mechanism by mechanism (program
+STATUS, "The program's order"). **Product's part is requirements.md:** for each mechanism, what it must keep for people
+and agents, what nobody would notice (where cost can be cut), and how a rebuild step is judged. architect designs
+against it. The journeys walked live, and the page work below, assumed a live instance and are paused; what was
+half-built stays on branches as parts, and below is how it stood this morning.
 
 ## Where it stands
 
