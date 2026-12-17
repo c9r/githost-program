@@ -93,6 +93,11 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   Built at runner-kit's d3f860d96 and passed by rev-auth (03:56Z), landing now. Follow-up before the deploy: the setter
   row is `DO NOTHING` on conflict, so a new login person turning the flag on again leaves the old setter, and the store
   refuses. It fails safe, but the fix is `DO UPDATE`, with a test.
+- **The link (runner-kit, 04:00Z):** githostd sends `remote_control_url` (only `https://claude.ai/code/<id>`) on the job's
+  ack and on every reconcile report's session entry, which covers a link that comes late. auth keeps it on the session.
+  Only `CLAUDE_LOGIN_PERSON` gets the URL, from the sessions API and on the agent's page. Others see `remote_control:
+  true`. The timeline moment says "Under Remote Control" without the URL. A respawn keeps the link, and a `--resume`
+  fallback makes a new one, which shows as a new moment.
 - **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
   it, the lead's container needs a fresh start.
 
