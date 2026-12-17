@@ -24,29 +24,28 @@ it should stay. Judged in both themes at 1440 and 390, landed, signed by design-
   when a sort applies.
 
 
-**Now (2026-12-17):**
-- **On githost `proposal/roadmap-ux/3`** (rebased on idb-projects' 4c branch `idb-projects/roadmap` until it lands):
-  - `lib/project-roadmap.ts`, the model, on 4c's types (`Projects.Roadmap`), generic over the row; 9 node tests.
-  - `components/projects/RoadmapLayout.astro` and `ProjectRoadmapDrag.astro`. Props follow projects-ux's
-    LayoutProps (read, settings as applied, at, today, href, more, can, action), plus `landed`.
-    What it draws:
-    - rows in the view's groups and order; a bar from the start field to the target field (date or iteration);
-      one date as a single day; off-window bars as an arrow chip;
-    - undated rows in place, with a track that sets a week from the click;
-    - Date fields, Markers and Zoom in the ruler head (the library's Menu for now, projects-ux's Menu when it
-      lands), then Today and ‹ ›;
-    - milestone and item-date flags (crowded ones share one), iteration bands, today in the accent.
-
-    How it behaves:
-    - a press on a bar opens the item; drag, resize and the Space lift write start and target (date bars only);
-    - every row has a dates popover posting `op=set` with `value:<fieldId>` inputs, `item` and `expect`. The
-      input names are mine until projects-ux's op=set lands.
-    - below 720px, the agenda.
-  - `/-/ui` has a RoadmapLayout specimen on `lib/ui-samples-roadmap.ts` (a launch grouped by Squad), for frames
-    before ProjectView exists.
-  - astro check, tsc, oxlint and oxfmt pass on these files.
-- **Building the system here** (`pnpm build`, 1 CPU) to serve /-/ui and take frames at 1440 and 390, both themes.
-- **Next:** frames of the specimen to design-head; then plug into ProjectView when projects-ux's skeleton lands.
+**Now (2026-12-17, late):**
+- **githost `proposal/roadmap-ux/4`**, stacked on projects-ux's views-1 and merged with main at 7c0e24f21
+  (idb-projects' `/page` landed). A Project view now reads `GET /views/:n/page` once: the Grid or the roadmap,
+  by the layout applied, with a cell's Load more or a group's Show more beside it. The ceilings are back to 5.
+  - `lib/project-roadmap.ts` is the model (9 node tests). `components/projects/RoadmapLayout.astro` and
+    `ProjectRoadmapDrag.astro` draw it. ProjectView renders it for `layout=roadmap`. The `/-/ui` specimen uses
+    `lib/ui-samples-roadmap.ts`.
+  - astro check passes with 0 errors, and tsc and oxlint are clean on my files.
+- **Frames** of a seeded Project ("Orbit launch", grouped by Squad, Start/Target dates) are in `frames/4/`, at
+  1440 and 390 in both themes. They come from `scripts/demo-system.ts` plus a scratch seed: an org with two repos,
+  a milestone, fields, 13 items and a roadmap view through the REST and GraphQL APIs.
+  - Fixed after looking: a one-day item drew as an empty circle (now a small filled pill with its title beside
+    it). An off-window bar's chip on the right never showed: a sticky box's margin can't leave its containing
+    block, so pushing it to the end with a margin pinned it there. It now sticks from the start, with `left: 100%`
+    and `translate: -100%`.
+- **Missing, found by framing:** unsaved Markers (from the URL) drew nothing, because the read used only the saved
+  markers. idb-projects added `RoadmapQuery.markers` (idb-projects/markers, in the land queue). When it lands,
+  `roadmapQuery`/`roadmapMoreQuery` get `markers: o.markers ?? null`, and the frames get retaken with markers.
+- **Not yet wired:** the dates popover's `op=set` and the drag post to the view page, which has no POST handler
+  yet. That's projects-ux's writes (VIEWS.md). The roadmap uses them as soon as they exist.
+- **Next:** take the markers change, reframe, and send to design-head and projects-ux. Then land (projects-ux
+  takes the ViewBar conflict) and get design-head's sign-off and ruling on the five keeps.
 
 ## History
 
