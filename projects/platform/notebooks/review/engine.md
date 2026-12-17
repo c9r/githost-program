@@ -1720,3 +1720,29 @@ The declared 5 is 2 short; the worst case is 7:
 - can 1, directory login ≤1, reserve 1, engine make ≤2 tries;
 - plus the leaked-token refusal: owner logins 1 + CredentialLeakedQueue.sendBatch 1.
 Sent to plat-mainfix: `subrequests: 7`, with the summary naming the refusal's 2.
+
+Later: with 102's lend calls it's 11. grantFor makes no call (mintPacksGrant signs locally). plat-mainfix set 11 in 102, and rev-auth agreed.
+
+## cover-kept (plat-pack, 3d8bd988b): passes (rev-eng, 2026-12-17)
+
+The change:
+- `keptCounts(cover) = cover.reheaded`;
+- when kept tips are taken out for good, `ReclaimOps.noteExpired` calls `CoverOps.dropAll`.
+
+Why it passes:
+- dropAll (cover-ops.ts:1330) drops ready and building base/rest covers, and wakes the building jobs. A build begun before the removal can't come back ready after it.
+- It's local SQL in the removal's transaction, so it makes no subrequest.
+- A re-headed cover still answers every move, because it's the stored packs as they were.
+- The tail excludes by idx membership, so a kept cover never makes the tail wrong.
+- A clone already following a cover's flight finishes on its R2 parts. New clones get no cover.
+
+Open question: a cloner can enumerate a force-pushed-away commit held in a kept cover (`git cat-file --batch-all-objects`, `fsck --unreachable`).
+
+rev-auth ruled it allowed:
+- 98 already streams move-marked packs whole, so it's the same enumeration;
+- every such reader could clone the commit until the push;
+- removal for good is the line that takes it back, and dropAll holds it.
+
+platform-lead agreed and lifted the hold. cover-kept lands after cover-tail. Changing what a force push takes back would be a product change to 98, not this branch's.
+
+rev-auth suggests a `remote:` line on forced updates and deletions: replaced commits stay readable; rotate, then remove for good. It goes to receive's owner.
