@@ -1627,3 +1627,5 @@ What it does: `ranged::open` now leaves out a tombstoned key it can't open (the 
 - The repack's `kept` (main.rs:4257) drops a kept pack, so the merge output may duplicate its rewrite's output while the Repo lists the output with duplicates 0 and possibly a cut.
 
 Suggested: keep `open` strict, and add an explicit leave-out variant for receive (and by_range, which already filters tombstones).
+
+forgotten-listed at fc2b3138e: passes. `open` is strict again (forks, repack, by_range), and `open_listed` is used only by receive.
