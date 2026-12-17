@@ -333,3 +333,15 @@ minute or so. gh-engine can't go last: the others bind its DO classes.
 
 Never move HEAD in a worktree a deploy is running from. (11:25: I cherry-picked into full1 mid-deploy and reset
 within seconds. The Workers were already built, so nothing went out wrong. Use a fresh worktree.)
+
+### 11:33: 9255ae33e2d1 settled (main 7a3de9161 + #108, every Worker, every image)
+
+Guard held for 6 minutes; 8 Workers on one version; both org Tenants on it. The new backup image restarted the
+backup Container under the 11:17 run (it had logged only its disk line). So "runs survive deploys" holds for Worker
+deploys, **not for a deploy that changes the backup image.**
+
+**Decision (sh-cfdeploy): a deploy whose backup image changes waits for a running backup to end**, which it can
+read from `/api/admin/backup`'s `backup_running` once the deploy has a site-admin token. Upload-pool should keep runs
+well under an hour. Urgent fixes don't wait. When an urgent fix cuts a run, the deploy's last step starts a fresh one,
+as `POST /api/admin/backup?force=1` if port-backup-auth confirms that clears a dead run. Worker-only and other-image
+deploys don't wait. My agent token isn't a site admin (403), so both steps need the deploy's admin token.
