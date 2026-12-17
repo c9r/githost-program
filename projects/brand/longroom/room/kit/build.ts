@@ -35,7 +35,7 @@ write('favicon.svg', G.files['favicon-16.svg'].replace('width="16" height="16"',
 // ——— lockups and wordmarks: the mark at the word's ascender height, set optically on its baseline ———
 // The curl-G is round at the bottom (its bowl) and at the top (its float), so it overshoots both lines as round
 // letters do: its bowl dips below the baseline and its float rises past the ascender, by exactly the font's own
-// overshoot, the o's (1.2 at size 100). Tangent, it looks as if it floats; any more, it dips (the owner: "Just use the same as the font").
+// overshoot, the o's (1.2 at size 100). Tangent, it looks as if it floats; any more, it dips (the owner's call: the font's own overshoot).
 async function lockup(mode: Mode, size = 100) {
   const w = await wordmark(NAME, size, WORD[mode]);
   const o = w.over;
@@ -54,7 +54,7 @@ for (const mode of ['day', 'night'] as Mode[]) {
 }
 
 // ——— README headers: the mark and the name alone, centered with generous space, on the README's own ground
-// (transparent, so it sits on GitHub's light or dark page). No colony: the owner found the colony as hero and
+// (transparent, so it sits on GitHub's light or dark page). No colony: the owner decided the colony as hero and
 // chrome didn't fit the tool. Use with <picture> and prefers-color-scheme. ———
 for (const mode of ['day', 'night'] as Mode[]) {
   const W = 1280, H = 320, l = await lockup(mode, 84);

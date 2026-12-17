@@ -54,6 +54,12 @@ agent-programs saves the keys. This is the decision, and what it rests on.*
 
 ## Public halves and config (sh-cfdeploy's proposal, agreed 2026-12-16)
 
+> **Superseded 2026-12-17 (selfhost-lead).** No deploy reads `githost/instance-githost.ai`, and it is deleted. `pnpm
+> selfhost --keep-live` takes every var, KEYS_PUBLIC_KEYS included, from the live Workers' current
+> versions. So the live instance is the source of truth for a public half, and only someone holding a Cloudflare deploy
+> key can change it: the integrity asked for below, with no repository to fence.
+> Kept below for the reasoning.
+
 A deploy from a container can't derive the `*_PUBLIC_KEYS` vars from the private rings (it has no key file). So the
 operator's side writes the public halves and the instance's non-secret config to a private repository,
 `githost/instance-githost.ai`, and a container deploy reads them from there and puts no secret. Minting (a deploy from

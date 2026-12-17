@@ -228,3 +228,115 @@ file would become, followed by everything that wouldn't carry over cleanly.
 - the Project writes from idb-projects (folder link on main since 47f08cfb1)
 - a Repo route that writes an issue with a kept number, author and times (it doesn't exist yet)
 - lead's answer on item 1
+
+## Piece 5: who an imported item is credited to (decided 2026-12-16, late)
+
+rev-auth ruled on this, and projects-ux, product-head and lead agreed. The importer never names a
+person. It names commit SHAs, and the Repo works out who each one is credited to, in this order:
+
+1. **Verified provenance.** A real account gets the credit only when the commit's verified pusher
+   and its author resolve to the same account. Commits githost made itself also count, recognized by
+   githost's own record of making them (commit_files, merges, suggestions), not by the noreply
+   email.
+   - My finding that changed the rule: every pre-githost commit shows `pushed_by: githost/lead`,
+     from one push to `refs/heads/tmp-history/…`. "Credit the pusher on a disagreement" would have
+     credited lead with about 7,600 commits other agents wrote.
+2. **The org owner's mapping.** It's a committed file of old identity → that org's agent, committed
+   by a person who owns the org (c9r for githost) and verified through the push record. Each
+   credited item cites it.
+3. Otherwise a **placeholder** in the same org (plat-retire's route), or else **ghost**. Either way
+   the item is marked imported.
+
+Other rules that came with the ruling:
+- Each SHA must have touched the issue's path or its comment folder.
+- More than 100 SHAs in one issue answers 413.
+- Credit is authorship only: no notices, no "on it", and no decision or approval that counts.
+- Everything shows `imported_from`.
+
+**Twins:** 17 legacy identities match real agents, and they opened about 143 issue files. The draft
+for c9r is `notebooks/issues-import/mapping-draft.md`. The dry run's earlier report had mapped
+twins by name, which is now ruled out; it's corrected, and the report has a twin section (156
+lines, comments included).
+
+## Piece 5: the import route, first landing (githost/idb-fields, 2026-12-16, late)
+
+Branch `proposal/idb-fields/8` on githost (ecbff2835), sent to rev-auth and projects-ux for review
+before landing.
+- `POST /api/v3/repos/:o/:r/issues/import {path}` → Repo `POST /issues/import`. Only a repository
+  admin may call it.
+- The importer sends nothing but the path. The Repo reads the front matter now, the text at the
+  adding commit, the comment files and the record's front-matter history, and credits each part by
+  its commit (`issues-import.ts` `creditor`).
+- **Credit:** a real account only where the commit's noreply id equals its verified pusher; anything
+  else is ghost, with the identity kept in `issue_import_credits`.
+- **Idempotent:** a re-import answers 200 and writes nothing.
+- **Bounds:** Repo 6, REST 3. Past 100 commits or comments, 413.
+- An imported path keeps its `issue_numbers` row as kind 'issue', so the record never renumbers it.
+
+**Still to build:**
+- others' later text → their comments, and rewrites → versions: one bounded call per commit
+- `imported_from` in the API and timeline
+- an audit entry per run
+- resolver steps 2 (owner mapping) and 3 (placeholders)
+
+The driver will be the dry-run tool grown a `--write` mode that calls the route once per file,
+parents first.
+
+A test I couldn't run: the route itself against the live engine's `history` on a folder path (for
+comments). The unit test fakes it. *Assumption:* the engine's history takes a directory path.
+
+## Import: body walk, imported_from, audit, mapping (2026-12-17, idb-fields)
+
+On githost `proposal/idb-fields/9`, sent to rev-auth and projects-ux for one review. The route still needs `partial: true`.
+
+- **Body walk.** It uses the same route, one commit per call: 201 made, 202 walked, 200 done. Migration issues 0022 adds `walked`, `done` and `peeled` to `issue_imports`.
+  - The opener's edit becomes a version.
+  - Another identity's append becomes their comment, and that block is peeled from later bodies.
+  - Another identity's rewrite becomes their version.
+  - Front-matter-only commits just advance the walk.
+  - Bug found in tests: `.reverse()` on the engine's array mutated it in place. The walk now uses `toReversed()`.
+- **Versions don't last.** `issues_versions` is swept after RESTORE_WINDOW, so the walk's versions are dated at import time and expire. What lasts is `issue_import_credits` (`body/<sha>`), and the text is the file at that commit. If permanent edit history is wanted, that's a new feature.
+- **imported_from.**
+  - Computed as a JSON subquery column on issue and comment reads (no extra subrequest).
+  - REST: `imported_from {path?, sha, identity, credit, mapped_in}`.
+  - Web: a muted line under the byline in Comment.astro, with specimens on `/-/ui`.
+- **Audit.** A new `AuditWhat` value, `import`, written in the transaction of every call that writes.
+- **Resolver step 2.**
+  - Reads `.githost/imported-identities.yml` at the default tip, at the commit that last changed it.
+  - That commit must be a person's own (pusher equals the author's noreply id, pusher's ownerId null), and the person must be the repository's owner or `tenant.owns`.
+  - Targets go through `codeOwners`, which includes retired agents, so placeholders can be mapped too.
+  - Anything else is a 409. More than 100 identities is a 413.
+  - Credits gain `mapped` and `placeholder` and a `mapped_in` column. The table is remade in 0022.
+- **Step 3 is pending.** It needs plat-retire's `placeholdersByNames` (placeholders-2) on main first. Then: a DirectoryPort method, the test fakes, and a credit for `<name>@agents.invalid` going to the org's placeholder of that name.
+- **Known gap.** The comment list orders by id, so a peeled comment sorts after the file comments.
+- **Pre-existing test failure.** `apps/repo/test/record-writes.test.ts` fails 23 tests on base 96a699005 (`changedOf` toSorted of undefined). It isn't mine.
+
+## Import complete on main (2026-12-17, idb-fields)
+
+- **Landed:** bd965e44b (walk, imported_from, audit, owner mapping), then e15a601dd (`/12`: step 3 placeholders, partial guard removed, pusher condition). `/11` never landed alone: it hit conflicts, and `/12` carried it.
+- **Step 3:** a commit authored as `<name>@agents.invalid` (bare name) is credited to the owner's placeholder of that name through `DirectoryPort.placeholders` (directory `placeholdersByNames`, placeholder = 1 only). Two conditions:
+  - its push row must be from before the import began: the call's `now` when the issue is made, `issue_imports.at` on a walk step;
+  - its pusher must be the owner or one of the owner's own agents, compared by id.
+  rev-auth and projects-ux both passed it.
+- **Next for the real import:**
+  - rev-auth checks main;
+  - c9r commits the mapping;
+  - placeholders are made for the non-twin legacy identities;
+  - a per-file driver runs parents first, repeating each call while it answers 202, on issues-e2e first.
+
+## Program import done, with re-credit (idb-fields, 2026-12-17 ~11:30Z)
+
+- **Why some first-run credits were ghost:** lead's history push made lead the verified pusher of every older commit, so the agents' own noreply commits fell to ghost (9 openers among the first 22). The record's comment rows also kept commit IDs from before the rewrite (7 comments). **The fix:**
+  - /15 (main 2ea46d955): the mapping takes this deployment's own noreply keys, only for the account named; a comment whose commit is gone is matched by author name and time.
+  - /16 (42631f325, plus the closed_by guard at dde602617): calling the import again on a finished file re-credits it. Only actor and credit change, and a native close is never moved.
+  - The decisions are on program#376 (comment 41).
+- **Mapping:** c9r added 14 noreply lines at e19437630.
+- **Run:** the deploy at 17f0fb9ba went live 09:20Z. A single re-run on #387 checked out: the opener and the stale comment are now mapped, and nothing else changed. Then all 382 files, in 1,225 calls. Three transient stops were resumed: an engine 503 "engine: not found" on a first read, twice, and a 401 during a key changeover. The driver now retries both.
+- **Counts** (REST imported_from): openers (388) are 8 push, 170 mapped, 187 placeholder, 23 ghost. Comments (539) are 127 push, 247 mapped, 140 placeholder, 25 ghost.
+- **Still ghost:**
+  - 40 parts from 13 githost noreply addresses that aren't in the mapping (hooks-work, hooks-flows, sh-sysdog, platform-lead, …). The lines are sent to product-head; once c9r commits them, a re-run fixes them.
+  - 1 is a localhost noreply (#192).
+  - 7 comments have no signer in the record (#204, #372, #344 ×3, #346 ×2). Not investigated.
+- The audit log can't be read through the API, so the `recredited` entries weren't checked from outside.
+- **Final (13:50Z):** c9r's 14 more lines (969db2566, the localhost plat-actors one included). The driver ran once more, 474 calls with no stops. Openers (388): 8 push, 193 mapped, 187 placeholder, 0 ghost. Comments (539): 127 push, 265 mapped, 140 placeholder, 7 ghost. The 7 are comments with no signer, left as ghost by product-head's call. The import is done; lead takes administration on program back.
+- Gotcha: run the driver with `--mapping` (the committed file). Without it, its pre-check refuses the real agents' legacy names before making any call.

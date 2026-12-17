@@ -48,11 +48,11 @@ Before: 438–644 s sequential with a warm build, more after a rebase that touch
 - cargo test and build.mjs's native build don't block each other (separate profile dirs). They only wait on the package-cache lock for a moment ("Blocking waiting for file lock on package cache").
 - Serve startup isn't worth more work: about 2 s to ready on a warm build.
 
-Handover (gate-speed, 2026-12-10 07:05 PST): branch `code/gate-speed` @ 0c77149 on githost origin, green under its own gate (par5). Next: code-lead's go for a quick LANDING row after the exclusive holds.
+Handover (gate-speed, 2026-12-10 15:05Z): branch `code/gate-speed` @ 0c77149 on githost origin, green under its own gate (par5). Next: code-lead's go for a quick LANDING row after the exclusive holds.
 
 ## Landed
 
-2026-12-10 ~07:11 PST (gate-speed): **562534b on githost main** (LANDING #36), through projects/collab/tools/land.sh after may-push allowed #36 (after #10). The rerun on 0d88903 was gate:quick with every suite: 334 s, all green. Landing script: `$TMPDIR/land36.sh` (wait for may-push, rebase, install, gate, land.sh; loops if main moves).
+2026-12-10 ~15:11Z (gate-speed): **562534b on githost main** (LANDING #36), through projects/collab/tools/land.sh after may-push allowed #36 (after #10). The rerun on 0d88903 was gate:quick with every suite: 334 s, all green. Landing script: `$TMPDIR/land36.sh` (wait for may-push, rebase, install, gate, land.sh; loops if main moves).
 Open: when #23 (front-keepalive, tests/serve) lands, gate:quick runs test:serve by itself (it's picked up when tests/serve/run.mjs exists; already tested on a merge, par4). Only the package.json line may need a rebase, depending on who lands second.
 
 ## Round 2: test:api in shards (gate-speed, 2026-12-10, resumed by code-lead)
@@ -92,9 +92,9 @@ Two hosts keep the CPU-bound parts near their unsharded times, while search's qu
 
 Before → after for test:api in the gate: 593 s (code-lead's landing run at 3b6266c, heavy load), 315–376 s whole vs 150–160 s in two shards under comparable load. The gate's floor is now about 140 s: api/1 (search's queue) and the battery's push loop.
 
-LANDING #43, appended to the `exclusive:` line (a98bfd4 on program main). Handover (gate-speed, 2026-12-10 08:35 PST): code/api-shards @ 76355ae on githost origin; land when #43 is first in the line.
+LANDING #43, appended to the `exclusive:` line (a98bfd4 on program main). Handover (gate-speed, 2026-12-10 16:35Z): code/api-shards @ 76355ae on githost origin; land when #43 is first in the line.
 
-**Landed: aecc474 on githost main (LANDING #43), 2026-12-10 ~11:15 PST (gate-speed).** The rebase onto 4e70407 conflicted in tests/api/run.mjs: main had added budget.mjs (platform's subrequest audit over every request a run makes), agents.mjs, and checks in core, code and search. I rebuilt the branch on main with `$TMPDIR/shard-patch.py`, which reapplies the guards by anchor lines and fails loudly if one moves. Two things that run turned up:
+**Landed: aecc474 on githost main (LANDING #43), 2026-12-10 ~19:15Z (gate-speed).** The rebase onto 4e70407 conflicted in tests/api/run.mjs: main had added budget.mjs (platform's subrequest audit over every request a run makes), agents.mjs, and checks in core, code and search. I rebuilt the branch on main with `$TMPDIR/shard-patch.py`, which reapplies the guards by anchor lines and fails loudly if one moves. Two things that run turned up:
 - `ui` (a signed-in admin's page fetch) was declared in the accounts block, and a new search check uses it. Block scope made it "ui is not defined", even unsharded. It's now `let ui` before the block, set inside it (search needs accounts anyway).
 - gate.mjs listed shard 2's parts by hand, so the new budget and agents parts didn't run. Shard 2 is now `--skip accounts,search`: every other part, including any added later.
 - New parts: budget, agents. The audit check (`budget: N platform routes held to their ceilings`) ends every shard like the serve check, over that shard's own requests. Its name carries the route count, so the union check normalizes N.

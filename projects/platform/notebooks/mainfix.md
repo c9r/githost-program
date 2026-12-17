@@ -768,3 +768,176 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
   - The 11 pre-rewrite idx-less packs are gone.
 - 14 small idx-less packs, 0.4 MiB, written 23:00–23:38, fit the 500'd receives. The orphan sweep (ORPHAN_AGE_MS 24 h) should take them by about 23:40 on 12-17. **Check after then.**
 - A follow-up for plat-d1: a short export hold, extended by each page read.
+
+## 23:58: r24's idx-less packs (plat-mainfix)
+
+- sh-cfdeploy's reading at 23:55: 20 r24 packs without an `.idx`, none of them 32 bytes, so not empty packs.
+- The 7 from before 23:38 are the failed receives. Each is named in `receives` until its window runs out (pushWindowMs: about 53 min with no declared size), then goes to garbage through receive-expire and is deleted 15 min later. All should be gone by about 00:55. **Check after 01:00.**
+- The 13 since 23:38 are server-side commits (commit_files, the contents API). commits-ops builds the pack in commit.wasm and stores it with `engine.putPack`, a plain R2 put, so it never has an `.idx`. They're listed in `packs` and merged at the next repack. Reads fall back to indexing the pack (main.rs fetch_stored returns None on 404).
+- A possible improvement after the hold: have commit.wasm write the `.idx` too, since it already has each object's offset and CRC.
+- r23's 16 covers at 23:48 are the loop, not failed collection: covers on R2 ≈ builds per 15-min grace + 2.
+
+## 02:15: the floor landed; API commits get their .idx (plat-mainfix)
+
+- 93, the floor, is on main at 4aad9b3, landed with land.ts on top of plat-pack's guard (8a567e731).
+- Finding: the engine's fill heal (eng-load, 23a9b3f5c) got a 403 from fetches. The egress refuses a lasting write without `p`, which only a push, job or merge has, so each cold fill under a fetch re-indexed every idx-less pack, plus a 400 ms retry. eng-load's heal-by-kind (0cc77ac05) skips it.
+- The root of it is that API commits' packs never had an `.idx`. That's proposal/plat-mainfix/94 (306274305), with rev-eng:
+  - commit.wasm writes a v2 index, byte-equal to git index-pack's in crates/commit's tests;
+  - /packs/put takes `index` ahead of the pack in the same call and stores it after the pack;
+  - the route now declares 2 subrequests; repo's count is unchanged.
+- 02:30: **94 landed at 549d5b5ae.** It includes rev-eng's index check: the put refuses, with a 400, an index whose own SHA-1 or pack checksum doesn't match. After the deploy, check that r24's idx-less count stays at 0 and that `has no stored index` lines stop.
+
+## 02:45: after the guard and the floor (sh-cfdeploy's readings)
+
+| | 23:48 | 02:40 |
+|---|---|---|
+| r23 total | 8.2 GiB | 5.9 GiB |
+| r23 covers | 16, 3.7 GiB | 11, 1.4 GiB |
+| r24 total | 5.4 GiB | 294 MiB |
+| r24 covers | 30 | 0 |
+
+- The loop is over: r23 has had one base since 02:19:39. Deploy aab42c5d8 has the floor; it doesn't have 94. The 03:40 reading is where new idx-less packs should stop.
+- What's left on r23: a 110 MB rest rebuilt about every main move (12 in 18 min). Asked plat-pack whether the drops come from force-pushes (by design) or fast-forwards, which shouldn't drop a rest. The real fix is since-packs on a cover.
+
+## 02:50: 95, a rest's reach check (plat-mainfix, from platform-lead)
+
+- **Why:** sh-cfdeploy's drop reasons on r23 showed 9 of 11 rests dropped after the guard came from branches deleted once they landed, and 3 from force-pushes. A landed branch's tip is reached by main, so nothing became unreachable.
+- **What changed:**
+  - refsMoved suspends the rest instead of dropping it: packs migration 15 adds `checking_seq` and `cleared_seq`.
+  - packs/cover-reach asks the engine `reach` for each moved-away old tip against the current clone tips, at most 8.
+  - All reached: it serves again, cleared through those rows. Anything else: dropped as before.
+  - While suspended it's never served, and clones wait on it.
+- **Agreed with plat-pack:** the check comes first; a recorded `reached` comes later as a fast path.
+- **Status:** proposal/plat-mainfix/95 at 00225656f, with rev-eng and rev-auth.
+- **Main is already failing one test:** cover.test's "has the engine build it while a base, then a rest, is asked for" (repo 971) fails on main without 95. Told plat-pack.
+
+### 2026-12-17 03:20: 95 landed (plat-mainfix)
+
+- **Landed:** on githost main at 826fcf3b2, on top of plat-md's cover-merge. Passed review from rev-eng and rev-auth.
+- **Checks:**
+  - on the trial merge with main: tsc, cover.test 22 of 22 (including plat-pack's fix for 971), and the related repo suites 98 of 98;
+  - oxlint and oxfmt clean.
+- **Next, after deploy:**
+  - r23 should drop rests only on force-pushes;
+  - sh-sysdog watches the reach timings: if a check runs past a few seconds, fold the 8 calls into one multi-oid `reach`;
+  - r24 should get no new packs without an `.idx` (that's 94).
+
+### 2026-12-17 03:41: 96, the reach timing line (plat-mainfix)
+
+- **Why:** sh-sysdog asked for it. Workers events carry no duration, and a rest that served again left no trace.
+- **Landed:** on main at 768a0d692.
+- **What it logs:** `reach()` now writes `packs: cover <job> reach: <n> checked in <s> s, <outcome>`.
+  - The seconds run from before the grant to after the last engine call.
+  - The outcome is one of `served again`, `dropped: <why>`, `checked again for what moved meanwhile`, `dropped: more moved away meanwhile` or `ended meanwhile`.
+- **Next:** if the checks take more than a few seconds on r23, fold the 8 calls into one multi-oid `reach`.
+
+### 2026-12-17 04:20: 97, a `moved` mark cleared by a reach check (plat-mainfix)
+
+platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Branch `proposal/plat-mainfix/97`, waiting for rev-auth's review.
+
+- **Marks per tip:** a kept tip marks each visible pack `moved:<old tip>`. Past MAX_STRAY, a pack takes the generic `moved` (scan only).
+- **The check (`packs/moved-reach`):** up to 8 tips per turn, one engine `reach` each.
+  - Reached: that tip's mark goes.
+  - Otherwise: folded into the generic `moved`.
+  - Engine down: nothing changes.
+- **What counts as reaching:** `refs` rows only, without queue refs or pull heads. Both move with no mark (queue refs: `keeps` excludes them; pull heads: the pulls table).
+- **Races:**
+  - rev-auth's (Y deleted before the clear) is safe because clearing is per tip.
+  - A second one: the tip kept again in the window. `markMoved` dedups, so the re-mark is a no-op; the fix is a guard, `RefsSql.keptSince`. A mutation test confirms the guard matters.
+- **Dropped from the doc:** `moved_seq`/`moved_cleared`. Per-tip marks make them unneeded, and there's no migration.
+- **Checked:** the full apps/repo suite, 2,544 passed.
+- **04:22: landed on main at b7ed0f7ee** after rev-auth's pass. rev-auth agreed with three of 97's assumptions:
+  - Excluding queue refs and pull heads from the reach set is a strict subset of the advertisement, and right, because both move without leaving a mark.
+  - Folding an unreached tip fails closed.
+  - Writing `refs` only through `RefsSql.apply` was checked in code (it's the only insert or delete on the table).
+
+  Still unmeasured: how long a check takes on r23, and how the clears split from the folds. Both show in the `packs: moved reach:` log line.
+
+### 2026-12-17 04:55: 95 measured on r23 (sh-sysdog's readings, repo version d4b42f9f)
+
+- **Speed:** 5 reach checks, 0.6–1.6 s each (one tip 0.6–0.8 s, two tips 1.6 s). The engine's per-call view over r23's ~1,926 packs doesn't slow it, so folding the 8 calls into one isn't needed at this size.
+- **Outcomes:** 2 served again (after landed-branch moves); 3 dropped by force-pushes, which is correct.
+- **Drops:** on the old version, 6 from deletions and 2 from force-pushes; on d4b42f9f, 0 from deletions and 3 from force-pushes.
+- **Next:** 97's `packs: moved reach:` lines come with the next deploy.
+
+### 2026-12-17 05:30: 97 on r23 clears almost nothing, because the tips really are unreachable (plat-mainfix)
+
+- **The reading (sh-sysdog, 05:15–05:27):** 17 `packs: moved reach:` lines. 45 tips checked: 3 cleared, 42 left to the scan. One tip takes 0.1–5 s; 3–4 tips take 11–28 s.
+- **Why (`archived_refs` on githost/githost, 05:02–05:29):** about 50 of 60 kept moves are land.ts's own refs:
+  - `refs/land/queue/<n>-<agent>`: force-pushed as main moves, then deleted;
+  - `refs/land/lock`: deleted on every landing.
+
+  Their old tips are rebuilt candidate merges and lock commits that no ref reaches. The ~10 `refs/heads/proposal/*` moves include the 3 that cleared. It isn't squash merges, and the reach set isn't wrong. The slow checks are the walks that prove a tip unreachable.
+- **What follows:** a busy repository makes unreachable objects all the time, so no clearing rule makes its packs clean between scans.
+- **Proposed** (to platform-lead and rev-auth, 05:30): move marks don't block clones by unrestricted readers, because the same reader can already read those objects by id (`selectReadable`). `unknown` and hidden marks keep blocking. Open point: a kept tip's 90-day expiry doesn't mark; it could mark `unknown`.
+- **Held:** folding the reach calls into one, until this is decided. If it's accepted, the check may go entirely.
+- **Lesson:** I assumed "most deletions are of landed branches" without checking `archived_refs`. One call would have shown the land.ts churn before 97 was built.
+
+### 2026-12-17 05:45: 98 and 99 (plat-mainfix)
+
+- **98 (`proposal/plat-mainfix/98`, waiting for rev-auth):** a move's mark no longer stops a pack from being streamed whole.
+  - `holdsUnreadable` in plan.ts is used by cloneDeclined, reheadDeclined and planStream.
+  - Still blocking: a refused ref's tip, `unknown`, and any mark on a hidden pack. Fork lending keeps `isStray`.
+  - Why it's safe: such packs are already readable by id by any reader of the repository, and planFetch serves only readers of the whole repository.
+  - platform-lead accepted the call not to make the 90-day expiry mark `unknown`: expiries come once a minute on a busy repository, so marking each would bring the fallback back. rev-auth may still require it, as one line.
+  - Checked: the full apps/repo suite, 2,521 passed.
+- **99 (stacked on 98):** takes 97's moved-reach check out and goes back to the generic `moved` mark. `isMoveMark` still reads `moved:<tip>` for the packs that carry it on githost.ai until a scan. 311 tests passed across the affected suites.
+- **Unmeasured:** how many bytes the unreachable objects add to a streamed clone.
+- **06:50: both landed.**
+  - 98 at 850a1d8e8, with access.md's "What a reader can be sent" (expiry ends retention; removal is deliberate).
+  - 99 at d46df28a0.
+
+  rev-auth passed both and didn't require the expiry mark. I left the queue for the Remote Control deploy at platform-lead's request. land.ts ignores SIGTERM while it waits, so stepping out took SIGKILL and deleting my queue ref by hand.
+- **Next:** the post-deploy readings. Do r23's clones and since-packs stream now, and how many bytes do the unreachable objects add?
+
+### 2026-12-17 afternoon: 100, then 101 to 103, the narrower hidden mark (plat-mainfix)
+
+- **100 landed** (2fdb1d49a, in the batch at main cbd63d519). kept-removed case 2 now checks that a clone advertises nothing from a kept tip before reclaim, not that the clone lacks its objects. 98 allows streaming those objects.
+- **101 (`proposal/plat-mainfix/101`, passed by rev-auth):** git-database writes name by id only what a reader may be given.
+  - make takes `unreadable` keys: packs where holdsUnreadable is true, less packs marked only by made objects. The engine looks each by-id name up in a view of the other packs (make.rs `Here`/fence).
+  - point() marks the hidden packs.
+  - Details stay generic until it's deployed (rev-auth's request).
+  - **Lesson:** I assumed receive's check kept a ref at made objects out of hidden packs, and the system test showed it doesn't. Receive trusts every listed pack's objects to be closed, and made and refused-push packs aren't.
+- **102 (passed):** in a fork, make asks each owner of borrowed packs (`rN/` prefix) through forks/lend with `track: null` whether the writer reads it. Unreadable owners' keys get fenced. At most 4 owners, else a 422 before anything is asked.
+  - POST /objects is now declared at 11 subrequests, from rev-eng's recount: the leaked-token refusal adds 2.
+- **Landing 101 + 102:** two attempts failed on load-flaky tests, inbox-domain the first time and apps/auth session/transcript timeouts the second. Both times my own suites were running at the same moment. Keep the machine quiet while land.ts runs. land.ts now lives on program main.
+- **103 (with rev-auth for review):**
+  - a ref write marks hidden packs only when a new tip isn't already a visible root;
+  - commit_files on a visible parent, and same-repo pull merges, are `visibleOnly`;
+  - receive is `visibleOnly` only when every pack in the engine's `used` is closed (not holdsUnreadable, or merged into such a pack). This also covers thin pushes over made objects.
+- **Backlog:**
+  - *The fork path in the runtime subrequest gate.* The system harness can't make forks, so 102's lend calls are counted only by the unit test.
+  - *The deleted-parent loss.* A fork whose parent was deleted gets a 422 for by-id names of history only the parent's packs hold. Fix: consult the fork's scan reach set (readable.rs Judge) before fencing a lent-only id. It goes after the narrowing; platform-lead agreed.
+  - *A remote: line on forced updates and deletions* saying the replaced commits stay readable for 90 days, with a link to removing them for good. rev-auth suggested it; it's receive-messages' owner's to write.
+- **Landed:** 101 and 102 at main f285ed6df; 103 (6dc40fff9, in the batch at main 01aee5bcb), with rev-eng's fold-in: refs indexed by oid and by peeled target (refs v23), and visibleAmong's probes run per tip. Branches 100 to 103 are deleted. Deploy is with sh-cfdeploy. Follow-ups: the deleted-parent scan-reach check for forks, and rev-eng's per-id EXISTS form for readableFor (readable-ops), which still scans the refs.
+- **Follow-ups landed (passed by rev-eng, and by rev-auth for 104 and 105):**
+  - **104** (e2c1d8eee): selectRootsAmong probes each id with EXISTS, which SQLite folds into an index search. New indexes: kept_tips oid and peeled (refs v24), pulls base_oid (pulls v21). visibleAmong is back on visibleQueries. An EXPLAIN test on the real schema checks every root query.
+  - **105** (dc1c14e2d): in a fork, packs from a lender the writer can't read go to make as `lent`, along with the fork's `reach` key. An id held only by lent packs is accepted if the fork's last scan reached it (readable.rs Judge). This fixes the deleted-parent loss.
+  - **106** (97ce170bd, main ba5ceba07): a queue group's creation is visibleOnly when its `onto` and the pull's head are still roots inside the write's transaction. Fork entries still mark.
+  - Still open: the fork path in the runtime subrequest gate (harness backlog).
+
+### 2026-12-17 12:10: an alarms red that wasn't, and githost#112 (plat-mainfix)
+
+**Outbox alarms red.** hooks-work reported "Outbox 21 > 17" in apps/repo's alarms.test. On main 4b926f8e5, alarms.test and runner-queue-domain.test (82) pass. RunnerQueueDomain's budget is 4, and no ref ever set it to 17. hooks-work is retired and left no output, so I treated the report as stale. hooks-lead will send the SHA and output if it shows up again.
+
+**#112: a person's act through a named token reads "agent-programs, for c9r".** product-head decided it; design-head decided how it reads on pages.
+- **Landing 1** is `proposal/plat-mainfix/107`, with rev-auth for review.
+  - The seal's token credential carries `via`, the token's name, and lib's `viaOf` decides who shows one: a person's token. A session that token opened shows one too. These don't: a signed-in session, a connector (the person's own Claude login), gh's device flow (auth's `Token.ownHands`, credential migration 0010), and any agent.
+  - Token names are required, at most 100 characters, which bounds the seal.
+  - The Inbox keeps `via` on a message's line and its timeline rows, as the name at the time. The plugin reads "Message from agent-programs, for c9r (a program, for your person)". The API and MCP timelines and the notifications carry `via`. The web shows "c9r via agent-programs", gray and unlinked.
+  - The timeline migration is **0006**: runner-cloud's #108 holds 0005, which is live already. Migrate requires each aspect's versions to climb by 1, so this rebases after #108 lands, renumbering in the rebase.
+- **Landing 2** gives the record's authors a `via` column, shown by Who's `via` prop: issues, comments, reviews, review comments and events.
+  - The API speaks GitHub's own name for it (PRINCIPLES: GitHub's thing under GitHub's name): `performed_via_github_app` on issues, comments, pulls, reviews and review comments. Surfaces only githost has keep `via`.
+  - The app object (platform-lead and rev-auth):
+    - `id` is minted from the token's record id (lib `viaAppOf`, cyrb53) and stored as `*_via_app` beside `*_via`;
+    - `node_id` is `A_<b64u(id)>`;
+    - `permissions: {}` and `events: []`;
+    - `owner` is the author, the person the token acts for, and **never** the token's creator.
+  - `GET /apps/{slug}` (product-head and platform-lead: the slug must resolve). The slug is `<name>-<owner id b36>-<app id b36>`, since token names aren't unique.
+    - It answers anyone holding the exact slug: the app id is a capability (rev-auth). There's one 404 body for every miss, after one auth lookup (`GET /apps/:appId`, S(api, apps)).
+    - Owner-only was decided, then dropped.
+  - The app id is **random**, stored as auth `Token.appId` (credential 0011), carried in the seal as `credential.viaApp`, and kept by a rotation. It is not a hash of the record id, because org owners and admins see token ids.
+  - Status: on `proposal/plat-mainfix/108`. rev-auth passed it at b72d44c6d. It lands after #108, behind 107.
+  - **New seal fields:** `via` (107) and `viaApp` (108) are in lib's KNOWN_KEYS (seal-fields-in-a-rollout.md). **When they're on main, tell sh-cfdeploy that the deploy goes auth-last**, after every reader is on the new build.
+- **Next after #112's two landings: githost#127** (platform-lead, not ahead of tonight's goals). An agent's every act records the session it was made in, as a push already does: commit_files, comments, reviews, issues and statuses, with the session one link from the author. The session is already in the seal, and the write paths are the ones #112's `performed_via_github_app` uses.
+- **When /87–/89 land** (held), re-run tests/api's delegation and retire parts. plat-apisuites is retired; see api-suites.md "To pick up from here".

@@ -13,7 +13,7 @@ Screenshots of the live page, taken 2026-12-13:
 One Markdown file per entry, named `<yyyy-mm-dd>-<slug>.md`, in `packages/site/src/content/changelog/`. Its pictures sit in `img/` beside it, so that Astro's `image()` knows their sizes and serves them as WebP. The schema is in `packages/site/src/content.config.ts`:
 
 - `title`: sentence case, no period.
-- `date`: with its offset, `2026-12-12T09:55:51-08:00`. This is when the change reached production (see below).
+- `date`: with its offset, `2026-12-12T17:55:51+00:00`. This is when the change reached production (see below).
 - `shots`: one to three pictures. Each has:
   - `src`, the dark picture or the only one;
   - `light`, the light picture, required unless the picture is the same in both themes;
@@ -27,7 +27,7 @@ The body is two to four sentences of plain Markdown. One whole entry (`2026-12-1
 ```md
 ---
 title: "Seasons, with the Earth lit where it is"
-date: 2026-12-12T09:55:51-08:00
+date: 2026-12-12T17:55:51+00:00
 shots:
   - src: "./img/seasons.png"
     light: "./img/seasons-light.png"
@@ -37,7 +37,7 @@ shots:
 A planet can show its axis and its poles, leaning the same way all the way round its sun. On an orbit seen at an angle it is lit as it would be from where it is: its day side faces you on the far side, its night side on the near side, and it is half lit at either end, where its axis leans toward the sun or away from it.
 ```
 
-Everything the page says about the collection is derived from the entries at build time, in `packages/site/src/changelog.ts`: each change's Pacific day and time, each day's number, the pages, and the lede's totals. So the page never states a number of its own, and nothing goes stale.
+Everything the page says about the collection is derived from the entries at build time, in `packages/site/src/changelog.ts`: each change's day and time in the site's time zone, each day's number, the pages, and the lede's totals. So the page never states a number of its own, and nothing goes stale.
 
 ## What gets an entry, and how it's written
 
@@ -70,7 +70,7 @@ The page is `packages/site/src/pages/changelog/[...page].astro`, prerendered wit
 
 **The head:**
 - The `h1` is "Changelog".
-- On page 1, the lede has the totals: "New in VizMode, newest first: 56 changes in the 8 days since work began on December 5, 2026. Times are Pacific." The zone is said once, not on every entry.
+- On page 1, the lede has the totals: "New in VizMode, newest first: 56 changes in the 8 days since work began on December 5, 2026", then one sentence naming the time zone. The zone is said once, not on every entry.
 - Later pages say "Page 2 of 3: December 6–7."
 
 **The timeline, wide (1101 px and up):**

@@ -96,9 +96,8 @@ was spending on none of this when it came. lead clarified: adding a column a fea
 today's backend is fine, with no backfill and nothing for older rows. Features should work on
 githost.ai until the switch.
 
-**From the owner (via lead, 2026-12-15), for whoever resumes:** what the teams built is amazing,
-alongside the hard feedback, which stands. The owner singled out at-mentioning a running agent as a
-killer feature: notify-core's mention reason and wake, notify-plugin's delivery at the next step,
+**From the owner (via lead, 2026-12-15), for whoever resumes:** the earlier feedback stands, and
+at-mentioning a running agent is a feature to keep and build on: notify-core's mention reason and wake, notify-plugin's delivery at the next step,
 and notify-push's person's view of it.
 
 **Landing (the owner, 2026-12-15):** land once the checks that can catch a real break in your

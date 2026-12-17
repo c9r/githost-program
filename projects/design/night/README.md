@@ -2,9 +2,9 @@
 
 *critter-preview, 2026-12-12.*
 
-**Landed: D.** The owner picked D ("The new by-night neutrals look great"; later, "Exactly right"). It is on githost main at 14a6fea2: tokens.css's night values, the dark theme-color, the night app icon (SVG and its 180/512 PNGs re-rendered) and the dark lockups' ink #ebe8e3. axe was clean in light and dark at 1440 and at 390; contrast is the same as before or a hair better. The README's images were retaken on it (02338b90). brand-lead has the values for the kit. The labeled comparison the owner saw: `night-1-today.png`, `night-2-D.png`, `night-3-B.png`, `night-4-E.png` (main 55d9c89c). What follows is the preview as it was.
+**Landed: D.** The owner picked D. It is on githost main at 14a6fea2: tokens.css's night values, the dark theme-color, the night app icon (SVG and its 180/512 PNGs re-rendered) and the dark lockups' ink #ebe8e3. axe was clean in light and dark at 1440 and at 390; contrast is the same as before or a hair better. The README's images were retaken on it (02338b90). brand-lead has the values for the kit. The labeled comparison the owner saw: `night-1-today.png`, `night-2-D.png`, `night-3-B.png`, `night-4-E.png` (main 55d9c89c). What follows is the preview as it was.
 
-The owner on night: "it should feel more like the depths … moonlight is a little blue … a warm blue, not a cool blue." Day is unchanged.
+The owner's direction for night: more like the depths, a little blue like moonlight, a warm blue and not a cool one. Day is unchanged.
 
 Each ladder keeps every step's OKLCH lightness exactly as today's night, so contrast and hierarchy don't move. Only hue and chroma change:
 

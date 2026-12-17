@@ -26,7 +26,7 @@ The goal holds as written. Live talk waits on prod-reach's page; meanwhile messa
 
 ## B: lead stays on your computer with Remote Control; everyone else in containers
 
-The goal is amended: the lead needs your computer on for its session, as on the laptop today. githostd's server mode still needs its test on your machine.
+The goal is amended: the lead needs your computer on for its session, as it does today. githostd's server mode still needs its test on your machine.
 
 ## C: lead in a container with your full claude.ai login inside it, for Remote Control
 

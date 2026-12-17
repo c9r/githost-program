@@ -10,7 +10,7 @@ The data is GitHub's model (idb-projects' landings 1-4, plan in ISSUES-DB.md). T
   view. Both pages render `components/projects/ProjectView.astro`.
 - A repository's Projects tab shows what GitHub's does: its linked Projects, each board one click away. Folders
   are reached from each Project's folder link, not a tab of their own. (Agreed with product-head, 2026-12-16: the
-  owner's complaint, a list of folders with the board hidden, fixed in GitHub's shape.)
+  problem the owner raised, a list of folders with the board hidden, fixed in GitHub's shape.)
 
 ## One read per page
 
@@ -42,6 +42,17 @@ Forms or islands posting to the page's own route, one op each:
 
 A 409 shows the item as it is now: "Someone changed this meanwhile." "Updating..." marks only the person's own
 just-made change until the item's facts carry its `updatedAt`.
+
+Wire, as built (githost#62, projects-ux 2026-12-17):
+- `op=move`: `item`, `expect` (the row's `itemUpdatedAt`), `after` (empty: the top) or `bottom`, `field`/`to`
+  (the column), `laneField`/`lane` (the swimlane, when a write can set its field). One PATCH; 303 back.
+- `op=set`: `item`, `expect`, `value:<fieldId>` per field (empty clears), `clear=1` clears every named field.
+  Values read by the field's type (the POST reads the Project's fields: 5 subrequests). The roadmap posts the same.
+- `op=add`: a draft by title; `what` is the seam for the issue picker.
+- The outcome, Undo's `before` included, rides one cookie-stamped `done` value (lib/flash.ts): nothing on the server.
+- An iteration field's settings must always post the whole list: `iterations: []` makes three fresh ones and
+  clears every item's value (idb-projects). An iteration sent back with its id keeps it and its items' values;
+  one left out clears its items.
 
 ## Layout contract
 

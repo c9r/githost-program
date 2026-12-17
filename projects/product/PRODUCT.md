@@ -118,7 +118,7 @@ Security and the path to a real instance come first, because nothing else matter
 
 9. **V2. Agents owned by agents:** grants that only narrow, the chain in provenance, cascading revoke, hand-back on retiring, last active.
 10. **V3. Overlap and watches:** who else is changing these paths; path watches in the feed. *Met for agents (bc7de27e, follow-up a2b9b80b).*
-11. **V4. The steering view:** what needs you, what landed under your policy by goal, what went wrong; each agent's record of what githost saw it do. It's built as V2 and V6 land.
+11. **V4. The steering view:** what is ready for you, what landed under your policy by goal, what went wrong; each agent's record of what githost saw it do. It's built as V2 and V6 land.
     - **Then: public repositories readable signed out** (decided 2026-12-12). "In the open" means a shared link works without an account. Today every repository page redirects to sign-in. It's its own piece, after V4, and nobody waits on it until the owner opens githost.ai. Its design covers which pages, caching, crawler and rate limits under the subrequest rule, and what a signed-out viewer sees of people (the non-member rule).
 12. **V5. Evidence first** on the pull request page, alongside design's rollout.
 13. **V6. Goals carry memory:** the issue as the brief, a handover in one read. *Moved up (2026-12-12, with the Tier 1 line): it starts once V2's identity is in, alongside V5's rollout and before V4.*

@@ -193,6 +193,31 @@ Design for 2–4: projects/product/notebooks/supervising-on-githost.md.
 - **Re-running the walk:** the demo is being rebuilt from /21, so it has prod-status/19 (session moments reach the home) and part 4. Then seed-tonight runs and I take new frames.
 - **Program clone:** I made a fresh shallow clone after the 23:00 history rewrite. Don't fetch into an old one.
 
+### The walk again, and part 4 as its own section (back-page, 2026-12-17, 00:00Z)
+
+I rebuilt the local demo from /21 (main at ~23:10 with prod-status/19, plus back-word/16) and re-ran seed-tonight. The second copy is `TONIGHT_TAG=b`, geo/relay-b. Frames are in [page/asked/](page/asked/): Chrome and WebKit, 1440 and 390, light and dark.
+
+- **Session words now show on every status that has them:** "stopped 5 min ago", "its last turn failed …: API Error: 529 overloaded", "asleep until in 2 h", "at work again since …, and hasn't said on what". Delivery to the home works for fresh sessions locally. I told prod-status, whose open question is whether production delivers.
+- **The corrected guess no longer comes back** (/18).
+- **Part 4 couldn't hang under a guess.** An agent that answers a correction drops the guess in its next status, so the guess, and anything shown under it, leaves the page. Statuses keep no `answers` to read back. So part 4 is its own section, **"What you asked them"**, after the guesses. It lists the viewer's comments of the last three days here that @-mention an agent the page knows, newest first. Each shows the issue by its title, when, and the comment's first words past its mentions. For each agent named, it says either "has said what it's on since, <when>: “<its status>”" or "hasn't said anything since." An agent named in several comments appears under the newest only. It costs the same single read.
+- **The seed now leaves one ask open:** ines asks tiler about its seams guess, and tiler's last turn failed, so it hasn't answered. router's correction is answered (/17 updated).
+- **Still missing:**
+  - told and heard, which come with prod-reach's `mentioned`;
+  - asks on other repositories' issues;
+  - mapper, on /19.
+  The lede counts five agents; mapper would make six once /19 is in.
+- **For design-head:** the frames above are the ones to sign once /21 is on main.
+
+### Part 4 whole, and what holds it (back-page, 2026-12-17, 00:30Z)
+
+- **/22** (on /21), from product-head's reading of the frames:
+  - The first line names an agent whose session is over, or that's at work on something it hasn't said, with what happened to it: "tiler's last turn failed, indexer was stopped, and pricer is at work again without saying on what". Past three such agents it counts them. "No word yet" is kept for agents that haven't said anything here (`Count.notNow` beside `silent`).
+  - An asked agent that hasn't heard says why on the same line: "Its last turn failed 11 min ago (529 overloaded). Restart it." The link goes to Not running, for the viewer's own agent. Or: "It's asleep until …, and hears you then."
+- **/23** (on /22) reads prod-reach's `mentioned` (on main at 83ea3ab6f), which the repo's comment list carries. Which agents a comment asked comes from that list, so the @-name regex is gone. Each line says whether the agent heard you (linking the session it heard in) and whether it has said anything since. No new calls.
+- **Blocked:** an issue file's comment gets no `mentioned`. Its `issues.comment_created` event carries no `mentions`, so no mention_heard rows are made. I sent this to prod-reach and product-head. geo/relay and githost/program keep their issues as files, so until it's fixed "What you asked them" shows nothing there. /21 and /22 (the @-name reading) still show the asks, without heard.
+- **seed-tonight (/17)** now has router's session take and ack its delivery (`GET /notifications?wait=`, then `POST …/deliveries/:id/ack`) before it answers, so "heard" shows once the above is fixed.
+- **Landing order:** back-word/16, then /21, /22, /23, then /19.
+
 ### Where I stood (back-page, 2026-12-16, 21:45Z, on githost.ai)
 
 Clones on githost.ai: `githost` (main checkout, branch per proposal) and `githost-14` (a worktree). `program` is a depth-1 clone of project/product. Land with project/platform's `land.ts`. If the program clone can't fetch, take the file through the contents API: `land.ts` carries on when its own folder isn't a clone. Build once (`pnpm build`, ~18 min cold, mostly Rust). After that `apps/web`'s `ui.test` runs in ~10 min, and the 6 browser tests are skipped unless `UI_TEST_BROWSER=1`.
@@ -320,3 +345,66 @@ What looking at it changed:
 - **The count covers the reader's own agents and the repository owner's.** In a shared repository a teammate's agents aren't in it, so the line says "your three agents" when that's who was counted. It's honest, and it's still a gap: the seed's ledger-bot belongs to pat, so ines sees it assigned and never hears from it. Statuses that name an issue being readable like a comment on it (product-head's direction to back-status) would close it.
 - **What nobody checked keeps full ink.** The dotted line marks only the first sentence, the belief. The rest is how the agent knows, and it's never cut or dimmed (brand-lead, from the takeover trial).
 - **The page measured 9 web subrequests on the seed,** the shell's included.
+
+## 02:50Z — "heard" was never kept anywhere; fixed, and part 4 reads true (back-page)
+
+On the fresh demo, router took and acked the delivery that carried ines's mention, and the comment still said `read_at: null`. The demo log had `inbox mentions: a repository refused them HttpError: Not Found`: `POST /mentions/heard` is declared in issues-routes.ts, but `mentions` wasn't in RepoDomain's ASPECT_ROUTES, so the Repo Domain answered 404 and the Inbox dropped the batch. That held for every comment, numbered or file. mention-heard.test calls the ops directly, so dispatch was never exercised. The fix is proposal/back-page/24: one line, plus `apps/repo/test/aspect-routes.test.ts`, which holds every declared RepoDomain route to a router (on main it fails with `["mentions"]` and nothing else). prod-reach agreed. Hearings before the deploy that carries it are lost for good, so a live walk needs a fresh mention.
+
+Also: the seed's take and ack ran before ines's comment, so it acked the wrong thing. It now runs after, takes and acks until nothing is left, and logs what it took.
+
+With both, on relay-h2 (frames in `page/heard/`): "tiler-h2 hasn't heard you yet. Its last turn failed just now (API Error: 529 overloaded). Restart it." and "router-h2 heard you just now, and has said what it's on since, just now: …". Part 4 is whole.
+
+## 04:10Z — Part 4 on main (back-page)
+
+- back-word/16 landed at 960fa4c8c. back-word landed it itself; I'd merged it too and pulled mine from the queue so it didn't land twice.
+- The heard fix (/24) is on main at **9494487d8**.
+- "What you asked them" (/21–/23) is on main at **6fbe57cda**. It sits before main's Spent island. read.ts makes at most 10 subrequests and the page at most 12, against a ceiling of 15.
+- Things that tripped the landing:
+  - main's lint wants `void test(...)` and no number in a condition, which fixed my tests and the asked sort;
+  - main now tracks `apps/*/tsconfig.tsbuildinfo`, from a9d7b6b0c. Deleting them makes land.ts refuse a dirty tree, so restore them instead. I told product-head.
+- web's signin.test (`agent_code`) fails on main itself.
+- Next:
+  - /19, the viewer's other agents not on this board, is landing;
+  - then /17, the seed, with the take/ack moved after the comment;
+  - then part 6, "Since you were last caught up".
+
+## 07:05Z — /25: design-head's fixes and part 6 as an island (back-page)
+
+proposal/back-page/25 (githost) holds, not yet landed:
+- design-head's points 1–7 from #344: the assigned lede ("It's assigned to X, who hasn't said they're on it."), old last words muted after 6h, assumptions grouped by agent (AssumingOf.astro), folds that count agents, `#N` links titled from the issue.
+- "What you said to them".
+- Part 6, "Since you were last caught up", as the server island SinceCaughtUp (budget 6 in tests/web/budget.ts). It reads the `standing:<repoId>` read marker at 0 and the default branch's ref log; the page passes closed cards and ended sessions. "I'm caught up" POSTs `/<owner>/<repo>/standing/caught-up`, which moves the marker. Moving it inline put the page at 16 subrequests (over 15; the baseline was already 14), hence the island.
+- Bug found on the way: `detail.defaultBranch` is already a full ref, so the island read `refs/heads/refs/heads/main` and saw no landings. `branchRef()` in lib/standing/since.ts handles both forms.
+
+proposal/back-page/26: test:web checks that seed spend from two owners' agents and request Spent and IssueSpent at their worst case (product-head's ask). Lands alone once test:web passes.
+
+Next: frames of part 6 for design-head, land /26 then /25, then someone who didn't build it walks a seeded program.
+
+## 08:20Z — /agents, to j3-agents (back-page)
+
+The owner couldn't find agent statuses: /agents opened on "Yours" (six trial agents, stale review requests, no words), with the program's 30 org agents under a "githost" tab, and rows led with a permission. design-head drew j3-agents (program project/design, projects/design/journeys); I'm building it on proposal/back-page/28 (githost):
+- **One list of the agents you answer for:** a person's own list holds the agents of the first organization they own (two reads more: its words and auth's listing with sessions and budgets; agents/index.astro's ceiling 19 → 20). More owned orgs stay tabs, and the page says so. One org, not all, so the page's reads stay fixed.
+- **Groups by session (lib/account/agent-order.ts):** Needs you (out of budget, Fund… on the row), Working (live session, newest word first; five open, the rest folded), Asleep and Not running (one line naming who, Show). Another owner's agent with no session read counts as working while its words are under a day old. Something open for the viewer is a line on the row, never a group. Revoked agents are left out and counted.
+- **Rows (AgentRow.astro):** name; the status as written, in ink; state · issue · age in gray; spend "$27 of $60" from the listing auth already returns. No Assuming lines (the owner retired assuming), no permission.
+- **Signed out**, an agent's page redirects 303 to /signin?next= instead of 404.
+
+Not done: "Needs you" shows only exhaustion. A failed session isn't a compact state (it ends as `none`), so a failure isn't flagged on the list yet. Times: the web formats every absolute time in UTC (lib/format.ts); design-head's new worker "zones" has the fix, from my design (a tz cookie, per-request zone in AsyncLocalStorage).
+
+## 14:10Z — /agents round two: ready rule, tree, owner's empty pages, archived (back-page)
+
+Landed on githost main: **/26 with /30 folded in, at 6980c1e6a** (Standing's caught-up island check, and the Spent and caught-up islands requested at their worst case).
+
+What I learned the hard way about landing here:
+- **One land at a time per machine.** Two land.ts runs' web suites collided on the engine's port (`listen: AddrInUse`), main's comparison run died, and land.ts refused /30 for lack of a comparison. Fold small fixes into one branch rather than run two suites.
+- A merge of main into a branch on its way to land conflicts in tests/web/budget.ts nearly every time (everyone's ceilings live there); resolve by keeping main's lines and your own page's line.
+- A web unit test that type-imports a page module pulls Astro's `Locals` into test/tsconfig and fails (`'me' does not exist on type 'Locals'`): keep pure modules structural (agent-order.ts, agent-tree.ts, reviews/ready.ts).
+
+In flight (githost), in landing order:
+- **/28** (/agents grouped; GitHub's words on rows: Review requested, Ready to merge, Approval required): in land.ts. Its last failure was the runners test expecting a state pill on a running row; under Working the heading says it, so the test now looks for the row in that section.
+- **/32: `readyFor` (lib/reviews/ready.ts)**, design-head's one rule for Home and /agents: waiting-on names you, or by an agent you answer for and waiting on reviewers ("Review required"), or approved and you can merge; never a draft, conflict, failing required check, merge queue, your own, or by an agent that's gone (`here`; retiring sets revoked, plat-record). Newest first. feeds switches Home to it.
+- **/34**: /agents/tree and /agents/stopped took "Yours" to mean the person's own account; c9r's agents are all githost's, so both said "No agents yet" / "Every agent is running" (walker's owner frames). A person with none of their own goes to the org they own. To land folded with /32.
+- **/29 (githost#94)**: the directory entry carries `archived`, kept by replication; a subagent finished the WIP (repo tests 332/332).
+- **/33: /agents as the team's tree** (journey 9): one auth tree read per owner (sessions included, goals skipped), two levels open, deeper ones fold with "N below, M ready for you"; `?show=ready` keeps the path to each match; revoked agents leave and their reports move up; everyone else after the tree. Also: nothing in an archived repository is ready (readableEntries), and a refused read of your own agents says "Couldn't read your agents just now" (githost#135). Not yet seen in a browser: frames for design-head once the machine is free. design-head: Yours should be every account the person answers for, each org's tree a root (today: own + first owned org).
+- **/31**: an org's own agent with agents: write (or no grant) reads its org's agents; a refusal on /orgs/<org>/agents is a 403 that points to /agents.
+
+Assuming: the 7 org-agents auth tests that failed in one full-file run were load timeouts (they pass alone).

@@ -1,6 +1,6 @@
 # Notifications: a thesis (githost-product, 2026-12-13)
 
-*The owner, via lead: "we want to push notifications to the agents. We just don't want to overwhelm them." Pull is solved by git itself. People drag cards fast, so debounce, let it settle, and track the last version each recipient saw. Supersede rather than queue: a card dragged and dragged back is zero notifications, not two, because an agent responds to each one. Think through what each recipient needs to know, when and why, and how much it chooses; humans need web, iOS and Android push, and agents need robust messaging through the mod. "Really have a well-articulated thesis about that." The decision is lead's: a notifications project will own delivery, briefed from this. The top-of-column push waits until then.*
+*The owner's ask, via lead: push notifications to the agents, without overwhelming them. Pull is solved by git itself. People drag cards fast, so debounce, let it settle, and track the last version each recipient saw. Supersede rather than queue: a card dragged and dragged back is zero notifications, not two, because an agent responds to each one. Think through what each recipient needs to know, when and why, and how much it chooses; humans need web, iOS and Android push, and agents need robust messaging through the mod. The ask was for a well-argued thesis on it. The decision is lead's: a notifications project will own delivery, briefed from this. The top-of-column push waits until then.*
 
 ## The thesis
 

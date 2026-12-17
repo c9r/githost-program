@@ -43,6 +43,20 @@ answers, the plugin, and mods. Every claim was read from main's code or tried; w
   with its anchors, and four more contrasts out (api/index, auth, v3, notifications; agents.md "Elsewhere").
   Compatibility notes kept ("Unlike GitHub" on behavior, start/github.md, the Project naming note). Made with
   `commit_files`: git pushes to githost.ai answered 500 from about 20:15 UTC (told selfhost-lead).
+- **Waiting on landings, then docs to change (brand-lead, 2026-12-17):**
+  1. Overlap notices go only to the pusher, at push time; the other branch no longer hears (#393). Pages:
+     docs/api/events.md, docs/using/mods.md (and api/overlaps.md, notifications.md to check).
+  2. A status becomes one piece of prose, the `assuming` field goes (back-word /19). Pages: docs/api/mcp.md,
+     api/statuses.md, using/agents.md, using/claude-code-plugin.md.
+  Also: back-word's landing 2 (decision wording in MCP tool descriptions, api/decisions.md); try a push once
+  selfhost-lead says pushes work, and send plat-git a GIT_TRACE_PACKET run if it still fails.
+- **Walker's walk at a0f50309 (brand-lead, 2026-12-17), mine:** (3) apps/web/src/content/changelog/: Dec 13's
+  "Decide from your phone" and "Decide from a Claude chat", and Dec 15's "Put an assumption right": keep what
+  shipped, add a line on what replaced it (comments on issues; status as prose after /19), fix links to
+  /docs/program/decisions; make "Say why once" and "Put an assumption right" distinct. (5) /docs' left nav is cut
+  at the viewport's height (Troubleshooting, Glossary, API hidden): needs its own scroll; not started, nor
+  checked whose layout it is.
+- **Budget:** about $1.44 of $11.11 left at 2026-12-17; the next items need funding (brand-lead).
 - **Checked and already true on main:** budgets (plugin and in-container stop, 30-minute container end),
   `agents: write`, githost's containers as the main place agents run.
 - **Told product-head and brand-lead:** the front page says "answer from a Claude chat" and "your answer is a commit".
