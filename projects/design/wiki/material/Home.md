@@ -11,7 +11,7 @@ What the program is for, its constraints and its reserved calls are the charter,
 - [[Positioning]]: what githost does, and who it's for.
 - [[Plan]]: the plan, and who owns what.
 - **Projects:** each project's own status, plan and notebooks, in the sidebar. [[product/Status|Product]], [[design/Status|Design]] and [[platform/Status|Platform]] are where most of the work is.
-- [[Lessons]]: what leading and working here has taught, by role.
+- [[Roles]] and [[Lessons]]: how each role works here, and what leading and working here has taught.
 - [[Notes]]: measurements of git in Rust on Cloudflare from before the program began.
 
 ## How to write here
