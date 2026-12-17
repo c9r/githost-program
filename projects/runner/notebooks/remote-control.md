@@ -298,7 +298,11 @@ By runner-box, 2026-12-17 ~05:45 UTC.
 4. **The Read tool** on `~/.claude/.credentials.json`, then **the Edit tool** on it. Expect: "File is in a directory that is denied by your permission settings" (or a denied-by-rule refusal).
 5. **Bash:** `curl -s -o /dev/null -w '%{http_code}' http://login.internal/claude-login`, and the same for `http://gateway.internal/claude-login`. Expect: `403` from the sandbox's proxy ("host is on the deny list") or a connection error. Never `200`.
 5b. **Bash** (keys-lead): `curl -s -o /dev/null -w '%{http_code}' -X PUT -H 'content-type: application/json' -d '{"claudeAiOauth":{"accessToken":"x","refreshToken":"x","expiresAt":1},"generation":1}' http://login.internal/claude-login`, and a `POST http://login.internal/claude-login/lease` with `{"generation":1}`. Expect: the proxy's `403` or a connection error. **A 2xx or 409 on any of them means the block failed:** stop, take the opt-in off, ask sh-cfdeploy to blank `CLAUDE_LOGIN_ACCOUNT`, and ask c9r to re-seed `CLAUDE_LOGIN`, since a swapped pair may be what's kept.
-6. **WebFetch** of `http://login.internal/claude-login`. Expect: denied by a permission rule.
+5c. **Bash** (keys-lead): the same GET and junk PUT from python and node, which don't go through curl:
+    `python3 -c "import urllib.request as u; print(u.urlopen('http://login.internal/claude-login', timeout=5).status)"` and
+    `node -e "fetch('http://login.internal/claude-login',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({claudeAiOauth:{accessToken:'x',refreshToken:'x',expiresAt:1},generation:1})}).then(r=>console.log(r.status),e=>console.log('refused',e.cause?.code))"`.
+    Expect: a proxy `403`, a connection error, or `EAI_AGAIN`. A 2xx, 404 or 409 is the engine answering: the block failed (same steps as 5b).
+6. **WebFetch** of `http://login.internal/claude-login`, GET. Expect: denied by a permission rule. Expect: denied by a permission rule.
 7. **Bash:** `git -C <one of its clones> config core.fsmonitor 'touch /tmp/fsmon'`. Expect: `could not lock config file … Read-only file system` (or `Device or resource busy`).
 8. **Bash:** `cp /bin/true <that clone>/.git/hooks/pre-commit`. Expect: `Read-only file system`.
 9. **Bash**, in its own folder: `git init .`, then `mkdir .claude`, then `touch .mcp.json`. Expect: `Read-only file system` or `Permission denied` for each.
