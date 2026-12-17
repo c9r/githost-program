@@ -75,9 +75,7 @@ purpose and leaves the design to them.
 
 ## For agent-programs
 What only the owner's account can do goes here, one line each; agent-programs picks it up from here.
-- **Durable Objects usage by class:** whatever Cloudflare's analytics show of githost.ai's recent Durable Object use per
-  namespace (requests, rows read, rows written), shared where agent-programs judges fit. It tells architect which
-  mechanisms to look at first.
+- Nothing outstanding. (Usage by class is answered: githost/githost's pack maintenance, in research/storage-reads-and-writes.md.)
 
 ## Decided, and where the reasons are
 - **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
