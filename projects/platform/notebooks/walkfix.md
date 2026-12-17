@@ -18,14 +18,28 @@ cookie jar. Then curl any page with the jar: status, time, and the page's text.
 
 | Finding | Cause | Owner | State |
 |---|---|---|---|
-| /repos says "most recently updated first" but githost/program and githost/githost come last of 62 | the page read `sort=updated` (the directory entry's `updated_at`, which a push doesn't move) while showing when each was pushed | plat-walkfix | fixing: reads `sort=pushed`, says "most recently pushed first" |
-| /repos: githost/githost's row "latest to refs/landing/queue/…" | ref_facts' trigger took any non-review push as the latest, so land.ts's queue refs stood for the work | plat-walkfix | fixing: refs migration 0023, only branches and tags (not gh-readonly-queue/) |
+| /repos says "most recently updated first" but githost/program and githost/githost come last of 62 | the page read `sort=updated` (the directory entry's `updated_at`, which a push doesn't move) while showing when each was pushed | plat-walkfix | landing (proposal/plat-walkfix/1): reads `sort=pushed`, says "most recently pushed first" |
+| /repos: githost/githost's row "latest to refs/landing/queue/…" | ref_facts' trigger took any non-review push as the latest, so land.ts's queue refs stood for the work | plat-walkfix | landing (proposal/plat-walkfix/1): refs migration 0023, only branches and tags (not gh-readonly-queue/); apps/repo test/ref-facts.test.ts |
 | /repos "1666 refs" | the count is real (≈1600 branches, most agents' proposals and ended/ saves); whether a row shows it is design's | design-head | not platform's |
-| Any page: a 403 nobody caught is a 500 "Something went wrong … report this message: Forbidden" | Astro renders a thrown HttpError/ApiError as 500 | plat-walkfix | fixing: middleware rewrites an uncaught 403 to a refusal page (/-/refused, 403, plain words); per-page fixes below still say it better |
+| Any page: a 403 nobody caught is a 500 "Something went wrong … report this message: Forbidden" | Astro renders a thrown HttpError/ApiError as 500 | plat-walkfix | landing (proposal/plat-walkfix/1): middleware rewrites an uncaught 403 to /-/refused, a 403 in plain words; ui test on /repos?after=c1.refused. Per-page fixes below still say it better |
 | /orgs/githost/agents 500 "Forbidden" | auth refuses an org's agent the list; page didn't catch it | back-page | fixing: proposal/back-page/31 |
 | settings/mirror 500 with grant text | Repo's 403 on the mirror read, uncaught | keys-web | fixing: proposal/keys-web/20, landing |
 | Delivery links "Read: …/repos/24/record/file…" 404 | an issue file's notification linked a by-id path | plat-record | landed (c4cf25c54), waits on deploy (9255ae33e doesn't hold it) |
 | Settings › Access "1+ with direct access" over an empty list | Tenant's direct scope | settings-pages | fixing, with org-settings |
 | /standing 404 | Standing lives at /<owner>/<repo>/standing; checking for links to bare /standing | plat-git | asked by platform-lead |
-| Commit page 24 s once in the walk, 0.4–1.1 s by hand | not reproduced; walker logs Server-Timing per page next walk | plat-walkfix | watching |
+| Commit page a0f50309 slow in every walk (23 s, 12 s, 24.6 s, a 45 s timeout), 0.4–3.5 s by hand | cold `RepoService /code/commit` on githost/githost: 9.5 s first view, 0.44 s after (measured 12:15, 9255ae33); the engine's cold pack read | plat-git | taken; walker sends the next walk's Server-Timing |
 | Session page: transcript stops at 274 of 330 turns; "after line 140" | transcript's landing | transcript | fixing (walker checks once live) |
+
+## From walker's walk of 9255ae33e2d1 (2026-12-17, the fourth walk: Home and Notifications)
+
+| Finding | Cause | Owner | State |
+|---|---|---|---|
+| Home: every agent "Hasn't said what it's on" | lib/home/agents.ts asks the Tenant for every agent's statuses (`requireAll`, owners only); an agent viewer is refused, `onTenant` reads the refusal as null, and every agent seen in the events got `said: null` and the false line. The owner's own Home reads them; PER_OWNER 40 against ~74 agents can still miss some | feeds (feeds/said) | fixing: no claim for an agent not read; an agent reads what Standing already shows it (platform-lead: yes, through Standing's readable filter, rev-auth one pass); PER_OWNER to 100 suggested |
+| Home "Lately": `pushed to ended/…` | ended/ is a runner's keep, not work | feeds (feeds/order) | landing |
+| Home "30 are ready for you": oldest-first trial PRs | the reviews read's order and filter | feeds, back-page (readyFor) | fixing |
+| Notifications: cross-reference reason in raw markdown, "#114" without naming githost/githost | push-copy's line dropped the source repository and used the body's first line | plat-record | taken, after journey 6's fold |
+| Notifications: an issue file's row says "Issue" | no number or path in the row | plat-record | taken |
+
+## Side finds
+
+- main's apps/repo inbox-domain test "…and that it merged" fails alone on a clean checkout (plat-record). Likely plat-fetch's merge-closed-1 reordering merged/closed; sent to both.
