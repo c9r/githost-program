@@ -584,4 +584,17 @@ worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tes
   - (b) gh re-reads the codespace on every connect, so a token is minted per connect. Stored tokens would mean a row per `ssh`, and revocation to manage. A 2-minute stateless token needs neither.
   - (c) gh sends it as `Authorization: Tunnel <token>` to the Dev Tunnels API, not as a GitHub token, so GitHub's outside shape doesn't constrain what it is inside.
 
+  cs-rest (2026-12-17): (a), (b) and (c) hold. Two more, from building it:
+  - (d) A fine-grained token can't say what this one says. Its permissions are per repository and per
+    resource kind; "this agent's machine, for this person, to open its relay" is neither. And as a principal it
+    would pass `requireMachineOpener` as the person on every machine route, not just the tunnel's.
+  - (e) Cost: a fine-grained token at api means the caller step (limiter, auth verify: CALLER_CALLS) before
+    every management call. A `ght1.` token is verified in the Account that has to be asked anyway (the machine
+    rule), so the check costs no extra call.
+
+  One caveat for merging with claims: `ght1.` is signed over its own context string ("githost tunnel token
+  v1\n" + payload) precisely so that no seal verifier accepts one and no seal verifies as one. A merged
+  format needs to keep that domain separation, as a distinct `typ` or context, or a leaked tunnel token
+  becomes a seal candidate.
+
   If those hold, the general mechanism is "a short-lived, stateless capability signed by auth for one route and one subject". That's what a narrowed service claim already is, except that claims are githost-internal, 60-second and not bearer-safe outside. Merging the two belongs with `act`.
