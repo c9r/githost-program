@@ -11,6 +11,15 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   held): 101/102 access fixes, cover-tail and cover-kept, RC #100/#102, swap-result log. Before it, 17f0fb9ba (settled
   09:20:45, 52 of 54; both failures on the old engine container, which drained 7.5 min after the upload). Next:
   main at or after 01aee5bcb (#104 wake capacity, 103 with refs v23 indexes).
+- **binding-upload verified; a run survives deploys** (run 09:17–10:24Z on src-453eccc5): `backups/20261217T101452Z-17f0fb9baddb`,
+  79 of 80, verified; uploaded through the engine's bucket binding, 602 MiB sent in ~546 s (≈1.1 MiB/s, slower than the
+  S3 path: port-backup-auth measures part size and the egress hop, with a memory line). It ran through three deploys
+  (17f0fb9ba, f568e383a, 8c7bf0197) with **zero exports dropped** (export-columns live). The one failure: program-history's
+  export POST arrived at its stated length with other bytes (`Content-Digest` caught it; `digested()` hashes the very bytes it
+  sends, so the change is after api). Same signature as the 03:21 lost start and r112's bad page. Next measurements:
+  egress-digest (port-backup-auth, `x-egress-digest`: before or after the egress) and digest-shape (plat-d1: parse
+  position, NUL and invalid-UTF-8 offsets; a changed start restarts once). Asked the owner's side (runner-cloud, c9r) to
+  delete BACKUP_R2_*, the bucket token, and try's leftover `try-packs-s3` (try.githost.ai torn down). backup-report next.
 - **githost.ai's first fully clean backup** (run 08:17–09:08Z on a0f50309e, Workers-only deploy settled 08:18):
   `backups/20261217T085938Z-a0f50309e43f`, **80 of 80 repositories, none failed**, verified, newest in index.json. The
   deploy's backup check is "N of M" now (d2fee975c) and githost.ai deploys without `--no-backup-check` (it never had
