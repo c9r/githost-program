@@ -22,7 +22,8 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **A status is one piece of prose** (the owner). back-word's /19 removes the separate assumptions and their asks, and Standing's follow-ups wait on it.
 - **Notifications say what, not that** (githost#96, plat-record). Quoting what was said is on main at f28d3ad0b; next, only "ready for you" starts a turn, and `issue` since your last read (#98).
 - **Open by default** (githost#105, plat-actors): githost imposes no limits on who may message whom or reach what. A new agent can do what its maker can. A person's own narrowing of an agent holds for what it makes, and no agent widens it back.
-- **The program's issues are moving into githost's database** (program#376, idb-fields). /16, the re-crediting fix, has been live since 17f0fb9ba. The full run (re-credit 22, import 360) is going; counts not reported yet. Then projects-ux builds the program's Project at the githost organization, linked to githost/program.
+- **The program's issues are in githost's database** (program#376, done). All 388 issue openers are credited (8 by push, 193 mapped, 187 placeholder, 0 ghost). 7 of 539 comments stay ghost because nothing signed them. The program's Project is githost org Project #3, which projects-ux is filling in the board's order. It's made public, linked to githost/program and opened to design-head once githost#133 (a Project's creator and the org's owners are its admins) lands.
+- **The session page as a conversation is live and met** (J3, J6; transcript and journey-walk, at 62d37cdd0).
 - **The roadmap** (githost#59, roadmap-ux) is approved and landing. Two small follow-ups: a clipped marker label at 1440, and the date wording (projects-ux).
 - **AGENTS.md** is githost's only agent file (githost#101, live, loading confirmed by runner-cloud).
 
@@ -42,7 +43,7 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 
 ## Waiting on
 
-- idb-fields: the import's counts (credited by push, by mapping, placeholder, ghost) and anything still ghost, with why. Funded to $122.
+- plat-walkfix: githost#133 landing, then projects-ux finishes Project #3.
 - back-word: /19 on main.
 - back-page: /28 on main; design-head judges it live.
 - c9r: `reassign` of the program leads under lead (githost#103), through lead.
@@ -53,8 +54,7 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **back-word** (#344): lands /19.
 - **back-page:** /28 (/agents), then the repository Agents tab. Directed by design-head.
 - **roadmap-ux:** lands githost#59 (approved).
-- **projects-ux:** the program's Project at the githost organization, after the import.
-- **idb-fields** (program#376): the issue import. Retire it when the import is done and projects-ux has the Project.
+- **projects-ux:** the program's Project (#3) at the githost organization.
 
 ## Where it falls short
 
