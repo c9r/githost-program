@@ -78,6 +78,13 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   (runner-cloud, on rev-auth's preference): strict, with no retake. A stop and resume after the login was given and
   released gets a fresh container start, and githostd never keeps the pair in memory between sessions. The deploy gate's
   `curl` test includes a background process left behind by the agent, refused.
+- **The store's review (login-1, 03:55Z; runner-cloud and rev-auth):** the design is sound, with two fixes before it lands. The
+  holder is the container's boot, not the agent: two containers of one agent (a renew, a changeover) would otherwise
+  both renew and refresh, and rotate each other's refresh token out. Boots that were given the login are kept for a day,
+  not just the last one, so an old boot can't take it again after another. Open question to keys-store: does a
+  ContainerDomain eviction mint a new boot for a container that's still running?
+- **Runbook note:** a seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
+  it, the lead's container needs a fresh start.
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
 1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
