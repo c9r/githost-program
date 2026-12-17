@@ -23,21 +23,21 @@ Under the merge queue each of these fails every group. One line each, with its c
 | merge queue | dequeue, and the stale-head guard | position 5, want 1 | plat-d1 |
 | releases | drafts…: edited changes | `changes` missing on the edited event | plat-fetch (tests/api) to triage; plat-d1 wrote it |
 | delegation | "@asker" hands it back | `@asker` not read as a spelling | plat-retire / plat-d1 (delegation) |
-| delegation | no role is raised: decided webhook | no delivery after 15 s | plat-retire / plat-d1 |
-| delegation | delegate notified; timeline shows the delegation | timeline lacks the delegation | plat-retire / plat-d1 |
-| delegation | review request is a decision: delegated_by | not carried | plat-retire / plat-d1 |
-| delegation | approved merge decision is for its head | push doesn't turn auto-merge off | plat-retire / plat-d1 |
-| delegation | closing withdraws open decisions | stays open | plat-retire / plat-d1 |
-| delegation | require_merger_approval: the gate cites the chain | read while mergeability was still being checked | plat-retire / plat-d1 |
+| delegation | no role is raised: decided webhook | no delivery after 15 s | plat-retire |
+| delegation | delegate notified; timeline shows the delegation | timeline lacks the delegation | plat-retire |
+| delegation | review request is a decision: delegated_by | not carried | plat-retire |
+| delegation | approved merge decision is for its head | push doesn't turn auto-merge off | plat-retire |
+| delegation | closing withdraws open decisions | stays open | plat-retire |
+| delegation | require_merger_approval: the gate cites the chain | read while mergeability was still being checked | plat-retire |
 | retire | a person is no agent to retire | 405, want 404 | plat-retire |
 | retire | retiring again answers the same | 404, want 202 | plat-retire |
 | retire | handed_from on the hand-back's events | missing | plat-retire |
 | retire | the project lead hears of each item | not after 20 s (likely settle; re-check with the factor) | plat-retire |
-| conversations | a comment edited and deleted in place: as HTML | body_html shape | collab-conversations |
+| conversations | a comment edited and deleted in place: as HTML | body_html shape | plat-record |
 | path grants | a worker's child can't be wider | made wider | plat-fetch (tests/api) to triage; owner of path grants |
-| mcp | official client 2026-07-28: tools in order | the tool list grew; the test pins the order | plat-fetch (tests/api): if the order is a decision, the test follows it |
+| mcp | official client 2026-07-28: tools in order | the server lists `adopt` after `reassign`; the test's TOOLS lacks it | plat-fetch: add it to TOOLS |
 | mcp | official client 2025 handshake: tools | same | plat-fetch |
-| plugin | a message sent with MCP send reaches the session whole | deep-equal differs | notify-plugin |
+| plugin | a message sent with MCP send reaches the session whole | deep-equal differs | plat-record |
 | oauth | Chromium and WebKit: MCP Apps host / Connect | the browser server at ws://127.0.0.1:7701 answers 501 | plat-fetch (test setup) |
 
 The log is local to plat-fetch's session ($CLAUDE_JOB_DIR/tmp/api2.log). The FAIL lines above are its own, shortened.
