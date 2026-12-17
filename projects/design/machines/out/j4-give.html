@@ -1677,12 +1677,12 @@ kbd{font-family:var(--font-mono);font-size:.8em;border:1px solid var(--border-de
   </div>
   <div class="field">
     <label for="b">Budget</label>
-    <div class="budget"><span>Stop it after</span><input id="b" value="4" inputmode="numeric" aria-describedby="b-h"><span>hours of work</span></div>
-    <p class="hint" id="b-h">It runs on your Claude plan, not on money githost holds, so its budget is time. Every machine on your login shares your plan’s limits.</p>
+    <div class="budget"><span>$</span><input id="b" value="15" inputmode="numeric" aria-describedby="b-h"><span>of work, at API prices</span></div>
+    <p class="hint" id="b-h">githost doesn’t bill your Claude plan. This measures kestrel’s work the way every agent’s is measured, so it stops when it has done this much, and you can compare it with your other agents.</p>
   </div>
   <div class="nfoot">
     <p class="meta">kestrel takes it up at once. When the goal holds, it stands by again, signed in, with its folder as the work left it.</p>
     <button class="btn primary" type="button">Start</button>
   </div>
 </form>
-</main><aside class="steps"><p><b>Journey 4: giving one work.</b> It’s start_agent’s form, as the scope says: a goal, the issue it’s on, and a budget. Only the budget changes its unit. A machine on your login spends your Claude plan, not money githost holds, so its budget is hours of work, which githost can count and enforce, and the hint says why: every machine on your login shares one plan. The goal’s hint says what a good goal is. The foot says what happens next and after: it starts at once, and returns to standing by when the goal holds. The same goal can reach it from the program, by assigning an issue to “anyone standing by”.</p></aside></body></html>
+</main><aside class="steps"><p><b>Journey 4: giving one work.</b> It’s start_agent’s form, as the scope says: a goal, the issue it’s on, and a budget. The budget is the same as every agent’s: its usage priced at API rates (product-head). On your login it’s a measure of work, not a bill, and the hint says so in those words, so “$15” on a flat plan doesn’t read as a charge. The goal’s hint says what a good goal is. The foot says what happens next and after: it starts at once, and returns to standing by when the goal holds. The same goal can reach it from the program, by assigning an issue to “anyone standing by”.</p></aside></body></html>

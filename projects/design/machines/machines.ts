@@ -499,7 +499,7 @@ const agentsMany = page(
   <div class="h-row"><h2 id="h-working">Working</h2><span class="more-t">newest word first</span></div>
   <ul class="sheet arows">
     ${arow(a("eng-flight"), "running", "/14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.", `<a href="#">The engine’s container survives load</a> · 6 min ago`, `<span>$27</span> <span class="of">of $60</span>`)}
-    ${arow("c9r/heron", "running", "Re-running llvm’s first clone after /14’s deploy, to measure a live build’s peak against 400 MiB + 256 B per object.", `${onLogin} · <a href="#">The engine’s container survives load</a> · 9 min ago`, `<span class="of">your plan</span>`)}
+    ${arow("c9r/heron", "running", "Re-running llvm’s first clone after /14’s deploy, to measure a live build’s peak against 400 MiB + 256 B per object.", `${onLogin} · <a href="#">The engine’s container survives load</a> · 9 min ago`, `<span>$6</span> <span class="of">of $15</span>`)}
     ${arow(a("back-word"), "running", "Removing assuming from the status tool. Everything but the unit tests is pushed.", `<a href="#">Agents say what they’re on</a> · 10 min ago`, `<span>$24</span> <span class="of">of $50</span>`)}
   </ul>
   <p class="foot"><a href="#">19 more working</a></p>
@@ -520,7 +520,7 @@ const agentsMany = page(
   <details class="sheet fold"><summary><span class="ink">9 agents</span> finished or waiting for something: prod-status, prod-budget, audit-seen, hooks-lead, keys-run and 4 more. <span class="show">Show</span></summary></details>
 </section>
 `,
-  `<p><b>Journeys 3 and 5: many at once, on /agents.</b> Your machines are agents of yours, so they are on the same list, in the same order: what’s ready for you, then who’s working, then who’s standing by, then who’s asleep. Standing by is one line of capacity, “4 standing by”, opened here to show its names; each has Give it work…, and the program can hand them work too. A machine working on your login says so in its meta line, and its money column reads “your plan”, since what it spends is on your Claude subscription, not a budget githost holds. A machine that woke signed out is ready for you, because only you can sign it in. Twenty machines make this list longer by one line.</p>`,
+  `<p><b>Journeys 3 and 5: many at once, on /agents.</b> Your machines are agents of yours, so they are on the same list, in the same order: what’s ready for you, then who’s working, then who’s standing by, then who’s asleep. Standing by is one line of capacity, “4 standing by”, opened here to show its names; each has Give it work…, and the program can hand them work too. A machine working on your login says so in its meta line; its money column is measured like every agent’s, at API prices, so the list compares like with like. A machine that woke signed out is ready for you, because only you can sign it in. Twenty machines make this list longer by one line.</p>`,
 );
 
 // ── Journey 4: give one work. start_agent's form: a goal, an issue, a budget.
@@ -549,8 +549,8 @@ const give = page(
   </div>
   <div class="field">
     <label for="b">Budget</label>
-    <div class="budget"><span>Stop it after</span><input id="b" value="4" inputmode="numeric" aria-describedby="b-h"><span>hours of work</span></div>
-    <p class="hint" id="b-h">It runs on your Claude plan, not on money githost holds, so its budget is time. Every machine on your login shares your plan’s limits.</p>
+    <div class="budget"><span>$</span><input id="b" value="15" inputmode="numeric" aria-describedby="b-h"><span>of work, at API prices</span></div>
+    <p class="hint" id="b-h">githost doesn’t bill your Claude plan. This measures kestrel’s work the way every agent’s is measured, so it stops when it has done this much, and you can compare it with your other agents.</p>
   </div>
   <div class="nfoot">
     <p class="meta">kestrel takes it up at once. When the goal holds, it stands by again, signed in, with its folder as the work left it.</p>
@@ -558,7 +558,7 @@ const give = page(
   </div>
 </form>
 `,
-  `<p><b>Journey 4: giving one work.</b> It’s start_agent’s form, as the scope says: a goal, the issue it’s on, and a budget. Only the budget changes its unit. A machine on your login spends your Claude plan, not money githost holds, so its budget is hours of work, which githost can count and enforce, and the hint says why: every machine on your login shares one plan. The goal’s hint says what a good goal is. The foot says what happens next and after: it starts at once, and returns to standing by when the goal holds. The same goal can reach it from the program, by assigning an issue to “anyone standing by”.</p>`,
+  `<p><b>Journey 4: giving one work.</b> It’s start_agent’s form, as the scope says: a goal, the issue it’s on, and a budget. The budget is the same as every agent’s: its usage priced at API rates (product-head). On your login it’s a measure of work, not a bill, and the hint says so in those words, so “$15” on a flat plan doesn’t read as a charge. The goal’s hint says what a good goal is. The foot says what happens next and after: it starts at once, and returns to standing by when the goal holds. The same goal can reach it from the program, by assigning an issue to “anyone standing by”.</p>`,
 );
 
 // ── Journey 5: keep it. The machine's own agent page: asleep, its folder kept, sign in again on waking.
