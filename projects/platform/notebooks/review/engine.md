@@ -1436,3 +1436,11 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
   - Holding the permit through the fill is eng-flight's call; the fill's own memory is small.
 - **progress (sh-sysdog, 15f213c67) passed.** Minute progress lines (unref'd, cleared in finally), and a JSON parse error now names the call, its length and content-length.
   - **flight-first, second must (eng-flight, confirmed):** the fill's index admit (main.rs:1202, builds) runs inside the cover's builds permit. That's a nested permit in one lane, so request FIFO deadlocks until WAIT_CAP. Fix: `begin_after(plan, prepare)`, which registers the flight, fills, then admits. The disk must still applies at register time.
+- **Re-headed whole cover (plat-pack's design in cover-flight.md): direction agreed; engine notes.**
+  - Index merge: a k-way merge of the sorted `.idx` files, with per-pack dropped bitsets, then one pack's offset tables at a time. Not a 2M-id hash set (about 100–150 MiB). The permit is by the largest pack's tables.
+  - Range reads ahead in order under FILL_STREAMS: sequential at 0.25 s × 1,926 packs ≈ 8 min. The `.idx` fetch alone is about 30 s at 16 at once until cover-merge lands.
+  - Each entry checked against its idx CRC32 before copying.
+  - `reheaded` only when every visible pack has a stored `.idx`.
+  - Clean must hold through the build: a building re-headed cover fails on a move-away under any prefix.
+  - Removes flight-first's fill disk and permit problems, since nothing is filled.
+- **flight-first:** platform-lead has eng-flight put `begin_after` on main as /7 (which I review). plat-pack counts the missing fill at register time, then rebases with the fill in `prepare`.
