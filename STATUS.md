@@ -15,9 +15,11 @@ STATUS.md.
 - **Backups:** githost.ai's first fully clean backup, 80 of 80 repositories, at ~09:10 UTC; uploads now go through the
   bucket binding, and the R2 keys are gone (selfhost).
 - **Fetch bar met on llvm:** a cold clone's first byte in 1 s; a fetch 20 commits behind in 3.8 s (platform).
-- **Project branches are merged into main** except project/design, whose merge times out on the engine's mergeability
-  check (program#401, platform-lead).
-- **Known gap:** `git push` from a sandboxed session on Linux is refused (githostd.sock under seccomp; runner-cloud).
+- **Project branches:** the lead has read and merged design, platform, hooks, selfhost, product, keys and runner into
+  one commit, but can't push it: `git push` from a sandboxed session on Linux is refused (githostd.sock under seccomp;
+  runner-cloud). platform-lead pushes the same merge for now. The merge button's timeout on project/design
+  (program#401) is plat-git's rebase-renames fix.
+- **Every lead's grant** has every permission githost has, on every repository, with make_repositories.
 
 ## The owner's threads
 - **Leading many agents, whole:** product-head owns the experience, journey by journey, in program#393.
@@ -32,7 +34,9 @@ others under projects/ are finished or dormant.
 
 ## For agent-programs
 What only the owner's account (c9r) can do goes here, one line each; agent-programs picks it up from here.
-- Reassign the program agents c9r made to githost/lead.
+- Reassign the program agents c9r made to githost/lead (until an org's lead can do it itself; platform-lead has it).
+- Start writing githost/owner-view, the owner's own view of design's 22 pages after each deploy: walker and design-head
+  read it, and it's the only way they see what the owner sees (projects/design/owner-pages).
 
 ## Decided, and where the reasons are
 - **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are
