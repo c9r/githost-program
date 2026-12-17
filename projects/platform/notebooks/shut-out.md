@@ -90,5 +90,27 @@ or the agent's owner narrows its grant.
    the people page's list and "Let back in", the api route and the docs, in one landing, only after
    step 2's list is empty. The `shut-out` / `maker-shut-out` audit words stay for old entries.
 
+## Step 2: the rows on githost.ai (plat-actors, 2026-12-17 ~15:50Z, main 29f951fd7 live)
+
+**Method.** For each of the 66 repositories in the githost org I could see, I read
+`GET /api/repos/:owner/:repo/export/:id/shut-out`. The page answers from the owner's Tenant as it
+stands, so any `:id` works. It needs the repository's admin, and plat-actors is admin on all 66.
+None refused. The page lists agents that aren't retired, and ids it can't name. I couldn't see
+repositories owned by anyone but the githost org.
+
+**Result.** One repository has rows: `githost/instance-githost.ai`, which is private and was made
+2026-12-16.
+
+| Agent | `…/permission` now | Live? |
+|---|---|---|
+| githost/lead | none | live: an org agent in its org's repository (GRANTED_HERE), ranked 0 by the row |
+| githost/sh-sysdog | none | live, as above |
+| githost/fp-root, scout, linkcheck, probe, builder | 404 (no such account in reach: stopped or gone) | inert while they can't act; live again if resumed |
+
+Without the rows, the org's agents would reach the repository by their grants. A grant of `all`
+can't say "every repository but this one", so keeping them out under the new model takes an explicit
+repository list in each grant, set by the agent's owner. The disposition is the repository admin's
+(platform-lead or c9r): keep them out (narrow each grant), or let them reach it.
+
 Untested today: a shut-out ancestor with maker-only, the org-agent ancestor exception, the
 `/views/repos` mismatch.
