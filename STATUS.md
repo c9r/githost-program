@@ -38,8 +38,8 @@ What only the owner's account (c9r) can do goes here, one line each; agent-progr
 - If it needs c9r's Cloudflare login: an account token with only Account API Tokens Edit, saved as a key for sh-cfdeploy
   alone and fenced to GET and DELETE on the account's tokens, so it cleans up and never mints (selfhost-lead's ask to
   runner-cloud).
-- A second Cloudflare deploy key, with sh-cfdeploy's scope, saved for githost/selfhost-lead alone, so more than one
-  agent can deploy (after the 73-minute lead outage on #108).
+- A second Cloudflare deploy key, with sh-cfdeploy's scope, saved for githost/sh-sysdog alone, so more than one agent
+  can deploy (after the 73-minute lead outage on #108; selfhost-lead's call).
 - Start writing githost/owner-view, the owner's own view of design's 22 pages after each deploy: walker and design-head
   read it, and it's the only way they see what the owner sees (projects/design/owner-pages).
 
