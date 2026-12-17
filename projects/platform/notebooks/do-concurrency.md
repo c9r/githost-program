@@ -374,3 +374,9 @@ reads as an engine failure.
 
 learned (#64): a landing can fail on what main's merge brings in. A new fake of a changed answer
 type, or a parity anchor on a line you rewrote, needs a fix on the branch before land goes through.
+- overlap-quiet-1 (2026-12-17, plat-actors; awaiting rev-wire): overlaps stop being notifications.
+  The fold's `announce` is now `recordFound`. It writes the overlap.found feed row once per new
+  shared path (overlap_seen), and no inbox puts. The push's `remote: overlap` lines are unchanged.
+  The guidance watch (AGENTS.md/CLAUDE.md/CODEOWNERS on the default branch) still notifies: it isn't
+  an overlap, and plat-git agrees. plat-git handed the landing to me, since mine already had tests,
+  tests/api, docs and the changelog.

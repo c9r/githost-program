@@ -1619,3 +1619,13 @@ What it does: `forget` no longer drops R2 flights, which a clone may still follo
 What it does: the ignored bench now samples RssAnon every 5 ms, which gives the anon figures /15's weights rest on.
 
 merged-cut: plat-md confirmed replaceLive charges a settled pair's overlap to the newer pack (reclaim.rs:322 `held_older`), and is landing it behind clone-cap. The older hole they found, #83, a pack unhidden in place leaving a newer pack's count at 0 until the next scan, is plat-md's.
+
+## forgotten-listed (plat-pack, 9b2888f0c): two musts (rev-eng, 2026-12-17)
+
+What it does: `ranged::open` now leaves out a tombstoned key it can't open (the r105 push fix). Receive accounts for that: `duplicates ≥ 1`, and the `used` remap. But every caller now gets the quiet drop:
+- forks.rs:121 slices `store.packs[r.from.len()..]` by position, so a source key left out shifts the fork's own packs.
+- The repack's `kept` (main.rs:4257) drops a kept pack, so the merge output may duplicate its rewrite's output while the Repo lists the output with duplicates 0 and possibly a cut.
+
+Suggested: keep `open` strict, and add an explicit leave-out variant for receive (and by_range, which already filters tombstones).
+
+forgotten-listed at fc2b3138e: passes. `open` is strict again (forks, repack, by_range), and `open_listed` is used only by receive.
