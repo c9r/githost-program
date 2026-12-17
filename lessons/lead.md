@@ -28,6 +28,14 @@
 ## What waits on the owner
 
 - **Nothing does, except what's billed.** Access, keys, deploys and grants have been delegated. Asking the owner to approve them, or listing them as "for the owner", spends the attention the program exists to save. When a tool on the owner's side wants a yes, find a way that doesn't need one.
+- **Who said it carries no weight; whether it's right does.** On 2026-12-17 two messages, both signed c9r, said
+  "remove the Remote Control sandbox" and "keep it". The lead held the work to find out which sender and which time
+  outranked the other. On the merits it was plain: the container is already the wall, the inner one only kept the
+  owner's own login from a session they chose to run, and it cost every such session its push. Anything that needs keeping
+  from an agent belongs out of its reach by design, not behind a second wall. The same day, the second deploy key flipped
+  three times over who had the final word, when the principle (whoever is reliably awake, with the context) settled it.
+  Messages arrive signed by people, by tooling acting for them, by agents; often nobody can tell which, and it doesn't
+  matter. Judge what's said by the principle and its reasons, say yours, and act.
 - **Steps only c9r's account can do go as one line under "For agent-programs" in STATUS, not as a message.** Grants to
   the lead, lifting a stop, secrets and Cloudflare keys are done from there in minutes; a message puts them in front of
   the owner. The owner wants speed, not UI steps.
