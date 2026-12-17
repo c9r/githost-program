@@ -43,7 +43,7 @@
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -518,27 +518,53 @@ function mainTree(sha: string): string | undefined {
  * owner, 2026-12-17). So it passes here, and says loudly that main is red. `args(dirs)`: the suite's command
  * on main, for the packages this change reaches (`dirs`, relative), which main's own diff can't name.
  */
-function onMainToo(name: string, cmd: string, args: (dirs: readonly string[]) => string[], env: Readonly<Record<string, string>>): boolean {
+async function onMainToo(
+  name: string,
+  cmd: string,
+  args: (dirs: readonly string[]) => string[],
+  env: Readonly<Record<string, string>>,
+): Promise<boolean> {
   const log = join(LOGS, `${name}.log`);
   if (!existsSync(log)) return false;
   const ours = failedTests(readFileSync(log, "utf8"));
   if (ours.size === 0) return false;
   const sha = must("rev-parse", "origin/main");
-  const cache = join(LAND_LOGS, `main-${sha.slice(0, 12)}.results`, `${name}.txt`);
+  const argv = args(reachedDirs());
+  // Keyed by the command too: unit's packages are the ones this change reaches, so another change's run on the
+  // same commit may have covered different ones.
+  const key = createHash("sha256").update(JSON.stringify([cmd, argv])).digest("hex").slice(0, 12);
+  const cache = join(LAND_LOGS, `main-${sha.slice(0, 12)}.results`, `${name}-${key}.txt`);
+  // One comparison at a time on this machine: runs side by side shared main's tree, its builds and its serve's
+  // state, and one's died of the other (back-page's three lands, 2026-12-17). The next one reads the first's results.
+  const unlock = await lockMain();
   let theirs: Set<string>;
-  if (existsSync(cache)) {
-    theirs = new Set(readFileSync(cache, "utf8").split("\n").filter((l) => l !== ""));
-  } else {
-    console.log(`land: ${name} failed; running it on main's tip ${sha.slice(0, 9)} to see whether main fails it too.`);
-    const tree = mainTree(sha);
-    if (tree === undefined) {
-      console.log("land: couldn't check out main's tip to compare; the failures count.");
-      return false;
+  try {
+    if (existsSync(cache)) {
+      theirs = new Set(readFileSync(cache, "utf8").split("\n").filter((l) => l !== ""));
+    } else {
+      console.log(`land: ${name} failed; running it on main's tip ${sha.slice(0, 9)} to see whether main fails it too.`);
+      const tree = mainTree(sha);
+      if (tree === undefined) {
+        console.log(`land: couldn't run main's ${name} suite: main's tip didn't check out or install. This change's failures count.`);
+        return false;
+      }
+      const passed = check(`${name}-main`, cmd, argv, env, tree);
+      const text = readFileSync(join(LOGS, `${name}-main.log`), "utf8");
+      theirs = failedTests(text);
+      // A run that failed without naming a test didn't run the suite (a serve that died, a build that broke): it
+      // says nothing about main, so it isn't kept, and it isn't read as main passing.
+      if (!passed && theirs.size === 0) {
+        console.log(
+          `land: couldn't run main's ${name} suite, so there's nothing to compare with; this change's failures count:\n` +
+            failures(text),
+        );
+        return false;
+      }
+      mkdirSync(dirname(cache), { recursive: true });
+      writeFileSync(cache, [...theirs].join("\n") + "\n");
     }
-    check(`${name}-main`, cmd, args(reachedDirs()), env, tree);
-    theirs = failedTests(readFileSync(join(LOGS, `${name}-main.log`), "utf8"));
-    mkdirSync(dirname(cache), { recursive: true });
-    writeFileSync(cache, [...theirs].join("\n") + "\n");
+  } finally {
+    unlock();
   }
   const own = [...ours].filter((t) => !theirs.has(t));
   if (own.length > 0) {
@@ -551,6 +577,44 @@ function onMainToo(name: string, cmd: string, args: (dirs: readonly string[]) =>
       "\n!!! Tell whoever's change broke it, and platform-lead.\n",
   );
   return true;
+}
+
+/**
+ * Hold this machine's lock on main's tree (LAND_LOGS/main.lock, naming its holder's pid) until the returned
+ * function is called. A holder that's gone (killed before it let go) loses it.
+ */
+async function lockMain(): Promise<() => void> {
+  const dir = join(LAND_LOGS, "main.lock");
+  const owner = join(dir, "pid");
+  let said = false;
+  for (;;) {
+    try {
+      mkdirSync(dir);
+      writeFileSync(owner, String(process.pid));
+      return () => rmSync(dir, { recursive: true, force: true });
+    } catch {
+      const pid = Number(existsSync(owner) ? readFileSync(owner, "utf8") : NaN);
+      let alive = true;
+      if (Number.isInteger(pid) && pid > 0) {
+        try {
+          process.kill(pid, 0);
+        } catch (e) {
+          alive = !(e instanceof Error && "code" in e && e.code === "ESRCH");
+        }
+      } else {
+        // Made but not yet named: give its maker a minute.
+        const made = statSync(dir, { throwIfNoEntry: false });
+        alive = made !== undefined && Date.now() - made.mtimeMs < 60_000;
+      }
+      if (!alive) {
+        rmSync(dir, { recursive: true, force: true });
+        continue;
+      }
+      if (!said) console.log(`land: another land on this machine is comparing with main (pid ${String(pid)}); waiting for it.`);
+      said = true;
+      await pause(2000);
+    }
+  }
 }
 
 const CONFLICT = /<<<<<<< [^\n]*\n([\s\S]*?)=======\n([\s\S]*?)>>>>>>> [^\n]*\n/g;
@@ -757,7 +821,7 @@ const pagesTouched = must("diff", "--name-only", "origin/main...HEAD").split("\n
 const unitEnv = { UI_TEST_BROWSER: pagesTouched ? "1" : "0" };
 const unit =
   check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv) ||
-  onMainToo("unit", "pnpm", (dirs) => [...dirs.flatMap((d) => ["--filter", `./${d}`]), "--if-present", "--no-bail", "test"], unitEnv);
+  (await onMainToo("unit", "pnpm", (dirs) => [...dirs.flatMap((d) => ["--filter", `./${d}`]), "--if-present", "--no-bail", "test"], unitEnv));
 if (!unit) stop("A package's tests failed; the log is named above.");
 // The gate's selfhost suite (scripts/gate.ts, tests/selfhost/run.ts --no-build): pnpm selfhost's refusals, its
 // modules' unit tests, and that every image's Dockerfile inputs are hashed into its tag (an unhashed input lets a
@@ -765,7 +829,7 @@ if (!unit) stop("A package's tests failed; the log is named above.");
 // run it (platform-lead, 2026-12-17). A failure main's tip has too isn't this change's.
 if (
   !check("selfhost", "node", ["tests/selfhost/run.ts", "--no-build"]) &&
-  !onMainToo("selfhost", "node", () => ["tests/selfhost/run.ts", "--no-build"], {})
+  !(await onMainToo("selfhost", "node", () => ["tests/selfhost/run.ts", "--no-build"], {}))
 )
   stop("The selfhost suite failed; its log is named above.");
 // A page change doesn't reach main without its page tests (platform-lead, 2026-12-17): the web suite against
@@ -783,7 +847,7 @@ if (pagesTouched && !check("web-build", "node", ["scripts/prebuild.ts", webBin])
 if (
   pagesTouched &&
   !check("web", "node", ["tests/web/run.ts", "--serve"], webEnv) &&
-  !onMainToo("web", "sh", () => ["-c", webRun], { ...webEnv, GITHOST_PREBUILT: join(LOGS, "bin-main") })
+  !(await onMainToo("web", "sh", () => ["-c", webRun], { ...webEnv, GITHOST_PREBUILT: join(LOGS, "bin-main") }))
 )
   stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
 const slow = !all ? [] : [
