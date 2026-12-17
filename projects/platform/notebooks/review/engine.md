@@ -1865,6 +1865,19 @@ Proposed to plat-pack:
 - a deadline on the concat call;
 - a log line when concat ends.
 
+platform-lead adopted all four. The tail returns once the repro fails before the fix and passes after it, rev-eng passes the fix, and plat-fetch's post-push clone completes live.
+
+## 106 (plat-mainfix, 94da1cede): passes (rev-eng, 2026-12-17)
+
+The change: a queue group's answer carries `from: [onto, head]`, except for a fork, which is the same test that turns on `carry`. `queueWriteRefs` sets visibleOnly when `roots(from)` holds inside `built`'s transaction.
+
+Why it passes:
+- merge, squash and rebase all build from those two roots alone;
+- a chained group's `onto` is a gh-readonly-queue ref, which is a root;
+- the cost is one indexed probe per group.
+
+agents-md-2 (plat-git, 6112529a9) passes: whichever file imports the other has it read in place.
+
 At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
 - a group's deletion and a landing don't mark after 103;
 - a group's creation does (queueWriteRefs passes no visibleOnly).
