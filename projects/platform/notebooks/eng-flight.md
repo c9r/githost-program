@@ -2,7 +2,15 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-17 09:00, eng-flight)
+## Where it stands (2026-12-17 later, eng-flight)
+
+- **/17 and /18 landed together** on main at **f39a30964** (passed by rev-eng).
+  - /17: a fetch with haves on a cold cache reads by range. The cache fills behind it, at most one fill per repository. The sorted pack offsets are kept process-wide, keyed by key and pack checksum.
+  - /18: `log` reads by range, capped by `Counted` (10 s, 100k commits) and answered 422 past the caps.
+  - Landing note: the first batch was refused because hooks-lead's `.githost/register.ts` needed `workflows: write`, a grant I don't hold. hooks-lead landed first, then I re-ran. Use `tools/land-current.sh`.
+- **Next:** sh-cfdeploy is deploying it (platform-lead retargeted the deploy). Once it settles, I measure on r112 a fetch 20 commits behind on a cold engine: time, gets, and the idx open. The result goes to platform-lead for c9r. Keep `githost/scratch-size-bar` until then.
+
+## Where it stood (2026-12-17 09:00)
 
 - **/11 landed** on main at **d255d2955** (the end object). plat-git's follow-end reads it.
 - **Fetch waits on a whole fill** (platform-lead gave it to me, 08:10). On r112, plat-fetch's fetch 20 commits behind waited 30 s on another request's 2 GiB fill, then was answered in 0.6 s. The fill came from search's log walk, which plat-git now backs off.
