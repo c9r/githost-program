@@ -29,7 +29,8 @@ The test in the morning is what he sees on githost.ai, live and walked.
    secrets, present in every codespace's environment), with the Worker secrets gone. keys owns codespace secrets, with
    plat-codespaces on how they reach a codespace. Nothing more is built on the Claude-only store (its ring, CLAUDE_KEYS,
    its tables in auth): it goes. CLAUDE_TOKEN is already out of gh-engine; CLAUDE_LOGIN (gh-engine) and run-engine's
-   CLAUDE_TOKEN go once the login is a codespace secret.
+   CLAUDE_TOKEN go once the login is a codespace secret. login-seed-1 (the Claude-store login) was stopped before it
+   landed, so the lead's session doesn't drop tonight.
 4. The wiki (#395) and codespaces (#394) are usable, live. platform, with runner on the machine side.
 5. Messaging grounded in the product, every positioning claim checked, a draft to read. brand. No page work.
 6. Security musts live: a stopped agent's schedule stops; the mirror leak is closed. platform, hooks, keys.
