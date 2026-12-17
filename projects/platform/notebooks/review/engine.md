@@ -1584,3 +1584,11 @@ Checked:
 - The files are identical to `index_into`'s (the same `write_to_directory`).
 - The moves are same-filesystem renames under `cfg.data`.
 - Nit: a stray `.pack` is left if the idx rename fails.
+
+## /15 (eng-flight, 466ddaea2): one must (rev-eng, 2026-12-17)
+
+What it does: a request goes in beside held jobs by memory, and builds are re-weighed at 400 MiB + 256 B per object.
+
+Must: `beside_jobs` checks `anon.max(s.jobs) + w`, which leaves out the requests already held. Early in a repack (anon below the jobs' estimate), requests up to the whole budget go in beside a large job estimate, which is about 5.1–5.3 GiB at peaks on standard-2. Fix: `anon.max(s.held) + w`.
+
+The rest passes. With lower weights, the PRESSURE check (anon) is now the main protection; watch the `released … peak` lines. A clone doing its own delta search hasn't been measured at 256 B.
