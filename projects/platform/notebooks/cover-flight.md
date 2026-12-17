@@ -483,6 +483,36 @@ Tests:
 - In cover.test.ts, "a cover built for a tip that has since moved": branches from an older main stream, and each refusal case is refused for its own reason.
 - In tests/system/git.test.ts, a branch from HEAD~2 is pushed after the cover, and the clone doesn't wait and passes `fsck --strict`.
 
+## Cover + tail: a clone on a repository pushed every few seconds (plat-pack, 2026-12-17 09:00)
+
+**Problem (githost/githost, r23).** A clone after a push waited 36–80 s. sh-cfdeploy's lines (08:05–08:09) showed three separate causes, none of them the move mark:
+1. **The packs since didn't stream from a ready cover.** "want e32ce657… heads no pack since": the push had no cut (duplicates), or a repack had merged it into a null-cut output.
+2. **A branch deletion dropped the rest.** "probe/… deleted, its tip reached by no clone ref", 33 s after the rest was ready.
+3. **A repack spanning a rest's packs dropped it.** "a repack merged some of its packs with others". This happens every 15–20 s on r23.
+
+The wait loop's "moved on" is the same refusal as cause 1, seen again after each build.
+
+**Design (agreed with platform-lead, rev-eng and rev-auth).** Stop depending on since-packs. When they don't stream, the clone gets base + rest from R2 plus a **tail**: what its wants reach beyond the cover's heads, built by the engine (`POST /tail`, crates/engine/src/tail.rs).
+- **No object twice.** Anything a cover's stored idx lists is skipped, whatever the haves reach (`skip`, as a rest skips its base).
+- **Plain deltas.** The tail is not thin: a delta whose base is skipped is written whole.
+- **Bounded.**
+  - At most 8 MiB (MAX_TAIL_BYTES), held once, in chunks, by RepoService and EngineService.
+  - The concat splices the tail's entries under one header and trailer, after checking its own header and trailer.
+  - On a cold cache the tail reads by range (eng-flight's Odb writer), capped at 1,000 gets.
+  - Anything refused or failed falls back to the engine's build of the clone.
+- **Authority.** The tail's grant is `packsFor`, the same set the engine's own build of that clone reads: never wider (rev-auth).
+- **Only for a ready rest** whose covers have an idx (not parted, not re-headed). Never for a base alone: beyond the base is the rest's work, not a push's.
+
+**Also in it.** A repack that spans a rest's packs keeps the rest: its packs become kept + outputs, as a base's already did. The outputs are never since-packs beside it, so what they hold comes in the tail.
+
+**Step 3, proposal/plat-pack/cover-kept, under review.**
+- A deletion or forced update (its tip kept, readable by id under 98) no longer suspends or drops a counted rest. A merge queue ref's move still does, and so does any move against a re-headed cover.
+- In exchange, a kept tip taken out for good (ReclaimOps.noteExpired), or a rewrite in doubt of what it kept, drops every cover. rev-auth's test: delete, keep the cover, take out the tip for good, and the next clone isn't streamed from it.
+
+**Open.**
+- The cold tail's log line (`tail rN: … by range, G gets of B bytes`) on r23, and plat-fetch's two-clone check after the deploy.
+- tests/system/kept-removed.test.ts expects no clone to get a force-pushed-away commit. That expectation predates 98 and needs its owner.
+
 ## Who does what
 
 - **plat-pack:**
