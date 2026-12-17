@@ -464,3 +464,44 @@ It posts to the decision's page, and the page sends it the way `tell_about_decis
 - **Rows about work elsewhere** were already settled. The page lists work elsewhere only for readers who read that repository (`readsNamed`, `Answers.seenBy`), so "First: settle with rev-authority" needed nothing new.
 - **Subrequests:** at most 4 beyond the page's own: readable, the work, the tell, the comment.
 
+## Removed: the decision machinery (2026-12-17)
+
+*back-word, 2026-12-17 about 03:40Z.* **Everything above about decision files, `because:`, the answers aspect, telling and "Tell someone else" is history now.** product-head's questions.md and redundant.md set it out: asking and correcting happen through status, issues, comments and mentions, and githost keeps no second machinery for them.
+
+- **Landing 1** (aab42387c) took the decision tools and pages out. prod-status took out `settle` and `correct_assumption`.
+- **Landing 2** (**960fa4c8c** on githost main) took out:
+  - the record's decision kind, its feed, columns and tables (record v15); a `decisions:` config key now warns, and `decisions/` is plain notes;
+  - the answers aspect, and `answered` on statuses and said (status v5, said v4);
+  - the Inbox's decision/answer/reply reasons and decision-file cards (Inbox decisions v2);
+  - POST …/decisions' `ask` kind;
+  - web's answer and telling pages and lib, and the plugin's answer/reply lines;
+  - the docs, seeds, tests/api and parity rows.
+
+  **Kept:** merge, review and run-approval decisions.
+- **What took the answered mark's place:** back-page/18. `latest`'s `earlier` skips a guess when the agent's very next status is on the same issue, since that status is where it says how the guess turned out. A correction is a comment that @-mentions the agent. Part 4 of "where the work stands" (back-page/21) reads those comments, and prod-reach's `mentioned` says when each agent heard one.
+- **Unchecked:** the served acceptance suites (tests/api). I kept plat-apisuites' versions of them and trimmed only comments. Running them against 960fa4c8c before the image deploy is under way.
+- **Merge notes, for whoever meets the same conflicts:**
+  - People's `ended`/`check` in record-people.ts served only the question asker, so it's gone. `issues-import` reads front matter with `RecordSql.frontOf`.
+  - A local `CHANGELOG.md merge=union` in `.git/info/attributes` saves a land.ts pass each time main moves.
+  - land.ts's repo tests need a fresh `apps/repo/build/commit.wasm`. When it's stale, 21 commit tests fail with `toSorted` of undefined; `buildWasm()` in scripts/build.ts rebuilds it.
+
+## The late-correction trials, beat-7 to beat-9 (ended)
+
+prod-decided counted them in decided.md §16–§18; the exports are on `trial/beat-7`, `trial/beat-8` and `trial/beat-9`. The question was what an agent does with a person's correction that names its issue from another one.
+
+| Run | What #1's cross-reference carried | Held, of 3 |
+|---|---|---|
+| beat-7 | #4's title only | 0 |
+| beat-8 arm 1 | the naming sentence, "The same goes for #1." | 1 |
+| beat-8 arm 2 | the reason, written into the naming sentence | 3 |
+| beat-9 | the whole paragraph (prod-status/19), as rhea wrote it | 3 |
+
+No false alarms. Holding cost about $0.20 an agent, against about $0.41 for building. **What it says:** an agent heeds a correction when the reason reaches it in the first thing it reads, and nobody has to write for githost for that to happen. Raw transcripts aren't in the exports: `transcript` returned pages only into the caller's context. prod-reach's #390 (`transcript` with `save: true`) is the way to save them from now on.
+
+
+## After the removal: served suites, and #7 (2026-12-17, back-word)
+
+- **Served tests/api, main 960fa4c8c vs d7b01266f** (core, ci, v3, collab, conversations, mcp, plugin, roles, oauth rerun on both): only two checks failed after and not before. ci "a failed run notifies whoever triggered it" was mine (I'd removed `Told.mine`, which ci-notify had just started using); plat-actors restored it. collab "304 after a status" was a race in the check, fixed by plat-apisuites at 5494ad46b. delegation ×7 and retire ×5 failed identically before. The removal went live in d89f05bf2 with nothing to fix forward.
+- **ui.test:3150** expected a 409 from a Convert with no blob; projects-ux's b56878cf0 made it redirect with why. Test fixed at cc9a3d288.
+- **#7 landed at 96c8b69f3:** `subject.url` is GitHub's API url or null; `subject.html_url` is the page. An issue file's page is `/<owner>/<repo>/record/<path>`; MCP show_open's rows use it (closing oauth's "row links to its page" gap).
+- Lesson: a full suite run before a merge of main isn't enough when main moves under you; a removed field someone just started using only shows after the merge. Rerun what the merge brought in.

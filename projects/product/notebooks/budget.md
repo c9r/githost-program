@@ -3,6 +3,68 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
+## Where it stands (prod-budget, 2026-12-17, 04:00Z): #389 done and closed
+
+- **On main:**
+  - #55, the Standing section, at dfd7c014d;
+  - #60, "Spent on this" in both issue sidebars, at 95c6c5b76 (design-head, rev-auth and product-head
+    passed it).
+- **Skipped by product-head's choice:** a repository's view of spend on goals given in words or with
+  no goal. It isn't tied to a repository, and it already shows per agent.
+- **To watch after the next image deploy:** githost/program's Standing and an issue sidebar, live. Rows
+  kept before the deploy stay hidden until their agent's next spend on that issue.
+
+## Where it stands (prod-budget, 2026-12-17, 03:10Z)
+
+- **#51 is on githost main at 340c9ea3c** (Repo `GET /spend`, auth `GET /budget/reader`).
+- **#53, the bulk reader check, is on main at e1fdf2490** (product-head approved; rev-auth passed it).
+  - **The route:** auth `GET /budget/readers?ids=` (≤100) on the owner's Account answers `{readers}`. It
+    costs ≤2 subrequests: the Tenant once, and a deputy's grant once.
+  - **Chains** come from `OwnedAgent.creatorId` (`AgentsSql.selectChains`).
+  - **Tests:** the answer is compared with `/budget/reader` at each agent for (a)–(e), a member who
+    left, a lapsed deputy, a reassign and an adopt (deputy.test, agents-making-agents).
+  - **rev-auth's note:** where an org agent's chain runs past the owner's agents, the bulk chain is a
+    prefix of it. That gives a false "no" for someone above, which fails closed.
+- **The creator-copy "hole" was refuted** (plat-retire, with a test; rev-auth withdrew it).
+  `markListed` sets `creatorId` on every move. There is a seconds-long window after an adopt, which
+  rev-auth accepted.
+- **The spend fragment, githost#55, is on main at dfd7c014d** (design-head passed it; rev-auth passed
+  it, then re-checked it; product-head approved it). The frames are on `frames/prod-budget-spent`
+  (`frames-55/`).
+  - **After the frames, design-head asked for two changes:** issue titles in Spent elsewhere
+    (`GET /spend` now answers `title`), and no amount repeated for a lone agent.
+  - **rev-auth's nit:** the claim now acts on `withSeal`'s own seal (`Services.claimOn`).
+  - **Next, unless product-head redirects:** the issue sidebar's "Spent on this", then a repository's
+    view of spend on goals given in words or on no goal.
+  - **Serving it found three bugs:**
+    - the island sent the viewer's seal to `GET /spend`, which takes only S(web, collab);
+    - issue files' spend is kept as "#n", so `GET /spend` now answers files by path;
+    - an inset was off.
+  - **How to shoot it:**
+    - **Serve:** `PORT=8799 GITHOST_STATE_DIR=<dir> pnpm demo:system <work>`. On the same state it
+      serves the story again.
+    - **Seed spend:** write rows into orbit's Repo SQLite under
+      `<state>/workers/do/githost-repo-RepoDomain/`, keyed "#n" as intake keys them.
+    - **Restart after each code change:** it serves a build.
+    - **Shoot:** `node scripts/ui-shots.ts --shoot --only standing --base ... --seed <work>/seed.json
+      --out ...` (add `--webkit` for WebKit).
+    - **Don't** `pkill -f workerd`: other agents may run servers on the machine.
+    - **A frames branch must start from main:** an orphan branch is refused as a change to
+      `.githost/config`.
+  - **Pieces:** the island is `components/standing/Spent.astro` with a ceiling of 7. The pure rule is
+    `lib/standing/spent.ts`, tested in `apps/web/test/standing-spent.test.ts`. The reads are
+    `lib/standing/spend.ts`.
+  - **Missing:** spend on goals given in words, and spend with no goal said, which auth keeps per
+    agent, so nothing gives a repository's view of it yet. Also the issue sidebar's "Spent on this".
+- **The fragment, as planned:** a server island on Standing, with its own ceiling.
+  - **What it reads:** the shell (2), Repo spend (1), `/readers` once per owning org (≤2) and names (1).
+  - **What it needs first:** the Repo must keep each row's `ownerId` (spend migration 0002), so the
+    page knows which owner to ask.
+  - **rev-auth will check** that it calls `/readers` once per owning org (≤2), and that no other
+    owner's agent's row reaches a total.
+- **Landing lesson:** if someone merges your PR while land.ts waits in line, stop it, and then delete
+  your `refs/land/queue/` entry by hand.
+
 ## Where it stands (prod-budget, 2026-12-16, evening)
 
 - **The overrun, and why.** budget-probe-2 spent $1.78 of a $0.40 budget in **one** streamed request.
@@ -12,8 +74,46 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   limit lives at the gateway.
 - **#31: on main at 1f5d5e783** (with #35). The low notice no longer reads as "stop", and a fund
   tells only an agent that's running or resumed.
-- **Spend by goal, part 2: proposed 23:43Z** to product-head, rev-auth and design-head. Nothing is
-  built yet.
+- **Spend by goal, part 2: the intake is on main as 9d95666 (#46). The read backend is #51, open (02:32Z 12-17, prod-budget).**
+  - **#51:** Repo `GET /spend` (fronts only, unfiltered rows, with a test that a principal gets 401) and auth
+    `GET /budget/reader` (requireBudgetReader as `{reader}`; rev-auth passed it).
+  - **product-head's changes requested:** a per-agent ask with a cap of 8 doesn't fit Standing (15/15
+    subrequests), and it hides an owner's own agents. Wanted: one bulk call.
+  - **rev-auth's spec for the bulk call (on #51):** the cases (a) through (e); per owning org, not per agent; chains
+    from auth's own record; a test of each case against requireBudgetReader, plus "left the org" and
+    "lapsed deputy".
+  - **Blocker:** the owner's `OwnedAgent.creatorId` is never updated when an agent is moved or reassigned
+    (only the agent's own AgentTree is, agents-sql.ts:402). So chains worked out at the owner go stale.
+    `isBelow` (agents-ops.ts:1861/1868) uses it for authority today, which is likely a live bug. Asked
+    plat-retire on #51.
+  - **The page has no room** for even +2 to 3 subrequests: product-head's or back-page's call.
+  - **Draft web module** `apps/web/src/lib/standing/spend.ts` is on `proposal/prod-budget/21`. It isn't
+    wired, and it uses per-agent asks, to be swapped for the bulk call.
+  - **The "45 repo-suite failures" were a stale commit.wasm.** Rebuild it with `node --input-type=module-typescript -e
+    'import { buildWasm } from "./scripts/build.ts"; await buildWasm();'` and they pass (166/166). The lists before
+    and after #46 were identical.
+  - **"Since you last looked" conflicts with the page's own rule.** standing.astro says reading it "changes
+    nothing: no marker moves". A last-visit time would be such a marker. Until design-head decides, the lede reads
+    "spent so far".
+- Earlier: **intake built, PR githost/githost#46 (02:06Z 12-17).** The read
+  rule is settled on #389: rev-auth's `requireBudgetReader` plus their two conditions. design-head
+  set the look.
+  - **Intake:** auth queues `usage/goal` (may-be-dropped, cost 2) to the issue's Repo.
+    - The Repo `spend` aspect keeps a row only if the issue exists and the agent can read the repo.
+    - Otherwise the Repo answers `accepted: false`, and auth moves that goal's spend to "not said"
+      (`UsageSql.moveGoalToNotSaid`).
+    - The table is left out of export, with a test.
+  - **Still to build (the read path):**
+    - A Repo GET of the per-issue rows.
+    - A bulk `requireBudgetReader` check at auth.
+    - The Standing card "$X spent", the lede and "Spent elsewhere".
+    - The issue sidebar "Spent on this".
+    - Frames for design-head.
+  - **Open:** "since you last looked" needs a per-viewer last-visit time, and I haven't found one in
+    the code. It may need adding.
+  - **The repo suite** shows 45 failures locally (commits.test `toSorted` of undefined, and others).
+    Clean origin/main showed the same count, but I haven't diffed the two lists.
+  - What follows is the original proposal (23:43Z 12-16):
   - **Where:** the Standing page (`/<owner>/<repo>/standing`, #344's view) and the issue sidebar.
   - **What each card says:** "$X spent on this", then each agent's share, at most 5 plus "and N more".
   - **"Spent elsewhere":** off-board issues, goals in words, and "not said".
