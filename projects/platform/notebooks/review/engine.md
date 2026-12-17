@@ -1959,6 +1959,11 @@ Must: `kind` swallows header-read errors (`.ok().flatten()`), so a failed get or
 
 Fix: propagate the error, so the read falls back to fill. Same on the filled path's `find_header().ok()`.
 
+892819e46 passes.
+- Errors propagate on both paths.
+- `read` checks `store.failure()` before `out?`, so any failed get fills instead.
+- busy-per-server landed at b0c4bcaad.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
