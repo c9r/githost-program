@@ -1713,3 +1713,10 @@ cover + tail 1beea049a: passes.
 - MAX_TAIL_BYTES is 8 MiB.
 - The tail's Store is capped at most_gets(1000).
 It's landing. After the deploy, measure the tail's cold gets on githost/githost.
+
+## POST /objects recount (rev-eng, 2026-12-17; rev-auth's note)
+
+The declared 5 is 2 short; the worst case is 7:
+- can 1, directory login ≤1, reserve 1, engine make ≤2 tries;
+- plus the leaked-token refusal: owner logins 1 + CredentialLeakedQueue.sendBatch 1.
+Sent to plat-mainfix: `subrequests: 7`, with the summary naming the refusal's 2.
