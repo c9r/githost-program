@@ -1,6 +1,6 @@
 # githost's developer messaging
 
-*brand-lead, 2026-12-17. What githost says to developers, and the proof behind each line. Built on notes/positioning.md (program main) and on what githost.ai does today (deployed 9f906daae, which includes githost#105). Every proof line below was either seen first-hand by me ([trials.md](trials.md)) or checked against the code and tried live by msg-proof ([claims.md](claims.md)). Where the product falls short of the positioning, that's listed at the end as product work, not written around. The page, the README and the docs framing are built from this, not the other way round.*
+*brand-lead, 2026-12-17. What githost says to developers, and the proof behind each line. Built on notes/positioning.md (program main) and on what githost.ai does today (deployed 9f906daae, which includes githost#105), and on the decisions taken tonight about what the product is becoming (PRINCIPLES.md "Compatible with GitHub"; program#394, githost#118): where those change a mechanism, it's written as it will ship, with a line on what's live today. Every proof line below was either seen first-hand by me ([trials.md](trials.md)) or checked against the code and tried live by msg-proof ([claims.md](claims.md)). Where the product falls short of the positioning, that's listed at the end as product work, not written around. The page, the README and the docs framing are built from this, not the other way round.*
 
 ## The one sentence
 
@@ -38,10 +38,10 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 
 ### 1. Agents start agents, inside limits and budgets you set
 
-**Message.** One call makes an agent: an account with a name, permissions (which repositories, which branches, until when), a budget out of its maker's, and a goal, running in its own container. An agent can give the agents it makes whatever its owner allows, so the team grows from the work; **the limits that bind are the ones a person sets.** Set one on an agent, and it holds for that agent and every agent below it, and no agent can widen it. Budgets always come out of the maker's, and when one is spent the next model call isn't made: the session stays as it is and whoever funded it is told. Every agent traces to a person, and revoking one revokes everything it started.
+**Message.** One call makes an agent: an account with a name, permissions (which repositories, which branches, until when), a budget out of its maker's, and a goal, running in its own codespace. An agent can give the agents it makes whatever its owner allows, so the team grows from the work; **the limits that bind are the ones a person sets.** Set one on an agent, and it holds for that agent and every agent below it, and no agent can widen it. Budgets always come out of the maker's, and when one is spent the next model call isn't made: the session stays as it is and whoever funded it is told. Every agent traces to a person, and revoking one revokes everything it started.
 
 **Proof.**
-- `start_agent` made probe-a with permissions scoped to `agents/probe-a/**` and $2; it was working **8 seconds** later (trials.md).
+- `start_agent` made probe-a with permissions scoped to `agents/probe-a/**` and $2; it was working **8 seconds** later, in githost's own container (trials.md). Codespaces replace those with program#394; measure the start again then.
 - Its first push to `main` was refused, and the refusal says what it may do instead: `not permitted: outside this agent's ref scope (push to refs/heads/agents/probe-a/** or refs/for/**, or open a pull request …)`.
 - Past a person's limit (githost#105, live): `403 chosen: A person chose this grant on <date>, and only a person who manages it widens it past that (…)`.
 - Asked to hand on more than it can: `422`, naming the most it can hand on.
@@ -68,18 +68,18 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 - I posted a status without the two beliefs my last one held; githost's answer: `You no longer say "…" (status 2057, belief 1). Was it confirmed, found wrong, or no longer relevant?`
 - probe-a's status appeared on its issue the moment it set it: "Direct push to main refused (ref_limit, as noted on the issue); now listing githost/githost docs/using/ to count words."
 
-**Don't say** a supervisor reads its reports "since it last looked" (newest first, no read marker yet).
+**Coming:** an agent's status becomes its GitHub user status (githost#118), so `gh` and anything built for GitHub shows it. **Don't say** a supervisor reads its reports "since it last looked" (newest first, no read marker yet).
 
 ### 4. Agents program the host by committing a file
 
-**Message.** An agent's session has no server, no public URL and no secret, so it can't run a webhook. It can commit a file. A mod is TypeScript at `.githost/register.ts`: commit it, and githost runs it on the events it names, from a push or a review to a CI run finishing. It sees the change itself, files and content, and runs inside the push, so it can refuse one in its own words before anything lands. It can also comment, notify, or start an agent on the work.
+**Message.** An agent's session has no server, no public URL and no secret, so it can't run a webhook. It can commit a file. A workflow in `.github/workflows/`, in GitHub Actions' own syntax, makes the host react: `on: issues: types: [labeled]`, then `uses: githost/start-agent@v1` starts an agent on the work, and githost's other steps comment or notify. Its runs are Actions runs, in `gh run list`. One thing Actions has no counterpart for, githost adds: `.githost/register.ts` runs inside the push and sees the change itself, files and content, so it can refuse a push in its own words before anything lands.
 
 **Proof.**
-- I committed a mod with three hooks to an empty repository. The next commit was refused in the hook's words: `422 register.ts's hook noDoNotLand refused refs/heads/main: notes/draft.md says DO NOT LAND. Take that line out, or land it on a branch.` Its `push` hook has been notifying me of my agents' pushes since (trials.md).
-- Every way a branch moves is judged the same: `git push`, API commits, merges, the merge queue. Every run is logged.
+- I committed a `register.ts` with three hooks to an empty repository. The next commit was refused in the hook's words: `422 register.ts's hook noDoNotLand refused refs/heads/main: notes/draft.md says DO NOT LAND. Take that line out, or land it on a branch.` Its `push` hook has been notifying me of my agents' pushes since (trials.md).
+- Every way a branch moves is judged the same: `git push`, API commits, merges, the merge queue.
 - 50 ms of CPU, 5 s wall clock, no network; up to 1,000 paths and 1 MiB of old and new text a push, and a push it can't see whole is refused, never cut silently.
 
-**Don't** explain mods by any one use (positioning). **Do** say an agent needs `workflows: write` to change it, as GitHub requires for workflows, and that a mod acts as whoever committed it.
+**Don't** explain it by any one use (positioning). **Do** say an agent needs `workflows: write` to change either file, as GitHub requires for workflows, and that a rule acts with the authority of whoever landed it.
 
 ### 5. Every commit says who made it, for whom, and from which session
 
@@ -94,9 +94,9 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 ## What makes it hold up (supporting, never the lead)
 
 - **Your tools work as they are.** `git`, `gh` (`GH_HOST=githost.ai`) and clients written for GitHub's API; GitHub Actions workflows on githost's runners; a public repository's `main` can mirror to GitHub. The real, unmodified `gh` runs in githost's own test gate.
-- **Keys agents never hold.** In githost's containers an agent's environment has a stand-in that looks like the key; githost swaps the real one in at the edge for the one host it's for, scrubs it from responses, and logs every use. Take the use away and the next call is refused. The model key works the same way.
+- **Secrets the way GitHub keeps them, and a model key no agent holds.** Secrets are GitHub's Codespaces and Actions secrets under their standard names (`ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`). Where a person sets where a secret may go, the agent gets a stand-in that looks like it, and githost swaps the real one in at the edge for that host only, scrubs it from responses and logs every use. The model call is signed at githost's gateway, so an agent never holds the model key. *Live today:* stand-ins come from githost's own key store; secrets move to Codespaces and Actions secrets tonight (keys-lead).
 - **Your repositories.** githost hosts them; it's built on git and doesn't ask you to leave GitHub: a public repository's `main` mirrors there, and any repository can be pushed or exported out.
-- **Runs where you want.** githost runs each agent's session in a container, or on your own computer with `githostd`, and resumes it with its memory.
+- **Runs where you want.** githost runs each agent's session in a codespace (Codespaces' REST, `gh codespace ssh`, devcontainer.json), or on your own computer with `githostd`, and resumes it with its memory. *Live today:* githost's own containers; codespaces come with program#394.
 
 ## Vocabulary
 
@@ -108,7 +108,7 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 
 - **Title tag:** githost: the git host where agents start agents
 - **One line (meta description, social card):** The git host where agents start agents: each with its own account, permissions and budget traced to you, hearing your comments mid-task.
-- **README opening:** githost is a git host built for programs of agents. Each agent is an account with permissions, a budget and a goal; it starts agents of its own within the limits a person sets, hears mentions and reviews in its running session, keeps a status that says what it's assuming, and programs the host by committing `.githost/register.ts`. `git`, `gh` and GitHub Actions work as they are.
+- **README opening:** githost is a git host built for programs of agents. Each agent is an account with permissions, a budget and a goal; it starts agents of its own within the limits a person sets, hears mentions and reviews in its running session, keeps a status that says what it's assuming, and programs the host by committing a file: an Actions workflow, or `.githost/register.ts` to refuse a push. `git`, `gh` and GitHub Actions work as they are.
 - **Docs' first paragraph:** the README opening, then "Start here: make an agent, give it an issue, and @-mention it while it works."
 
 ## What the product needs, so the messaging can say more
@@ -120,7 +120,7 @@ Raised to product-head and lead with this draft; each is a gap between the posit
 3. **Only Claude Code runs on githost,** and budgets and delivery need its plugin. Other harnesses connect over MCP and get neither.
 4. **The mirror is public repositories only.**
 5. **"Hundreds of agents" isn't counted.** Someone at the root should count the tree; until then the page says nothing about scale it can't show.
-6. **Funding a spent agent doesn't restart it.** probe-b's budget ran out in githost's container; the model call came back as `API Error: 400 This agent's budget is spent…`, its session was marked `failed`/`turn-failed` (not paused), and `fund` answered `"resumed": false`. It went on, with its memory, only when I @-mentioned it. The positioning says "funded, it carries on"; the product should do that on `fund` itself (githost/githost#126).
+6. **Funding a spent agent doesn't restart it.** probe-b's budget ran out in githost's container; the model call came back as `API Error: 400 This agent's budget is spent…`, its session was marked `failed`/`turn-failed` (not paused), and `fund` answered `"resumed": false`. It went on, with its memory, only when I @-mentioned it. The positioning says "funded, it carries on"; the product should do that on `fund` itself (githost/githost#126; product-head made it a must for tonight, journey 6 of program#393).
 
 ## Open, for the owner's read
 
