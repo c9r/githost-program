@@ -21,6 +21,8 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     hash breaks that. Leave it out and carry the commit as our own `githost_version`.
   - Passed: `verifiable_password_authentication: false`, and leaving out the address and key lists
     rather than answering empty ones.
+  - **Landed on main at f0f5c8902** with the must taken: `{verifiable_password_authentication: false,
+    githost_version}`, and no installed_version.
 - **plat-wiki wikis slice 1 (program#395), API surface: one must** (2026-12-17).
   - Must: nothing reserves a `.wiki` name. An ordinary `o/x.wiki` blocks `o/x`'s wiki (claimWiki throws
     on the unique index) and is served as its wiki. A rename or transfer onto such a name fails the
