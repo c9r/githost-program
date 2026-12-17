@@ -1109,3 +1109,5 @@ product-head is planning secrets as one part of the product, for jobs, sessions,
 - **Web's ui.test.ts failed five tests, all main's:** four request counts one too low since plat-web/63, and a 302 that should be 301 for a pull request's number. Fixed in plat-web/65.
 
 Also landed from rev-authority: claim-bound-1 (`POST /signin/claim` makes 4 calls, and its route said otherwise), link-signed-in-1 and token-leaks-1.
+
+- **hooks-watch/2 (#114 Actions read), passed 17 Dec.** `GET /spend/rules` gains a validated kind+prefix (prefix needs kind, ≤ MAX_RULE, substr match, parameterized); still S(web, collab), issues:read, owner-names-agent filter unchanged. Same spend mechanism (§3).
