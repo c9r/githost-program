@@ -167,6 +167,21 @@ streams its first byte in half a second (`x-githost-path: stream`), against 82�
 - engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
   that run alone for want of disk: eng-flight's /3.
 
+**githost/githost two-clone check, 2026-12-17 09:57, f568e383a** (cover-tail and cover-kept live, before plat-md's
+serde fix):
+
+| clone | first line | first pack byte | total | received |
+|---|---|---|---|---|
+| A, 09:57:49 | 0.9 s | 0.9 s | 20.1 s | 542.67 MiB |
+| main moved e6f181c0d → 0689daa09 at 10:00:19 | | | | |
+| B, 10:00:24 | never | never | 900 s (killed) | – |
+| C, 10:15:25 (8c7bf0197, warm) | 1.0 s | 1.0 s | 21.1 s | 544.09 MiB |
+
+B, the clone right after a push, got its answer's headers (`x-githost-path: stream`) and then nothing, no line and
+no byte, for 900 s. Its time matches sh-cfdeploy's "cover-tail served a live clone of r23" at 10:00:25 (a
+320-object tail from the cache in 0.97 s). If it's the same clone, the tail was built but the concat's body never
+reached git. Reported to plat-pack, rev-eng and sh-cfdeploy as urgent.
+
 **githost/githost two-clone check, 2026-12-17 08:05, 2ea46d955** (98, since-stream, cover-renew, /15 live). Clone A,
 then wait for main to move on its own, then clone B:
 
