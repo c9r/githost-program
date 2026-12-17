@@ -23,7 +23,7 @@ How this works: a newly found hole (someone reaching, changing or spending what 
   - idb-fields/14 at 956176eb6: PASSED. The branch comes only from the record row, the tip is pinned, and credits use the same pusher tests as main.
   - plat-git gone-heads (3e4e356b9): PASSED. receive-refs: logging ref names is fine, capped in length.
   - githost#77 (a stuck agent's `send` to its person and chain): bounds set on the issue. plat-retire's design is within them: the chain is read from the directory at call time, never from the seal.
-  - githost#64 (org members): plat-actors' design accepted. It uses org-wide `metadata: read` plus a fixed belonging rule, with no new `members` permission.
+  - githost#64 (org members): plat-actors' design accepted. It uses org-wide `metadata: read` plus a fixed belonging rule, with no new `members` permission. org-members-1 PASSED at f6945e556: every isInside caller is a read or a Projects standing bounded by its own permission, and an agent never reads as an owner.
   - A by-id fetch of a fork pull's head from its base: **test drift, not a hole** (42398e79e's policy, as GitHub). A fork commit that no pull names is refused (eng-load's live probe). ci.test now checks both cases (465204a76).
   - idb-projects #69, parts 1 and 2 (on main, part 1 live on 0a7f85ac4): one finding, under the hole rule with idb-projects, platform-lead and product-head, recorded here once fixed live. Also asked: an agent's Project collaborator role is capped by its grant's and token's `organization_projects` (an ordinary fault).
 
