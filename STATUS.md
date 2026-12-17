@@ -25,11 +25,11 @@ The test in the morning is what he sees on githost.ai, live and walked.
 1. Leading sixty agents feels good: journeys 1, 3, 5 and 6 live (#393). product-head judges; platform and design build.
 2. Nothing dies silently: unheard agents and failed renews reach their lead; #113, branch deploys, a second deployer,
    and #111 live. platform, selfhost, runner.
-3. The owner's Claude credentials live in githost, set in one place, with the Worker secrets gone. keys. CLAUDE_TOKEN is
-   already out of gh-engine (the org's Claude key replaces it); left are CLAUDE_LOGIN in gh-engine and CLAUDE_TOKEN in
-   run-engine. Next, keys folds the Claude-only store (its own ring, CLAUDE_KEYS, its own
-   tables in auth) into githost's one store for people's secrets: a Claude key or login is one more secret, not its own mechanism. login-seed-1 deploys with no carry-across: the lead's Remote
-   Control session drops at gh-auth's deploy and starts again once c9r pastes the login through githost.
+3. The owner's Claude credentials are their **Codespaces secrets**, GitHub's own mechanism (user, org and repository
+   secrets, present in every codespace's environment), with the Worker secrets gone. keys owns codespace secrets, with
+   plat-codespaces on how they reach a codespace. Nothing more is built on the Claude-only store (its ring, CLAUDE_KEYS,
+   its tables in auth): it goes. CLAUDE_TOKEN is already out of gh-engine; CLAUDE_LOGIN (gh-engine) and run-engine's
+   CLAUDE_TOKEN go once the login is a codespace secret.
 4. The wiki (#395) and codespaces (#394) are usable, live. platform, with runner on the machine side.
 5. Messaging grounded in the product, every positioning claim checked, a draft to read. brand. No page work.
 6. Security musts live: a stopped agent's schedule stops; the mirror leak is closed. platform, hooks, keys.

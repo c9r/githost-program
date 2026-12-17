@@ -60,7 +60,9 @@ The same night, asked what CLAUDE_KEYS was for, the lead checked the code, expla
 should stay, all inside a question nobody should have been asking. githost already had a store for the secrets people
 give it, and the Claude key and login had been given a second one of their own, with its own ring and tables. The owner
 saw it at once: one mechanism per vendor is what githost exists not to be. Before judging a piece correct, ask whether
-it should be a separate piece at all.
+it should be a separate piece at all. The lead's first answer repeated the mistake one level up: it pointed keys at
+githost's own saved-keys store, when GitHub already has the mechanism people know, Codespaces secrets, and codespaces was
+that night's goal. Look first for the mechanism GitHub already has.
 
 ## The owner's attention
 
