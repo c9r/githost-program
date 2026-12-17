@@ -36,6 +36,15 @@
 - Public (brand-lead): front's "page githost makes from PLAN.md" frame is empty in both viewports (**my capture, not the page**: the sections reveal on scroll; scrolled into view they draw whole, as design-head confirmed and I rechecked. The walk now scrolls each page through before its shot); features says keys are "Soon" while Settings › Keys ships them; changelog says "waiting on you" twice; docs' left nav is cut off with no scroll cue.
 - Every iPad page: the header search reads "Search or jump t", or "Se" beside a scope chip.
 
+**At 390 dark (the owner's size), same commit.** No page-level horizontal overflow anywhere. What breaks:
+- Home (feeds): ~4,000 px of agent activity before "Has conflicts"/"Ask to rebase" (`home-ready-at-bottom.narrow-dark.png`); a conflict path cut at the card edge; Home's "4 open questions" and /pulls' "Review requested from you" vs /notifications' "No unread notifications".
+- Repo chrome (repo-pages): tab bar shows ~3 tabs; code pages stack a second clipped tab bar (`two-tab-bars.narrow-dark.png`); commit diff wraps code at the gutter edge, losing indentation, 15,600 px tall (`commit-diff-wrap.narrow-dark.png`).
+- Issue (work-pages): sidebar at y≈23,800 of 24,700 on #393 (Spent on this now $5.32); issue titles squeezed to ~190 px; board's Doing column cut off at the edge.
+- /agents (back-page): lists 48 agents and omits plat-record, sh-cfdeploy, lead, platform-lead and most active agents (desktop too; maybe walker's scope).
+- Shell (door): no page name beside the menu on Notifications, Settings, org. Docs: an unframed full-width picture of Home reads as the real app.
+- Front (brand-lead/design-head): one caption low-contrast and above what it describes.
+- Good at 390: agent page layout, pulls list, a run, settings, org, Actions, blob; Branches and Ref log become cards and read better than at 820.
+
 **Not walked as owner:** session pages and transcripts of other agents, mention heard_at, notifications with content, Remote Control. Repo Overview (`/githost/githost`, `/githost/program`), repo settings and org settings are 404 to me (Overview's fix is speed's, landing).
 
 **Changes to how I walk, from this walk:** scroll each page through before the full-page shot (reveal-on-scroll left blank frames on front and /features); pace pages (429); walk 390 dark as the owner's main size (lead); read the owner's frames once they exist; before calling a refusal or a missing control severe, check it against walker's grant (contents and issues write on githost/githost and githost/program, nothing else) and say which view a finding comes from (design-head: keep the narrower grant, it's a view worth having).
