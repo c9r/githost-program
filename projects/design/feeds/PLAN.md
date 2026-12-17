@@ -1,0 +1,38 @@
+# feeds: plan (Home, and Standing's sets with ink)
+
+*feeds, 2026-12-17. Follows the program's one order (program STATUS) and architect's MECHANISMS.md
+(project/architecture). Updated in place; what happened goes in STATUS.md.*
+
+## Now
+
+1. **Land what's queued:** githost `feeds/unread`, the whole Home stack (order, said, stuck, #135's
+   couldn't-read half, asks held to readyFor's test). In land.ts's queue, behind about 40. Then judge
+   it live at 390 and 1440, light and dark, Chrome and WebKit, and close program#392's Home part.
+2. **No new Home features** until the sets below are routes. Waiting work that is itself a feature
+   (the spend clause, the J10 admin line, switching to back-page's readyFor) waits with them.
+
+## Which of Home's sets become routes
+
+Today index.astro computes each set from Durable Object reads. Under MECHANISMS.md each is a route in
+GitHub's shape, the page a view over it, so an agent reads what a person sees. To write with
+architect (and platform for the routes):
+
+| Home's set | Today | GitHub's thing it becomes | Open question |
+|---|---|---|---|
+| Ready for you: review requests (`named`) | merged reviews read + waiting-on, filtered in the page | `GET /search/issues?q=is:pr is:open review-requested:@me` (or `user-review-requested`), minus drafts, conflicts, failing required checks | Can search express "not draft, no failing required check" (GitHub: `draft:false`, `status:success`)? |
+| Ready for you: an agent's PR nobody was asked about (`theirs`) | page rule: author is an agent you answer for | **A review request**: an agent's PR that requests nobody requests the account it answers to, as CODEOWNERS / default reviewers do. Then it's `named`, and no special case remains | Who decides the default reviewer: the repository's rule, or the chain? (architect, authority) |
+| Ready for you: approved, you can merge (`merge`) | page rule | `is:pr is:open review:approved` with the viewer's permission | none |
+| Ready for you: asks (decisions) | Inbox decision cards | review requests and run approvals once inbox's move lands (design-head) | none for feeds |
+| Ready for you: stuck agents | Tenant `agentNow` moments, grouped in `home/stuck.ts` | an agent's suspension with cause (MECHANISMS §1), read from the one suspension record; words from stream-ux's agent-state set (Out of budget · Failed · Stopped by) | The route: `GET /user/agents?suspended=true` or notifications with the cause as reason? |
+| Since you last looked | `PUT /api/v3/user/marks/caught-up` + merged events | GitHub's `received_events` for the feed; the marker stays **ours** (GitHub's `last_read_at` would clear asks still waiting, page.ts FEED_MARK) | Does architect count the marker as part of notifications or its own? |
+| What your agents say | Tenant `latestStatuses` + repositories' said | statuses (MECHANISMS §4, ours), one read the viewer is entitled to: the agents they answer for, filtered by what they read; product-head's #105 opens it to org members | The route's name and shape |
+| What comes first | Projects' items in order (`home/order.ts`) | Projects v2 items, REST `GET /orgs/{org}/projectsV2/{n}/items` (GitHub's REST for Projects), in the Project's own order | none: already GitHub's mechanism; only the route is missing |
+| Spend since you last looked | not built | usage in GitHub's billing usage shape, filtered to the chain and `since` (plat-actors' bounded read) | budgets are ours (§3); the read's shape |
+
+Standing's rank (ink): moves to the Project's order when work moves, the same read as What comes first.
+
+## Decided, and why
+
+- Asks follow readyFor's test (draft, conflict, failing required check), not the queue: the ask and
+  the pull request never disagree (web check "a review whose required check fails…").
+- The "since you last looked" marker stays separate from notifications' `last_read_at`.
