@@ -786,3 +786,15 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
   - /packs/put takes `index` ahead of the pack in the same call and stores it after the pack;
   - the route now declares 2 subrequests; repo's count is unchanged.
 - 02:30: **94 landed at 549d5b5ae.** It includes rev-eng's index check: the put refuses, with a 400, an index whose own SHA-1 or pack checksum doesn't match. After the deploy, check that r24's idx-less count stays at 0 and that `has no stored index` lines stop.
+
+## 02:45: after the guard and the floor (sh-cfdeploy's readings)
+
+| | 23:48 | 02:40 |
+|---|---|---|
+| r23 total | 8.2 GiB | 5.9 GiB |
+| r23 covers | 16, 3.7 GiB | 11, 1.4 GiB |
+| r24 total | 5.4 GiB | 294 MiB |
+| r24 covers | 30 | 0 |
+
+- The loop is over: r23 has had one base since 02:19:39. Deploy aab42c5d8 has the floor; it doesn't have 94. The 03:40 reading is where new idx-less packs should stop.
+- What's left on r23: a 110 MB rest rebuilt about every main move (12 in 18 min). Asked plat-pack whether the drops come from force-pushes (by design) or fast-forwards, which shouldn't drop a rest. The real fix is since-packs on a cover.
