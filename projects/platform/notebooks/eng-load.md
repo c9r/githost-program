@@ -3,6 +3,16 @@
 Goal (platform-lead, the owner's words): a fetch or clone on a cold engine starts streaming within
 seconds, whatever the repository's size.
 
+## Correction (2026-12-17): a build's memory is anon, not RSS
+
+flight.rs's BUILD_PER_OBJECT (2 KiB) came from this bench's 464-473 MB peak RSS at 132k objects.
+That RSS is almost all the mmapped packs (file pages the kernel reclaims). Sampled as RssAnon every
+5 ms, on a packed copy of githost (191k objects, 463 MB): peak anon 89 MiB cold and 102 MiB warm,
+from a 1.7 MB baseline; RssFile 366 MB at the end. Live, r112's repack of 4.09M objects peaked at
+893 MiB anon (sh-cfdeploy), about 220 B/object. A clone copies stored deltas and does no delta
+search, so it costs about what a repack does per object. eng-flight's /15 re-weighs builds at
+400 MiB + 256 B/object. Measure memory as anon from now on.
+
 ## Measured (2026-12-16)
 
 Bench: `crates/engine/src/upload_bench.rs` (ignored test). A repository's packs and stored `.idx`
