@@ -97,10 +97,14 @@ at a time (the build step is a merge in the engine, and quick), but keeps up to 
   behind the removed entry, but entry 3 has already been thrown out.
 
 **The change, in GitHub's terms:**
-1. **Land on a later green.** When entry k's group passes, and every entry ahead of it is past `queued` and
-   not failed, entries 1..k land together, at most `maxMerge` of them (and at most MAX_LAND_TOGETHER, below).
-   The base moves to group k's head, which already holds all of them. Their groups' runs still going are
-   cancelled (`groupGone`), as a landing does now. With `maxMerge` = 1, it's today's behavior exactly.
+1. **Land a run of greens together.** Under ALLGREEN ("only merge non-failing pull requests", the only grouping
+   githost takes), every entry must pass its own group. So when the first entries 1..k all have green groups,
+   they land together: the longest such run, at most `maxMerge` and at most MAX_LAND_TOGETHER (below). The
+   base moves to group k's head, which holds all of them. With `maxMerge` = 1 it's today's behavior exactly.
+   `minMerge` with `minWait` holds the first landing until that many are green, or the wait runs out. GitHub's
+   page (Managing a merge queue, "Merge limits"): limits "only affect merges to the base branch once one or more
+   merge_group has satisfied build checks". HEADGREEN, landing 1..k on group k's green alone, stays refused
+   for now; it's the same step with a looser test, if someone wants it later.
 2. **Fail the right entry: the cumulative groups are the bisect.** A failed group k removes entry k only when
    entry k is first, or the group ahead of it (k−1) passed. Then k's own change is what broke it. While an
    entry ahead is pending, k waits as `failed-pending` (shown as AWAITING_CHECKS). If an entry ahead fails,
@@ -126,5 +130,5 @@ rebuilds the rest; at most 5 per step.
 **Not checked:**
 - githost/githost's own ruleset values (`max_entries_to_build`/`max_entries_to_merge`). They have to be
   more than 1 to get any of this, so I'll set them with the switch-over.
-- That GitHub lands earlier entries on a later group's green under ALLGREEN. I believe it does, since
-  it's what "max entries to merge" means, but I'll confirm against GitHub's docs before building.
+- Checked against GitHub's docs (09:25): under ALLGREEN every entry needs its own green. A later green
+  doesn't carry the entries ahead of it; that's the disabled setting, HEADGREEN. Point 1 says so.
