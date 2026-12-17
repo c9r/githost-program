@@ -6,7 +6,8 @@
 //     [--run]                 (do it; without it, a dry run that prints the plan and writes nothing)
 //     [--max-calls 400]       (the most API calls one run makes; a rerun resumes: imported files answer as is)
 //
-// With --run it reads the caller's token from GITHOST_TOKEN (never printed). Order:
+// With --run it calls the API through `gh api`, signed in to the --api host as the caller (no token
+// handled here). Order:
 // 1. Placeholders: one per legacy `<name>@agents.invalid` identity that the mapping doesn't name
 //    (POST /orgs/:org/agents/placeholders {name}; 201 made, 200 there already). A 409 means a real
 //    agent has that name: the run stops, naming it, since it belongs in the mapping instead.
@@ -157,32 +158,34 @@ for (const p of plans)
 if (!run) process.exit(0);
 
 // ---- the run
-const token = process.env["GITHOST_TOKEN"];
-if (token === undefined || token === "") throw new Error("--run needs GITHOST_TOKEN");
+const host = new URL(api).host;
 let calls = 0;
-async function post(path: string, body: unknown): Promise<{ status: number; json: unknown }> {
+function postSync(path: string, body: unknown): { status: number; json: unknown } {
   if (calls >= maxCalls) {
     console.log(`\nStopped at --max-calls ${maxCalls}: run again to go on (imported files answer as is).`);
     process.exit(2);
   }
   calls += 1;
-  const r = await fetch(api + "/api/v3" + path, {
-    method: "POST",
-    headers: {
-      authorization: "Bearer " + token,
-      "content-type": "application/json",
-      accept: "application/vnd.github+json",
-    },
-    body: JSON.stringify(body),
-  });
-  const text = await r.text();
+  // gh api -i: the status line and headers, then the body; a non-2xx exits 1 with the same output.
+  let out = "";
+  try {
+    out = execFileSync(
+      "gh",
+      ["api", "--hostname", host, "-i", "-X", "POST", path, "--input", "-"],
+      { input: JSON.stringify(body), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] },
+    );
+  } catch (e) {
+    out = typeof e === "object" && e !== null && "stdout" in e ? String(e.stdout) : "";
+  }
+  const status = Number(/^HTTP\/[\d.]+ (\d{3})/.exec(out)?.[1] ?? "0");
+  const text = out.split(/\r?\n\r?\n/).slice(1).join("\n\n");
   let json: unknown = text;
   try {
     json = JSON.parse(text);
   } catch {
     // Not JSON: kept as text for the message.
   }
-  return { status: r.status, json };
+  return { status, json };
 }
 const stop = (what: string, r: { status: number; json: unknown }): never => {
   console.log(`\nStopped: ${what} answered ${r.status}: ${JSON.stringify(r.json).slice(0, 500)}`);
@@ -194,7 +197,7 @@ const stop = (what: string, r: { status: number; json: unknown }): never => {
 console.log("\n## Placeholders");
 const twins: string[] = [];
 for (const l of [...legacy].sort()) {
-  const r = await post(`/orgs/${owner}/agents/placeholders`, { name: l });
+  const r = postSync(`/orgs/${owner}/agents/placeholders`, { name: l });
   if (r.status === 409) {
     twins.push(l);
     console.log(`- ${l}: a real agent has this name`);
@@ -214,7 +217,7 @@ console.log("\n## Issues");
 for (const p of plans) {
   let steps = 0;
   for (;;) {
-    const r = await post(`/repos/${owner}/${name}/issues/import`, { path: p.path });
+    const r = postSync(`/repos/${owner}/${name}/issues/import`, { path: p.path });
     if (r.status < 200 || r.status > 299) stop(p.path, r);
     const number =
       typeof r.json === "object" && r.json !== null && "number" in r.json ? String(r.json.number) : "?";
