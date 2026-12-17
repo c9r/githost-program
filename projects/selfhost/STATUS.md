@@ -7,6 +7,17 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **The clean backup run** (06:37–07:27Z on 0a7f85ac4, egress-whole live): `backups/20261217T072017Z-0a7f85ac4e58`,
+  78 of 79 repositories, 2,879 MiB, 3,022 s, in index.json as verified with failed 1. The one failure is lead's throwaway
+  scratch-size-bar (llvm): its export served an invalid JSON page (`tables/commit_pushes?after=385000`, 1,305,220
+  characters, content-length matching, so not transport): plat-d1's to fix on its merits. The answer-missing-its-start
+  failure didn't recur. **It counts as the clean run for binding-upload** (selfhost-lead; platform-lead and lead agree):
+  binding-upload → backup-report → read-back + progress, each deployed alone; secrets deleted after binding-upload's
+  first run verifies. scratch-size-bar is deleted once plat-fetch's probe is done; no exclude list. **The deploy's
+  backup check passed over any entry with failures** (backup-check.ts:44), which is why every deploy tonight used
+  `--no-backup-check`: selfhost-lead's call is "N of M" (newest verified entry ≤24 h whatever its failures, said plainly;
+  refuse only when there's none), restore's `download` likewise; sh-cfdeploy builds it, then githost.ai drops
+  `--no-backup-check` and `backupCheck.warn`. githost.ai went to main e1b4df38f at 07:25 (Remote Control, suspend-1).
 - **githost.ai runs main d89f05bf2** (settled 05:18Z 2026-12-17, Workers and images; sh-cfdeploy). First deploy under
   deploy-guard (4bf2b757c): a real token on `/api/v3/user` after each upload and every 15 s through the 6-min
   changeover, two failures roll back; it held. 53 of 53 pushes through the changeover. It fixed three live faults:
