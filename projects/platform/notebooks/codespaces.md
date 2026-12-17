@@ -303,3 +303,36 @@ keys-store's change.
 - **When a change applies:** at the container's next start. The exceptions are the login, at the next lease
   renewal (within a minute), and the gateway's runtime credential, at the next call.
   - A renew or wake in a running container keeps that container's environment.
+
+## How `gh codespace ssh` and `cp` connect, and what githost serves for them (2026-12-17)
+
+These notes come from reading gh v2.108.0 (`internal/codespaces/…`) and the Dev Tunnels Go SDK it pins
+(`microsoft/dev-tunnels` v0.2.0). Nothing has been tried against a server yet.
+
+- **REST, which follows GH_HOST** (`/api/v3/`):
+  - `GET /user/codespaces/{name}?internal=true&refresh=true` on every connect, and while polling (backoff from 1 s to 10 s, 5 minutes in all).
+  - `POST …/{name}/start` when the codespace is `Shutdown`. A 409 is ignored.
+  - gh connects only when `state == "Available"` and all six `connection.tunnelProperties` are non-empty: `connectAccessToken`, `managePortsAccessToken`, `serviceUri`, `tunnelId`, `clusterId`, `domain`.
+  - It refuses to connect when `pending_operation` is set.
+- **The tunnel management API at `serviceUri`.** Every call takes `?api-version=2023-09-27-preview` and `Authorization: Tunnel <token>`.
+  - `GET /tunnels/{id}` must return exactly one endpoint, `{hostId, connectionMode, clientRelayUri}`.
+  - `GET`/`PUT /tunnels/{id}/ports/{n}`. A 404 is fine. Labels are `InternalPort`/`UserForwardedPort`.
+  - gh prefixes `clusterId.` to the host unless the host starts with `cp.`. So githost uses a `cp.` host.
+- **The relay** is a WebSocket to `clientRelayUri`, subprotocol `tunnel-relay-client`, with `Authorization: Tunnel <connect token>`. It carries SSH:
+  - user `tunnel`, "none" auth, host key unchecked
+  - one `session` channel
+  - a `RefreshPorts` request, which wants true back
+  - the server announces ports with `tcpip-forward`, and gh opens `forwarded-tcpip` channels to `127.0.0.1:<port>`
+- **Inside the codespace:** plaintext gRPC on port 16634.
+  - `CodespaceHost/NotifyCodespaceOfClientActivity` arrives every minute.
+  - `SshServerHost/StartRemoteServerAsync{UserPublicKey}` returns `{Result, ServerPort, User}`.
+  - gh then runs the system `ssh -p <local>` (or `scp` for `cp`) through the forwarded port.
+  - `ssh --config` writes `ProxyCommand gh cs ssh -c <name> --stdio`, so each ssh connection re-reads the codespace and gets fresh tokens.
+- **TLS:** the certificates must be publicly trusted. githost.ai's are.
+
+**The split.**
+- **cs-rest:** the REST fields, the `cp.` management API and the tokens. The tokens are short-lived, bound to one person (after `requireMachineOpener`) and one codespace, split by purpose (connect versus manage-ports), and reviewed by rev-auth before minting.
+- **plat-codespaces:** the relay. It runs web → auth (the gate and the visit record) → RunnerQueue → ContainerDomain → door op `tunnel`, the same chain as `/shell`.
+- **runner-cloud:** githostd serves `tunnel` as the SSH server inside the socket, the gRPC on 16634, and an sshd for the posted key, all in-process.
+
+**Proof:** `GH_HOST=githost.ai gh codespace ssh` and `cp` into a real agent's codespace. Until then, the above is a reading of the code.
