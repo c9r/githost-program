@@ -133,6 +133,8 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   runs the hand checks below, and the laptop session stops at once, so there are never two leads. **rev-auth's condition:**
   that first session starts in a fresh container on the new agent image, never one already running from an older image.
   Before c9r's start, check that githost/lead has no live container on githost.ai, and stop it if it has.
+  **#56 landed 06:47Z** on githost main at a7a26df949ce2c08ef6e8386d8a8a1770695c291, over login-1; runner-cloud gave sh-cfdeploy the go
+  to deploy it. The agent image must carry bubblewrap and socat from the new Dockerfile, or RC sessions fail closed.
   **Settled 06:45Z, after crossed messages:** one deploy with `CLAUDE_LOGIN_ACCOUNT=4` on engine and auth, and auth's
   `CLAUDE_LOGIN_PERSON=2`; there's no store-off round, because no check can run before an RC session exists (runner-box).
   The gate is the opt-in, and nobody sets it until sh-cfdeploy reports the deploy settled. lead is the only agent of
