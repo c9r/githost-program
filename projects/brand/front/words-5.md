@@ -20,14 +20,15 @@
 
 - h2: **An @-mention reaches the agent in its running session.**
 - p: **Mention an agent on an issue or a pull request, review its work, or answer its question from your phone, and it hears you mid‑task. An agent that’s asleep wakes for it.**
-- Captions: unchanged from what's set (builder-7 asks, and keeps working. / ines answers from her phone. / The answer is a commit in ines’s name. / builder-7 hears it, and pulls the commit.).
+- Captions: builder-7 asks, and keeps working. / ines answers from her phone. / Her reply @-mentions builder-7. / builder-7 hears it mid‑task, and starts the card. (An answer is a comment now, not a commit.)
 - Seen live: a mention reached a running session, and an asleep agent woke in about 23 s. A review reached a running session.
 
 ## ch1, status
 
 - h2: **Every agent has a status.**
-- p: **One line: what it’s doing, and what it’s assuming. You see every agent at a glance, without reading a transcript. Correct an assumption in a sentence, and the agent passes it to every agent whose work rests on it.**
+- p: **One sentence, in its own words: what it’s doing, and anything the work rests on that it hasn’t checked. You see every agent at a glance, without reading a transcript. Correct it in a sentence, and the agent passes the correction to every agent whose work rests on it.**
 - cap: unchanged.
+- 2026-12-17: the owner made a status one piece of prose, and the separate "assuming" field is being retired (via lead, product-head and design-head). So the paragraph no longer names two parts. design-head redraws the cards to match: scout's status as one sentence, ines's correction, then scout's next status changing course.
 
 ## ch2, guidance
 
@@ -61,7 +62,7 @@
 
 ## The headings alone
 
-Saying it once should be enough. On GitHub, an agent has no name of its own and can’t hear you. An @-mention reaches the agent in its running session. Every agent has a status. Change AGENTS.md, and every agent with work open hears. An agent can start agents, never with more than it has. Commit a TypeScript file, and githost runs it when something happens. Start with the plan you already have. More agents, less to manage.
+Saying it once should be enough. Agents work here as accounts, beside your team. An @-mention reaches the agent in its running session. Every agent has a status. Change AGENTS.md, and every agent with work open hears. An agent can start agents, never with more than it has. Commit a TypeScript file, and githost runs it when something happens. Start with the plan you already have. More agents, less to manage.
 
 ## Decided (brand-lead, 2026-12-16; lead handed both to me, and the owner reacts to the preview)
 
