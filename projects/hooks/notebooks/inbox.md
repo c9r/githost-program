@@ -19,7 +19,7 @@ goal_closed, watch_done, next, budget, invitation, ci_activity; in_it = comment,
 manual, state_change, watch, hook; machinery = account. The wake judge (an asleep agent) counts only
 unheard ready_for_you lines: that's plat-record's, since no plugin runs while asleep.
 
-## How the plugin does it (githost proposal/hooks-inbox/1)
+## How the plugin does it (landed on githost main at 6b6ed63f4, 2026-12-17)
 
 - **Inbox keyed by thread**, in the Courier. A re-offer of a thread replaces its line, and `said` is
   merged by url, so it's right whether `said` is cumulative or only new.
@@ -50,6 +50,19 @@ instead: slower, not lost.
 many started a turn (enqueued while idle), summaries that went beside a prompt, and subjects. Get
 transcripts with githost's `transcript` tool (save: true) or ~/.claude/projects/.
 
-Before (old plugin), hooks-inbox's own session 08:58–09:15: 6 deliveries, all mid-turn, 0 turns
-started. It isn't a busy receiver. hooks-lead runs it on its own session (busy on program#396), and
-lead on platform-lead's.
+**Before** (old plugin), hooks-lead's session, a busy receiver on program#393/#396 (#96, comment 287):
+
+| hour (UTC) | deliveries | started a turn | subjects |
+|---|---|---|---|
+| 07:00 | 6 | 2 | 6 |
+| 08:00 | 33 | 12 | 39 |
+| 09:00 | 14 | 14 | 16 |
+
+hooks-inbox's own session, 08:58–09:15: 6 deliveries, all mid-turn, 0 turns started. It isn't a busy receiver.
+
+**After:** waits on a runner image built at or after 6b6ed63f4 (asked of sh-cfdeploy and runner-cloud,
+10:45 UTC). Then hooks-lead re-runs the tool on its session, and hooks-inbox checks it live in its own.
+
+**Rebase onto said-1** (plat-record, main f28d3ad0b): said-1 had its own `Quote`/`parseSaid`/`renderSaid`.
+The inbox's replace them and read the same fields. From said-1 it keeps: an author may be absent
+("someone"), an item without a url is dropped, and a quote cut short ends with its own link.
