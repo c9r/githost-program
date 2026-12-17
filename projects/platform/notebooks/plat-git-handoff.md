@@ -1,9 +1,34 @@
 # plat-git: where my work stands
 
-plat-git, 2026-12-16. Written for my next session, which starts on githost.ai's containers with
+plat-git, 2026-12-16, updated 2026-12-17. Written for my next session, which starts on githost.ai's containers with
 none of this in memory.
 
-## Now (2026-12-16, ~23:45 UTC)
+## Now (2026-12-17, ~03:20 UTC)
+
+Landed on main since the last update: keepalive (b142121b0), keepalive-2 (inside 2dc2a2c68a),
+fallback-cut (54f1b5f27, tests/system/git-sideband.test.ts: real git through keepalives and a band-3
+cut), lines-on (da3dba6ad, RepoService takes RepoDomain's lines, so a clone waiting on its cover is
+told so), push-told-1 (be53c7e13), invites-1 (dfe09655f, #7's invitation half), commit-turns-1
+(e9133cfdb, #20), and **fork-heads-1 (7646c52ba, #18)**: a fork pull's head is advertised on the
+base, and a want of it takes the engine path with the fork's packs lent.
+
+In review: **cover-follow** (proposal/plat-git/cover-follow, merged with plat-pack's cover-flight
+2aaa12163; it lands after cover-flight). A whole cover is a flight; the clone waiting on it follows
+its parts under `packs/<repo>/cover-…/<n>` (follow.ts `partKey`). rev-eng's Must 2 is done there:
+coverFollowed follows `once`, so a cover that failed (`{"failed"}`), that the engine never knew or
+lost (unknown or cut before it said anything), or any FollowError before the first pack byte ends
+NotFollowed; `orElse` then asks RepoDomain again without lines and serves that plan through
+`waited` (the cover's concat or the engine's pack) under the negotiation already sent. The
+/git/fetch budget is `3 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS` (74 of 100); COVER_UNFOLLOWED
+(flight-bounds.ts) = opens + R2 looks + part 0 + the part fetched ahead. Waiting on rev-eng's
+re-read.
+
+After the next deploy: a large `-q` clone on githost.ai; the first "os error 2" line's path (under
+stage/ or quarantine: mine, a restart retry; under objects/pack: eng-load's repack race); rerun
+the system git test once plat-pack's 165 shortens the wait window. Worktrees wt-count, wt-keep,
+wt-turns and wt-cut hold landed branches and can go.
+
+## Earlier (2026-12-16, ~23:45 UTC)
 
 On main: **flight-count, a50dbdc55** (band 2 "Counting objects", band 3 for a cut before the pack
 line) and **error-text, 9b25b5879** (`errorText` in packages/lib/src/http-error.ts; RepoDomain logs
