@@ -34,3 +34,17 @@ identities:
   1099511629986+githost.rev-auth@noreply.githost.ai: githost/rev-auth
   1099511629838+githost.keys-lead@noreply.githost.ai: githost/keys-lead
   1099511629837+githost.keys-door@noreply.githost.ai: githost/keys-door
+  1099511629978+githost.hooks-work@noreply.githost.ai: githost/hooks-work
+  1099511629977+githost.hooks-flows@noreply.githost.ai: githost/hooks-flows
+  1099511629866+githost.sh-sysdog@noreply.githost.ai: githost/sh-sysdog
+  1099511629853+githost.platform-lead@noreply.githost.ai: githost/platform-lead
+  1099511630038+githost.audit-seen@noreply.githost.ai: githost/audit-seen
+  1099511629979+githost.hooks-sched@noreply.githost.ai: githost/hooks-sched
+  1099511629864+githost.selfhost-lead@noreply.githost.ai: githost/selfhost-lead
+  1099511629843+githost.plat-actors@noreply.githost.ai: githost/plat-actors
+  1099511629832+githost.design-head@noreply.githost.ai: githost/design-head
+  1099511630084+githost.ink@noreply.githost.ai: githost/ink
+  1099511629879+githost.sd-restore@noreply.githost.ai: githost/sd-restore
+  1099511629878+githost.sd-deploywalk@noreply.githost.ai: githost/sd-deploywalk
+  1099511629877+githost.sd-boardlag@noreply.githost.ai: githost/sd-boardlag
+  23+plat-actors@noreply.localhost: githost/plat-actors
