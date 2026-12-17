@@ -1372,3 +1372,351 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
   - Notes: the guard as written can't fire (each want is either held or sent). Asked eng-flight to weigh a fetch after its count, since a deep shallow fetch can exceed FETCH_WEIGHT.
 - 163's merge (27c96a645): passed. `builtPack` returns its own pack line (`prefixed` for a stream, `followAnswer` for a flight), and a failure in either is band 3.
 - unpack-race (eng-load, 2026-12-16): passed. `store_counts` builds in `<data>/tmp`, uploads, then renames into `objects/pack` under `pack_files()`. A failed upload therefore deletes nothing a receive listed, the likely cause of the 21:38 "unpack failed: No such file or directory". `sweep_tmp` takes leftovers at startup, and every fs error now names its path. Noted: `ranged::a_fill_beside_a_repacks_drop_keeps_its_files` runs past 10 min on main and is skipped, so it needs fixing or moving.
+- **shallow-haves landed on githost main at 3335ba1e3** (2026-12-16). It goes in the next deploy. plat-pack will replace the guard that can't fire with a check against the pack's own objects.
+- rebase-guard (plat-pack, 51f535301): main moved AND base older than 30 min. On program, main moves every few minutes, so this only rate-limits the loop to about 48 bases a day, since the rest's 58 MB is other heads that a new main-only base doesn't shrink. Asked for the floor (the rest's growth past the share beyond its size at the first rest on this base) plus main-moved, with the 30 min as an extra limit, and a test of main moving often with a steady rest.
+- **reader-hold landed on githost main at 1f31d3da3** (2026-12-16), with the follow watcher reading only each line's first 64 characters (my nit). Readers stay dark until eng-flight/3 lands and the live checks pass.
+- rebase-guard decision (platform-lead): taken as it is. I passed it as the interim fix: at most one base per 30 min, down from one per minute or two. My point stands as a follow-up: about 48 bases a day on program until the floor goes in. Measure: count program's bases over the next day.
+- platform-lead: 51f535301 lands as the stopgap (the loop was running every 20–40 s on 623da49b1, and the push 500s line up with r24's cover swaps). The floor follows as plat-mainfix's change on top, for me to review.
+- 93, the floor (plat-mainfix, f38c20f0f): passed. `rest_floor` is set once by the first rest (`IS NULL`). A rebase needs a floor, main moved, an age over 30 min, and growth past the share beyond the floor. Tests are proven to fail without the floor. Note: other heads' growth can still trigger a rebase, once per 10% of base of real growth, and the floor resets, so it can't loop. Measure: program's bases per day after the deploy.
+- commit-var (2026-12-17): passed, both halves.
+  - port-backup-auth's reader half (tip d82944c21): `codeVersionOf(VERSION, GITHOST_COMMIT)` in lib, a required parameter, and every reader goes through it. backupStart refuses anything but 12–40 hex.
+  - sh-cfdeploy's deploy half (562f621a0): `GITHOST_COMMIT` is a plain var on every production Worker, from the build's own commit (`-dirty` when dirty). A plain var survives a secret change, verified live.
+- fillrace-fast (plat-pack, githost#45, test only): passed. A drop guard ends the drop loop however the scope ends, which fixes the hang. The test is back on at 8 × 100 fills (36 s). Nit: count the fills that succeeded, so an all-busy run can't pass.
+- State on githost main after the usage-limit pause (2026-12-17, about 02:00): the rebase stopgap (51f535301), the floor (`rest_floor` in cover-sql.ts), unpack-race and 163 are on main. eng-flight/3 (flights, full disk) and fillrace-fast are not yet.
+
+## Round after the pause: due-on-deploy, heal-by-kind, 165, 94 (rev-eng, 2026-12-17)
+
+- **due-on-deploy (port-backup-auth) passed.** `notDue` now takes the commit: a failure, or a run whose end went unseen, on another commit is due at once. Same commit waits 3 h; a success holds a day. Bounded: the retried run records the new sha. It's the engine Worker's BackupDomain, so a Workers deploy carries it. Nit: if the version tag and GITHOST_COMMIT differ in length, the compare allows one extra retry.
+- **heal-by-kind (eng-load) passed.** `Cfg::may_store` reads the egress token's unverified `p` claim (per request, main.rs:530), so fetches no longer try index PUTs the egress would refuse. A 4xx isn't retried. Observation: a pack whose fill a fetch led keeps no stored index until a push or a job stores one.
+- **165 (plat-pack) passed.** `baseAlone` serves a base with the packs since it only when planStream reaches every want from the base's tip through packs not in the base. A base that's ready asks for its rest at once, and a cover the engine lost is asked again once. Both only enqueue. Nit: `lostByEngine` matches the engine's error text as strings.
+- **94 (plat-mainfix) passed.** API commits store a v2 `.idx` that's byte-equal to git index-pack's. /packs/put stays a fixed 2 subrequests (the pack with If-None-Match, then the index). Garbage deletion removes both. Nits: engine-client copies the pack once (harmless at the 1 MiB contents cap); the engine could check the index's magic and pack checksum.
+- **94 at 03992d14e passed:** /packs/put now refuses, with a 400, an index whose magic, version or own SHA-1 is wrong, or whose pack checksum isn't the streamed pack's last 20 bytes. It's queued in land.ts.
+- **165 landed at c5fbfd498.** Its nit is fixed by **lost-words (d07beb567), which passed**: the engine's lost-job words now live in one place, engine.ts `JOB_LOST`, and the cover retry checks them through `jobLost`.
+- **94 landed on main** (index checked at put). With heal-by-kind in, a `has no stored index` line after the deploy means a real gap. Watch: sh-cfdeploy's count of r24 packs without an index should stay 0 between repacks.
+- **eng-flight/3 landed on main at 94984cbbf.** It contains the tip I passed (0890e285f). Everything since that tip is merges of main and commits I'd already reviewed (flight-count, keepalive, the gaps between parts). For the deploy it needs the `expire-flights` lifecycle rule (selfhost-system.ts:577, flights/ after 1 day) and the egress routes under /internal/flights/. Joiner nit carried to /4.
+- **fill-wide (eng-load, 491fbdf70) passed.** fetch_stored gets the index and the first range at once, and FILLS goes from 4 to 16, still under FILL_STREAMS 16. That cuts r24's cold view of 31 packs from 8 waves of 2 round trips each. Nit: on a 404 for the index, the first range (up to 16 MiB) is still waited for and thrown away.
+- **eng-flight/4 (9d0a23c73) passed**, to land once the WIP commit is reworded.
+  - Fetches with haves get their own lane (10% of memory; builds go from 50% to 40%). They never share a flight, so the lane only admits Alone builds.
+  - `admit_job` lets a request pass queued covers and repacks.
+  - The top-up takes `build_weight(n) − held` in builds once `2048 × n > held`. There's no cycle: nothing in builds waits on a fetch permit.
+  - A request joining a flight that's already held skips `make_room_to`. begin's disk check covers the race if the flight ends first.
+  - Nit to watch: a fetch waiting on its top-up holds its fetch permit idle for up to 120 s, so about 6 deep pulls at once could block ordinary pulls. If that shows in the logs, give the fetch permit back while the top-up waits.
+- **eng-flight/4 was reworded at 7a3d0baf3.** Its tree is identical to the 9d0a23c73 I passed, and it's in land.ts.
+- **eng-flight/6 (9624d189e) passed, to land before the image deploy.** A part that isn't the last now waits for a byte past its end (`<=`). That ends the empty last part (egress 411) when a pack ends exactly on a part's end. It also covers a pack of exactly PART0 bytes, which now goes inline.
+- githost#28 (plat-md, 02:40): a rewrite swapped on program under steady pushes; program's packs went from 1,356 MiB to 291 MiB. **githost/githost has 1,926 packs** (1,254 at 23:48), so repack isn't keeping up. plat-md is opening an issue. Watch: any per-request work that's proportional to the number of listed packs (view building, fills, plan inputs) must stay inside the engine and not in a Worker's subrequests.
+- **binding-upload (port-backup-auth, 28fc31227):** streaming, multipart and subrequests pass: a FixedLengthStream per write, 2 subrequests at most, equal 32 MiB parts, and an abort on failure. **Must check:** HEAD answers its size in `content-length` on a null-body Response, but the tests run the egress under Node, not workerd. If workerd drops or zeroes it, the `head === size` skip (backup-upload.ts:514/525) fails, packs are re-PUT over locked keys, and every run after the first fails. Suggested: an `x-object-size` header, or a workerd test. Lands only after a green full backup on the current path (platform-lead).
+- **eng-flight/4 landed on main at fcbd6d222.** It contains the reworded 7a3d0baf3, and flight.rs is unchanged since.
+- **binding-upload at 0c746470b passed.** HEAD answers `x-object-size`, and a missing value throws. A workerd and R2 test covers HEAD, GET, the 404 and a write in parts. (In Miniflare the null-body content-length did come through; production's outbound path is unproven, so the header stays.)
+- **cover-merge (plat-md, 94d2a2149) passed.** It's the fix for githost/githost's 1,926 packs.
+  - `held()` keeps only reclaim's packs. `planned()` merges within groups of packs that every bound cover treats alike, largest group first, and falls back to all packs.
+  - `repacked` gives a cover built from all of a merge's inputs the output in their place, and drops a rest that held only some of them.
+  - A base that spans the merge lists kept + output. The output then counts as in the base, so baseAlone fails closed for wants reaching into it (no duplicates). That answered platform-lead.
+  - Engine side: a running cover fills its packs before it waits, and garbage has a 15 min grace.
+  - It overlaps plat-pack's 146 (rewrite substitution). One mechanism; I recommended landing this one and folding 146 onto it.
+- **95 (plat-mainfix, 00225656f) passed.** When a clone ref moves away from a ready rest, the rest is suspended rather than dropped, and the engine checks whether current clone tips still reach each old tip. At most 8 engine calls, declared cost 8; more than 8 move-aways drops at once. Caps → 422 → drop, which fails closed. Nit: the 8 calls run one after another, each opening the whole view; one call taking many oids would do.
+- **eng-flight/6 landed on main at df4d3c9dd.** /3, /4 and /6 are now together on main for the folded image deploy.
+- **cover-rewrite (plat-md, 7b2f90fa0) passed.** `replaced(inputs, outputs[])` now handles a reclaim rewrite's swap too: the pick becomes output, extras and kept. Anything a rewrite removes from what a rest holds implies a clone ref moved away, which is refsMoved and 95's case. Replaces 146.
+- **95's reach timing (plat-mainfix, measured on a full githost clone):** about 0.11 s per tip against 2,150 clone tips, known or not, so 8 checks take about 1 s of walk. Unmeasured: the cost of opening the view over 1,926 listed packs on each call. If cover-reach takes more than a few seconds after the deploy, a multi-oid `reach` follows.
+- **backup-report (port-backup-auth, dd6ee8739), BackupDomain part passed.** status, report and run(force) are 1 subrequest each, and the report is capped at 1 MiB and kept only for its run. Nit: a cron run and an admin start at the same moment can both pass the running check across startContainer's await. Only one Container starts, but watch runs twice; a synchronous starting flag would close it. Lands after the first full backup.
+- **backup-report:** the starting flag passed (eb5133c01). Open: the error scrub (5cdd6f361) runs before the 2,000-character cut over up to 1 MiB, and SCRUBS[0] is quadratic on dotted input, past the Worker's CPU limit, which would lose the report. Fix sent: slice to 2× the cut before scrubbing.
+- **backup-report at 8c67abf3d: full pass.** It slices to 4,000 characters, then scrubs, then cuts to 2,000 (a 1 MB dotted error now takes under 200 ms). Order: the first full backup, then binding-upload, then backup-report.
+- **cover-flight (plat-pack, 3b41e4f60): two musts.**
+  - Passes: concat counts actual parts (at most 40 + 7 ≤ 48); the part keys are bounded (n < 40); the egress takes PUT only, with `p` and the call's own repository; the parts are kept; the begin repo fix; the inline /0.
+  - **Must 1:** `flown` admits the whole cover through `lane.admit` (the request path) with cap JOB_WAIT_CAP 30 min. At the front of the builds FIFO it holds every repository's clones, which go busy at 120 s. Fix: request semantics with WAIT_CAP, as the clone it replaces.
+  - **Must 2:** a cover that fails before its flight is known (busy, lost, a fill failure) leaves followers waiting COVER_FOLLOW_WAIT 60 s × FOLLOW_OPENS 5, then failing. Before, waiters were woken and went to the engine. Fix: a `wait` follow that ends unknown asks RepoDomain again rather than reopening.
+  - Note: sweep now treats cover and clone flights of a repository as one slot.
+  - eng-flight agrees on Must 1: request semantics with WAIT_CAP, not admit_job, and no flight.rs change for either fix.
+  - **2aaa12163:** Must 1 is fixed (WAIT_CAP). Engine half of Must 2: `note_unflown` (repo, hash) kept 10 min, so a `wait` follow hears `{failed}` at once. That holds until an engine restart, which empties it. Open: plat-git's RepoService fallback, which goes back to RepoDomain without lines on `failed`, unknown, or a FollowError before the first byte.
+- **queue-group-login (port-backup-auth, bd2284f72) passed.** The group ref's ref-log row carries the enqueuer's login, which queueGroup already looked up; no call is added. Not engine work; platform-lead asked.
+- **read-back (sh-sysdog, 5761a1d08) passed on streaming.** R2's ranged-get `size` is the whole object's (Workers API reference; `range` is separate). getParts writes PART_BYTES ranges at their offsets, retries each alone, and checks content-range and byte count. readBack removes scratch per repository, so disk is bounded by the largest repository. Lands after binding-upload and backup-report.
+- **cover-follow (plat-git, 01320e29e) passed. cover-flight (2aaa12163) and cover-follow now have my pass.** Before the first byte, any failure is NotFollowed, and orElse replans once without lines (concat or builtPack), so there's no loop. The worst strand is one 60 s wait after an engine restart. /git/fetch declares 74 subrequests. Watch: when a cover job takes more than 60 s to reach its engine, early followers fall back to engine builds (extra work, not failures).
+- **flight-first (plat-pack, 8d8e4b77b): must on disk.**
+  - Passes: `objectsOf(packs)` as the weight before the fill (both counts include duplicates; max errs heavy). A failed fill inside `fly` is the flight's own failure, so followers replan.
+  - **Must:** begin's disk check now runs before the fill and counts only the flight's file. A cold fill of about `fl.bytes`, then the flight's file of another `fl.bytes`, can run out of space mid-build. Fix: `make_room_to(room_for(bytes) + missing fill)` before begin, failing the job (unflown) if it doesn't fit.
+  - Holding the permit through the fill is eng-flight's call; the fill's own memory is small.
+- **progress (sh-sysdog, 15f213c67) passed.** Minute progress lines (unref'd, cleared in finally), and a JSON parse error now names the call, its length and content-length.
+  - **flight-first, second must (eng-flight, confirmed):** the fill's index admit (main.rs:1202, builds) runs inside the cover's builds permit. That's a nested permit in one lane, so request FIFO deadlocks until WAIT_CAP. Fix: `begin_after(plan, prepare)`, which registers the flight, fills, then admits. The disk must still applies at register time.
+- **Re-headed whole cover (plat-pack's design in cover-flight.md): direction agreed; engine notes.**
+  - Index merge: a k-way merge of the sorted `.idx` files, with per-pack dropped bitsets, then one pack's offset tables at a time. Not a 2M-id hash set (about 100–150 MiB). The permit is by the largest pack's tables.
+  - Range reads ahead in order under FILL_STREAMS: sequential at 0.25 s × 1,926 packs ≈ 8 min. The `.idx` fetch alone is about 30 s at 16 at once until cover-merge lands.
+  - Each entry checked against its idx CRC32 before copying.
+  - `reheaded` only when every visible pack has a stored `.idx`.
+  - Clean must hold through the build: a building re-headed cover fails on a move-away under any prefix.
+  - Removes flight-first's fill disk and permit problems, since nothing is filled.
+- **flight-first:** platform-lead has eng-flight put `begin_after` on main as /7 (which I review). plat-pack counts the missing fill at register time, then rebases with the fill in `prepare`.
+- **The bar's judge (llvm-project, 3.9 GiB on scratch-size-bar) is past a flight's capacity** (40 × 64 MiB ≈ 2.5 GiB), so it's refused before any byte. I suggested raising PARTS_MAX to about 90 (concat about 90 gets under the 100 cap, ≈ 5.6 GiB). It needs an owner beside the re-heading; sent to platform-lead.
+- **egress-whole (port-backup-auth, 995e1f8fe) passed.** BackupEgress asks the origin for `accept-encoding: identity`, so the answer keeps its content-length and a truncated body fails loudly. It doesn't explain the 03:17 lost start. Check on the next run: the edge really sends content-length, not chunked.
+- **Flight ceiling, corrected:** raising PARTS_MAX breaks /git/fetch's budget (3 + 15 + (3 + 5 + PARTS_MAX + 8)); past about 62 it's over 100. So I agree with plat-pack: keep 40 parts, make them larger, each an R2 multipart upload through the egress (pieces ≤ the body limit, each its own invocation), growing past the plan. No Worker count grows, and there's no practical ceiling. Cost: followers read a part only once it's completed.
+- flight-first's disk must is in (fe20683b5); it rebases onto /7. parse-error (sh-sysdog, d33b30418) is the passed progress code, split out to land. undici on Node 24.24 fails a short body with `terminated` (sh-sysdog); the image's Node isn't checked.
+- **cover-flight and cover-follow landed on main** (8f6323599 contains both passed tips, with WAIT_CAP and the 74-subrequest /git/fetch). plat-pack and platform-lead agree on multipart parts over raising PARTS_MAX; eng-flight decides and sizes parts for follower stalls.
+- **/8 plan (eng-flight): agreed.** 40 parts with no clamp, each an R2 multipart upload of 64 MiB pieces past one piece, and an abort lifecycle rule. My points: piece ≤ 10,000; the ceiling moves to time (FOLLOW_CAP_MS and the 10 min grant, about 30 GB at 50 MB/s) and to disk (Alone), so say so; log actual/estimate past 2× (the last part is unbounded); pieces streamed with Content-Length; the Worker edits in the same /8.
+- **/7 begin_after (eng-flight, 1ff5e190c) passed.** The map lock is dropped before prepare; a failed prepare takes busy's path; Alone paths prepare unregistered before admit. This unblocks flight-first's rebase.
+- **plat-git's /8 notes:** follow.ts already streams parts. Its own change before /8: the cap bounds waiting (time since the last stored or progress event), not relaying; the prefetch opens in part n's last few MiB. Measure CPU on the 3.9 GiB judge. The Worker clamps go in /8.
+- **Ceilings after /8 (platform-lead):** time is plat-git's, disk (Alone past the disk) is eng-load's, both designed in cover-flight.md after /8, re-heading and mark clearing.
+- **follow-long (plat-git, 2bbce0dcf) passed.** FOLLOW_CAP_MS now bounds the waiting accumulated in `take()`, in steps of at most FOLLOW_SILENCE_MS, never the relay. The prefetch starts in the last 8 MiB of a part. What's left of the time ceiling: a build that keeps a follower waiting more than 10 min, and a reopen after the grant expires (plat-git's design next).
+- **'A follow past ten minutes' (plat-git's design):** the shape is agreed (a re-minted grant at reopen, /git/fetch 79; a stall bound by progress). Must before build: `prepare` (the cold fill) and gate admission emit only `{}`, so a 2 min FOLLOW_STALL_MS would cut the cold first wave. The engine should emit fill and admission progress events. FlightHolds should keep its own bound, not the 60 min backstop.
+- 'A follow past ten minutes' (cover-flight.md, 68915c0c) has my must in: engine `filling` and `admitted` progress events count against FOLLOW_STALL_MS, and FlightHolds keeps its own bound. It's built after /8, re-heading and mark clearing; I review the build.
+- **/9 (eng-flight, after /8): an R2 flight with no file**, buffering K × 64 MiB pieces in memory (no disk), weighed in the permit. Agreed, with: retry a failing piece from its buffer before failing the flight, and log time blocked on upload. FlightHolds stays at a fixed 10 min; /10 adds filling and admitted progress events.
+- **egress-whole landed on main at c2fad5e51** (identity header confirmed). The backup image is node:24-trixie-slim, and Node 24.24 fails a short body with `terminated`. Open: whether streamed object answers still come chunked (sh-sysdog checks on the first run).
+- **/8 (eng-flight, 118d4216a) passed.** Parts have no size clamp; a part over 64 MiB is a multipart upload streamed from the file (create with metadata, equal pieces, complete, abort on failure); the egress bounds pieces at 10,000; the bucket-wide abort lifecycle is 1 day, in code. Worker counts are unchanged. Nit: a lost complete answer makes the retry fail (NoSuchUpload); HEAD the part before giving up.
+- **/8 follow-up (13f3ddee3), the retried-completion fix:** passes. It adds one R2 HEAD, only on the failure path. A correction to the /8 entry: the 1-day multipart abort applies to `flights/` in the packs bucket only. Covers keep R2's default 7 days plus the owner abort. /7 landed at 09b2518a6; follow-long landed at be8a7e210.
+- **Re-headed cover (plat-pack, rehead at 2248687fe), engine side: correct, with one must.** The no-cycle argument holds (a kept copy's base is in the same pack or an earlier one). OFS distances are taken from the new place. The CRC runs over the original bytes, before the trailer. Read-ahead is bounded at 128 MiB. Egress reads are one Worker invocation each. The idxs are mmapped. **Must:** `placed` (a HashMap of every shared id, about 40–60 B each) isn't in the permit, and it grows with overlap between packs. A re-pushed llvm-sized history gives about 7M ids, roughly 280–415 MB, against a 168 MB + 128 MiB permit. The proposed fix is to merge before `begin` and weigh the shared count, or to decline past a bound. Nit: a follower fetches every index before `begin`, and nothing checks disk for them.
+- **Re-head delta (63c73aa17): passes, and the must is closed.** The merge runs before `begin`. The permit adds `placed_bytes(shared)` (hashbrown's buckets, rounded up). `with_capacity` is never grown. `bytes_bound` adds 9 B per object for disk. There are now tests for 64-bit offsets and a REF delta on a dropped base.
+- **flight-first rebased on /7 (96334eb3a): passes.** The fill is `begin_after`'s prepare, so no permit is held through it. The cold weight comes from RepoDomain's `objectsOf(packs)`, which cover start always sends. Disk counts the flight plus the fill still missing. A failed fill is `{failed}` to any follower. On the merge with the re-head, its early return stays ahead of `make_room_to`.
+- **/8 landed on main at 45417dc87.** After the deploy, watch the actual/estimate log lines on the first large clone, and the Worker's CPU per GiB relayed. Next from eng-flight: /10.
+- **scan-deadline (plat-md, e6d2a35c7): passes.** The deadline is 30 min + 1 min per 128 MiB, at most 110, worked out the same way by repo and the DO. Notes: admission (JOB_WAIT_CAP, 30 min) comes out of the same deadline, leaving r23 about 3 min to spare. At about 15 GiB of packs the cap is reached and the refuse-then-restart loop comes back. The lasting fix is a deadline counted from the engine's last sign of life, not from bytes.
+  - Correction: the engine's `scan done` lines are 8–122 s, so about 29 of the 30 min goes elsewhere, and the 15 GiB ceiling above is withdrawn. Suspects: admission (`admit_job` waits up to JOB_WAIT_CAP 30 min whenever memory is pressed or a request is queued), then a slow cold fill. sh-sysdog is reading the timeline.
+  - Revised (plat-md): a scan takes no admit_job permit, so it isn't admission. The likely cause is the scan's report (one row per pack, over 300 KB) going over the Queues 128 KB message limit at engine-domain.ts:1863. endJob throws and retries until the DO's deadline, so repo never hears the answer. Proposed fix: reports over a limit go to R2 under the job id, and the queue message carries only the key. I gave plat-md five conditions for it.
+- **report-r2 (plat-md, 160fd8c83): passes, with one must.** jobs-table.ts:71 still declares `subrequestsPerMessage: 1`, but a stored report costs 3 (get, POST, delete). Otherwise it holds: same bucket, tmp/ expires in 1 day, size in bytes, put before send, record deleted last, and the consumer reads only reportKey.
+- **scan-engine (plat-d1, b1b614abf), leaked.rs and receive's token scan: the scan passes.** It's one memmem pass in the existing decode pass, with the lock only on a match and at most 32 tokens. **Must:** `Seen::found` calls `leaked::bringing` once per token. That's a full tree walk with an unweighed HashSet each time, so up to 32 walks on a large import. Fix: one walk with a set of targets, bounded. Nit: return early once `more` is set.
+- **fill-fits (eng-load, 56785f320), step 1 of the disk ceiling.** Refuses at the first claim past disk − margin − held, and evicts nothing for a pack that can never fit. **Must:** make_room now runs only inside claim(), and fetch_and_index claims only when there's a content-length, so a fill with no length never evicts. Notes: a repository past the disk with an unclean pack can't be cloned (its counted cover is refused too) while the message promises a cover; and concurrent fills of two repositories still meet at ENOSPC, which needs a claim shared across the process (step 2).
+  - plat-pack on note 1: `reheadWhy` declines only after a failed re-head, so a repository past the disk recovers once its marks are clean (97 clears `moved` marks), and its next cover is re-headed. Still stuck: one whose marks stay unclean, which is ceiling step 3 (the skeleton count). The refusal should name `reheadDeclined`'s reason when the cover would be counted; that wording is eng-load's.
+- **/10 (eng-flight, f3365eb12), filling and admitted events.** Shapes, thread-local guard and a single admitted are right. **Must (if FOLLOW_STALL means no progress for X):** filling moves only per whole pack, so a single big pack (llvm, or any repacked repository) shows no progress for minutes. Report bytes as ranges arrive. I've asked plat-git which FOLLOW_STALL it's building.
+- **Queue audit (plat-md):** five of repo's six other queues are bounded. session-moved's sendBatch wasn't: fixed by outbox-bytes (74ebe2fae), which **passes** (fits 200 KB a batch, at least one move, deletes through the last sent, cuts an oversized move's kept work). plat-git confirmed FOLLOW_STALL is 'no progress for about 150 s', so /10's must stands.
+- **/10 delta (5ca1686d6): passes.** filling.bytes now rises per range write and per read (Told), with the thread-local carried by fresh scoped threads. **hooks-cap (plat-md, 091d17d6f): passes**, with one constant of 64 in lib.
+- **fill-fits (af89a341c): passes.** An unknown length claims 0, so eviction runs before the first byte, and the refusal's wording follows reheadDeclined. The process-wide claim is the ceiling's next step.
+- **cover-parted (plat-pack, d31a3e490): passes, urgent.** jobs-ops parseResult dropped `parted`, so a cover built as a flight went ready as one pack that doesn't exist, and clones failed with 'missing pack'. This broke every flight cover and re-head since cover-flight. Lesson for review: the cover tests called recordReport directly and skipped the parse. I'll ask for tests that go through the route.
+- **/10 landed on main at 936d47521.** /9 (a fileless flight) is next from eng-flight.
+- **/9 (eng-flight, b14d3240f), a fileless R2 flight with a 128 MiB spool.** No build/parts deadlock (parts in memory ≤ PIECE or growing), no empty part, retries keep their bytes. **Must:** `drop(permit)` at the build's end frees SPOOL weight while the spool still holds up to 128 MiB waiting on uploads, so N in-memory flights finishing together overshoot by N × 128 MiB; hold the permit until store_parts empties the spool. Point for plat-git: a growing last part has no total/trailer metadata, so past-ten R2-only readers can't find the end; either use an end object or never rely on R2 metadata. Nit: VecDeque doubling briefly holds 192 MiB.
+- **/9 (52ce96196): passes.** A spool flight's permit is held until writer.join() (after the parts are stored), and the spool reserves exactly once. The end object is left to plat-git; I lean toward the past-ten reader not relying on R2 metadata.
+- **engine-domain-test (eng-load, 2879ea875): passes.** The 'withRoots cut off' failure was the test run alone (tip2 empty), not production. The real failure in the file was coverResult dropping `reheaded`. It merges with cover-parted's `ms` in the same return. plat-git wants /9's end object (`flights/<repo>/<hash>/end`) as a follow-up.
+- **follow-grant (plat-git, 9cf91039e), the follow half: passes.** FOLLOW_STALL_MS is 150 s of waiting with no event that isn't quiet, above WAIT_CAP and cfg.wait. The cap is 60 min of waiting, and the counts are unchanged. To measure on llvm: the longest gap between progress events in a build (counting ends, then gix prepares entries, then the first written byte).
+- **scan-engine (7a739fa26): passes.** One walk for a set of targets, bounded by MAX_TRACE_TREES 100k, which also fixes terms' trace.
+- **Live at 05:05: incremental fetches of githost/githost are refused** ('pack about 4767993024 bytes is larger than githost can serve in one fetch (2618294272)'). The deployed engine predates /8, and a fetch with haves estimates its flight from the repository's whole pack_bytes (4.77 GB, grown while the scans couldn't swap). Fix: deploy main. Follow-up for eng-flight: an incremental fetch weighed by the whole repository's bytes (part sizes, room_for).
+- **/12 (eng-flight, 12d7736d4, on /9's branch): passes.** A fetch with haves plans at FETCH_BYTES (64 MiB): 8 MiB parts and 64 MiB of room. ENOSPC fails cleanly, and the 2× line counts the misses.
+- **/11 (eng-flight, ec8cd319a), the end object: passes, engine side.** `flights/<repo>/<hash>/end` is put only when a growing part was the last, before done. Its failure is logged and isn't fatal, covers skip it, and delete or expiry removes it.
+- **follow-end (plat-git, 77a7b731b): passes.** R2 mode reads <prefix>/end once at the first missing part, counted in gets, validated, then checked by whole().
+- **05:13: after the deploy, fetches of githost/githost work again** (sh-sysdog; /8's engine is serving). Next readings: r23's scan swap, 97's moved-reach lines, the cover-parted clone.
+- **scan-writes (plat-d1, 8ebccfa24), the engine side: passes.** look_made scans every made pack (for tokens) in scratch, removed by a guard. Cost note: the made pack is now indexed twice (scratch, then the store's own), which matters only for merges that carry a head's objects. Index once and move.
+- **/9 and /12 landed on main at a80f8ef51.** After their deploy, watch the 'built in memory … waited X on its parts' uploads' lines and the 2× line on fetches. /11 waits on rev-auth's egress pass, then follow-end.
+- **Discarded covers on r23 (plat-fetch's probe: 59–105 s to first byte).** Every refusal is 'packs since don't stream from its heads', even N=1. My lead for plat-pack: planStream's haves are only the cover's exact heads, but a push's cut.bottom is an older tip inside the cover, so a thin push fails. Fix direction: count covered tips (exactly, for counted covers), and test index-pack --strict on cover plus since.
+- **97 follow-up (plat-mainfix):** 42 of 45 r23 tips really are unreachable (land.ts queue and lock refs, rebased proposals). The recommendation, rev-auth's call: move marks stop blocking an unrestricted clone (the objects are already readable by id), unknown and hidden marks still block, and expiry marks unknown. Engine view: support it, since the reach walk grows with history; take the check out rather than fold it; keep since-packs' isStray consistent.
+- **since-stream (plat-pack, 1083de521): passes.** selectHeldTips counts a since-pack bottom as held when a ref was at it by the cover's ask with no replaced update since and stood at a cover head then. One DO SQL statement on ref_log_new, no engine call, planStream's bounds unchanged. r23 also needs 98 (move marks not blocking).
+
+## repack-turn (plat-md, f04bef54a): passes (rev-eng, 2026-12-17)
+
+What it does: a reclaim step yields while a repack is marked and the last job that ended wasn't a repack. Repack's swap, or a repack that finds nothing to merge, sends reclaim again.
+
+Why it can't stall:
+- Every end path re-sends reclaim, and every end of a non-repack job re-marks repack.
+- So the two alternate while both have work.
+
+Should: `selectLastEndedKind` sorts `pack_jobs` by `started_at`. That column has no index, and the table is never pruned, so every reclaim step reads every job the repository has ever run. It grows with history, though not with subrequests. Two older queries already do the same.
+
+Note:
+- A repack mark left with no queued message, after a transaction that threw and ran out of retries, now stalls reclaim as well as repack.
+- I haven't checked whether QueueSql ever gives up on a message.
+
+Checked, on plat-md's question: the engine stores no pack for a 0-object push. It stores only when `duplicates < num_objects` (main.rs:2971), so git-receive.ts:1238 lists nothing for a ref-only push.
+
+## repack-turn final (plat-md, e7de94e1b): passes (rev-eng, 2026-12-17)
+
+Both points from the first pass are taken:
+- Reclaim yields only while a packs/repack message is queued (`QueueSql.pending`), so a mark whose message is gone holds nothing up.
+- Packs migration 18 indexes `pack_jobs(started_at)`, and the three newest-job lookups now read from the newest row down.
+
+## follow-route (plat-git): passes (rev-eng, 2026-12-17)
+
+- `/flight/follow` is now in DOMAIN_ROUTES and READER_ROUTES at FORWARD: one forwarded Container call, with only part numbers crossing it. That closes the subrequest gate's "in no route table" failure.
+- The new timing line costs nothing against the limits. The flight's head carries the engine's own line (main.rs `fly`, which eng-flight passed). follow.ts adds "first pack byte X s after" from a clock difference, with no read and no subrequest.
+
+## receive-refs (plat-git, 609a30d7b): passes (rev-eng, 2026-12-17)
+
+What it does: the engine's receive done line now names the push's refs (at most 8, then "+N more") and says whether a pack was stored. That's bounded memory, with no I/O and no subrequest.
+
+- Nit: the new test sits between another test's doc comment and its `#[test]`.
+- Note: private repositories' ref names now go into the Container logs.
+
+## cover-renew (plat-pack, 6b0a00422): passes (rev-eng, 2026-12-17)
+
+What it does: a clone served from a cover whose packs since reach half a stream (4 packs, or half of MAX_STREAM_BYTES) asks for the next cover. The clone still streams the old one. The ask is a sync transaction and the build is queued, so no subrequest is added to the fetch, and askIn dedups builds.
+
+Notes, both about cost rather than limits:
+- On a busy repository rests are built back to back, bounded by build time. Measure cover jobs per hour on githost/githost after the deploy.
+- A failed counted rest is asked again by the next served clone, with no hold after a failure. Only re-heads have one. I suggested a hold.
+
+## cover-renew final (plat-pack, 033181c90): passes (rev-eng, 2026-12-17)
+
+- The failure hold is in: there's no background ask while the latest rest is `failed`, the way reheadWhy does it.
+- The engine's receive done line now says each stored pack's cut, or its duplicates. Use it to count r23's pushes that can't stream beside a cover.
+- r23 (plat-md, 06:47Z): 506 packs, down from 3,468, after report-r2, repack-turn and cover-merge. Bytes are up for now while COLLECT_GRACE runs.
+
+## /14 (eng-flight, 887d25d5d): passes (rev-eng, 2026-12-17)
+
+What it does: drops the cover flight's `size > PART` check (engine-domain.ts:441). With the cap, every cover over about 1 GiB was refused before it started (r112, llvm).
+
+Why it's safe:
+- Parts over PIECE go up as multipart through the egress (since /8).
+- concat makes one streamed get per part, and follow streams any size.
+- The Container writes cover builds to a file, not the Spool.
+- part_len caps a flight at 40 parts, so a size that's too small can't explode the part count.
+
+## r112's build admitted alone at 8089 MiB (eng-flight's analysis): a finding (rev-eng, 2026-12-17)
+
+The two memory models disagree:
+- engine-size.ts picks the class from push memory, 100 MiB + 200 B per object at about 55% of memory.
+- The gate weighs a build at 100 MiB + 2 KiB per object.
+
+So at llvm's roughly 4M objects, no class the sizer picks holds one admitted build. Even standard-3 doesn't, at 2 KiB.
+
+Recommended:
+- /15: refuse past the limit less baseline, never OOM.
+- engine-size: pick a class that also holds one full build.
+- Check whether llvm's cover could be re-headed, which counts no objects.
+
+Waiting on sh-cfdeploy's r112 logs: OOM or restart, peak, re-head or count.
+
+I've dropped the 22:40 belief from my status. It's stale, and was superseded by the later admission work.
+
+## Correction: r112's 8089 MiB build was a repack (plat-fetch, sh-cfdeploy) (rev-eng, 2026-12-17)
+
+What happened: a compaction repack over 12 packs into 4.09M objects ran 06:50–06:59, 554 s, with the count taking 462 s. It was admitted alone and held the whole build budget. Clones waited WAIT_CAP and got "busy".
+
+Findings, sent to eng-flight:
+1. admit_job keeps a job behind queued requests, but once a job is admitted alone it blocks everything after it, and nothing can preempt it. Fix (a): cap a job's admitted weight at the budget less one clone, and lean on the anon PRESSURE check. Fix (b): a jobs lane.
+2. BUILD_PER_OBJECT's 2 KiB came from RSS, which counts mmapped pack pages. Peak anon was 893 MiB over 4.09M objects, about 200 B per object, the same as the push model. If a clone's peak anon confirms it, the class-sizing mismatch I raised earlier is a bad estimate, not an undersized class. Re-measure on llvm's re-run.
+
+## index-once (plat-d1, 6e0ecc391): passes (rev-eng, 2026-12-17)
+
+What it does: `look_made` moves its clean, scanned pack and idx into the repository's cache once the upload succeeds, instead of `store` indexing the pack a second time. That closes my cost note on scan-writes.
+
+Checked:
+- The files are identical to `index_into`'s (the same `write_to_directory`).
+- The moves are same-filesystem renames under `cfg.data`.
+- Nit: a stray `.pack` is left if the idx rename fails.
+
+## /15 (eng-flight, 466ddaea2): one must (rev-eng, 2026-12-17)
+
+What it does: a request goes in beside held jobs by memory, and builds are re-weighed at 400 MiB + 256 B per object.
+
+Must: `beside_jobs` checks `anon.max(s.jobs) + w`, which leaves out the requests already held. Early in a repack (anon below the jobs' estimate), requests up to the whole budget go in beside a large job estimate, which is about 5.1–5.3 GiB at peaks on standard-2. Fix: `anon.max(s.held) + w`.
+
+The rest passes. With lower weights, the PRESSURE check (anon) is now the main protection; watch the `released … peak` lines. A clone doing its own delta search hasn't been measured at 256 B.
+
+## /15 fixed (eng-flight, 0c682b2bd): passes (rev-eng, 2026-12-17)
+
+`beside_jobs` now checks `anon.max(s.held) + w`, with a test of a second request refused on memory. After the deploy, read the `beside` and `released … peak` lines.
+
+## clone-cap (plat-pack, aa6a25a3d): passes (rev-eng, 2026-12-17)
+
+What it does: a cold clone streams up to 48 stored packs (MAX_CONCAT_GETS), not 8.
+
+The route bound:
+- The Repo makes one service-binding concat (engine-client.ts:679).
+- `/packs/concat` caps both keys and gets at 48, its declared subrequests. That's one ranged get per plain pack (no head) and one per part, run one after another.
+- The constants now live in the contract, so the plan and the route can't drift.
+
+## merged-cut (plat-pack, d9042bbea): passes on my side; plat-md owns it (rev-eng, 2026-12-17)
+
+What it does: a repack output keeps its cut when the only kept packs with duplicates are settled and older than every merged pack. The duplicate-placement reasoning checks out. It rests on replaceLive putting a settled pair's count on the newer pack, which plat-md is to confirm.
+
+## forget-r2 (plat-git, 6c402693c, landing unreviewed): read after; right (rev-eng, 2026-12-17)
+
+What it does: `forget` no longer drops R2 flights, which a clone may still follow after a repack. `sweep` drops them once LINGER has passed: leaders and followers both set `idle`, so a flight no one followed doesn't leak. A lingering flight's key names the old packs, so nothing planned later joins it.
+
+## bench-anon (eng-load, 7ac729a9e): passes (rev-eng, 2026-12-17)
+
+What it does: the ignored bench now samples RssAnon every 5 ms, which gives the anon figures /15's weights rest on.
+
+merged-cut: plat-md confirmed replaceLive charges a settled pair's overlap to the newer pack (reclaim.rs:322 `held_older`), and is landing it behind clone-cap. The older hole they found, #83, a pack unhidden in place leaving a newer pack's count at 0 until the next scan, is plat-md's.
+
+## forgotten-listed (plat-pack, 9b2888f0c): two musts (rev-eng, 2026-12-17)
+
+What it does: `ranged::open` now leaves out a tombstoned key it can't open (the r105 push fix). Receive accounts for that: `duplicates ≥ 1`, and the `used` remap. But every caller now gets the quiet drop:
+- forks.rs:121 slices `store.packs[r.from.len()..]` by position, so a source key left out shifts the fork's own packs.
+- The repack's `kept` (main.rs:4257) drops a kept pack, so the merge output may duplicate its rewrite's output while the Repo lists the output with duplicates 0 and possibly a cut.
+
+Suggested: keep `open` strict, and add an explicit leave-out variant for receive (and by_range, which already filters tombstones).
+
+forgotten-listed at fc2b3138e: passes. `open` is strict again (forks, repack, by_range), and `open_listed` is used only by receive.
+
+## feed-refs (feeds, f0868e518): passes (rev-eng, 2026-12-17)
+
+What it does: only branch and tag pushes go to the feed. Old rows are deleted with the same predicate, a bounded DO SQLite DELETE.
+
+## walk-backoff (plat-git, 1175aa895): one should (rev-eng, 2026-12-17)
+
+What it does: a failed commit walk isn't retried until HEAD moves.
+
+The should: on r112, HEAD moves every minute, and the 422 is deterministic (llvm's log can't page inside LOG_TIME). So each push still triggers a 2 GiB whole-pack fill. Fix: a time backoff (exponential, about 6 h cap) alongside the tip rule, or treat the cap's 422 as settled.
+
+Root cause: `log` reads fill the whole pack (`lazyFor`). That's eng-flight's to weigh.
+
+## Design: cover + a fetch with haves (plat-fetch's idea, plat-pack's call): rev-eng's read (2026-12-17)
+
+1. **Header and count:** one pack and one header, so the total is needed before the first pack byte. The order is progress while the tail counts (about 2 s), then the header with cover + tail, then the cover, then the tail, then a new trailer. REF_DELTA from tail to cover is fine within one pack.
+2. **haves = cover tips isn't exact:**
+   - A re-headed cover holds objects no tip reaches.
+   - A deleted tip's objects may already be reclaimed, so the engine can't walk that have.
+   - Either way the tail can duplicate cover objects. Fix: the tail excludes by the cover's idx membership, as the repack does with kept packs.
+3. **Limits:** gets are cover parts plus the tail (one forwarded stream, or parts within MAX_CONCAT_GETS); bytes stay ≤ MAX_STREAM_BYTES.
+4. Whether unreachable objects may go to a reader on a deleted ref is 98's rule; rev-auth confirms.
+
+walk-backoff at 1835452ced: passes. The backoff is in time (1 h, 6 h, 24 h), and pushes and queries don't hurry it. eng-flight will make `log` read by range later.
+
+## cover-tail engine route (plat-pack, 1e23ca597): passes, with one should (rev-eng, 2026-12-17)
+
+What passes:
+- Exclusion by every served cover idx, through `skip`; proven by strict index-pack on base + rest + tail.
+- The cover idx are mmapped, through ranged::index.
+- The output is capped at 32 MiB (413 past it), in the fetches' lane.
+
+Should: `View::of` fills every listed pack whole, so a cold engine or reader waits on the whole repository (about 2 GiB and 40 s on llvm) before the tail. Fix: a ranged open (Store), or a narrower `packs`. Measure the tail's `fill` on the first cold reader.
+
+## /16 (eng-flight, 7e7bd08c0, read whole): Odb and prefetch pass; one should on new_objects (rev-eng, 2026-12-17)
+
+Pass:
+- The `Odb` trait.
+- `Store::get` takes its slot with fetch_add before the check (race-free).
+- `prefetch`: capped at KEPT/2 per call, 32 gets at once from the Container, best-effort.
+- Note: prefetch gets count against `most`. Watch the "filled instead" fallbacks.
+
+Should: `new_objects` holds every commit-parent pair's additions at once, and drops the per-commit early exit. A merge's second-parent set never goes out, and nothing weighs it. Batch commits (about 256), or top up by set size.
+
+- **cover-wait** (plat-git, tests): passes. Real git refuses band-2 lines before the v0 NAK and takes them after it, and githost's follow lines always come after the negotiation (git-service.ts:223, :337).
+- **follow-end at 6f25b3d63**, rebased on /11: passes again. The end object is one counted read.
+- **forgotten-listed** landed as 84082601f; it waits for the engine deploy.
+
+## /17 (eng-flight, 7a02ee594): passes, with two shoulds (rev-eng, 2026-12-17)
+
+What it does: a fetch with haves on a cold cache is read by range and prebuilt under a fetches permit (capped at FETCH_BYTES and FETCH_GETS), falling back to the fill before any byte is written.
+
+Shoulds:
+1. `sorted_offsets` is built per request (`Pack::offsets` OnceLock): about 32 MB on llvm per cold fetch, not weighed. Cache it process-wide by key.
+2. Every by-range answer spawns its own background fill. Make it one per repository (a set of fills in flight).
+
+/17's 5902a8722 takes both shoulds: offsets are kept process-wide (256 MiB LRU, keyed by pack checksum), and there's one background fill per repository. Nits: a Drop guard for the FILLING entry, and scale OFFSETS_KEPT with memory on readers.
+
+## cover + tail (plat-pack, 7107aa375): one must, one should (rev-eng, 2026-12-17)
+
+Must: `readCapped` (git Worker) and `readAll` (EngineService) collect the tail's chunks and then copy them into one buffer: 2 × 32 MiB per clone, in isolates that serve concurrent requests under 128 MB. Two big tails at once can reset the isolate. Fix: hash and splice over the chunks (one copy), and MAX_TAIL_BYTES 8 MiB.
+
+Should: the ranged tail's Store has no gets cap; add `.most_gets(FETCH_GETS)`.
+
+Pass:
+- /git/fetch subrequests: 4 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS.
+- The splice checks (header, trailer, count overflow), with no gets.
+- covered() only for rests with an idx; the fallback goes under the negotiation already sent.
+- rev-auth passed the authority side.
+
+## /18 (eng-flight, 2506d2658): passes (rev-eng, 2026-12-17)
+
+`log` by range under the same caps (422 through timeout_json), with the Store capped at MOST_GETS 2,000. Both /17 nits are in.
+
+Correction to the cover + tail must, from Cloudflare's docs (workers/platform/limits, Memory):
+- The 128 MB is per isolate and shared across concurrent requests, as I said.
+- But past it, the runtime lets in-flight requests complete and starts a new isolate. It's not a reset of all requests.
+So the fix (one copy, smaller cap) stands, but the failure is milder. A single copy at 32 MiB is acceptable as a should; platform-lead decides.
+
+cover + tail 1beea049a: passes.
+- One copy: chunks are never joined, and DigestStream runs over spanOf views.
+- MAX_TAIL_BYTES is 8 MiB.
+- The tail's Store is capped at most_gets(1000).
+It's landing. After the deploy, measure the tail's cold gets on githost/githost.
+
+## POST /objects recount (rev-eng, 2026-12-17; rev-auth's note)
+
+The declared 5 is 2 short; the worst case is 7:
+- can 1, directory login ≤1, reserve 1, engine make ≤2 tries;
+- plus the leaked-token refusal: owner logins 1 + CredentialLeakedQueue.sendBatch 1.
+Sent to plat-mainfix: `subrequests: 7`, with the summary naming the refusal's 2.

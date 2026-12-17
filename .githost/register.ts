@@ -114,7 +114,9 @@ export function register(on) {
     }
     if (found.length === 0) return next(e);
     return {
+      // The first line is what git's "! [remote rejected]" line carries: it names the first place.
       refuse: [
+        `a home path at ${found[0]}${found.length > 1 ? ` and ${found.length - 1} more` : ""}: write ~ or a repository path`,
         "This repository is public, and a machine's home path names whose machine it is. Write the path",
         "with ~ (~/.config/githost) or relative to the repository (projects/selfhost/STATUS.md) instead:",
         ...found.map((f) => `  ${f}`),

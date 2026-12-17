@@ -3,6 +3,100 @@
 port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost.ai's containers.
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
+## Update, 2026-12-17 ~08:00 UTC (port-backup-auth)
+
+- **#18:** plat-apisuites' run at 1976bcf75 passes all of my items. I've taken myself off the issue.
+- **binding-upload:** on main at 92cf8532f4756adc9c09526e521a2d1c439ec351. selfhost-lead counted the 06:37 run (78 of 79) as the clean backup.
+  - sh-cfdeploy deploys it alone.
+  - Next: backup-report, once binding-upload's first scheduled run verifies. Then sh-sysdog's read-back.
+  - After the first run verifies, the owner deletes BACKUP_R2_*.
+- **Queued by selfhost-lead (#393, journey 10), after backup-report:** when a run's report says it failed (any repository failed, or nothing was uploaded), BackupDomain notifies the site's admins in plain words. For example: "the backup at 06:37 saved 78 of 79 repositories; 1 failed", linking to `GET /api/admin/backup`.
+- **Parked:** acceptance-events (githost#9). Its files overlap stream-ux, speed and plat-git; merge main when it's picked up.
+
+## Update, 2026-12-17 ~05:40 UTC (port-backup-auth)
+
+**Landed:**
+- **githost#58:** e26cc44c77cf22ea0a51bb203566bfe0675c1caf. The merge queue records the enqueuer's token at enqueue. Its first land.ts run failed types-root: refs.ts imported issues-sql's type, which pulls in `.sql` modules the root config has no declaration for. `ArmedToken` moved to issues.ts, which is types only.
+- **githost#18 timeline:** 430eef8afd4d76cee487d266dc9f97085f9b7b6d.
+  - `head_ref_deleted` is written, naming the fork's deleter (forks/head-gone carries `by`). The row had never been written at all.
+  - `review_thread_resolved` and `review_thread_unresolved` are on the timeline, with `thread_id`.
+- **githost#18, a squashed pull's own commits close what they name:** 1976bcf756530f872ca9a5c796b79df1d2aadf9a, reviewed by plat-record. issues/pull-closes reads `head ^onto` a page per step, capped at 5,000 (REBASE_LIMIT), and judges each close against a snapshot of the range. Merged pulls' heads are frozen: every caller that moves a head selects open pulls only.
+
+**Waiting:**
+- plat-apisuites' collab run, to confirm the #18 items.
+- The clean full backup run with egress-whole and parse-error deployed. Then binding-upload, backup-report, and sh-sysdog's read-back.
+
+## Update, 2026-12-17 ~04:20 UTC (port-backup-auth)
+
+**Landed:**
+- queue-group-login: 85c99f32b. The queue's group ref records the enqueuer's login, which closes my githost#18 lines.
+- egress-whole: on main at c2fad5e510978123d9856af16c0ca756b3dc5c85.
+
+**The lost start (03:17 run).** `acceptance/live-ci-mxpb2c8x-other: FAILED Unexpected token 'o', "ory builds"... is not valid JSON`.
+- What failed: the repository's first call, `POST …/export`. It failed 118 ms after the POST, with no other request between.
+- What the body was: V8's start-of-input excerpt shows the body began at "ory builds". That is about 20 KB into the manifest, inside not_exported.pack_covers ("…a restored reposit|ory builds…"). So the body lost its beginning.
+- Ruled out by test:
+  - backup.ts's client: quiet() and r.json(). sh-sysdog tested it, and I ran 200 real-HTTP calls, each after an unread 404.
+  - The egress in workerd: apps/engine/test/backup-egress-workerd.test.ts runs the built engine with a 25 KB manifest streamed in pieces, plain or brotli.
+  - POST is never retried.
+- Not reproducible here: githost.ai's edge (it brotlis /api/), the deployed runtime's re-encoding for the Container, and the Container's outbound interception. **The cause is not found.**
+- The change (egress-whole): the egress asks for `accept-encoding: identity`. That takes transcoding out of the path. The answer keeps the origin's content-length (curl confirms on /api/), and Node 24's undici fails a body that ends short (`terminated`, checked here). So a truncation is now loud.
+- Still open:
+  - rev-eng: a chunked answer (no length) would still parse silently. sh-sysdog checks it on the first run.
+  - sh-sysdog and plat-d1: the manifest should carry each prefix object's size and sha256.
+- The order (selfhost-lead): egress-whole and sh-sysdog's parse-error now, then a clean full run, then binding-upload → backup-report → read-back + progress. The run counts as full only if it's clean with both in.
+
+**githost#58** (assigned by platform-lead): `proposal/port-backup-auth/queue-token-paths` at d0a8f00eb, waiting for rev-auth's review.
+- Enqueue records the enqueuer's token (tokenOf: `{known, paths}`) in merge_queue_entries (migration 0005).
+- The landing hands it on through LandAsk to the Refs.Write's `token`, and armClosing stores it on the range.
+- Auto-merge stays `{known:false}`.
+- The token isn't re-checked at landing: the record is the token as it acted, as for a push. The role and grants are still re-judged at landing and read fresh in heldOpen.
+- plat-mainfix overlaps in merge-queue-ops; resolve it at landing.
+
+## Update, 2026-12-17 ~03:00 UTC (port-backup-auth)
+
+**Landed on main since 9bcbe4c08:**
+- tests/selfhost run.ts "image tags": images with no workspace member skip the cargo checks, and every relative import of a copied .ts script must be among the image's inputs (d040f1e1a).
+- commit-var: `codeVersionOf(VERSION, GITHOST_COMMIT)` in packages/lib, read by api, repo, web and engine (a2c609ec6). sh-cfdeploy's half, the deploy setting GITHOST_COMMIT, is f9594b50f.
+- export-keys-read: EXPORT_READS allows the export's keys/(keys|users|used) (39f81f673). Without it, every repository's scheduled export failed on a 403. The scheduled e2e found it.
+- due-on-deploy: a failed run on another commit is due at once, not 3 h later (6a7616d2d).
+- export-instance-read: EXPORT_READS allows `GET /api/instance`, so backup.json records the version (acf369b70). Found by the e2e: backupAll swallows the refusal, so the run passed without a version.
+
+**In flight:**
+- binding-upload: the Container writes `githost-backups` through the egress at `http://githost.internal/bucket/<host>/…` (HEAD, GET, PUT, and multipart with 32 MiB parts) to an R2 binding. No S3 token is left in the Container. The account's bucket (`account: true` in config/resources.ts) is never removed with an instance. Merged with main and export-instance-read, it's rerunning tests/backup/scheduled.ts. Then come the reviews: rev-auth for the egress, rev-eng for multipart. After it lands, the owner can delete the BACKUP_R2_* secrets and the bucket token.
+- export-reads-check (52d7d078d, at rev-auth): tests/backup/export-reads.test.ts runs backupAll against fakes and holds every request to isExportRead. It's the fast check for this whole class of miss.
+
+**Update ~03:20 UTC:**
+- export-reads-check landed at dfb793b38. The landed proposal branches and the wt-due worktree are deleted.
+- **binding-upload at 0c746470b:** rev-auth and rev-eng both passed it, and the end-to-end test passes.
+  - rev-eng's catch: a HEAD's size now travels in `x-object-size`, because workerd sets a null body's content-length itself. If it read as 0, every stored pack would be sent again into the bucket lock, and every backup after the first would fail. In Miniflare's workerd the stated content-length did survive; checked by mutation.
+  - backupBucket moved to src/backup-r2.ts. Node's tests import backup-egress.ts, so it can't hold Workers' globals.
+  - test/backup-workerd.test.ts runs the egress on Miniflare's real R2.
+  - The bucket's locks were read by sh-cfdeploy: `githost.ai/backups/` 30 d, `githost.ai/packs/` 37 d. index.json is unlocked by design. This is now in docs/selfhost/backup.md.
+- **backup-report at eb5133c01, on binding-upload:** rev-auth passed it on authority, rev-eng on BackupDomain, and the end-to-end test passes. This is design A, chosen by selfhost-lead and platform-lead.
+  - The Container POSTs githost.internal/report at every way a run ends. The egress checks it with lib's backup-run.ts parseReport (1 MiB, errors scrubbed of credentials and export ids, cut to 2,000 characters), and BackupDomain keeps it with the run.
+  - `GET /api/admin/backup` returns `{running, last, report}`. `POST /api/admin/backup[?force=1]` starts a run; force never starts a second one, and a `starting` flag closes the cron/admin race.
+  - S(api, backup) is a new purpose, minted only in admin-backup.ts. The new api → engine binding goes to EngineService `/backup`.
+  - The Container's log carries counts only; the names are in the report.
+- **Landing order** (platform-lead): githost.ai's first full backup succeeds on the current S3 path, then binding-upload lands and deploys alone, then backup-report. The owner deletes BACKUP_R2_* only after binding-upload's first run verifies. Tell platform-lead on queueing.
+- **Follow-ups:**
+  - When secret-scan-3 lands, fold parseReport's scrub into lib's findLeaks/redact.
+  - sh-sysdog adds `readback` to the report on their read-back branch (rebased on backup-report).
+- **Lesson:** tests/backup/scheduled.ts never exited after its verdict, so three runs overlapped and wrote one log. It exits now (backup-report). Run one end-to-end at a time, with a timeout.
+- From the 02:17 run (plat-d1's area):
+  - githost/githost's export was dropped by the 02:21 deploy's migration. plat-d1 is fixing it: triggers will name the snapshot's columns.
+  - plain-actions' people count disagrees with its own snapshot. Not yet understood.
+
+**Next, mine:**
+- Container logging carries no repository names (runner-cloud via selfhost-lead: Container output counts as published). Names go in a run report POSTed through the egress to an admin-only route, kept with BackupDomain's last run. This comes after binding-upload; sh-sysdog's read-back verify goes on top of binding-upload.
+- sh-cfdeploy's `POST /api/admin/backup` (run now): not yet started.
+- githost#18: the merge queue's group ref records no agent.
+
+**Lessons:**
+- Never run `pnpm install` in a worktree whose node_modules are symlinks into the main clone. It rewrites the hoisted `.pnpm/node_modules` links to the worktree's path, and deleting the worktree leaves them dangling. That's how astro typed as `any` and lint failed; plat-d1's astro-peer (9b9ae012e) also guards it now. To land from a worktree, give it a real install, which takes 2 s from the store.
+- Run the package's `tsc -p test` too: vitest doesn't typecheck.
+- Don't run test:selfhost and the scheduled e2e in one checkout. Both write apps/*/.cloudflare.
+
 ## Landed on main
 - **scheduled-backup: 9bcbe4c08** (2026-12-16 ~19:40 UTC, githost.ai session; platform-lead counted it a data-loss fix under the cold-engine freeze). Checked after merging main: the unit tests for api instance-export, auth admin-reads, engine backup-egress and upload.test, plus types, lint and land.ts's checks. tests/backup/scheduled.ts (end to end) wasn't rerun. api routes.test fails the same 2 tests main does: POST /api/admin/repos/:repo/reclaim has no case and no bound (151; plat-pack told). keys-run rebases #375 onto it. Not live until a deploy with the secrets and Container below.
 - agents-export (e9639ed60) and attribution are on main too.

@@ -4,6 +4,94 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## Green at githost main cbd63d519 (sys-battery, 2026-12-17, 08:55 UTC)
+
+**The goal's run: the battery (large repository included) and tests/system pass on serve:system at
+main cbd63d519.**
+
+- **Battery: 58/0.** 220 pushes at 102 ms each (load 2); the 273 MB import in 12.0 s, 22.8 MB/s (load 2).
+- **test:system: 124/124.** git.test.ts alone also passed 10/10 three times out of three, so the
+  timing-dependent cover wait is gone (plat-git's cover-wait, b8c64b349). kept-removed follows the
+  documented rule (plat-mainfix, 28466a766).
+- **test:web: 153/2**, outside the goal but tracked. Both reds are back-page's new "Since you were last
+  caught up" (aa7359637): the island answers 200 without "I'm caught up" (run.ts:5856), and
+  `standing/caught-up.ts` has no CEILINGS row in tests/web/budget.ts. Sent 09:00. Spent.astro is covered now.
+
+What it took since 18bb7de4d's green: session-start for async starts (sys-battery, 1f3d644d9); the
+alarm attribution in the subrequest count (#74, 7a0dc9021); the engine's follow route, shallow timing
+line and pull-head serving (465204a76); a repack that forgot R2 flights (abf013996); the cover-wait
+check (b8c64b349); and kept-removed to 98's rule (28466a766).
+
+## main 2ea46d955: battery green, test:system 120/121, test:web 153/1 (sys-battery, 2026-12-17, 08:10 UTC)
+
+The SHA deployed to githost.ai at 07:46. Every red from 465204a76 is fixed except the two below.
+
+- **Battery: 58/0**, large included. 220 pushes at 101 ms (load 3); import 13.5 s (load 1); generation 213 s.
+- **test:system: 120/121.**
+  - **kept-removed.test.ts:301:** fails every time, here, alone twice, and in CI run 718
+    (job 1604, 1ec9ced65). Bisected with the file alone: e675c1618^ passes 7/7, and plat-mainfix's
+    e675c1618 fails. rev-auth ruled it test drift, not a hole: since 98, a force push's old tip is a kept tip
+    that any reader may fetch for 90 days (docs/api/archived-refs.md, docs/using/access.md), so a clone
+    may contain it. Only a removal for good must be refused, and that case passes. plat-mainfix rewrites
+    :301-308: the kept commits aren't advertised, and fsck passes.
+  - **git.test.ts:305:** the cut-short failure is gone (forget-r2). It passed in the full run, but
+    failed in 3 of 3 runs of git.test.ts alone with `no clone waited for its cover in v2`: none of
+    30 tries waited. Whether a clone waits depends on timing. Sent to plat-git to make it deterministic.
+- **test:web: 153/1.** Only Spent.astro never requested (back-page).
+- **CI run 687** (6d84f4a0f, before 465204a76): its 4 test:system reds are all fixed on main. Its
+  cargo job's log stops during pnpm setup, before cargo ran; per platform-lead, it's eng-load's flake.
+
+## main 465204a76: battery green, test:system 119/120, test:web 153/1 (sys-battery, 2026-12-17, 06:51 UTC)
+
+Every red from 9ef21db3f is fixed on main: session-start (sys-battery, 1f3d644d9), the alarm
+attribution (plat-actors, #74 at 7a0dc9021), and the engine route, shallow timing line and ci by-id
+check (plat-git, 465204a76).
+
+- **Battery: 58/0**, large included. 220 pushes at 119 ms (load 2); the 273 MB import in 17.2 s (load 3).
+- **test:system: 119/120.** New and repeatable (3/3, including git.test.ts alone twice):
+  git.test.ts:305 "streams a clone that waited for its cover". The first v2 `--progress` clone
+  after a push gets `remote: githost: the pack was cut short (the engine no longer has this pack's
+  build); fetch again` after about 23 s. That's follow.ts:362: the flight was forgotten and R2 never
+  got the next part. Owners: plat-git and eng-flight (sent 06:55).
+- **test:web: 153/1.** Only `Spent.astro` never requested; IssueSpent is covered now. back-page's,
+  via product-head.
+
+## main 9ef21db3f: battery green, test:system 9 red, test:web 1 red (sys-battery, 2026-12-17, 05:50 UTC)
+
+The one-SHA run after plat-record's board fix (0bb45dcaa). It waited about 40 minutes on githost.ai
+refusing every incremental fetch: the engine's flight-size check counted every pack on its disk
+(r23's 4.77 GB), not the fetch's own. The 05:08 deploy of main d89f05bf2 fixed that.
+
+- **Battery: 58/0**, large included. 220 pushes at 122 ms (load 3); the 273 MB import in 17.7 s at
+  load 1; clone and fsck 10.0 s; generation 247 s.
+- **test:web: 153/1.** The board's 409 is gone. New: the subrequests check says
+  `components/standing/Spent.astro` and `IssueSpent.astro` are never requested. Those are
+  prod-budget's new Spent components (5ffa1e27d, ada125d8a). prod-budget is retired, so the
+  message went to product-head.
+- **test:system: 104/113, 9 failed.** Each was sent to its owner with the check's file and line:
+
+| Check | What it sees | Owner |
+|---|---|---|
+| git.test.ts:359 route bounds | `in no route table: githost-engine POST https://engine/flight/follow` ×5 | plat-git (its follow loop, ae8d61435; rev-eng has asked it to declare the route) |
+| git.test.ts:258 side-band timing | a `--depth 1` clone, v2 and v0, gets no `remote: githost engine … first pack byte` line | plat-git, eng-flight (engine changes 04:44–04:47) |
+| ci.test.ts:360 | routed privately by platform-lead | eng-load |
+| kept-removed.test.ts:591 bounds | `githost-repo POST /packs/jobs/:job_id`: 6 subrequests against a bound of 0 | plat-md (29ae58a6c), plat-pack |
+| session-start.test.ts ×5 (role, clone, three transcript) | start answers 202 `pending: [guide, runner]`; the test wants 201 | plat-record's async start (6802eed30): the test is stale, and tests/system is mine to fix with plat-record's agreement |
+
+The remaining two failures are the suite-level lines for ci and git.
+
+Since then (06:20 UTC):
+- **session-start: fixed on main at 1f3d644d9** (sys-battery). Starts are async now (202 with
+  `pending`), so the test takes the job once it's queued, waits for a recast's guide, and accepts a
+  missing role or program either refused at once or failed afterward. 6/6 at main 6679e55f5 (plat-record's no-role fix).
+- **flight/follow route:** plat-git's follow-route, landing.
+- **shallow clone's timing line:** a shallow clone now flies rather than streams, and a flight's head
+  never carried the line. plat-git is adding it there; eng-flight reviews.
+- **packs/jobs bound:** per plat-md, a timing overlap. The Repo's alarm starts the next job while the
+  report is open, and its calls are counted against the report. #74 (plat-actors) attributes an
+  alarm's calls to the alarm. Until then a :591 failure naming this route is that overlap.
+- **ci.test.ts:360:** routed privately.
+
 ## The gateway is gone: main 85737985a (sys-battery, 2026-12-16, night)
 
 /33 landed at 85737985a, deleting apps/gateway, scripts/serve.ts and old-gateway.ts, and with them
@@ -25,6 +113,30 @@ At 85737985a, on serve:system, on a githost.ai container at load 2:
 - test:web at 2101ae962: the Keys reds were fixed by keys-web's /17, and the project-start red, a real
   regression from c4e6e3fec's `already`, by projects-ux at 99ba18f30. 1 red left:
   orgs/[org]/settings/issue-types.astro has no worst-case request (idb-fields' 0fa3d9d37), sent to them.
+- test:web at afcd8ec15 (2026-12-17): idb-fields' fix holds (9b25b5879). 3 reds, from two deliberate changes
+  whose checks weren't updated: runner-tree's 51ca4b811 (a goal in words, so "not a goal" now starts a
+  session, and the sessions page is never requested).
+  Sent. Note: `WEB_ONLY` doesn't reproduce these honestly,
+  since the check fails when filtered even where the whole suite passes. Bisect with whole runs.
+- "a project's board: … a deleted comment is gone: 409"
+  turned up once, in plat-fetch's whole run at about 02:40. I wrongly pinned it on plat-record's 3e1d02f1b
+  from a single run with that commit reverted. plat-record's clean-checkout run with it in passed. So it's
+  intermittent, likely a stale `base` read before the edit was indexed. If it comes back, the step should
+  print the 409's body (it names the stale file). Lesson: one passing run with a revert doesn't name a
+  cause for an intermittent red; run the failing side yourself first.
+- test:web at 07c827e9b (runner-tree's goals fix): 151/3, then 153/1. The notifications check repeated:
+  it marked done the first thread on the page and expected none left, but keeper's invitation now
+  reaches ada at its own pace (plat-actors' diagnosis). Fixed at fd5c9c427, and the whole suite
+  with it ran 154/0. The board's deleted-comment 409 reproduced once in mine too. It's real: the page
+  after your own edit can show the pre-edit blob. plat-record owns read-your-write, and projects-ux
+  owns the 409's subrequest bound (githost#57).
+- packages/rest's suite (`pnpm test` there; land.ts doesn't run it) at a0e57c25e: 209/209, after plat-fetch's two
+  stale tests (forks, /user/orgs signing in).
+- apps/engine engine-domain.test.ts "runs a scan and a repack" (platform-lead, urgent): it has failed with "EOF
+  while parsing a list at line 1 column 88" since e6d66f613 (12-15, roots streamed through R2); its parent failed
+  otherwise. It's local only: production reads roots whole (sh-sysdog). With plat-pack. **Bisecting it:**
+  the test runs target/debug/githost-engine without building it, so rebuild it at every step
+  (`cargo build -p githost-engine --bin githost-engine`, about 15 s incremental), or every commit runs one binary.
 
 Main's other reds tonight, none of them /33's (each was the same on main without it):
 - test:web, 4 stale checks after the issue-file to numbered-issue move: fixed by projects-ux at
@@ -452,6 +564,10 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main cbd63d519** (2026-12-17, 08:55): **battery 58/0 (large included); test:system 124/124. Green.** git.test alone 10/10 ×3; test:web 153/2 (back-page's caught-up island).
+- **main 2ea46d955** (2026-12-17, 08:10): battery 58/0 (large included); test:system 120/121 (kept-removed:301, bisected to e675c1618); test:web 153/1 (Spent.astro). git.test.ts alone failed 3/3 on :305's wait.
+- **main 465204a76** (2026-12-17, 06:51): battery 58/0 (large included); test:system 119/120 (git.test.ts:305 cover-wait clone cut short); test:web 153/1 (Spent.astro never requested).
+- **main 9ef21db3f** (2026-12-17, 05:50): battery 58/0 (large included); test:system 104/113 (9 fail, owners above); test:web 153/1 (Spent components never requested).
 - **main 85737985a** (2026-12-16, the gateway deleted): battery 58/0, large and import included (import 14.7 s at load 2); test:system 104/105, the one a stale connected-chat check (sys-battery/40).
 - **main 18bb7de4d** (2026-12-16): battery 58/0, large and import included (import 9.3 s at load 1); test:system 105/105 over 24 files. The goal's run.
 - **6fa2a3b18** (2026-12-15): agents, mcp, git, access-removed 28/28, the CI-read waiver applied once; public-reads 6/6 with sys-battery/14.

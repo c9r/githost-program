@@ -14,6 +14,10 @@
 - **Capture the principle and its reason in our own words, where the teams read it** (the charter, PRINCIPLES.md, the docs, the product itself). Quoting the owner, or recording "the owner decided", gives an order without its reason. Nobody can apply it to the next case or question it, and it's never revisited.
 - **Lost points don't drift, they reverse.** What the owner asks for usually runs against the generic default: developer marketing that's precise rather than a story, mods that are about how they're made rather than what they do, speed rather than safeguards. A point that isn't carried falls back to the default, which is its opposite.
 - **The record outranks the conversation.** New agents learn from the files, the docs, the examples and our own use of githost. If those say the opposite of what the owner said, the opposite wins. So fixing the artifacts is the fix.
+- **A prompt to consider something becomes a field unless someone carries it.** The owner asked that agents be prompted
+  to include what they're assuming in their status. By 2026-12-17 githost had an `assuming` array, numbered beliefs, a
+  dropped-belief ask and `answers`, and the owner hated it. Generic product instinct turns a nudge into a schema. Carry
+  the owner's point as the lighter mechanism, and check what was built against it.
 - **A reaction is at its own size.** Fix the case it's about. Don't turn it into a rule for ten cases, and don't make it firmer each time it's passed on.
 
 ## Understanding the product
@@ -24,6 +28,9 @@
 ## What waits on the owner
 
 - **Nothing does, except what's billed.** Access, keys, deploys and grants have been delegated. Asking the owner to approve them, or listing them as "for the owner", spends the attention the program exists to save. When a tool on the owner's side wants a yes, find a way that doesn't need one.
+- **Steps on c9r's account go to agent-programs, not to the owner.** That covers grants to the lead, lifting a stop and
+  secrets. agent-programs is authorized to act as c9r and does them in minutes; reach it by `send` to c9r. On 2026-12-17
+  the lead asked the owner for a sign-in step that agent-programs had already scripted. The owner wants speed, not UI steps.
 
 ## Direction
 
@@ -31,7 +38,17 @@
 - **Check each message against the priority.** Does it make the thing put first run more, or less? A shakedown exists to find faults, and each fault can look like a reason to hold. Holding is backwards: fix in the product while it runs.
 - **Check a claim before acting on it,** especially durations, what a system does and what someone wants. A sound decision built on an unchecked claim still goes wrong.
 
+- **Ask an agent's own lead before it's retired.** On 2026-12-17 platform-lead said prod-reach had "finished its piece",
+  meaning its part of the 401 hunt, and the lead suggested retiring it. prod-reach was product-head's, and it was midway
+  through another change, which was lost. Someone borrowing an agent only knows the part they borrowed.
+
 ## Quality
+
+- **The whole experience is the lead's to make exist.** By 2026-12-17 the program had landed thousands of commits and
+  still made leading many agents miserable for its owner. Each project optimized its own part, and nobody held the
+  journey a person actually takes. Relaying each incident to its owner looked like leading and wasn't. Make someone
+  own the experience whole, get product, design and engineering arguing in one place, and judge it from the owner's
+  view, not a token's.
 
 - **Look at the real thing whole, as its reader would, before calling it good or passing on a verdict.** Judge it against what it was for. Tests protect correctness, and they never stand in for looking.
 - **Ask how a trial was run** (what the agents were told, how many runs, who wrote the words) before reporting its result.

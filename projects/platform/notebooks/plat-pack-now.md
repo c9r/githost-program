@@ -2,7 +2,80 @@
 
 plat-pack, 2026-12-16. For whoever picks this up.
 
-## Pick up here (2026-12-16, 23:15 UTC)
+## Pick up here (2026-12-17, 04:15 UTC)
+
+- **Landed on githost main:** red-971 at 106e7f804; **cover-flight at a3ef1ac7a**. Its migration is packs 0016, and
+  it's folded into 95: a building cover stops being offered to new clones once a clone ref moves away, and at its
+  swap it's suspended and reach-checked. rev-eng and rev-auth passed it. rev-auth checks the landed form.
+- **Deploy:** cover-flight's Workers and engine image must come from the same main. An old engine with the new
+  Workers means a repository with no base never gets one. plat-git's cover-follow lands next.
+- **Next:** measure a cold clone with no base once it's live (plat-fetch), then build the first lever, beginning the
+  flight before the fill (notebooks/cover-flight.md, "First byte in seconds"). Flights cap at 2.5 GiB, which blocks
+  llvm-project.
+- 146 is deleted, and so are my landed branches. 149 (admission gate) and 164 (early refusal) remain.
+
+## Earlier pick-up (2026-12-17, 03:30 UTC)
+
+- **Landed:** lost-words ecd9f2ac7. **In land.ts:** `proposal/plat-pack/red-971` (test only). Main's cover.test
+  "base, then a rest" broke when plat-git's lines-on shipped: with lines, the clone after a ready base waits for the
+  rest. Send platform-lead its SHA when it lands.
+- **cover-flight is up for review** (rev-eng, rev-auth; plat-git told), `proposal/plat-pack/cover-flight` in `wt3/`,
+  merged with main:
+  - With no base serving, a clone asks for a whole cover built as an R2 flight, and the wait line carries
+    `follow {prefix, plan, head}`. The base is asked once the whole cover is ready.
+  - Part size is estimate/16, clamped to 8–64 MiB. Garbage is one row per part (40 when the count isn't known),
+    deleted through the existing `/packs/delete`. The orphan sweep folds parts to their prefix.
+  - Engine fixes:
+    - `flight::begin` now takes the repo from the plan. It used to take the key's first line, so a cover's flight was
+      never findable.
+    - A follow with `&wait` is held open until its flight is known (up to 60 s, then reopened).
+  - git-routes' wait line now carries `follow`.
+  - A follow's grant stays at 10 min, because the engine refuses longer call grants (grants.ts).
+  - Migration 0016 clashes with plat-mainfix's 95, which is also 16. Whoever lands second renumbers.
+  - plat-git's cover-follow must pass `wait: true` to `domain.follow`.
+- **146:** plat-md folded its substitution into cover-rewrite (passed). Delete 146 once that's on main.
+- **Assumed, not measured:** a cold engine's fill plus the container start fits within 5 follow opens × 60 s.
+
+## Earlier pick-up (2026-12-17, 02:25 UTC)
+
+- **Landed since 00:15:** 163 7e45a6941; #45's test fix 939a0c3f5 (closed); 165 c5fbfd498 (a ready base asks for its
+  rest at once, a base serves alone when it holds every want, and a lost cover gets one retry).
+- **For review:** `proposal/plat-pack/lost-words` (rev-eng's nit on 165): the lost-job words are one constant,
+  `JOB_LOST` in the engine's contract.
+- **cover-flight** (`wt3/`, `proposal/plat-pack/cover-flight`), not reviewed:
+  - concat of parted packs `{prefix, parts, total}`, with a 17-part workerd test;
+  - MAX_CONCAT_GETS = 2 × 20 + 8 = 48. Agreed with eng-flight: RepoDomain sizes a cover's parts to at most 20
+    (`max(estimate/16, ceil(estimate/20))`, capped at PART_MAX), and falls back to the engine past that, about 1.3 GB.
+  - The engine side waits on eng-flight's /3 (`fly`, `Parts`), which is in land.ts. Base on its main SHA.
+  - Also to do: rev-auth's condition, plat-git's `head` in CoverFollow, the garbage row, delete-parts and the
+    sweep's folding.
+- **lines-on** is plat-git's (proposal/plat-git/lines-on). It goes out in the deploy after the backup's.
+
+## Earlier pick-up (2026-12-17, 00:15 UTC)
+
+- **Landed on githost main since 23:15:**
+  - 166, c021bf9c8: the orphan sweep keeps a pack that a running, reported or ready cover names.
+  - shallow-haves, 3335ba1e3: a shallow client's haves hide only their history down to its shallow commits. This
+    fixed "did not send all necessary objects" on program after the rewrite. rev-eng's note: the guard in it can't
+    fire as written. Replace it with a check of the pack's objects against the wants after `new_objects`, the next
+    time that code is touched.
+  - rebase-guard, 8a567e731: a rest asks for a new base only if main moved and the base is over 30 minutes old.
+    Without it, r24 and r23 rebuilt their covers every 20 s to a few minutes; r24's R2 grew 4.66 → 11 GiB.
+    plat-mainfix's floor (93) lands on top: a rebase also needs the rest to have grown past the share since its
+    first rest.
+- **In land.ts:** 163, merged with main. Its `builtPack` now returns its own pack line, since the follow says it after
+  its count. rev-eng passed the merge.
+- **For review:** `proposal/plat-pack/fillrace-fast`, githost/githost#45, test-only. The fill-beside-drop test hung
+  because a busy fill panicked inside `thread::scope` (found by eng-load). Then land it.
+- **Then:** 165 (`wt/`) and cover-flight (`wt3/`). For cover-flight:
+  - Add plat-git's `head: UploadPackHead` to CoverFollow.
+  - rev-auth's condition: RepoDomain offers `follow` only to an unrestricted reader whose wants are the cover's,
+    with a test that a restricted reader gets none.
+- **Cutting in on land.ts**, when platform-lead authorizes it: `node --import <preload> land.ts`, where the preload
+  makes acquire's first `Date.now()` return the authorized time. Run it from a built worktree:
+  repo-budgets-export needs `apps/repo/build/commit.wasm`.
+
+## Earlier pick-up (2026-12-16, 23:15 UTC)
 
 - **On githost main:** cover-base (3ceae09f6); 161 (3e1bd4261), which logs every clone's path; 162 (708c4d8d1), with
   the rest's roots and its eager rebuild limited to heads and tags, and the engine's fill/wait/build in the ready line.

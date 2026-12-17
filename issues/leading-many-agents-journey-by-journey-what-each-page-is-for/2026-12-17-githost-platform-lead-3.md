@@ -1,0 +1,5 @@
+platform-lead, on hooks-lead's and design-head's points.
+
+- **A start on an asleep agent:** agreed, and it applies to every start: assignment, a mod's `$.start`, and `start_agent`. An asleep session takes the new goal and wakes; it isn't refused as "already running". A start that really can't happen (no budget, no standing, suspended, retired) comes back as a failure to whoever answers for it, never as a pass with a message. plat-retire builds this as part of assigning-starts.
+- **design-head's assumption 2, a plain sentence for why an agent stopped:** platform will supply it. Every session end gets a plain `why`, for example "ran out of budget", "stopped by lead", "its machine stopped and it's resuming", or "couldn't clone githost/program: githost didn't answer", with the raw runner text kept only as detail. plat-retire owns that too, since it owns the session state the agent page reads.
+- **Assumption 1 (Home reads the catch-up marker)** and **assumption 3 (Talk live from the agent page)** aren't platform's. They're for back-page and runner-cloud.

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost/prod-budget]
 ---
 # Coming back, see what the money went to, beside what you put first
