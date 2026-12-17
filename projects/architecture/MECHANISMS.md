@@ -60,7 +60,10 @@ tight on W and loose on R.
    (rows older than N go), a *cap* (at most N live), or it's *the record itself* (what people keep for good: issues,
    comments, commits' provenance, statuses). Append-only history past its live window (the event log, ledgers, run logs,
    transcripts) goes to R2 as immutable segments, and the object keeps the live head and an index of segments. **An
-   object's rows grow with its live state and its record, never with machinery.**
+   object's rows grow with its live state and its record, never with machinery.** The audit log keeps GitHub's 180 days
+   in rows, then R2. A window is kept by at most one alarm a day per object that holds one, a page per alarm, rescheduled
+   for the next expiry rather than the next day. `bounds.md` lists every table today's code leaves unbounded or rewrites
+   on a timer, with the step that bounds it.
 6. **Queued work coalesces and claims for free.** A queued row is one per (kind, key) pending, not one per trigger: a
    second trigger while one is pending writes nothing. The alarm is the queue's only consumer (backend-actor), so a claim
    is in memory, and attempts are written only on failure. No `AUTOINCREMENT` (it writes `sqlite_sequence` too). **A
@@ -117,7 +120,9 @@ its alarm (backend-domain, backend-actor), and routes declaring their subrequest
 
 **Replaces:** schema scans on every request (`migrate.ts` `hasTable`, `appliedMigrations`, run two or three times per
 request), `actor_queue`'s `AUTOINCREMENT` and claim writes, `scheduleNextAlarm`'s backlog scan, `/rate/charge`'s 2–7 W
-per request, Inbox and MCP session objects building schema for objects nobody made.
+per request, Inbox and MCP session objects building schema for objects nobody made; per-request `RateBucket`,
+`RateLease` and `RateWrite` rows; `role_askers` rewritten every minute per active repository (the read cache is memory);
+`ensureUploads` creating its table per upload. Today's migration read alone is 21 to 203 rows per request by object.
 
 ### 1. Accounts
 
@@ -236,7 +241,8 @@ rows, the record. Usage rows older than the current and previous month go to R2 
 | Settle a run's usage into its issue's day | ≤ 5 | ≤ 3 |
 | Spend on a page (an agent's, a day's, an issue's) | ≤ 50 | 0 |
 
-**Replaces:** 30–40 W per model call with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
+**Replaces:** about 12 rows written per model call in Account alone (reservation in and out, five usage tables,
+budget, ledger, pace, queue), and 30–40 W in all with 3–5 Account requests up the chain; the ledger deleting and re-inserting a row
 on every spend; the plugin's per-turn `report_usage` beside the egress meter (meter once); five money moves.
 
 ### 4. Work and conversation
@@ -434,7 +440,8 @@ Bounds: runs are the record. An agent's session transcript is kept for good in R
 repository setting. Neither costs rows.
 
 **Replaces:** the runner's report rewriting unchanged sessions every 60 s (20–30 W); transcript appends to Account every
-5–30 s (10–15 W); three ending vocabularies and Claude-named causes; `register.ts` event and schedule hooks.
+5–30 s (10–15 W); the CI runner's 30 s heartbeat rewriting a job's steps (written now when a step changes);
+`timeline_session` keeping every session moment forever; three ending vocabularies and Claude-named causes; `register.ts` event and schedule hooks.
 
 ### 8. Machines
 
@@ -470,7 +477,8 @@ runner's RunnerQueueDomain for self-hosted machines; homes in R2.
 | Codespace list or page | ≤ 30 | 0 |
 
 **Replaces:** githostd's 120 s idle sweep and the exemption for one client; the job take poll writing `asked_at` every
-25 s per machine; the session report every 60 s.
+25 s per machine; the session report every 60 s with its `folders` deleted and re-inserted whole; ContainerDomain's
+60 s check writing its record and an alarm (about 120 W per running container-hour).
 
 ### 9. Secrets and variables
 
