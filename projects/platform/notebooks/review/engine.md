@@ -1785,3 +1785,10 @@ Should: `selectRootsAmong` reads every ref per write.
 - 103 now runs it on every write that isn't visibleOnly, and on every commitFiles and merge.
 - Fix: index refs(oid) and refs(peeled), and use per-oid EXISTS.
 - It's a scale cost, not a limit.
+
+The fix at 57daf24d9 passes:
+- refs v23 adds `refs_oid` and a partial `refs_peeled`;
+- visibleAmong runs three EXISTS probes per id, which EXPLAIN shows as SEARCH;
+- `closed` filters `!p.hidden`.
+
+Left for later: readableFor's reads with named ids (readable-ops :43) still scan through `selectRootsAmong`. That predates 103.
