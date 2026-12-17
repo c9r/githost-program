@@ -2,7 +2,7 @@
 state: doing
 assignees: [design-director]
 labels: [ui, sweep]
-rank: 1
+rank: 50
 ---
 
 # Every page a person sees, judged whole and fixed

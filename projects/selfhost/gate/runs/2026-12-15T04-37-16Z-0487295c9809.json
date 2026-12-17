@@ -1,0 +1,578 @@
+{
+  "job": "gate",
+  "event": "main",
+  "command": "pnpm install --frozen-lockfile --offline && GATE_JOBS=1 GATE_BASE=69f2fa301b49 node scripts/gate.ts --all",
+  "sha": "0487295c9809831da9dcee8c43a973e51affd0be",
+  "subject": "web typecheck: one workers-types in the workspace, and the node tests' cloudflare:workers stub has env; oxfmt",
+  "started": "2026-12-15T04:37:16.936Z",
+  "ended": "2026-12-15T05:45:01.810Z",
+  "secs": 4065,
+  "ok": false,
+  "steps": [
+    {
+      "name": "install",
+      "ok": true,
+      "secs": 11
+    },
+    {
+      "name": "build",
+      "ok": true,
+      "secs": 4
+    },
+    {
+      "name": "paths",
+      "ok": true,
+      "secs": 3
+    },
+    {
+      "name": "plugin",
+      "ok": true,
+      "secs": 1
+    },
+    {
+      "name": "brand",
+      "ok": true,
+      "secs": 0
+    },
+    {
+      "name": "fmt",
+      "ok": true,
+      "secs": 0
+    },
+    {
+      "name": "cargo",
+      "ok": true,
+      "secs": 66
+    },
+    {
+      "name": "tsc",
+      "ok": true,
+      "secs": 46
+    },
+    {
+      "name": "lint",
+      "ok": true,
+      "secs": 6
+    },
+    {
+      "name": "unit",
+      "ok": true,
+      "secs": 294
+    },
+    {
+      "name": "api/1",
+      "ok": true,
+      "secs": 118
+    },
+    {
+      "name": "api/2",
+      "ok": true,
+      "secs": 1334
+    },
+    {
+      "name": "web",
+      "ok": true,
+      "secs": 680
+    },
+    {
+      "name": "battery",
+      "ok": true,
+      "secs": 187
+    },
+    {
+      "name": "upgrade",
+      "ok": false,
+      "secs": 157,
+      "lines": [
+        "[upgrade] FAIL objects made now have the schema of the ones upgraded (2)",
+        "upgrade: FAIL (baseline 0acfbdc6b62b0d2c9d33640a9c1d9599f86c6685; logs in ~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/tmp/githost-gate-Qa2Lb6/upgrade/githost-upgrade-38sKh5)",
+        "----",
+        "[cargo]    Compiling gix v0.91.0",
+        "[cargo]    Compiling plist v1.10.5",
+        "[cargo]    Compiling markup5ever v0.40.0",
+        "[cargo]    Compiling idna v1.1.0",
+        "[cargo]    Compiling fancy-regex v0.16.2",
+        "[cargo]    Compiling githost-runner v0.1.0 (~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/githost/target/upgrade/0acfbdc6b62b0d2c9d33640a9c1d9599f86c6685/crates/runner)",
+        "[cargo]    Compiling bincode v1.3.3",
+        "[cargo]    Compiling regex v1.13.2",
+        "[cargo]    Compiling form_urlencoded v1.2.3",
+        "[cargo]    Compiling hashlink v0.12.3",
+        "[cargo]    Compiling pulldown-cmark v0.13.6",
+        "[cargo]    Compiling url v2.5.9",
+        "[cargo]    Compiling saphyr v0.4.1",
+        "[cargo]    Compiling syntect v5.3.0",
+        "[cargo]    Compiling html5ever v0.40.1",
+        "[cargo]    Compiling cssparser v0.38.0",
+        "[cargo]    Compiling githost-engine v0.1.0 (~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/githost/target/upgrade/0acfbdc6b62b0d2c9d33640a9c1d9599f86c6685/crates/engine)",
+        "[cargo]    Compiling maplit v1.0.2",
+        "[cargo]    Compiling pulldown-cmark-escape v0.11.0",
+        "[cargo]    Compiling unicase v2.10.0",
+        "[cargo]    Compiling ammonia v4.2.6",
+        "[cargo]    Compiling two-face v0.5.3+bat-0.27.0",
+        "[build] githost-runner built (44.8s)",
+        "[build] githost-engine built (68.7s)",
+        "[cargo]     Finished `release` profile [optimized] target(s) in 1m 08s",
+        "[build] native engine + runner 68.8s",
+        "[build] all built in 68.8s",
+        "[upgrade] baseline built in 71.4s",
+        "[upgrade] baseline-seed: serving on 52734 after 39.0s",
+        "[seed] principals, org, repos, git: 7569 ms",
+        "[seed] issues, pulls, releases, checks, hook: 9075 ms",
+        "[seed] workflow run 6 failure after 10 ms",
+        "[upgrade] CI settled 18 ms after seeding",
+        "[upgrade] baseline seeded in 53.5s",
+        "[upgrade] current: serving on 54381 after 1.5s",
+        "[upgrade] ok   this code serves everything the baseline wrote",
+        "[upgrade] ok   no kind this code serves says \"human\" (users-and-agents: a person is \"user\")",
+        "[upgrade] skip the baseline serving the migrated state: v0.3.0 drops tables v0.2.0 writes (Registry grants); rolling back isn't possible, so recover with point-in-time recovery or a backup instead",
+        "[upgrade] current-again: serving on 54611 after 1.1s",
+        "[upgrade] ok   this code still takes writes on upgraded state",
+        "[export] upa: 365 rows in 63 tables, 14 objects, 1.2s",
+        "accounts: 13",
+        "fresh: 23 rows, 0 objects, 0.4s",
+        "upa: 365 rows, 14 objects, 0.6s",
+        "upa-copy: 391 rows, 14 objects, 0.8s",
+        "uporg/svc: 53 rows, 2 objects, 1.0s",
+        "[upgrade] empty: serving on 55248 after 1.0s",
+        "fresh: restored",
+        "upa: restored",
+        "upa-copy: restored",
+        "uporg/svc: restored",
+        "[upgrade] ok   an export of an upgraded repository restores whole, here and on another instance",
+        "[upgrade] FAIL objects made now have the schema of the ones upgraded (2)",
+        "[upgrade] done in 156.1s",
+        "upgrade: FAIL (baseline 0acfbdc6b62b0d2c9d33640a9c1d9599f86c6685; logs in ~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/tmp/githost-gate-Qa2Lb6/upgrade/githost-upgrade-38sKh5)",
+        "",
+        "objects made now have the schema of the ones upgraded:",
+        "  githost-gateway-Repo: 315b8626fc6c9e5c1247158c393c69eaf9d6e771b5b69177b7b62605f1de0a5a.sqlite differs from 16405d97f6d9a15f43ad033cee74da64184ec6e55dae9c4ad94a6d4020fca9eb.sqlite: only in the second: index ref_log_old on ref_log(old)",
+        "  githost-gateway-Repo: f27c9c80adb07cb88477ed251a7616367eed97eb701453518688b99d0a256dea.sqlite differs from 16405d97f6d9a15f43ad033cee74da64184ec6e55dae9c4ad94a6d4020fca9eb.sqlite: only in the second: index ref_log_old on ref_log(old)",
+        ""
+      ]
+    },
+    {
+      "name": "signin",
+      "ok": false,
+      "secs": 154,
+      "lines": [
+        "FAIL browser (webkit): refused, Back, a token sign-in; signed in, /signin offers no sign-in; GitHub connected from Settings; never refused again: Error: locator.click: Timeout 30000ms exceeded. (pages: /signin)",
+        "----",
+        "INFO temp dir ~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/tmp/githost-gate-Qa2Lb6/signin/githost-signin-P3SNKH",
+        "PASS providers: the configured three, by name, without credentials (22 ms)",
+        "PASS a fresh instance is invite only: nobody joins before the claim (29 ms)",
+        "PASS claim: a wrong code is refused before leaving for the provider (8 ms)",
+        "PASS claim link: the code moves into an HttpOnly cookie, out of the URL, and the link's response sends no Referer (18 ms)",
+        "PASS browser: ada claims the instance with Acme SSO, chooses a username, sets the policy (38119 ms)",
+        "PASS browser: a refused person sees why (458 ms)",
+        "PASS browser: an unverified email is refused through the pages, and a used claim link says so (944 ms)",
+        "PASS a second claim, by anyone, does nothing (11 ms)",
+        "PASS join policy: only administrators may read or set it (59 ms)",
+        "PASS the front page's 'Create an account' (/signin?join=1) says so when joining is possible (4 ms)",
+        "PASS domains: an address elsewhere is refused, and nothing is created (17 ms)",
+        "PASS domains: an unverified address doesn't count (5 ms)",
+        "PASS domains: bob joins with GitHub (suggested username from GitHub's login), and signs in again later (46 ms)",
+        "PASS an email someone else signs in with can't start a second account (5 ms)",
+        "PASS link: bob links Google; then signs in with either (14 ms)",
+        "PASS link: someone else's identity can't be taken over (5 ms)",
+        "PASS link needs a session, from this browser (1 ms)",
+        "PASS unlink: one of two, then never the last (8 ms)",
+        "PASS invite only: carol joins once invited, by her verified address (40 ms)",
+        "PASS state: tampered, missing, or from another browser is refused (8 ms)",
+        "PASS a replayed code is refused (by the provider: single use), even with the original cookie (10 ms)",
+        "PASS ID tokens: a wrong nonce, an expired token and a forged signature are refused (16 ms)",
+        "PASS a cross-site start is refused (1 ms)",
+        "PASS cancelling at the provider says so (2 ms)",
+        "PASS next: only same-site paths (not //host, /\\host, or a tab browsers strip) (29 ms)",
+        "PASS open, with verified emails required: an account without one is refused (16 ms)",
+        "PASS the pages show who you signed in as only when it looks like an address or a username (7 ms)",
+        "PASS Google: a company address on a personal account (no hd) isn't verified for the domain (9 ms)",
+        "PASS the session cookie is read under its https name too (__Host-githost_session) (7 ms)",
+        "PASS agents keep their tokens: git-style Basic and Bearer (33 ms)",
+        "PASS sign-in link: an administrator's link signs an existing person in with a provider, under invite only (47 ms)",
+        "PASS sign-in link: refused when replaced, revoked, expired, or for no person; someone else's identity leaves it unused (78 ms)",
+        "PASS signed in, nobody signs in again and nothing links by accident: only Settings connects a provider (80 ms)",
+        "PASS the invite-only refusal tells someone with an account how to get in (8 ms)",
+        "PASS a sign-in started at another address for the instance is sent to its own, before the provider (7 ms)",
+        "PASS browser (chromium): refused, Back, a token sign-in; signed in, /signin offers no sign-in; GitHub connected from Settings; never refused again (78764 ms)",
+        "FAIL browser (webkit): refused, Back, a token sign-in; signed in, /signin offers no sign-in; GitHub connected from Settings; never refused again: Error: locator.click: Timeout 30000ms exceeded. (pages: /signin)",
+        "    at ownerPath (file://~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/githost/tests/signin/run.ts:1333:11)",
+        "    at async check (file://~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/githost/tests/signin/run.ts:58:5)",
+        "    at async file://~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/githost/tests/signin/run.ts:1211:5",
+        "PASS sign-ups are limited per address: past the limit, 429 with the username page saying so (435 ms)",
+        "1 FAILED",
+        ""
+      ]
+    },
+    {
+      "name": "gh",
+      "ok": true,
+      "secs": 50
+    },
+    {
+      "name": "billing",
+      "ok": false,
+      "secs": 16,
+      "lines": [
+        "FAIL webhook: an event that names no githost account is acknowledged and ignored (other products on the same Stripe account): no such account: got [404,null], want [200,\"ignored\"]",
+        "----",
+        "scratch: ~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/sh-suites/tmp/githost-gate-Qa2Lb6/billing/githost-billing-XLYdRI",
+        "PASS billing view: the configured plans, the default plan, no customer yet (12 ms)",
+        "PASS checkout: a person upgrades; githost records a customer, then a subscription-mode Checkout Session naming the account (14 ms)",
+        "PASS checkout again before paying reuses the recorded customer (6 ms)",
+        "PASS checkout refuses a plan that isn't sold, and an unknown one (6 ms)",
+        "PASS only the account's person, or an org's owner: others get 404, agents and anonymous callers are refused (37 ms)",
+        "PASS an org: its owner starts Checkout (success returns to the org's billing page); a member can't (54 ms)",
+        "PASS portal: refused before any checkout; a session for the recorded customer after (6 ms)",
+        "PASS webhook signatures: missing, wrong secret, tampered body, stale or future timestamp are 400 and change nothing (514 ms)",
+        "PASS webhook: one of several v1 signatures matching (a secret being rolled) is enough; within tolerance is fine (2 ms)",
+        "FAIL webhook: an event that names no githost account is acknowledged and ignored (other products on the same Stripe account): no such account: got [404,null], want [200,\"ignored\"]",
+        "PASS customer.subscription.created (active) → the paid plan; one subrequest, answered before it's applied (160 ms)",
+        "PASS a repeated event id is a duplicate: no second read, nothing changes (815 ms)",
+        "PASS checkout again while subscribed is refused (change plans in the portal) (3 ms)",
+        "PASS a plan change in the portal (customer.subscription.updated to another price) moves the plan (161 ms)",
+        "PASS invoice.payment_failed (past_due): the plan holds while Stripe retries, and the failure shows (163 ms)",
+        "PASS unpaid lapses to the free plan, deleting nothing (161 ms)",
+        "PASS paying again (invoice.paid, active) restores the plan and clears the failure (159 ms)",
+        "PASS out of order: deleted arrives, then an older 'updated: active'; the re-read keeps it canceled and free (568 ms)",
+        "PASS a burst of one subscription's events, delivered newest first, settles on Stripe's current state (165 ms)",
+        "PASS wrong customer on the event: refused and recorded (a replay is a duplicate); the plan doesn't move (310 ms)",
+        "PASS right customer on the event, but Stripe says the subscription is someone else's: refused at the re-read (415 ms)",
+        "PASS metadata naming another account id is refused (7 ms)",
+        "PASS an event for an account that recorded no customer is refused (5 ms)",
+        "PASS checkout.session.completed for the org applies its subscription (re-read), to the org (184 ms)",
+        "PASS Stripe unreachable at the re-read: the webhook still answers 200 at once, and the queue retries until it applies (10221 ms)",
+        "PASS Settings → Plan: a free person sees the plans to buy; Upgrade sends them to Stripe Checkout; Manage billing to the portal (80 ms)",
+        "PASS the org's settings: its owner sees what the org pays for, with Manage billing (32 ms)",
+        "PASS every Stripe call githost made was one stripe-mock accepts (0 ms)",
+        "",
+        "1 check(s) failed",
+        ""
+      ]
+    },
+    {
+      "name": "ui",
+      "ok": true,
+      "secs": 301
+    },
+    {
+      "name": "serve",
+      "ok": true,
+      "secs": 196
+    },
+    {
+      "name": "selfhost",
+      "ok": true,
+      "secs": 442
+    }
+  ],
+  "suspects": [
+    {
+      "sha": "0487295c9809831da9dcee8c43a973e51affd0be",
+      "author": "sh-deps",
+      "subject": "web typecheck: one workers-types in the workspace, and the node tests' cloudflare:workers stub has env; oxfmt",
+      "files": [
+        "apps/web/test/mock/cloudflare-workers.d.ts",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml"
+      ]
+    },
+    {
+      "sha": "a1f304a4bafcd2e8206f34b2849b4bf1c7066142",
+      "author": "plat-fetch",
+      "subject": "web restore: RestoreApi is declared where it's used, so web's test typecheck doesn't load the Worker client",
+      "files": [
+        "apps/web/src/lib/restore.ts"
+      ]
+    },
+    {
+      "sha": "6e44749bfb0fbf8c9fff60622115b8fc0614d2e4",
+      "author": "pr-type",
+      "subject": "web: the Clone menu's downloads are its own rows, each an action with its icon",
+      "files": [
+        "apps/web/src/components/CloneMenu.astro",
+        "apps/web/src/styles/shell.css"
+      ]
+    },
+    {
+      "sha": "5fc6bdcf94bab07dfbf6db6ac4c007801002feda",
+      "author": "sh-signin",
+      "subject": "fmt: oxfmt over five files main had unformatted (formatting only)",
+      "files": [
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/lib/format.ts",
+        "brand/mark/g-critter.ts",
+        "scripts/seed-demo.ts",
+        "tests/web/run.ts"
+      ]
+    },
+    {
+      "sha": "a166f0cf2c8b799b8c179332e85be76d7f6dab28",
+      "author": "plat-fetch",
+      "subject": "web restore: its test stands in for the two calls a restore makes, with no cast through unknown",
+      "files": [
+        "apps/web/src/lib/restore.ts",
+        "apps/web/test/restore.test.ts"
+      ]
+    },
+    {
+      "sha": "273cd13405be0d9a4c6a0c83587a66cff352d93c",
+      "author": "sh-signin",
+      "subject": "signin: the refused page makes no call (a session cookie sends them home; the gateway clears a stale one on the way to a refusal), so its count doesn't depend on who asks",
+      "files": [
+        "apps/gateway/src/signin/flow.ts",
+        "apps/web/src/pages/signin/refused.astro",
+        "tests/signin/run.ts",
+        "tests/web/budget.ts"
+      ]
+    },
+    {
+      "sha": "b2ab23af439ca53dced54226ea115bb49bb36e01",
+      "author": "collab-honest-tests",
+      "subject": "A comment edited in the second it was written reads as edited",
+      "files": [
+        "apps/gateway/src/repo/record.ts",
+        "tests/api/conversations.ts",
+        "tests/web/run.ts"
+      ]
+    },
+    {
+      "sha": "42ef439198bab7723e7e324fdf438621f7f5bd7f",
+      "author": "mark-creature",
+      "subject": "brand: favicon.ico is the night tile's thin drawing; README and docs pictures retaken with the hung G",
+      "files": [
+        "apps/web/public/favicon.ico",
+        "brand/render.ts",
+        "docs/screenshots/agent.dark.1440.webp",
+        "docs/screenshots/agent.dark.thumb.webp",
+        "docs/screenshots/agent.light.1440.webp",
+        "docs/screenshots/agent.light.thumb.webp",
+        "docs/screenshots/board.dark.1280.webp",
+        "docs/screenshots/board.dark.thumb.webp",
+        "docs/screenshots/board.light.1280.webp",
+        "docs/screenshots/board.light.thumb.webp",
+        "docs/screenshots/decision.light.390.webp",
+        "docs/screenshots/decision.light.thumb.webp",
+        "docs/screenshots/hero.dark.webp",
+        "docs/screenshots/hero.light.webp",
+        "docs/screenshots/pull.dark.1440.webp",
+        "docs/screenshots/pull.dark.thumb.webp",
+        "docs/screenshots/pull.light.1440.webp",
+        "docs/screenshots/pull.light.thumb.webp",
+        "docs/screenshots/record.dark.1440.webp",
+        "docs/screenshots/record.dark.thumb.webp",
+        "docs/screenshots/record.light.1440.webp",
+        "docs/screenshots/record.light.thumb.webp",
+        "docs/screenshots/run.dark.1024.webp",
+        "docs/screenshots/run.dark.thumb.webp",
+        "docs/screenshots/run.light.1024.webp",
+        "docs/screenshots/run.light.thumb.webp",
+        "docs/shots/agent-activity.dark.390.webp",
+        "docs/shots/agent-activity.dark.webp",
+        "docs/shots/agent-activity.light.390.webp",
+        "docs/shots/agent-activity.light.webp",
+        "docs/shots/commit.dark.390.webp",
+        "docs/shots/commit.dark.webp",
+        "docs/shots/commit.light.390.webp",
+        "docs/shots/commit.light.webp",
+        "docs/shots/decision.dark.webp",
+        "docs/shots/decision.light.390.webp",
+        "docs/shots/decision.light.webp",
+        "docs/shots/fingerprints.json",
+        "docs/shots/issue.dark.390.webp",
+        "docs/shots/issue.dark.webp",
+        "docs/shots/issue.light.390.webp",
+        "docs/shots/issue.light.webp",
+        "docs/shots/issues-filtered.dark.390.webp",
+        "docs/shots/issues-filtered.dark.webp",
+        "docs/shots/issues-filtered.light.390.webp",
+        "docs/shots/issues-filtered.light.webp",
+        "docs/shots/needs-you.dark.webp",
+        "docs/shots/needs-you.light.webp",
+        "docs/shots/new-repo.dark.webp",
+        "docs/shots/new-repo.light.390.webp",
+        "docs/shots/new-repo.light.webp",
+        "docs/shots/notifications.dark.390.webp",
+        "docs/shots/notifications.dark.webp",
+        "docs/shots/notifications.light.390.webp",
+        "docs/shots/notifications.light.webp",
+        "docs/shots/org-people.dark.webp",
+        "docs/shots/org-people.light.webp",
+        "docs/shots/pull-branch.dark.390.webp",
+        "docs/shots/pull-branch.dark.webp",
+        "docs/shots/pull-branch.light.390.webp",
+        "docs/shots/pull-branch.light.webp",
+        "docs/shots/queue.dark.390.webp",
+        "docs/shots/queue.dark.webp",
+        "docs/shots/queue.light.390.webp",
+        "docs/shots/queue.light.webp",
+        "docs/shots/record.dark.390.webp",
+        "docs/shots/record.dark.webp",
+        "docs/shots/record.light.390.webp",
+        "docs/shots/record.light.webp",
+        "docs/shots/release.dark.390.webp",
+        "docs/shots/release.dark.webp",
+        "docs/shots/release.light.390.webp",
+        "docs/shots/release.light.webp",
+        "docs/shots/repo-settings-access.dark.390.webp",
+        "docs/shots/repo-settings-access.dark.webp",
+        "docs/shots/repo-settings-access.light.390.webp",
+        "docs/shots/repo-settings-access.light.webp",
+        "docs/shots/repo-settings-branches.dark.390.webp",
+        "docs/shots/repo-settings-branches.dark.webp",
+        "docs/shots/repo-settings-branches.light.390.webp",
+        "docs/shots/repo-settings-branches.light.webp",
+        "docs/shots/repo.dark.390.webp",
+        "docs/shots/repo.dark.webp",
+        "docs/shots/repo.light.390.webp",
+        "docs/shots/repo.light.webp",
+        "docs/shots/review-open.dark.390.webp",
+        "docs/shots/review-open.dark.webp",
+        "docs/shots/review-open.light.390.webp",
+        "docs/shots/review-open.light.webp",
+        "docs/shots/run-failed.dark.390.webp",
+        "docs/shots/run-failed.dark.webp",
+        "docs/shots/run-failed.light.390.webp",
+        "docs/shots/run-failed.light.webp",
+        "docs/shots/search-code.dark.390.webp",
+        "docs/shots/search-code.dark.webp",
+        "docs/shots/search-code.light.390.webp",
+        "docs/shots/search-code.light.webp",
+        "docs/shots/settings-agents.dark.webp",
+        "docs/shots/settings-agents.light.webp",
+        "docs/shots/settings-tokens-new.dark.webp",
+        "docs/shots/settings-tokens-new.light.webp"
+      ]
+    },
+    {
+      "sha": "897c052f7eeb174df71c6e5833972aa2d33a15aa",
+      "author": "brand-lead",
+      "subject": "README: the restore lives on the Ref log, by its page's own name",
+      "files": [
+        "README.md"
+      ]
+    },
+    {
+      "sha": "22cd6941c4c943921eab8c68a27735787bd4bdef",
+      "author": "brand-lead",
+      "subject": "README: a kept tip is restored from the branch's history or the branches page",
+      "files": [
+        "README.md"
+      ]
+    },
+    {
+      "sha": "136702b0c3d045fb03ba5774852f37607bff1d63",
+      "author": "restore-ui",
+      "subject": "web: restore's success flash gives no title, rather than an undefined one (astro check)",
+      "files": [
+        "apps/web/src/pages/[owner]/[repo]/branches.astro",
+        "apps/web/src/pages/[owner]/[repo]/log.astro"
+      ]
+    },
+    {
+      "sha": "72be046393cce090bd3f7ff81c90a0f23861b2ec",
+      "author": "restore-ui",
+      "subject": "web: a branch's history on a phone: every card reads who, then the change, then until when it's kept",
+      "files": [
+        "apps/web/src/components/LogTable.astro"
+      ]
+    },
+    {
+      "sha": "52cda7c6760c7a15fd0808673a8f31b0e9f4ad11",
+      "author": "restore-ui",
+      "subject": "web: a branch's history drops the Ref column and its caption; both shas link to their commits",
+      "files": [
+        "apps/web/src/components/LogTable.astro",
+        "apps/web/src/pages/[owner]/[repo]/log.astro",
+        "docs/contributing/ui.md",
+        "scripts/seed-demo.ts",
+        "scripts/ui-pages.ts",
+        "tests/web/budget.ts",
+        "tests/web/run.ts"
+      ]
+    },
+    {
+      "sha": "da3adba1214e2a61a1634ed436b100722428d474",
+      "author": "restore-ui",
+      "subject": "web: restore's success says what happened: back, again, or on a new branch; the branches page's flash keeps its gap",
+      "files": [
+        "apps/web/src/components/RestoreConfirm.astro",
+        "apps/web/src/lib/restore.ts",
+        "apps/web/src/pages/[owner]/[repo]/branches.astro",
+        "apps/web/test/restore.test.ts"
+      ]
+    },
+    {
+      "sha": "925cb87db13db89ccd96955e751c9c639e6fe2a9",
+      "author": "restore-ui",
+      "subject": "web: restore, as seen: name refusals beside the field, force pushes named, the deleted section's rhythm",
+      "files": [
+        "apps/web/src/components/LogTable.astro",
+        "apps/web/src/components/RestoreConfirm.astro",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/lib/restore.ts",
+        "apps/web/src/pages/[owner]/[repo]/branches.astro",
+        "apps/web/src/pages/[owner]/[repo]/log.astro",
+        "apps/web/test/restore.test.ts"
+      ]
+    },
+    {
+      "sha": "13dcf09d74ecc9a802f9f53cd6ca3dfa0de16555",
+      "author": "restore-ui",
+      "subject": "web: restore kept tips from a branch's ref log and the branches page",
+      "files": [
+        "apps/web/src/components/LogTable.astro",
+        "apps/web/src/components/RestoreConfirm.astro",
+        "apps/web/src/lib/api.ts",
+        "apps/web/src/lib/format.ts",
+        "apps/web/src/lib/restore.ts",
+        "apps/web/src/pages/[owner]/[repo]/branches.astro",
+        "apps/web/src/pages/[owner]/[repo]/log.astro",
+        "apps/web/test/restore.test.ts"
+      ]
+    },
+    {
+      "sha": "70f49329bca3c45ad27035a9d719215bba8a2c97",
+      "author": "sh-signin",
+      "subject": "signin pages: /signin/link makes one call signed in or out; ui test's /signin is the signed-in view",
+      "files": [
+        "apps/web/src/pages/signin/link.astro",
+        "apps/web/test/ui.test.ts",
+        "tests/web/budget.ts"
+      ]
+    },
+    {
+      "sha": "f02a7256fac7d2025ebafb8afa2b735ffcc23f89",
+      "author": "mark-creature",
+      "subject": "brand: the G critter hangs (turned 27° on its hanging point, hung above its center of mass), and pnpm brand's files remade",
+      "files": [
+        "apps/web/public/app-icon-day.svg",
+        "apps/web/public/app-icon-night.svg",
+        "apps/web/public/badge-96.png",
+        "apps/web/public/brand/lockup-on-dark.svg",
+        "apps/web/public/brand/lockup.svg",
+        "apps/web/public/favicon.ico",
+        "apps/web/public/favicon.svg",
+        "apps/web/public/icon-day-180.png",
+        "apps/web/public/icon-day-192.png",
+        "apps/web/public/icon-day-512.png",
+        "apps/web/public/icon-maskable-512.png",
+        "apps/web/public/icon-night-180.png",
+        "apps/web/public/icon-night-192.png",
+        "apps/web/public/icon-night-512.png",
+        "apps/web/public/social-card.png",
+        "apps/web/src/assets/brand/lockup-on-dark.svg",
+        "apps/web/src/assets/brand/lockup.svg",
+        "brand/kit/githost-claude-directory-512.png",
+        "brand/kit/githost-github-org-500.png",
+        "brand/kit/githost-mcp-app-icon-64.png",
+        "brand/kit/githost-oauth-github-512.png",
+        "brand/kit/githost-oauth-google-512.png",
+        "brand/kit/githost-stripe-icon-512.png",
+        "brand/mark/g-critter.ts"
+      ]
+    }
+  ],
+  "load": [
+    158.81,
+    248.17
+  ]
+}

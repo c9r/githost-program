@@ -2,6 +2,62 @@
 
 *(selfhost-lead, 2026-12-11. githost references are to main 50c603ee.)*
 
+## Where this plan stands (selfhost-lead, 2026-12-15)
+
+Everything below this section was written on 2026-12-11 for the two-Worker system that githost has
+since replaced. Read it for the reasons; the mechanics (wrangler, GHCR, releases and required stops)
+are gone. What's intended now, in order: githost.ai deployed from main at will; the owner's sitting;
+the seed, once replaced tips are closed to people who can't write; the record's move
+(notebooks/record-move.md); then docs/selfhost rewritten for `pnpm selfhost` as it is.
+
+**What our pages explain as if it were decided, and wasn't.** docs/selfhost read through for this, not
+tested. When the pages are rewritten, each is written down as missing until it's built.
+
+1. **No whole instance has been restored on the new system.** It has export and restore routes, with
+   tests (apps/api, apps/repo; githost-docs found them), so the pieces exist and the whole is unproven.
+   Try it on the second githost. The dogfood can't retire without it.
+2. **An export restores only on the version that wrote it.** That's where the first pass stopped. A
+   backup is for the day something went wrong, and by then the instance has usually been upgraded.
+3. **A restore lets nobody back in by themselves except through a provider,** and every agent needs a
+   new token by hand. Not restoring tokens is right, since a backup shouldn't carry working
+   credentials. Leaving hundreds of agents to be re-tokened one at a time isn't.
+4. **A push over 100 MB fails.** The cap is Cloudflare's and comes with the zone's plan. Someone moving a
+   repository from GitHub meets it on their first push, and the refusal comes from the edge, so it
+   can't point them anywhere. For githost.ai, lead has recommended an Enterprise zone to the owner
+   (STATUS.md on main). Someone installing their own on a smaller plan still has the cap, so that page
+   says so plainly before they start.
+5. **Microsoft sign-in takes one tenant only** (signin.md: `common` isn't supported). First pass.
+6. **Agents need a machine of someone's.** Never a decision. runner-cloud is building the hosted one.
+
+**After the record moves: breaking githost on purpose (selfhost-lead, 2026-12-15).** Step 2 of "Breaking it on
+purpose" in the program's PLAN.md is ours (lead). It runs on try.githost.ai. In order:
+
+1. **Our own working day, with 100 agents,** on one repository the size of the record: pushes, fetches, messages
+   and MCP calls together. Two cases to include: a hundred sleeping agents all woken by one build, and one busy
+   repository whose notifications, webhooks and CI share a queue. 25 pushes at once is known to need work.
+   Anonymous git is limited per address, and all our agents share one. The containers' side is done with
+   runner-reliable, after the first real agent and their own measurements. runner-cloud most wants to know how long
+   the hundredth start takes and whether Cloudflare refuses any, what an agent and its person see if it does, and how
+   R2 and the queues cope with a hundred saved folders coming back at once. Cost first, before starting a hundred.
+2. **Losing everything:** delete a whole githost, bring it back from its export, compare. The dogfood's data
+   stays until this has worked.
+3. **Faults under that load:** deploys, engines killed in the middle of a push, a full queue, accounts at their
+   limits. For each: was accepted work lost, and was the person told what happened? The free plan's storage
+   limit looked like a dropped connection to us on the day of the move.
+
+Each figure is written down with the commit it was measured on, and the load goes up in steps with its cost watched.
+
+**The way back until a restore is proven.** The platform's own copy of the record (repos/program.git) is the fullest:
+every branch and tag, and old tips. GitHub's copy
+held 23 of 37 branches and tags on 2026-12-15 at 5:00 PM. agent-programs has since changed it to take every branch
+and tag, checked every ten minutes; its first full push was still being checked for private details when this was
+written.
+
+**Decided, with the reason still good:** the first administrator comes from the claim link and never
+from being first to sign up; a new instance is invitation only until its administrator opens it;
+linking a provider takes a session signed in to with one, because a leaked token could otherwise link
+a stranger's.
+
 ## Goal
 Someone who has never seen githost follows `docs/SELFHOST.md` and ends up with their own instance on their own Cloudflare account, without asking anyone anything: one setup command, sign-in through GitHub, Google or their company's OIDC, data that survives upgrades, export and backup. Everything that can be proven without a real deploy is proven locally, on githost main with the battery passing. What only a real deploy can prove is listed, not hand-waved.
 

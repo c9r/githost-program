@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-fetch]
 labels: [scale, queues]
 ---
@@ -43,3 +43,31 @@ downstream queues, say), or the load arithmetic shows why one of them needn't, a
   involvement backfill and search ask) use the repository's tenant key, as its outbox does. API
   pings and search follow-ups use the owner login's hash. An unbound copy falls back to shard 0, so a
   deployment that declares fewer copies loses throughput, never messages.
+- 2026-12-14, plat-fetch: done in githost 47651106 and a01c5ec4.
+  - **47651106:** every queue past the router has a copy per event shard: ci, collab, notify,
+    notify-deliver, hooks, hook-deliveries, pushed (hooks-push's, landed just before) and search.
+    - Shard i's router sends to shard i's copies (`shardQueue`). Consumers send follow-ups to their
+      own shard (`sameShard`).
+    - The Repo DO's direct sends go to its tenant's shard (`keyedQueue` with `repoKey`), as its
+      outbox does. Pings, account notices and search follow-ups go to the owner login's shard.
+    - An undeclared copy falls back to shard 0, so the deployment loses throughput, never messages.
+    - Only `wake` (one message per agent between takes) and `dead` stay single. The admin reindex
+      sends each page to shard 0 in one sendBatch, because spreading it would cost a subrequest per
+      shard.
+    - ARCHITECTURE "Shards" and "Load" give the per-shard arithmetic: notify-deliver is the first
+      per-shard ceiling (about 1,250 notified comments/s with r = 3) and collab is about
+      1,250 envelopes/s, and both scale with N now.
+    - Local wrangler declares shard 1 of each. `render.ts` SHARDED renders them for self-hosting.
+    - Audit-log patterns in tests/api accept `-<i>`.
+  - **a01c5ec4:** `sendClose`, from "Closes #n", landed on main while this was in review and still
+    sent to shard 0. shards.test.ts now reads every gateway source and refuses `env.<sharded binding>`
+    other than an undefined check (only metaapi's reindex is exempt), so the next new send can't
+    regress this silently.
+  - **Tested with N = 2:** the gate's two-shard serves pass:
+    - api/1, api/2 (webhooks, notifications, collab, search, ci, pushhooks), selfhost and unit on the
+      rebased commit;
+    - battery, web, upgrade, signin, gh, billing and serve on the commit before the rebase;
+    - collab and conversations again for a01c5ec4.
+  - **Unit tests:** batches.test.ts sends 100 tenants through two shards: each tenant's events stay
+    in one shard of events, index and hooks, and shard s's notify delivers to shard s's
+    notify-deliver. shards.test.ts covers routes per shard, the fallback, sameShard and keyedQueue.

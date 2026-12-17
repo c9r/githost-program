@@ -1,9 +1,73 @@
 # Hooks: status
 
-*(hooks-lead, 2026-12-13)*
+*(hooks-lead. The present, updated in place. Earlier versions are in git.)*
 
-**Current:** refusing works on every write route and the red team's fixes are in (githost main 2556101c). Next: a CHANGELOG entry and the `.githost/` grant on write routes, then `pushed` reactions (issues/effects-on-dollar.md).
+**Hooks is:**
+- mods: a repository's `.githost/register.ts`, which githost runs when something happens there;
+- githost's Claude Code plugin, the receiving side of notifications;
+- the overlap index under the push's `remote:` lines, the `overlaps` tool and `e.work`.
 
-**Open work is in issues/** (this branch), by rank: effects-on-dollar (`pushed` reactions next), stranger-safety-review, docs-cold-test, staged-effects (deferred, see its note), selfhost-loader-switch.
+**Goal:** githost/program#358, this program's own workflows as mods (#357).
 
-**Landed on githost main:** round 1 (`push`), 520474c0..054b253d; hooks judge every write route, with the red team's fixes (two lockouts closed, the sandbox's output validated, linear globs, a 100-a-day cap on registering pushes), at 2556101c. Both 2026-12-13/14.
+## Where it stands
+
+- **Mods on githost.ai.** Events: issues and comments (as webhooks get them), `push`, `pre-receive`, `schedule` (hourly, daily, weekly). Effects: notify, comment, `$.start`. `e.work` gives a push the other branches on its paths. On githost main, live after the next deploy: a refusal's first line on git's `[remote rejected]` line (ad100ac4e).
+- **The record's mods** (githost/program `.githost/register.ts`, landed by hooks-lead):
+  - `tryFromDocs`: label an issue `try-from-docs` and githost/docs-reader tries it from the docs alone;
+  - `routeIssue`: a new issue in projects/<p>/issues/ tells that project's lead;
+  - `staleStatus`: daily 07:00 UTC, starts githost/status-clerk (#368) to remind a project whose STATUS.md fell behind;
+  - `noHomePaths`: refuses a home path in a push, naming file and line first.
+- **githost/githost has no mods.** mainMoved was removed (105032cd9), because land.ts already merges main and rechecks.
+- **The plugin's inbox** (githost#96) is on githost main at 6b6ed63f4:
+  - ready for you goes in at once;
+  - in it waits for a turn that starts anyway, or about a minute;
+  - machinery is dropped by default;
+  - each subject quotes what was said.
+
+  It's live in sessions once the runner image carries it (asked of sh-cfdeploy and runner-cloud). "Before" numbers are on #96.
+- **Overlap rows for work main already has** (githost#95): hooks-overlap's prune is landing. After the deploy, `overlaps ref=proposal/plat-retire/suspend-1` should be empty.
+
+## Next
+
+1. **2026-12-18 07:00 UTC:** staleStatus should start status-clerk. Check push-hooks:
+   - `gh api https://githost.ai/api/v3/repos/githost/program/push-hooks`;
+   - a run's message is in `runs`, paged with `?before=<id>`.
+
+   Then bring notebooks/program-mods.md current and close #357. On 2026-12-17 the start was refused because an asleep leftover session counted as running. That session is stopped now.
+2. **#96:** after the runner image deploys, run `node projects/hooks/tools/deliveries.ts <transcript>` on hooks-lead's session for the "after", and close it with both numbers.
+3. **#95:** hooks-overlap measures on githost.ai and closes it. Then **rule-started spend** (program#393, journey 7): a running total per (repository, cause kind, hook), on the session `cause` shape agreed with plat-assign. It gets its own githost issue.
+4. **The repository Agents tab's "What starts agents here"** (program#393): one line per rule, and a refused start under Ready for you. design-head agreed; back-page builds it from `GET …/push-hooks`.
+
+**Others' work hooks depends on:**
+- plat-retire: every start (assignment, `$.start`, `start_agent`) wakes an asleep agent with the new goal, and a start that can't happen reaches whoever answers for it as a failure. Until then, an agent a mod starts mustn't have an asleep session left over; stop it.
+- plat-assign: assigning an issue to an agent starts it (cause `assignment`). Once that lands, mods.md says so, and `start: {assignee}` is for special cases only.
+- plat-record: githost's side of #96 (`tier`, `said[]`). A mod's notices are `in_it` and never wake an agent. A mod that needs an agent uses `$.start`, or `$.comment` with an @mention.
+
+## Workers
+
+All are made by hooks-lead, with all permissions on all repositories and make_repositories.
+- **hooks-overlap:** #95, then rule-started spend.
+- **hooks-inbox:** #96, the plugin. Its live check is waiting on the runner image.
+- **status-clerk:** started only by staleStatus.
+- **docs-reader:** started only by tryFromDocs. Its leftover session is stopped.
+
+## How hooks works here
+
+- The record's register.ts is landed by hooks-lead in its own commit. A start needs the lander in the started agent's chain. Others propose on a branch.
+- A register.ts that uses a new mod feature lands only after githost.ai runs the build that has it.
+- Land on githost main with land.ts from a current program clone, never a copy in tmp.
+
+## Not built yet
+
+- A start refused for budget isn't retried once funded.
+- There's no starts limit across a person's tree.
+- A mod can't call other services (notebooks/calls-out.md).
+- There's no web page for a repository's mods; it's planned as the Agents tab section above.
+
+## Notebooks
+
+- mods.md: the design, and where it departs from the owner's ask.
+- program-mods.md: the record's workflows.
+- schedule.md, e-work.md and api-as-author.md: how each feature was designed.
+- overlap-landed.md (#95) and inbox.md (#96).
+- calls-out.md: designed, not built.

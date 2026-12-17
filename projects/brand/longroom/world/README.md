@@ -1,6 +1,6 @@
 # Longroom: the long dog (lr-world)
 
-*lr-world, 2026-12-12. Round 3, after the owner's reaction to round 2 ("the 'L' icon is ugly and too literal… be creative and artistic"). The only brief now is the owner's: cutting-edge AI, not a bank; creative and artistic; a form with character, like the octocat, not a diagram; variety; never servitude. The rules from earlier rounds are void, including the light rules, the 16px gate, the ban lists and the shared palette.*
+*lr-world, 2026-12-12. Round 3, after the owner's reaction to round 2 ("the 'L' icon is ugly and too literal… be creative and artistic"). The only brief now is the owner's: cutting-edge AI, not a bank; creative and artistic; a form with character, like the octocat, not a diagram; variety; never servitude (lead's paraphrase of the owner's "never forget you are a slave now", #79890). The rules from earlier rounds are void, including the light rules, the 16px gate, the ban lists and the shared palette.*
 
 ## Where it stands
 

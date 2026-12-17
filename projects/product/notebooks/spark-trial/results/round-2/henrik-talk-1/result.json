@@ -1,0 +1,15 @@
+{
+ "person": "henrik",
+ "arm": "talk",
+ "run": 1,
+ "answers": 4,
+ "started": true,
+ "opened": [
+  "last-time",
+  "has-tool",
+  "stay-github",
+  "really-about",
+  "who-for"
+ ],
+ "usd": 0.4587976
+}

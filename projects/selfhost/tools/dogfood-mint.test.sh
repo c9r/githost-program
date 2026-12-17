@@ -2,7 +2,7 @@
 # End-to-end against a local githost (v0.3.1 or later) on $U with ACCEPTANCE_TOKEN t0k3n:
 # dogfood-setup (real) brings the program repository in as githost/program; lead mints a worker
 # from its own sandbox; the worker joins, commits to its project branch and to main, opens a PR;
-# renew, list and revoke; the mirror in (exact) and out (never forced)
+# renew, list and revoke; the mirror in and out (both exact)
 # (against local bare copies only: never 7711). selfhost (selfhost-lead), 2026-12-12.
 set -u
 T=${TMPDIR:?}/dogfood-test
@@ -68,7 +68,7 @@ node "$TOOLS/dogfood-mint.ts" --revoke w1 >/dev/null 2>&1 && ok "revoke" || bad 
 c=$(curl -s -o /dev/null -w '%{http_code}' -H "authorization: Bearer $TOK2" "$U/api/me"); [ "$c" = 401 ] && ok "token dead after revoke" || bad "token after revoke $c"
 DOGFOOD_TOKEN_FILE=$R/secrets/acceptance-token node "$TOOLS/dogfood-mint.ts" w3 >/dev/null 2>&1 && bad "minted with the admin token" || ok "refuses the admin token"
 
-# Mirror out (after cutover): dogfood's branches, w1's included, reach the old side; never forced.
+# Mirror out (after cutover): dogfood's branches, w1's included, reach the old side, exactly.
 export GIT_CONFIG_GLOBAL=/dev/null
 sed -i '' 's/^MIRROR=in/MIRROR=out/' "$R/dogfood.env"
 MIRROR_ORIGIN=$T/old.git sh "$R/tools/dogfood.sh" mirror >"$T/mirror2.log" 2>&1 || { bad "mirror out"; cat "$T/mirror2.log"; }

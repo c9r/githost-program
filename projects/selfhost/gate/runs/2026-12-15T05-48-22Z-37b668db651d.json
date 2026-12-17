@@ -1,0 +1,47 @@
+{
+  "job": "gate",
+  "event": "main",
+  "command": "pnpm install --frozen-lockfile --offline && GATE_JOBS=1 GATE_BASE=0487295c9809831da9dcee8c43a973e51affd0be node scripts/gate.ts --all",
+  "sha": "37b668db651dbfd640d5bfa6d5554077833becc2",
+  "subject": "serve: migrate the directory's D1 before the gateway's port opens",
+  "started": "2026-12-15T05:48:22.156Z",
+  "ended": "2026-12-15T05:50:35.335Z",
+  "secs": null,
+  "ok": false,
+  "interrupted": "a platform restart stopped it after fmt; not resumed: main had moved on with the fixes (132c9f537, 0b1c376fc)",
+  "steps": [
+    {
+      "name": "install",
+      "ok": true,
+      "secs": 0
+    },
+    {
+      "name": "paths",
+      "ok": true,
+      "secs": 4
+    },
+    {
+      "name": "plugin",
+      "ok": true,
+      "secs": 2
+    },
+    {
+      "name": "brand",
+      "ok": true,
+      "secs": 1
+    },
+    {
+      "name": "fmt",
+      "ok": false,
+      "secs": 1,
+      "lines": [
+        "apps/web/src/lib/code-home.ts not formatted (67d1c298c, pr-type); fixed on main by 132c9f537 (sh-suites)"
+      ]
+    }
+  ],
+  "suspects": [],
+  "load": [
+    null,
+    null
+  ]
+}

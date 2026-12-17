@@ -3,7 +3,8 @@
 # lead enrolled, a worker lead made, its branch and pull request), stopped with Ctrl-C, then
 # `dogfood.sh start ROOT TO_TAG TO_SHA` on the same ROOT. Everything must survive and still work:
 # tokens, the private record, the worker's branch and pull request, staffing, the mirror. The
-# state as it was is kept beside it, and a start refuses to move the release under a running one.
+# state as it was is copied for the length of the upgrade and removed once the new release serves, and
+# a start refuses to move the release under a running one.
 # Usage: sh dogfood-upgrade.test.sh FROM_TAG FROM_SHA TO_TAG TO_SHA. selfhost (selfhost-lead), 2026-12-12.
 set -u
 FROM_TAG=${1:?FROM_TAG}; FROM_SHA=${2:?FROM_SHA}; TO_TAG=${3:?TO_TAG}; TO_SHA=${4:?TO_SHA}
@@ -15,7 +16,15 @@ U=http://127.0.0.1:$PORT
 ok() { echo "ok   $*"; }; bad() { echo "FAIL $*"; FAILS=$((${FAILS:-0}+1)); }
 J() { node "$TOOLS/json-field.ts" "$@"; }
 rm -rf "$T"; mkdir -p "$T" "$A/lead" "$A/w1/program"
-trap '[ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT   # the instance goes when the result is in (KEEP=1 keeps it)
+# Stops whatever this test started, however it ends: dogfood.sh's group, then every serve group
+# its logs name (dogfood.sh starts githost in a group of its own, so killing dogfood.sh's group
+# alone would leave the serve holding ports).
+serve_groups() { sed -n 's/^dogfood: serve pid \([0-9][0-9]*\)$/\1/p' "$T"/*.log 2>/dev/null | sort -u; }
+reap() {
+  [ -z "${PG:-}" ] || { kill -INT -"$PG" 2>/dev/null; sleep 5; kill -KILL -"$PG" 2>/dev/null; }
+  for g in $(serve_groups); do kill -KILL -"$g" 2>/dev/null; done
+}
+trap 'reap; [ "${KEEP:-0}" = 1 ] || rm -rf "$T"' EXIT   # the instance goes when the result is in (KEEP=1 keeps it)
 git clone -q --bare http://127.0.0.1:7711/git/program.git "$T/record.git" || { echo "can't copy the record from 7711"; exit 1; }
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
@@ -31,6 +40,8 @@ ctrl_c() { # LOG
   while kill -0 "$PG" 2>/dev/null; do [ $(( $(date +%s) - t0 )) -lt 60 ] || { bad "still running 60 s after Ctrl-C"; return; }; sleep 1; done
   sleep 2
   kill -0 -"$PG" 2>/dev/null && bad "processes left after Ctrl-C" || ok "Ctrl-C: stopped, nothing left ($(( $(date +%s) - t0 )) s)"
+  sg=$(sed -n 's/^dogfood: serve pid \([0-9][0-9]*\)$/\1/p' "$1" | tail -1)
+  [ -n "$sg" ] && ! kill -0 -"$sg" 2>/dev/null && ok "Ctrl-C: nothing left in the serve's own group" || bad "the serve's group (${sg:-no serve pid in the log}) outlived dogfood"
 }
 adm() { curl -s -H "authorization: Bearer $(cat "$R/secrets/acceptance-token")" "$@"; }
 as() { tok=$1; shift; curl -s -H "authorization: Bearer $tok" "$@"; }
@@ -65,13 +76,17 @@ ctrl_c "$T/from.log"
 run "$T/to.log" "$TOOLS/dogfood.sh" start "$R" "$TO_TAG" "$TO_SHA" && ok "$TO_TAG: upgraded and ready" || { bad "$TO_TAG start"; tail -40 "$T/to.log"; exit 1; }
 grep -q "serving githost $TO_TAG ($TO_SHA)" "$T/to.log" && [ "$(git -C "$R/release" rev-parse HEAD)" = "$TO_SHA" ] && ok "serves $TO_TAG at its SHA" || bad "not serving $TO_TAG"
 grep -q "building githost" "$T/to.log" && ok "rebuilt for the new release" || bad "didn't rebuild"
-[ -d "$R/state.before-upgrade" ] && grep -q "$FROM_SHA" "$R/state.before-upgrade.release" && ok "the state as it was is kept beside it ($(du -sh "$R/state.before-upgrade" | cut -f1))" || bad "no state copy"
+# The upgrade copied the state for its own length, and removed the copy once the new release served.
+grep -q "the state as it was is in $R/state.before-upgrade until" "$T/to.log" && ok "the upgrade kept a copy of the state while it ran" || bad "no state copy during the upgrade"
+[ ! -e "$R/state.before-upgrade" ] && [ ! -e "$R/state.before-upgrade.release" ] && grep -q "the upgrade's copy of the old state is removed" "$T/to.log" \
+  && ok "the copy is gone once $TO_TAG serves" || bad "the upgrade's copy outlived the upgrade"
 [ "$(as "$OWNER_TOK" "$U/api/me" | J login)" = ownr ] && ok "the owner's token still works" || bad "owner token"
 [ "$(adm "$U/api/v3/repos/githost/program" | J private)" = true ] && ok "githost/program still private" || bad "not private"
 [ "$(adm "$U/api/v3/repos/githost/program/branches/main" | J commit.sha)" = "$MAIN" ] && ok "main unchanged" || bad "main moved"
 [ "$(adm "$U/api/v3/repos/githost/program/branches/w1%2Fbefore" | J commit.sha)" = "$W1_SHA" ] && ok "w1's branch survived" || bad "w1 branch"
 [ "$(adm "$U/api/v3/repos/githost/program/pulls/$PR" | J state)" = open ] && ok "w1's PR #$PR still open" || bad "PR state"
-[ "$(as "$W1_TOK" "$U/api/me" | J login)" = w1 ] && ok "w1's token still works" || bad "w1 token"
+W1_ME=$(as "$W1_TOK" -w '\nHTTP %{http_code}' "$U/api/me")
+case "$(printf '%s' "$W1_ME" | sed '$d' | J login)" in w1|githost/w1) true;; *) false;; esac && ok "w1's token still works" || { bad "w1 token"; printf '%s\n' "$W1_ME" | head -c 600; echo; }
 cd "$A/w1/program/rec" && echo after >> W1.md && git -c user.name=w1 -c user.email=w1@agents.invalid commit -qam "w1: after" \
   && git -c "$W1C" push -q origin w1/before 2>>"$T/git.log" && ok "w1 pushes after the upgrade" || bad "w1 push after"; cd "$T"
 [ "$(as "$LEAD_TOK" "$U/api/me" | J login)" = lead ] && ok "lead's token still works" || bad "lead token"

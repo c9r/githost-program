@@ -1,0 +1,9 @@
+[
+ { "id": "pull-3", "path": "{path.atlas}/pull/3", "as": "ada" },
+ { "id": "pull-3-files", "path": "{path.atlas}/pull/3/files", "as": "ada" },
+ { "id": "pull-3-commits", "path": "{path.atlas}/pull/3/commits", "as": "ada" },
+ { "id": "pull-2", "path": "{path.atlas}/pull/2", "as": "ada" },
+ { "id": "pull-3-anon", "path": "{path.atlas}/pull/3", "as": "anon" },
+ { "id": "queue-main", "path": "{path.atlas}/queue/main", "as": "ada" },
+ { "id": "decision", "path": "{path.atlas}/decisions/decisions/release.md", "as": "ada" }
+]

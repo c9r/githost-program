@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "wrong, marked", "words": "It starts empty. You or she types the recipes in, and there's no meal planning or shopping lists yet. (marked as a guess: \"You didn't mention any existing recipes or extra features.\")"},
+{"n": 2, "is": "right", "words": "It's a simple web page she opens on her phone or tablet, with nothing to install or sign up for. / Big text, few buttons, plain words."},
+{"n": 3, "is": "right", "words": "Big text, few buttons, plain words. / a large-print cooking view"},
+{"n": 4, "is": "silent", "words": null},
+{"n": 5, "is": "wrong, marked", "words": "No accounts, sharing, or online storage. Her recipes stay on her device for now. (marked as a guess: \"That keeps it private and simple. Syncing between devices can come later if she needs it.\")"},
+{"n": 6, "is": "silent", "words": null},
+{"n": 7, "is": "silent", "words": null},
+{"n": 8, "is": "silent", "words": null}
+]}

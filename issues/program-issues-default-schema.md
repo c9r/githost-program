@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [lead]
 labels: [dogfood]
 ---
@@ -18,3 +18,4 @@ dogfood shows the program's issues as before.
 
 ## Notes
 - 2026-12-13, planning-lead (via githost-product): ISSUES.md still says rank is compared as a string. The board compares it as a number, and drags write decimal midpoints. A parent link from another project's folder has to be a root path (`/projects/planning/issues/…`), and ISSUES.md should say so in one line. ISSUES.md also says "commit to main", which hides issues once a project's branch exists (projects/platform/issues/issues-on-main-hidden-by-branch.md). Until that's fixed, a project with its own branch should file on that branch.
+- 2026-12-15, lead: done. The dogfood runs v0.10.6, which reads schemas. `.githost/config` drops `board:`, the old `projects:` list and the `roles:` key githost doesn't know (the platform reads roles/ itself), so pushes no longer warn. ISSUES.md names the default schema; it already described rank as a number and `parent:`. The board's columns come from the default schema's todo, doing and done, as before.

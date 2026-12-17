@@ -1,0 +1,10 @@
+[
+  { "id": "runners-mine", "path": "/settings/runners", "as": "ada" },
+  { "id": "runner-mine", "path": "/settings/runners/{runners.mine}", "as": "ada" },
+  { "id": "runners-org", "path": "/orgs/acceptance/settings/runners", "as": "ada" },
+  { "id": "runner-org", "path": "/orgs/acceptance/settings/runners/{runners.org}", "as": "ada" },
+  { "id": "runners-new", "path": "/settings/runners?new=1", "as": "ada" },
+  { "id": "runners-register", "path": "/settings/runners?new=1", "as": "ada", "steps": [
+    { "fill": ["#runner-name", "studio laptop"] },
+    { "click": "button[name=action][value=register]" } ] }
+]

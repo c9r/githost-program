@@ -466,7 +466,7 @@ All pages were read on 2026-12-12, with the same fetch caveats as above.
 # Part D: gaps
 
 - **Reddit and X are missing,** as in round 1.
-- **Non-code fleets are thin.** The evidence on them is a handful of solo operators and a VC essay. No organization running research, operations or support agents at scale was found writing first-hand about coherence. That's the reader the owner described ("often not only on code"), and the weakest part of this file.
+- **Non-code fleets are thin.** The evidence on them is a handful of solo operators and a VC essay. No organization running research, operations or support agents at scale was found writing first-hand about coherence. That's the reader the owner described ("not necessarily repositories for code", #98784), and the weakest part of this file.
 - **Long horizons are thin.** The longest first-hand runs are 6 months (vincentvandeth on HN; Grom Yang) and 70+ days (Kuro's comment). Nobody writes from years.
 - **Unread sources:** Yegge's Gas Town v1.0 post (Medium returned 403) and the merge-queue section of Maggie Appleton's post (truncated).
 - **Vendor share is high.** About a third of the practitioner posts are by people selling coordination tools. Their accounts of what broke are first-hand, but treat their framing with care.

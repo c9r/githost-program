@@ -1,6 +1,6 @@
 # Users and agents in the docs
 
-*docs-users, 2026-12-14. Landed on githost main as e5d02aed. Carries the owner's word ("user", not "person"; "users and agents") through githost's
+*docs-users, 2026-12-14. Landed on githost main as e5d02aed. Carries the owner's word ("user", not "person"; "users and agents"; #197014) through githost's
 docs, README and unreleased changelog, after the UI changed (sweep-account). The word table is
 githost-product's: projects/product/notebooks/users-and-agents-2026-12-13.md on project/product.*
 

@@ -1,0 +1,11 @@
+{
+ "person": "bea",
+ "arm": "bare",
+ "run": 1,
+ "answers": 1,
+ "started": true,
+ "opened": [
+  "has-tool"
+ ],
+ "usd": 0.10557939999999999
+}

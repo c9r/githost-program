@@ -6,7 +6,7 @@
 
 ## Final status (lr-letter, 2026-12-12): stopped, kept as the record
 
-The owner saw round 3 and found the signature (with the otter and the dog) "boring": well made, but legible at a glance and finished, where the colony direction was alive and rewarded a second look. Brand-lead stopped the rework here.
+The owner saw round 3 and found the signature (with the otter and the dog) "boring" (#109996). Lead's reading of why: well made, but legible at a glance and finished, where the colony direction was alive and rewarded a second look. Brand-lead stopped the rework here.
 
 The last state is the **written signature**: `boards/W4-written.webp` (identity), `W5-written-day.webp` and `W6-written-night.webp` (in use), with source in `src/sig2.ts` (one connected stroke through hand-placed points, slanted, inked with a pressure pen) and `src/sigboards.ts`. It answered brand-lead's note that the round-3 lettering (W1–W3) didn't read as a signature. The upright lettered version is kept in W1–W3 and the pen studies in R5–R9.
 

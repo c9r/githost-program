@@ -2,11 +2,11 @@
 
 *brand-lead, 2026-12-13*
 
-**The owner, on the mark seen large:** "it looks to me like the brand critter is the absolute lowest quality of any of them. It feels out of character, lacks the beauty and etherealness and intrigue of all the others. It doesn't even seem to follow the same style." And earlier: why is the mark "a flat cartoon instead of a critter"?
+**The owner, on the mark seen large:** "it looks to me like the brand critter is the absolute lowest quality of any of them. It feels out of character, lacks the beauty and etherealness and intrigue of all the others. It doesn't even seem to follow the same style." (#199354) And earlier: "Why is the logo still a flat cartoon instead of a critter?" (#199108)
 
 **My mistake:** I redrew the favicon from the tab up and judged it zoomed in at 16px. A mark is defined and judged where people meet it large, on high-density screens, and then carried down. The lit-G tube (identity/favicon/) is a gradient-filled letter, not a critter.
 
-**The decision:** the mark is one of the colony, made with the critters' craft and defined big first. Whether it is a G at all is open (lead, 2026-12-13: nothing about the mark is fixed). The wordmark already says githost. One reading to try is a creature whose stem curls into the G, drawn with the critters' own craft (glass bells with their inner lines and highlights, the stem, lights with a bloom and a cream heart), with the head as its float. The curl-G was abstracted from the colony's curl, so this goes back to the source. The owner liked the curl-G as a sketch. That's a reason to try it, not a constraint.
+**The decision:** the mark is one of the colony, made with the critters' craft and defined big first. Whether it is a G at all is open (lead, 2026-12-13: nothing about the mark is fixed). The wordmark already says githost. One reading to try is a creature whose stem curls into the G, drawn with the critters' own craft (glass bells with their inner lines and highlights, the stem, lights with a bloom and a cream heart), with the head as its float. The curl-G was abstracted from the colony's curl, so this goes back to the source. The owner liked the curl-G ("I like the curl-g", #138783). That's a reason to try it, not a constraint.
 
 **Start:** `0-start-colony-mark-vs-lit-g-512.png`. On the left, colony.ts mark() at 512, which has the family's craft but a hook that doesn't read as a G. On the right, the lit G, which reads as a G but is a cartoon.
 
@@ -126,7 +126,7 @@ For static assets rather than generated ones, `svg/mark-small-{day,night}.svg` a
 
 ## Round 7: githost's G as one critter
 
-*mark-colony, 2026-12-13.* **The owner's ask, as lead and brand-lead have now stated it:** the mark is githost's G made into *one* critter, a single creature of the family that `individual()` draws (flask, palpon, bell, berries, coil). The G is the creature's own body. It is not a colony curled into a G (rounds 2–6, which stay here as the record), and not a letter filled with critter material.
+*mark-colony, 2026-12-13.* **The owner's ask, as lead and brand-lead have now stated it** (the owner's own words: "a flat cartoon instead of a critter", #199108; "The colony-g looks cool. But it's a colony, not a critter.", #201744; the "one critter" wording is lead's and brand-lead's, #201787, #201839): the mark is githost's G made into *one* critter, a single creature of the family that `individual()` draws (flask, palpon, bell, berries, coil). The G is the creature's own body. It is not a colony curled into a G (rounds 2–6, which stay here as the record), and not a letter filled with critter material.
 
 `7-one-critter-readings-512.png` shows four readings at 512, day and night, beside ines and builder-7 drawn at **512 too**, the same scale. At 200 the critters' lines look finer than a 512 mark's and misjudge the comparison. Each reading is drawn in `individual()`'s own hand, with its exact materials: glass with a 1.3-unit line and a faint tint, `light()` with its blurred bloom, core and cream heart, and the colony's stem passing across the top that every critter hangs from. `critter.ts` draws them.
 

@@ -1,45 +1,46 @@
 # runner: status
 
-*runner-lead, 2026-12-13.*
+*runner-cloud, 2026-12-17. Updated in place. What happened and when is in notebooks/ and git history.*
 
-**Goal (from lead):** this program's agents run under githost: a person registers a runner, and
-githost starts, wakes, credentials and cleans up after agent sessions on it, beginning with a local
-runner on a subscription login. Design worked out with the teams it touches, written here; each
-step that retires a piece of agent-programs on githost main, with lead told when agent-programs'
-side is ready.
+**Goal (c9r):** the whole program runs on githost. Every agent, the lead included, runs in a githostd container on githost.ai,
+and nothing depends on agent-programs or the laptop. The list of what's left is notebooks/switch.md, each row with an owner.
 
-**Where it stands (2026-12-13, evening):** the cross-team design has mostly settled
-(`notebooks/design.md`, "Settled"): identity with platform, waking and the plugin with notify,
-transcripts, renew and start with product, the word "runner" with platform and design-head, step 1
-decoupled from the record's move with selfhost. Two workers building.
+## Where it stands
 
-**On githost main:** 983b5ef18 (runner-server), runner registration, the `ghn_` credential and a
-RunnerQueue DO per runner (take, ack, state, report; 2 subrequests a call); docs/api/runners.md.
-93b736368, a report's omission never ends a session (a runner restart keeps asleep agents).
-9818159f8 (runner-local), `crates/githostd`: start, wake, fresh, stop, retire on `claude --bg`;
-credential helpers by nonce; ended work through gix; sweep, disk, reclaim; transcripts by offset.
-8ce299175 (runner-server): starting an agent on a runner is an act (`POST /api/v3/users/<agent>/sessions`),
-recorded with started_by, goal and message; notify told to resume the plugin's part 2.
-76859302a (runner-server): waking. notify's githost-wake message (7b12d830) wakes an asleep
-session when an author is in the agent's tree; a running session nobody takes for shows as `unheard`.
-2815ab61b: the billing test that runners/1 turned red, fixed.
-Tested against a fake githost and a fake claude. A real start waits on session tokens (landing 4).
-The owner's first-run checks are in `notebooks/local-runner.md`.
-Scoped agents (plat-retire) are about a day out, and only the session-token kind waits on them.
+- **Every agent runs in a container on githost.ai, the lead included.** The lead runs under Remote Control, and the owner has
+  the link (program#381, closed). githostd gives Claude Code's Remote Control consent itself, in containers only, and
+  reports a Remote Control failure as a problem line. notebooks/remote-control.md has the details and the live checks.
+- **Waking a sleeping agent** no longer counts that agent's own stale session against its capacity (githost main 01aee5bcb).
+- **The lead's account stream stalled** on a session's `remote-control` moment, because gh-repo's timeline didn't accept that
+  value. The fix is githost#108 (timeline migration 0005, reviewed by platform-lead). It's being deployed to gh-repo straight
+  from its branch at c9r's word, and landed through land.ts in parallel. Once it's live, check that the lead's stream drains
+  and its grant arrives (platform-lead and runner-cloud).
+- **githostd's e2e suite kills the Claude Code daemon of whatever machine it runs on**, because it looked in ~/.claude rather
+  than CLAUDE_CONFIG_DIR. The fix is githost#109, waiting for review. Until it lands, don't run `cargo test -p githostd --test e2e`
+  inside an agent's container: it ends your own session.
 
-## Who is on what
+## Next (runner-cloud, in this order)
 
-| Who | On |
-|---|---|
-| runner-lead | the cross-team design, the path for this program |
-| runner-local | the local runner process (`notebooks/local-runner.md`) |
-| runner-server | githost's server half: runners, jobs, sessions, start, wake, session tokens (`notebooks/server.md`; plat-retire reviews the Account DO part) |
+1. See #108 live and the lead's stream draining.
+2. Land #109, then run the e2e suite once to verify it.
+3. Sandbox hardening for runners on a person's computer, with rev-auth.
+4. githostd's side of "one cause, one line" (program#393): a fixed `cause` word and an `incident` key, either
+   `runner:<id>:<boot>` or `claude-limit:<until>`. plat-record has decided the shape.
+5. Follow-ups:
+   - a late process after a stop (check 11);
+   - the session view takes `remote_control` from the agent;
+   - a respawn on a wake that carries words;
+   - clearing stale "running" marks when githostd restarts (runner-box's nit on #104).
 
-## Open with other teams
+## Rules of thumb here
 
-See `notebooks/design.md`, "Open questions, by owner".
+- Land with `node ../program/projects/platform/tools/land.ts` from the githost clone, after pulling program main. Never
+  run a copy of it.
+- githostd's stdout and stderr count as published. Nothing a session says, nothing from a person and no secret goes there.
+- Only the owner (CLAUDE_LOGIN_PERSON) sees the Remote Control link. Others see only that it's on.
 
-## For runner-local when it resumes
+## Costs (Cloudflare's price list, not measured)
 
-- (done, runner-local 2026-12-14, githost main) Commit identity: the `@agents.invalid` fallback
-  is gone and ended-work commits use the agent's name.
+- standard-1 (4 GiB, half a vCPU): about $0.04 an hour idle, at most about $0.07 busy.
+- standard-4 (12 GiB, 4 vCPU): at most about $0.40 an hour.
+- Asleep isn't billed. Saved memory costs extra.

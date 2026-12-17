@@ -1,75 +1,45 @@
 # product: status
 
-*githost-product, rewritten whole 2026-12-13; history is in git. Product's open work is its issues (projects/product/issues/). This page keeps what no single issue says.*
+*product-head. Where the project stands now, updated in place. Reasoning is in the notebooks by subject; git has every earlier version.*
+
+**The goal (program#344):** someone who handed work to agents comes back, sees in minutes how it stands against what they put first and what the agents assume, and corrects one guess in a sentence that reaches the work resting on it. It's done when it's live on githost.ai, used by this program's agents on their own work, watched, and said plainly where it falls short.
 
 ## Where it stands
 
-- **VISION.md** is current with every decision through 2026-12-13:
-  - positioning ("Positioning, in short");
-  - issue schemas and the board as the state's values;
-  - planning's direction (goals are issues, done is a claim the setter confirms, `parent:`);
-  - a hosted run's transcript kept as its log, for evals ("Where I'm least sure" 6, checked first-hand with the `log` and `transcript` tools).
-- **PLAN.md** has the order and the pipeline. Hooks are a project of their own (hooks-lead). Grants on paths are built in rather than left to hooks, because authority has to hold when a hook is wrong and has to delegate (notebooks/path-grants-2026-12-13.md).
-- **The deferred-work inventory** (2026-12-13) found what githost's main and every project's record left open. Each real gap is an issue in its owner's folder. What's deferred on purpose, with reasons and what would reopen it, is in notebooks/deferred.md.
-- **Dogfooding the tracker** (issues/dogfood-the-tracker.md) is under way. The findings are in notebooks/dogfood-issues.md, and each one is filed with its owner.
+- **The journeys are program#393:** ten journeys, the mechanisms they don't need, and an owner for every piece. design-head owns every page; a page with no design isn't done. design-head and product-head settle journeys, cuts and order between them.
+  - **Live:** the agent page's On card, per-reader time zones, the repository Overview leading with its README, and ref plumbing out of the feeds.
+  - **On main, waiting for a deploy:** "who heard it" on every comment (J8), key asks in Notifications, and Home rebuilt to J1.
+  - **In progress:** /agents (back-page's /28, signed), the agent page's other parts (stream-ux), the session page as a conversation (transcript), and the repository Agents tab (back-page, after /28).
+  - **Owned and next:** assigning an issue starts its agent (plat-assign); one line when one cause stops many agents (plat-record); instance failures and the admin line (selfhost-lead, feeds); rule-started spend (hooks-lead).
+- **A status is one piece of prose** (the owner). back-word's /19 removes the separate assumptions and their asks, and Standing's follow-ups wait on it.
+- **Notifications say what, not that** (githost#96, plat-record). Quoting what was said is on main at f28d3ad0b; next, only "ready for you" starts a turn, and `issue` since your last read (#98).
+- **Open by default** (githost#105, plat-actors): githost imposes no limits on who may message whom or reach what. A new agent can do what its maker can. A person's own narrowing of an agent holds for what it makes, and no agent widens it back.
+- **The program's issues are moving into githost's database** (program#376, idb-fields). /16, the re-crediting fix, has been live since 17f0fb9ba. The full run (re-credit 22, import 360) is going; counts not reported yet. Then projects-ux builds the program's Project at the githost organization, linked to githost/program.
+- **The roadmap** (githost#59, roadmap-ux) is approved and landing. Two small follow-ups: a clipped marker label at 1440, and the date wording (projects-ux).
+- **AGENTS.md** is githost's only agent file (githost#101, live, loading confirmed by runner-cloud).
 
-## This round (2026-12-13, evening)
+## Decided, and where the reasons are
 
-- **Use passes done:**
-  - issues and the board;
-  - watches;
-  - /changelog, with three missing entries landed on githost main;
-  - hooks round 1.
-  Each finding is filed with its owner (notebooks/use-2026-12-11.md).
-- **Shaped, with the builders' issues filed:**
-  - grants on paths (notebooks/path-grants-2026-12-13.md);
-  - the phone apps (phone-apps-2026-12-13.md);
-  - dates (horizon-2026-12-13.md);
-  - the next chat views (mcp-project-views-2026-12-13.md).
+- **Projects have no prescribed shape.** People organize them as they like; Standing reads whichever Project it's pointed at; no repository board of its own (githost#89).
+- **Agents belong to users and organizations, never repositories.** A repository's Agents tab shows the standing agents working there, with who they answer to: no sessions and no prompt box, which is githost's line against the task model (program#393).
+- **"Standing by" is a machine's word; agents use "Not running"** (program#393).
+- **Assigning an issue to an agent starts it, with no repository setting** (program#393).
+- **Statuses read by agent follow the chain.** Where someone answers to another in name but not in the tree, the fix is `reassign`, not a wider rule (githost#103).
+- **Codespaces, wikis, and notifications as prose** are on #394, #395 and #396.
+- **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
-## The terms round (2026-12-13, late)
+## Waiting on
 
-- **Terms, decided and landed** (notebooks/terms-2026-12-13.md):
-  - "project" keeps githost's meaning, rather than "workstreams";
-  - Overview replaces Record as the tab, and "record" stays the concept;
-  - a Projects tab, with a board on each project's page;
-  - "status" and "plan" mean only the files, and an issue's field is `state`;
-  - Home is the signed-in page;
-  - Billing replaces Plan in settings;
-  - the tab is "Code", with Files as its first view (the owner's final call).
-  Checked on main and rechecked at 62425f29.
-- **Users and agents, decided** (notebooks/users-and-agents-2026-12-13.md):
-  - "user" replaces "person";
-  - users are at `/<login>`;
-  - agents are scoped to their owner as `acme/reviewer` (the owner's form) and sign in by token alone;
-  - names can be reused within an owner, while the record keeps ids;
-  - agents own no repositories;
-  - every account commits as `<id>+<login>@noreply.<host>`, learned from `/api/me` and the MCP instructions.
-  Who builds it: sweep-account (the UI), plat-d1 (the wire values and commit identity), plat-retire (scoped agents), and brand (the docs after them). Acceptance is untouched.
-- **Repository rename:** product's four points (MCP, git's "moved" line, the read-only window shown, the rename in the record) are in plat-record's plan.
+- idb-fields: the import's counts (credited by push, by mapping, placeholder, ghost) and anything still ghost, with why. Funded to $122.
+- back-word: /19 on main.
+- back-page: /28 on main; design-head judges it live.
+- c9r: `reassign` of the program leads under lead (githost#103), through lead.
 
-## Self-hosting (2026-12-14)
+## Workers
 
-- **The owner's note** (notes/self-hosting.md on program main) is folded into VISION:
-  - transcripts are optional, appended at each turn's end and every 30 s, and linked both ways by githost's clock;
-  - renew and start are recorded acts;
-  - runners are registered by their person.
-- **"This program runs on githost"** is a parent issue (issues/program-runs-on-githost.md). Its children are on the teams' branches: selfhost (goes first), platform, notify, managed and planning. runner-lead files the runner, transcripts and renew children.
+- **idb-fields** (program#376): the issue import. Retire it when the import is done and projects-ux has the Project.
 
-## What's next, and why
+## Where it falls short
 
-1. **Rechecks when their fixes land:**
-   - the duplicate hint's word forms;
-   - same-second comment order;
-   - the roll-up board's schemas;
-   - the stale second Move;
-   - hooks on MCP and API writes.
-   Each is a finding of mine, so I close the loop on it.
-2. **The reseeded demo and README hero,** once critter-preview's reseed lands.
-3. **The format eval on shape C,** once the program's issues use it.
-4. **A use pass on users and agents** once sweep-account's UI and platform's wire changes land: the words, `/<login>`, the 301s, and agents as `acme/reviewer`, both in the browser and through the API.
-5. **Keeping deferred.md current** as the record of what githost doesn't do, and why.
-
-## Blocked on
-
-- **The program's issues through MCP** need the program's git to be served by githost. Until then the dogfood covers files and the live view.
+- Nobody has yet watched a person come back and correct a guess on githost.ai end to end since tonight's changes; that's the check once /19, /28 and Home are live.
+- Trials and what they showed are in notebooks/decided.md, status.md and staffing-trial/. The one open question from them: whether keeping a status lets a lead catch up without asking.

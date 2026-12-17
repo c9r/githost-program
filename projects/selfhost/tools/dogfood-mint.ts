@@ -86,11 +86,27 @@ interface Agent {
 
 const isSet = (s: string | null | undefined): s is string => s !== undefined && s !== null && s !== "";
 const live = (t: Token): boolean => !isSet(t.revoked_at) && (!isSet(t.expires_at) || Date.parse(t.expires_at) > Date.now());
-const tokensOf = async (w: string): Promise<Token[]> => (await api<Token[]>("GET", `/api/v3/users/${w}/tokens`)).json;
+// A login in a path: scoped agents (githost from 9a7cfa98) are `owner/name`, one path segment encoded.
+const at = (login: string): string => encodeURIComponent(login);
+const tokensOf = async (w: string): Promise<Token[]> => (await api<Token[]>("GET", `/api/v3/users/${at(w)}/tokens`)).json;
+/**
+ * The agent a worker's name refers to, as this githost has it: `githost/<name>` where agents are
+ * scoped (what lead's /user/agents makes there), else the bare `<name>` (earlier releases, and
+ * agents made before scoping, which keep their logins). undefined when neither exists.
+ */
+async function agentOf(name: string): Promise<Agent | undefined> {
+  for (const login of name.includes("/") ? [name] : [`${ORG}/${name}`, name]) {
+    const a = await api<Agent | undefined>("GET", `/api/v3/users/${at(login)}`, undefined, [200, 404]);
+    if (a.status === 200 && a.json !== undefined) return a.json;
+  }
+  return undefined;
+}
+/** The worker's folder name, which dogfood-join.ts looks for: the name after the owner. */
+const bare = (login: string): string => login.slice(login.lastIndexOf("/") + 1);
 
 async function mint(worker: string): Promise<void> {
   const t = (
-    await api<{ token: string; expires_at: string }>("POST", `/api/v3/users/${worker}/tokens`, {
+    await api<{ token: string; expires_at: string }>("POST", `/api/v3/users/${at(worker)}/tokens`, {
       name: TOKEN_NAME,
       permissions: PERMISSIONS,
       repositories: [REPO],
@@ -98,7 +114,7 @@ async function mint(worker: string): Promise<void> {
     })
   ).json;
   console.log(`For ${worker}'s brief (${REPO} only, expires ${t.expires_at.slice(0, 10)}). Tell the worker to run this once and never to echo the token:`);
-  console.log(`  node <your checkout>/projects/selfhost/tools/dogfood-join.ts ${worker} <<'TOKEN'\n${t.token}\nTOKEN`);
+  console.log(`  node <your checkout>/projects/selfhost/tools/dogfood-join.ts ${bare(worker)} <<'TOKEN'\n${t.token}\nTOKEN`);
 }
 
 const me = (await api<{ login: string; admin?: boolean }>("GET", "/api/me")).json;
@@ -117,7 +133,7 @@ if (flag("--list")) {
       const n = (await tokensOf(a.login)).filter(live).length;
       const why: string[] = [];
       if (n === 0) why.push("no live token");
-      if (reports !== undefined && !reports.has(a.login.toLowerCase())) why.push("not a current report");
+      if (reports !== undefined && !reports.has(bare(a.login).toLowerCase())) why.push("not a current report");
       console.log(`${a.login}\t${n} live token(s)${why.length > 0 ? `\tSTRAY: ${why.join(", ")}\tnode dogfood-mint.ts --revoke ${a.login}` : ""}`);
       strays += why.length > 0 ? 1 : 0;
     }
@@ -126,28 +142,31 @@ if (flag("--list")) {
   }
   console.log(`dogfood-mint: ${strays} stray(s)`);
 } else if (revoke !== undefined && revoke !== "") {
-  const w = checkName(revoke);
+  const w = (await agentOf(checkName(revoke)))?.login ?? die(`no agent ${revoke}`);
   // The org's agent (lead made it, the org owns it): its owners revoke it.
-  await api("DELETE", `/api/v3/orgs/${ORG}/agents/${w}`);
+  await api("DELETE", `/api/v3/orgs/${ORG}/agents/${at(w)}`);
   console.log(`dogfood-mint: ${w} revoked (every token ended)`);
 } else if (renew !== undefined && renew !== "") {
-  const w = checkName(renew);
-  for (const t of (await tokensOf(w)).filter((t) => live(t) && t.name === TOKEN_NAME)) await api("DELETE", `/api/v3/users/${w}/tokens/${t.id}`);
+  const w = (await agentOf(checkName(renew)))?.login ?? die(`no agent ${renew}`);
+  for (const t of (await tokensOf(w)).filter((t) => live(t) && t.name === TOKEN_NAME)) await api("DELETE", `/api/v3/users/${at(w)}/tokens/${t.id}`);
   await mint(w);
 } else {
   const worker = checkName(positional[0]);
   const team = flag("--maintainer") ? "maintainers" : "agents";
   const grant = { permissions: PERMISSIONS, repositories: [REPO] };
-  const made = await api<{ message?: string } | undefined>("POST", "/api/v3/user/agents", { login: worker, grant }, [201, 422]);
+  const made = await api<{ login?: string; message?: string } | undefined>("POST", "/api/v3/user/agents", { login: worker, grant }, [201, 422]);
+  // Where agents are scoped the answer is `githost/<worker>`; before, the bare name.
+  let login = made.status === 201 ? (made.json?.login ?? worker) : worker;
   if (made.status === 422) {
-    const a = await api<Agent | undefined>("GET", `/api/v3/users/${worker}`, undefined, [200, 404]);
-    if (a.status !== 200 || a.json?.type !== "Bot" || a.json?.creator?.login.toLowerCase() !== me.login.toLowerCase())
+    const a = await agentOf(worker);
+    if (a === undefined || a.type !== "Bot" || a.creator?.login.toLowerCase() !== me.login.toLowerCase())
       die(`${worker} exists and isn't an agent ${me.login} made: ${made.json?.message ?? ""}`);
-    console.error(`dogfood-mint: ${worker} is already ${me.login}'s agent (use --renew for a fresh token)`);
+    login = a.login;
+    console.error(`dogfood-mint: ${login} is already ${me.login}'s agent (use --renew for a fresh token)`);
   }
   // Lead's own agent joins at once, as an org's own agents do (no invitation).
-  const mem = (await api<{ state?: string } | undefined>("PUT", `/api/v3/orgs/${ORG}/memberships/${worker}`, { role: "member" })).json;
-  if (mem?.state !== "active") die(`${worker}'s membership of ${ORG} is ${mem?.state}, not active`);
-  await api("PUT", `/api/orgs/${ORG}/teams/${team}/members/${worker}`);
-  await mint(worker);
+  const mem = (await api<{ state?: string } | undefined>("PUT", `/api/v3/orgs/${ORG}/memberships/${at(login)}`, { role: "member" })).json;
+  if (mem?.state !== "active") die(`${login}'s membership of ${ORG} is ${mem?.state}, not active`);
+  await api("PUT", `/api/orgs/${ORG}/teams/${team}/members/${at(login)}`);
+  await mint(login);
 }

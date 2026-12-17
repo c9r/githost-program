@@ -1,0 +1,1259 @@
+From 573a8e5bc0d3163aa2314ebf443db7304b682dea Mon Sep 17 00:00:00 2001
+From: projects-ux <projects-ux@agents.invalid>
+Date: Tue, 15 Dec 2026 14:03:59 -0800
+Subject: [PATCH] Board: one order across the open columns, and a move says
+ when it puts a card first
+
+- Move to top goes above every open card. A card moved to another column, from the menu or dropped on
+  the column itself, keeps its rank. A drop over a card goes just above it and no higher, so the top
+  of Doing is no longer the top of everything.
+- A move that makes a card first of every open one says so on the card, with Undo. On a project's
+  board it says when that's first in the whole repository too.
+- A card moved and put straight back stays put while the index catches up, and one moved to a state
+  with no column yet is drawn there at once.
+- inRankOrder and firstsOf are back-page's, from proposal/back-page/1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../web/src/components/record/BoardCard.astro |  10 +-
+ .../src/components/record/BoardColumns.astro  |   5 +-
+ .../web/src/components/record/BoardDrag.astro |  64 ++++--
+ .../src/components/record/BoardFirst.astro    |  32 +++
+ .../src/components/record/BoardTable.astro    |  10 +-
+ .../src/components/record/ProjectsPage.astro  |   2 +-
+ apps/web/src/lib/board-order.ts               | 206 ++++++++++++++----
+ apps/web/src/lib/board-page.ts                | 190 +++++++++++++---
+ apps/web/test/board-drop.test.ts              |   4 +-
+ apps/web/test/board-order.test.ts             | 154 ++++++++++++-
+ tests/web/run.ts                              |   8 +-
+ 11 files changed, 576 insertions(+), 109 deletions(-)
+ create mode 100644 apps/web/src/components/record/BoardFirst.astro
+
+diff --git a/apps/web/src/components/record/BoardCard.astro b/apps/web/src/components/record/BoardCard.astro
+index c23e2c9c9..ad52f2562 100644
+--- a/apps/web/src/components/record/BoardCard.astro
++++ b/apps/web/src/components/record/BoardCard.astro
+@@ -16,12 +16,13 @@
+  */
+ import IdentityMark from "../IdentityMark.astro";
+ import Menu from "../Menu.astro";
++import BoardFirst from "./BoardFirst.astro";
+ import Due from "./Due.astro";
+ import Label from "../Label.astro";
+-import { markOf, titleOf } from "../../lib/board-order";
++import { markOf, rankNumber, titleOf } from "../../lib/board-order";
+ import { blobPath } from "../../lib/format";
+ import { issueFilePath, shortRef, type Card } from "../../lib/record";
+-import type { CardField } from "../../lib/board-page";
++import type { CardField, NowFirst } from "../../lib/board-page";
+ 
+ interface Props {
+   repo: string;
+@@ -54,6 +55,8 @@ interface Props {
+     action: string;
+     /** Just moved: its menu button takes focus, so the keyboard carries on from it. */
+     focus: boolean;
++    /** The move put it first of every open card: says so, with Undo. */
++    first?: NowFirst | undefined;
+     /** In an assignee's lane: whose lane it's in (null: nobody's) and whom it can go to instead. */
+     lane?: { from: string | null; to: string[] } | undefined;
+   } | undefined;
+@@ -71,7 +74,7 @@ const from = shows("project") && card.project !== page ? (page !== "" && card.pr
+ const people = shows("assignees") ? card.assignees.map((a) => a.replace(/^@/, "")) : [];
+ const facts = due !== null || progress !== null || labels.length > 0 || people.length > 0 || stateWord !== undefined;
+ ---
+-<li class:list={["board-card", { steer: steer !== undefined, next, landed }]} data-path={card.path} data-title={card.title} data-movable={steer !== undefined ? "" : undefined}>
++<li class:list={["board-card", { steer: steer !== undefined, next, landed }]} data-path={card.path} data-title={card.title} data-rank={rankNumber(card.rank)} data-movable={steer !== undefined ? "" : undefined}>
+   {(next || parent !== null) && (
+     <p class="board-card-top small">
+       {next && <span class="board-next-t">{nextWord}</span>}
+@@ -112,6 +115,7 @@ const facts = due !== null || progress !== null || labels.length > 0 || people.l
+       )}
+     </div>
+   )}
++  {steer?.first !== undefined && <BoardFirst path={card.path} title={card.title} action={steer.action} first={steer.first} />}
+   <p class="board-saving small muted" role="status" hidden>Saving…</p>
+   {steer !== undefined && (
+     <Menu label={`Move “${card.title}”`} icon="kebab-horizontal" align="end" summaryClass="btn btn-sm btn-invisible board-move-b" class="board-move" focus={steer.focus}>
+diff --git a/apps/web/src/components/record/BoardColumns.astro b/apps/web/src/components/record/BoardColumns.astro
+index 91131c8ad..ac9f46b0d 100644
+--- a/apps/web/src/components/record/BoardColumns.astro
++++ b/apps/web/src/components/record/BoardColumns.astro
+@@ -26,7 +26,7 @@ import { plural, repoPath } from "../../lib/format";
+ import { closedOf, inOrder, place, titleOf } from "../../lib/board-order";
+ import { issueFilePath, shortRef, type Board, type Card } from "../../lib/record";
+ import Due from "./Due.astro";
+-import type { CardField, ColumnForm, Lanes } from "../../lib/board-page";
++import type { CardField, ColumnForm, Lanes, NowFirst } from "../../lib/board-page";
+ 
+ type Column = Board["columns"][number] & { total?: number; read?: number; partial?: boolean };
+ interface Props {
+@@ -41,7 +41,7 @@ interface Props {
+   /** Swimlanes: the columns again for each value of this. */
+   lanes?: Lanes;
+   /** Reordering, for someone who may: where Move posts, and the card just moved (its menu takes focus). */
+-  steer?: { action: string; focus?: string | undefined } | undefined;
++  steer?: { action: string; focus?: string | undefined; first?: NowFirst | undefined } | undefined;
+   /** Changing the columns, for someone who may write the schema file: where its forms post, and one refused. */
+   edit?: { action: string; open?: ColumnForm | undefined } | undefined;
+   /** Hiding columns (the view's, in its URL): the values hidden, and this board with others hidden. */
+@@ -183,6 +183,7 @@ const newIssue = (state: string | null) => `${repoPath(repo)}/issues/new?${new U
+                       } : undefined,
+                       action: steer.action,
+                       focus: steer.focus === card.path,
++                      first: steer.focus === card.path ? steer.first : undefined,
+                     } : undefined}
+                   />
+                 ))}
+diff --git a/apps/web/src/components/record/BoardDrag.astro b/apps/web/src/components/record/BoardDrag.astro
+index 9b94496f5..9647d7615 100644
+--- a/apps/web/src/components/record/BoardDrag.astro
++++ b/apps/web/src/components/record/BoardDrag.astro
+@@ -17,8 +17,12 @@
+  * is being dragged; a refused drop swaps it at once, so the card visibly goes back, and its reason
+  * shows above the board.
+  *
++ * Rank is one order across the columns (lib/board-order.ts), so where a card is dropped matters.
++ * Over or between cards, it goes there. On a column but at no place in it (its head, the room below
++ * its cards), or beside by ← and →, it keeps its rank: the slot shows where that puts it.
++ *
+  * Markup it reads: `[data-board]` (with `data-action`) holds `[data-lane]`s, which hold lists
+- * `[data-column]`, which hold items `[data-path][data-movable]` with `data-title`, each with a link.
++ * `[data-column]`, which hold items `[data-path][data-movable]` with `data-title` and `data-rank`, each with a link.
+  * A `[data-board-flash]` above the board holds the page's outcome.
+  */
+ ---
+@@ -67,6 +71,8 @@
+     dx: number;
+     dy: number;
+     keyboard: boolean;
++    /** In another column at no place of its own: it keeps its rank. */
++    keep: boolean;
+   };
+   let drag: Drag | null = null;
+   let pending = 0;
+@@ -78,7 +84,7 @@
+   function lift(item: HTMLElement, keyboard: boolean, x = 0, y = 0) {
+     const list = item.parentElement as HTMLElement;
+     const r = item.getBoundingClientRect();
+-    drag = { item, from: { list, next: item.nextElementSibling }, lane: laneOf(item), ghost: null, dx: x - r.left, dy: y - r.top, keyboard };
++    drag = { item, from: { list, next: item.nextElementSibling }, lane: laneOf(item), ghost: null, dx: x - r.left, dy: y - r.top, keyboard, keep: false };
+     item.classList.add("is-lifted");
+     document.documentElement.classList.add("board-dragging");
+     if (!keyboard) {
+@@ -157,7 +163,7 @@
+ 
+   function drop() {
+     if (drag === null) return;
+-    const { item, from, keyboard } = drag;
++    const { item, from, keyboard, keep } = drag;
+     const list = item.parentElement as HTMLElement;
+     const prev = prevItem(item);
+     const same = list === from.list && item.nextElementSibling === from.next;
+@@ -170,13 +176,24 @@
+     }
+     const after = prev?.dataset.path ?? "";
+     const into = list.dataset.column ?? "";
+-    say(`“${item.dataset.title}” moved to ${where(item)}${prev !== null ? `, after “${prev.dataset.title}”` : ", at the top"}. Saving…`);
+-    commit(board, item, into, after, keyboard);
++    say(`“${item.dataset.title}” moved to ${where(item)}${keep ? ", keeping its place in the board's order" : prev !== null ? `, after “${prev.dataset.title}”` : ", at the top"}. Saving…`);
++    commit(board, item, { into, after, drop: "1", ...(keep ? { keep: "1" } : {}) }, keyboard);
+   }
+ 
+   // ---- Where a lifted card goes.
+ 
+-  /** Put the card where the pointer is: the list under it (in its own lane), before the first card whose middle is below. */
++  /** The card a kept rank puts this one before in `list`: by rank, then path, those without one last. */
++  function byRank(item: HTMLElement, list: Element): Element | null {
++    const rank = (e: HTMLElement) => (e.dataset.rank === undefined || e.dataset.rank === "" ? Infinity : Number(e.dataset.rank));
++    const mine = rank(item);
++    if (mine === Infinity) return null;
++    return items(list).find((i) => i !== item && (rank(i) > mine || (rank(i) === mine && (i.dataset.path ?? "") > (item.dataset.path ?? "")))) ?? null;
++  }
++
++  /**
++   * Put the card where the pointer is: in the list under it (in its own lane), before the first card
++   * whose middle is below. Over another column but none of its cards, where its own rank puts it.
++   */
+   function moveTo(x: number, y: number) {
+     if (drag === null) return;
+     const hit = document.elementFromPoint(x, y);
+@@ -188,8 +205,14 @@
+     unfold(list);
+     document.querySelectorAll(".is-over").forEach((e) => e !== col && e.classList.remove("is-over"));
+     col?.classList.add("is-over");
++    // Over its own slot: it's where it's going.
++    if (drag.item.contains(hit)) return;
+     const others = items(list).filter((i) => i !== drag!.item);
+-    const before = others.find((i) => {
++    const all = items(list);
++    const top = all[0]?.getBoundingClientRect().top ?? Infinity;
++    const end = all.at(-1)?.getBoundingClientRect().bottom ?? -Infinity;
++    drag.keep = list !== drag.from.list && (others.length === 0 || y < top || y > end);
++    const before = drag.keep ? byRank(drag.item, list) : others.find((i) => {
+       const r = i.getBoundingClientRect();
+       return y < r.top + r.height / 2;
+     }) ?? null;
+@@ -207,6 +230,7 @@
+     const at = lists.indexOf(list);
+     const here = items(list);
+     const i = here.indexOf(item);
++    if (key === "ArrowUp" || key === "ArrowDown") drag.keep = false;
+     if (key === "ArrowUp") {
+       if (i > 0) list.insertBefore(item, here[i - 1]!);
+       else if (at > 0) lists[at - 1]!.insertBefore(item, tail(lists[at - 1]!));
+@@ -219,8 +243,9 @@
+       const to = lists[at + (key === "ArrowLeft" ? -1 : 1)];
+       if (to === undefined) return say(key === "ArrowLeft" ? "This is the first column." : "This is the last column.");
+       unfold(to);
+-      const there = items(to);
+-      to.insertBefore(item, there[Math.min(i, there.length)] ?? tail(to));
++      drag.keep = to !== drag.from.list;
++      const home = drag.from.next !== null && drag.from.next.parentElement === to ? drag.from.next : null;
++      to.insertBefore(item, (drag.keep ? byRank(item, to) : home) ?? tail(to));
+     }
+     refocus(item);
+     item.scrollIntoView({ block: "nearest", inline: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+@@ -370,7 +395,7 @@
+ 
+   // ---- Saving: one drop at a time, each with the page's latest carry.
+ 
+-  function commit(board: HTMLElement, item: HTMLElement, into: string, after: string, keyboard: boolean) {
++  function commit(board: HTMLElement, item: HTMLElement, fields: Record<string, string>, keyboard: boolean) {
+     item.classList.add("saving");
+     const note = item.querySelector<HTMLElement>(".board-saving");
+     if (note !== null) note.hidden = false;
+@@ -382,14 +407,14 @@
+         const action = document.querySelector<HTMLElement>("[data-board]")?.dataset.action ?? board.dataset.action ?? location.href;
+         const res = await fetch(action, {
+           method: "POST",
+-          body: new URLSearchParams({ path, into, after, drop: "1" }),
++          body: new URLSearchParams({ ...fields, path }),
+           credentials: "same-origin",
+         });
+         doc = new DOMParser().parseFromString(await res.text(), "text/html");
+         // The page's address keeps the carry of recent moves, not the outcome: a reload shows no old flash.
+         if (res.ok) {
+           const u = new URL(res.url);
+-          for (const k of ["moved", "said", "now"]) u.searchParams.delete(k);
++          for (const k of ["moved", "said", "now", "first", "uc", "ur"]) u.searchParams.delete(k);
+           history.replaceState(history.state, "", u);
+         }
+       } catch {
+@@ -397,6 +422,7 @@
+       }
+       pending--;
+       const refused = doc?.querySelector("[data-board-flash] [data-kind]") ?? null;
++      const first = doc?.querySelector(".board-first-t")?.textContent?.trim(); // before the swap takes it
+       if (doc === null || doc.querySelector("[data-board]") === null) {
+         item.classList.remove("saving");
+         if (note !== null) note.hidden = true;
+@@ -416,11 +442,23 @@
+       if (refused === null) {
+         item.classList.remove("saving");
+         if (note !== null) note.hidden = true;
+-        say(`Saved “${item.dataset.title}” as a commit by you.`);
++        say(`Saved “${item.dataset.title}” as a commit by you.${first !== undefined ? ` ${first}. Undo is on the card.` : ""}`);
+       }
+     });
+   }
+ 
++  // Undo on a card just put first: posted as a drop is, so the page stays where it was scrolled.
++  document.addEventListener("submit", (e) => {
++    const form = e.target instanceof HTMLFormElement && e.target.matches("[data-undo]") ? e.target : null;
++    const item = form?.closest<HTMLElement>(ITEM) ?? null;
++    const board = item !== null ? boardOf(item) : null;
++    if (form === null || item === null || board === null) return;
++    e.preventDefault();
++    const fields = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v)]));
++    form.hidden = true;
++    commit(board, item, fields, true);
++  });
++
+   /** The board, and the outcome above it, as the answer drew them; focus back on a card the keyboard moved. */
+   function swap(doc: Document, focus: string | null) {
+     // Each row of columns stays where it was scrolled to: on a phone, the column that was dropped on.
+diff --git a/apps/web/src/components/record/BoardFirst.astro b/apps/web/src/components/record/BoardFirst.astro
+new file mode 100644
+index 000000000..29d534471
+--- /dev/null
++++ b/apps/web/src/components/record/BoardFirst.astro
+@@ -0,0 +1,32 @@
++---
++/**
++ * On the card or row a move just put first of every open one: says so, with Undo. Rank is one order
++ * across the open columns, so a drop at the top of one can make a card what matters most, which the
++ * person may not have meant; this is where they learn it. Undo puts its old column and rank back,
++ * unless the card moved again since. It works without JavaScript; with it, BoardDrag posts it.
++ */
++import type { NowFirst } from "../../lib/board-page";
++
++interface Props {
++  path: string;
++  title: string;
++  action: string;
++  first: NowFirst;
++}
++const { path, title, action, first } = Astro.props;
++---
++<form method="post" action={action} class="board-first small" data-undo>
++  <input type="hidden" name="undo" value="1" />
++  <input type="hidden" name="path" value={path} />
++  <input type="hidden" name="column" value={first.column ?? ":none"} />
++  <input type="hidden" name="rank" value={first.rank ?? ""} />
++  <input type="hidden" name="was" value={first.was} />
++  <span class="board-first-t">{first.text}</span>
++  <button type="submit" class="btn-link" aria-label={`Undo: put “${title}” back`}>Undo</button>
++</form>
++<style>
++  .board-first { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); margin: 0; color: var(--fg-default); }
++  .board-first-t { font-weight: var(--fw-medium); }
++  .board-first button { font: inherit; min-height: 24px; }
++  @media (pointer: coarse) { .board-first button { padding: var(--space-3); margin: calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-3)) calc(-1 * var(--space-2)); } }
++</style>
+diff --git a/apps/web/src/components/record/BoardTable.astro b/apps/web/src/components/record/BoardTable.astro
+index b77a32e35..aaedb8130 100644
+--- a/apps/web/src/components/record/BoardTable.astro
++++ b/apps/web/src/components/record/BoardTable.astro
+@@ -22,11 +22,12 @@ import IdentityMark from "../IdentityMark.astro";
+ import Label from "../Label.astro";
+ import Menu from "../Menu.astro";
+ import Time from "../Time.astro";
++import BoardFirst from "./BoardFirst.astro";
+ import Due from "./Due.astro";
+ import { repoPath } from "../../lib/format";
+-import { closedOf, inOrder, markOf, titleOf } from "../../lib/board-order";
++import { closedOf, inOrder, markOf, rankNumber, titleOf } from "../../lib/board-order";
+ import { issueFilePath, type Board, type Card } from "../../lib/record";
+-import type { BoardPage, Group } from "../../lib/board-page";
++import type { BoardPage, Group, NowFirst } from "../../lib/board-page";
+ import { fieldOf, sortCards, sortWords, type FieldKey, type SortBy } from "../../lib/table-fields";
+ 
+ interface Props {
+@@ -38,7 +39,7 @@ interface Props {
+   /** The page's URL for a changed arrangement: the heads' menus are links. */
+   href: BoardPage["href"];
+   /** Reordering by dragging, for someone who may: where a drop posts. */
+-  steer?: { action: string; focus?: string | undefined } | undefined;
++  steer?: { action: string; focus?: string | undefined; first?: NowFirst | undefined } | undefined;
+   /** Filing an issue from a group, for someone who may: the project it goes in. */
+   file?: { project: string } | undefined;
+ }
+@@ -146,13 +147,14 @@ let n = 0;
+               const at = k.updated === null ? Number.NaN : Date.parse(k.updated);
+               const movable = draggable && k.movable;
+               return (
+-                <tr class:list={["bt-row", { landed: steer?.focus === k.path }]} data-path={k.path} data-title={k.title} data-movable={movable ? "" : undefined}>
++                <tr class:list={["bt-row", { landed: steer?.focus === k.path }]} data-path={k.path} data-title={k.title} data-rank={rankNumber(k.rank)} data-movable={movable ? "" : undefined}>
+                   <td class="bt-n"><span class="bt-n-in">{n}</span>{movable && <span class="bt-grip" aria-hidden="true"><Icon name="grabber" /></span>}</td>
+                   {fields.map((f) => {
+                     if (f === "title") return (
+                       <th scope="row" class="bt-c bt-title">
+                         {k.parent !== null && group !== "parent" && !fields.includes("parent") && <span class="bt-parent small muted">{k.parent.title ?? k.parent.path}</span>}
+                         <a href={issueFilePath(repo, k.path)} aria-describedby={movable ? "board-drag-hint" : undefined}>{k.title}</a>
++                        {steer?.first !== undefined && steer.focus === k.path && <BoardFirst path={k.path} title={k.title} action={steer.action} first={steer.first} />}
+                         <p class="board-saving small muted" role="status" hidden>Saving…</p>
+                       </th>
+                     );
+diff --git a/apps/web/src/components/record/ProjectsPage.astro b/apps/web/src/components/record/ProjectsPage.astro
+index d3800b562..7918c4766 100644
+--- a/apps/web/src/components/record/ProjectsPage.astro
++++ b/apps/web/src/components/record/ProjectsPage.astro
+@@ -62,7 +62,7 @@ const projectLabel = (x: string) => (project !== "" && x.startsWith(`${project}/
+ const mine = f.mine || (p.me !== undefined && f.assignee !== null && f.assignee.replace(/^@/, "").toLowerCase() === p.me.toLowerCase());
+ // Filters set by the shortcuts (assignee, label, project; Mine is an assignee): the phone's Filter says how many.
+ const setCount = [f.assignee, f.label, f.project].filter((v) => v !== null).length;
+-const steer = p.canSteer ? { action: p.action, focus: p.error === undefined ? p.moved?.path : undefined } : undefined;
++const steer = p.canSteer ? { action: p.action, focus: p.error === undefined ? p.moved?.path : undefined, first: p.error === undefined ? p.moved?.first : undefined } : undefined;
+ const startId = p.canStart ? "start-project" : undefined;
+ const folders = p.projects.map((x) => x.path).filter((x) => x !== "");
+ const LANES: [Lanes, string][] = [["none", "None"], ["assignee", "Assignee"], ["project", "Project"], ["parent", "Goal"]];
+diff --git a/apps/web/src/lib/board-order.ts b/apps/web/src/lib/board-order.ts
+index 6ca09f047..04994bcc0 100644
+--- a/apps/web/src/lib/board-order.ts
++++ b/apps/web/src/lib/board-order.ts
+@@ -7,12 +7,19 @@
+  * it rewrites one file. When none fits (the same gap split some fifty times), it spreads the card
+  * and at most two neighbors on each side evenly over the gap around them: a few more files in the
+  * same commit, never a count that grows with the column.
++ *
++ * Rank is one order across every open column (product-head and design-head, 2026-12-15): what's
++ * first says what matters most, whatever its state. So a move changes as little of it as it can. A
++ * card dropped over another goes just above that one and no higher, a card sent to another column
++ * keeps its rank, and only "Move to top" goes above every open card.
+  */
+ /** What ordering reads of a card (lib/record.ts `Card` has these and more). */
+ type Card = { path: string; column: string | null; rank: string | null };
+ /** What ordering reads of a board (lib/record.ts `Board`): its columns, each with its cards. */
+ type Columns<C extends Card> = {
+   columns: { value: string | null; count: number; cards: C[] }[];
++  /** The column that means closed: its cards are in no one's order. Absent or null: none does. */
++  closed?: string | null;
+ };
+ 
+ /** A rank as a number, or undefined when it isn't one ("3", "-1", "2.5" are; "a", "1e3" aren't). */
+@@ -185,7 +192,98 @@ export function inOrder<C extends Card, B extends Columns<C>>(board: B): B {
+   };
+ }
+ 
+-/** Where a move sends a card: up or down one, to either end of its column's numbered cards, or to another column. */
++const isOpen = (board: Columns<Card>, column: string | null): boolean =>
++  column === null || column !== (board.closed ?? null);
++
++/** The card first of every open one, alone; undefined when none is, or several share first place. */
++export function firstOf<C extends Card & Placeable>(
++  board: Columns<C>,
++): C | undefined {
++  const firsts = firstsOf(
++    inRankOrder(
++      board.columns
++        .filter((c) => isOpen(board, c.value))
++        .flatMap((c) => c.cards),
++    ),
++  );
++  return firsts.length === 1 ? firsts[0] : undefined;
++}
++
++/** The ranks a card in `column` is placed among: every open card's, or the closed column's own. */
++const RANKS = new WeakMap<object, number[]>();
++function ranksBeside(
++  board: Columns<Card>,
++  column: string | null,
++  card: Card,
++): number[] {
++  const open = isOpen(board, column);
++  const target = board.columns.find((c) => c.value === column);
++  // Kept per board: a page asks this of every card for its menu.
++  const key: object = open ? board : (target ?? board);
++  let all = RANKS.get(key);
++  if (all === undefined) {
++    all = board.columns
++      .filter((c) => (open ? isOpen(board, c.value) : c === target))
++      .flatMap((c) => c.cards)
++      .flatMap((c) => rankNumber(c.rank) ?? [])
++      .sort((x, y) => x - y);
++    RANKS.set(key, all);
++  }
++  const mine = rankNumber(card.rank);
++  const at =
++    mine !== undefined && isOpen(board, card.column) === open
++      ? all.indexOf(mine)
++      : -1;
++  return at < 0 ? all : all.filter((_, i) => i !== at);
++}
++
++/**
++ * The rank for `card` at `to` among `others`, the numbered cards of `column` in order. It's the
++ * one it has when that fits there; else it goes just above the card below it when it's coming up,
++ * or just below the card above it when it's going down, passing no more of the order than that.
++ * Neighbors are renumbered only when nothing fits between two numbers.
++ */
++function rankAt(
++  board: Columns<Card>,
++  card: Card,
++  column: string | null,
++  others: Card[],
++  to: number,
++): { rank: string; renumber: { index: number; rank: string }[] } | undefined {
++  const mine = rankNumber(card.rank);
++  const ranks = others.map((k) => rankNumber(k.rank) ?? 0);
++  const above = ranks[to - 1];
++  const below = ranks[to];
++  if (
++    mine !== undefined &&
++    card.rank !== null &&
++    (above === undefined || above < mine) &&
++    (below === undefined || mine < below)
++  )
++    return { rank: card.rank, renumber: [] };
++  const all = ranksBeside(board, column, card);
++  let rank: string | undefined;
++  if (below !== undefined && (mine === undefined || mine >= below))
++    rank =
++      above === below
++        ? undefined
++        : rankBetween(
++            all.findLast((x) => x < below),
++            below,
++          );
++  else if (above !== undefined)
++    rank =
++      above === below
++        ? undefined
++        : rankBetween(
++            above,
++            all.find((x) => x > above),
++          );
++  else rank = rankBetween(all.at(-1), undefined);
++  return rank !== undefined ? { rank, renumber: [] } : slot(ranks, to);
++}
++
++/** Where a move sends a card: to the top of every open card, up or down one in its column, to the end of its column's numbered cards, or to another column. */
+ export type Move =
+   | { to: "top" | "up" | "down" | "bottom" }
+   | { column: string };
+@@ -231,16 +329,13 @@ export function placeAt(
+       : others.length;
+     if (to === at && mine) return { refused: "same" };
+   }
+-  const room = slot(
+-    others.map((k) => rankNumber(k.rank) ?? 0),
+-    to,
+-  );
++  const room = rankAt(board, card, into, others, to);
+   if (room === undefined) return { refused: "room" };
+   const before = numberedOf(from.cards).findIndex((k) => k.path === path);
+   const said = moving
+     ? `Moved to ${titleOf(into)}`
+     : to === 0
+-      ? "Moved to the top"
++      ? `Moved to the top of ${titleOf(into)}`
+       : before >= 0 && to <= before
+         ? "Moved up"
+         : "Moved down";
+@@ -262,7 +357,8 @@ export function placeAt(
+  */
+ export type Placed = {
+   column: string | null;
+-  rank: string;
++  /** The rank it has after the move: its own, unwritten, when the move keeps it. */
++  rank: string | null;
+   renumber: { path: string; rank: string }[];
+   after: string | null;
+   said: string;
+@@ -282,20 +378,37 @@ export function place(
+   if (from === undefined || card === undefined) return undefined;
+   if ("column" in move) {
+     if (move.column === card.column) return undefined;
+-    // To the end of that column's numbered cards: its order is explicit, and nobody else moves.
++    // It keeps its rank: a new state says nothing of how much the card matters.
+     const into = board.columns.find((c) => c.value === move.column);
+-    const last = into !== undefined ? numberedOf(into.cards).at(-1) : undefined;
+-    const rank = rankBetween(
+-      last !== undefined ? rankNumber(last.rank) : undefined,
+-      undefined,
+-    );
++    const there = ordered([
++      ...(into?.cards ?? []),
++      { ...card, column: move.column },
++    ]);
++    const n = there.findIndex((k) => k.path === path);
++    return {
++      column: move.column,
++      rank: card.rank,
++      renumber: [],
++      after: there[n - 1]?.path ?? null,
++      said: `Moved to ${titleOf(move.column)}`,
++    };
++  }
++  if (move.to === "top") {
++    const all = ranksBeside(board, card.column, card);
++    const least = all[0];
++    const now = rankNumber(card.rank);
++    if (now !== undefined && (least === undefined || now < least))
++      return undefined;
++    const rank = rankBetween(undefined, least);
+     return rank !== undefined
+       ? {
+-          column: move.column,
++          column: card.column,
+           rank,
+           renumber: [],
+-          after: last?.path ?? null,
+-          said: `Moved to ${titleOf(move.column)}`,
++          after: null,
++          said: isOpen(board, card.column)
++            ? "Moved to the top of the board"
++            : `Moved to the top of ${titleOf(card.column)}`,
+         }
+       : undefined;
+   }
+@@ -311,27 +424,20 @@ export function place(
+       ? others.length
+       : others.length + 1;
+   const to =
+-    move.to === "top"
+-      ? 0
+-      : move.to === "bottom"
+-        ? others.length
+-        : move.to === "up"
+-          ? Math.max(0, at - 1)
+-          : Math.min(others.length, at + 1);
++    move.to === "bottom"
++      ? others.length
++      : move.to === "up"
++        ? Math.max(0, at - 1)
++        : Math.min(others.length, at + 1);
+   if (to === at) return undefined;
+-  const room = slot(
+-    others.map((k) => rankNumber(k.rank) ?? 0),
+-    to,
+-  );
++  const room = rankAt(board, card, card.column, others, to);
+   if (room === undefined) return undefined;
+   const said =
+-    move.to === "top"
+-      ? "Moved to the top"
+-      : move.to === "bottom"
+-        ? "Moved to the bottom"
+-        : move.to === "up"
+-          ? "Moved up"
+-          : "Moved down";
++    move.to === "bottom"
++      ? `Moved to the bottom of ${titleOf(card.column)}`
++      : move.to === "up"
++        ? "Moved up"
++        : "Moved down";
+   return {
+     column: card.column,
+     rank: room.rank,
+@@ -345,40 +451,56 @@ export function place(
+ }
+ 
+ /** A card's column and rank as a move just committed them. */
+-export type Written = { path: string; column: string | null; rank: string };
++export type Written = {
++  path: string;
++  column: string | null;
++  rank: string | null;
++};
+ 
+ /** How many recent moves a page carries forward: the index catches up within seconds. */
+ const CARRIED = 12;
+ 
+ /**
+  * Recent moves as a page carries them in its URL and its Move forms' action, one `w` each:
+- * `<rank>~<column>~<path>` (an empty column is none). Only well-formed ones, the newest last, at
++ * `<rank>~<column>~<path>` (an empty column is none, and an empty rank is no number). Only well-formed ones, the newest last, at
+  * most a dozen.
+  */
+ export const writtenParams = (written: Written[]): [string, string][] =>
+   written
+     .slice(-CARRIED)
+-    .map((w) => ["w", `${w.rank}~${w.column ?? ""}~${w.path}`]);
++    .map((w) => [
++      "w",
++      `${rankNumber(w.rank) !== undefined ? (w.rank ?? "").trim() : ""}~${w.column ?? ""}~${w.path}`,
++    ]);
+ export const writtenOf = (params: URLSearchParams): Written[] =>
+   params
+     .getAll("w")
+     .slice(-CARRIED)
+     .flatMap((s) => {
+-      const m = /^(-?\d+(?:\.\d+)?)~([^~]*)~(.+)$/.exec(s);
++      const m = /^((?:-?\d+(?:\.\d+)?)?)~([^~]*)~(.+)$/.exec(s);
+       return m?.[1] !== undefined && m[2] !== undefined && m[3] !== undefined
+-        ? [{ rank: m[1], column: m[2] !== "" ? m[2] : null, path: m[3] }]
++        ? [
++            {
++              rank: m[1] !== "" ? m[1] : null,
++              column: m[2] !== "" ? m[2] : null,
++              path: m[3],
++            },
++          ]
+         : [];
+     });
+ 
+ /**
+  * The moves the board hasn't read yet: while the index catches up with a push (`pending`), it
+  * still has cards where they were, so a move commits on top of what the page last drew, which
+- * the page carries as `written`. Those the board already says, or names no card or column of,
+- * drop out; once it isn't pending, they all do, since it has read every commit.
++ * the page carries as `written`. Those that name no card or column of it drop out; once it isn't
++ * pending, they all do, since it has read every commit. One the board already says drops out too,
++ * unless the page was just written from (`fresh`): a card moved and put back looks the same before
++ * the board has read either commit, and dropped then, it would show the first move once that's read.
+  */
+ export function unread<C extends Card>(
+   board: Columns<C> & { pending: boolean },
+   written: Written[],
++  fresh = false,
+ ): Written[] {
+   if (!board.pending) return [];
+   const cards = new Map(
+@@ -390,7 +512,7 @@ export function unread<C extends Card>(
+     return (
+       k !== undefined &&
+       board.columns.some((c) => c.value === w.column) &&
+-      (k.rank !== w.rank || k.column !== w.column)
++      (fresh || k.rank !== w.rank || k.column !== w.column)
+     );
+   });
+ }
+diff --git a/apps/web/src/lib/board-page.ts b/apps/web/src/lib/board-page.ts
+index eaf8cac14..c354dd303 100644
+--- a/apps/web/src/lib/board-page.ts
++++ b/apps/web/src/lib/board-page.ts
+@@ -30,6 +30,8 @@ import {
+   namedAssignees,
+   place,
+   placeAt,
++  firstOf,
++  rankNumber,
+   reassigned,
+   titleOf,
+   unread,
+@@ -387,6 +389,60 @@ export function filtered(
+   };
+ }
+ 
++/**
++ * The board with a column for each carried move into a state it has no column for yet. A state only
++ * some projects use has one only while it holds a card, so the first card moved there had nowhere to
++ * be drawn until the index read the move.
++ */
++function withColumnsOf(board: Board, carried: Written[]): Board {
++  const cards = new Map(
++    board.columns.flatMap((c) => c.cards).map((k) => [k.path, k]),
++  );
++  const missing = new Set(
++    carried.flatMap((w) =>
++      w.column !== null &&
++      !board.columns.some((c) => c.value === w.column) &&
++      (cards.get(w.path)?.schema?.states.includes(w.column) ?? false)
++        ? [w.column]
++        : [],
++    ),
++  );
++  if (missing.size === 0) return board;
++  const last = board.columns.findIndex(
++    (c) => c.value !== null && c.value === board.closed,
++  );
++  const at = last < 0 ? board.columns.length : last;
++  return {
++    ...board,
++    columns: [
++      ...board.columns.slice(0, at),
++      ...[...missing].map((value) => ({
++        value,
++        count: 0,
++        cards: [],
++        unlisted: true,
++        color: null,
++        description: null,
++        limit: null,
++      })),
++      ...board.columns.slice(at),
++    ],
++  };
++}
++
++/** A card's place as Undo checks it: `<rank>~<column>`. */
++const placeOf = (k: { rank: string | null; column: string | null }): string =>
++  `${rankNumber(k.rank) ?? ""}~${k.column ?? ""}`;
++
++/** A move made a card first of every open one: what to say, and what Undo puts back. */
++export interface NowFirst {
++  text: string;
++  column: string | null;
++  rank: string | null;
++  /** Where the move left it, `<rank>~<column>`: Undo stands only while it's still there. */
++  was: string;
++}
++
+ /** What the picker lists: every project, nested, with its open issues as the board read counts them. */
+ export type Pick = {
+   path: string;
+@@ -494,7 +550,9 @@ export type BoardPage = {
+   /** Where steering forms post (this view, with recent moves carried). */
+   action: string;
+   /** Just moved: its path, what was said, and where it went. */
+-  moved: { path: string; said: string } | undefined;
++  moved:
++    | { path: string; said: string; first: NowFirst | undefined }
++    | undefined;
+   /** Why the last move wasn't made: a fault (danger) or someone else's change first (attention). */
+   error: { text: string; kind: "danger" | "attention" } | undefined;
+   columnForm: ColumnForm | undefined;
+@@ -678,14 +736,22 @@ export async function boardPage(
+       ...q,
+     ]);
+ 
++  // When the newest carried move was made (`wt`, in seconds): the index reads a commit within a few
++  // seconds, and after half a minute someone else's move of the same card may be the newer one.
++  const wt = Number(Astro.url.searchParams.get("wt") ?? "0");
++  const fresh = Math.abs(Date.now() / 1000 - wt) < 30;
++  const carriedIn = writtenOf(Astro.url.searchParams);
++  const whole = read !== null ? withColumnsOf(read, carriedIn) : null;
+   const written: Written[] =
+-    read !== null ? unread(read, writtenOf(Astro.url.searchParams)) : [];
+-  const drawn = read !== null ? withWritten(read, written) : null;
++    whole !== null ? unread(whole, carriedIn, fresh) : [];
++  const drawn = whole !== null ? withWritten(whole, written) : null;
++  const carried = (ws: Written[], at: number): [string, string][] =>
++    ws.length > 0 ? [...writtenParams(ws), ["wt", String(Math.floor(at))]] : [];
+   const carry = (now: Written[]) =>
+-    writtenParams([
+-      ...written.filter((w) => !now.some((n) => n.path === w.path)),
+-      ...now,
+-    ]);
++    carried(
++      [...written.filter((w) => !now.some((n) => n.path === w.path)), ...now],
++      now.length > 0 ? Date.now() / 1000 : wt,
++    );
+   const canSteer =
+     me !== undefined && read !== null && viewerCan(repo, "contents:write");
+   const canColumns = canSteer && read.columns_editable;
+@@ -1198,8 +1264,29 @@ export async function boardPage(
+       }
+     }
+     let placed: Placed | undefined;
+-    if (dropped) {
+-      const target = into === ":none" ? null : into;
++    const target = into === ":none" ? null : into;
++    if (form("undo") === "1") {
++      // Only while it's where the move left it: a later move, anyone's, isn't undone with it.
++      if (form("was") !== placeOf(card))
++        return {
++          text: `“${card.title}” moved again since, so it stayed where it is.`,
++          kind: "attention",
++        };
++      const states = card.schema?.states ?? read.states;
++      if (column !== ":none" && !states.includes(column))
++        return {
++          text: `“${card.title}” has no state ${column}.`,
++          kind: "danger",
++        };
++      const rank = form("rank").split(/[\r\n]/)[0] ?? "";
++      placed = {
++        column: column === ":none" ? null : column,
++        rank: rank !== "" ? rank : null,
++        renumber: [],
++        after: null,
++        said: "Moved back",
++      };
++    } else if (dropped && !(form("keep") === "1" && target !== null)) {
+       const after = form("after") !== "" ? form("after") : null;
+       const r = placeAt(drawn, path, target, after);
+       if ("refused" in r) {
+@@ -1234,11 +1321,14 @@ export async function boardPage(
+       placed = r;
+     } else {
+       const move: Move | undefined =
+-        column !== ""
+-          ? { column }
+-          : to === "top" || to === "up" || to === "down" || to === "bottom"
+-            ? { to }
+-            : undefined;
++        dropped && target !== null
++          ? // Dropped on a column, not at a place in it: as the menu's "Move to".
++            { column: target }
++          : column !== ""
++            ? { column }
++            : to === "top" || to === "up" || to === "down" || to === "bottom"
++              ? { to }
++              : undefined;
+       if (move === undefined)
+         return {
+           text: `“${card.title}” wasn't moved: the form didn't say where to.`,
+@@ -1265,8 +1355,10 @@ export async function boardPage(
+       {
+         path,
+         keys: {
+-          [card.schema?.order ?? read.order]: placed.rank,
+-          ...(moving && placed.column !== null
++          ...(placed.rank !== card.rank
++            ? { [card.schema?.order ?? read.order]: placed.rank }
++            : {}),
++          ...(moving
+             ? { [card.schema?.column ?? read.column]: placed.column }
+             : {}),
+         },
+@@ -1288,6 +1380,32 @@ export async function boardPage(
+         text: `There's no room for “${card.title}” there without renumbering cards on another branch. Change their rank: by hand.`,
+         kind: "danger",
+       };
++    const now = [
++      { path, column: placed.column, rank: placed.rank },
++      ...placed.renumber.map((r) => ({
++        path: r.path,
++        column: cards.find((k) => k.path === r.path)?.column ?? null,
++        rank: r.rank,
++      })),
++    ];
++    const becomesFirst = (b: Board, before: Written[]) =>
++      firstOf(withWritten(b, before))?.path !== path &&
++      firstOf(withWritten(b, [...before, ...now]))?.path === path;
++    let first: "here" | "all" | null = null;
++    if (placed.said !== "Moved back" && becomesFirst(drawn, [])) {
++      first = "here";
++      // First in a project may be first in the whole repository too: one more read, then only.
++      if (project !== "") {
++        const all = await onRepo(s, "repo board", (a) =>
++          RecordClient.readBoard(a, repoId, { project: "" }),
++        ).catch((e: unknown) => {
++          if (e instanceof HttpError && e.status === 404) return null;
++          throw e;
++        });
++        const wide = all !== null ? boardOf(all) : null;
++        if (wide !== null && becomesFirst(wide, written)) first = "all";
++      }
++    }
+     try {
+       const blobs = await Promise.all(
+         edits.map((e) => code.blob(name, { ref: branch, path: e.path })),
+@@ -1314,16 +1432,16 @@ export async function boardPage(
+           edits: files,
+         }),
+       );
+-      const now = [
+-        { path, column: placed.column, rank: placed.rank },
+-        ...placed.renumber.map((r) => ({
+-          path: r.path,
+-          column: placed.column,
+-          rank: r.rank,
+-        })),
+-      ];
++      const undo: [string, string][] =
++        first !== null
++          ? [
++              ["first", first],
++              ["uc", card.column ?? ""],
++              ["ur", card.rank ?? ""],
++            ]
++          : [];
+       return Astro.redirect(
+-        back([["moved", path], ["said", placed.said], ...carry(now)]),
++        back([["moved", path], ["said", placed.said], ...undo, ...carry(now)]),
+         303,
+       );
+     } catch (e) {
+@@ -1357,7 +1475,7 @@ export async function boardPage(
+   const movedPath = params.get("moved") ?? undefined;
+   const saidRaw = params.get("said") ?? "";
+   const said =
+-    /^(Moved (up|down|to the top|to the bottom|to [^<>]{1,60})|Reassigned to [\w.@-]{1,60}|Dates cleared|Dates: (\d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}|from \d{4}-\d{2}-\d{2}|due \d{4}-\d{2}-\d{2}))$/.test(
++    /^(Moved (up|down|back|to [^<>]{1,80})|Reassigned to [\w.@-]{1,60}|Dates cleared|Dates: (\d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}|from \d{4}-\d{2}-\d{2}|due \d{4}-\d{2}-\d{2}))$/.test(
+       saidRaw,
+     )
+       ? saidRaw
+@@ -1398,6 +1516,22 @@ export async function boardPage(
+           })
+           .catch((): Readme | null => null)
+       : null;
++  const firstRaw = params.get("first");
++  const nowFirst: NowFirst | undefined =
++    (firstRaw === "here" || firstRaw === "all") &&
++    drawn !== null &&
++    movedCard !== undefined &&
++    firstOf(drawn)?.path === movedCard.path
++      ? {
++          text:
++            project === ""
++              ? "Now first on the board"
++              : `Now first in ${projectName}${firstRaw === "all" ? ` and in all of ${rootName}` : ""}`,
++          column: params.get("uc") !== "" ? params.get("uc") : null,
++          rank: params.get("ur") !== "" ? params.get("ur") : null,
++          was: placeOf(movedCard),
++        }
++      : undefined;
+   const list = listed.projects;
+   const current = list.find((p) => p.path === project);
+   const made = params.get("made");
+@@ -1437,10 +1571,10 @@ export async function boardPage(
+     canSteer,
+     canColumns,
+     canStart,
+-    action: back(writtenParams(written)),
++    action: back(carried(written, wt)),
+     moved:
+       movedCard !== undefined && error === undefined && said !== ""
+-        ? { path: movedCard.path, said }
++        ? { path: movedCard.path, said, first: nowFirst }
+         : undefined,
+     error,
+     columnForm,
+diff --git a/apps/web/test/board-drop.test.ts b/apps/web/test/board-drop.test.ts
+index ef1ee0652..5e8bd62d8 100644
+--- a/apps/web/test/board-drop.test.ts
++++ b/apps/web/test/board-drop.test.ts
+@@ -81,7 +81,7 @@ void test("a drop within its own column reorders it, said as up or down", () =>
+   assert.equal(up.said, "Moved up");
+   const top = placeAt(b(), "c", "todo", null);
+   assert.ok(!("refused" in top));
+-  assert.equal(top.said, "Moved to the top");
++  assert.equal(top.said, "Moved to the top of Todo");
+ });
+ 
+ void test("a drop where the card already is writes nothing", () => {
+@@ -109,7 +109,7 @@ void test("a drop is refused only when its card or its neighbor changed", () =>
+   ]) as never;
+   const r = placeAt(moved, "a", "doing", "d");
+   assert.ok(!("refused" in r));
+-  assert.equal(r.rank, "2");
++  assert.equal(r.rank, "1.5");
+ });
+ 
+ void test("a card without a number dropped after an unnumbered one goes after the numbered ones", () => {
+diff --git a/apps/web/test/board-order.test.ts b/apps/web/test/board-order.test.ts
+index c375be1aa..be485d43a 100644
+--- a/apps/web/test/board-order.test.ts
++++ b/apps/web/test/board-order.test.ts
+@@ -6,10 +6,13 @@ import assert from "node:assert/strict";
+ import {
+   accountOf,
+   assigneeNames,
++  firstOf,
+   inOrder,
++  inRankOrder,
+   lanesOf,
+   markOf,
+   place,
++  placeAt,
+   rankBetween,
+   reassigned,
+   slot,
+@@ -39,6 +42,7 @@ type Board = {
+   built_from: string | null;
+   description: null;
+   columns: { value: string | null; count: number; cards: Card[] }[];
++  closed: string | null;
+ };
+ 
+ void test("a rank between two others is the shortest number between them, a whole one when it fits", () => {
+@@ -107,6 +111,7 @@ const board = (cols: { [value: string]: Card[] }): Board => ({
+     count: cards.length,
+     cards,
+   })),
++  closed: "done",
+ });
+ // Ranks as people write them: whole numbers, one card without a rank, one with something else.
+ const b = board({
+@@ -132,7 +137,7 @@ const moved = (
+ void test("a move puts the card between its new neighbors, and only it changes", () => {
+   assert.deepEqual(
+     place(b, "c", { to: "top" }),
+-    moved("todo", "0", null, "Moved to the top"),
++    moved("todo", "0", null, "Moved to the top of the board"),
+   );
+   assert.deepEqual(
+     place(b, "c", { to: "up" }),
+@@ -144,11 +149,11 @@ void test("a move puts the card between its new neighbors, and only it changes",
+   );
+   assert.deepEqual(
+     place(b, "a", { to: "bottom" }),
+-    moved("todo", "4", "c", "Moved to the bottom"),
++    moved("todo", "5", "c", "Moved to the bottom of Todo"),
+   );
+   assert.deepEqual(
+     place(b, "a", { column: "doing" }),
+-    moved("doing", "8", "d", "Moved to Doing"),
++    moved("doing", "1", null, "Moved to Doing"),
+   );
+   assert.deepEqual(
+     place(b, "a", { column: "done" }),
+@@ -156,6 +161,106 @@ void test("a move puts the card between its new neighbors, and only it changes",
+   );
+ });
+ 
++// One order across the open columns: t1(1) d1(2) t2(3) d2(4), and a done card nobody's order holds.
++const one = board({
++  todo: [card("t1", "todo", "1"), card("t2", "todo", "3")],
++  doing: [card("d1", "doing", "2"), card("d2", "doing", "4")],
++  done: [card("z", "done", "-5")],
++});
++/** The open cards' paths in order, after `path` went where `r` says. */
++const orderAfter = (
++  bd: Board,
++  path: string,
++  r: ReturnType<typeof placeAt> | ReturnType<typeof place>,
++) => {
++  assert.ok(r !== undefined && !("refused" in r), JSON.stringify(r));
++  return inRankOrder(
++    withWritten(bd, [{ path, column: r.column, rank: r.rank }])
++      .columns.filter((c) => c.value !== bd.closed)
++      .flatMap((c) => c.cards),
++  ).map((k) => k.path);
++};
++
++void test("a drop changes the order across columns as little as it can", () => {
++  // To the top of Doing: just above its first card, and still below Todo's first.
++  assert.deepEqual(orderAfter(one, "d2", placeAt(one, "d2", "doing", null)), [
++    "t1",
++    "d2",
++    "d1",
++    "t2",
++  ]);
++  assert.deepEqual(orderAfter(one, "t2", placeAt(one, "t2", "doing", null)), [
++    "t1",
++    "t2",
++    "d1",
++    "d2",
++  ]);
++  // Going down, just below the card it was dropped after, passing nothing in another column.
++  assert.deepEqual(orderAfter(one, "t1", placeAt(one, "t1", "doing", "d1")), [
++    "d1",
++    "t1",
++    "t2",
++    "d2",
++  ]);
++  // Where its own rank already fits, it keeps it.
++  const fits = placeAt(one, "t2", "doing", "d1");
++  assert.ok(!("refused" in fits));
++  assert.equal(fits.rank, "3");
++  // Above the card that was first of everything, it's first of everything.
++  assert.deepEqual(orderAfter(one, "d2", placeAt(one, "d2", "todo", null)), [
++    "d2",
++    "t1",
++    "d1",
++    "t2",
++  ]);
++});
++
++void test("Move to top goes above every open card, and another column keeps the rank", () => {
++  assert.equal(place(one, "d1", { to: "top" })?.rank, "0");
++  assert.equal(place(one, "t1", { to: "top" }), undefined);
++  // First in its column isn't first on the board, so there's still a top to go to.
++  assert.deepEqual(orderAfter(one, "d1", place(one, "d1", { to: "top" })), [
++    "d1",
++    "t1",
++    "t2",
++    "d2",
++  ]);
++  const across = place(one, "t2", { column: "doing" });
++  assert.deepEqual([across?.rank, across?.after], ["3", "d1"]);
++  // A card nobody ranked stays unranked.
++  assert.equal(place(b, "u1", { column: "doing" })?.rank, null);
++});
++
++void test("nobody is first in a tie, and a drop over a tied card goes above the number they share", () => {
++  const p = (path: string, project: string, rank: string | null) => ({
++    ...card(path, "todo", rank),
++    project,
++  });
++  assert.equal(firstOf(one)?.path, "t1");
++  assert.equal(
++    firstOf(board({ todo: [p("x/a", "x", "1"), p("zz", "", "1")] }))?.path,
++    "zz",
++  );
++  assert.equal(firstOf(board({ todo: [p("u", "", null)] })), undefined);
++  const tied = board({
++    todo: [p("x/a", "x", "1")],
++    doing: [p("y/a", "y", "1")],
++  });
++  assert.equal(firstOf(tied), undefined);
++  // Above one of them is above the number they share: no card in another column is rewritten.
++  const r = placeAt(
++    board({
++      todo: [p("x/a", "x", "1"), p("x/b", "x", "2")],
++      doing: [p("y/a", "y", "1")],
++    }),
++    "x/b",
++    "doing",
++    null,
++  );
++  assert.ok(!("refused" in r));
++  assert.deepEqual([r.rank, r.renumber], ["0", []]);
++});
++
+ void test("a move that goes nowhere, or a card not on the board, writes nothing", () => {
+   assert.equal(place(b, "a", { to: "top" }), undefined);
+   assert.equal(place(b, "a", { to: "up" }), undefined);
+@@ -168,7 +273,7 @@ void test("a move that goes nowhere, or a card not on the board, writes nothing"
+ void test("a card without a number joins the numbered ones going up, and can't go down", () => {
+   // The first one goes up past the last numbered card; one further down, to just after them.
+   assert.equal(place(b, "u1", { to: "up" })?.rank, "2.5");
+-  assert.equal(place(b, "u2", { to: "up" })?.rank, "4");
++  assert.equal(place(b, "u2", { to: "up" })?.rank, "5");
+   assert.equal(place(b, "u2", { to: "top" })?.rank, "0");
+   assert.equal(place(b, "u1", { to: "down" }), undefined);
+   assert.equal(place(b, "u1", { to: "bottom" }), undefined);
+@@ -268,14 +373,23 @@ void test("a second move before the index catches up starts from where the first
+     [],
+   );
+   assert.deepEqual(unread(b, written), []);
++  // Moved and put straight back: the board, having read neither, looks right already. The page
++  // keeps the last move, for when the board has read the first and not the second.
++  const back = [{ path: "a", column: "todo", rank: "1" }];
++  assert.deepEqual(unread(stale, back, true), back);
++  assert.deepEqual(unread(b, back, true), []);
+   // A column the board hasn't got, or a rank that isn't a number, never draws.
+   assert.deepEqual(
+     unread(stale, [{ path: "a", column: "nowhere", rank: "5" }]),
+     [],
+   );
+-  assert.deepEqual(writtenOf(new URLSearchParams("w=soon~todo~a&w=3~~b")), [
+-    { rank: "3", column: null, path: "b" },
+-  ]);
++  assert.deepEqual(
++    writtenOf(new URLSearchParams("w=soon~todo~a&w=3~~b&w=~todo~c")),
++    [
++      { rank: "3", column: null, path: "b" },
++      { rank: null, column: "todo", path: "c" },
++    ],
++  );
+ });
+ 
+ void test("lanes by assignee: each one's queue, doing before todo, a shared card in both, nobody's last", () => {
+@@ -341,7 +455,13 @@ void test("an agent named bare and by its login is one account, called by its na
+ });
+ 
+ void test("a mark is drawn from the whole login, however the board calls the account", () => {
+-  const names = assigneeNames(["builder-7", "ines/builder-7", "ines", "scout", "gone"]);
++  const names = assigneeNames([
++    "builder-7",
++    "ines/builder-7",
++    "ines",
++    "scout",
++    "gone",
++  ]);
+   const named = (n: string) =>
+     n === "ines"
+       ? { login: "ines", kind: "user" as const }
+@@ -349,10 +469,22 @@ void test("a mark is drawn from the whole login, however the board calls the acc
+         ? { login: "ines/scout", kind: "agent" as const }
+         : undefined;
+   const mark = (n: string) => markOf(n, accountOf(n, names, named));
+-  assert.deepEqual(mark("builder-7"), { name: "ines/builder-7", kind: "agent" }, "the login a card writes");
++  assert.deepEqual(
++    mark("builder-7"),
++    { name: "ines/builder-7", kind: "agent" },
++    "the login a card writes",
++  );
+   assert.deepEqual(mark("ines"), { name: "ines", kind: "user" });
+-  assert.deepEqual(mark("scout"), { name: "ines/scout", kind: "agent" }, "the directory's, where no card says");
+-  assert.deepEqual(mark("gone"), { name: "gone", kind: "unknown" }, "nobody's: no creature");
++  assert.deepEqual(
++    mark("scout"),
++    { name: "ines/scout", kind: "agent" },
++    "the directory's, where no card says",
++  );
++  assert.deepEqual(
++    mark("gone"),
++    { name: "gone", kind: "unknown" },
++    "nobody's: no creature",
++  );
+ });
+ 
+ void test("reassigning from a lane takes the account as the file wrote it, and keeps the rest as written", () => {
+diff --git a/tests/web/run.ts b/tests/web/run.ts
+index 6cc439229..c4f2198c5 100644
+--- a/tests/web/run.ts
++++ b/tests/web/run.ts
+@@ -5723,10 +5723,12 @@ try {
+         after.html.search(/board-col-h"[^>]*>Doing </),
+       );
+       expect(
+-        after.html.includes("Moved to the top:") &&
++        after.html.includes("Moved to the top of the board:") &&
++          /Now first in [^<]+ and in all of brd</.test(after.html) &&
++          /name="undo" value="1"/.test(after.html) &&
+           todo.indexOf("Write the launch copy") < todo.indexOf("Fix the nav") &&
+           todo.indexOf("Write the launch copy") >= 0,
+-        "the page drawn after the move shows the card at the top, before the index has read it",
++        "the page drawn after the move shows the card at the top, says it's first of everything, with Undo, before the index has read it",
+       );
+       // Down and straight back up, each from the page the last drew, within a second: the index
+       // may not have read either commit, so each starts from where the page carries the card.
+@@ -6221,7 +6223,7 @@ try {
+       const made = await b.post(page, {
+         action: "promote",
+         item: "Write the copy",
+-        base: base ?? "",
++        base,
+       });
+       const back = await b.get(made.location ?? page);
+       expect(
+-- 
+2.50.1 (Apple Git-155)
+

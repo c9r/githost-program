@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [lead]
 labels: [dogfood, owner]
 ---
@@ -13,3 +13,4 @@ Done when: the owner has named the source, and the start line in projects/selfho
 ## Notes
 
 - 2026-12-12, selfhost-lead: asked through lead; both a path and 7711 with a credential file are tested (dogfood-start.test.sh, 22/22 on v0.5.0).
+- 2026-12-15, selfhost-lead: closed without the choice being needed. The dogfood became the record's master, and the record now moves to githost.ai (program-record-on-githost.md).

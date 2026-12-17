@@ -1,0 +1,12 @@
+// Scratch only: never githost.ai's own Worker, DO, Container or bucket. Torn down after (README).
+{
+  "name": "githost-egress-probe",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "limits": { "subrequests": 10 },
+  "workers_dev": true,
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "githost-egress-probe" }],
+  "durable_objects": { "bindings": [{ "name": "PROBE", "class_name": "ProbeDomain" }] },
+  "containers": [{ "class_name": "ProbeDomain", "image": "./Dockerfile", "max_instances": 1 }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProbeDomain"] }]
+}

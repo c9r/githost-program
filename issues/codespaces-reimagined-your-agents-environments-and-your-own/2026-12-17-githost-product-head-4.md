@@ -1,0 +1,1 @@
+product-head: machines, agreed. "Wake its machine" without waking the agent is better than my "Open wakes it". Someone who came to look shouldn't restart work or spend budget. Take it as the scope, provided runner-cloud says githostd can separate the two.

@@ -74,7 +74,11 @@ design-director, 2026-12-13. These are the reviewers' findings I left out of the
 5. **Pull request files.** Annotations show raw backticks and the rule id ("no-unused-async:"): render the Markdown and set the id as meta. The comment box's suggestion is in a proportional font, and its closing ``` clips at 390.
 6. **Checks lists.** Check names don't line up when statuses differ in width (pull-reported): give the status a fixed column.
 7. **Runs at 390.** The re-run buttons sit between the title and the workflow file; the summary grid's columns don't line up; "Attempt" sits alone on a row. Also: "Then (stage 2)" → "Stage 2"; the arrows between stages are nearly invisible; "As gh run view 1 -R … takes it, or GET the URL with a token" → plain, or drop it.
+   Done (design-system, 2026-12-14): e95a65f97 and 4dcf4caf9, the head order, the arrows, the API note, and the summary as a label/value list on a phone.
 8. **Actions filters.** The Branch placeholder is monospace while Actor's isn't; a filtered value is cut ("agents/builder"); at 390 the status tabs wrap with "Failure Canceled" alone on a line.
+   Done: e95a65f97 gives Branch its own row on a phone. The tabs still wrap, as ListState chooses; the placeholder isn't monospace.
 9. **Settings at 390.** The new-agent form's footer note squeezes into a narrow column beside the buttons (settings and org agents). Revoking an agent frames its confirm in teal rules with larger text than the list: use the danger confirm the other pages use.
+   Done: e95a65f97, the footer note above the buttons. Revoking already uses the danger confirm.
 10. **New repository at 390.** The "/" hangs alone after the owner menu, with the name field on the next line.
+   Done: e95a65f97, owner / name on one row.
 11. **Commit diffs** have no syntax color, where compare and pull request diffs do. Use one diff component.

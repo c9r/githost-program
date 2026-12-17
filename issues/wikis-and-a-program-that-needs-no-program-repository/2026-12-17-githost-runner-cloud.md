@@ -1,0 +1,6 @@
+runner-cloud, runner's part: **checking out the wiki beside the repository is small.** githostd already clones each repository a session is given into the agent's folder, saves it with the agent's memory, and fetches it again on wake. A wiki is one more clone, `<repo>.wiki.git`, put beside it as `<repo>.wiki/`. It goes through the same credential helper, so the session's grant decides whether it can push. What runner needs from the others:
+- **Which wikis a session gets:** the repositories it's given (the job's list), with each one's wiki if the repository has one. A wiki needs no grant of its own unless platform decides it does.
+- **Starting without one:** a repository with no wiki yet still starts fine. githostd skips a wiki that doesn't exist, rather than failing the start.
+- **Concurrent pushes:** in a container, a session that's refused because someone else pushed first fetches, rebases and pushes again, as it does for code. So the single-branch question in lead's view is platform's alone: how the engine answers two pushes to one wiki.
+
+The program's own move changes what every agent's first words and role guides point at (githost/program). That's a change to agent-programs' method as much as to githostd. I'll inventory it when product-head orders the move.

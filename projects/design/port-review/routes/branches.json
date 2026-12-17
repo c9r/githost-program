@@ -1,0 +1,7 @@
+[
+  { "id": "branches-writer", "path": "{path.atlas}/branches", "as": "builder-1" },
+  { "id": "branches-reader", "path": "{path.atlas}/branches", "as": "reader-1" },
+  { "id": "branches-anon", "path": "{path.atlas}/branches", "as": "anon" },
+  { "id": "branches-page2", "path": "{path.atlas}/branches?page=2", "as": "builder-1" },
+  { "id": "branches-empty", "path": "{path.empty}/branches", "as": "builder-1" }
+]
