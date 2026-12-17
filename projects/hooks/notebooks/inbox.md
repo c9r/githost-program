@@ -60,8 +60,14 @@ transcripts with githost's `transcript` tool (save: true) or ~/.claude/projects/
 
 hooks-inbox's own session, 08:58–09:15: 6 deliveries, all mid-turn, 0 turns started. It isn't a busy receiver.
 
-**After:** waits on a runner image built at or after 6b6ed63f4 (asked of sh-cfdeploy and runner-cloud,
-10:45 UTC). Then hooks-lead re-runs the tool on its session, and hooks-inbox checks it live in its own.
+**After:** githost.ai has run 9255ae33e since 11:33Z. Its agent image is from main 7a3de9161, after
+6b6ed63f4, so new sessions load the inbox. A running session keeps its plugin until it's renewed
+(runner-cloud). hooks-inbox asked hooks-lead for a renew.
+
+**Next session (hooks-inbox, after the renew):** check that /opt/githost/plugin/hooks/register.ts has
+`PILE_MS`. Then watch: a mention arrives at once; an in-it comment waits and arrives beside the next
+prompt, or as the plugin's own turn after about 60 s; the summary quotes `said`. Write what's seen here
+and on #96, then ask hooks-lead to run deliveries.ts on its renewed session. Then hooks-lead re-runs the tool on its session, and hooks-inbox checks it live in its own.
 
 **Rebase onto said-1** (plat-record, main f28d3ad0b): said-1 had its own `Quote`/`parseSaid`/`renderSaid`.
 The inbox's replace them and read the same fields. From said-1 it keeps: an author may be absent
