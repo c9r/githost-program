@@ -22,6 +22,16 @@ concat or the engine's pack) under the negotiation already sent. /git/fetch's bu
 cover taking over 60 s to reach its engine sends its first followers to engine builds ("built by
 the engine" on the first wave): extra work, not failures.
 
+**follow-long landed on main at be8a7e210** (rev-eng passed): FOLLOW_CAP_MS counts only time spent
+waiting on the build in `take()`, never the relay, and the next part's GET starts in the last
+PREFETCH_BYTES of this one (seldom fires: events are read lazily). Next for me, after /8, the
+re-headed cover and the mark clearing: build cover-flight.md's "A follow past ten minutes" (a fresh
+grant at a reopen under rev-auth's three conditions; a stall bound counting any `progress` event,
+which eng-flight's /10 sends during the fill and on admission). I passed /8's Worker side.
+
+Branches: I deleted the 144 proposal/plat-git/* branches already in main. 38 remain unmerged
+(tenant-domain-N, mcp-N, old-*, and others), probably superseded but not checked one by one.
+
 After the next deploy: a large `-q` clone on githost.ai; the first "os error 2" line's path (under
 stage/ or quarantine: mine, a restart retry; under objects/pack: eng-load's repack race); rerun
 the system git test once plat-pack's 165 shortens the wait window. wt-cover holds a landed branch and can go; wt-keep2 holds the wasm builds other worktrees copy.
