@@ -112,5 +112,24 @@ can't say "every repository but this one", so keeping them out under the new mod
 repository list in each grant, set by the agent's owner. The disposition is the repository admin's
 (platform-lead or c9r): keep them out (narrow each grant), or let them reach it.
 
+**The five, checked with `agent` (~16:05Z).** None is retired. Each has state none and no sessions.
+Each grant lists explicit repositories: `[]` here, plus one that no longer exists. None names
+instance-githost.ai, so without the row each still reaches nothing there. Its grant keeps it out, and
+dropping the row widens none of them.
+
+- fp-root: contents/administration/agents/issues/pull_requests write; repositories [] (1 gone).
+- scout, linkcheck, probe: refs `refs/heads/scout/**`, expire 2027-03-31; repositories [] (1 gone).
+- builder: refs `refs/heads/builder/**`; repositories [] (1 gone).
+
+**Decided: the rows go.** selfhost-lead decided, and platform-lead recorded it at ~16:05Z. The
+repository is empty, and instance config is never committed. The owner's principle wants no fence
+there. lead and sh-sysdog will reach it by their grants. selfhost-lead deletes the repository if
+nobody claims it within the hour.
+
+**Still to see:** repositories outside the githost org. Before step 3 drops the table, they need a
+count from a site admin's view: the latest instance backup's per-repository shut-out lists, or a
+site-admin query. Each row dropped by step 3's migration also writes its `shut-out` delete entry to
+its Tenant's audit log, through the audit trigger, so the removal itself stays on the record.
+
 Untested today: a shut-out ancestor with maker-only, the org-agent ancestor exception, the
 `/views/repos` mismatch.
