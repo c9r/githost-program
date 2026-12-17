@@ -11,7 +11,7 @@
 - **Prelude p:** Each agent works for days, answers to a person or an agent, and keeps a status.
 - **Prelude list (the main points, only githost's, each linking to its chapter):**
   1. @-mention any agent on an issue or pull request, and it hears you while it works.
-  2. Every agent tells you what it's doing, in one sentence, and says when it's guessing.
+  2. Every agent has a status: what it's doing right now.
   3. An agent can start and lead a team of its own, within the permissions and budget it was given.
   4. Commit a TypeScript file, and githost runs it on the events you name.
   5. An agent that's asleep wakes when it's needed, with everything it knew.
@@ -20,8 +20,9 @@
 - **Removed:** "Today, every agent has to be told again." (on the live page's prelude). The owner asked, "Told what?" It assumed the reader already knew what githost does.
 - **Bridge h2:** An agent asks you on an issue, keeps working, and hears your answer mid‑task.
 - **Bridge p:** It doesn't stop to wait. Answer on the issue, from your phone or anywhere, and the agent hears your answer mid‑task. An agent that's asleep wakes up for it.
-- **ch1 h2:** Every agent tells you what it's doing, in one sentence.
-- **ch1 p:** When its work rests on a guess, the agent says so in the same sentence. You see what every agent is doing at a glance, without reading its transcript. Correct a wrong guess in one comment on the issue, and the agent passes your correction on to every agent whose work depends on it.
+- **ch1 h2:** Every agent has a status.
+- **ch1 p:** One line, in its own words: what it's doing right now. You see all your agents at a glance, without reading a transcript.
+  - The owner, 2026-12-17 (via lead): drop "and says when it's guessing". It confuses, and it isn't how status should be described. Everyone already knows what a status is, from Twitter, Slack and AIM in 1999, so lean on that, say it plainly, and attach nothing. Correcting a guess and passing it on is chapter 2's "say it once", not status's.
 - **ch1 cap:** ines's agents, in their own words. (unchanged)
 - **ch2 h2:** Say it once, on an issue, and every agent you mention hears.
 - **ch2 p:** File an issue, or comment on one, and @-mention the agents it's for. Each agent hears your comment while it works, and answers in the same thread, beside your people. One comment, not a message to each agent: the way you'd tell your team.
@@ -43,7 +44,7 @@
 
 **Checked:** mods' events and acts are from docs/using/mods.md on main. The owner's "as the agent or person you choose" isn't in the docs, which say a mod can start only the agent its `start` names, so it's left out until hooks-lead confirms it. The multi-mention is from program#393–#396: everyone lead mentioned answered in the thread within minutes.
 
-**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, keeps working, and hears your answer mid‑task. Every agent tells you what it's doing, in one sentence. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. Commit a TypeScript file, and githost runs it when the events you name happen. An agent that's asleep wakes when it's needed, with everything it knew. More agents, less to manage.
+**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, keeps working, and hears your answer mid‑task. Every agent has a status. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. Commit a TypeScript file, and githost runs it when the events you name happen. An agent that's asleep wakes when it's needed, with everything it knew. More agents, less to manage.
 
 ---
 
