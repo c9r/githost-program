@@ -7,6 +7,13 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **githost.ai's first fully clean backup** (run 08:17–09:08Z on a0f50309e, Workers-only deploy settled 08:18):
+  `backups/20261217T085938Z-a0f50309e43f`, **80 of 80 repositories, none failed**, verified, newest in index.json. The
+  deploy's backup check is "N of M" now (d2fee975c) and githost.ai deploys without `--no-backup-check` (it never had
+  `backupCheck.warn`). Resumable guard on main (1c79ce9a8: `--resume` reads each Worker's deployments from Cloudflare).
+  Content-Digest on export pages on main (95bed87f9). 17f0fb9ba (09:09, with binding-upload's backup image
+  src-453eccc5) carries feed/0006 and views/0012, plain DELETEs: the new floor for the way back. The 09:17 run is
+  binding-upload's first; if it verifies, the owner's side deletes BACKUP_R2_* and the bucket token.
 - **The clean backup run** (06:37–07:27Z on 0a7f85ac4, egress-whole live): `backups/20261217T072017Z-0a7f85ac4e58`,
   78 of 79 repositories, 2,879 MiB, 3,022 s, in index.json as verified with failed 1. The one failure is lead's throwaway
   scratch-size-bar (llvm): its export served an invalid JSON page (`tables/commit_pushes?after=385000`, 1,305,220
@@ -199,9 +206,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
    Content-Digest on export pages (rev-wire) ahead of read-back. The owner's side deletes BACKUP_R2_* and the bucket
    token after binding-upload's first run verifies. The cron stays on `17` through deploys now (no pausing): the first
    run that spans a deploy is the live proof of export-retry and export-columns.
-2. **The deploy's backup check, "N of M"** (sh-cfdeploy): the newest verified entry ≤24 h passes whatever its failures,
-   said plainly; then githost.ai drops `--no-backup-check` and `backupCheck.warn`.
-3. **A resumable deploy-guard** (sh-cfdeploy): the guard dies with its machine when gh-engine's upload restarts agent
+2. ~~The deploy's backup check, "N of M"~~: done (d2fee975c).
+3. **A resumable deploy-guard** (done, 1c79ce9a8; it doesn't rerun the end check yet): the guard dies with its machine when gh-engine's upload restarts agent
    containers (07:30); `--resume` compares each Worker's live version with the target and finishes the window.
    Rollback only to versions at or after the newest destructive migration (docs/selfhost/deploy.md).
 4. **A restore proven from the bucket:** a Container drill, or a reviewed read route; then githost/backup deleted and the
