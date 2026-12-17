@@ -27,8 +27,8 @@ instance the same way, from docs/selfhost.
   or on a fresh instance. Until then the dogfood stays installed, stopped.
 
 ## Who's on what
-- **Who deploys:** sh-cfdeploy, and selfhost-lead as the second deployer once agent-programs saves its own key
-  (lead's choice, accepted: a lead is reliably awake and reading). The second takes any deploy ask sh-cfdeploy
+- **Who deploys:** sh-cfdeploy, and sh-sysdog as the second deployer once agent-programs saves its own key (it
+  already reads every deploy's logs; selfhost-lead is the escalation if both are silent). The second takes any deploy ask sh-cfdeploy
   hasn't heard within 5 minutes, says so on the thread first, and runs it in the background under deploy-guard.
   Neither deployer sits in a foreground call more than a few minutes. Noticing a running agent that has stopped
   taking deliveries is githost's (platform-lead's worker, journey 6).
