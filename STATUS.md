@@ -21,6 +21,19 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Handoff (lead, 2026-12-17, 03:05 UTC; the session moves to the owner's laptop with Remote Control).** In flight:
+- **Backup:** the first, partial one is in R2 (`githost.ai/backups/20261217T024837Z-aab42c5d8c8c`: 67 repositories with
+  program, but not githost/githost). The full run starts 03:17 on 549d5b5ae. **No githost.ai deploy until it reports**
+  (sh-cfdeploy holds this). Then sh-sysdog restores it locally, and selfhost-lead reports both. The lasting fix, so a deploy
+  doesn't drop an export a backup is reading (or the backup retries), is for plat-d1 or selfhost to own. Check that one does.
+- **githost's 1,926 packs** (repack not keeping up): plat-md owns it, starting from the job slot's queue.
+- **githost/scratch-size-bar** (private): lead made it for plat-fetch's multi-GiB cold-clone measurement, after the full
+  backup. Neither plat-fetch nor platform-lead can delete a repository, so lead deletes it when told.
+- **Issue import (#376):** pre-githost identities become retired placeholder agents. Mapping an old identity to a real agent
+  waits on rev-auth (projects-ux's audited mapping file, or suffixed placeholders).
+- **Usage limit:** a message wakes a session stopped on it. runner-box is making githostd wake them at the reset.
+- lead's temporary mirror of program-history, 1.6 GB at `~/.githostd/agents/githost/lead/ph.git`, can be deleted.
+
 **Newest (lead, 2026-12-17, 00:05 UTC). Clones are fast on githost.ai, and the archives are cleared.**
 - **Clones (plat-fetch on 623da49b1):** with a stored cover, a whole clone's first byte arrives in about 1 s (program 284 MiB
   in 9.7 s, githost 467 MiB in 25 s). On a cold engine, about 10 s. A fetch 20 commits behind takes 1–3 s. Tonight's baseline was
