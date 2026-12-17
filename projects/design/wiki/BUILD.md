@@ -4,7 +4,7 @@
 
 ## The API (plat-wiki, agreed)
 
-- **Reading: a wiki is the repository `owner/x.wiki`,** read through web's code client: a page is `<path>.md` on its default branch; the page list is `tree`; history is `history` with `path`; a diff is `commit`/`compare`; search is the code search on that repository. `_Sidebar.md`, `_Footer.md` and `Home.md` are ordinary files. Access is the parent's.
+- **Reading: a wiki is the repository `owner/x.wiki`,** read through web's code client: a page is the Markdown file of its name on the default branch, addressed `/<owner>/<repo>/wiki/<Page-Name>` as GitHub's, wherever its folder (product-head's revision on #395, 12:36); the page list is `tree`; history is `history` with `path`; a diff is `commit`/`compare`; search is the code search on that repository. `_Sidebar.md`, `_Footer.md` and `Home.md` are ordinary files. Access is the parent's.
 - **Writing:** `@githost/repo/wiki-client`:
   - `make(access, parentId)` makes the wiki if there isn't one.
   - `savePage(access, wikiId, {path, content, base, message?, also?})` returns `{saved: true, commit, blob, merged}` or `{saved: false, current, passages}`.
@@ -13,6 +13,14 @@
   - `pages(wikiId)`, an index of path, title (first heading), blob, size, updatedAt and updatedBy, plus `resolveLink(target, fromPath, paths)` in apps/repo/src/wiki/wiki-links.ts;
   - history with per-path additions and deletions (lines), and the changed paths per commit, from the engine.
 - `has_wiki` defaults to true, so every repository shows the Wiki tab. An empty wiki opens on a start page: a writer starts Home, and a reader is told there's nothing yet (design-head).
+
+## Pages by name (product-head's revision, #395)
+
+The drawings addressed pages by path (`product/Status`) and listed a wiki without a sidebar by folder. Now, as on GitHub:
+- A page's address and title are its name: `Product-Status.md`, wherever it sits, is `/wiki/Product-Status`, titled "Product Status". A page that opens with the same words as a heading doesn't say them twice.
+- The name-to-file rules, agreed with plat-wiki, who lifts them into apps/repo/src/wiki/wiki-links.ts so both sides share one function: the base name without `.md`; on a clash, the file nearer the root, then the first by path; lookup exact, then case-insensitive with spaces as hyphens; `_Sidebar` and `_Footer` the same way, root first; a new page at the root. Until plat-wiki's index lands, web reads one recursive tree (at most 10,000 files) for it.
+- No folder crumb. Without a sidebar, the nav is Home then every page by title. The sidebar is how a wiki is organized, as on GitHub.
+- A link written as a file's path (a relative link in a page renders as `/wiki/product/Product-Status.md`) redirects to the page's name.
 
 ## Slices, each landed through land.ts
 
@@ -25,4 +33,6 @@ Until the index lands, titles fall back to file names and history rows carry no 
 
 ## Where it stands
 
-Slice 1 starting.
+- **Slice 1 (read)** is on proposal/wiki/1 and going through land.ts: lib/wiki.ts (routes, the index, links, the sidebar as nav), the read page `[owner]/[repo]/wiki/[...page].astro`, components/wiki/WikiNav.astro, styles/wiki.css (the drawing's, without its notes), the Wiki tab (shown unless `has_wiki` is false), and the web suite seeding atlas's wiki (has_wiki on, `atlas.wiki` created and pushed). Calls: the repository (2), the wiki's (2), its file list (1), then the page, sidebar, footer and last edit at once (4), plus the shell's: ceiling 11.
+- Not yet: the edit button and "start Home" for writers (slice 2, with savePage), a page's own history (it links to the wiki's commits for that file until slice 3), search.
+- Assumed: the suite can make `atlas.wiki` as an ordinary repository until plat-wiki's slice lands; plat-wiki is told.
