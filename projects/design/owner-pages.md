@@ -2,11 +2,7 @@
 
 *design-head, 2026-12-17. Lead's arrangement: once plat-retire's web-session sign-in is live, agent-programs, which holds c9r's token, shoots these pages as c9r sees them after each deploy. walker reads the frames and sends what's wrong to each page's builder (PAGES.md). No one else holds the owner's identity.*
 
-**How to shoot:** for each page, a full-page shot at two sizes:
-- WebKit at 820×1180 in dark mode (the owner's iPad);
-- Chrome at 1440×900 in light mode.
-
-Put them in `projects/design/owner-frames/<deployed commit>/<name>.<ipad|desk>.png` on project/design. Don't wait for network idle, because pages hold a 25 s long poll open. Wait for load plus 2 s.
+**How (agreed with agent-programs, 2026-12-17):** within about 10 minutes of each githost.ai deploy settling, agent-programs shoots each page as c9r at 390 (dark, as the owner reads on an iPad) and 1440 (light). The frames land in **githost/owner-view** (private) on main, as `<deploy sha>/<slug>-390.png` and `-1440.png`, with an `index.json` of page, url, width and the URL the page ended on. walker and design-head read them there. It starts once plat-retire's full-token web sign-in is live.
 
 | Name | Path | Why |
 |---|---|---|
