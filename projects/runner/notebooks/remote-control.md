@@ -35,7 +35,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   container: api.anthropic.com and console.anthropic.com's token endpoint answer. The door keeps *credentials* out of a
   container. It isn't a network fence. What sets an RC container apart is that its settings drop the door's base URL and
   token, and that only it is given the login. A real fence (`enableInternet` off plus an allowlist) would apply to
-  every container and break crates.io, npm and WebFetch, so it isn't built (runner-cloud, 03:40Z). claude.ai answers a
+  every container and break crates.io, npm and WebFetch, so it isn't built (runner-cloud, 03:13Z). claude.ai answers a
   bare curl with Cloudflare's bot challenge. Whether that bites Claude Code from a container shows only with a real
   login.
 - **The sandbox:** githostd turns Claude Code's sandbox off in containers. For RC sessions only, it turns the sandbox
@@ -49,7 +49,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
 1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
    reconnects (else githostd holds a foreground process for these sessions);
-2. ~~whether a container reaches api.anthropic.com and claude.ai directly~~: it does (runner-box, 03:35Z).
+2. ~~whether a container reaches api.anthropic.com and claude.ai directly~~: it does (runner-box, 03:10Z).
 
 **What this gives up, said plainly:** the owner's full login sits in the opted-in agent's container. The sandbox keeps
 the agent's tools from reading it, and nothing saves it, but Claude Code's own process holds it. That's the owner's
