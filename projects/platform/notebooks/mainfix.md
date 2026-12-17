@@ -785,3 +785,4 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
   - commit.wasm writes a v2 index, byte-equal to git index-pack's in crates/commit's tests;
   - /packs/put takes `index` ahead of the pack in the same call and stores it after the pack;
   - the route now declares 2 subrequests; repo's count is unchanged.
+- 02:30: **94 landed at 549d5b5ae.** It includes rev-eng's index check: the put refuses, with a 400, an index whose own SHA-1 or pack checksum doesn't match. After the deploy, check that r24's idx-less count stays at 0 and that `has no stored index` lines stop.
