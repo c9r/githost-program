@@ -138,6 +138,25 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
 - **Re-run at main 9b25b5879ece6894957dc9acd7aa8dbeaccf5782** (local): hooks, conversation and accounts pass; collab's overlap and watches 25/0. agents has 1 fail (the create answer's `name`), waiting on plat-retire's agents-words-1. forks has 1 fail: the forker's own private fork isn't listed (#20), reached now that plat-d1's taken-name answer (1402173ca) passes. #38 closed.
 - **Notifications' `subject.url`** is an internal `/repos/<id>/…` path. back-word takes the split (#7): GitHub's API URL or null, with the web page in a githost field. tests/api's notification checks move to both fields when it lands.
 - **Still to do:** the whole run on GitHub with away.ts (gh isn't signed in here; asked platform-lead), linked here; re-runs as owners' fixes land.
+- **Landing 4: on main at fdcd9a61eaca41e4412b0df3ede289cf7a8b1334** (2026-12-16).
+  - v3: making a repository public (029e94982).
+  - ci: the failed-run notice is GitHub's (`<workflow> workflow run failed for <branch> branch`), told to the triggering actor only, with `subject.url` null for a CheckSuite (plat-actors and rev-wire). `check_name` is back to 200, narrowing to the run (docs/api/ci.md:76). The cache entry is compared in GitHub's key order.
+  - mcp: archived_refs, remove_archived, remove_folder and reassign join the tool lists. forks: an entry is read by `full_name` (`forked_by` was the gateway's).
+- **Landing 5: on main at cf324d313** (2026-12-16). releases: the multipart upload is the documented one (uploads → 5 MiB parts → complete). collab: the fork pull's head.repo is read from `GET /pulls/n`, because the feed's PullRequestEvent is only a summary.
+- **Re-runs after landing 5** (local): agents pass (#11 closed); queue REBASE, conversations' path grant and tags pass. releases, forks, provenance and conversations: 55 pass, with 2 failing: a release's `changes` (#20) and an issue-file comment's HTML (plat-record).
+- **Landing 6: on main at 5494ad46baadeffa3c5ac6d40db645331fc297b1** (2026-12-17), collab, protection and overlap, to the docs and the system's timing:
+  - a deleted fork marks every pull it heads, the sixth too (port-backup-auth on #18);
+  - a deleted fork's name stays held while it can be restored (docs/api/repositories.md), so making it again is 409. A gone head is read by branch, because with no repository its owner (the label's) is unknown;
+  - the gateway's public `…/pulls/:n/page` bundle is retired: on the system it's the web's read inside apps/repo, not an API;
+  - the ETag check uses a failing status, which turns mergeable_state to unstable, and polls while it's still 304 (the gate catches up from the queue);
+  - auto-merge's closed event and overlap's deleted-branch rows are polled for: both trail the write;
+  - the feed's actor is read in either shape (docs/api/events.md says a login; the system sends the account). plat-d1 made the same change at once, and theirs was kept.
+- **collab at 5494ad46b's tree (with 1976bcf75), local:** 75 pass, 12 fail, every failure filed. port-backup-auth's five items pass (the queue's ref-log agent, the bypass reason, `head_ref_deleted`'s actor, `review_thread_*` on the timeline, and "Fixes #n" in a squashed pull's own commits, fixed at 1976bcf75). What's left:
+  - CODEOWNERS asking and team owners, and the code-owner hint (#8);
+  - commit `author.id` from noreply (#11/#18); a repeated reaction is 201; a fork head the caller can't read is 404, not 422; merged-then-closed order; a suggestion's outdated answer is 422, not 409 (#18);
+  - `release/*`'s rule and the bypass allowance (plat-mainfix);
+  - `refs/pull/<n>/head` stops being advertised once the fork is deleted (plat-git, on #18);
+  - once, the engine said "the pack was cut short" on a fetch: transient so far.
 - Lesson: from a container, cloning githost/program can hang on a cold engine; the tools read fine through `GET /api/v3/repos/githost/program/contents/<path>?ref=project/platform` with `Accept: application/vnd.github.raw` (land.ts's hash matched project/platform's).
 
 *What follows was written before landing 2:* **`proposal/plat-apisuites/3`, built off main after landing 1, in land.ts.**
