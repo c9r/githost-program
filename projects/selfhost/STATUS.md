@@ -72,6 +72,10 @@ the map. Selfhost's order, inside lead's (cs-2 first, then main only through the
    `POST /api/admin/instance/deploy` goes. The deployers need `deployments: write` then, not site admin.
 4. **The digest-checked put moves to packages/lib** as the one helper every flow into storage uses (port-backup-auth,
    after upload integrity; runner-reliable uses it for CI's flows). architect's "verified end to end".
+New work follows projects/architecture/MECHANISMS.md from today (lead). §10, the instance: its settings are admin
+data read by every Worker, never env vars needing a deploy; its deploys are Deployments; its backup is our own format.
+Selfhost's move onto §10 (instance vars that `--keep-live` copies today) is planned with architect when "the
+instance" comes up in the program's order.
 Held until after the program's move onto architect's map (lead's order, program STATUS): journey 10's failed-backup
 notice, and docs/selfhost walked fresh by someone who wasn't here (sh-walk, not started until the restore is proven).
 
