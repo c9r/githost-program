@@ -1,6 +1,7 @@
 # The object floor: the schema, once per wake (rebuild step 3)
 
-*floor-schema, 2026-12-17. Branch `platform/floor-schema` on githost. Design: MECHANISMS.md rule 2 and §0;
+*floor-schema, 2026-12-17. Branch `platform/floor-schema` on githost, merged with main (with floor-rate and the
+counter), sent to platform-head for review. Design: MECHANISMS.md rule 2 and §0;
 bounds.md's step-3 rows (`_migrations` per request, `hasTable` scans, stray objects' schemas, `ensureUploads`).*
 
 ## What was there
@@ -116,3 +117,11 @@ Project; Network's unbuilt check too.
   about 1 in 4 billion per change.
 - That row-meter's counter sums the same way as the meter in these tests (it said it does: a wrapped exec
   summed at the end matches its own numbers).
+
+## Where it stands
+
+Tests pass: auth, mcp, repo (two files flaked in the parallel run and pass alone), and rows after its refresh.
+Not clean, from main and not this change: the engine's two concat workerd tests can't bundle row-meter-part's
+`node:async_hooks`; githostd has three macOS test failures; test:serve timed out beside cargo in the gate and
+hasn't been rerun alone. rows.json's `grows` gained packs/swap and POST /packs/jobs, which come from the actor
+queue's next-alarm scan (floor-queue's) and only show when a pack job runs in the round.
