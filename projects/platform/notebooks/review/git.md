@@ -13,6 +13,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     old session stays `stopping` in auth for good. Fix: retry it, or end the new session in auth
     first.
   - Asked for a test that the lead hears the old session went on.
+  - Fixed: a retryable 503 before the seq is taken, while the renewal's new session is still live,
+    plus a reverse-order test. The lead hears "couldn't start", then "back at work". Passes. Residue:
+    a dead-lettered end leaves the old session stopping, logged by githost-dead.
 - **port-backup-auth meta (`GET /api/v3/meta`): one must** (2026-12-17).
   - Must: `installed_version` is GHES's semver release, which clients parse to gate features. A commit
     hash breaks that. Leave it out and carry the commit as our own `githost_version`.
