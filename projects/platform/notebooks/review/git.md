@@ -6,6 +6,10 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-record provenance-feed-1 (githost#19 b, c): passes** (2026-12-17). Refs v21 is a plain
+  `ADD COLUMN squashed INTEGER NOT NULL DEFAULT 0` on commit_pushes, with no rebuild and no backfill,
+  so it's safe under an open export snapshot. The `provenance.session_attached` payload matches the
+  docs. Pushed, waiting to land.
 - **Landed: export-upgrade, export-hold and export-grace, on main at 738dd64ca** (2026-12-17).
 - **Landed: plat-actors pushed-merged-1, on main at d0987bd75** (2026-12-17).
 - **plat-git fallback-cut (04cbfaf72), real git reading the Worker's packfile section: passes**
