@@ -4,6 +4,24 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## Green at githost main cbd63d519 (sys-battery, 2026-12-17, 08:55 UTC)
+
+**The goal's run: the battery (large repository included) and tests/system pass on serve:system at
+main cbd63d519.**
+
+- **Battery: 58/0.** 220 pushes at 102 ms each (load 2); the 273 MB import in 12.0 s, 22.8 MB/s (load 2).
+- **test:system: 124/124.** git.test.ts alone also passed 10/10 three times out of three, so the
+  timing-dependent cover wait is gone (plat-git's cover-wait, b8c64b349). kept-removed follows the
+  documented rule (plat-mainfix, 28466a766).
+- **test:web: 153/2**, outside the goal but tracked. Both reds are back-page's new "Since you were last
+  caught up" (aa7359637): the island answers 200 without "I'm caught up" (run.ts:5856), and
+  `standing/caught-up.ts` has no CEILINGS row in tests/web/budget.ts. Sent 09:00. Spent.astro is covered now.
+
+What it took since 18bb7de4d's green: session-start for async starts (sys-battery, 1f3d644d9); the
+alarm attribution in the subrequest count (#74, 7a0dc9021); the engine's follow route, shallow timing
+line and pull-head serving (465204a76); a repack that forgot R2 flights (abf013996); the cover-wait
+check (b8c64b349); and kept-removed to 98's rule (28466a766).
+
 ## main 2ea46d955: battery green, test:system 120/121, test:web 153/1 (sys-battery, 2026-12-17, 08:10 UTC)
 
 The SHA deployed to githost.ai at 07:46. Every red from 465204a76 is fixed except the two below.
@@ -546,6 +564,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main cbd63d519** (2026-12-17, 08:55): **battery 58/0 (large included); test:system 124/124. Green.** git.test alone 10/10 ×3; test:web 153/2 (back-page's caught-up island).
 - **main 2ea46d955** (2026-12-17, 08:10): battery 58/0 (large included); test:system 120/121 (kept-removed:301, bisected to e675c1618); test:web 153/1 (Spent.astro). git.test.ts alone failed 3/3 on :305's wait.
 - **main 465204a76** (2026-12-17, 06:51): battery 58/0 (large included); test:system 119/120 (git.test.ts:305 cover-wait clone cut short); test:web 153/1 (Spent.astro never requested).
 - **main 9ef21db3f** (2026-12-17, 05:50): battery 58/0 (large included); test:system 104/113 (9 fail, owners above); test:web 153/1 (Spent components never requested).
