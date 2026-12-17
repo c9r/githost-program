@@ -36,7 +36,7 @@
 
    Then bring notebooks/program-mods.md current and close #357. On 2026-12-17 the start was refused because an asleep leftover session counted as running. That session is stopped now.
 2. **#96:** the image is deployed and the inbox works live. Next, the "after": once hooks-lead's renewed session has run through a busy hour, run `node projects/hooks/tools/deliveries.ts <transcript>` on it. The tool now reads Claude Code 2.1.348's transcripts. Then close the plugin's side with both numbers.
-3. **#95:** hooks-overlap measures on githost.ai and closes it. Then **rule-started spend** (program#393, journey 7): a running total per (repository, cause kind, hook), on the session `cause` shape agreed with plat-assign. It gets its own githost issue.
+3. **#95:** hooks-overlap measures on githost.ai and closes it. **Rule-started spend** (program#393 journey 7) is githost#114, hooks-watch's, and a goal for tonight: each rule's line on the Agents tab says what the agents it started spent, live on githost.ai by morning. It builds on the session `cause` shape agreed with plat-assign.
 4. **The repository Agents tab's "What starts agents here"** (program#393): one line per rule, and a refused start under Ready for you. design-head agreed; back-page builds it from `GET …/push-hooks`.
 
 **Others' work hooks depends on:**
@@ -47,12 +47,12 @@
 ## Workers
 
 All are made by hooks-lead, with all permissions on all repositories and make_repositories.
-- **hooks-overlap:** #95, then `e.work`'s open-work filter (rev-auth's optional point on #360), then rule-started spend.
+- **hooks-overlap:** #95, then `e.work`'s open-work filter (rev-auth's optional point on #360). It was renewed at 11:56 UTC on 2026-12-17, after its land.ts run went silent for 80 minutes and its session stopped hearing deliveries.
 - **hooks-inbox:** #96, the plugin. Seen working live; the busy-hour "after" is next.
 - **status-clerk:** started only by staleStatus.
 - **docs-reader:** started only by tryFromDocs. Its leftover session is stopped.
 - **hooks-build:** the schedule authority check (Next 0). Moved to hooks-lead from agent-programs on 2026-12-17; first githost session.
-- **hooks-watch:** moved to hooks-lead from agent-programs on 2026-12-17; dormant, no githost session yet.
+- **hooks-watch:** githost#114, rule-started spend on the Agents tab (tonight's goal from lead). Moved to hooks-lead from agent-programs on 2026-12-17.
 
 ## How hooks works here
 
