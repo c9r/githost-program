@@ -77,6 +77,8 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
 - **Starts:** an agent that failed, is stuck, or ran out of budget. It reaches the person (#77) rather than waiting to be found.
 - **Learns:** what happened, in plain words, and what it was on.
 - **Does:** restarts, funds or redirects it in one step.
+- **One cause, one line:** when one cause stops many agents at once (a deploy, a lost machine), the person gets one line about the program, not thirty failures (runner-cloud).
+- **Waking takes about a minute:** say "starting", never show a blank (runner-cloud).
 - **Pages:** Standing's "Since", agent page, Notifications.
 
 ## 7. Know what it cost
