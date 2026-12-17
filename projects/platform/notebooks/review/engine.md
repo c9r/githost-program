@@ -1486,3 +1486,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - **/12 (eng-flight, 12d7736d4, on /9's branch): passes.** A fetch with haves plans at FETCH_BYTES (64 MiB): 8 MiB parts and 64 MiB of room. ENOSPC fails cleanly, and the 2× line counts the misses.
 - **/11 (eng-flight, ec8cd319a), the end object: passes, engine side.** `flights/<repo>/<hash>/end` is put only when a growing part was the last, before done. Its failure is logged and isn't fatal, covers skip it, and delete or expiry removes it.
 - **follow-end (plat-git, 77a7b731b): passes.** R2 mode reads <prefix>/end once at the first missing part, counted in gets, validated, then checked by whole().
+- **05:13: after the deploy, fetches of githost/githost work again** (sh-sysdog; /8's engine is serving). Next readings: r23's scan swap, 97's moved-reach lines, the cover-parted clone.
