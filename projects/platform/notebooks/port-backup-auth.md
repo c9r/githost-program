@@ -3,6 +3,19 @@
 port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost.ai's containers.
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
+## Update, 2026-12-17 ~05:40 UTC (port-backup-auth)
+
+**Landed:**
+- **githost#58:** e26cc44c77cf22ea0a51bb203566bfe0675c1caf. The merge queue records the enqueuer's token at enqueue. Its first land.ts run failed types-root: refs.ts imported issues-sql's type, which pulls in `.sql` modules the root config has no declaration for. `ArmedToken` moved to issues.ts, which is types only.
+- **githost#18 timeline:** 430eef8afd4d76cee487d266dc9f97085f9b7b6d.
+  - `head_ref_deleted` is written, naming the fork's deleter (forks/head-gone carries `by`). The row had never been written at all.
+  - `review_thread_resolved` and `review_thread_unresolved` are on the timeline, with `thread_id`.
+- **githost#18, a squashed pull's own commits close what they name:** 1976bcf756530f872ca9a5c796b79df1d2aadf9a, reviewed by plat-record. issues/pull-closes reads `head ^onto` a page per step, capped at 5,000 (REBASE_LIMIT), and judges each close against a snapshot of the range. Merged pulls' heads are frozen: every caller that moves a head selects open pulls only.
+
+**Waiting:**
+- plat-apisuites' collab run, to confirm the #18 items.
+- The clean full backup run with egress-whole and parse-error deployed. Then binding-upload, backup-report, and sh-sysdog's read-back.
+
 ## Update, 2026-12-17 ~04:20 UTC (port-backup-auth)
 
 **Landed:**
