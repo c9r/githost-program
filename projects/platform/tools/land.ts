@@ -45,7 +45,7 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 /**
@@ -201,6 +201,10 @@ let held = false;
  * halving a batch while 20 waited behind it, with a deadline at stake (plat-record, 2026-12-17).
  */
 const HOLD_S = 30 * 60;
+/** No batch is tried once this much of the hold has gone. */
+const BATCH_S = 20 * 60;
+/** Whether a batch's checks are running: they're held to BATCH_S, and running out fails the batch, not the run. */
+let batching = false;
 let heldSince = 0;
 let heart: ChildProcess | undefined;
 
@@ -657,7 +661,13 @@ function check(
   // "ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL" and no test (plat-git, 2026-12-17): never in a check, whose output is
   // only its log.
   const said = cmd === "pnpm" ? args.filter((a) => a !== "-s") : args;
-  const left = held ? Math.floor((heldSince + HOLD_S * 1000 - Date.now()) / 1000) : Number.POSITIVE_INFINITY;
+  const left = held
+    ? Math.floor((heldSince + (batching ? BATCH_S : HOLD_S) * 1000 - Date.now()) / 1000)
+    : Number.POSITIVE_INFINITY;
+  if (left < 60 && batching) {
+    console.log(`land: no time left for the batch's ${name}; the batch fails.`);
+    return false;
+  }
   if (left < 60) stop(`this run held the lock for ${String(HOLD_S / 60)} minutes, the most one holder may; it's released. Run it again to queue at the back.`);
   const ceiling = Math.min(CEILING_S[name.replace(/-main$/, "")] ?? CEILING_S.default, left);
   const run = (): ReturnType<typeof spawnSync> =>
@@ -1149,7 +1159,15 @@ const GATED = [".githost/", ".github/workflows/"];
 
 /** The waiters behind this holder, oldest first, at most MAX_BATCH, with their commits fetched. */
 function waiting(): Member[] {
-  const places = queue().slice(0, MAX_BATCH);
+  // A batch's checks on fewer than 4 CPUs take 30 to 40 minutes, too long under the lock (platform-lead, 2026-12-17).
+  if (availableParallelism() < 4) {
+    console.log(`land: ${String(availableParallelism())} CPUs here, fewer than 4; landing this change alone, with no batch.`);
+    return [];
+  }
+  // A --first place goes next in its own turn, never in a batch behind a holder that isn't --first.
+  const places = queue()
+    .filter((p) => firstWhy !== undefined || !p.ref.slice(QUEUE.length).startsWith("0".repeat(15)))
+    .slice(0, MAX_BATCH);
   if (places.length === 0) return [];
   git("fetch", "-q", "origin", ...places.map((p) => `+${p.ref}:refs/landing-seen/${p.ref.slice(QUEUE.length)}`));
   return places
@@ -1244,14 +1262,17 @@ for (let i = 0; i < TRIES; i++) {
   let tries = 0;
   while (taken.length > 0) {
     // The whole batch, then its first half; then this change alone, already checked (HOLD_S).
-    if (tries++ === 2 || Date.now() - heldSince > (HOLD_S * 1000) / 2) {
+    if (tries++ === 2 || Date.now() - heldSince > BATCH_S * 1000) {
       console.log("land: no batch passed in time; landing this change alone, and the others keep their places.");
       taken = build(own, []);
       break;
     }
     scope = scopeOf();
     console.log(`land: checking a batch of ${String(taken.length + 1)}: this, ${taken.map((m) => loginOf(m.waiter)).join(", ")}.`);
-    if (repoint() && !fast().includes(false)) break;
+    batching = true;
+    const passed = repoint() && !fast().includes(false);
+    batching = false;
+    if (passed) break;
     n = Math.floor(n / 2);
     taken = build(own, members.slice(0, n));
   }
