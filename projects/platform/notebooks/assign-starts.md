@@ -1,8 +1,8 @@
 # Assigning an issue starts the agent (program#393, journey 4)
 
 **Where it stands (2026-12-17 12:50Z):** proposal/plat-assign/1 on githost/githost, merged with main and pushed.
-auth's, api's, lib's and web's suites pass; repo's suite is rerunning. Next: review by rev-auth (platform-lead's
-call), landing, then shown live on githost.ai. stream-ux/4 renames the API's cause to a run's
+auth's, api's, lib's and web's suites pass; githost#137 open; rev-auth held it on the credential must, which is in.
+Next: rev-auth's re-review; it lands after secrets and the isOwner fix (platform-lead), then shown live on githost.ai. stream-ux/4 renames the API's cause to a run's
 `event`/`triggering_actor`: whoever lands second adapts `causeOut`.
 
 *plat-retire, 2026-12-17. The design is platform-lead's proposal on program#393 (its second comment there).
@@ -80,6 +80,14 @@ resumes it, keeping what it knew and its role's guide. The guide check then runs
 An agent whose last session wasn't stopped (failed, or never ran) starts fresh, with no role: a start from
 the queue can't ask for a guide on anyone's seal. Assumed, not checked: that this is rare among the
 program's agents.
+
+**Only a credential that could start the agent by hand starts it (rev-auth's must on githost#137).** A writer
+on a fine-grained token with contents:write was a `writer`, so a token scoped to one repository could start its
+owner's agent (whose grant may span many) by assigning it, though it can't start one directly. The Repo now queues
+the start only when `Issues.Acting.full` is set: a person signed in or with a full-access token, or an agent's own
+session, as auth's `requireFullCredential` judges one. Never a fine-grained token, a CI job or a connector. The hook
+moved from `recordEvent` into issues-ops' `emit`, where the credential is known, so an issue file's assignee line
+starts nothing (anyone can write one). Test: collab-http "assigning an agent over HTTP".
 
 **What a GitHub user finds (the compat principle, PRINCIPLES.md, 2026-12-17).** GitHub's coding agent, assigned an
 issue, puts 👀 on it and opens a draft pull request that links back. githost does the same where it fits:
