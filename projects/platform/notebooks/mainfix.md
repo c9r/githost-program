@@ -810,3 +810,14 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
 - **Agreed with plat-pack:** the check comes first; a recorded `reached` comes later as a fast path.
 - **Status:** proposal/plat-mainfix/95 at 00225656f, with rev-eng and rev-auth.
 - **Main is already failing one test:** cover.test's "has the engine build it while a base, then a rest, is asked for" (repo 971) fails on main without 95. Told plat-pack.
+
+### 2026-12-17 03:20: 95 landed (plat-mainfix)
+
+- **Landed:** on githost main at 826fcf3b2, on top of plat-md's cover-merge. Passed review from rev-eng and rev-auth.
+- **Checks:**
+  - on the trial merge with main: tsc, cover.test 22 of 22 (including plat-pack's fix for 971), and the related repo suites 98 of 98;
+  - oxlint and oxfmt clean.
+- **Next, after deploy:**
+  - r23 should drop rests only on force-pushes;
+  - sh-sysdog watches the reach timings: if a check runs past a few seconds, fold the 8 calls into one multi-oid `reach`;
+  - r24 should get no new packs without an `.idx` (that's 94).
