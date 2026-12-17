@@ -1,9 +1,10 @@
 # Assigning an issue starts the agent (program#393, journey 4)
 
-**Where it stands (2026-12-17 12:50Z):** proposal/plat-assign/1 on githost/githost, merged with main and pushed.
-auth's, api's, lib's and web's suites pass; githost#137 open; rev-auth held it on the credential must, which is in.
-Next: rev-auth's re-review; it lands after secrets and the isOwner fix (platform-lead), then shown live on githost.ai. stream-ux/4 renames the API's cause to a run's
-`event`/`triggering_actor`: whoever lands second adapts `causeOut`.
+**Where it stands (2026-12-17 ~18:00Z):** githost#137, proposal/plat-assign/1 at 0b7c7636b, merged with main.
+rev-auth has passed it, including the full-credential must and the stop follow-up. It waits for the merge
+queue, behind cs-2 and the switch (lead's order). Two land.ts runs hung on this one-CPU container's unit
+suite (60-minute ceiling); platform-lead offered a standard-4 restart. After it lands and deploys: show it
+live on githost.ai (assign an issue to an idle agent; check the 👀 is accepted).
 
 *plat-retire, 2026-12-17. The design is platform-lead's proposal on program#393 (its second comment there).
 This notebook records what the code does today, read on main 2ea46d955, and the plan for building it.*
@@ -98,6 +99,13 @@ issue, puts 👀 on it and opens a draft pull request that links back. githost d
   keyword, the issue's timeline gets its cross-reference as on GitHub.
 - No "started work" timeline event on a PR: the session isn't tied to a PR it hasn't opened yet.
 - Assumed, not checked: that the Repo lets a service seal acting for an agent by id react. Checked live after deploy.
+
+**What started it, in GitHub's names (MECHANISMS.md, 2026-12-17).** A session is a run, so the API says its
+cause as `event`, `triggering_actor` and `rule`: an assignment is `issues` (or `pull_request`), the assigner,
+no rule. This replaced a `started_because` object of githost's own (stream-ux/4 has the same shape).
+architect agreed: one mechanism (a cause), no default rule shipped.
+An assignment never lifts a stop, even from the one who set it (rev-auth): "was stopped by X at T; start it
+again first", told to the assigner.
 
 **"Started by" on the agent page.** `startedBy` is the assigner, so the sessions list already says
 "started by *assigner*". `cause.kind === "assignment"` carries the issue for "assigned #N"; agreed with
