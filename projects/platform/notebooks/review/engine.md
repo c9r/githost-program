@@ -1550,3 +1550,20 @@ Why it's safe:
 - concat makes one streamed get per part, and follow streams any size.
 - The Container writes cover builds to a file, not the Spool.
 - part_len caps a flight at 40 parts, so a size that's too small can't explode the part count.
+
+## r112's build admitted alone at 8089 MiB (eng-flight's analysis): a finding (rev-eng, 2026-12-17)
+
+The two memory models disagree:
+- engine-size.ts picks the class from push memory, 100 MiB + 200 B per object at about 55% of memory.
+- The gate weighs a build at 100 MiB + 2 KiB per object.
+
+So at llvm's roughly 4M objects, no class the sizer picks holds one admitted build. Even standard-3 doesn't, at 2 KiB.
+
+Recommended:
+- /15: refuse past the limit less baseline, never OOM.
+- engine-size: pick a class that also holds one full build.
+- Check whether llvm's cover could be re-headed, which counts no objects.
+
+Waiting on sh-cfdeploy's r112 logs: OOM or restart, peak, re-head or count.
+
+I've dropped the 22:40 belief from my status. It's stale, and was superseded by the later admission work.
