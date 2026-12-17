@@ -86,10 +86,11 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   rev-auth made it a third condition: the boot persists with the container's run and is reused when the egress is
   rebuilt. githostd keeps the lease's generation in its state, never the pair, so a githostd restart inside a container
   carries on (runner-cloud to runner-box, from platform-lead's point).
-- **runner-kit's flag (03:45Z): good from runner-cloud.** One open question for rev-auth: for an organization's agent, any
-  owner of the org who's a person may set it, but the login is one person's. Narrow it to the person whose login it is,
-  unless the owner is the githost org's only person owner.
-- **Runbook note:** a seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
+- **runner-kit's flag (03:45Z):** sound, apart from one condition that gates the deploy (rev-auth, on runner-cloud's question).
+  Only the person whose login it is may turn it on: auth's `CLAUDE_LOGIN_PERSON` (one source, set by c9r alongside the
+  seed). The setter goes on the row and in `/session/ends`, and the store refuses a flag set by anyone else, so a re-seed
+  by another person doesn't inherit it. Off may be set by anyone who may start the agent.
+- **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
   it, the lead's container needs a fresh start.
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
