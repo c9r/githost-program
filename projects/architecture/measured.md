@@ -29,5 +29,23 @@ with one row from a partial index. Two that aren't the queue:
   The fix is GitHub's own: the counts are columns on the issue row, set in the update a comment or sub-issue change
   already makes (platform-head). Step 9, or whoever touches issues first.
 
-Not yet measured (row-meter's next round, runner-backed): sends between agents, session reports, usage per model call,
-deliveries into sessions, the frequencies per active agent-hour.
+## Runner side and send (row-meter's second round, rows.md 554a94f02 on project/platform)
+
+| Use | Measured W / R | Budget W | Gap closed by |
+|---|---|---|---|
+| A message sent, then delivered (send 42, take and ack 62) | 104 / ≈ 5,900 | ≤ 12 (comment and event) + ≤ 8 (notification and ack) | step 4 (§6 delivery: offer writes nothing, ack one mark); a send is a comment (§4) |
+| `report_usage` per turn | 31 / 2,021 | 0: meter once, at the egress (§3) | step 7 (the plugin's report goes) |
+| Runner report every 60 s, nothing changed | 12 per session-minute (720 an idle hour) | 0 (§7, §8: transitions only) | step 5 |
+| Transcript append | 3 / 1,117 | 0 per append; ≤ 2 per turn for a saved segment (§7) | step 5 |
+| Asleep, then running | 82 / 4,906 | ≈ 18 (run transition, machine transition, start) | steps 5 and 6 |
+| `jobs/take` poll | 1 / 674 | 0 (pushed down the runner's socket, §8) | step 6 |
+
+**Working and idle aren't states.** The log shows about 31 working/idle flips an hour per agent. They're activity
+within a run, not one of the states a person reads (running, asleep, stopped, failed; product §1), so they're never
+written: githostd uses them to decide idleness (§8), and a page that wants "working now" reads it live from the
+session while someone has it open. Only a run's or a machine's transition writes.
+
+Per active agent-hour today: about 9,200 W and 890,000 R; per idle agent-hour about 2,880 W (long-poll 2,160, runner
+report 720) and 356,000 R. Against 1,500 W, 50,000 R and 0 W idle.
+
+Still assumed (row-meter): turns per hour (30), transcript appends per hour (60).
