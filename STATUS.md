@@ -81,6 +81,10 @@ notification reason outside the table, no new store, no vendor branch. Otherwise
   (projects/product/PRODUCT.md on project/product); product and design decide how and when Standing's information moves to
   the Agents page and Home. The lead's push to land Standing's removal first is withdrawn. No step waits on frames or
   sign-offs.
+- **Is anybody looking at the pages?** (10:39 AM) He found the Projects tab's footer line touching the card above it,
+  and asked why he's the one catching it. He's right: frames are signed and four journeys are walked, but nobody
+  looks at every live page after it deploys. design-head owns that now, staffed as they judge; projects-ux fixes the
+  tab. The lead also looks, and hands what it sees to each page's owner.
 - **What a person learns about agents' work, and where** (product-head's, as one question, not page by page): the
   Standing page goes (ink), and /19 (back-word, program#344) removes the `assuming` field. What an agent's work rests on
   stays, in its own words, in its status, its pull request's description or its comment. Both land right after cs-2.
