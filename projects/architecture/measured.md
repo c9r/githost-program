@@ -24,8 +24,10 @@ in the queue's next-alarm scan (`SELECT MIN(MAX(q.scheduled, …)) FROM actor_qu
 with one row from a partial index. Two that aren't the queue:
 - the push commit's coalescing `UPDATE actor_queue … WHERE type = ? AND payload = ?` (+168 R): coalescing by key needs
   an index on the key, which floor-queue's (kind, key) design gives;
-- a comment's read of the issue row (`SELECT i.number, i.is_pull, …`, +168 R over 24): a comment re-reads more of the
-  issue as it grows. That's §4's, step 9, unless platform finds it's a missing index now.
+- a comment's read of the issue row (`SELECT i.number, i.is_pull, …`, +168 R over 24): every read of an issue row
+  counts its comments and sub-issues (`ISSUE_COLUMNS`, issues-sql.ts:131), a count over history on every use (rule 4).
+  The fix is GitHub's own: the counts are columns on the issue row, set in the update a comment or sub-issue change
+  already makes (platform-head). Step 9, or whoever touches issues first.
 
 Not yet measured (row-meter's next round, runner-backed): sends between agents, session reports, usage per model call,
 deliveries into sessions, the frequencies per active agent-hour.

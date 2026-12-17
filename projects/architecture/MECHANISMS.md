@@ -336,7 +336,8 @@ one row, read in one step.
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
 
-Bounds: all of it is the record. Counts on cards are rollups recomputed lazily (rule 7).
+Bounds: all of it is the record. An issue's counts (comments, sub-issues open and closed) are columns on its row, set
+in the update a change already makes, never counted on read. Counts on cards are rollups recomputed lazily (rule 7).
 
 **Replaces:** issue files (about 440 in githost/program), `schema.yaml`, `views.yaml`, the folder→Project bridge and their
 reasons; the decision object (delegation on review requests replaces it).
